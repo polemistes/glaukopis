@@ -1,0 +1,19 @@
+{
+  "id": "thing6",
+  "kind": "shared",
+  "title": "",
+  "when": "2026-12-11T12:00:00Z",
+  "text": "The paper",
+  "files": [
+    {
+      "file": {
+        "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "name": "paper.pdf",
+        "alt": ""
+      },
+      "shown": null
+    }
+  ],
+  "device": "",
+  "app": "Files"
+}

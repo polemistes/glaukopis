@@ -269,6 +269,14 @@ impl Files {
         true
     }
 
+    /// Takes the mark of Snippets off a file, as where nothing of
+    /// Snippets is kept on the device: it is then removed as any other.
+    /// Returns whether it was marked.
+    pub fn unheld(&mut self, hash: &str) -> bool {
+        let Ok(file) = self.get_mut(hash) else { return false };
+        file.notebook.take().is_some()
+    }
+
     pub(super) fn get_mut(&mut self, hash: &str) -> Result<&mut FileRecord> {
         match self.by_hash.get(hash) {
             Some(&i) => Ok(&mut self.files[i]),

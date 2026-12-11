@@ -287,7 +287,7 @@ async fn the_app_that_collects_takes_nothing_of_the_surfaces() {
         let letters = a.surface("Letters to sort", "a letter");
         a.round();
 
-        let phone = Computer::that_takes(Takes::Nothing);
+        let phone = Computer::that_takes(Takes::Inbox);
         phone.sync.join(&address, &a.sync.code().unwrap().code, "The phone").unwrap();
         phone.round();
         phone.round();

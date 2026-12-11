@@ -46,6 +46,7 @@ pub mod facts;
 pub mod firefox;
 pub mod host;
 pub mod inbox;
+pub mod into_document;
 pub mod note_window;
 pub mod pieces;
 pub mod readable;

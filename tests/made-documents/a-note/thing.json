@@ -1,0 +1,23 @@
+{
+  "id": "thing11",
+  "kind": "note",
+  "title": "Owls at night",
+  "when": "2026-12-11T12:00:00Z",
+  "text": "First line\nSecond line",
+  "files": [
+    {
+      "file": {
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "sketch.png",
+        "alt": ""
+      },
+      "shown": {
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "sketch.png",
+        "alt": ""
+      }
+    }
+  ],
+  "device": "",
+  "app": ""
+}

@@ -1,25 +1,26 @@
-//! The app that collects among a writer's computers (stage 6 of
-//! `docs/plans/a-general-writing-program.md`): a device that takes nothing
-//! of its home and sends what it collected through the inbox of the home,
-//! tried with the application's own engine on each device and the server
-//! between them, over HTTP, as `synchronization.rs` and
-//! `synchronized_library.rs` try two computers.
+//! The app that collects among a writer's computers: a device that takes
+//! the Inbox of its home (`docs/plans/the-inbox-on-the-phone.md`), tried
+//! with the application's own engine on each device and the server between
+//! them, over HTTP, as `synchronization.rs` and `synchronized_library.rs`
+//! try two computers. What it does with the Inbox is tried in
+//! `inbox_on_the_phone.rs`; here, what it must not do, and what is left of
+//! the way an earlier version of it sent what it collected.
 //!
-//! What is held here: a thing collected is taken in by a computer once,
+//! What a phone must not do: it lacks everything of the home outside the
+//! Inbox, so nothing it lacks may be taken for deleted; it takes no document
+//! off the server, says no project to be gone that lies outside the Inbox,
+//! and nothing of its own projects outside the Inbox, its settings or its
+//! styles reaches the home.
+//!
+//! What an earlier version sent through the inbox of the home (stage 6 of
+//! `docs/plans/a-general-writing-program.md`) a computer still takes in: once,
 //! under its own id, its files byte for byte, and its files leave the
-//! server; a thing whose files are not all there waits, and nothing of it
-//! is taken off meanwhile; of two computers one takes it; what is sent
-//! leaves the device where the writer keeps nothing collected on it; a
-//! thing withdrawn is taken out of the home; and the home is raised to the
-//! form of its inbox, which stops a computer of the earlier form.
-//!
-//! And what does not change for it: a device that collects lacks
-//! everything of the home, so nothing it lacks may be taken for deleted; it
-//! takes no document off the server, says no project to be gone, and
-//! nothing of its own projects, settings or styles reaches the home. And
-//! where the form has changed, a computer that meets a document of its home
-//! in a later form than its version knows stops (the owner's rule of
-//! 2026-11-23), and goes on when it is updated.
+//! server; a thing whose files are not all there waits, and nothing of it is
+//! taken off meanwhile; of two computers one takes it; a thing withdrawn is
+//! taken out of the home. Such a phone is played here by the calls it made
+//! (`Device::send_as_before`). And where the form has changed, a computer
+//! that meets a document of its home in a later form than its version knows
+//! stops (the owner's rule of 2026-11-23), and goes on when it is updated.
 //!
 //! A device is a folder of data with the stores the application opens in
 //! it, and an engine that is told what the device takes: that is the one
@@ -41,7 +42,7 @@ use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::{Collected, Inbox, Mark};
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
-use glaukopis_core::sync::collected::INBOX;
+use glaukopis_core::sync::collected::{self, INBOX};
 use glaukopis_core::sync::home::{HOME_FORM, HomeDoc};
 use glaukopis_core::sync::kept::Kept;
 use glaukopis_core::sync::library::LIBRARY_FORM;
@@ -75,9 +76,9 @@ impl Device {
         Self::of_version(tempfile::tempdir().unwrap(), Takes::Everything, knows)
     }
 
-    /// A device that takes nothing: the app that collects.
+    /// A device that takes the Inbox: the app that collects.
     fn collector() -> Device {
-        Self::opened(tempfile::tempdir().unwrap(), Takes::Nothing)
+        Self::opened(tempfile::tempdir().unwrap(), Takes::Inbox)
     }
 
     /// The stores of a folder opened, and an engine made that is told
@@ -360,6 +361,23 @@ impl Device {
     fn collect(&self, words: &str, picture: Option<&[u8]>) -> String {
         let thing: Collected = serde_json::from_value(json!({ "kind": "shared", "text": words })).unwrap();
         self.inbox().put(&thing, picture).unwrap()
+    }
+
+    /// Sends what lies in its inbox as the app that collects sent it before
+    /// it held the Inbox: each thing written into the inbox of the home, as
+    /// collected on `name`, and its files sent; a thing withdrawn taken out.
+    /// With no round of this version, which would make documents of them.
+    fn send_as_before(&self, name: &str) {
+        let inbox = self.inbox();
+        let doc = self.maps_of_the_home("home");
+        let before = doc.vector();
+        let (written, withdrawn) = collected::enter(&doc, &inbox, name).unwrap();
+        let change = doc.beyond(Some(&before)).unwrap();
+        self.asked(|home| home.exchange("home", "the", None, None, &[change.as_slice()], sync::FORM, false).unwrap());
+        for id in &written {
+            inbox.mark(id, Mark::Entered).unwrap();
+        }
+        self.asked(|home| collected::send(home, &inbox, true, &withdrawn).unwrap());
     }
 
     /// A thing of its inbox: its words, and its picture where it has one.
@@ -784,7 +802,6 @@ async fn nothing_of_a_collecting_devices_own_projects_settings_or_styles_reaches
         assert_eq!(after["home/the"], before["home/the"], "and the home document is what it was");
         assert_eq!(after, before, "as is all the home keeps");
         assert!(!phone.data.sync().join("home.unsent").exists());
-        assert!(!phone.data.sync().join("base").exists(), "no store of the phone met a map");
 
         // The computer learns nothing of them, and the phone keeps them as they are.
         computer.round();
@@ -801,7 +818,7 @@ async fn nothing_of_a_collecting_devices_own_projects_settings_or_styles_reaches
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_device_that_collects_takes_no_document_off_the_server_and_says_no_project_gone_whatever_its_trash_holds() {
+async fn a_phone_takes_no_document_off_the_server_and_says_none_gone_that_lies_outside_the_inbox() {
     with_server(|address, _| {
         let (computer, phone) = a_computer_and_a_phone(&address);
         let in_the_trash = computer.project("Left in the trash", WORDS);
@@ -809,26 +826,21 @@ async fn a_device_that_collects_takes_no_document_off_the_server_and_says_no_pro
         let removed = computer.project("Removed from the trash", WORDS);
         let all = [&in_the_trash, &brought_back, &removed];
         settle(&[&computer, &phone]);
-        assert!(phone.projects.list().unwrap().is_empty(), "a phone fetches none of them");
+        assert!(phone.projects.list().unwrap().is_empty(), "a phone fetches none of them: they lie outside the Inbox");
 
         // Put into the phone's folder by hand: the computer's projects, each
-        // as a computer of the home holds it.
+        // as a computer of the home holds it. Then, by the core's own calls,
+        // one goes to the trash; one goes there and is brought back; and one
+        // goes there and is removed from it for good.
         for id in all {
             phone.put_project_of(&computer, id);
         }
         let before = phone.listed();
-        // Then, by the core's own calls, one goes to the trash and stays;
-        // one goes there and is brought back; and one goes there and, after
-        // a round or two, is removed from it for good. On a computer the
-        // first is then said to be gone, and the last is taken off the server.
         phone.projects.delete(&in_the_trash).unwrap();
         phone.projects.delete(&brought_back).unwrap();
         let back = phone.projects.restore(&phone.trashed(&brought_back).expect("it is in the trash")).unwrap();
         assert_eq!(back.id, brought_back, "under its own id");
         phone.projects.delete(&removed).unwrap();
-        for _ in 0..2 {
-            phone.round();
-        }
         phone.projects.purge(&phone.trashed(&removed).expect("it is in the trash")).unwrap();
         for _ in 0..3 {
             phone.round();
@@ -840,24 +852,18 @@ async fn a_device_that_collects_takes_no_document_off_the_server_and_says_no_pro
         }
         assert_eq!(listed, before, "each as it was, and the home document as it was");
         assert!(phone.maps_of_the_home("home").map("gone").is_empty(), "no project is said to be gone");
-        let base = phone.data.sync().join("base");
-        assert!(
-            !base.join("gone.json").exists() && !base.join("trash.json").exists(),
-            "the phone keeps nothing of what is gone or of what it saw in its trash"
-        );
 
-        // The computer holds them all as it did, and on the phone they lie where they were left.
+        // The computer holds them all as it did; the phone none, which lie outside its Inbox.
         for _ in 0..2 {
             computer.round();
         }
         for id in all {
             assert!(computer.has(id) && !computer.in_trash(id), "none went to the computer's trash");
             assert_eq!(computer.text(id), WORDS);
+            assert!(!phone.has(id) && !phone.in_trash(id), "and none is left on the phone");
         }
         assert!(computer.home_kept().map("gone").is_empty());
         assert_eq!(computer.listed(), before);
-        assert!(phone.in_trash(&in_the_trash) && phone.has(&brought_back));
-        assert!(!phone.has(&removed) && !phone.in_trash(&removed));
     })
     .await;
 }
@@ -952,7 +958,7 @@ async fn a_thing_collected_is_taken_in_by_a_computer_once_with_its_picture_and_i
     with_server(|address, _| {
         let (computer, collector) = a_computer_and_a_phone(&address);
         let id = collector.collect("An owl on the roof", Some(PICTURE));
-        collector.round();
+        collector.send_as_before("The phone");
         assert!(collector.inbox().marked(&id, Mark::Sent), "sent, and kept on the device");
         assert!(collector.home_files().contains(&hash(PICTURE)), "its picture is on the server");
         assert!(collector.maps_of_the_home("home").get(INBOX, &id).is_some(), "and the thing in the inbox of the home");
@@ -968,7 +974,7 @@ async fn a_thing_collected_is_taken_in_by_a_computer_once_with_its_picture_and_i
         assert!(!computer.home_files().contains(&hash(PICTURE)), "its picture is taken off the server");
         // Taken once: the page takes it out of the inbox, and nothing brings it back.
         computer.inbox().remove(&id).unwrap();
-        collector.round();
+        collector.send_as_before("The phone");
         computer.round();
         assert_eq!(computer.thing(&id), None);
         assert!(collector.inbox().marked(&id, Mark::Sent), "the device keeps what it sent");
@@ -982,7 +988,7 @@ async fn a_thing_whose_picture_is_not_on_the_server_waits_and_nothing_of_it_is_t
         let (computer, collector) = a_computer_and_a_phone(&address);
         let id = collector.collect("A heron", Some(PICTURE));
         let words = collector.collect("Words alone", None);
-        collector.round();
+        collector.send_as_before("The phone");
         // The picture is not there, as where the device lost its network after the thing was written in.
         collector.asked(|home| home.delete_file(&hash(PICTURE)).unwrap());
         computer.round();
@@ -1005,7 +1011,7 @@ async fn of_two_computers_the_first_takes_a_thing_in_and_the_second_does_not() {
         join(&laptop, &desk, &address, "The laptop");
         laptop.round();
         let id = collector.collect("A kestrel", Some(PICTURE));
-        collector.round();
+        collector.send_as_before("The phone");
         desk.round();
         laptop.round();
         assert!(desk.thing(&id).is_some());
@@ -1015,27 +1021,13 @@ async fn of_two_computers_the_first_takes_a_thing_in_and_the_second_does_not() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn what_is_sent_leaves_the_device_where_the_writer_keeps_nothing_collected_on_it() {
-    with_server(|address, _| {
-        let (computer, collector) = a_computer_and_a_phone(&address);
-        collector.set("collectorKeep", json!(false));
-        let id = collector.collect("A wren", Some(PICTURE));
-        collector.round();
-        assert_eq!(collector.thing(&id), None, "gone from the device once sent");
-        computer.round();
-        assert!(computer.thing(&id).is_some());
-    })
-    .await;
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_thing_withdrawn_on_the_device_after_it_was_written_in_is_taken_out_of_the_home() {
     with_server(|address, _| {
         let (computer, collector) = a_computer_and_a_phone(&address);
         let id = collector.collect("Not this one", None);
-        collector.round();
+        collector.send_as_before("The phone");
         collector.inbox().mark(&id, Mark::Withdrawn).unwrap();
-        collector.round();
+        collector.send_as_before("The phone");
         assert_eq!(collector.thing(&id), None, "gone from the device");
         assert_eq!(collector.maps_of_the_home("home").get(INBOX, &id), None, "and from the home");
         computer.round();

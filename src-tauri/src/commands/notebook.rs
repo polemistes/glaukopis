@@ -21,7 +21,8 @@ use glaukopis_core::library::{FileView, Library, attachments, files};
 #[cfg(desktop)]
 use glaukopis_core::notebook::firefox;
 use glaukopis_core::notebook::inbox::{self, Stamp};
-use glaukopis_core::notebook::smaller::{self, Setting as Smaller};
+use glaukopis_core::notebook::into_document;
+use glaukopis_core::notebook::smaller::Setting as Smaller;
 use glaukopis_core::notebook::{self, Facts, Summary};
 use glaukopis_core::ocr::Progress;
 use glaukopis_core::pdf::pages;
@@ -644,12 +645,9 @@ fn picture_name(name: &str) -> String {
 }
 
 /// The files a note or a thing shared in the inbox holds, taken into the
-/// store as the notebook's, with what each says of itself, read from where
-/// it lies, and under the name the thing gives it; its own time only where
-/// `time_said`. A file the store has already is that file. One that cannot
-/// be taken in is left out, and the rest go on. Where `smaller` is given, a
-/// photograph is stored made smaller, and what it said of itself is read
-/// from it first (`notebook::smaller::take_in`).
+/// store as the notebook's, as the core takes them for a document made on a
+/// phone (`into_document::take_files`): each with the file a figure shows
+/// of it, kept as the writer's settings say.
 fn held(
     state: &AppState,
     id: &str,
@@ -657,42 +655,11 @@ fn held(
     time_said: bool,
     smaller: Option<Smaller>,
 ) -> Vec<NotebookFile> {
-    let dir = state.library().dir().to_owned();
-    let mut taken = Vec::new();
-    let mut facts = Vec::new();
-    for file in held {
-        let stored =
-            state.inbox.file_of(id, &file.hash).and_then(|path| smaller::take_in(&dir, &path, &file.name, smaller));
-        match stored {
-            Ok((stored, said)) => {
-                // What it said where it was collected, before it was made smaller there; its size as it is kept.
-                let said = match &file.facts {
-                    Some(given) => Facts { pixels: said.pixels, ..given.clone() },
-                    None => said,
-                };
-                facts.push(said);
-                taken.push(files::Taken { stored, folders: Vec::new(), origin: file.name.clone() });
-            }
-            Err(error) => {
-                tracing::warn!(%error, id, hash = file.hash, "a file of a note in the inbox could not be taken in")
-            }
-        }
-    }
     let keep = state.snippet_images();
-    let mut library = state.library();
-    if let Err(error) = library.notebook_take(&taken) {
-        tracing::warn!(%error, id, "the files of a note in the inbox could not be entered as the notebook's");
-        return Vec::new();
-    }
-    let mut out = Vec::with_capacity(taken.len());
-    for (t, facts) in taken.iter().zip(facts) {
-        let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
-        let Some(file) = library.file_view(hash) else { continue };
-        let shown = shown(&mut library, hash, keep);
-        let time = if time_said { facts.time.clone() } else { None };
-        out.push(NotebookFile { file, shown, facts: Facts { time, ..facts } });
-    }
-    out
+    into_document::take_files(state.library_shared().as_ref(), &state.inbox, id, held, time_said, smaller, keep)
+        .into_iter()
+        .map(|(file, shown, facts)| NotebookFile { file, shown, facts })
+        .collect()
 }
 
 /// A file a note holds, as the notebook's readable copy names it.

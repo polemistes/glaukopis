@@ -1,0 +1,40 @@
+{
+  "id": "thing5",
+  "kind": "shared",
+  "title": "",
+  "when": "2026-12-11T12:00:00Z",
+  "text": "Two owls",
+  "files": [
+    {
+      "file": {
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "owl.jpg",
+        "alt": ""
+      },
+      "shown": {
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "owl.jpg",
+        "alt": ""
+      },
+      "taken": "2026-12-11T08:59:00"
+    },
+    {
+      "file": {
+        "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "name": "owl2.png",
+        "alt": ""
+      },
+      "shown": {
+        "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "name": "owl2.png",
+        "alt": ""
+      },
+      "pixels": {
+        "width": 800,
+        "height": 600
+      }
+    }
+  ],
+  "device": "",
+  "app": "Chrome"
+}

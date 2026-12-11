@@ -48,7 +48,15 @@ use crate::tr;
 /// version before would go on taking what a phone collected into a
 /// Snippets that no other computer reads: it makes no more rounds, and
 /// says that an update is needed.
-pub const HOME_FORM: u32 = 2;
+///
+/// 3: the app that collects holds the Inbox, its folders, documents and
+/// pictures, and writes where they lie and what the list shows of them
+/// (`docs/plans/the-inbox-on-the-phone.md`). A version before, on a phone,
+/// would take nothing of them and go on sending what it collects through
+/// the inbox of the home; on a computer it would not know a document of
+/// the Inbox made on a phone: either stops, and says that an update is
+/// needed.
+pub const HOME_FORM: u32 = 3;
 
 pub struct HomeDoc {
     doc: Doc,

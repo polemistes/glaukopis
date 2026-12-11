@@ -1,0 +1,77 @@
+{
+  "name": "2026-12-11 08:59:00",
+  "made": "2026-12-11T08:59:00.000Z",
+  "library": [
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      null
+    ]
+  ],
+  "document": {
+    "top": {
+      "sources": [
+        {
+          "sort": "file",
+          "name": "IMG_0001.jpg",
+          "taken": "2026-12-11T08:59:00",
+          "place": {
+            "lat": 59.9,
+            "lon": 10.75
+          }
+        }
+      ],
+      "name": "2026-12-11 08:59:00",
+      "text": [
+        {
+          "block": "figure",
+          "attributes": {
+            "align": "",
+            "alt": "",
+            "extension": "jpg",
+            "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "flow": "",
+            "id": "thing4",
+            "name": "IMG_0001.jpg",
+            "width": 100
+          }
+        }
+      ],
+      "facts": {
+        "document": {
+          "language": "en-US"
+        },
+        "about": {
+          "way": "shared",
+          "device": "The phone",
+          "app": "Gallery",
+          "camera": {
+            "make": "Owlcam",
+            "model": "One"
+          },
+          "pixels": {
+            "width": 4000,
+            "height": 3000
+          },
+          "turned": 6
+        },
+        "made": "2026-12-11T08:59:00.000Z"
+      },
+      "children": []
+    },
+    "files": {
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "name": "IMG_0001.jpg",
+        "extension": "jpg",
+        "source": {
+          "sort": "file",
+          "name": "IMG_0001.jpg",
+          "taken": "2026-12-11T08:59:00",
+          "place": {
+            "lat": 59.9,
+            "lon": 10.75
+          }
+        }
+      }
+    }
+  }
+}

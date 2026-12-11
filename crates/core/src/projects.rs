@@ -800,6 +800,39 @@ impl Projects {
         Ok(info)
     }
 
+    /// Takes a project off this device wholly, not into the trash: a
+    /// document of a phone's Inbox that left it on another device, or was
+    /// deleted there (`docs/plans/the-inbox-on-the-phone.md`). It is kept
+    /// in the home, and on the computers. One that is not here is let be.
+    pub fn let_go(&self, id: &str) -> Result<()> {
+        let dir = self.dir(id)?;
+        match fs::remove_dir_all(&dir) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(e).context(|| tr!("io-removing", path = &dir)),
+        }
+        changes::changed(self.area);
+        Ok(())
+    }
+
+    /// Takes folders off this device, with no document moved: those of a
+    /// phone's Inbox that left it on another device, whose documents leave
+    /// with them. The Inbox stays.
+    pub fn let_go_folders(&self, ids: &[String]) -> Result<()> {
+        if ids.is_empty() {
+            return Ok(());
+        }
+        self.change_arrangement(|a| {
+            a.folders.retain(|f| f.id == INBOX || !ids.contains(&f.id));
+            for f in a.folders.iter_mut() {
+                if f.parent.as_ref().is_some_and(|p| ids.contains(p)) {
+                    f.parent = None;
+                }
+            }
+            Ok(())
+        })
+    }
+
     /// Removes a project in the trash for good.
     pub fn purge(&self, trashed: &str) -> Result<()> {
         if trashed.contains(['/', '\\']) || trashed.starts_with('.') || trashed.is_empty() {

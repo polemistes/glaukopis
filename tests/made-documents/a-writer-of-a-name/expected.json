@@ -1,0 +1,41 @@
+{
+  "name": "2026-12-11 12:00:00",
+  "made": "2026-12-11T12:00:00.000Z",
+  "library": [],
+  "document": {
+    "top": {
+      "sources": [],
+      "name": "2026-12-11 12:00:00",
+      "text": [
+        {
+          "block": "paragraph",
+          "attributes": {
+            "indent": 0,
+            "kind": "text"
+          },
+          "words": "Mine"
+        }
+      ],
+      "facts": {
+        "document": {
+          "language": "nb",
+          "contributors": [
+            {
+              "name": "Ada Lovelace",
+              "affiliation": "Analytical",
+              "role": "author"
+            }
+          ]
+        },
+        "about": {
+          "way": "shared",
+          "device": "The phone",
+          "writer": "Ada Lovelace"
+        },
+        "made": "2026-12-11T12:00:00.000Z"
+      },
+      "children": []
+    },
+    "files": {}
+  }
+}

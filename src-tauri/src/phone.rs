@@ -109,6 +109,11 @@ pub fn run() {
                     app.manage(commands::notewindow::NoteWindowState(Ok(writing)));
                     app.manage(*state);
                     app.manage(sync.clone());
+                    // What an earlier version sent from the inbox is taken out of it before the
+                    // page exists, which takes the rest in and makes documents of it.
+                    if let Err(error) = sync.clear_sent_before() {
+                        tracing::warn!(%error, "what was sent from the inbox before could not be taken out of it");
+                    }
                     if let Err(error) = make_window(app.handle()) {
                         starting::failed(app.handle(), &error, log.as_deref());
                         return Ok(());

@@ -18,6 +18,7 @@ pub mod engine;
 pub mod facts;
 pub mod files;
 pub mod home;
+pub mod inbox;
 pub mod kept;
 pub mod library;
 pub mod mirror;

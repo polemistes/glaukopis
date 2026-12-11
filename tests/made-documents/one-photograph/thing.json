@@ -1,0 +1,37 @@
+{
+  "id": "thing4",
+  "kind": "shared",
+  "title": "",
+  "when": "2026-12-11T12:00:00Z",
+  "text": "",
+  "files": [
+    {
+      "file": {
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "IMG_0001.jpg",
+        "alt": ""
+      },
+      "shown": {
+        "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "IMG_0001.jpg",
+        "alt": ""
+      },
+      "taken": "2026-12-11T08:59:00",
+      "place": {
+        "lat": 59.9,
+        "lon": 10.75
+      },
+      "camera": {
+        "make": "Owlcam",
+        "model": "One"
+      },
+      "pixels": {
+        "width": 4000,
+        "height": 3000
+      },
+      "turned": 6
+    }
+  ],
+  "device": "",
+  "app": "Gallery"
+}

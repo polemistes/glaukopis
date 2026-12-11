@@ -1,0 +1,42 @@
+{
+  "name": "Clip 2026-12-11 12:00:00",
+  "made": "2026-12-11T12:00:00.000Z",
+  "library": [],
+  "document": {
+    "top": {
+      "sources": [],
+      "name": "Clip 2026-12-11 12:00:00",
+      "text": [
+        {
+          "block": "paragraph",
+          "attributes": {
+            "indent": 0,
+            "kind": "text"
+          },
+          "words": "Owls hunt"
+        },
+        {
+          "block": "paragraph",
+          "attributes": {
+            "indent": 0,
+            "kind": "text"
+          },
+          "words": "by sound."
+        }
+      ],
+      "facts": {
+        "document": {
+          "language": "en-US"
+        },
+        "about": {
+          "way": "shared",
+          "device": "The phone",
+          "app": "Chrome"
+        },
+        "made": "2026-12-11T12:00:00.000Z"
+      },
+      "children": []
+    },
+    "files": {}
+  }
+}

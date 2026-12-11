@@ -143,7 +143,7 @@ impl Folder {
         match starting::opening(root.to_owned(), false, None, speak(language)) {
             Opening::Ready(state) => {
                 let windows: Windows = Arc::new(OnceLock::new());
-                let sync = engine_for(windows.clone(), &state, Takes::Nothing);
+                let sync = engine_for(windows.clone(), &state, Takes::Inbox);
                 tracing::info!("a round of the synchronization with no window");
                 *held = Held::Door { state, sync: sync.clone(), windows, rounds: 1 };
                 Begin::Round(Begun { sync, of_door: true })
@@ -214,7 +214,7 @@ impl Folder {
             Held::Nothing => match open() {
                 Opening::Ready(state) => {
                     let windows: Windows = Arc::new(OnceLock::new());
-                    let sync = engine_for(windows.clone(), &state, Takes::Nothing);
+                    let sync = engine_for(windows.clone(), &state, Takes::Inbox);
                     *held = Held::Role { sync: sync.clone() };
                     Given::Ready(state, sync, windows)
                 }
@@ -232,13 +232,47 @@ impl Folder {
 
 impl Folder {
     /// Keeps what another app handed over: put into the inbox, its files
-    /// moved there, from where the round sends it to the writer's computers
-    /// (stage 6 of `docs/plans/a-general-writing-program.md`: the app holds
-    /// no Snippets). The lock is held while it is put, so that a role that
-    /// starts meanwhile finds it there.
-    pub fn share(&self, root: &Path, _language: &str, shared: Shared, from: &Path) -> glaukopis_core::Result<Put> {
-        let _held = held(self);
-        shared::put(&Inbox::in_data_folder(root), shared, from)
+    /// moved there. Where the role runs, its page takes it in as it takes
+    /// what it collected itself, and makes a document of it. Where no page
+    /// runs, the core makes the same document of it at once
+    /// (`notebook::into_document`), which the next round sends to the
+    /// writer's computers: by the engine of a round under way in this
+    /// process, else in the folder opened for it, as a round opens it, and
+    /// let go after. Where the folder is another process's, or cannot be
+    /// opened, the thing waits in the inbox for the page. The lock is held
+    /// throughout, so that a role that starts meanwhile finds it there.
+    pub fn share(&self, root: &Path, language: &str, shared: Shared, from: &Path) -> glaukopis_core::Result<Put> {
+        let held = held(self);
+        let put = shared::put(&Inbox::in_data_folder(root), shared, from)?;
+        let make = |sync: &Sync| {
+            let made = sync.clear_sent_before().and_then(|()| sync.take_in_shared(&put.id));
+            if let Err(error) = made {
+                tracing::warn!(%error, "what another app handed over waits in the inbox to be made a document");
+            }
+        };
+        match &*held {
+            Held::Role { .. } => {}
+            Held::Door { sync, .. } => make(sync),
+            Held::Nothing => {
+                crate::log::start(root);
+                match starting::opening(root.to_owned(), false, None, speak(language)) {
+                    Opening::Ready(state) => {
+                        let sync = engine_for(Arc::new(OnceLock::new()), &state, Takes::Inbox);
+                        make(&sync);
+                        // The state, and the claim with it, is let go here, under the lock.
+                        drop((sync, state));
+                    }
+                    Opening::InUse(root) => {
+                        tracing::info!(data = %root.display(), "the folder is another's: what was shared waits in the inbox");
+                    }
+                    Opening::Failed(error) => {
+                        tracing::warn!(%error, "the folder could not be opened: what was shared waits in the inbox");
+                    }
+                }
+            }
+        }
+        drop(held);
+        Ok(put)
     }
 }
 
@@ -328,7 +362,7 @@ mod tests {
             home: "home".into(),
             device: "phone".into(),
             name: "A phone".into(),
-            takes: Takes::Nothing,
+            takes: Takes::Inbox,
         };
         Kept::new(&data).join(&joined, "token").unwrap();
     }
@@ -426,8 +460,20 @@ mod tests {
         assert!(!round.of_door);
     }
 
+    /// The documents of the Inbox of the folder at `root`, each with the words of its top.
+    fn documents_of_the_inbox(root: &Path) -> Vec<(String, String)> {
+        let projects = glaukopis_core::projects::Projects::new(&DataDir::at(root));
+        projects
+            .list()
+            .unwrap()
+            .into_iter()
+            .filter(|info| info.folder.as_deref() == Some(glaukopis_core::projects::INBOX))
+            .map(|info| (info.name.clone(), info.description))
+            .collect()
+    }
+
     #[test]
-    fn a_thing_shared_with_no_application_running_waits_in_the_inbox_to_be_sent() {
+    fn a_thing_shared_with_no_application_running_is_made_a_document_of_the_inbox_at_once() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("data");
         let from = tmp.path().join("sharing");
@@ -435,17 +481,18 @@ mod tests {
         let folder = Folder::new();
         let said = r#"{"text": "Words", "app": "Chrome"}"#;
         let put: serde_json::Value = serde_json::from_str(&shared_in(&folder, &root, "en", said, &from)).unwrap();
-        let id = put["id"].as_str().expect("an id");
-        let inbox = Inbox::in_data_folder(&root);
-        assert_eq!(inbox.ids(), [id]);
-        let (thing, _) = inbox.read(id).unwrap();
-        assert_eq!((thing.text.as_str(), thing.app.as_str()), ("Words", "Chrome"));
+        assert!(put["id"].as_str().is_some(), "{put}");
+        assert!(Inbox::in_data_folder(&root).ids().is_empty(), "nothing waits in the inbox");
+        let documents = documents_of_the_inbox(&root);
+        assert_eq!(documents.len(), 1, "{documents:?}");
+        assert_eq!(documents[0].1, "Words");
         assert!(!DataDir::at(&root).notebook().join("state.bin").exists(), "no Snippets is written on the device");
         assert!(!folder.role_runs());
+        assert!(let_go(&root), "the folder is let go after");
     }
 
     #[test]
-    fn a_thing_shared_while_the_role_runs_waits_in_the_inbox_as_well() {
+    fn a_thing_shared_while_the_role_runs_waits_in_the_inbox_for_its_page() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("data");
         let folder = Folder::new();
@@ -456,7 +503,8 @@ mod tests {
         let put: serde_json::Value =
             serde_json::from_str(&shared_in(&folder, &root, "en", r#"{"text": "Words"}"#, &from)).unwrap();
         let id = put["id"].as_str().expect("an id");
-        assert_eq!(Inbox::in_data_folder(&root).ids(), [id]);
+        assert_eq!(Inbox::in_data_folder(&root).ids(), [id], "the page takes it in");
+        assert!(documents_of_the_inbox(&root).is_empty());
         drop(state);
     }
 

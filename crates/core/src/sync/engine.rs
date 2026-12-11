@@ -18,8 +18,7 @@
 //!    of `docs/plans/a-general-writing-program.md`), a document of its own,
 //!    `snippets/the`; the notebook's document as it was, `notebook/the`,
 //!    only while this computer has no tree yet, so that what it is made from
-//!    is the latest. A phone exchanges the notebook alone, until the app
-//!    that collects takes its place (stage 6).
+//!    is the latest.
 //! 5. The library (`library`): its stores and the library's document, where
 //!    either changed; then the files of the store follow their records
 //!    (`files`), where they are due.
@@ -42,27 +41,29 @@
 //! (`exchange_maps`), and nothing of a later one is kept.
 //!
 //! That is the round of a device that takes everything of its home: a
-//! computer. A device that takes the notes, a phone (`Takes`; the plan
-//! `docs/plans/an-app-for-android.md`), holds the notebook, the files its
-//! notes hold, and the references without their files, and does less:
+//! computer. A device that takes the Inbox, the app that collects (`Takes`;
+//! the plan `docs/plans/the-inbox-on-the-phone.md`), makes a computer's
+//! round narrowed to the Inbox (`inbox_round`, and `sync::inbox`):
 //!
-//! - the home document is read, where the server's is not the one last
-//!   seen, and nothing is written into it (`home_read`): no folder,
-//!   favourite, setting, style or word of a phone is mirrored, and it is
-//!   never sent;
-//! - step 3 is not done: no project and no surface is listed, fetched, sent,
-//!   moved to the trash or said to be gone, and no document is taken off
-//!   the server;
-//! - the notebook and the library are exchanged as on a computer;
-//! - of the files, one is sent as on a computer, one is fetched only where
-//!   its record says that the notes hold it, and none is taken off the
-//!   server (`files`).
+//! - of the home document, its stores speak only of the folders of the
+//!   Inbox, of where each of its documents is and what the list shows of
+//!   it, and of the folder that receives;
+//! - step 3 is done for the documents of the Inbox alone: one that comes
+//!   into it elsewhere is fetched, one that leaves it, or is deleted
+//!   elsewhere, is taken off the device and not into a trash, and one
+//!   deleted here is said to be gone, and is in the trash on the computers;
+//!   no surface is exchanged;
+//! - step 4 is not done: the notebook and Snippets are not exchanged;
+//! - of the library, the records of the files the Inbox's documents show,
+//!   and of those the device added until the home holds them; the files
+//!   follow, none is taken off the server, and a file no document of the
+//!   Inbox shows is let go once the home holds it.
 //!
 //! The role that makes the engine says what it takes, and what the device
 //! joined its home as is kept (`kept`): a device does no more than both
 //! allow (`Takes::narrower`), so everything by which a round takes a
-//! document or a file off the server, or says that a project is gone, is
-//! done only where both say everything.
+//! document or a file off the server is done only where both say
+//! everything.
 //!
 //! What the notes hold is kept through all of it (stage 2 of that plan):
 //!
@@ -98,9 +99,10 @@ use crate::history::{Record, now_ms};
 use crate::library::{Library, now};
 use crate::net::Client;
 use crate::notebook::Notebook;
-use crate::notebook::inbox::{Inbox, Mark};
+use crate::notebook::inbox::Inbox;
+use crate::notebook::into_document::{self, Zone};
 use crate::paths::DataDir;
-use crate::projects::{Projects, keep_whole};
+use crate::projects::{ProjectInfo, Projects, keep_whole};
 use crate::surfaces::Surfaces;
 use crate::tr;
 
@@ -109,6 +111,7 @@ use super::collected;
 use super::facts::{Facts, SharedProjects};
 use super::files;
 use super::home::{HOME_FORM, HomeDoc};
+use super::inbox::{self as of_inbox, OfInbox, RECEIVES, Reach};
 use super::kept::{self, Apart, Cursor, Joined, Kept, Takes};
 use super::library::{
     Collections, FileFolders, LIBRARY_FORM, OF_COLLECTIONS, OF_RECORDS, OF_REFERENCES, Records, References, STORED,
@@ -241,6 +244,9 @@ impl Maps {
 
 /// The home document: the folders, the settings, what is said of each project.
 const HOME: Maps = Maps { kind: "home", form: |knows| knows.home };
+/// The note of the things an earlier version of the app that collects
+/// wrote into the inbox of the home and had not sent, to be taken out of it.
+const WITHDRAWN: &str = "inbox-withdrawn";
 
 /// The library's document: the references, the collections, the record of the files (`library`).
 const LIBRARY: Maps = Maps { kind: "library", form: |knows| knows.library };
@@ -269,7 +275,7 @@ impl Meeting for Plain {}
 /// on one computer while another changed it is kept (`library`).
 struct OfLibrary<'a> {
     kept: &'a Kept,
-    things: [(&'a dyn Store, Things); 3],
+    things: &'a [(&'a dyn Store, Things)],
 }
 
 impl Meeting for OfLibrary<'_> {
@@ -277,7 +283,7 @@ impl Meeting for OfLibrary<'_> {
         // Where nothing came, the maps say what the stores agreed on last.
         if news {
             for (store, things) in self.things {
-                take_back(doc, self.kept, store, things)?;
+                take_back(doc, self.kept, *store, *things)?;
             }
         }
         Ok(())
@@ -286,7 +292,7 @@ impl Meeting for OfLibrary<'_> {
     fn between(&self, doc: &HomeDoc) -> Result<bool> {
         let mut wrote = false;
         for (store, things) in self.things {
-            wrote |= put_back(doc, self.kept, store, things)?;
+            wrote |= put_back(doc, self.kept, *store, *things)?;
         }
         Ok(wrote)
     }
@@ -306,6 +312,14 @@ pub(super) const NOTEBOOK_REFUSED: &str = "notebook-refused";
 /// Under what name the round keeps how the library's files lay (`LibraryLies`).
 const LIBRARY_LIES: &str = "library-lies";
 
+/// Under what name a device that takes the Inbox keeps the files its
+/// records spoke of at its last round (`inbox_files`).
+const INBOX_FILES: &str = "inbox-files";
+/// The note of the pictures a device that takes the Inbox added, by their
+/// hashes, each with when it was first seen here before the home held it,
+/// in seconds since 1970.
+const ADDED_HERE: &str = "inbox-added";
+
 /// How the files of the library lay when it was last brought to be the
 /// same: how much each holds and when it was written. Where all three are
 /// as they were, nothing was written to the library since.
@@ -324,6 +338,22 @@ impl LibraryLies {
             files: whole::lying(&dir.join(crate::library::files::FILE)),
         }
     }
+}
+
+/// How long a picture added on a device that takes the Inbox is kept there
+/// though no document of the Inbox shows it yet: the page enters it in the
+/// library before the document that shows it is saved, and a round between
+/// the two is not to take it away.
+const PUTTING_IN: i64 = 10 * 60;
+
+/// The endings of the files that are taken for pictures (`PICTURE_ENDINGS` of
+/// `src/lib/figures/pictures.svelte.ts`).
+const PICTURE_ENDINGS: [&str; 9] = ["png", "jpg", "jpeg", "svg", "gif", "webp", "tif", "tiff", "bmp"];
+
+/// Whether a file is a picture, by the ending of its name: one a page may be putting into a
+/// document. Any other file added on a phone goes to Files, and is let go once the home holds it.
+fn is_picture(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, ending)| PICTURE_ENDINGS.contains(&ending.to_ascii_lowercase().as_str()))
 }
 
 /// Whether a library holds nothing at all: no reference, no collection, no
@@ -385,6 +415,10 @@ struct Shelf<'a> {
     names: &'static str,
     /// What is done with a change another computer wrote into one.
     hears: &'a HearsProject,
+    /// On a device that takes the Inbox, what lies in it: only those
+    /// documents are fetched and exchanged, one that leaves the Inbox is
+    /// let go, and nothing is taken off the server (`docs/plans/the-inbox-on-the-phone.md`).
+    inbox: Option<&'a Reach<'a>>,
 }
 
 /// What a round keeps in memory from one to the next.
@@ -464,6 +498,9 @@ pub struct Sync {
     /// inbox of the home holds is put, on a device that collects what it
     /// sends (`collected`).
     inbox: Inbox,
+    /// The data folder, of which a device that takes the Inbox reads what
+    /// a document made of what came into its inbox is made with.
+    data: DataDir,
     /// The library: held only while something is looked up or written, never while the network is waited for.
     library: Arc<Mutex<Library>>,
     settings: PathBuf,
@@ -625,6 +662,7 @@ impl Sync {
             notebook,
             snippets: Arc::new(Notebook::at(data.snippets())),
             inbox: Inbox::new(data),
+            data: data.clone(),
             library,
             settings: data.settings_file(),
             styles: data.styles(),
@@ -776,7 +814,6 @@ impl Sync {
     /// device is in a home, and sends the files of its library there. The
     /// store tells the writer of a file too large as it is put in it.
     fn files_go(&self, at_most: Option<u64>) {
-        let at_most = at_most.filter(|_| self.takes == Takes::Everything);
         crate::library::attachments::goes_elsewhere(held(&self.library).dir(), at_most);
     }
 
@@ -1130,9 +1167,32 @@ impl Sync {
     /// home: nothing there is for a server.
     ///
     /// The phone colours each document of its Inbox by it, so it is asked
-    /// of the projects on the device, every one of them.
+    /// of the projects on the device, every one of them. On a device that
+    /// takes the Inbox a document waits too where a picture it shows is
+    /// not yet held by the home, and where where it lies or its name is not
+    /// yet what the home document here says of it, as it was last sent.
     pub fn unsent(&self) -> Result<Vec<String>> {
         let Some((joined, _)) = self.kept.joined()? else { return Ok(Vec::new()) };
+        // What the home holds, as this device last exchanged it: read once.
+        let kept_home = |maps: Maps| -> Result<Option<HomeDoc>> {
+            if self.takes == Takes::Everything {
+                return Ok(None);
+            }
+            Ok(Some(HomeDoc::load(self.kept.doc(maps.kind)?.as_deref())?))
+        };
+        let (home, library) = (kept_home(HOME)?, kept_home(LIBRARY)?);
+        let stored = library.as_ref().map(|library| library.map(STORED));
+        let said = |info: &ProjectInfo| -> bool {
+            let Some(home) = &home else { return true };
+            let place = home.get("places", &info.id);
+            let name = home
+                .get("facts", &info.id)
+                .and_then(|facts| serde_json::from_str::<serde_json::Value>(&facts).ok())
+                .and_then(|facts| facts.get("name").and_then(serde_json::Value::as_str).map(str::to_owned));
+            place.as_deref() == Some(info.folder.as_deref().unwrap_or(""))
+                && name.as_deref().is_none_or(|name| name == info.name)
+        };
+        let held = |info: &ProjectInfo| stored.as_ref().is_none_or(|s| info.pictures.iter().all(|p| s.contains_key(p)));
         let mut unsent = Vec::new();
         for info in self.projects.list()? {
             let dir = self.projects.dir(&info.id)?;
@@ -1140,6 +1200,10 @@ impl Sync {
                 unsent.push(info.id);
                 continue;
             };
+            if !said(&info) || !held(&info) {
+                unsent.push(info.id);
+                continue;
+            }
             if whole::lies(&dir) == cursor.lies {
                 continue;
             }
@@ -1269,9 +1333,9 @@ impl Sync {
                 self.projects_round(&surfaces, &home, joined, doc, docs, &mut problems)?;
                 self.take_collected(&home, doc)?
             }
-            // The app that collects sends what it collected, and holds nothing of the home.
-            Takes::Nothing => {
-                self.collected_round(&home, joined, doc, docs, &mut problems)?;
+            // The app that collects holds the Inbox and the files its documents show, and nothing else of the home.
+            Takes::Inbox => {
+                self.inbox_round(&home, joined, doc, library, docs, told, files_settled, &mut problems)?;
                 return Ok(problems);
             }
         };
@@ -1304,7 +1368,7 @@ impl Sync {
         }
         *notebook_refused = Some(refused);
         // After the notebook, whose notes hold files of the store.
-        if let Err(error) = self.library_round(&home, joined, library, docs, told, files_settled, &mut problems) {
+        if let Err(error) = self.library_round(&home, joined, library, docs, told, files_settled, None, &mut problems) {
             if ends_the_round(&error) {
                 return Err(error);
             }
@@ -1332,6 +1396,7 @@ impl Sync {
             trash: "trash",
             names: "facts",
             hears: &self.hears.project,
+            inbox: None,
         }
     }
 
@@ -1344,6 +1409,7 @@ impl Sync {
             trash: "surfaces-trash",
             names: surfaces::SHOWN,
             hears: &self.hears_surface,
+            inbox: None,
         }
     }
 
@@ -1646,72 +1712,160 @@ impl Sync {
         Ok(taken)
     }
 
-    /// The round of the app that collects, in the place of everything a
-    /// computer does: the home document read where the server's is another
-    /// than last seen, what was collected here and not yet written into its
-    /// inbox written in (and what was withdrawn taken out), the document
-    /// sent, and then the files of each thing. Nothing else of the home is
-    /// read or written.
-    fn collected_round(
+    // ---- the round of a device that takes the Inbox ----
+
+    /// The round of the app that collects, *Glaukopis snippets*, which
+    /// holds the Inbox (`docs/plans/the-inbox-on-the-phone.md`): a
+    /// computer's round, narrowed to the Inbox. The home document is brought
+    /// to be the same through the stores of the folders, of where each
+    /// document is, of what the list shows of each and of the folder that
+    /// receives, each speaking only of the Inbox (`sync::inbox`); the
+    /// folders that left the Inbox elsewhere are let go here; the documents
+    /// of the Inbox are exchanged as a computer exchanges them, and those
+    /// that left it are let go; and the library's records of the files they
+    /// show follow, with the files. Nothing of the notebook, Snippets, the
+    /// surfaces, the favourites, the styles or the references is read or
+    /// written, and nothing is taken off the server.
+    #[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
+    fn inbox_round(
         &self,
         home: &Home,
         joined: &Joined,
         doc: &HomeDoc,
+        library: &HomeDoc,
         docs: &mut BTreeMap<String, String>,
+        told: &mut files::Told,
+        files_settled: &mut bool,
         problems: &mut Vec<String>,
     ) -> Result<()> {
-        self.home_read(home, joined, doc, docs)?;
-        let (written, withdrawn) = collected::enter(doc, &self.inbox, &joined.name)?;
-        if !written.is_empty() || !withdrawn.is_empty() {
-            self.raise(HOME, doc)?;
-            self.kept.keep_doc(HOME.kind, &doc.whole())?;
-            self.kept.mark_unsent(HOME.kind, true)?;
-            for id in &written {
-                self.inbox.mark(id, Mark::Entered)?;
+        // What an earlier version wrote into the inbox of the home and never sent is taken out of it.
+        self.withdraw_from_home(doc)?;
+        let reach = Reach::new(doc, &self.projects);
+        let shelf = Shelf { inbox: Some(&reach), ..self.of_projects() };
+        let met = self.met(&shelf, joined, docs)?;
+        let folders = Folders { projects: &self.projects };
+        let places = Places { projects: &self.projects, met: &met };
+        let facts = Facts { projects: &self.projects, met: &met };
+        let settings = Settings { path: self.settings.clone() };
+        let of_folders = |name: &str| reach.folder(of_inbox::folder_of(name));
+        let of_documents = |id: &str| reach.document(id);
+        let receives = |name: &str| name == RECEIVES;
+        let stores: [&dyn Store; 4] = [
+            &OfInbox { store: &folders, speaks: &of_folders },
+            &OfInbox { store: &places, speaks: &of_documents },
+            &OfInbox { store: &facts, speaks: &of_documents },
+            &OfInbox { store: &settings, speaks: &receives },
+        ];
+        self.maps_round(home, joined, HOME, doc, docs, &stores, &Plain)?;
+        // A folder moved out of the Inbox on another device leaves this one, with what is in it.
+        self.projects.let_go_folders(&reach.folders_gone()?)?;
+        self.projects_round(&shelf, home, joined, doc, docs, problems)?;
+        if let Err(error) = self.library_round(home, joined, library, docs, told, files_settled, Some(&reach), problems)
+        {
+            if ends_the_round(&error) {
+                return Err(error);
             }
+            tracing::warn!(%error, "the library could not be synchronized");
+            problems.push(tr!("core-sync-problem-library", why = error.to_string()));
         }
+        // That a document was deleted here, said in the home document by the round of the documents.
         if self.kept.unsent(HOME.kind) {
             self.exchange_maps(home, joined, HOME, doc, docs, true)?;
         }
-        problems.extend(collected::send(home, &self.inbox, self.keeps_collected(), &withdrawn)?);
         Ok(())
     }
 
-    /// Whether what was collected is kept on this device once it is sent:
-    /// the setting `collectorKeep`, on where it says nothing.
-    fn keeps_collected(&self) -> bool {
-        crate::settings::load(&self.settings)
-            .ok()
-            .and_then(|settings| settings.get("collectorKeep")?.as_bool())
-            .unwrap_or(true)
+    /// What the app that collects did with its inbox before it held the
+    /// Inbox, undone, on a device that takes the Inbox: there its inbox is
+    /// a queue of its own, which its page empties, making documents of
+    /// what it collected (`documentsOf`). What an earlier version sent
+    /// through the inbox of the home is taken away, for the computers have
+    /// it; what it wrote into the home and had not sent is left for the
+    /// page, and taken out of the inbox of the home at the next round, so
+    /// that no computer takes it in as well. To be done before the page
+    /// takes anything; nothing on a device that takes everything.
+    pub fn clear_sent_before(&self) -> Result<()> {
+        if self.takes == Takes::Everything {
+            return Ok(());
+        }
+        // No round touches the inbox: nothing waits for one under way.
+        let entered = into_document::clear_sent(&self.inbox);
+        if !entered.is_empty() {
+            let mut noted: BTreeSet<String> = self.kept.noted(WITHDRAWN).unwrap_or_default();
+            noted.extend(entered);
+            self.kept.note(WITHDRAWN, &noted)?;
+        }
+        Ok(())
     }
 
-    /// What a phone does with the home document, in the place of
-    /// `home_round`: where the server's is not the one last seen, it is
-    /// exchanged with nothing sent, and what came is taken in and kept, with
-    /// what was seen of it. The maps lie in `sync/home.bin` as they came,
-    /// for the list of projects later. Nothing is written into the
-    /// document: a phone does not begin its form, and gives it no store, so
-    /// nothing of the folders, the favourites, what the list shows, how a
-    /// project is shared, the settings, the styles, the
-    /// document types or the words is read from the phone's disk or written to
-    /// it, and nothing is kept of them as agreed. That a project is said to
-    /// be gone is not acted on. A home document in a later form stops the
-    /// synchronization on a phone, as it does on a computer (`outdate`).
-    fn home_read(
-        &self,
-        home: &Home,
-        joined: &Joined,
-        doc: &HomeDoc,
-        docs: &mut BTreeMap<String, String>,
-    ) -> Result<()> {
-        let name = HOME.name();
-        let cursor = kept::cursor(&self.kept.of_doc(HOME.kind)?, &joined.home, &name);
-        let theirs = docs.get(&name).cloned();
-        if theirs.is_some() && theirs != cursor.and_then(|c| c.seen) {
-            self.exchange_maps(home, joined, HOME, doc, docs, false)?;
+    /// Takes out of the inbox of the home what `clear_sent_before` noted.
+    fn withdraw_from_home(&self, doc: &HomeDoc) -> Result<()> {
+        let Some(noted) = self.kept.noted::<BTreeSet<String>>(WITHDRAWN) else { return Ok(()) };
+        for id in &noted {
+            self.note(HOME, doc, collected::INBOX, id, None)?;
         }
-        self.known(HOME, doc)
+        self.kept.forget_note(WITHDRAWN)
+    }
+
+    /// Makes a document of one thing of the inbox, on a device that takes
+    /// the Inbox, as its page would (`notebook::into_document::take_in`):
+    /// what another app shared while no page runs. The next round sends it.
+    pub fn take_in_shared(&self, id: &str) -> Result<into_document::Came> {
+        if self.takes == Takes::Everything {
+            return Ok(into_document::Came::Left);
+        }
+        // Not one at a time with a round under way, which the one who shared would wait for: a
+        // project is made whole before it is listed, and a round that does not see it yet sends it next.
+        let came = into_document::take_in(&self.data, &self.inbox, &self.projects, &self.library, id, Zone::Here)?;
+        if matches!(came, into_document::Came::Document(_)) {
+            self.touched();
+        }
+        Ok(came)
+    }
+
+    /// The files a device that takes the Inbox speaks of in the library's
+    /// records: those the documents of the Inbox here show, and those whose
+    /// file is here and the home does not hold, which this device added.
+    /// And the files it lets go: those no document of the Inbox shows,
+    /// whose file the home holds or that are not here at all; but a picture
+    /// this device added is kept for the while a page takes to put it into
+    /// a document (`PUTTING_IN`), from when it was first seen here before
+    /// the home held it (noted in `ADDED_HERE`).
+    fn inbox_files(&self, reach: &Reach, library: &HomeDoc) -> Result<(BTreeSet<String>, Vec<String>)> {
+        let shown: BTreeSet<String> = self
+            .projects
+            .list()?
+            .into_iter()
+            .filter(|info| reach.document(&info.id))
+            .flat_map(|info| info.pictures)
+            .collect();
+        let stored = library.map(STORED);
+        let library = held(&self.library);
+        let mut wanted = shown.clone();
+        let mut gone = Vec::new();
+        let now = time::OffsetDateTime::now_utc();
+        let had: BTreeMap<String, i64> = self.kept.noted(ADDED_HERE).unwrap_or_default();
+        let mut added = BTreeMap::new();
+        for record in library.files.files() {
+            if shown.contains(&record.hash) {
+                continue;
+            }
+            let here = library.stored_path(&record.hash).is_some();
+            let seen = had.get(&record.hash).copied();
+            if here && !stored.contains_key(&record.hash) {
+                wanted.insert(record.hash.clone());
+                added.insert(record.hash.clone(), seen.unwrap_or_else(|| now.unix_timestamp()));
+            } else if here && is_picture(&record.name) && seen.is_some_and(|at| now.unix_timestamp() - at < PUTTING_IN)
+            {
+                added.insert(record.hash.clone(), seen.unwrap_or_default());
+            } else {
+                gone.push(record.hash.clone());
+            }
+        }
+        if added != had {
+            self.kept.note(ADDED_HERE, &added)?;
+        }
+        Ok((wanted, gone))
     }
 
     // ---- the library ----
@@ -1731,6 +1885,7 @@ impl Sync {
         docs: &mut BTreeMap<String, String>,
         told: &mut files::Told,
         files_settled: &mut bool,
+        inbox: Option<&Reach>,
         problems: &mut Vec<String>,
     ) -> Result<()> {
         // Before anything is read from the document as it is kept: a round
@@ -1756,15 +1911,44 @@ impl Sync {
         if empty && cursor.is_none() && !docs.contains_key(&name) {
             return Ok(());
         }
+        // On a device that takes the Inbox, the files it speaks of, and
+        // those it lets go: another set than at the last round, as when a
+        // document came or left, is a change as much as the library's own.
+        let of_inbox = match inbox {
+            Some(reach) => Some(self.inbox_files(reach, doc)?),
+            None => None,
+        };
+        let wanted = of_inbox.as_ref().map(|(wanted, _)| wanted);
+        let wanted_changed =
+            wanted.is_some_and(|wanted| self.kept.noted::<BTreeSet<String>>(INBOX_FILES).as_ref() != Some(wanted));
         // How often the round wrote the library's files itself.
         let own = Cell::new(0);
         let quiet = !self.kept.unsent(LIBRARY.kind)
+            && !wanted_changed
             && cursor.is_some_and(|c| c.seen.as_ref() == docs.get(&name))
             && self.kept.noted::<LibraryLies>(LIBRARY_LIES).as_ref() == Some(&lies);
-        let mut changed = false;
+        let mut changed = wanted_changed;
         // Whether something stays here for the notes that is to be told again at the next round.
         let mut again = false;
-        if !quiet {
+        if !quiet && let Some(wanted) = wanted {
+            // Only the records of the files the Inbox shows, and of those added here, with nothing of the notes.
+            let none = BTreeSet::new();
+            let records = Records {
+                library: &self.library,
+                doc,
+                held: &none,
+                kept_for_notes: Default::default(),
+                marks_kept_for_notes: Default::default(),
+                written: Cell::new(0),
+            };
+            let speaks = |name: &str| wanted.contains(of_inbox::file_of(name));
+            let narrowed = OfInbox { store: &records, speaks: &speaks };
+            let stores: [&dyn Store; 1] = [&narrowed];
+            let things: [(&dyn Store, Things); 1] = [(&narrowed, OF_RECORDS)];
+            let meeting = OfLibrary { kept: &self.kept, things: &things };
+            changed |= self.maps_round(home, joined, LIBRARY, doc, docs, &stores, &meeting)?;
+            own.set(records.written.get());
+        } else if !quiet {
             let held_by_notes: BTreeSet<String> =
                 self.notebook.held().into_iter().chain(self.snippets.held()).collect();
             let folders = FileFolders { library: &self.library, written: Cell::new(0) };
@@ -1780,10 +1964,9 @@ impl Sync {
             let collections = Collections { library: &self.library, doc, written: Cell::new(0) };
             // A folder before what is put in it, a record before the reference that names its file, a reference before its collection.
             let stores: [&dyn Store; 4] = [&folders, &records, &references, &collections];
-            let meeting = OfLibrary {
-                kept: &self.kept,
-                things: [(&records, OF_RECORDS), (&references, OF_REFERENCES), (&collections, OF_COLLECTIONS)],
-            };
+            let things: [(&dyn Store, Things); 3] =
+                [(&records, OF_RECORDS), (&references, OF_REFERENCES), (&collections, OF_COLLECTIONS)];
+            let meeting = OfLibrary { kept: &self.kept, things: &things };
             changed = self.maps_round(home, joined, LIBRARY, doc, docs, &stores, &meeting)?;
             // What the library's rules made otherwise than the map said is told at the next round.
             let keys = keys_made_here(&self.library, doc);
@@ -1811,13 +1994,33 @@ impl Sync {
         }
         if changed || !*files_settled {
             let note = |hash: &str, size: Option<&str>| self.note(LIBRARY, doc, STORED, hash, size);
-            let done = files::bring(home, &self.library, doc, told, &note, &own)?;
+            let done = files::bring(home, &self.library, doc, told, &note, &own, wanted)?;
             problems.extend(done.problems);
             *files_settled = !done.again;
             // A file left to be tried again for its own sake is tried within
             // the half minute, in front or not (`Wake::at_most`); one that
             // failed as the network fails is not (`files::Done::left`).
             held(&self.wake).left = done.left;
+        }
+        // A device that takes the Inbox lets go of the files no document of
+        // it shows, once the home holds them: written as the round's own.
+        if let Some(reach) = inbox {
+            let (wanted, gone) = self.inbox_files(reach, doc)?;
+            if !gone.is_empty() {
+                let mut library = held(&self.library);
+                let before = library.writes();
+                // Nothing of Snippets is kept here: a file the inbox's thing
+                // held as it was taken in is let go as any other.
+                for hash in &gone {
+                    library.files.unheld(hash);
+                }
+                library.remove_files(&gone, false)?;
+                own.set(own.get() + library.writes().saturating_sub(before));
+                tracing::info!(count = gone.len(), "files no document of the Inbox shows are let go here");
+            }
+            if wanted_changed || !gone.is_empty() {
+                self.kept.note(INBOX_FILES, &wanted)?;
+            }
         }
         // That the home has not room for every file is one of the problems
         // of every round for as long as it is so, whether the files were
@@ -2036,8 +2239,24 @@ impl Sync {
     ) -> Result<()> {
         let id = project.id;
         let name = format!("{}/{id}", shelf.kind);
+        // On a device that takes the Inbox: whether the document lies in it.
+        let of_inbox = shelf.inbox.map(|reach| reach.document(id));
         if project.here.is_some() {
             let dir = shelf.kept.dir(id)?;
+            if of_inbox == Some(false) {
+                // Out of the Inbox, as the home says where it says where the
+                // document is: what was written in it here is sent, and it
+                // leaves this device. One the home says nothing of lies
+                // outside it as it was made here, and is left as it is.
+                if doc.get("places", id).is_none() {
+                    return Ok(());
+                }
+                if project.gone.is_none() {
+                    self.exchange_project(shelf, home, joined, doc, docs, id, agreed)?;
+                }
+                tracing::info!(id, "a document left the Inbox elsewhere, and leaves this device");
+                return shelf.kept.let_go(id);
+            }
             if let Some(gone) = project.gone {
                 let untouched = !known.contains_key(id)
                     && kept::cursor(&dir, &joined.home, &name).is_some_and(|cursor| {
@@ -2047,8 +2266,12 @@ impl Sync {
                     });
                 if untouched {
                     // Deleted elsewhere, and nothing was written in it that the deleter did not see.
-                    shelf.kept.delete(id)?;
                     known.insert(id.to_owned(), String::new());
+                    if shelf.inbox.is_some() {
+                        // A phone keeps no trash: it is in the trash on the computers.
+                        return shelf.kept.let_go(id);
+                    }
+                    shelf.kept.delete(id)?;
                     trashed.insert(id.to_owned(), String::new());
                     return Ok(());
                 }
@@ -2059,6 +2282,9 @@ impl Sync {
             return self.exchange_project(shelf, home, joined, doc, docs, id, agreed);
         }
         if let Some(entry) = project.trash {
+            if shelf.inbox.is_some() {
+                return self.trashed_on_a_phone(shelf, joined, doc, docs, project, entry, known, agreed, home);
+            }
             trashed.insert(id.to_owned(), String::new());
             match (project.gone, known.contains_key(id)) {
                 (Some(_), _) => {
@@ -2087,8 +2313,9 @@ impl Sync {
         }
         // Neither here nor in the trash.
         if trashed.remove(id).is_some() {
-            // Removed from the trash for good, here: the server's copy goes with it.
-            if project.gone.is_some() && docs.contains_key(&name) {
+            // Removed from the trash for good, here: the server's copy goes
+            // with it. Never by a phone, which keeps no trash of its own.
+            if shelf.inbox.is_none() && project.gone.is_some() && docs.contains_key(&name) {
                 home.delete(shelf.kind, id)?;
                 docs.remove(&name);
             }
@@ -2096,11 +2323,59 @@ impl Sync {
         }
         if project.gone.is_none() {
             known.remove(id);
-            if docs.contains_key(&name) {
+            if docs.contains_key(&name) && of_inbox != Some(false) {
                 return self.fetch_project(shelf, home, joined, doc, docs, id, agreed);
             }
         }
         Ok(())
+    }
+
+    /// A document in the trash of a device that takes the Inbox, which
+    /// keeps no trash: deleted here, it is said to be gone in the home, as
+    /// a computer says it, and is in the trash on the computers; then it is
+    /// taken off this device. One the home never had, or has outside the
+    /// Inbox, is told to no one. One known to be gone and gone no more,
+    /// kept elsewhere, comes back.
+    #[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
+    fn trashed_on_a_phone(
+        &self,
+        shelf: &Shelf,
+        joined: &Joined,
+        doc: &HomeDoc,
+        docs: &mut BTreeMap<String, String>,
+        project: &Project,
+        entry: &str,
+        known: &mut BTreeMap<String, String>,
+        agreed: &mut Agreed,
+        home: &Home,
+    ) -> Result<()> {
+        let id = project.id;
+        let name = format!("{}/{id}", shelf.kind);
+        match (project.gone, known.contains_key(id)) {
+            (Some(_), _) => {
+                known.insert(id.to_owned(), String::new());
+            }
+            (None, true) => {
+                let back = shelf.kept.restore(entry)?;
+                known.remove(id);
+                if back.id == id {
+                    return self.exchange_project(shelf, home, joined, doc, docs, id, agreed);
+                }
+                return Ok(());
+            }
+            // Deleted here: told where the home has it in the Inbox. One the
+            // home never had, or has outside the Inbox, is told to no one.
+            (None, false) => {
+                let dir = shelf.kept.trashed_dir(entry)?;
+                let of_inbox = shelf.inbox.is_some_and(|reach| reach.document(id));
+                if let Some(cursor) = kept::cursor(&dir, &joined.home, &name).filter(|_| of_inbox) {
+                    let gone = Gone { time: now_ms(), digest: cursor.seen };
+                    self.note(HOME, doc, shelf.gone, id, Some(&serde_json::to_string(&gone)?))?;
+                    known.insert(id.to_owned(), String::new());
+                }
+            }
+        }
+        shelf.kept.purge(entry)
     }
 
     /// What the home says of one project, or of one surface, is taken as
@@ -2117,9 +2392,11 @@ impl Sync {
         let favourites = Favourites { projects: &self.projects, met: &met };
         let facts = Facts { projects: &self.projects, met: &met };
         let shared = SharedProjects { projects: &self.projects, met: &met };
-        let stores: [&dyn Store; 4] = [&places, &favourites, &facts, &shared];
+        // A device that takes the Inbox holds of a document where it is and what the list shows of it.
+        let stores: &[&dyn Store] =
+            if shelf.inbox.is_some() { &[&places, &facts] } else { &[&places, &favourites, &facts, &shared] };
         for store in stores {
-            mirror::adopt(doc, agreed, store, &names)?;
+            mirror::adopt(doc, agreed, *store, &names)?;
         }
         Ok(())
     }
@@ -2316,7 +2593,7 @@ mod tests {
             Projects::new(&data),
             Arc::new(Notebook::new(&data)),
             Arc::new(Mutex::new(Library::open(&data).unwrap())),
-            Takes::Nothing,
+            Takes::Inbox,
             Hears::default(),
         );
         (tmp, sync)
@@ -2346,7 +2623,7 @@ mod tests {
                 Projects::new(&data),
                 Arc::new(Notebook::new(&data)),
                 library.clone(),
-                Takes::Nothing,
+                Takes::Inbox,
                 Hears::default(),
             )
         };
@@ -2425,6 +2702,24 @@ mod tests {
             ..Cursor::default()
         };
         kept::keep_cursor(&dir, &cursor, &had).unwrap();
+        assert_eq!(sync.unsent().unwrap(), vec![project.id.clone()], "where it lies is not yet said in the home");
+        let home = HomeDoc::new();
+        home.put("places", &project.id, Some(""));
+        sync.kept.keep_doc(HOME.kind, &home.whole()).unwrap();
+        assert!(sync.unsent().unwrap().is_empty());
+        // A picture it shows that the home does not hold yet.
+        sync.projects.update_info(&project.id, |info| info.pictures = vec!["a".repeat(64)]).unwrap();
+        assert_eq!(sync.unsent().unwrap(), vec![project.id.clone()], "its picture is not on the server");
+        let library = HomeDoc::new();
+        library.put(STORED, &"a".repeat(64), Some("10"));
+        sync.kept.keep_doc(LIBRARY.kind, &library.whole()).unwrap();
+        assert!(sync.unsent().unwrap().is_empty());
+        // Renamed here, and not yet said.
+        home.put("facts", &project.id, Some(r#"{"name": "Letters"}"#));
+        sync.kept.keep_doc(HOME.kind, &home.whole()).unwrap();
+        sync.projects.rename(&project.id, "Letters home").unwrap();
+        assert_eq!(sync.unsent().unwrap(), vec![project.id.clone()], "its new name is not yet sent");
+        sync.projects.rename(&project.id, "Letters").unwrap();
         assert!(sync.unsent().unwrap().is_empty());
         // Written in since.
         let doc = Doc::new();
@@ -2464,7 +2759,7 @@ mod tests {
                 Projects::new(&data),
                 Arc::new(Notebook::new(&data)),
                 Arc::new(Mutex::new(Library::open(&data).unwrap())),
-                Takes::Nothing,
+                Takes::Inbox,
                 Hears::default(),
                 knows,
             )

@@ -10,10 +10,12 @@
 //!   sent;
 //! - one a record names that the home holds and that is not here is fetched.
 //!
-//! Only a device that takes everything of its home, a computer, has the
-//! files: the app that collects (`Takes::Nothing`) sends the files of what
-//! it collected through the inbox of the home (`collected`), which no record
-//! names and this never takes off the server.
+//! A device that takes everything of its home, a computer, has every file.
+//! The app that collects (`Takes::Inbox`) has those the documents of its
+//! Inbox show and those it added until the home holds them, and takes none
+//! off the server; what a phone of an earlier version sent through the
+//! inbox of the home (`collected`) no record names, and this never takes it
+//! off the server.
 //!
 //! What the home holds is said in the map `stored` of the library's
 //! document, by the computer that sent a file or found it there, so that a
@@ -315,9 +317,11 @@ fn clear(arrived: &Path) {
 /// size where the home holds the file, nothing where it does not.
 /// `written` counts how often the library's files were written by keeping
 /// what came (`Library::writes`). `takes` is what this device takes of its
-/// home: one that takes the notes fetches the files the notes hold and no
-/// others, and takes none off the server. What fails for one file is said
-/// and the rest go on; what fails for the server as a whole ends it.
+/// home. `only`, on a device that takes the Inbox, the files it holds: it
+/// sends and fetches those alone, and takes none off the server. What fails
+/// for one file is said and the rest go on; what fails for the server as a
+/// whole ends it.
+#[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
 pub fn bring(
     home: &Home,
     library: &Mutex<Library>,
@@ -325,12 +329,14 @@ pub fn bring(
     told: &mut Told,
     note: &dyn Fn(&str, Option<&str>) -> Result<()>,
     written: &Cell<u64>,
+    only: Option<&BTreeSet<String>>,
 ) -> Result<Done> {
     let records = doc.map("files");
     let named: BTreeMap<&str, Named> = records
         .keys()
         .filter_map(|name| name.strip_suffix(&format!("/{RECORD}")))
         .filter(|hash| attachments::is_hash(hash))
+        .filter(|hash| only.is_none_or(|only| only.contains(*hash)))
         .map(|hash| {
             let name = records.get(&format!("{hash}/name")).cloned().unwrap_or_default();
             let notes = matches!(records.get(&format!("{hash}/notebook")).map(String::as_str), Some("also" | "only"));
@@ -358,8 +364,10 @@ pub fn bring(
         }
     };
 
-    // First, since it makes room in the home for what is to be sent.
-    for hash in stored.keys().filter(|hash| !named.contains_key(hash.as_str())) {
+    // First, since it makes room in the home for what is to be sent. Not by
+    // a device that holds only some of the files, which knows of the others
+    // only that it does not hold them.
+    for hash in stored.keys().filter(|hash| only.is_none() && !named.contains_key(hash.as_str())) {
         match home.delete_file(hash) {
             Ok(()) => note(hash, None)?,
             Err(error) if of_the_server(&error) => return Err(error),

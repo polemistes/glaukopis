@@ -1,0 +1,117 @@
+{
+  "name": "2026-12-11 12:00:00",
+  "made": "2026-12-11T12:00:00.000Z",
+  "library": [
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      null
+    ],
+    [
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      null
+    ]
+  ],
+  "document": {
+    "top": {
+      "sources": [],
+      "name": "2026-12-11 12:00:00",
+      "text": [],
+      "facts": {
+        "document": {
+          "language": "en-US"
+        },
+        "made": "2026-12-11T12:00:00.000Z"
+      },
+      "children": [
+        {
+          "sources": [
+            {
+              "sort": "file",
+              "name": "photo.jpg",
+              "taken": "2026-12-11T11:58:30"
+            }
+          ],
+          "name": "2026-12-11 11:58:30",
+          "text": [
+            {
+              "block": "figure",
+              "attributes": {
+                "align": "",
+                "alt": "",
+                "extension": "jpg",
+                "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "flow": "",
+                "id": "thing8-1",
+                "name": "photo.jpg",
+                "width": 100
+              }
+            }
+          ],
+          "facts": {
+            "made": "2026-12-11T11:58:30.000Z",
+            "seen": false,
+            "about": {
+              "way": "camera",
+              "device": "The phone"
+            }
+          },
+          "children": []
+        },
+        {
+          "sources": [
+            {
+              "sort": "file",
+              "name": "photo2.jpg",
+              "taken": "2026-12-11T11:58:30"
+            }
+          ],
+          "name": "2026-12-11 11:58:30 2",
+          "text": [
+            {
+              "block": "figure",
+              "attributes": {
+                "align": "",
+                "alt": "",
+                "extension": "jpg",
+                "file": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "flow": "",
+                "id": "thing8-2",
+                "name": "photo2.jpg",
+                "width": 100
+              }
+            }
+          ],
+          "facts": {
+            "made": "2026-12-11T11:58:30.000Z",
+            "seen": false,
+            "about": {
+              "way": "camera",
+              "device": "The phone"
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    "files": {
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "name": "photo.jpg",
+        "extension": "jpg",
+        "source": {
+          "sort": "file",
+          "name": "photo.jpg",
+          "taken": "2026-12-11T11:58:30"
+        }
+      },
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+        "name": "photo2.jpg",
+        "extension": "jpg",
+        "source": {
+          "sort": "file",
+          "name": "photo2.jpg",
+          "taken": "2026-12-11T11:58:30"
+        }
+      }
+    }
+  }
+}
