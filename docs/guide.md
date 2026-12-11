@@ -4884,9 +4884,9 @@ computer keeps of its own.
 
 *Glaukopis snippets* is an app for Android phones, Android 8.0 or newer,
 that collects what turns up away from your desk, words, pages, photographs
-and files, and sends it to the Inbox on your computers. It holds no
-documents and no library: what you collect arrives on your computers as
-documents in the folder that receives, and is ordered there.
+and files, and holds the Inbox of your computers. What you collect is made a
+document in the folder of the Inbox that receives, on the phone at once, and
+is there on your computers too.
 
 The app is a file, `glaukopis-snippets-<version>.apk`, given out beside the
 other packages, and not through Google Play. Open it on the phone, and allow
@@ -4894,24 +4894,37 @@ the browser or the app of files to install apps where Android asks. A newer
 file is installed the same way, over the older. The app called *Glaukopis*
 that came before it collected in an older way and no longer
 synchronizes; once *Glaukopis snippets* has sent what you collect, remove
-the older app.
+the older app. What an earlier version of *Glaukopis snippets* had collected
+and not sent is made documents in the Inbox the first time the new one
+starts.
 
 Glaukopis is shown by Android System WebView, a part of Android that is
 updated as an app is. Where a phone has none, or one too old, the app says so
 when it starts, and how to bring it up to date.
 
-### Collected
+### The Inbox on the phone
 
-The app opens at what you collected, the newest on top: each thing by when it
-was collected, its words, its pictures small and the names of its other
-files. **Not sent** stands beside what has not yet gone to your computers. The
-line under the buttons says where what you collect goes, or that nothing is
-sent until the phone joins your computers. **Delete** takes a thing off the
-phone after it has asked: one that was sent stays in the Inbox on your
-computers, one that was not never reaches them. **Settings** is at the right
-end of the row at the top.
+The app opens at the Inbox, which is the same as on your computers: its
+folders first, by name, then its documents, the newest on top. A document of
+pictures shows its first picture small, and how many pictures it has; a
+document of text shows the sign of a text. The folder that receives is marked
+at the right of its row. A press on a folder opens it, and the path under the
+row at the top goes back to any folder above, as **Back** goes up one. The
+menu at the right end of the row at the top has **New folder**, which asks for
+the name; **Settings** is beside it.
 
-Three buttons collect:
+The Inbox takes room on the phone: every document in it is there, with its
+pictures. What is deleted from it, on the phone or on a computer, is gone
+from both.
+
+**A name in colour** is a document that holds something the server has not
+yet been sent. The colour goes once it has been sent.
+
+### Collecting
+
+Three buttons at the foot of the Inbox collect. What they collect is made a
+document in the folder that receives, wherever in the Inbox you are, as what
+the other ways in bring is on a computer.
 
 - **New snippet** opens a text to write in, with the keyboard up and over it
   the row of tools every text has (see *The text*), made for a finger, in
@@ -4922,56 +4935,95 @@ Three buttons collect:
   a picture from the phone or a photograph put where the cursor is. The
   keyboard stays up while a menu of the row is open. What you
   write is kept as you write it, and is there when you come back to it.
-  **Done** sends it; where nothing is written it closes. On a computer it is a
-  document of the text, or, with pictures in it, a document with an element
-  for each of its texts and pictures.
+  **Done** makes it a document; where nothing is written it closes. With
+  pictures in it, the document has an element for each of its texts and
+  pictures.
 - **Photograph** opens the camera. Each press of the shutter takes a
   photograph, and the count says how many; the last is shown small, and a
   press on it shows it whole, with **Delete**. **Done** or **Back** keeps what
-  was taken: the photographs are one thing collected, which is one document
-  on a computer, with an element for each where there are several.
-- **Picture or file** opens the phone's picker. What you choose is one thing
-  collected: pictures are a document on a computer, and a file that is
-  neither text nor picture goes to Files there.
+  was taken: the photographs are one document, with an element for each
+  where there are several.
+- **Picture or file** opens the phone's picker. Pictures chosen are a
+  document; a file that is neither text nor picture goes to Files.
+
+Turned on its side, the camera keeps the screen for the picture: the
+shutter, the last photograph and the count stand in a column along the edge
+that is the phone's bottom when it is held upright, with the arrow and
+**Done** at its ends. A photograph looked at has **Close** and **Delete** in
+the same column. Turning the phone loses nothing that was taken. When the
+phone is locked on the camera and opened again, the camera opens again, and
+what was taken is still there.
 
 **Share** in another app, and **Glaukopis snippets** in the menu over words
-selected in another app, collect what is shared without opening the app: words,
-an address, pictures, files. Holding the app's icon gives **New snippet**,
-which opens a text to write in at once; **Back** from it goes back to where
-you were.
+selected in another app, collect what is shared without opening the app:
+words, an address, pictures, files, made a document in the folder that
+receives. Holding the app's icon gives **New snippet**, which opens a text to
+write in at once; **Back** from it goes back to where you were.
 
-What is collected says, on your computers, which phone it was collected on,
-and of what is shared, the app it came from (**Where it came from…** in its menu).
+What is collected says which phone it was collected on, and of what is
+shared, the app it came from (**Where it came from…** in its menu on a
+computer).
+
+### Choosing, moving and folders
+
+A long press on a row chooses it, and the row at the top says how many are
+chosen; then a press chooses another or lets one go. **Back** or the cross
+ends the choosing. What can be done with what is chosen stands in the row:
+
+- **Move to…** shows the folders of the Inbox, the one you are in marked, and
+  moves the documents chosen to the one you press. On the phone documents
+  are moved only within the Inbox.
+- **Delete** asks first. A document goes to the trash, as on a computer; a
+  folder is deleted and what was in it is moved up to where it was.
+- **Rename**, in the menu, where one thing is chosen.
+- **Receive here**, in the menu, where one folder is chosen: it becomes the
+  folder that receives. It is one choice, the same on your computers: what
+  the phone collects, what Firefox sends and *Quick document* all go there.
+
+### A document on the phone
+
+A press on a document opens it. Its name is at the top: a press on it
+renames it.
+
+A document of pictures shows its pictures side by side. A press on one shows
+it whole, with **Delete**; deleting the last picture deletes the document,
+after it has asked. **Photograph** and **Picture from the phone** add
+pictures at its end, each an element of its own.
+
+Any other document shows its texts, the text at its top first and then the
+text of each element under it, under the element's name, and they are
+written in as a new snippet is, with the same row of tools. What you write
+is kept as you write it, and goes to your computers.
 
 ### The settings on the phone
 
 **Synchronization** is where the phone joins your computers, below.
-**Collected** says whether what you collected stays on the phone once it is
-sent: **Keep on the phone**, as it is at first, or **Remove once sent**.
-**Photographs** says whether a photograph is sent as it is, or made smaller
+**Photographs** says whether a photograph is kept as it is, or made smaller
 first, to the longest side and the quality you give; what the photograph says
-of itself, when and where it was taken, is sent with the smaller one. Then
+of itself, when and where it was taken, is kept with the smaller one. Then
 the language and the colours.
 
 ### Synchronization on the phone
 
-The phone is one of your devices, as a computer is, and sends what it
-collects to them through the server; nothing of your computers comes to it.
-To join, make a code on a computer that is synchronized already, with **Add
-a device…** under **Synchronization** in its settings. On the phone, enter the
-address of the server and a name for the phone (its model is offered), choose
-**Join with a code**, enter the code, and press **Join**.
+The phone is one of your devices, as a computer is. It holds the Inbox and
+the files and pictures of what is in it, and keeps them the same as your
+computers do through the server; the rest of your projects and your library
+stay on the computers. To join, make a code on a computer that is
+synchronized already, with **Add a device…** under **Synchronization** in its
+settings. On the phone, enter the address of the server and a name for the
+phone (its model is offered), choose **Join with a code**, enter the code,
+and press **Join**.
 
-From then on, what you collect is sent within a moment, and with the app
-closed as soon as the phone has a network: Android sends it. Without the
-network it waits, **Not sent**, and goes when it can. On a computer it arrives
-at the computer's next round. Where two computers are open, one of them takes
-it in, and it is in the Inbox on both.
+From then on, what you collect and change is sent within a moment, and what
+is shared is sent with the app closed as soon as the phone has a network:
+Android sends it. Without the network it waits, its name in colour, and goes
+when it can. On a computer it arrives at the computer's next round, and what
+is changed on a computer comes to the phone the same way.
 
 **The devices** are listed under **Synchronization**, the phone among them as
 the one you hold, and can be renamed or removed as on a computer. **Stop
 synchronizing on this device** takes the phone out, after it has asked; what
-was collected stays on the phone.
+is in the Inbox on the phone stays there.
 
 Every computer of your home is to be updated together with the phone: one
 with an earlier version says that an update is needed and stops
