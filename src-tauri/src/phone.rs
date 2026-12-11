@@ -49,6 +49,25 @@ fn round_asked(args: &[OsString]) -> bool {
     args.iter().skip(1).any(|a| a == ROUND)
 }
 
+/// The argument, after `--phone`, by which the application keeps what
+/// another app handed over and ends, as the part of the app in Kotlin does
+/// through the door (`door::shared`), for trying with no Android: `--share
+/// <said> <from>`, `said` the JSON of what was handed over and `from` the
+/// folder its files lie in. What came of it is written out as the door
+/// gives it, as JSON.
+#[cfg(desktop)]
+pub const SHARE: &str = "--share";
+
+/// What `--share` was given, the two arguments after it, where it is among
+/// the arguments.
+#[cfg(desktop)]
+fn share_asked(args: &[OsString]) -> Option<(String, PathBuf)> {
+    let at = args.iter().skip(1).position(|a| a == SHARE)? + 1;
+    let said = args.get(at + 1)?.to_str()?.to_owned();
+    let from = PathBuf::from(args.get(at + 2)?);
+    Some((said, from))
+}
+
 /// Whether the application is asked to be the phone: `--phone` among its
 /// arguments, wherever it stands.
 #[cfg(desktop)]
@@ -78,6 +97,15 @@ pub fn run() {
         && round_asked(&std::env::args_os().collect::<Vec<_>>())
     {
         std::process::exit(door::FOLDER.round(root, "").code());
+    }
+    // `--share`: what another app handed over, kept as the door keeps it
+    // with no window, for trying; the program ends once it is kept.
+    #[cfg(desktop)]
+    if let Some(root) = &root
+        && let Some((said, from)) = share_asked(&std::env::args_os().collect::<Vec<_>>())
+    {
+        println!("{}", door::shared(root, "", &said, &from));
+        std::process::exit(0);
     }
     #[cfg(mobile)]
     let root: Option<PathBuf> = None;
@@ -374,5 +402,17 @@ mod tests {
         assert!(round_asked(&args(&["glaukopis", "--round", "--phone"])));
         assert!(!round_asked(&args(&["glaukopis", "--phone"])));
         assert!(!round_asked(&args(&["--round"])), "the program's own name is not an argument");
+    }
+
+    #[test]
+    fn a_thing_shared_is_given_by_the_two_arguments_after_its_own() {
+        let args = |list: &[&str]| list.iter().map(OsString::from).collect::<Vec<_>>();
+        assert_eq!(
+            share_asked(&args(&["glaukopis", "--phone", "--share", "{}", "/tmp/from"])),
+            Some(("{}".to_owned(), PathBuf::from("/tmp/from")))
+        );
+        assert_eq!(share_asked(&args(&["glaukopis", "--phone", "--share", "{}"])), None, "the folder is wanted");
+        assert_eq!(share_asked(&args(&["glaukopis", "--phone"])), None);
+        assert_eq!(share_asked(&args(&["--share", "{}", "/tmp"])), None, "the program's own name is not an argument");
     }
 }

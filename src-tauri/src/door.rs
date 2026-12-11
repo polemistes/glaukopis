@@ -4,7 +4,8 @@
 //! one makes a round of the synchronization, which Android runs when the
 //! phone has a network and the app may be closed (WorkManager, `Round.kt`).
 //! Each is reached from Java by its name (JNI), below; on a computer the
-//! round is `glaukopis --phone --round`, for trying.
+//! round is `glaukopis --phone --round`, and what is shared `glaukopis
+//! --phone --share <said> <from>`, for trying.
 //!
 //! **One opening of the data folder in a process.** The round must open the
 //! folder as the role opens it (the library read, the stores, the claim),
@@ -279,7 +280,6 @@ impl Folder {
 /// Keeps what another app handed over in the folder at `root` (`Folder::share`):
 /// `said` is the JSON of `Shared`, and its files lie in `from`. Gives `Put`
 /// as JSON, or `{"problem": "<the error's words>"}`.
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub fn shared(root: &Path, language: &str, said: &str, from: &Path) -> String {
     shared_in(&FOLDER, root, language, said, from)
 }
