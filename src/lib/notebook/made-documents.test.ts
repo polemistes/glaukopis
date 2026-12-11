@@ -8,11 +8,6 @@
  * to write what the page makes as what is expected, and look at it.
  */
 
-// The names of a device are in its own time: these cases are of a device in UTC.
-process.env.TZ = 'UTC';
-
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { InboxItem } from '$lib/api/notebook';
@@ -79,8 +74,15 @@ const { documentsOf } = await import('./into-documents');
 const { snippetsOfInbox } = await import('./inbox');
 const { loadWhence, forgetWhence } = await import('./whence.svelte');
 
-/** The cases, at the root of the sources, where the tests are run from. */
-const CASES = join(process.cwd(), 'tests', 'made-documents');
+// The names of a device are in its own time: these cases are of a device in UTC.
+vi.stubEnv('TZ', 'UTC');
+
+/** The files of the cases, at the root of the sources, by their paths. */
+const files = import.meta.glob('/tests/made-documents/*/*.json', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
 
 /** The words of what Yjs writes as XML, without its elements. */
 const words = (xml: string) => xml.replace(/<[^>]*>/g, '');
@@ -150,10 +152,7 @@ function normalForm(doc: Y.Doc): unknown {
 }
 
 /** The case's names, each a folder. */
-const cases = readdirSync(CASES, { withFileTypes: true })
-  .filter((e) => e.isDirectory())
-  .map((e) => e.name)
-  .sort();
+const cases = [...new Set(Object.keys(files).map((path) => path.split('/').at(-2)!))].sort();
 
 let made: Map<string, Project>;
 
@@ -179,8 +178,8 @@ describe('a thing of the inbox made a document', () => {
 
   for (const name of cases)
     it(`is made as the core makes it: ${name}`, async () => {
-      const folder = join(CASES, name);
-      const read = (file: string) => JSON.parse(readFileSync(join(folder, file), 'utf8'));
+      const folder = `/tests/made-documents/${name}`;
+      const read = (file: string) => JSON.parse(files[`${folder}/${file}`]);
       const thing = read('thing.json');
       const making: Making = read('making.json');
       api.making = making;
@@ -218,9 +217,12 @@ describe('a thing of the inbox made a document', () => {
         library,
         document: p ? normalForm(p.doc) : null,
       };
-      const expectedFile = join(folder, 'expected.json');
-      if (process.env.MADE_DOCUMENTS_WRITE)
-        writeFileSync(expectedFile, `${JSON.stringify(got, null, 2)}\n`);
-      expect(got).toEqual(JSON.parse(readFileSync(expectedFile, 'utf8')));
+      if (import.meta.env.MADE_DOCUMENTS_WRITE) {
+        // Node's own module, by a name the type check does not follow: the page's sources know no Node.
+        const fs = await import(/* @vite-ignore */ `node:${'fs'}`);
+        fs.writeFileSync(`.${folder}/expected.json`, `${JSON.stringify(got, null, 2)}\n`);
+        return;
+      }
+      expect(got).toEqual(read('expected.json'));
     });
 });

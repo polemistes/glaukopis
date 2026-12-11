@@ -126,6 +126,8 @@ home-failed = That did not work.
 
 home-delete-title = Delete “{ $name }”?
 home-delete-message = The document is moved to the trash of Glaukopis, from which it can be brought back. Your references are not touched.
+# On the phone, which keeps no trash of its own: the trash is on the computers.
+home-delete-message-phone = The document is moved to the trash of Glaukopis on your computers, from which it can be brought back.
 home-delete-owner = The document is moved to the trash of Glaukopis, from which it can be brought back. It stays on the server and with those you share it with; to take it off the server, open it and stop sharing it first.
 home-delete-member = The document is moved to the trash of Glaukopis, from which it can be brought back. The others keep theirs.
 home-delete-confirm = Delete document
@@ -247,6 +249,7 @@ home-delete-many-title = { $count ->
    *[other] Delete { $count } documents?
 }
 home-delete-many-message = The documents are moved to the trash of Glaukopis, from which they can be brought back. Your references are not touched.
+home-delete-many-message-phone = The documents are moved to the trash of Glaukopis on your computers, from which they can be brought back.
 home-delete-many-shared = The documents are moved to the trash of Glaukopis, from which they can be brought back. Those you share stay on the server and with the others.
 home-delete-many-confirm = Delete documents
 

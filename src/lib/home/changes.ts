@@ -7,6 +7,7 @@
  * the field can say why; the others say it themselves.
  */
 
+import { isPhone } from '$lib/phone/label';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import { INBOX, projectTrash } from '$lib/api/projects';
 import { sharingRename } from '$lib/api/sharing';
@@ -350,7 +351,9 @@ function askProjects(list: ProjectInfo[]): Promise<boolean> {
         ? p.sharing.owner
           ? t('home-delete-owner')
           : t('home-delete-member')
-        : t('home-delete-message'),
+        : isPhone()
+          ? t('home-delete-message-phone')
+          : t('home-delete-message'),
       confirm: t('home-delete-confirm'),
       danger: true,
     });
@@ -359,7 +362,9 @@ function askProjects(list: ProjectInfo[]): Promise<boolean> {
     title: t('home-delete-many-title', { count: list.length }),
     message: list.some((p) => p.sharing)
       ? t('home-delete-many-shared')
-      : t('home-delete-many-message'),
+      : isPhone()
+        ? t('home-delete-many-message-phone')
+        : t('home-delete-many-message'),
     confirm: t('home-delete-many-confirm'),
     danger: true,
   });

@@ -113,6 +113,8 @@ home-failed = Det gikk ikke.
 
 home-delete-title = Slette «{ $name }»?
 home-delete-message = Dokumentet flyttes til papirkurven i Glaukopis, og kan hentes tilbake derfra. Referansene dine blir ikke rørt.
+# On the phone, which keeps no trash of its own: the trash is on the computers.
+home-delete-message-phone = Dokumentet flyttes til papirkurven i Glaukopis på datamaskinene dine, og kan hentes tilbake derfra.
 home-delete-owner = Dokumentet flyttes til papirkurven i Glaukopis, og kan hentes tilbake derfra. Det blir liggende på serveren og hos dem du deler det med; vil du ta det av serveren, åpner du det og slutter å dele det først.
 home-delete-member = Dokumentet flyttes til papirkurven i Glaukopis, og kan hentes tilbake derfra. De andre beholder sitt.
 home-delete-confirm = Slett dokumentet
@@ -230,6 +232,7 @@ home-delete-many-title = { $count ->
    *[other] Slette { $count } dokumenter?
 }
 home-delete-many-message = Dokumentene flyttes til papirkurven i Glaukopis, og kan hentes tilbake derfra. Referansene dine blir ikke rørt.
+home-delete-many-message-phone = Dokumentene flyttes til papirkurven i Glaukopis på datamaskinene dine, og kan hentes tilbake derfra.
 home-delete-many-shared = Dokumentene flyttes til papirkurven i Glaukopis, og kan hentes tilbake derfra. De du deler, blir liggende på serveren og hos de andre.
 home-delete-many-confirm = Slett dokumentene
 
