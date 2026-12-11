@@ -56,8 +56,25 @@ const { default: CameraPlace } = await import('./CameraPlace.svelte');
 
 let done = () => {};
 
+/** The window's shape, as the phone is held: upright, or turned on its side. */
+function held(width: number, height: number) {
+  Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
+  Object.defineProperty(window, 'innerHeight', { value: height, configurable: true });
+  window.dispatchEvent(new Event('resize'));
+}
+
+/** Whether the page is hidden, as when the phone is locked. */
+let hiddenNow = false;
+Object.defineProperty(document, 'hidden', { configurable: true, get: () => hiddenNow });
+function locked(hidden: boolean) {
+  hiddenNow = hidden;
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  hiddenNow = false;
+  held(400, 800);
   globalThis.URL.createObjectURL ??= () => 'blob:photograph';
   globalThis.URL.revokeObjectURL ??= () => {};
 });
@@ -79,15 +96,19 @@ const settle = async () => {
 /** A camera that shows nothing, whose photographs are three bytes of a JPEG each. */
 function aCamera() {
   const stop = vi.fn();
-  cameras.open = async () => ({
-    camera: {
-      stream: null,
-      longest: 4000,
-      take: async () => new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' }),
-      stop,
-    },
-  });
-  return { stop };
+  const opened = vi.fn();
+  cameras.open = async () => (
+    opened(),
+    {
+      camera: {
+        stream: null,
+        longest: 4000,
+        take: async () => new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' }),
+        stop,
+      },
+    }
+  );
+  return { stop, opened };
 }
 
 async function setUp() {
@@ -224,5 +245,101 @@ describe('the camera screen', () => {
     field.mockRestore();
     q('[data-phone-camera-input]')!.dispatchEvent(new Event('cancel'));
     expect(places.current).toEqual(INBOX_PLACE);
+  });
+
+  it('stands along the phone’s bottom when turned on its side, at the right or the left, without opening the camera anew or losing what was taken', async () => {
+    const { opened } = aCamera();
+    const { q, press } = await setUp();
+    expect(q('[data-phone-camera]')!.dataset.phoneCameraEdge).toBe('below');
+    expect(q('[data-phone-bar]')).toBeTruthy();
+    await press('[data-phone-shutter]');
+    const video = q('video');
+    // Turned to the left: the bottom is at the right.
+    Object.defineProperty(screen, 'orientation', {
+      value: { type: 'landscape-primary', angle: 90 },
+      configurable: true,
+    });
+    held(800, 400);
+    flushSync();
+    expect(q('[data-phone-camera]')!.dataset.phoneCameraEdge).toBe('right');
+    expect(q('[data-phone-bar]')).toBeNull();
+    const column = q('[data-phone-camera-column]')!;
+    expect(column.querySelector('[data-phone-back]')).toBeTruthy();
+    expect(column.querySelector('[data-phone-shutter]')).toBeTruthy();
+    expect(column.querySelector('[data-phone-camera-done]')).toBeTruthy();
+    expect(column.querySelector('[data-phone-camera-last]')).toBeTruthy();
+    expect(q('[data-phone-camera-count]')!.textContent!.trim()).toBe('1 photograph');
+    // Turned to the right: at the left.
+    Object.defineProperty(screen, 'orientation', {
+      value: { type: 'landscape-secondary', angle: 270 },
+      configurable: true,
+    });
+    held(800, 400);
+    flushSync();
+    expect(q('[data-phone-camera]')!.dataset.phoneCameraEdge).toBe('left');
+    // A photograph looked at has Close and Delete in the column too.
+    await press('[data-phone-camera-last]');
+    const looking = q('[data-phone-camera-looking]')!;
+    expect(looking.querySelector('.column [data-phone-camera-close]')).toBeTruthy();
+    expect(looking.querySelector('.column [data-phone-camera-delete]')).toBeTruthy();
+    await press('[data-phone-camera-close]');
+    held(400, 800);
+    flushSync();
+    expect(q('[data-phone-camera]')!.dataset.phoneCameraEdge).toBe('below');
+    expect(q('video')).toBe(video);
+    expect(opened).toHaveBeenCalledTimes(1);
+    await press('[data-phone-shutter]');
+    expect(q('[data-phone-camera-count]')!.textContent!.trim()).toBe('2 photographs');
+    // @ts-expect-error: the screen's own again.
+    delete screen.orientation;
+  });
+
+  it('lets the camera go when the page is hidden and opens it again when it is shown, what was taken kept and the shutter working', async () => {
+    const { stop, opened } = aCamera();
+    const { q, press, leave } = await setUp();
+    await press('[data-phone-shutter]');
+    locked(true);
+    await settle();
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(q('[data-phone-camera]')!.dataset.phoneCamera).toBe('opening');
+    locked(false);
+    await settle();
+    expect(opened).toHaveBeenCalledTimes(2);
+    expect(q('[data-phone-camera]')!.dataset.phoneCamera).toBe('open');
+    expect(q('[data-phone-camera-count]')!.textContent!.trim()).toBe('1 photograph');
+    await press('[data-phone-shutter]');
+    expect(q('[data-phone-camera-count]')!.textContent!.trim()).toBe('2 photographs');
+    await press('[data-phone-camera-done]');
+    leave();
+    await vi.waitFor(() => expect(api.collectedTake).toHaveBeenCalledTimes(1));
+    expect(lastTaken().names).toHaveLength(2);
+    expect(stop).toHaveBeenCalledTimes(2);
+  });
+
+  it('is left as by Done, keeping what was taken, where the camera cannot be opened again', async () => {
+    aCamera();
+    const { press, leave } = await setUp();
+    await press('[data-phone-shutter]');
+    locked(true);
+    await settle();
+    cameras.open = async () => ({ none: 'refused' });
+    locked(false);
+    await settle();
+    expect(places.current).toEqual(INBOX_PLACE);
+    leave();
+    await vi.waitFor(() => expect(api.collectedTake).toHaveBeenCalledTimes(1));
+    expect(lastTaken().names).toHaveLength(1);
+  });
+
+  it('leaves the system’s camera alone when the page is hidden for it', async () => {
+    cameras.open = async () => ({ none: 'small' });
+    const field = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
+    const { q } = await setUp();
+    field.mockRestore();
+    locked(true);
+    locked(false);
+    await settle();
+    expect(q('[data-phone-camera]')!.dataset.phoneCamera).toBe('system');
+    expect(places.current.at).toBe('camera');
   });
 });

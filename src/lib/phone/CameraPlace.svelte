@@ -15,12 +15,22 @@
    * too small (`camera.ts`), the system's camera is opened in its place, one
    * photograph at a time as before; where Android lets it open only from a
    * press, its button is here to be pressed.
+   *
+   * Turned on its side, the shutter, the last photograph and the count stand
+   * in a column along the edge that is the phone's bottom when upright
+   * (`turned.ts`), with the arrow and Done at its ends, and the picture
+   * takes the rest; the camera is not opened anew by the turning. When the
+   * page is hidden (the phone locked) the camera is let go, and when it is
+   * shown it is opened again, what was taken kept; where it cannot be, the
+   * screen is left as by Done.
    */
   import { onMount, untrack } from 'svelte';
+  import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import Camera from '@lucide/svelte/icons/camera';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { notebookTakeDropped } from '$lib/api/notebook';
   import { t } from '$lib/i18n';
+  import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { cameras, photographName, type Camera as OpenCamera } from './camera';
@@ -28,6 +38,7 @@
   import { places } from './places.svelte';
   import { sendFile, type Sent } from './taking';
   import TopBar from './TopBar.svelte';
+  import { followEdge, type Edge } from './turned';
 
   /** The document of pictures the photographs are added to; a new document where none. */
   let { into }: { into?: string } = $props();
@@ -56,10 +67,20 @@
   let looking = $state(false);
   let unstep: (() => void) | null = null;
   let left = false;
+  /** Where the phone's bottom is, as it is held now: the controls stand along it. */
+  let edge = $state<Edge>('below');
+  /** Whether the camera was let go while the page was hidden, to be opened again when it is shown. */
+  let paused = false;
 
   onMount(() => {
+    const unfollow = followEdge((now) => (edge = now));
+    document.addEventListener('visibilitychange', seen);
     void open();
-    return leave;
+    return () => {
+      unfollow();
+      document.removeEventListener('visibilitychange', seen);
+      leave();
+    };
   });
 
   async function open() {
@@ -69,13 +90,53 @@
       return;
     }
     if ('camera' in opened) {
-      camera = opened.camera;
-      mode = 'open';
+      opening(opened.camera);
       return;
     }
     mode = 'system';
     // Where Android lets it, the system's camera opens at once; else by its button.
     systemField?.click();
+  }
+
+  /** A camera opened is the screen's, unless the page was hidden meanwhile. */
+  function opening(opened: OpenCamera) {
+    camera = opened;
+    mode = 'open';
+    if (document.hidden) hide();
+  }
+
+  /** The page hidden or shown, as when the phone is locked and opened again. */
+  function seen() {
+    if (document.hidden) hide();
+    else void show();
+  }
+
+  /** The camera let go while the page is hidden, after what the shutter asked for; what was taken is kept. */
+  function hide() {
+    const open = camera;
+    if (left || !open) return;
+    camera = null;
+    paused = true;
+    mode = 'opening';
+    void shooting.then(() => open.stop());
+  }
+
+  /** The camera opened again as the page is shown; where it cannot be, the screen is left as by Done. */
+  async function show() {
+    if (left || !paused) return;
+    paused = false;
+    await shooting;
+    const opened = await cameras.open(video!);
+    if (left) {
+      if ('camera' in opened) opened.camera.stop();
+      return;
+    }
+    if ('camera' in opened) {
+      opening(opened.camera);
+      return;
+    }
+    unlook();
+    untrack(() => places.up());
   }
 
   /** The shutter: a photograph taken, made smaller where the setting says so, and sent at once; the camera stays. */
@@ -182,15 +243,23 @@
   }
 </script>
 
-<section class="camera" data-phone-camera={mode}>
-  <TopBar back>
-    <button type="button" class="done" data-phone-camera-done onclick={() => places.up()}>
-      {t('common-done')}
-    </button>
-  </TopBar>
+<section
+  class="camera"
+  class:turned={edge !== 'below'}
+  class:at-left={edge === 'left'}
+  data-phone-camera={mode}
+  data-phone-camera-edge={edge}
+>
+  {#if edge === 'below'}
+    <TopBar back>
+      <button type="button" class="done" data-phone-camera-done onclick={() => places.up()}>
+        {t('common-done')}
+      </button>
+    </TopBar>
+  {/if}
 
   <div class="view">
-    <!-- What the camera sees, whole, on a dark ground. -->
+    <!-- What the camera sees, whole, on a dark ground; the same element however the phone is turned. -->
     <video bind:this={video} class:hidden={mode !== 'open'} playsinline muted></video>
     {#if mode === 'opening'}
       <div class="middle"><Spinner size={28} /></div>
@@ -209,31 +278,58 @@
     {/if}
   </div>
 
-  {#if mode === 'open'}
-    <div class="row">
-      <div class="side">
-        {#if last}
-          <button
-            type="button"
-            class="last"
-            aria-label={t('phone-camera-last')}
-            data-phone-camera-last
-            onclick={look}
-          >
-            <img src={last.url} alt="" />
-          </button>
-        {/if}
-        <span class="count" aria-live="polite" data-phone-camera-count={count}>
-          {count ? t('phone-camera-count', { count }) : ''}
-        </span>
-      </div>
+  {#snippet lastSmall()}
+    {#if last}
       <button
         type="button"
-        class="shutter"
-        aria-label={t('phone-camera-shutter')}
-        data-phone-shutter
-        onclick={() => void shoot()}
-      ></button>
+        class="last"
+        aria-label={t('phone-camera-last')}
+        data-phone-camera-last
+        onclick={look}
+      >
+        <img src={last.url} alt="" />
+      </button>
+    {/if}
+  {/snippet}
+  {#snippet counted()}
+    <span class="count" aria-live="polite" data-phone-camera-count={count}>
+      {count ? t('phone-camera-count', { count }) : ''}
+    </span>
+  {/snippet}
+  {#snippet shutter()}
+    <button
+      type="button"
+      class="shutter"
+      aria-label={t('phone-camera-shutter')}
+      data-phone-shutter
+      onclick={() => void shoot()}
+    ></button>
+  {/snippet}
+
+  {#if edge !== 'below'}
+    <!-- Along the phone's bottom: the arrow and Done at the ends, the shutter between. -->
+    <div class="column" data-phone-camera-column>
+      <IconButton label={t('phone-back')} data-phone-back onclick={() => places.up()}>
+        <ArrowLeft size={22} />
+      </IconButton>
+      {#if mode === 'open'}
+        <div class="shooting">
+          {@render lastSmall()}
+          {@render shutter()}
+          {@render counted()}
+        </div>
+      {/if}
+      <button type="button" class="done" data-phone-camera-done onclick={() => places.up()}>
+        {t('common-done')}
+      </button>
+    </div>
+  {:else if mode === 'open'}
+    <div class="row">
+      <div class="side">
+        {@render lastSmall()}
+        {@render counted()}
+      </div>
+      {@render shutter()}
       <div class="side"></div>
     </div>
   {/if}
@@ -251,11 +347,18 @@
 
   {#if looking && last}
     <div class="looking" data-phone-camera-looking>
-      <TopBar back>
-        <button type="button" class="done" onclick={unlook}>{t('common-close')}</button>
-      </TopBar>
+      {#if edge === 'below'}
+        <TopBar back>
+          <button type="button" class="done" onclick={unlook}>{t('common-close')}</button>
+        </TopBar>
+      {/if}
       <img src={last.url} alt="" />
-      <div class="looking-row">
+      <div class={edge === 'below' ? 'looking-row' : 'column'}>
+        {#if edge !== 'below'}
+          <button type="button" class="done" data-phone-camera-close onclick={unlook}>
+            {t('common-close')}
+          </button>
+        {/if}
         <button type="button" class="delete" data-phone-camera-delete onclick={remove}>
           <Trash2 size={20} />
           <span>{t('common-delete')}</span>
@@ -358,6 +461,36 @@
   .shutter:active {
     background: #ccc;
   }
+  /* Turned on its side: the picture beside a column along the phone's bottom. */
+  .camera.turned {
+    flex-direction: row;
+  }
+  .camera.turned.at-left {
+    flex-direction: row-reverse;
+  }
+  .column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    width: 112px;
+    padding: var(--space-2) 8px;
+    background: #000;
+    color: #fff;
+  }
+  .column :global([data-phone-back]) {
+    color: #fff;
+  }
+  .column .done {
+    color: #fff;
+  }
+  .shooting {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
   .done {
     min-height: 44px;
     padding: 0 14px;
@@ -379,6 +512,17 @@
     display: flex;
     flex-direction: column;
     background: #000;
+  }
+  .camera.turned .looking {
+    flex-direction: row;
+  }
+  .camera.turned.at-left .looking {
+    flex-direction: row-reverse;
+  }
+  .camera.turned .looking img {
+    width: auto;
+    min-width: 0;
+    height: 100%;
   }
   .looking img {
     flex: 1 1 auto;
