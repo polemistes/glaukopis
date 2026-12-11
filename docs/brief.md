@@ -3474,3 +3474,48 @@ text becoming text there, and *Put in as a quotation*:
 > Remove the document drag as well.
 
 - **A document dragged into a text does not become text there.**
+
+## 2026-12-11 — the Inbox on the phone
+
+> The phone app should be able to choose the inbox folder where things go. It should also be able to create folders in the inbox and move snippets around between folders, with multiple select. It should also be able to edit snippets that are still in the inbox. That is, edit the text of text snippets, and delete and add new images to an image snippet.
+
+Told how the app stands (it holds no documents; the folders, where each
+document is and their names are in the home; a picture must be entered in
+the library, which only a computer holds), offered a plan in three parts
+with its cost and a smaller way, and asked six things (whether *the inbox*
+is the Inbox of the computers; the folder that receives the phone's own or
+shared; moving out of the Inbox; the Inbox as the app's first place; a
+second picture added to a document of one; deleting and renaming):
+
+> Instead of showing the files not received yet on the top, let them have a different colour. One colour for received by the server and another for fetched by another device. The phone should be synced with the server, so it should be ok to edit the file on the phone, right? Do the two agent way, as you suggest. Answers: 1. Yes, except what I hav ementioned above. 2. It should be shared with the computers. 3. Only within the inbox. 4. Yes, but no list of things waiting at the top, as mentioned. 5. Yes, but is not a single picture a part of its own, so it is the same no matter how many pictures, or have I misunderstood? 6. Include them all.
+
+Asked which states are coloured, whether a single picture is always a part
+of its own, and whether the setting *Keep on the phone* goes, the owner
+answered: not sent in one colour and on the server in another, a thing
+taken in by a computer an ordinary document; a single picture as today
+(asked again, with what a part is shown); and:
+
+> The setting goes. What is in the inbox is always synchronized on all devices, also the phone.
+
+> By the way, you should make a plan that I can give to another session.
+
+- **The Inbox is synchronized on every device, the phone too**: its
+  folders, its documents and their pictures.
+- **The phone chooses the folder that receives, one choice shared with the
+  computers.**
+- **On the phone folders are made, renamed and deleted, and documents
+  moved between the Inbox's folders, several at once, renamed and deleted.**
+  Moving is only within the Inbox.
+- **A document is edited on the phone**: a text's words, a document's
+  pictures deleted and added. A picture added on the phone is written into
+  the document there.
+- **A single picture stays the document's own content**; with a second,
+  each is a part of its own.
+- **The Inbox is the app's first place**, and *Collected* goes. What the
+  phone collected stands where it will be, **one colour while not sent,
+  another once on the server**; taken in by a computer it is a document like
+  the others. No list of what waits.
+- **The setting *Keep on the phone* goes.**
+- **Built by two agents, the main thread designing, reviewing and running
+  the application**, from a plan given to another session:
+  `docs/plans/the-inbox-on-the-phone.md`.
