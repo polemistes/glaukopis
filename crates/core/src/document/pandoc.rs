@@ -127,8 +127,6 @@ pub struct Extras {
     pub flows: bool,
     /// What is known of every kind of paragraph and of words: see `formats/kinds.rs`.
     pub kinds: HashMap<String, KindInfo>,
-    /// What is known of every kind of element that makes a document: see `templates/kinds.rs`.
-    pub parts: HashMap<String, PartInfo>,
     /// Only the name of a section is being written: what it holds is set in
     /// the frames of its page, after which the page ends.
     pub name_alone: std::cell::Cell<bool>,
@@ -790,8 +788,7 @@ impl Converter<'_> {
         match section.bounds.made {
             Some(n) => {
                 self.extras.line_before.borrow_mut().take();
-                let own_page =
-                    section.kind.as_deref().and_then(|k| self.extras.parts.get(k)).is_some_and(|info| info.own_page);
+                let own_page = section.there.part.as_ref().is_some_and(|info| info.own_page);
                 if own_page {
                     self.own_page_begins(&mut own);
                 }
@@ -818,7 +815,7 @@ impl Converter<'_> {
         // A line at the start of a section begins where it begins: none stands before it.
         self.extras.line_before.borrow_mut().take();
         if let Some(kind) = section.kind.as_deref()
-            && let Some(info) = self.extras.parts.get(kind)
+            && let Some(info) = section.there.part.as_deref()
         {
             return self.part_section(section, kind, info, out);
         }
@@ -939,7 +936,7 @@ impl Converter<'_> {
                     let text = self.extras.kinds.get("text").map(|t| &t.look);
                     let (open, close) = crate::export::latex::around_part(
                         look,
-                        text.map_or(0.0, |t| t.size),
+                        info.text_size,
                         text.map_or("", |t| &t.font),
                         text.map_or("", |t| &t.colour),
                     );
@@ -950,7 +947,21 @@ impl Converter<'_> {
                 Flavour::Docx | Flavour::Odt => {
                     out.push(json!({"t": "Div", "c": [["", [class], [["custom-style", info.style]]], body]}))
                 }
-                Flavour::Plain => out.push(json!({"t": "Div", "c": [["", [class], []], body]})),
+                Flavour::Plain => {
+                    // In a look of its element's own the style sheet knows it by that too (`export::own_looks`).
+                    let mut classes = vec![class];
+                    if self.extras.classes {
+                        classes.extend(section.there.look.map(crate::export::own_look));
+                        // Where nothing breaks the page at a heading, the class does it.
+                        if look.look.new_page && !look.own_page {
+                            classes.push(BEGINS_PAGE.into());
+                        }
+                        if look.own_page {
+                            classes.push(OWN_PAGE.into());
+                        }
+                    }
+                    out.push(json!({"t": "Div", "c": [["", classes, []], body]}))
+                }
             }
         }
         // Where only the name is written, what follows it in its frames ends the page.
@@ -977,6 +988,9 @@ const PAGE_BEGINS: &str = "gk-page-begins";
 const PAGE_ENDS: &str = "gk-page-ends";
 /// The break of a page of its own on the web and in the e-book.
 pub(crate) const NEW_PAGE: &str = "gk-new-page";
+/// The class of the text of a part that begins a page, and of one that has its own.
+pub(crate) const BEGINS_PAGE: &str = "gk-begins-page";
+pub(crate) const OWN_PAGE: &str = "gk-own-page";
 
 /// Settles the breaks about the parts on pages of their own, which the
 /// converter left marked: one break where one such page ends and the next

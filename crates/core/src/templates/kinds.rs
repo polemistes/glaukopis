@@ -10,7 +10,7 @@
 //! The interface has the same catalogue (`src/lib/project/parts.ts`) with
 //! the words; the contract test holds the ids alike.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
@@ -291,6 +291,8 @@ pub struct PartInfo {
     /// Whether it stands on a page of its own: what the core makes of it,
     /// then its text, and nothing else.
     pub own_page: bool,
+    /// The size of the text where the part stands.
+    pub text_size: f32,
 }
 
 /// What is known of a kind of the catalogue where the text of its
@@ -301,12 +303,12 @@ fn info(f: &DocumentFormat, e: &Entry) -> PartInfo {
     if super::GeneratedPart::of_kind(e.id).is_some() {
         look.own_page = false;
     }
-    PartInfo { style: e.style.to_owned(), look, own_page }
+    PartInfo { style: e.style.to_owned(), look, own_page, text_size: f.font.size }
 }
 
-/// Every kind of the catalogue, with what is known of it under the layout.
-pub fn table(f: &DocumentFormat) -> HashMap<String, PartInfo> {
-    catalogue().iter().map(|e| (e.id.to_owned(), info(f, e))).collect()
+/// What is known of a kind under a layout; nothing of one that is not in the catalogue.
+pub fn info_of(f: &DocumentFormat, id: &str) -> Option<PartInfo> {
+    entry_of(id).map(|e| info(f, e))
 }
 
 /// The kinds in a steady order, the catalogue's, each with what is known of
@@ -384,7 +386,8 @@ mod tests {
         for p in crate::formats::kinds::catalogue() {
             assert!(!styles.contains(&p.style) || p.style.is_empty(), "{} is also a kind of passage", p.style);
         }
-        assert_eq!(table(&DocumentFormat::default()).len(), all.len());
+        assert_eq!(styled(&DocumentFormat::default()).len(), all.len());
+        assert!(all.iter().all(|e| info_of(&DocumentFormat::default(), e.id).is_some()));
     }
 
     #[test]

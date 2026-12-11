@@ -4,9 +4,7 @@
 //! not in the contents and counts no number, and its element keeps its
 //! level, so that what is under it stands as deep as it would.
 
-use std::collections::HashMap;
-
-use super::Document;
+use super::{Document, Section};
 use crate::formats::DocumentFormat;
 
 /// Whether the names of a level are printed, in a look.
@@ -14,50 +12,34 @@ fn level_printed(f: &DocumentFormat, level: u8) -> bool {
     f.headings.levels.is_empty() || f.heading(usize::from(level)).printed
 }
 
-/// Takes the heading away from every section whose name is not printed.
+/// Takes the heading away from every section whose name is not printed, by
+/// the look settled where each stands (`there.rs`).
 pub fn leave_out(doc: &mut Document, base: &DocumentFormat) {
-    // What each look with a stretch of its own says of its levels (ADR 0059).
-    let by_element: HashMap<String, Vec<bool>> = doc
-        .looks
-        .iter()
-        .map(|l| {
-            let levels = (1..=l.format.headings.levels.len().max(1) as u8).map(|n| level_printed(&l.format, n));
-            (l.element.clone(), levels.collect())
-        })
-        .collect();
-    let at = |levels: &[bool], level: u8| levels.get(usize::from(level.max(1)) - 1).or(levels.last()).copied();
-    let base_levels: Vec<bool> =
-        (1..=base.headings.levels.len().max(1) as u8).map(|n| level_printed(base, n)).collect();
-    let mut stack: Vec<(u8, &Vec<bool>)> = Vec::new();
-    for section in &mut doc.sections {
-        while stack.last().is_some_and(|(level, _)| *level >= section.level) {
-            stack.pop();
-        }
-        if let Some(levels) = section.element.as_deref().and_then(|e| by_element.get(e)) {
-            stack.push((section.level, levels));
-        }
+    let looks = std::mem::take(&mut doc.looks);
+    let leave = |section: &mut Section, level: u8| {
         // The name over what Glaukopis makes deeper down is printed as the name of a part that it makes is (record 0182).
         if section.level == 0 || section.made.is_some() {
-            continue;
+            return;
         }
-        let levels = stack.last().map(|(_, l)| l.as_slice()).unwrap_or(&base_levels);
-        if !section.printed.unwrap_or_else(|| at(levels, section.level).unwrap_or(true)) {
+        let f = section.there.look.and_then(|i| looks.get(i)).map_or(base, |l| &l.format);
+        if !section.printed.unwrap_or_else(|| level_printed(f, level)) {
             section.heading = None;
         }
+    };
+    for section in &mut doc.sections {
+        leave(section, section.level);
     }
     // The sections under a part stand a level deeper than they say: under the part's own heading.
-    for section in doc.parts.iter_mut().flat_map(|p| p.sections.iter_mut()).filter(|s| s.level > 0 && s.made.is_none())
-    {
-        if !section.printed.unwrap_or_else(|| at(&base_levels, section.level.saturating_add(1)).unwrap_or(true)) {
-            section.heading = None;
-        }
+    for section in doc.parts.iter_mut().flat_map(|p| p.sections.iter_mut()) {
+        leave(section, section.level.saturating_add(1));
     }
+    doc.looks = looks;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::document::{ElementLook, Inline, Section};
+    use crate::document::{ElementLook, Inline};
 
     fn named(level: u8, id: &str, printed: Option<bool>) -> Section {
         Section {
@@ -90,6 +72,7 @@ mod tests {
             ],
             ..Document::default()
         };
+        crate::document::there::settle(&mut doc, &f);
         leave_out(&mut doc, &f);
         assert_eq!(headings(&doc), [true, false, true, false, true]);
     }
@@ -105,6 +88,7 @@ mod tests {
             looks: vec![ElementLook { element: "a".into(), format: own }],
             ..Document::default()
         };
+        crate::document::there::settle(&mut doc, &f);
         leave_out(&mut doc, &f);
         assert_eq!(headings(&doc), [true, false, true, true]);
     }

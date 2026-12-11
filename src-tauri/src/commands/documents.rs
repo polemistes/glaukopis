@@ -268,6 +268,7 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
             depth: section.depth,
             made: section.made,
             bounds: Default::default(),
+            there: Default::default(),
         });
     }
     if lacking > 0 {

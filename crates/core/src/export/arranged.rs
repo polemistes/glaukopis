@@ -28,7 +28,7 @@ fn prints(s: &Section) -> bool {
 /// as they stand before it: where the look changes the page, where its
 /// level begins one, where each element begins one, or where it is a part
 /// on a page of its own.
-fn begins(converter: &Converter, sections: &[Section], i: usize, stretches: &Stretches) -> bool {
+fn begins(sections: &[Section], i: usize, stretches: &Stretches) -> bool {
     let s = &sections[i];
     let mut probe = stretches.clone();
     if let Some((from, to, entering)) = probe.before(s)
@@ -37,8 +37,7 @@ fn begins(converter: &Converter, sections: &[Section], i: usize, stretches: &Str
         return true;
     }
     let f = probe.current();
-    if s.kind.as_deref().and_then(|k| converter.extras.parts.get(k)).is_some_and(|p| p.own_page || p.look.look.new_page)
-    {
+    if s.there.part.as_ref().is_some_and(|p| p.own_page || p.look.look.new_page) {
         return true;
     }
     let level = usize::from(s.level.max(1));
@@ -46,11 +45,11 @@ fn begins(converter: &Converter, sections: &[Section], i: usize, stretches: &Str
 }
 
 /// Where the page that begins at `i` ends: the next section that begins a page.
-pub(super) fn page_end(converter: &Converter, sections: &[Section], i: usize, stretches: &Stretches) -> usize {
+pub(super) fn page_end(sections: &[Section], i: usize, stretches: &Stretches) -> usize {
     let mut probe = stretches.clone();
     probe.before(&sections[i]);
     for j in i + 1..sections.len() {
-        if begins(converter, sections, j, &probe) {
+        if begins(sections, j, &probe) {
             return j;
         }
         probe.before(&sections[j]);
@@ -75,7 +74,7 @@ fn between_page_breaks(blocks: &[Block]) -> Vec<Vec<Block>> {
 /// written in the text of the element that begins it, or of one that
 /// follows, begins a new sheet, which goes on in the same frames on a new
 /// page. The text of a part is set in a block, and is not divided.
-fn sheets(converter: &Converter, page: &[Section], divided: bool) -> Vec<Vec<Thing>> {
+fn sheets(page: &[Section], divided: bool) -> Vec<Vec<Thing>> {
     let holder = &page[0];
     let mut sheets: Vec<Vec<Thing>> = vec![Vec::new()];
     let own = if divided { between_page_breaks(&holder.blocks) } else { vec![holder.blocks.clone()] };
@@ -90,7 +89,7 @@ fn sheets(converter: &Converter, page: &[Section], divided: bool) -> Vec<Vec<Thi
     for range in pages::things(followers) {
         let mut thing: Vec<(Section, bool)> = Vec::new();
         for s in &followers[range] {
-            let part = s.kind.as_deref().is_some_and(|k| converter.extras.parts.contains_key(k));
+            let part = s.there.part.is_some();
             if !divided || part {
                 thing.push((s.clone(), false));
                 continue;
@@ -138,8 +137,7 @@ pub(super) fn write_page(
     // element; and the name, which goes into its frame.
     let mut head = Vec::new();
     // A part on a page of its own ends it after its frames.
-    let own_page = holder.level > 0
-        && holder.kind.as_deref().and_then(|k| converter.extras.parts.get(k)).is_some_and(|p| p.look.own_page);
+    let own_page = holder.level > 0 && holder.there.part.as_ref().is_some_and(|p| p.look.own_page);
     if holder.level > 0 {
         converter.extras.name_alone.set(true);
         converter.section(&Section { blocks: Vec::new(), ..holder.clone() }, &mut head);
@@ -168,8 +166,7 @@ pub(super) fn write_page(
     // one goes on in the same frames again: on a new page in the PDF, under
     // the first elsewhere.
     let rooms = pages::rooms(arrangement);
-    let sheets =
-        sheets(converter, page, elsewhere.is_none()).into_iter().flat_map(|sheet| pages::divided(sheet, rooms));
+    let sheets = sheets(page, elsewhere.is_none()).into_iter().flat_map(|sheet| pages::divided(sheet, rooms));
     for (n, sheet) in sheets.enumerate() {
         if n > 0 && !arrangement.whole_page {
             // A page of the whole page is a page of its own already.

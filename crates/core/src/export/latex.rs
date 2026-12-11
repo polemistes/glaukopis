@@ -202,35 +202,7 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
     }
 
     // The title.
-    let title = crate::formats::looks::title(f);
-    let around = match title.align {
-        Align::Center => "center",
-        Align::Right => "flushright",
-        Align::Left | Align::Justified => "flushleft",
-    };
-    let column = match title.align {
-        Align::Center => "c",
-        Align::Right => "r",
-        Align::Left | Align::Justified => "l",
-    };
-    let title_font = font_command(title.size, title.bold, title.italic, title.case, Align::Left)
-        .replace("\\raggedright", "")
-        + &letters(&title, &f.font.family, f.font.colour.as_deref().unwrap_or(""));
-    let _ = writeln!(h, "\\usepackage{{titling}}\n\\setlength{{\\droptitle}}{{-3em}}");
-    let _ = writeln!(
-        h,
-        "\\pretitle{{\\begin{{{around}}}{title_font}}}\n\\posttitle{{\\par\\end{{{around}}}\\vskip 0.4em}}"
-    );
-    let _ = writeln!(
-        h,
-        "\\preauthor{{\\begin{{{around}}}\\normalsize\\lineskip 0.4em\\begin{{tabular}}[t]{{@{{}}{column}@{{}}}}}}\n\\postauthor{{\\end{{tabular}}\\par\\end{{{around}}}}}"
-    );
-    if f.title.show_date {
-        let _ = writeln!(h, "\\predate{{\\begin{{{around}}}\\normalsize}}\n\\postdate{{\\par\\end{{{around}}}}}");
-    } else {
-        // Without a date there is no room left for one.
-        let _ = writeln!(h, "\\predate{{}}\n\\postdate{{}}\n\\date{{}}");
-    }
+    let _ = writeln!(h, "\\usepackage{{titling}}\n\\setlength{{\\droptitle}}{{-3em}}\n{}", title_commands(f, f));
 
     // The bibliography, as the reference style sets it.
     let _ = writeln!(
@@ -477,6 +449,43 @@ fn look_styles(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars, t
     );
     out.push_str("\\makeatletter\n\\newcommand{\\gktype}[2]{\\renewcommand{\\normalsize}{\\@setfontsize\\normalsize{#1}{#2}}\\normalsize}\n\\makeatother\n");
     out.push_str("\\newcommand{\\gkpaper}[2]{\\global\\paperwidth=#1\\relax\\global\\paperheight=#2\\relax\\ifdefined\\pdfpagewidth\\global\\pdfpagewidth=#1\\relax\\global\\pdfpageheight=#2\\relax\\fi\\ifdefined\\pagewidth\\global\\pagewidth=#1\\relax\\global\\pageheight=#2\\relax\\fi}");
+    out
+}
+
+/// How `titling` is told to set the title block, as a look has it: in the
+/// opening, and again about a title block whose element has a look of its
+/// own. `base` is the document's look, whose font and colour the text has.
+pub fn title_commands(f: &DocumentFormat, base: &DocumentFormat) -> String {
+    let mut out = String::new();
+    let title = crate::formats::looks::title(f);
+    let around = match title.align {
+        Align::Center => "center",
+        Align::Right => "flushright",
+        Align::Left | Align::Justified => "flushleft",
+    };
+    let column = match title.align {
+        Align::Center => "c",
+        Align::Right => "r",
+        Align::Left | Align::Justified => "l",
+    };
+    let title_font = font_command(title.size, title.bold, title.italic, title.case, Align::Left)
+        .replace("\\raggedright", "")
+        + &letters(&title, &base.font.family, base.font.colour.as_deref().unwrap_or(""));
+    let _ = writeln!(
+        out,
+        "\\pretitle{{\\begin{{{around}}}{title_font}}}\n\\posttitle{{\\par\\end{{{around}}}\\vskip 0.4em}}"
+    );
+    let _ = writeln!(
+        out,
+        "\\preauthor{{\\begin{{{around}}}\\normalsize\\lineskip 0.4em\\begin{{tabular}}[t]{{@{{}}{column}@{{}}}}}}\n\\postauthor{{\\end{{tabular}}\\par\\end{{{around}}}}}"
+    );
+    if f.title.show_date {
+        let _ = writeln!(out, "\\predate{{\\begin{{{around}}}\\normalsize}}\n\\postdate{{\\par\\end{{{around}}}}}");
+    } else {
+        // Without a date there is no room left for one.
+        let _ = writeln!(out, "\\predate{{}}\n\\postdate{{}}\n\\date{{}}");
+    }
+    out.truncate(out.trim_end().len());
     out
 }
 

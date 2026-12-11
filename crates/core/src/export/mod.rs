@@ -20,6 +20,8 @@ pub mod math;
 mod ranged;
 pub mod reference;
 pub mod served;
+#[cfg(test)]
+mod there_tests;
 pub mod tools;
 pub mod typeset;
 
@@ -758,12 +760,21 @@ enum Item<'a> {
     Body(&'a [Section]),
 }
 
-impl Item<'_> {
+impl<'a> Item<'a> {
     /// The kind of the part of the document it is; nothing for the text.
-    fn kind(&self) -> Option<&str> {
+    fn kind(&self) -> Option<&'a str> {
         match self {
             Item::Made(part, _) => part.kind(),
             Item::Part(part) => Some(&part.kind),
+            Item::Body(_) => None,
+        }
+    }
+
+    /// The element it is made of; nothing for the text, and for what stands where the template says.
+    fn part(&self) -> Option<&'a Part> {
+        match self {
+            Item::Made(_, by) => *by,
+            Item::Part(part) => Some(part),
             Item::Body(_) => None,
         }
     }
@@ -907,8 +918,8 @@ fn letter_of(n: u32) -> String {
 /// at level 0) under a heading of the element's name at level 1, which the
 /// kind's look may leave out, and its children a level deeper. Appendices
 /// and their like are lettered in the order they are printed.
-fn part_sections(converter: &Converter, part: &Part, letters: &mut u32) -> Vec<Section> {
-    let look = converter.extras.parts.get(&part.kind).map(|i| &i.look);
+fn part_sections(part: &Part, letters: &mut u32) -> Vec<Section> {
+    let look = part.there.part.as_ref().map(|i| &i.look);
     let mut title = part.title.clone();
     if look.is_some_and(|l| l.lettered && l.heading) && !crate::document::plain(&title).is_empty() {
         *letters += 1;
@@ -932,6 +943,7 @@ fn part_sections(converter: &Converter, part: &Part, letters: &mut u32) -> Vec<S
         depth: 0,
         made: None,
         bounds,
+        there: part.there.clone(),
     };
     let mut out = vec![head];
     out.extend(
@@ -949,12 +961,15 @@ struct Stretches<'a> {
     looks: std::collections::HashMap<&'a str, &'a DocumentFormat>,
     base: &'a DocumentFormat,
     stack: Vec<(u8, &'a DocumentFormat)>,
+    /// The element whose look was entered before what is made of it, so
+    /// that its own text after that goes on in it.
+    entered: Option<&'a str>,
 }
 
 impl<'a> Stretches<'a> {
     fn new(doc: &'a Document, base: &'a DocumentFormat) -> Self {
         let looks = doc.looks.iter().map(|l| (l.element.as_str(), &l.format)).collect();
-        Stretches { looks, base, stack: Vec::new() }
+        Stretches { looks, base, stack: Vec::new(), entered: None }
     }
 
     fn current(&self) -> &'a DocumentFormat {
@@ -965,6 +980,9 @@ impl<'a> Stretches<'a> {
     /// whether it is the beginning of a stretch; nothing where the look
     /// stays.
     fn before(&mut self, section: &Section) -> Option<(&'a DocumentFormat, &'a DocumentFormat, bool)> {
+        if section.level == 0 && self.entered.is_some() && self.entered == section.element.as_deref() {
+            return None;
+        }
         let from = self.current();
         while self.stack.last().is_some_and(|(level, _)| *level >= section.level) {
             self.stack.pop();
@@ -977,10 +995,21 @@ impl<'a> Stretches<'a> {
         (!std::ptr::eq(from, to) || own.is_some()).then_some((from, to, own.is_some()))
     }
 
+    /// Enters the look of an element, where it has one of its own, before
+    /// what is made of it: the look it leaves, and the one it comes to.
+    fn enter(&mut self, element: &'a str) -> Option<(&'a DocumentFormat, &'a DocumentFormat)> {
+        let to = self.looks.get(element).copied()?;
+        let from = self.current();
+        self.stack = vec![(0, to)];
+        self.entered = Some(element);
+        Some((from, to))
+    }
+
     /// Where a run of sections ends: back to the document's look.
     fn end(&mut self) -> Option<(&'a DocumentFormat, &'a DocumentFormat)> {
         let from = self.current();
         self.stack.clear();
+        self.entered = None;
         (!std::ptr::eq(from, self.base)).then_some((from, self.base))
     }
 }
@@ -1036,8 +1065,29 @@ fn opens_page(sections: &[Section], i: usize) -> bool {
     depth == 1 || sections.get(i + 1).is_some_and(|next| next.depth() > depth)
 }
 
-/// Writes a run of sections, with the looks of the elements among them.
+/// Writes a run of sections, with the looks of the elements among them, and
+/// comes back to the document's look after it.
 fn write_sections(
+    converter: &Converter,
+    sections: &[Section],
+    stretches: &mut Stretches,
+    target: Target,
+    p: &Particulars,
+    out: &mut Vec<Value>,
+) {
+    write_run(converter, sections, stretches, target, p, out);
+    leave(stretches, target, p, out);
+}
+
+/// Comes back to the document's look, where another holds.
+fn leave(stretches: &mut Stretches, target: Target, p: &Particulars, out: &mut Vec<Value>) {
+    if let Some((from, to)) = stretches.end() {
+        out.extend(look_switch(target, from, to, false, p));
+    }
+}
+
+/// Writes a run of sections, and stays in the look the last of them has.
+fn write_run(
     converter: &Converter,
     sections: &[Section],
     stretches: &mut Stretches,
@@ -1055,7 +1105,7 @@ fn write_sections(
         converter.extras.opens.set(f.page.each_element && opens_page(sections, i));
         // A page of frames (ADR 0153).
         if let Some(arrangement) = arranged::of(f) {
-            let end = arranged::page_end(converter, sections, i, stretches);
+            let end = arranged::page_end(sections, i, stretches);
             arranged::write_page(converter, &sections[i..end], arrangement, f, stretches, target, p, out);
             i = end;
             continue;
@@ -1064,9 +1114,40 @@ fn write_sections(
         i += 1;
     }
     converter.extras.opens.set(false);
-    if let Some((from, to)) = stretches.end() {
-        out.extend(look_switch(target, from, to, false, p));
+}
+
+/// The class by which the style sheet of a page of the web or a book for
+/// e-readers knows a part that stands in one of the looks of the elements.
+pub(crate) fn own_look(look: usize) -> String {
+    format!("gk-look-{look}")
+}
+
+/// A title block (`title_page`) as the look has it that holds where its
+/// element stands (`f`), where that is another than the document's
+/// (`base`): LaTeX is told how the title is set for this one, and the style
+/// sheet knows it by its class. Word and Writer set it in the document's
+/// styles.
+fn titled(
+    target: Target,
+    mut made: Vec<Value>,
+    there: &crate::document::there::There,
+    f: &DocumentFormat,
+    base: &DocumentFormat,
+) -> Vec<Value> {
+    let Some(look) = there.look.filter(|_| !made.is_empty()) else { return made };
+    match target {
+        Target::Latex | Target::PdfLatex => {
+            made.insert(0, raw("latex", latex::title_commands(f, base)));
+            made.push(raw("latex", latex::title_commands(base, base)));
+        }
+        Target::Html | Target::Epub => {
+            if let Some(classes) = made[0]["c"][0][1].as_array_mut() {
+                classes.push(json!(own_look(look)));
+            }
+        }
+        _ => {}
     }
+    made
 }
 
 /// An outline of Typst: the contents, or the figures or the tables.
@@ -1138,6 +1219,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     // otherwise. Where the citations are kept as they are, for another
     // program to set, they stand as they were written.
     let mut document = request.document.clone();
+    // What holds where each section and each part stands, its look and what its part is there (`document/there.rs`).
+    crate::document::there::settle(&mut document, &request.format);
     // A name its element or its level says is not printed is no heading, in any kind of document (ADR 0153).
     crate::document::printed::leave_out(&mut document, &request.format);
     // The headings of rich text are paragraphs, set as the layout sets the headings of their level (`document/headed.rs`).
@@ -1207,7 +1290,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     converter.extras.targets = converter.targets(doc, &converter.extras.numbering, &converter.extras.through);
     converter.extras.format = Some(Box::new(f.clone()));
     converter.extras.kinds = crate::formats::kinds::table(f, &doc.kinds);
-    converter.extras.parts = crate::templates::kinds::table(f);
     converter.extras.italics_underlined = f.text.italics == crate::formats::Italics::Underline;
     converter.extras.refmarks = f.text.refmarks;
     converter.extras.verse = f.verse.clone();
@@ -1225,21 +1307,36 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     );
 
     let title = converter.inlines(&doc.title);
+    // What the title block shows is said by the look that holds where its element stands.
+    let there = |kind: &str| doc.parts.iter().find(|p| p.kind == kind).map_or(f, |p| p.there.format(doc, f));
+    let of_title = &there("title-page").title;
+    // The abstract and the keywords are elements of their own, and what is shown of them is said with the
+    // title block: theirs where their own look says otherwise than the document's, else the title block's.
+    let set_with_title = |kind: &str| {
+        let own = &there(kind).title;
+        (
+            if own.show_abstract != f.title.show_abstract { own.show_abstract } else { of_title.show_abstract },
+            if own.abstract_label != f.title.abstract_label { &own.abstract_label } else { &of_title.abstract_label },
+            if own.keywords_label != f.title.keywords_label { &own.keywords_label } else { &of_title.keywords_label },
+        )
+    };
+    let (abstract_shown, abstract_label, _) = set_with_title("abstract");
+    let (keywords_shown, _, keywords_label) = set_with_title("keywords");
     let authors: Vec<&Contributor> =
-        if f.title.anonymous || !f.title.show_authors { Vec::new() } else { doc.authors().collect() };
+        if f.title.anonymous || !of_title.show_authors { Vec::new() } else { doc.authors().collect() };
     // The editors and the translators on the title page: in lines of their
     // own after the authors, in the language of the document.
     let named = |role| doc.in_role(role).map(|c| c.name.trim().to_owned()).collect::<Vec<_>>();
-    let (editors, translators) = if f.title.anonymous || !f.title.show_roles {
+    let (editors, translators) = if f.title.anonymous || !of_title.show_roles {
         (Vec::new(), Vec::new())
     } else {
         (named(Role::Editor), named(Role::Translator))
     };
     let roles = role_lines(&editors, &translators, doc.language.as_deref());
     let keywords: Vec<&str> = doc.keywords.iter().map(|k| k.trim()).filter(|k| !k.is_empty()).collect();
-    let date = doc.date.as_deref().map(str::trim).filter(|d| !d.is_empty() && f.title.show_date);
-    let keywords_para = (!keywords.is_empty() && f.title.show_abstract).then(|| {
-        let mut inlines = vec![json!({"t": "Strong", "c": meta_text(&format!("{}:", f.title.keywords_label))["c"]})];
+    let date = doc.date.as_deref().map(str::trim).filter(|d| !d.is_empty() && of_title.show_date);
+    let keywords_para = (!keywords.is_empty() && keywords_shown).then(|| {
+        let mut inlines = vec![json!({"t": "Strong", "c": meta_text(&format!("{keywords_label}:"))["c"]})];
         inlines.push(json!({"t": "Space"}));
         inlines.extend(meta_text(&keywords.join(", "))["c"].as_array().cloned().unwrap_or_default());
         json!({"t": "Para", "c": inlines})
@@ -1250,7 +1347,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         .parts
         .iter()
         .find(|p| p.kind == "abstract")
-        .filter(|_| f.title.show_abstract)
+        .filter(|_| abstract_shown)
         .map(|p| {
             let mut out = Vec::new();
             converter.blocks(&p.blocks(), &mut out);
@@ -1268,7 +1365,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let mut front: Vec<Value> = Vec::new();
     let mut blocks: Vec<Value> = Vec::new();
     // In every other document what stands with the title page is gathered so too.
-    let own_page = f.title_own_page();
     let flush = |front: &mut Vec<Value>, blocks: &mut Vec<Value>| {
         if !front.is_empty() {
             if typst {
@@ -1303,7 +1399,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             made_said.extend(said);
         }
     }
-    let bibliography_blocks = |blocks: &mut Vec<Value>, named: &str| {
+    let bibliography_blocks = |blocks: &mut Vec<Value>, named: &str, f: &DocumentFormat| {
         if f.bibliography.new_page()
             && let Some(b) = target.page_break()
         {
@@ -1337,24 +1433,33 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         // element's own text, after which the page ends (record 0190). The
         // other parts end theirs as their section is written
         // (`Converter::part_section`); one that is not printed has none.
-        let of_kind = item.kind().and_then(|k| converter.extras.parts.get_key_value(k));
-        let alone = of_kind.is_some_and(|(kind, info)| match kind.as_str() {
-            "abstract" | "keywords" => info.own_page && f.title.show_abstract,
-            _ => info.own_page && matches!(item, Item::Made(..)),
-        });
-        // The look of the element is that of what is made too, not only of its text.
-        let mut entered = false;
-        if let Some(part) = placing.filter(|_| alone) {
-            let head = Section { element: part.element.clone(), ..Section::default() };
-            let mut probe = stretches.clone();
-            probe.before(&head);
-            if arranged::of(probe.current()).is_none() {
-                entered = true;
-                flush(&mut front, &mut blocks);
-                if let Some((from, to, entering)) = stretches.before(&head) {
-                    blocks.extend(look_switch(target, from, to, entering, &looked));
-                }
-            }
+        let own_page = item.part().map_or_else(
+            || item.kind().and_then(|k| crate::templates::kinds::info_of(f, k)).is_some_and(|info| info.own_page),
+            |part| part.there.part.as_ref().is_some_and(|info| info.own_page),
+        );
+        let alone = own_page
+            && match item.kind() {
+                Some("abstract") => abstract_shown,
+                Some("keywords") => keywords_shown,
+                _ => matches!(item, Item::Made(..)),
+            };
+        // The look that holds where it stands, entered before what is made of it and not only before its
+        // text. The other parts enter theirs as their section is written.
+        let here = item.part().map_or(f, |p| p.there.format(doc, f));
+        let written_here = match &item {
+            Item::Made(..) => true,
+            Item::Part(p) => p.kind == "abstract" && abstract_blocks.is_some(),
+            Item::Body(_) => false,
+        };
+        let mut entered = None;
+        if written_here
+            && let Some(element) = item.part().and_then(|p| p.element.as_deref())
+            && let Some((from, to)) = stretches.enter(element)
+        {
+            flush(&mut front, &mut blocks);
+            let before = blocks.len();
+            blocks.extend(look_switch(target, from, to, true, &looked));
+            entered = Some((before, blocks.len()));
         }
         if alone {
             flush(&mut front, &mut blocks);
@@ -1380,14 +1485,14 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 }
                 Item::Made(GeneratedPart::TitlePage, by) => {
                     let subtitle = doc.subtitle.as_deref().map(str::trim).filter(|s| !s.is_empty());
-                    let affiliations = if f.title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
+                    let affiliations =
+                        if of_title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
                     // An element of the kind Title page with an arrangement of its own, on a
                     // page of its own: the title page is set in its frames, with its text.
                     let arranged = by
                         .filter(|_| own_page)
-                        .and_then(|part| part.element.as_deref())
-                        .and_then(|element| doc.looks.iter().find(|l| l.element == element))
-                        .and_then(|l| arranged::of(&l.format).map(|a| (a, &l.format)));
+                        .filter(|part| part.there.look.is_some())
+                        .and_then(|_| arranged::of(here).map(|a| (a, here)));
                     if let (Some((arrangement, look)), Some(part)) = (arranged, by) {
                         flush(&mut front, &mut blocks);
                         let (heading, mut things) =
@@ -1421,7 +1526,11 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     if !typst {
                         // The title page where the template puts it, and nowhere where it puts none, as the
                         // preview has it: Pandoc is given no title to set a block of its own from (ADR 0055).
-                        front.extend(title_page(target, &title, subtitle, (&authors, &affiliations, &roles), date));
+                        let made = title_page(target, &title, subtitle, (&authors, &affiliations, &roles), date);
+                        front.extend(match by {
+                            Some(part) => titled(target, made, &part.there, here, f),
+                            None => made,
+                        });
                         break 'item;
                     }
                     let mut parts: Vec<Value> = Vec::new();
@@ -1524,19 +1633,19 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 Item::Made(GeneratedPart::Bibliography, by) => {
                     flush(&mut front, &mut blocks);
                     if wants_bibliography {
-                        bibliography_blocks(&mut blocks, &headed(by, &f.bibliography.title));
+                        bibliography_blocks(&mut blocks, &headed(by, &f.bibliography.title), here);
                     }
                     bibliography_placed = true;
                 }
                 Item::Part(p) if p.kind == "abstract" => {
                     let Some(a) = &abstract_blocks else { break 'item };
                     if typst {
-                        front.push(div("gk-abstract-title", vec![para_text(&f.title.abstract_label)]));
+                        front.push(div("gk-abstract-title", vec![para_text(abstract_label)]));
                         front.push(div("gk-abstract", a.clone()));
                     } else if matches!(target, Target::Docx | Target::Odt) {
                         // In its place, as paragraphs with the styles the reference document defines, where
                         // the template puts it: not as metadata, which Pandoc sets at the head (ADR 0055).
-                        front.push(styled("AbstractTitle", vec![para_text(&f.title.abstract_label)]));
+                        front.push(styled("AbstractTitle", vec![para_text(abstract_label)]));
                         front.push(styled("Abstract", a.clone()));
                     } else if latex {
                         // The environment of the class, under the layout's label.
@@ -1544,25 +1653,24 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                             "latex",
                             format!(
                                 "\\renewcommand*\\abstractname{{{}}}\\begin{{abstract}}",
-                                latex::escape(&f.title.abstract_label)
+                                latex::escape(abstract_label)
                             ),
                         ));
                         front.extend(a.iter().cloned());
                         front.push(raw("latex", "\\end{abstract}"));
                     } else if matches!(target, Target::Html | Target::Epub) {
-                        let mut inner = vec![
-                            json!({"t": "Div", "c": [["", ["abstract-title"], []], [para_text(&f.title.abstract_label)]]}),
-                        ];
+                        let mut inner =
+                            vec![json!({"t": "Div", "c": [["", ["abstract-title"], []], [para_text(abstract_label)]]})];
                         inner.extend(a.iter().cloned());
                         front.push(json!({"t": "Div", "c": [["", ["abstract"], []], inner]}));
                     } else {
                         meta.insert("abstract".into(), json!({"t": "MetaBlocks", "c": a}));
-                        meta.insert("abstract-title".into(), meta_text(&f.title.abstract_label));
+                        meta.insert("abstract-title".into(), meta_text(abstract_label));
                     }
                 }
                 Item::Part(p) => {
                     flush(&mut front, &mut blocks);
-                    let sections = part_sections(&converter, p, &mut letters);
+                    let sections = part_sections(p, &mut letters);
                     write_sections(&converter, &sections, &mut stretches, target, &looked, &mut blocks);
                 }
             }
@@ -1572,18 +1680,21 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         if alone {
             flush(&mut front, &mut blocks);
             let own = sections.iter().take_while(|s| s.level == 0).count();
-            if entered {
-                converter.extras.opens.set(false);
-                sections[..own].iter().for_each(|s| converter.section(s, &mut blocks));
-            } else {
-                write_sections(&converter, &sections[..own], &mut stretches, target, &looked, &mut blocks);
-            }
+            write_run(&converter, &sections[..own], &mut stretches, target, &looked, &mut blocks);
             sections = &sections[own..];
             converter.own_page_ends(blocks.len() == begun, &mut blocks);
         }
-        if entered || sections.iter().any(|s| !s.blocks.is_empty() || s.heading.is_some()) {
+        if entered.is_some() || sections.iter().any(|s| !s.blocks.is_empty() || s.heading.is_some()) {
             flush(&mut front, &mut blocks);
-            write_sections(&converter, sections, &mut stretches, target, &looked, &mut blocks);
+            write_run(&converter, sections, &mut stretches, target, &looked, &mut blocks);
+            match entered {
+                // Nothing was made and nothing written: nothing is said of a look either.
+                Some((before, after)) if blocks.len() == after => {
+                    blocks.truncate(before);
+                    stretches.end();
+                }
+                _ => leave(&mut stretches, target, &looked, &mut blocks),
+            }
         }
     }
     flush(&mut front, &mut blocks);
@@ -1594,7 +1705,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             meta.insert("suppress-bibliography".into(), json!({"t": "MetaBool", "c": true}));
         } else {
             // Elsewhere it is never lost: where the template has no place for it, it stands at the end.
-            bibliography_blocks(&mut blocks, &f.bibliography.title);
+            bibliography_blocks(&mut blocks, &f.bibliography.title, f);
         }
     }
 
@@ -2471,7 +2582,7 @@ pub fn export_until(
             let header = dir.join("header.html");
             write_atomic(
                 &header,
-                format!("<style>\n{}</style>\n", html_styles(&request.format, &request.document.kinds)).as_bytes(),
+                format!("<style>\n{}</style>\n", html_styles(&request.format, &request.document)).as_bytes(),
             )?;
             args.push("--include-in-header".into());
             args.push(header.display().to_string());
@@ -2480,7 +2591,7 @@ pub fn export_until(
             // A reader sets the text; the book says of the parts what the
             // format says, and begins each chapter on a page of its own.
             let css = dir.join("book.css");
-            write_atomic(&css, epub_styles(&request.format, &request.document.kinds).as_bytes())?;
+            write_atomic(&css, epub_styles(&request.format, &request.document).as_bytes())?;
             args.push("--css".into());
             args.push(css.display().to_string());
             args.push("--epub-chapter-level=1".into());
@@ -2571,12 +2682,13 @@ pub fn export_until(
     Ok(exported)
 }
 
-/// The styles of figures, tables and rows for a page of the web.
 /// How the title page stands on a page of the web and in a book for
 /// e-readers, as the layout's look of the title sets it in the preview:
 /// its size against the text's, its weight, its slant, its letters, and
-/// where it stands (ADR 0055).
-fn front_styles(f: &DocumentFormat) -> String {
+/// where it stands (ADR 0055). `base` is the document's look, whose text
+/// it is told against; `within` the class of the title blocks meant, where
+/// they stand in a look of their element's own: nothing for the rest.
+fn front_styles(f: &DocumentFormat, base: &DocumentFormat, within: &str) -> String {
     use crate::formats::{Align, Case};
     let t = crate::formats::looks::title(f);
     let align = match t.align {
@@ -2584,23 +2696,41 @@ fn front_styles(f: &DocumentFormat) -> String {
         Align::Center => "center",
         Align::Right => "right",
     };
-    let text = f.font.size.max(1.0);
+    let text = base.font.size.max(1.0);
     let mut letters = match t.case {
         Case::Upper => "text-transform: uppercase; ",
         Case::Smallcaps => "font-variant: small-caps; ",
-        Case::None => "",
+        Case::None if within.is_empty() => "",
+        Case::None => "text-transform: none; font-variant: normal; ",
     }
     .to_owned();
     if t.underline {
         letters.push_str("text-decoration: underline; ");
+    } else if !within.is_empty() {
+        letters.push_str("text-decoration: none; ");
     }
     // The title's font and colour, which the subtitle has too.
     let mut own = String::new();
-    if let Some(family) = t.own_font(f) {
-        own.push_str(&format!("font-family: '{family}'; "));
+    match t.own_font(base) {
+        Some(family) => own.push_str(&format!("font-family: '{family}'; ")),
+        None if within.is_empty() => {}
+        None => own.push_str("font-family: inherit; "),
     }
-    if let Some(hex) = t.own_colour(f) {
-        own.push_str(&format!("color: #{hex}; "));
+    match t.own_colour(base) {
+        Some(hex) => own.push_str(&format!("color: #{hex}; ")),
+        None if within.is_empty() => {}
+        None => own.push_str("color: inherit; "),
+    }
+    let sub = crate::formats::looks::subtitle(f).size / text;
+    if !within.is_empty() {
+        return format!(
+            ".{within}.gk-front {{ text-align: {align}; }}\n\
+             .{within} .gk-title p {{ font-size: {title:.2}em; font-weight: {weight}; font-style: {slant}; {letters}{own}}}\n\
+             .{within} .gk-subtitle p {{ font-size: {sub:.2}em; {own}}}\n",
+            title = t.size / text,
+            weight = if t.bold { "bold" } else { "normal" },
+            slant = if t.italic { "italic" } else { "normal" },
+        );
     }
     format!(
         ".gk-front {{ margin: 2em 0 2.5em; text-align: {align}; }}\n\
@@ -2612,7 +2742,6 @@ fn front_styles(f: &DocumentFormat) -> String {
          .gk-roles p {{ margin: 0.6em 0 0; }}\n\
          .gk-date p {{ margin: 0.6em 0 0; }}\n",
         title = t.size / text,
-        sub = crate::formats::looks::subtitle(f).size / text,
         weight = if t.bold { "bold" } else { "normal" },
         slant = if t.italic { "italic" } else { "normal" },
     )
@@ -2620,7 +2749,7 @@ fn front_styles(f: &DocumentFormat) -> String {
 
 /// What a book for e-readers says of its parts: little, as the reader sets
 /// the text; what the format says of headings, quotations and verse.
-fn epub_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
+fn epub_styles(f: &DocumentFormat, doc: &Document) -> String {
     use crate::formats::Align;
     let to = |a: Align| match a {
         Align::Left => "left",
@@ -2658,70 +2787,86 @@ table.gk-parallel td {{ vertical-align: top; width: 50%; padding: 0 0.5em; borde
         h2_style = if h2.italic { "italic" } else { "normal" },
     );
     css.push_str(&heading_letters(f));
-    css.push_str(&kind_styles(f, own));
+    css.push_str(&kind_styles(f, &doc.kinds));
     css.push_str(&part_styles(f));
-    css.push_str(&front_styles(f));
+    css.push_str(&front_styles(f, f, ""));
+    css.push_str(&own_look_styles(doc, f));
     css
 }
 
 /// The styles of the kinds of elements that make a document, for a page of
 /// the web and for an e-book: a rule on the class of each kind
-/// (`gk-part-<id>`), with the look as the format resolves it. A page of its
-/// own begins a new page, where pages are known, and a way down it.
+/// (`gk-part-<id>`), with the look as the format resolves it. Where the
+/// look begins a page, or has one of its own, the text of the part has a
+/// class that says so, by the look that holds where it stands.
 fn part_styles(f: &DocumentFormat) -> String {
-    use crate::formats::Align;
-    let to = |a: Align| match a {
-        Align::Left => "left",
-        Align::Center => "center",
-        Align::Right => "right",
-        Align::Justified => "justify",
-    };
+    use crate::document::pandoc::{BEGINS_PAGE, NEW_PAGE, OWN_PAGE};
     let mut css = String::new();
     for (id, info) in crate::templates::kinds::styled(f) {
-        let part = &info.look;
-        let look = &part.look;
-        let class = format!("gk-part-{}", crate::document::pandoc::label(&id));
-        let mut rules: Vec<String> = Vec::new();
-        if look.align != Align::Left {
-            rules.push(format!("text-align: {}", to(look.align)));
-            rules.push("text-indent: 0".into());
+        let rules = part_rules(&info.look, f, false);
+        if !rules.is_empty() {
+            let _ = writeln!(css, ".gk-part-{} {{ {}; }}", crate::document::pandoc::label(&id), rules.join("; "));
         }
-        if look.bold {
-            rules.push("font-weight: bold".into());
-        }
-        if look.italic {
-            rules.push("font-style: italic".into());
-        }
-        if let Some(size) = part.own_size(f) {
-            rules.push(format!("font-size: {size}pt"));
-        }
-        if let Some(family) = look.own_font(f) {
-            rules.push(format!("font-family: '{family}'"));
-        }
-        if let Some(hex) = look.own_colour(f) {
-            rules.push(format!("color: #{hex}"));
-        }
-        if part.own_page || look.new_page {
-            rules.push("page-break-before: always".into());
-        }
-        if part.own_page {
-            rules.push("margin-top: 25vh".into());
-        }
-        if rules.is_empty() {
-            continue;
-        }
-        let _ = writeln!(css, ".{class} {{ {}; }}", rules.join("; "));
     }
+    // A page of its own begins a way down the page.
+    let _ = writeln!(css, ".{BEGINS_PAGE} {{ page-break-before: always; }}\n.{OWN_PAGE} {{ margin-top: 25vh; }}");
     // Between a part on a page of its own and what stands before and after it.
-    let _ = writeln!(
-        css,
-        ".{class} {{ page-break-after: always; break-after: page; }}",
-        class = crate::document::pandoc::NEW_PAGE
-    );
+    let _ = writeln!(css, ".{NEW_PAGE} {{ page-break-after: always; break-after: page; }}");
     css
 }
 
-fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
+/// The rules of a part's look, told against the text of the document: what
+/// is as the text has it is left unsaid, unless the `whole` look is asked
+/// for, which is set over the rules of the same part elsewhere.
+fn part_rules(part: &crate::templates::kinds::Resolved, f: &DocumentFormat, whole: bool) -> Vec<String> {
+    use crate::formats::Align;
+    let look = &part.look;
+    let mut rules: Vec<String> = Vec::new();
+    let mut rule = |name: &str, value: Option<String>, usual: &str| match value {
+        Some(value) => rules.push(format!("{name}: {value}")),
+        None if whole => rules.push(format!("{name}: {usual}")),
+        None => {}
+    };
+    let aligned = match look.align {
+        Align::Left => None,
+        Align::Center => Some("center"),
+        Align::Right => Some("right"),
+        Align::Justified => Some("justify"),
+    };
+    rule("text-align", aligned.map(Into::into), "left");
+    rule("text-indent", aligned.map(|_| "0".into()), "inherit");
+    rule("font-weight", look.bold.then(|| "bold".into()), "normal");
+    rule("font-style", look.italic.then(|| "italic".into()), "normal");
+    rule("font-size", part.own_size(f).map(|size| format!("{size}pt")), "inherit");
+    rule("font-family", look.own_font(f).map(|family| format!("'{family}'")), "inherit");
+    rule("color", look.own_colour(f).map(|hex| format!("#{hex}")), "inherit");
+    rules
+}
+
+/// The styles of the parts and the title blocks that stand in a look of an
+/// element's own, for a page of the web and for an e-book: the only thing
+/// either follows of such a look (record 0191).
+fn own_look_styles(doc: &Document, f: &DocumentFormat) -> String {
+    let sections = doc.sections.iter().chain(doc.parts.iter().flat_map(|p| p.sections.iter()));
+    let kinds: std::collections::BTreeSet<&str> =
+        sections.filter_map(|s| s.kind.as_deref()).chain(doc.parts.iter().map(|p| p.kind.as_str())).collect();
+    let mut css = String::new();
+    for (i, own) in doc.looks.iter().enumerate().filter(|_| !kinds.is_empty()) {
+        let within = own_look(i);
+        for kind in &kinds {
+            let Some(info) = crate::templates::kinds::info_of(&own.format, kind) else { continue };
+            let class = crate::document::pandoc::label(kind);
+            let _ = writeln!(css, ".{within}.gk-part-{class} {{ {}; }}", part_rules(&info.look, f, true).join("; "));
+        }
+        if kinds.contains("title-page") {
+            css.push_str(&front_styles(&own.format, f, &within));
+        }
+    }
+    css
+}
+
+/// The styles of figures, tables and rows for a page of the web.
+fn html_styles(f: &DocumentFormat, doc: &Document) -> String {
     use crate::formats::{Align, CaptionPosition, Rules};
     let to = |a: Align| match a {
         Align::Left => "left",
@@ -2773,9 +2918,10 @@ fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
         let _ = writeln!(css, "body {{ color: {colour}; }}");
     }
     css.push_str(&heading_letters(f));
-    css.push_str(&kind_styles(f, own));
+    css.push_str(&kind_styles(f, &doc.kinds));
     css.push_str(&part_styles(f));
-    css.push_str(&front_styles(f));
+    css.push_str(&front_styles(f, f, ""));
+    css.push_str(&own_look_styles(doc, f));
     css
 }
 
@@ -3250,7 +3396,7 @@ mod tests {
                 kind: Some(kind.into()),
                 ..Default::default()
             }],
-            printed: None,
+            ..Part::default()
         }
     }
 
@@ -3559,6 +3705,7 @@ mod tests {
                     ..Default::default()
                 }],
                 printed: None,
+                there: Default::default(),
             });
             let epub = out.join("parts.epub");
             export(&s.ctx(), &with_cover, Target::Epub, &epub, &ExportOptions::default()).unwrap();
@@ -3579,7 +3726,7 @@ mod tests {
         let html = out.join("parts.html");
         export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
         let h = fs::read_to_string(&html).unwrap();
-        assert!(h.contains("class=\"gk-part-dedication\"") && h.contains(".gk-part-dedication {"), "{h}");
+        assert!(h.contains("class=\"gk-part-dedication gk-own-page\"") && h.contains(".gk-part-dedication {"), "{h}");
         assert!(h.contains("What the wrath of Achilles is."), "{h}");
         assert!(h.contains("id=\"TOC\"") || h.contains("id=\"toc\""), "the contents are listed: {h}");
 
@@ -6807,6 +6954,7 @@ mod tests {
                     ..Default::default()
                 }],
                 printed: None,
+                there: Default::default(),
             });
             let epub = out.join("covered.epub");
             export(&s.ctx(), &with_cover, Target::Epub, &epub, &ExportOptions::default()).unwrap();
@@ -7902,6 +8050,7 @@ mod tests {
                 ..Default::default()
             }],
             printed: None,
+            there: Default::default(),
         });
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();

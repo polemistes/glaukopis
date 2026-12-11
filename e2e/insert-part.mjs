@@ -7,7 +7,8 @@
 // the pointer over it Edit look beside it, and without it nothing. Pressed,
 // the typesetting pane opens with Look and the part at the top with its
 // rows. On a page of its own set there puts what comes after the part on
-// the next page. Edit look in the element's menu does the same for another
+// the next page, and so it does set for the one element only, as it can be
+// turned off for it only (record 0191). Edit look in the element's menu does the same for another
 // part, and is not offered where an element has none. No errors in the
 // page. Screenshots in e2e/output/insert-part-<n>-<what>.png.
 
@@ -165,13 +166,43 @@ try {
   const where = async () => ({ dedication: await pageOf('For the goddess'), abstract: await pageOf('about anger') });
   let pages = await until(where, (p) => p.dedication >= 0 && p.abstract > p.dedication);
   check('a dedication has a page of its own, and the abstract is on the next', pages.abstract === pages.dedication + 1, JSON.stringify(pages));
-  await app.exec(
-    `const row = Array.from(document.querySelectorAll('.side .look .pointed .row')).find((r) => r.querySelector('.what')?.firstChild?.textContent.trim() === 'On a page of its own');
-     row.querySelector('input').click();`,
-  );
+  const ownPage = () =>
+    app.exec(
+      `const row = Array.from(document.querySelectorAll('.side .look .pointed .row')).find((r) => r.querySelector('.what')?.firstChild?.textContent.trim() === 'On a page of its own');
+       row.querySelector('input').click();`,
+    );
+  await ownPage();
   pages = await until(where, (p) => p.dedication >= 0 && p.abstract === p.dedication);
   check('turned off there, they are on one page', pages.abstract === pages.dedication && pages.abstract >= 0, JSON.stringify(pages));
   await app.screenshot('insert-part-5-one-page');
+
+  // ---- for the one element alone ----
+  /** Chooses what the changes hold for, by its words; says whether it is there to choose. */
+  const holdFor = async (words) => {
+    const there = await app.exec(
+      `const s = document.querySelector('.side .look select.scope');
+       const o = s && Array.from(s.options).find((o) => o.textContent.trim().startsWith(arguments[0]));
+       if (!o) return false;
+       s.value = o.value;
+       s.dispatchEvent(new Event('change', { bubbles: true }));
+       return true;`,
+      words,
+    );
+    await sleep(400);
+    return there;
+  };
+  check('the changes can hold for the dedication only', await holdFor('Only Dedication'));
+  await ownPage();
+  pages = await until(where, (p) => p.dedication >= 0 && p.abstract > p.dedication);
+  check('turned on for it only, it has its page again', pages.abstract === pages.dedication + 1, JSON.stringify(pages));
+  await app.screenshot('insert-part-6-for-one');
+  await holdFor('All that is typeset');
+  await ownPage();
+  await holdFor('Only Dedication');
+  await ownPage();
+  pages = await until(where, (p) => p.dedication >= 0 && p.abstract === p.dedication);
+  check('turned on in the document and off for it only, it has none', pages.abstract === pages.dedication && pages.abstract >= 0, JSON.stringify(pages));
+  await holdFor('All that is typeset');
 
   // ---- from the element's menu ----
   await app.elementMenu('Abstract', 'Edit look');
@@ -180,7 +211,7 @@ try {
   await app.elementMenu('Abstract');
   const order = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"] .label .truncate')).map((l) => l.textContent.trim())`);
   check('it stands after Part', order.indexOf('Edit look') === order.indexOf('Part') + 1 && order.includes('Part'), order.join(' | '));
-  await app.screenshot('insert-part-6-element-menu');
+  await app.screenshot('insert-part-7-element-menu');
   await app.closeMenu();
 
   // ---- an element of no part ----
@@ -205,7 +236,7 @@ try {
     book[0] === '# Academic book' && line > 3 && book.filter((o) => o === '—').length === 1 && book.slice(1, line).includes('Title block') && book.length - 2 === offered.length,
     book.join(' | '),
   );
-  await app.screenshot('insert-part-7-a-book');
+  await app.screenshot('insert-part-8-a-book');
   // The submenu, then the menu.
   await app.press('Escape');
   await sleep(150);

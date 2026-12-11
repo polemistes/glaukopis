@@ -16,6 +16,7 @@ pub mod pandoc;
 mod passages;
 pub(crate) mod placing;
 pub mod printed;
+pub mod there;
 pub mod typst;
 
 use std::collections::BTreeMap;
@@ -661,6 +662,10 @@ pub struct Section {
     /// never sent.
     #[serde(skip)]
     pub bounds: Bounds,
+    /// What holds where it stands: settled as the document is prepared
+    /// (`there.rs`), never sent.
+    #[serde(skip)]
+    pub there: there::There,
 }
 
 fn is_nought(n: &u8) -> bool {
@@ -743,6 +748,9 @@ pub struct Part {
     /// The name of the element, which is the heading where the kind prints one.
     pub title: Vec<Inline>,
     pub sections: Vec<Section>,
+    /// What holds where it stands, as of a section.
+    #[serde(skip)]
+    pub there: there::There,
 }
 
 /// One thing of a document, in the order it is printed: a part, by where it

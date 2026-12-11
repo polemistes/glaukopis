@@ -3696,7 +3696,8 @@ the contributors, then the text written in the element. Whatever comes next
 in the tree begins on the next page, the abstract after the title as much as
 the first chapter, and so it is with no text written in the part too: an
 empty dedication is an empty page. It is the same in every kind of file that
-has pages.
+has pages. It can be set for one element only (see *Where changes hold*): one
+dedication on a page of its own and another not.
 
 A part belongs to the element it stands directly under: the abstract under
 the book is the book's, and the abstract under chapter three is chapter
@@ -4541,9 +4542,13 @@ What each kind of file follows:
   other type.
 - **Writer** follows the pages, the margins, the header and the footer with
   what stands in them, and the numbers; not other type.
-- The **web page** and the **e-book** have no pages, and follow none of
-  it.
+- The **web page** and the **e-book** have no pages, and follow only what is
+  set of a part.
 
+What is set of a **part** for its element holds in every kind of file:
+whether it stands on a page of its own, and what a title block shows, so
+that the title block of one chapter can go without its authors. Its letters
+follow in all but Word and Writer, where a part looks the same everywhere.
 
 ### Arrangements
 

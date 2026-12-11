@@ -23,8 +23,9 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde_json::{Value, json};
 
-use super::{Target, affiliation_lines, div, names_of, para_text, raw, role_lines, title_page};
+use super::{Target, affiliation_lines, div, names_of, para_text, raw, role_lines, title_page, titled};
 use crate::document::pandoc::{Converter, meta_text};
+use crate::document::there::There;
 use crate::document::{About, Contributor, Document, Inline, Role, Section};
 use crate::formats::DocumentFormat;
 use crate::templates::GeneratedPart;
@@ -46,6 +47,8 @@ pub(super) struct Here {
     pub cited: Vec<String>,
     /// Of a bibliography: those of the bibliographies under it, at any depth.
     pub within: Vec<u32>,
+    /// What holds where it stands: its look, and what its part is there.
+    pub there: There,
 }
 
 impl Here {
@@ -113,6 +116,7 @@ pub(super) fn number(doc: &mut Document) -> Vec<Here> {
             n += 1;
             let section = &mut list[i];
             section.bounds.made = Some(n);
+            let there = section.there.clone();
             let name = section.heading.clone().unwrap_or_default();
             // Within a part the sections stand a level deeper than they say: under the part's own heading.
             let level = if l == 0 { section.level } else { section.level.saturating_add(1) };
@@ -122,7 +126,7 @@ pub(super) fn number(doc: &mut Document) -> Vec<Here> {
                 list[to - 1].bounds.closes.push(n);
             }
             let cited = cited_in(&list[from..to]);
-            heres.push(Here { n, part, name, level, about, cited, within: Vec::new() });
+            heres.push(Here { n, part, name, level, about, cited, within: Vec::new(), there });
             spans.push((l, from, to));
         }
     }
@@ -282,7 +286,8 @@ fn list_place(n: u32, of: &str) -> Value {
 pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
     let typst = matches!(m.target, Target::Pdf | Target::Typst);
     let latex = matches!(m.target, Target::Latex | Target::PdfLatex);
-    let f = m.f;
+    // What is made is made as the look has it that holds where it stands.
+    let f = here.there.format(m.doc, m.f);
     let n = here.n;
     let mut out = Vec::new();
     let mut said = None;
@@ -388,13 +393,14 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     parts.push(div("gk-date", vec![para_text(d)]));
                 }
                 if !parts.is_empty() {
-                    if f.title_own_page() {
+                    if here.there.part.as_ref().is_some_and(|p| p.own_page) {
                         out.push(raw("typst", crate::formats::typst::TITLE_DOWN));
                     }
                     out.push(div("gk-front", parts));
                 }
             } else {
-                out.extend(title_page(m.target, &title, subtitle, (&authors, &affiliations, &roles), date));
+                let made = title_page(m.target, &title, subtitle, (&authors, &affiliations, &roles), date);
+                out.extend(titled(m.target, made, &here.there, f, m.f));
             }
         }
         GeneratedPart::HalfTitle => {
@@ -767,6 +773,7 @@ mod tests {
             about: None,
             cited: Vec::new(),
             within: Vec::new(),
+            there: Default::default(),
         };
         finish(&mut blocks, Target::Html, &[here], false);
         // The marks are gone, and the list has what stood between them, linked, deeper levels under the one before.

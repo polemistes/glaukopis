@@ -45,9 +45,8 @@ export interface LookRequest {
   element?: string;
   /**
    * The element whose part is asked for, from the text or its menu: the
-   * changes hold for all that is typeset, since much of what a part is, such
-   * as a page of its own, is the document's, and this element is offered
-   * among those they may hold for alone.
+   * changes hold for all that is typeset, as under Parts in Look, and this
+   * element is offered among those they may hold for alone (record 0191).
    */
   of?: string;
   /** What a chip pressed on the pages names (`spots.ts`): it stands at the top of Look, with its rows. */

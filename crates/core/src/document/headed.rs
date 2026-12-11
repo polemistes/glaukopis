@@ -15,8 +15,6 @@
 //! what follows it and, in Typst, that the space before and after it is
 //! all the room there is, as about a heading (`passages.rs`, `hand_typst`).
 
-use std::collections::HashMap;
-
 use serde_json::json;
 
 use super::{Block, Document, Inline};
@@ -29,24 +27,9 @@ use crate::formats::{Align, Case, DocumentFormat, Length};
 /// word processor leaves that room by itself.
 pub fn set_headings(doc: &mut Document, base: &DocumentFormat, typst: bool) {
     let looks = std::mem::take(&mut doc.looks);
-    {
-        let by_element: HashMap<&str, &DocumentFormat> =
-            looks.iter().map(|l| (l.element.as_str(), &l.format)).collect();
-        // The stretches of the elements with a look of their own: a stack, as a chapter in a part may have one within the part's.
-        let mut stack: Vec<(u8, &DocumentFormat)> = Vec::new();
-        for section in &mut doc.sections {
-            while stack.last().is_some_and(|(level, _)| *level >= section.level) {
-                stack.pop();
-            }
-            if let Some(f) = section.element.as_deref().and_then(|e| by_element.get(e).copied()) {
-                stack.push((section.level, f));
-            }
-            let f = stack.last().map(|(_, f)| *f).unwrap_or(base);
-            set_in_blocks(&mut section.blocks, section.level, f, typst);
-        }
-        for section in doc.parts.iter_mut().flat_map(|p| p.sections.iter_mut()) {
-            set_in_blocks(&mut section.blocks, section.level, base, typst);
-        }
+    for section in doc.sections.iter_mut().chain(doc.parts.iter_mut().flat_map(|p| p.sections.iter_mut())) {
+        let f = section.there.look.and_then(|i| looks.get(i)).map_or(base, |l| &l.format);
+        set_in_blocks(&mut section.blocks, section.level, f, typst);
     }
     doc.looks = looks;
 }
@@ -277,6 +260,7 @@ mod tests {
         let mut doc = document(1, vec![heading("One", 1, Hand::default())]);
         doc.sections.insert(0, top);
         doc.looks = vec![ElementLook { element: "one".into(), format: own }];
+        crate::document::there::settle(&mut doc, &format());
         set_headings(&mut doc, &format(), false);
         // Both are of the second level: the one in the text of the document as the document sets it, the other as the element's look does.
         let size = |section: &Section| {
