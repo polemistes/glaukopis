@@ -2,9 +2,13 @@
 // here; every view in Norwegian, with no English left in it; the language
 // changed in the settings, at once; new texts written in the language of
 // the system; and the languages of a map and of the document, from the menu
-// of the map.
+// of the map. Then the phone's own page (`glaukopis --phone`), in Norwegian
+// too: the Inbox, its menu, a name asked, a document chosen and the menu
+// over it, Move to…, the question before deleting, a document opened, a
+// text written and the settings, with no English left in any.
 
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, helpOffered, root, sleep } from './harness.mjs';
 
@@ -47,8 +51,8 @@ const DATA = [
 const NAMES = /Library of Congress|«[^»]*»/g;
 
 /** The words of the interface that are seen now, with those that look English. */
-async function english(where) {
-  const found = await app.exec(
+async function english(where, on = app) {
+  const found = await on.exec(
     `const skip = arguments[0], names = new RegExp(arguments[2], 'g');
      const english = { test: (text) => new RegExp(arguments[1]).test(text.replace(names, '')) };
      const out = new Set();
@@ -552,6 +556,77 @@ try {
   await app.screenshot('languages-failure').catch(() => {});
 } finally {
   await app.close();
+}
+
+// ---- the phone's page ----
+const phoneData = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-phone-'));
+const laid = join(phoneData, 'notebook', 'inbox', `${Date.now()}-a1b2c3d4`);
+mkdirSync(laid, { recursive: true });
+writeFileSync(join(laid, 'item.json'), JSON.stringify({ kind: 'shared', title: '', when: new Date().toISOString(), text: 'Ugler på taket', app: 'Firefox' }));
+let phone;
+try {
+  leftovers.length = 0;
+  phone = await App.launch({ args: ['--phone'], dataDir: phoneData, keepData: true, width: 412, height: 915, env: { GLAUKOPIS_LANGUAGE: 'nb-NO' } });
+  await phone.installErrorHook();
+  await phone.waitFor('[data-phone-row^="d:"]', 15000);
+  await phone.exec(`document.querySelector('[data-phone-row^="d:"]').click()`);
+  await phone.waitFor('[data-phone-document]', 8000);
+  await sleep(500);
+  await english('the phone: a document opened', phone);
+  await phone.exec(`window.__glaukopisPhone.back()`);
+  await phone.waitFor('[data-phone-inbox]', 8000);
+  await sleep(300);
+  await english('the phone: the Inbox', phone);
+  await phone.click('[data-phone-inbox-more]');
+  await phone.waitFor('.menu', 3000);
+  await english('the phone: the menu of the Inbox', phone);
+  await phone.click('.menu [role="menuitem"]');
+  await phone.waitFor('[data-phone-name-field]', 5000);
+  await sleep(300);
+  await english('the phone: a name asked', phone);
+  await phone.press('Escape');
+  await phone.waitGone('[data-phone-name-field]', 5000).catch(() => {});
+  await phone.exec(`const r = document.querySelector('[data-phone-row^="d:"]'); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));`);
+  await phone.waitFor('[data-phone-choosing]', 5000);
+  await english('the phone: a document chosen', phone);
+  await phone.click('[data-phone-chosen-more]');
+  await phone.waitFor('.menu', 3000);
+  await english('the phone: the menu over what is chosen', phone);
+  await phone.press('Escape');
+  await sleep(300);
+  await phone.click('[data-phone-move]');
+  await phone.waitFor('[data-phone-move-sheet]', 5000);
+  await sleep(300);
+  await english('the phone: Move to', phone);
+  await phone.press('Escape');
+  await phone.waitGone('[data-phone-move-sheet]', 5000).catch(() => {});
+  await phone.click('[data-phone-delete]');
+  await phone.waitFor('dialog[open]', 5000);
+  await sleep(500);
+  await english('the phone: the question before deleting', phone);
+  await phone.screenshot('languages-7-phone-delete');
+  await phone.press('Escape');
+  await phone.waitGone('dialog[open]', 5000).catch(() => {});
+  await phone.click('[data-phone-choosing-end]').catch(() => {});
+  await phone.click('[data-phone-write]');
+  await phone.waitFor('[data-phone-write-place]', 8000);
+  await sleep(500);
+  await english('the phone: a text written', phone);
+  await phone.exec(`window.__glaukopisPhone.back()`);
+  await phone.click('[data-phone-settings-open]');
+  await phone.waitFor('[data-phone-settings]', 5000);
+  await sleep(300);
+  await english('the phone: the settings', phone);
+  await phone.screenshot('languages-8-phone-settings');
+  check('no English is left in the phone\'s page', leftovers.length === 0, leftovers.join(' ‖ '));
+  const errors = await phone.pageErrors();
+  check('no errors in the phone\'s page', errors.length === 0, errors.join(' ‖ '));
+} catch (error) {
+  console.error(error);
+  check('the phone\'s part ran to its end', false, String(error.message ?? error));
+  await phone?.screenshot('languages-phone-failure').catch(() => {});
+} finally {
+  await phone?.close().catch(() => {});
 }
 
 const failed = checks.filter((c) => !c.ok);
