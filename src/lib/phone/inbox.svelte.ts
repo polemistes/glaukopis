@@ -5,7 +5,8 @@
  * hold something the server was not sent, which the list colours. The list
  * is read when the page begins, when it comes back to the front, and when
  * a round of the synchronization has ended, which may have brought what
- * another device made or changed. What is pure is apart, for the tests:
+ * another device made or changed; the settings with it, among them the
+ * folder that receives, which may have been chosen on another device. What is pure is apart, for the tests:
  * the rows of a folder, the path to it, the tree of the Inbox.
  */
 
@@ -14,6 +15,7 @@ import { onSyncUnsent, syncUnsent } from '$lib/api/sync';
 import { byName, folderOf, parentOf } from '$lib/home/folders';
 import { inInbox } from '$lib/home/inbox';
 import { projects } from '$lib/state/projects.svelte';
+import { settings } from '$lib/state/settings.svelte';
 import { sync } from '$lib/sync/sync.svelte';
 
 /** A row of a folder of the Inbox: a folder in it, or a document. */
@@ -107,12 +109,17 @@ class Inbox {
   #reading: Promise<void> | null = null;
   #working = false;
 
-  /** Reads the list again: the folders and the documents; one reading at a time, the last asked done after the one going on. */
+  /**
+   * Reads the list again: the folders and the documents, and the settings,
+   * of which the folder that receives may have been chosen on another
+   * device; one reading at a time, the last asked done after the one going
+   * on.
+   */
   read(): Promise<void> {
     const before = this.#reading;
     const now = (async () => {
       await before?.catch(() => {});
-      await projects.load();
+      await Promise.all([projects.load(), settings.reload()]);
       await this.readUnsent();
     })();
     this.#reading = now;
