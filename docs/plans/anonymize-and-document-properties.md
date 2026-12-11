@@ -44,10 +44,11 @@ Where **Anonymize** is checked in the window, and a contributor's name stands as
 
 - Words, to be made better if better are found: *The names of the contributors stand in the text of:* and the elements. Nothing is said where there are none, and nothing is changed in the text.
 - **It follows the window as it is**: checked, it says so at once, before **Save**; a name written anew among the contributors is looked for too. It is also there when the window is opened on a document that is anonymized already.
+- **The checklist has it too**: where the document is anonymized, as it is kept, a remark of the same words and the same elements (`checklist.ts`), from the same function. Nothing is said when a document is exported or printed.
 - **The names**: those of every contributor of what is typeset, whatever the role, also of the chapters that have their own. Each name whole, capitals or not; *Berge, Robert* as well as *Robert Berge*; and its last word alone where it is written with a capital. Whole words only: `search/matching.ts` has what a word is, and folds the letters with marks.
-- **Where**: what would be printed of what is typeset (the elements under it that are not left out): the names of elements, the title and the subtitle written in Document properties, the text, notes, captions, tables, rich text and texts side by side; and the writer's own words in the header and the footer, set in Look, which are named *Header* and *Footer* and open Look there. `walk` over `project.blocksOf` as the checklist does for quotations; a document of thousands of elements is gone through once as the window opens or the box or a name changes, a moment after the typing, never at a key.
+- **Where**: what would be printed of what is typeset (the elements under it that are not left out): the names of elements, the title and the subtitle written in Document properties, the text, notes, captions, tables, rich text and texts side by side; and the writer's own words in the header and the footer, set in Look, which are named *Header* and *Footer* and open Look there. The contributors' own works are not looked for: neither citations nor the bibliography are gone through. `walk` over `project.blocksOf` as the checklist does for quotations; a document of thousands of elements is gone through once as the window opens or the box or a name changes, a moment after the typing, never at a key.
 - **Pressing an element** goes to it in the text. The checklist's `go` closes the window without keeping the details; here the details are kept first, so that the box just checked is not lost.
-- A function of its own, beside the checklist (`document/names-in-text.ts`), with a vitest: each place a name can stand, the two orders of a name, a word that holds the name, an element left out, a chapter's own contributor.
+- A function of its own, beside the checklist (`document/names-in-text.ts`), with a vitest: each place a name can stand, the two orders of a name, a word that holds the name, an element left out, a chapter's own contributor, a work of the contributor's cited, which is not named; and one of the checklist's remark.
 - A script of the whole of 2 and 3: a document with an author whose name stands in a preface and in a note; **Anonymize** checked, the warning naming both, pressed, and the text there; the name taken out, and the window opened again without it; exported to Word and to PDF, with no name in either.
 
 ## 4. Document properties easy to find
@@ -57,11 +58,6 @@ Where **Anonymize** is checked in the window, and a contributor's name stands as
 - The right-click menu of an element keeps its entry, and so does the key.
 - The guide: the chapter *Document properties* begins with the button, and the row over the text is described with it.
 - A script: the button in the text and in the diagram, in a narrow side, and the entry in the list on a document that is not open.
-
-## Asked of the owner, and not to be built before it is answered
-
-1. Are the contributors' own works, cited in the document and listed in its bibliography, to be in the warning too?
-2. Is the warning to be in the checklist as well, or said when an anonymized document is exported?
 
 ## Checks
 

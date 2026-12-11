@@ -3583,3 +3583,10 @@ Offered **Anonymize** in Document properties among the details, taking the names
 - **Document properties is easy to find.**
 - ***On a page of its own* works set for one element.**
 - To be built from `docs/plans/anonymize-and-document-properties.md`, by another session.
+
+Asked whether the warning is to cover the contributors' own works where they are cited and listed, and whether it is also to be in the checklist or said at an export:
+
+> 1. No. 2. Only in the checklist.
+
+- **The warning does not cover the contributors' own works**, cited or in the bibliography.
+- **It is in the checklist too**, and not said when a document is exported.
