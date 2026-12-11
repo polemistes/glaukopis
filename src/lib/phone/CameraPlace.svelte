@@ -42,6 +42,11 @@
 
   /** The document of pictures the photographs are added to; a new document where none. */
   let { into }: { into?: string } = $props();
+  /**
+   * The document as it was when the screen opened: the place it is given by
+   * is gone by the time the screen is left, and the prop with it.
+   */
+  const intoDocument = untrack(() => into);
 
   /** What the screen is: the camera opening, open, or the system's camera in its place. */
   let mode = $state<'opening' | 'open' | 'system'>('opening');
@@ -220,7 +225,7 @@
       if (!sent.length) return;
       await sending;
       try {
-        await collectSent(sent, true, into);
+        await collectSent(sent, true, intoDocument);
       } catch (error) {
         notifyError(t('phone-file-not-collected'), error);
       }
@@ -234,7 +239,7 @@
     field.value = '';
     untrack(() => places.up());
     if (files.length)
-      void collect(files, true, into).then(
+      void collect(files, true, intoDocument).then(
         ({ failed }) => {
           for (const why of failed) notifyError(t('phone-file-not-collected'), why);
         },

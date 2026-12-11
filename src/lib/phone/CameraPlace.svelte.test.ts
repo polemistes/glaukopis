@@ -15,6 +15,8 @@ vi.mock(
 const api = vi.hoisted(() => ({
   notebookTakePiece: vi.fn(async (..._: unknown[]) => {}),
   notebookTakeDropped: vi.fn(async (..._: unknown[]) => {}),
+  /** The document the photographs were for. */
+  into: vi.fn((_: string | undefined) => {}),
   collectedTake: vi.fn(
     async (_files: { ticket: string; name: string }[], _camera: boolean) => 'thing',
   ),
@@ -32,10 +34,13 @@ vi.mock('$lib/api/collected', async (original) => ({
 vi.mock('./making', async () => {
   const { collectFiles } = await import('./taking');
   return {
-    collectSent: vi.fn(async (sent: { ticket: string; name: string }[], camera: boolean) => {
-      await api.collectedTake(sent, camera);
-      return [];
-    }),
+    collectSent: vi.fn(
+      async (sent: { ticket: string; name: string }[], camera: boolean, into?: string) => {
+        api.into(into);
+        await api.collectedTake(sent, camera);
+        return [];
+      },
+    ),
     collect: vi.fn(async (files: File[], camera: boolean) => ({
       made: [],
       failed: (await collectFiles(files, camera)).failed,
@@ -111,12 +116,12 @@ function aCamera() {
   return { stop, opened };
 }
 
-async function setUp() {
+async function setUp(props: { into?: string } = {}) {
   places.begin();
   places.go({ at: 'camera' });
   const target = document.createElement('div');
   document.body.append(target);
-  const place = mount(CameraPlace, { target, props: {} });
+  const place = mount(CameraPlace, { target, props });
   flushSync();
   await settle();
   let mounted = true;
@@ -341,5 +346,21 @@ describe('the camera screen', () => {
     await settle();
     expect(q('[data-phone-camera]')!.dataset.phoneCamera).toBe('system');
     expect(places.current.at).toBe('camera');
+  });
+
+  it('adds the photographs to the document it was opened from, though the place that said so is gone when it is left', async () => {
+    aCamera();
+    let into: string | undefined = 'the-document';
+    const { press, leave } = await setUp({
+      get into() {
+        return into;
+      },
+    });
+    await press('[data-phone-shutter]');
+    into = undefined;
+    await press('[data-phone-camera-done]');
+    leave();
+    await vi.waitFor(() => expect(api.collectedTake).toHaveBeenCalledTimes(1));
+    expect(api.into).toHaveBeenCalledWith('the-document');
   });
 });
