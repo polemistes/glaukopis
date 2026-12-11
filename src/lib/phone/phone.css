@@ -17,7 +17,14 @@
 }
 
 /* The buttons of a message at the foot of the window (ui/Toaster.svelte), Undo
-   among them, as large as a finger needs; the message as wide as the window. */
+   among them, as large as a finger needs; the message as wide as the window.
+   The messages stand between the gutters: placed from the middle, they would
+   be given half the width of the window, and their words one to a line. */
+:root[data-phone] .toaster {
+  left: var(--phone-gutter);
+  right: var(--phone-gutter);
+  transform: none;
+}
 :root[data-phone] .toaster .toast {
   max-width: calc(100vw - 2 * var(--phone-gutter));
 }

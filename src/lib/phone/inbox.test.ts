@@ -74,14 +74,21 @@ describe('a folder of the Inbox on the phone', () => {
 });
 
 describe('a document in the list', () => {
-  it('is counted as one of pictures where it has pictures and no words', () => {
-    expect(picturesOf(document('a', '', { pictures: ['h1.jpg', 'h2.jpg', 'h3.png'] }))).toBe(3);
-    expect(picturesOf(document('a', '', { pictures: ['h1.jpg'], words: 12 }))).toBe(0);
+  it('is counted as one of pictures where it has pictures and no words, a picture to each part', () => {
+    const parts = [1, 2, 3].map((n) => ({ id: `p${n}`, name: `p${n}`, elements: 1 }));
+    // Two photographs alike are one file of the store, and two parts.
+    expect(picturesOf(document('a', '', { pictures: ['h1', 'h2'], maps: parts }))).toBe(3);
+    expect(picturesOf(document('a', '', { pictures: ['h1'] }))).toBe(1);
+    expect(picturesOf(document('a', '', { pictures: ['h1'], words: 12 }))).toBe(0);
     expect(picturesOf(document('a', ''))).toBe(0);
   });
 
-  it('shows its first picture small, by its hash and its ending', () => {
-    expect(firstPicture(document('a', '', { pictures: ['abc.jpeg', 'def.png'] }))).toEqual({
+  it('shows its first picture small, by the name the store keeps it by', () => {
+    expect(firstPicture(document('a', '', { pictures: ['abc', 'def'] }))).toEqual({
+      hash: 'abc',
+      extension: '',
+    });
+    expect(firstPicture(document('a', '', { pictures: ['abc.jpeg'] }))).toEqual({
       hash: 'abc',
       extension: 'jpeg',
     });

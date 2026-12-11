@@ -73,7 +73,7 @@
     text-align: left;
   }
   .folder[data-here] {
-    color: var(--accent-ink);
+    color: var(--accent);
   }
   .name {
     flex: 1;

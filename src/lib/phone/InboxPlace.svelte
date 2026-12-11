@@ -406,7 +406,7 @@
     padding: 0 var(--space-2);
     border: none;
     background: none;
-    color: var(--accent-ink);
+    color: var(--accent);
     font: inherit;
   }
   .step.here {

@@ -81,20 +81,23 @@ export function inboxTree(folders: Folder[]): { folder: Folder; depth: number }[
 
 /**
  * How many pictures the list says a document holds, where it is a document
- * of pictures as far as the list can tell (pictures and no words); none for
- * any other. Its first picture is shown small all the same.
+ * of pictures as far as the list can tell (pictures and no words): one for
+ * each part, or the one of its top; none for any other. Its first picture
+ * is shown small all the same.
  */
 export function picturesOf(document: ProjectInfo): number {
-  const pictures = document.pictures?.length ?? 0;
-  return pictures && !document.words ? pictures : 0;
+  if (!document.pictures?.length || document.words) return 0;
+  return document.maps.length || 1;
 }
 
-/** The first picture of a document, by its hash and its ending, where it uses one. */
+/** The first picture of a document, by the name the store keeps it by (its hash, an ending where it has one). */
 export function firstPicture(document: ProjectInfo): { hash: string; extension: string } | null {
   const name = document.pictures?.[0];
   if (!name) return null;
   const dot = name.lastIndexOf('.');
-  return dot > 0 ? { hash: name.slice(0, dot), extension: name.slice(dot + 1) } : null;
+  return dot > 0
+    ? { hash: name.slice(0, dot), extension: name.slice(dot + 1) }
+    : { hash: name, extension: '' };
 }
 
 class Inbox {
