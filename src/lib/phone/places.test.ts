@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { over } from '$lib/ui/over';
-import { places } from './places.svelte';
+import { INBOX_PLACE, places } from './places.svelte';
 
 /** A thing that lies over a place, as a sheet does: open while it has its step. */
 function opened() {
@@ -25,8 +25,8 @@ afterEach(() => {
 });
 
 describe('the places of the phone', () => {
-  it('begin at what was collected, and tell dialogs to make steps', () => {
-    expect(places.current).toEqual({ at: 'collected' });
+  it('begin at the Inbox, and tell dialogs to make steps', () => {
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(places.depth).toBe(1);
     expect(over.opened).toBeTypeOf('function');
   });
@@ -39,7 +39,7 @@ describe('the places of the phone', () => {
     places.back();
     expect(places.current).toEqual({ at: 'write' });
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).not.toHaveBeenCalled();
   });
 
@@ -48,7 +48,7 @@ describe('the places of the phone', () => {
     places.go({ at: 'settings' });
     expect(places.depth).toBe(2);
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
   });
 
   it('close a sheet at Back, and the place stays', () => {
@@ -58,7 +58,7 @@ describe('the places of the phone', () => {
     expect(sheet.open).toBe(false);
     expect(places.current).toEqual({ at: 'write' });
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
   });
 
   it('have one step fewer when a sheet closed by itself', () => {
@@ -79,14 +79,14 @@ describe('the places of the phone', () => {
     places.go({ at: 'write' });
     expect(places.current).toEqual({ at: 'write' });
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     // The other way round: the place first, the sheet's step taken out after.
     const other = opened();
     places.go({ at: 'write' });
     other.closed();
     expect(places.current).toEqual({ at: 'write' });
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(places.depth).toBe(1);
   });
 
@@ -98,14 +98,14 @@ describe('the places of the phone', () => {
     expect(under.open).toBe(true);
     places.back();
     expect(under.open).toBe(false);
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).not.toHaveBeenCalled();
   });
 
-  it('ask to leave at Back at the snippets, and change nothing else', () => {
+  it('ask to leave at Back at the Inbox, and change nothing else', () => {
     places.back();
     expect(leave).toHaveBeenCalledTimes(1);
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(places.depth).toBe(1);
   });
 
@@ -118,7 +118,7 @@ describe('the places of the phone', () => {
   it('show the place under one arrived at, and ask to leave once, at Back from it', () => {
     places.arrive({ at: 'write' });
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).toHaveBeenCalledTimes(1);
     // The snippets are the place now, and Back from them leaves as it always did.
     places.back();
@@ -132,10 +132,10 @@ describe('the places of the phone', () => {
     expect(places.current).toEqual({ at: 'write' });
     expect(leave).not.toHaveBeenCalled();
     places.up();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     // At the snippets the arrow does nothing, and never leaves the app.
     places.up();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(places.depth).toBe(1);
     expect(leave).not.toHaveBeenCalled();
   });
@@ -147,7 +147,7 @@ describe('the places of the phone', () => {
     expect(places.current).toEqual({ at: 'write' });
     expect(leave).toHaveBeenCalledTimes(1);
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).toHaveBeenCalledTimes(1);
   });
 
@@ -170,7 +170,7 @@ describe('the places of the phone', () => {
     expect(places.current).toEqual({ at: 'write' });
     expect(places.depth).toBe(2);
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).toHaveBeenCalledTimes(1);
   });
 
@@ -178,7 +178,7 @@ describe('the places of the phone', () => {
     places.arrive({ at: 'write' }, false);
     expect(places.current).toEqual({ at: 'write' });
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).not.toHaveBeenCalled();
   });
 
@@ -190,7 +190,7 @@ describe('the places of the phone', () => {
     expect(places.current).toEqual({ at: 'write' });
     expect(leave).not.toHaveBeenCalled();
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).toHaveBeenCalledTimes(1);
   });
 
@@ -210,5 +210,45 @@ describe('the places of the phone', () => {
     expect(open).toBe(false);
     closed();
     expect(places.depth).toBe(1);
+  });
+
+  it('go into folders of the Inbox, and Back goes up a folder at a time', () => {
+    places.go({ at: 'inbox', folder: 'letters' });
+    places.go({ at: 'inbox', folder: 'old' });
+    expect(places.current).toEqual({ at: 'inbox', folder: 'old' });
+    places.back();
+    expect(places.current).toEqual({ at: 'inbox', folder: 'letters' });
+    places.back();
+    expect(places.current).toEqual(INBOX_PLACE);
+  });
+
+  it('go back to a folder of the path at once, what lies over the place closed', () => {
+    places.go({ at: 'inbox', folder: 'letters' });
+    places.go({ at: 'inbox', folder: 'old' });
+    const sheet = opened();
+    places.upTo(INBOX_PLACE);
+    expect(sheet.open).toBe(false);
+    expect(places.current).toEqual(INBOX_PLACE);
+    expect(places.depth).toBe(1);
+    // A place not among the steps is not gone to.
+    places.upTo({ at: 'inbox', folder: 'nowhere' });
+    expect(places.current).toEqual(INBOX_PLACE);
+  });
+
+  it('tell documents and folders apart, and put the folder in the place of a document deleted', () => {
+    places.go({ at: 'inbox', folder: 'letters' });
+    places.go({ at: 'document', id: 'a' });
+    places.go({ at: 'document', id: 'b' });
+    expect(places.depth).toBe(4);
+    places.back();
+    expect(places.current).toEqual({ at: 'document', id: 'a' });
+    places.replace({ at: 'inbox', folder: 'letters' });
+    expect(places.current).toEqual({ at: 'inbox', folder: 'letters' });
+    expect(places.depth).toBe(2);
+    places.go({ at: 'document', id: 'c' });
+    places.replace({ at: 'inbox', folder: 'other' });
+    expect(places.current).toEqual({ at: 'inbox', folder: 'other' });
+    places.back();
+    expect(places.current).toEqual({ at: 'inbox', folder: 'letters' });
   });
 });

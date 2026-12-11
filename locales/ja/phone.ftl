@@ -107,23 +107,7 @@ phone-photographs-not-kept = 縮小した写真だけが保存されます。撮
 
 ## The app that collects (stage 6 of the plan of a general writing program).
 
-# The title of the first place: what was collected on the phone.
-phone-collected-title = 集めたもの
 phone-new-snippet = 新しいスニペット
 # Pictures or other files chosen in the system's picker, collected as one thing.
 phone-collect-files = 画像またはファイル
 phone-file-not-collected = ファイルは集められませんでした
-phone-text-not-sent = テキストは送られませんでした
-# Said under the buttons where the phone is in no home of synchronization.
-phone-collected-no-home = 設定で電話がコンピューターに参加するまで、何も送られません。
-# The mark on something collected that has not yet gone to the server.
-phone-collected-unsent = 未送信
-phone-collected-none = まだ何も集めていません
-phone-collected-delete = 削除
-phone-collected-delete-title = 電話から削除しますか？
-phone-collected-delete-unsent = 送信されていないため、コンピューターには届きません。
-phone-collected-not-deleted = 削除できませんでした
-# The setting of whether what was collected stays on the phone once it is sent.
-phone-keep = 集めたものをこの電話に残す
-phone-keep-on = 電話に残す
-phone-keep-off = 送信後に削除

@@ -18,8 +18,6 @@ const api = vi.hoisted(() => ({
   collectedTake: vi.fn(
     async (_files: { ticket: string; name: string }[], _camera: boolean) => 'thing',
   ),
-  collectedList: vi.fn(async () => []),
-  syncNow: vi.fn(async () => {}),
 }));
 vi.mock('$lib/api/notebook', async (original) => ({
   ...(await original<object>()),
@@ -29,12 +27,21 @@ vi.mock('$lib/api/notebook', async (original) => ({
 vi.mock('$lib/api/collected', async (original) => ({
   ...(await original<object>()),
   collectedTake: api.collectedTake,
-  collectedList: api.collectedList,
 }));
-vi.mock('$lib/api/sync', async (original) => ({
-  ...(await original<object>()),
-  syncNow: api.syncNow,
-}));
+// What is collected made documents (`making.ts`), here only taken in as one thing.
+vi.mock('./making', async () => {
+  const { collectFiles } = await import('./taking');
+  return {
+    collectSent: vi.fn(async (sent: { ticket: string; name: string }[], camera: boolean) => {
+      await api.collectedTake(sent, camera);
+      return [];
+    }),
+    collect: vi.fn(async (files: File[], camera: boolean) => ({
+      made: [],
+      failed: (await collectFiles(files, camera)).failed,
+    })),
+  };
+});
 
 /** The names of the files the last taking took in, and whether as the camera's. */
 const lastTaken = () => {
@@ -44,7 +51,7 @@ const lastTaken = () => {
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { cameras, openWebCamera } = await import('./camera');
-const { places } = await import('./places.svelte');
+const { INBOX_PLACE, places } = await import('./places.svelte');
 const { default: CameraPlace } = await import('./CameraPlace.svelte');
 
 let done = () => {};
@@ -122,7 +129,7 @@ describe('the camera screen', () => {
     expect(api.notebookTakePiece).toHaveBeenCalledTimes(3);
     expect(api.collectedTake).not.toHaveBeenCalled();
     await press('[data-phone-camera-done]');
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     leave();
     await vi.waitFor(() => expect(stop).toHaveBeenCalled());
     await vi.waitFor(() => expect(api.collectedTake).toHaveBeenCalledTimes(1));
@@ -134,7 +141,6 @@ describe('the camera screen', () => {
       expect.stringMatching(/-2\.jpg$/),
       expect.stringMatching(/-3\.jpg$/),
     ]);
-    await vi.waitFor(() => expect(api.syncNow).toHaveBeenCalled());
   });
 
   it('takes every press of the shutter, pressed faster than a photograph is taken, and all of them where it is left at once', async () => {
@@ -206,7 +212,7 @@ describe('the camera screen', () => {
     const photograph = new File([new Uint8Array([1, 2, 3])], 'IMG_1.jpg', { type: 'image/jpeg' });
     Object.defineProperty(input, 'files', { value: [photograph], configurable: true });
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     await vi.waitFor(() => expect(api.collectedTake).toHaveBeenCalledTimes(1));
     expect(lastTaken()).toEqual({ names: ['IMG_1.jpg'], camera: true });
   });
@@ -217,6 +223,6 @@ describe('the camera screen', () => {
     const { q } = await setUp();
     field.mockRestore();
     q('[data-phone-camera-input]')!.dispatchEvent(new Event('cancel'));
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
   });
 });

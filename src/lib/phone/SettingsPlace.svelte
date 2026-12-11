@@ -3,9 +3,8 @@
    * The settings of the phone (stage 2 of `docs/plans/an-app-for-android.md`,
    * part E): the row at the top, with Back, and under it, one under another,
    * the synchronization (the one section of the computers, told that this
-   * device takes nothing and sends what it collected), whether what was
-   * collected is kept on the phone once it is sent, what is done with
-   * photographs before they are sent, as they are or smaller, the language,
+   * device takes the Inbox), what is done with photographs before they are
+   * kept, as they are or smaller, the language,
    * the colours, and what this is. Only what a phone can choose is here: the
    * language, and the colours of the system, light or dark; not *Mellow*, nor
    * *Your own*. All of it is the phone's own, and stays on it (stage 6 of
@@ -62,20 +61,7 @@
 <section class="place" data-phone-settings>
   <TopBar title={t('settings-title')} back />
   <div class="body">
-    <SyncSettings takes="nothing" />
-
-    <section class="block" data-phone-keeping>
-      <h2>{t('phone-collected-title')}</h2>
-      <Segmented
-        value={settings.value.collectorKeep ? 'keep' : 'not'}
-        label={t('phone-keep')}
-        options={[
-          { value: 'keep', label: t('phone-keep-on') },
-          { value: 'not', label: t('phone-keep-off') },
-        ]}
-        onchange={(value: string) => settings.set('collectorKeep', value === 'keep')}
-      />
-    </section>
+    <SyncSettings takes="inbox" />
 
     <section class="block" data-phone-photographs>
       <h2>{t('phone-photographs')}</h2>

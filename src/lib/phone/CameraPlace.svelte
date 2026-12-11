@@ -5,10 +5,11 @@
    * photographs have been taken and the last one small, which pressed is
    * looked at and can be deleted. The camera stays open: each press of the
    * shutter takes a photograph, which is sent to the core at once, so that
-   * the page never holds more than the last. Done and Back lead to the list,
-   * and both keep what was taken: the photographs are one thing collected,
-   * sent to the writer's computers (stage 6 of
-   * `docs/plans/a-general-writing-program.md`). Nothing is asked.
+   * the page never holds more than the last. Done and Back lead back to
+   * where the screen was opened from, and both keep what was taken: the
+   * photographs are one document in the folder of the Inbox that receives,
+   * or are added to the end of the document of pictures the screen was
+   * opened from (`making.ts`). Nothing is asked.
    *
    * Where the web view gives no camera, it is refused, or its photographs are
    * too small (`camera.ts`), the system's camera is opened in its place, one
@@ -20,15 +21,16 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { notebookTakeDropped } from '$lib/api/notebook';
   import { t } from '$lib/i18n';
-  import { collectedTake } from '$lib/api/collected';
-  import { syncNow } from '$lib/api/sync';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { cameras, photographName, type Camera as OpenCamera } from './camera';
-  import { collected } from './collected.svelte';
+  import { collect, collectSent } from './making';
   import { places } from './places.svelte';
-  import { collectFiles, sendFile, type Sent } from './taking';
+  import { sendFile, type Sent } from './taking';
   import TopBar from './TopBar.svelte';
+
+  /** The document of pictures the photographs are added to; a new document where none. */
+  let { into }: { into?: string } = $props();
 
   /** What the screen is: the camera opening, open, or the system's camera in its place. */
   let mode = $state<'opening' | 'open' | 'system'>('opening');
@@ -157,12 +159,10 @@
       if (!sent.length) return;
       await sending;
       try {
-        await collectedTake(sent, true);
-        void syncNow().catch(() => {});
+        await collectSent(sent, true, into);
       } catch (error) {
         notifyError(t('phone-file-not-collected'), error);
       }
-      await collected.read();
     })();
   }
 
@@ -173,11 +173,9 @@
     field.value = '';
     untrack(() => places.up());
     if (files.length)
-      void collectFiles(files, true).then(
+      void collect(files, true, into).then(
         ({ failed }) => {
           for (const why of failed) notifyError(t('phone-file-not-collected'), why);
-          void syncNow().catch(() => {});
-          return collected.read();
         },
         (error) => notifyError(t('phone-file-not-collected'), error),
       );

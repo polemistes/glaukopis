@@ -3,8 +3,6 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = Synchronisierung
-# Under the heading on a device that takes the snippets only, a phone.
-sync-about-nothing = Was Sie hier sammeln, wird an Ihre Computer gesendet.
 
 ## Before it is on.
 

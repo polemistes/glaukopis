@@ -19,7 +19,7 @@ vi.mock('$lib/files/store.svelte', () => store);
 const { begin, interfaceTag } = await import('./starting');
 const { languages } = await import('$lib/i18n');
 const { settings } = await import('$lib/state/settings.svelte');
-const { places } = await import('./places.svelte');
+const { INBOX_PLACE, places } = await import('./places.svelte');
 
 const info: LanguagesInfo = {
   system: 'nb-NO',
@@ -82,7 +82,7 @@ describe('the phone’s page as it begins', () => {
     warn.mockRestore();
   });
 
-  it('has the measures of a finger, spelling off, and begins at what was collected', async () => {
+  it('has the measures of a finger, spelling off, and begins at the Inbox', async () => {
     kept({ language: 'en', spelling: true });
     const writes = vi.spyOn(settings, 'set');
     await begin();
@@ -90,6 +90,6 @@ describe('the phone’s page as it begins', () => {
     expect(settings.value.spelling).toBe(false);
     expect(writes).not.toHaveBeenCalled();
     expect(store.files.loaded).toBe(true);
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
   });
 });

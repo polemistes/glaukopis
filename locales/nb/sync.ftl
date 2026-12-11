@@ -4,8 +4,8 @@
 
 sync-title = Synkronisering
 sync-about = Dokumenter, biblioteket og innstillingene dine blir synkronisert mellom enhetene.
-# Under overskriften på en enhet som bare tar imot snuttene, en telefon.
-sync-about-nothing = Det du samler her, blir sendt til datamaskinene dine.
+# Under the heading on a device that takes the Inbox only, a phone.
+sync-about-inbox = Innboksen blir den samme her som på datamaskinene dine.
 
 ## Før den er slått på.
 
@@ -47,8 +47,8 @@ sync-stop = Slutt å synkronisere på denne enheten
 sync-stop-title = Slutte å synkronisere på denne enheten?
 sync-stop-message = Det som er på denne enheten, blir her som det er. Det som skrives på de andre enhetene dine, kommer ikke lenger hit, og det som skrives her, går ikke lenger til dem.
 sync-stop-message-alone = Det som er på denne enheten, blir her som det er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren.
-# Der enheten som stopper, er den siste og bare tar imot snuttene, en telefon: det serveren har av resten, slettes også.
-sync-stop-message-alone-nothing = Det som er samlet her, blir her. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. Dokumentene dine og filene i biblioteket er ikke på denne enheten: det serveren har av dem, blir slettet.
+# Where the device that stops is the last, and takes the Inbox only, a phone: what the server keeps of the rest goes too.
+sync-stop-message-alone-inbox = Innboksen blir her som den er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. De andre dokumentene dine og resten av biblioteket er ikke på denne enheten: det serveren har av dem, blir slettet.
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 

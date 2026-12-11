@@ -4,8 +4,6 @@
 
 sync-title = 同期
 # Under the heading on a device that takes the snippets only, a phone.
-sync-about-nothing = ここで集めたものは、コンピューターに送られます。
-# Under the heading on a device that takes the snippets only, a phone.
 
 ## Before it is on.
 

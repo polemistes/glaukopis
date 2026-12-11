@@ -109,23 +109,7 @@ phone-photographs-not-kept = Bara det mindre fotot sparas, inte fotot så som de
 
 ## The app that collects (stage 6 of the plan of a general writing program).
 
-# The title of the first place: what was collected on the phone.
-phone-collected-title = Insamlat
 phone-new-snippet = Ny snutt
 # Pictures or other files chosen in the system's picker, collected as one thing.
 phone-collect-files = Bild eller fil
 phone-file-not-collected = Filen samlades inte in
-phone-text-not-sent = Texten skickades inte
-# Said under the buttons where the phone is in no home of synchronization.
-phone-collected-no-home = Inget skickas förrän telefonen går med bland dina datorer, i inställningarna.
-# The mark on something collected that has not yet gone to the server.
-phone-collected-unsent = Inte skickat
-phone-collected-none = Inget insamlat än
-phone-collected-delete = Radera
-phone-collected-delete-title = Radera från telefonen?
-phone-collected-delete-unsent = Det har inte skickats och kommer inte att nå dina datorer.
-phone-collected-not-deleted = Det kunde inte raderas
-# The setting of whether what was collected stays on the phone once it is sent.
-phone-keep = Behåll det som samlats in på den här telefonen
-phone-keep-on = Behåll på telefonen
-phone-keep-off = Ta bort när det har skickats

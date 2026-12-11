@@ -2,17 +2,19 @@
  * What the Android part of the app asked of the page (stage 3 of
  * `docs/plans/an-app-for-android.md`): that a new snippet is begun, as the
  * icon's *New snippet* asks for, and, of what another app shared while the
- * page ran, that the list of what was collected says it. What is shared is
- * kept silently (stage 5 of `docs/plans/snippets-and-stacks.md`): the Android
- * part puts it into the inbox, from where it is sent (stage 6 of
- * `docs/plans/a-general-writing-program.md`), and the writer stays in the
- * app they were in. The Android part keeps what it was started or brought to
+ * page ran, that the Inbox shows it. What is shared is kept silently (stage
+ * 5 of `docs/plans/snippets-and-stacks.md`): the Android part hands it to the
+ * core, which makes it a document in the folder that receives
+ * (`docs/plans/the-inbox-on-the-phone.md`), and the writer stays in the app
+ * they were in. The page reads the list again, and makes documents of what
+ * may lie in the phone's inbox. The Android part keeps what it was started or brought to
  * the front for until the page asks (`window.glaukopisAndroid.asked()`),
  * and sends the event `glaukopis-asked` to the window where the page runs
  * while it is asked.
  */
 
-import { collected } from './collected.svelte';
+import { inbox } from './inbox.svelte';
+import { takeInbox } from './making';
 import { places } from './places.svelte';
 
 /** What was asked: the things another app shared into the inbox, and whether a new snippet is asked for. */
@@ -60,7 +62,10 @@ const KEYBOARD_AFTER = 300;
 async function answerNow(asked: Asked) {
   try {
     if (asked.note) newSnippet();
-    if (Object.keys(asked.kept).length) await collected.read();
+    if (Object.keys(asked.kept).length) {
+      await takeInbox();
+      await inbox.read();
+    }
   } catch (error) {
     console.warn('What the app was asked for could not be done', error);
   }

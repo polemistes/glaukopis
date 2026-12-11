@@ -8,9 +8,9 @@
    *
    * The one section for a computer and for a phone (record 0122): `takes`
    * says what the device takes of what is synchronized, as the engine names
-   * it. A phone takes the snippets (and the references of the library without
-   * their files), and says so in its own words; it is made to fit a narrow
-   * page, from 320 pixels.
+   * it. A phone takes the Inbox, its documents and the files they show
+   * (`docs/plans/the-inbox-on-the-phone.md`), and says so in its own words;
+   * it is made to fit a narrow page, from 320 pixels.
    */
   import { onMount, untrack } from 'svelte';
   import Check from '@lucide/svelte/icons/check';
@@ -32,7 +32,7 @@
   import { apart, PLACE } from '$lib/util/words';
   import { sync } from './sync.svelte';
 
-  let { takes = 'everything' }: { takes?: 'everything' | 'nothing' } = $props();
+  let { takes = 'everything' }: { takes?: 'everything' | 'inbox' } = $props();
 
   const status = $derived(sync.status);
 
@@ -222,15 +222,15 @@
   async function stop() {
     // Whether this is the only device is known where the server could be asked;
     // where it could not, the question is the usual one. The last device that
-    // takes the snippets only, a phone, takes off the server the projects and the
+    // takes the Inbox only, a phone, takes off the server the documents and the
     // files of the library it never held: that is said before it is asked.
     const alone = !!sync.home && sync.home.devices.length <= 1;
     const ok = await confirm({
       title: t('sync-stop-title'),
       message: !alone
         ? t('sync-stop-message')
-        : takes === 'nothing'
-          ? t('sync-stop-message-alone-nothing')
+        : takes === 'inbox'
+          ? t('sync-stop-message-alone-inbox')
           : t('sync-stop-message-alone'),
       confirm: t('sync-stop-confirm'),
       danger: true,
@@ -257,7 +257,7 @@
     <div class="waiting"><Spinner size={16} /></div>
   {:else if !status.on}
     <p class="about" data-sync-about>
-      {takes === 'nothing' ? t('sync-about-nothing') : t('sync-about')}
+      {takes === 'inbox' ? t('sync-about-inbox') : t('sync-about')}
     </p>
     <form
       class="setup"

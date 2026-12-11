@@ -109,23 +109,7 @@ phone-photographs-not-kept = Berre det mindre biletet blir teke vare på, ikkje 
 
 ## The app that collects (stage 6 of the plan of a general writing program).
 
-# The title of the first place: what was collected on the phone.
-phone-collected-title = Samla
 phone-new-snippet = Ny snutt
 # Pictures or other files chosen in the system's picker, collected as one thing.
 phone-collect-files = Bilete eller fil
 phone-file-not-collected = Fila vart ikkje samla
-phone-text-not-sent = Teksten vart ikkje sendt
-# Said under the buttons where the phone is in no home of synchronization.
-phone-collected-no-home = Ingenting blir sendt før telefonen er kopla til datamaskinene dine, i innstillingane.
-# The mark on something collected that has not yet gone to the server.
-phone-collected-unsent = Ikkje sendt
-phone-collected-none = Ingenting samla enno
-phone-collected-delete = Slett
-phone-collected-delete-title = Slette frå telefonen?
-phone-collected-delete-unsent = Det er ikkje sendt, og kjem ikkje fram til datamaskinene dine.
-phone-collected-not-deleted = Det kunne ikkje slettast
-# The setting of whether what was collected stays on the phone once it is sent.
-phone-keep = Ta vare på det som er samla, på denne telefonen
-phone-keep-on = La liggje att på telefonen
-phone-keep-off = Fjern når det er sendt

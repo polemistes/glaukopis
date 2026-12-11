@@ -107,28 +107,28 @@ phone-photographs-quality = Quality, 1 to 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Only the smaller photograph is kept, not the photograph as it came.
 
-## The app that collects (stage 6 of the plan of a general writing program).
+## The Inbox on the phone (the plan of the Inbox on the phone).
 
-# The title of the first place: what was collected on the phone.
-phone-collected-title = Collected
 phone-new-snippet = New snippet
-# Pictures or other files chosen in the system's picker, collected as one thing.
+# Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Picture or file
 phone-file-not-collected = The file was not collected
-phone-text-not-sent = The text was not sent
-# Said under the buttons where the phone is in no home of synchronization.
-phone-collected-no-home = Nothing is sent until the phone joins your computers, in the settings.
-phone-collected-kept = What you collect goes to the Inbox on your computers, and is kept here too.
-phone-collected-not-kept = What you collect goes to the Inbox on your computers, and leaves the phone once it is sent.
-# The mark on something collected that has not yet gone to the server.
-phone-collected-unsent = Not sent
-phone-collected-none = Nothing collected yet
-phone-collected-delete = Delete
-phone-collected-delete-title = Delete from the phone?
-phone-collected-delete-sent = It has been sent, and stays in the Inbox on your computers.
-phone-collected-delete-unsent = It has not been sent, and will not reach your computers.
-phone-collected-not-deleted = It could not be deleted
-# The setting of whether what was collected stays on the phone once it is sent.
-phone-keep = Keep what was collected on this phone
-phone-keep-on = Keep on the phone
-phone-keep-off = Remove once sent
+# Said where a text written could not be made a document; what went wrong follows.
+phone-text-not-made = The text was not made a document
+# Said where what was collected could not be made a document; what went wrong follows.
+phone-not-made = What was collected was not made a document
+# Said in a folder of the Inbox that holds nothing.
+phone-inbox-none = Nothing here
+# In the row at the top while folders and documents are chosen by a long press: how many are chosen.
+phone-chosen = { $count } chosen
+# In that row: opens the sheet of the Inbox and its folders, to move the documents chosen to one. The title of that sheet is phone-move-title.
+phone-move = Move to…
+phone-move-title = Move to
+# The button of the question of a new folder's name that makes it.
+phone-make = Make
+# Said where a document of the Inbox could not be opened; what went wrong follows.
+phone-document-not-opened = The document could not be opened
+# In a document of pictures: the system's picker of pictures, to add pictures at its end.
+phone-picture-from-phone = Picture from the phone
+# Said where pictures could not be added to a document; what went wrong follows.
+phone-pictures-not-added = The pictures were not added

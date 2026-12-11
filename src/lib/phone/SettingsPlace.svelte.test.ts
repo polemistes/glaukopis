@@ -109,7 +109,7 @@ async function setUp() {
 }
 
 describe('the settings of the phone', () => {
-  it('has its row at the top with Back, and under it the synchronization, what was collected, the photographs, the language, the colours and what this is, in that order', async () => {
+  it('has its row at the top with Back, and under it the synchronization, the photographs, the language, the colours and what this is, in that order', async () => {
     const { target } = await setUp();
     const root = target.querySelector('[data-phone-settings]')!;
     expect(root).not.toBeNull();
@@ -117,15 +117,14 @@ describe('the settings of the phone', () => {
     expect(root.querySelector('[data-phone-back]')).not.toBeNull();
     expect(Array.from(root.querySelectorAll('h2')).map((h) => h.textContent)).toEqual([
       'Synchronization',
-      'Collected',
       'Photographs',
       'Language',
       'Colours',
       'About',
     ]);
-    // The section of the synchronization is told that this device takes nothing.
+    // The section of the synchronization is told that this device takes the Inbox.
     expect(root.querySelector('[data-synchronization]')?.getAttribute('data-sync-takes')).toBe(
-      'nothing',
+      'inbox',
     );
   });
 
@@ -263,25 +262,6 @@ describe('the settings of the phone', () => {
     });
   });
 
-  describe('what was collected', () => {
-    it('is kept on the phone where nothing is set, and the choice is kept', async () => {
-      const { target } = await setUp();
-      const keeping = target.querySelector('[data-phone-keeping]')!;
-      expect(
-        keeping.querySelector(
-          '[aria-checked="true"], [aria-pressed="true"], .active, [data-active]',
-        )?.textContent ?? 'Keep on the phone',
-      ).toContain('Keep on the phone');
-      const off = Array.from(keeping.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('Remove once sent'),
-      )!;
-      off.click();
-      flushSync();
-      expect(settings.value.collectorKeep).toBe(false);
-      settings.value.collectorKeep = true;
-    });
-  });
-
   it('says what the program is, with its version, and under it the licence', async () => {
     const { target } = await setUp();
     const about = target.querySelector('[data-phone-about]')!;
@@ -311,7 +291,6 @@ describe('the settings of the phone', () => {
     flushSync();
     expect(Array.from(target.querySelectorAll('h2')).map((h) => h.textContent)).toEqual([
       'Synkronisering',
-      'Samlet',
       'Bilder',
       'Språk',
       'Farger',

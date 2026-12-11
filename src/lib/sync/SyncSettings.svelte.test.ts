@@ -83,7 +83,7 @@ const settle = async () => {
  * server says of the devices (a home, or a refusal to be asked).
  */
 async function setUp(
-  options: { takes?: 'everything' | 'nothing'; status?: SyncStatus; home?: SyncHome | Error } = {},
+  options: { takes?: 'everything' | 'inbox'; status?: SyncStatus; home?: SyncHome | Error } = {},
 ) {
   const status = options.status ?? OFF;
   api.onSync.mockImplementation(async () => () => {});
@@ -125,7 +125,7 @@ describe('the synchronization in the settings', () => {
     expect(field('sync-name').value).toBe('SM-S908B');
   });
 
-  it('says what a computer has under the heading, and what a phone has with takes="nothing"', async () => {
+  it('says what a computer has under the heading, and what a phone has with takes="inbox"', async () => {
     const computer = await setUp();
     expect(computer.about()).toBe(t('sync-about'));
     expect(computer.about()).toBe(
@@ -133,13 +133,13 @@ describe('the synchronization in the settings', () => {
     );
     done();
     done = () => {};
-    const phone = await setUp({ takes: 'nothing' });
-    expect(phone.about()).toBe(t('sync-about-nothing'));
-    expect(phone.about()).toBe('What you collect here is sent to your computers.');
-    expect(phone.about()).not.toContain('documents');
+    const phone = await setUp({ takes: 'inbox' });
+    expect(phone.about()).toBe(t('sync-about-inbox'));
+    expect(phone.about()).toBe('The Inbox will be the same here as on your computers.');
+    expect(phone.about()).not.toContain('library');
     languages.current = 'nb';
     flushSync();
-    expect(phone.about()).toBe('Det du samler her, blir sendt til datamaskinene dine.');
+    expect(phone.about()).toBe('Innboksen blir den samme her som på datamaskinene dine.');
   });
 
   it('says the same as without a prop where takes is "everything"', async () => {
@@ -148,7 +148,7 @@ describe('the synchronization in the settings', () => {
   });
 
   it('asks the keyboard for an address, a name and a code as they are, with nothing remembered or corrected', async () => {
-    const { field, target } = await setUp({ takes: 'nothing' });
+    const { field, target } = await setUp({ takes: 'inbox' });
     const server = field('sync-server');
     expect(server.getAttribute('inputmode')).toBe('url');
     expect(server.getAttribute('autocapitalize')).toBe('off');
@@ -172,7 +172,7 @@ describe('the synchronization in the settings', () => {
 
   it('names the devices where it is on, this one among them', async () => {
     const { target } = await setUp({
-      takes: 'nothing',
+      takes: 'inbox',
       status: ON,
       home: HOME(device('a', 'Phone', true), device('b', 'Desk', false)),
     });
@@ -204,12 +204,12 @@ describe('the synchronization in the settings', () => {
   });
 
   describe('the question before it stops', () => {
-    it('is the phone’s for the last device that takes the snippets', async () => {
-      const { stop } = await setUp({ takes: 'nothing', status: ON });
+    it('is the phone’s for the last device that takes the Inbox', async () => {
+      const { stop } = await setUp({ takes: 'inbox', status: ON });
       const question = await stop();
       expect(question?.title).toBe('Stop synchronizing on this device?');
-      expect(question?.message).toBe(t('sync-stop-message-alone-nothing'));
-      expect(question?.message).toContain('Your documents and the files of your library');
+      expect(question?.message).toBe(t('sync-stop-message-alone-inbox'));
+      expect(question?.message).toContain('Your other documents and the rest of your library');
       expect(question?.message).toContain('what the server keeps of them is deleted');
     });
 
@@ -222,7 +222,7 @@ describe('the synchronization in the settings', () => {
 
     it('is the usual one where there are other devices, however much the device takes', async () => {
       const others = HOME(device('a', 'Phone', true), device('b', 'Desk', false));
-      const { stop } = await setUp({ takes: 'nothing', status: ON, home: others });
+      const { stop } = await setUp({ takes: 'inbox', status: ON, home: others });
       expect((await stop())?.message).toBe(t('sync-stop-message'));
       confirmations.current?.resolve('cancel');
       confirmations.current = null;
@@ -234,7 +234,7 @@ describe('the synchronization in the settings', () => {
 
     it('is the usual one where the server could not be asked which devices there are', async () => {
       const { stop, target } = await setUp({
-        takes: 'nothing',
+        takes: 'inbox',
         status: ON,
         home: new Error('no answer'),
       });

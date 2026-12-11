@@ -107,28 +107,28 @@ phone-photographs-quality = Kvalitet, 1 til 100
 # Under Mindre: at bildet slik det kom, ikke tas vare på ved siden av det mindre.
 phone-photographs-not-kept = Bare det mindre bildet tas vare på, ikke bildet slik det kom.
 
-## The app that collects (stage 6 of the plan of a general writing program).
+## The Inbox on the phone (the plan of the Inbox on the phone).
 
-# The title of the first place: what was collected on the phone.
-phone-collected-title = Samlet
 phone-new-snippet = Ny snutt
-# Pictures or other files chosen in the system's picker, collected as one thing.
+# Pictures or other files chosen in the system's picker, made one document.
 phone-collect-files = Bilde eller fil
 phone-file-not-collected = Filen ble ikke samlet
-phone-text-not-sent = Teksten ble ikke sendt
-# Said under the buttons where the phone is in no home of synchronization.
-phone-collected-no-home = Ingenting blir sendt før telefonen er koblet til datamaskinene dine, i innstillingene.
-phone-collected-kept = Det du samler, går til innboksen på datamaskinene dine, og blir også her.
-phone-collected-not-kept = Det du samler, går til innboksen på datamaskinene dine, og forsvinner fra telefonen når det er sendt.
-# The mark on something collected that has not yet gone to the server.
-phone-collected-unsent = Ikke sendt
-phone-collected-none = Ingenting samlet ennå
-phone-collected-delete = Slett
-phone-collected-delete-title = Slette fra telefonen?
-phone-collected-delete-sent = Det er sendt, og blir i innboksen på datamaskinene dine.
-phone-collected-delete-unsent = Det er ikke sendt, og kommer ikke fram til datamaskinene dine.
-phone-collected-not-deleted = Det kunne ikke slettes
-# The setting of whether what was collected stays on the phone once it is sent.
-phone-keep = Behold det som er samlet på denne telefonen
-phone-keep-on = Behold på telefonen
-phone-keep-off = Fjern når det er sendt
+# Said where a text written could not be made a document; what went wrong follows.
+phone-text-not-made = Teksten ble ikke gjort til et dokument
+# Said where what was collected could not be made a document; what went wrong follows.
+phone-not-made = Det som ble samlet, ble ikke gjort til et dokument
+# Said in a folder of the Inbox that holds nothing.
+phone-inbox-none = Ingenting her
+# In the row at the top while folders and documents are chosen by a long press: how many are chosen.
+phone-chosen = { $count } valgt
+# In that row: opens the sheet of the Inbox and its folders, to move the documents chosen to one. The title of that sheet is phone-move-title.
+phone-move = Flytt til …
+phone-move-title = Flytt til
+# The button of the question of a new folder's name that makes it.
+phone-make = Lag
+# Said where a document of the Inbox could not be opened; what went wrong follows.
+phone-document-not-opened = Dokumentet kunne ikke åpnes
+# In a document of pictures: the system's picker of pictures, to add pictures at its end.
+phone-picture-from-phone = Bilde fra telefonen
+# Said where pictures could not be added to a document; what went wrong follows.
+phone-pictures-not-added = Bildene ble ikke lagt til

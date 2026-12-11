@@ -7,7 +7,10 @@
    * ground behind the system's bars, what is written when the app leaves
    * the front and what is done when it comes back. From stage 6 of
    * `docs/plans/a-general-writing-program.md` the places are those of the
-   * app that collects.
+   * app that collects, and from `docs/plans/the-inbox-on-the-phone.md`
+   * those of the Inbox: the list is followed from here, and what lies in the
+   * phone's own inbox is made documents when the page begins and whenever
+   * it comes back to the front.
    */
   import { onMount, tick } from 'svelte';
   import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -23,15 +26,22 @@
   import { notifyError } from '$lib/ui/toast.svelte';
   import { followAsked, takeAsked } from './asked';
   import CameraPlace from './CameraPlace.svelte';
-  import CollectedPlace from './CollectedPlace.svelte';
-  import { collected } from './collected.svelte';
+  import DocumentPlace from './DocumentPlace.svelte';
   import { groundOf } from './ground';
+  import { followRounds, inbox } from './inbox.svelte';
+  import InboxPlace from './InboxPlace.svelte';
+  import { takeInbox } from './making';
+  import NameHost from './NameHost.svelte';
   import { places } from './places.svelte';
   import SettingsPlace from './SettingsPlace.svelte';
   import { interfaceTag } from './starting';
   import WritePlace from './WritePlace.svelte';
 
   const place = $derived(places.current);
+  /** The document open: the one shown, or the one the camera screen adds to. */
+  const documentShown = $derived(
+    place.at === 'document' ? place.id : place.at === 'camera' ? place.into : undefined,
+  );
 
   // ---- the language ----
 
@@ -115,7 +125,8 @@
 
   /**
    * The app comes back to the front: the engine told, what was asked of the
-   * page answered, and what was collected read again.
+   * page answered, what lies in the phone's inbox made documents, and the
+   * list read again.
    */
   function come() {
     if (!away) return;
@@ -125,7 +136,8 @@
         console.warn('The synchronization was not told the app is in front', error),
       );
       void takeAsked();
-      void collected.read();
+      void takeInbox();
+      void inbox.read();
     });
   }
 
@@ -140,6 +152,13 @@
       document.removeEventListener('visibilitychange', onvisibility);
       window.removeEventListener('pagehide', leave);
     };
+  });
+
+  // The list of the Inbox, read again when a round has ended; what lies in
+  // the phone's inbox, left there when the app last ended, made documents.
+  followRounds();
+  onMount(() => {
+    void inbox.follow().then(() => takeInbox());
   });
 
   // What the Android part asks of the page: what was asked before the page
@@ -163,18 +182,30 @@
 </script>
 
 <div class="phone" data-phone-page>
-  {#if place.at === 'collected'}
-    <CollectedPlace />
+  <!-- A document stays open under the camera screen that adds to it, so that
+       what is added is written into the copy that is open. -->
+  {#if documentShown}
+    {#key documentShown}
+      <div class="layer" class:under={place.at !== 'document'}>
+        <DocumentPlace id={documentShown} />
+      </div>
+    {/key}
+  {/if}
+  {#if place.at === 'inbox'}
+    {#key place.folder}
+      <InboxPlace folder={place.folder} />
+    {/key}
   {:else if place.at === 'write'}
     <WritePlace />
   {:else if place.at === 'camera'}
-    <CameraPlace />
-  {:else}
+    <CameraPlace into={place.into} />
+  {:else if place.at === 'settings'}
     <SettingsPlace />
   {/if}
 </div>
 <Toaster />
 <ConfirmHost />
+<NameHost />
 <!-- The menus of the row of tools over a text (record 0163). -->
 <MenuHost />
 
@@ -190,5 +221,16 @@
   .phone > :global(*) {
     flex: 1 1 auto;
     min-height: 0;
+  }
+  .layer {
+    display: flex;
+    flex-direction: column;
+  }
+  .layer > :global(*) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .layer.under {
+    display: none;
   }
 </style>

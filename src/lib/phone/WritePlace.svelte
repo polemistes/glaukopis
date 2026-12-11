@@ -7,9 +7,9 @@
    * (`ToolRow`, record 0163), a picture or a photograph put in where the
    * cursor is. What is written is
    * kept a moment after each change, and is there when the place is next
-   * opened; *Done* sends it into the inbox on the phone, from where it goes
-   * to the writer's computers, and goes back to what was collected. An empty
-   * text is not sent.
+   * opened; *Done* makes it a document in the folder of the Inbox that
+   * receives (`making.ts`), and goes back to the Inbox. An empty text makes
+   * nothing.
    */
   import { onMount } from 'svelte';
   import { Node } from 'prosemirror-model';
@@ -22,7 +22,6 @@
     noteWindowStart,
     type NoteText,
   } from '$lib/api/notewindow';
-  import { syncNow } from '$lib/api/sync';
   import { insertFigure } from '$lib/editor/commands';
   import RichText from '$lib/editor/RichText.svelte';
   import { bodySchema } from '$lib/editor/schema';
@@ -31,7 +30,7 @@
   import { isEmptySnippet, snippetTextOf } from '$lib/notebook/window/text';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
-  import { collected } from './collected.svelte';
+  import { takeInbox } from './making';
   import { places } from './places.svelte';
   import ToolRow from './ToolRow.svelte';
   import TopBar from './TopBar.svelte';
@@ -138,7 +137,7 @@
 
   // ---- sending ----
 
-  /** Sends the text into the inbox, and goes back to what was collected; where it cannot, it stays and says why. */
+  /** Makes the text a document, and goes back to the Inbox; where it cannot be kept, it stays and says why. */
   async function done() {
     const now = textNow();
     if (!now || isEmptySnippet(now) || sending) {
@@ -151,11 +150,10 @@
       await queue;
       await noteWindowSend(now);
       sent = true;
-      void syncNow().catch(() => {});
-      void collected.read();
+      void takeInbox();
       places.up();
     } catch (error) {
-      notifyError(t('phone-text-not-sent'), describeError(error) ?? error);
+      notifyError(t('phone-text-not-made'), describeError(error) ?? error);
     } finally {
       sending = false;
     }

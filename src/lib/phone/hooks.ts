@@ -2,34 +2,33 @@
  * The hooks of the phone's page for the scripts (`e2e/phone-*.mjs`), as
  * every page has its own (`shell/testing.ts`): what the scripts cannot do
  * through the page, as a system's picker or camera, Android's Back, and
- * what the Android part would say was asked. From stage 6 of
- * `docs/plans/a-general-writing-program.md` the app collects: a file is
- * collected as the picker would hand it over.
+ * what the Android part would say was asked. A file is collected as the
+ * picker would hand it over, and made a document in the folder that
+ * receives, or added to a document of pictures.
  */
 
 import { fromBase64 } from '$lib/util/base64';
 import { testHook } from '$lib/shell/testing';
 import { answer, type Asked } from './asked';
 import { cameras, forgetSystemCamera, openWebCamera, scriptCamera } from './camera';
-import { collected } from './collected.svelte';
+import { collect } from './making';
 import { places } from './places.svelte';
-import { collectFiles } from './taking';
 
 /** The hooks, as they are set on `window`. */
 export const phoneHooks = {
   /**
    * Collects files as the picker would hand them over, by their names and
-   * their bytes in base64, as one thing; or, with `camera`, as photographs
-   * of the camera. Gives its id.
+   * their bytes in base64, as one document; or, with `camera`, as
+   * photographs of the camera; with `into`, added to that document of
+   * pictures. Gives the ids of the documents made.
    */
   async collect(
     files: { name: string; content: string }[],
     camera = false,
-  ): Promise<string | null> {
+    into?: string,
+  ): Promise<string[]> {
     const made = files.map((f) => new File([fromBase64(f.content).slice()], f.name));
-    const { id } = await collectFiles(made, camera);
-    await collected.read();
-    return id;
+    return (await collect(made, camera, into)).made;
   },
   /**
    * Puts a camera of the script's own in the place of the web view's, whose

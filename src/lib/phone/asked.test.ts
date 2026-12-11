@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const read = vi.hoisted(() => vi.fn());
-vi.mock('./collected.svelte', () => ({ collected: { read } }));
+const takeInbox = vi.hoisted(() => vi.fn());
+vi.mock('./inbox.svelte', () => ({ inbox: { read } }));
+vi.mock('./making', () => ({ takeInbox }));
 
 const { answer, followAsked, readAsked, takeAsked } = await import('./asked');
-const { places } = await import('./places.svelte');
+const { INBOX_PLACE, places } = await import('./places.svelte');
 
 const leave = vi.fn();
 const asked = vi.fn();
@@ -12,6 +14,7 @@ const asked = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
   read.mockResolvedValue(undefined);
+  takeInbox.mockResolvedValue([]);
   window.glaukopisAndroid = { ground: () => {}, leave, asked, photographed: () => {} };
   places.begin();
 });
@@ -54,12 +57,14 @@ describe('what the Android part says was asked', () => {
 });
 
 describe('answering what was asked', () => {
-  it('reads what was collected again where something was shared, and nothing else', async () => {
+  it('makes documents of what lies in the inbox and reads the Inbox again where something was shared, and nothing else', async () => {
     await answer({ kept: {}, note: false });
     expect(read).not.toHaveBeenCalled();
+    expect(takeInbox).not.toHaveBeenCalled();
     await answer({ kept: { a: 'Chrome' }, note: false });
+    expect(takeInbox).toHaveBeenCalledTimes(1);
     expect(read).toHaveBeenCalledTimes(1);
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
   });
 
   it('begins a new snippet, from which Back leaves the app', async () => {
@@ -67,7 +72,7 @@ describe('answering what was asked', () => {
     expect(places.current).toEqual({ at: 'write' });
     expect(leave).not.toHaveBeenCalled();
     places.back();
-    expect(places.current).toEqual({ at: 'collected' });
+    expect(places.current).toEqual(INBOX_PLACE);
     expect(leave).toHaveBeenCalledTimes(1);
   });
 

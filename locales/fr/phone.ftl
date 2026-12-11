@@ -112,23 +112,7 @@ phone-photographs-not-kept = Seule la photographie réduite est gardée, pas cel
 
 ## The app that collects (stage 6 of the plan of a general writing program).
 
-# The title of the first place: what was collected on the phone.
-phone-collected-title = Recueillis
 phone-new-snippet = Nouvel extrait
 # Pictures or other files chosen in the system's picker, collected as one thing.
 phone-collect-files = Image ou fichier
 phone-file-not-collected = Le fichier n’a pas été recueilli
-phone-text-not-sent = Le texte n’a pas été envoyé
-# Said under the buttons where the phone is in no home of synchronization.
-phone-collected-no-home = Rien n’est envoyé tant que le téléphone n’a pas rejoint vos ordinateurs, dans les réglages.
-# The mark on something collected that has not yet gone to the server.
-phone-collected-unsent = Non envoyé
-phone-collected-none = Rien de recueilli pour l’instant
-phone-collected-delete = Supprimer
-phone-collected-delete-title = Supprimer du téléphone ?
-phone-collected-delete-unsent = Il n’a pas été envoyé, et n’arrivera pas sur vos ordinateurs.
-phone-collected-not-deleted = Il n’a pas pu être supprimé
-# The setting of whether what was collected stays on the phone once it is sent.
-phone-keep = Garder sur ce téléphone ce qui a été recueilli
-phone-keep-on = Garder sur le téléphone
-phone-keep-off = Retirer une fois envoyé
