@@ -101,7 +101,35 @@ describe('watching', () => {
     expect(written).toHaveLength(4);
   });
 
-  it('warns where the frame of the page is scrolled, and goes on where the window cannot be asked', async () => {
+  it('says that the page was scrolled, and puts it back', async () => {
+    const written: string[] = [];
+    const at = { x: 0, y: 0 };
+    vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => at.y);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => void (at.y = 0));
+    const stop = watchDrawn({
+      window: async () => says,
+      zoom: () => 1,
+      more: () => '',
+      write: (_, line) => written.push(line),
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(scrollTo).not.toHaveBeenCalled();
+    for (const far of [166, 85]) {
+      at.y = far;
+      window.dispatchEvent(new Event('scroll'));
+      expect(at.y).toBe(0);
+      // Putting it back is heard as well, and says nothing.
+      window.dispatchEvent(new Event('scroll'));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(written.at(-1)).toContain(`(the page was scrolled)`);
+      expect(written.at(-1)).toContain(`SCROLLED: window 0,${far}`);
+    }
+    expect(written).toHaveLength(3);
+    stop();
+    vi.restoreAllMocks();
+  });
+
+  it('warns where the frame of the page is scrolled, puts it back, and goes on where the window cannot be asked', async () => {
     document.body.innerHTML = '<main></main>';
     document.querySelector('main')!.scrollTop = 40;
     const written: [string, string][] = [];
@@ -113,6 +141,7 @@ describe('watching', () => {
     });
     await vi.advanceTimersByTimeAsync(0);
     stop();
+    expect(document.querySelector('main')!.scrollTop).toBe(0);
     document.body.innerHTML = '';
     expect(written).toHaveLength(1);
     expect(written[0][0]).toBe('warn');

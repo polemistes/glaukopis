@@ -93,6 +93,9 @@
   margin: 0;
 }
 .settings .with-unit {
+  /* What is not seen in it, the system's chooser of a colour, stands in it: else it stands in the
+     window, as far down as the row is in its panel, and the page is as high as that. */
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;

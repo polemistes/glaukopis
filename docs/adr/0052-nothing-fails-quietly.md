@@ -31,3 +31,15 @@ On 2026-12-09 the owner's window came up on Hyprland showing the project alone, 
 
 Nothing is mended by this: the next time it happens, the log says which of the two it was.
 
+
+## Addendum, 2026-12-12: the page was scrolled, and no longer is
+
+It happened again on 2026-12-12, this time also after a restart, and the log said which of the two it was: never the scale, but the page as a whole scrolled, 166 points while the owner wrote and 85 at each of the two starts after it. The row at the top, with every way out of the document, was above the window.
+
+**What it was.** In Look each row of a colour has the system's chooser of colours, which is not seen, placed by `position: absolute` with nothing placed around it. It was therefore placed in the window, as far down as its row is in the panel, and the page was some four thousand points high with Look open. `overflow: hidden` on the body takes away the bar, not the scrolling. A section of the text taller than the window, brought into view or given the cursor, then scrolls its own column and, for what is left, the page: by the height of the rows over the text, or more. The cursor and Look are as they were left when the program starts, and so it was stuck there too.
+
+1. **The choosers stand in their rows** (`settings.css`).
+2. **Nothing can hang below the page**: `#app` is where what is placed is placed, and clips it without being scrollable (`app.css`).
+3. **Where the page is scrolled all the same, it is put back**, and the log says so as before (`putBack` in `shell/as-drawn.ts`).
+
+Tried in `e2e/page-in-place.mjs`, which failed as the owner's window did before this, and in `shell/as-drawn.test.ts`.

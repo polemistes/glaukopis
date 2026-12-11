@@ -215,6 +215,18 @@ body,
   height: 100%;
 }
 
+/*
+ * The page as a whole never scrolls: what scrolls is inside it. Hidden alone
+ * takes away the bar and not the scrolling, and something brought into view
+ * would move the page where anything hangs below it, the row at the top out
+ * of the window and out of reach. Here nothing hangs below it.
+ */
+#app {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+
 body {
   margin: 0;
   background: var(--paper);

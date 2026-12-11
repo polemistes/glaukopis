@@ -3597,3 +3597,9 @@ Asked whether the warning is to cover the contributors' own works where they are
 
 - **A title block added to a plain document is seen**, and stands before the text.
 - **An element can be deleted and its text kept**: the text goes to the end of what is before the element at its level, or else of what is above it, the document itself too.
+
+## 2026-12-12 — The window without its tools
+
+> I hit the bug I have encountered before where the document is placed in a way that I cannot reach any tools or menus, so I am stuck at the present document. The previous time it was corrected when I restarted, but now it is stuck like this.
+
+- **The page never moves out of its window**, whatever is brought into view in it.

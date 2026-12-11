@@ -11,7 +11,8 @@
  * The page as a whole never scrolls: everything that scrolls is inside
  * it. Where it has been scrolled all the same, by something scrolled into
  * view while the window was still given its size, what stands at its
- * edges is pushed out of the window. That is a fault, and is said as one.
+ * edges is pushed out of the window, the row at the top with it, and cannot
+ * be reached. That is a fault, and is said as one; and the page is put back.
  */
 
 /** A size, in the points of whoever says it. */
@@ -67,6 +68,16 @@ export function scrolledOf(root: Document = document): string[] {
   return found;
 }
 
+/** Puts the page and its frame back where they belong. */
+export function putBack(root: Document = document) {
+  const view = root.defaultView;
+  if (view && (view.scrollX || view.scrollY)) view.scrollTo(0, 0);
+  for (const el of root.querySelectorAll(AROUND)) {
+    if (el.scrollLeft) el.scrollLeft = 0;
+    if (el.scrollTop) el.scrollTop = 0;
+  }
+}
+
 const size = (s: Size) => `${Math.round(s.width)}x${Math.round(s.height)}`;
 
 /** One line of the log for what the page has of the window. */
@@ -99,17 +110,19 @@ const SETTLED = 500;
  * Says what the page has of the window now, a second and five seconds
  * from now, when the desktop has given the window its place, and each time
  * its size has changed and settled; and says at once where the page as a
- * whole is scrolled. Gives what ends it.
+ * whole is scrolled, and puts it back. Gives what ends it.
  */
 export function watchDrawn(asked: Asked, target: Window = window): () => void {
   const say = async (when: string) => {
-    const root = target.document;
+    // Asked before it is put back, and put back at once: the window may take its time to answer.
+    const scrolled = scrolledOf(target.document);
+    if (scrolled.length) putBack(target.document);
     const drawn: Drawn = {
       page: { width: target.innerWidth, height: target.innerHeight },
       ratio: target.devicePixelRatio,
       zoom: asked.zoom(),
       window: await asked.window().catch(() => null),
-      scrolled: scrolledOf(root),
+      scrolled,
       more: asked.more(),
     };
     asked.write(drawn.scrolled.length ? 'warn' : 'info', drawnLine(when, drawn));
