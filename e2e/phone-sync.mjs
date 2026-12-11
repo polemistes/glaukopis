@@ -1,18 +1,15 @@
-// Collecting on the phone and finding it on a computer (stage 6 of
-// docs/plans/a-general-writing-program.md): `glaukopis --phone` beside the
+// Collecting on the phone and finding it on a computer
+// (docs/plans/the-inbox-on-the-phone.md): `glaukopis --phone` beside the
 // application as a computer of the same writer and the real server, each in
 // a folder of the run. The phone joins the computer's home; its settings
-// list it as this device, beside the computer. A text written
-// on the phone (New snippet, Done) and a picture collected as the picker
-// hands one over go, at the phone's round, into the inbox of the home, and
-// at the computer's into its Inbox, each a document
-// (docs/plans/the-inbox-and-surfaces.md, stage 4): the text a document of its
-// words, the picture a document whose text is the picture, its file the
-// picture byte for byte, each saying the phone it was collected on. On the
-// phone both say
-// they are sent. With *Remove once sent* chosen in the phone's settings, a
-// thing collected after leaves the phone once it is sent, and is on the
-// computer. The phone's folder holds no Snippets. No errors in either page.
+// list it as this device, beside the computer. A text written on the phone
+// (New snippet, Done) and a picture collected as the picker hands one over
+// are made documents on the phone, in its Inbox, and at the rounds of both
+// they are on the computer as those same documents, in its Inbox: the text
+// a document of its words, the picture a document whose text is the
+// picture, its file the picture byte for byte, each saying the phone it was
+// collected on. On the phone neither is coloured once a round has sent it.
+// The phone's folder holds no Snippets. No errors in either page.
 // Screenshots in e2e/output/phone-sync-<n>-<what>.png.
 
 import { spawn } from 'node:child_process';
@@ -91,11 +88,12 @@ await serverAnswers();
 
 /** What the computer took in: the elements of the documents of its Inbox. */
 const takenOn = (app) => app.takenIn();
-const things = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('[data-phone-thing]')).map((t) => ({
-    id: t.dataset.phoneThing, text: t.textContent.replace(/\\s+/g, ' ').trim(), unsent: !!t.querySelector('[data-phone-unsent]') }))`);
+/** The documents listed on the phone in the folder shown, with whether each is coloured as not yet on the server. */
+const rows = (app) =>
+  app.exec(`return Array.from(document.querySelectorAll('[data-phone-row^="d:"]')).map((r) => ({
+    id: r.dataset.phoneRow.slice(2), unsent: !!r.querySelector('[data-unsent]') }))`);
 
-// The picture of one dot of `contract.rs`, and one of another colour.
+// The picture of one dot of `contract.rs`.
 const DOT = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -104,11 +102,17 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /** Rounds on both until the computer's Inbox has what `found` looks for. */
 async function arrives(desk, phone, what, found) {
+  let last = null;
   return until(what, async () => {
-    await invoke(phone, 'sync_now');
-    await invoke(desk, 'sync_now');
-    const all = await takenOn(desk);
-    return found(all);
+    try {
+      await invoke(phone, 'sync_now');
+      await invoke(desk, 'sync_now');
+      return found(await takenOn(desk));
+    } catch (error) {
+      // A round under way, or a document read while it arrives: asked again.
+      if (String(error) !== last) console.log(`      (${what}: ${(last = String(error))})`);
+      return null;
+    }
   }, 60000).catch(() => null);
 }
 
@@ -135,47 +139,45 @@ try {
   check('the settings list the phone as this device, and the computer', said.includes('Phone (this device)') && said.includes('Desk'), said.slice(0, 200));
   await phone.screenshot('phone-sync-1-settings');
   await phone.click('[data-phone-back]');
-  await phone.waitFor('[data-phone-collected]', 8000);
 
   // ---- a text and a picture collected ----
+  await phone.waitFor('[data-phone-inbox]', 8000);
   await phone.click('[data-phone-write]');
   await phone.waitFor('[data-phone-write-place] .ProseMirror', 8000);
   await phone.click('[data-phone-write-place] .ProseMirror');
   await phone.keys('Written on the phone');
   await sleep(600);
   await phone.click('[data-phone-done]');
-  await phone.waitFor('[data-phone-collected]', 8000);
+  await phone.waitFor('[data-phone-inbox]', 8000);
+  // What the hook gives is what the taking under way made, the text among it, if the text is still being made: the documents are told apart by what they hold.
   await phone.execAsync(`return await window.__glaukopisPhone.collect([{ name: 'dot.png', content: arguments[0] }]);`, DOT.toString('base64'));
-  const both = await arrives(desk, phone, 'the text and the picture on the computer', (all) => {
-    const text = all.find((e) => e.words.toLowerCase().includes('written on the phone'));
-    const image = all.find((e) => e.pictures.length === 1);
-    return text && image ? { text, image } : null;
-  });
-  check('the text is a document of its words in the computer\'s Inbox', !!both?.text && both.text.pictures.length === 0 && both.text.depth === 0, JSON.stringify(both?.text));
-  check('it says the phone it was collected on', both?.text?.about?.device === 'Phone', JSON.stringify(both?.text?.about));
-  check('the picture is a document whose text is the picture', !!both?.image && both.image.depth === 0 && both.image.document !== both.text?.document, JSON.stringify(both?.image));
-  const kept = both?.image ? await invoke(desk, 'file_path', { hash: both.image.pictures[0] }).catch(() => null) : null;
-  check('its file is the picture byte for byte', !!kept && existsSync(kept) && sha(readFileSync(kept)) === sha(DOT), String(kept));
-  await desk.screenshot('phone-sync-2-on-the-computer');
-  const sent = await until('both said sent on the phone', async () => {
-    const list = await things(phone);
-    return list.length === 2 && list.every((t) => !t.unsent) ? list : null;
+  const made = await until('both documents on the phone', async () => {
+    const list = (await invoke(phone, 'project_list')).filter((p) => p.folder === 'inbox');
+    const text = list.find((p) => (p.description ?? '').includes('Written on the phone'));
+    const picture = list.find((p) => p.pictures?.length === 1);
+    return text && picture ? { text: text.id, picture: picture.id } : null;
   }, 15000).catch(() => null);
-  check('on the phone both say they are sent, and stay there', !!sent, JSON.stringify(await things(phone)));
-  await phone.screenshot('phone-sync-3-sent');
-
-  // ---- removed once sent ----
-  await phone.click('[data-phone-settings-open]');
-  await phone.waitFor('[data-phone-keeping]', 5000);
-  await phone.clickText('[data-phone-keeping] button', 'Remove once sent');
-  await sleep(800);
-  await phone.click('[data-phone-back]');
-  await phone.waitFor('[data-phone-collected]', 8000);
-  const third = await phone.execAsync(`return await window.__glaukopisPhone.collect([{ name: 'again.png', content: arguments[0] }]);`, DOT.toString('base64'));
-  await arrives(desk, phone, 'the third on the computer', (all) => (all.filter((e) => e.pictures.length === 1).length >= 2 ? all : null));
-  const gone = await until('the third gone from the phone', async () => !(await things(phone)).some((t) => t.id === third), 15000).catch(() => false);
-  check('with Remove once sent, a thing leaves the phone once it is sent', gone, JSON.stringify(await things(phone)));
-  check('and it is on the computer', (await takenOn(desk)).filter((e) => e.pictures.length === 1).length >= 2);
+  check('the text and the picture are documents in the phone\'s Inbox', !!made, JSON.stringify(await invoke(phone, 'project_list')));
+  await phone.screenshot('phone-sync-2-made');
+  const both = await arrives(desk, phone, 'the text and the picture on the computer', (all) => {
+    const text = all.find((e) => e.document === made?.text && e.depth === 0);
+    const image = all.find((e) => e.document === made?.picture && e.depth === 0);
+    return text?.words.includes('Written on the phone') && image?.pictures.length === 1 ? { text, image } : null;
+  });
+  check('the text is the same document on the computer, of its words, in its Inbox', !!both?.text && both.text.pictures.length === 0 && both.text.folder === 'inbox', JSON.stringify(both?.text));
+  check('it says the phone it was collected on', both?.text?.about?.device === 'Phone', JSON.stringify(both?.text?.about));
+  check('the picture is the same document, whose text is the picture', !!both?.image && both.image.folder === 'inbox', JSON.stringify(both?.image));
+  check('it says the phone too', both?.image?.about?.device === 'Phone', JSON.stringify(both?.image?.about));
+  const kept = both?.image ? await invoke(desk, 'file_path', { hash: both.image.pictures[0] }).catch(() => null) : null;
+  check('its file on the computer is the picture byte for byte', !!kept && existsSync(kept) && sha(readFileSync(kept)) === sha(DOT), String(kept));
+  await desk.screenshot('phone-sync-3-on-the-computer');
+  const sent = await until('neither coloured on the phone', async () => {
+    await invoke(phone, 'sync_now');
+    const list = await rows(phone);
+    return list.length === 2 && list.every((t) => !t.unsent) ? list : null;
+  }, 20000).catch(() => null);
+  check('on the phone neither is coloured once a round has sent it', !!sent, JSON.stringify(await rows(phone)));
+  await phone.screenshot('phone-sync-4-sent');
   check('the phone\'s folder holds no Snippets', !existsSync(join(phoneData, 'snippets', 'state.bin')) && !existsSync(join(phoneData, 'notebook', 'state.bin')));
 
   const deskErrors = await desk.pageErrors();
