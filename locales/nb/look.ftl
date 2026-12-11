@@ -5,6 +5,7 @@ look-title = Utseende
 look-between = Mellom sidene og utseendet til dokumentet
 look-whole = Det som gir utseendet
 
+look-edit = Rediger utseende
 look-scope = Disse endringene gjelder for
 # Alt som brekkes om, ved navnet på elementet ombrekkingen begynner ved.
 look-scope-document = Alt som brekkes om: { $name }

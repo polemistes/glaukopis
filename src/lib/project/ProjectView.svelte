@@ -120,6 +120,7 @@
     CLOSED,
     FOLLOW,
     GO,
+    LOOK,
     READY,
     hear,
     ownLabel,
@@ -611,7 +612,15 @@
     if (asked === lookAsked) return;
     lookAsked = asked;
     untrack(() => {
-      if (active) panes.openLook(active.key);
+      if (!active) return;
+      // Asked for an element that is not among what the pane shows of another side: it turns to this one.
+      const element = lookUi.request.of;
+      const of = previewOpen?.project;
+      if (element && !(of && typesetAtNow && of.tree(typesetAtNow).sequence.includes(element)))
+        panes.typesetting = active.key;
+      panes.openLook(active.key);
+      // In a window of its own the pane has a Look of its own, which is asked there.
+      if (panes.apart) tell(apartLabel, LOOK, lookUi.request);
     });
   });
 

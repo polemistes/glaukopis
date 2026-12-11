@@ -39,6 +39,7 @@
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';
+  import { openPartLook } from '$lib/look/part-look';
   import { editorUi } from '$lib/editor/ui.svelte';
   import { blocksHtml } from '../model/html';
   import { hydrate } from '$lib/figures/hydrate.svelte';
@@ -401,6 +402,19 @@
                 class="doubled"
                 title={t('parts-doubled')}><CircleOff size={10} /></span
               >{/if}</span
+          >
+          <!-- Where the pointer is over the part's name: the way to how the part looks. -->
+          <span class="to-look"
+            ><button
+              type="button"
+              data-edit-look
+              tabindex="-1"
+              onmousedown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onclick={() => openPartLook(project, node.id)}>{t('look-edit')}</button
+            ></span
           >
           {#if placed}<span class="tag placed">{placed}</span>{/if}
         {/if}
@@ -851,6 +865,45 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+  /* Takes no room: it stands over what follows the name, from where the name ends. */
+  .to-look {
+    position: relative;
+    z-index: 2;
+    /* As high as the name, so that its middle is the name's. */
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+  }
+  .to-look button {
+    visibility: hidden;
+    position: absolute;
+    left: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 1px 7px;
+    white-space: nowrap;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: var(--ink-2);
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  /* The way from the name to the button, so that the pointer does not leave both. */
+  .to-look button::before {
+    content: '';
+    position: absolute;
+    inset: -4px 100% -4px -8px;
+  }
+  .tag.kind:hover + .to-look button,
+  .to-look button:hover {
+    visibility: visible;
+  }
+  .to-look button:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
   }
   .tag.when {
     margin-right: 10px;

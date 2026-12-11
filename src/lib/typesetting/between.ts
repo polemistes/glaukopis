@@ -3,7 +3,8 @@
  * the window it was taken out of tell each other. The shell makes the window,
  * labelled `typesetting-<the window's label>`, and tells its page by a script
  * run before it what it is to show (`madeWith`). The window it belongs to
- * tells it which document to set as the side it shows moves (`FOLLOW`); it
+ * tells it which document to set as the side it shows moves (`FOLLOW`), and
+ * what Look is asked for there (`LOOK`); it
  * tells that window to show an element in the text (`GO`), that it is ready
  * to be told (`READY`); and the shell tells that window when it is closed,
  * however it was, so that the pane comes back there (`CLOSED`). Each is sent
@@ -36,6 +37,7 @@ export interface Followed {
 }
 
 export const FOLLOW = 'typesetting-follow';
+export const LOOK = 'typesetting-look';
 export const GO = 'typesetting-go';
 export const READY = 'typesetting-ready';
 export const CLOSED = 'typesetting-closed';

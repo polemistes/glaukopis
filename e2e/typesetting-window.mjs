@@ -5,7 +5,8 @@
 // pages of the same document; a word written in the text of the first is
 // seen in its pages; the font chosen in its Look is the document's, seen by
 // the first window too. The Typesetting button of the side brings the second
-// window to the front and makes no third. Its ×, Put back into the window,
+// window to the front and makes no third. Edit look on the name of a part in
+// the text of the first puts the part at the top of Look in the second. Its ×, Put back into the window,
 // closes it, and the pane is back in the first window, its Look with the
 // font chosen. No errors in either window. Screenshots in
 // e2e/output/typesetting-window-<n>-<what>.png.
@@ -36,10 +37,10 @@ const pageWords = (app) =>
 const sidesWidth = (app) =>
   app.exec(`return Math.round(Array.from(document.querySelectorAll('[data-side-key]')).reduce((w, s) => w + s.getBoundingClientRect().width, 0))`);
 
-/** Chooses in a chooser of Look, wherever Look stands, by the words of its row's label. */
+/** Chooses in a chooser of the first rows of Look, wherever Look stands, by the words of its row's label. */
 const lookChoose = (app, label, value) =>
   app.exec(
-    `const row = Array.from(document.querySelectorAll('.look .row')).find((r) => r.querySelector('.what')?.firstChild?.textContent.trim() === arguments[0]);
+    `const row = Array.from(document.querySelectorAll('.look [data-first] .row')).find((r) => r.querySelector('.what')?.firstChild?.textContent.trim() === arguments[0]);
      const s = row?.querySelector('select');
      if (!s) return false;
      if (!Array.from(s.options).some((o) => o.value === arguments[1])) {
@@ -56,7 +57,7 @@ const lookChoose = (app, label, value) =>
   );
 const lookChosen = (app, label) =>
   app.exec(
-    `const row = Array.from(document.querySelectorAll('.look .row')).find((r) => r.querySelector('.what')?.firstChild?.textContent.trim() === arguments[0]);
+    `const row = Array.from(document.querySelectorAll('.look [data-first] .row')).find((r) => r.querySelector('.what')?.firstChild?.textContent.trim() === arguments[0]);
      return row?.querySelector('select')?.value ?? null;`,
     label,
   );
@@ -125,6 +126,30 @@ try {
   await sleep(1000);
   check('the Typesetting button of the side makes no third window', (await app.windows()).length === 2);
   check('and the pane stays out of the first', !(await app.exists('.side.typesetting')));
+
+  // ---- Edit look in the first window asks Look of the second ----
+  await app.insert('Part');
+  await sleep(300);
+  await app.click(
+    await app.exec(
+      `const menus = document.querySelectorAll('.menu');
+       return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === 'Abstract')`,
+    ),
+  );
+  await app.waitFor('.text-view .section .heading .tag.kind', 5000);
+  await app.hover('.text-view .section .heading .tag.kind');
+  await sleep(250);
+  await app.click('.text-view .section .heading [data-edit-look]');
+  await app.switchTo(apart);
+  const asked = await until(
+    () => app.exec(`return document.querySelector('[data-typesetting-window] .look .pointed')?.dataset.pointed ?? null`),
+    (p) => p === 'part:abstract',
+    10000,
+  );
+  check('Edit look in the text of the first window puts the part at the top of Look in the second', asked === 'part:abstract', asked);
+  await app.screenshot('typesetting-window-5-edit-look');
+  await app.switchTo(main);
+  check('and makes no third window, and no pane in the first', (await app.windows()).length === 2 && !(await app.exists('.side.typesetting')));
 
   // ---- put back ----
   await app.switchTo(apart);

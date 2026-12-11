@@ -43,6 +43,13 @@ export interface LookRequest {
   part?: string;
   /** The element a chip was pressed in, whose look the changes may be set on alone (ADR 0059). */
   element?: string;
+  /**
+   * The element whose part is asked for, from the text or its menu: the
+   * changes hold for all that is typeset, since much of what a part is, such
+   * as a page of its own, is the document's, and this element is offered
+   * among those they may hold for alone.
+   */
+  of?: string;
   /** What a chip pressed on the pages names (`spots.ts`): it stands at the top of Look, with its rows. */
   what?: string;
 }

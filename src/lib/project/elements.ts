@@ -19,6 +19,7 @@ import ListTree from '@lucide/svelte/icons/list-tree';
 import Link2 from '@lucide/svelte/icons/link-2';
 import MessageSquare from '@lucide/svelte/icons/message-square';
 import MoveRight from '@lucide/svelte/icons/move-right';
+import Palette from '@lucide/svelte/icons/palette';
 import Pencil from '@lucide/svelte/icons/pencil';
 import Plus from '@lucide/svelte/icons/plus';
 import Scissors from '@lucide/svelte/icons/scissors';
@@ -35,9 +36,10 @@ import { goThrough } from '$lib/found/found.svelte';
 import { truncate } from '$lib/library/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
+import { openPartLook } from '$lib/look/part-look';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
-import { partsMenu } from './parts';
+import { kindLabel, partsMenu } from './parts';
 import { documents, typeAtCached } from '$lib/preview/documents.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Arrangement } from '$lib/api/documents';
@@ -673,6 +675,14 @@ export function elementMenu(
         : []),
     ],
   });
+
+  // How the part of the element looks, where it has one: Look at it, in the typesetting pane.
+  if (one && kindLabel(project, one.kind))
+    items.push({
+      label: t('look-edit'),
+      icon: Palette,
+      action: () => openPartLook(project, one.id),
+    });
 
   // How far the writing of what is chosen has come.
   const said = nodes.every((n) => n.status === nodes[0].status) ? nodes[0].status : undefined;

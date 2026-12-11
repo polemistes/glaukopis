@@ -139,7 +139,9 @@
   }
   /** The elements the changes may be written on in place of the document's: where the chip pressed last stood, and where the text is. */
   const candidates = $derived(
-    [...new Set([scope, lookUi.request.element, here])].filter((id) => within(id)) as string[],
+    [...new Set([scope, lookUi.request.element ?? lookUi.request.of, here])].filter((id) =>
+      within(id),
+    ) as string[],
   );
   /** Writes what waits to be written where it was meant for, then sets the changes on another element. */
   function chooseScope(id: string | null) {
@@ -551,6 +553,8 @@
       lookHere();
       // Asked for from a chip on a line of an element under the document's: the changes hold for it.
       if (asked.element) chooseScope(asked.element);
+      // Asked for from the part of an element: they hold for the document.
+      else if (asked.of) chooseScope(null);
       shown.bring(asked);
     });
   });

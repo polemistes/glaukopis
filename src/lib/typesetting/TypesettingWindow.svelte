@@ -12,13 +12,23 @@
   import { inTauri } from '$lib/api/backend';
   import { t } from '$lib/i18n';
   import LookPanel from '$lib/look/LookPanel.svelte';
+  import { lookUi, type LookRequest } from '$lib/look/look.svelte';
   import PreviewPanel from '$lib/preview/PreviewPanel.svelte';
   import { OpenProjects, type OpenProject } from '$lib/project/open-projects.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { windowPlace } from '$lib/state/window-place';
   import Divider from '$lib/ui/Divider.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { FOLLOW, GO, READY, hear, tell, type Followed, type TypesettingMade } from './between';
+  import {
+    FOLLOW,
+    GO,
+    LOOK,
+    READY,
+    hear,
+    tell,
+    type Followed,
+    type TypesettingMade,
+  } from './between';
   import { typesettingOpener } from './opener';
 
   let { made }: { made: TypesettingMade } = $props();
@@ -66,6 +76,11 @@
           lookTold = true;
           look = told.look;
         }
+      }),
+      // Look asked for in the other window: it stands open here, at what was asked for.
+      hear<LookRequest>(LOOK, (request) => {
+        look = true;
+        lookUi.open(request);
       }),
     ];
     // Ready: the other window tells what its side shows now.

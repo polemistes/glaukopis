@@ -6,6 +6,9 @@ look-title = Look
 look-between = Between the pages and the look of the document
 look-whole = What makes the look
 
+# A small button beside the name of an element's part in the text, and an entry of the
+# element's menu: opens Look at that part.
+look-edit = Edit look
 look-scope = These changes hold for
 # All that is typeset, by the name of the element the typesetting starts at.
 look-scope-document = All that is typeset: { $name }

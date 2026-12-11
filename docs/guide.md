@@ -2800,6 +2800,13 @@ text; one that is a part that comes with Glaukopis carries the part's name
 in plain grey. None of it is printed, unless the part says what the element
 is there.
 
+With the pointer over that label, **Edit look** stands beside it. Pressed, it
+opens the typesetting pane with Look, where the part stands at the top with
+what is set of how it looks (see *Parts in Look*). **Edit look** in the
+element's menu, after **Part**, does the same. A part of your own that is
+nothing in particular in the document has no look of its own: Look opens at
+**Parts**.
+
 ## Timelines
 
 An element can say **when it is**: at a point, or over a span. Choose **Time
