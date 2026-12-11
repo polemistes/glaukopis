@@ -1,26 +1,28 @@
-// A snippet written in a window of its own (record 0109): the program is
-// launched with --snippet in a data folder of the run, with the application not
+// A thing written in the window Quick document (record 0109; the Inbox,
+// docs/plans/the-inbox-and-surfaces.md, stage 4): the program is launched
+// with --snippet in a data folder of the run, with the application not
 // running. The window opens with its title, the row over the field (the one
 // row of every text, record 0163: the menus of kinds, Bold and Italic, the
 // menu of marks, the highlighter, undo and redo, Insert, and at its end Add
-// a file, Clear and To Snippets, in one line in a window of 500 by 320; no
+// a file, Clear and To the Inbox, in one line in a window of 500 by 320; no
 // spelling and no breaks, which write the settings), an
-// empty Name, and To Snippets pressed by nothing while it is empty; a name
+// empty Name, and To the Inbox pressed by nothing while it is empty; a name
 // is written, and Enter goes to the text; a list is typed with
 // "- ", a word made bold by Ctrl+B and one italic by the button Italic, Rich text put in from Insert, a picture and a file added through the
 // hook of the system's dialog, and Ctrl+S sends it: the window is gone, the
-// process ended, and a snippet lies in the inbox of that folder with its text
+// process ended, and a thing lies in the inbox of that folder with its text
 // and both files beside it. Opened again, words written and the window
 // closed by its × are kept, and are there when it is opened once more;
 // emptied, Escape closes it and nothing is kept. The application started in
-// the same folder then has it in Snippets as a stack of its text and its
-// picture, in that order, named as the window named it (read by the page's test hook,
-// `__glaukopisNotebook.read`): Show goes to the text, with the list, the bold
-// word and the box of rich text; neither has a source, and both came by the
-// window; the file, which is neither text nor image, is put in Files, said in
-// a message; while the application runs,
-// a snippet sent from another window of a snippet is in its notebook within a few
-// seconds. With the settings in Norwegian the window's words are Norwegian.
+// the same folder then makes a document of it in the Inbox, named as the
+// window named it, with an element for its text and one for its picture, in
+// that order (read by the hook `__glaukopisTakingIn.read`): Show opens the
+// document, whose text has the list, the bold word and the box of rich
+// text; neither element has a source, and both came by the window; the
+// file, which is neither text nor image, is put in Files, said in a
+// message; while the application runs, a thing sent from another such
+// window is a document in the Inbox within a few seconds. With the settings
+// in Norwegian the window's words are Norwegian.
 // No errors in the pages. Screenshots in e2e/output/note-window-<n>-<what>.png.
 
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -58,7 +60,7 @@ const FIELD = '[data-note-window-field] .ProseMirror';
 const SEND = '[data-note-window-send]';
 const WINDOW = { args: ['--snippet'], width: 500, height: 320 };
 
-/** The window of a snippet, launched in `dataDir` as the system would start glaukopis --snippet. */
+/** The window Quick document, launched in `dataDir` as the system would start glaukopis --snippet. */
 async function noteWindow(dataDir, more = {}) {
   const win = await App.launch({ dataDir, keepData: true, ...WINDOW, ...more });
   await win.installErrorHook();
@@ -99,7 +101,7 @@ function inboxOf(dataDir) {
     });
 }
 
-/** The snippets not sent that are kept in a data folder: the words of each. */
+/** What was written and not sent that is kept in a data folder: the words of each. */
 function unsentOf(dataDir) {
   const dir = join(dataDir, 'notebook', 'unsent-notes');
   if (!existsSync(dir)) return [];
@@ -107,6 +109,9 @@ function unsentOf(dataDir) {
     .filter((name) => !name.endsWith('.in-use') && existsSync(join(dir, name, 'note.json')))
     .map((name) => JSON.parse(readFileSync(join(dir, name, 'note.json'), 'utf8')).words);
 }
+
+const inInbox = (app) => app.inInbox();
+const readDocument = (app, id) => app.readDocument(id);
 
 const fieldText = (win) => win.exec(`return document.querySelector('${FIELD}')?.innerText ?? ''`);
 const sendDisabled = (win) => win.exec(`return document.querySelector('${SEND}')?.disabled ?? null`);
@@ -125,14 +130,14 @@ try {
   // ---- The window, with the application not running ----
   win = await noteWindow(dataDir);
   check('the window is the window of a note, and nothing else', (await win.exists('.note-window')) && !(await win.exists('.projects-pane, .start, [data-notes]')));
-  check('its title is the word for a snippet', (await win.exec('return document.title')) === 'Snippet', await win.exec('return document.title'));
+  check('its title is Quick document', (await win.exec('return document.title')) === 'Quick document', await win.exec('return document.title'));
   check(
     'the row of buttons stands over the field',
     await win.exec(`const row = document.querySelector('.note-window .tools').getBoundingClientRect(); const field = document.querySelector('[data-note-window-field]').getBoundingClientRect(); return row.top < 4 && row.bottom <= field.top + 1`),
   );
   check('the field has the cursor', await win.exec(`return document.activeElement?.closest('[data-note-window-field]') != null`));
-  check('the placeholder says to write a snippet', (await win.exec(`return document.querySelector('${FIELD} [data-placeholder]')?.getAttribute('data-placeholder') ?? ''`)) === 'Write a snippet');
-  check('To Snippets is there, and pressed by nothing while the note is empty', (await win.text(SEND)).includes('To Snippets') && (await sendDisabled(win)) === true);
+  check('the placeholder says to write a quick document', (await win.exec(`return document.querySelector('${FIELD} [data-placeholder]')?.getAttribute('data-placeholder') ?? ''`)) === 'Write a quick document');
+  check('To the Inbox is there, and pressed by nothing while the note is empty', (await win.text(SEND)).includes('To the Inbox') && (await sendDisabled(win)) === true);
   const ROW = '[data-note-window-tools] [role="toolbar"]';
   check(
     'the row is the one row of the texts: the menus of kinds, Bold, Italic, the menu of marks, the highlighter, undo, Insert, and Add a file',
@@ -186,7 +191,7 @@ try {
     JSON.stringify(kinds),
   );
   check('the word is bold by Ctrl+B', (await win.exec(`return document.querySelector('${FIELD} strong')?.textContent ?? ''`)) === 'bold');
-  check('To Snippets can be pressed now', (await sendDisabled(win)) === false);
+  check('To the Inbox can be pressed now', (await sendDisabled(win)) === false);
   // A word made italic by the button Italic of the row, a press (the addendum of 2026-12-01 to record 0163); then the cursor back at the end.
   await win.exec(
     `const walk = document.createTreeWalker(document.querySelector('${FIELD}'), NodeFilter.SHOW_TEXT);
@@ -215,7 +220,7 @@ try {
   await win.waitFor('.menu', 3000).catch(() => {});
   const inserts = await win.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
   check(
-    'Insert offers what a snippet of the window holds, and no citation, table or formula',
+    'Insert offers what a text of the window holds, and no citation, table or formula',
     inserts.some((i) => i.startsWith('Rich text')) && !inserts.some((i) => /^(Citation|Table|Formula|Equation)/.test(i)),
     inserts.join(' | '),
   );
@@ -269,7 +274,7 @@ try {
   await sleep(300);
   check('and the highlighter of the sheet sets the ground of its words', (await win.exec(`const m = document.querySelector('${FIELD} .rich mark[data-ground]'); return m ? m.textContent + ' ' + m.dataset.ground : ''`)) === 'In a box #ffe066');
 
-  // Clear the snippet: everything is taken away in one step, and undo brings it back.
+  // Clear: everything is taken away in one step, and undo brings it back.
   // What is written, paragraph by paragraph, without the tools in the head of a sheet.
   const writtenNow = () => win.exec(`return Array.from(document.querySelectorAll('${FIELD} p')).map((p) => p.textContent.replace(/\u200b/g, '')).join(' | ')`);
   const beforeClear = await writtenNow();
@@ -277,7 +282,7 @@ try {
   await sleep(300);
   const nameNow = () => win.exec(`return document.querySelector('[data-note-window-name]').value`);
   check(
-    'Clear the snippet takes everything away, the name too, and nothing is left to send',
+    'Clear takes everything away, the name too, and nothing is left to send',
     (await writtenNow()) === '' && (await nameNow()) === '' && (await sendDisabled(win)) === true && (await win.exec(`return document.querySelector('[data-note-window-clear]').disabled`)) === true,
   );
   await win.keys(['Control', 'z']);
@@ -346,52 +351,51 @@ try {
   app = await App.launch({ dataDir, keepData: true, width: 1360, height: 880 });
   await app.installErrorHook();
   await app.waitFor('#app > *', 15000);
-  await app.waitForText('.toaster .toast', 'Added to Snippets', 15000);
-  check('the application says a note was added, with Show', /Added to Snippets.*Show/.test(await app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((t) => t.textContent.replace(/\\s+/g, ' ')).join(' | ')`)));
+  await app.waitForText('.toaster .toast', 'Added to the Inbox', 15000);
+  check('the application says a thing was added to the Inbox, with Show', /Added to the Inbox.*Show/.test(await app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((t) => t.textContent.replace(/\\s+/g, ' ')).join(' | ')`)));
   const putInFiles = await app.waitForText('.toaster .toast', 'Put in Files', 10000).then(() => true, () => false);
   check('the file, neither text nor image, is put in Files, and that is said', putInFiles);
+  // One document, in the Inbox, named as the window named it.
+  let documents = await until(() => inInbox(app), (d) => d.length === 1);
+  check('it is one document in the Inbox, named as the window named it', documents.length === 1 && documents[0].name === 'A walk by the sea', JSON.stringify(documents.map((d) => d.name)));
+  const made = documents[0]?.id;
   await app.exec(
-    `const toast = Array.from(document.querySelectorAll('.toaster .toast')).find((t) => t.textContent.includes('Added to Snippets'));
+    `const toast = Array.from(document.querySelectorAll('.toaster .toast')).find((t) => t.textContent.includes('Added to the Inbox'));
      toast.querySelector('.action').click();
      return null;`,
   );
-  await app.waitUntil(`return location.hash.startsWith('#/notebook?note=')`, 5000, 'the note shown');
-  await app.waitFor('[data-note-text] .ProseMirror', 5000);
-  await sleep(400);
-  const noteText = await app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
-  check('the note holds the words', noteText.includes('First point') && noteText.includes('A bold word'), noteText);
+  await app.waitUntil(`return location.hash.startsWith('#/project/')`, 5000, 'the document shown');
+  check('Show opens the document', (await app.exec(`return location.hash`)).startsWith(`#/project/${made}`), await app.exec(`return location.hash`));
+  await app.waitFor('.text-view', 10000);
+  await until(() => app.exec(`return document.querySelector('.text-view')?.textContent ?? ''`), (text) => text.includes('First point'));
+  const shownText = await app.exec(`return document.querySelector('.text-view')?.textContent ?? ''`);
+  check('the document holds the words', shownText.includes('First point') && shownText.includes('A bold word'), shownText.slice(0, 200));
   check(
-    'the list is a list in the notebook too',
-    (await app.exec(`return Array.from(document.querySelectorAll('[data-note-text] .ProseMirror > p[data-kind="item"]')).length`)) === 2,
+    'the list is a list in the document too',
+    (await app.exec(`return document.querySelectorAll('.text-view [data-kind="item"]').length`)) === 2,
+    String(await app.exec(`return document.querySelectorAll('.text-view [data-kind="item"]').length`)),
   );
-  check('the bold word is bold', (await app.exec(`return document.querySelector('[data-note-text] .ProseMirror strong')?.textContent ?? ''`)) === 'bold');
-  check('the box of rich text is a box in the notebook too', (await app.exec(`return document.querySelector('[data-note-text] .ProseMirror .rich')?.textContent ?? ''`)).includes('In a box'));
-  check('the picture is not in the text', !(await app.exists('[data-note-text] .figure')) && !(await app.exists('[data-note-text] .held-file')));
-  const read = await until(
-    () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),
-    (r) => !!r?.stacks.length,
-  );
-  const stack = read?.stacks[0];
-  const parts = (stack?.snippets ?? []).map((id) => read.snippets.find((x) => x.id === id));
+  check('the bold word is bold', (await app.exec(`return document.querySelector('.text-view strong')?.textContent ?? ''`)) === 'bold');
+  check('the box of rich text is a box in the document too', (await app.exec(`return document.querySelector('.text-view .rich')?.textContent ?? ''`)).includes('In a box'));
+  const read = await readDocument(app, made);
+  const parts = read.filter((e) => e.depth === 1);
   check(
-    'it is a stack of its text and its picture, in that order',
-    read?.stacks.length === 1 && parts.length === 2 && parts[0]?.kind === 'text' && parts[1]?.kind === 'image',
-    JSON.stringify(read?.stacks ?? null),
+    'it has an element for its text and one for its picture, in that order',
+    read.length === 3 && parts.length === 2 && parts[0].words.includes('First point') && parts[0].pictures.length === 0 && parts[1].pictures.length === 1,
+    JSON.stringify(read.map((e) => [e.depth, e.name, e.pictures.length])),
   );
   check(
-    'named as the window named it, its parts by their time',
-    stack?.name === 'A walk by the sea' && parts.every((p) => /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d( \d+)?$/.test(p?.name ?? '')),
-    JSON.stringify([stack?.name, ...parts.map((p) => p?.name)]),
+    'the elements named by their time',
+    parts.every((p) => /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d( \d+)?$/.test(p.name)),
+    JSON.stringify(parts.map((p) => p.name)),
   );
   check(
     'neither has a source, and both came by the window',
-    parts.every((p) => p && p.sources.length === 0 && p.about?.way === 'window'),
-    JSON.stringify(parts.map((p) => [p?.sources, p?.about])),
+    parts.every((p) => p.sources.length === 0 && p.about?.way === 'window'),
+    JSON.stringify(parts.map((p) => [p.sources, p.about])),
   );
-  const shownNote = await app.exec(`return new URLSearchParams(location.hash.split('?')[1] ?? '').get('note')`);
-  check('Show went to the text of the stack', shownNote === parts[0]?.id, `${shownNote} / ${parts[0]?.id}`);
-  check('the inbox is empty, the note taken', inboxOf(dataDir).length === 0);
-  await app.screenshot('note-window-4-in-the-notebook');
+  check('the inbox of what waits is empty, the thing taken', inboxOf(dataDir).length === 0);
+  await app.screenshot('note-window-4-in-the-inbox');
 
   // ---- While the application runs ----
   win = await noteWindow(dataDir);
@@ -400,17 +404,11 @@ try {
   check('sent while the application runs, the window goes', await ended(win));
   await win.close().catch(() => {});
   win = null;
-  await app.waitForText('.toaster .toast', 'Added to Snippets', 10000).catch(() => {});
-  await app.go('#/notebook');
-  // Snippets opens as its surface (record 0173): its list is chosen.
-  await app.click(await app.waitFor('[data-shown-as-choice] [role="radio"][aria-label="List"]', 8000));
-  await app.waitFor('[data-notes]', 5000);
-  const titles = await until(
-    () => app.exec(`return Array.from(document.querySelectorAll('[data-notes] [role="option"]')).map((r) => r.textContent.replace(/\\s+/g, ' ').trim())`),
-    (t) => t.some((x) => x.includes('Written while it runs')),
-    10000,
-  );
-  check('it is in the notebook within a few seconds', titles.some((x) => x.includes('Written while it runs')), titles.join(' | '));
+  documents = await until(() => inInbox(app), (d) => d.length === 2, 12000);
+  const second = documents.find((d) => d.id !== made);
+  const words = second ? (await readDocument(app, second.id)).map((e) => e.words).join(' ') : '';
+  check('it is a document in the Inbox within a few seconds', documents.length === 2 && words.includes('Written while it runs'), `${documents.length}: ${words}`);
+  check('written without a name, it is named by the time it came', /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/.test(second?.name ?? ''), second?.name);
   errors = await app.pageErrors();
   check('no errors in the application', errors.length === 0, errors.join(' | '));
   await app.screenshot('note-window-5-while-it-runs');
@@ -420,10 +418,10 @@ try {
   // ---- In Norwegian ----
   writeFileSync(join(norwegian, 'settings.json'), JSON.stringify({ language: 'nb' }));
   win = await noteWindow(norwegian);
-  check('with the settings in Norwegian, its title is Snutt', (await win.exec('return document.title')) === 'Snutt');
+  check('with the settings in Norwegian, its title is Hurtigdokument', (await win.exec('return document.title')) === 'Hurtigdokument', await win.exec('return document.title'));
   check('the name says Navn', (await win.exec(`return document.querySelector('[data-note-window-name]')?.placeholder ?? ''`)) === 'Navn');
-  check('the placeholder is Skriv en snutt', (await win.exec(`return document.querySelector('${FIELD} [data-placeholder]')?.getAttribute('data-placeholder') ?? ''`)) === 'Skriv en snutt');
-  check('the button is Til Snutter', (await win.text(SEND)).includes('Til Snutter'));
+  check('the placeholder is Skriv et hurtigdokument', (await win.exec(`return document.querySelector('${FIELD} [data-placeholder]')?.getAttribute('data-placeholder') ?? ''`)) === 'Skriv et hurtigdokument');
+  check('the button is Til innboksen', (await win.text(SEND)).includes('Til innboksen'));
   check('Add a file is Legg til en fil …', (await win.exec(`return document.querySelector('[data-note-window-add]')?.getAttribute('aria-label') ?? ''`)) === 'Legg til en fil …');
   await win.screenshot('note-window-6-norwegian');
   errors = await win.pageErrors();

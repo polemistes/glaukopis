@@ -152,8 +152,6 @@ keys-viewer-last = Ultima pagina
 keys-viewer-tab-next = Scheda successiva
 keys-viewer-tab-previous = Scheda precedente
 keys-viewer-bookmark = Segna questo punto
-# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = A Ritagli
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Stampa
 # Export and print from the bar of a side (record 0091).

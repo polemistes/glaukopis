@@ -1,22 +1,25 @@
 /**
- * What goes from a file read in Glaukopis into the notebook (the plan,
- * stage 3): words selected in the pages of a PDF, joined into running text,
- * a text snippet, or a part of a page or of an image marked with the
- * pointer, an image snippet. Each is new in the box that receives, with the
+ * What goes from a file read in Glaukopis to the Inbox (the plan of the
+ * notebook, stage 3, and `docs/plans/the-inbox-and-surfaces.md`, stage 4):
+ * words selected in the pages of a PDF, joined into running text, or a part
+ * of a page or of an image marked with the pointer, its picture. Each is a
+ * new document in the folder that receives (`into-documents.ts`), with the
  * file's reference and the page as its source, or the file itself and the
- * page where it belongs to no reference. The notebook does not come to hold the file read: only
- * the words, or the picture of the part marked.
+ * page where it belongs to no reference. The document does not come to hold
+ * the file read: only the words, or the picture of the part marked.
  */
 
-import { notebookTakeImage } from '$lib/api/notebook';
+import { notebookTakeImage, type NotebookFile } from '$lib/api/notebook';
 import { t } from '$lib/i18n';
+import { router } from '$lib/state/router.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { safeFileName } from '$lib/util/file-name';
 import { aboutOfFile } from './collecting';
+import { documentsOf } from './into-documents';
 import type { NewSource } from './model/types';
-import { theSnippets } from './tree/open.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { figureOf, holdTaken } from './taking';
 import { aboutOf } from './whence.svelte';
 
@@ -241,24 +244,21 @@ export function pictureName(fileName: string, place: string | null): string {
   return `${safeFileName(place ? `${stem} ${place}` : stem, 'image')}.png`;
 }
 
-// ---- the snippet ----
+// ---- what is made of it ----
 
 /**
- * Words as a new text snippet in the box that receives, with their source:
- * each paragraph a paragraph of the snippet, and the words as they first
- * read kept with it. One step of undo. Gives the id of the snippet.
+ * Words as a text snippet of a tree, with their source: each paragraph a
+ * paragraph of the snippet, and the words as they first read kept with it.
+ * Gives the id of the snippet.
  */
-export async function snippetOfWords(text: string, source: NewSource): Promise<string> {
-  const notebook = await theSnippets.open();
+export function snippetOfWords(notebook: SnippetTree, text: string, source: NewSource): string {
   const words = text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
     .join('\n');
-  notebook.checkpoint();
-  const id = notebook.transact(() => {
+  return notebook.transact(() => {
     const id = notebook.addTextSnippet({
-      box: notebook.receiving,
       seen: false,
       sources: [notebook.addSource(source)],
       first: words,
@@ -267,46 +267,66 @@ export async function snippetOfWords(text: string, source: NewSource): Promise<s
     notebook.addText(id, words);
     return id;
   });
-  notebook.checkpoint();
-  return id;
 }
 
 /**
- * A picture, as the bytes of a PNG, as a new image snippet in the box that
- * receives: taken into the store, held by the notebook with its source.
- * The part was cut out here, and has no original: it is kept as the writer's
- * setting for the images Glaukopis cuts out says, a PNG as it is or a JPEG of
- * a quality. One step of undo. Gives the id of the snippet.
+ * A picture the store has taken as an image snippet of a tree, held by the
+ * tree with its source. Gives the id of the snippet.
  */
-export async function snippetOfPicture(
-  name: string,
-  png: Uint8Array,
+export function snippetOfPicture(
+  notebook: SnippetTree,
+  taken: NotebookFile,
   source: NewSource,
-): Promise<string> {
-  const taken = await notebookTakeImage(name, toBase64(png), { ...settings.value.snippetImages });
+): string {
   const shown = taken.shown;
-  if (!shown) throw new Error(`${name} is no picture`);
-  const notebook = await theSnippets.open();
-  notebook.checkpoint();
-  const id = notebook.transact(() => {
+  if (!shown) throw new Error(`${taken.file.name} is no picture`);
+  return notebook.transact(() => {
     const from = notebook.addSource(source);
     holdTaken(notebook, taken, from);
     const figure = figureOf(shown);
     return notebook.addImageSnippet(
       { hash: figure.hash, extension: figure.extension, name: figure.name },
-      {
-        box: notebook.receiving,
-        seen: false,
-        sources: [from],
-        about: aboutOf('read', aboutOfFile(taken)),
-      },
+      { seen: false, sources: [from], about: aboutOf('read', aboutOfFile(taken)) },
     );
   });
-  notebook.checkpoint();
-  return id;
 }
 
-/** Says that what was taken from a file was added. */
-export function sayAdded(_snippet: string) {
-  toasts.show({ kind: 'ok', message: t('notebook-from-file-added') });
+/**
+ * Words as a new document in the folder that receives, with their source.
+ * Gives the id of the document; none where it could not be made, which is
+ * said where it failed.
+ */
+export async function wordsToInbox(text: string, source: NewSource): Promise<string | null> {
+  const [made] = await documentsOf((tree) => [snippetOfWords(tree, text, source)]);
+  return made ?? null;
+}
+
+/**
+ * A picture, as the bytes of a PNG, as a new document in the folder that
+ * receives, whose text is the picture, with its source. The part was cut
+ * out here, and has no original: it is kept as the writer's setting for the
+ * images Glaukopis cuts out says, a PNG as it is or a JPEG of a quality.
+ * Gives the id of the document; none where it could not be made.
+ */
+export async function pictureToInbox(
+  name: string,
+  png: Uint8Array,
+  source: NewSource,
+): Promise<string | null> {
+  const taken = await notebookTakeImage(name, toBase64(png), { ...settings.value.snippetImages });
+  if (!taken.shown) throw new Error(`${name} is no picture`);
+  const [made] = await documentsOf((tree) => [snippetOfPicture(tree, taken, source)]);
+  return made ?? null;
+}
+
+/** Says that a document was added to the Inbox, with Show, which opens it. */
+export function sayAdded(document: string) {
+  toasts.show({
+    kind: 'ok',
+    message: t('notebook-arrived'),
+    action: {
+      label: t('common-show'),
+      run: () => router.go({ view: 'project', project: document, mode: 'text' }),
+    },
+  });
 }

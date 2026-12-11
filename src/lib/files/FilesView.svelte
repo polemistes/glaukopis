@@ -72,8 +72,6 @@
     fileMatches,
     files,
     filesUi,
-    heldAlone,
-    passesSnippets,
     goThrough,
     moveFiles,
     nameByReference,
@@ -138,11 +136,7 @@
         ? files.files.filter((f) => f.kind === typeShown)
         : files.inFolder(folderId, below),
   );
-  const filters = $derived(
-    (filesUi.kind !== 'all' ? 1 : 0) +
-      (filesUi.unassignedOnly ? 1 : 0) +
-      (filesUi.snippets !== 'shown' ? 1 : 0),
-  );
+  const filters = $derived((filesUi.kind !== 'all' ? 1 : 0) + (filesUi.unassignedOnly ? 1 : 0));
   // Sorted when the files or the order change; what is searched for is
   // filtered out of that, in the same order, with every letter typed.
   const sorted = $derived(
@@ -153,7 +147,6 @@
       (f) =>
         (filesUi.kind === 'all' || f.kind === filesUi.kind) &&
         (!filesUi.unassignedOnly || !f.references.length) &&
-        passesSnippets(f, filesUi.snippets) &&
         fileMatches(f, filesUi.query),
     ),
   );
@@ -192,8 +185,8 @@
   }
 
   /**
-   * Where each file is used, by name: Snippets, where it holds it (record
-   * 0162), and the projects in which it is a figure, as each was last saved.
+   * Where each file is used, by name: the projects in which it is a figure,
+   * as each was last saved.
    */
   const figureUse = $derived.by(() => {
     const by = new Map<string, string[]>();
@@ -202,7 +195,6 @@
       names.push(name);
       by.set(hash, names);
     };
-    for (const f of files.files) if (f.snippets) add(f.hash, t('notebook-title'));
     for (const p of projects.list) for (const hash of p.pictures ?? []) add(hash, p.name);
     return by;
   });
@@ -522,14 +514,6 @@
           action: () => (filesUi.unassignedOnly = !filesUi.unassignedOnly),
         },
         { kind: 'separator' },
-        // What Snippets holds alone (record 0162): the pages of a PDF made a stack are hundreds.
-        { kind: 'heading', label: t('files-filter-snippets') },
-        ...(['shown', 'out', 'only'] as const).map((value): MenuItem => ({
-          label: t(`files-filter-snippets-${value}`),
-          checked: filesUi.snippets === value,
-          action: () => (filesUi.snippets = value),
-        })),
-        { kind: 'separator' },
         {
           label: t('files-filter-search-all'),
           checked: filesUi.searchAll,
@@ -633,7 +617,6 @@
   function clearFilters() {
     filesUi.kind = 'all';
     filesUi.unassignedOnly = false;
-    filesUi.snippets = 'shown';
   }
 
   // The keys of the files, while they are shown: see `shell/keys`.
@@ -884,7 +867,7 @@
             {t('files-tally', {
               name: placeName,
               count: here.length,
-              unassigned: here.filter((f) => !f.references.length && !heldAlone(f)).length,
+              unassigned: here.filter((f) => !f.references.length).length,
             })}
           </p>
         </EmptyState>

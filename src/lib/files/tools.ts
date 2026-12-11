@@ -8,7 +8,7 @@
  * - **out of the library**: Add to a project's tabs…, Copy, Print…,
  *   Export…;
  * - **what its type allows**: of a PDF, Make searchable…, Import the text as
- *   a map…, Make smaller…, Make a copy without…, Pages to Snippets…; of an
+ *   a map…, Make smaller…, Make a copy without…, Pages to the Inbox…; of an
  *   image, Import the text as a map…, Without its details; of a document,
  *   Bring in as elements…;
  * - **its references**: Find its reference…, Assign to a reference…, which

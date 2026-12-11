@@ -135,7 +135,7 @@
     disabled?: boolean;
     /** What stands between the menus and spelling, where the bar has it: undo and redo. */
     middle?: Snippet;
-    /** What the place adds after the tools: in the window of a snippet *Add a file…* and *To Snippets*. */
+    /** What the place adds after the tools: in the window Quick document *Add a file…* and *To the Inbox*. */
     end?: Snippet;
     /** Little room, as in a small window or on a phone: the two menus of kinds show the icon of the kind, not its name. */
     narrow?: boolean;

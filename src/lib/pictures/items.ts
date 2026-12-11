@@ -11,7 +11,7 @@
  * - **Make text of it**, where pictures are among what is chosen or under it;
  * - **Make a PDF**, on one group (an element with elements under it);
  * - **Split the pages…**, on one stack that holds pictures of pixels;
- * - **Pages to Snippets…**, on one element whose text holds a PDF;
+ * - **Pages to the Inbox…**, on one element whose text holds a PDF;
  * - the pictures themselves opened in another program, copied, shown in
  *   their folder (`files/outward.ts`).
  */
@@ -147,7 +147,7 @@ export function pictureItems(project: Project, ids: readonly string[]): MenuItem
   const pdf = one ? pdfsOf(project, one)[0] : undefined;
   if (pdf)
     items.push({
-      label: t('notebook-pages-to-snippets'),
+      label: t('notebook-pages-to-inbox'),
       icon: Layers,
       action: () => void pdfPages.ask(pdf),
     });

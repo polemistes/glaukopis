@@ -152,8 +152,6 @@ keys-viewer-last = Dernière page
 keys-viewer-tab-next = Onglet suivant
 keys-viewer-tab-previous = Onglet précédent
 keys-viewer-bookmark = Marquer cet endroit
-# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Vers les extraits
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Imprimer
 # Export and print from the bar of a side (record 0091).

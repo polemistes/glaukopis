@@ -13,16 +13,15 @@ const go = vi.hoisted(() => vi.fn());
 vi.mock('$lib/state/router.svelte', () => ({ router: { go } }));
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { settings } = await import('$lib/state/settings.svelte');
-const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./tree/open.svelte', () => ({
-  theSnippets: { open: () => Promise.resolve(opened.notebook) },
-}));
+/** What is sent is made in a tree of its own and then a document: here the tree is kept, and what was made is said to be a document. */
+const taken = vi.hoisted(() => ({ tree: null as unknown, documentsOf: vi.fn() }));
+vi.mock('./into-documents', () => ({ documentsOf: taken.documentsOf }));
 
 const {
   joinLines,
   markedRect,
-  snippetOfPicture,
-  snippetOfWords,
+  pictureToInbox,
+  wordsToInbox,
   pagesOf,
   pictureName,
   placeOf,
@@ -278,61 +277,68 @@ const view = (hash: string, name: string): FileView => ({
   references: [],
 });
 
-describe('what is sent is a new snippet', () => {
+describe('what is sent is a new document in the Inbox', () => {
+  /** The tree what was sent was made in. */
+  const tree = () => taken.tree as InstanceType<typeof SnippetTree>;
+
   beforeEach(() => {
-    opened.notebook = treeKeptNowhere();
+    taken.tree = null;
+    taken.documentsOf
+      .mockReset()
+      .mockImplementation(
+        async (take: (tree: SnippetTree) => readonly string[], folder?: string) => {
+          const made = treeKeptNowhere();
+          taken.tree = made;
+          // In the folder that receives: none is said.
+          expect(folder).toBeUndefined();
+          return made.wholes(await take(made)).map((id) => `document of ${id}`);
+        },
+      );
     api.notebookTakeImage.mockReset();
     toast.toasts.show.mockReset();
+    go.mockReset();
   });
 
-  it('of the words, a text snippet with their source, which keeps how they first read, in the first box', async () => {
-    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
-    const id = await snippetOfWords('First paragraph.\n\nSecond one.', {
+  it('of the words, a text with their source, which keeps how they first read', async () => {
+    const document = await wordsToInbox('First paragraph.\n\nSecond one.', {
       sort: 'reference',
       reference: 'R1',
       locator: '233–234',
     });
-    const snippet = nb.snippet(id)!;
+    const nb = tree();
+    expect(nb.list).toHaveLength(1);
+    const snippet = nb.list[0];
+    expect(document).toBe(`document of ${snippet.id}`);
     expect(snippet.kind).toBe('text');
-    expect(snippet.box).toBe(nb.list[0].box);
     expect(snippet.first).toBe('First paragraph.\nSecond one.');
     expect(snippet.about).toEqual({ way: 'read' });
+    // Sent without a name, it has the name made of the time it came.
     expect(snippet.name).not.toBe('');
-    expect(nb.passages.size).toBe(0);
     expect(snippet.sources.length).toBe(1);
     expect(nb.sources.get(snippet.sources[0]!)).toMatchObject({
       sort: 'reference',
       reference: 'R1',
       locator: '233–234',
     });
-    const doc = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);
+    const doc = yXmlFragmentToProseMirrorRootNode(nb.fragment(snippet.id)!, bodySchema);
     expect(doc.childCount).toBe(2);
     expect(doc.child(0).textContent).toBe('First paragraph.');
     expect(doc.child(1).textContent).toBe('Second one.');
     doc.descendants((n) => {
       expect(n.marks.some((m) => m.type.name === 'taken')).toBe(false);
     });
-    // The notebook holds no file for words.
+    // No file is held for words.
     expect(nb.files.size).toBe(0);
-    // What is sent from a file has not been looked at.
-    expect(snippet.seen).toBe(false);
-    // One step of undo.
-    nb.undo();
-    expect(nb.snippet(id)).toBeUndefined();
   });
 
-  it('in the box that receives, where one is made that', async () => {
-    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
-    const box = nb.addBox('From outside');
-    nb.receiveIn(box);
-    const id = await snippetOfWords('Words.', { sort: 'reference', reference: 'R1', locator: '1' });
-    expect(nb.snippet(id)!.box).toBe(box);
+  it('none, where no document could be made of them', async () => {
+    taken.documentsOf.mockResolvedValue([]);
+    expect(await wordsToInbox('Words.', { sort: 'file', name: 'a.pdf' })).toBeNull();
   });
 
-  it('of the picture of a part, an image snippet held with its source', async () => {
-    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
+  it('of the picture of a part, a document whose text is the picture, held with its source', async () => {
     const part = view('e'.repeat(64), 'structure 3.png');
-    const taken: NotebookFile = {
+    const file: NotebookFile = {
       file: part,
       shown: part,
       time: null,
@@ -340,8 +346,8 @@ describe('what is sent is a new snippet', () => {
       place: null,
       pixels: { width: 640, height: 480 },
     };
-    api.notebookTakeImage.mockResolvedValue(taken);
-    const id = await snippetOfPicture('structure 3.png', new Uint8Array([1, 2, 3]), {
+    api.notebookTakeImage.mockResolvedValue(file);
+    const document = await pictureToInbox('structure 3.png', new Uint8Array([1, 2, 3]), {
       sort: 'file',
       name: 'structure.pdf',
       locator: '3',
@@ -351,11 +357,12 @@ describe('what is sent is a new snippet', () => {
       format: 'png',
       quality: 90,
     });
-    const snippet = nb.snippet(id)!;
+    const nb = tree();
+    const snippet = nb.list[0];
+    expect(document).toBe(`document of ${snippet.id}`);
     expect(snippet.kind).toBe('image');
     expect(snippet.image).toEqual({ hash: part.hash, extension: 'png', name: 'structure 3.png' });
     expect(snippet.about).toEqual({ way: 'read', pixels: { width: 640, height: 480 } });
-    expect(nb.snippet(id)!.kind).toBe('image');
     // The picture of the part is held, and nothing else: not the file it was taken from.
     expect([...nb.files.keys()]).toEqual([part.hash]);
     const source = nb.files.get(part.hash)!.source!;
@@ -365,13 +372,11 @@ describe('what is sent is a new snippet', () => {
       name: 'structure.pdf',
       locator: '3',
     });
-    nb.undo();
-    expect(nb.snippet(id)).toBeUndefined();
   });
 
   it('of the picture of a part, passed with what the images cut out are kept as, JPEG of its quality where that is chosen', async () => {
     const part = view('f'.repeat(64), 'structure 3.jpg');
-    const taken: NotebookFile = {
+    const file: NotebookFile = {
       file: part,
       shown: part,
       time: null,
@@ -379,10 +384,10 @@ describe('what is sent is a new snippet', () => {
       place: null,
       pixels: { width: 640, height: 480 },
     };
-    api.notebookTakeImage.mockResolvedValue(taken);
+    api.notebookTakeImage.mockResolvedValue(file);
     settings.value.snippetImages = { format: 'jpeg', quality: 80 };
     try {
-      const id = await snippetOfPicture('structure 3.png', new Uint8Array([1, 2, 3]), {
+      await pictureToInbox('structure 3.png', new Uint8Array([1, 2, 3]), {
         sort: 'file',
         name: 'structure.pdf',
         locator: '3',
@@ -391,9 +396,8 @@ describe('what is sent is a new snippet', () => {
         format: 'jpeg',
         quality: 80,
       });
-      // The snippet holds what the store kept, whatever its ending.
-      const nb = opened.notebook as InstanceType<typeof SnippetTree>;
-      expect(nb.snippet(id)!.image).toEqual({
+      // The document holds what the store kept, whatever its ending.
+      expect(tree().list[0].image).toEqual({
         hash: part.hash,
         extension: 'jpg',
         name: 'structure 3.jpg',
@@ -403,9 +407,27 @@ describe('what is sent is a new snippet', () => {
     }
   });
 
-  it('said in a message', () => {
-    sayAdded('N1');
+  it('nothing is made of what the store did not take as a picture', async () => {
+    const part = view('a'.repeat(64), 'structure 3.png');
+    api.notebookTakeImage.mockResolvedValue({
+      file: part,
+      shown: null,
+      time: null,
+      taken: null,
+      place: null,
+    });
+    await expect(
+      pictureToInbox('structure 3.png', new Uint8Array([1]), { sort: 'file', name: 'a.pdf' }),
+    ).rejects.toThrow('structure 3.png is no picture');
+    expect(taken.documentsOf).not.toHaveBeenCalled();
+  });
+
+  it('said in a message with Show, which opens the document', () => {
+    sayAdded('D1');
     const shown = toast.toasts.show.mock.calls[0][0];
-    expect(shown.message).toBe('Added to Snippets');
+    expect(shown.message).toBe('Added to the Inbox');
+    expect(shown.action.label).toBe('Show');
+    shown.action.run();
+    expect(go).toHaveBeenCalledWith({ view: 'project', project: 'D1', mode: 'text' });
   });
 });

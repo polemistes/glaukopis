@@ -49,7 +49,7 @@
   import SpellingSettings from '$lib/spelling/SpellingSettings.svelte';
   import WordsSettings from '$lib/words/WordsSettings.svelte';
   import FirefoxSettings from '$lib/notebook/FirefoxSettings.svelte';
-  import SnippetsSettings from '$lib/notebook/SnippetsSettings.svelte';
+  import InboxSettings from './InboxSettings.svelte';
   import SyncSettings from '$lib/sync/SyncSettings.svelte';
 
   let system = $state<SystemInfo | null>(null);
@@ -607,14 +607,13 @@
 
     <SyncSettings />
 
-    <section data-snippets>
-      <h2>{t('settings-snippets')}</h2>
-      <SnippetsSettings />
-    </section>
-
-    <section data-firefox>
-      <h2>{t('settings-firefox')}</h2>
-      <FirefoxSettings />
+    <!-- The Inbox: what comes from outside, and Firefox told of the helper its plugin hands things to. -->
+    <section data-inbox>
+      <h2>{t('settings-inbox')}</h2>
+      <InboxSettings />
+      <div data-firefox>
+        <FirefoxSettings />
+      </div>
     </section>
 
     <section data-translation-project>

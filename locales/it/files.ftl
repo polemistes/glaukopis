@@ -97,11 +97,6 @@ files-filter-document = Documenti
 files-filter-other = Altri file
 files-filter-unassigned = Solo i non assegnati
 files-filter-search-all = Cerca in tutte le cartelle
-# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
-files-filter-snippets = File di Ritagli
-files-filter-snippets-shown = Mostrati
-files-filter-snippets-out = Lasciati fuori
-files-filter-snippets-only = Solo questi
 # A row of a type over the folders, with no file of it.
 files-type-empty = Nessun file di questo tipo
 files-filter-clear = Azzera i filtri
@@ -234,14 +229,6 @@ files-remove-many-assigned = { $count ->
    *[other] { $count } di essi appartengono a riferimenti, che li perdono. Vengono eliminati dal deposito della biblioteca.
 }
 files-remove-failed = Il file non si è potuto togliere
-# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
-files-remove-held = Ritagli tiene «{ $name }»: se ne va quando nessun ritaglio lo tiene
-files-remove-held-also = Lo tiene anche Ritagli: resta lì, in cima ai file, finché nessun ritaglio lo tiene.
-files-remove-held-passed = { $count ->
-    [one] Uno di essi è tenuto solo da Ritagli, e resta finché nessun ritaglio lo tiene.
-    [many] { $count } di essi sono tenuti solo da Ritagli, e restano finché nessun ritaglio li tiene.
-   *[other] { $count } di essi sono tenuti solo da Ritagli, e restano finché nessun ritaglio li tiene.
-}
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = { $count ->
     [one] Una cartella ne resta vuota.

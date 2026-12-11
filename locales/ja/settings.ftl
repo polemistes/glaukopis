@@ -149,16 +149,11 @@ settings-data-use-button = 使う
 settings-data-copying = ファイルをコピーしています… { $done }/{ $count }
 settings-data-failed = フォルダーを変更できませんでした
 
-# Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
-settings-snippets = スニペット
-settings-snippets-receives = スニペットの受け取り先
-settings-snippets-prefix = 名前の先頭
+settings-inbox-prefix = 名前の先頭
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-snippets-images = 切り取った画像の保存形式
-settings-snippets-quality = 品質
+settings-inbox-images = 切り取った画像の保存形式
+settings-inbox-quality = 品質
 
-# Firefox: telling Firefox of the helper of the plugin for Firefox (record 0102).
-settings-firefox = Firefox
 settings-firefox-set-up = Firefoxはセットアップ済みです
 settings-firefox-not-set-up = Firefoxはセットアップされていません
 settings-firefox-other = Firefoxは、別のGlaukopisのインストール用にセットアップされています

@@ -3,7 +3,6 @@
 ## The place in the row, and the page
 
 notebook-title = Snuttar
-notebook-add-files = Lägg till filer…
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Snuttarna skrevs av en senare version av Glaukopis. Uppdatera Glaukopis för att öppna dem.
 notebook-redo = Gör om
@@ -19,9 +18,6 @@ notebook-file-not-here = Filen finns inte på den här enheten
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Några filer kunde inte tas in
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
-notebook-from-file-added = Lades till i Snuttar
-notebook-from-file-not-added = Kunde inte läggas till i Snuttar
 
 ## Sources
 
@@ -137,8 +133,7 @@ notebook-without-details-failed = Kopian utan uppgifter kunde inte göras
 
 ## Notes from other programs
 
-# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
-notebook-import = Importera anteckningar…
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Importera anteckningar
 notebook-import-folder = En mapp…
 notebook-import-file = En fil…
@@ -171,10 +166,6 @@ notebook-import-unread = Det här kunde inte läsas som anteckningar.
 notebook-import-do = Importera
 notebook-import-reading = Läser { $done } av { $count }: { $name }
 notebook-import-stop = Stoppa
-notebook-import-done = { $count ->
-    [one] En snutt importerades till { $box }
-   *[other] { $count } snuttar importerades till { $box }
-}
 notebook-import-nothing = Inget hittades att importera
 notebook-import-problems = { $count ->
     [one] En sak kunde inte läsas: { $first }
@@ -217,11 +208,6 @@ notebook-about-image = Adress till bilden
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
-# In the menu of a PDF; a dialog follows.
-notebook-pages-to-snippets = Sidor till Snuttar…
-notebook-pages-title = Sidorna i ”{ $name }” till Snuttar
-# Under the title of the dialog.
-notebook-pages-beside = En bunt görs, med en snutt för varje sida.
 notebook-pages-range = Sidor
 notebook-pages-counting = Räknar sidorna…
 # The choice of every page of the PDF, with how many it has.
@@ -235,22 +221,15 @@ notebook-pages-to = till
 notebook-pages-resolution = Upplösning, i punkter per tum
 # Under the resolution.
 notebook-pages-scans = En sida som är en inskanning behåller den bild den är.
-notebook-pages-go = Gör bunten
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Gör bilder av sidorna i ”{ $name }”…
 notebook-pages-progress = Gör bilder av sidorna i ”{ $name }”, sida { $done } av { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Sida { $number }
-# The message when the stack is made.
-notebook-pages-made = { $count ->
-    [one] En bunt med en sida har gjorts
-   *[other] En bunt med { $count } sidor har gjorts
-}
 notebook-pages-left-out = { $count ->
     [one] En sida kunde inte ritas.
    *[other] { $count } sidor kunde inte ritas.
 }
-notebook-pages-failed = Sidorna i ”{ $name }” kunde inte göras till en bunt
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 

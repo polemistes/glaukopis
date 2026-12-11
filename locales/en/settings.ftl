@@ -148,16 +148,13 @@ settings-data-use-button = Use
 settings-data-copying = Copying… { $done } of { $count } files
 settings-data-failed = The folder could not be changed
 
-# Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
-settings-snippets = Snippets
-settings-snippets-receives = Receive snippets in
-settings-snippets-prefix = Names begin with
+# The Inbox: what the names of documents made of what comes without a name begin with, what the images cut out are kept as, and Firefox told of the helper of the plugin (record 0102).
+settings-inbox = Inbox
+settings-inbox-prefix = Names begin with
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-snippets-images = Images cut out are kept as
-settings-snippets-quality = Quality
+settings-inbox-images = Images cut out are kept as
+settings-inbox-quality = Quality
 
-# Firefox: telling Firefox of the helper of the plugin for Firefox (record 0102).
-settings-firefox = Firefox
 settings-firefox-set-up = Firefox is set up
 settings-firefox-not-set-up = Firefox is not set up
 settings-firefox-other = Firefox is set up for another installation of Glaukopis

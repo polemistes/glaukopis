@@ -81,11 +81,6 @@ files-filter-document = Dokumente
 files-filter-other = Andere Dateien
 files-filter-unassigned = Nur ohne Quelle
 files-filter-search-all = In allen Ordnern suchen
-# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
-files-filter-snippets = Dateien der Schnipsel
-files-filter-snippets-shown = Gezeigt
-files-filter-snippets-out = Weggelassen
-files-filter-snippets-only = Nur diese
 # A row of a type over the folders, with no file of it.
 files-type-empty = Keine Dateien dieses Typs
 files-filter-clear = Filter zurücksetzen
@@ -210,13 +205,6 @@ files-remove-many-assigned = { $count ->
    *[other] { $count } davon gehören zu Quellen, die sie verlieren. Sie werden aus dem Speicher der Bibliothek gelöscht.
 }
 files-remove-failed = Die Datei konnte nicht entfernt werden
-# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
-files-remove-held = Die Schnipsel halten „{ $name }“: sie geht, wenn kein Schnipsel sie mehr hält
-files-remove-held-also = Die Schnipsel halten sie auch: sie bleibt dort, oben unter den Dateien, bis kein Schnipsel sie mehr hält.
-files-remove-held-passed = { $count ->
-    [one] Eine davon wird nur von den Schnipseln gehalten und bleibt, bis kein Schnipsel sie mehr hält.
-   *[other] { $count } davon werden nur von den Schnipseln gehalten und bleiben, bis kein Schnipsel sie mehr hält.
-}
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = { $count ->
     [one] Ein Ordner bleibt dadurch leer.

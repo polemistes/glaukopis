@@ -1,4 +1,4 @@
-// A part of the screen cut as an image snippet (record 0164), off-screen in
+// A part of the screen cut, Glaukopis image grab (record 0164), off-screen in
 // Xvfb by the way of X11: a picture of known pixels is set as the
 // background of the display's root window, and `glaukopis --cut` started
 // with the application not running. The window that marks shows the still
@@ -21,9 +21,11 @@
 // marks anew, and cuts nothing. The windows under the part (stage 4): with
 // a window of a known title over the part and another beside it, a cut
 // again is told the one over it, its program and title, and not the other.
-// The application started in the same folder takes the parts in as image
-// snippets cut from the screen, with no source, of the parts' size, the
-// three cuts of one part in one stack in the order they were cut. No
+// The application started in the same folder makes documents of the parts
+// in the Inbox (docs/plans/the-inbox-and-surfaces.md, stage 4), each part a
+// picture cut from the screen, with no source, of the part's size: the
+// four cuts of one part one document, with an element for each in the order
+// they were cut, the cut on the second monitor a document of its own. No
 // errors in the pages. Screenshots in e2e/output/cut-<n>-<what>.png.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -455,36 +457,39 @@ try {
   app = await App.launch({ dataDir, keepData: true, width: W, height: H, onDisplay: (display) => setBackground(display, W, H) });
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis', 15000).catch(() => {});
-  await app.go('#/notebook');
-  await app.waitFor('[data-notebook] [data-add-files]', 10000);
-  const ids = things.map((t) => t.id);
-  let read = await until(
-    () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),
-    (r) => (r?.snippets ?? []).length >= 5,
-    10000,
-  );
-  const cuts = (read?.snippets ?? []).filter((s) => s.about?.way === 'screen');
-  check('the parts are image snippets cut from the screen', cuts.length === 5 && cuts.every((s) => s.kind === 'image'), JSON.stringify((read?.snippets ?? []).map((s) => [s.kind, s.about])));
-  check('with no source', cuts.every((s) => s.sources.length === 0));
+  // Two documents in the Inbox: the four cuts of one part, and the cut on the second monitor.
+  const documents = await until(() => app.inInbox(), (d) => d.length >= 2, 15000);
+  check('the parts are documents in the Inbox: one for the cuts of one part, one for the other', documents.length === 2, JSON.stringify(documents));
+  const read = [];
+  for (const d of documents) read.push(await app.readDocument(d.id));
+  // Every element that shows a picture: the cuts.
+  const cuts = read.flat().filter((e) => e.pictures.length === 1);
+  check('each part is a picture cut from the screen', cuts.length === 5 && cuts.every((e) => e.about?.way === 'screen' && !e.words.trim()), JSON.stringify(read.flat().map((e) => [e.depth, e.pictures.length, e.about?.way])));
+  check('with no source', cuts.every((e) => e.sources.length === 0));
   check(
     'of the parts’ size',
-    JSON.stringify(cuts.map((s) => [s.about?.pixels?.width, s.about?.pixels?.height]).sort()) === JSON.stringify([[300, 180], [300, 180], [300, 180], [300, 180], [400, 100]].sort()),
-    JSON.stringify(cuts.map((s) => s.about?.pixels)),
+    JSON.stringify(cuts.map((e) => [e.about?.pixels?.width, e.about?.pixels?.height]).sort()) === JSON.stringify([[300, 180], [300, 180], [300, 180], [300, 180], [400, 100]].sort()),
+    JSON.stringify(cuts.map((e) => e.about?.pixels)),
   );
-  const stacks = read?.stacks ?? [];
+  const ofOnePart = read.find((elements) => elements.length === 5) ?? [];
+  const parts = ofOnePart.filter((e) => e.depth === 1);
   check(
-    'the four cuts of one part lie in one stack, in the order they were cut',
-    stacks.length === 1 && JSON.stringify(stacks[0].snippets) === JSON.stringify(ids.slice(0, 4)),
-    JSON.stringify({ stacks: stacks.map((s) => [s.name, s.snippets]), ids }),
+    'the four cuts of one part are one document, with an element for each, in the order they were cut',
+    parts.length === 4 && parts.every((e) => e.pictures.length === 1) && parts.every((e, i) => i === 0 || (parts[i - 1].made ?? '') <= (e.made ?? '')),
+    JSON.stringify(read.map((elements) => elements.map((e) => [e.depth, e.made]))),
   );
-  const fourth = (read?.snippets ?? []).find((s) => s.id === ids[3]);
   check(
-    'and the one cut with a window over it says so under About',
-    JSON.stringify(fourth?.about?.windows) === JSON.stringify([{ program: 'XTerm', title: 'Iliad.pdf - Viewer' }]),
-    JSON.stringify(fourth?.about),
+    'the cut on the second monitor is a document of its own, whose text is the picture',
+    read.some((elements) => elements.length === 1 && elements[0].pictures.length === 1 && elements[0].about?.pixels?.width === 400),
+    JSON.stringify(read.map((elements) => elements.length)),
   );
-  check('the inbox is empty, the parts taken', inbox().length === 0);
-  await app.screenshot('cut-4-in-snippets');
+  check(
+    'and the one cut with a window over it says so under what is known of it',
+    JSON.stringify(parts[3]?.about?.windows) === JSON.stringify([{ program: 'XTerm', title: 'Iliad.pdf - Viewer' }]),
+    JSON.stringify(parts.map((e) => e.about?.windows ?? null)),
+  );
+  check('the inbox of what waits is empty, the parts taken', inbox().length === 0);
+  await app.screenshot('cut-4-in-the-inbox');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

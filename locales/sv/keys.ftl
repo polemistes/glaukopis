@@ -152,8 +152,6 @@ keys-viewer-last = Sista sidan
 keys-viewer-tab-next = Nästa flik
 keys-viewer-tab-previous = Föregående flik
 keys-viewer-bookmark = Sätt ett bokmärke här
-# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Till Snuttar
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Skriv ut
 # Export and print from the bar of a side (record 0091).

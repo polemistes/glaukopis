@@ -1,15 +1,19 @@
 /**
- * The pages of a PDF made a stack in Snippets (the core's `pdf/pages.rs`;
- * stage 3 of `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`).
+ * The pages of a PDF made pictures, in a document of the Inbox (the core's
+ * `pdf/pages.rs`; stage 3 of
+ * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, and stage 4
+ * of `docs/plans/the-inbox-and-surfaces.md`).
  *
- * *Pages to Snippets…* is in the menu of a PDF wherever one stands
+ * *Pages to the Inbox…* is in the menu of a PDF wherever one stands
  * (`pagesItems`): it opens a dialog that asks which pages and at what
- * resolution the pages that must be drawn are drawn. *Make the stack* makes
- * the pictures in a process of the core, one page after another, said in the
- * line at the foot of the window with Stop, which the library's long work
- * uses (`dialogs.working`); a run that is stopped keeps nothing. When it is
- * done the stack is made (`stackOfPages`, one step of undo) and said in a
- * message.
+ * resolution the pages that must be drawn are drawn. *Make the document*
+ * makes the pictures in a process of the core, one page after another, said
+ * in the line at the foot of the window with Stop, which the library's long
+ * work uses (`dialogs.working`); a run that is stopped keeps nothing. When
+ * it is done one document is made of them, named as the PDF, with an
+ * element for each page (`stackOfPages`, through `into-documents.ts`), in
+ * the folder that receives, and said in a message with *Show*, which opens
+ * the document.
  */
 
 import Layers from '@lucide/svelte/icons/layers';
@@ -21,11 +25,12 @@ import { files } from '$lib/files/store.svelte';
 import type { Outward } from '$lib/files/outward';
 import { t } from '$lib/i18n';
 import { dialogs } from '$lib/library/references.svelte';
+import { router } from '$lib/state/router.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
-import { theSnippets } from './tree/open.svelte';
-import { stackOfPages } from './pdf-pages';
+import { documentsOf } from './into-documents';
+import { stackOfPages, type StackMade } from './pdf-pages';
 
 /** The resolutions offered for the pages that are drawn, in dots to the inch. */
 export const RESOLUTIONS = [150, 200, 300, 400] as const;
@@ -55,17 +60,17 @@ export function settingsOf(choices: Choices, count: number): PdfPagesSettings {
   return { dpi: choices.dpi, first: Math.min(a, b), last: Math.max(a, b) };
 }
 
-/** Whether these files are one PDF, whose pages can be made a stack. */
+/** Whether these files are one PDF, whose pages can be made pictures. */
 export function canMakePages(chosen: readonly Outward[]): boolean {
   return chosen.length === 1 && (chosen[0].extension ?? '').toLowerCase() === 'pdf';
 }
 
-/** *Pages to Snippets…* for a PDF, in a menu; nothing for anything else. */
+/** *Pages to the Inbox…* for a PDF, in a menu; nothing for anything else. */
 export function pagesItems(chosen: readonly Outward[]): MenuItem[] {
   if (!canMakePages(chosen)) return [];
   const hash = chosen[0].hash;
   return [
-    { label: t('notebook-pages-to-snippets'), icon: Layers, action: () => void pdfPages.ask(hash) },
+    { label: t('notebook-pages-to-inbox'), icon: Layers, action: () => void pdfPages.ask(hash) },
   ];
 }
 
@@ -102,9 +107,10 @@ class PdfPages {
   }
 
   /**
-   * Makes the pictures of the pages as they are chosen, and the stack of
-   * them, in the folder that receives. The message says how many pages are
-   * in it; where pages could not be drawn, that is said under it.
+   * Makes the pictures of the pages as they are chosen, and one document of
+   * them in the folder that receives. The message says how many pages are
+   * in it, with *Show*, which opens the document; where pages could not be
+   * drawn, that is said under it.
    */
   async make() {
     const asked = this.asking;
@@ -125,18 +131,27 @@ class PdfPages {
     });
     try {
       const made = await notebookPdfPages(hash, settings, ticket);
-      const notebook = await theSnippets.open();
       const pdf = files.get(hash);
-      if (notebook.closed || !pdf) return;
-      const stack = stackOfPages(notebook, made, pdf, notebook.receiving);
-      if (!stack) {
+      if (!pdf) return;
+      // The pages are laid as they always were, in a tree kept nowhere, and what they make is one document.
+      let stack: StackMade | null = null;
+      const [document] = await documentsOf((tree) => {
+        stack = stackOfPages(tree, made, pdf, tree.receiving);
+        return stack ? [stack.stack] : [];
+      });
+      const pages = stack as StackMade | null;
+      if (!pages || !document) {
         notifyError(t('notebook-pages-failed', { name }));
         return;
       }
       toasts.show({
         kind: 'ok',
-        message: t('notebook-pages-made', { count: stack.count }),
-        detail: stack.leftOut ? t('notebook-pages-left-out', { count: stack.leftOut }) : undefined,
+        message: t('notebook-pages-made', { count: pages.count }),
+        detail: pages.leftOut ? t('notebook-pages-left-out', { count: pages.leftOut }) : undefined,
+        action: {
+          label: t('common-show'),
+          run: () => router.go({ view: 'project', project: document, mode: 'text' }),
+        },
       });
     } catch (error) {
       if (!(isBackendError(error) && error.kind === 'stopped'))

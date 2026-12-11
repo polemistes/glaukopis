@@ -3,7 +3,6 @@
 ## The place in the row, and the page
 
 notebook-title = Extraits
-notebook-add-files = Ajouter des fichiers…
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Les extraits ont été écrits par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour les ouvrir.
 notebook-redo = Rétablir
@@ -19,9 +18,6 @@ notebook-file-not-here = Le fichier n’est pas sur cet appareil
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Certains fichiers n’ont pas pu être recueillis
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
-notebook-from-file-added = Ajouté aux extraits
-notebook-from-file-not-added = N’a pas pu être ajouté aux extraits
 
 ## Sources
 
@@ -142,8 +138,7 @@ notebook-without-details-failed = La copie sans ses détails n’a pas pu être 
 
 ## Notes from other programs
 
-# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
-notebook-import = Importer des notes…
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Importer des notes
 notebook-import-folder = Un dossier…
 notebook-import-file = Un fichier…
@@ -178,11 +173,6 @@ notebook-import-unread = Cela n’a pas pu être lu comme des notes.
 notebook-import-do = Importer
 notebook-import-reading = Lecture de { $done } sur { $count } : { $name }
 notebook-import-stop = Arrêter
-notebook-import-done = { $count ->
-    [one] Un extrait importé dans { $box }
-    [many] { $count } extraits importés dans { $box }
-   *[other] { $count } extraits importés dans { $box }
-}
 notebook-import-nothing = Rien à importer n’a été trouvé
 notebook-import-problems = { $count ->
     [one] Une chose n’a pas pu être lue : { $first }
@@ -227,11 +217,6 @@ notebook-about-image = Adresse de l’image
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
-# In the menu of a PDF; a dialog follows.
-notebook-pages-to-snippets = Pages vers les extraits…
-notebook-pages-title = Pages de « { $name } » vers les extraits
-# Under the title of the dialog.
-notebook-pages-beside = Une pile est créée, avec un extrait pour chaque page.
 notebook-pages-range = Pages
 notebook-pages-counting = Comptage des pages…
 # The choice of every page of the PDF, with how many it has.
@@ -246,24 +231,16 @@ notebook-pages-to = à
 notebook-pages-resolution = Résolution, en points par pouce
 # Under the resolution.
 notebook-pages-scans = Une page qui est une numérisation garde l’image qu’elle est.
-notebook-pages-go = Créer la pile
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Création des images des pages de « { $name } »…
 notebook-pages-progress = Création des images des pages de « { $name } », page { $done } sur { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Page { $number }
-# The message when the stack is made.
-notebook-pages-made = { $count ->
-    [one] Une pile d’une page a été créée
-    [many] Une pile de { $count } pages a été créée
-   *[other] Une pile de { $count } pages a été créée
-}
 notebook-pages-left-out = { $count ->
     [one] Une page n’a pas pu être dessinée.
     [many] { $count } pages n’ont pas pu être dessinées.
    *[other] { $count } pages n’ont pas pu être dessinées.
 }
-notebook-pages-failed = Les pages de « { $name } » n’ont pas pu former une pile
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 

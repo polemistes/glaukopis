@@ -526,7 +526,7 @@
                 <Eraser size={13} />
               </IconButton>
               <IconButton
-                label={t('notebook-pages-to-snippets')}
+                label={t('notebook-pages-to-inbox')}
                 size="sm"
                 data-pdf-pages={file.name}
                 onclick={() => void pdfPages.ask(file.hash)}

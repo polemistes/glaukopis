@@ -62,7 +62,8 @@ async function takeOnce() {
       message: arrivedWords(items, made.length),
       action: {
         label: t('common-show'),
-        run: () => router.go({ view: 'project', project: newest }),
+        // As its text: as a diagram, a document of one thing is a name and nothing of what came.
+        run: () => router.go({ view: 'project', project: newest, mode: 'text' }),
       },
     },
     8000,

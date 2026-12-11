@@ -17,6 +17,7 @@ import FileDown from '@lucide/svelte/icons/file-down';
 import FileInput from '@lucide/svelte/icons/file-input';
 import FilePlus from '@lucide/svelte/icons/file-plus';
 import FileText from '@lucide/svelte/icons/file-text';
+import Files from '@lucide/svelte/icons/files';
 import FolderDown from '@lucide/svelte/icons/folder-down';
 import Network from '@lucide/svelte/icons/network';
 import FolderInput from '@lucide/svelte/icons/folder-input';
@@ -24,6 +25,7 @@ import FolderOpen from '@lucide/svelte/icons/folder-open';
 import FolderOutput from '@lucide/svelte/icons/folder-output';
 import FolderPlus from '@lucide/svelte/icons/folder-plus';
 import History from '@lucide/svelte/icons/history';
+import Import from '@lucide/svelte/icons/import';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import Minimize2 from '@lucide/svelte/icons/minimize-2';
 import Pencil from '@lucide/svelte/icons/pencil';
@@ -68,6 +70,7 @@ import {
 import { folderOf, folderTree, foldersOpenTo } from './folders';
 import { INBOX, inInbox, receiveIn, receiving } from './inbox';
 import { newWindow } from './list.svelte';
+import { addFiles } from './taking-in';
 import {
   isMindMapPath,
   kindOfPath,
@@ -226,6 +229,12 @@ export class ProjectActions {
   trash = $state.raw<Trashed[]>([]);
   /** Whether the trash is shown. */
   showTrash = $state(false);
+  /**
+   * The notes of another program being imported, each a document, where
+   * that is asked for: with the folder or the file to look at at once, where
+   * one was handed in.
+   */
+  importingNotes = $state<{ path: string | null } | null>(null);
   #place: ActionsPlace;
 
   constructor(place: ActionsPlace) {
@@ -402,8 +411,16 @@ export class ProjectActions {
         shortcut: make ? keysFor('tree-new-under') : undefined,
         action: () => (make ? make('folder') : this.newFolder(f.id)),
       },
+      // Files of this computer made documents in the folder: text and images; any other file goes to Files.
+      { label: t('home-add-files'), icon: Files, action: () => void addFiles(f.id) },
       ...(inbox
-        ? []
+        ? ([
+            {
+              label: t('home-import-notes'),
+              icon: Import,
+              action: () => (this.importingNotes = { path: null }),
+            },
+          ] as MenuItem[])
         : ([
             {
               label: t('common-rename'),

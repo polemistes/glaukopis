@@ -1,9 +1,11 @@
 /**
- * *To the notebook* in the bar of a file (the plan of the notebook, stage
- * 3), for a file in a side and a file read in the library alike: with words
- * selected in the pages, they are a new snippet, taken in as one passage; with
- * none, a part of a page is marked with the pointer (`MarkPart.svelte`),
- * and its picture is a new snippet. The source is the file's reference with
+ * *To the Inbox* in the bar of a file (the plan of the notebook, stage 3,
+ * and `docs/plans/the-inbox-and-surfaces.md`, stage 4), for a file in a
+ * side and a file read in the library alike: with words selected in the
+ * pages, they are a new document in the folder that receives, taken in as
+ * one passage; with none, a part of a page is marked with the pointer
+ * (`MarkPart.svelte`), and its picture is a new document there. The source
+ * is the file's reference with
  * the page, the one chosen among several (asked once for each file, by a
  * menu at the button), or the file itself with the page. The view stays as
  * it is, and the selection with it.
@@ -16,8 +18,8 @@ import { heldFile } from '$lib/notebook/files';
 import {
   cutOut,
   joinLines,
-  snippetOfPicture,
-  snippetOfWords,
+  pictureToInbox,
+  wordsToInbox,
   pagesOf,
   pictureName,
   placeOf,
@@ -86,7 +88,8 @@ export class ToNotebook {
     );
     if (!source) return;
     try {
-      sayAdded(await snippetOfWords(text, source));
+      const made = await wordsToInbox(text, source);
+      if (made) sayAdded(made);
     } catch (error) {
       notifyError(t('notebook-from-file-not-added'), error);
     }
@@ -104,7 +107,7 @@ export class ToNotebook {
     this.#belongs = null;
   }
 
-  /** A part marked: its picture a new snippet. */
+  /** A part marked: its picture a new document. */
   async marked(part: { canvas: HTMLCanvasElement; rect: PixelRect; page: number }) {
     const belongs = this.#belongs;
     this.cancel();
@@ -120,7 +123,8 @@ export class ToNotebook {
     if (!source) return;
     try {
       const png = await cutOut(part.canvas, part.rect);
-      sayAdded(await snippetOfPicture(pictureName(facts.name, place), png, source));
+      const made = await pictureToInbox(pictureName(facts.name, place), png, source);
+      if (made) sayAdded(made);
     } catch (error) {
       notifyError(t('notebook-from-file-not-added'), error);
     }

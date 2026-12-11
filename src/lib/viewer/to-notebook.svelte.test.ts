@@ -3,8 +3,8 @@ import type { FileFacts } from '$lib/api/viewer';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 
 const fromFile = vi.hoisted(() => ({
-  snippetOfWords: vi.fn(async () => 'N1'),
-  snippetOfPicture: vi.fn(async () => 'N2'),
+  wordsToInbox: vi.fn(async (): Promise<string | null> => 'D1'),
+  pictureToInbox: vi.fn(async (): Promise<string | null> => 'D2'),
   sayAdded: vi.fn(),
   cutOut: vi.fn(async () => new Uint8Array([1])),
 }));
@@ -84,11 +84,11 @@ describe('To the notebook', () => {
     select(root, [1, 0], [2, 0]);
     const button = new ToNotebook(() => ({ file: 'H1', facts: facts(['232', '233']), root }));
     await button.press();
-    expect(fromFile.snippetOfWords).toHaveBeenCalledWith(
+    expect(fromFile.wordsToInbox).toHaveBeenCalledWith(
       'A Short Treatise on owls and their habits in winter.',
       { sort: 'reference', reference: 'R1', locator: '232–233' },
     );
-    expect(fromFile.sayAdded).toHaveBeenCalledWith('N1');
+    expect(fromFile.sayAdded).toHaveBeenCalledWith('D1');
     expect(button.marking).toBe(false);
     // The selection stays.
     expect(document.getSelection()!.isCollapsed).toBe(false);
@@ -99,12 +99,12 @@ describe('To the notebook', () => {
     const button = new ToNotebook(() => ({ file: 'H1', facts: facts(['ix']), root }));
     await button.press();
     expect(button.marking).toBe(true);
-    expect(fromFile.snippetOfWords).not.toHaveBeenCalled();
+    expect(fromFile.wordsToInbox).not.toHaveBeenCalled();
     const canvas = document.createElement('canvas');
     await button.marked({ canvas, rect: { x: 1, y: 2, width: 3, height: 4 }, page: 1 });
     expect(button.marking).toBe(false);
     expect(fromFile.cutOut).toHaveBeenCalledWith(canvas, { x: 1, y: 2, width: 3, height: 4 });
-    expect(fromFile.snippetOfPicture).toHaveBeenCalledWith('treatise ix.png', new Uint8Array([1]), {
+    expect(fromFile.pictureToInbox).toHaveBeenCalledWith('treatise ix.png', new Uint8Array([1]), {
       sort: 'file',
       name: 'treatise.pdf',
       locator: 'ix',
@@ -134,14 +134,14 @@ describe('To the notebook', () => {
     await button.press();
     expect(menus.open).toHaveBeenCalledTimes(1);
     expect(menus.open.mock.calls[0][0]).toBe(root.querySelector('[data-viewer-notebook]'));
-    expect(fromFile.snippetOfWords).toHaveBeenLastCalledWith('Words on a page', {
+    expect(fromFile.wordsToInbox).toHaveBeenLastCalledWith('Words on a page', {
       sort: 'reference',
       reference: 'R2',
       locator: '5',
     });
     await button.press();
     expect(menus.open).toHaveBeenCalledTimes(1);
-    expect(fromFile.snippetOfWords).toHaveBeenCalledTimes(2);
+    expect(fromFile.wordsToInbox).toHaveBeenCalledTimes(2);
   });
 
   it('sends nothing where the menu is left without a choice', async () => {
@@ -157,7 +157,7 @@ describe('To the notebook', () => {
     const button = new ToNotebook(() => ({ file: 'H10', facts: facts(['5']), root }));
     select(root, [1, 0], [1, 0]);
     await button.press();
-    expect(fromFile.snippetOfWords).not.toHaveBeenCalled();
+    expect(fromFile.wordsToInbox).not.toHaveBeenCalled();
     expect(button.marking).toBe(false);
   });
 });

@@ -8,22 +8,25 @@
 // (four bytes of length in the machine's byte order, then JSON): hello is
 // answered with the version; a kind it does not know is not-understood; a
 // selection with HTML that holds a link, a script and an image with an
-// onerror is answered ok, the application says Added to Snippets within a
-// few seconds, Show goes to the snippet, a text snippet whose text holds the
-// words and the link made whole and nothing of the script, which keeps how
-// its words first read, says it came as a selection, and whose source is the
+// onerror is answered ok, the application says Added to the Inbox within a
+// few seconds, Show opens the document made of it in the Inbox
+// (docs/plans/the-inbox-and-surfaces.md, stage 4), whose text holds the
+// words and the link made whole and nothing of the script, which says it
+// came as a selection (how its words first read is not kept by a document
+// made of one thing, and is not looked for), and whose source is the
 // page, and which knows what the page said of itself (its author, when it was
 // published, its site, its language, its DOI) and the address back to the
-// words, shown under About; a part of a page with a small PNG is an image snippet cut as an area,
-// the page its source; a page is a text snippet named by its title (what the
-// document holds is read by the page's test hook, `__glaukopisNotebook.read`);
-// a box made and, from its menu, made
-// the one where snippets from outside come, has the tray for its mark, and a
-// selection handed over then lies in it; two cuts of one marked area (one
-// series) lie in one stack named by the page; a page whole of two texts, a
-// PNG and an image that is no picture is answered with one left out and is a
-// stack named by its title of three snippets in order, the first named by its
-// heading, the image with its own address and caption; the helper ends when its input ends;
+// words; a part of a page with a small PNG is a document whose text is the
+// picture, cut as an area, the page its source; a page is a document named by
+// its title (what a document holds is read by the hook
+// `__glaukopisTakingIn.read`); a folder made in the Inbox and, from its menu,
+// made the one that receives, has the tray for its mark, and a selection
+// handed over then is a document in it; two cuts of one marked area (one
+// series) are one document named by the page, with an element for each; a
+// page whole of two texts, a PNG and an image that is no picture is answered
+// with one left out and is a document named by its title with three elements
+// in order, the first named by its heading, the image with its own address
+// and caption; the helper ends when its input ends;
 // Remove takes the manifest away; no errors in the page. Screenshots in
 // e2e/output/notebook-plugin-<n>-<what>.png.
 
@@ -39,13 +42,24 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-/** What the document of Snippets holds, as the page reads it (its test hook). */
-const held = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
+const inInbox = (app) => app.inInbox();
+const readDocument = (app, id) => app.readDocument(id);
 
-/** The snippet of the document whose words hold `words`, as the page reads it; none where there is none. */
-async function snippetWith(app, words) {
-  const read = await until(() => held(app), (r) => !!r?.snippets.some((s) => s.words.includes(words)));
-  return read?.snippets.find((s) => s.words.includes(words)) ?? null;
+/** The document of the Inbox of this name, with what it holds, once it is there; none where it does not come. */
+async function documentNamed(app, name, ms = 10000) {
+  const found = await until(async () => (await inInbox(app)).find((d) => d.name === name) ?? null, Boolean, ms);
+  return found ? { ...found, elements: await readDocument(app, found.id) } : null;
+}
+
+/**
+ * The document the window shows, with the folder it is in and what it holds. A selection and a
+ * part of a page have no name of their own and are named by the time they came: they are found
+ * as what Show opened.
+ */
+async function documentShown(app) {
+  const id = decodeURIComponent((await app.exec('return location.hash')).replace(/^#\/project\//, '').split(/[/?]/)[0]);
+  const found = await until(async () => (await inInbox(app)).find((d) => d.id === id) ?? null, Boolean, 8000);
+  return found ? { ...found, elements: await readDocument(app, found.id) } : null;
 }
 
 /** Waits, at most `ms`, until `probe` gives what `ok` takes; gives the last it gave. */
@@ -128,37 +142,24 @@ const thing = (kind, page, parts = {}) => ({
 });
 
 // ---- what the script reads of the page ----
-/** The names of the snippets of Snippets, as its page reads them (the page is a surface, filled from the list: record 0176). */
-const titles = (app) =>
-  app.exec(`return (window.__glaukopisNotebook?.read()?.snippets ?? []).map((s) => s.name)`);
-const noteText = (app) =>
-  app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
-/** The sources of the snippet shown, as the list From under it says them, opened where it is folded. */
-async function chips(app) {
-  if (await app.exists('[data-from-fold][aria-expanded="false"]')) {
-    await app.click('[data-from-fold]');
-    await sleep(200);
-  }
-  return app.exec(
-    `return Array.from(document.querySelectorAll('[data-snippet-from] [data-source]')).map((c) => c.textContent.replace(/\\s+/g, ' ').trim())`,
-  );
-}
-/** The folders of Snippets in the list at the left (record 0159), as their rows say them: the name, how many snippets, whether it is in view and whether it has the tray. */
+/** The words of the document shown, as its text shows them. */
+const shownText = (app) => app.exec(`return document.querySelector('.text-view')?.textContent ?? ''`);
+/** The folders of the Inbox in the list at the left, as their rows say them: the name, whether it has the tray, and whether it says that it receives. */
 const boxes = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]')).map((r) => ({ name: r.querySelector('.name').textContent.trim(), count: r.querySelector('.count').textContent.trim(), on: r.hasAttribute('data-current'), tray: !!r.querySelector('svg.lucide-inbox') }))`,
+    `return Array.from(document.querySelectorAll('[data-projects-pane] .row.folder')).map((r) => ({ name: r.querySelector('.name').textContent.trim(), tray: r.hasAttribute('data-receives') && !!r.querySelector('.receives svg'), says: r.querySelector('.receiving')?.textContent.trim() ?? '' }))`,
   );
 /** The row of a folder by its name. */
 const boxRow = (app, name) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
+    `return Array.from(document.querySelectorAll('[data-projects-pane] .row.folder')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
     name,
   );
 const toastText = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('.toaster .toast')).map((t) => t.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`,
   );
-/** Presses Show in the message that says these words, and waits for the snippet it goes to. */
+/** Presses Show in the message that says these words, and waits for the document it opens. */
 async function show(app, words) {
   const was = await app.exec('return location.hash');
   await app.exec(
@@ -167,14 +168,13 @@ async function show(app, words) {
      return null;`,
     words,
   );
-  // Another snippet than the one shown before.
+  // Another document than the one shown before.
   await app.waitUntil(
-    `return location.hash.startsWith('#/notebook?note=') && location.hash !== ${JSON.stringify(was)}`,
+    `return location.hash.startsWith('#/project/') && location.hash !== ${JSON.stringify(was)}`,
     5000,
-    'the note shown',
+    'the document shown',
   );
-  // A text snippet or an image snippet, which has no text to write in.
-  await app.waitFor('[data-note-editor]', 5000);
+  await app.waitFor('.text-view', 10000);
   await sleep(400);
 }
 /** Opens the settings at the section of Firefox. */
@@ -274,50 +274,50 @@ try {
     meta: athenaSays,
   });
   check('a selection is answered ok', selected?.ok === true, JSON.stringify(selected));
-  await app.waitForText('.toaster .toast', 'Added to Snippets: The owl of Athena', 10000);
-  check('the application says it was added, by the page’s title, with Show', /Added to Snippets: The owl of Athena.*Show/.test(await toastText(app)), await toastText(app));
+  await app.waitForText('.toaster .toast', 'Added to the Inbox: The owl of Athena', 10000);
+  check('the application says it was added, by the page’s title, with Show', /Added to the Inbox: The owl of Athena.*Show/.test(await toastText(app)), await toastText(app));
   await app.screenshot('notebook-plugin-3-arrived');
   await show(app, 'The owl of Athena');
-  const selectedText = await until(() => noteText(app), (t) => t.includes('little owl'));
-  check('the note holds the words selected', selectedText.includes('The little owl was hers.') && selectedText.includes('Read more.'), selectedText);
-  const link = await app.exec(`return document.querySelector('[data-note-text] .ProseMirror a')?.getAttribute('href') ?? ''`);
-  check('and the link, made a whole address', link === 'https://example.org/owls/more', link);
+  const selectedText = await until(() => shownText(app), (t) => t.includes('little owl'));
+  check('Show opens the document, which holds the words selected', selectedText.includes('The little owl was hers.') && selectedText.includes('Read more.'), selectedText.slice(0, 300));
+  // A text that is not being written in draws a link without where it leads: a press in it, and the text is the editor's.
+  await app.click(await app.exec(`return Array.from(document.querySelectorAll('.text-view p')).find((p) => p.textContent.includes('Read')) ?? null`));
+  const link = await until(() => app.exec(`return document.querySelector('.text-view a[href]')?.getAttribute('href') ?? ''`), Boolean, 5000);
+  check(
+    'and the link, made a whole address',
+    link === 'https://example.org/owls/more',
+    link || (await app.exec(`return Array.from(document.querySelectorAll('.text-view p')).find((p) => p.textContent.includes('Read'))?.outerHTML ?? 'no paragraph'`)),
+  );
   check(
     'and nothing of the script or the image',
     !(await app.exec(`return window.__glaukopisStolen ?? null`)) &&
-      !(await app.exists('[data-note-text] script')) &&
-      !(await app.exists('[data-note-text] .ProseMirror img')) &&
+      !(await app.exists('.text-view script')) &&
+      !(await app.exists('.text-view img')) &&
       !selectedText.includes('Stolen'),
   );
-  check('no word of it is marked as taken', !(await app.exists('[data-note-text] .ProseMirror .taken')));
-  const selection = await snippetWith(app, 'little owl');
+  check('no word of it is marked as taken', !(await app.exists('.text-view .taken')));
+  const athenaDocument = await documentShown(app);
+  const selection = athenaDocument?.elements[0] ?? null;
   check(
-    'it is a text snippet that came as a selection and keeps how its words first read, with one source',
-    selection?.kind === 'text' &&
-      selection.about?.way === 'selection' &&
-      selection.first === 'The little owl was hers.\nRead more.' &&
-      selection.sources.length === 1,
+    'it is a document of the Inbox, named by the time it came, whose text is the selection',
+    athenaDocument?.folder === 'inbox' && athenaDocument.elements.length === 1 && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(athenaDocument.name) && selection?.words.includes('The little owl was hers.'),
+    JSON.stringify(athenaDocument),
+  );
+  check(
+    'it came as a selection, with one source',
+    selection?.about?.way === 'selection' && selection.sources.length === 1,
     JSON.stringify(selection),
   );
-  const selectedChips = await until(() => chips(app), (c) => c.some((w) => w.includes('The owl of Athena')));
-  check('its source is the page', selectedChips.some((c) => c.includes('The owl of Athena')), selectedChips.join(' | '));
+  check(
+    'its source is the page',
+    selection?.sources[0]?.sort === 'web' && selection.sources[0].url === athena.url && selection.sources[0].title === 'The owl of Athena',
+    JSON.stringify(selection?.sources),
+  );
   check(
     'it knows what the page said of itself, and the address back to the words',
     // The same keys with the same values, in whatever order the document gives them.
     JSON.stringify(Object.entries(selection?.about?.page ?? {}).sort()) === JSON.stringify(Object.entries(athenaSays).sort()),
     JSON.stringify(selection?.about),
-  );
-  if (await app.exists('[data-about-fold][aria-expanded="false"]')) {
-    await app.click('[data-about-fold]');
-    await sleep(200);
-  }
-  const aboutText = await app.exec(
-    `return document.querySelector('[data-snippet-about]')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`,
-  );
-  check(
-    'About shows it: the author, when published, the site, the language, the DOI and the address of the words',
-    ['Author', 'A. Glaux; B. Noctua', 'Published', '2026-11-01', 'Site', 'Owls of the world', 'Language', 'DOI', '10.1234/owl.5', 'Address of the words', '#:~:text='].every((w) => aboutText.includes(w)),
-    aboutText,
   );
   await app.screenshot('notebook-plugin-4-selection');
 
@@ -325,20 +325,16 @@ try {
   const plates = { url: 'https://example.org/plates', title: 'Plates of owls' };
   const region = await helper.say(thing('region', plates, { image: DOT.toString('base64') }));
   check('a part of a page is answered ok', region?.ok === true, JSON.stringify(region));
-  await app.waitForText('.toaster .toast', 'Added to Snippets: Plates of owls', 10000);
+  await app.waitForText('.toaster .toast', 'Added to the Inbox: Plates of owls', 10000);
   await show(app, 'Plates of owls');
-  const pictured = await until(
-    () => held(app),
-    (r) => !!r?.snippets.some((x) => x.kind === 'image'),
-  );
-  const area = pictured?.snippets.find((x) => x.kind === 'image') ?? null;
+  const area = (await documentShown(app))?.elements[0] ?? null;
   check(
-    'it is an image snippet of the picture, cut as an area, with one source',
-    area?.about?.way === 'area' && !!area.image?.hash && area.sources.length === 1,
+    'it is a document whose text is the picture, cut as an area, with one source',
+    area?.about?.way === 'area' && area.pictures.length === 1 && !area.words.trim() && area.sources.length === 1,
     JSON.stringify(area),
   );
-  const regionChips = await until(() => chips(app), (c) => c.some((w) => w.includes('Plates of owls')));
-  check('its source is the page', regionChips.some((c) => c.includes('Plates of owls')), regionChips.join(' | '));
+  check('its source is the page', area?.sources[0]?.url === plates.url, JSON.stringify(area?.sources));
+  check('the document shown shows the picture', await app.waitFor('.text-view img[src]', 8000).then(() => true, () => false));
   await app.screenshot('notebook-plugin-5-region');
 
   // ---- A page ----
@@ -350,49 +346,47 @@ try {
     }),
   );
   check('a page is answered ok', paged?.ok === true, JSON.stringify(paged));
-  await app.waitForText('.toaster .toast', 'Added to Snippets: Owls in Greek coins', 10000);
+  await app.waitForText('.toaster .toast', 'Added to the Inbox: Owls in Greek coins', 10000);
   await show(app, 'Owls in Greek coins');
-  const pageTitles = await until(() => titles(app), (t) => t.includes('Owls in Greek coins'));
-  check('a page is a note named by its title', pageTitles.includes('Owls in Greek coins'), pageTitles.join(' | '));
-  const page = await snippetWith(app, 'tetradrachm');
-  check(
-    'a text snippet that came as a page',
-    page?.kind === 'text' && page.about?.way === 'page' && page.name === 'Owls in Greek coins',
-    JSON.stringify(page),
-  );
-  const pageText = await until(() => noteText(app), (t) => t.includes('tetradrachm'));
-  check('it holds the page’s text', pageText.includes('It was struck for centuries.'), pageText);
-  check('there are three notes', (await titles(app)).length === 3, (await titles(app)).join(' | '));
+  const page = (await documentNamed(app, 'Owls in Greek coins'))?.elements[0] ?? null;
+  check('a page is a document named by its title, that came as a page', page?.about?.way === 'page' && page.name === 'Owls in Greek coins', JSON.stringify(page));
+  const pageText = await until(() => shownText(app), (t) => t.includes('tetradrachm'));
+  check('it holds the page’s text', pageText.includes('It was struck for centuries.'), pageText.slice(0, 300));
+  let all = await inInbox(app);
+  check('there are three documents in the Inbox', all.length === 3 && all.every((d) => d.folder === 'inbox'), JSON.stringify(all));
   await app.screenshot('notebook-plugin-6-page');
 
-  // ---- The box where snippets from outside come ----
-  await app.exec(`document.querySelector('[data-projects-pane] [data-new-box]').click(); return null;`);
-  await app.waitFor('[data-snippets-folders] [data-naming]', 3000);
-  await app.keys('From the web');
-  await app.press('Enter');
+  // ---- The folder that receives what comes from outside ----
+  // Made from the menu of the Inbox, as the writer makes one.
+  await app.rightClick(await boxRow(app, 'Inbox'));
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(200);
+  await app.clickText('.menu [role="menuitem"]', 'New folder here');
+  await app.waitFor('dialog input');
+  await app.type('dialog input', 'From the web');
+  await app.clickText('dialog footer button', 'Create');
   let column = await until(() => boxes(app), (b) => b.some((x) => x.name === 'From the web'));
+  const made = (await app.execAsync(`return await window.__TAURI_INTERNALS__.invoke('folders_list');`)).find((f) => f.name === 'From the web') ?? {};
   check(
-    'the first box has the tray, a box made has not',
-    column.find((b) => b.name === 'Unsorted')?.tray === true && column.find((b) => b.name === 'From the web')?.tray === false,
+    'the Inbox receives and has the tray, a folder made in it has not',
+    column.find((b) => b.name === 'Inbox')?.tray === true && column.find((b) => b.name === 'From the web')?.tray === false,
     JSON.stringify(column),
   );
   await app.rightClick(await boxRow(app, 'From the web'));
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(200);
-  await app.screenshot('notebook-plugin-7-menu-of-a-box');
-  await app.clickText('.menu [role="menuitem"]', 'Receive snippets here');
+  await app.screenshot('notebook-plugin-7-menu-of-a-folder');
+  await app.clickText('.menu [role="menuitem"]', 'Receive here');
   column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.tray === true);
   check(
-    'made the one where notes from outside come, it has the tray, and the first has not',
-    column.find((b) => b.name === 'From the web')?.tray === true && column.find((b) => b.name === 'Unsorted')?.tray === false,
+    'made the one that receives, it has the tray, and the Inbox has not',
+    column.find((b) => b.name === 'From the web')?.tray === true && column.find((b) => b.name === 'Inbox')?.tray === false,
     JSON.stringify(column),
   );
   check(
-    // The addendum of 2026-12-08 to record 0159: the folder that receives says so in a word after its name.
     'the folder that receives says Receives after its name, and no other does',
-    (await app.exec(
-      `return Array.from(document.querySelectorAll('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]')).filter((r) => r.querySelector('.receiving')?.textContent.trim() === 'Receives').map((r) => r.querySelector('.name').textContent.trim()).join(',')`,
-    )) === 'From the web',
+    column.filter((b) => b.says === 'Receives').map((b) => b.name).join(',') === 'From the web',
+    JSON.stringify(column),
   );
   await app.rightClick(await boxRow(app, 'From the web'));
   await app.waitFor('.menu [role="menuitem"]', 3000);
@@ -400,49 +394,43 @@ try {
   check(
     'its menu says so with a tick',
     await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Receive snippets here') && !!m.querySelector('.check svg'))`,
+      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Receive here') && !!m.querySelector('.check svg'))`,
     ),
   );
   await app.screenshot('notebook-plugin-8-receiving');
   await app.press('Escape');
-  await app.click(await boxRow(app, 'Unsorted'));
   await sleep(300);
   const night = { url: 'https://example.org/owls/night', title: 'Owls of the night' };
   const later = await helper.say(thing('selection', night, { text: 'They hunt at night.', html: '' }));
   check('a selection handed over then is answered ok', later?.ok === true, JSON.stringify(later));
-  await app.waitForText('.toaster .toast', 'Added to Snippets: Owls of the night', 10000);
+  await app.waitForText('.toaster .toast', 'Added to the Inbox: Owls of the night', 10000);
   await show(app, 'Owls of the night');
-  column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.count === '1');
+  all = await inInbox(app);
+  const nightDocument = await documentShown(app);
   check(
-    'it lies in that folder, and the first holds what came before',
-    column.find((b) => b.name === 'From the web')?.count === '1' &&
-      column.find((b) => b.name === 'Unsorted')?.count === '3',
-    JSON.stringify(column),
+    'it is a document in that folder, and the Inbox itself holds what came before',
+    !!made.id && nightDocument?.folder === made.id && all.filter((d) => d.folder === 'inbox').length === 3,
+    JSON.stringify(all),
   );
-  const nightText = await until(() => noteText(app), (t) => t.includes('hunt'));
-  check('with its words', nightText.includes('They hunt at night.'), nightText);
-  await app.screenshot('notebook-plugin-9-in-the-box');
+  const nightText = await until(() => shownText(app), (t) => t.includes('hunt'));
+  check('with its words', nightText.includes('They hunt at night.'), nightText.slice(0, 200));
+  await app.screenshot('notebook-plugin-9-in-the-folder');
 
-  // ---- Two cuts of one marked area: one stack, named by the page ----
+  // ---- Two cuts of one marked area: one document, named by the page ----
   const book = { url: 'https://example.org/book/viewer', title: 'A book of owls' };
   const firstCut = await helper.say({ ...thing('region', book, { image: DOT.toString('base64') }), series: 'area-e2e-1' });
   const secondCut = await helper.say({ ...thing('region', book, { image: DOT.toString('base64') }), series: 'area-e2e-1' });
   check('two cuts of one area are answered ok', firstCut?.ok === true && secondCut?.ok === true, JSON.stringify([firstCut, secondCut]));
-  const cutRead = await until(
-    () => held(app),
-    (r) => !!r?.stacks.some((s) => s.name === 'A book of owls' && s.snippets.length === 2),
-    10000,
-  );
-  const cutStack = cutRead?.stacks.find((s) => s.name === 'A book of owls') ?? null;
-  const cuts = (cutStack?.snippets ?? []).map((id) => cutRead.snippets.find((s) => s.id === id));
+  const cutDocument = await documentNamed(app, 'A book of owls');
+  const cuts = (cutDocument?.elements ?? []).filter((e) => e.depth === 1);
   check(
-    'they lie in one stack named by the page, both images cut as an area',
-    cutStack?.snippets.length === 2 && cuts.every((s) => s?.kind === 'image' && s.about?.way === 'area'),
-    JSON.stringify(cutStack),
+    'they are one document named by the page, with an element for each, both pictures cut as an area',
+    cutDocument?.elements.length === 3 && cuts.length === 2 && cuts.every((e) => e.pictures.length === 1 && e.about?.way === 'area'),
+    JSON.stringify(cutDocument?.elements.map((e) => [e.depth, e.name, e.pictures.length, e.about?.way])),
   );
   check(
-    'and nothing of that page lies outside it',
-    !cutRead?.snippets.some((s) => s.in === null && s.kind === 'image' && s.about?.way === 'area' && s.sources.some((src) => cuts[0]?.sources.includes(src))),
+    'and nothing of that page is a document of its own',
+    (await inInbox(app)).filter((d) => d.name === 'A book of owls').length === 1,
   );
   await app.screenshot('notebook-plugin-10-series');
 
@@ -462,18 +450,13 @@ try {
     ],
   });
   check('a page whole is answered ok, with the image that is no picture left out', whole?.ok === true && whole.left === 1, JSON.stringify(whole));
-  await app.waitForText('.toaster .toast', 'Added to Snippets: The owl in art', 10000);
-  const wholeRead = await until(
-    () => held(app),
-    (r) => !!r?.stacks.some((s) => s.name === 'The owl in art'),
-    10000,
-  );
-  const wholeStack = wholeRead?.stacks.find((s) => s.name === 'The owl in art') ?? null;
-  const wholeParts = (wholeStack?.snippets ?? []).map((id) => wholeRead.snippets.find((s) => s.id === id));
+  await app.waitForText('.toaster .toast', 'Added to the Inbox: The owl in art', 10000);
+  const wholeDocument = await documentNamed(app, 'The owl in art');
+  const wholeParts = (wholeDocument?.elements ?? []).filter((e) => e.depth === 1);
   check(
-    'it is a stack named by its title of three snippets in their order: a text, the image, a text',
-    wholeParts.length === 3 && wholeParts.map((s) => s?.kind).join(',') === 'text,image,text',
-    JSON.stringify(wholeParts.map((s) => [s?.kind, s?.name])),
+    'it is a document named by its title with three elements in their order: a text, the image, a text',
+    wholeParts.length === 3 && wholeParts.map((e) => (e.pictures.length ? 'image' : 'text')).join(',') === 'text,image,text',
+    JSON.stringify(wholeParts.map((e) => [e.name, e.pictures.length])),
   );
   check(
     'the first text is named by its heading, came as a page, and keeps how it first read',
@@ -483,7 +466,7 @@ try {
   check(
     'the image is named by its file, with what it shows, its own address, its caption and what the page said',
     wholeParts[1]?.name === 'vase.jpg' &&
-      wholeParts[1]?.image?.alt === 'A vase' &&
+      wholeParts[1]?.alts[0] === 'A vase' &&
       wholeParts[1]?.about?.page?.image === 'https://example.org/i/vase.jpg' &&
       wholeParts[1]?.about?.page?.site === 'Owls of the world' &&
       wholeParts[1]?.about?.caption === 'An owl on a vase',
@@ -491,8 +474,8 @@ try {
   );
   check(
     'each has the page as its one source',
-    wholeParts.every((s) => s?.sources.length === 1 && s.sources[0] === wholeParts[0]?.sources[0]),
-    JSON.stringify(wholeParts.map((s) => s?.sources)),
+    wholeParts.every((e) => e.sources.length === 1 && e.sources[0]?.url === art.url),
+    JSON.stringify(wholeParts.map((e) => e.sources)),
   );
   await app.screenshot('notebook-plugin-11-page-whole');
 

@@ -3,7 +3,6 @@
 ## The place in the row, and the page
 
 notebook-title = Udklip
-notebook-add-files = Tilføj filer…
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Udklippene er skrevet af en nyere version af Glaukopis. Opdater Glaukopis for at åbne dem.
 notebook-redo = Gentag
@@ -19,9 +18,6 @@ notebook-file-not-here = Filen er ikke på denne enhed
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Nogle filer kunne ikke hentes ind
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
-notebook-from-file-added = Føjet til Udklip
-notebook-from-file-not-added = Kunne ikke føjes til Udklip
 
 ## Sources
 
@@ -137,8 +133,7 @@ notebook-without-details-failed = Kopien uden oplysningerne kunne ikke laves
 
 ## Notes from other programs
 
-# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
-notebook-import = Importer notater…
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Importer notater
 notebook-import-folder = En mappe…
 notebook-import-file = En fil…
@@ -171,10 +166,6 @@ notebook-import-unread = Det kunne ikke læses som notater.
 notebook-import-do = Importer
 notebook-import-reading = Læser { $done } af { $count }: { $name }
 notebook-import-stop = Stop
-notebook-import-done = { $count ->
-    [one] Ét udklip importeret til { $box }
-   *[other] { $count } udklip importeret til { $box }
-}
 notebook-import-nothing = Der blev ikke fundet noget at importere
 notebook-import-problems = { $count ->
     [one] Én ting kunne ikke læses: { $first }
@@ -217,11 +208,6 @@ notebook-about-image = Adressen på billedet
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
-# In the menu of a PDF; a dialog follows.
-notebook-pages-to-snippets = Sider til Udklip…
-notebook-pages-title = Siderne i »{ $name }« til Udklip
-# Under the title of the dialog.
-notebook-pages-beside = Der laves en bunke med et udklip for hver side.
 notebook-pages-range = Sider
 notebook-pages-counting = Tæller siderne…
 # The choice of every page of the PDF, with how many it has.
@@ -235,22 +221,15 @@ notebook-pages-to = til
 notebook-pages-resolution = Opløsning, i punkter pr. tomme
 # Under the resolution.
 notebook-pages-scans = En side, der er en skanning, beholder det billede, den er.
-notebook-pages-go = Lav bunken
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Laver billeder af siderne i »{ $name }«…
 notebook-pages-progress = Laver billeder af siderne i »{ $name }«, side { $done } af { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Side { $number }
-# The message when the stack is made.
-notebook-pages-made = { $count ->
-    [one] Der er lavet en bunke med én side
-   *[other] Der er lavet en bunke med { $count } sider
-}
 notebook-pages-left-out = { $count ->
     [one] Én side kunne ikke tegnes.
    *[other] { $count } sider kunne ikke tegnes.
 }
-notebook-pages-failed = Siderne i »{ $name }« kunne ikke gøres til en bunke
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 

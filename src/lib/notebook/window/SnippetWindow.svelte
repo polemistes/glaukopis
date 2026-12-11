@@ -382,7 +382,7 @@
 
   // Its title is its name, Quick document, in the language of the settings.
   $effect(() => {
-    const title = t('notebook-note');
+    const title = t('notebook-note-window-title');
     document.title = title;
     if (inTauri)
       void getCurrentWindow()

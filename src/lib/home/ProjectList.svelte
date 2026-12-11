@@ -45,6 +45,7 @@
   import { moveThings, thingsOf, wouldMove } from './changes';
   import { closedTrees } from './closed.svelte';
   import { INBOX, receiving } from './inbox';
+  import { filesInto } from './taking-in';
   import { documentInto, elementsInto } from './into-document';
   import { elementsIntoFolder } from './into-folder';
   import { listUi } from './list.svelte';
@@ -300,6 +301,8 @@
   function accepts(target: string | null) {
     return (payload: DragPayload) => {
       if (choose) return false;
+      // Files from the desktop are made documents: in the folder, or in the one that receives.
+      if (payload.kind === 'files') return true;
       const things = thingsOf(payload);
       if (things) return wouldMove(things, target);
       // A folder takes elements too, which become documents in it; and things of a surface, copied.
@@ -308,6 +311,10 @@
   }
 
   function drop(event: DropEvent, target: string | null) {
+    if (event.payload.kind === 'files') {
+      void filesInto(event.payload.data as string[], target ?? undefined);
+      return;
+    }
     const things = thingsOf(event.payload);
     if (things) void moveThings(things, target);
     else if (target) {

@@ -1,34 +1,24 @@
 <script lang="ts">
   /**
-   * Snippets in the settings (`docs/plans/snippets-and-stacks.md`, *The
-   * settings of Snippets, on every device*): the box that receives what is
-   * collected outside the page of Snippets, and what the names of snippets
-   * made without one begin with. Both are kept in the document of Snippets,
-   * so that they are the same on every device, and set on the phone too.
+   * The Inbox in the settings (`docs/plans/the-inbox-and-surfaces.md`, stage
+   * 4): what the names of the documents made of what comes without a name
+   * begin with, before the time it came (`inboxPrefix`, which follows the
+   * writer to their other computers), and what the images Glaukopis cuts
+   * out are kept as. Which folder receives is said in the list at the left,
+   * in the menu of the Inbox and of the folders in it.
    */
-  import { onMount, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
+  import { nameFor } from '$lib/notebook/model/names';
   import { settings } from '$lib/state/settings.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
-  import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import { nameFor } from './model/names';
-  import { theSnippets } from './tree/open.svelte';
-  import { boxName } from './model/boxes';
-
-  onMount(() => {
-    // Said in the section where it cannot be read.
-    void theSnippets.open().catch(() => {});
-  });
-
-  const notebook = $derived(theSnippets.current);
-  const boxes = $derived((notebook?.boxes ?? []).map((b) => ({ value: b.id, label: boxName(b) })));
 
   // What names begin with, as it is typed: kept when the field is left.
-  let prefix = $state(untrack(() => theSnippets.current?.prefix ?? ''));
+  let prefix = $state(untrack(() => settings.value.inboxPrefix));
   let typing = false;
   $effect(() => {
-    const now = notebook?.prefix ?? '';
+    const now = settings.value.inboxPrefix;
     untrack(() => {
       if (!typing) prefix = now;
     });
@@ -36,8 +26,9 @@
 
   function keepPrefix() {
     typing = false;
-    notebook?.setPrefix(prefix);
-    prefix = notebook?.prefix ?? prefix;
+    const given = prefix.replace(/\s+/g, ' ').trim();
+    prefix = given;
+    if (given !== settings.value.inboxPrefix) settings.set('inboxPrefix', given);
   }
 
   // What the images cut out are kept as: PNG, or JPEG with its quality, typed and kept when the field is left.
@@ -56,33 +47,25 @@
   }
 </script>
 
-<div class="snippets" data-snippets-settings>
-  {#if notebook}
-    <Select
-      value={notebook.receiving}
-      options={boxes}
-      label={t('settings-snippets-receives')}
-      onchange={(box) => notebook.receiveIn(box)}
-    />
-    <TextField
-      bind:value={prefix}
-      label={t('settings-snippets-prefix')}
-      hint={nameFor(new Date(), prefix)}
-      spellcheck="false"
-      data-snippets-prefix
-      oninput={() => (typing = true)}
-      onblur={keepPrefix}
-      onkeydown={(e: KeyboardEvent) => {
-        if (e.key === 'Enter') keepPrefix();
-      }}
-    />
-  {/if}
-  <div class="images" data-snippet-images>
+<div class="inbox" data-inbox-settings>
+  <TextField
+    bind:value={prefix}
+    label={t('settings-inbox-prefix')}
+    hint={nameFor(new Date(), prefix.replace(/\s+/g, ' ').trim())}
+    spellcheck="false"
+    data-inbox-prefix
+    oninput={() => (typing = true)}
+    onblur={keepPrefix}
+    onkeydown={(e: KeyboardEvent) => {
+      if (e.key === 'Enter') keepPrefix();
+    }}
+  />
+  <div class="images" data-images-cut>
     <div class="choice">
-      <span class="caption">{t('settings-snippets-images')}</span>
+      <span class="caption">{t('settings-inbox-images')}</span>
       <Segmented
         value={images.format}
-        label={t('settings-snippets-images')}
+        label={t('settings-inbox-images')}
         options={[
           { value: 'png', label: 'PNG' },
           { value: 'jpeg', label: 'JPEG' },
@@ -94,13 +77,13 @@
       <div class="quality">
         <TextField
           bind:value={quality}
-          label={t('settings-snippets-quality')}
+          label={t('settings-inbox-quality')}
           type="number"
           min="1"
           max="100"
           step="1"
           inputmode="numeric"
-          data-snippet-quality
+          data-images-quality
           onblur={keepQuality}
           onkeydown={(e: KeyboardEvent) => {
             if (e.key === 'Enter') keepQuality();
@@ -110,12 +93,9 @@
     {/if}
   </div>
 </div>
-{#if !notebook && theSnippets.failure}
-  <p class="failure">{theSnippets.failure}</p>
-{/if}
 
 <style>
-  .snippets {
+  .inbox {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px 24px;
@@ -141,12 +121,8 @@
   .quality {
     width: 6rem;
   }
-  .failure {
-    color: var(--ink-3);
-    font-size: var(--text-sm);
-  }
   @media (max-width: 640px) {
-    .snippets {
+    .inbox {
       grid-template-columns: 1fr;
     }
   }

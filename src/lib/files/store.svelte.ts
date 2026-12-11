@@ -206,8 +206,6 @@ class FilesUi {
   query = $state('');
   kind = $state<FileKind | 'all'>('all');
   unassignedOnly = $state(false);
-  /** The files Snippets holds alone (record 0162): shown with the others, left out, or alone. */
-  snippets = $state<'shown' | 'out' | 'only'>('shown');
   searchAll = $state(false);
   collapsed = new SvelteSet<string>();
   scrollTop = 0;
@@ -232,23 +230,8 @@ export function findReference(hash: string) {
 export function unassignedIn(folder: string | null): string[] {
   return files
     .inFolder(folder, true)
-    .filter((f) => !f.references.length && !heldAlone(f))
+    .filter((f) => !f.references.length)
     .map((f) => f.hash);
-}
-
-/**
- * Whether Snippets holds the file alone (record 0162): the list shows it,
- * at the top, but it is none of the library's own, belongs to no reference
- * and leaves with its last snippet. It is not among the files of no
- * reference to be gone through.
- */
-export function heldAlone(file: FileView): boolean {
-  return file.snippets === 'only';
-}
-
-/** Whether a file passes the filter of what Snippets holds alone. */
-export function passesSnippets(file: FileView, shown: 'shown' | 'out' | 'only'): boolean {
-  return shown === 'shown' || (shown === 'out') !== heldAlone(file);
 }
 
 /** Whether a references.bib went with the last export, offered again. */
@@ -472,11 +455,6 @@ export function usedIn(hash: string): ProjectInfo[] {
  * will show nothing in its place. Removal is never refused.
  */
 export function removeFile(file: FileView): Promise<boolean> {
-  // One Snippets holds alone leaves with its last snippet, not from here (record 0162).
-  if (heldAlone(file)) {
-    notify(t('files-remove-held', { name: file.name }));
-    return Promise.resolve(false);
-  }
   const names = listed(file.references.map(referenceWords));
   const said = file.references.length
     ? t('files-remove-message-assigned', { count: file.references.length, names })
@@ -484,33 +462,18 @@ export function removeFile(file: FileView): Promise<boolean> {
   const used = figuresIn(file.hash).length;
   const parts = [said];
   if (used) parts.push(t('files-remove-used', { count: used }));
-  if (file.snippets === 'also') parts.push(t('files-remove-held-also'));
   return removeAsked([file], t('files-remove-title', { name: file.name }), parts.join(' '));
 }
 
 /** Removes several files at once, after asking once. */
 export function removeFiles(chosen: FileView[]): Promise<boolean> {
-  // What Snippets holds alone is passed over, and said to be.
-  const passed = chosen.filter(heldAlone).length;
-  const removable = chosen.filter((f) => !heldAlone(f));
-  if (removable.length === 1) {
-    if (passed) notify(t('files-remove-held-passed', { count: passed }));
-    return removeFile(removable[0]);
-  }
-  if (!removable.length) {
-    if (chosen.length === 1) return removeFile(chosen[0]);
-    if (passed) notify(t('files-remove-held-passed', { count: passed }));
-    return Promise.resolve(false);
-  }
-  const assigned = removable.filter((f) => f.references.length).length;
+  if (chosen.length === 1) return removeFile(chosen[0]);
+  if (!chosen.length) return Promise.resolve(false);
+  const assigned = chosen.filter((f) => f.references.length).length;
   const said = assigned
     ? t('files-remove-many-assigned', { count: assigned })
     : t('files-remove-many-message');
-  return removeAsked(
-    removable,
-    t('files-remove-many-title', { count: removable.length }),
-    passed ? `${said} ${t('files-remove-held-passed', { count: passed })}` : said,
-  );
+  return removeAsked(chosen, t('files-remove-many-title', { count: chosen.length }), said);
 }
 
 /**

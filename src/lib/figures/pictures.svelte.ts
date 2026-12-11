@@ -171,12 +171,11 @@ class Pictures {
   }
 
   /**
-   * The images of the library, the one taken in last first: its own, not
-   * those Snippets holds alone, which the list of files shows (record 0162).
+   * The images of the library, the one taken in last first.
    */
   get all(): Picture[] {
     return files.files
-      .filter((f) => f.kind === 'picture' && f.exists && f.snippets !== 'only')
+      .filter((f) => f.kind === 'picture' && f.exists)
       .map(pictureOf)
       .sort((a, b) =>
         a.added === b.added ? a.name.localeCompare(b.name) : a.added < b.added ? 1 : -1,

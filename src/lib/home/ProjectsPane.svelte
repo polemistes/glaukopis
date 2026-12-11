@@ -27,6 +27,7 @@
   import { ProjectActions } from './project-actions.svelte';
   import ProjectActionsHost from './ProjectActionsHost.svelte';
   import ProjectList from './ProjectList.svelte';
+  import { watchPastes } from './taking-in';
 
   interface Props {
     /** The sides of the window and the projects they show; none on the start screen. */
@@ -53,9 +54,19 @@
   onMount(() => {
     if (!projects.loaded) void projects.load();
   });
+
+  // A paste while a row of the list has the focus is a document in the folder that receives.
+  let pane = $state<HTMLElement>();
+  onMount(() => watchPastes(() => pane));
 </script>
 
-<aside class="projects-pane" data-projects-pane aria-label={t('home-pane')} style:width="{width}px">
+<aside
+  class="projects-pane"
+  data-projects-pane
+  aria-label={t('home-pane')}
+  style:width="{width}px"
+  bind:this={pane}
+>
   <!-- The start of the row at the top of the window stands in the head of the list while it is shown. -->
   <header>
     <RowStart />

@@ -93,7 +93,7 @@ describe('the tools of pictures in the menu of an element', () => {
     expect(pictureItems(p, [words])).toEqual([]);
   });
 
-  it('offers Pages to Snippets… on an element whose text holds a PDF', () => {
+  it('offers Pages to the Inbox… on an element whose text holds a PDF', () => {
     const { p, words } = project();
     p.transact(() => {
       const el = new Y.XmlElement('file');
@@ -104,7 +104,7 @@ describe('the tools of pictures in the menu of an element', () => {
       body.insert(body.length, [el]);
     });
     expect(pdfsOf(p, words)).toEqual(['e'.repeat(64)]);
-    expect(labels(p, [words])).toContain('Pages to Snippets…');
+    expect(labels(p, [words])).toContain('Pages to the Inbox…');
   });
 });
 

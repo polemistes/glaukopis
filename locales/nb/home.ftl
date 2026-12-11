@@ -349,3 +349,9 @@ home-receives = Mottar
 # Said after elements were dropped on a folder, with Undo: each is a document of its own there.
 home-document-of = «{ $name }» er et dokument i { $folder } nå
 home-documents-of = { $count } dokumenter ble laget i { $folder }
+# In the menu of a folder: files of this computer are made documents in it, text and images; any other file goes to Files.
+home-add-files = Legg til filer …
+# The title of the system's dialog in which the files are chosen.
+home-add-files-title = Legg til filer
+# In the menu of the Inbox: the notes of another program, each made a document.
+home-import-notes = Importer notater …

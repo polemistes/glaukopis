@@ -13,7 +13,7 @@
 // inbox as the Android part puts one there. The round ends with 1: the
 // server was not reached. The server is started again on the same folder
 // and port: the round ends with 0, the thing is marked sent, and it is in
-// the computer's Snippets, with the phone's name, the role never started;
+// the computer's Inbox as a document, with the phone's name, the role never started;
 // the log says the round had no window. With the phone's role running, the
 // round ends with 1 (the folder is the role's, in another process) and
 // harms nothing: a thing shared after it is sent by the role's own round
@@ -118,11 +118,9 @@ async function endServer() {
 let server = startServer();
 await serverAnswers();
 
-/** The snippets of the computer whose words hold these, as its page reads them. */
-const snippetsWith = async (app, words) => {
-  const read = await app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
-  return (read?.snippets ?? []).filter((s) => s.words.includes(words.toLowerCase()));
-};
+/** What the computer took in whose words hold these: elements of the documents of its Inbox. */
+const takenWith = async (app, words) =>
+  (await app.takenIn()).filter((e) => e.words.toLowerCase().includes(words.toLowerCase()));
 
 /** A thing shared into the phone's inbox, as the Android part lays one there. Its id. */
 function share(dataDir, words) {
@@ -131,14 +129,6 @@ function share(dataDir, words) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'item.json'), JSON.stringify({ kind: 'shared', title: '', when: new Date().toISOString(), text: words, app: 'Firefox' }));
   return id;
-}
-
-/** The computer's notebook shown, so that its list says what came. */
-async function deskNotebook(app) {
-  if (await app.exists('[data-notebook]')) return;
-  // Snippets stands first in the list at the left, its page beside it.
-  await app.go('#/notebook');
-  await app.waitFor('[data-notebook]', 8000);
 }
 
 const phoneData = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-phone-'));
@@ -175,20 +165,19 @@ try {
   const away = round(phoneData);
   check('with the server away, the round ends with 1: to be tried again', away.code === 1, `${away.code}: ${away.said.slice(-300)}`);
 
-  // ---- 4. the server back: the round sends the snippet, with no window ----
+  // ---- 4. the server back: the round sends the thing, with no window ----
   server = startServer();
   await serverAnswers();
   const back = round(phoneData);
   check('with the server back, the round ends with 0', back.code === 0, `${back.code}: ${back.said.slice(-300)}`);
   check('the round said in its log that it had no window', /a round of the synchronization with no window/.test(back.said), back.said.slice(-400));
-  await deskNotebook(desk);
   check('the thing is marked sent in the phone\'s inbox', existsSync(join(phoneData, 'notebook', 'inbox', first, 'sent')));
   const arrived = await until('the thing of the phone on the computer', async () => {
     await invoke(desk, 'sync_now');
-    const found = await snippetsWith(desk, 'Shared with the server away');
+    const found = await takenWith(desk, 'Shared with the server away');
     return found.length ? found : null;
   }, 45000).catch(() => []);
-  check('the thing shared with the role ended is in the computer\'s Snippets, the role never started again', arrived.length === 1, JSON.stringify(arrived));
+  check('the thing shared with the role ended is a document in the computer\'s Inbox, the role never started again', arrived.length === 1 && arrived[0].depth === 0, JSON.stringify(arrived));
   check('it says the phone it was collected on, and the app it was shared from', arrived[0]?.about?.device === 'Phone' && arrived[0]?.about?.app === 'Firefox', JSON.stringify(arrived[0]?.about));
   await desk.screenshot('phone-closed-2-on-the-computer');
 
@@ -202,7 +191,7 @@ try {
   await invoke(phone, 'sync_now');
   const second = await until('the second thing on the computer', async () => {
     await invoke(desk, 'sync_now');
-    const found = await snippetsWith(desk, 'Shared after a round beside');
+    const found = await takenWith(desk, 'Shared after a round beside');
     return found.length ? found : null;
   }, 45000).catch(() => []);
   check('and it harmed nothing: a thing shared after it is sent by the role and is on the computer', second.length === 1, JSON.stringify(second));

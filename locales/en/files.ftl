@@ -81,11 +81,6 @@ files-filter-document = Text files
 files-filter-other = Other files
 files-filter-unassigned = Unassigned only
 files-filter-search-all = Search in all folders
-# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
-files-filter-snippets = Files of Snippets
-files-filter-snippets-shown = Shown
-files-filter-snippets-out = Left out
-files-filter-snippets-only = Only these
 # A row of a type over the folders, with no file of it.
 files-type-empty = No files of this type
 files-filter-clear = Clear the filters
@@ -210,13 +205,6 @@ files-remove-many-assigned = { $count ->
    *[other] { $count } of them belong to references, which lose them. They are deleted from the library’s store.
 }
 files-remove-failed = The file could not be removed
-# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
-files-remove-held = Snippets holds “{ $name }”: it leaves when no snippet holds it
-files-remove-held-also = Snippets holds it too: it stays there, at the top of the files, until no snippet holds it.
-files-remove-held-passed = { $count ->
-    [one] One of them is held by Snippets alone, and stays until no snippet holds it.
-   *[other] { $count } of them are held by Snippets alone, and stay until no snippet holds them.
-}
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = { $count ->
     [one] One folder is left empty by it.

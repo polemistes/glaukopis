@@ -5,7 +5,6 @@
 notebook-title = Snippets
 # The title of the window in which a thing is written by itself.
 notebook-note = Quick document
-notebook-add-files = Add files…
 # Said where what waits to be taken in could not be made documents.
 notebook-unreadable = What came in could not be read
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
@@ -30,9 +29,8 @@ notebook-file-not-here = The file is not on this device
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Some files could not be taken in
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
-notebook-from-file-added = Added to Snippets
-notebook-from-file-not-added = Could not be added to Snippets
+# Words selected in a file read in Glaukopis, or a part of a page marked, could not be made a document in the Inbox.
+notebook-from-file-not-added = Could not be added to the Inbox
 
 ## Sources
 
@@ -150,8 +148,7 @@ notebook-without-details-failed = The copy without its details could not be made
 
 ## Notes from other programs
 
-# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
-notebook-import = Import notes…
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Import notes
 notebook-import-folder = A folder…
 notebook-import-file = A file…
@@ -183,10 +180,12 @@ notebook-import-to-know = To know
 notebook-import-unread = This could not be read as notes.
 notebook-import-do = Import
 notebook-import-reading = Reading { $done } of { $count }: { $name }
+# While a document is made of each note that was read.
+notebook-import-making = Making the documents…
 notebook-import-stop = Stop
 notebook-import-done = { $count ->
-    [one] One snippet imported into { $box }
-   *[other] { $count } snippets imported into { $box }
+    [one] One document imported into { $folder }
+   *[other] { $count } documents imported into { $folder }
 }
 notebook-import-nothing = Nothing was found to import
 notebook-import-problems = { $count ->
@@ -201,6 +200,8 @@ notebook-pane-picture-not-moved = { $name } could not be put among the library's
 
 ## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
 
+# The title of the window.
+notebook-note-window-title = Quick document
 notebook-note-window-placeholder = Write a quick document
 notebook-note-window-send = To the Inbox
 notebook-note-window-add-file = Add a file…
@@ -238,10 +239,10 @@ notebook-about-image = Address of the image
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
 # In the menu of a PDF; a dialog follows.
-notebook-pages-to-snippets = Pages to Snippets…
-notebook-pages-title = Pages of “{ $name }” to Snippets
+notebook-pages-to-inbox = Pages to the Inbox…
+notebook-pages-title = Pages of “{ $name }” to the Inbox
 # Under the title of the dialog.
-notebook-pages-beside = A stack is made, a snippet to each page.
+notebook-pages-beside = A document is made, with an element for each page.
 notebook-pages-range = Pages
 notebook-pages-counting = Counting the pages…
 # The choice of every page of the PDF, with how many it has.
@@ -255,22 +256,22 @@ notebook-pages-to = to
 notebook-pages-resolution = Resolution, in dots to the inch
 # Under the resolution.
 notebook-pages-scans = A page that is a scan keeps the image it is.
-notebook-pages-go = Make the stack
+notebook-pages-go = Make the document
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Making pictures of the pages of “{ $name }”…
 notebook-pages-progress = Making pictures of the pages of “{ $name }”, page { $done } of { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Page { $number }
-# The message when the stack is made.
+# The message when the document is made.
 notebook-pages-made = { $count ->
-    [one] A stack of one page is made
-   *[other] A stack of { $count } pages is made
+    [one] A document of one page is made
+   *[other] A document of { $count } pages is made
 }
 notebook-pages-left-out = { $count ->
     [one] One page could not be drawn.
    *[other] { $count } pages could not be drawn.
 }
-notebook-pages-failed = The pages of “{ $name }” could not be made a stack
+notebook-pages-failed = The pages of “{ $name }” could not be made a document
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 

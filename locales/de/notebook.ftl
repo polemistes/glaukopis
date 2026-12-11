@@ -3,7 +3,6 @@
 ## The place in the row, and the page
 
 notebook-title = Schnipsel
-notebook-add-files = Dateien hinzufügen…
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Die Schnipsel wurden von einer neueren Version von Glaukopis geschrieben. Bringen Sie Glaukopis auf den neuesten Stand, um sie zu öffnen.
 notebook-redo = Wiederherstellen
@@ -19,9 +18,6 @@ notebook-file-not-here = Die Datei ist nicht auf diesem Gerät
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Einige Dateien konnten nicht übernommen werden
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
-notebook-from-file-added = Zu den Schnipseln hinzugefügt
-notebook-from-file-not-added = Es konnte nicht zu den Schnipseln hinzugefügt werden
 
 ## Sources
 
@@ -137,8 +133,7 @@ notebook-without-details-failed = Die Kopie ohne Angaben konnte nicht angelegt w
 
 ## Notes from other programs
 
-# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
-notebook-import = Notizen importieren…
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Notizen importieren
 notebook-import-folder = Einen Ordner…
 notebook-import-file = Eine Datei…
@@ -171,10 +166,6 @@ notebook-import-unread = Das konnte nicht als Notizen gelesen werden.
 notebook-import-do = Importieren
 notebook-import-reading = Wird gelesen… { $done } von { $count }: { $name }
 notebook-import-stop = Anhalten
-notebook-import-done = { $count ->
-    [one] Ein Schnipsel in „{ $box }“ importiert
-   *[other] { $count } Schnipsel in „{ $box }“ importiert
-}
 notebook-import-nothing = Es wurde nichts zum Importieren gefunden
 notebook-import-problems = { $count ->
     [one] Eine Sache konnte nicht gelesen werden: { $first }
@@ -217,11 +208,6 @@ notebook-about-image = Adresse des Bildes
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
-# In the menu of a PDF; a dialog follows.
-notebook-pages-to-snippets = Seiten zu den Schnipseln…
-notebook-pages-title = Seiten von „{ $name }“ zu den Schnipseln
-# Under the title of the dialog.
-notebook-pages-beside = Es wird ein Stapel angelegt, ein Schnipsel für jede Seite.
 notebook-pages-range = Seiten
 notebook-pages-counting = Die Seiten werden gezählt…
 # The choice of every page of the PDF, with how many it has.
@@ -235,22 +221,15 @@ notebook-pages-to = bis
 notebook-pages-resolution = Auflösung, in Punkten pro Zoll
 # Under the resolution.
 notebook-pages-scans = Eine Seite, die ein Scan ist, behält das Bild, das sie ist.
-notebook-pages-go = Den Stapel anlegen
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Bilder der Seiten von „{ $name }“ werden erzeugt…
 notebook-pages-progress = Bilder der Seiten von „{ $name }“ werden erzeugt, Seite { $done } von { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Seite { $number }
-# The message when the stack is made.
-notebook-pages-made = { $count ->
-    [one] Ein Stapel aus einer Seite wurde angelegt
-   *[other] Ein Stapel aus { $count } Seiten wurde angelegt
-}
 notebook-pages-left-out = { $count ->
     [one] Eine Seite konnte nicht gezeichnet werden.
    *[other] { $count } Seiten konnten nicht gezeichnet werden.
 }
-notebook-pages-failed = Aus den Seiten von „{ $name }“ konnte kein Stapel gemacht werden
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 

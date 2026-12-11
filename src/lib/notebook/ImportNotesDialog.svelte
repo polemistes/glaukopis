@@ -1,13 +1,16 @@
 <script lang="ts">
   /**
-   * Import notes… (`docs/plans/the-notebook.md`, stage 5), made as the
-   * library's import from Zotero is: a folder or a file of notes of another
-   * program is chosen with the system's dialog, or handed in by the page;
-   * what was found there is shown before anything is made; Import reads it,
-   * with the count said here and Stop, and the snippets are made in a box of
-   * their own (`importing.ts`). Then the window closes and a message says
-   * what was done, with Show. Stopped, nothing is made and the window stays;
-   * what fails is said here, with the choice offered again.
+   * Import notes… (`docs/plans/the-notebook.md`, stage 5, and
+   * `docs/plans/the-inbox-and-surfaces.md`, stage 4), made as the library's
+   * import from Zotero is: a folder or a file of notes of another program
+   * is chosen with the system's dialog, or handed in by whoever opens the
+   * window; what was found there is shown before anything is made; Import
+   * reads it, with the count said here and Stop, and a document is made of
+   * each note (`importing.ts`, `into-documents.ts`), in a folder of their
+   * own in the Inbox, named after what was imported. Then the window closes
+   * and a message says what was done, with Show, which shows the folder in
+   * the list. Stopped, nothing is made and the window stays; what fails is
+   * said here, with the choice offered again.
    */
   import { onMount, untrack } from 'svelte';
   import FileText from '@lucide/svelte/icons/file-text';
@@ -22,26 +25,25 @@
     onNotesProgress,
     type NotesLook,
   } from '$lib/api/notebook';
+  import { INBOX } from '$lib/home/inbox';
+  import { listPane, listUi } from '$lib/home/list.svelte';
   import { t } from '$lib/i18n';
+  import { projects } from '$lib/state/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notify, toasts } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
-  import { snippetsOfRead } from './importing';
-  import type { SnippetTree } from './tree/snippets.svelte';
-  import { boxName } from './model/boxes';
+  import { freeBoxName, snippetsOfRead } from './importing';
+  import { documentsOf } from './into-documents';
 
   interface Props {
-    notebook: SnippetTree;
     /** A folder or a file chosen before the window opened, to be looked at at once. */
     path?: string | null;
     onclose: () => void;
-    /** Brings a box into view: the box the snippets were made in, asked for from the message. */
-    onshow: (box: string) => void;
   }
 
-  let { notebook, path = null, onclose, onshow }: Props = $props();
+  let { path = null, onclose }: Props = $props();
 
   /** The endings of the files of notes a file can be. */
   const ENDINGS = ['enex', 'md', 'markdown', 'txt', 'one', 'onetoc2'];
@@ -54,6 +56,8 @@
   let error = $state<string | null>(null);
   /** How far the reading has come; none while nothing is read. */
   let progress = $state.raw<Count | null>(null);
+  /** Whether the documents are being made of what was read: it cannot be stopped then. */
+  let making = $state(false);
   let ticket: string | null = null;
   /** Counts the lookings, so that only the last one asked for is shown. */
   let asked = 0;
@@ -109,14 +113,20 @@
     });
     try {
       const notes = await notesRead(where, mine);
-      const made = snippetsOfRead(
-        notebook,
-        notes,
+      making = true;
+      // The folder they are made in: named after what was imported, as no folder of the Inbox is yet.
+      const name = freeBoxName(
+        projects.folders.filter((f) => f.parent === INBOX).map((f) => f.name),
         found.name.trim() || t('notebook-import-kind', { kind: found.kind }),
-        found.kind,
+      );
+      let folder: string | null = null;
+      const made = await documentsOf(
+        (tree) => snippetsOfRead(tree, notes, name, found.kind)?.snippets ?? [],
+        // Made once there is a note to make a document of, and not for nothing.
+        async () => (folder = (await projects.createFolder(name, INBOX)).id),
       );
       // Said while the window is still there to say it, then closed.
-      say(made, notes.problems);
+      say(made.length, folder ? { id: folder, name } : null, notes.problems);
       onclose();
     } catch (e) {
       // Stopped, nothing was made, and the window stays as it was.
@@ -126,6 +136,7 @@
       unlisten();
       if (ticket === mine) ticket = null;
       progress = null;
+      making = false;
     }
   }
 
@@ -133,29 +144,31 @@
     if (ticket) void notesReadStop(ticket).catch(() => {});
   }
 
-  /** Says what was done: how many snippets, into which box, with Show; and what could not be read. */
-  function say(made: ReturnType<typeof snippetsOfRead>, problems: string[]) {
+  /** Shows a folder in the list at the left: the list shown, the folders it lies in unfolded, its row selected. */
+  function showFolder(id: string) {
+    listPane.shown = true;
+    listUi.reveal([INBOX, id]);
+    listUi.focusRow = `f:${id}`;
+  }
+
+  /** Says what was done: how many documents, in which folder, with Show; and what could not be read. */
+  function say(made: number, folder: { id: string; name: string } | null, problems: string[]) {
     const unread = problems.length
       ? t('notebook-import-problems', {
           count: problems.length,
           first: problems.slice(0, NAMED).join('; ') + (problems.length > NAMED ? ' …' : ''),
         })
       : undefined;
-    if (!made) {
+    if (!made || !folder) {
       notify(t('notebook-import-nothing'), unread);
       return;
     }
-    const box = notebook.boxes.find((b) => b.id === made.box);
-    const show = onshow;
     toasts.show(
       {
         kind: 'ok',
-        message: t('notebook-import-done', {
-          count: made.snippets.length,
-          box: box ? boxName(box) : '',
-        }),
+        message: t('notebook-import-done', { count: made, folder: folder.name }),
         detail: unread,
-        action: { label: t('common-show'), run: () => show(made.box) },
+        action: { label: t('common-show'), run: () => showFolder(folder.id) },
       },
       unread ? 15000 : 8000,
     );
@@ -210,11 +223,13 @@
       <p class="reading" role="status" data-import-reading>
         <Spinner size={14} />
         <span
-          >{t('notebook-import-reading', {
-            done: Math.min(progress.done + 1, progress.total),
-            count: progress.total,
-            name: progress.name,
-          })}</span
+          >{making
+            ? t('notebook-import-making')
+            : t('notebook-import-reading', {
+                done: Math.min(progress.done + 1, progress.total),
+                count: progress.total,
+                name: progress.name,
+              })}</span
         >
       </p>
     {/if}
@@ -224,7 +239,7 @@
   {#snippet footer()}
     <Button variant="ghost" disabled={reading} onclick={close}>{t('common-cancel')}</Button>
     {#if reading}
-      <Button data-import-stop onclick={stop}>{t('notebook-import-stop')}</Button>
+      <Button data-import-stop disabled={making} onclick={stop}>{t('notebook-import-stop')}</Button>
     {:else}
       <Button
         variant="primary"

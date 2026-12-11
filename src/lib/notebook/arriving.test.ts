@@ -101,7 +101,11 @@ describe('what arrives from the plugin', () => {
     expect(toast.message).toBe('Added to the Inbox: The owl');
     expect(toast.action.label).toBe('Show');
     toast.action.run();
-    expect(went.go).toHaveBeenCalledWith({ view: 'project', project: `document of ${id}` });
+    expect(went.go).toHaveBeenCalledWith({
+      view: 'project',
+      project: `document of ${id}`,
+      mode: 'text',
+    });
     stop();
   });
 
@@ -147,7 +151,11 @@ describe('what arrives from the plugin', () => {
     expect(stack.snippets.length).toBe(2);
     expect(shown.show.mock.calls[0][0].message).toBe('Added to the Inbox');
     shown.show.mock.calls[0][0].action.run();
-    expect(went.go).toHaveBeenCalledWith({ view: 'project', project: `document of ${stack.id}` });
+    expect(went.go).toHaveBeenCalledWith({
+      view: 'project',
+      project: `document of ${stack.id}`,
+      mode: 'text',
+    });
     stop();
   });
 

@@ -148,16 +148,11 @@ settings-data-use-button = Bruk
 settings-data-copying = Kopierer … { $done } av { $count } filer
 settings-data-failed = Mappa kunne ikkje endrast
 
-# Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
-settings-snippets = Snuttar
-settings-snippets-receives = Ta imot snuttar i
-settings-snippets-prefix = Namn byrjar med
+settings-inbox-prefix = Namn byrjar med
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
-settings-snippets-images = Utklipte bilete blir lagra som
-settings-snippets-quality = Kvalitet
+settings-inbox-images = Utklipte bilete blir lagra som
+settings-inbox-quality = Kvalitet
 
-# Firefox: telling Firefox of the helper of the plugin for Firefox (record 0102).
-settings-firefox = Firefox
 settings-firefox-set-up = Firefox er sett opp
 settings-firefox-not-set-up = Firefox er ikkje sett opp
 settings-firefox-other = Firefox er sett opp for ein annan installasjon av Glaukopis

@@ -154,7 +154,7 @@ keys-viewer-tab-next = Next tab
 keys-viewer-tab-previous = Previous tab
 keys-viewer-bookmark = Mark this place
 # From a file to Snippets (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = To Snippets
+keys-viewer-to-notebook = To the Inbox
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Print
 # Export and print from the bar of a side (record 0091).

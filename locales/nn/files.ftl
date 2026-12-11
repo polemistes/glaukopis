@@ -81,11 +81,6 @@ files-filter-document = Dokument
 files-filter-other = Andre filer
 files-filter-unassigned = Berre dei utan referanse
 files-filter-search-all = Søk i alle mappene
-# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
-files-filter-snippets = Filer frå Snuttar
-files-filter-snippets-shown = Vist
-files-filter-snippets-out = Utelate
-files-filter-snippets-only = Berre desse
 # A row of a type over the folders, with no file of it.
 files-type-empty = Ingen filer av denne typen
 files-filter-clear = Fjern filtera
@@ -204,13 +199,6 @@ files-remove-many-assigned = { $count ->
    *[other] { $count } av dei høyrer til referansar, som mistar dei. Dei blir sletta frå lageret til biblioteket.
 }
 files-remove-failed = Fila kunne ikkje fjernast
-# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
-files-remove-held = Snuttar har «{ $name }»: den forsvinn når ingen snutt har den
-files-remove-held-also = Snuttar har den òg: den blir verande der, øvst blant filene, til ingen snutt har den.
-files-remove-held-passed = { $count ->
-    [one] Éi av dei er berre i Snuttar, og blir verande til ingen snutt har den.
-   *[other] { $count } av dei er berre i Snuttar, og blir verande til ingen snutt har dei.
-}
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = { $count ->
     [one] Éi mappe blir tom av det.

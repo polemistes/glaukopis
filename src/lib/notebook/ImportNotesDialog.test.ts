@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NotesLook, ReadNote, ReadNotes } from '$lib/api/notebook';
 import type { Count } from '$lib/api/backend';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 // Mounted, and changed under it: with the browser's Svelte.
 vi.mock(
@@ -25,9 +26,29 @@ const api = vi.hoisted(() => ({
 vi.mock('$lib/api/notebook', () => api);
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
+/** The notes are made in a tree of its own and then documents: here the trees are kept, and each thing at the top is said to be a document, in the folder asked for once there is something to make. */
+const taken = vi.hoisted(() => ({
+  trees: [] as unknown[],
+  folders: [] as (string | null | undefined)[],
+  documentsOf: vi.fn(),
+}));
+vi.mock('./into-documents', () => ({ documentsOf: taken.documentsOf }));
+/** The folders of the list, and those made. */
+const list = vi.hoisted(() => ({
+  projects: {
+    folders: [] as { id: string; name: string; parent?: string; order: string }[],
+    createFolder: vi.fn(),
+  },
+  listUi: { reveal: vi.fn(), focusRow: null as string | null },
+  listPane: { shown: false },
+}));
+vi.mock('$lib/state/projects.svelte', () => ({ projects: list.projects }));
+vi.mock('$lib/home/list.svelte', () => ({ listUi: list.listUi, listPane: list.listPane }));
+
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: ImportNotesDialog } = await import('./ImportNotesDialog.svelte');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+const { INBOX } = await import('$lib/api/projects');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { open } = await import('@tauri-apps/plugin-dialog');
 
@@ -80,7 +101,38 @@ beforeEach(() => {
   });
   api.notesReadStop.mockResolvedValue(undefined);
   toasts.list.splice(0);
+  taken.trees = [];
+  taken.folders = [];
+  taken.documentsOf.mockImplementation(
+    async (
+      take: (tree: SnippetTree) => readonly string[],
+      folder: () => Promise<string | null>,
+    ) => {
+      const tree = treeKeptNowhere();
+      taken.trees.push(tree);
+      const tops = tree.wholes(await take(tree));
+      if (!tops.length) return [];
+      taken.folders.push(await folder());
+      return tops.map((id) => `document of ${id}`);
+    },
+  );
+  list.projects.folders = [{ id: INBOX, name: 'Inbox', order: '0' }];
+  list.projects.createFolder.mockImplementation(async (name: string, parent: string | null) => {
+    const made = {
+      id: `folder${list.projects.folders.length}`,
+      name,
+      parent: parent ?? undefined,
+      order: '1',
+    };
+    list.projects.folders.push(made);
+    return made;
+  });
+  list.listUi.focusRow = null;
+  list.listPane.shown = false;
 });
+
+/** The trees the notes read were made in. */
+const trees = () => taken.trees as InstanceType<typeof SnippetTree>[];
 afterEach(() => {
   done();
   done = () => {};
@@ -94,24 +146,22 @@ const settle = async () => {
 
 /** The window, mounted with what was chosen before it opened. */
 async function shown(path: string | null = '/notes/Vault') {
-  const notebook = treeKeptNowhere();
   const onclose = vi.fn();
-  const onshow = vi.fn();
   const target = document.body.appendChild(document.createElement('div'));
-  const dialog = mount(ImportNotesDialog, { target, props: { notebook, path, onclose, onshow } });
+  const dialog = mount(ImportNotesDialog, { target, props: { path, onclose } });
   done = () => unmount(dialog);
   await settle();
-  return { target, notebook, onclose, onshow };
+  return { target, onclose };
 }
 
 const button = (target: HTMLElement, what: string) =>
   target.querySelector<HTMLButtonElement>(`[data-import-${what}]`);
 
 describe('the window that imports notes', () => {
-  it('shows what was found before anything is made, then makes the notes and says so', async () => {
+  it('shows what was found before anything is made, then makes a document of each note in a folder of their own in the Inbox, and says so', async () => {
     api.notesLook.mockResolvedValue(LOOK);
     api.notesRead.mockResolvedValue(READ);
-    const { target, notebook, onclose, onshow } = await shown();
+    const { target, onclose } = await shown();
     expect(api.notesLook).toHaveBeenCalledWith('/notes/Vault');
     const found = target.querySelector('[data-import-found]')!;
     expect(found.textContent).toContain('Notes from Obsidian');
@@ -122,27 +172,60 @@ describe('the window that imports notes', () => {
       'Two notes are empty.',
     );
     expect(api.notesRead).not.toHaveBeenCalled();
-    expect(notebook.snippets.size).toBe(0);
+    expect(taken.documentsOf).not.toHaveBeenCalled();
+    expect(list.projects.createFolder).not.toHaveBeenCalled();
 
     button(target, 'do')!.click();
     await settle();
     expect(api.notesRead).toHaveBeenCalledWith('/notes/Vault', expect.any(String));
-    expect(notebook.snippets.size).toBe(3);
-    const box = notebook.boxes.find((b) => b.name === 'Vault')!;
-    expect(box).toBeTruthy();
+    // Each note a thing at the top of the tree, which is made a document.
+    expect(trees()).toHaveLength(1);
+    expect(trees()[0].snippets.size).toBe(3);
+    // In a folder made for them in the Inbox, named after what was imported.
+    expect(list.projects.createFolder).toHaveBeenCalledTimes(1);
+    expect(list.projects.createFolder).toHaveBeenCalledWith('Vault', INBOX);
+    const folder = list.projects.folders.at(-1)!;
+    expect(taken.folders).toEqual([folder.id]);
     expect(onclose).toHaveBeenCalled();
     const toast = toasts.list.at(-1)!;
-    expect(toast.message).toContain('3 snippets imported into');
-    expect(toast.message).toContain('Vault');
+    expect(toast.message).toBe('3 documents imported into Vault');
+    // Show shows the folder in the list.
     toast.action!.run();
-    expect(onshow).toHaveBeenCalledWith(box.id);
+    expect(list.listPane.shown).toBe(true);
+    expect(list.listUi.reveal).toHaveBeenCalledWith([INBOX, folder.id]);
+    expect(list.listUi.focusRow).toBe(`f:${folder.id}`);
+  });
+
+  it('names the folder as no folder of the Inbox is named yet', async () => {
+    api.notesLook.mockResolvedValue(LOOK);
+    api.notesRead.mockResolvedValue(READ);
+    list.projects.folders.push(
+      { id: 'a', name: 'Vault', parent: INBOX, order: '1' },
+      // One of the same name elsewhere is no hindrance.
+      { id: 'b', name: 'Vault 2', order: '2' },
+    );
+    const { target } = await shown();
+    button(target, 'do')!.click();
+    await settle();
+    expect(list.projects.createFolder).toHaveBeenCalledWith('Vault 2', INBOX);
+  });
+
+  it('makes no folder where nothing that was read becomes a document, and says that nothing was found', async () => {
+    api.notesLook.mockResolvedValue(LOOK);
+    api.notesRead.mockResolvedValue({ notes: [], problems: [] });
+    const { target, onclose } = await shown();
+    button(target, 'do')!.click();
+    await settle();
+    expect(list.projects.createFolder).not.toHaveBeenCalled();
+    expect(toasts.list.at(-1)!.message).toBe('Nothing was found to import');
+    expect(onclose).toHaveBeenCalled();
   });
 
   it('says the count while it reads, and Stop makes nothing and keeps the window', async () => {
     api.notesLook.mockResolvedValue({ ...LOOK, notes: 340 });
     let fail: (e: unknown) => void = () => {};
     api.notesRead.mockReturnValue(new Promise((_, reject) => (fail = reject)));
-    const { target, notebook, onclose } = await shown();
+    const { target, onclose } = await shown();
     button(target, 'do')!.click();
     await settle();
     const ticket = api.notesRead.mock.calls[0][1] as string;
@@ -158,8 +241,8 @@ describe('the window that imports notes', () => {
     expect(api.notesReadStop).toHaveBeenCalledWith(ticket);
     fail({ kind: 'stopped', message: 'stopped' });
     await settle();
-    expect(notebook.snippets.size).toBe(0);
-    expect(notebook.boxes).toHaveLength(1);
+    expect(taken.documentsOf).not.toHaveBeenCalled();
+    expect(list.projects.createFolder).not.toHaveBeenCalled();
     expect(onclose).not.toHaveBeenCalled();
     expect(target.querySelector('[data-import-reading]')).toBeNull();
     expect(target.querySelector('[data-import-error]')).toBeNull();
@@ -189,13 +272,13 @@ describe('the window that imports notes', () => {
   it('says a reading that failed in the window, and makes nothing', async () => {
     api.notesLook.mockResolvedValue(LOOK);
     api.notesRead.mockRejectedValue({ kind: 'io', message: 'The vault went away' });
-    const { target, notebook, onclose } = await shown();
+    const { target, onclose } = await shown();
     button(target, 'do')!.click();
     await settle();
     expect(target.querySelector('[data-import-error]')!.textContent).toContain(
       'The vault went away',
     );
-    expect(notebook.snippets.size).toBe(0);
+    expect(taken.documentsOf).not.toHaveBeenCalled();
     expect(onclose).not.toHaveBeenCalled();
   });
 

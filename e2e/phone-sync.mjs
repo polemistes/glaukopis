@@ -5,9 +5,11 @@
 // list it as this device, beside the computer. A text written
 // on the phone (New snippet, Done) and a picture collected as the picker
 // hands one over go, at the phone's round, into the inbox of the home, and
-// at the computer's into its Snippets: the text a text snippet with its
-// words, the picture an image snippet whose file is the picture byte for
-// byte, each saying the phone it was collected on. On the phone both say
+// at the computer's into its Inbox, each a document
+// (docs/plans/the-inbox-and-surfaces.md, stage 4): the text a document of its
+// words, the picture a document whose text is the picture, its file the
+// picture byte for byte, each saying the phone it was collected on. On the
+// phone both say
 // they are sent. With *Remove once sent* chosen in the phone's settings, a
 // thing collected after leaves the phone once it is sent, and is on the
 // computer. The phone's folder holds no Snippets. No errors in either page.
@@ -87,9 +89,8 @@ async function endServer() {
 let server = startServer();
 await serverAnswers();
 
-/** The snippets of the computer, as its page reads them. */
-const snippetsOf = async (app) =>
-  (await app.exec(`return window.__glaukopisNotebook?.read() ?? null`))?.snippets ?? [];
+/** What the computer took in: the elements of the documents of its Inbox. */
+const takenOn = (app) => app.takenIn();
 const things = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-phone-thing]')).map((t) => ({
     id: t.dataset.phoneThing, text: t.textContent.replace(/\\s+/g, ' ').trim(), unsent: !!t.querySelector('[data-phone-unsent]') }))`);
@@ -101,20 +102,12 @@ const DOT = Buffer.from(
 );
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-/** The computer's Snippets shown, so that its page reads what came. */
-async function deskSnippets(app) {
-  if (await app.exists('[data-notebook]')) return;
-  // Snippets stands first in the list at the left, its page beside it.
-  await app.go('#/notebook');
-  await app.waitFor('[data-notebook]', 8000);
-}
-
-/** Rounds on both until the computer's Snippets has what `found` looks for. */
+/** Rounds on both until the computer's Inbox has what `found` looks for. */
 async function arrives(desk, phone, what, found) {
   return until(what, async () => {
     await invoke(phone, 'sync_now');
     await invoke(desk, 'sync_now');
-    const all = await snippetsOf(desk);
+    const all = await takenOn(desk);
     return found(all);
   }, 60000).catch(() => null);
 }
@@ -134,7 +127,6 @@ try {
   await invoke(phone, 'sync_join', { server: address, code, name: 'Phone' });
   await settle(desk, 0, 'the computer to settle');
   await settle(phone, 0, 'the phone to settle');
-  await deskSnippets(desk);
 
   // ---- the settings say what the phone does ----
   await phone.click('[data-phone-settings-open]');
@@ -155,14 +147,14 @@ try {
   await phone.waitFor('[data-phone-collected]', 8000);
   await phone.execAsync(`return await window.__glaukopisPhone.collect([{ name: 'dot.png', content: arguments[0] }]);`, DOT.toString('base64'));
   const both = await arrives(desk, phone, 'the text and the picture on the computer', (all) => {
-    const text = all.find((s) => s.words.includes('written on the phone'));
-    const image = all.find((s) => s.kind === 'image' && s.image?.hash);
+    const text = all.find((e) => e.words.toLowerCase().includes('written on the phone'));
+    const image = all.find((e) => e.pictures.length === 1);
     return text && image ? { text, image } : null;
   });
-  check('the text is a text snippet on the computer', both?.text?.kind === 'text', JSON.stringify(both?.text));
+  check('the text is a document of its words in the computer\'s Inbox', !!both?.text && both.text.pictures.length === 0 && both.text.depth === 0, JSON.stringify(both?.text));
   check('it says the phone it was collected on', both?.text?.about?.device === 'Phone', JSON.stringify(both?.text?.about));
-  check('the picture is an image snippet', !!both?.image, JSON.stringify(both?.image));
-  const kept = both?.image ? await invoke(desk, 'file_path', { hash: both.image.image.hash }).catch(() => null) : null;
+  check('the picture is a document whose text is the picture', !!both?.image && both.image.depth === 0 && both.image.document !== both.text?.document, JSON.stringify(both?.image));
+  const kept = both?.image ? await invoke(desk, 'file_path', { hash: both.image.pictures[0] }).catch(() => null) : null;
   check('its file is the picture byte for byte', !!kept && existsSync(kept) && sha(readFileSync(kept)) === sha(DOT), String(kept));
   await desk.screenshot('phone-sync-2-on-the-computer');
   const sent = await until('both said sent on the phone', async () => {
@@ -180,10 +172,10 @@ try {
   await phone.click('[data-phone-back]');
   await phone.waitFor('[data-phone-collected]', 8000);
   const third = await phone.execAsync(`return await window.__glaukopisPhone.collect([{ name: 'again.png', content: arguments[0] }]);`, DOT.toString('base64'));
-  await arrives(desk, phone, 'the third on the computer', (all) => (all.filter((s) => s.kind === 'image').length >= 2 ? all : null));
+  await arrives(desk, phone, 'the third on the computer', (all) => (all.filter((e) => e.pictures.length === 1).length >= 2 ? all : null));
   const gone = await until('the third gone from the phone', async () => !(await things(phone)).some((t) => t.id === third), 15000).catch(() => false);
   check('with Remove once sent, a thing leaves the phone once it is sent', gone, JSON.stringify(await things(phone)));
-  check('and it is on the computer', (await snippetsOf(desk)).filter((s) => s.kind === 'image').length >= 2);
+  check('and it is on the computer', (await takenOn(desk)).filter((e) => e.pictures.length === 1).length >= 2);
   check('the phone\'s folder holds no Snippets', !existsSync(join(phoneData, 'snippets', 'state.bin')) && !existsSync(join(phoneData, 'notebook', 'state.bin')));
 
   const deskErrors = await desk.pageErrors();

@@ -152,8 +152,6 @@ keys-viewer-last = 最後のページ
 keys-viewer-tab-next = 次のタブ
 keys-viewer-tab-previous = 前のタブ
 keys-viewer-bookmark = この場所をブックマーク
-# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = スニペットへ送る
 # 印刷（docs/plans/printing.md、記録 0075）。
 keys-print = 印刷
 # Export and print from the bar of a side (record 0091).

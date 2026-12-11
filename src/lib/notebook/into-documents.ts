@@ -25,21 +25,25 @@ import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 /**
  * Makes documents of what `take` makes in a tree of its own, the snippets
  * and stacks whose ids it gives: each that lies in no other of them a
- * document in the folder that receives, or in `folder`. Gives the ids of
- * the documents, in the order of the things. A thing whose files could not
- * be put among the library's is not made a document, which is said where
- * the files are put.
+ * document in the folder that receives, or in `folder`. Where `folder` is
+ * a function, it is asked for the folder once there is something to make,
+ * and never where there is nothing: for a folder that is made for what
+ * comes. Gives the ids of the documents, in the order of the things. A
+ * thing whose files could not be put among the library's is not made a
+ * document, which is said where the files are put.
  */
 export async function documentsOf(
   take: (tree: SnippetTree) => readonly string[] | Promise<readonly string[]>,
-  folder?: string | null,
+  folder?: string | null | (() => string | null | Promise<string | null>),
 ): Promise<string[]> {
   const tree = treeKeptNowhere();
   // A thing made without a name is named by the time it came, beginning as the settings say.
   tree.setPrefix(settings.value.inboxPrefix);
   try {
     const tops = tree.wholes(await take(tree));
-    const into = folder === undefined ? receiving() : folder;
+    if (!tops.length) return [];
+    const into =
+      typeof folder === 'function' ? await folder() : folder === undefined ? receiving() : folder;
     const made: string[] = [];
     for (const id of tops) {
       if (!(await filesIntoLibrary(tree, [id]))) continue;

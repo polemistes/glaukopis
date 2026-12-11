@@ -367,3 +367,9 @@ home-receives = Receives
 # Said after elements were dropped on a folder, with Undo: each is a document of its own there.
 home-document-of = “{ $name }” is a document in { $folder } now
 home-documents-of = { $count } documents were made in { $folder }
+# In the menu of a folder: files of this computer are made documents in it, text and images; any other file goes to Files.
+home-add-files = Add files…
+# The title of the system's dialog in which the files are chosen.
+home-add-files-title = Add files
+# In the menu of the Inbox: the notes of another program, each made a document.
+home-import-notes = Import notes…

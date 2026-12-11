@@ -54,6 +54,7 @@ async function pasteAgain(target: EventTarget | null, primary: boolean) {
   if (!at?.isConnected) return;
   const data = dataOf(pasted);
   if (!data.types.length) return;
+  if (primary) data.setData(MIDDLE, '1');
   const event = new ClipboardEvent('paste', {
     clipboardData: data,
     bubbles: true,
@@ -72,6 +73,9 @@ const PATHS = 'application/x-glaukopis-picture-paths';
 /** The address of the page a paste was copied from: see `pastedPage`. */
 const PAGE = 'application/x-glaukopis-page';
 
+/** That a paste was made by the middle button: see `pastedByMiddle`. */
+const MIDDLE = 'application/x-glaukopis-middle';
+
 /** Where the other files of a paste are: see `pastedFiles`. */
 const FILES = 'application/x-glaukopis-file-paths';
 
@@ -84,6 +88,15 @@ const FILES = 'application/x-glaukopis-file-paths';
 export function pastedPage(data: DataTransfer | null): string | null {
   const page = data?.getData(PAGE)?.trim();
   return page && /^https?:\/\//i.test(page) ? page : null;
+}
+
+/**
+ * Whether a paste was made by the middle button, which pastes the text
+ * last selected anywhere: what takes a paste where nothing is written
+ * leaves such a one alone. Not known of a paste WebKit made itself.
+ */
+export function pastedByMiddle(data: DataTransfer | null): boolean {
+  return data?.getData(MIDDLE) === '1';
 }
 
 /**

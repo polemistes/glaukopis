@@ -81,10 +81,6 @@ files-filter-document = Tekstfiler
 files-filter-other = Andre filer
 files-filter-unassigned = Bare dem uten referanse
 files-filter-search-all = Søk i alle mapper
-files-filter-snippets = Filer fra Snutter
-files-filter-snippets-shown = Vist
-files-filter-snippets-out = Utelatt
-files-filter-snippets-only = Bare disse
 files-type-empty = Ingen filer av denne typen
 files-filter-clear = Fjern filtrene
 files-sort = Sorter
@@ -201,12 +197,6 @@ files-remove-many-message = Filene slettes fra bibliotekets lager.
 files-remove-many-assigned = { $count ->
     [one] Én av dem hører til en referanse, som mister den. De slettes fra bibliotekets lager.
    *[other] { $count } av dem hører til referanser, som mister dem. De slettes fra bibliotekets lager.
-}
-files-remove-held = Snutter har «{ $name }»: den forsvinner når ingen snutt har den
-files-remove-held-also = Snutter har den også: den blir der, øverst blant filene, til ingen snutt har den.
-files-remove-held-passed = { $count ->
-    [one] Én av dem har bare Snutter, og den blir til ingen snutt har den.
-   *[other] { $count } av dem har bare Snutter, og de blir til ingen snutt har dem.
 }
 files-remove-failed = Filen kunne ikke fjernes
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.

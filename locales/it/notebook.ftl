@@ -3,7 +3,6 @@
 ## The place in the row, and the page
 
 notebook-title = Ritagli
-notebook-add-files = Aggiungi file…
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = I ritagli sono stati scritti da una versione più recente di Glaukopis. Aggiorna Glaukopis per aprirli.
 notebook-redo = Ripeti
@@ -19,9 +18,6 @@ notebook-file-not-here = Il file non è su questo dispositivo
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Alcuni file non si sono potuti aggiungere
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
-notebook-from-file-added = Aggiunto a Ritagli
-notebook-from-file-not-added = Non si è potuto aggiungere a Ritagli
 
 ## Sources
 
@@ -142,8 +138,7 @@ notebook-without-details-failed = La copia senza i suoi dettagli non si è potut
 
 ## Notes from other programs
 
-# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
-notebook-import = Importa note…
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = Importa note
 notebook-import-folder = Una cartella…
 notebook-import-file = Un file…
@@ -178,11 +173,6 @@ notebook-import-unread = Questo non si è potuto leggere come note.
 notebook-import-do = Importa
 notebook-import-reading = Lettura { $done } di { $count }: { $name }
 notebook-import-stop = Ferma
-notebook-import-done = { $count ->
-    [one] Un ritaglio importato in «{ $box }»
-    [many] { $count } ritagli importati in «{ $box }»
-   *[other] { $count } ritagli importati in «{ $box }»
-}
 notebook-import-nothing = Non si è trovato nulla da importare
 notebook-import-problems = { $count ->
     [one] Una cosa non si è potuta leggere: { $first }
@@ -227,11 +217,6 @@ notebook-about-image = Indirizzo dell'immagine
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
-# In the menu of a PDF; a dialog follows.
-notebook-pages-to-snippets = Pagine a Ritagli…
-notebook-pages-title = Pagine di «{ $name }» a Ritagli
-# Under the title of the dialog.
-notebook-pages-beside = Viene creata una pila, con un ritaglio per ogni pagina.
 notebook-pages-range = Pagine
 notebook-pages-counting = Conto delle pagine…
 # The choice of every page of the PDF, with how many it has.
@@ -246,24 +231,16 @@ notebook-pages-to = a
 notebook-pages-resolution = Risoluzione, in punti per pollice
 # Under the resolution.
 notebook-pages-scans = Una pagina che è una scansione tiene l'immagine che è.
-notebook-pages-go = Crea la pila
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = Creazione delle immagini delle pagine di «{ $name }»…
 notebook-pages-progress = Creazione delle immagini delle pagine di «{ $name }», pagina { $done } di { $count }
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = Pagina { $number }
-# The message when the stack is made.
-notebook-pages-made = { $count ->
-    [one] È stata creata una pila di una pagina
-    [many] È stata creata una pila di { $count } pagine
-   *[other] È stata creata una pila di { $count } pagine
-}
 notebook-pages-left-out = { $count ->
     [one] Una pagina non si è potuta disegnare.
     [many] { $count } pagine non si sono potute disegnare.
    *[other] { $count } pagine non si sono potute disegnare.
 }
-notebook-pages-failed = Le pagine di «{ $name }» non si sono potute trasformare in una pila
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 

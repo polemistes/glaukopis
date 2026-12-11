@@ -3,7 +3,6 @@
 ## The place in the row, and the page
 
 notebook-title = スニペット
-notebook-add-files = ファイルを追加…
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = スニペットは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
 notebook-redo = やり直す
@@ -19,9 +18,6 @@ notebook-file-not-here = このデバイスにファイルがありません
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = 取り込めなかったファイルがあります
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
-notebook-from-file-added = スニペットに追加しました
-notebook-from-file-not-added = スニペットに追加できませんでした
 
 ## Sources
 
@@ -135,8 +131,7 @@ notebook-without-details-failed = 情報を除いたコピーを作れません�
 
 ## Notes from other programs
 
-# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
-notebook-import = ノートをインポート…
+# What is read there are the other programs' notes; what is made of them are documents (notebook-import-done).
 notebook-import-title = ノートをインポート
 notebook-import-folder = フォルダー…
 notebook-import-file = ファイル…
@@ -167,9 +162,6 @@ notebook-import-unread = これはノートとして読み込めませんでし�
 notebook-import-do = インポート
 notebook-import-reading = { $count }件中{ $done }件を読み込み中：{ $name }
 notebook-import-stop = 中止
-notebook-import-done = { $count ->
-   *[other] { $count }件のスニペットを「{ $box }」にインポートしました
-}
 notebook-import-nothing = インポートするものが見つかりませんでした
 notebook-import-problems = { $count ->
    *[other] { $count }件を読み込めませんでした：{ $first }
@@ -211,11 +203,6 @@ notebook-about-image = 画像のアドレス
 
 ## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 
-# In the menu of a PDF; a dialog follows.
-notebook-pages-to-snippets = ページをスニペットに…
-notebook-pages-title = 「{ $name }」のページをスニペットに
-# Under the title of the dialog.
-notebook-pages-beside = スタックを作り、ページごとにスニペットを1つ入れます。
 notebook-pages-range = ページ
 notebook-pages-counting = ページを数えています…
 # The choice of every page of the PDF, with how many it has.
@@ -229,22 +216,15 @@ notebook-pages-to = ～
 notebook-pages-resolution = 解像度（dpi）
 # Under the resolution.
 notebook-pages-scans = スキャンのページは、その画像のまま保たれます。
-notebook-pages-go = スタックを作る
 # In the line at the foot of the window, while the pictures are made.
 notebook-pages-working = 「{ $name }」のページを画像にしています…
 notebook-pages-progress = 「{ $name }」のページを画像にしています：{ $count }ページ中{ $done }ページ目
 # What a snippet made of a page is called where the PDF gives the page no number in print.
 notebook-page-named = { $number }ページ
-# The message when the stack is made.
-notebook-pages-made = { $count ->
-    [1] 1ページのスタックを作りました
-   *[other] { $count }ページのスタックを作りました
-}
 notebook-pages-left-out = { $count ->
     [1] 1ページを描けませんでした。
    *[other] { $count }ページを描けませんでした。
 }
-notebook-pages-failed = 「{ $name }」のページをスタックにできませんでした
 
 ## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
 

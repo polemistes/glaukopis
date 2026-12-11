@@ -111,4 +111,19 @@ describe('what is taken in', () => {
     expect(await documentsOf((tree) => [tree.addTextSnippet({ name: 'Lost' })])).toEqual([]);
     expect(asked).toHaveLength(1);
   });
+
+  it('asks for a folder that is made for what comes once there is something to make, and never for nothing', async () => {
+    const folder = vi.fn(async () => 'made for it');
+    expect(await documentsOf(() => [], folder)).toEqual([]);
+    expect(folder).not.toHaveBeenCalled();
+    await documentsOf(
+      (tree) => ['One', 'Two'].map((name) => tree.addTextSnippet({ name })),
+      folder,
+    );
+    expect(folder).toHaveBeenCalledTimes(1);
+    expect(asked).toEqual([
+      { name: 'One', folder: 'made for it' },
+      { name: 'Two', folder: 'made for it' },
+    ]);
+  });
 });

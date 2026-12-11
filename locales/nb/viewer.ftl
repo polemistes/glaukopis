@@ -95,7 +95,8 @@ viewer-print-drawing = { $count ->
 viewer-print-stop = Stopp
 viewer-print-failed = Sidene kunne ikke tegnes for utskrift
 
-viewer-to-notebook = Til Snutter
+# The button in the bar: words selected are a new document in the Inbox; with none, a part of the page is marked with the pointer.
+viewer-to-notebook = Til innboksen
 viewer-mark-part = Merk en del av siden
 viewer-to-notebook-which = Hvilken referanse?
 

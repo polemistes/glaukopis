@@ -93,11 +93,6 @@ files-filter-document = Documents
 files-filter-other = Autres fichiers
 files-filter-unassigned = Sans référence seulement
 files-filter-search-all = Rechercher dans tous les dossiers
-# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
-files-filter-snippets = Fichiers des extraits
-files-filter-snippets-shown = Affichés
-files-filter-snippets-out = Laissés de côté
-files-filter-snippets-only = Seulement ceux-ci
 # A row of a type over the folders, with no file of it.
 files-type-empty = Aucun fichier de ce type
 files-filter-clear = Effacer les filtres
@@ -230,14 +225,6 @@ files-remove-many-assigned = { $count ->
    *[other] { $count } d’entre eux appartiennent à des références, qui les perdent. Ils sont supprimés de la réserve de la bibliothèque.
 }
 files-remove-failed = Le fichier n’a pas pu être retiré
-# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
-files-remove-held = Les extraits gardent « { $name } » : il part quand aucun extrait ne le garde
-files-remove-held-also = Les extraits le gardent aussi : il reste là, en haut des fichiers, jusqu’à ce qu’aucun extrait ne le garde.
-files-remove-held-passed = { $count ->
-    [one] Un d’entre eux n’est gardé que par les extraits, et reste jusqu’à ce qu’aucun extrait ne le garde.
-    [many] { $count } d’entre eux ne sont gardés que par les extraits, et restent jusqu’à ce qu’aucun extrait ne les garde.
-   *[other] { $count } d’entre eux ne sont gardés que par les extraits, et restent jusqu’à ce qu’aucun extrait ne les garde.
-}
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = { $count ->
     [one] Un dossier en reste vide.

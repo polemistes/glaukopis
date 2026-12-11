@@ -152,8 +152,6 @@ keys-viewer-last = Sidste side
 keys-viewer-tab-next = Næste fane
 keys-viewer-tab-previous = Forrige fane
 keys-viewer-bookmark = Sæt et bogmærke her
-# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Til Udklip
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Udskriv
 # Export and print from the bar of a side (record 0091).

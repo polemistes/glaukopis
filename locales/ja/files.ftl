@@ -60,11 +60,6 @@ files-filter-document = 文書
 files-filter-other = その他のファイル
 files-filter-unassigned = 未割り当てのみ
 files-filter-search-all = すべてのフォルダーで検索
-# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
-files-filter-snippets = スニペットのファイル
-files-filter-snippets-shown = 表示
-files-filter-snippets-out = 除外
-files-filter-snippets-only = これらだけ
 # A row of a type over the folders, with no file of it.
 files-type-empty = この種別のファイルはありません
 files-filter-clear = フィルターをクリア
@@ -183,13 +178,6 @@ files-remove-many-assigned = { $count ->
    *[other] そのうち{ $count }個は文献に属していて、それらの文献からはなくなります。ファイルはライブラリの保管場所から削除されます。
 }
 files-remove-failed = ファイルを外せませんでした
-# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
-files-remove-held = スニペットが「{ $name }」を保持しています：どのスニペットも保持しなくなると外れます
-files-remove-held-also = スニペットも保持しているため、どのスニペットも保持しなくなるまで、ファイルの最上位にそのまま残ります。
-files-remove-held-passed = { $count ->
-    [1] そのうち1個はスニペットだけが保持していて、どのスニペットも保持しなくなるまで残ります。
-   *[other] そのうち{ $count }個はスニペットだけが保持していて、どのスニペットも保持しなくなるまで残ります。
-}
 # ファイルを外すとフォルダーが空になるところで、問いの中で言う。前から空だったフォルダーは数えない。
 files-remove-folders-left = これにより、{ $count }個のフォルダーが空になります。
 files-remove-with-folders = 外して、空のフォルダーも削除

@@ -50,8 +50,9 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   toasts: { show: (toast: (typeof said.shown)[number]) => said.shown.push(toast) },
   notifyError: (message: string) => said.failed.push(message),
 }));
-const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
+/** The pages are laid in a tree of its own and then made a document: here the tree is kept, and what lies at its top is said to be a document. */
+const taken = vi.hoisted(() => ({ tree: null as unknown, documentsOf: vi.fn() }));
+vi.mock('./into-documents', () => ({ documentsOf: taken.documentsOf }));
 
 const { canMakePages, pagesItems, pdfPages, settingsOf, FIRST_CHOICES } =
   await import('./pdf-pages.svelte');
@@ -116,7 +117,7 @@ describe('which pages and at what resolution', () => {
   });
 });
 
-describe('where Pages to Snippets is offered', () => {
+describe('where Pages to the Inbox is offered', () => {
   it('for one PDF, and for nothing else', () => {
     expect(canMakePages([{ hash: A, extension: 'pdf' }])).toBe(true);
     expect(canMakePages([{ hash: A, extension: 'PDF' }])).toBe(true);
@@ -131,7 +132,7 @@ describe('where Pages to Snippets is offered', () => {
     expect(canMakePages([])).toBe(false);
     expect(
       pagesItems([{ hash: A, extension: 'pdf' }]).map((i) => ('label' in i ? i.label : '')),
-    ).toEqual(['Pages to Snippets…']);
+    ).toEqual(['Pages to the Inbox…']);
     expect(pagesItems([{ hash: A, extension: 'jpg' }])).toEqual([]);
   });
 });
@@ -155,9 +156,23 @@ describe('the dialog and the making', () => {
     said.shown = [];
     said.failed = [];
     where.router.route = { view: 'files' };
-    opened.notebook = treeKeptNowhere();
+    taken.tree = null;
+    taken.documentsOf
+      .mockReset()
+      .mockImplementation(
+        async (take: (tree: SnippetTree) => readonly string[], folder?: string) => {
+          const made = treeKeptNowhere();
+          taken.tree = made;
+          // In the folder that receives: none is said.
+          expect(folder).toBeUndefined();
+          return made.wholes(await take(made)).map((id) => `document of ${id}`);
+        },
+      );
     pdfPages.close();
   });
+
+  /** The tree the pages were laid in. */
+  const tree = () => taken.tree as InstanceType<typeof SnippetTree>;
 
   it('opens for a PDF with the number of its pages, and for nothing else', async () => {
     await pdfPages.ask('c'.repeat(64));
@@ -186,7 +201,7 @@ describe('the dialog and the making', () => {
     expect(said.failed).toEqual([expect.stringContaining('Book.pdf')]);
   });
 
-  it('makes the pictures as chosen, tells how far it has come in the line at the foot, and makes the stack', async () => {
+  it('makes the pictures as chosen, tells how far it has come in the line at the foot, and makes one document of them', async () => {
     await pdfPages.ask(A);
     pdfPages.choices = { all: false, from: 3, to: 5, dpi: 200 };
     let during: string | null = null;
@@ -203,23 +218,30 @@ describe('the dialog and the making', () => {
     expect(line.dialogs.working).toBeNull();
     expect(line.dialogs.stop).toBeNull();
     expect(pdfPages.asking).toBeNull();
-    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
+    // One thing at the top, named as the PDF, with a picture for each page under it: one document.
+    const nb = tree();
     expect(nb.stacks.size).toBe(1);
     const [stack] = [...nb.stacks.values()];
     expect(stack.name).toBe('Book');
     expect(stack.snippets.length).toBe(3);
-    // Made in the folder that receives, and said.
-    expect(stack.box).toBe(nb.receiving);
+    expect(taken.documentsOf).toHaveBeenCalledTimes(1);
+    // Said, with Show, which opens the document.
     expect(said.shown).toHaveLength(1);
-    expect(said.shown[0].message).toBe('A stack of 3 pages is made');
+    expect(said.shown[0].message).toBe('A document of 3 pages is made');
     expect(said.shown[0].detail).toBeUndefined();
+    said.shown[0].action!.run();
+    expect(where.router.go).toHaveBeenCalledWith({
+      view: 'project',
+      project: `document of ${stack.id}`,
+      mode: 'text',
+    });
   });
 
   it('says the pages that could not be drawn', async () => {
     api.make.mockResolvedValue(pages(2, [3]));
     await pdfPages.ask(A);
     await pdfPages.make();
-    expect(said.shown[0].message).toBe('A stack of 2 pages is made');
+    expect(said.shown[0].message).toBe('A document of 2 pages is made');
     expect(said.shown[0].detail).toBe('One page could not be drawn.');
   });
 
@@ -234,7 +256,7 @@ describe('the dialog and the making', () => {
     expect(api.stop).toHaveBeenCalledWith(api.make.mock.calls[0][2]);
     expect(said.failed).toEqual([]);
     expect(said.shown).toEqual([]);
-    expect((opened.notebook as InstanceType<typeof SnippetTree>).stacks.size).toBe(0);
+    expect(taken.documentsOf).not.toHaveBeenCalled();
     expect(line.dialogs.working).toBeNull();
   });
 
@@ -242,15 +264,24 @@ describe('the dialog and the making', () => {
     await pdfPages.ask(A);
     api.make.mockRejectedValue({ kind: 'invalid', message: 'The PDF is locked' });
     await pdfPages.make();
-    expect(said.failed).toEqual(['The pages of “Book.pdf” could not be made a stack']);
+    expect(said.failed).toEqual(['The pages of “Book.pdf” could not be made a document']);
     expect(line.dialogs.working).toBeNull();
   });
 
-  it('makes no stack where no page has a picture, and says so', async () => {
+  it('makes no document where no page has a picture, and says so', async () => {
     api.make.mockResolvedValue(pages(0, [1, 2]));
     await pdfPages.ask(A);
     await pdfPages.make();
-    expect(said.failed).toEqual(['The pages of “Book.pdf” could not be made a stack']);
+    expect(said.failed).toEqual(['The pages of “Book.pdf” could not be made a document']);
+    expect(said.shown).toEqual([]);
+    expect(tree().stacks.size).toBe(0);
+  });
+
+  it('says so where the pictures were made and no document could be made of them', async () => {
+    taken.documentsOf.mockResolvedValue([]);
+    await pdfPages.ask(A);
+    await pdfPages.make();
+    expect(said.failed).toEqual(['The pages of “Book.pdf” could not be made a document']);
     expect(said.shown).toEqual([]);
   });
 });

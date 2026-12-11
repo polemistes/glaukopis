@@ -6,6 +6,7 @@
    * project, and the project of all the projects. See `project-actions`.
    */
   import { t } from '$lib/i18n';
+  import ImportNotesDialog from '$lib/notebook/ImportNotesDialog.svelte';
   import JoinDialog from '$lib/sharing/JoinDialog.svelte';
   import { testHook } from '$lib/shell/testing';
   import { projects } from '$lib/state/projects.svelte';
@@ -36,6 +37,10 @@
   // For the tests of the running application, which cannot answer the dialog
   // that chooses a file; only when the harness asks for it.
   testHook('__glaukopisOrg', { open: (path: string) => actions.openOrgAt(path) });
+  // The window of Import notes…, opened at a folder or a file of notes as if it had been chosen there.
+  testHook('__glaukopisNotes', {
+    import: (path: string) => (actions.importingNotes = { path }),
+  });
   testHook('__glaukopisMindMaps', {
     open: (path: string) => actions.openMindMapAt(path),
     /** Saves the project of that name, which may be the one open, as a mind map at `path`. */
@@ -56,6 +61,15 @@
     }}
     onclose={() => (actions.showTrash = false)}
   />
+{/if}
+
+{#if actions.importingNotes}
+  {#key actions.importingNotes}
+    <ImportNotesDialog
+      path={actions.importingNotes.path}
+      onclose={() => (actions.importingNotes = null)}
+    />
+  {/key}
 {/if}
 
 {#if actions.mapping}

@@ -310,6 +310,47 @@ export class App {
     );
   }
 
+  /**
+   * The documents in the Inbox and in the folders in it, as the list of
+   * documents has them: id, name and folder. What comes from outside is put
+   * there as documents (docs/plans/the-inbox-and-surfaces.md, stage 4).
+   */
+  async inInbox() {
+    return this.execAsync(
+      `const invoke = window.__TAURI_INTERNALS__.invoke;
+       const folders = await invoke('folders_list');
+       const within = new Set(['inbox']);
+       for (let grew = true; grew; ) {
+         grew = false;
+         for (const f of folders) if (f.parent && within.has(f.parent) && !within.has(f.id)) { within.add(f.id); grew = true; }
+       }
+       return (await invoke('project_list')).filter((p) => within.has(p.folder)).map((p) => ({ id: p.id, name: p.name, folder: p.folder }));`,
+    );
+  }
+
+  /**
+   * What a document holds, read by the page's hook: its elements from the
+   * top, in the order of its tree, each with its depth, name, words, the
+   * pictures its text shows (`pictures`, by hash, `alts`, and `read`, the
+   * words read in each), its sources, when it was made, how its words first
+   * read and what is known of it.
+   */
+  async readDocument(id) {
+    return this.execAsync(`return await window.__glaukopisTakingIn.read(arguments[0]);`, id);
+  }
+
+  /**
+   * Everything that was taken in: the elements of every document of the
+   * Inbox, each with the document it stands in (`document`, `documentName`,
+   * `folder`).
+   */
+  async takenIn() {
+    const out = [];
+    for (const d of await this.inInbox())
+      for (const e of await this.readDocument(d.id)) out.push({ ...e, document: d.id, documentName: d.name, folder: d.folder });
+    return out;
+  }
+
   /** Adds a change, given in base64, to the log of a document, as the application does. */
   async projectAppend(id, update64) {
     return this.execAsync(

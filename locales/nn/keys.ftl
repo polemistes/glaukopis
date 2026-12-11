@@ -152,8 +152,6 @@ keys-viewer-last = Siste side
 keys-viewer-tab-next = Neste fane
 keys-viewer-tab-previous = Førre fane
 keys-viewer-bookmark = Merk denne staden
-# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Til Snuttar
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Skriv ut
 # Export and print from the bar of a side (record 0091).
