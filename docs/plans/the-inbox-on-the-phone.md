@@ -5,13 +5,13 @@ Asked for by the owner on 2026-12-11: read the section of that day in `docs/brie
 - it makes the documents of what it collects itself, and they are synchronized as between two computers;
 - on it the writer chooses the folder that receives; makes, renames and deletes folders; moves, renames and deletes documents; and edits them: the text of a text, and the pictures of a document of pictures.
 
-**To be built**, on the owner's word of 2026-12-11. The owner chose to have it built by **two agents, with the main thread designing, reviewing, merging and running the application**. They were told it costs about five to seven ordinary sessions of usage, most of a day, and about the same usage with agents, done in less time. While it runs, say when a part is done and what the rest will cost (`CLAUDE.md`, *With the owner*).
+**To be built**, on the owner's word of 2026-12-11. The owner chose to have it built by **two agents, with the main thread designing, reviewing, merging and running the application**. They were told it costs about five to seven ordinary sessions of usage, most of a day, and about the same usage with agents, done in less time; the camera screen (part B, item 5), asked for after, about half a session more. While it runs, say when a part is done and what the rest will cost (`CLAUDE.md`, *With the owner*).
 
 | Part | Who | What |
 | --- | --- | --- |
 | 0 | main thread | The commands the page calls, agreed and merged first |
 | A | agent, Opus | The core and the shell: the phone holds the Inbox and a library of its own and synchronizes them as a computer does; a thing shared is made a document by the core |
-| B | agent, Opus | The phone's page: the Inbox as its first place, what is collected made documents, the choosing, the folders, a document edited |
+| B | agent, Opus | The phone's page: the Inbox as its first place, what is collected made documents, the choosing, the folders, a document edited; the camera screen turned and locked |
 | C | main thread | Merging, the scripts, the emulator, the record, the map, the guide read over |
 
 Agents read `docs/agents.md`, work in worktrees, commit every step on their branch and keep a progress note. Neither pushes. Agent B begins from part 0 and does not wait for part A: the commands it calls are those a computer has already.
@@ -30,6 +30,8 @@ Agents read `docs/agents.md`, work in worktrees, commit every step on their bran
 - **The Inbox is the first place of the app.** The list *Collected* goes.
 - **A document that is not yet on the server is coloured**: one colour, until what was made or changed on the phone is on the server. Whether a computer has fetched it is not shown. There is no list of what waits.
 - **The setting *Keep on the phone* / *Remove once sent* goes.**
+- **The camera screen uses the screen in landscape**: the shutter is **always at the edge that is the phone's bottom when it is held upright**, whichever way it is turned, so that the picture keeps the rest.
+- **The camera works after the phone was locked and opened again** on the camera screen.
 
 ## How it stands now, for whoever builds
 
@@ -39,7 +41,7 @@ Agents read `docs/agents.md`, work in worktrees, commit every step on their bran
 - A document made of one picture has the picture as the text of its top. One made of several (photographs taken together) has an element under the top for each, each holding its picture.
 - On a computer, deleting a document puts it in the trash, and deleting a folder moves what was in it up to where the folder was (`deleteThings` in `src/lib/home/changes.ts`).
 - **What another app shares** is put into the phone's inbox by the Android part through the door (`Sharing.kt`, `src-tauri/src/door.rs`), with no page running: a short message is shown, and the round of Android's WorkManager (`Round.kt`) sends it with the app closed.
-- The phone's page is `src/lib/phone/`. *New snippet* writes with the editor of the texts and its row of tools (`WritePlace.svelte`, `ToolRow.svelte`), *Photograph* is `CameraPlace.svelte`, *Picture or file* the phone's picker. The commands the phone may call are listed in `src-tauri/src/phone.rs`, and a test holds the list.
+- The phone's page is `src/lib/phone/`. *New snippet* writes with the editor of the texts and its row of tools (`WritePlace.svelte`, `ToolRow.svelte`), *Photograph* is `CameraPlace.svelte` with `camera.ts`, *Picture or file* the phone's picker. The camera screen is a column whichever way the phone is turned: the row at the top, the picture, and a row of 96 pixels with the shutter, the last photograph small and the count. In landscape the two rows take most of the height. It does not listen for the page being hidden: the camera it opened is not let go when the phone is locked, nor opened again when it is opened, and after it the screen shows nothing until it is left and opened anew. The commands the phone may call are listed in `src-tauri/src/phone.rs`, and a test holds the list.
 
 ## The app as it is to be
 
@@ -136,21 +138,28 @@ Where a command needs more on the phone than on a computer, agent A says so, and
    - **Any other document** opens as its text: the top's text, then each part under its name, as a computer's text view shows them, each edited with the editor and the row of tools of *New snippet*, a picture put in where the cursor is.
    - The document's name, at the head, is renamed there.
    - The document is opened with the computer's model of a document (`src/lib/project/model/`) and the editor's holder for a document (`src/lib/project/holder.ts`). What is written is kept as on a computer, and goes at the next round.
-5. **The settings**: the section *Collected* goes. The rest stays.
-6. **The words** in English and Bokmål, written together. *Collected* goes out of both.
-7. **The guide**: *Glaukopis snippets, on a phone* written anew:
+5. **The camera screen** (`CameraPlace.svelte`, `camera.ts`), which *Photograph* opens in the list and in a document of pictures alike:
+   - **Upright, as now.**
+   - **Turned on its side**, the row of the shutter (the shutter, the last photograph small, the count) is a column **along the edge that is the phone's bottom when held upright**: at the right where the phone was turned to the left, at the left where it was turned to the right (by `screen.orientation`, tried both ways on the emulator). The arrow and *Done* stand in that column too, at its ends, so that no row runs across the top. The picture takes the rest of the screen, as large as it fits.
+   - A photograph looked at, over the screen, has its *Close* and *Delete* in the same column.
+   - Turning the phone while the screen is open neither opens the camera anew nor loses what was taken.
+   - **The phone locked and opened again**: the camera is let go when the page is hidden and opened again when it is shown. What was taken is kept, and the shutter works again. Where it cannot be opened again, the screen is left as by *Done*, keeping what was taken.
+6. **The settings**: the section *Collected* goes. The rest stays.
+7. **The words** in English and Bokmål, written together. *Collected* goes out of both.
+8. **The guide**: *Glaukopis snippets, on a phone* written anew:
    - the Inbox on the phone, which is the same as on the computers, and takes room on the phone with its pictures;
    - what is collected and shared made a document in the folder that receives;
    - choosing, moving, folders, the folder that receives;
    - a document edited;
-   - the colour of what is not yet on the server.
-8. **The tests**: vitest beside each part (the places and their steps, the choosing, the order of the rows, what counts as a document of pictures, the expectations shared with the core's maker). `hover.test.ts` holds every file the page draws.
+   - the colour of what is not yet on the server;
+   - the camera turned on its side.
+9. **The tests**: vitest beside each part (the places and their steps, the choosing, the order of the rows, what counts as a document of pictures, the expectations shared with the core's maker; the camera screen let go when hidden and opened again when shown, with what was taken kept). `hover.test.ts` holds every file the page draws.
 
 ## Part C: the main thread
 
 - Part 0 and the merging. Agent A's branch is merged before agent B's last round of checks, so that B's scripts run against the real round.
 - **The scripts**: `e2e/phone-role.mjs`, `phone-collect.mjs`, `phone-sync.mjs` and `phone-closed.mjs` made to the new first place and to documents made on the phone. A new `e2e/phone-inbox.mjs` runs a server, a computer and `glaukopis --phone`, and does on the phone everything the owner asked for, seeing each on the computer and the other way about. Also `inbox.mjs` and `inbox-taking.mjs` on the computer, and `languages`.
-- **The emulator** (`e2e/android/`): the app built and tried on the new Android and the oldest it runs on, a thing shared from another app among what is tried. An app built to be tried is left in `packaging/android/out` for the owner.
+- **The emulator** (`e2e/android/`): the app built and tried on the new Android and the oldest it runs on, a thing shared from another app among what is tried, and the camera screen turned both ways and locked and opened again (`adb` sends the keys of sleep and wake), looked at in screenshots. An app built to be tried is left in `packaging/android/out` for the owner.
 - **The record**: one record, *the Inbox on the phone*. It supersedes in part what the record of *Glaukopis snippets* (0145) says:
   - of a phone taking nothing and holding no documents;
   - of a computer making the documents of what a phone collected;
@@ -172,6 +181,8 @@ Nothing:
 - A document is shown as its pictures where every text in it holds one picture and nothing else; any other is shown as its text.
 - Deleting the last picture of a document deletes the document, asked first.
 - What is shared while the app is open is made a document by the core too, as when it is closed: one way for everything shared.
+- On the camera screen turned on its side, the arrow and *Done* stand in the column of the shutter, so that the picture has the whole height.
+- After the phone was locked, the camera comes back and works, as the first of the two ways the owner offered; leaving the screen is only what happens where the camera cannot be opened again.
 
 ## Checking
 

@@ -3538,3 +3538,11 @@ show that a computer has fetched a thing:
   the app closed, and sent as before.
 - **A document not yet on the server is coloured**; whether a computer has
   fetched it is not shown.
+
+> While working on the phone app, could we also fix the camera part? Now, when turning the phone to landscape mode, the display makes the picture view really small. I guess it comes from uneconomical use of the screen space. The take picture button should be on the left or right side. Let us say it is always at the bottom of the phone (what is the bottom when held upright, I mean), no matter which way it is turned. There is also a small bug. When closing the phone while in take picture mode, the camera does not work when coming back. I have to go out of take picture mode and back in for it to work again. It should either just come back and work, or leave take picture mode when closing the phone.
+
+- **The camera screen uses the screen in landscape**: the shutter is always
+  at the edge that is the phone's bottom when held upright, whichever way
+  it is turned.
+- **After the phone was locked on the camera screen, the camera works
+  again**, or else the screen is left.
