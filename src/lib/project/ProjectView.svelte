@@ -970,6 +970,24 @@
     });
   });
 
+  // Document properties… in the menu of a document in the list: the window opens once the document
+  // is open, in the side that shows it, which then has the focus. It depends on the document asked
+  // for and on its state.
+  $effect(() => {
+    const id = aboutDocumentUi.wanted;
+    if (!id) return;
+    const open = openProjects.get(id);
+    if (open?.state === 'failed') aboutDocumentUi.wanted = null;
+    if (open?.state !== 'open' || !open.project) return;
+    const whole = open.project;
+    untrack(() => {
+      aboutDocumentUi.wanted = null;
+      const side = sides.maps.find((s) => s.project === id);
+      if (side && active?.project !== id) sides.focus(side.key);
+      aboutDocumentUi.open({ project: whole, at: PROJECT });
+    });
+  });
+
   // ---- the top row: a cell over each side, as wide as it ----
 
   let panesEl = $state<HTMLDivElement>();

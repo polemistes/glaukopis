@@ -6,7 +6,7 @@ import Copy from '@lucide/svelte/icons/copy';
 import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
 import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 import EyeOff from '@lucide/svelte/icons/eye-off';
-import FileText from '@lucide/svelte/icons/file-text';
+import FileCog from '@lucide/svelte/icons/file-cog';
 import FileInput from '@lucide/svelte/icons/file-input';
 import GitCompare from '@lucide/svelte/icons/git-compare';
 import Heading from '@lucide/svelte/icons/heading';
@@ -582,7 +582,7 @@ export function elementMenu(
     items.push(
       {
         label: t('about-menu'),
-        icon: FileText,
+        icon: FileCog,
         shortcut: keysFor('document-settings'),
         action: () => aboutDocumentUi.open({ project, at: one.id }),
       },

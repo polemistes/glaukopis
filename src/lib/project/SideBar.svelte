@@ -4,9 +4,9 @@
    * outline; the views, Diagram, Text, and Timeline where the element has
    * times; the writing tools with their three menus, undo and redo of the
    * side's project and Find (record 0098) between them and spelling, and
-   * Insert; Typesetting, Document, and More, which holds Print… and
-   * Export… (record 0171). Print and Export act on the document of the
-   * side, the typesetting pane open or not (record 0091). The bar is one
+   * Insert; Document properties, Typesetting, Document, and More, which
+   * holds Print… and Export… (record 0171). Document properties, Print and
+   * Export act on the document of the side, the typesetting pane open or not (record 0091). The bar is one
    * line: what it has no room for goes into More, the least used first
    * (`bar-fit.ts`), and comes back as the room does. The ×
    * that closes the side stands in the top row, in the side's cell (ADR
@@ -16,6 +16,7 @@
   import Clock from '@lucide/svelte/icons/clock';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import BookOpenText from '@lucide/svelte/icons/book-open-text';
+  import FileCog from '@lucide/svelte/icons/file-cog';
   import FileText from '@lucide/svelte/icons/file-text';
   import ListTree from '@lucide/svelte/icons/list-tree';
   import Network from '@lucide/svelte/icons/network';
@@ -25,6 +26,7 @@
   import Search from '@lucide/svelte/icons/search';
   import Share from '@lucide/svelte/icons/share';
   import Undo2 from '@lucide/svelte/icons/undo-2';
+  import { aboutDocumentUi } from '$lib/document/about-document.svelte';
   import WritingTools from '$lib/editor/WritingTools.svelte';
   import { t } from '$lib/i18n';
   import { printSide } from '$lib/print/document';
@@ -324,6 +326,16 @@
 
   <!-- The end of the bar stays whole, whatever the room: More is always to be reached. -->
   <div class="row end" bind:this={end}>
+    <IconButton
+      label={t('about-window')}
+      shortcut={focused ? keysFor('document-settings') : undefined}
+      size="sm"
+      disabled={!documented}
+      data-document-properties
+      onclick={() => project && aboutDocumentUi.open({ project, at: documentAt })}
+    >
+      <FileCog size={15} />
+    </IconButton>
     <IconButton
       label={t('project-bar-typesetting')}
       shortcut={focused ? keysFor('preview') : undefined}

@@ -42,6 +42,7 @@ vi.mock('$lib/ui/toast.svelte', async (original) => ({
   notifyError,
 }));
 
+import { aboutDocumentUi } from '$lib/document/about-document.svelte';
 import { namingAction, namingTitle, ofFolder, ProjectActions } from './project-actions.svelte';
 
 const project = (id: string, name: string, more: Partial<ProjectInfo> = {}): ProjectInfo => ({
@@ -183,6 +184,7 @@ describe('what is done with a project from a list of them', () => {
       t('home-favourite-add'),
       '—',
       t('home-menu-rename'),
+      t('about-menu'),
       t('home-menu-duplicate'),
       t('home-menu-history'),
       t('home-menu-save-file'),
@@ -198,6 +200,12 @@ describe('what is done with a project from a list of them', () => {
     item(menu, t('home-menu-history')).action();
     expect(actions.earlier).toBe(p);
 
+    // Document properties… of one that is not shown opens it, and the window once it is open.
+    open.mockClear();
+    item(menu, t('about-menu')).action();
+    expect(open).toHaveBeenCalledWith(p, undefined);
+    expect(aboutDocumentUi.wanted).toBe('p');
+
     // A project shown in a side is closed from here and not opened again; it is renamed and deleted (ADR 0080).
     const close = vi.fn();
     const here = actions.items(p, { shown: ['p'], close, beside: () => {} });
@@ -206,6 +214,9 @@ describe('what is done with a project from a list of them', () => {
     expect(item(here, t('home-menu-rename')).disabled).toBeFalsy();
     expect(item(here, t('common-delete')).disabled).toBeFalsy();
     expect(item(here, t('home-menu-duplicate')).disabled).toBeFalsy();
+    open.mockClear();
+    item(here, t('about-menu')).action();
+    expect(open).not.toHaveBeenCalled();
     item(here, t('home-menu-rename')).action();
     expect(actions.naming?.purpose).toBe('rename');
     actions.naming = null;

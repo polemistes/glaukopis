@@ -18,6 +18,7 @@ import FileInput from '@lucide/svelte/icons/file-input';
 import FilePlus from '@lucide/svelte/icons/file-plus';
 import FileText from '@lucide/svelte/icons/file-text';
 import Files from '@lucide/svelte/icons/files';
+import FileCog from '@lucide/svelte/icons/file-cog';
 import FolderDown from '@lucide/svelte/icons/folder-down';
 import Network from '@lucide/svelte/icons/network';
 import FolderInput from '@lucide/svelte/icons/folder-input';
@@ -45,6 +46,7 @@ import {
   type ProjectInfo,
   type Trashed,
 } from '$lib/api/projects';
+import { aboutDocumentUi } from '$lib/document/about-document.svelte';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { currentProject } from '$lib/editor/references.svelte';
 import { goThroughWhenOpen } from '$lib/found/found.svelte';
@@ -807,7 +809,7 @@ export class ProjectActions {
 
   /**
    * The menu of a project (ADR 0063): open it, beside what is shown, close
-   * it, fold its tree; rename, copy, its history, save it, share it; move it
+   * it, fold its tree; rename, its Document properties, copy, its history, save it, share it; move it
    * among the folders; delete it. A project shown in a side (`place.shown`) is
    * not opened again from here; it is renamed in its own element, and its
    * sides close before it goes to the trash (ADR 0080).
@@ -851,6 +853,15 @@ export class ProjectActions {
         label: t('home-menu-rename'),
         icon: Pencil,
         action: () => (place.rename ? place.rename() : this.rename(p)),
+      },
+      {
+        label: t('about-menu'),
+        icon: FileCog,
+        // Of the document whole. One that is not shown is opened, and the window with it.
+        action: () => {
+          aboutDocumentUi.wanted = p.id;
+          if (!here) this.open(p);
+        },
       },
       { label: t('home-menu-duplicate'), icon: Copy, action: () => this.duplicate(p) },
       { label: t('home-menu-history'), icon: History, action: () => (this.earlier = p) },

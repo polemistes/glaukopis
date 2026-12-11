@@ -146,7 +146,8 @@ A document and a folder have one menu each. A document's begins with
 the second side (see *Another document beside*); **Close**, for a document
 that is shown, which closes its side; and **Fold** or **Unfold**, which
 shows its tree under it, read from the disk for a document that is not open.
-Then come renaming, copying, its earlier versions and exporting it as a file;
+Then come renaming, its **Document properties…**, for which a document that
+is not open is opened, copying, its earlier versions and exporting it as a file;
 moving it among the folders; and deleting it. A document that is open is
 renamed and deleted from here too: the name goes into its own element, as its
 views show at once, and its sides close before it goes to the trash. A folder's menu has **Fold** and **Unfolded at start**, then what is
@@ -366,7 +367,9 @@ named when the pointer rests on it: the outline; **Diagram**, **Text**, and
 **Timeline** where the element has times; then the menus **Paragraph
 kind** and **Words kind**; **Bold** and **Italic**; the menu **Marks**; undo
 and redo; **Find**; spelling, and the marks of whitespace; **Insert**;
-**Typesetting**, which opens the pane of the pages (see *Typesetting*);
+**Document properties**, the page with the cogwheel, which opens the window
+of what is typeset: its title, its contributors, its document type (see
+*Document properties*); **Typesetting**, which opens the pane of the pages (see *Typesetting*);
 **Document**, which opens the pane of what goes with it (see *The document
 pane*); and **More**, the three dots, which holds **Print…** and **Export…**,
 to print what is typeset and make a file of it, as the typesetting pane does
@@ -3941,11 +3944,15 @@ document, and Save as document type… makes one of your own of it.
 ## Document properties
 
 **Document properties** is a window of what is typeset from an element,
-and what it says of itself. **Ctrl+Shift+D** opens it for what is typeset in
+and what it says of itself. The button of that name in the bar of a side,
+the page with the cogwheel before **Typesetting**, opens it, as
+**Ctrl+Shift+D** does, for what is typeset in
 the side you are in, from the element in view unless the typesetting starts
-elsewhere (*Typeset from here*), and **Document properties…** in the
-right-click menu of any element, in the diagram and in the text, for that
-element; **Document type…** in Look opens it at what you are writing. Down its left stand its
+elsewhere (*Typeset from here*). **Document properties…** in the
+right-click menu of any element, in the diagram and in the text, opens it
+for that element, and in the menu of a document in the list at the left, for
+the document whole, which is opened where it is not open. **Document
+type…** in Look opens it at what you are writing. Down its left stand its
 parts: **Details**, **Document type** (see *What you are writing*),
 **Language** and the checklist. **Number every line of the printed page**,
 among the details, numbers every line of the page in the margin. The
