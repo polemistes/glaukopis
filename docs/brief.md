@@ -3567,3 +3567,19 @@ Told that only some types of books put the title on a page of its own:
 > Yes, all books should have the title on its own page.
 
 - **Every type of a book has the title block on a page of its own.**
+
+## 2026-12-11 — Anonymize is of the document, Document properties easy to find, and a part's own page from the pages
+
+Told that with the changes of Look holding for one element only, *On a page of its own* does nothing and *Anonymize the title block* leaves the names in what the file says of itself:
+
+> We should not have an anonymize the title block option. The anonymize option should be a setting for the whole document. The document settings seem impossible to find now, since the top element does not have a title, and I can only find it in the element menu. It should be easy to find. Why should "on a page of its own" do nothing when changed from the line on the pages?
+
+Offered **Anonymize** in Document properties among the details, taking the names out of everything; the types that ask for anonymity still turning it on; a button *Document properties* beside Typesetting in the row over the text, and an entry in the menu of a document in the list; and that *On a page of its own* is made to work for one element:
+
+> Don't turn anonymize on automatically. It should not be part of the style system. When it is checked in the document properties, there should be a warning if any of the names of the contributors appear as text in the document. I will let another session build it, så just make a plan of it.
+
+- **Anonymize is a setting of the document**, in Document properties, and no part of Look or of a document type. Nothing turns it on but the writer.
+- **Checked, it warns where a contributor's name stands as text in the document.**
+- **Document properties is easy to find.**
+- ***On a page of its own* works set for one element.**
+- To be built from `docs/plans/anonymize-and-document-properties.md`, by another session.
