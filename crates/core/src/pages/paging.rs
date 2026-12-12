@@ -16,11 +16,11 @@ use std::sync::Arc;
 use super::around::LEAST;
 use super::carried::Pages;
 use super::design::{Design, Notes, TEXT};
-use super::flow::{Filled, Flow, Rest, Space, State};
+use super::flow::{Filled, Flow, Of, Put, Rest, Space, Stands, State};
 use super::letters;
 use super::pace::Pace;
 use super::running::Words;
-use super::settings::{Begins, Look};
+use super::settings::{Begins, Look, Said};
 use super::shapes::Shape;
 use super::sheet::{BoxDesign, Carries, PageDesign, Rect, in_order};
 
@@ -41,6 +41,8 @@ pub struct Page {
     pub ground: Option<String>,
     /// The name of its design; none of a page that is left empty.
     pub design: Option<Arc<str>>,
+    /// How wide its margins are: the inner, the outer, the top and the foot.
+    pub margins: [f64; 4],
     /// The element whose pages these are.
     pub on: Option<usize>,
     /// That element begins here.
@@ -119,6 +121,20 @@ impl Page {
     /// It is left empty, as what comes is to begin at the other side.
     pub fn is_left_empty(&self) -> bool {
         self.design.is_none()
+    }
+
+    /// A letter of the row stands on it, or the thing that has no letters.
+    pub fn has(&self, item: usize, at: usize) -> bool {
+        let is = |put: &Put| match (&put.what, put.of) {
+            (Stands::Line(line), Of::Item(n)) => {
+                n == item && line.start <= at && (at < line.next || line.end_of_paragraph)
+            }
+            (Stands::Picture { .. }, Of::Picture { item: n, .. }) | (Stands::Whole, Of::Item(n)) => n == item,
+            // The large letters that a paragraph begins with are before its lines.
+            (Stands::Initial, Of::Item(n)) => n == item && at == 0,
+            _ => false,
+        };
+        self.boxes.iter().flat_map(|of| of.holds.pieces()).any(|piece| piece.filled.things.iter().any(is))
     }
 
     /// Nothing of the document stands on it.
@@ -246,7 +262,7 @@ pub(super) struct Maker<'a> {
     pub notes: Notes,
     /// The lines of the running text.
     pub text: Measure,
-    sheets: RefCell<HashMap<(String, bool, bool), Rc<Sheet>>>,
+    sheets: RefCell<HashMap<(usize, String, bool, bool, String), Rc<Sheet>>>,
     paces: RefCell<HashMap<Option<usize>, Rc<Pace>>>,
     /// What the pages that are being made looked at.
     looked: RefCell<Vec<(usize, usize)>>,
@@ -321,23 +337,31 @@ impl<'a> Maker<'a> {
         own.unwrap_or_else(|| self.flow.read.pages.clone())
     }
 
-    /// The design of the `nth` page of an element, at the left or the right.
-    pub fn sheet(&self, pages: &Pages, nth: usize, left: bool) -> Rc<Sheet> {
+    /// The design that some pages are made by.
+    pub fn design_of(&self, pages: &Pages) -> &'a Design {
+        self.flow.read.design(pages).unwrap_or(self.design)
+    }
+
+    /// The design of the `nth` page of an element, at the left or the right,
+    /// with what is said of the one page alone that is made.
+    pub fn sheet(&self, pages: &Pages, nth: usize, left: bool, alone: Option<&Said>) -> Rc<Sheet> {
         let nth = pages.nth(nth);
         let last = nth + 1 == pages.designs.len();
         let name = &pages.designs[nth];
-        let key = (name.clone(), left, last);
+        let alone_key = alone.map(|said| serde_json::to_string(said).unwrap_or_default()).unwrap_or_default();
+        let key = (pages.by, name.clone(), left, last, alone_key);
         if let Some(sheet) = self.sheets.borrow().get(&key) {
             return sheet.clone();
         }
-        let mut page = self.design.page(name, left);
+        let design = self.design_of(pages);
+        let mut page = design.page_with(name, left, alone);
         // The text must have somewhere to go on: a page that all the rest are made as has a box for it.
-        if last && !self.design.boxes_of(name).iter().any(|b| b.1.carries == Carries::Text) {
+        if last && !design.boxes_of(name).iter().any(|b| b.1.carries == Carries::Text) {
             page.boxes.insert(TEXT.into(), BoxDesign { carries: Carries::Text, ..BoxDesign::default() });
         }
         let boxes = in_order(std::mem::take(&mut page.boxes)).into_iter().map(|(name, of)| {
             let words = match &of.carries {
-                Carries::Words(words) => Some(Words::new(words, self.design, &of, &self.flow.read.about)),
+                Carries::Words(words) => Some(Words::new(words, design, &of, &self.flow.read.about)),
                 _ => None,
             };
             SheetBox { name: name.into(), look: Design::box_look(&of), words, of }

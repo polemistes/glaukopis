@@ -5,17 +5,20 @@ use std::sync::atomic::AtomicBool;
 
 use serde_json::{Value, json};
 
+use super::adjusting::Nearer;
 use super::asking::Means;
 use super::design::Design;
+use super::flow_tests::with;
 use super::letters::Shaped;
 use super::order::{Stretch, in_order};
 use super::reading::*;
 use super::ready::THING;
 use crate::document::fixtures::{cite, kind, lines, mark, marked, para, reference, sample, text};
 use crate::document::{
-    Block, Cell as Written, Document, Inline, Numbering, Part, RefForm, Section, Side, Table as Rows,
+    Block, Cell as Written, Document, Inline, Numbering, Part, Placed, RefForm, Section, Side, Table as Rows,
 };
 use crate::export::tools::{Configured, Tools, discover};
+use crate::templates::kinds::entry_of;
 
 pub(super) fn resources() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources")
@@ -40,6 +43,17 @@ pub(super) fn read_in(doc: &Document, design: &Design, style: &str) -> Read {
 
 /// The same, with the folder that the files of pictures are in.
 pub(super) fn read_with_pictures(doc: &Document, design: &Design, style: &str, pictures: Option<PathBuf>) -> Read {
+    read_whole(doc, design, &Nearer::default(), style, pictures)
+}
+
+/// The same, with what is said within elements and of single places.
+pub(super) fn read_whole(
+    doc: &Document,
+    design: &Design,
+    nearer: &Nearer,
+    style: &str,
+    pictures: Option<PathBuf>,
+) -> Read {
     let work = tempfile::tempdir().unwrap();
     let style = resources().join(format!("csl/styles/{style}.csl"));
     assert!(style.exists());
@@ -53,7 +67,7 @@ pub(super) fn read_with_pictures(doc: &Document, design: &Design, style: &str, p
         work: work.path(),
         stop: &stop,
     };
-    read(doc, design, &means).unwrap()
+    read_nearer(doc, design, nearer, &means).unwrap()
 }
 
 /// The plain design with headings that are numbered.
@@ -75,6 +89,51 @@ pub(super) fn of(blocks: Vec<Block>) -> Document {
 pub(super) fn section(id: &str, level: u8, name: &str, blocks: Vec<Block>) -> Section {
     let heading = (!name.is_empty()).then(|| vec![text(name)]);
     Section { level, heading, blocks, element: Some(id.into()), ..Default::default() }
+}
+
+/// A document by its tree: an element on each line, set in by two spaces for
+/// each that it stands in, with its name, or `-` for one that has none, and
+/// after a colon what the writer says it is. Its blocks are asked for by its
+/// number. It is as the interface hands it over (`project/model/document.ts`).
+pub(super) fn tree(written: &str, blocks: impl Fn(usize) -> Vec<Block>) -> Document {
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    let mut order: Vec<Placed> = Vec::new();
+    // What level the headings have of what stands in each, the nearest last.
+    let mut levels: Vec<u8> = vec![1];
+    for (n, line) in written.lines().filter(|l| !l.trim().is_empty()).enumerate() {
+        let deep = (line.len() - line.trim_start().len()) / 2;
+        let (name, what) = line.trim().split_once(" : ").unwrap_or((line.trim(), ""));
+        let name = if name == "-" { "" } else { name };
+        let id = if name.is_empty() { format!("e{n}") } else { name.to_owned() };
+        let of_the_program = entry_of(what).is_some();
+        levels.truncate(deep + 1);
+        let level = levels[deep];
+        if deep == 0 && of_the_program {
+            levels.push(1);
+            order.push(Placed::Part(doc.parts.len()));
+            let sections = vec![Section { blocks: blocks(n), element: Some(id.clone()), ..Default::default() }];
+            let title = if name.is_empty() { vec![] } else { vec![text(name)] };
+            doc.parts.push(Part { kind: what.into(), element: Some(id), title, sections, ..Default::default() });
+            continue;
+        }
+        levels.push(if name.is_empty() { level } else { level + 1 });
+        let what = (!what.is_empty()).then(|| what.to_owned());
+        let (kind, called) = if of_the_program { (what, None) } else { (None, what) };
+        let here = Section { kind, called, depth: deep as u8, ..section(&id, level, name, blocks(n)) };
+        match order.last_mut() {
+            Some(Placed::Part(part)) if deep > 0 => doc.parts[*part].sections.push(here),
+            last => {
+                doc.sections.push(Section { depth: here.depth + 1, ..here });
+                let end = doc.sections.len();
+                match last {
+                    Some(Placed::Sections(_, to)) => *to = end,
+                    _ => order.push(Placed::Sections(end - 1, end)),
+                }
+            }
+        }
+    }
+    doc.order = Some(order);
+    doc
 }
 
 /// What is printed, a line for each paragraph, with the sign that stands apart before it.
@@ -244,6 +303,310 @@ fn headings_have_their_numbers_and_words_point_to_them() {
     leads_back(&doc, &Design::plain(), &read);
     // Where headings have no numbers, what points to one has its name.
     assert_eq!(printed(&read_plain(&doc))[3], "See Third, Third, Third, Before all and [?].");
+}
+
+/// A book that has parts, with what stands beside them.
+pub(super) const IN_PARTS: &str = "
+Before all : preface
+  Who helped
+Introduction : chapter
+  Why
+The sea : part
+  Waves
+  Tides
+    Of the moon
+    Of the wind
+      Storms
+The land : Part
+  -
+    Shores
+      Sand
+    What to know : Key terms
+      Dunes
+  Hills
+In the end
+The tables : appendix
+  More of them
+";
+
+/// How such a book is divided, and how it looks: its chapters go on through
+/// the parts, and its notes begin again in each of them.
+pub(super) fn in_parts(more: Value) -> Design {
+    let mut design = with(json!({
+        "divisions": [{"name": "part", "said": true}, {"name": "Chapter", "through": true}, "section"],
+        "parts": {
+            "part": {"heading": "heading-part"},
+            "chapter": {"heading": "heading-chapter"},
+            "section": {"heading": "heading-section"}
+        },
+        "styles": {
+            "heading-part": {"based": "heading-1", "numbered": true, "sign": "Part I:"},
+            "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1."},
+            "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"},
+            "caption-figure": {"numbered": true, "sign": "@figure 1.1:"}
+        },
+        "notes": {"again": "chapter"}
+    }));
+    over(&mut design, more);
+    design
+}
+
+/// More said over a design.
+fn over(design: &mut Design, more: Value) {
+    let mut all = serde_json::to_value(&*design).unwrap();
+    fn lay(under: &mut Value, more: Value) {
+        match (under, more) {
+            (Value::Object(under), Value::Object(more)) => {
+                more.into_iter().for_each(|(name, said)| lay(under.entry(name).or_insert(Value::Null), said));
+            }
+            (under, more) => *under = more,
+        }
+    }
+    lay(&mut all, more);
+    *design = serde_json::from_value(all).unwrap();
+}
+
+fn owl(caption: &str) -> Block {
+    Block::Figure {
+        id: String::new(),
+        file: "00".into(),
+        extension: "png".into(),
+        name: "owl.png".into(),
+        caption: vec![text(caption)],
+        alt: String::new(),
+        width: 80,
+        numbered: None,
+        align: None,
+        wrap: None,
+    }
+}
+
+#[test]
+fn chapters_go_on_through_the_parts_and_what_is_in_them_has_their_numbers() {
+    let note = || Inline::Footnote { content: vec![text("So it is said.")], place: None };
+    let doc = tree(IN_PARTS, |_| vec![para(vec![text("It is"), note(), text(" so"), note()]), owl("An owl.")]);
+    let read = read_in(&doc, &in_parts(json!({})), "chicago-author-date");
+    // The name, the numbers of the notes in the text, and that of the figure.
+    let mut said: Vec<String> = Vec::new();
+    for line in printed(&read).iter().filter(|line| !line.contains("said.")) {
+        match line.strip_prefix("It is") {
+            Some(_) if said.len().is_multiple_of(3) => said.extend([String::from("-"), line.clone()]),
+            _ => said.push(line.replace(":_An owl.", "")),
+        }
+    }
+    let said: Vec<[&str; 3]> = said.as_chunks::<3>().0.iter().map(|of| [0, 1, 2].map(|n| of[n].as_str())).collect();
+    let (first, next) = ("It is1 so2", "It is3 so4");
+    assert_eq!(
+        said,
+        [
+            // What is in no chapter has no number of one, and is counted through them.
+            ["Before all", first, "Figure 1"],
+            ["Who helped", next, "Figure 2"],
+            ["1._Introduction", first, "Figure 1.1"],
+            ["1.1_Why", next, "Figure 1.2"],
+            ["Part I:_The sea", first, "Figure 3"],
+            ["2._Waves", first, "Figure 2.1"],
+            ["3._Tides", first, "Figure 3.1"],
+            ["3.1_Of the moon", next, "Figure 3.2"],
+            ["3.2_Of the wind", "It is5 so6", "Figure 3.3"],
+            ["Storms", "It is7 so8", "Figure 3.4"],
+            ["Part II:_The land", first, "Figure 4"],
+            // One without a name stands beside the chapters, and what is in it are chapters.
+            ["-", first, "Figure 5"],
+            ["4._Shores", first, "Figure 4.1"],
+            ["4.1_Sand", next, "Figure 4.2"],
+            ["What to know", first, "Figure 6"],
+            ["Dunes", next, "Figure 7"],
+            ["5._Hills", first, "Figure 5.1"],
+            ["6._In the end", first, "Figure 6.1"],
+            ["A_The tables", first, "Figure 8"],
+            ["More of them", next, "Figure 9"],
+        ]
+    );
+    leads_back(&doc, &in_parts(json!({})), &read);
+    // A sign that asks for more has the part too, and where there is none nothing in its place.
+    let styles = json!({"heading-section": {"sign": "I.1.1"}, "caption-figure": {"sign": "@figure 1.1.1"}});
+    let read = read_in(&doc, &in_parts(json!({"styles": styles})), "chicago-author-date");
+    let numbers = |read: &Read| {
+        let of = |e: &&Element| e.division.as_ref().is_some_and(|d| d.nth == 2);
+        read.elements.iter().filter(of).map(|e| e.number.clone().unwrap()).collect::<Vec<_>>().join(" ")
+    };
+    assert_eq!(numbers(&read), "1.1 I.3.1 I.3.2 II.4.1");
+    let figures: Vec<String> =
+        printed(&read).iter().filter_map(|l| Some(l.strip_suffix("_An owl.")?.to_owned())).collect();
+    assert_eq!(figures[5..10], ["Figure 2.1", "Figure 3.1", "Figure 3.1.1", "Figure 3.2.1", "Figure 3.2.2"]);
+}
+
+#[test]
+fn what_is_deeper_than_the_last_division_goes_on_from_there() {
+    let written = "
+One
+  First
+    - : Aside
+      Within it
+    Deeper
+      Deeper still
+    And again
+  Second
+    Here too
+Two
+  Third
+    At last
+";
+    let sign = json!({"numbered": true, "sign": "1.1.1.1"});
+    let said = json!({"divisions": ["book", "title"], "styles": {"heading": sign, "heading-1": {"sign": "1"}, "heading-2": {"sign": "1.1"}, "heading-3": {"sign": "1.1.1"}, "heading-4": {"sign": "1.1.1.1"}}});
+    let read = read_in(&tree(written, |_| vec![]), &with(said), "chicago-author-date");
+    assert_eq!(
+        printed(&read),
+        [
+            "1_One",
+            "1.1_First",
+            "Within it",
+            "1.1.1_Deeper",
+            "1.1.1.1_Deeper still",
+            "1.1.2_And again",
+            "1.2_Second",
+            "1.2.1_Here too",
+            "2_Two",
+            "2.1_Third",
+            "2.1.1_At last",
+        ]
+    );
+}
+
+/// A play, whose second scene has no name.
+const PLAY: &str = "
+The persons : cast
+The storm
+  On the deck
+  - : Scene
+  On the shore
+    To himself
+The calm
+  In a cave
+What came of it : Scene
+";
+
+fn play(more: Value) -> Design {
+    let mut design = with(json!({
+        "divisions": ["act", "scene"],
+        "parts": {"act": {"heading": "heading-act"}, "scene": {"heading": "heading-scene", "text": "quote"}},
+        "styles": {
+            "heading-act": {"based": "heading-1", "numbered": true, "sign": "Act I."},
+            "heading-scene": {"based": "heading-2", "numbered": true, "sign": "Scene 1."}
+        }
+    }));
+    over(&mut design, more);
+    design
+}
+
+#[test]
+fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not() {
+    let doc = tree(PLAY, |n| vec![para(vec![text(&format!("Words {n}."))]), para(vec![text("More.")])]);
+    let read = read_in(&doc, &play(json!({})), "chicago-author-date");
+    let names: Vec<String> =
+        printed(&read).into_iter().filter(|line| !line.starts_with("Words") && line != "More.").collect();
+    assert_eq!(
+        names,
+        [
+            "The persons",
+            "Act I._The storm",
+            "Scene 1._On the deck",
+            "Scene 3._On the shore",
+            "To himself",
+            "Act II._The calm",
+            "Scene 1._In a cave",
+            "Scene 1._What came of it"
+        ]
+    );
+    let told = |e: &Element| {
+        let division = e.division.as_ref().map(|d| format!("{} {}", d.nth, d.name)).unwrap_or_default();
+        format!("{division} {}", e.number.as_deref().unwrap_or_default()).trim().to_owned()
+    };
+    let told: Vec<String> = read.elements.iter().map(told).collect();
+    assert_eq!(told, ["", "0 act I", "1 scene 1", "1 scene 2", "1 scene 3", "", "0 act II", "1 scene 1", "1 scene 1"]);
+    // The text of a scene has the style that is said of it, and not that of what stands deeper.
+    let styles = |read: &Read, what: &str| {
+        let of = |i: &&Item| matches!(&i.what, What::Text(t) if t.ready.text.starts_with(what));
+        read.items.iter().filter(of).map(|i| i.style.clone()).collect::<Vec<_>>().join(" ")
+    };
+    assert_eq!(styles(&read, "Words"), "text text quote quote quote text text quote quote");
+    assert_eq!(styles(&read, "Scene"), "heading-scene heading-scene heading-scene heading-scene");
+    // The name of a scene at the top is as that of any other, and a look that is said by depth has no part in it.
+    let looks: Vec<_> = read.items.iter().filter(|i| i.style == "heading-scene").collect();
+    let look = |i: &Item| if let What::Text(t) = &i.what { t.ready.look.clone() } else { panic!() };
+    assert!(looks.iter().all(|i| look(i) == look(looks[0])));
+    leads_back(&doc, &play(json!({})), &read);
+
+    // Where no name of a scene is printed they are counted all the same, and what points to one says its name.
+    let to = Inline::CrossRef { target: "On the shore".into(), form: RefForm::Full };
+    let mut doc = tree(PLAY, |_| vec![]);
+    doc.parts[0].sections[0].blocks.push(para(vec![text("See "), to, text(".")]));
+    let unnamed = play(json!({"parts": {"scene": {"named": false}}}));
+    let read = read_in(&doc, &unnamed, "chicago-author-date");
+    assert_eq!(
+        printed(&read),
+        ["The persons", "See On the shore.", "Act I._The storm", "To himself", "Act II._The calm"]
+    );
+    assert_eq!(read.elements[4].number.as_deref(), Some("3"));
+    // But the writer may say of one that it is.
+    doc.sections[3].printed = Some(true);
+    let read = read_in(&doc, &unnamed, "chicago-author-date");
+    assert_eq!(printed(&read)[1..4], ["See Scene 3.", "Act I._The storm", "Scene 3._On the shore"]);
+}
+
+#[test]
+fn what_stands_after_a_name_may_go_by_the_division_it_is_the_name_of() {
+    let said = json!({"styles": {
+        "quote-after-heading-Scene": {"dropLines": 3},
+        "quote-after-heading-scene-2": {"dropLines": 9},
+        "quote-after-heading-2": {"dropLines": 4},
+        "text-after-heading": {"dropLines": 2},
+        "text-after-heading-1": {"dropLines": 5}
+    }});
+    let drops = |design: &Design| {
+        let doc = tree(PLAY, |_| vec![para(vec![text("Words.")]), para(vec![text("More.")])]);
+        let read = read_in(&doc, design, "chicago-author-date");
+        let of = |item: &Item| match &item.what {
+            What::Text(t) if t.ready.text == "Words." => Some((t.ready.look.drop_lines, item.paired)),
+            What::Text(t) if t.ready.text == "More." => {
+                assert!(t.ready.look.drop_lines < 2 && !item.paired);
+                None
+            }
+            _ => None,
+        };
+        read.items.iter().filter_map(of).collect::<Vec<_>>()
+    };
+    // The persons, an act, two scenes of which one has no name to stand after, the last of them, an aside, and so on.
+    let (none, scene) = ((0, false), (3, true));
+    let all = drops(&play(said.clone()));
+    assert_eq!(all, [(5, true), none, scene, none, scene, (2, true), none, scene, scene]);
+    // Whatever style the name has: here that of its depth.
+    let mut by_depth = play(said);
+    by_depth.parts.get_mut("scene").unwrap().heading = None;
+    assert_eq!(drops(&by_depth), all);
+    // Where nothing is said of the division the depth says it.
+    by_depth.styles.remove("quote-after-heading-Scene");
+    assert_eq!(drops(&by_depth)[2], (4, true));
+}
+
+#[test]
+fn a_document_that_says_no_divisions_has_none() {
+    // A poster: a few words at the top, and what stands under them.
+    let written = "
+Come and see
+  Where
+  - : Small print
+    Who
+The owls : appendix
+";
+    let doc = tree(written, |_| vec![para(vec![text("Words.")]), owl("An owl.")]);
+    let row = in_order(&doc, &Design::plain());
+    assert!(row.iter().all(|s| s.division.is_none() && !s.apart));
+    let read = read_in(&doc, &numbered_headings(), "chicago-author-date");
+    assert!(read.elements.iter().all(|e| e.division.is_none()));
+    let names: Vec<String> = printed(&read).into_iter().filter(|l| !l.contains("owl.") && l != "Words.").collect();
+    assert_eq!(names, ["1_Come and see", "1.1_Where", "1.2_Who", "A_The owls"]);
 }
 
 #[test]

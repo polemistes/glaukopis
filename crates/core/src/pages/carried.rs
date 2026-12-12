@@ -17,10 +17,14 @@ use super::design::{Again, Design};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
 use super::sheet::{BoxDesign, Carries, Use};
+use super::within::Within;
 
 /// The pages of an element, or of the document itself.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Pages {
+    /// Which design they are made by: 0 for that of the document, or one that
+    /// holds within the element ([`Within`]).
+    pub by: usize,
     /// The design of its first page, and of those after it, the last for all the rest.
     pub designs: Vec<String>,
     pub begins: Option<Begins>,
@@ -71,7 +75,7 @@ pub struct Settled {
 }
 
 impl Pages {
-    fn of(design: &Design, of: Option<&Use>) -> Pages {
+    fn of(design: &Design, by: usize, of: Option<&Use>) -> Pages {
         let designs = design.pages_of(of);
         let mut known: HashMap<&str, Vec<BoxDesign>> = HashMap::new();
         for name in &designs {
@@ -82,6 +86,7 @@ impl Pages {
         let pictures = |on: usize| boxes[on].iter().filter(|b| b.carries == Carries::Picture).map(|b| b.style.clone());
         let last = designs.len() - 1;
         Pages {
+            by,
             begins: of.and_then(|u| u.begins),
             count: of.and_then(|u| u.count),
             numbers: of.and_then(|u| u.numbers.clone()),
@@ -118,8 +123,8 @@ impl Pages {
 
 /// Settles what becomes of every element of a document, and the pages of
 /// the document itself.
-pub fn settle(row: &[Stretch], design: &Design) -> (Vec<Settled>, Pages) {
-    let whole = Pages::of(design, design.uses.get(super::sheet::ALL));
+pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled>, Pages) {
+    let whole = Pages::of(design, 0, design.uses.get(super::sheet::ALL));
     let mut out: Vec<Settled> = Vec::with_capacity(row.len());
     // Those that the next may stand under, the nearest last.
     let mut open: Vec<usize> = Vec::new();
@@ -132,18 +137,26 @@ pub fn settle(row: &[Stretch], design: &Design) -> (Vec<Settled>, Pages) {
         }
         let over = open.last().copied();
         open.push(n);
-        let within = over.and_then(|m| out[m].within);
+        let carried_with = over.and_then(|m| out[m].within);
         let division = stretch.division.as_ref().map(|_| n).or(over.and_then(|m| out[m].division));
         let again = anew.at(stretch, over);
-        let mut here =
-            Settled { over, division, again, on: over.and_then(|m| out[m].on), within, ..Settled::default() };
-        if within.is_some() {
+        let mut here = Settled { over, division, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
+        here.within = carried_with;
+        if carried_with.is_some() {
             out.push(here);
             continue;
         }
         let level = (stretch.part.is_none() && !stretch.within_part && stretch.name.is_some()).then_some(stretch.level);
-        if let Some(used) = design.use_of(stretch.element, stretch.names(), level) {
-            let pages = Pages::of(design, Some(used));
+        let by = within.nth(n);
+        let holds = within.design(by).unwrap_or(design);
+        // What says something of its pages has some of its own: as those that go on where it stands.
+        let own = within.has_pages(n).then(|| {
+            let about = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
+            let last = about.designs.last().cloned().unwrap_or_default();
+            Use { page: last.clone(), then: vec![last], ..Use::default() }
+        });
+        if let Some(used) = holds.use_of(stretch.element, stretch.names(), level).or(own.as_ref()) {
+            let pages = Pages::of(holds, by, Some(used));
             if stretch.heading.is_some() {
                 here.name = pages.boxes[0].iter().find(|b| b.carries == Carries::Name).map(|b| Taken {
                     on: Some(0),
@@ -218,8 +231,11 @@ impl<'a> Anew<'a> {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::{Value, json};
+
+    use super::super::order::in_order;
+    use super::super::reading_tests::{IN_PARTS, tree};
     use super::*;
-    use serde_json::json;
 
     fn design() -> Design {
         serde_json::from_value(json!({
@@ -273,7 +289,7 @@ mod tests {
             at(2, "j", Some("Key terms")),
             at(2, "k", Some("Did you know")),
         ];
-        let (settled, whole) = settle(&row, &design());
+        let (settled, whole) = settle(&row, &design(), &Within::default());
         let on: Vec<Option<usize>> = settled.iter().map(|s| s.on).collect();
         assert_eq!(on, [0, 0, 0, 0, 0, 0, 0, 7, 8, 9, 9, 9].map(Some));
         // The terms stand on the first page wherever they are, with what is under them.
@@ -290,12 +306,74 @@ mod tests {
     }
 
     #[test]
+    fn the_pages_of_an_element_go_by_its_division_before_its_depth() {
+        let said = json!({
+            "divisions": [{"name": "Part", "said": true}, "chapter", "section"],
+            "pages": {"text": {"boxes": {"beside": {"carries": {"part": "SECTION"}, "outer": -90, "width": 80}}}},
+            "uses": {
+                "chapter": {"page": "of a chapter"},
+                "level-1": {"page": "at the top"},
+                "key terms": {"page": "of terms"},
+                "#Hills": {"page": "of hills"}
+            }
+        });
+        let design: Design = serde_json::from_value(said).unwrap();
+        let doc = tree(IN_PARTS, |_| vec![]);
+        let row = in_order(&doc, &design);
+        let (settled, _) = settle(&row, &design, &Within::default());
+        let of = |name: &str| row.iter().position(|s| s.element == Some(name)).unwrap();
+        let page = |name: &str| settled[of(name)].pages.as_ref().map_or("", |p| p.designs[0].as_str());
+        // A chapter has its pages wherever it stands, and what is no chapter those of its depth.
+        let names = ["Introduction", "Waves", "Shores", "In the end", "The sea", "What to know", "Hills", "Before all"];
+        let pages = ["of a chapter"; 4].into_iter().chain(["at the top", "of terms", "of hills", ""]);
+        assert_eq!(names.map(page).to_vec(), pages.collect::<Vec<_>>());
+        // A box carries what is of a division by where it stands as what the writer says is one, with all in it.
+        let moon = &settled[of("Of the moon")];
+        assert!(moon.taken.is_some() && moon.on == Some(of("Tides")));
+        assert_eq!(settled[of("Storms")].within, Some(of("Of the wind")));
+        assert!(settled[of("Tides")].taken.is_none());
+        // What the pages of a part of the document are, those of what is under it are too.
+        let mut design = design;
+        design.uses.insert("preface".into(), serde_json::from_value(json!({"page": "of a preface"})).unwrap());
+        let (settled, _) = settle(&row, &design, &Within::default());
+        assert_eq!((settled[1].over, settled[1].on), (Some(0), Some(0)));
+    }
+
+    #[test]
+    fn notes_are_counted_anew_at_a_division_and_at_what_stands_beside_it() {
+        let doc = tree(IN_PARTS, |_| vec![]);
+        let again = |at: Value| {
+            let divisions = json!([{"name": "part", "said": true}, "chapter", "section"]);
+            let design = serde_json::from_value(json!({"divisions": divisions, "notes": {"again": at}})).unwrap();
+            let row = in_order(&doc, &design);
+            let (settled, _) = settle(&row, &design, &Within::default());
+            let at = row.iter().zip(&settled).filter(|(_, s)| s.again);
+            at.map(|(s, _)| s.element.unwrap()).collect::<Vec<_>>().join(", ")
+        };
+        assert_eq!(again(json!("part")), "Before all, Introduction, The sea, The land, In the end, The tables");
+        assert_eq!(
+            again(json!("Chapter")),
+            "Before all, Introduction, The sea, Waves, Tides, The land, e11, Shores, What to know, Hills, In the end, \
+             The tables"
+        );
+        assert_eq!(
+            again(json!("section")),
+            "Before all, Introduction, Why, The sea, Waves, Tides, Of the moon, Of the wind, The land, e11, Shores, \
+             Sand, What to know, Hills, In the end, The tables"
+        );
+        // By depth, and through the whole, as where no divisions are said; and a name that is none of them.
+        assert_eq!(again(json!(1)), "Before all, Introduction, The sea, The land, In the end, The tables");
+        assert_eq!((again(json!(0)), again(json!("act"))), (String::new(), String::new()));
+    }
+
+    #[test]
     fn several_pages_that_come_once_share_the_parts_they_have_boxes_for() {
         let mut d = design();
         let then = json!({"page": "spread", "then": ["opening", "spread", "slide"]});
         d.uses.insert("level-1".into(), serde_json::from_value(then).unwrap());
         let interview = |n: &'static str| at(2, n, Some("Interview"));
-        let (settled, _) = settle(&[at(1, "a", None), interview("b"), interview("c"), interview("d")], &d);
+        let (settled, _) =
+            settle(&[at(1, "a", None), interview("b"), interview("c"), interview("d")], &d, &Within::default());
         let on: Vec<_> = settled[1..].iter().map(|s| s.taken.as_ref().unwrap().on).collect();
         assert_eq!(on, [Some(0), Some(2), Some(2)]);
     }

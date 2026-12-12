@@ -90,6 +90,7 @@ impl Moved {
             out.pace = Some(self.rest(pace)?);
         }
         out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
+        out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
         Some(out)
     }
@@ -127,6 +128,14 @@ impl Moved {
 }
 
 impl Book {
+    /// The design that a page is made by: that of the document, or what
+    /// holds within the element whose page it is.
+    pub fn design_of(&self, page: &Page) -> &Design {
+        let read = &self.flow.read;
+        let pages = page.on.and_then(|n| read.elements[n].pages.as_ref());
+        pages.and_then(|pages| read.design(pages)).unwrap_or(&self.design)
+    }
+
     pub fn new(read: Read, design: Design) -> Book {
         Book::after(read, design, None)
     }

@@ -11,14 +11,15 @@
 //! [`stamp`]**; what is said of a box or of a thing is taken apart there name
 //! by name, so that something new there cannot be forgotten.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use serde::{Deserialize, Serialize};
 
 use super::book::Book;
 use super::flow::{Aside, Flow, Of, Put, Stands};
-use super::lines::Line;
+use super::lines::{Line, SAME_ROOM};
+use super::map;
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::picture::Framed;
 use super::reading::{Place, What};
@@ -68,6 +69,12 @@ pub struct PagesMade {
     /// No page faces another.
     pub single: bool,
     pub trouble: Vec<Trouble>,
+    /// What was asked for in surroundings that are no more, or of what is gone, by its id: it does nothing now.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub asleep: Vec<String>,
+    /// What elements without a name are called, by their ids: the division that each is.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub called: BTreeMap<String, String>,
 }
 
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
@@ -81,7 +88,41 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         on: page.on.and_then(|n| book.flow.read.elements[n].id.as_deref().map(str::to_owned)),
     };
     let pages = book.pages.iter().zip(&book.running).map(one).collect();
-    PagesMade { pages, single: book.design.single, trouble: trouble(book, said) }
+    let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
+    let called = nameless.filter_map(|e| Some((e.id.as_deref()?.to_owned(), e.division.as_ref()?.name.to_string())));
+    PagesMade {
+        pages,
+        single: book.design.single,
+        trouble: trouble(book, said),
+        asleep: asleep(book),
+        called: called.collect(),
+    }
+}
+
+/// What was said of places and does nothing: what came to nothing as the
+/// document was read, and what was asked of lines in a room of another width
+/// than theirs is now.
+fn asleep(book: &Book) -> Vec<String> {
+    let read = &book.flow.read;
+    let mut out = read.asleep.clone();
+    if read.asked.is_empty() {
+        return out;
+    }
+    let mut awake = vec![false; read.asked.len()];
+    let things = book.pages.iter().flat_map(|page| &page.boxes).flat_map(|of| of.holds.pieces());
+    for put in things.flat_map(|piece| &piece.filled.things) {
+        let Stands::Line(line) = &put.what else { continue };
+        let element = &read.items[put.of.item()].place.element;
+        for (asked, awake) in read.asked.iter().zip(&mut awake) {
+            let has = line.start <= asked.middle && (asked.middle < line.next || line.end_of_paragraph);
+            if !*awake && has && asked.place.element == *element {
+                let is = map::place_of(&book.flow, put.of).is_some_and(|place| place == asked.place);
+                *awake = is && (line.room.width - asked.width).abs() < SAME_ROOM;
+            }
+        }
+    }
+    out.extend(read.asked.iter().zip(awake).filter(|(_, awake)| !awake).map(|(asked, _)| asked.id.clone()));
+    out
 }
 
 /// The stamp of one page of a book, by its place among them.
@@ -92,17 +133,20 @@ pub fn stamp_of(book: &Book, n: usize) -> u64 {
 /// Which of the designs of pages print the number of the page.
 struct Numbered<'a> {
     book: &'a Book,
-    designs: HashMap<&'a str, bool>,
+    designs: HashMap<(usize, &'a str), bool>,
 }
 
 impl<'a> Numbered<'a> {
     fn of(book: &'a Book) -> Numbered<'a> {
         let read = &book.flow.read;
         let all = read.elements.iter().filter_map(|e| e.pages.as_ref()).chain([&read.pages]);
-        let mut designs: HashMap<&str, bool> = HashMap::new();
-        for name in all.flat_map(|pages| &pages.designs) {
-            let says = || book.design.boxes_of(name).iter().any(|(_, of)| of.carries.says_the_number());
-            designs.entry(name).or_insert_with(says);
+        let mut designs: HashMap<(usize, &str), bool> = HashMap::new();
+        for pages in all {
+            let design = read.design(pages).unwrap_or(&book.design);
+            for name in &pages.designs {
+                let says = || design.boxes_of(name).iter().any(|(_, of)| of.carries.says_the_number());
+                designs.entry((pages.by, name)).or_insert_with(says);
+            }
         }
         Numbered { book, designs }
     }
@@ -110,8 +154,8 @@ impl<'a> Numbered<'a> {
     /// The pages of the element that a page is of have their numbers printed, though not every one of them.
     fn is(&self, page: &Page) -> bool {
         let read = &self.book.flow.read;
-        let own = page.on.and_then(|n| read.elements[n].pages.as_ref());
-        own.unwrap_or(&read.pages).designs.iter().any(|name| self.designs.get(name.as_str()) == Some(&true))
+        let own = page.on.and_then(|n| read.elements[n].pages.as_ref()).unwrap_or(&read.pages);
+        own.designs.iter().any(|name| self.designs.get(&(own.by, name.as_str())) == Some(&true))
     }
 }
 

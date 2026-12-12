@@ -32,8 +32,8 @@ pub struct Counted<'a> {
     /// The numbers of every element that is a division, each with the element
     /// it is of and which division that is.
     rows: HashMap<usize, Vec<Number>>,
-    /// How many there have been of a division in an element; in none, of one at the top, and of
-    /// one that is counted through the whole.
+    /// How many there have been of a division in an element; in none, of one
+    /// that stands at the top or is counted through the whole.
     divisions: HashMap<(Option<usize>, usize), u32>,
     /// How far what is no division is counted in an element, depth by depth.
     depths: HashMap<Option<usize>, [u32; DEEP]>,
@@ -64,7 +64,8 @@ impl<'a> Counted<'a> {
         numbers
     }
 
-    /// Those of one that is none, so deep in the division it stands in, or in the document: 1 for what is right under it.
+    /// Those of one that is none, so deep in the division it stands in, or in
+    /// the document: 1 for what is right under it.
     pub fn deeper(&mut self, over: Option<usize>, depth: usize) -> Vec<u32> {
         let depth = depth.clamp(1, DEEP);
         let depths = self.depths.entry(over).or_default();
@@ -75,9 +76,10 @@ impl<'a> Counted<'a> {
     }
 
     /// The numbers that stand before that of a figure in a division, no more
-    /// than so many, and the element they are counted in. They are those of the first
-    /// division that an element is without the writer saying so, as the chapters of a book that may
-    /// have parts, and of what stands in that; a figure that is in none has none before its own.
+    /// than so many, and the element in which such figures are counted. They
+    /// are those of the first division that an element is without the writer
+    /// saying so, as the chapters are in a book that may have parts, and of
+    /// what stands in that. A figure that is in none has no number but its own.
     pub fn over_a_figure(&self, over: Option<usize>, most: usize) -> (Option<usize>, Vec<u32>) {
         if most == 0 {
             return (None, Vec::new());

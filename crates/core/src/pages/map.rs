@@ -10,21 +10,23 @@
 //! however they were written: so where a word came from is asked of the
 //! paragraph as it was read, never of what was measured.
 
+use std::collections::BTreeMap;
 use std::ops::Range;
-use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::adjusting::words_of;
 use super::book::Book;
+use super::design::step_of;
 use super::flow::{Aside, Flow, Of, Put, Stands};
 use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
-use super::reading::{Item, Place, Step, Text, What};
+use super::reading::{Item, Lane, Place, Read, Step, Text, What};
 use super::ready::{Came, Ready, THING};
 use super::settings::{Align, Look};
 use super::shapes::{Shape, turned};
-use super::sheet::{Carries, Rect};
+use super::sheet::{By, Carries, Rect};
 use super::told;
 
 /// Some letters of a line that stand together: from where on the page and how
@@ -45,6 +47,9 @@ pub struct MapLine {
     /// the closest. Nothing where they are as wide as they are in the font.
     #[serde(default, skip_serializing_if = "is_nought")]
     pub spaces: f64,
+    /// How wide the room is that it was set in, where that is another than its own width.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub room: Option<f64>,
     /// From left to right.
     pub words: Vec<MapWord>,
 }
@@ -88,6 +93,12 @@ pub struct MapBox {
     /// Which part, by its name; which words, with their fields as they are written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub said: Option<String>,
+    /// Where the design says it, for all pages like this, as the path of a change.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    /// There is one of it for each thing it carries, beside its line.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_line: bool,
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -119,6 +130,16 @@ pub struct PageMap {
     /// None of a page that is left empty, which has no design.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub margins: Option<Margins>,
+    /// Where the design says its size and its margins, each by its name, as the paths of changes.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub paths: BTreeMap<String, String>,
+    /// The elements that it is a page of, the nearest first: each begins a
+    /// page, and nothing of what stands after it is on this one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub within: Vec<String>,
+    /// The first letter of the text that stands on it, with which what is said of this page alone goes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<Spot>,
     pub boxes: Vec<MapBox>,
 }
 
@@ -135,6 +156,26 @@ pub struct Asked {
     /// What is asked for is how that letter looks, and not the text.
     #[serde(default)]
     pub letter: bool,
+    /// The place after the last letter that is asked about, where the words are to be told.
+    #[serde(default)]
+    pub to: Option<u32>,
+}
+
+/// How a text is set, and where the design says it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LookTold {
+    pub look: Look,
+    /// Where a setting is said for everything like this: what stands before
+    /// its name in the path of a change. None of a word that looks as the
+    /// text it stands in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    /// The settings that are said elsewhere, nearer than that, each by its whole path.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub paths: BTreeMap<String, String>,
+    /// The words that were asked about, as they are printed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub words: Option<String>,
 }
 
 /// A letter of a text of the writer's, as far into it as the positions of an editor count.
@@ -173,32 +214,115 @@ pub fn map(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
     let left = !book.design.single && page.number.is_multiple_of(2);
-    let design = page.design.as_ref().map(|name| book.design.page(name, left));
-    let said = |of: &PageBox| match &design.as_ref()?.boxes.get(&*of.name)?.carries {
-        Carries::Part(said) | Carries::Words(said) => Some(said.clone()),
-        _ => None,
+    let design = book.design_of(page);
+    let Some(name) = &page.design else {
+        let boxes = drawn.map(|of| of_box(&book.flow, of)).collect();
+        let (paths, within) = Default::default();
+        return PageMap {
+            number: page.number,
+            stamp: told::stamp_of(book, n),
+            left,
+            margins: None,
+            paths,
+            within,
+            from: None,
+            boxes,
+        };
     };
+    let boxes = design.page(name, left).boxes;
+    let of_design = |of: &PageBox| {
+        let there = boxes.get(&*of.name);
+        let said = there.and_then(|there| match &there.carries {
+            Carries::Part(said) | Carries::Words(said) => Some(said.clone()),
+            _ => None,
+        });
+        let path = Some(design.where_said(name, left, &["boxes", &of.name]));
+        let by_line = there.is_some_and(|there| there.by == By::Line);
+        MapBox { said, path, by_line, ..of_box(&book.flow, of) }
+    };
+    let [inner, outer, top, foot] = page.margins.map(near);
+    let said = ["width", "height", "inner", "outer", "top", "foot"];
     PageMap {
         number: page.number,
         stamp: told::stamp_of(book, n),
         left,
-        margins: design.as_ref().map(|of| Margins { inner: of.inner, outer: of.outer, top: of.top, foot: of.foot }),
-        boxes: drawn.map(|of| MapBox { said: said(of), ..of_box(&book.flow, of) }).collect(),
+        margins: Some(Margins { inner, outer, top, foot }),
+        paths: said.map(|of| (of.to_owned(), design.where_said(name, left, &[of]))).into(),
+        within: within(book, n),
+        from: first_on(&book.flow, page),
+        boxes: drawn.map(of_design).collect(),
     }
 }
 
+/// The things of the running text that stand on a page, the first and the last in the row.
+fn reach_of(page: &Page) -> Option<(usize, usize)> {
+    let items = || page.text().flat_map(|piece| &piece.filled.things).filter(|put| !matches!(put.of, Of::Note { .. }));
+    Some((items().map(|put| put.of.item()).min()?, items().map(|put| put.of.item()).max()?))
+}
+
+/// The elements that a page is one of: each begins a page, and nothing of
+/// what stands after it is on this one.
+fn within(book: &Book, n: usize) -> Vec<String> {
+    let Read { elements, items, .. } = &book.flow.read;
+    let page = &book.pages[n];
+    let Some((first, last)) = reach_of(page) else {
+        // With no text on it, it is of those whose pages it is.
+        let over = std::iter::successors(page.on, |&e| elements[e].over);
+        return over.filter_map(|e| Some(elements[e].id.as_deref()?.to_owned())).collect();
+    };
+    // It is said to begin one: that it stands at the top of one by chance is another thing.
+    let begins = |element: usize| {
+        let mut all = book.flow.rows.under(element);
+        all.contains(&last) && all.find(|&item| book.flow.is_set(item)).is_some_and(|item| book.flow.begins_page(item))
+    };
+    let over = std::iter::successors(Some(items[first].element), |&e| elements[e].over);
+    over.filter(|&e| begins(e)).filter_map(|e| Some(elements[e].id.as_deref()?.to_owned())).collect()
+}
+
+/// The first letter of the running text that stands on a page, or of what
+/// else does.
+fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
+    let others = page.boxes.iter().flat_map(|of| of.holds.pieces());
+    let mut all = page.text().chain(others).flat_map(|piece| &piece.filled.things);
+    all.find_map(|put| {
+        let at = match (&put.what, put.of) {
+            (Stands::Line(line), Of::Item(_)) => flow.text(put.of)?.ready.source(line.start),
+            (Stands::Whole, Of::Item(_)) | (Stands::Picture { .. }, _) => 0,
+            _ => return None,
+        };
+        // What was measured is shared by all that is printed alike, and came from elsewhere: the paragraph is asked.
+        let at = match (&put.what, &flow.read.items[put.of.item()].what) {
+            (Stands::Line(line), What::Text(text)) => text.ready.source(line.start),
+            _ => at,
+        };
+        Some(Spot { place: flow.read.items[put.of.item()].place.clone(), at })
+    })
+}
+
 /// How a text that stands on the pages is set, or a letter of it: all that is
-/// said of it, with what nobody said. Nothing of a thing that is no text.
-pub fn look(book: &Book, asked: &Asked) -> Option<Arc<Look>> {
-    let Asked { kind, style, spot, letter } = asked;
+/// said of it, with what nobody said, and where the design says it. Of a
+/// picture that is how it stands. Nothing of what is not there.
+pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
+    let Asked { kind, style, spot, letter, to } = asked;
     let flow = &book.flow;
     let items = flow.read.elements.iter().filter(|e| e.id == spot.place.element).flat_map(|e| e.items.clone());
     for of in items.flat_map(|item| texts_of(flow, item)) {
-        if let (Of::Item(n), Kind::Formula) = (of, kind)
-            && let Some(Item { place, what: What::Formula(formula), .. }) = flow.read.items.get(n)
-            && *place == spot.place
-        {
-            return Some(formula.look.clone());
+        let there = flow.read.items.get(of.item())?;
+        let path = |style: &str| Some(format!("styles/{}", step_of(style)));
+        let told = |look: &Look, path| LookTold { look: look.clone(), path, paths: BTreeMap::new(), words: None };
+        match (of, kind, &there.what) {
+            (Of::Item(_), Kind::Formula, What::Formula(formula)) if there.place == spot.place => {
+                return Some(LookTold { paths: nearer(book, of, there), ..told(&formula.look, path(&there.style)) });
+            }
+            (Of::Item(_), Kind::Picture, What::Picture(picture)) if there.place == spot.place => {
+                return Some(told(&picture.look, path(&there.style)));
+            }
+            (Of::Item(_), Kind::Picture, What::Row(all)) => {
+                let Some(one) = all.iter().find(|one| one.place == spot.place) else { continue };
+                let What::Picture(picture) = &one.what else { continue };
+                return Some(told(&picture.look, path(&one.style)));
+            }
+            _ => {}
         }
         let is_it = |source: &Source| {
             source.kind == *kind && source.place == spot.place && source.made.is_none_or(|at| at == spot.at)
@@ -206,17 +330,46 @@ pub fn look(book: &Book, asked: &Asked) -> Option<Arc<Look>> {
         let Some(Source { text, made, .. }) = source_of(flow, of).filter(is_it) else { continue };
         if style == MARGIN {
             let words = text.beside.iter().find_map(|beside| beside.margin.as_ref())?;
-            return Some(flow.aside(words, Aside::Margin).set.ready.look.clone());
+            return Some(told(&flow.aside(words, Aside::Margin).set.ready.look, path(MARGIN)));
         }
         let ready = &text.ready;
+        let words = to.map(|to| words_of(ready, spot.at, to));
         if !letter || made.is_some() {
-            return Some(ready.look.clone());
+            return Some(LookTold { paths: nearer(book, of, there), words, ..told(&ready.look, path(style)) });
         }
         let at = ready.place(spot.at);
         let piece = ready.pieces.iter().find(|piece| piece.range.contains(&at));
-        return Some(piece.map_or(&ready.look, |piece| &piece.look).clone());
+        let own = ready.styles.iter().rev().find(|(range, _)| range.contains(&at));
+        let path = own.and_then(|(_, style)| path(style));
+        return Some(LookTold { words, ..told(piece.map_or(&ready.look, |piece| &piece.look), path) });
     }
     None
+}
+
+/// The settings of a text that are said of it nearer than by its style: by
+/// the box that carries it, or for what it stands after.
+fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    let Of::Item(n) = of else { return out };
+    let found = || all_put(book).find(|at| at.put.of == Of::Item(n));
+    let page = found().map(|at| (&book.pages[at.page], at.of));
+    let design = page.map_or(&book.design, |(page, _)| book.design_of(page));
+    if let Some(said) = design.styles.get(&item.after) {
+        let path = |name: &String| format!("styles/{}/{}", step_of(&item.after), step_of(name));
+        out.extend(said.keys().map(|name| (name.clone(), path(name))));
+    }
+    if item.lane != Lane::Text
+        && let Some((page, of)) = page
+        && let Some(name) = &page.design
+    {
+        let left = !book.design.single && page.number.is_multiple_of(2);
+        if let Some(there) = design.page(name, left).boxes.get(&*of.name) {
+            let path = design.where_said(name, left, &["boxes", &of.name]);
+            let path = |name: &String| format!("{path}/style/{}", step_of(name));
+            out.extend(there.style.keys().map(|name| (name.clone(), path(name))));
+        }
+    }
+    out
 }
 
 /// Something is seen of a box, if only its ground.
@@ -243,6 +396,8 @@ fn of_box(flow: &Flow, of: &PageBox) -> MapBox {
         name: of.name.to_string(),
         carries: of.carries.to_owned(),
         said: None,
+        path: None,
+        by_line: false,
         x: near(x),
         y: near(y),
         width: near(width),
@@ -321,6 +476,11 @@ fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
         }
         Of::Picture { .. } => return None,
     })
+}
+
+/// The place of the text that some lines are of.
+pub(super) fn place_of(flow: &Flow, of: Of) -> Option<Place> {
+    source_of(flow, of).map(|source| source.place)
 }
 
 /// Puts into the map what is put on the page.
@@ -461,7 +621,8 @@ fn of_line(
         (word.0, word.1) = (near(word.0), near(word.1));
     }
     let (y, width, height) = (near(base - up), near(to - from), near(up + down));
-    MapLine { x: near(from), base: near(base), y, width, height, spaces: spaces(&ready.look, line), words }
+    let (spaces, room) = (spaces(&ready.look, line), near(line.room.width));
+    MapLine { x: near(from), base: near(base), y, width, height, spaces, room: (room != width).then_some(room), words }
 }
 
 /// How far the spaces of a line are from their best, where they were made wider or closer at all.

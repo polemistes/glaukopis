@@ -123,6 +123,8 @@ pub struct Ready {
     /// What words lead to when they are pressed: an address, or `#` and the
     /// id of something in the document.
     pub links: Vec<(Range<usize>, String)>,
+    /// The styles of words that have one of their own.
+    pub styles: Vec<(Range<usize>, String)>,
     pub places: Places,
     /// Tells this paragraph from every other that would be set otherwise.
     pub key: u64,
@@ -139,6 +141,7 @@ impl Ready {
             notes: Vec::new(),
             marks: Vec::new(),
             links: Vec::new(),
+            styles: Vec::new(),
             places: Places::default(),
             key: 0,
         }

@@ -14,6 +14,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use super::adjusting::{Adjusted, Adjusting, AskedLine, Nearer, On, Pin, line_of};
 use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, settle};
 use super::counting::{Counted, Sign, Written};
@@ -23,9 +24,10 @@ use super::formula;
 use super::letters::Shaped;
 use super::order::{Division, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
-use super::ready::{Ready, Thing};
-use super::settings::{Align, Begins, Look, Said, over, read as read_said};
+use super::ready::{Ready, Thing, Wish, Wished};
+use super::settings::{Align, Begins, Look, Said, asked as asked_by, over, read as read_said};
 use super::shapes::Around;
+use super::within::{Holds, Within};
 use crate::document::grounds::ground_of;
 use crate::document::pandoc::safe_href;
 use crate::document::{
@@ -176,6 +178,8 @@ pub struct Item {
     pub opens: bool,
     /// A style was laid over it for what it stands after, and the room said there is that between the two.
     pub paired: bool,
+    /// The name of that style.
+    pub after: String,
     pub lane: Lane,
     /// Of two texts that stand beside each other, which two: those of one
     /// number begin at one height.
@@ -296,6 +300,8 @@ pub struct Asides {
 pub struct Read {
     pub asides: Asides,
     pub about: About,
+    /// The designs that hold within some element, where any do: [`Pages::by`] counts them from 1.
+    pub designs: Vec<Arc<Holds>>,
     /// The pages of what is under no element that has its own.
     pub pages: Arc<Pages>,
     pub elements: Vec<Element>,
@@ -303,6 +309,12 @@ pub struct Read {
     pub carried: Vec<Carried>,
     /// The notes, in the order they are referred to; a paragraph says which by their number here.
     pub notes: Vec<Note>,
+    /// What is said of single pages, by the letters they go with, in the order of the row.
+    pub pins: Vec<Pin>,
+    /// The lines of which something was asked.
+    pub asked: Vec<AskedLine>,
+    /// What was said of places and came to nothing, by its id.
+    pub asleep: Vec<String>,
     /// The works cited that nothing is known of.
     pub missing: Vec<String>,
     /// What there is to say of it to the writer.
@@ -310,6 +322,11 @@ pub struct Read {
 }
 
 impl Read {
+    /// The design that some pages are made by, where that is not the document's.
+    pub fn design(&self, pages: &Pages) -> Option<&Design> {
+        self.designs.get(pages.by.checked_sub(1)?).map(|holds| &holds.design)
+    }
+
     /// Shows every paragraph of the document with its place, wherever it
     /// stands: in the row, in tables and beside each other, in captions and
     /// in notes.
@@ -344,22 +361,34 @@ impl Read {
 
 /// Reads a document.
 pub fn read(doc: &Document, design: &Design, means: &Means) -> Result<Read> {
+    read_nearer(doc, design, &Nearer::default(), means)
+}
+
+/// The same, with what is said of less than the whole of it.
+pub fn read_nearer(doc: &Document, design: &Design, nearer: &Nearer, means: &Means) -> Result<Read> {
     let row = in_order(doc, design);
     let asked = asking::ask(doc, &row, means)?;
-    Ok(read_with(doc, design, &row, asked, means.pictures))
+    Ok(read_with(doc, design, nearer, &row, asked, means.pictures))
 }
 
 /// Reads a document for which all has been asked.
 fn read_with(
     doc: &Document,
     design: &Design,
+    nearer: &Nearer,
     row: &[Stretch],
     asked: Asked,
     pictures: Option<&std::path::Path>,
 ) -> Read {
-    let (settled, pages) = settle(row, design);
+    let within = Within::of(row, design, &nearer.within);
+    let (settled, pages) = settle(row, design, &within);
     let mut reader = Reader {
+        whole: design,
+        within: &within,
         design,
+        by: 0,
+        adjusting: Adjusting::new(&nearer.adjusted),
+        marks: 0,
         pictures,
         settled,
         given: vec![Said::new()],
@@ -371,6 +400,7 @@ fn read_with(
         language: doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty()),
         asked,
         unders: HashMap::new(),
+        adjusted: HashMap::new(),
         looks: HashMap::new(),
         headings: Vec::new(),
         numbers: HashMap::new(),
@@ -385,12 +415,19 @@ fn read_with(
     };
     reader.count(row);
     for (n, stretch) in row.iter().enumerate() {
+        reader.hold(n);
         reader.stretch(n, stretch);
     }
+    (reader.design, reader.by) = (design, 0);
     reader.out.asides = reader.asides();
+    reader.pin();
+    let asleep = reader.adjusting.asleep().collect();
     let mut out = reader.out;
+    out.asleep = asleep;
+    out.designs.clone_from(&within.designs);
     out.missing = reader.asked.missing;
     out.said = reader.asked.said;
+    out.said.extend(within.left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
     if reader.astray > 0 {
         out.said.push(tr!("core-export-astray", count = reader.astray));
     }
@@ -411,6 +448,8 @@ fn about(doc: &Document) -> About {
 struct Under {
     said: Said,
     look: Arc<Look>,
+    /// In how many steps it is set.
+    steps: u32,
     /// Told apart by this from every other.
     id: usize,
 }
@@ -443,6 +482,8 @@ struct Here<'a> {
     verse: bool,
     /// How many of the words that come are those it begins with, which have a look of their own.
     lead: u32,
+    /// The words of it of which something is said: from a letter up to another, and what.
+    words: Vec<(u32, u32, &'a Said)>,
 }
 
 /// What a paragraph is, and where it stands: its style, how deep it is and
@@ -463,7 +504,16 @@ impl<'a> Stands<'a> {
 }
 
 struct Reader<'a> {
+    /// The design of the document, and those that hold within elements of it.
+    whole: &'a Design,
+    within: &'a Within,
+    /// The one that holds where it reads now, and its number among them.
     design: &'a Design,
+    by: usize,
+    /// What is said of single places.
+    adjusting: Adjusting<'a>,
+    /// How many looks of whole paragraphs there are, by which they are told apart.
+    marks: usize,
     own: &'a [OwnKind],
     language: Option<&'a str>,
     asked: Asked,
@@ -480,7 +530,9 @@ struct Reader<'a> {
     pairs: usize,
     /// How many pictures were carried on the pages of an element.
     shown: HashMap<Option<usize>, usize>,
-    unders: HashMap<(String, u32, u32, String, usize), Rc<Under>>,
+    unders: HashMap<(usize, String, u32, u32, String, usize), Rc<Under>>,
+    /// The same with what was said of them by hand, by what they are laid over.
+    adjusted: HashMap<(usize, String), Rc<Under>>,
     looks: HashMap<(usize, String), Arc<Look>>,
     /// The number of each heading, by its stretch.
     headings: Vec<Option<Written>>,
@@ -507,7 +559,7 @@ impl<'a> Reader<'a> {
     /// All that is said of a paragraph that stands so.
     fn under(&mut self, stands: Stands) -> Rc<Under> {
         let Stands { style, depth, steps, after } = stands;
-        let key = (style.to_owned(), depth, steps, after.to_owned(), self.box_);
+        let key = (self.by, style.to_owned(), depth, steps, after.to_owned(), self.box_);
         if let Some(under) = self.unders.get(&key) {
             return under.clone();
         }
@@ -517,11 +569,36 @@ impl<'a> Reader<'a> {
         if let Some(language) = self.language {
             said.entry("language").or_insert_with(|| language.into());
         }
-        let mut look = self.design.look(&said);
-        look.indent_start += f64::from(steps) * look.indent_step;
-        let under = Rc::new(Under { said, look: Arc::new(look), id: self.unders.len() });
+        let under = self.come_to(said, steps);
         self.unders.insert(key, under.clone());
         under
+    }
+
+    /// What all that is said of a paragraph comes to.
+    fn come_to(&mut self, said: Said, steps: u32) -> Rc<Under> {
+        let mut look = self.design.look(&said);
+        look.indent_start += f64::from(steps) * look.indent_step;
+        self.marks += 1;
+        Rc::new(Under { said, look: Arc::new(look), steps, id: self.marks })
+    }
+
+    /// The same with what was said of it by hand laid over the rest.
+    fn laid(&mut self, under: &Under, said: &[&Said]) -> Rc<Under> {
+        let key = (under.id, serde_json::to_string(said).unwrap_or_default());
+        if let Some(under) = self.adjusted.get(&key) {
+            return under.clone();
+        }
+        let mut all = under.said.clone();
+        said.iter().for_each(|said| over(&mut all, said));
+        let laid = self.come_to(all, under.steps);
+        self.adjusted.insert(key, laid.clone());
+        laid
+    }
+
+    /// From here on that design holds which does in an element.
+    fn hold(&mut self, n: usize) {
+        self.by = self.within.nth(n);
+        self.design = self.within.design(self.by).unwrap_or(self.whole);
     }
 
     /// How what stands beside the lines looks.
@@ -555,10 +632,18 @@ impl<'a> Reader<'a> {
 
     /// The look of words with their marks.
     fn words_look(&mut self, under: &Under, marks: &BTreeMap<String, Value>) -> Arc<Look> {
-        if marks.is_empty() {
+        self.words_look_with(under, marks, &[])
+    }
+
+    /// The same with what was said of them by hand.
+    fn words_look_with(&mut self, under: &Under, marks: &BTreeMap<String, Value>, by_hand: &[&Said]) -> Arc<Look> {
+        if marks.is_empty() && by_hand.is_empty() {
             return under.look.clone();
         }
-        let key = serde_json::to_string(marks).unwrap_or_default();
+        let mut key = serde_json::to_string(marks).unwrap_or_default();
+        if !by_hand.is_empty() {
+            key += &serde_json::to_string(by_hand).unwrap_or_default();
+        }
         self.look_over(under, key, |said, reader| {
             if let Some(kind) = kind_of(marks) {
                 reader.design.words(said, kind, reader.own);
@@ -567,7 +652,7 @@ impl<'a> Reader<'a> {
                 said.insert("language".into(), language.into());
             }
             // Always in this order, so that the same marks always come to the same.
-            for mark in [LEAD, "link", "code", "smallcaps", "underline", "strike", "sup", "sub", "strong", "em"] {
+            for mark in MARKS {
                 if !marks.get(mark).is_some_and(|v| !v.is_null() && *v != Value::Bool(false)) {
                     continue;
                 }
@@ -581,6 +666,7 @@ impl<'a> Reader<'a> {
             if let Some(hex) = ground_of(marks) {
                 over(said, &Said::from_iter([("behind".to_owned(), format!("#{hex}").into())]));
             }
+            by_hand.iter().for_each(|by_hand| over(said, by_hand));
         })
     }
 
@@ -662,6 +748,7 @@ impl<'a> Reader<'a> {
             false => sign.of_no_more(numbers.len()).write(numbers),
         };
         for (n, stretch) in row.iter().enumerate() {
+            self.hold(n);
             let mut number = None;
             let over = self.settled[n].over.and_then(|over| self.settled[over].division);
             // One that is a division is counted though its name is not printed.
@@ -826,7 +913,8 @@ impl<'a> Reader<'a> {
 
     fn item(&self, place: Place, style: String, what: What) -> Item {
         let (element, lane) = (self.element, self.lane);
-        Item { place, element, kind: style.clone(), style, opens: false, paired: false, lane, pair: None, what }
+        let (opens, paired, after, pair) = (false, false, String::new(), None);
+        Item { place, element, kind: style.clone(), style, opens, paired, after, lane, pair, what }
     }
 
     /// A thing is the name of an element, though a box carries it: the text after it begins as after one.
@@ -929,7 +1017,7 @@ impl<'a> Reader<'a> {
             if let Some(text) = text {
                 let kind = if listed { "list".to_owned() } else { style.clone() };
                 let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
-                out.push(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), ..item });
+                out.push(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), after, ..item });
             }
         }
     }
@@ -1042,7 +1130,8 @@ impl<'a> Reader<'a> {
                 let extension = extension.trim_start_matches('.').to_ascii_lowercase();
                 // The whole width is what a picture has of which nothing was said.
                 let wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
-                let (look, stands) = self.standing(*align, *wrap);
+                let by_hand = self.adjusting.whole(On::Picture, place);
+                let (look, stands) = self.standing(*align, *wrap, wide, &by_hand);
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
@@ -1089,10 +1178,24 @@ impl<'a> Reader<'a> {
 
     /// How a picture stands, by its style and by what the writer said of it
     /// alone: at which side, and whether the text goes beside it.
-    fn standing(&mut self, align: Option<Stand>, wrap: Option<bool>) -> (Arc<Look>, Arc<Standing>) {
-        let under = self.under(Stands::of(FIGURE));
+    /// What was said by hand on the page holds over both.
+    fn standing(
+        &mut self,
+        align: Option<Stand>,
+        wrap: Option<bool>,
+        wide: Option<f64>,
+        by_hand: &[&Said],
+    ) -> (Arc<Look>, Arc<Standing>) {
+        let mut under = self.under(Stands::of(FIGURE));
+        if !by_hand.is_empty() {
+            under = self.laid(&under, by_hand);
+        }
         let mut look = (*under.look).clone();
         let mut stands: Standing = read_said(&under.said);
+        // As wide as the writer said of it in the text, but where that is said on the page.
+        if wide.is_some() && !by_hand.iter().any(|said| said.get("width").is_some_and(Value::is_number)) {
+            stands.width = None;
+        }
         match align {
             Some(Stand::Left) => look.align = Align::Start,
             Some(Stand::Center) => look.align = Align::Middle,
@@ -1130,7 +1233,11 @@ impl<'a> Reader<'a> {
         verse: bool,
     ) -> Option<Text> {
         let style = stands.style;
-        let under = self.under(stands);
+        let mut under = self.under(stands);
+        let by_hand = self.adjusting.whole(On::Paragraph, place);
+        if !by_hand.is_empty() {
+            under = self.laid(&under, &by_hand);
+        }
         let mut ready = Ready::new(under.look.clone());
         let apart = sign.and_then(|sign| self.signed(&mut ready, &under, style, sign, !content.is_empty()));
         let (shown, side) = beside.unwrap_or((&[], self.design.lines.side));
@@ -1147,12 +1254,14 @@ impl<'a> Reader<'a> {
             inset: 0.0,
             verse,
             lead: under.look.lead_words,
+            words: self.words_at(place),
         };
         self.inlines(&mut ready, &under, content, &mut here);
         // A list keeps an item that nothing is written in, as the writer sees it stand there.
         if ready.text.trim().is_empty() && apart.is_none() {
             return None;
         }
+        self.adjust(&mut ready, place);
         Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: here.beside })
     }
 
@@ -1186,6 +1295,11 @@ impl<'a> Reader<'a> {
         let mut taken = 0;
         for (n, inline) in list.iter().enumerate() {
             let next = list.get(n + 1);
+            // What is no text is as a whole what is said of it by hand.
+            let by_hand =
+                if matches!(inline, Inline::Text { .. }) { vec![] } else { by_hand(&here.words, here.source) };
+            let laid = (!by_hand.is_empty()).then(|| self.laid(under, &by_hand));
+            let under = laid.as_deref().unwrap_or(under);
             match inline {
                 Inline::Text { text, marks } => {
                     let taken = std::mem::take(&mut taken).min(text.len());
@@ -1205,11 +1319,13 @@ impl<'a> Reader<'a> {
                     if lead > 0 {
                         let mut marks = marks.clone();
                         marks.insert(LEAD.into(), true.into());
-                        let look = self.words_look(under, &marks);
-                        self.words(ready, &text[..lead], &look, here);
+                        self.marked(ready, under, &text[..lead], &marks, here);
                     }
-                    self.words(ready, &text[lead..], &look, here);
+                    self.marked(ready, under, &text[lead..], marks, here);
                     link(ready, begin, marks);
+                    if let Some(style) = self.style_of(marks).filter(|_| begin < ready.text.len()) {
+                        ready.styles.push((begin..ready.text.len(), style.to_owned()));
+                    }
                     if quoted && !mention(next) {
                         self.given(ready, close, &look, here);
                     }
@@ -1257,6 +1373,114 @@ impl<'a> Reader<'a> {
             here.source += 1;
         }
         self.end_line(ready, here);
+    }
+
+    /// Puts words in with their marks, and with what was said by hand of some of them.
+    fn marked(
+        &mut self,
+        ready: &mut Ready,
+        under: &Under,
+        text: &str,
+        marks: &BTreeMap<String, Value>,
+        here: &mut Here,
+    ) {
+        let mut rest = text;
+        while !rest.is_empty() {
+            let at = here.source;
+            let ends = here.words.iter().flat_map(|words| [words.0, words.1]).filter(|end| *end > at).min();
+            let mut units = at;
+            let upto = ends.and_then(|end| {
+                let is_end = |c: char| {
+                    let before = units;
+                    units += c.len_utf16() as u32;
+                    before >= end
+                };
+                rest.find(is_end)
+            });
+            let (now, then) = rest.split_at(upto.unwrap_or(rest.len()));
+            let look = self.words_look_with(under, marks, &by_hand(&here.words, at));
+            self.words(ready, now, &look, here);
+            rest = then;
+        }
+    }
+
+    /// The style by which some words look otherwise than the text they stand
+    /// in: that which is laid last, of those that the design says something of.
+    fn style_of<'m>(&self, marks: &'m BTreeMap<String, Value>) -> Option<&'m str> {
+        let is_on = |mark: &&str| marks.get(*mark).is_some_and(|v| !v.is_null() && *v != Value::Bool(false));
+        let mark = MARKS.iter().rev().find(|mark| is_on(mark) && self.design.styles.contains_key(**mark));
+        mark.and_then(|mark| marks.get_key_value(*mark)).map(|(mark, _)| mark.as_str()).or_else(|| kind_of(marks))
+    }
+
+    // ---- what was said of single places
+
+    /// The words of a text of which something was said by hand.
+    fn words_at(&mut self, place: &Place) -> Vec<(u32, u32, &'a Said)> {
+        let all = self.adjusting.within(On::Words, place);
+        all.iter().for_each(|of| self.adjusting.uses(of.2));
+        all.into_iter().map(|(from, to, _, one)| (from, to, &one.said)).collect()
+    }
+
+    /// What was said of the spaces and of the lines of a paragraph that is
+    /// read. What was asked for in other surroundings does nothing.
+    fn adjust(&mut self, ready: &mut Ready, place: &Place) {
+        let is_there = |ready: &Ready, from: u32, to: u32, one: &Adjusted| {
+            from < to && one.asked.as_ref().is_none_or(|asked| asked.is(ready, from, to))
+        };
+        for (from, to, n, one) in self.adjusting.within(On::Space, place) {
+            let at = ready.place(from);
+            let (Some(width), true) = (one.said.get("width"), ready.text[at..].starts_with([' ', '\u{a0}'])) else {
+                continue;
+            };
+            if !is_there(ready, from, to, one) {
+                continue;
+            }
+            match (width.as_f64(), asked_by(width)) {
+                (Some(width), _) => _ = ready.places.gaps.insert(at, width.max(0.0)),
+                (_, Some(by)) => *ready.places.wider.entry(at).or_default() += by,
+                _ => continue,
+            }
+            self.adjusting.uses(n);
+        }
+        for (from, to, n, one) in self.adjusting.within(On::Line, place) {
+            let range = line_of(ready, from, to);
+            if range.is_empty() || !is_there(ready, from, to, one) {
+                continue;
+            }
+            let spaces = |name: &str| one.said.get("spaces")?.get(name)?.as_f64();
+            let room = one.asked.as_ref().map(|asked| asked.width);
+            let what = match (room, spaces("over"), spaces("under")) {
+                (Some(room), Some(than), _) => Wished::Wider { than, room },
+                (Some(room), _, Some(than)) => Wished::Closer { than, room },
+                _ if one.said.get("whole") == Some(&Value::Bool(true)) => Wished::Line,
+                _ => continue,
+            };
+            if let Some(width) = room.filter(|_| what != Wished::Line) {
+                let middle = range.start.midpoint(range.end);
+                self.out.asked.push(AskedLine { id: one.id.clone(), place: place.clone(), middle, width });
+            }
+            ready.places.wishes.push(Wish { range, what });
+            self.adjusting.uses(n);
+        }
+    }
+
+    /// Finds the things that what is said of single pages goes with.
+    fn pin(&mut self) {
+        let mut pins = Vec::new();
+        for (n, one) in self.adjusting.of_pages() {
+            let (Some(from), Some(said)) = (&one.from, Pin::said(one)) else { continue };
+            let is_own = |e: &&Element| e.id.as_deref() == Some(&*one.element);
+            let mut items = self.out.elements.iter().filter(is_own).flat_map(|e| e.items.clone());
+            let Some(item) = items.find(|&item| self.out.items[item].place.steps == from.steps) else { continue };
+            let at = match &self.out.items[item].what {
+                What::Text(text) => text.ready.place(from.at),
+                _ => 0,
+            };
+            pins.push(Pin { item, at, said });
+            self.adjusting.uses(n);
+        }
+        pins.sort_by_key(|pin| (pin.item, pin.at));
+        self.out.pins = pins;
     }
 
     /// Puts words in as they are to be printed: where several spaces stand
@@ -1433,6 +1657,7 @@ impl<'a> Reader<'a> {
                     beside: Vec::new(),
                     verse: false,
                     lead: 0,
+                    words: Vec::new(),
                     ..*here
                 };
                 self.printed(&mut ready, &of, list, &BTreeMap::new(), &mut within);
@@ -1555,6 +1780,13 @@ impl<'a> Reader<'a> {
 
 /// The style of the words a paragraph begins with, where they have a look of their own.
 const LEAD: &str = "lead";
+/// The marks of words that have a look, each laid over those before it.
+const MARKS: [&str; 10] = [LEAD, "link", "code", "smallcaps", "underline", "strike", "sup", "sub", "strong", "em"];
+
+/// All that was said by hand of the letter at a place, of some words of which something was.
+fn by_hand<'a>(words: &[(u32, u32, &'a Said)], at: u32) -> Vec<&'a Said> {
+    words.iter().filter(|words| words.0 <= at && at < words.1).map(|words| words.2).collect()
+}
 
 /// How much of a text is of the words a paragraph begins with, of which so many are left.
 fn lead(ready: &Ready, text: &str, left: &mut u32) -> usize {

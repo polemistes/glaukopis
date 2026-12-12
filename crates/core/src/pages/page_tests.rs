@@ -9,7 +9,7 @@ use super::flow_tests::{chapter, look_at, prose, with};
 use super::map_tests::{look_at_maps, looks_are_told, maps_are_right};
 use super::paging::{Holds, Page, PageBox, Piece, pages};
 use super::reading::Read;
-use super::reading_tests::{book, of, read_in, read_with_pictures, section};
+use super::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, tree};
 use super::running::{self, Running};
 use crate::document::fixtures::{kind, para, text};
 use crate::document::{Block, Document, Inline, Section};
@@ -362,6 +362,82 @@ fn a_name_begins_on_the_page_it_is_the_first_of() {
     assert_eq!(under(1).as_deref(), Some("B"));
     let last = pages.len() - 1;
     assert_eq!((under(last).as_deref(), says[last].under[0].is_some()), (Some("C"), true));
+}
+
+#[test]
+fn a_page_says_the_divisions_it_stands_under() {
+    let words = |said: &str, top: i32| json!({"carries": {"words": said}, "top": top, "style": {"size": 8}});
+    let boxes = json!({
+        "part": words("{name-PART}", -15),
+        "chapter": words("{number-chapter}. {name- Chapter }", -30),
+        "section": words("{name-section} {name-act}", -45),
+        "deep": words("{name-2}", -60),
+        "number": null
+    });
+    let mut d = in_parts(json!({
+        "styles": {"heading-1": {"begins": "text", "before": 14, "after": 14}},
+        "uses": {"Part": {"page": "text"}, "chapter": {"page": "text"}, "appendix": {"page": "text"}}
+    }));
+    super::flow_tests::say(&mut d, json!({"width": 260, "height": 300, "top": 70, "foot": 20, "boxes": boxes}));
+    let doc = tree(IN_PARTS, |n| vec![prose(120, n)]);
+    let (flow, pages) = made(&doc, &d);
+    let says = running(&flow, &pages, &d);
+    let mut all: Vec<String> = Vec::new();
+    for (page, says) in pages.iter().zip(&says) {
+        let of = |name: &str| words_in(&flow, page, says, name).unwrap_or_default();
+        // No division is called an act, so that there it is no field.
+        let section = of("section").replace(" {name-act}", "");
+        let here = format!("{} | {} | {}", of("part"), of("chapter"), section);
+        if all.last() != Some(&here) {
+            all.push(here);
+        }
+    }
+    assert_eq!(
+        all,
+        [
+            " |  | ",
+            " | 1. Introduction | ",
+            " | 1. Introduction | Why",
+            // A part stands alone until its first chapter begins.
+            "The sea |  | ",
+            "The sea | 2. Waves | ",
+            "The sea | 3. Tides | ",
+            "The sea | 3. Tides | Of the moon",
+            "The sea | 3. Tides | Of the wind",
+            "The land |  | ",
+            "The land | 4. Shores | ",
+            "The land | 4. Shores | Sand",
+            // What is a part of another kind is in no section, nor in what came before it.
+            "The land |  | ",
+            "The land | 5. Hills | ",
+            // Beside the parts it is in none.
+            " | 6. In the end | ",
+            " |  | ",
+        ]
+    );
+    // How deep a name is says what it said.
+    let last = pages.iter().zip(&says).next_back().unwrap();
+    assert_eq!(words_in(&flow, last.0, last.1, "deep").as_deref(), Some("More of them"));
+}
+
+#[test]
+fn a_scene_without_a_name_is_where_the_page_stands_though_there_is_nothing_to_call_it() {
+    let mut d = with(json!({
+        "divisions": ["act", "key scene"],
+        "parts": {"key scene": {"heading": "heading-scene"}},
+        "styles": {"heading-scene": {"based": "heading-2", "numbered": true, "sign": "1"}, "heading-1": {"begins": "text"}},
+        "uses": {"KEY SCENE": {"page": "text"}}
+    }));
+    let head = |said: &str| json!({"carries": {"words": said}, "top": -15});
+    let boxes = json!({"name": head("{name-Key scene}"), "nth": head("{number-key scene}")});
+    super::flow_tests::say(&mut d, json!({"boxes": boxes}));
+    let doc = tree("\nOne\n  First\n  - : Key scene\n  Third\n", |n| vec![prose(40, n)]);
+    let (flow, pages) = made(&doc, &d);
+    let says = running(&flow, &pages, &d);
+    let of = |name: &str| pages.iter().zip(&says).map(|(p, s)| words_in(&flow, p, s, name)).collect::<Vec<_>>();
+    let some = |of: &str| Some(of.to_owned());
+    assert_eq!(of("name"), [None, some("First"), None, some("Third")]);
+    assert_eq!(of("nth"), [None, some("1"), some("2"), some("3")]);
 }
 
 #[test]

@@ -16,15 +16,16 @@
 //! stands in them, which is brought to one height where something over all
 //! comes after it, and at its end where the design says so.
 
+use super::adjusting::Pin;
 use super::carried::Pages;
 use super::figure::Wall;
 use super::flow::{At, Called, Filled, Of, Owed, Rest, Space, State};
 use super::paging::{Draft, Even, Holds, Lead, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
 use super::picture::Framed;
 use super::reading::{Cargo, Carried, Lane};
-use super::settings::{Align, Begins};
+use super::settings::{Align, Begins, Said};
 use super::shapes::{Around, Outline, Shape, free, turned};
-use super::sheet::{BoxDesign, By, Carries, Rect};
+use super::sheet::{BoxDesign, By, Carries, Rect, lay_alone};
 
 /// As high as a box is thought to be where nothing is said of it.
 pub(super) const ANY: f64 = 20_000.0;
@@ -92,15 +93,40 @@ impl<'b> Into<'b> {
 }
 
 impl Maker<'_> {
-    /// A page from a state on.
+    /// A page from a state on. What was said of one page alone is said of
+    /// that which has the letter it goes with: where that is known, the page
+    /// is made again with it. Where the letter then has no room left there, it
+    /// is the next page that has it, and nothing is said of that.
     pub(super) fn page(&self, number: usize, from: &State, even: &mut Even) -> Draft {
+        let start = even.clone();
+        let mut draft = self.filled(number, from, even, None);
+        let pins = &self.flow.read.pins;
+        if pins.is_empty() {
+            return draft;
+        }
+        let taken = |pin: &&Pin| from.pinned.contains(&(pin.item, pin.at));
+        let here: Vec<&Pin> = pins.iter().filter(|pin| draft.page.has(pin.item, pin.at) && !taken(pin)).collect();
+        if !here.is_empty() {
+            let mut alone = Said::new();
+            here.iter().for_each(|pin| lay_alone(&mut alone, &pin.said));
+            *even = start;
+            draft = self.filled(number, from, even, Some(&alone));
+        }
+        let gone = pins.iter().filter(|pin| taken(pin)).chain(here);
+        let gone = gone.filter(|pin| !draft.page.has(pin.item, pin.at)).map(|pin| (pin.item, pin.at));
+        draft.page.next.pinned = gone.collect();
+        draft
+    }
+
+    /// The same, with what is said of it alone.
+    fn filled(&self, number: usize, from: &State, even: &mut Even, alone: Option<&Said>) -> Draft {
         let left = self.at_left(number);
         let held = self.is_held(from);
         let on = self.on(from);
         let opens = !held && self.flow.opens(&from.at);
         let pages = self.pages_of(on);
         let nth = if opens { 0 } else { from.nth };
-        let sheet = self.sheet(&pages, nth, left);
+        let sheet = self.sheet(&pages, nth, left, alone);
         let mut page = Page {
             number,
             width: sheet.page.width,
@@ -108,6 +134,7 @@ impl Maker<'_> {
             past: sheet.page.past,
             ground: None,
             design: None,
+            margins: [sheet.page.inner, sheet.page.outer, sheet.page.top, sheet.page.foot],
             on,
             opens,
             from: from.clone(),

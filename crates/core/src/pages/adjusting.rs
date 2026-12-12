@@ -1,0 +1,278 @@
+//! What the writer has said of one place alone, whatever the design says: of
+//! a paragraph or some words of it, of a line, of the space between two
+//! words, of a picture, of one page or a box on it. The other side of it is
+//! `AdjustedAt` in `src/lib/api/pages.ts`.
+//!
+//! Each is kept by the element it was made in, with its place in the text,
+//! which the window has followed through every change. What is said is a set
+//! as a style is ([`Said`]), in which a length is fixed, or asked to be so
+//! much more. Of a line and of a space, what was asked holds only in the
+//! surroundings it was asked in ([`AskedIn`]): else it sleeps, and the
+//! window is told that it does.
+//!
+//! What is said of a text is laid over the rest as the text is read
+//! (`reading.rs`); what is said of a page is found when the page is made
+//! that has the letter it goes with (`filling.rs`).
+
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use super::reading::{Place, Step};
+use super::ready::{Came, Ready, THING};
+use super::settings::{Look, Said};
+
+/// What is said of less than the whole document.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Nearer {
+    /// What is said of the design within an element and all that stands under it, by its id (`within.rs`).
+    pub within: BTreeMap<String, Said>,
+    pub adjusted: Vec<Adjusted>,
+}
+
+/// What an adjustment is made at.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum On {
+    Paragraph,
+    Line,
+    Words,
+    Space,
+    Picture,
+    Box,
+    Page,
+}
+
+/// A place in the text of an element.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct There {
+    pub steps: Vec<Step>,
+    #[serde(default)]
+    pub at: u32,
+}
+
+/// In what surroundings something was asked for.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AskedIn {
+    /// The words as they were printed ([`words_of`]).
+    pub words: String,
+    /// How wide the room of their line was.
+    pub width: f64,
+    pub font: String,
+    pub size: f64,
+}
+
+/// What was said of one place.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Adjusted {
+    pub id: String,
+    pub element: Arc<str>,
+    pub on: On,
+    /// From its first letter up to the place after its last.
+    #[serde(default)]
+    pub from: Option<There>,
+    #[serde(default)]
+    pub to: Option<There>,
+    /// The name of a box in the design of its page.
+    #[serde(default, rename = "box")]
+    pub of: Option<String>,
+    pub said: Said,
+    #[serde(default)]
+    pub asked: Option<AskedIn>,
+}
+
+impl AskedIn {
+    /// Whether some letters stand in the surroundings, but for the width, which the page decides.
+    pub fn is(&self, ready: &Ready, from: u32, to: u32) -> bool {
+        let Look { font, size, .. } = &*ready.look;
+        *font == self.font && (size - self.size).abs() < 0.01 && words_of(ready, from, to) == self.words
+    }
+}
+
+/// What was said of the places of a document, by the element that each is
+/// in, and which of it came to something as the document was read.
+#[derive(Debug, Default)]
+pub struct Adjusting<'a> {
+    all: &'a [Adjusted],
+    of: HashMap<&'a str, Vec<usize>>,
+    used: Vec<bool>,
+}
+
+impl<'a> Adjusting<'a> {
+    pub fn new(all: &'a [Adjusted]) -> Adjusting<'a> {
+        let mut of: HashMap<&str, Vec<usize>> = HashMap::new();
+        for (n, one) in all.iter().enumerate() {
+            of.entry(&one.element).or_default().push(n);
+        }
+        Adjusting { all, of, used: vec![false; all.len()] }
+    }
+
+    fn at(&self, place: &Place) -> impl Iterator<Item = (usize, &'a Adjusted)> + use<'a> {
+        let there = place.element.as_deref().and_then(|id| self.of.get(id)).cloned().unwrap_or_default();
+        let all = self.all;
+        there.into_iter().map(move |n| (n, &all[n]))
+    }
+
+    /// All that is said of the paragraph, or of the picture, that stands at a
+    /// place, each to be laid over those before it. A paragraph that the writer
+    /// has divided is all of those it came to be.
+    pub fn whole(&mut self, on: On, place: &Place) -> Vec<&'a Said> {
+        let is = |one: &Adjusted| {
+            let Some(from) = &one.from else { return false };
+            let to = one.to.as_ref().filter(|_| on == On::Paragraph).unwrap_or(from);
+            one.on == on && from.steps <= place.steps && place.steps <= to.steps
+        };
+        let mut out = Vec::new();
+        for (n, one) in self.at(place).filter(|(_, one)| is(one)) {
+            self.used[n] = true;
+            out.push(&one.said);
+        }
+        out
+    }
+
+    /// What is said of places within a text: of words, spaces and lines,
+    /// each with its first letter and the one after its last.
+    pub fn within(&self, on: On, place: &Place) -> Vec<(u32, u32, usize, &'a Adjusted)> {
+        let of = |(n, one): (usize, &'a Adjusted)| {
+            let from = one.from.as_ref().filter(|from| one.on == on && from.steps == place.steps)?;
+            // What has come to go on into the next paragraph goes to the end of this.
+            let to = one.to.as_ref().map_or(from.at + 1, |to| if to.steps == from.steps { to.at } else { u32::MAX });
+            Some((from.at, to, n, one))
+        };
+        self.at(place).filter_map(of).collect()
+    }
+
+    pub fn uses(&mut self, n: usize) {
+        self.used[n] = true;
+    }
+
+    /// What was said of pages, and of boxes on them.
+    pub fn of_pages(&self) -> impl Iterator<Item = (usize, &'a Adjusted)> + use<'a> {
+        self.all.iter().enumerate().filter(|(_, one)| matches!(one.on, On::Page | On::Box))
+    }
+
+    /// Those that came to nothing, by their ids.
+    pub fn asleep(&self) -> impl Iterator<Item = String> {
+        self.all.iter().zip(&self.used).filter(|(_, used)| !**used).map(|(one, _)| one.id.clone())
+    }
+}
+
+/// What is said of a page alone, by the letter that it goes with.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pin {
+    /// The thing in the row, and how far into its text.
+    pub item: usize,
+    pub at: usize,
+    /// What is said, as a design of pages says it.
+    pub said: Said,
+}
+
+impl Pin {
+    /// What an adjustment of a page, or of a box on it, says of that page.
+    pub fn said(one: &Adjusted) -> Option<Said> {
+        match (one.on, &one.of) {
+            (On::Page, _) => Some(one.said.clone()),
+            (On::Box, Some(name)) => {
+                let boxes = Said::from_iter([(name.clone(), Value::from(one.said.clone()))]);
+                Some(Said::from_iter([("boxes".to_owned(), boxes.into())]))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// A line of which something was asked in a room of some width, by the place
+/// of its text and a letter in the middle of it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AskedLine {
+    pub id: String,
+    pub place: Place,
+    pub middle: usize,
+    pub width: f64,
+}
+
+/// The words of a stretch of a text as they are printed, with one space
+/// between each, by the places in the writer's text that they came from. Of
+/// a stretch with nothing but the space between two words, those two with it.
+pub fn words_of(ready: &Ready, from: u32, to: u32) -> String {
+    let text = &ready.text;
+    let (mut a, mut b) = (ready.place(from), ready.place(to));
+    if a > b {
+        (a, b) = (b, a);
+    }
+    if text[a..b].trim().is_empty() {
+        a = text[..a].trim_end().rfind(char::is_whitespace).map_or(0, |n| n + 1);
+        let next = b + text[b..].len() - text[b..].trim_start().len();
+        b = text[next..].find(char::is_whitespace).map_or(text.len(), |n| next + n);
+    }
+    let seen = |c: &char| !matches!(c, '\u{ad}' | '\u{200b}' | &THING);
+    let words: Vec<String> = text[a..b].split_whitespace().map(|word| word.chars().filter(seen).collect()).collect();
+    words.join(" ")
+}
+
+/// Where the letters of a line stand in the text as it is printed: from the
+/// first, with what the program has put before that at the beginning of the
+/// paragraph, to the place after the last.
+pub fn line_of(ready: &Ready, from: u32, to: u32) -> std::ops::Range<usize> {
+    let (a, b) = (ready.place(from), ready.place(to));
+    let own =
+        |at: usize| ready.text[..at].char_indices().any(|(n, c)| ready.came(n..n + c.len_utf8()).2 != Came::Nothing);
+    let a = if own(a) { a } else { 0 };
+    a..ready.text[..b.max(a)].trim_end_matches(' ').len().max(a)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn ready(text: &str) -> Ready {
+        let look = Arc::new(Look::default());
+        let mut r = Ready::new(look.clone());
+        r.given("1. ", &look, 0);
+        r.words(text, &look, 0);
+        r.done()
+    }
+
+    #[test]
+    fn the_words_that_stood_there_are_told_as_they_are_printed() {
+        let r = ready("likely that he may fall in\u{ad}to love");
+        assert_eq!(words_of(&r, 0, 14), "likely that he");
+        // Of a space, the words at its sides.
+        assert_eq!(words_of(&r, 6, 7), "likely that");
+        assert_eq!(words_of(&r, 29, 30), "into love");
+        assert_eq!(words_of(&r, 30, 99), "love");
+        // A line at the beginning has the sign that stands there.
+        assert_eq!((line_of(&r, 0, 11), line_of(&r, 7, 12)), (0..14, 10..14));
+    }
+
+    #[test]
+    fn what_is_said_of_a_paragraph_is_said_of_all_that_it_became() {
+        let one = |id: &str, on: &str, from: serde_json::Value, to: serde_json::Value, said: serde_json::Value| {
+            serde_json::from_value::<Adjusted>(
+                json!({"id": id, "element": "a", "on": on, "from": from, "to": to, "said": said}),
+            )
+            .unwrap()
+        };
+        let at = |n: u32, at: u32| json!({"steps": [{"block": n}], "at": at});
+        let all = [
+            one("1", "paragraph", at(2, 0), at(3, 9), json!({"size": {"by": 1}})),
+            one("2", "paragraph", at(3, 0), at(3, 9), json!({"size": {"by": 1}, "font": "X"})),
+            one("3", "words", at(3, 2), at(3, 5), json!({"size": 4})),
+            one("4", "picture", at(5, 0), serde_json::Value::Null, json!({"width": 40})),
+        ];
+        let mut a = Adjusting::new(&all);
+        let place = |step: Step| Place { element: Some("a".into()), steps: vec![step] };
+        let mut whole = |place: &Place| a.whole(On::Paragraph, place).len();
+        assert_eq!([1, 2, 3].map(|n| whole(&place(Step::Block(n)))), [0, 1, 2]);
+        // A note in it is another text.
+        assert_eq!(whole(&place(Step::Block(3)).to(Step::Note(4))), 0);
+        assert_eq!(a.within(On::Words, &place(Step::Block(3))).len(), 1);
+        assert_eq!(a.asleep().collect::<Vec<_>>(), ["3", "4"]);
+        assert_eq!(a.whole(On::Picture, &place(Step::Block(5))).len(), 1);
+        assert!(a.whole(On::Paragraph, &Place { element: None, ..place(Step::Block(2)) }).is_empty());
+    }
+}

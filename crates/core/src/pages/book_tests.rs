@@ -10,14 +10,15 @@ use super::drawing::svg;
 use super::feet_tests::{gibbon, note, noted};
 use super::figure_tests::{margins_are_clear, nothing_stands_on_a_picture, shot};
 use super::flow::Flow;
-use super::flow_tests::{prose, say, small, sound};
+use super::flow_tests::{prose, say, small, sound, with};
 use super::map_tests::maps_are_right;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
-use super::reading_tests::{read_in, section};
+use super::reading::Read;
+use super::reading_tests::{in_parts, read_in, section, tree};
 use super::told::{Trouble, stamp_of, told};
 use crate::document::fixtures::{kind, text};
-use crate::document::{Block, BreakKind, Document, Inline, Section};
+use crate::document::{Block, BreakKind, Document, Inline, Part, Section};
 
 /// Numbers that are the same each time.
 struct Dice(u64);
@@ -480,6 +481,258 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         // Where two texts keep pace all of an element is made again, and that may come to be most of the document.
         let most = if [2, 4, 5].contains(&which) { 0.75 } else { 0.5 };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");
+    }
+}
+
+/// So many documents there are that are divided each in its own way.
+const DIVIDED: usize = 3;
+
+/// A document with its design: a book in parts with an introduction beside
+/// them, whose pages, names, notes and heads all go by its divisions; a play,
+/// whose scenes stand in boxes or have no name; and a poster, which has none.
+fn divided(which: usize) -> (Document, Design) {
+    let head =
+        |said: &str, top: i32| json!({"carries": {"words": said}, "top": top, "style": {"size": 7, "lineSpacing": 8}});
+    let small = json!({"size": 8, "lineSpacing": 10});
+    let blocks = |n: usize| {
+        (0..1 + n % 3)
+            .map(|k| match (n + k) % 3 {
+                0 => noted(20 + (n * 47 + k * 31) % 90, n + k, &[(7, 4 + n % 30), (15, 5)]),
+                _ => prose(20 + (n * 31 + k * 47) % 110, n + k),
+            })
+            .collect::<Vec<_>>()
+    };
+    let styles = json!({"heading-1": {"begins": "text", "before": 20, "after": 10}});
+    let (mut doc, mut design) = match which {
+        0 => {
+            let parts: Vec<String> = ["sea", "land"]
+                .iter()
+                .map(|of| {
+                    let chapter = |n: usize| {
+                        format!("  {n} of the {of}\n    One of {n} {of}\n    Two of {n} {of}\n      Deep in {n} {of}\n")
+                    };
+                    format!("The {of} : part\n{}{}", chapter(1), chapter(2))
+                })
+                .collect();
+            let written = format!("Introduction : chapter\n  Why\n{}In the end\n", parts.concat());
+            let more = json!({
+                "styles": {
+                    "heading-1": styles["heading-1"],
+                    "text-after-heading-chapter": {"dropLines": 2},
+                    "heading-part": {"align": "middle"}
+                },
+                "pages": {
+                    "divider": {"top": 120, "boxes": {"number": null, "part": null, "chapter": null}},
+                    "opening": {"top": 70, "boxes": {"part": null}},
+                    "terms": {"boxes": {}}
+                },
+                "uses": {
+                    "part": {"page": "divider", "then": ["text"], "begins": "right"},
+                    "chapter": {"page": "opening"},
+                    "preface": {"page": "opening", "numbers": "i"}
+                }
+            });
+            (tree(&written, blocks), in_parts(more))
+        }
+        1 => {
+            let act = |n: usize| format!("Act {n}\n  First in {n}\n    Aside in {n}\n  - : scene\n  Third in {n}\n");
+            let design = with(json!({
+                "divisions": ["act", "scene"],
+                "parts": {"act": {"heading": "heading-act"}, "scene": {"text": "quote"}},
+                "styles": {
+                    "heading-1": styles["heading-1"],
+                    "heading-act": {"based": "heading-1", "numbered": true, "sign": "Act I."},
+                    // The name of a scene looks as its depth has it.
+                    "heading": {"numbered": true},
+                    "heading-2": {"sign": "Scene 1."},
+                    "quote-after-heading-scene": {"dropLines": 2}
+                },
+                "notes": {"again": "scene"},
+                "pages": {"stage": {"boxes": {
+                    "scenes": {"carries": {"part": "Scene"}, "outer": -88, "width": 80, "style": small}
+                }}},
+                // The scenes of the first act stand in a box, and those of the others in the text.
+                "uses": {"act": {"page": "text", "begins": "left"}, "#Act 1": {"page": "stage", "then": ["stage"]}}
+            }));
+            (tree(&(1..4).map(act).collect::<String>(), blocks), design)
+        }
+        _ => {
+            let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "away": 8, "style": small});
+            let design = with(json!({
+                "styles": styles,
+                "pages": {"first": {"boxes": {"text": {"columns": 2}, "aside": aside, "name": {"carries": "name", "top": -40}}}},
+                "uses": {"level-1": {"page": "first", "then": ["first"]}},
+                "notes": {"again": 1}
+            }));
+            let written = "Come and see\n  Where\n  - : Aside\n  When\n    Until\nOwls\n  - : Aside\n  Who\n";
+            (tree(written, blocks), design)
+        }
+    };
+    // Where nothing is said of the order, what stands in front comes first.
+    doc.order = None;
+    let part = |kind: &str, name: &str, n: usize| Part {
+        kind: kind.into(),
+        element: Some(name.into()),
+        title: vec![text(name)],
+        sections: vec![
+            Section { blocks: blocks(n), ..section(name, 0, "", vec![]) },
+            Section { depth: 1, ..section(&format!("Under {name}"), 1, "Under it", blocks(n + 1)) },
+        ],
+        ..Default::default()
+    };
+    doc.parts = vec![part("preface", "Before all", 3), part("appendix", "The tables", 5)];
+    let heads = json!({
+        "part": head("{number-part} {name-part}{name-act}", -20),
+        "chapter": head("{number-chapter}: {name-chapter}, {name-1}", -12),
+        "scene": head("{number-act}.{number-scene} {name-scene}{name-section}", -28)
+    });
+    let page =
+        json!({"width": 340, "height": 360, "top": 40, "foot": 30, "inner": 20, "outer": 100, "even": which == 1});
+    say(&mut design, page);
+    say(&mut design, json!({"boxes": heads}));
+    (doc, design)
+}
+
+/// Where the elements stand is as it was said, as far as the tree lets it be:
+/// each no deeper than right under the one before it, its heading as deep as
+/// the names over it make it.
+fn stand(doc: &mut Document) {
+    let mut open: Vec<(u8, u8)> = Vec::new();
+    for of in &mut doc.sections {
+        while open.last().is_some_and(|over| over.0 >= of.depth) {
+            open.pop();
+        }
+        let (over, level) = open.last().copied().unwrap_or((0, 1));
+        (of.depth, of.level) = (over + 1, level);
+        open.push((of.depth, level + u8::from(of.heading.is_some())));
+    }
+}
+
+/// Changes what the writer says that an element is, whether it has a name and where it stands.
+fn change_elements(doc: &mut Document, dice: &mut Dice) -> &'static str {
+    const SAID: [&str; 8] = ["part", "chapter", "section", "act", "Scene", "Aside", "Key terms", "Chapter"];
+    let n = dice.next(doc.sections.len());
+    let of = &mut doc.sections[n];
+    let what = match dice.next(9) {
+        0 | 1 => {
+            of.called = Some(SAID[dice.next(SAID.len())].into());
+            "an element said to be something"
+        }
+        2 => {
+            of.called = None;
+            "nothing said of an element"
+        }
+        3 => {
+            of.heading = match of.heading {
+                Some(_) => None,
+                None => Some(vec![text(&format!("A name {}", dice.next(1000)))]),
+            };
+            "a name given or taken"
+        }
+        4 => {
+            of.printed = [None, Some(true), Some(false)][dice.next(3)];
+            "a name printed or not"
+        }
+        5 => {
+            of.depth = 1 + dice.next(4) as u8;
+            "an element moved in or out"
+        }
+        6 if doc.sections.len() > 12 => {
+            doc.sections.remove(n);
+            "an element taken out"
+        }
+        7 => {
+            let kind = ["preface", "appendix", "dedication", "glossary"][dice.next(4)];
+            doc.parts[dice.next(2)].kind = kind.into();
+            "a part of another kind"
+        }
+        _ => {
+            let called = dice.next(3) == 0;
+            let called = called.then(|| SAID[dice.next(SAID.len())].to_owned());
+            let name = if dice.next(4) == 0 { String::new() } else { format!("New {}", dice.next(1000)) };
+            let blocks = (0..1 + dice.next(3)).map(|k| prose(10 + dice.next(80), k)).collect();
+            let depth = 1 + dice.next(3) as u8;
+            let new = Section { called, depth, ..section(&format!("n{}", dice.next(1_000_000)), 1, &name, blocks) };
+            doc.sections.insert(n + 1, new);
+            "an element put in"
+        }
+    };
+    stand(doc);
+    what
+}
+
+/// Holds of every division that its elements are counted 1, 2, 3 in each that they stand in, or through the whole.
+fn divisions_are_counted(read: &Read, design: &Design) {
+    let mut counted: HashMap<(Option<usize>, usize), u32> = HashMap::new();
+    let mut carried = 0;
+    for (n, of) in read.elements.iter().enumerate() {
+        let Some(division) = &of.division else { continue };
+        carried += 1;
+        let over =
+            std::iter::successors(of.over, |&m| read.elements[m].over).find(|&m| read.elements[m].division.is_some());
+        let within = over.filter(|_| !design.divisions[division.nth].through);
+        let count = counted.entry((within, division.nth)).or_default();
+        *count += 1;
+        let said = of.number.as_deref().and_then(|number| number.rsplit('.').next()).map(|last| last.to_owned());
+        let roman = crate::written::roman::of(*count).to_uppercase();
+        assert!(
+            said.as_ref().is_some_and(|said| *said == count.to_string() || *said == roman),
+            "{n}: {of:?} is {count}"
+        );
+    }
+    assert_eq!(carried == 0, design.divisions.is_empty());
+}
+
+#[test]
+fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
+    let only = std::env::var("GLAUKOPIS_THROW").ok();
+    let all =
+        turns(314_159_265_359).enumerate().flat_map(|(t, d)| (0..DIVIDED).map(move |which| (t, Dice(d.0), which)));
+    for (turn, mut dice, which) in all {
+        if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
+            continue;
+        }
+        let (mut doc, design) = divided(which);
+        let mut book = made(&doc, &design);
+        let mut drawn = Dice(dice.0 ^ 0x5555);
+        let mut stamps = Stamps::default();
+        let (mut again, mut all) = (0, 0);
+        for n in 0..90 {
+            stamps.hold(&book, &mut drawn);
+            let what = match dice.next(6) {
+                0..=2 => change_elements(&mut doc, &mut dice),
+                3 => change_pictures(&mut doc, &mut dice),
+                _ => change(&mut doc, &mut dice),
+            };
+            if only.is_some() {
+                eprintln!("{n}: {what}");
+            }
+            let read = read_in(&doc, &design, "chicago-author-date");
+            divisions_are_counted(&read, &design);
+            // Now and then nothing is remembered.
+            let start = (n % 10 == 0).then(|| Book::new(read.clone(), design.clone()));
+            let made = book.follow(read);
+            let from_start = start.as_ref().map_or_else(|| pages(&book.flow, &design), |book| book.pages.clone());
+            for (a, b) in book.pages.iter().zip(&from_start) {
+                let here = format!("{which}, {n}: {what}: page {} of {made:?}", a.number);
+                let facts = |p: &Page| (p.from.clone(), p.next.clone(), p.on, p.design.clone(), p.looked.clone());
+                assert_eq!(facts(a), facts(b), "{here}");
+                assert!(a == b, "{here}");
+            }
+            assert_eq!(book.pages.len(), from_start.len(), "{which}, {n}: {what}");
+            if let Some(start) = start {
+                assert_eq!(book.running, start.running, "{which}, {n}: {what}");
+                assert_eq!(told(&book, &[]), told(&start, &[]), "{which}, {n}: {what}");
+            }
+            nothing_is_lost(&book.flow, &book.pages);
+            if n % 15 == 0 {
+                maps_are_right(&doc, &book);
+            }
+            again += made.len();
+            all += book.pages.len();
+        }
+        eprintln!("divided {which}: {again} of {all} pages were made");
+        assert!(again * 4 < all * 3, "{which}: {again} of {all}");
     }
 }
 

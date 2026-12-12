@@ -22,14 +22,15 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::adjusting::Nearer;
 use super::asking::Means;
 use super::book::Book;
 use super::design::Design;
 use super::drawing;
 use super::letters;
-use super::map::{self, Asked, Found, PageMap, Spot};
+use super::map::{self, Asked, Found, LookTold, PageMap, Spot};
 use super::reading;
-use super::settings::{Look, Said};
+use super::settings::Said;
 use super::told::{self, PagesMade};
 use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
@@ -65,8 +66,11 @@ pub struct Wanted {
     pub document: Document,
     /// The design it holds; the plain one where it holds none.
     pub design: Option<Value>,
-    /// What it says otherwise than its design, each by its path.
-    pub changes: Said,
+    /// What is said otherwise than its design, each by its path: each of
+    /// these is laid on what those before it came to.
+    pub changes: Vec<Said>,
+    /// What is said within an element of it, and of one place alone.
+    pub nearer: Nearer,
     pub tools: Tools,
     pub resources: PathBuf,
     /// The file of the reference style.
@@ -114,7 +118,7 @@ enum Answer {
     },
     Map(PageMap),
     Found(Option<Found>),
-    Look(Option<Box<Look>>),
+    Look(Option<Box<LookTold>>),
     /// Everything asked for has been told.
     Done,
     Failed(Failure),
@@ -215,7 +219,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         }
         Ask::Maps(numbers) => numbers.iter().filter_map(there).for_each(|n| tell(&Answer::Map(map::map(book, n)))),
         Ask::Find(spot, from) => return Answer::Found(map::find(book, &spot, from)),
-        Ask::Look(asked) => return Answer::Look(map::look(book, &asked).map(|look| Box::new((*look).clone()))),
+        Ask::Look(asked) => return Answer::Look(map::look(book, &asked).map(Box::new)),
     }
     Answer::Done
 }
@@ -251,7 +255,7 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
         work: dir,
         stop: &AtomicBool::new(false),
     };
-    let read = reading::read(&wanted.document, &design, &means)?;
+    let read = reading::read_nearer(&wanted.document, &design, &wanted.nearer, &means)?;
     took.reading = lap();
 
     match kept.as_mut() {
@@ -277,11 +281,10 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
 /// The design with its changes. One that cannot be read is said, and left out.
 fn design_of(wanted: &Wanted, said: &mut Vec<String>) -> Design {
     let design = wanted.design.clone().unwrap_or_else(Design::plain_said);
-    let changed = Design::changed(design, &wanted.changes).or_else(|e| {
+    let (design, left_out) = Design::with(design, &wanted.changes).unwrap_or_else(|e| {
         said.push(tr!("core-pages-design-unread", message = e.to_string()));
-        Design::changed(Design::plain_said(), &wanted.changes)
+        Design::with(Design::plain_said(), &wanted.changes).unwrap_or_else(|_| (Design::plain(), Vec::new()))
     });
-    let (design, left_out) = changed.unwrap_or_else(|_| (Design::plain(), Vec::new()));
     said.extend(left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
     design
 }
@@ -389,7 +392,7 @@ pub fn find(work: &Path, key: &str, spot: &Spot, from: usize) -> Result<Option<F
 }
 
 /// How a text that stands on the pages is set, or a word of it; nothing of what is no text.
-pub fn look(work: &Path, key: &str, asked: &Asked) -> Result<Option<Look>> {
+pub fn look(work: &Path, key: &str, asked: &Asked) -> Result<Option<LookTold>> {
     of_pages(&folder(work, key), |child| {
         let mut out = None;
         ask(child, &Ask::Look(asked.clone()), ASKING_TIME, &mut |answer| {

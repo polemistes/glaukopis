@@ -153,17 +153,16 @@ pub(super) fn looks_are_told(book: &Book) {
         for MapThing { kind, place, style, lines, .. } in of.things {
             let ask = |at: u32, letter: bool| {
                 let spot = Spot { place: place.clone(), at };
-                look(book, &Asked { kind, style: style.clone(), spot, letter })
+                look(book, &Asked { kind, style: style.clone(), spot, letter, to: None })
             };
             let here = format!("{kind:?} {style} {place:?}");
             let words: Vec<u32> = lines.iter().flatten().flat_map(|line| &line.words).map(|word| word.2).collect();
             match kind {
-                Kind::Picture => assert!(ask(0, false).is_none(), "{here}"),
-                Kind::Formula => assert!(ask(0, false).is_some(), "{here}"),
+                Kind::Picture | Kind::Formula => assert!(ask(0, false).is_some(), "{here}"),
                 _ => {
                     let first = words.first().copied().unwrap_or_default();
                     let of_text = ask(first, false).unwrap_or_else(|| panic!("{here} is not told of"));
-                    assert!(of_text.size > 0.0 && !of_text.font.starts_with('@'), "{here}");
+                    assert!(of_text.look.size > 0.0 && !of_text.look.font.starts_with('@'), "{here}");
                     assert!(words.iter().all(|at| ask(*at, true).is_some()), "{here}");
                 }
             }
@@ -439,7 +438,7 @@ fn a_text_says_how_it_is_set_and_so_does_a_word_of_it() {
     let book = book(&doc, &design);
     let size = |kind: Kind, style: &str, steps: &[Step], at_: u32, letter: bool| {
         let spot = Spot { place: at("e1", steps), at: at_ };
-        look(&book, &Asked { kind, style: style.into(), spot, letter }).map(|look| look.size)
+        look(&book, &Asked { kind, style: style.into(), spot, letter, to: None }).map(|look| look.look.size)
     };
     let text_size = design.look(&design.paragraph("text", 0, &[])).size;
     let first = [Step::Block(0)];

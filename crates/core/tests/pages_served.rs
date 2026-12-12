@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 
 use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Document, Inline, Section};
+use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::map::{Asked, Spot};
 use glaukopis_core::pages::reading::{Place, Step};
 use glaukopis_core::pages::served::{self, Took, Wanted};
@@ -51,7 +52,8 @@ fn wanted(document: Document) -> Wanted {
     Wanted {
         document,
         design: None,
-        changes: json!({"pages/text/width": 300, "pages/text/height": 400}).as_object().cloned().unwrap(),
+        changes: vec![json!({"pages/text/width": 300, "pages/text/height": 400}).as_object().cloned().unwrap()],
+        nearer: Nearer::default(),
         tools: Default::default(),
         resources: resources(),
         style: resources().join("csl/styles/chicago-author-date.csl"),
@@ -114,8 +116,9 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
         style: thing.style.clone(),
         spot: Spot { place: thing.place.clone(), at: 0 },
         letter: false,
+        to: None,
     };
-    assert!(served::look(work, "side 1", &asked).unwrap().is_some_and(|look| look.size > 5.0));
+    assert!(served::look(work, "side 1", &asked).unwrap().is_some_and(|look| look.look.size > 5.0));
     let nowhere = Place { element: Some("gone".into()), steps: Vec::new() };
     assert_eq!(served::find(work, "side 1", &Spot { place: nowhere, at: 0 }, 1).unwrap(), None);
 
@@ -140,9 +143,9 @@ fn a_document_that_looks_otherwise_has_other_pages() {
     let work = tempfile::tempdir().unwrap();
     let mut wanted = wanted(written(20));
     let first = make(work.path(), &wanted).unwrap();
-    wanted.changes.insert("styles/text/size".into(), 14.into());
-    wanted.changes.insert("pages/text/boxes/number".into(), serde_json::Value::Null);
-    wanted.changes.insert("lines/every".into(), "often".into());
+    wanted.changes[0].insert("styles/text/size".into(), 14.into());
+    wanted.changes[0].insert("pages/text/boxes/number".into(), serde_json::Value::Null);
+    wanted.changes[0].insert("lines/every".into(), "often".into());
     let then = make(work.path(), &wanted).unwrap();
     assert!(then.pages.len() > first.pages.len());
     assert!(then.pages.iter().all(|page| page.label.is_empty()), "they have no number now");
@@ -150,7 +153,7 @@ fn a_document_that_looks_otherwise_has_other_pages() {
     assert!(words.contains("lines/every"), "{words}");
     // A design that is none: it looks plain, with what is changed.
     wanted.design = Some(json!({"styles": 7}));
-    wanted.changes.remove("lines/every");
+    wanted.changes[0].remove("lines/every");
     let plain = make(work.path(), &wanted).unwrap();
     assert_eq!((stamps(&plain), plain.trouble.len()), (stamps(&then), 1));
 }
@@ -225,7 +228,7 @@ fn a_long_book_follows_a_change_of_a_word() {
     let mut wanted = wanted(document);
     let page = json!({"pages/text/width": 442, "pages/text/height": 663, "pages/text/top": 64, "pages/text/foot": 62,
         "pages/text/inner": 56, "pages/text/outer": 64, "notes/again": 1});
-    wanted.changes = page.as_object().cloned().unwrap();
+    wanted.changes = vec![page.as_object().cloned().unwrap()];
     let mut all = Vec::new();
     let (mut told, mut readied) = (Vec::new(), Vec::new());
     for n in 0..24usize {
@@ -282,7 +285,7 @@ fn a_long_book_follows_a_change_of_a_word() {
     let begun = Instant::now();
     assert!(served::find(work.path(), "side 1", &spot, 1).unwrap().is_some());
     eprintln!("a letter found in {:?}", begun.elapsed());
-    wanted.changes.insert("styles/heading/size".into(), 30.into());
+    wanted.changes[0].insert("styles/heading/size".into(), 30.into());
     let begun = Instant::now();
     let (_, took) = served::make(&served::begin(work.path(), "side 1").unwrap(), &wanted, &NEVER).unwrap();
     eprintln!("the headings larger in {:?}: {took:?}", begun.elapsed());

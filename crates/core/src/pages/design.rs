@@ -238,6 +238,19 @@ impl Design {
         Ok((design, left_out))
     }
 
+    /// A design with several sets of changes, each laid on what those before it came to.
+    pub fn with(said: Value, changes: &[Said]) -> serde_json::Result<(Design, Vec<String>)> {
+        let mut design = Design::deserialize(&said)?;
+        let (mut said, mut left_out) = (said, Vec::new());
+        for changes in changes.iter().filter(|changes| !changes.is_empty()) {
+            let (now, left) = Design::changed(said, changes)?;
+            said = serde_json::to_value(&now)?;
+            design = now;
+            left_out.extend(left);
+        }
+        Ok((design, left_out))
+    }
+
     /// The name of the style of a kind at a depth: that of the depth, or of
     /// the nearest above it, or the kind's own. A heading one level down is
     /// `heading-1`.
@@ -402,6 +415,11 @@ fn with_bases<'a>(names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
 
 fn by_name<'a, T>(of: &'a BTreeMap<String, T>, name: &str) -> Option<&'a T> {
     of.get(name).or_else(|| of.iter().find(|(n, _)| same_name(n, name)).map(|(_, said)| said))
+}
+
+/// A name as it stands in the path of a change.
+pub fn step_of(name: &str) -> String {
+    name.replace('~', "~0").replace('/', "~1")
 }
 
 /// Puts a value at a path, with what is not there yet on the way to it: what

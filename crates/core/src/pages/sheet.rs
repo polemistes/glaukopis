@@ -19,7 +19,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use super::design::{Design, TEXT};
+use super::design::{Design, TEXT, step_of};
 use super::settings::{Align, Begins, Look, Said, asked, more, read};
 use super::shapes::{Around, Shape};
 
@@ -27,6 +27,8 @@ use super::shapes::{Around, Shape};
 const BASED: &str = "based";
 const LEFT: &str = "left";
 const BOXES: &str = "boxes";
+/// No page is less wide or high than this.
+const LEAST: f64 = 10.0;
 
 /// What a box carries.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -286,6 +288,11 @@ impl Rect {
     }
 }
 
+/// Lays what is said of one page alone over something else that is.
+pub(super) fn lay_alone(under: &mut Said, said: &Said) {
+    lay(under, said, true);
+}
+
 /// Lays a set over another, also what is in them. What is otherwise at the
 /// left is laid over the rest later, and so keeps what it lets go of.
 fn lay(under: &mut Said, said: &Said, keep: bool) {
@@ -378,18 +385,50 @@ impl Design {
     /// right, with all that it is based on. What has no design of that name
     /// is as `text`.
     pub fn page(&self, name: &str, left: bool) -> PageDesign {
-        let mut chain: Vec<&Said> = Vec::new();
+        self.page_with(name, left, None)
+    }
+
+    /// A design of pages and those it is based on, the nearest first, by their names.
+    fn based<'a>(&'a self, name: &'a str) -> Vec<&'a str> {
         let mut names: Vec<&str> = Vec::new();
         let mut at = Some(name);
         while let Some(name) = at.filter(|n| !names.contains(n)) {
             names.push(name);
-            let said = self.pages.get(name);
-            chain.extend(said);
-            at = match said.and_then(|s| s.get(BASED)).and_then(Value::as_str) {
+            at = match self.pages.get(name).and_then(|s| s.get(BASED)).and_then(Value::as_str) {
                 Some(based) => Some(based),
                 None => (name != TEXT).then_some(TEXT),
             };
         }
+        names
+    }
+
+    /// Where the design says something of a page, or of a box on it, as the
+    /// path of a change: in the nearest design that says it, or in `text`.
+    pub fn where_said(&self, name: &str, left: bool, of: &[&str]) -> String {
+        let says = |said: Option<&Said>| {
+            let first = said.and_then(|said| said.get(of[0]));
+            first
+                .and_then(|first| of[1..].iter().try_fold(first, |at, name| at.get(*name)))
+                .is_some_and(|v| !v.is_null())
+        };
+        let path = |of: &mut dyn Iterator<Item = &str>| of.map(step_of).collect::<Vec<_>>().join("/");
+        for name in self.based(name) {
+            let said = self.pages.get(name);
+            let of = || of.iter().copied();
+            if left && says(said.and_then(|s| s.get(LEFT)).and_then(Value::as_object)) {
+                return path(&mut ["pages", name, LEFT].into_iter().chain(of()));
+            }
+            if says(said) {
+                return path(&mut ["pages", name].into_iter().chain(of()));
+            }
+        }
+        path(&mut ["pages", TEXT].into_iter().chain(of.iter().copied()))
+    }
+
+    /// The same as [`Design::page`], with what was said of one page alone.
+    pub fn page_with(&self, name: &str, left: bool, alone: Option<&Said>) -> PageDesign {
+        let chain = self.based(name).into_iter().filter_map(|name| self.pages.get(name));
+        let chain: Vec<&Said> = chain.collect();
         let start = json!({"boxes": {TEXT: {"carries": "text"}}});
         let mut all = start.as_object().cloned().unwrap_or_default();
         for said in chain.into_iter().rev() {
@@ -405,11 +444,21 @@ impl Design {
         if let Some(Value::Object(said)) = all.remove(LEFT).filter(|_| left) {
             lay(&mut all, &said, false);
         }
+        if let Some(alone) = alone {
+            let mut alone = alone.clone();
+            // Of a box that is no more on it there is nothing to say.
+            if let Some(Value::Object(said)) = alone.get_mut(BOXES) {
+                let there = all.get(BOXES).and_then(Value::as_object);
+                said.retain(|name, _| there.is_some_and(|boxes| boxes.contains_key(name)));
+            }
+            lay(&mut all, &alone, false);
+        }
         let boxes = match all.remove(BOXES) {
             Some(Value::Object(boxes)) => boxes,
             _ => Said::new(),
         };
         let mut page: PageDesign = read(&all);
+        (page.width, page.height) = (page.width.max(LEAST), page.height.max(LEAST));
         let of = |said: &Value| read::<BoxDesign>(said.as_object().unwrap_or(&Said::new()));
         page.boxes = boxes.iter().map(|(name, said)| (name.clone(), of(said))).collect();
         self.name_colours(&mut page.ground);
@@ -514,6 +563,26 @@ mod tests {
         assert_eq!(d.page("round", false).width, 10.0);
         // What is let go of at one side only is there at the other.
         assert_eq!(d.boxes_of("text").len(), 3);
+    }
+
+    #[test]
+    fn it_is_told_where_the_design_says_something_of_a_page() {
+        let d = design(json!({"pages": {
+            "text": {"inner": 40, "left": {"top": 9}, "boxes": {"a/b": {"width": 80}}},
+            "opening": {"top": 90, "boxes": {"a/b": null, "text": {"columns": 2}}},
+            "last": {"based": "opening", "boxes": {"a/b": {"width": 8}}},
+        }}));
+        assert_eq!(d.where_said("opening", false, &["inner"]), "pages/text/inner");
+        assert_eq!(d.where_said("last", true, &["top"]), "pages/opening/top");
+        assert_eq!(d.where_said("text", true, &["top"]), "pages/text/left/top");
+        assert_eq!(d.where_said("text", false, &["top"]), "pages/text/top");
+        assert_eq!(d.where_said("last", false, &["boxes", "text"]), "pages/opening/boxes/text");
+        assert_eq!(d.where_said("last", false, &["boxes", "a/b"]), "pages/last/boxes/a~1b");
+        assert_eq!(d.where_said("text", false, &["boxes", "text"]), "pages/text/boxes/text");
+        // What is said of one page alone is laid over all that, where there is something to say it of.
+        let alone = json!({"inner": {"by": 2}, "boxes": {"text": {"width": 70}, "gone": {"width": 3}}});
+        let page = d.page_with("opening", false, alone.as_object());
+        assert_eq!((page.inner, page.boxes["text"].width, page.boxes.len()), (42.0, Some(70.0), 1));
     }
 
     #[test]

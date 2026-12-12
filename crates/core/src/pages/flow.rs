@@ -91,6 +91,11 @@ pub struct State {
     pub put_off: Vec<usize>,
     /// How many pages came before it of the element whose pages these are.
     pub nth: usize,
+    /// The letters still to come by which something was said of one page
+    /// alone, and of which a page before this was made: as [`Pin`] has them.
+    ///
+    /// [`Pin`]: super::adjusting::Pin
+    pub pinned: Vec<(usize, usize)>,
 }
 
 /// What is left of a text that boxes of its own carry: from where it goes
@@ -426,6 +431,12 @@ impl Flow {
             keys.push(h.finish());
             calls.push(called);
         }
+        // The page that has the letter which something is said of a page by is made anew where that is another.
+        for pin in &read.pins {
+            let mut h = DefaultHasher::new();
+            (keys[pin.item], pin.at, serde_json::to_string(&pin.said).unwrap_or_default()).hash(&mut h);
+            keys[pin.item] = h.finish();
+        }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();
         Flow { read, rows, blocks, calls, keys, known }
     }
@@ -682,6 +693,16 @@ impl Flow {
         };
         let (over, under) = (self.block(a), self.block(b));
         over.on_ground() && self.kind(a) == self.kind(b) && ground(&over.look) == ground(&under.look)
+    }
+
+    /// A thing stands in a box.
+    pub(super) fn is_set(&self, item: usize) -> bool {
+        self.blocks[item].is_set()
+    }
+
+    /// A thing is said to begin a page, by itself or as the first of an element with pages of its own.
+    pub(super) fn begins_page(&self, item: usize) -> bool {
+        self.begun(&At::start(item)) && self.blocks[item].look.begins != Begins::Column
     }
 
     /// A thing begins here that was said to begin a page or a column, or the

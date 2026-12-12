@@ -136,5 +136,9 @@ impl Rows {
         (of.pair.is_some(), begins).hash(h);
         let pages = read.elements.get(of.element).and_then(|e| e.on).and_then(|n| read.elements[n].pages.as_ref());
         pages.map(|p| &p.designs).hash(h);
+        // A design that holds within an element is another where anything in it is.
+        if let Some(by) = pages.and_then(|p| read.designs.get(p.by.checked_sub(1)?)) {
+            by.mark.hash(h);
+        }
     }
 }

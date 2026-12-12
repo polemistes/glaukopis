@@ -1,0 +1,354 @@
+//! What is said of single places, of single pages and within single elements,
+//! over whole documents.
+
+use serde_json::{Value, json};
+
+use super::adjusting::{AskedIn, Nearer};
+use super::book::Book;
+use super::design::Design;
+use super::figure_tests::shot;
+use super::flow_tests::{prose, say, small, with};
+use super::map::{Asked, Kind, LookTold, MapBox, MapLine, MapThing, PageMap, Spot, look, map};
+use super::page_tests::nothing_is_lost;
+use super::reading::{Place, Step};
+use super::reading_tests::{of, read_whole, section};
+use super::told::told;
+use crate::document::fixtures::{marked, para, text};
+use crate::document::{Document, Inline};
+
+fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
+    let book = Book::new(read_whole(doc, design, nearer, "chicago-author-date", None), design.clone());
+    nothing_is_lost(&book.flow, &book.pages);
+    book
+}
+
+/// Adjustments as the window says them.
+fn nearer(adjusted: Value, within: Value) -> Nearer {
+    serde_json::from_value(json!({"adjusted": adjusted, "within": within})).unwrap()
+}
+
+fn adjusted(all: Value) -> Nearer {
+    nearer(all, json!({}))
+}
+
+fn maps(book: &Book) -> Vec<PageMap> {
+    (0..book.pages.len()).map(|n| map(book, n)).collect()
+}
+
+fn things<'a>(maps: &'a [PageMap], kind: Kind) -> impl Iterator<Item = (&'a PageMap, &'a MapBox, &'a MapThing)> {
+    let boxes = maps.iter().flat_map(|map| map.boxes.iter().map(move |of| (map, of)));
+    boxes.flat_map(|(map, of)| of.things.iter().map(move |thing| (map, of, thing))).filter(move |t| t.2.kind == kind)
+}
+
+/// The lines of the paragraph of an element by its number, wherever they stand.
+fn lines(maps: &[PageMap], element: &str, block: u32) -> Vec<MapLine> {
+    let is = |thing: &&MapThing| {
+        thing.place.element.as_deref() == Some(element) && thing.place.steps == [Step::Block(block)]
+    };
+    let all = things(maps, Kind::Text).map(|t| t.2).filter(is);
+    all.flat_map(|thing| thing.lines.clone().unwrap()).collect()
+}
+
+/// From the first letter of a line to the place after its last.
+fn reach(line: &MapLine) -> (u32, u32) {
+    (line.words.iter().map(|w| w.2).min().unwrap(), line.words.iter().map(|w| w.3).max().unwrap())
+}
+
+fn place(element: &str, block: u32) -> Place {
+    Place { element: Some(element.into()), steps: vec![Step::Block(block)] }
+}
+
+fn ask(book: &Book, place: &Place, from: u32, to: Option<u32>, letter: bool) -> LookTold {
+    let spot = Spot { place: place.clone(), at: from };
+    look(book, &Asked { kind: Kind::Text, style: "text".into(), spot, letter, to }).unwrap()
+}
+
+/// What was asked of a line, as the window asks it.
+fn asked_of(book: &Book, block: u32, line: &MapLine, said: Value) -> Value {
+    let (from, to) = reach(line);
+    let told = ask(book, &place("e1", block), from, Some(to), false);
+    let asked = AskedIn {
+        words: told.words.unwrap(),
+        width: line.room.unwrap_or(line.width),
+        font: told.look.font.clone(),
+        size: told.look.size,
+    };
+    let at = |at: u32| json!({"steps": [{"block": block}], "at": at});
+    json!({"id": "a", "element": "e1", "on": "line", "from": at(from), "to": at(to), "said": said, "asked": asked})
+}
+
+/// A document of some paragraphs, with one under them that has a tight line.
+fn tight() -> (Document, Design, Book, MapLine) {
+    let design = small(280.0, 400.0, json!({}));
+    let doc = of((0..12).map(|n| prose(70, n)).collect());
+    let book = made(&doc, &design, &Nearer::default());
+    let all = lines(&maps(&book), "e1", 4);
+    let line = all.iter().min_by(|a, b| a.spaces.total_cmp(&b.spaces)).unwrap().clone();
+    assert!(line.spaces < -0.2, "{}", line.spaces);
+    (doc, design, book, line)
+}
+
+#[test]
+fn a_line_is_looser_where_it_was_asked_as_long_as_it_stands_as_it_did() {
+    let (mut doc, design, book, line) = tight();
+    let middle = u32::midpoint(reach(&line).0, reach(&line).1);
+    let spaces = |book: &Book| {
+        let all = lines(&maps(book), "e1", 4);
+        all.iter().find(|l| reach(l).0 <= middle && middle < reach(l).1).unwrap().spaces
+    };
+    let one = adjusted(json!([asked_of(&book, 4, &line, json!({"spaces": {"over": line.spaces}}))]));
+    let now = made(&doc, &design, &one);
+    assert!(spaces(&now) > line.spaces + 0.04, "{} {}", line.spaces, spaces(&now));
+    assert!(told(&now, &[]).asleep.is_empty());
+    // What is written elsewhere is nothing to it; the paragraph itself goes on before it.
+    doc.sections[0].blocks.insert(0, prose(30, 3));
+    let before = made(&doc, &design, &one);
+    assert_eq!(told(&before, &[]).asleep, ["a"], "it is of another paragraph now, which the window would have said");
+    doc.sections[0].blocks.remove(0);
+    // Where the letters are others, or the room is, it sleeps, and wakes where they come again.
+    let larger = with(json!({"styles": {"text": {"size": 11}}, "pages": &design.pages}));
+    assert_eq!(told(&made(&doc, &larger, &one), &[]).asleep, ["a"]);
+    let mut wider = design.clone();
+    say(&mut wider, json!({"inner": 25}));
+    let wider = made(&doc, &wider, &one);
+    assert_eq!(told(&wider, &[]).asleep, ["a"]);
+    assert_eq!(told(&made(&doc, &design, &one), &[]).asleep, Vec::<String>::new());
+    // Tighter is asked of an open one in the same way.
+    let open = lines(&maps(&book), "e1", 4).into_iter().max_by(|a, b| a.spaces.total_cmp(&b.spaces)).unwrap();
+    let one = adjusted(json!([asked_of(&book, 4, &open, json!({"spaces": {"under": open.spaces}}))]));
+    let all = lines(&maps(&made(&doc, &design, &one)), "e1", 4);
+    let middle = u32::midpoint(reach(&open).0, reach(&open).1);
+    let now = all.iter().find(|l| reach(l).0 <= middle && middle < reach(l).1).unwrap();
+    assert!(now.spaces < open.spaces - 0.04, "{} {}", open.spaces, now.spaces);
+}
+
+#[test]
+fn a_line_that_is_fixed_keeps_its_words_when_others_come_before_it() {
+    let (mut doc, design, book, line) = tight();
+    let mut one = asked_of(&book, 4, &line, json!({"whole": true}));
+    one.as_object_mut().unwrap().remove("asked");
+    let words = |doc: &Document, line: &MapLine| {
+        let crate::document::Block::Paragraph { content, .. } = &doc.sections[0].blocks[4] else { panic!() };
+        let Inline::Text { text, .. } = &content[0] else { panic!() };
+        let (from, to) = reach(line);
+        text[from as usize..to as usize].to_owned()
+    };
+    let kept = words(&doc, &line);
+    let put = "So it is said that ";
+    if let crate::document::Block::Paragraph { content, .. } = &mut doc.sections[0].blocks[4] {
+        let Inline::Text { text, .. } = &mut content[0] else { panic!() };
+        text.insert_str(0, put);
+    }
+    for end in ["from", "to"] {
+        one[end]["at"] = json!(one[end]["at"].as_u64().unwrap() + put.len() as u64);
+    }
+    let now = made(&doc, &design, &adjusted(json!([one])));
+    let all = lines(&maps(&now), "e1", 4);
+    assert!(all.iter().any(|line| words(&doc, line) == kept), "{kept}");
+    let without = lines(&maps(&made(&doc, &design, &Nearer::default())), "e1", 4);
+    assert!(!without.iter().any(|line| words(&doc, line) == kept), "it would not have been so by itself");
+}
+
+#[test]
+fn a_space_is_as_wide_as_it_was_fixed_and_the_others_give_way() {
+    let (doc, design, book, line) = tight();
+    let pair = (line.words[2], line.words[3]);
+    let (from, to) = (pair.0.3, pair.1.2);
+    let at = |at: u32| json!({"steps": [{"block": 4}], "at": at});
+    let space = |said: Value, asked: Value| {
+        adjusted(json!([
+            {"id": "s", "element": "e1", "on": "space", "from": at(from), "to": at(to), "said": said, "asked": asked}
+        ]))
+    };
+    let width = |book: &Book| {
+        let all = lines(&maps(book), "e1", 4);
+        let words: Vec<_> = all.iter().find_map(|l| l.words.windows(2).find(|w| w[0].3 == from)).unwrap().to_vec();
+        words[1].0 - words[0].0 - words[0].1
+    };
+    let now = made(&doc, &design, &space(json!({"width": 7}), Value::Null));
+    assert!((width(&now) - 7.0).abs() < 0.1, "{}", width(&now));
+    // Asked, it is of the words that stood there, in letters of that size.
+    let told_ = ask(&book, &place("e1", 4), from, Some(to), false);
+    assert_eq!(told_.words.as_deref().unwrap().split(' ').count(), 2, "{:?}", told_.words);
+    let asked = json!({"words": told_.words, "width": 0, "font": told_.look.font, "size": told_.look.size});
+    let wider = space(json!({"width": {"by": 2}}), asked.clone());
+    assert!(width(&made(&doc, &design, &wider)) > width(&book) + 1.0);
+    let mut other = asked;
+    other["words"] = "other words".into();
+    let slept = made(&doc, &design, &space(json!({"width": {"by": 2}}), other));
+    assert_eq!((told(&slept, &[]).asleep, width(&slept)), (vec!["s".to_owned()], width(&book)));
+}
+
+#[test]
+fn a_paragraph_and_some_words_are_set_as_was_said_of_them_alone() {
+    let design = small(280.0, 400.0, json!({}));
+    let words = para(vec![text("one two "), marked("three four", &["em"]), text(" five")]);
+    let doc = of(vec![prose(30, 1), words, prose(30, 2)]);
+    let at = |block: u32, at: u32| json!({"steps": [{"block": block}], "at": at});
+    let book = made(
+        &doc,
+        &design,
+        &adjusted(json!([
+            {"id": "p", "element": "e1", "on": "paragraph", "from": at(0, 0), "to": at(0, 9), "said": {"size": {"by": 2}}},
+            {"id": "w", "element": "e1", "on": "words", "from": at(1, 4), "to": at(1, 11), "said": {"size": {"by": 1.5}, "weight": 700}},
+            {"id": "n", "element": "e1", "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": {"size": 30}},
+            {"id": "g", "element": "gone", "on": "paragraph", "from": at(0, 0), "said": {"size": 30}}
+        ])),
+    );
+    let plain = made(&doc, &design, &Nearer::default());
+    let size = |book: &Book, block: u32, at: u32| ask(book, &place("e1", block), at, None, true).look;
+    let usual = size(&plain, 2, 0).size;
+    assert_eq!((size(&book, 0, 3).size, size(&book, 2, 3).size), (usual + 2.0, usual));
+    // Of some words: from the middle of a stretch into the next, each with its own marks besides.
+    let seen = [0, 4, 8, 11].map(|at| size(&book, 1, at)).map(|look| (look.size - usual, look.weight, look.italic));
+    assert_eq!(seen, [(0.0, 400, false), (1.5, 700, false), (1.5, 700, true), (0.0, 400, true)]);
+    assert_eq!(told(&book, &[]).asleep, ["g"]);
+    let heading = Asked {
+        kind: Kind::Text,
+        style: "heading-1".into(),
+        spot: Spot { place: Place { element: Some("e1".into()), steps: vec![Step::Name] }, at: 0 },
+        letter: false,
+        to: Some(5),
+    };
+    let heading = look(&book, &heading).unwrap();
+    assert_eq!((heading.look.size, heading.path.as_deref()), (30.0, Some("styles/heading-1")));
+    assert_eq!(heading.words.as_deref(), Some("First"));
+    // Where everything like it is said: of words that look otherwise, by their own style; of others nowhere.
+    let path = |at: u32| ask(&plain, &place("e1", 1), at, None, true).path;
+    assert_eq!((path(0), path(9).as_deref()), (None, Some("styles/em")));
+    assert_eq!(ask(&plain, &place("e1", 1), 0, None, false).path.as_deref(), Some("styles/text"));
+}
+
+#[test]
+fn what_is_said_within_an_element_holds_there_and_in_all_under_it() {
+    let design = small(280.0, 300.0, json!({}));
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    doc.sections = vec![
+        section("a", 1, "One", vec![prose(60, 1)]),
+        section("b", 1, "Two", vec![prose(160, 2)]),
+        section("c", 2, "Under two", vec![prose(160, 3)]),
+        section("d", 1, "Three", vec![prose(60, 4)]),
+    ];
+    let within = json!({
+        "b": {"styles/text/size": {"by": 1}, "pages/text/inner": {"by": 30}},
+        "c": {"styles/text/size": {"by": 1}, "styles/heading-2/size": 20, "nothing/there": 3}
+    });
+    let book = made(&doc, &design, &nearer(json!([]), within));
+    let usual = design.look(&design.paragraph("text", 0, &[])).size;
+    let sizes = ["a", "b", "c", "d"].map(|id| ask(&book, &place(id, 0), 0, None, false).look.size - usual);
+    assert_eq!(sizes, [0.0, 1.0, 2.0, 0.0]);
+    // Its pages are wider at the spine, from where it begins to where the next does.
+    let all = maps(&book);
+    let inner: Vec<(String, f64)> = all
+        .iter()
+        .map(|map| (map.from.clone().unwrap().place.element.unwrap().to_string(), map.margins.unwrap().inner))
+        .collect();
+    assert!(inner.len() > 4, "{inner:?}");
+    for (element, inner) in &inner {
+        assert_eq!(*inner, if ["b", "c"].contains(&element.as_str()) { 50.0 } else { 20.0 }, "{element}");
+    }
+    for map in &all {
+        let text = map.boxes.iter().find(|of| of.carries == "text").unwrap();
+        let margins = map.margins.unwrap();
+        assert_eq!(text.x, if map.left { margins.outer } else { margins.inner });
+    }
+    // Each page is one of those that begin a page and have all of it.
+    let of: Vec<Vec<String>> = all.iter().map(|map| map.within.clone()).collect();
+    assert!(of.iter().all(|of| of.len() == 1), "a part within another that begins no page has none: {of:?}");
+    assert_eq!((&of[0][0], &of[of.len() - 1][0]), (&"a".to_owned(), &"d".to_owned()));
+    assert_eq!(all[0].paths["inner"], "pages/text/inner");
+    // What cannot be read is told of.
+    assert!(book.flow.read.said.is_empty(), "{:?}", book.flow.read.said);
+}
+
+#[test]
+fn what_is_said_of_one_page_goes_with_its_letter() {
+    let mut design = small(280.0, 300.0, json!({}));
+    say(&mut design, json!({"boxes": {"number": {"carries": {"words": "{page}"}, "foot": -15, "width": 40}}}));
+    let mut doc = of((0..40).map(|n| prose(50, n)).collect());
+    let plain = made(&doc, &design, &Nearer::default());
+    let third = map(&plain, 2);
+    let from = third.from.clone().unwrap();
+    let there = json!({"steps": from.place.steps, "at": from.at});
+    let one = adjusted(json!([
+        {"id": "p", "element": "e1", "on": "page", "from": there, "said": {"inner": 60, "top": {"by": 10}}},
+        {"id": "b", "element": "e1", "on": "box", "box": "number", "from": there, "said": {"width": {"by": 20}}},
+        {"id": "g", "element": "e1", "on": "box", "box": "gone", "from": there, "said": {"width": 20}}
+    ]));
+    let book = made(&doc, &design, &one);
+    let seen = |book: &Book| -> Vec<(f64, f64, f64)> {
+        let number = |map: &PageMap| map.boxes.iter().find(|of| of.name == "number").unwrap().width;
+        maps(book).iter().map(|map| (map.margins.unwrap().inner, map.margins.unwrap().top, number(map))).collect()
+    };
+    let is = |n: usize, all: &[(f64, f64, f64)]| {
+        for (page, of) in all.iter().enumerate() {
+            assert_eq!(*of, if page == n { (60.0, 30.0, 60.0) } else { (20.0, 20.0, 40.0) }, "{page} of {all:?}");
+        }
+    };
+    is(2, &seen(&book));
+    // Pages before it are as they were, and those after it follow.
+    assert_eq!(told(&book, &[]).pages[1].stamp, told(&plain, &[]).pages[1].stamp);
+    // A page more before it, and it is the next that has it.
+    let more: Vec<_> = (0..11).map(|n| prose(50, n + 90)).collect();
+    let count = more.len() as u32;
+    doc.sections[0].blocks.splice(0..0, more);
+    let Step::Block(n) = from.place.steps[0] else { panic!() };
+    let moved = json!({"steps": [{"block": n + count}], "at": from.at});
+    let mut then = one.clone();
+    then.adjusted.iter_mut().for_each(|a| a.from = serde_json::from_value(moved.clone()).unwrap());
+    let later = made(&doc, &design, &then);
+    let there = seen(&later).iter().position(|of| of.0 == 60.0).unwrap();
+    assert!(there > 2);
+    is(there, &seen(&later));
+    // Followed from before, it is the same as made so.
+    let mut follows =
+        Book::new(read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", None), design.clone());
+    follows.follow(read_whole(&doc, &design, &then, "chicago-author-date", None));
+    assert_eq!(told(&follows, &[]), told(&later, &[]));
+}
+
+#[test]
+fn a_picture_is_as_wide_as_was_said_of_it_alone_or_of_all() {
+    let mut design = small(280.0, 400.0, json!({}));
+    let doc = of(vec![prose(20, 1), shot(50, None, None, "What it is."), prose(20, 2), shot(0, None, None, "")]);
+    let wide = |design: &Design, nearer: &Nearer| -> Vec<f64> {
+        let book = made(&doc, design, nearer);
+        things(&maps(&book), Kind::Picture).map(|t| t.2.width).collect()
+    };
+    let one = |said: Value| {
+        adjusted(
+            json!([{"id": "a", "element": "e1", "on": "picture", "from": {"steps": [{"block": 1}], "at": 0}, "said": said}]),
+        )
+    };
+    assert_eq!(wide(&design, &Nearer::default()), [140.0, 280.0]);
+    assert_eq!(wide(&design, &one(json!({"width": 100}))), [100.0, 280.0]);
+    assert_eq!(wide(&design, &one(json!({"width": {"by": 14}}))), [154.0, 280.0]);
+    // Said of all, the writer's own word about one of them in the text holds over it.
+    design.styles.get_mut("figure").unwrap().insert("width".into(), 200.into());
+    assert_eq!(wide(&design, &Nearer::default()), [140.0, 200.0]);
+    assert_eq!(wide(&design, &one(json!({"width": 100}))), [100.0, 200.0]);
+}
+
+#[test]
+fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
+    let design = with(json!({
+        "pages": {"text": {"width": 400, "height": 400, "outer": 120, "boxes": {
+            "terms": {"carries": {"part": "Terms"}, "outer": -100, "width": 90, "style": {"size": 8}}
+        }}},
+        "styles": {"text-after-heading-1": {"size": 12}}
+    }));
+    let mut doc = of(vec![prose(40, 1), prose(40, 2)]);
+    doc.sections.push(crate::document::Section {
+        called: Some("Terms".into()),
+        ..section("t", 2, "Terms", vec![prose(12, 3), prose(12, 4)])
+    });
+    let book = made(&doc, &design, &Nearer::default());
+    let told = |element: &str, block: u32| ask(&book, &place(element, block), 0, None, false);
+    let (first, second, boxed) = (told("e1", 0), told("e1", 1), told("t", 1));
+    assert_eq!((first.look.size, first.paths["size"].as_str()), (12.0, "styles/text-after-heading-1/size"));
+    assert_eq!((second.path.as_deref(), second.paths.len()), (Some("styles/text"), 0));
+    assert_eq!((boxed.look.size, boxed.paths["size"].as_str()), (8.0, "pages/text/boxes/terms/style/size"));
+    let all = maps(&book);
+    let of = all.iter().flat_map(|map| &map.boxes).find(|of| of.name == "terms").unwrap();
+    assert_eq!((of.path.as_deref(), of.by_line), (Some("pages/text/boxes/terms"), false));
+}

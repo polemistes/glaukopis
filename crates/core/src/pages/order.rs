@@ -181,3 +181,140 @@ fn section(s: &Section) -> Stretch<'_> {
         made: s.made.as_ref(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::super::reading_tests::{IN_PARTS, tree};
+    use super::*;
+
+    /// What each element of a document is: its name, or a dash, with the division it is.
+    fn divided(written: &str, divisions: Value) -> Vec<String> {
+        let design: Design = serde_json::from_value(json!({"divisions": divisions})).unwrap();
+        let doc = tree(written, |_| vec![]);
+        let row = in_order(&doc, &design);
+        let of = |s: &Stretch| {
+            let name = s.name.map_or("-".into(), plain);
+            assert_eq!(s.division.as_ref().map(|d| design.division(&d.name)), s.division.as_ref().map(|d| Some(d.nth)));
+            match &s.division {
+                Some(division) => format!("{name}: {}", division.name),
+                None => name,
+            }
+        };
+        row.iter().map(of).collect()
+    }
+
+    #[test]
+    fn an_element_is_the_division_that_comes_next_under_what_it_stands_in() {
+        let written = "
+The persons : cast
+  Who they are
+The storm
+  On the deck
+    To himself
+      Deeper
+  -
+    On the shore
+  - : scene
+    Under it
+-
+  The calm
+    In a cave
+After all : Scene
+  Nothing
+";
+        assert_eq!(
+            divided(written, json!(["act", "scene"])),
+            [
+                // A part of another kind is none, and so is what it holds.
+                "The persons",
+                "Who they are",
+                "The storm: act",
+                "On the deck: scene",
+                // Deeper than the last there is none.
+                "To himself",
+                "Deeper",
+                // One without a name is passed over, where the writer does not say what it is.
+                "-",
+                "On the shore: scene",
+                "-: scene",
+                "Under it",
+                "-",
+                "The calm: act",
+                "In a cave: scene",
+                // What the writer says wins, wherever it stands.
+                "After all: scene",
+                "Nothing",
+            ]
+        );
+    }
+
+    #[test]
+    fn one_that_only_some_have_is_taken_where_the_writer_says_so() {
+        let divisions = json!([{"name": "Part", "said": true}, "chapter", "section"]);
+        let chapters = [
+            "Before all",
+            "Who helped",
+            "Introduction: chapter",
+            "Why: section",
+            "The sea: Part",
+            "Waves: chapter",
+            "Tides: chapter",
+            "Of the moon: section",
+            "Of the wind: section",
+            "Storms",
+            "The land: Part",
+            "-",
+            "Shores: chapter",
+            "Sand: section",
+            "What to know",
+            "Dunes",
+            "Hills: chapter",
+            // Beside the parts and under none, as the introduction is, though nothing is said of it.
+            "In the end: chapter",
+            "The tables",
+            "More of them",
+        ];
+        assert_eq!(divided(IN_PARTS, divisions), chapters);
+        // The same where nobody said that the introduction is a chapter.
+        let unsaid = IN_PARTS.replace(" : chapter", "");
+        assert_eq!(divided(&unsaid, json!([{"name": "Part", "said": true}, "chapter", "section"])), chapters);
+        // Where every division is to be said, nothing else is one.
+        let said = divided(IN_PARTS, json!([{"name": "part", "said": true}]));
+        assert_eq!(said.iter().filter(|of| of.contains(": ")).count(), 2);
+        // What the writer says wins within a part of another kind too, and what stands under it goes on from there.
+        let within = "
+Before all : preface
+  Who
+  As it was : chapter
+    Then
+";
+        let divisions = json!(["chapter", "section"]);
+        assert_eq!(divided(within, divisions), ["Before all", "Who", "As it was: chapter", "Then: section"]);
+        // A kind that comes with the program may be one.
+        let divisions = json!(["chapter", {"name": "appendix", "said": true}, "section"]);
+        let found = divided(IN_PARTS, divisions);
+        assert_eq!(found[18..], ["The tables: appendix", "More of them: section"]);
+    }
+
+    #[test]
+    fn a_part_of_the_document_that_the_writer_calls_a_division_is_one() {
+        // A part of the writer's own that is based on one that comes with the program.
+        let mut doc = tree("Before all : preface\n  Who\n    Why\nThen", |_| vec![]);
+        doc.parts[0].called = Some("CHAPTER".into());
+        let design: Design = serde_json::from_value(json!({"divisions": ["chapter", "section"]})).unwrap();
+        let row = in_order(&doc, &design);
+        let of: Vec<Option<usize>> = row.iter().map(|s| s.division.as_ref().map(|d| d.nth)).collect();
+        assert_eq!(of, [Some(0), Some(1), None, Some(0)]);
+        assert!(row.iter().all(|s| !s.apart));
+    }
+
+    #[test]
+    fn what_stands_under_a_part_of_the_document_is_deeper_than_it() {
+        let doc = tree(IN_PARTS, |_| vec![]);
+        let row = in_order(&doc, &Design::plain());
+        let deep: Vec<(u8, u8)> = row[..3].iter().map(|s| (s.level, s.depth)).collect();
+        assert_eq!(deep, [(1, 1), (2, 2), (1, 1)]);
+    }
+}
