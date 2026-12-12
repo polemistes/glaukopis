@@ -75,6 +75,19 @@ that can be clicked, the four sketches still missing, and then the plan:
 
 > Yes, do both.
 
+### Of chapters
+
+When the pages were being brought into the window, and before anything was made of
+the bar:
+
+> I see a lot of references to chapters as one level for which an adjustment should pertain, like paragraph for example. This makes me worried that chapters are hard coded into the interface as a level that should exist in any type of publication. This is of course not the case. Most books, not all, have chapters, but other types of publications have other types of divisions, and perhaps they usually are analogue to chapter, but they are not chapters. Also, some publications will have more levels than book and chapter. Of cours, a document type that have chapters should be built around them, but other document types will be built around other types of divisions. If this is going to be a general typesetting tool, it is important that we are not hard coding things that only pertain to some types of documents.
+
+The assistant found that the engine knows no chapter and goes by how deep an element
+stands, or by the part it is; that the bar and the menus of the sketches did have the
+chapter built in; and that depth alone does not say what a division is, as where an
+introduction stands beside parts with chapters in them. It proposed the four things that
+are now under *Divisions* in `steps.md`, and the owner had them written into the plan.
+
 ## What the owner wants
 
 - **Document types** that give most people a finished form needing little or
@@ -91,6 +104,8 @@ that can be clicked, the four sketches still missing, and then the plan:
   text is as good as finished.
 - **Nothing tailored to one need**, the owner's own work with classics least of
   all: flexible, so that any such need can be met, and easy and intuitive.
+- **No kind of division is built in.** A document type that has chapters is built
+  around them, and others around theirs, of as many levels as they have.
 - **Everything on the page is adjustable**, from the margins and the room
   between boxes to the space between two words. Each can be *asked* to be bigger
   or smaller, and each can be *fixed*. What is named here and above are

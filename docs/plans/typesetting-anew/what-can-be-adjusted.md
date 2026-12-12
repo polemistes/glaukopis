@@ -62,9 +62,9 @@ border*, room inside, where the text stands, lined up by the decimal point.
 
 **A formula.** Size; its number and where; where it is broken.
 
-**A note.** At the foot of the page, at the end of the chapter or the document, or
-in the margin; its sign, and where the numbers begin again; the line over the
-notes; one under another or run together; how much may go on to the next page.
+**A note.** At the foot of the page, at the end of a division or of the document, or
+in the margin; its sign, and at which division the numbers begin again; the line over
+the notes; one under another or run together; how much may go on to the next page.
 
 **A line or a shape.** *Place*, *size*, *colour*; thickness, dashes, ends.
 
@@ -75,7 +75,8 @@ themselves; columns; the grid its lines stand on; *ground*; how far past the edg
 it is printed; its number, whether shown, how, and where it begins; what stands at
 its top and foot; what begins on it. Two facing pages may be one.
 
-**The document.** Its colours and fonts; which design is used where; page numbers;
+**The document.** Its colours and fonts; its divisions and what they are called; which
+design is used where; page numbers;
 folds and the spine, for a leaflet and a cover; the language; what is told of it in
 the PDF.
 

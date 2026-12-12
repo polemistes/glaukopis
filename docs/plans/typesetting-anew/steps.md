@@ -155,7 +155,7 @@ twenty times as long, which found what one throw did not.
   `even`, ground, and `boxes` by name. What is otherwise on a page at the left is in
   `left`. There is always a box named `text` with the running text within the
   margins, until a null lets it go;
-- `notes`: at which headings they are counted anew (`again`: 1 for every chapter, 0
+- `notes`: at which headings they are counted anew (`again`: 1 for all of the first depth, 0
   for none), whether they are called by the `lines` they are to, the line over them
   and the room about it, and the most of a page they are given. How a note itself
   looks is its style, and what stands over them in a box of their own is the box's;
@@ -211,8 +211,40 @@ carries `beside`, what was written side by side. What ties them is found in them
 space after a word, a line, a box, a picture, a page), the set that is said,
 *asked* or *fixed*, and, for what was asked, the words, width, font and size it
 was asked in, without which it does nothing. "Everywhere like this" is no
-adjustment but a change of the design; "in this chapter" is a set for a style
-under one element.
+adjustment but a change of the design; "in *The tides*" is a set for a style
+under one element, whichever it is and however deep.
+
+**Divisions** (the owner's word, 2026-12-12). What a document is divided into is the
+document's, and nothing in the engine or the interface is made for a chapter. Where the
+sketches say *This chapter*, *Every chapter* or *The text of the chapter*, this holds
+and not they: those are sketches of a novel and a textbook, which have chapters. Step 10
+builds it, and step 12 gives the types theirs.
+
+1. *Where an adjustment holds is found in the tree*: **Only here**; then each element
+   that the thing stands in, the nearest first, by its own name (in *The tides*, in
+   *Part Two*), or as the path names it where it has none; then **Everywhere like
+   this**. A poster or a letter has the first and the last alone.
+2. *"Every …" is said with the document's own word*: every scene, every article. Where
+   there is no word for it, **Every element at this level**. What a box carries is *the
+   text of* the element, by its name, or of *every scene*, and *a part of* it. A name
+   that the program gives a page design says what the page is and not of what: *Opening*.
+3. *A document type names its divisions*, from the outermost in, as many as it has: a
+   novel its chapters, a play its acts and scenes. They are the parts that an element can
+   be already (**Part** in its menu, `called` in what the core is given), and no second
+   system beside them. Which one an element is follows from what it stands in: under one
+   division comes the next, and at the top the first. One that only some documents of a type
+   have, as the parts of a novel, is taken only where the writer says so. What the writer
+   says of an element always wins, and what stands under it goes on from there: so an
+   introduction beside *Part One* is as the chapters are, and not as the parts. Deeper
+   than the last there is no word, and depth alone holds, as it does in a document whose
+   type names none.
+4. *All that goes by depth can go by division too*, the nearest said winning: the pages
+   (`uses`) and the styles of names, which go by the name of a part already; and, by depth
+   alone until now, where notes are counted anew (`again`), the names and numbers on a page
+   (`{name-1}`, `{number-1}`), and what stands right after a heading
+   (`text-after-heading-1`). Numbers too: a part whose name has a style of its own is now
+   counted by itself and left out of the numbers of what stands under it, so that
+   chapters that go on counting through the parts cannot yet have a section 3.2.
 
 **In the project's document** (Yjs): the design as its type gave it, the changes
 of it each by its path (`styles/text/size`), and the adjustments each by an id,
@@ -295,20 +327,26 @@ project's pages are read, scrolled and follow what is written.
 paragraph, the next the line, then the word or the space; the path outwards to
 box and page. The small bar, with the few things most asked of what is taken.
 *Read*: sketches 3 to 6, and the owner's words on the interface. *Done when* every
-thing on the test pages can be taken and its path is right.
+thing on the test pages can be taken and its path is right. The path names an element by
+its own name, never by what kind of division it is taken to be.
 
-**10. Adjusting.** More and less, asked; fixed by typing, dragging or the pin; only
-here, in this chapter, everywhere like this; let go. Undo. *Done when* sketches 2
-to 6 can be done in the program.
+**10. Adjusting.** More and less, asked; fixed by typing, dragging or the pin; where it
+holds, from only here out through the elements it stands in to everywhere like this; let
+go. Undo. Before that *Divisions*, above, in the engine: the design says which there are,
+every element knows which it is, and all that goes by depth goes by them too. Among the
+documents that are changed by dice is to be one with an introduction beside parts that
+have chapters, and one with no divisions. *Done when* sketches 2 to 6 can be done in the
+program, and the same in a play with acts and scenes, in a book in parts, and on a poster.
 
 **11. The rest of what stands in a document.** Tables divided between pages,
 numbered formulas, code, contents, lists of figures,
 bibliography, references to a page, what words lead to when pressed (`Ready::links`),
-in the pages and the PDF, notes at the end. *Done when* test page 4 and
+in the pages and the PDF, notes at the end of the document or of a division. *Done when* test page 4 and
 a thesis with all of it are made.
 
 **12. To be tried.** A novel, a textbook and an article as types to choose, so
-that a real project can be opened with each. Every step's scripts and tests run,
+that a real project can be opened with each, each with its own divisions named, in the
+language of the document. Every step's scripts and tests run,
 the guide's words for the new view, what is known not to work listed for the
 owner, and a package. *Then stop*: the owner tries it, and stages 5 to 10 of the
 plan wait for their word.

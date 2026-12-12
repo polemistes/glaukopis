@@ -16,9 +16,14 @@ what of it it carries, by the name of the part. The tree fills the boxes.
 **Everything on the page is adjusted in one way.** Click it, and a small bar
 shows what it is and its path outwards. Ask for more or less, and the engine
 finds how; or fix it, by dragging, typing or the pin. Say where it holds: only
-here, in this chapter, everywhere like this. Let it go again. The three dots
-open everything about that one thing. Nothing is shown until something is
-clicked. There is no panel of settings for the document.
+here, in any of the elements it stands in, everywhere like this. Let it go again.
+The three dots open everything about that one thing. Nothing is shown until
+something is clicked. There is no panel of settings for the document.
+
+**No division is built in.** A document has the divisions it has: chapters, acts
+and scenes, parts with chapters with sections, articles, poems, or none. Neither the
+engine nor the interface knows of a chapter; a document type that has chapters
+says so, as another says that it has acts. See *Divisions* in `steps.md`.
 
 ## How it is made
 
@@ -186,3 +191,12 @@ Then, to the questions asked:
 - Changed copies of small parts of Typst may be kept in Glaukopis where needed,
   with what was changed written down.
 - At most three agents, on Opus, never on Fable.
+
+Later the same day, of chapters, which the plan and the sketches spoke of as if every
+document had them (the owner's words are in `words-and-findings.md`):
+
+- Where an adjustment holds is found in the tree and is no fixed list of three.
+- *Every …* is said with the document's own word for the division.
+- A document type names its divisions, as many as it has, and they are the parts that
+  elements can be already.
+- All that goes by how deep an element stands can go by its division too.
