@@ -10,8 +10,9 @@
   import { TextSelection } from 'prosemirror-state';
   import type { EditorView } from 'prosemirror-view';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
-  import { keepPlace } from './place';
+  import { keepPlace, placeIn } from './place';
   import { prosemirrorToYXmlFragment } from 'y-prosemirror';
+  import BookOpen from '@lucide/svelte/icons/book-open';
   import ChevronsDownUp from '@lucide/svelte/icons/chevrons-down-up';
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
   import FoldVertical from '@lucide/svelte/icons/fold-vertical';
@@ -89,6 +90,9 @@
   import { progressOf, progressWords } from '../status';
   import { settings } from '$lib/state/settings.svelte';
   import { reviewing } from '$lib/review/context';
+  import type { Spot } from '$lib/api/pages';
+  import { takeForText, type WantedInText } from '$lib/pages/going.svelte';
+  import { select as selectPlace, spotAt } from '$lib/pages/places';
   import type { Change } from '$lib/review/grouping';
 
   interface Props {
@@ -109,6 +113,8 @@
     onenter: (id: string) => void;
     /** Makes the name of the element in view editable where it stands, in the path over the side (record 0181). */
     onrename?: () => void;
+    /** Shows a place of the text on its page. */
+    onpage?: (spot: Spot) => void;
     /** Whether the pane of the text has the focus: only there is the cursor put in an empty text when it is shown. */
     focused?: boolean;
     /** An element to bring into view when the map appears. */
@@ -143,6 +149,7 @@
     onkeep,
     onenter,
     onrename,
+    onpage,
     focused = true,
     reveal = null,
     folding,
@@ -966,7 +973,9 @@
     // The element in view is never folded here: it has no name to unfold it from.
     if (folding.has(tree.root)) folding.open(tree.root);
     const jump = takeJump(at);
+    const place = takeForText(project, at);
     if (jump) void tick().then(() => jumpTo(jump));
+    else if (place) void tick().then(() => toPlace(place));
     else {
       beginEmpty();
       void readFromTop();
@@ -984,6 +993,73 @@
       if (jump) void tick().then(() => jumpTo(jump));
     });
   });
+
+  // So with a place on the pages that was gone to from there: at once, where the text stands beside them.
+  $effect(() => {
+    const place = takeForText(project, at);
+    if (place) untrack(() => void tick().then(() => toPlace(place)));
+  });
+
+  /**
+   * Goes to a place that the pages showed: the letters are selected, with
+   * the cursor there, in the middle of the view where they are not in view; or, where nothing is to be
+   * selected, the place stands at the top, as it was read.
+   */
+  async function toPlace({ spot, to }: WantedInText) {
+    const id = spot.element;
+    if (!id || !project.node(id)) return;
+    const part: Part = spot.steps[0] === 'name' ? 'title' : 'body';
+    // The name of the element in view is in the path over the side, and not here.
+    if (part === 'title' && id === tree.root) {
+      scroller?.scrollTo({ top: 0 });
+      return;
+    }
+    const view = await editorFor(id, part);
+    if (!view || view.isDestroyed || !scroller) return;
+    if (to === null) {
+      const block = view.dom.children[blockNumber(spot)] ?? view.dom;
+      toTop(block);
+      return;
+    }
+    if (!selectPlace(view, spot.steps, spot.at, to)) return;
+    const { top, bottom } = view.coordsAtPos(view.state.selection.from);
+    const box = scroller.getBoundingClientRect();
+    const margin = Math.min(80, box.height / 4);
+    if (top < box.top + margin || bottom > box.bottom - margin)
+      scroller.scrollTop += top - (box.top + box.height / 2);
+  }
+
+  /** The number of the block a place is in, among those of its element. */
+  function blockNumber(spot: Spot): number {
+    const first = spot.steps[0];
+    return typeof first === 'object' && 'block' in first ? first.block : 0;
+  }
+
+  /**
+   * Where one is in the text, as the pages know it: the cursor, where it is
+   * in view; else the paragraph at the top of the view.
+   */
+  export function spotInView(): Spot | null {
+    if (!scroller || !column) return null;
+    const box = scroller.getBoundingClientRect();
+    const view = editorUi.selection?.view;
+    const where = view && !view.isDestroyed ? surface.where(view) : null;
+    if (view && where) {
+      const { from } = view.state.selection;
+      const { top } = view.coordsAtPos(from);
+      if (top >= box.top && top <= box.bottom)
+        return { element: where.element, ...spotAt(view.state.doc, from, where.part) };
+    }
+    const block = placeIn(scroller, column)?.block;
+    const element = block?.closest<HTMLElement>('[data-section]')?.dataset.section;
+    if (!block || !element) return null;
+    const part = block.closest<HTMLElement>('[data-part]')?.dataset.part;
+    if (part === 'title') return { element, steps: ['name'], at: 0 };
+    const n = block.parentElement?.classList.contains('prose')
+      ? [...block.parentElement.children].indexOf(block)
+      : 0;
+    return { element, steps: [{ block: n }], at: 0 };
+  }
 
   /**
    * An element in view that has no text yet is written in at once: the
@@ -1135,6 +1211,19 @@
         (item.label !== t('project-write-text') && item.label !== t('common-rename')),
     );
     const extra: MenuItem[] = [];
+    if (inParagraph && onpage) {
+      const show = onpage;
+      extra.push({
+        label: t('text-show-on-page'),
+        icon: BookOpen,
+        // The place of the cursor, which the press put there, also where the editor was first made by it.
+        action: () => {
+          const v = editors.get(id)?.body?.getView();
+          if (v) show({ element: id, ...spotAt(v.state.doc, v.state.selection.from, 'body') });
+          else show({ element: id, steps: [], at: 0 });
+        },
+      });
+    }
     if (inParagraph) {
       // The editor is made where the text was pressed, if it was not there: it is looked for when chosen.
       const ask = (which: 'askNumbering' | 'askLine') => () => {

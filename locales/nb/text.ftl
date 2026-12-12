@@ -8,6 +8,7 @@ text-drop-after = Etter «{ $name }»
 text-drop-before = Foran «{ $name }»
 text-make-paragraph-element = Gjør avsnittet til et element
 text-make-selection-element = Gjør det merkede til et element
+text-show-on-page = Vis på siden
 text-paragraph-holds = Avsnittet inneholder { $things } og ble ikke gjort til et element
 text-selection-holds = Det merkede inneholder { $things } og ble ikke gjort til et element
 text-holds-citation = en kildehenvisning

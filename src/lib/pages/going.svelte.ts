@@ -6,6 +6,12 @@
  */
 
 import type { Spot } from '$lib/api/pages';
+import { documentOf } from '$lib/project/layout';
+import type { Project } from '$lib/project/model/project.svelte';
+import { sideApis } from '$lib/project/side-api.svelte';
+import { isMap, sides, type MapSide } from '$lib/project/sides.svelte';
+
+// ---- to the pages ----
 
 /** Where the pages of a document are to go: to the page a letter stands on, which is marked there for a moment. */
 export interface Wanted {
@@ -27,6 +33,53 @@ export function taken(what: Wanted) {
   if (wanted === what) wanted = null;
 }
 
+/** The side that stands beside another and shows the same project; none where there is none. */
+function beside(side: MapSide): MapSide | undefined {
+  return sides.maps.find((other) => other.key !== side.key && other.project === side.project);
+}
+
+/** Whether the pages of a side have an element on them: it is of the side's document. */
+function onPagesOf(side: MapSide, element: string): boolean {
+  const open = sideApis.get(side.key)?.open;
+  const project = open?.project;
+  if (!project || !side.at) return false;
+  return project.tree(documentOf(open.document, project.nodes, side.at)).depth.has(element);
+}
+
+/**
+ * Shows on its page a letter of the text of a side: in the pages beside it, where
+ * they are shown; else the side turns to its pages.
+ */
+export function showOnPage(side: string, spot: Spot): void {
+  const from = sides.byKey(side);
+  if (!isMap(from)) return;
+  const other = beside(from);
+  const pages =
+    other?.mode === 'pages' && spot.element && onPagesOf(other, spot.element) ? other : from;
+  if (pages.mode !== 'pages') sides.setMode(pages.key, 'pages');
+  wanted = { project: pages.project, side: pages.key, spot };
+}
+
+// ---- to the text ----
+
+/** What the text is to show: the letters of an element from a spot up to `to`; with nothing selected, only brought to the top. */
+export interface WantedInText {
+  project: Project;
+  spot: Spot;
+  to: number | null;
+}
+
+let inText = $state.raw<WantedInText | null>(null);
+
+/** What waits for the text of an element in view, if something does; it is taken. Reactive, also where there is nothing. */
+export function takeForText(project: Project, at: string): WantedInText | null {
+  const what = inText;
+  if (!what || what.project !== project) return null;
+  if (what.spot.element && !project.tree(at).depth.has(what.spot.element)) return null;
+  inText = null;
+  return what;
+}
+
 /**
  * Shows in the text what stands on a page of the side `side`: the letters
  * of a word, from the spot up to `to` in the same text, selected where the
@@ -34,5 +87,31 @@ export function taken(what: Wanted) {
  * there is one or can be one; else the side of the pages turns to its text.
  */
 export function showInText(side: string, spot: Spot, to: number): void {
-  void [side, spot, to];
+  const pages = sides.byKey(side);
+  const project = sideApis.get(side)?.open.project;
+  if (!isMap(pages) || !project || !spot.element) return;
+  inText = { project, spot, to };
+  const there = beside(pages);
+  if (!there && sides.sides.length < 2) {
+    // Beside the pages, at the same element, so that the whole of the document is there to write in.
+    sides.textBeside(pages.key);
+    return;
+  }
+  const text = there ?? pages;
+  const holds = sideApis.get(text.key)?.holding(spot.element) ?? text.at;
+  if (holds) sides.show(text.key, holds, 'text');
+  sides.focus(text.key);
+}
+
+/** Turns a side from its pages to its text, where it was read: no word is selected. */
+export function readInText(side: string, spot: Spot | null): void {
+  const pages = sides.byKey(side);
+  const project = sideApis.get(side)?.open.project;
+  if (!isMap(pages)) return;
+  if (spot?.element && project) {
+    inText = { project, spot, to: null };
+    const holds = sideApis.get(side)?.holding(spot.element);
+    if (holds) return sides.show(side, holds, 'text');
+  }
+  sides.setMode(side, 'text');
 }

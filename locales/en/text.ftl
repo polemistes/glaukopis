@@ -9,6 +9,8 @@ text-drop-after = After “{ $name }”
 text-drop-before = Before “{ $name }”
 text-make-paragraph-element = Make the paragraph an element
 text-make-selection-element = Make the selection an element
+# In the menu of a paragraph: turns to the page it is printed on, in the view Pages.
+text-show-on-page = Show on the page
 text-paragraph-holds = The paragraph holds { $things } and was not made an element
 text-selection-holds = What is selected holds { $things } and was not made an element
 # What stands in a paragraph or a selection that a name cannot hold, as the two messages above name it.

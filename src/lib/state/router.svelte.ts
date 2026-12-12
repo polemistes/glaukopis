@@ -5,9 +5,9 @@
 
 import type { FileKind } from '$lib/api/files';
 
-export type MapMode = 'diagram' | 'text' | 'timeline';
+export type MapMode = 'diagram' | 'text' | 'pages' | 'timeline';
 
-const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline'];
+const MODES: readonly MapMode[] = ['diagram', 'text', 'pages', 'timeline'];
 
 /**
  * The view a place that was kept names, as an address, a side or what a

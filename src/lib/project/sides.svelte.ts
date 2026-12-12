@@ -373,6 +373,24 @@ export class Sides {
     this.#follow();
   }
 
+  /** The text of what a side shows in a second side beside it, which gets the focus; nothing where there are two already. */
+  textBeside(key: string) {
+    const side = this.byKey(key);
+    if (!isMap(side) || this.sides.length > 1) return;
+    const { project, at } = side;
+    const text: MapSide = {
+      kind: 'map',
+      key: newKey(),
+      project,
+      at,
+      mode: 'text',
+      outline: false,
+    };
+    this.sides = [side, text];
+    this.focused = 1;
+    this.#follow();
+  }
+
   /** Enters an element in a side; with a mode, it shows it that way. */
   show(key: string, at: string, mode?: MapMode) {
     const side = this.byKey(key);
