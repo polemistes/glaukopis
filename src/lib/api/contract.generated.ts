@@ -23,6 +23,7 @@ import type * as tables from './tables';
 import type * as sharing from './sharing';
 import type * as sync from './sync';
 import type * as printing from './printing';
+import type * as pages from './pages';
 import type * as words from './words';
 import type * as languages from './languages';
 import type * as spelling from './spelling';
@@ -6632,6 +6633,71 @@ export const paper: printing.Paper = {
   "height": 841.89,
   "width": 595.28
 };
+
+export const pagesMade: pages.PagesMade = {
+  "pages": [
+    {
+      "height": 663.5,
+      "label": "xii",
+      "stamp": 9007199254740991,
+      "width": 442.0
+    }
+  ],
+  "single": false,
+  "trouble": [
+    {
+      "kind": "picture",
+      "name": "plate.png",
+      "page": 1,
+      "place": {
+        "element": "e1",
+        "steps": [
+          "name",
+          {
+            "block": 2
+          },
+          "caption",
+          {
+            "cell": [
+              0,
+              1
+            ]
+          },
+          {
+            "side": 1
+          },
+          {
+            "of": 0
+          },
+          {
+            "note": 7
+          }
+        ]
+      }
+    },
+    {
+      "box": "aside",
+      "kind": "over",
+      "page": 1
+    },
+    {
+      "id": "gone",
+      "kind": "work"
+    },
+    {
+      "kind": "said",
+      "words": "A remark."
+    }
+  ]
+};
+
+export const pagesDrawn: pages.PageDrawn[] = [
+  {
+    "number": 1,
+    "stamp": 7,
+    "svg": "<svg/>"
+  }
+];
 
 export const exportedDocument: documents.Exported = {
   "also": [
