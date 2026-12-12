@@ -56,10 +56,6 @@ pub(super) struct Worked {
     pub said: Vec<String>,
     /// The works cited in the ranges that were worked out, by their keys.
     pub keys: BTreeSet<String>,
-    /// The bibliographies whose marks were not found at the top of the
-    /// document, which stand where their citations cannot be worked out by
-    /// themselves: those are worked out with the document's.
-    pub unplaced: Vec<u32>,
     /// How many runs were asked for, and not found among those kept.
     pub asked: usize,
 }
@@ -242,7 +238,8 @@ pub(super) fn citations(
         pending.retain(|n| {
             let found = at.contains_key(n);
             if !found {
-                worked.unplaced.push(*n);
+                // Worked out with the document's. The marks stand at the top of every document that is made.
+                tracing::warn!(n, "the marks of a bibliography were not found");
             }
             found
         });

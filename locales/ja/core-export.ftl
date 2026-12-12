@@ -3,9 +3,6 @@
 
 ## 文書を作成する。
 
-# A frame of an arrangement was given more than it has room for; the name is the element's.
-core-export-too-much = フレームに収まらない分があります：{ $name }
-core-export-too-much-unnamed = 名前のない要素
 core-export-picture-missing = 画像「{ $name }」はこのコンピューターにないため、文書から除かれます。
 # 画像庫にあって、文書を作成する場所に置けなかった画像：$error は最初のものが置けなかった理由。
 core-export-files-not-placed = { $count ->

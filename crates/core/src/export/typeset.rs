@@ -297,24 +297,6 @@ pub fn places(document: &PagedDocument) -> Vec<Place> {
         .collect()
 }
 
-/// The elements of which a frame held more than it had room for, by the
-/// marks `gk-frame` leaves (ADR 0153): once each, in the order of the pages.
-pub fn too_much(document: &PagedDocument) -> Vec<String> {
-    let label = typst::foundations::Label::new(typst::utils::PicoStr::intern(crate::formats::typst::TOO_MUCH));
-    let mut out: Vec<String> = Vec::new();
-    for content in document.introspector().query(&MetadataElem::ELEM.select()) {
-        if content.label() != label {
-            continue;
-        }
-        if let Some(Value::Str(element)) = content.to_packed::<MetadataElem>().map(|m| &m.value)
-            && !out.iter().any(|e| e == element.as_str())
-        {
-            out.push(element.to_string());
-        }
-    }
-    out
-}
-
 /// A stretch of a page and what stands in it, for the preview to say what a
 /// line is and to open its look: the page, the first being 1, the top and
 /// the bottom in points from the top of the page, as the SVG of the page
@@ -602,44 +584,6 @@ mod tests {
         assert_eq!(heights.len(), 1);
         // The room is 60 mm high, which is 170 points.
         assert!(heights[0] <= 170.1 && heights[0] > 160.0, "{heights:?}");
-    }
-
-    #[test]
-    fn a_picture_in_a_frame_is_made_to_fit_with_what_stands_with_it() {
-        // A frame that runs on, on a page whose room is 80 by 60 mm, holding a
-        // name and a picture ten times as high as wide: of itself the picture
-        // would be the height of the room, and the name would push it to a
-        // second page. The same in two frames one over the other, where each
-        // has half the room.
-        let tmp = tempfile::tempdir().unwrap();
-        std::fs::write(
-            tmp.path().join("tall.svg"),
-            r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="100" viewBox="0 0 10 100"><rect width="10" height="100"/></svg>"#,
-        )
-        .unwrap();
-        let opening = crate::formats::typst::opening(&crate::formats::DocumentFormat::default(), &Default::default());
-        let leaf = "(body: gk-room => [A name\n\n#gk-picture(\"tall.svg\", width: 100%, cap: gk-room)], \
-            too-much: \"runs-on\", smallest: 0.5, stands: \"top\", element: \"e\", pictures: true),";
-        let page = "#set page(width: 100mm, height: 80mm, margin: 10mm)";
-        for (frames, most) in [
-            (leaf.trim_end_matches(',').to_owned(), 170.1),
-            (format!("(split: \"down\", shares: (1, 1, ), parts: ({leaf}{leaf})),"), 85.1),
-        ] {
-            std::fs::write(
-                tmp.path().join("document.typ"),
-                format!("{opening}\n{page}\n#gk-page(0pt, true, false, {frames})\n"),
-            )
-            .unwrap();
-            let set = set(tmp.path(), "document.typ").unwrap();
-            assert!(set.warnings.is_empty(), "{:?}", set.warnings);
-            assert_eq!(set.document.pages().len(), 1, "{frames}");
-            let mut heights = Vec::new();
-            picture_heights(&set.document.pages()[0].frame, &mut heights);
-            assert!(
-                !heights.is_empty() && heights.iter().all(|h| *h < most - 8.0 && *h > most / 2.0),
-                "{frames}: {heights:?}"
-            );
-        }
     }
 
     #[test]

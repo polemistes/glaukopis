@@ -244,7 +244,6 @@ fn asked_for(s: &Setup, r: &Request) -> usize {
     let args = citing(&ctx, r, &prepared, &dir).unwrap().unwrap();
     let stop = std::sync::atomic::AtomicBool::new(false);
     let worked = ranged::citations(ctx.tools, &args, &mut prepared.json, &prepared.heres, &dir, &stop).unwrap();
-    assert!(worked.unplaced.is_empty());
     worked.asked
 }
 

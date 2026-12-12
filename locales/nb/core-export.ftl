@@ -3,8 +3,6 @@
 
 ## Å lage et dokument.
 
-core-export-too-much = Mer enn det er plass til i en ramme: { $name }
-core-export-too-much-unnamed = et element uten navn
 core-export-picture-missing = Bildet «{ $name }» finnes ikke på denne datamaskinen, og er utelatt.
 core-export-files-not-placed = { $count ->
     [one] Filen til et bilde kunne ikke legges der dokumentet lages, og bildet er utelatt fra det: { $error }
@@ -24,8 +22,6 @@ core-export-preview-document = dokumentet til forhåndsvisningen
 core-export-reading-pdf = kunne ikke lese PDF-en som ble laget
 core-export-reading-made = kunne ikke lese filen som ble laget
 
-# What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
-core-export-made-not-by-itself = Kildehenvisningene under { $name } kunne ikke settes for seg, der den står på en side med rammer: de settes med resten av dokumentet, og litteraturlisten viser ingenting.
 core-export-made-kept-citations = Kildehenvisningene beholdes slik de er skrevet, og litteraturlisten til { $name } overlates til programmet som setter dem.
 core-export-made-biblatex-within = BibLaTeX kan ikke begynne kildehenvisningene på nytt under { $name }, som har litteraturlister under seg: litteraturlisten viser det som er henvist til under den, nummerert slik hele dokumentet er.
 

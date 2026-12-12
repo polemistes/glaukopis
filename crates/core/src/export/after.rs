@@ -222,8 +222,8 @@ pub fn docx_document(xml: &str) -> String {
 
 /// What stands in a table is set as the format has tables, and not as it
 /// has lists, whose style Pandoc gives it. A table without lines that holds
-/// what stands together, or the frames of a page, is no table of text: what
-/// stands in it is set as text, unless it is in a table of its own.
+/// what stands together is no table of text: what stands in it is set as
+/// text, unless it is in a table of its own.
 fn in_tables(xml: &str) -> String {
     let mut out = String::with_capacity(xml.len());
     // Of each table that is open, whether it is a table of text.
@@ -258,7 +258,7 @@ fn in_tables(xml: &str) -> String {
     out
 }
 
-/// How a table without lines begins, as `document/placing.rs` and `export/frames.rs` write it.
+/// How a table without lines begins, as `document/placing.rs` writes it.
 const LAYOUT_TABLE: &str = "<w:tbl><w:tblPr><w:tblStyle w:val=\"Layout\"/>";
 
 /// The styles that Writer is given with the text: of the lines of tables,
@@ -359,8 +359,7 @@ pub fn odt_content(xml: &str, format: &DocumentFormat) -> String {
             text.replace_range(start..end, &style);
         }
     }
-    let mut styles = odt_styles(format);
-    styles.push_str(&super::frames::odt_frame_styles(&text));
+    let styles = odt_styles(format);
     if let Some(end) = text.find("</office:automatic-styles>") {
         text.insert_str(end, &styles);
     } else if let Some(empty) =
@@ -957,7 +956,7 @@ mod tests {
     }
 
     #[test]
-    fn a_list_in_a_frame_of_word_is_a_list_and_in_a_table_within_it_table_text() {
+    fn a_list_in_a_table_without_lines_is_a_list_and_in_a_table_within_it_table_text() {
         let compact = "<w:p><w:pPr><w:pStyle w:val=\"Compact\" /></w:pPr></w:p>";
         let xml = format!(
             "<w:body>{LAYOUT_TABLE}</w:tblPr><w:tr><w:tc>{compact}\

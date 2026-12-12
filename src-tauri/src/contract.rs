@@ -250,7 +250,6 @@ fn what_is_sent_is_what_the_interface_declares() {
         substitute: Some("Libertinus Serif".into()),
         places: vec![Place { element: "e1".into(), page: 1, y: 72.0 }],
         spots: vec![Spot { page: 1, top: 90.5, bottom: 130.25, what: "kind:quote".into() }],
-        too_much: vec!["e1".into()],
     };
 
     // What the rest of the commands send: built as they build it, or as
@@ -1139,12 +1138,6 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("folder", "projects.Folder", &folder);
     put("tools", "documents.ToolsInfo", &tools);
     put("format", "documents.DocumentFormat", &templates.comes_to("manuscript").unwrap());
-    // The arrangements that come with the program, which the interface offers (ADR 0153).
-    let given: Vec<_> = glaukopis_core::formats::arrangement::Arrangement::GIVEN
-        .iter()
-        .filter_map(|id| glaukopis_core::formats::arrangement::Arrangement::given(id))
-        .collect();
-    put("arrangements", "documents.Arrangement[]", &given);
     put("styles", "documents.StyleSummary[]", &styles.list());
     put("preview", "documents.Preview", &preview);
     put("kinds", "documents.KindEntry[]", &glaukopis_core::formats::kinds::catalogue());

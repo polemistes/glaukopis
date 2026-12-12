@@ -468,20 +468,17 @@ impl Converter<'_> {
     }
 
     /// A break of the page or of the column, as each kind of document has
-    /// it. Where a kind of document has no columns, a break of the column
-    /// is one of the page, as Typst and Word make it; a page of the web and
-    /// an e-book are told by their style, and Markdown has a break of the
-    /// page as TeX writes it, and none of the column.
+    /// it. Every kind of document has one column, in which a break of the
+    /// column is one of the page, as Typst and Word make it; a page of the
+    /// web and an e-book are told by their style, and Markdown has a break of
+    /// the page as TeX writes it, and none of the column.
     pub(crate) fn break_block(&self, what: BreakKind, out: &mut Vec<Value>) {
         let column = what == BreakKind::Column;
         let x = &self.extras;
         match x.flavour {
-            // Typst allows no break within a block; there it is left out, but
-            // for a break of the columns a frame of a page stands in.
-            Flavour::Typst if column && x.in_columns.get() > 1 => out.push(raw("typst", "#colbreak()")),
+            // Typst allows no break within a block; there it is left out.
             Flavour::Typst if x.contained.get() => {}
             Flavour::Typst => out.push(raw("typst", if column { "#colbreak()" } else { "#pagebreak()" })),
-            Flavour::Latex if column && x.in_columns.get() > 1 => out.push(raw("latex", "\\columnbreak")),
             Flavour::Latex => out.push(raw("latex", "\\newpage")),
             Flavour::Docx => out.push(raw(
                 "openxml",
@@ -1679,10 +1676,9 @@ mod tests {
     fn breaks_of_the_page_and_the_column_in_every_kind_of_document() {
         let keys = HashMap::new();
         let breaks = [Block::Break { what: BreakKind::Page }, Block::Break { what: BreakKind::Column }];
-        let said = |flavour: Flavour, classes: bool, columns: u8| -> Vec<(String, String)> {
+        let said = |flavour: Flavour, classes: bool| -> Vec<(String, String)> {
             let mut c = converter(&keys, flavour);
             c.extras.classes = classes;
-            c.extras.in_columns.set(columns);
             written(&c, &breaks)
                 .iter()
                 .map(|v| (v["c"][0].as_str().unwrap().to_owned(), v["c"][1].as_str().unwrap().to_owned()))
@@ -1691,12 +1687,11 @@ mod tests {
         let pair = |format: &str, page: &str, column: &str| {
             vec![(format.to_owned(), page.to_owned()), (format.to_owned(), column.to_owned())]
         };
-        assert_eq!(said(Flavour::Typst, false, 1), pair("typst", "#pagebreak()", "#colbreak()"));
-        assert_eq!(said(Flavour::Latex, false, 2), pair("latex", "\\newpage", "\\columnbreak"));
+        assert_eq!(said(Flavour::Typst, false), pair("typst", "#pagebreak()", "#colbreak()"));
         // Without columns a break of the column begins a new page, as in Typst and Word.
-        assert_eq!(said(Flavour::Latex, false, 1), pair("latex", "\\newpage", "\\newpage"));
+        assert_eq!(said(Flavour::Latex, false), pair("latex", "\\newpage", "\\newpage"));
         assert_eq!(
-            said(Flavour::Docx, false, 1),
+            said(Flavour::Docx, false),
             pair(
                 "openxml",
                 "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>",
@@ -1704,7 +1699,7 @@ mod tests {
             )
         );
         assert_eq!(
-            said(Flavour::Odt, false, 1),
+            said(Flavour::Odt, false),
             pair(
                 "opendocument",
                 "<text:p text:style-name=\"Page_20_Break\"/>",
@@ -1712,11 +1707,11 @@ mod tests {
             )
         );
         assert_eq!(
-            said(Flavour::Plain, true, 1),
+            said(Flavour::Plain, true),
             pair("html", "<div style=\"break-before: page\"></div>", "<div style=\"break-before: column\"></div>")
         );
         // Markdown has a break of the page as TeX writes it, and none of the column.
-        assert_eq!(said(Flavour::Plain, false, 1), vec![("latex".to_owned(), "\\newpage".to_owned())]);
+        assert_eq!(said(Flavour::Plain, false), vec![("latex".to_owned(), "\\newpage".to_owned())]);
         // Within texts side by side no break is written.
         let c = converter(&keys, Flavour::Typst);
         let out = written(&c, &[Block::Parallel { left: breaks.to_vec(), right: vec![] }]);

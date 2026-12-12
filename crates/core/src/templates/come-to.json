@@ -3152,49 +3152,6 @@
       "size": 14.0
     },
     "page": {
-      "arrangement": {
-        "frame": {
-          "flows": false,
-          "holds": "next",
-          "item": null,
-          "parts": [
-            {
-              "flows": false,
-              "holds": "heading",
-              "item": null,
-              "parts": [],
-              "shares": [],
-              "smallest": 0.5,
-              "split": "across",
-              "stands": "top",
-              "tooMuch": "runs-on"
-            },
-            {
-              "flows": false,
-              "holds": "next",
-              "item": null,
-              "parts": [],
-              "shares": [],
-              "smallest": 0.30000001192092896,
-              "split": "across",
-              "stands": "top",
-              "tooMuch": "smaller"
-            }
-          ],
-          "shares": [
-            0.0,
-            1.0
-          ],
-          "smallest": 0.5,
-          "split": "down",
-          "stands": "top",
-          "tooMuch": "runs-on"
-        },
-        "gap": "0.5cm",
-        "id": "heading-over-one",
-        "name": "",
-        "wholePage": false
-      },
       "eachElement": true,
       "marginBottom": "1.6cm",
       "marginLeft": "2cm",

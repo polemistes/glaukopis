@@ -3,9 +3,6 @@
 
 ## Making a document.
 
-# A frame of an arrangement was given more than it has room for; the name is the element's.
-core-export-too-much = Plus que ce qui tient dans un cadre : { $name }
-core-export-too-much-unnamed = un élément sans nom
 core-export-picture-missing = L’image « { $name } » n’est pas sur cet ordinateur ; le document se fait sans elle.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->

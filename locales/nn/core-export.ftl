@@ -3,9 +3,6 @@
 
 ## Making a document.
 
-# A frame of an arrangement was given more than it has room for; the name is the element's.
-core-export-too-much = Meir enn det er plass til i ei ramme: { $name }
-core-export-too-much-unnamed = eit element utan namn
 core-export-picture-missing = Biletet «{ $name }» finst ikkje på denne datamaskina, og er utelate frå dokumentet.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->

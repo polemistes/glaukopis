@@ -7,13 +7,11 @@
 pub mod after;
 #[cfg(test)]
 mod anonymous_tests;
-mod arranged;
 pub(crate) mod asked;
 #[cfg(test)]
 mod both_ways;
 #[cfg(test)]
 mod citations_measured;
-mod frames;
 pub mod latex;
 pub(crate) mod made;
 #[cfg(test)]
@@ -281,9 +279,6 @@ pub struct Preview {
     /// headings, the notes and the rest, page by page, so that the preview
     /// can say what a line is and open its look.
     pub spots: Vec<Spot>,
-    /// The elements of which a frame held more than it had room for, once
-    /// each, in the order of the pages (ADR 0153).
-    pub too_much: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -656,73 +651,6 @@ fn title_page(
         _ => {}
     }
     out
-}
-
-/// The title page in pieces, for its frames (ADR 0154): what the frame of
-/// the heading holds, the title with the subtitle; and in order the things
-/// the frames of the next thing hold, the contributors with their
-/// affiliations and roles, and the date. Each as the target sets the title
-/// page: by labels in Typst, by the styles of Word and Writer, by classes
-/// on the web, in LaTeX by sizes of its own.
-fn title_pieces(
-    target: Target,
-    title: &[Value],
-    subtitle: Option<&str>,
-    (authors, affiliations, roles): Persons,
-    date: Option<&str>,
-) -> (Vec<Value>, Vec<Vec<Value>>) {
-    let marked = |name: &str, blocks: Vec<Value>| -> Vec<Value> {
-        if blocks.is_empty() {
-            return blocks;
-        }
-        match target {
-            Target::Pdf | Target::Typst => vec![div(&format!("gk-{name}"), blocks)],
-            Target::Docx | Target::Odt => {
-                let style = match name {
-                    "title" => "Title",
-                    "subtitle" => "Subtitle",
-                    "authors" => "Author",
-                    "affiliations" => "Affiliation",
-                    "roles" => "Role",
-                    _ => "Date",
-                };
-                vec![styled(style, blocks)]
-            }
-            Target::Latex | Target::PdfLatex => {
-                let size = match name {
-                    "title" => "\\LARGE\\bfseries ",
-                    "subtitle" => "\\large ",
-                    _ => "",
-                };
-                let mut out = vec![raw("latex", format!("{{\\noindent{size}"))];
-                out.extend(blocks);
-                out.push(raw("latex", "\\par}"));
-                out
-            }
-            _ => vec![json!({"t": "Div", "c": [["", [format!("gk-{name}")], []], blocks]})],
-        }
-    };
-    let mut heading = Vec::new();
-    if !title.is_empty() {
-        heading.extend(marked("title", vec![json!({"t": "Para", "c": title})]));
-    }
-    if let Some(s) = subtitle {
-        heading.extend(marked("subtitle", vec![para_text(s)]));
-    }
-    let mut things = Vec::new();
-    let mut persons = Vec::new();
-    if !authors.is_empty() {
-        persons.extend(marked("authors", vec![para_text(&names_of(authors))]));
-        persons.extend(marked("affiliations", affiliations.iter().map(|l| para_text(l)).collect()));
-    }
-    persons.extend(marked("roles", roles.iter().map(|l| para_text(l)).collect()));
-    if !persons.is_empty() {
-        things.push(persons);
-    }
-    if let Some(d) = date {
-        things.push(marked("date", vec![para_text(d)]));
-    }
-    (heading, things)
 }
 
 /// Where the template places a list that Pandoc makes at the head of the
@@ -1109,13 +1037,6 @@ fn write_run(
         }
         let f = stretches.current();
         converter.extras.opens.set(f.page.each_element && opens_page(sections, i));
-        // A page of frames (ADR 0153).
-        if let Some(arrangement) = arranged::of(f) {
-            let end = arranged::page_end(sections, i, stretches);
-            arranged::write_page(converter, &sections[i..end], arrangement, f, stretches, target, p, out);
-            i = end;
-            continue;
-        }
         converter.section(s, out);
         i += 1;
     }
@@ -1462,8 +1383,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             converter.own_page_begins(&mut blocks);
         }
         let begun = blocks.len();
-        // The element's own text is written with what is made, in its frames.
-        let mut own_written = false;
         'item: {
             match item {
                 Item::Made(GeneratedPart::HalfTitle, _) => {
@@ -1483,42 +1402,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     let subtitle = doc.subtitle.as_deref().map(str::trim).filter(|s| !s.is_empty());
                     let affiliations =
                         if of_title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
-                    // An element of the kind Title page with an arrangement of its own, on a
-                    // page of its own: the title page is set in its frames, with its text.
-                    let arranged = by
-                        .filter(|_| own_page)
-                        .filter(|part| part.there.look.is_some())
-                        .and_then(|_| arranged::of(here).map(|a| (a, here)));
-                    if let (Some((arrangement, look)), Some(part)) = (arranged, by) {
-                        flush(&mut front, &mut blocks);
-                        let (heading, mut things) =
-                            title_pieces(target, &title, subtitle, (&authors, &affiliations, &roles), date);
-                        // A frame of the PDF allows no break of the page: one in the text is left out.
-                        let contained = converter.extras.contained.replace(converter.extras.contained.get() || typst);
-                        for section in &part.sections {
-                            for piece in crate::document::pages::pieces(&section.blocks) {
-                                let mut v = Vec::new();
-                                converter.blocks(&piece, &mut v);
-                                things.push(v);
-                            }
-                        }
-                        converter.extras.contained.set(contained);
-                        let laid = crate::document::pages::lay(arrangement, things.len());
-                        let element = part.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
-                        arranged::write_frames(
-                            &converter,
-                            arrangement,
-                            look,
-                            (heading, things),
-                            &laid,
-                            &element,
-                            target,
-                            &looked,
-                            &mut blocks,
-                        );
-                        own_written = true;
-                        break 'item;
-                    }
                     if !typst {
                         // The title page where the template puts it, and nowhere where it puts none, as the
                         // preview has it: Pandoc is given no title to set a block of its own from (ADR 0055).
@@ -1672,7 +1555,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             }
         }
         // The text an element that places what the core makes has of its own, after what is made, and what stands under it.
-        let mut sections = placing.filter(|_| !own_written).map_or(&[][..], |part| &part.sections);
+        let mut sections = placing.map_or(&[][..], |part| &part.sections);
         if alone {
             flush(&mut front, &mut blocks);
             let own = sections.iter().take_while(|s| s.level == 0).count();
@@ -1975,7 +1858,6 @@ fn ahead(
     if let Some(args) = citing.as_deref().filter(|_| ranges) {
         let worked = ranged::citations(ctx.tools, args, &mut prepared.json, &prepared.heres, dir, stop)?;
         said.extend(worked.said);
-        said.extend(unplaced_remarks(&prepared.heres, &worked.unplaced));
         // The run of the whole document, where anything is left for it, told of what the ranges cite.
         if prepared.json["blocks"].as_array().is_some_and(|b| ranged::left(b)) {
             ranged::tell(&mut prepared.json["meta"], &worked.keys);
@@ -2020,7 +1902,6 @@ fn beneath(
         let args = asked::citation_arguments(&style, bib);
         let worked = ranged::citations(ctx.tools, &args, &mut prepared.json, &prepared.heres, dir, stop)?;
         exported.warnings.extend(worked.said);
-        exported.warnings.extend(unplaced_remarks(&prepared.heres, &worked.unplaced));
         ranged::tell(&mut prepared.json["meta"], &worked.keys);
         if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
             ranged::lists_styled(blocks, target == Target::Docx);
@@ -2048,17 +1929,6 @@ fn beneath(
         made::finish(blocks, target, &prepared.heres, biblatex);
     }
     Ok(())
-}
-
-/// What is said of the bibliographies made deeper down whose citations
-/// could not be worked out by themselves: those stand where their marks are
-/// not at the top of the document, within a page of frames.
-fn unplaced_remarks(heres: &[made::Here], unplaced: &[u32]) -> Vec<String> {
-    heres
-        .iter()
-        .filter(|h| unplaced.contains(&h.n))
-        .map(|h| tr!("core-export-made-not-by-itself", name = h.called()))
-        .collect()
 }
 
 /// The text of a document as Typst, from the tree that was prepared of it
@@ -2197,7 +2067,6 @@ pub fn preview_made(
         substitute: reference::substitute(&request.format, ctx.fonts),
         places: set.places,
         spots: set.spots,
-        too_much: set.too_much,
     })
 }
 
@@ -2319,7 +2188,6 @@ struct SetForPreview {
     warnings: Vec<String>,
     places: Vec<Place>,
     spots: Vec<Spot>,
-    too_much: Vec<String>,
 }
 
 /// Sets the document that stands in a place of the preview, by the child
@@ -2339,14 +2207,13 @@ fn set_for_preview(dir: &Path, stop: &AtomicBool, margins: served::Margins) -> R
             if held.as_ref().is_some_and(|(d, _)| d == dir) {
                 *held = None;
             }
-            SetForPreview { warnings: set.warnings, places: set.places, spots: set.spots, too_much: set.too_much }
+            SetForPreview { warnings: set.warnings, places: set.places, spots: set.spots }
         }
         None => {
             let (document, warnings) = set_here(dir)?;
             let places = typeset::places(&document);
             let spots = typeset::spots(&document, &margins.typeset());
-            let too_much = typeset::too_much(&document);
-            SetForPreview { warnings, places, spots, too_much }
+            SetForPreview { warnings, places, spots }
         }
     };
     // What was set is kept all the same, for the pages that are asked for next.
@@ -2437,25 +2304,11 @@ pub fn export_until(
         if stop.load(Ordering::Relaxed) {
             return Err(Error::Refused { kind: tools::STOPPED, message: tr!("program-stopped", program = "Typst") });
         }
-        let made = typeset::set(&dir, "document.typ")
-            .and_then(|set| Ok((typeset::pdf(&set.document)?, set.warnings, typeset::too_much(&set.document))));
+        let made = typeset::set(&dir, "document.typ").and_then(|set| Ok((typeset::pdf(&set.document)?, set.warnings)));
         // Nothing Typst remembers of a file it set once is kept (record 0087).
         comemo::evict(0);
-        let (bytes, said, too_much) = made?;
+        let (bytes, said) = made?;
         exported.warnings.extend(said);
-        // What did not fit in a frame, by the name of its element (ADR 0153).
-        for id in too_much {
-            let name = request
-                .document
-                .sections
-                .iter()
-                .find(|s| s.element.as_deref().map(crate::document::pandoc::label).as_deref() == Some(id.as_str()))
-                .and_then(|s| s.heading.as_ref())
-                .map(|h| crate::document::plain(h))
-                .filter(|n| !n.trim().is_empty())
-                .unwrap_or_else(|| tr!("core-export-too-much-unnamed"));
-            exported.warnings.push(tr!("core-export-too-much", name = name));
-        }
         write_atomic(path, &bytes)?;
         return Ok(exported);
     }
@@ -2900,8 +2753,7 @@ fn html_styles(f: &DocumentFormat, doc: &Document) -> String {
          .gk-equation.gk-right {{ text-align: right; }}\n\
          .gk-equation .math.display {{ display: inline-block; }}\n\
          th, td {{ padding: 0.25em 0.6em; vertical-align: top; }}\n\
-         {grid}{line}",
-        grid = frames::GRID_STYLES,
+         {line}",
         figure = to(crate::formats::looks::caption(f, false).align),
         table = to(crate::formats::looks::caption(f, true).align),
         figure_letters = letters_css(&crate::formats::looks::caption(f, false), f),
@@ -4055,31 +3907,6 @@ mod tests {
         assert!(pages[3].contains("Held") && pages[3].contains("Under held."), "{pages:?}");
     }
 
-    /// A request of a page of frames: Rome, with what it holds under it.
-    fn arranged(arrangement: &str, under: &[&str]) -> Request {
-        use crate::document::fixtures::text;
-        use crate::document::{Block, Section};
-        let mut r = request("chicago-author-date");
-        let section = |depth: u8, heading: &str, words: &str| Section {
-            level: depth,
-            heading: Some(vec![text(heading)]),
-            blocks: vec![Block::paragraph(vec![text(words)])],
-            element: Some(heading.to_lowercase()),
-            depth,
-            ..Section::default()
-        };
-        r.document.sections = std::iter::once(section(1, "Rome", "The city."))
-            .chain(under.iter().enumerate().map(|(i, w)| section(2, &format!("Thing{i}"), w)))
-            .collect();
-        r.document.parts.clear();
-        r.document.order = None;
-        r.format.page.size = "screen-16-9".into();
-        r.format.page.each_element = true;
-        r.format.page.arrangement = crate::formats::arrangement::Arrangement::given(arrangement);
-        r.key = format!("arranged-{arrangement}");
-        r
-    }
-
     fn page_words(p: &Preview) -> Vec<String> {
         (0..p.count)
             .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
@@ -4236,49 +4063,15 @@ mod tests {
         assert!(css.contains(".gk-new-page { page-break-after: always"), "{css}");
     }
 
+    /// In a document of a tree the title page stands where its element does, and
+    /// nowhere where none does, whatever the type suggests (record 0181).
     #[test]
-    fn the_title_page_stands_where_its_element_does_and_is_set_in_its_frames() {
-        use crate::document::{ElementLook, Placed};
-        use crate::formats::arrangement::Arrangement;
+    fn the_title_page_stands_where_its_element_does() {
+        use crate::document::Placed;
         let Some(s) = setup() else { return };
         let mut r = request("chicago-author-date");
-        r.document.subtitle = Some("A study".into());
-        r.document.parts = vec![part("title-page", "Title page", "tp", "For the defence.")];
-        let n = r.document.sections.len();
-        r.document.order = Some(vec![Placed::Part(0), Placed::Sections(0, n)]);
-        r.format.set_title_own_page(true);
-        let mut own = r.format.clone();
-        own.page.arrangement = Arrangement::given("heading-over-two");
-        r.document.looks = vec![ElementLook { element: "tp".into(), format: own }];
-        r.key = "title-framed".into();
         let title = r.document.title_plain();
-
-        // The title page in the frames of its element: the title with the
-        // subtitle in the frame of the heading, the contributors in the first
-        // of the two under it, the text of the element in the second.
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let pages = page_words(&p);
-        let first = &pages[0];
-        assert!(first.contains(&title) && first.contains("A study") && first.contains("For the defence."), "{pages:?}");
-        assert!(!pages[1].contains("For the defence."), "the text of the element on the title page: {pages:?}");
-        let t = fs::read_to_string(s.work.join("title-framed/preview/document.typ")).unwrap();
-        let grid = t.find("(split: \"across\", shares: (1, 1, ), parts: (").expect("the frames of the title page");
-        assert!(t.rfind("<gk-title>").is_some_and(|at| at > t.find("#gk-page(").unwrap()), "{t}");
-        assert!(grid < t.find("For the defence.").unwrap(), "{t}");
-        // Word: the title in its style over the table of the two frames, the authors in their style in it.
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        let docx = out.join("title.docx");
-        export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-        let document = unzip(&docx, "word/document.xml");
-        let table = document.find("<w:tbl>").expect("the frames as a table");
-        assert!(document[..table].contains("w:val=\"Title\""), "{document}");
-        assert!(document[table..].contains("w:val=\"Author\""), "{document}");
-
-        // In a document of a tree the title page stands where its element does, and
-        // nowhere where none does, whatever the type suggests (record 0181).
-        let mut r = request("chicago-author-date");
+        let n = r.document.sections.len();
         r.template = article();
         r.document.parts = vec![part("title-page", "Title page", "tp", "")];
         r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0)]);
@@ -4290,378 +4083,6 @@ mod tests {
         r.key = "title-none".into();
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(!page_words(&p).join(" ").contains(&title), "{:?}", page_words(&p));
-    }
-
-    #[test]
-    fn a_page_of_frames_holds_the_name_and_what_the_element_holds() {
-        use crate::formats::arrangement::{Holds, TooMuch};
-        let Some(s) = setup() else { return };
-        let r = arranged("heading-over-three", &["Left words.", "Right words."]);
-        let p = preview(&s.ctx(), &r).unwrap();
-        let pages = page_words(&p);
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        // The title, then Rome's page with its own text and the two under it.
-        assert_eq!(p.count, 2, "{pages:?}");
-        assert!(pages[1].contains("Rome") && pages[1].contains("Left words.") && pages[1].contains("Right words."));
-        let t = fs::read_to_string(s.work.join("arranged-heading-over-three/preview/document.typ")).unwrap();
-        assert!(t.contains("(split: \"across\", shares: (1, 1, 1, ), parts: ("), "{t}");
-        // The city stands in the first frame, the things after it: Left in the second, Right in the third.
-        let at = |n: usize, w: &str| {
-            p.pages[n].texts.iter().find(|r| r.text.contains(w)).map(|r| (r.x, r.baseline)).unwrap()
-        };
-        assert!(at(1, "Left").0 > at(1, "city").0, "beside the text of Rome: {:?} {:?}", at(1, "Left"), at(1, "city"));
-        assert!(at(1, "Right").0 > at(1, "Left").0, "beside it: {:?} {:?}", at(1, "Right"), at(1, "Left"));
-        assert!(p.too_much.is_empty());
-
-        // More things than frames: what is left when each frame has its one
-        // goes on a new page of the same frames, from the first, without the name.
-        let r = arranged("heading-over-two", &["Left words.", "Right words."]);
-        let p = preview(&s.ctx(), &r).unwrap();
-        let pages = page_words(&p);
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        assert_eq!(p.count, 3, "{pages:?}");
-        assert!(pages[1].contains("Rome") && pages[1].contains("The city.") && pages[1].contains("Left words."));
-        assert!(pages[2].contains("Right words.") && !pages[2].contains("Rome"), "{pages:?}");
-        let at = |n: usize, w: &str| {
-            p.pages[n].texts.iter().find(|r| r.text.contains(w)).map(|r| (r.x, r.baseline)).unwrap()
-        };
-        assert!(at(1, "Left").0 > at(1, "city").0, "beside the text of Rome: {:?} {:?}", at(1, "Left"), at(1, "city"));
-        assert!((at(2, "Right").0 - at(1, "city").0).abs() < 1.0, "in the first frame again");
-        assert!(p.too_much.is_empty());
-
-        // No frame for the heading: the name is not printed.
-        let r = arranged("whole-page", &[]);
-        let p = preview(&s.ctx(), &r).unwrap();
-        let pages = page_words(&p);
-        assert!(
-            pages.iter().any(|w| w.contains("The city.")) && !pages.iter().any(|w| w.contains("Rome")),
-            "{pages:?}"
-        );
-
-        // Too much in a frame: cut and told, made smaller, or run on.
-        let long = "Words that go on. ".repeat(400);
-        let mut r = arranged("heading-over-one", &[&long]);
-        let mut a = r.format.page.arrangement.clone().unwrap();
-        let set = |a: &mut crate::formats::arrangement::Arrangement, how: TooMuch| {
-            for part in &mut a.frame.parts {
-                if part.holds == Holds::Next {
-                    part.too_much = how;
-                    part.smallest = 0.2;
-                }
-            }
-        };
-        set(&mut a, TooMuch::NotShown);
-        r.format.page.arrangement = Some(a.clone());
-        r.key = "cut".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert_eq!(p.count, 2, "{:?}", page_words(&p));
-        assert_eq!(p.too_much, vec!["rome".to_owned()]);
-
-        set(&mut a, TooMuch::Smaller);
-        r.format.page.arrangement = Some(a.clone());
-        r.key = "smaller".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert_eq!(p.count, 2, "{:?}", page_words(&p));
-        assert!(p.too_much.is_empty(), "made small enough: {:?}", p.too_much);
-
-        set(&mut a, TooMuch::RunsOn);
-        r.format.page.arrangement = Some(a);
-        r.key = "runs-on".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.count > 2, "{:?}", page_words(&p));
-        assert!(p.too_much.is_empty());
-    }
-
-    #[test]
-    fn a_page_break_in_a_page_of_frames_begins_a_page_of_the_same_frames() {
-        use crate::document::fixtures::text;
-        use crate::document::{Block, BreakKind};
-        use crate::formats::arrangement::{Holds, TooMuch};
-        let Some(s) = setup() else { return };
-        let words = |w: &str| Block::paragraph(vec![text(w)]);
-        let page = Block::Break { what: BreakKind::Page };
-        let broken = |arrangement: &str| {
-            let mut r = arranged(arrangement, &["Under one.", "Under two."]);
-            r.document.sections[0].blocks.extend([page.clone(), words("After the city.")]);
-            r.document.sections[2].blocks.extend([page.clone(), words("Last words.")]);
-            r
-        };
-        let on = |pages: &[String], w: &str| pages.iter().position(|p| p.contains(w));
-
-        // In two columns, as the frames run on: the title, Rome's page, the rest
-        // of its text with the two under it, and what follows the second break.
-        let r = broken("two-columns");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let pages = page_words(&p);
-        assert_eq!(p.count, 4, "{pages:?}");
-        assert_eq!(on(&pages, "The city."), Some(1), "{pages:?}");
-        assert_eq!(on(&pages, "After the city."), Some(2), "{pages:?}");
-        assert_eq!(on(&pages, "Under one."), Some(2), "{pages:?}");
-        assert_eq!(on(&pages, "Last words."), Some(3), "{pages:?}");
-        assert!(!pages[2].contains("Rome") && !pages[3].contains("Thing1"), "the name once: {pages:?}");
-        let t = fs::read_to_string(s.work.join("arranged-two-columns/preview/document.typ")).unwrap();
-        assert_eq!(t.matches("#columns(2").count(), 3, "the same frames on each page: {t}");
-        assert_eq!(t.matches("<gk-el-thing1>").count(), 1, "the element marked once: {t}");
-
-        // Frames kept to the room of the page, and frames that take the whole page.
-        let mut r = broken("heading-over-one");
-        let mut a = r.format.page.arrangement.clone().unwrap();
-        for part in &mut a.frame.parts {
-            if part.holds == Holds::Next {
-                part.too_much = TooMuch::NotShown;
-            }
-        }
-        r.format.page.arrangement = Some(a);
-        r.key = "broken-fixed".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        assert_eq!(p.count, 4, "no page left empty: {:?}", page_words(&p));
-        assert!(p.too_much.is_empty());
-        let r = broken("whole-page");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let pages = page_words(&p);
-        assert_eq!(on(&pages, "After the city."), on(&pages, "The city.").map(|n| n + 1), "{pages:?}");
-        assert_eq!(on(&pages, "Last words."), on(&pages, "After the city.").map(|n| n + 1), "{pages:?}");
-        assert!(!pages.iter().any(String::is_empty), "no page left empty: {pages:?}");
-    }
-
-    #[test]
-    fn a_note_in_a_frame_that_does_not_run_on_stands_at_the_foot_of_the_frame() {
-        use crate::document::{Block, Inline};
-        use crate::formats::arrangement::{Holds, TooMuch};
-        let Some(s) = setup() else { return };
-        let mut r = arranged("heading-over-one", &["Before the note."]);
-        let note = Inline::Footnote { content: vec![crate::document::fixtures::text("The note itself.")], place: None };
-        if let Block::Paragraph { content, .. } = &mut r.document.sections[1].blocks[0] {
-            content.push(note);
-        }
-        let mut a = r.format.page.arrangement.clone().unwrap();
-        for part in &mut a.frame.parts {
-            if part.holds == Holds::Next {
-                part.too_much = TooMuch::Smaller;
-            }
-        }
-        r.format.page.arrangement = Some(a);
-        r.key = "framed-note".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        let pages = page_words(&p);
-        assert_eq!(p.count, 2, "{pages:?}");
-        assert!(pages[1].contains("The note itself."), "on the page of its frame: {pages:?}");
-        let t = fs::read_to_string(s.work.join("framed-note/preview/document.typ")).unwrap();
-        assert!(t.contains("#gk-note[") && !t.contains("#footnote["), "{t}");
-    }
-
-    /// The splits across of a frame that stand side by side, not as columns
-    /// of one text: how many there are, and how many parts they have.
-    fn splits_across(frame: &crate::formats::arrangement::Frame) -> (usize, usize) {
-        use crate::formats::arrangement::Split;
-        if frame.is_leaf() || frame.runs_across() {
-            return (0, 0);
-        }
-        let own = if frame.split == Split::Across { (1, frame.parts.len()) } else { (0, 0) };
-        frame.parts.iter().map(splits_across).fold(own, |(a, b), (c, d)| (a + c, b + d))
-    }
-
-    /// What the elements under Rome hold, for a page of frames.
-    const UNDER: [&str; 6] = ["Wordsone.", "Wordstwo.", "Wordsthree.", "Wordsfour.", "Wordsfive.", "Wordssix."];
-
-    /// That the page of `arranged` with `UNDER` is read in its order: the
-    /// name, where a frame holds it, Rome's own text, then each under it.
-    fn in_order(text: &str, heading: bool, what: &str) {
-        let mut last = if heading { at(text, "Rome") } else { 0 };
-        for w in std::iter::once("The city.").chain(UNDER) {
-            let here = at(text, w);
-            assert!(here > last, "{w} after what comes before it in {what}:\n{text}");
-            last = here;
-        }
-    }
-
-    #[test]
-    fn a_page_of_frames_is_set_in_every_kind_of_document() {
-        use crate::formats::arrangement::Arrangement;
-        let Some(s) = setup() else { return };
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        for id in Arrangement::GIVEN {
-            let r = arranged(id, &UNDER);
-            let arrangement = Arrangement::given(id).unwrap();
-            let heading = arrangement.has_heading();
-            // Rome's own text and the six under it: where several frames take a
-            // thing each, the frames are given again until all have theirs.
-            let rooms = crate::document::pages::rooms(&arrangement);
-            let times = if rooms > 1 { (UNDER.len() + 1).div_ceil(rooms) } else { 1 };
-            let (tables, cells) = splits_across(&arrangement.frame);
-            let (tables, cells) = (tables * times, cells * times);
-            let file = |extension: &str| out.join(format!("{id}.{extension}"));
-
-            // Word: a table without lines for each split across, a cell for each part.
-            let docx = file("docx");
-            let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-            assert!(e.warnings.is_empty(), "{id}: {:?}", e.warnings);
-            let d = unzip(&docx, "word/document.xml");
-            let tree = roxmltree::Document::parse(&d).unwrap();
-            let layout: Vec<roxmltree::Node> = tree
-                .descendants()
-                .filter(|n| {
-                    n.has_tag_name((W, "tbl"))
-                        && n.descendants()
-                            .any(|c| c.has_tag_name((W, "tblStyle")) && c.attribute((W, "val")) == Some("Layout"))
-                })
-                .collect();
-            assert_eq!(layout.len(), tables, "{id}: {d}");
-            let cells_of = |t: &roxmltree::Node| {
-                t.children()
-                    .filter(|r| r.has_tag_name((W, "tr")))
-                    .flat_map(|r| r.children())
-                    .filter(|c| c.has_tag_name((W, "tc")))
-                    .count()
-            };
-            assert_eq!(layout.iter().map(cells_of).sum::<usize>(), cells, "{id}: {d}");
-            in_order(&d, heading, &format!("{id}.docx"));
-
-            // Writer: the same, with its tables.
-            let odt = file("odt");
-            let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
-            assert!(e.warnings.is_empty(), "{id}: {:?}", e.warnings);
-            let c = unzip(&odt, "content.xml");
-            roxmltree::Document::parse(&c).unwrap();
-            assert_eq!(c.matches("table:style-name=\"GkFrames\"").count(), tables, "{id}: {c}");
-            assert_eq!(c.matches("table:style-name=\"GkFrameCell").count(), cells, "{id}: {c}");
-            if tables > 0 {
-                assert!(c.contains("style:name=\"GkFrames\"") && c.contains("style:name=\"GkFrameColumn"), "{id}: {c}");
-            }
-            in_order(&c, heading, &format!("{id}.odt"));
-
-            // LaTeX: the columns of `paracol` or minipages side by side, columns of text as `multicols`.
-            let tex = file("tex");
-            export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-            let l = fs::read_to_string(&tex).unwrap();
-            assert_eq!(l.matches("\\gkframes{").count(), tables, "{id}: {l}");
-            assert_eq!(l.matches("\\gkframe{").count(), cells - tables, "{id}: {l}");
-            assert_eq!(l.contains("\\begin{multicols}"), arrangement.frame.runs_anywhere(), "{id}: {l}");
-            assert_eq!(l.contains("\\begin{savenotes}"), id != "text", "{id}: {l}");
-            assert_eq!(l.contains("footnotehyper"), id != "text", "{id}: {l}");
-            in_order(&l, heading, &format!("{id}.tex"));
-
-            // The web page: a grid, its styles in the page.
-            let html = file("html");
-            export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
-            let h = fs::read_to_string(&html).unwrap();
-            assert!(h.contains(".gk-arranged .gk-across { display: grid;"), "{id}");
-            assert_eq!(h.contains("class=\"gk-arranged\""), id != "text", "{id}: {h}");
-            assert_eq!(h.matches("class=\"gk-across\"").count(), tables, "{id}: {h}");
-            in_order(&h, heading, &format!("{id}.html"));
-
-            // Markdown and the e-book: one thing after another, nothing around them.
-            let md = file("md");
-            export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
-            let m = fs::read_to_string(&md).unwrap();
-            assert!(!m.contains("gk-arranged") && !m.contains("gk-frame") && !m.contains(":::"), "{id}: {m}");
-            in_order(&m, heading, &format!("{id}.md"));
-            let epub = file("epub");
-            export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
-            let book = {
-                use std::io::Read;
-                let mut archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
-                let mut all = String::new();
-                for i in 0..archive.len() {
-                    let mut entry = archive.by_index(i).unwrap();
-                    if entry.name().ends_with(".xhtml") && !entry.name().ends_with("nav.xhtml") {
-                        entry.read_to_string(&mut all).unwrap();
-                    }
-                }
-                all
-            };
-            assert!(!book.contains("gk-arranged"), "{id}: {book}");
-            in_order(&book, heading, &format!("{id}.epub"));
-        }
-    }
-
-    #[test]
-    fn the_frames_of_word_and_writer_are_as_wide_as_their_shares_and_hold_the_words_of_an_item() {
-        use crate::formats::Item;
-        use crate::formats::arrangement::{Frame, Holds, Split};
-        let Some(s) = setup() else { return };
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        let mut r = arranged("picture-beside-words", &["Wordsone."]);
-        // The title and the number of the page in a row under the frames: the
-        // number only the PDF sets.
-        let item = |item: Item| Frame { item: Some(item), ..Frame::holding(Holds::Item) };
-        let mut a = r.format.page.arrangement.clone().unwrap();
-        a.frame.parts.push(Frame::split(Split::Across, vec![item(Item::Title), item(Item::PageNumber)]));
-        a.frame.shares.push(0.0);
-        r.format.page.arrangement = Some(a);
-        r.document.title = vec![crate::document::fixtures::text("Zztitlezz")];
-        let docx = out.join("shares.docx");
-        let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
-        let d = unzip(&docx, "word/document.xml");
-        let tree = roxmltree::Document::parse(&d).unwrap();
-        let widths: Vec<i64> = tree
-            .descendants()
-            .filter(|n| n.has_tag_name((W, "gridCol")))
-            .map(|n| n.attribute((W, "w")).unwrap().parse().unwrap())
-            .collect();
-        assert_eq!(widths.len(), 4, "{d}");
-        assert!((widths[0] - 2 * widths[1]).abs() <= widths[0] / 100, "two to one: {widths:?}");
-        assert_eq!(widths[2], widths[3], "{widths:?}");
-        let cells: Vec<String> = tree
-            .descendants()
-            .filter(|n| n.has_tag_name((W, "tc")))
-            .map(|c| c.descendants().filter(|t| t.has_tag_name((W, "t"))).filter_map(|t| t.text()).collect())
-            .collect();
-        assert!(cells[0].contains("The city.") && cells[1].contains("Wordsone."), "{cells:?}");
-        assert!(cells[2].contains("Zztitlezz") && cells[3].trim().is_empty(), "{cells:?}");
-
-        // Writer: its columns two to one, then alike.
-        let odt = out.join("shares.odt");
-        export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
-        let c = unzip(&odt, "content.xml");
-        roxmltree::Document::parse(&c).unwrap();
-        assert!(
-            c.contains("GkFrameColumn667") && c.contains("GkFrameColumn333") && c.contains("GkFrameColumn500"),
-            "{c}"
-        );
-        assert!(c.contains("style:rel-column-width=\"667*\""), "{c}");
-        assert!(c.contains("Zztitlezz"), "{c}");
-    }
-
-    #[test]
-    fn a_note_in_a_frame_of_latex_is_an_ordinary_note() {
-        use crate::document::{Block, Inline};
-        use crate::formats::arrangement::{Frame, Holds, Split};
-        let Some(s) = setup() else { return };
-        // GitHub's runners have no LaTeX, as for the other tests of LaTeX here.
-        if s.tools.latex_engine().is_err() {
-            eprintln!("LaTeX is not installed: a note in a frame of LaTeX is not tested");
-            return;
-        }
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        let mut r = arranged("heading-over-two", &["Wordsone.", "Wordstwo."]);
-        let note = Inline::Footnote { content: vec![crate::document::fixtures::text("Zznotezz.")], place: None };
-        if let Block::Paragraph { content, .. } = &mut r.document.sections[1].blocks[0] {
-            content.push(note);
-        }
-        // A third part beside the two, in which the text runs in two columns.
-        let columns = Frame { flows: true, ..Frame::split(Split::Across, vec![Frame::holding(Holds::Next); 2]) };
-        let mut a = r.format.page.arrangement.clone().unwrap();
-        a.frame.parts[1].parts.push(columns);
-        a.frame.parts[1].shares.push(1.0);
-        r.format.page.arrangement = Some(a);
-        let pdf = out.join("frames.pdf");
-        let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        let text = std::process::Command::new("pdftotext").args(["-layout"]).arg(&pdf).arg("-").output();
-        if let Some(text) = text.ok().filter(|t| t.status.success()) {
-            let text = String::from_utf8_lossy(&text.stdout);
-            // Beside each other on one line, and the note numbered, not lettered, at the foot of the page.
-            assert!(text.lines().any(|l| l.contains("The city.") && l.contains("Thing0")), "{text}");
-            assert!(text.contains("Wordsone.1") && at(&text, "Zznotezz.") > at(&text, "Wordstwo."), "{text}");
-        }
     }
 
     #[test]
@@ -5372,87 +4793,55 @@ mod tests {
     }
 
     #[test]
-    fn breaks_and_columns_in_every_kind_of_document() {
+    fn breaks_of_the_page_and_the_column_in_every_kind_of_document() {
         use crate::document::fixtures::text;
         use crate::document::{Block, BreakKind};
-        use crate::formats::arrangement::Arrangement;
         let Some(s) = setup() else { return };
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
         let mut r = request("chicago-author-date");
-        // Columns are an arrangement (ADR 0154): the heading over two columns, 0.8 cm apart.
-        let mut two = Arrangement::given("two-columns").unwrap();
-        two.gap = crate::formats::Length::cm(0.8);
-        r.format.page.arrangement = Some(two);
         let blocks = &mut r.document.sections[1].blocks;
         blocks.push(Block::paragraph(vec![text("At the foot of a column.")]));
         blocks.push(Block::Break { what: BreakKind::Column });
         blocks.push(Block::paragraph(vec![text("At the top of a column.")]));
-        // A break of the page, in a text set on the ordinary page after the columns.
-        let mut after = r.document.sections[1].clone();
-        after.level = 1;
-        after.depth = 1;
-        after.element = Some("after".into());
-        after.heading = Some(vec![text("After")]);
-        after.blocks = vec![
-            Block::paragraph(vec![text("Before a new page.")]),
-            Block::Break { what: BreakKind::Page },
-            Block::paragraph(vec![text("At the top of a page.")]),
-        ];
-        r.document.sections.push(after);
-        let mut ordinary = r.format.clone();
-        ordinary.page.arrangement = None;
-        r.document.looks.push(crate::document::ElementLook { element: "after".into(), format: ordinary });
+        blocks.push(Block::Break { what: BreakKind::Page });
+        blocks.push(Block::paragraph(vec![text("At the top of a page.")]));
 
-        // Typst: the frame in two columns, and the break of the column in it; the pages are made.
-        let typ = out.join("columns.typ");
+        // Typst: a break of the column is one of the page, as there is one column.
+        let typ = out.join("breaks.typ");
         export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
         let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#columns(2, gutter: 0.8cm)["), "{t}");
-        let (open, column) = (t.find("#columns(2").unwrap(), t.find("#colbreak()").expect("a break of the column"));
-        assert!(open < column, "{t}");
-        assert!(t.contains("#pagebreak()"), "{t}");
+        assert!(t.contains("#colbreak()") && t.contains("#pagebreak()"), "{t}");
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        assert!(p.pages.len() >= 2, "a break of the page makes a page");
+        let pages = page_words(&p);
+        let on = |w: &str| pages.iter().position(|page| page.contains(w)).unwrap_or_else(|| panic!("{w}: {pages:?}"));
+        assert_eq!(on("At the top of a column."), on("At the foot of a column.") + 1, "{pages:?}");
+        assert_eq!(on("At the top of a page."), on("At the top of a column.") + 1, "{pages:?}");
 
-        // LaTeX: the frame in a `multicols`, and its break.
-        let tex = out.join("columns.tex");
+        // LaTeX: both begin a page.
+        let tex = out.join("breaks.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
-        assert!(l.contains("\\usepackage{multicol}") && l.contains("\\begin{multicols}{2}"), "{l}");
-        let open = l.find("\\begin{multicols}{2}").unwrap();
-        let close = l.find("\\end{multicols}").expect("and their end");
-        let column = l.find("\\columnbreak").expect("a break of the column");
-        assert!(open < column && column < close, "{l}");
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("columns.pdf");
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        }
+        let between = &l[at(&l, "At the foot of a column.")..at(&l, "At the top of a page.")];
+        assert_eq!(between.matches("\\newpage").count(), 2, "{l}");
 
-        // Word: a section of two columns begun and ended on the page it is on, and the breaks.
-        let docx = out.join("columns.docx");
+        // Word has a break of each.
+        let docx = out.join("breaks.docx");
         let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         assert!(e.warnings.is_empty(), "{:?}", e.warnings);
         let document = unzip(&docx, "word/document.xml");
         roxmltree::Document::parse(&document).unwrap();
-        let cols = document.find("<w:cols w:num=\"2\" w:space=\"454\"/>").expect("a section in two columns");
-        // The properties of a section stand at its end: the columns' end after the words in them.
-        assert!(at(&document, "At the top of a column.") < cols, "{document}");
-        assert!(document[..cols].rfind("<w:type w:val=\"continuous\"/>").is_some(), "{document}");
         assert!(document.contains("w:br w:type=\"column\"") && document.contains("w:br w:type=\"page\""), "{document}");
 
-        // Writer: a section in two columns, and the breaks paragraphs in styles that break.
-        let odt = out.join("columns.odt");
+        // Writer: the breaks are paragraphs in styles that break.
+        let odt = out.join("breaks.odt");
         let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
         assert!(e.warnings.is_empty(), "{:?}", e.warnings);
         let content = unzip(&odt, "content.xml");
         roxmltree::Document::parse(&content).unwrap();
         let styles = unzip(&odt, "styles.xml");
         roxmltree::Document::parse(&styles).unwrap();
-        assert!(content.contains("<text:section text:style-name=\"GkFrameColumns2x2268\""), "{content}");
-        assert!(content.contains("fo:column-count=\"2\" fo:column-gap=\"22.68pt\""), "{content}");
         for (name, what) in [("Page_20_Break", "page"), ("Column_20_Break", "column")] {
             assert!(content.contains(&format!("text:style-name=\"{name}\"")), "{name}: {content}");
             let at = styles.find(&format!("style:name=\"{name}\"")).unwrap_or_else(|| panic!("no {name}"));
@@ -5460,11 +4849,11 @@ mod tests {
         }
 
         // A page of the web is told by its style; Markdown as TeX writes it.
-        let html = out.join("columns.html");
+        let html = out.join("breaks.html");
         export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
         let h = fs::read_to_string(&html).unwrap();
         assert!(h.contains("break-before: page") && h.contains("break-before: column"), "{h}");
-        let md = out.join("columns.md");
+        let md = out.join("breaks.md");
         export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
         let m = fs::read_to_string(&md).unwrap();
         assert!(m.contains("\\newpage") && !m.contains("break-before"), "{m}");
@@ -7837,115 +7226,5 @@ mod tests {
         let e = preview(&ctx, &request("apa")).unwrap_err();
         assert_eq!(e.kind(), "missing-program");
         assert_eq!(e.to_string(), "Pandoc is not installed or could not be found");
-    }
-
-    /// A stack of eight pictures, each named, under one element.
-    fn eight_pictures(s: &Setup, arrangement: &str) -> Request {
-        use crate::document::fixtures::text;
-        use crate::document::{Block, Section};
-        let mut r = request("chicago-author-date");
-        let shapes = [(400, 200), (200, 400), (300, 300), (500, 150), (150, 450), (400, 300), (300, 400), (640, 360)];
-        let mut sections = vec![Section {
-            level: 1,
-            heading: Some(vec![text("Stack")]),
-            element: Some("stack".into()),
-            depth: 1,
-            ..Section::default()
-        }];
-        for (i, (w, h)) in shapes.iter().enumerate() {
-            let svg = format!(
-                r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="{w}" height="{h}" fill="#{:02x}80c0"/><rect x="10" y="10" width="{}" height="{}" fill="none" stroke="black" stroke-width="4"/></svg>"##,
-                40 + i * 25,
-                w - 20,
-                h - 20
-            );
-            let picture = add_picture(&s.pictures, &format!("p{i}.svg"), svg.as_bytes());
-            sections.push(Section {
-                level: 2,
-                heading: Some(vec![text(&format!("Picture{i}"))]),
-                blocks: vec![Block::Figure {
-                    id: format!("fig{i}"),
-                    align: None,
-                    wrap: None,
-                    file: picture.hash,
-                    extension: "svg".into(),
-                    name: picture.name,
-                    caption: vec![],
-                    alt: String::new(),
-                    width: 100,
-                    numbered: None,
-                }],
-                element: Some(format!("picture{i}")),
-                depth: 2,
-                ..Section::default()
-            });
-        }
-        r.document.sections = sections;
-        r.document.parts.clear();
-        r.document.order = None;
-        r.format.page.each_element = true;
-        r.format.page.arrangement = crate::formats::arrangement::Arrangement::given(arrangement);
-        r.key = format!("eight-{arrangement}");
-        r
-    }
-
-    #[test]
-    fn eight_pictures_in_six_frames_are_six_made_to_fit_and_two_in_the_same_frames_again() {
-        let Some(s) = setup() else { return };
-        // On a page higher than wide and on one wider than high, with the
-        // frames running on, as they do where nothing else is said.
-        for size in ["a4", "screen-16-9"] {
-            let mut r = eight_pictures(&s, "heading-over-six");
-            r.format.page.size = size.into();
-            r.key = format!("eight-{size}");
-            let p = preview(&s.ctx(), &r).unwrap();
-            assert!(p.warnings.is_empty(), "{size}: {:?}", p.warnings);
-            let pages = page_words(&p);
-            // The title; six pictures, each no larger than its frame, so that
-            // the page does not grow; and the two left over.
-            assert_eq!(p.count, 3, "{size}: {pages:?}");
-            assert!((0..6).all(|i| pages[1].contains(&format!("Picture{i}"))), "{size}: {pages:?}");
-            assert!(pages[2].contains("Picture6") && pages[2].contains("Picture7"), "{size}: {pages:?}");
-            assert!(pages[1].contains("Stack") && !pages[2].contains("Stack"), "the name once: {pages:?}");
-            assert!(p.too_much.is_empty(), "{size}: {:?}", p.too_much);
-            // Two rows of three, and the two left over in the first two frames.
-            let at = |n: usize, w: &str| {
-                p.pages[n].texts.iter().find(|t| t.text.contains(w)).map(|t| (t.x, t.baseline)).unwrap()
-            };
-            assert!(at(1, "Picture3").1 > at(1, "Picture0").1 + 50.0, "{size}");
-            assert!((at(1, "Picture3").0 - at(1, "Picture0").0).abs() < 1.0, "{size}");
-            assert!((at(2, "Picture6").0 - at(1, "Picture0").0).abs() < 1.0, "{size}");
-            assert!((at(2, "Picture7").0 - at(1, "Picture1").0).abs() < 1.0, "{size}");
-        }
-
-        // Kept to the room of the page, the same.
-        let mut r = eight_pictures(&s, "heading-over-six");
-        let mut a = r.format.page.arrangement.clone().unwrap();
-        fn all(f: &mut crate::formats::arrangement::Frame) {
-            f.too_much = crate::formats::arrangement::TooMuch::Smaller;
-            f.parts.iter_mut().for_each(all);
-        }
-        all(&mut a.frame);
-        r.format.page.arrangement = Some(a);
-        r.key = "eight-smaller".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert_eq!(p.count, 3, "{:?}", page_words(&p));
-        assert!(p.too_much.is_empty(), "{:?}", p.too_much);
-
-        // One frame takes all it is given, as before.
-        let r = eight_pictures(&s, "heading-over-one");
-        let t = {
-            let dir = s.work.join("eight-heading-over-one/preview/document.typ");
-            preview(&s.ctx(), &r).unwrap();
-            fs::read_to_string(dir).unwrap()
-        };
-        assert_eq!(t.matches("#gk-page(").count(), 1, "{t}");
-
-        // In a kind of document without pages of a height, the frames again under the first.
-        let r = eight_pictures(&s, "heading-over-six");
-        let html = s.work.join("eight.html");
-        export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
-        let h = fs::read_to_string(&html).unwrap();
-        assert_eq!(h.matches("class=\"gk-arranged\"").count(), 2, "{h}");
     }
 }

@@ -81,13 +81,6 @@ pub(super) fn held(
     new: &str,
     dir: &Path,
 ) {
-    // Pages of frames came after Pandoc's writer, which never wrote them (ADR 0153).
-    let arranged = std::iter::once(&request.format)
-        .chain(request.document.looks.iter().map(|l| &l.format))
-        .any(|f| super::arranged::of(f).is_some());
-    if arranged {
-        return;
-    }
     let Some(old) = by_pandoc(ctx, request, tree, prepared, citing, dir) else { return };
     fs::write(dir.join("both-ways-pandoc.typ"), &old).unwrap();
     fs::write(dir.join("both-ways-core.typ"), new).unwrap();

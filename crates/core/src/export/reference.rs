@@ -989,20 +989,6 @@ pub fn docx_section_mark(f: &DocumentFormat, restart: bool) -> String {
     out
 }
 
-/// A mark of a section that begins as `kind` says (`continuous` for one
-/// that begins on the page it is on), its pages as the look has them, in
-/// so many columns so far apart (in twips) where it is set in columns
-/// (ADR 0154): a frame of a page whose text runs from part to part.
-pub fn docx_section_mark_as(f: &DocumentFormat, kind: &str, columns: Option<(usize, i64)>) -> String {
-    let mut out = docx_section_mark(f, false).replacen("w:val=\"nextPage\"", &format!("w:val=\"{kind}\""), 1);
-    if let Some((n, gap)) = columns
-        && let Some(end) = out.rfind("</w:sectPr>")
-    {
-        out.insert_str(end, &format!("<w:cols w:num=\"{}\" w:space=\"{}\"/>", n.min(10), gap.max(0)));
-    }
-    out
-}
-
 /// The pattern for DOCX: Pandoc's own, with the styles and the page of the format.
 pub fn docx(default: &[u8], f: &DocumentFormat, p: &Particulars) -> Result<Vec<u8>> {
     let first_differs = first_differs(f);

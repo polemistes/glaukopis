@@ -4,7 +4,6 @@
 //! preamble (for preview and PDF), settings for LaTeX, and reference
 //! documents for DOCX and ODT.
 
-pub mod arrangement;
 pub mod kinds;
 pub mod length;
 pub mod looks;
@@ -49,9 +48,6 @@ pub struct Page {
     /// The pages begin to be counted anew where the element this is set on
     /// begins (ADR 0059).
     pub restart: bool,
-    /// How the page is divided into frames; nothing for the ordinary page
-    /// (ADR 0153).
-    pub arrangement: Option<arrangement::Arrangement>,
     /// Every element begins a page, but one with nothing under it that
     /// stands under another element, which stands on that one's page (ADR
     /// 0153).
@@ -70,7 +66,6 @@ impl Default for Page {
             margin_right: Length::cm(2.5),
             numbering: NumberStyle::Arabic,
             restart: false,
-            arrangement: None,
             each_element: false,
         }
     }
@@ -1651,5 +1646,28 @@ mod tests {
         assert_eq!(f.page.margin_left, Length::cm(2.5));
         assert_eq!(f.page.margin_top.points(), 72.0);
         assert!(!f.headings.levels.is_empty());
+    }
+
+    /// A look a document holds from when a page could be divided into frames
+    /// is read, and what it says of that is passed over.
+    #[test]
+    fn a_look_that_still_says_how_its_page_is_divided_is_read_without_it() {
+        let held = serde_json::json!({
+            "page": {
+                "size": "a5",
+                "eachElement": true,
+                "arrangement": {
+                    "id": "two-columns", "name": "", "wholePage": false, "gap": "0.5cm",
+                    "frame": {
+                        "split": "down", "shares": [0, 1], "flows": false, "holds": "next", "item": null,
+                        "tooMuch": "runs-on", "smallest": 0.5, "stands": "top",
+                        "parts": [{ "holds": "heading" }, { "holds": "next", "tooMuch": "smaller" }]
+                    }
+                }
+            }
+        });
+        let read: DocumentFormat = serde_json::from_value(held).unwrap();
+        assert_eq!(read.page, Page { size: "a5".into(), each_element: true, ..Page::default() });
+        assert!(serde_json::to_value(&read).unwrap()["page"].get("arrangement").is_none());
     }
 }

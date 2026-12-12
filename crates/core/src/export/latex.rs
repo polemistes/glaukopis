@@ -312,35 +312,6 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
     } else if looks.iter().any(|l| l.line_numbers) {
         let _ = writeln!(h, "\\usepackage{{lineno}}");
     }
-    // Pages of frames (`export/frames.rs`): the notes of minipages kept for
-    // the foot of the page, and text that runs from frame to frame in columns.
-    let arranged: Vec<&crate::formats::arrangement::Arrangement> =
-        std::iter::once(f).chain(looks.iter().copied()).filter_map(super::arranged::of).collect();
-    if !arranged.is_empty() {
-        let _ = writeln!(
-            h,
-            "\\IfFileExists{{footnotehyper.sty}}{{\\usepackage{{footnotehyper}}}}{{\\usepackage{{footnote}}}}"
-        );
-        if arranged.iter().any(|a| a.frame.runs_anywhere()) {
-            let _ = writeln!(h, "\\usepackage{{multicol}}");
-        }
-        // The outermost split across of a page (`\gkframes`, `\gkframe` before
-        // each part after the first, `\gkframesend`): the columns of `paracol`,
-        // which run on from page to page and set the notes at the foot of the
-        // page; minipages where it is not there.
-        let minipages = "\\newcommand{\\gkframes}[4]{\\par\\begin{savenotes}\\noindent\\begin{minipage}[t]{#4}}\n\
-                         \\newcommand{\\gkframe}[1]{\\end{minipage}\\hfill\\begin{minipage}[t]{#1}}\n\
-                         \\newcommand{\\gkframesend}{\\end{minipage}\\end{savenotes}\\par}";
-        let _ = writeln!(
-            h,
-            "\\newif\\ifgkparacol\\IfFileExists{{paracol.sty}}{{\\gkparacoltrue}}{{}}\n\
-             \\ifgkparacol\\usepackage{{paracol}}\\singlecolumnfootnotes\n\
-             \\newcommand{{\\gkframes}}[4]{{\\par\\setlength{{\\columnsep}}{{#3}}\\columnratio{{#2}}\\begin{{paracol}}{{#1}}}}\n\
-             \\newcommand{{\\gkframe}}[1]{{\\switchcolumn}}\n\
-             \\newcommand{{\\gkframesend}}{{\\end{{paracol}}}}\n\
-             \\else\n{minipages}\n\\fi"
-        );
-    }
     if !looks.is_empty() {
         let _ = writeln!(h, "{}", look_styles(f, looks, p, twoside));
     }

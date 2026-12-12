@@ -9,37 +9,24 @@ use serde_json::{Map, Value};
 /// Where a change left unsaid takes the measure away.
 const UNSAID_AWAY: [&str; 2] = ["kinds", "parts"];
 
-/// What is taken whole, as a list is: an arrangement of the page, so that
-/// one laid over another never mixes the two (ADR 0153).
-const WHOLE: [(&str, &str); 1] = [("page", "arrangement")];
-
 /// Lays changes over a look, path by path: an object into an object, a list
 /// or a value in place of what was there, `null` under the kinds and the
 /// parts taking that measure away.
 pub fn laid_over(look: &mut Value, changes: &Value) {
-    lay(look, changes, false, "");
+    lay(look, changes, false, 0);
 }
 
-/// Whether the value under `key`, in what stands under `parent` at the top, is taken whole.
-fn whole(parent: &str, key: &str) -> bool {
-    WHOLE.contains(&(parent, key))
-}
-
-fn lay(at: &mut Value, changes: &Value, away: bool, parent: &str) {
+fn lay(at: &mut Value, changes: &Value, away: bool, depth: usize) {
     let Value::Object(changes) = changes else { return };
     if !at.is_object() {
         *at = Value::Object(Map::new());
     }
     let Value::Object(at) = at else { return };
-    let depth = if parent.is_empty() { 0 } else { 1 };
     for (key, value) in changes {
         let away = away || (depth == 0 && UNSAID_AWAY.contains(&key.as_str()));
         match value {
-            Value::Object(inner) if inner.is_empty() && !whole(parent, key) => {}
-            Value::Object(_) if !whole(parent, key) => {
-                let below = if depth == 0 { key.as_str() } else { "-" };
-                lay(at.entry(key.clone()).or_insert(Value::Null), value, away, below)
-            }
+            Value::Object(inner) if inner.is_empty() => {}
+            Value::Object(_) => lay(at.entry(key.clone()).or_insert(Value::Null), value, away, depth + 1),
             Value::Null if away && depth > 0 => {
                 at.remove(key);
             }
@@ -67,11 +54,11 @@ mod tests {
     /// and describes a look is passed over.
     fn changes_between(was: &Value, now: &Value) -> Value {
         let mut out = Map::new();
-        walk(was, now, &mut out, 0, "");
+        walk(was, now, &mut out, 0);
         Value::Object(out)
     }
 
-    fn walk(was: &Value, now: &Value, out: &mut Map<String, Value>, depth: usize, parent: &str) {
+    fn walk(was: &Value, now: &Value, out: &mut Map<String, Value>, depth: usize) {
         let empty = Map::new();
         let a = was.as_object().unwrap_or(&empty);
         let b = now.as_object().unwrap_or(&empty);
@@ -81,9 +68,9 @@ mod tests {
                 continue;
             }
             let (x, y) = (a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null));
-            if (x.is_object() || y.is_object()) && !(depth == 1 && whole(parent, key)) {
+            if x.is_object() || y.is_object() {
                 let mut inner = Map::new();
-                walk(x, y, &mut inner, depth + 1, if depth == 0 { key.as_str() } else { "-" });
+                walk(x, y, &mut inner, depth + 1);
                 if !inner.is_empty() {
                     out.insert(key.clone(), Value::Object(inner));
                 }
@@ -102,21 +89,6 @@ mod tests {
             &json!({"font": {"size": 11}, "kinds": {"quote": null}, "headings": {"levels": [3]}, "page": {}}),
         );
         assert_eq!(look, json!({"font": {"family": "A", "size": 11}, "kinds": {}, "headings": {"levels": [3]}}));
-    }
-
-    #[test]
-    fn an_arrangement_is_taken_whole() {
-        let mut look = json!({"page": {"size": "a4", "arrangement": {"frame": {"parts": [1, 2], "holds": "next"}}}});
-        laid_over(&mut look, &json!({"page": {"arrangement": {"frame": {"holds": "heading"}}}}));
-        assert_eq!(look, json!({"page": {"size": "a4", "arrangement": {"frame": {"holds": "heading"}}}}));
-        laid_over(&mut look, &json!({"page": {"arrangement": null}}));
-        assert_eq!(look, json!({"page": {"size": "a4", "arrangement": null}}));
-        let was = json!({"page": {"arrangement": {"id": "a", "frame": {"holds": "next"}}}});
-        let now = json!({"page": {"arrangement": {"id": "a", "frame": {"holds": "heading"}}}});
-        assert_eq!(
-            changes_between(&was, &now),
-            json!({"page": {"arrangement": {"id": "a", "frame": {"holds": "heading"}}}})
-        );
     }
 
     #[test]
@@ -173,8 +145,7 @@ mod tests {
     }
 
     /// A presentation is a type among the others (ADR 0155): pages shaped as
-    /// a screen, each element a page kept to one page, the title on a page of
-    /// its own, type without serifs larger than a book's, pictures without
+    /// a screen, each element a page, the title on a page of its own, type without serifs larger than a book's, pictures without
     /// numbers.
     #[test]
     fn a_presentation_is_a_type_among_the_others() {
@@ -183,12 +154,6 @@ mod tests {
         let f = templates.comes_to("presentation").unwrap();
         assert_eq!(f.page.size, "screen-16-9");
         assert!(f.page.each_element && f.title_own_page());
-        // The heading over one frame, which is made smaller where it holds too much: a page is one page.
-        let a = f.page.arrangement.as_ref().expect("an arrangement of its own");
-        let leaves = a.frame.leaves();
-        assert_eq!(leaves.len(), 2);
-        assert_eq!(leaves[0].holds(), crate::formats::arrangement::Holds::Heading);
-        assert_eq!(leaves[1].too_much, crate::formats::arrangement::TooMuch::Smaller);
         assert!(crate::formats::fallbacks(&f.font.family).contains(&"DejaVu Sans"), "{}", f.font.family);
         assert!(f.font.size >= 20.0 && f.quote.size >= 18.0 && f.notes.look.size >= Some(12.0));
         assert!(!f.figures.numbered && !f.tables.numbered);

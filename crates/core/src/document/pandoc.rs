@@ -127,9 +127,6 @@ pub struct Extras {
     pub flows: bool,
     /// What is known of every kind of paragraph and of words: see `formats/kinds.rs`.
     pub kinds: HashMap<String, KindInfo>,
-    /// Only the name of a section is being written: what it holds is set in
-    /// the frames of its page, after which the page ends.
-    pub name_alone: std::cell::Cell<bool>,
     /// Whether the format sets italics as underline.
     pub italics_underlined: bool,
     /// How the format sets reference marks.
@@ -147,9 +144,6 @@ pub struct Extras {
     /// The colours behind words, as the document is written for Word or
     /// Writer: a style is made for each (`highlight_style`).
     pub highlights: RefCell<std::collections::BTreeSet<String>>,
-    /// How many columns what is written stands in: those of a frame of a
-    /// page whose text runs from part to part, nought outside one (ADR 0154).
-    pub in_columns: Cell<u8>,
     /// Whether what is written stands within a block, in which Typst allows no break.
     pub(crate) contained: Cell<bool>,
     /// The section about to be written begins a page by *Each element on a
@@ -965,8 +959,7 @@ impl Converter<'_> {
                 }
             }
         }
-        // Where only the name is written, what follows it in its frames ends the page.
-        if look.own_page && !self.extras.name_alone.get() {
+        if look.own_page {
             self.own_page_ends(blank, out);
         }
     }

@@ -10,7 +10,6 @@ pub mod bibliography;
 pub mod grounds;
 pub mod notes;
 mod numbers;
-pub mod pages;
 pub mod pandoc;
 mod passages;
 pub(crate) mod placing;
