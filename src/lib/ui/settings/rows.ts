@@ -28,11 +28,6 @@ type Reach<T, V> =
 interface Named<T> {
   label: string;
   hint?: string;
-  /**
-   * Where the value is in what the rows set, as a path, for the line that
-   * says where it comes from: the path of the row where it has one.
-   */
-  path?: string;
   /** The row is shown only while this holds. */
   when?: (target: T) => boolean;
 }
@@ -41,12 +36,7 @@ export type Choices = readonly (readonly [string | number, string])[];
 
 export type Row<T> =
   | { heading: string; when?: (target: T) => boolean }
-  | {
-      subheading: string;
-      when?: (target: T) => boolean;
-      /** A name by which the heading is found and brought into view: `data-at`. */
-      at?: string;
-    }
+  | { subheading: string; when?: (target: T) => boolean }
   | { note: string; when?: (target: T) => boolean }
   | (Named<T> & { kind: 'toggle' } & Reach<T, boolean>)
   | (Named<T> & {
@@ -93,16 +83,6 @@ export interface FontGroup {
   fonts: string[];
 }
 
-/**
- * Where the value of a row comes from, where something other than the
- * first source says it: "changed here", with a way to take the first
- * source's value again.
- */
-export interface Provenance {
-  words: string;
-  again?: { label: string; take: () => void };
-}
-
 /** A row that sets something, and not a heading or a note. */
 export type Setting<T> = Extract<Row<T>, { kind: string }>;
 
@@ -111,7 +91,6 @@ type Where<T, V> = Paths<T, V> | { get: (target: T) => V; set: (target: T, value
 
 interface More<T> {
   hint?: string;
-  path?: string;
   when?: (target: T) => boolean;
 }
 
@@ -188,13 +167,13 @@ export function lengthOk(value: string): boolean {
   return /^\s*-?\d+([.,]\d+)?\s*(pt|mm|cm|in)\s*$/i.test(value);
 }
 
-export function read(target: unknown, path: string): unknown {
+function read(target: unknown, path: string): unknown {
   let at = target as Record<string, unknown> | undefined;
   for (const key of path.split('.')) at = at?.[key] as Record<string, unknown> | undefined;
   return at;
 }
 
-export function write(target: unknown, path: string, value: unknown) {
+function write(target: unknown, path: string, value: unknown) {
   const keys = path.split('.');
   const last = keys.pop()!;
   let at = target as Record<string, unknown>;

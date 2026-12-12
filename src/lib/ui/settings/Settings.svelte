@@ -1,39 +1,20 @@
 <script lang="ts" generics="T">
   import { PLAIN_COLOURS } from '$lib/ui/colours';
   import { t } from '$lib/i18n';
-  import {
-    fromCm,
-    setValue,
-    shownCm,
-    toCm,
-    valueOf,
-    type Provenance,
-    type Row,
-    type Setting,
-  } from './rows';
+  import { fromCm, setValue, shownCm, toCm, valueOf, type Row } from './rows';
 
   interface Props {
     /** What the rows set. */
     target: T;
     rows: Row<T>[];
-    /** Where the value at a path comes from; nothing where it is as it first was. */
-    from?: (path: string) => Provenance | null;
-    /** What stands before the path of a row in what `from` is asked: `figures.` for the rows of the figures. */
-    prefix?: string;
   }
 
-  let { target, rows, from, prefix = '' }: Props = $props();
+  let { target, rows }: Props = $props();
 
   /** What the chooser of colours says for a value: another colour is chosen by the system's own chooser. */
   const OTHER = 'other';
   /** The fields of the system's chooser of colours, one to a row that has one. */
   const pickers: Record<number, HTMLInputElement> = $state({});
-
-  function provenance(row: Setting<T>): Provenance | null {
-    if (!from) return null;
-    const path = row.path ?? (row.at !== undefined ? prefix + row.at : undefined);
-    return path ? from(path) : null;
-  }
 </script>
 
 <!-- The rows of a form of settings: see rows.ts. How they look is in settings.css. -->
@@ -42,12 +23,11 @@
     {#if 'heading' in row}
       <h3>{row.heading}</h3>
     {:else if 'subheading' in row}
-      <h4 data-at={row.at}>{row.subheading}</h4>
+      <h4>{row.subheading}</h4>
     {:else if 'note' in row}
       <p class="hint">{row.note}</p>
     {:else}
       {@const value = valueOf(row, target)}
-      {@const said = provenance(row)}
       <label class="row" class:check={row.kind === 'toggle'}>
         <span class="what"
           >{row.label}{#if row.hint}<small>{row.hint}</small>{/if}</span
@@ -180,16 +160,6 @@
           </select>
         {/if}
       </label>
-      {#if said}
-        <!-- Out of the label: a button within it would be what the label clicks. -->
-        <p class="from" data-from>
-          {said.words}{#if said.again}{' · '}<button
-              type="button"
-              class="again"
-              onclick={said.again.take}>{said.again.label}</button
-            >{/if}
-        </p>
-      {/if}
     {/if}
   {/if}
 {/each}

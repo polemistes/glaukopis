@@ -11,23 +11,6 @@ const { flushSync, mount, unmount } = await import('svelte');
 const { default: Settings } = await import('./Settings.svelte');
 
 describe('a form of settings', () => {
-  it('names a heading within it, so that it can be found and brought into view', () => {
-    const host = document.createElement('div');
-    const form = mount(Settings, {
-      target: host,
-      props: {
-        target: {},
-        rows: [{ subheading: 'Page numbers', at: 'page-numbers' }, { subheading: 'Margins' }],
-      },
-    });
-    const headings = Array.from(host.querySelectorAll('h4'));
-    expect(headings.map((h) => [h.textContent, h.dataset.at ?? null])).toEqual([
-      ['Page numbers', 'page-numbers'],
-      ['Margins', null],
-    ]);
-    unmount(form);
-  });
-
   it('shows a length in centimetres, whatever its unit, and writes it in them', () => {
     const host = document.createElement('div');
     const target = { margin: '0.5in', indent: '' };
