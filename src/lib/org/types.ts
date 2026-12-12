@@ -19,6 +19,7 @@ import type {
 } from '$lib/project/model/types';
 import type { When } from '$lib/timeline/solve';
 import type { About, Source } from '$lib/project/model/sources';
+import type { PagesSaid } from '$lib/project/model/changing/designs';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
 
@@ -48,6 +49,8 @@ export interface OrgElement {
   about?: About;
   /** The document type it holds, as it was when chosen (record 0184); none where it holds none. */
   heldType?: HeldType;
+  /** What it says of its pages otherwise than its design, and what was adjusted in it. */
+  pages?: PagesSaid;
 }
 
 /** An association between two elements, written on the element it goes from. */

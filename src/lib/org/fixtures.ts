@@ -597,6 +597,10 @@ export function everything(): OrgProject {
         heldType: {
           type: template,
           format: { ...structuredClone(manuscript), id: 'play', name: 'A play' },
+          design: { styles: { text: { size: 11 } }, pages: { text: { boxes: { head: null } } } },
+        },
+        pages: {
+          design: { 'styles/text/size': 10.5, 'uses/#scene1': { page: 'opening' } },
         },
       }),
       element({

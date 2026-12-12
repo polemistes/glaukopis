@@ -24,6 +24,7 @@ import {
   readProperties,
   readStyle,
   readHeldType,
+  readPages,
 } from './properties';
 import type { OrgElement, OrgLink, OrgProject, OrgTextOptions, OrgThread } from './types';
 
@@ -245,6 +246,15 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
         while (end < ls.length && !/^\s*#\+end_src\s*$/i.test(ls[end])) end++;
         const got = readHeldType(ls.slice(i + 1, end));
         if (got) element.heldType = got;
+        else kept.push(ls.slice(i, end + 1));
+        i = end + 1;
+        continue;
+      }
+      if (/^#\+begin_src\s+json\s+:pages\s*$/i.test(t)) {
+        let end = i + 1;
+        while (end < ls.length && !/^\s*#\+end_src\s*$/i.test(ls[end])) end++;
+        const got = readPages(ls.slice(i + 1, end));
+        if (got) element.pages = got;
         else kept.push(ls.slice(i, end + 1));
         i = end + 1;
         continue;

@@ -35,6 +35,7 @@ import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
+import { designChanges, isOfPages } from './changing/designs';
 import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
 import {
   HISTORY,
@@ -221,6 +222,7 @@ type ChatChanges = typeof chatChanges;
 type KindChanges = typeof kindChanges;
 type PassageKindChanges = typeof passageKindChanges;
 type HeldTypeChanges = typeof heldTypeChanges;
+type DesignSaid = typeof designChanges;
 type StyleChanges = typeof styleChanges;
 
 /** Tags as the document holds them: words, each once, sorted as words are sorted. */
@@ -260,6 +262,7 @@ export interface Project
     KindChanges,
     PassageKindChanges,
     HeldTypeChanges,
+    DesignSaid,
     StyleChanges {}
 
 export class Project {
@@ -1195,7 +1198,7 @@ export class Project {
 
   #nodesChanged(events: Y.YEvent<Y.AbstractType<unknown>>[]) {
     let structural = false;
-    /** Whether what an element says of its document, or the type it holds, was changed. */
+    /** Whether what an element says of its document or its pages, or the type it holds, was changed. */
     let said = false;
     const touched = new Set<string>();
     /** The elements whose text was changed. */
@@ -1215,7 +1218,7 @@ export class Project {
       if (where.own) {
         for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
           if (key === 'parent' || key === 'order') structural = true;
-          if (key === 'document' || key === HELD_TYPE) said = true;
+          if (key === 'document' || key === HELD_TYPE || isOfPages(key)) said = true;
           if (key === 'body') written.add(where.id);
         }
       } else if (where.text === 'body') {
@@ -1654,6 +1657,7 @@ Object.assign(
   kindChanges,
   passageKindChanges,
   heldTypeChanges,
+  designChanges,
   styleChanges,
 );
 

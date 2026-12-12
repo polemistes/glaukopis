@@ -24,6 +24,7 @@
  */
 
 import { aboutOf, sourceOf, type About, type Source } from '$lib/project/model/sources';
+import { cleanPagesSaid, type PagesSaid } from '$lib/project/model/changing/designs';
 import { cleanHeldType, type HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
 import type { KindFamily, Look } from '$lib/api/documents';
@@ -783,6 +784,17 @@ export function writeHeldType(held: HeldType): string[] {
 /** A held document type from the lines of its block; nothing where they are not one. */
 export function readHeldType(lines: string[]): HeldType | null {
   return cleanHeldType(jsonOf(lines.map(unescapeCodeLine).join('\n')));
+}
+
+/** What an element says of its pages, as a block of JSON. */
+export function writePages(said: PagesSaid): string[] {
+  const body = JSON.stringify(said, null, 2).split('\n').map(escapeCodeLine);
+  return ['#+BEGIN_SRC json :pages', ...body, '#+END_SRC'];
+}
+
+/** The same from the lines of its block; nothing where they say nothing of pages. */
+export function readPages(lines: string[]): PagesSaid | null {
+  return cleanPagesSaid(jsonOf(lines.map(unescapeCodeLine).join('\n')));
 }
 
 // ---- reference styles ----

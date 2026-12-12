@@ -1,0 +1,255 @@
+/**
+ * Places in the text of an element as the pages know them (`api/pages.ts`):
+ * the way to a text, step by step, and how far into it. The core counts
+ * what it is given, which is the text as `text.ts` reads it out of the
+ * project: so the same is left out of the count here as there, an equation
+ * with nothing in it, a row that came to hold one thing alone.
+ *
+ * The text is read here in whatever form it is had, the shared document or
+ * an editor, by a `Reading` of that form.
+ */
+
+import * as Y from 'yjs';
+import type { Spot, Step, TextPlace } from '$lib/api/pages';
+
+/** How a text is read in one of the forms it is had in. */
+export interface Reading<N> {
+  /** What a node is, by its name in `editor/schema.ts`; `text` for letters. */
+  name(node: N): string;
+  said(node: N, what: string): unknown;
+  within(node: N): N[];
+  /** How many letters, in units of UTF-16. */
+  letters(node: N): number;
+}
+
+/** A text or a thing in a text, with the way to it. */
+export interface Standing<N> {
+  steps: Step[];
+  node: N;
+  /** It has letters of its own; else it is a thing, as a picture is. */
+  text: boolean;
+}
+
+const full = (value: unknown) => typeof value === 'string' && value.trim() !== '';
+
+/** Whether something in a line is there for the core to count. */
+function counted<N>(r: Reading<N>, node: N): boolean {
+  switch (r.name(node)) {
+    case 'math':
+      return full(r.said(node, 'tex'));
+    case 'crossref':
+      return typeof r.said(node, 'target') === 'string' && r.said(node, 'target') !== '';
+    case 'refmark':
+      return full(r.said(node, 'label'));
+    default:
+      return true;
+  }
+}
+
+/** The blocks that a part of a text holds, each as the core counts them. */
+function blocks<N>(r: Reading<N>, parent: N): N[] {
+  return r
+    .within(parent)
+    .filter((n) => r.name(n) !== 'text')
+    .flatMap((node): N[] => {
+      switch (r.name(node)) {
+        case 'equation':
+          return full(r.said(node, 'tex')) ? [node] : [];
+        case 'tabular':
+          return rowsOf(r, node).length ? [node] : [];
+        case 'row': {
+          const items = blocks(r, node);
+          return items.length > 1 ? [node] : items;
+        }
+        default:
+          return [node];
+      }
+    });
+}
+
+function rowsOf<N>(r: Reading<N>, tabular: N): N[][] {
+  const table = r.within(tabular).find((n) => r.name(n) === 'table');
+  const rows = table ? r.within(table).map((row) => r.within(row)) : [];
+  return rows.filter((row) => row.length);
+}
+
+/** The notes that stand in a text, each with the way to it. */
+function* notes<N>(r: Reading<N>, steps: Step[], text: N): Generator<Standing<N>> {
+  let at = 0;
+  for (const node of r.within(text)) {
+    const name = r.name(node);
+    if (name === 'text') at += r.letters(node);
+    else if (counted(r, node)) {
+      if (name === 'footnote') {
+        const way: Step[] = [...steps, { note: at }];
+        yield { steps: way, node, text: true };
+        yield* notes(r, way, node);
+      }
+      at++;
+    }
+  }
+}
+
+function* standing<N>(r: Reading<N>, steps: Step[], node: N): Generator<Standing<N>> {
+  switch (r.name(node)) {
+    case 'pagebreak':
+    case 'equation':
+      yield { steps, node, text: false };
+      return;
+    case 'figure':
+      yield { steps, node, text: false };
+      yield { steps: [...steps, 'caption'], node, text: true };
+      return;
+    case 'parallel':
+      for (const [n, side] of r.within(node).entries())
+        yield* texts(r, side, [...steps, { side: n }]);
+      return;
+    case 'row':
+      for (const [n, item] of blocks(r, node).entries())
+        yield* standing(r, [...steps, { of: n }], item);
+      return;
+    case 'tabular': {
+      yield { steps, node, text: false };
+      const said = r.within(node).find((n) => r.name(n) === 'table_caption');
+      if (said) yield { steps: [...steps, 'caption'], node: said, text: true };
+      for (const [row, cells] of rowsOf(r, node).entries())
+        for (const [n, cell] of cells.entries())
+          yield* texts(r, cell, [...steps, { cell: [row, n] }]);
+      return;
+    }
+    default:
+      yield { steps, node, text: true };
+      yield* notes(r, steps, node);
+  }
+}
+
+/** Every text and every thing that a part of a text holds, in their order, each with the way to it. */
+export function* texts<N>(r: Reading<N>, parent: N, steps: Step[] = []): Generator<Standing<N>> {
+  for (const [n, node] of blocks(r, parent).entries())
+    yield* standing(r, [...steps, { block: n }], node);
+}
+
+/** The name of an element, which is a text of one line. */
+export function* name<N>(r: Reading<N>, parent: N): Generator<Standing<N>> {
+  const node = r.within(parent)[0];
+  if (node === undefined) return;
+  yield { steps: ['name'], node, text: true };
+  yield* notes(r, ['name'], node);
+}
+
+export const sameWay = (a: readonly Step[], b: readonly Step[]): boolean =>
+  a.length === b.length && a.every((step, n) => JSON.stringify(step) === JSON.stringify(b[n]));
+
+/** What stands at the end of a way; nothing where there is none. */
+export function at<N>(r: Reading<N>, parent: N, steps: readonly Step[]): Standing<N> | null {
+  const all = steps[0] === 'name' ? name(r, parent) : texts(r, parent);
+  for (const one of all) if (sameWay(one.steps, steps)) return one;
+  return null;
+}
+
+/** A place in a line: what stands there, and how far into it; after the last of it where it is past them all. */
+export interface InLine<N> {
+  /** Nothing in a text that is empty. */
+  node: N | null;
+  /** Letters into it; 0 before a thing and 1 after it. */
+  into: number;
+}
+
+/**
+ * The place so far into a text. Between two of them it is at the beginning of the later, as a letter is
+ * after the place it is at; with `end` at the end of the earlier, as the end of a stretch is.
+ */
+export function into<N>(r: Reading<N>, text: N, far: number, end = false): InLine<N> {
+  let left = Math.max(0, far);
+  let last: InLine<N> = { node: null, into: 0 };
+  for (const node of r.within(text)) {
+    const letters = r.name(node) === 'text';
+    const long = letters ? r.letters(node) : counted(r, node) ? 1 : 0;
+    if (left < long || (end && left === long && long > 0)) return { node, into: left };
+    left -= long;
+    last = { node, into: letters ? long : 1 };
+  }
+  return last;
+}
+
+/** How far into a text something in it stands, with so much of it. */
+export function far<N>(
+  r: Reading<N>,
+  text: N,
+  stands: (node: N) => boolean,
+  so = 0,
+): number | null {
+  let before = 0;
+  for (const node of r.within(text)) {
+    if (stands(node)) return before + (counted(r, node) ? so : 0);
+    before += r.name(node) === 'text' ? r.letters(node) : counted(r, node) ? 1 : 0;
+  }
+  return null;
+}
+
+// ---- in the shared document ----
+
+type Part = Y.XmlFragment | Y.XmlElement | Y.XmlText;
+
+/** The text as the shared document holds it. */
+export const shared: Reading<Part> = {
+  name: (n) => (n instanceof Y.XmlText ? 'text' : n instanceof Y.XmlElement ? n.nodeName : ''),
+  said: (n, what) => (n instanceof Y.XmlElement ? (n.getAttribute(what) as unknown) : undefined),
+  within: (n) => (n instanceof Y.XmlText ? [] : (n.toArray() as Part[])),
+  letters: (n) => n.length,
+};
+
+/**
+ * A place in the shared document that follows its letter through every change, as that of a
+ * comment does. `before` for the end of a stretch, which stays at the letter before it.
+ */
+export function anchored(text: Part, so: number, before = false): Y.RelativePosition {
+  const { node, into: within } = into(shared, text, so, before);
+  if (node instanceof Y.XmlText)
+    return Y.createRelativePositionFromTypeIndex(node, within, before ? -1 : 0);
+  const n = node ? (text as Y.XmlElement).toArray().indexOf(node as Y.XmlElement) + within : 0;
+  return Y.createRelativePositionFromTypeIndex(text as Y.XmlElement, n, before ? -1 : 0);
+}
+
+/** Where such a place is now in the text of an element (or in its name); nothing where what it stood in is gone. */
+export function spotOf(
+  doc: Y.Doc,
+  parts: { title: Y.XmlFragment | null; body: Y.XmlFragment | null },
+  place: Y.RelativePosition,
+): { place: TextPlace['steps']; at: number } | null {
+  const now = Y.createAbsolutePositionFromRelativePosition(place, doc);
+  if (!now) return null;
+  const inLetters = now.type instanceof Y.XmlText;
+  const line = (inLetters ? now.type.parent : now.type) as Part | null;
+  if (!line) return null;
+  const all = function* () {
+    if (parts.title) yield* name(shared, parts.title);
+    if (parts.body) yield* texts(shared, parts.body);
+  };
+  for (const one of all()) {
+    if (!one.text || one.node !== line) continue;
+    if (inLetters) {
+      const so = far(shared, one.node, (n) => n === (now.type as unknown), now.index);
+      return so === null ? null : { place: one.steps, at: so };
+    }
+    const children = shared.within(one.node);
+    const next = children[now.index];
+    const so = next
+      ? far(shared, one.node, (n) => n === next)
+      : children.reduce(
+          (sum, n) => sum + (n instanceof Y.XmlText ? n.length : counted(shared, n) ? 1 : 0),
+          0,
+        );
+    return so === null ? null : { place: one.steps, at: so };
+  }
+  return null;
+}
+
+/** The text a spot is in, in the shared document. */
+export function sharedAt(
+  parts: { title: Y.XmlFragment | null; body: Y.XmlFragment | null },
+  spot: Pick<Spot, 'steps'>,
+): Standing<Part> | null {
+  const root = spot.steps[0] === 'name' ? parts.title : parts.body;
+  return root ? at<Part>(shared, root, spot.steps) : null;
+}

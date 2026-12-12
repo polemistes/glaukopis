@@ -49,6 +49,7 @@ export function orgOf(project: Project): OrgProject {
     const n = project.node(id);
     if (!n) continue;
     place.set(id, elements.length);
+    const pages = project.pagesSaid(id);
     elements.push({
       id,
       depth: tree.depth.get(id) ?? 0,
@@ -68,6 +69,7 @@ export function orgOf(project: Project): OrgProject {
       ...(n.sources.length ? { sources: project.sourcesOf(id) } : {}),
       ...(Object.keys(n.about).length ? { about: n.about } : {}),
       ...(n.heldType ? { heldType: n.heldType } : {}),
+      ...(pages ? { pages } : {}),
     });
   }
 
@@ -202,6 +204,7 @@ export function intoProject(org: OrgProject, project: Project) {
       project.yNodes.set(id, n);
       writeName(title, e.name);
       writeBody(body, e.blocks);
+      if (e.pages) project.takePages(id, e.pages, (of) => known(of) ?? of);
     });
     project.yMeta.set(
       'name',

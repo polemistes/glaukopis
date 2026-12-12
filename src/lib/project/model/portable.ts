@@ -27,6 +27,7 @@ import { writeBody, writeName } from './blocks';
 import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
 import type { HeldFile } from './files';
+import { isOfPages, type PagesSaid } from './changing/designs';
 import type { Project } from './project.svelte';
 import { nowIso } from './origins';
 import { plain, sourceOf, type NewSource, type Source } from './sources';
@@ -54,6 +55,8 @@ export interface PortableElement {
   facts: Record<string, unknown>;
   /** Its sources, in order, as records: they are made again where it arrives. */
   sources?: Source[];
+  /** What it says of its pages: otherwise than its design, and adjusted in it. */
+  pages?: PagesSaid;
   /** What is under it, in order. */
   children: PortableElement[];
 }
@@ -185,6 +188,8 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     const facts: Record<string, unknown> = {};
     for (const [key, value] of p.yNodes.get(id) ?? []) {
       if (LEFT.has(key) || value instanceof Y.AbstractType || value === undefined) continue;
+      // With the places it is made at, which are other places where it arrives.
+      if (isOfPages(key)) continue;
       // Of the top of a project, only what an element under another can say too.
       if (id === PROJECT && !TOP_TAKES.includes(key)) continue;
       facts[key] = structuredClone(value);
@@ -194,12 +199,14 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     if (here?.about && facts.about === undefined) facts.about = structuredClone(here.about);
     if (here?.made && facts.made === undefined) facts.made = here.made;
     const sources = p.sourcesOf(id).map((s) => structuredClone(s));
+    const pages = p.pagesSaid(id);
     return {
       id,
       name: readTitle(p.fragment(id, 'title') ?? undefined),
       text: structuredClone(p.blocksOf(id)),
       facts,
       ...(sources.length ? { sources } : {}),
+      ...(pages ? { pages } : {}),
       children: (tree.children.get(id) ?? []).map(read),
     };
   };
@@ -480,6 +487,7 @@ export function makePortable(
       const body = n.get('body');
       if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));
       if (body instanceof Y.XmlFragment) writeBody(body, blocks);
+      if (e.pages) p.takePages(id, e.pages, point);
     };
 
     const write = (e: PortableElement, under: string | null, order: string) => {

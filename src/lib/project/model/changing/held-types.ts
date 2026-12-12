@@ -12,6 +12,7 @@
  */
 
 import type { DocumentFormat } from '$lib/api/documents';
+import type { Design } from '$lib/api/pages';
 import type { Template } from '$lib/api/templates';
 import { TYPE_HELD } from '../origins';
 import type { Project } from '../project.svelte';
@@ -27,6 +28,8 @@ export interface HeldType {
   type: Template;
   /** What the type came to: its look whole, the reference style among it. */
   format: DocumentFormat;
+  /** The design its pages are made by, as the type gave it; the plain one where a type was held before there were any. */
+  design?: Design;
 }
 
 /** The key of an element's map under which it holds its type. */
@@ -108,10 +111,12 @@ export function cleanHeldType(value: unknown): HeldType | null {
   const given = record(value);
   const type = cleanType(given?.type);
   const format = record(given?.format);
+  const design = record(given?.design);
   if (!type || !format || !record(format.page) || !record(format.font)) return null;
   return {
     type,
     format: { ...(JSON.parse(JSON.stringify(format)) as DocumentFormat), id: type.id },
+    ...(design ? { design: JSON.parse(JSON.stringify(design)) as Design } : {}),
   };
 }
 

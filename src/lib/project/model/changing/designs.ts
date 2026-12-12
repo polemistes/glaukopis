@@ -1,0 +1,243 @@
+/**
+ * What a document says of its pages (typesetting anew, step 8): what is
+ * otherwise than in the design its type gave it, and what was adjusted at
+ * one place. These are methods of `Project`, which takes them in (see
+ * there).
+ *
+ * - The design itself is held with the type (`held-types.ts`). What the
+ *   writer changes in it is kept by the element that holds the type, each
+ *   change by its path in the design (`styles/text/size`) as a value of the
+ *   element's own, so that two writers who change different things at once
+ *   both have their way, and undo takes back what was changed and nothing
+ *   else.
+ * - An adjustment is kept by the element it was made in, under an id of its
+ *   own. Its place in the text follows the letters it was made at through
+ *   every change, as the passage of a comment does (`spots.ts`).
+ *
+ * Both go with their element wherever it is copied or moved (`portable.ts`).
+ */
+
+import * as Y from 'yjs';
+import type { DesignChanges, Spot } from '$lib/api/pages';
+import { newId } from '$lib/util/id';
+import type { Project } from '../project.svelte';
+import { anchored, sharedAt, spotOf } from '../spots';
+
+/** What stands before the path of a change of the design, and before the id of an adjustment, among an element's values. */
+export const DESIGN = 'design:';
+export const ADJUSTED = 'adjust:';
+
+/** Whether a value of an element is of its pages. */
+export const isOfPages = (key: string) => key.startsWith(DESIGN) || key.startsWith(ADJUSTED);
+
+/** What an adjustment can be made at. */
+export const ADJUSTABLE = [
+  'paragraph',
+  'line',
+  'words',
+  'space',
+  'picture',
+  'box',
+  'page',
+] as const;
+export type Adjustable = (typeof ADJUSTABLE)[number];
+
+/** In what surroundings something was asked for: without them it does nothing. */
+export interface AskedIn {
+  words: string;
+  width: number;
+  font: string;
+  size: number;
+}
+
+/** What is said of one place alone, whatever the design says. */
+export interface Adjustment {
+  on: Adjustable;
+  /** Where in the text of the element it is made: from its first letter up to the place after its last. */
+  from?: Omit<Spot, 'element'>;
+  to?: Omit<Spot, 'element'>;
+  /** The box it is made at, by its name in the design. */
+  box?: string;
+  /** What is said: settings by name, as a style says them. */
+  said: Record<string, unknown>;
+  /** It was asked for, and holds in these surroundings; else it is fixed, and holds until it is let go. */
+  asked?: AskedIn;
+}
+
+/** The same with its id, as it is read. */
+export interface Adjusted extends Adjustment {
+  id: string;
+  element: string;
+}
+
+/** All that an element says of its pages, in a form that another project can take, and a file hold. */
+export interface PagesSaid {
+  design?: DesignChanges;
+  adjusted?: Adjustment[];
+}
+
+/** What a file or another program says of the pages of an element, as an element can hold it; nothing where there is nothing. */
+export function cleanPagesSaid(value: unknown): PagesSaid | null {
+  if (!record(value)) return null;
+  const design = record(value.design) ? plain(value.design) : {};
+  const adjusted = (Array.isArray(value.adjusted) ? value.adjusted : []).filter(
+    (a): a is Adjustment => record(a) && record(a.said) && ADJUSTABLE.some((on) => on === a.on),
+  );
+  return saidOf(design, plain(adjusted));
+}
+
+const saidOf = (design: DesignChanges, adjusted: Adjustment[]): PagesSaid | null =>
+  Object.keys(design).length || adjusted.length
+    ? {
+        ...(Object.keys(design).length ? { design } : {}),
+        ...(adjusted.length ? { adjusted } : {}),
+      }
+    : null;
+
+/** As the document holds it: the ends as places that follow their letters. */
+interface Held extends Omit<Adjustment, 'from' | 'to'> {
+  from?: Uint8Array;
+  to?: Uint8Array;
+}
+
+const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+const record = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+
+const partsOf = (p: Project, element: string) => ({
+  title: p.fragment(element, 'title'),
+  body: p.fragment(element, 'body'),
+});
+
+function held(p: Project, element: string, a: Adjustment): Held | null {
+  const { from, to, ...rest } = a;
+  const end = (spot: Omit<Spot, 'element'>, before: boolean) => {
+    const there = sharedAt(partsOf(p, element), spot);
+    return there && Y.encodeRelativePosition(anchored(there.node, spot.at, before));
+  };
+  const out: Held = plain(rest);
+  if (from) {
+    const at = end(from, false);
+    if (!at) return null;
+    out.from = at;
+  }
+  if (to) {
+    const at = end(to, true);
+    if (!at) return null;
+    out.to = at;
+  }
+  return out;
+}
+
+function read(p: Project, element: string, id: string, value: unknown): Adjusted | null {
+  if (!record(value) || !record(value.said)) return null;
+  const on = ADJUSTABLE.find((a) => a === value.on);
+  if (!on) return null;
+  const spot = (at: unknown) => {
+    if (!(at instanceof Uint8Array)) return null;
+    try {
+      const now = spotOf(p.doc, partsOf(p, element), Y.decodeRelativePosition(at));
+      return now && { steps: now.place, at: now.at };
+    } catch {
+      return null;
+    }
+  };
+  const from = spot(value.from);
+  const to = spot(value.to);
+  // What it was made at is gone from the text.
+  if (value.from && !from) return null;
+  return {
+    id,
+    element,
+    on,
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(typeof value.box === 'string' ? { box: value.box } : {}),
+    said: plain(value.said),
+    ...(record(value.asked) ? { asked: plain(value.asked) as unknown as AskedIn } : {}),
+  };
+}
+
+export const designChanges = {
+  /** What an element says otherwise than the design it holds, by path. Reactive, as what else is read of an element. */
+  designSaid(this: Project, element: string): DesignChanges {
+    void this.nodes.get(element);
+    const out: DesignChanges = {};
+    for (const [key, value] of this.yNodes.get(element) ?? [])
+      if (key.startsWith(DESIGN)) out[key.slice(DESIGN.length)] = plain(value);
+    return out;
+  },
+
+  /**
+   * Says something of the design an element holds otherwise than it has it,
+   * by its path; what is nothing (`undefined`) is let go, and is then as the
+   * design has it. Null is a value: in the design of a page it lets a box go.
+   */
+  sayDesign(this: Project, element: string, changes: Record<string, unknown>) {
+    const n = this.yNodes.get(element);
+    if (!n) return;
+    const differ = Object.entries(changes).filter(([path, value]) => {
+      const key = DESIGN + path;
+      if (value === undefined) return n.has(key);
+      return !n.has(key) || JSON.stringify(n.get(key)) !== JSON.stringify(value);
+    });
+    if (!differ.length) return;
+    this.transact(() => {
+      for (const [path, value] of differ)
+        if (value === undefined) n.delete(DESIGN + path);
+        else n.set(DESIGN + path, plain(value));
+    });
+  },
+
+  /** What was adjusted in an element, with the places where that is now; not what was made at a text that is gone. */
+  adjustmentsOf(this: Project, element: string): Adjusted[] {
+    void this.nodes.get(element);
+    const out: Adjusted[] = [];
+    for (const [key, value] of this.yNodes.get(element) ?? []) {
+      if (!key.startsWith(ADJUSTED)) continue;
+      const one = read(this, element, key.slice(ADJUSTED.length), value);
+      if (one) out.push(one);
+    }
+    return out.sort((a, b) => (a.id < b.id ? -1 : 1));
+  },
+
+  /** Adjusts something in an element, in place of the adjustment of an id where one is given. Returns the id; nothing where the place is not there. */
+  adjust(this: Project, element: string, adjustment: Adjustment, id = newId()): string | null {
+    const n = this.yNodes.get(element);
+    const value = n && held(this, element, adjustment);
+    if (!n || !value) return null;
+    this.transact(() => n.set(ADJUSTED + id, value));
+    return id;
+  },
+
+  /** All that an element says of its pages, to be taken elsewhere; nothing where it says nothing. */
+  pagesSaid(this: Project, element: string): PagesSaid | null {
+    const adjusted = this.adjustmentsOf(element).map(({ id: _id, element: _of, ...rest }) => rest);
+    return saidOf(this.designSaid(element), adjusted);
+  },
+
+  /**
+   * Has an element say of its pages what another said, once it has the text of that: part of the
+   * change that makes it. `point` gives the id that an element named in it has here.
+   */
+  takePages(this: Project, element: string, said: PagesSaid, point: (id: string) => string) {
+    const n = this.yNodes.get(element);
+    if (!n) return;
+    for (const [path, value] of Object.entries(said.design ?? {})) {
+      // The pages of one element, which are said of it by its id.
+      const there = path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id));
+      n.set(DESIGN + there, plain(value));
+    }
+    for (const one of said.adjusted ?? []) {
+      const value = held(this, element, one);
+      if (value) n.set(ADJUSTED + newId(), value);
+    }
+  },
+
+  /** Lets an adjustment go. */
+  letAdjustmentGo(this: Project, element: string, id: string) {
+    const n = this.yNodes.get(element);
+    if (!n?.has(ADJUSTED + id)) return;
+    this.transact(() => n.delete(ADJUSTED + id));
+  },
+};

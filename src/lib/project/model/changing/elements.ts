@@ -22,6 +22,7 @@ import {
   type TimelineSettings,
 } from '../types';
 import { deleteComments } from './comments';
+import { isOfPages } from './designs';
 import { lookOf, makeLink } from './links';
 
 /** A key that sorts between two siblings. `siblings` is the list the element will join, without it. */
@@ -139,12 +140,15 @@ function clean<T extends object>(given: T): Record<string, unknown> {
 
 /**
  * The element an item makes up: the element itself, or one of its parts
- * (its name, its text, where it stands). Not what is written within them.
+ * (its name, its text, where it stands). Not what is written within them,
+ * nor what it says of its pages, each a whole of its own that can be taken
+ * back whatever another has done in the element since.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function elementOf(p: Project, item: Y.Item): Y.AbstractType<any> | null {
   if (item.parent === p.yNodes)
     return item.content instanceof Y.ContentType ? item.content.type : null;
+  if (item.parentSub && isOfPages(item.parentSub)) return null;
   const parent = item.parent;
   return parent instanceof Y.Map && parent._item?.parent === p.yNodes ? parent : null;
 }

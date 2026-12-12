@@ -18,6 +18,7 @@ import {
   writeProperties,
   writeStyle,
   writeHeldType,
+  writePages,
 } from './properties';
 import type { OrgElement, OrgProject, OrgTextOptions } from './types';
 
@@ -82,6 +83,7 @@ function elementLines(
   }
   out.push(...writeComments(p.comments.filter((c) => c.element === e.id)));
   if (e.heldType) out.push('', ...writeHeldType(e.heldType));
+  if (e.pages) out.push('', ...writePages(e.pages));
   if (first) {
     for (const [id, style] of Object.entries(p.styles ?? {}))
       out.push('', ...writeStyle(id, style));
