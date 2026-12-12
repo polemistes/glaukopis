@@ -8,7 +8,10 @@
     "text": "#000000"
   },
   "styles": {
-    "text": { "font": "@text", "size": 10.5, "lineSpacing": 14, "colour": "@text", "indentFirst": 14 },
+    "text": {
+      "font": "@text", "size": 10.5, "lineSpacing": 14, "colour": "@text", "indentFirst": 14,
+      "letterMin": 0.01, "letterMax": 0.012
+    },
 
     "heading": {
       "font": "@heading", "weight": 600, "align": "start", "hyphenate": false, "indentFirst": 0,
@@ -25,13 +28,16 @@
       "before": 7, "after": 7, "between": 0
     },
     "epigraph": { "based": "quote", "align": "start", "indentStart": 100, "indentEnd": 0, "after": 14 },
-    "attribution": { "based": "quote", "align": "end", "before": 0 },
+    "attribution": { "based": "quote", "align": "end" },
+    "attribution-after-quote": { "between": 0 },
+    "attribution-after-epigraph": { "between": 0 },
 
     "line": {
-      "align": "start", "hyphenate": false, "indentFirst": 0, "indentStart": 28, "indentHanging": 28,
+      "align": "start", "hyphenate": false, "indentFirst": 0, "indentStart": 28, "indentHanging": 28, "linesApart": true,
       "before": 7, "after": 7, "between": 7
     },
     "speaker": { "based": "line", "caps": "small", "before": 7, "after": 2, "withNext": true },
+    "line-after-speaker": { "between": 2 },
     "direction": { "based": "line", "italic": true, "before": 3, "after": 3 },
     "line-number": { "scale": 0.8, "figures": "lining" },
     "line-margin": { "scale": 0.8 },
@@ -84,6 +90,7 @@
     "copyright": { "size": 8.5, "lineSpacing": 11, "align": "start", "indentFirst": 0, "between": 5.5 },
     "standfirst": { "italic": true, "indentFirst": 0, "after": 14 },
 
+    "lead": { "caps": "small" },
     "em": { "italic": true },
     "strong": { "weight": 700 },
     "smallcaps": { "caps": "small" },

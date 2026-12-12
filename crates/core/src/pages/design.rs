@@ -6,9 +6,12 @@
 //! a name of parts is based on what stands before its last part, where that
 //! is a style: `heading-2` on `heading`, `caption-figure` on `caption`. Over
 //! the style of a thing some steps in is laid that of its depth, where there
-//! is one: `item-2`.
+//! is one: `item-2`. A paragraph that stands right after another may have
+//! more said of it for that: `text-after-heading-1`, whose first letter may
+//! be large.
 //!
-//! The pages and their boxes are to stand here too.
+//! Of the pages there is so far their size, their margins and their grid;
+//! their boxes are to come, and which is used where.
 
 use std::collections::BTreeMap;
 
@@ -33,6 +36,8 @@ pub struct Design {
     /// Families of fonts by name, said elsewhere as `@name`.
     pub fonts: BTreeMap<String, String>,
     pub styles: BTreeMap<String, Said>,
+    /// The designs of pages, by name.
+    pub pages: BTreeMap<String, PageDesign>,
     /// What holds for an element that is a part of a kind: a dedication, an appendix.
     pub parts: BTreeMap<String, PartSaid>,
     /// The numbers of lines, where the text does not say.
@@ -67,10 +72,50 @@ impl Default for LineNumbers {
     }
 }
 
+/// How a page is made. Lengths in points.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PageDesign {
+    pub width: f64,
+    pub height: f64,
+    /// The margins, the inner being that at the spine.
+    pub top: f64,
+    pub foot: f64,
+    pub inner: f64,
+    pub outer: f64,
+    /// From one line of its grid to the next, the first where the first line
+    /// of the text stands; none where it has no grid.
+    pub grid: Option<f64>,
+    /// The text of two pages that face each other ends at one height, a
+    /// line or two higher than it might where it must.
+    pub even: bool,
+}
+
+impl Default for PageDesign {
+    /// A sheet of A4.
+    fn default() -> Self {
+        PageDesign {
+            width: 595.28,
+            height: 841.89,
+            top: 85.0,
+            foot: 99.0,
+            inner: 113.0,
+            outer: 113.0,
+            grid: None,
+            even: false,
+        }
+    }
+}
+
 impl Design {
     /// A plain design, for a document that has none.
     pub fn plain() -> Design {
         serde_json::from_str(include_str!("plain.json")).expect("the plain design is a design")
+    }
+
+    /// The design of the pages the text stands on.
+    pub fn text_page(&self) -> PageDesign {
+        self.pages.get(TEXT).cloned().unwrap_or_default()
     }
 
     /// The name of the style of a kind at a depth: that of the depth, or of

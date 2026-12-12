@@ -392,31 +392,48 @@ pub fn sign(text: &str, look: &Arc<Look>, key: u64) -> Arc<(Ready, Shaped, f64)>
     made
 }
 
-/// How high the letters of a look reach over the line, and how deep under it.
-pub fn reach(look: &Look) -> (f64, f64) {
-    type Known = Mutex<HashMap<(String, u16, bool), (f64, f64)>>;
+/// What the letters of a font are like, in parts of their size.
+#[derive(Debug, Clone, Copy)]
+struct Metrics {
+    up: f64,
+    down: f64,
+    capital: f64,
+}
+
+fn metrics(look: &Look) -> Metrics {
+    type Known = Mutex<HashMap<(String, u16, bool), Metrics>>;
     static KNOWN: OnceLock<Known> = OnceLock::new();
     let known = KNOWN.get_or_init(Default::default);
     let name = (look.font.clone(), look.weight, look.italic);
     let mut known = known.lock().unwrap_or_else(|p| p.into_inner());
-    let (up, down) = *known.entry(name).or_insert_with(|| {
+    *known.entry(name).or_insert_with(|| {
         let variant = typst::text::FontVariant::new(
             if look.italic { FontStyle::Italic } else { FontStyle::Normal },
             FontWeight::from_number(look.weight),
             FontStretch::NORMAL,
         );
         let font = fonts().book().select(&look.font.to_lowercase(), variant).and_then(|i| fonts().font(i));
-        match font {
-            Some(font) => {
-                let font = font.instantiate(variant, Abs::pt(10.0), &Default::default());
-                let m = font.metrics();
-                // Fonts say very differently what they reach; the letters themselves are alike.
-                (m.ascender.get().clamp(0.65, 0.95), (-m.descender.get()).clamp(0.18, 0.32))
-            }
-            None => (0.75, 0.25),
+        let Some(font) = font else { return Metrics { up: 0.75, down: 0.25, capital: 0.66 } };
+        let font = font.instantiate(variant, Abs::pt(10.0), &Default::default());
+        let m = font.metrics();
+        // Fonts say very differently what they reach; the letters themselves are alike.
+        Metrics {
+            up: m.ascender.get().clamp(0.65, 0.95),
+            down: (-m.descender.get()).clamp(0.18, 0.32),
+            capital: m.cap_height.get().clamp(0.5, 0.9),
         }
-    });
-    (up * look.size, down * look.size)
+    })
+}
+
+/// How high the letters of a look reach over the line, and how deep under it.
+pub fn reach(look: &Look) -> (f64, f64) {
+    let m = metrics(look);
+    (m.up * look.size, m.down * look.size)
+}
+
+/// How high the capitals of a look are.
+pub fn capital(look: &Look) -> f64 {
+    metrics(look).capital * look.size
 }
 
 /// A glyph's advance made so much wider, in points.

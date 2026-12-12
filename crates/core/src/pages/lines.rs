@@ -43,7 +43,7 @@ struct End {
 /// A paragraph with its letters measured, and the places where its lines may end.
 #[derive(Debug)]
 pub struct Measured {
-    pub ready: Ready,
+    pub ready: Arc<Ready>,
     pub shaped: Shaped,
     /// The clusters in the order of the text.
     order: Vec<u32>,
@@ -77,8 +77,22 @@ pub struct Carry {
     pub hyphens: u32,
 }
 
+/// From where a paragraph is divided into lines, and what they are to keep to.
+#[derive(Debug, Clone, Copy)]
+pub struct Want<'a> {
+    pub start: usize,
+    /// How far in the line it begins with stands, where that is the first of
+    /// the paragraph; none where the paragraph goes on from another box.
+    pub first: Option<f64>,
+    pub carry: Carry,
+    /// The rooms of its lines in order, the last being that of all the rest.
+    pub rooms: &'a [Room],
+    /// Where no word may be divided though it might.
+    pub whole: &'a [usize],
+}
+
 /// A line as it was chosen.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Line {
     pub start: usize,
     /// Where its letters end, and where the next line begins.
@@ -106,11 +120,15 @@ static SEGMENTER: LazyLock<LineSegmenterBorrowed<'static>> =
 
 /// What dividing a word costs. Knuth and Plass had 50; that divides too readily for a narrow column of most languages.
 const HYPHEN: f64 = 90.0;
+/// What it costs that the line before the last ends with a divided word, and that the rest of the word is all there is on the last.
+const LAST_DIVIDED: f64 = 15_000.0;
+const LAST_A_PART: f64 = 150_000.0;
 /// What it costs that two lines after one another are unlike.
 const UNLIKE: f64 = 6_000.0;
 
 impl Measured {
-    pub fn new(ready: Ready) -> Measured {
+    pub fn new(ready: impl Into<Arc<Ready>>) -> Measured {
+        let ready = ready.into();
         let shaped = Shaped::of(&ready, 0..ready.text.len());
         let mut order: Vec<u32> = (0..shaped.clusters.len() as u32).collect();
         if shaped.mixed {
@@ -157,7 +175,8 @@ impl Measured {
         self.ready.pieces.get(c.piece as usize).map_or(&self.ready.look, |p| &p.look)
     }
 
-    /// How much of the first and the last sign of a line hangs outside it.
+    /// How much of the first and the last sign of a line hangs outside it,
+    /// with the room between letters that would come after the last.
     fn hanging(&self, from: usize, to: usize, hyphen: Option<f64>) -> (f64, f64) {
         if from >= to {
             return (0.0, 0.0);
@@ -176,6 +195,8 @@ impl Measured {
             Some(width) => hang('-', false) * self.ready.look.hang * width,
             None => of(to - 1, false),
         };
+        let last = self.look(self.cluster(to - 1));
+        let after = after + last.tracking * last.size;
         (of(from, true), after)
     }
 
@@ -186,13 +207,22 @@ impl Measured {
         letters::sign("-", look, key).2
     }
 
-    /// Chooses the lines of the paragraph from a place in it on. `rooms`
-    /// are those of its lines in order, the last being that of all the rest;
-    /// `no_hyphen` is where no word may be divided though it might.
-    pub fn lines(&self, start: usize, carry: Carry, rooms: &[Room], no_hyphen: Option<usize>) -> Vec<Line> {
+    /// How far in a line stands that begins at a place.
+    fn indent(&self, at: usize, want: &Want) -> f64 {
         let look = &self.ready.look;
+        match want.first {
+            Some(first) if at == want.start => first,
+            _ if look.lines_apart && self.ready.text[..at].ends_with('\n') => 0.0,
+            _ => look.indent_hanging,
+        }
+    }
+
+    /// Chooses the lines of the paragraph from a place in it on.
+    pub fn lines(&self, want: &Want) -> Vec<Line> {
+        let look = &self.ready.look;
+        let Want { start, carry, rooms, .. } = *want;
         let ends: Vec<End> =
-            self.ends.iter().filter(|e| e.next > start && !(e.hyphen && no_hyphen == Some(e.at))).copied().collect();
+            self.ends.iter().filter(|e| e.next > start && !(e.hyphen && want.whole.contains(&e.at))).copied().collect();
         let Some(&whole) = rooms.last() else { return Vec::new() };
         let room = |line: usize| rooms.get(line).copied().unwrap_or(whole);
         // Where all rooms are alike, it is of no account which line it is.
@@ -225,7 +255,8 @@ impl Measured {
                 let room = room(node.line);
                 let (a, b) = (self.sums[begin], self.sums[to.max(begin)]);
                 let hung = self.hanging(begin, to, hyphen);
-                let indent = if node.at == 0 { self.indent() } else { look.indent_hanging };
+                let begins = node.at == start && want.first.is_some();
+                let indent = self.indent(node.at, want);
                 let width = b.width - a.width + hyphen.unwrap_or(0.0) - hung.0 - hung.1;
                 let left = room.width - indent - width;
                 let (wider, closer) = (b.wider - a.wider, b.closer - a.closer);
@@ -236,10 +267,11 @@ impl Measured {
                 let ratio = if left >= 0.0 {
                     if !justified {
                         0.0
-                    } else if left <= wider {
-                        if wider > 0.0 { left / wider } else { 0.0 }
+                    } else if wider > 0.0 {
+                        left / wider
                     } else {
-                        1.0 + (left - wider) / (spaces.max(0.5) * look.size * 0.5)
+                        // Nothing in it may be wider, and it is open at its end.
+                        1.0 + left / (look.size * 0.5)
                     }
                 } else if closer > 0.0 && justified {
                     left / closer
@@ -256,7 +288,7 @@ impl Measured {
                     // It has to be some way: the least of what is too much.
                     1.0e7 * (1.0 - ratio)
                 } else if closing {
-                    let short = width < look.shortest_last * look.size && node.at != 0;
+                    let short = width < look.shortest_last * look.size && !begins;
                     let under = if ratio < 0.0 { 100.0 * ratio.abs().powi(3) } else { 0.0 };
                     under + if short { 600.0 } else { 0.0 }
                 } else if justified {
@@ -279,8 +311,11 @@ impl Measured {
                 let mut cost = (1.0 + badness + penalty).powi(2);
                 let settled = if closing && ratio > 0.0 { 0.0 } else { ratio };
                 let apart = (class(settled) - class(f64::from(node.carry.ratio))).abs();
-                if justified && node.at != 0 && apart > 1 {
+                if justified && !begins && apart > 1 {
                     cost += UNLIKE * f64::from(apart - 1);
+                }
+                if closing && !begins && node.carry.hyphens > 0 {
+                    cost += if spaces > 0.0 { LAST_DIVIDED } else { LAST_A_PART };
                 }
                 let total = node.cost + cost;
                 let line = if counted { node.line + 1 } else { 0 };
@@ -328,13 +363,18 @@ impl Measured {
         out
     }
 
-    fn indent(&self) -> f64 {
-        self.ready.look.indent_first
-    }
-
-    /// How high a line reaches over where it stands, and how deep under.
+    /// How high a line reaches over where it stands, and how deep under:
+    /// as the letters of its paragraph do, or what is larger in it.
     pub fn reach(&self, line: &Line) -> (f64, f64) {
-        let mut out = letters::reach(&self.ready.look);
+        let look = &self.ready.look;
+        let mut out = letters::reach(look);
+        let from = self.ready.pieces.partition_point(|p| p.range.end <= line.start);
+        for p in self.ready.pieces[from..].iter().take_while(|p| p.range.start < line.end) {
+            if p.look.size > look.size {
+                let (up, down) = letters::reach(&p.look);
+                out = (out.0.max(up), out.1.max(down));
+            }
+        }
         for (at, thing) in self.ready.things.range(line.start..line.end) {
             let look = self.ready.look_at(*at);
             let raise = look.raise * look.size;
@@ -533,7 +573,8 @@ fn class(ratio: f64) -> i32 {
 fn hang(sign: char, before: bool) -> f64 {
     if before {
         match sign {
-            '“' | '„' | '"' | '«' | '»' | '‘' | '‚' | '\'' => 0.5,
+            '“' | '„' | '"' | '‘' | '‚' | '\'' => 0.5,
+            '«' | '»' => 0.25,
             '(' | '[' => 0.1,
             'A' | 'V' | 'W' | 'Y' | 'T' => 0.05,
             _ => 0.0,
@@ -543,8 +584,8 @@ fn hang(sign: char, before: bool) -> f64 {
             '.' | ',' => 0.7,
             '-' | '\u{2010}' => 0.6,
             '”' | '“' | '"' | '’' | '‘' | '\'' => 0.5,
-            '»' | '«' | ';' | ':' => 0.4,
-            '–' | '—' => 0.25,
+            ';' | ':' => 0.4,
+            '»' | '«' | '–' | '—' => 0.25,
             ')' | ']' | '!' | '?' => 0.1,
             'A' | 'V' | 'W' | 'Y' | 'T' | 'r' => 0.05,
             _ => 0.0,

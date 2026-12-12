@@ -8,10 +8,9 @@ use serde_json::{Value, json};
 use super::asking::Means;
 use super::design::Design;
 use super::letters::Shaped;
-use super::lines::{Carry, Measured, Room};
 use super::order::{Stretch, in_order};
 use super::reading::*;
-use super::ready::{Ready, THING};
+use super::ready::THING;
 use crate::document::fixtures::{cite, kind, lines, mark, marked, para, reference, sample, text};
 use crate::document::{
     Block, Cell as Written, Document, Inline, Numbering, Part, RefForm, Section, Side, Table as Rows,
@@ -27,7 +26,7 @@ fn tools() -> &'static Tools {
     TOOLS.get_or_init(|| discover(&Configured::default()))
 }
 
-fn pandoc() -> bool {
+pub(super) fn pandoc() -> bool {
     let there = tools().pandoc.is_some();
     if !there {
         crate::testing::passed_over("Pandoc is not installed");
@@ -35,7 +34,7 @@ fn pandoc() -> bool {
     there
 }
 
-fn read_in(doc: &Document, design: &Design, style: &str) -> Read {
+pub(super) fn read_in(doc: &Document, design: &Design, style: &str) -> Read {
     let work = tempfile::tempdir().unwrap();
     let style = resources().join(format!("csl/styles/{style}.csl"));
     assert!(style.exists());
@@ -57,11 +56,11 @@ fn read_plain(doc: &Document) -> Read {
 }
 
 /// A document of one section with a name.
-fn of(blocks: Vec<Block>) -> Document {
+pub(super) fn of(blocks: Vec<Block>) -> Document {
     Document { language: Some("en".into()), sections: vec![section("e1", 1, "First", blocks)], ..Default::default() }
 }
 
-fn section(id: &str, level: u8, name: &str, blocks: Vec<Block>) -> Section {
+pub(super) fn section(id: &str, level: u8, name: &str, blocks: Vec<Block>) -> Section {
     let heading = (!name.is_empty()).then(|| vec![text(name)]);
     Section { level, heading, blocks, element: Some(id.into()), ..Default::default() }
 }
@@ -518,8 +517,8 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
 }
 
 /// A book for trying it on, as the trial of the engine has it: a chapter, a
-/// paragraph or a note on each line. It is not in git.
-fn book(name: &str, language: &str) -> Option<Document> {
+/// paragraph, a break or a note on each line. It is not in git.
+pub(super) fn book(name: &str, language: &str) -> Option<Document> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/plans/typesetting-anew/trial/text").join(name);
     let Ok(written) = std::fs::read_to_string(&file) else {
         eprintln!("{} is not here; the test is passed over", file.display());
@@ -545,6 +544,7 @@ fn book(name: &str, language: &str) -> Option<Document> {
                                     content: vec![text(notes.get(said).copied().unwrap_or("(missing)"))],
                                     place: None,
                                 },
+                                "i" => marked(said, &["em"]),
                                 _ => Inline::RefMark { label: said.into() },
                             });
                             words
@@ -560,6 +560,7 @@ fn book(name: &str, language: &str) -> Option<Document> {
                 }
                 sections.last_mut().unwrap().blocks.push(para(content));
             }
+            "B" => sections.last_mut().unwrap().blocks.push(kind("break", vec![])),
             _ => {}
         }
     }
@@ -581,83 +582,5 @@ fn a_real_book_is_read_whole_and_every_letter_of_it_leads_back() {
         let letters = leads_back(&doc, &design, &read);
         eprintln!("{name}: {letters} letters");
         assert!(letters > least, "{letters}");
-    }
-}
-
-/// Draws a document that has a little of everything, to be looked at, where
-/// a folder is given for it. There are no pages yet: everything is put under
-/// what is before it, with its notes last.
-#[test]
-fn a_document_to_look_at() {
-    use typst::layout::{Abs, Frame, Point, Size};
-    let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) else { return };
-    let mut doc = sample();
-    doc.sections[1].blocks.extend([
-        para(vec![text("A thing of "), marked("weight", &["strong"]), text(" is "), Inline::Math { tex: "\\frac{a}{b}".into() }, text(", said "), cite("r1", None), text(".")]),
-        Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i = \\frac{n(n+1)}{2}".into(), numbered: true, align: None },
-        kind("numbered", vec![text("The first thing that is said of it, which is long enough to fill more lines than one when it is set as narrow as this.")]),
-        kind("numbered", vec![text("The second.")]),
-        kind("item", vec![text("Under it.")]).indented(1),
-        kind("todo", vec![text("Done.")]).ticked(true),
-        kind("speaker", vec![text("Agamemnon")]),
-        lines("line", vec![(None, "Who goes there in the dark?")]).numbered(Numbering::Counted, Some(1), None),
-        lines("line", vec![(Some(mark().continues().margin("sic").done()), "A friend.")]).numbered(Numbering::Counted, Some(1), None),
-        kind("break", vec![]),
-        kind("code", vec![text("if owl:\n    fly()")]),
-    ]);
-    for style in ["chicago-author-date", "chicago-notes-bibliography"] {
-        let read = read_in(&doc, &Design::plain(), style);
-        let mut frame = Frame::soft(Size::new(Abs::pt(420.0), Abs::pt(800.0)));
-        let (left, width) = (60.0, 300.0);
-        let mut y = 30.0;
-        let sign = |ready: &Ready| {
-            let m = Measured::new(ready.clone());
-            let l = m.lines(0, Carry::default(), &[Room { x: 0.0, width: 1000.0 }], None);
-            (Shaped::of(ready, 0..ready.text.len()).clusters.iter().map(|c| c.width).sum::<f64>(), m, l)
-        };
-        let mut draw = |text: &Text, y: &mut f64| {
-            let look = text.ready.look.clone();
-            *y += look.before;
-            let m = Measured::new((*text.ready).clone());
-            let room = Room { x: look.indent_start, width: width - look.indent_start - look.indent_end };
-            let lines = m.lines(0, Carry::default(), &[room], None);
-            for (n, l) in lines.iter().enumerate() {
-                *y += look.line_spacing;
-                if n == 0
-                    && let Some(ready) = &text.sign
-                {
-                    let (wide, m, l) = sign(ready);
-                    m.set(&l[0]).onto(&mut frame, left + look.indent_start - look.sign_room - wide, *y);
-                }
-                m.set(l).onto(&mut frame, left + l.room.x, *y);
-            }
-            *y += look.after;
-        };
-        for item in &read.items {
-            if let What::Text(text) = &item.what {
-                draw(text, &mut y);
-            }
-        }
-        y += 20.0;
-        for note in &read.notes {
-            draw(note.text.as_ref().unwrap(), &mut y);
-        }
-        for item in &read.items {
-            if let What::Formula(f) = &item.what {
-                frame.push_frame(Point::new(Abs::pt(left), Abs::pt(y + 20.0)), f.formula.frame.clone());
-                let (_, m, l) = sign(f.number.as_ref().unwrap());
-                m.set(&l[0]).onto(&mut frame, left + 200.0, y + 20.0 + f.formula.frame.baseline().to_pt());
-            }
-        }
-        let page = typst_layout::Page {
-            frame,
-            bleed: Default::default(),
-            fill: typst::foundations::Smart::Auto,
-            numbering: None,
-            supplement: Default::default(),
-            number: 1,
-        };
-        let svg = typst_svg::svg(&page, &Default::default());
-        std::fs::write(Path::new(&to).join(format!("read-{style}.svg")), svg).unwrap();
     }
 }

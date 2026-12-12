@@ -118,6 +118,14 @@ pub struct Item {
     pub element: usize,
     /// The name of its style in the design.
     pub style: String,
+    /// What it is one of, however deep: two of one kind after one another
+    /// have their own room between them. All items of lists are `list`, and a
+    /// style is the rest.
+    pub kind: String,
+    /// The text after it begins anew: it is a name, or a break in the text.
+    pub opens: bool,
+    /// A style was laid over it for what it stands after, and the room said there is that between the two.
+    pub paired: bool,
     pub what: What,
 }
 
@@ -148,6 +156,7 @@ pub enum What {
 #[derive(Debug, Clone)]
 pub struct Formula {
     pub id: String,
+    pub look: Arc<Look>,
     pub formula: Thing,
     pub number: Option<Arc<Ready>>,
     pub align: Option<Stand>,
@@ -343,6 +352,25 @@ struct Here<'a> {
     inset: f64,
     /// It is a line of verse that another may begin at the end of.
     verse: bool,
+    /// How many of the words that come are those it begins with, which have a look of their own.
+    lead: u32,
+}
+
+/// What a paragraph is, and where it stands: its style, how deep it is and
+/// in how many steps it is set, and what is said of it for what it stands after.
+#[derive(Debug, Clone, Copy, Default)]
+struct Stands<'a> {
+    style: &'a str,
+    depth: u32,
+    steps: u32,
+    /// The name of a style; empty where nothing is said.
+    after: &'a str,
+}
+
+impl<'a> Stands<'a> {
+    fn of(style: &'a str) -> Stands<'a> {
+        Stands { style, ..Default::default() }
+    }
 }
 
 struct Reader<'a> {
@@ -350,7 +378,7 @@ struct Reader<'a> {
     own: &'a [OwnKind],
     language: Option<&'a str>,
     asked: Asked,
-    unders: HashMap<(String, u32, u32), Rc<Under>>,
+    unders: HashMap<(String, u32, u32, String), Rc<Under>>,
     looks: HashMap<(usize, String), Arc<Look>>,
     /// The number of each heading, by its stretch.
     headings: Vec<Option<Written>>,
@@ -372,13 +400,15 @@ struct Reader<'a> {
 impl<'a> Reader<'a> {
     // ---- looks
 
-    /// A style at a depth, set in so many steps.
-    fn under(&mut self, style: &str, depth: u32, steps: u32) -> Rc<Under> {
-        let key = (style.to_owned(), depth, steps);
+    /// All that is said of a paragraph that stands so.
+    fn under(&mut self, stands: Stands) -> Rc<Under> {
+        let Stands { style, depth, steps, after } = stands;
+        let key = (style.to_owned(), depth, steps, after.to_owned());
         if let Some(under) = self.unders.get(&key) {
             return under.clone();
         }
         let mut said = self.design.paragraph(style, depth, self.own);
+        self.design.lay(&mut said, after);
         if let Some(language) = self.language {
             said.entry("language").or_insert_with(|| language.into());
         }
@@ -416,7 +446,7 @@ impl<'a> Reader<'a> {
                 said.insert("language".into(), language.into());
             }
             // Always in this order, so that the same marks always come to the same.
-            for mark in ["link", "code", "smallcaps", "underline", "strike", "sup", "sub", "strong", "em"] {
+            for mark in [LEAD, "link", "code", "smallcaps", "underline", "strike", "sup", "sub", "strong", "em"] {
                 if !marks.get(mark).is_some_and(|v| !v.is_null() && *v != Value::Bool(false)) {
                     continue;
                 }
@@ -479,7 +509,7 @@ impl<'a> Reader<'a> {
             let mut number = None;
             if stretch.heading.is_some() {
                 let (style, depth, own) = self.heading_style(stretch);
-                let look = self.under(&style, depth, 0).look.clone();
+                let look = self.under(Stands { depth, ..Stands::of(&style) }).look.clone();
                 let sign = Sign::read(&look.sign, self.language);
                 if own {
                     if look.numbered {
@@ -508,7 +538,7 @@ impl<'a> Reader<'a> {
                         Block::Equation { id, numbered, .. } => (id, "equation", Some(*numbered)),
                         _ => return,
                     };
-                    let look = self.under(style, 0, 0).look.clone();
+                    let look = self.under(Stands::of(style)).look.clone();
                     let sign = Sign::read(&look.sign, self.language);
                     let written = if given.unwrap_or(look.numbered) {
                         let numbers = counts.entry(style).or_default().next(&sign, &headings);
@@ -557,9 +587,14 @@ impl<'a> Reader<'a> {
         if let Some(heading) = stretch.heading {
             let (style, depth, _) = self.heading_style(stretch);
             let place = place.to(Step::Name);
-            let text = self.paragraph(&place, &style, depth, 0, heading, number.as_ref(), None, false);
-            let style = self.design.at_depth(&style, depth);
-            items.extend(text.map(|text| self.item(place, style, What::Text(text))));
+            let stands = Stands { depth, ..Stands::of(&style) };
+            let text = self.paragraph(&place, stands, heading, number.as_ref(), None, false);
+            let at_depth = self.design.at_depth(&style, depth);
+            items.extend(text.map(|text| Item {
+                style: at_depth,
+                opens: true,
+                ..self.item(place, style, What::Text(text))
+            }));
         }
         if stretch.makes {
             let part = stretch.part.unwrap_or_default().to_owned();
@@ -571,7 +606,15 @@ impl<'a> Reader<'a> {
     }
 
     fn item(&self, place: Place, style: String, what: What) -> Item {
-        Item { place, element: self.element, style, what }
+        Item { place, element: self.element, kind: style.clone(), style, opens: false, paired: false, what }
+    }
+
+    /// What is said of a paragraph for the thing it stands after:
+    /// `text-after-heading-1`, or `text-after-heading` for one at any depth.
+    fn after(&self, style: &str, before: Option<&Item>) -> String {
+        let Some(before) = before else { return String::new() };
+        let name = [&before.style, &before.kind].map(|of| format!("{style}-after-{of}"));
+        name.into_iter().find(|name| self.design.styles.contains_key(name)).unwrap_or_default()
     }
 
     fn blocks(&mut self, list: &[Block], within: &Place, out: &mut Vec<Item>) {
@@ -619,7 +662,10 @@ impl<'a> Reader<'a> {
                 _ => name.to_owned(),
             };
             let depth = *indent + 1;
-            let look = self.under(&style, depth, *indent).look.clone();
+            let before = out.last().or_else(|| self.out.items.last().filter(|_| within.steps.is_empty()));
+            let after = self.after(&style, before);
+            let stands = Stands { style: &style, depth, steps: *indent, after: &after };
+            let look = self.under(stands).look.clone();
             let sign = (listed || content.is_empty()).then(|| {
                 let sign = Sign::read(&look.sign, self.language);
                 match number.filter(|_| look.numbered) {
@@ -630,10 +676,11 @@ impl<'a> Reader<'a> {
             let sign = sign.filter(|s| !s.whole.trim().is_empty());
             let beside = (!shown[n].0.is_empty()).then(|| (shown[n].0.as_slice(), shown[n].1));
             let verse = facts.base == "line";
-            let text = self.paragraph(&place, &style, depth, *indent, content, sign.as_ref(), beside, verse);
+            let text = self.paragraph(&place, stands, content, sign.as_ref(), beside, verse);
             if let Some(text) = text {
-                let style = self.design.at_depth(&style, depth);
-                out.push(self.item(place, style, What::Text(text)));
+                let kind = if listed { "list".to_owned() } else { style.clone() };
+                let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
+                out.push(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), ..item });
             }
         }
     }
@@ -685,7 +732,7 @@ impl<'a> Reader<'a> {
                 ("text".into(), What::Row(of.collect()))
             }
             Block::Equation { id, tex, align, .. } => {
-                let under = self.under("equation", 0, 0);
+                let under = self.under(Stands::of("equation"));
                 let set = self.asked.formula(true, tex).and_then(|typst| formula::set(typst, &under.look, true));
                 let Some(formula) = set else {
                     // One that could not be read stands as it was written.
@@ -698,11 +745,14 @@ impl<'a> Reader<'a> {
                     return Some(("equation".into(), What::Text(text)));
                 };
                 let number = written.map(|w| self.apart(&under, "equation", &w.whole));
-                ("equation".into(), What::Formula(Formula { id: id.clone(), formula, number, align: *align }))
+                (
+                    "equation".into(),
+                    What::Formula(Formula { id: id.clone(), look: under.look.clone(), formula, number, align: *align }),
+                )
             }
             Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
                 let of = place.to(Step::Caption);
-                let caption = self.paragraph(&of, "caption-figure", 0, 0, caption, written.as_ref(), None, false);
+                let caption = self.paragraph(&of, Stands::of("caption-figure"), caption, written.as_ref(), None, false);
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
@@ -718,7 +768,8 @@ impl<'a> Reader<'a> {
             }
             Block::Table(table) => {
                 let of = place.to(Step::Caption);
-                let caption = self.paragraph(&of, "caption-table", 0, 0, &table.caption, written.as_ref(), None, false);
+                let caption =
+                    self.paragraph(&of, Stands::of("caption-table"), &table.caption, written.as_ref(), None, false);
                 let text = self.text.clone();
                 let mut rows = Vec::new();
                 for (r, row) in table.rows.iter().enumerate() {
@@ -748,19 +799,17 @@ impl<'a> Reader<'a> {
     // ---- a paragraph
 
     /// A paragraph ready for its lines; nothing for one with nothing in it.
-    #[allow(clippy::too_many_arguments)]
     fn paragraph(
         &mut self,
         place: &Place,
-        style: &str,
-        depth: u32,
-        steps: u32,
+        stands: Stands,
         content: &[Inline],
         sign: Option<&Written>,
         beside: Option<(&[Option<Shown>], Side)>,
         verse: bool,
     ) -> Option<Text> {
-        let under = self.under(style, depth, steps);
+        let style = stands.style;
+        let under = self.under(stands);
         let mut ready = Ready::new(under.look.clone());
         let apart = sign.and_then(|sign| self.signed(&mut ready, &under, style, sign, !content.is_empty()));
         let (shown, side) = beside.unwrap_or((&[], self.design.lines.side));
@@ -776,6 +825,7 @@ impl<'a> Reader<'a> {
             begin: 0,
             inset: 0.0,
             verse,
+            lead: under.look.lead_words,
         };
         self.inlines(&mut ready, &under, content, &mut here);
         // A list keeps an item that nothing is written in, as the writer sees it stand there.
@@ -828,7 +878,14 @@ impl<'a> Reader<'a> {
                         self.made(ready, open, &look, here);
                     }
                     let begin = ready.text.len();
-                    self.words(ready, text, &look, here);
+                    let lead = lead(ready, text, &mut here.lead);
+                    if lead > 0 {
+                        let mut marks = marks.clone();
+                        marks.insert(LEAD.into(), true.into());
+                        let look = self.words_look(under, &marks);
+                        self.words(ready, &text[..lead], &look, here);
+                    }
+                    self.words(ready, &text[lead..], &look, here);
                     link(ready, begin, marks);
                     if quoted && !mention(next) {
                         self.made(ready, close, &look, here);
@@ -1014,19 +1071,27 @@ impl<'a> Reader<'a> {
         let place = here.place.to(Step::Note(here.source));
         let made = matches!(contents, Contents::Made(_));
         self.out.notes.push(Note { place: place.clone(), number: n as u32 + 1, stands, made, text: None });
-        let of = self.under("note", 0, 0);
+        let of = self.under(Stands::of("note"));
         let written = Sign::read(&of.look.sign, self.language).write(&[n as u32 + 1]);
         let call = self.named_look(under, "note-call");
         ready.notes.push((n, ready.text.len()));
         self.made(ready, &written.number, &call, here);
         let sign = of.look.numbered.then_some(&written);
         let text = match contents {
-            Contents::Written(list) => self.paragraph(&place, "note", 0, 0, list, sign, None, false),
+            Contents::Written(list) => self.paragraph(&place, Stands::of("note"), list, sign, None, false),
             Contents::Made(list) => {
                 let mut ready = Ready::new(of.look.clone());
                 let apart = sign.and_then(|sign| self.signed(&mut ready, &of, "note", sign, true));
-                let mut within =
-                    Here { place, source: 0, fresh: true, shown: &[], beside: Vec::new(), verse: false, ..*here };
+                let mut within = Here {
+                    place,
+                    source: 0,
+                    fresh: true,
+                    shown: &[],
+                    beside: Vec::new(),
+                    verse: false,
+                    lead: 0,
+                    ..*here
+                };
                 self.printed(&mut ready, &of, list, &BTreeMap::new(), &mut within);
                 Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: Vec::new() })
             }
@@ -1143,6 +1208,29 @@ impl<'a> Reader<'a> {
             }
         }
     }
+}
+
+/// The style of the words a paragraph begins with, where they have a look of their own.
+const LEAD: &str = "lead";
+
+/// How much of a text is of the words a paragraph begins with, of which so many are left.
+fn lead(ready: &Ready, text: &str, left: &mut u32) -> usize {
+    if *left == 0 {
+        return 0;
+    }
+    let mut within = ready.text.chars().next_back().is_some_and(|c| !c.is_whitespace());
+    for (at, c) in text.char_indices() {
+        if !c.is_whitespace() {
+            within = true;
+        } else if within {
+            within = false;
+            *left -= 1;
+            if *left == 0 {
+                return at;
+            }
+        }
+    }
+    text.len()
 }
 
 /// What a note holds.

@@ -78,7 +78,7 @@ pub enum Align {
 }
 
 /// Where a paragraph begins.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Begins {
     #[default]
@@ -175,14 +175,19 @@ pub struct Look {
     pub indent_end: f64,
     /// Every line but the first.
     pub indent_hanging: f64,
+    /// Each line the writer ended begins anew, as a line of verse does: only
+    /// what it has too much for its room stands in as far as `indent_hanging`.
+    pub lines_apart: bool,
     /// How far in it stands for each step it was set in with Tab.
     pub indent_step: f64,
     pub before: f64,
     pub after: f64,
-    /// The room between two of the same kind, where it is another than what is before and after them.
+    /// The room between two of the same kind, or what is said to stand after
+    /// another and that, where it is another than the greater of what is
+    /// after the one and before the other.
     pub between: Option<f64>,
     pub tabs: Vec<Tab>,
-    /// Its lines stand on the lines of the page.
+    /// Its lines stand on the lines of the page's grid, where they are as far apart as those.
     pub grid: bool,
     /// Over all the columns.
     pub across: bool,
@@ -192,6 +197,8 @@ pub struct Look {
     pub drop_gap: f64,
     pub drop_font: String,
     pub drop_colour: String,
+    /// So many words at its beginning are as the style `lead` says.
+    pub lead_words: u32,
 
     // Where it may be divided.
     /// The least lines of it that stand alone at the top of a page, and at the foot.
@@ -269,6 +276,7 @@ impl Default for Look {
             indent_start: 0.0,
             indent_end: 0.0,
             indent_hanging: 0.0,
+            lines_apart: false,
             indent_step: 14.0,
             before: 0.0,
             after: 0.0,
@@ -281,6 +289,7 @@ impl Default for Look {
             drop_gap: 2.0,
             drop_font: String::new(),
             drop_colour: String::new(),
+            lead_words: 0,
             widows: 2,
             orphans: 2,
             together: false,

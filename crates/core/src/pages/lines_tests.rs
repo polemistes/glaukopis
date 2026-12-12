@@ -29,8 +29,12 @@ fn wide(width: f64) -> [Room; 1] {
     [Room { x: 0.0, width }]
 }
 
+fn want(rooms: &[Room]) -> Want<'_> {
+    Want { start: 0, first: Some(0.0), carry: Carry::default(), rooms, whole: &[] }
+}
+
 fn whole(m: &Measured, width: f64) -> Vec<Line> {
-    m.lines(0, Carry::default(), &wide(width), None)
+    m.lines(&want(&wide(width)))
 }
 
 /// Every letter of the text is on one line and no other.
@@ -108,12 +112,12 @@ fn a_line_that_goes_on_in_another_box_is_divided_as_if_nothing_happened() {
     let m = measured(ENGLISH, look());
     let all = whole(&m, 170.0);
     for n in 1..all.len() {
-        let rest = m.lines(all[n].start, all[n - 1].carry, &wide(170.0), None);
+        let rest = m.lines(&Want { start: all[n].start, first: None, carry: all[n - 1].carry, ..want(&wide(170.0)) });
         assert_eq!(rest, all[n..], "from line {n}");
     }
     // And where no word may be divided at the foot, the line ends elsewhere.
     let divided = all.iter().find(|l| l.hyphen).expect("a divided word");
-    let again = m.lines(0, Carry::default(), &wide(170.0), Some(divided.end));
+    let again = m.lines(&Want { whole: &[divided.end], ..want(&wide(170.0)) });
     covers(&m, &again);
     assert!(again.iter().all(|l| l.end != divided.end));
 }
@@ -123,7 +127,7 @@ fn every_line_has_a_room_of_its_own() {
     let m = measured(ENGLISH, Look { hang: 0.0, ..look() });
     let rooms: Vec<Room> =
         (0..6).map(|n| Room { x: 10.0 * n as f64, width: 240.0 - 20.0 * n as f64 }).chain(wide(240.0)).collect();
-    let lines = m.lines(0, Carry::default(), &rooms, None);
+    let lines = m.lines(&want(&rooms));
     covers(&m, &lines);
     for (n, l) in lines[..lines.len() - 1].iter().enumerate() {
         assert_eq!(l.room, rooms[n.min(6)]);
@@ -274,7 +278,7 @@ fn a_page_to_look_at() {
     let mut frame = Frame::soft(Size::new(Abs::pt(400.0), Abs::pt(560.0)));
     let mut y = 40.0;
     let mut put = |m: &Measured, rooms: &[Room]| {
-        for l in m.lines(0, Carry::default(), rooms, None) {
+        for l in m.lines(&Want { first: Some(m.ready.look.indent_first), ..want(rooms) }) {
             m.set(&l).onto(&mut frame, 50.0 + l.room.x, y);
             y += m.ready.look.line_spacing;
         }

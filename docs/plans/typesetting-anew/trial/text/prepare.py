@@ -42,3 +42,18 @@ for p in paras[st:]:
     out.append(['P',p])
 open('gibbon.txt','w').write('\n'.join(a+'\t'+b for a,b in out)+'\n')
 print('gibbon',sum(a=='P' for a,b in out),'paragraphs',sum(a=='C' for a,b in out),'chapters',notes,'notes',lost,'lost',sum(len(b.split()) for a,b in out),'words')
+# The novels the pages are tried on: B for a break in the text, {i:words} for words that are marked.
+def novel(src,out,begin,end,chapter,title,first=''):
+    t=first+open(src,encoding='utf-8-sig').read().split(begin,1)[1]; t=t[:t.index(end)]
+    t=re.sub(r'\[Illustration(?:[^\[\]]|\[[^\]]*\])*\]','',t)
+    res=[]
+    for p in (clean(p) for p in re.split(r'\n\s*\n',t)):
+        if not p: continue
+        m=re.match(chapter,p)
+        if m: res.append('C\tc\t'+title(m)); continue
+        if re.match(r'^[* ]+$',p): res.append('B\tb'); continue
+        p=re.sub(r'_([^_]+)_',r'{i:\1}',p).replace(' .','\u00a0.').replace('--','—')
+        res.append('P\t'+p)
+    open(out,'w').write('\n'.join(res)+'\n'); print(out,len(res),'paragraphs',sum(len(p.split()) for p in res),'words')
+novel('pg1342.txt','pride.txt','Chapter I.]','CHISWICK PRESS',r'^CHAPTER ([IVXL]+)\.?$',lambda m:'Chapter '+m[1],'CHAPTER I.\n\n')
+novel('pg30027.txt','sult.txt','1890\n','*** END OF',r'^(\w+) STYKKE$',lambda m:(m[1]+' stykke').capitalize())

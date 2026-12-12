@@ -22,7 +22,7 @@ later step can tell what it broke.
 | --- | --- | --- |
 | 1 | Letters and lines | done 2026-12-12 |
 | 2 | A document read into paragraphs | done 2026-12-12 |
-| 3 | Pages of text | |
+| 3 | Pages of text | done 2026-12-12 |
 | 4 | Notes at the foot, and a book that follows a change | |
 | 5 | Page designs, and boxes that carry a part | |
 | 6 | Pictures, shapes, and text round them | |
@@ -67,11 +67,21 @@ then says so here.
   how deep it is. `asking.rs`: the citations and formulas, asked of Pandoc in one
   round each. `formula.rs`: a formula set by Typst as one whole thing, as tables
   are later to be. `counting.rs`: numbers as they are written, said by an example.
+- `flow.rs`: the row put into boxes. `Flow` is the document with its letters
+  measured; `fill` puts lines into one box from a place in the row (`At`: the thing,
+  how far into its text, what the last line carried) until one has no room, and then
+  seeks backwards for the last place where no rule is broken. What it gives back is
+  things with their places in the box, the lines as `Line`, and where the next box
+  begins.
+- `paging.rs`: pages one after another. `drawing.rs`: a page drawn, of which the
+  window's picture and the PDF are both made.
 
 **Going on from one box to the next**: a paragraph is divided anew from the letter
 where the box ended, with what the last line carried (`Carry`). So a page is
 decided by the state it begins in alone, and made after a change or from the
-start it comes out the same.
+start it comes out the same. Two pages that face each other are made together
+where the design says that they end at one height (`even`): there it is the state
+at the left one that decides both, and pages are to be remade two by two.
 
 **The design of a document** (step 2 the styles, step 5 the rest):
 
@@ -80,14 +90,18 @@ start it comes out the same.
   `note`, `caption`…) and of words, in one map. One is laid over what it says it is
   `based` on, or else what its name stands under (`heading-2` on `heading`), or
   `text`. A depth has a style of its own by its number (`item-2`), what stands
-  before a paragraph by `-sign` (`note-sign`). `scale` is a size as a part of what it
-  would else be. A sign is said by an example: `1.`, `a)`, `Chapter I`, `1.1`,
+  before a paragraph by `-sign` (`note-sign`). What stands right after another may
+  have more said for that (`text-after-heading-1`: the large first letter of a
+  chapter; `line-after-speaker`: the room between those two). The words a paragraph
+  begins with may be as `lead` says (`leadWords`). `scale` is a size as a part of
+  what it would else be. A sign is said by an example: `1.`, `a)`, `Chapter I`, `1.1`,
   `@figure 1.`, where `@` is the word for it in the document's language;
 - `parts`: of an element that is a part of a kind, whether its name is printed, and
   the styles of its name and its text; `lines`: how often lines are numbered, and on
   which side;
-- `pages`: the page designs. Size, margins (top, foot, inner, outer), columns,
-  grid, ground, past the edge, and its boxes;
+- `pages`: the page designs. So far there is one, `text`, with its size, margins
+  (top, foot, inner, outer), grid and `even`; columns, ground, past the edge, and its
+  boxes are to come;
 - `uses`: which design begins an element of a kind, a part or one element, and
   which the pages after it have.
 
@@ -152,8 +166,9 @@ hundreds of changes finds the same pages as made from the start, and a change in
 a book of 500 pages takes a blink.
 
 **5. Page designs, and boxes that carry a part.** The design whole, as above.
-Facing pages, columns, columns brought to one height, headers and feet, page
-numbers, designs for the first page and the rest, texts that keep pace. *Read*:
+Columns, columns brought to one height (facing pages are already, in `paging.rs`,
+and by the same means), headers and feet, page numbers, designs for the first page
+and the rest, texts that keep pace. *Read*:
 `what-can-be-adjusted.md`, and sketches 8, 14 to 16. *Done when* test pages 2, 5
 and 6 are made.
 
@@ -190,7 +205,8 @@ to 6 can be done in the program.
 
 **11. The rest of what stands in a document.** Tables divided between pages,
 numbered formulas, code, numbers of lines, contents, lists of figures,
-bibliography, references to a page, notes at the end. *Done when* test page 4 and
+bibliography, references to a page, what words lead to when pressed (`Ready::links`),
+in the pages and the PDF, notes at the end. *Done when* test page 4 and
 a thesis with all of it are made.
 
 **12. To be tried.** A novel, a textbook and an article as types to choose, so

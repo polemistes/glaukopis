@@ -1,0 +1,534 @@
+use std::path::Path;
+
+use serde_json::{Value, json};
+
+use super::design::Design;
+use super::drawing;
+use super::flow::*;
+use super::lines::Line;
+use super::paging::{Page, pages};
+use super::reading::What;
+use super::reading_tests::{book, of, pandoc, read_in, section};
+use super::settings::Begins;
+use crate::document::fixtures::{cite, kind, lines, mark, marked, para, sample, text};
+use crate::document::{Block, BreakKind, Document, Inline, Numbering};
+
+/// The plain design with more said over it.
+fn with(more: Value) -> Design {
+    let mut design = serde_json::to_value(Design::plain()).unwrap();
+    for (part, said) in more.as_object().unwrap() {
+        for (name, said) in said.as_object().unwrap() {
+            let of = &mut design[part][name];
+            match (of.as_object_mut(), said.as_object()) {
+                (Some(of), Some(said)) => of.extend(said.clone()),
+                _ => *of = said.clone(),
+            }
+        }
+    }
+    serde_json::from_value(design).unwrap()
+}
+
+/// A novel: the first of the pages the typesetting is tried on.
+fn novel() -> Design {
+    with(json!({
+        "pages": {"text": {
+            "width": 368.5, "height": 581.1, "top": 54, "foot": 65, "inner": 48, "outer": 54, "grid": 14, "even": true
+        }},
+        "styles": {
+            "text": {"grid": true, "figures": "oldstyle"},
+            "heading-1": {
+                "align": "middle", "weight": 400, "size": 12, "lineSpacing": 14, "caps": "upper", "tracking": 0.14,
+                "before": 98, "after": 42, "begins": "page"
+            },
+            "break": {"before": 14, "after": 14, "lineSpacing": 14}
+        }
+    }))
+}
+
+/// A page so wide and high within its margins, without a grid.
+fn small(width: f64, height: f64, styles: Value) -> Design {
+    let page = json!({"width": width + 40.0, "height": height + 40.0, "top": 20, "foot": 20, "inner": 20, "outer": 20});
+    with(json!({"pages": {"text": page}, "styles": styles}))
+}
+
+fn set(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
+    let flow = Flow::new(read_in(doc, design, "chicago-author-date"));
+    let pages = pages(&flow, design);
+    sound(&flow, &pages);
+    (flow, pages)
+}
+
+/// Words enough for a paragraph of so many, never the same twice.
+fn prose(count: usize, from: usize) -> Block {
+    let words = "the owl of Athena looked out over a sleeping city and nothing that stirred beneath its battlements \
+        escaped those extraordinary luminous eyes for wisdom as philosophers never tired of repeating begins to fly \
+        only when day is already ending whatever morning had left unexplained was considered carefully without haste";
+    let words: Vec<&str> = words.split_whitespace().collect();
+    let of: Vec<&str> = (0..count).map(|n| words[(from + n * n * 7 + n * 3) % words.len()]).collect();
+    para(vec![text(&format!("{}.", of.join(" ")))])
+}
+
+/// Paragraphs of every length from a line to a dozen.
+fn chapter(seed: usize) -> Vec<Block> {
+    (0..24).map(|n| prose(6 + (seed * 31 + n * 47) % 120, seed + n)).collect()
+}
+
+fn put(page: &Page) -> &[Put] {
+    &page.boxes[0].filled.things
+}
+
+/// The lines of a page, each with the thing it is of and where it stands.
+fn lines_of(page: &Page) -> Vec<(usize, f64, Line)> {
+    put(page)
+        .iter()
+        .filter_map(|p| match p.what {
+            Stands::Line(line) => Some((p.item, p.y, line)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// What stands on a page, a line for each line.
+fn words(flow: &Flow, page: &Page) -> Vec<String> {
+    lines_of(page).iter().map(|(item, _, l)| flow.text(*item).unwrap().ready.text[l.start..l.end].to_owned()).collect()
+}
+
+/// Holds what is to hold of all pages: every letter is on one of them and no
+/// other, in its order, and nothing stands outside its box or over another.
+fn sound(flow: &Flow, pages: &[Page]) {
+    // How far each text has come.
+    let mut come = vec![0usize; flow.read.items.len()];
+    let mut last = 0;
+    for page in pages {
+        let space = page.boxes[0].space;
+        let mut y = 0.0;
+        for (item, at, line) in lines_of(page) {
+            let text = &flow.text(item).unwrap().ready.text;
+            assert!(item >= last, "{item} after {last} on {}", page.number);
+            last = item;
+            let before = text[come[item]..line.start].trim();
+            let initial = flow.initial(item).is_some() && come[item] == 0;
+            assert!(before.is_empty() || initial, "{before:?} is lost on {}", page.number);
+            come[item] = line.next;
+            assert!(at > y, "{} on {}", &text[line.start..line.end], page.number);
+            y = at;
+            let reach = flow.text(item).unwrap().reach(&line);
+            assert!(at - reach.0 > -0.01 && at + reach.1 < space.height + 0.02, "{at} of {space:?}");
+            assert!(line.room.x >= 0.0 && line.room.x + line.room.width < space.width + 0.01);
+        }
+    }
+    for (item, come) in come.into_iter().enumerate() {
+        if let Some(text) = flow.text(item) {
+            assert_eq!(come, text.ready.text.len(), "{}", text.ready.text);
+        }
+    }
+}
+
+/// Holds that no page begins with the last line of a paragraph alone, ends
+/// with the first, or with a heading.
+fn nothing_alone(flow: &Flow, pages: &[Page]) {
+    for page in pages {
+        let lines = lines_of(page);
+        let Some(((first, _, begins), (item, _, ends))) = lines.first().copied().zip(lines.last().copied()) else {
+            continue;
+        };
+        assert!(begins.start == 0 || !begins.end_of_paragraph, "page {} begins with {:?}", page.number, first);
+        assert!(ends.start != 0 || ends.end_of_paragraph, "page {} ends with {item}", page.number);
+        let done = item + 1 == flow.read.items.len();
+        assert!(
+            done || !ends.end_of_paragraph || !flow.look(item).with_next,
+            "page {} ends with a heading",
+            page.number
+        );
+    }
+}
+
+#[test]
+fn no_line_stands_alone_and_no_heading_at_the_foot() {
+    let (mut all, mut divided) = (0, 0);
+    for (seed, height) in (0..30).zip((170..).step_by(9)) {
+        let mut doc = of(chapter(seed));
+        doc.sections.push(section("e2", 2, "Another, under it", chapter(seed + 5)));
+        doc.sections.push(section("e3", 2, "And one that is empty", vec![]));
+        doc.sections.push(section("e4", 3, "But for what is under that", chapter(seed + 9)));
+        let design = small(240.0, f64::from(height), json!({"heading-1": {"begins": "text"}}));
+        let (flow, pages) = set(&doc, &design);
+        assert!(pages.len() > 5);
+        nothing_alone(&flow, &pages);
+        all += pages.len();
+        divided += pages.iter().filter(|p| lines_of(p).last().is_some_and(|l| l.2.hyphen)).count();
+        // No page is shorter than it needs to be to keep a heading and two lines together.
+        for page in &pages[..pages.len() - 1] {
+            let over = page.boxes[0].space.height - page.boxes[0].filled.height;
+            assert!(over < 100.0, "{over} is over on {}", page.number);
+        }
+    }
+    // A word is divided at the foot only where the lines would be bad without.
+    assert!(divided * 50 < all, "{divided} of {all}");
+}
+
+#[test]
+fn a_paragraph_is_kept_whole_where_it_can_be() {
+    let keep = json!({"quote": {"together": true, "size": 10.5, "lineSpacing": 14}});
+    let design = small(240.0, 200.0, keep);
+    let Block::Paragraph { content, .. } = prose(60, 3) else { panic!() };
+    let quote = kind("quote", content);
+    for before in (10..200).step_by(17) {
+        let (flow, pages) = set(&of(vec![prose(before, 1), quote.clone(), prose(30, 2)]), &design);
+        let on: Vec<usize> = pages
+            .iter()
+            .filter(|p| lines_of(p).iter().any(|l| flow.read.items[l.0].style == "quote"))
+            .map(|p| p.number)
+            .collect();
+        assert_eq!(on.len(), 1, "{before}: {on:?}");
+    }
+    // One that is longer than a page is divided all the same.
+    let Block::Paragraph { content, .. } = prose(400, 3) else { panic!() };
+    let (_, pages) = set(&of(vec![prose(40, 1), kind("quote", content)]), &design);
+    assert!(pages.len() > 2);
+}
+
+#[test]
+fn chapters_begin_on_a_page_and_at_the_right_where_it_is_said() {
+    let chapters = |begins: &str| {
+        let mut doc = of(vec![prose(40, 1)]);
+        doc.sections.push(section("e2", 1, "Second", vec![prose(40, 2)]));
+        doc.sections.push(section("e3", 1, "Third", vec![prose(40, 3), prose(10, 4)]));
+        let design = small(240.0, 600.0, json!({"heading-1": {"begins": begins, "before": 42}}));
+        let (flow, pages) = set(&doc, &design);
+        pages.iter().map(|p| words(&flow, p).first().cloned().unwrap_or_default()).collect::<Vec<_>>()
+    };
+    assert_eq!(chapters("page"), ["First", "Second", "Third"]);
+    assert_eq!(chapters("right"), ["First", "", "Second", "", "Third"]);
+    assert_eq!(chapters("text"), ["First"]);
+}
+
+#[test]
+fn a_page_ends_where_the_writer_ended_it() {
+    let end = || Block::Break { what: BreakKind::Page };
+    let design = small(240.0, 300.0, json!({}));
+    let firsts = |blocks: Vec<Block>| {
+        let (flow, pages) = set(&of(blocks), &design);
+        pages.iter().map(|p| words(&flow, p).len()).collect::<Vec<_>>()
+    };
+    let line = |s: &str| para(vec![text(s)]);
+    assert_eq!(firsts(vec![line("One."), end(), line("Two."), line("Three.")]), [2, 2]);
+    // Two on end leave a page empty, and one at the very end nothing.
+    assert_eq!(firsts(vec![line("One."), end(), end(), line("Two."), end()]), [2, 0, 1]);
+    // One that comes where the page is full leaves none.
+    let many = |n: usize| (0..n).map(|_| line("One line."));
+    let full = firsts(many(60).collect())[0];
+    assert_eq!(firsts(many(full - 1).chain([end()]).chain(many(1)).collect()), [full, 1]);
+}
+
+#[test]
+fn the_room_between_things_is_the_greater_of_theirs_or_that_of_their_kind() {
+    let styles = json!({
+        "text": {"indentFirst": 14},
+        "quote": {"before": 10, "after": 10, "between": 3, "lineSpacing": 14, "size": 10.5},
+        "item": {"before": 8, "after": 8, "between": 0, "lineSpacing": 14, "size": 10.5},
+        "heading-1": {"after": 20, "lineSpacing": 14, "size": 10.5},
+        "attribution": {"lineSpacing": 14},
+    });
+    let line = |name: &str| kind(name, vec![text("A line.")]);
+    let doc = of(vec![
+        line("text"),
+        line("text"),
+        line("quote"),
+        line("quote"),
+        line("attribution"),
+        line("item"),
+        line("item").indented(1),
+        line("numbered"),
+        line("text"),
+        line("break"),
+        line("text"),
+    ]);
+    let (flow, pages) = set(&doc, &small(240.0, 500.0, styles));
+    let ys: Vec<f64> = lines_of(&pages[0]).iter().map(|l| l.1).collect();
+    let between: Vec<f64> = ys.windows(2).map(|w| (w[1] - w[0] - 14.0).round()).collect();
+    assert_eq!(between, [20.0, 0.0, 10.0, 3.0, 0.0, 10.0, 0.0, 0.0, 8.0, 14.0, 14.0]);
+    // A first line stands in where it follows another paragraph, and not after a heading or a break.
+    let indented: Vec<bool> =
+        lines_of(&pages[0]).iter().filter(|l| flow.read.items[l.0].style == "text").map(|l| l.2.room.x > 0.0).collect();
+    assert_eq!(indented, [false, true, true, false]);
+    // Every item has its sign before it, close to its text.
+    let signs: Vec<&Put> = put(&pages[0]).iter().filter(|p| p.what == Stands::Sign).collect();
+    assert_eq!(signs.len(), 3);
+    for sign in signs {
+        let line = lines_of(&pages[0]).into_iter().find(|l| l.0 == sign.item).unwrap();
+        assert_eq!(line.1, sign.y);
+        let room = line.2.room.x - sign.x - flow.sign(sign.item).unwrap().width;
+        assert!((room - flow.look(sign.item).sign_room).abs() < 0.01);
+    }
+}
+
+#[test]
+fn lines_stand_on_the_grid_and_the_room_over_is_before_a_heading() {
+    let styles = json!({
+        "text": {"grid": true},
+        "heading-1": {"begins": "text"},
+        "heading-2": {"before": 15, "after": 4, "lineSpacing": 17},
+        "quote": {"before": 5, "after": 5, "lineSpacing": 12},
+    });
+    let mut design = small(240.0, 500.0, styles);
+    design.pages.get_mut("text").unwrap().grid = Some(14.0);
+    let mut doc = of(vec![prose(50, 1), kind("quote", vec![text("A quotation of one line.")]), prose(50, 2)]);
+    doc.sections.push(section("e2", 2, "Under it", vec![prose(90, 4), prose(300, 3)]));
+    let (flow, pages) = set(&doc, &design);
+    let first = lines_of(&pages[1])[0].1;
+    for page in &pages {
+        for (item, y, _) in lines_of(page) {
+            let off = ((y - first) / 14.0 - ((y - first) / 14.0).round()).abs();
+            assert!(flow.read.items[item].style != "text" || off < 0.001, "{y} on {}", page.number);
+        }
+    }
+    let all: Vec<(usize, f64)> = pages.iter().flat_map(lines_of).map(|l| (l.0, l.1)).collect();
+    let about = |style: &str| {
+        let n = all.iter().position(|l| flow.read.items[l.0].style == style).unwrap();
+        (all[n].1 - all[n - 1].1, all[n + 1].1 - all[n].1)
+    };
+    let (over, under) = about("heading-2");
+    assert!((over + under) % 14.0 < 0.01 && over > 30.0 && (under - 19.0).abs() < 0.8, "{over} {under}");
+    let (over, under) = about("quote");
+    assert!((over - under).abs() < 0.8, "{over} {under}");
+}
+
+#[test]
+fn a_first_letter_stands_beside_the_lines_it_is_high() {
+    let styles = json!({
+        "heading-1": {"before": 0},
+        "text-after-heading-1": {"dropLines": 3, "leadWords": 2},
+    });
+    let design = small(240.0, 300.0, styles);
+    let (flow, pages) = set(&of(vec![prose(80, 1), prose(40, 2)]), &design);
+    let things = put(&pages[0]);
+    let letter = things.iter().find(|p| p.what == Stands::Initial).unwrap();
+    let initial = flow.initial(letter.item).unwrap();
+    let body: Vec<_> = lines_of(&pages[0]).into_iter().filter(|l| l.0 == letter.item).collect();
+    // It stands on the third line, and is as high as from there to the top of the first.
+    assert_eq!(letter.y, body[2].1);
+    let size = initial.letters.set.ready.look.size;
+    assert!(size > 45.0 && size < 60.0, "{size}");
+    assert!(body[..3].iter().all(|l| l.2.room.x > 15.0) && body[3..].iter().all(|l| l.2.room.x == 0.0));
+    // The rest begins after it, the first words in small capitals; only the first paragraph has it.
+    let body_text = &flow.text(letter.item).unwrap().ready;
+    assert_eq!(body[0].2.start, initial.letters.set.ready.text.len());
+    let caps = |at: usize| body_text.look_at(at).caps != Default::default();
+    let second = body_text.text.find(' ').unwrap() + 1;
+    let third = second + body_text.text[second..].find(' ').unwrap() + 1;
+    assert!(caps(1) && caps(second) && !caps(third));
+    assert_eq!(things.iter().filter(|p| p.what == Stands::Initial).count(), 1);
+
+    // One that is nothing more has the letter alone.
+    let (flow, pages) = set(&of(vec![para(vec![text("A")]), prose(30, 2)]), &design);
+    assert_eq!(words(&flow, &pages[0])[1], "");
+    let letter = put(&pages[0]).iter().find(|p| p.what == Stands::Initial).unwrap();
+    assert!((lines_of(&pages[0])[2].1 - letter.y - 14.0).abs() < 2.0);
+
+    // A paragraph of one line has the room of three under it, with a sign that opens, and is not parted from it.
+    let short = para(vec![text("“A line,” she said.")]);
+    for lines in 10..24 {
+        let first = of_(lines, short.clone());
+        let (flow, pages) = set(&first, &small(240.0, 200.0, json!({"text-after-heading-2": {"dropLines": 3}})));
+        let page = pages.iter().find(|p| put(p).iter().any(|p| p.what == Stands::Initial)).unwrap();
+        let letter = put(page).iter().find(|p| p.what == Stands::Initial).unwrap();
+        assert_eq!(flow.initial(letter.item).unwrap().letters.set.ready.text, "“A");
+        assert!(letter.y <= page.boxes[0].space.height);
+        let on = lines_of(page);
+        let n = on.iter().position(|l| l.0 == letter.item).unwrap();
+        assert!((letter.y - on[n].1 - 28.0).abs() < 0.01);
+        assert!(on.get(n + 1).is_none_or(|next| next.1 > letter.y + 10.0));
+    }
+}
+
+/// So many lines, and a paragraph under a heading after them.
+fn of_(lines: usize, last: Block) -> Document {
+    let mut doc = of((0..lines).map(|_| para(vec![text("One line.")])).collect());
+    doc.sections.push(section("e2", 2, "Under it", vec![last, prose(12, 1)]));
+    doc
+}
+
+#[test]
+fn paragraphs_of_a_kind_stand_on_one_ground_that_goes_on_to_the_next_page() {
+    let styles = json!({
+        "quote": {
+            "ground": "#eeeeee", "border": "#333333", "borderSides": "top bottom", "borderWidth": 1, "inset": 6,
+            "indentStart": 10, "indentEnd": 10, "size": 10.5, "lineSpacing": 14
+        },
+        "code": {"border": "#333333", "borderSides": "start", "inset": 8},
+    });
+    let design = small(240.0, 200.0, styles);
+    let quote = |n: usize| {
+        let Block::Paragraph { content, .. } = prose(50, n) else { panic!() };
+        kind("quote", content)
+    };
+    let doc = of(vec![prose(30, 1), quote(2), quote(3), prose(30, 4), kind("code", vec![text("fly()")])]);
+    let (_, pages) = set(&doc, &design);
+    let grounds: Vec<(usize, &Put)> = pages
+        .iter()
+        .flat_map(|p| put(p).iter().map(|put| (p.number, put)))
+        .filter(|(_, p)| matches!(p.what, Stands::Ground { .. }))
+        .collect();
+    let of = |p: &Put| match p.what {
+        Stands::Ground { width, height, begins, ends } => (width, height, begins, ends),
+        _ => panic!(),
+    };
+    // One on each page for both paragraphs, open where they go on.
+    let ends: Vec<_> = grounds.iter().map(|(n, p)| (*n, of(p).2, of(p).3)).collect();
+    assert_eq!(ends, [(1, true, false), (2, false, true), (3, true, true)], "{grounds:?}");
+    assert_eq!((grounds[0].1.x, of(grounds[0].1).0), (10.0, 220.0));
+    // The text stands within it, and not further in where there is no side.
+    for (number, ground) in &grounds {
+        let lines: Vec<_> = lines_of(&pages[number - 1]);
+        let (_, height, ..) = of(ground);
+        let within: Vec<_> = lines.iter().filter(|l| l.1 > ground.y && l.1 < ground.y + height).collect();
+        assert!(!within.is_empty());
+        assert!(within.iter().all(|l| l.2.room.x > ground.x + 5.9), "{within:?} {ground:?}");
+    }
+}
+
+#[test]
+fn lines_of_verse_begin_anew_and_hang_where_they_are_too_long() {
+    let long = "A line that is much too long to stand whole in so narrow a room as this is";
+    let doc = of(vec![lines("line", vec![(None, long), (None, "A short one"), (None, "Another")])]);
+    let (_, pages) = set(&doc, &small(200.0, 300.0, json!({})));
+    let xs: Vec<f64> = lines_of(&pages[0])[1..].iter().map(|l| l.2.room.x).collect();
+    let turned = xs.len() - 3;
+    assert!(turned > 0);
+    assert_eq!(xs, [vec![28.0], vec![56.0; turned], vec![28.0, 28.0]].concat());
+}
+
+#[test]
+fn pages_that_face_each_other_end_at_one_height() {
+    let mut design = small(240.0, 300.0, json!({}));
+    let mut uneven = |even: bool| {
+        design.pages.get_mut("text").unwrap().even = even;
+        let mut apart = 0;
+        for seed in 0..12 {
+            let (flow, pages) = set(&of([chapter(seed), chapter(seed + 3)].concat()), &design);
+            nothing_alone(&flow, &pages);
+            for pair in pages[1..pages.len() - 1].as_chunks::<2>().0 {
+                let [left, right] = [0, 1].map(|n| pair[n].boxes[0].filled.height);
+                assert!(left > 300.0 - 4.0 * 14.0 && right > 300.0 - 5.0 * 14.0, "{left} {right}");
+                apart += usize::from((left - right).abs() > 1.0);
+            }
+        }
+        apart
+    };
+    let (without, with) = (uneven(false), uneven(true));
+    assert!(with * 2 < without, "{with} of {without}");
+}
+
+#[test]
+fn formulas_stand_in_the_middle_with_their_numbers_at_the_side() {
+    if !pandoc() {
+        return;
+    }
+    let equation = Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i".into(), numbered: true, align: None };
+    let (flow, pages) = set(&of(vec![prose(20, 1), equation, prose(20, 2)]), &small(240.0, 300.0, json!({})));
+    let of = |what: Stands| put(&pages[0]).iter().find(|p| p.what == what).unwrap();
+    let (whole, number) = (of(Stands::Whole), of(Stands::Sign));
+    let width = flow.whole(whole.item).unwrap().width().to_pt();
+    assert!((whole.x + width / 2.0 - 120.0).abs() < 0.01);
+    assert_eq!(whole.y, number.y);
+    assert!((number.x + flow.sign(number.item).unwrap().width - 240.0).abs() < 0.01);
+}
+
+#[test]
+fn the_pdf_holds_the_words_of_the_pages() {
+    let mut doc = of(vec![prose(200, 1), prose(100, 2)]);
+    doc.sections.push(section("e2", 1, "The second", vec![para(vec![text("Ærlig talt, office and affidavit.")])]));
+    let (flow, pages) = set(&doc, &small(240.0, 300.0, json!({})));
+    let pdf = drawing::pdf(&flow, &pages, Default::default()).unwrap();
+    let said = pdf_text::extract_text_from_mem(&pdf).unwrap();
+    for word in ["The second", "Ærlig talt, office and affidavit."] {
+        assert!(said.contains(word), "{said}");
+    }
+    let svg = drawing::svg(&flow, &pages[0]);
+    assert!(svg.starts_with("<svg") && svg.contains("280"));
+}
+
+#[test]
+fn an_empty_document_has_one_page() {
+    let (_, pages) = set(&Document::default(), &Design::plain());
+    assert_eq!(pages.len(), 1);
+    assert!(put(&pages[0]).is_empty());
+}
+
+#[test]
+fn a_novel_is_right() {
+    for (name, language) in [("pride.txt", "en"), ("sult.txt", "nb")] {
+        let Some(doc) = book(name, language) else { return };
+        let begun = std::time::Instant::now();
+        let (flow, pages) = set(&doc, &novel());
+        eprintln!("{name}: {} pages in {:?}", pages.len(), begun.elapsed());
+        nothing_alone(&flow, &pages);
+        let first = lines_of(&pages[1])[0].1;
+        let (mut all, mut divided, mut open, mut foot) = (0, 0, 0, 0);
+        for page in &pages {
+            let lines = lines_of(page);
+            foot += usize::from(lines.last().is_some_and(|l| l.2.hyphen));
+            for (_, y, line) in lines {
+                let on = (y - first) / 14.0;
+                assert!((on - on.round()).abs() < 0.001 || line.start == 0, "{y} on {}", page.number);
+                assert!(!line.too_full());
+                all += 1;
+                divided += usize::from(line.hyphen);
+                open += usize::from(!line.last && line.ratio > 1.0);
+            }
+        }
+        let chapters = flow.read.items.iter().filter(|i| i.style == "heading-1").count();
+        let begins = |p: &&Page| lines_of(p).first().is_some_and(|l| flow.read.items[l.0].style == "heading-1");
+        assert_eq!(pages.iter().filter(begins).count(), chapters);
+        eprintln!("{name}: of {all} lines {divided} end with a divided word, {open} are open, {foot} at the foot");
+        assert!(divided * 15 < all && open * 60 < all && foot < 4);
+        look_at(&flow, &pages, name.trim_end_matches(".txt"));
+    }
+}
+
+/// Draws pages to be looked at: `GLAUKOPIS_PAGES=<folder>` says where they are put.
+fn look_at(flow: &Flow, pages: &[Page], name: &str) {
+    let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) else { return };
+    let pdf = drawing::pdf(flow, pages, Default::default()).unwrap();
+    std::fs::write(Path::new(&to).join(format!("{name}.pdf")), pdf).unwrap();
+    std::fs::write(Path::new(&to).join(format!("{name}.svg")), drawing::svg(flow, &pages[0])).unwrap();
+}
+
+/// A document that has a little of everything, to be looked at.
+#[test]
+fn a_document_to_look_at() {
+    if !pandoc() {
+        return;
+    }
+    let mut doc = sample();
+    doc.sections[1].blocks.extend([
+        para(vec![text("A thing of "), marked("weight", &["strong"]), text(" is "), Inline::Math { tex: "\\frac{a}{b}".into() }, text(", said "), cite("r1", None), text(".")]),
+        Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i = \\frac{n(n+1)}{2}".into(), numbered: true, align: None },
+        kind("numbered", vec![text("The first thing that is said of it, which is long enough to fill more lines than one when it is set as narrow as this.")]),
+        kind("numbered", vec![text("The second.")]),
+        kind("item", vec![text("Under it.")]).indented(1),
+        kind("item", vec![]).indented(1),
+        kind("todo", vec![text("Done.")]).ticked(true),
+        kind("speaker", vec![text("Agamemnon")]),
+        lines("line", vec![(None, "Who goes there in the dark?")]).numbered(Numbering::Counted, Some(1), None),
+        lines("line", vec![(Some(mark().continues().margin("sic").done()), "A friend.")]).numbered(Numbering::Counted, Some(1), None),
+        kind("break", vec![]),
+        prose(70, 3),
+        kind("code", vec![text("if owl:\n    fly()")]),
+        prose(50, 9),
+    ]);
+    let styles = json!({
+        "code": {"ground": "#eef2f0", "border": "#2f6f63", "borderSides": "start", "borderWidth": 2, "inset": 7},
+        "text-after-heading-1": {"dropLines": 3, "leadWords": 3, "dropColour": "#2f6f63"},
+    });
+    for style in ["chicago-author-date", "chicago-notes-bibliography"] {
+        let design = small(300.0, 480.0, styles.clone());
+        let flow = Flow::new(read_in(&doc, &design, style));
+        let pages = pages(&flow, &design);
+        sound(&flow, &pages);
+        assert!(flow.read.items.iter().any(|i| matches!(i.what, What::Formula(_))));
+        assert!(flow.start().1 >= Begins::Text);
+        look_at(&flow, &pages, &format!("read-{style}"));
+    }
+}
