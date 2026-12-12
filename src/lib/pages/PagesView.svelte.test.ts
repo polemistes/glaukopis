@@ -127,7 +127,9 @@ const { default: PagesView } = await import('./PagesView.svelte');
 let done = () => {};
 
 /** The pages of a project in a side, once they are there. */
-async function setUp(props: { left?: PagesLeft | null; reveal?: string | null } = {}) {
+async function setUp(
+  props: { left?: PagesLeft | null; reveal?: string | null; onreveal?: () => void } = {},
+) {
   const target = document.createElement('div');
   target.dataset.sideKey = 'left';
   document.body.append(target);
@@ -402,7 +404,10 @@ describe('from the pages to the text, and back', () => {
 
   it('an element that is asked for is sought by its name', async () => {
     core.found = { page: 3, x: 0, y: 0, width: 10, height: 10 };
-    const { view } = await setUp({ reveal: 'a' });
+    const onreveal = vi.fn();
+    const { view } = await setUp({ reveal: 'a', onreveal });
+    // Once: turned away from and back to, the pages are where they were left.
+    expect(onreveal).toHaveBeenCalledTimes(1);
     expect(core.sought).toEqual([[{ element: 'a', steps: ['name'], at: 0 }, 1]]);
     expect(view.pageNow()).toBe(3);
   });

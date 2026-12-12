@@ -57,6 +57,8 @@
     onleft?: (at: string, left: PagesLeft) => void;
     /** An element to go to, when the side is asked to show one. */
     reveal?: string | null;
+    /** The element is being gone to: it is not to be gone to again when the side comes back to its pages. */
+    onreveal?: () => void;
     /** Whether the side has the focus: its keys are then those of the pages. */
     focused?: boolean;
   }
@@ -69,6 +71,7 @@
     left = null,
     onleft,
     reveal = null,
+    onreveal,
     focused = false,
   }: Props = $props();
 
@@ -378,7 +381,10 @@
   $effect(() => {
     if (reveal) {
       const element = reveal;
-      untrack(() => void show({ element, steps: ['name'], at: 0 }));
+      untrack(() => {
+        void show({ element, steps: ['name'], at: 0 });
+        onreveal?.();
+      });
     }
   });
 

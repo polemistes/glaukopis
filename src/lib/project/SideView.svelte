@@ -392,6 +392,7 @@
               left={open.pages[documentAt] ?? null}
               onleft={(of, left) => (open.pages = { ...open.pages, [of]: left })}
               reveal={active && revealInPages ? reveal : null}
+              onreveal={() => (revealInPages = false)}
               focused={active}
             />
           {:else if spec.mode === 'diagram'}

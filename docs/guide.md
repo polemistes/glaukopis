@@ -1136,8 +1136,13 @@ While the pages are shown, the bar has
   a work cited that was not found. Press it for the list, and a line of the list
   to go to its page.
 
-**Double-click** a word on a page to go to it in the text; double-click a
-picture to go to the picture. Where you were in the pages of a document, their
+**Double-click** a word on a page to go to it in the text, where it is
+selected, so that you can go on writing there: the text opens beside the
+pages, or the side of the pages turns to it where there are two sides already.
+Double-click a picture to go to the picture. The other way, **Show on the
+page** in the menu of a paragraph in the text goes to the page it stands on,
+where the place is lit for a moment. **Ctrl+T** opens the pages where you were
+reading in the text, and the text where you were reading in the pages. Their
 size, and whether one page or two, are remembered with the document.
 
 ## Pictures of elements
