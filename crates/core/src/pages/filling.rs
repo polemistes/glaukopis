@@ -108,7 +108,8 @@ impl Maker<'_> {
         let here: Vec<&Pin> = pins.iter().filter(|pin| draft.page.has(pin.item, pin.at) && !taken(pin)).collect();
         if !here.is_empty() {
             let mut alone = Said::new();
-            here.iter().for_each(|pin| lay_alone(&mut alone, &pin.said));
+            // Of two that have come to one page, as where it holds more than it did, the first on it wins.
+            here.iter().rev().for_each(|pin| lay_alone(&mut alone, &pin.said));
             *even = start;
             draft = self.filled(number, from, even, Some(&alone));
         }

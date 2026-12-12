@@ -81,8 +81,10 @@ pages-font = Font
 # How large the letters, a page, a box or an image is.
 pages-size = Size
 pages-line-spacing = Line spacing
-# Of a margin, and of the space between two words.
+# Of a page, a box, an image, and of the space between two words.
 pages-width = Width
+# Of a page and a box.
+pages-height = Height
 # The spaces between the words of a line, against what is best: one of the three after it.
 pages-spaces = Spaces
 pages-tight = Tight
@@ -103,3 +105,43 @@ pages-carries-nothing = Nothing
 pages-mm = { $length } mm
 pages-pt = { $length } pt
 pages-mm-both = { $width } × { $height } mm
+
+## Adjusting what is taken. After what is adjusted and how it is now stand two
+## buttons, a minus and a plus with a word each, that ask for a little less or
+## a little more: "Size 10.5 pt  - Smaller  + Larger".
+
+# Of letters, of an image, and of the space between two words.
+pages-smaller-it = Smaller
+pages-larger-it = Larger
+# Of a margin, a page and a box, across.
+pages-narrower = Narrower
+pages-wider = Wider
+# Of a page and a box, from top to foot.
+pages-lower = Lower
+pages-higher = Higher
+# Of the spaces between the words of a line, and of how far apart the lines are.
+pages-tighter = Tighter
+pages-looser = Looser
+
+# A button with a pin: what is adjusted is kept as it is, whatever else is
+# changed about it. Pressed, it says that it is so, and pressed again it is not.
+pages-fix = Fix
+pages-fixed = Fixed
+# A small button with an arrow back: takes away what was said here by hand, so
+# that it is again as the document has it.
+pages-let-go = Let go
+
+## Where an adjustment holds: a menu after a line, shown by the name of what is chosen.
+
+# At this paragraph, line, word, space or image and no other.
+pages-only-here = Only here
+pages-only-this-page = Only this page
+# In an element and all that stands in it, $name: "In The tides".
+pages-in = In { $name }
+# Of a paragraph, a heading, a line, a word or an image: for all of the same kind in the document.
+pages-everywhere = Everywhere like this
+pages-all-pages = All pages
+# Where the document has pages of several designs: all of the same design as this one.
+pages-every-page = Every page like this
+# The button of the menu, told to those who cannot see it; $place is one of those above.
+pages-holds = Where it holds: { $place }

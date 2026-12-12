@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
+import type { Spot } from '$lib/api/pages';
 import { makePortable, portable, portableWhole } from './portable';
 import { Project } from './project.svelte';
 import { writeBody } from './blocks';
@@ -109,6 +110,64 @@ describe('what a document says of its pages', () => {
     expect(now()).toBeUndefined();
     // A place that is not there is not adjusted.
     expect(a.adjust(PROJECT, { on: 'paragraph', from: at(9, 0), said: {} })).toBeNull();
+  });
+
+  it('is kept at a picture or a formula itself, and not at what is said of it', () => {
+    const p = project('One');
+    p.transact(() =>
+      writeBody(p.fragment(PROJECT, 'body')!, [
+        para('One'),
+        {
+          kind: 'figure',
+          id: 'f',
+          file: 'f',
+          extension: 'png',
+          name: '',
+          caption: [{ kind: 'text', text: 'The sea', marks: {} }],
+          alt: '',
+          width: 100,
+          numbered: null,
+        },
+        { kind: 'equation', id: 'e', tex: 'a^2', numbered: false },
+      ]),
+    );
+    const caption: Spot['steps'] = [{ block: 1 }, 'caption'];
+    p.adjust(PROJECT, { on: 'picture', from: at(1, 0), said: { width: 90 } }, 'a');
+    p.adjust(PROJECT, { on: 'page', from: at(1, 0), said: { width: 400 } }, 'b');
+    p.adjust(PROJECT, { on: 'paragraph', from: at(2, 0), said: { size: 9 } }, 'c');
+    const said = { steps: caption, at: 0 };
+    p.adjust(PROJECT, { on: 'paragraph', from: said, said: { size: 8 } }, 'd');
+    expect(p.adjustedIn(PROJECT).map((a) => a.from)).toEqual([
+      at(1, 0),
+      at(1, 0),
+      at(2, 0),
+      { steps: caption, at: 0 },
+    ]);
+    expect(p.lengthOfText(PROJECT, caption)).toBe(7);
+    expect(p.lengthOfText(PROJECT, [{ block: 1 }])).toBeNull();
+    // Worked out once, until the element is another.
+    const before = p.adjustedIn(PROJECT);
+    expect(p.adjustedIn(PROJECT)).toBe(before);
+    p.transact(() => p.fragment(PROJECT, 'body')!.delete(0, 1));
+    expect(p.adjustedIn(PROJECT).map((a) => a.from!.steps[0])).toEqual([
+      { block: 0 },
+      { block: 0 },
+      { block: 1 },
+      { block: 0 },
+    ]);
+  });
+
+  it('tells that it was changed, and a text written does not', () => {
+    const p = project('One');
+    const now = () => p.pagesChanged;
+    const before = now();
+    p.transact(() => writeBody(p.fragment(PROJECT, 'body')!, [para('Two')]));
+    expect(now()).toBe(before);
+    p.checkpoint();
+    p.adjust(PROJECT, { on: 'paragraph', from: at(0, 0), said: { size: 9 } });
+    expect(now()).toBe(before + 1);
+    p.undo();
+    expect(now()).toBe(before + 2);
   });
 
   it('goes with its element to another document, at the same words, under the ids there', () => {

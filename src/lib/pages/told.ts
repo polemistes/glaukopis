@@ -19,13 +19,18 @@ export interface About {
   at: string;
   pages: readonly PageOf[];
   single: boolean;
+  /** What elements without a name are called, by their ids. */
+  called: Readonly<Record<string, string>>;
 }
 
 /** A page by its number as it is printed, or its count where it has none. */
 const pageName = (pages: readonly PageOf[], n: number) => pages[n - 1]?.label || String(n);
 
-const elementName = (project: Project, id: string) =>
-  project.node(id)?.title.trim() || t('project-untitled');
+/** What an element is called: by its own name, or else by the division of the document that it is. */
+export const elementName = (
+  { project, called }: Pick<About, 'project' | 'called'>,
+  id: string,
+): string => project.node(id)?.title.trim() || called[id] || t('project-untitled');
 
 /**
  * What a text is, by the name of its style in the design: a paragraph by
@@ -43,12 +48,13 @@ function textName(project: Project, style: string): string {
 }
 
 /** What a step of the path is called. */
-export function nameOf(way: Way, { project, at, pages, single }: About, there?: There): string {
+export function nameOf(way: Way, about: About, there?: There): string {
+  const { project, at, pages, single } = about;
   switch (stepOf(way)) {
     case 'document':
-      return elementName(project, at);
+      return elementName(about, at);
     case 'element':
-      return elementName(project, way.element ?? at);
+      return elementName(about, way.element ?? at);
     case 'page':
       return t('pages-page', { number: pageName(pages, way.page) });
     case 'margin':
@@ -89,6 +95,9 @@ const number = (n: number) =>
 /** Lengths of pages, boxes and pictures are told in millimetres, and those of letters in points. */
 const mm = (points: number) => t('pages-mm', { length: number(points * MM_PER_PT) });
 const pt = (points: number) => t('pages-pt', { length: number(points) });
+/** A length as the bar tells it, in its unit. */
+export const lengthTold = (points: number, unit: 'mm' | 'pt') =>
+  unit === 'mm' ? mm(points) : pt(points);
 const mmBoth = (width: number, height: number) =>
   t('pages-mm-both', { width: number(width * MM_PER_PT), height: number(height * MM_PER_PT) });
 
@@ -116,9 +125,14 @@ function carried(box: MapBox): string {
 
 /** How far the spaces of a line must be from their best before that is said: where the choice of lines calls one tight or open (`class` in `lines.rs`). */
 const APART = 0.5;
+/** How the spaces of a line are, in a word: the name of the message. */
+export const SPACES_TOLD = ['pages-tight', 'pages-normal', 'pages-open'] as const;
+export const spacesTold = (spaces: number) =>
+  SPACES_TOLD[spaces < -APART ? 0 : spaces > APART ? 2 : 1];
 
 /**
- * The few things most asked of what is taken. `look` is how its text is set,
+ * The few things most asked of what is taken, as they are, where they are only told and not
+ * adjusted (`adjusting.ts`). `look` is how its text is set,
  * once that is known; `there` where it stands, with the box, the thing and
  * the line as the map of the page has them.
  */
@@ -167,9 +181,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
         : [];
     case 'line': {
       if (!there?.line) return [];
-      const spaces = there.line.spaces ?? 0;
-      const said = spaces < -APART ? 'pages-tight' : spaces > APART ? 'pages-open' : 'pages-normal';
-      return [fact('spaces', t('pages-spaces'), t(said))];
+      return [fact('spaces', t('pages-spaces'), t(spacesTold(there.line.spaces ?? 0)))];
     }
     case 'word':
       return letters();

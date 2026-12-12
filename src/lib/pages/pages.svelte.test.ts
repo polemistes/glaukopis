@@ -68,7 +68,11 @@ vi.mock('$lib/document/documents.svelte', () => ({
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
-vi.mock('$lib/document/designs', () => ({ designAt: () => ({ changes: {} }) }));
+vi.mock('$lib/document/designs', () => ({
+  designAt: (project: { designSaid(of: string): object }, at: string) => ({
+    changes: [project.designSaid(at)],
+  }),
+}));
 
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
@@ -152,6 +156,31 @@ describe('the pages of a document', () => {
     expect(core.made).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(AFTER.most);
     expect(core.made).toHaveLength(2);
+  });
+
+  it('are made again at once for what is said of them, and when that is taken back', async () => {
+    const { project, first } = book();
+    const pages = shown(project);
+    await settled();
+    core.make = async () => ({ ...made(), asleep: ['a'], called: { b: 'Scene 2' } });
+    project.checkpoint();
+    project.sayDesign(PROJECT, { 'styles/text/size': { by: 0.5 } });
+    flushSync();
+    await settled();
+    expect(core.made).toHaveLength(2);
+    expect(core.made[1].changes).toEqual([{ 'styles/text/size': { by: 0.5 } }]);
+    expect(pages.madeWith).toBe(project.pagesChanged);
+    expect([...pages.asleep]).toEqual(['a']);
+    expect(pages.called).toEqual({ b: 'Scene 2' });
+    project.undo();
+    flushSync();
+    await settled();
+    expect(core.made).toHaveLength(3);
+    // What is said of an element that has no part in these pages is heard, and changes nothing.
+    project.sayDesign(first, { 'styles/text/size': 9 });
+    await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect(core.made).toHaveLength(3);
+    expect(pages.madeWith).toBe(project.pagesChanged);
   });
 
   it('are not made again for what changes nothing in the document', async () => {

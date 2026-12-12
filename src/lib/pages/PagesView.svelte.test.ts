@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Found, LookAsked, PageMap, PagesMade, Spot } from '$lib/api/pages';
+import type { Found, LookAsked, PageMap, PagesMade, PagesRequest, Spot } from '$lib/api/pages';
 import type { PagesLeft } from '$lib/project/layout';
 
 // The view is mounted, pressed and scrolled, so with the browser's Svelte:
@@ -27,12 +27,36 @@ const core = {
   element: 'a',
   asked: [] as LookAsked[],
   on: undefined as string | undefined,
+  called: {} as Record<string, string>,
+  /** What the pages were asked for with the last time. */
+  request: null as PagesRequest | null,
+  /** Whether the map says of its page where the design has it. */
+  designed: false,
+  /** Whether the text stands further down on its page the larger it is. */
+  moves: false,
 };
+/** What a length comes to by what is said of it for the whole document. */
+const comesTo = (length: number, path: string) => {
+  for (const changes of core.request?.changes ?? []) {
+    const said = changes[path] as number | { by: number } | undefined;
+    if (said !== undefined) length = typeof said === 'number' ? said : length + said.by;
+  }
+  return length;
+};
+const down = () => (core.moves ? (comesTo(10.5, 'styles/text/size') - 10.5) * 200 : 0);
 const map = (number: number): PageMap => ({
   number,
   stamp: core.stamps[number - 1],
   left: number % 2 === 0,
-  margins: { inner: 50, outer: 50, top: 50, foot: 50 },
+  margins: { inner: comesTo(50, 'pages/text/inner'), outer: 50, top: 50, foot: 50 },
+  ...(core.designed
+    ? {
+        paths: Object.fromEntries(
+          ['inner', 'outer', 'top', 'foot', 'width', 'height'].map((s) => [s, `pages/text/${s}`]),
+        ) as PageMap['paths'],
+        from: { element: core.element, steps: [{ block: number }], at: 0 },
+      }
+    : {}),
   boxes: [
     {
       name: 'text',
@@ -47,7 +71,7 @@ const map = (number: number): PageMap => ({
           place: { element: core.element, steps: [{ block: number }] },
           style: 'text',
           x: 50,
-          y: 50,
+          y: 50 + down(),
           width: 300,
           height: 30,
           lines: [
@@ -61,7 +85,8 @@ const map = (number: number): PageMap => ({
 });
 vi.mock('$lib/api/pages', () => ({
   LACKING: 'lacking',
-  pagesMake: async (): Promise<PagesMade> => {
+  pagesMake: async (request: PagesRequest): Promise<PagesMade> => {
+    core.request = structuredClone(request);
     if (core.fails) throw { kind: 'failed', message: core.fails };
     return {
       pages: core.stamps.map((stamp, i) => ({
@@ -73,6 +98,7 @@ vi.mock('$lib/api/pages', () => ({
       })),
       single: core.single,
       trouble: core.trouble,
+      called: core.called,
     };
   },
   pagesDrawn: async (_: string, numbers: number[]) =>
@@ -84,18 +110,24 @@ vi.mock('$lib/api/pages', () => ({
   },
   pagesLook: async (_: string, asked: LookAsked) => {
     core.asked.push(asked);
-    return { font: 'Libertinus Serif', size: 10.5, lineSpacing: 14, align: 'justified' };
+    const size = comesTo(10.5, 'styles/text/size');
+    const look = { font: 'Libertinus Serif', size, lineSpacing: 14, align: 'justified' };
+    return { look, path: 'styles/text' };
   },
   pagesStop: async () => {},
 }));
-vi.mock('$lib/document/documents.svelte', () => ({
+vi.mock('$lib/api/documents', async (original) => ({
+  ...(await original<object>()),
+  fontsList: async () => ['Libertinus Serif', 'Gentium Plus'],
+}));
+vi.mock('$lib/document/documents.svelte', async (original) => ({
+  ...(await original<object>()),
   documents: {
     choice: () => ({ style: 'harvard', template: 'plain' }),
     choiceRead: async () => ({ style: 'harvard', template: 'plain' }),
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
-vi.mock('$lib/document/designs', () => ({ designAt: () => ({ changes: {} }) }));
 const going = vi.hoisted(() => ({
   shown: [] as unknown[],
   wanted: null as unknown,
@@ -131,6 +163,7 @@ const { Project } = await import('$lib/project/model/project.svelte');
 const { fillBody } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
 const { shortcuts } = await import('$lib/shell/keys.svelte');
+const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { default: PagesView } = await import('./PagesView.svelte');
 
 let done = () => {};
@@ -210,6 +243,10 @@ beforeEach(() => {
     element: 'a',
     asked: [],
     on: undefined,
+    called: {},
+    request: null,
+    designed: false,
+    moves: false,
   });
   Object.assign(going, { shown: [], wanted: null, taken: [] });
 });
@@ -434,28 +471,35 @@ describe('from the pages to the text, and back', () => {
   });
 });
 
-describe('what is taken of a page', () => {
-  /** A click at a point of a page; `detail` 2 for the second of two that follow at once. */
-  const click = (page: HTMLElement, x: number, y: number, detail = 1) =>
-    page.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, detail }));
-  const over = (page: HTMLElement, x: number, y: number) =>
-    page.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
-  /** The bar as it is read: what is taken, the path, and what is said of it. */
-  const bar = (target: HTMLElement) => {
-    const at = target.querySelector<HTMLElement>('[data-taken-bar]');
-    if (!at) return null;
-    const words = (of: string) => [...at.querySelectorAll(of)].map((e) => e.textContent!.trim());
-    return {
-      is: at.dataset.takenBar,
-      path: words('[data-step]'),
-      facts: [...at.querySelectorAll('[data-fact]')].map((e) =>
+// ---- the bar at what is taken ----
+
+/** A click at a point of a page; `detail` 2 for the second of two that follow at once. */
+const click = (page: HTMLElement, x: number, y: number, detail = 1) =>
+  page.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, detail }));
+const over = (page: HTMLElement, x: number, y: number) =>
+  page.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+/** The bar as it is read: what is taken, the path, and what is said of it. */
+const bar = (target: HTMLElement) => {
+  const at = target.querySelector<HTMLElement>('[data-taken-bar]');
+  if (!at) return null;
+  const words = (of: string) => [...at.querySelectorAll(of)].map((e) => e.textContent!.trim());
+  return {
+    is: at.dataset.takenBar,
+    path: words('[data-step]'),
+    facts: [
+      ...[...at.querySelectorAll('[data-fact]')].map((e) =>
         [...e.children].map((c) => c.textContent).join(' '),
       ),
-    };
+      ...[...at.querySelectorAll<HTMLElement>('[data-dial]')].map(
+        (e) => `${e.querySelector('.name')!.textContent} ${e.dataset.told}`,
+      ),
+    ],
   };
-  const step = (target: HTMLElement, name: string) =>
-    target.querySelector<HTMLButtonElement>(`[data-taken-bar] button[data-step="${name}"]`)!;
+};
+const step = (target: HTMLElement, name: string) =>
+  target.querySelector<HTMLButtonElement>(`[data-taken-bar] button[data-step="${name}"]`)!;
 
+describe('what is taken of a page', () => {
   it('is nothing at first; then the paragraph, the line and the word, each with its path', async () => {
     const { target, page, settled } = await setUp();
     expect(bar(target)).toBeNull();
@@ -495,6 +539,7 @@ describe('what is taken of a page', () => {
     step(target, 'page').click();
     await settled();
     expect(bar(target)).toMatchObject({ is: 'page', facts: ['Size 141.1 × 211.7 mm'] });
+    expect(target.querySelector('[data-holds]')).toBeNull();
     expect(bar(target)!.path).toEqual(['Wrath', 'Page 1']);
     step(target, 'document').click();
     await settled();
@@ -523,6 +568,22 @@ describe('what is taken of a page', () => {
     step(target, 'element').click();
     await settled();
     expect(bar(target)).toMatchObject({ is: 'element', facts: ['Pages 1–20'] });
+  });
+
+  it('an element without a name is called by the division that it is', async () => {
+    const { target, project, page, write, settled } = await setUp();
+    core.on = project.addChild(PROJECT, { title: '', body: 'It rains.' })!;
+    write('other');
+    await settled(3000);
+    click(page(1), 5, 300);
+    await settled();
+    step(target, 'page').click();
+    await settled();
+    expect(bar(target)!.path).toEqual(['Wrath', 'Untitled', 'Page 1']);
+    core.called = { [core.on]: 'Scene 2' };
+    write('and another');
+    await settled(3000);
+    expect(bar(target)!.path).toEqual(['Wrath', 'Scene 2', 'Page 1']);
   });
 
   it('where no page faces another the margins are those at the left and the right', async () => {
@@ -590,5 +651,191 @@ describe('what is taken of a page', () => {
     core.stamps = core.stamps.map((s) => s + 100);
     await settled(3000);
     expect(bar(target)).toBeNull();
+  });
+});
+
+describe('adjusting by the bar', () => {
+  /** A press in the bar, as the pointer makes it: it stays on the bar until it leaves. */
+  const pressIn = (target: HTMLElement, what: string) => {
+    const button = target.querySelector<HTMLButtonElement>(`[data-taken-bar] ${what}`)!;
+    for (const type of ['pointerdown', 'mousedown', 'click'])
+      button.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+    flushSync();
+  };
+  const field = (target: HTMLElement) =>
+    target.querySelector<HTMLInputElement>('[data-on] input[data-dial-value]')!;
+  const type = async (target: HTMLElement, text: string, key = 'Enter') => {
+    const at = field(target);
+    at.focus();
+    at.value = text;
+    at.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    at.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    flushSync();
+  };
+
+  it('asks for more and less, says how it is now, and lets go', async () => {
+    const { target, project, page, settled } = await setUp();
+    click(page(1), 60, 70);
+    await settled();
+    const go = () => target.querySelector<HTMLButtonElement>('[data-let-go]')!;
+    expect([go().disabled, go().classList.contains('unseen')]).toEqual([true, true]);
+    pressIn(target, '[data-more]');
+    expect(bar(target)!.facts[1]).toBe('Size 11 pt');
+    pressIn(target, '[data-more]');
+    await settled();
+    await settled();
+    expect(bar(target)!.facts[1]).toBe('Size 11.5 pt');
+    expect(project.designSaid(PROJECT)).toEqual({ 'styles/text/size': { by: 1 } });
+    pressIn(target, '[data-less]');
+    expect(project.designSaid(PROJECT)).toEqual({ 'styles/text/size': { by: 0.5 } });
+    expect(go().disabled).toBe(false);
+    pressIn(target, '[data-let-go]');
+    await settled();
+    await settled();
+    expect(project.designSaid(PROJECT)).toEqual({});
+    expect(bar(target)!.facts[1]).toBe('Size 10.5 pt');
+  });
+
+  it('another of its dials is turned where that is pressed', async () => {
+    const { target, project, page, settled } = await setUp();
+    click(page(1), 60, 70);
+    await settled();
+    const on = () => target.querySelector<HTMLElement>('[data-on]')!;
+    expect(on().dataset.dial).toBe('size');
+    pressIn(target, '[data-dial="spacing"]');
+    expect(on().dataset.dial).toBe('spacing');
+    expect(on().textContent).toContain('Looser');
+    pressIn(target, '[data-pin]');
+    expect(project.designSaid(PROJECT)).toEqual({ 'styles/text/lineSpacing': 14 });
+    expect(on().querySelector('[data-pin]')!.getAttribute('aria-pressed')).toBe('true');
+    pressIn(target, '[data-dial="font"]');
+    await settled();
+    const fonts = on().querySelector('select')!;
+    expect([...fonts.options].map((o) => o.value)).toEqual(['Gentium Plus', 'Libertinus Serif']);
+    expect(on().querySelector('[data-more], [data-pin]')).toBeNull();
+    fonts.value = 'Gentium Plus';
+    fonts.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    expect(project.designSaid(PROJECT)['styles/text/font']).toBe('Gentium Plus');
+  });
+
+  it('what is typed is fixed, and what is no length is refused; then the pages have the keys', async () => {
+    core.designed = true;
+    const { target, project, page, scroller, settled } = await setUp();
+    click(page(1), 5, 300);
+    await settled();
+    expect(bar(target)).toMatchObject({ is: 'margin', facts: ['Inner margin 17.6 mm'] });
+    await type(target, 'wide');
+    expect(field(target).getAttribute('aria-invalid')).toBe('true');
+    expect(project.designSaid(PROJECT)).toEqual({});
+    // Escape leaves the field, and what is taken stays.
+    await type(target, '30', 'Escape');
+    expect([field(target).value, document.activeElement]).toEqual(['17.6 mm', scroller]);
+    await type(target, '2,54 cm');
+    expect(project.designSaid(PROJECT)).toEqual({ 'pages/text/inner': 72 });
+    expect(document.activeElement).toBe(scroller);
+    await settled();
+    await settled();
+    expect(bar(target)!.facts).toEqual(['Inner margin 25.4 mm']);
+    expect(target.querySelector('[data-pin]')!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('a menu says where it holds, and there another place is chosen', async () => {
+    core.designed = true;
+    const { target, project, page, settled } = await setUp();
+    core.element = project.addChild(PROJECT, { title: 'Two', body: 'of Achilles' })!;
+    await settled(3000);
+    click(page(1), 60, 70);
+    await settled();
+    pressIn(target, '[data-more]');
+    const holds = () => target.querySelector<HTMLElement>('[data-holds]')!;
+    expect(holds().textContent!.trim()).toBe('Everywhere like this');
+    pressIn(target, '[data-holds]');
+    const items = menuState.current!.items as { label: string; checked: boolean; action(): void }[];
+    expect(items.map(({ label, checked }) => [label, checked])).toEqual([
+      ['Only here', false],
+      ['In Two', false],
+      ['Everywhere like this', true],
+    ]);
+    items[1].action();
+    closeMenu();
+    flushSync();
+    expect(holds().dataset.holds).toBe(core.element);
+    expect(project.designSaid(PROJECT)).toEqual({});
+    expect(project.designSaid(core.element)).toEqual({ 'styles/text/size': { by: 0.5 } });
+  });
+
+  it('it stays where it is while the pointer is on it, though what is taken moves', async () => {
+    const { target, page, settled } = await setUp();
+    click(page(1), 60, 70);
+    await settled();
+    const at = () => target.querySelector<HTMLElement>('[data-taken-bar]')!;
+    const before = at().style.top;
+    core.moves = true;
+    pressIn(target, '[data-more]');
+    await settled();
+    await settled();
+    expect(at().style.top).toBe(before);
+    at().dispatchEvent(new MouseEvent('pointerleave'));
+    flushSync();
+    expect(parseFloat(at().style.top)).toBe(parseFloat(before) + 100);
+  });
+
+  describe('dragging', () => {
+    const pull = (target: HTMLElement, side: string, type: string, x: number) => {
+      const edge = target.querySelector<HTMLElement>(`[data-edge="${side}"]`)!;
+      edge.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: 300, bubbles: true }));
+      flushSync();
+    };
+    HTMLElement.prototype.setPointerCapture = () => {};
+
+    it('a margin is dragged by its edge, with a line and the bar that follow, and is fixed there', async () => {
+      core.designed = true;
+      const { target, project, page, settled } = await setUp();
+      click(page(1), 5, 300);
+      await settled();
+      pull(target, 'right', 'pointerdown', 50);
+      pull(target, 'right', 'pointermove', 52);
+      expect(target.querySelector('[data-dragged]')).toBeNull();
+      pull(target, 'right', 'pointermove', 107);
+      expect(bar(target)!.facts).toEqual(['Inner margin 37.5 mm']);
+      const line = target.querySelector<HTMLElement>('[data-dragged]')!;
+      expect(parseFloat(line.style.left)).toBeCloseTo((37.5 * 72) / 25.4 - 1, 1);
+      expect(project.designSaid(PROJECT)).toEqual({});
+      pull(target, 'right', 'pointerup', 107);
+      pull(target, 'right', 'click', 107);
+      await settled();
+      await settled();
+      expect(project.designSaid(PROJECT)).toEqual({ 'pages/text/inner': 106.2992 });
+      // Nothing else is taken by it.
+      expect(bar(target)).toMatchObject({ is: 'margin', facts: ['Inner margin 37.5 mm'] });
+      expect(target.querySelector('[data-dragged]')).toBeNull();
+      project.undo();
+      expect(project.designSaid(PROJECT)).toEqual({});
+    });
+
+    it('Escape leaves it as it was, and what is taken stays; a press that moves nothing is a click', async () => {
+      core.designed = true;
+      const { target, project, page, settled } = await setUp();
+      click(page(1), 5, 300);
+      await settled();
+      pull(target, 'right', 'pointerdown', 50);
+      pull(target, 'right', 'pointermove', 90);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+      flushSync();
+      pull(target, 'right', 'pointerup', 90);
+      pull(target, 'right', 'click', 90);
+      await settled();
+      expect(project.designSaid(PROJECT)).toEqual({});
+      expect(bar(target)).toMatchObject({ is: 'margin', facts: ['Inner margin 17.6 mm'] });
+      // At the paragraph that begins there.
+      for (const type of ['pointerdown', 'pointerup', 'click'])
+        target
+          .querySelector('[data-edge]')!
+          .dispatchEvent(new MouseEvent(type, { clientX: 51, clientY: 60, bubbles: true }));
+      await settled();
+      expect(bar(target)!.is).toBe('thing');
+    });
   });
 });

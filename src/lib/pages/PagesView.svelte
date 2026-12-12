@@ -4,8 +4,9 @@
    * scrolled as a book: one under another, or two that face each other
    * beside each other. Nothing stands here but the pages, until something on
    * them is clicked: then that is marked out (`Marked.svelte`), with a small
-   * bar at it (`TakenBar.svelte`; what can be taken, and what a click takes,
-   * is in `ways.ts`). How the pages are shown is chosen in the bar of the side
+   * bar at it, by which it is adjusted (`TakenBar.svelte`; what can be taken,
+   * and what a click takes, is in `ways.ts`, what can be adjusted in
+   * `adjusting.ts`). How the pages are shown is chosen in the bar of the side
    * (`PagesTools.svelte`), which reads this view (`PagesBar`).
    *
    * Each page has its place from its size, and only those in view and near it
@@ -28,7 +29,9 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
+  import { Adjusting } from './adjusting.svelte';
   import { drawn } from './drawn';
+  import Edges from './Edges.svelte';
   import { showInText, taken, wantedOnPages } from './going.svelte';
   import {
     AROUND,
@@ -90,6 +93,8 @@
   // svelte-ignore state_referenced_locally
   const taking = new Taking(pages, project);
   taking.follow();
+  // svelte-ignore state_referenced_locally
+  const adjusting = new Adjusting(taking, pages, project, at);
 
   // ---- how they lie ----
 
@@ -547,6 +552,7 @@
                   taken={taking.taken}
                   next={taking.next?.page === n ? taking.next : null}
                 />
+                {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
               {/if}
             {/if}
             {#if lit?.page === n}
@@ -564,10 +570,11 @@
         {#if taking.taken}
           <TakenBar
             {taking}
-            about={{ project, at, pages: pages.pages, single: pages.single }}
+            {adjusting}
             {laid}
             {scale}
             view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
+            onkeys={() => scroller?.focus({ preventScroll: true })}
           />
         {/if}
       </div>

@@ -76,6 +76,14 @@ language would use, not a transliteration of the English.
   document types. One is chosen in Document properties, and inherits down
   the tree. The code
   and the files call it a *template*.
+- **adjust** — to have something on the pages otherwise than it is, by the
+  bar at what was clicked. It is *asked* to be less or more (*Smaller*,
+  *Wider*, *Looser*), or *fixed*, so that it stays as it is whatever else is
+  changed; and what was said is *let go* of, never *reset* or *removed*. In
+  Bokmål *justere*, *fest* and *slipp*.
+- **where it holds** — only here, in an element by its own name, or
+  everywhere like this. An element is never called a chapter there, nor
+  anything else by the program but what its document type says it is.
 - **style** — the reference style only: how citations and the bibliography
   are written (author–date, notes, numbers). Never used for looks.
 - **Document properties** — the window of what is typeset from an

@@ -357,6 +357,12 @@ export class Project {
    * elements without following them (`documentElements`).
    */
   documentsSaid = $state(0);
+  /**
+   * Rises when what an element says of its pages changes, whoever changed
+   * it, and not when a text is written: what is asked of the pages is seen
+   * on them at once.
+   */
+  pagesChanged = $state(0);
   /** Rises with every change to the project, whoever made it. */
   revision = $state(0);
   canUndo = $state(false);
@@ -682,6 +688,7 @@ export class Project {
     // The kinds of the writer's own first: what is read of the texts may need them.
     this.#readPassageKinds();
     this.nodes.clear();
+    this.#ofPages.clear();
     for (const id of this.yNodes.keys()) this.#readNode(id);
     this.refs.clear();
     for (const [id, value] of this.yRefs) this.refs.set(id, value);
@@ -787,6 +794,19 @@ export class Project {
   /** The project's copy of a reference style, by its id; nothing where it holds none. */
   styleCopy(id: string | null | undefined): HeldStyle | undefined {
     return id ? this.styles.find((s) => s.id === id) : undefined;
+  }
+
+  /** The elements that say something of their pages, as they were last read. */
+  readonly #ofPages = new Set<string>();
+
+  /**
+   * The elements that say something of their pages, in no order: kept as the
+   * elements are read, so that the few there are among many thousands are
+   * found at once. Follows what elements say (`documentsSaid`), not their texts.
+   */
+  elementsOfPages(): string[] {
+    void this.documentsSaid;
+    return [...this.#ofPages];
   }
 
   /** What `documentElements` found, and when. */
@@ -1077,8 +1097,11 @@ export class Project {
     if (!(n instanceof Y.Map)) {
       this.nodes.delete(id);
       this.#bodies.delete(id);
+      this.#ofPages.delete(id);
       return;
     }
+    if ([...n.keys()].some(isOfPages)) this.#ofPages.add(id);
+    else this.#ofPages.delete(id);
     const title = readTitle(n.get('title') as Y.XmlFragment | undefined);
     // The stamp of a text stays the same while the text does, whatever else
     // of the element is changed: where it stands in the diagram, whether it
@@ -1200,6 +1223,7 @@ export class Project {
     let structural = false;
     /** Whether what an element says of its document or its pages, or the type it holds, was changed. */
     let said = false;
+    let ofPages = false;
     const touched = new Set<string>();
     /** The elements whose text was changed. */
     const written = new Set<string>();
@@ -1218,7 +1242,8 @@ export class Project {
       if (where.own) {
         for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
           if (key === 'parent' || key === 'order') structural = true;
-          if (key === 'document' || key === HELD_TYPE || isOfPages(key)) said = true;
+          if (isOfPages(key)) ofPages = true;
+          if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'body') written.add(where.id);
         }
       } else if (where.text === 'body') {
@@ -1228,7 +1253,8 @@ export class Project {
     }
     for (const id of touched) this.#readNode(id, written.has(id));
     if (structural) this.structure++;
-    if (structural || said) this.documentsSaid++;
+    if (structural || said || ofPages) this.documentsSaid++;
+    if (ofPages) this.pagesChanged++;
   }
 
   /**

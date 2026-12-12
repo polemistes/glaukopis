@@ -10,7 +10,7 @@
  */
 
 import { untrack } from 'svelte';
-import type { PageMap, PageOf, TextLook } from '$lib/api/pages';
+import type { LookTold, PageMap, PageOf } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { followed } from './laid';
 import type { Pages } from './pages.svelte';
@@ -25,18 +25,23 @@ export interface Point {
 
 export class Taking {
   taken = $state.raw<Way | null>(null);
+  /** Rises with everything that is taken, and not where that is found again in pages made anew. */
+  takes = $state(0);
   /** What a click where the pointer is would take; nothing where that is taken already. */
   next = $state.raw<Way | null>(null);
   /** Where what is taken was clicked. */
   point = $state.raw<Point | null>(null);
   /** The maps of the pages in view, as far as they have come; only while something is taken. */
   maps = $state.raw<ReadonlyMap<number, PageMap>>(new Map());
-  /** How the text is set that is taken, or the word of it; nothing of what is no text, or before it has come. */
-  look = $state.raw<TextLook | null>(null);
+  /** How the text is set that is taken, or the word of it, and where the design says it; nothing of what is no text, or before it has come. */
+  look = $state.raw<LookTold | null>(null);
+  /** The pages on which what is taken was read: where those that are shown are others, it is still to be read again. */
+  seen = $state.raw<readonly PageOf[]>([]);
 
   readonly #pages: Pages;
   readonly #project: Project;
   #view: readonly number[] = [];
+  /** The pages on which what is taken stands as it is held. */
   #were: readonly PageOf[] = [];
   /** What the text was that what is taken came from, by its stamp. */
   #text: string | null = null;
@@ -60,7 +65,7 @@ export class Taking {
   /** The pages that are in view. */
   see(view: readonly number[]) {
     this.#view = view;
-    if (this.taken) void this.#read();
+    if (this.taken) void this.#read(this.taken);
   }
 
   // ---- by the pointer ----
@@ -103,15 +108,25 @@ export class Taking {
   // ---- what is taken ----
 
   take(way: Way) {
-    this.#turn++;
+    const turn = ++this.#turn;
+    const pages = this.#pages.pages;
     this.next = null;
+    if (!way.thing || !same(way, this.taken)) this.look = null;
+    this.takes++;
+    this.#hold(way, pages);
+    const told = this.#told(way).then((look) => {
+      if (turn === this.#turn) this.look = look;
+    });
+    void Promise.all([this.#read(way), told]).then(() => {
+      if (turn === this.#turn) this.seen = pages;
+    });
+  }
+
+  #hold(way: Way, pages: readonly PageOf[]) {
     const element = way.thing?.place.element;
     this.#text = element ? this.#project.stampOf(element) : null;
-    this.#were = this.#pages.pages;
-    if (!way.thing || !same(way, this.taken)) this.look = null;
+    this.#were = pages;
     this.taken = way;
-    void this.#read();
-    void this.#ask(way);
   }
 
   letGo() {
@@ -120,40 +135,46 @@ export class Taking {
     if (this.maps.size) this.maps = new Map();
   }
 
-  /** Has the maps of the pages in view, and of that on which what is taken stands. */
-  async #read() {
-    const turn = this.#turn;
-    const wanted = [...new Set([...this.#view, ...(this.taken ? [this.taken.page] : [])])];
+  /** The maps of the pages in view, and of that on which something stands, as far as they can be had. */
+  async #mapsFor(way: Way): Promise<ReadonlyMap<number, PageMap>> {
+    const wanted = [...new Set([...this.#view, way.page])];
     await this.#pages.maps(wanted);
-    if (turn !== this.#turn || !this.taken) return;
-    const come = wanted.flatMap((n) => {
-      const map = this.#pages.mapNow(n);
-      return map ? [[n, map] as const] : [];
-    });
-    this.maps = new Map(come);
+    return new Map(
+      wanted.flatMap((n) => {
+        const map = this.#pages.mapNow(n);
+        return map ? [[n, map] as const] : [];
+      }),
+    );
   }
 
-  /** Asks how what is taken is set, where it is of a text. */
-  async #ask(way: Way) {
-    const { thing, word } = way;
-    if (!thing || thing.kind === 'picture') return;
+  async #read(way: Way) {
     const turn = this.#turn;
-    const at = thing.cited ?? word?.from ?? 0;
-    const { kind, style, place } = thing;
-    const look = await this.#pages.setting({
+    const maps = await this.#mapsFor(way);
+    if (turn === this.#turn) this.maps = maps;
+  }
+
+  /** How what is taken is set, with the words of a line or of a space, in which something is asked for; nothing of a page and what is on it. */
+  async #told(way: Way): Promise<LookTold | null> {
+    const { thing, line, word, space } = way;
+    if (!thing) return null;
+    const { kind, style, place, cited } = thing;
+    const letters = word ?? space ?? line;
+    return this.#pages.setting({
       ...place,
       kind,
       style,
-      at,
-      ...(stepOf(way) === 'word' ? { letter: true } : {}),
+      at: cited ?? letters?.from ?? 0,
+      ...(word ? { letter: true } : letters && cited === undefined ? { to: letters.to } : {}),
     });
-    if (turn === this.#turn) this.look = look;
   }
 
-  /** The pages were made anew: what is taken is found again in them, or let go of. */
+  /**
+   * The pages were made anew: what is taken is found again in them, or let
+   * go of. All that is known of it is had before any of it is shown, so that
+   * the bar does not go and come again at every step of an adjustment.
+   */
   async #renew(now: readonly PageOf[]) {
     const were = this.#were;
-    this.#were = now;
     this.next = null;
     const before = this.taken;
     if (!before || were === now) return;
@@ -161,8 +182,13 @@ export class Taking {
     const found = await this.#again(before, were, now);
     if (turn !== this.#turn) return;
     if (!found) return this.letGo();
+    const [maps, look] = await Promise.all([this.#mapsFor(found), this.#told(found)]);
+    if (turn !== this.#turn) return;
     const point = this.point;
-    this.take(found);
+    this.#hold(found, now);
+    this.maps = maps;
+    this.look = look;
+    this.seen = now;
     if (point && point.page !== found.page) this.point = { ...point, page: found.page };
   }
 

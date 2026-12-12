@@ -1,36 +1,99 @@
 <script lang="ts">
   /**
    * The small bar at what is taken of a page (the plan of the new
-   * typesetting, step 9): over, the path to it from outside in, whose steps
-   * lead out again; under that the few things most asked of it, as they are.
-   * It stands where `bar-place.ts` says, in what is scrolled, and goes with it.
+   * typesetting, steps 9 and 10): over, the path to it from outside in,
+   * whose steps lead out again; under that what can be adjusted of it. Each
+   * dial is there by its name and how it is now, and the one that is chosen
+   * has what turns it: a field to write in, less and more, the pin, and what
+   * lets go of what was said. Last is where it holds. What can be adjusted is
+   * in `adjusting.ts`; what is not is only told.
+   *
+   * It stands where `bar-place.ts` says, in what is scrolled, and goes with
+   * it. While the pointer is on it and presses, it stays where it is, though
+   * what is taken grows or moves: so one can press again and again.
    */
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import Minus from '@lucide/svelte/icons/minus';
+  import Pin from '@lucide/svelte/icons/pin';
+  import Plus from '@lucide/svelte/icons/plus';
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import { untrack } from 'svelte';
+  import { fonts } from '$lib/editor/fonts.svelte';
   import { t } from '$lib/i18n';
+  import { openMenu } from '$lib/ui/menu.svelte';
+  import Select from '$lib/ui/Select.svelte';
+  import { tooltip } from '$lib/ui/tooltip';
+  import { keyOf, type Dial } from './adjusting';
+  import type { Adjusting } from './adjusting.svelte';
   import { barPlace, type Frame } from './bar-place';
   import type { Laid } from './laid';
+  import LengthField from './LengthField.svelte';
   import type { Taking } from './taking.svelte';
-  import { factsOf, nameOf, type About } from './told';
-  import { pathOf, stepOf, thereOn, type Area, type Way } from './ways';
+  import { factsOf, lengthTold, nameOf, SPACES_TOLD, spacesTold } from './told';
+  import { pathOf, stepOf, type Area } from './ways';
 
   interface Props {
     taking: Taking;
-    about: About;
+    adjusting: Adjusting;
     laid: Laid;
     scale: number;
     /** What is seen of what is scrolled, in pixels. */
     view: Frame;
+    /** Gives the pages the keys, when something in the bar is done with them. */
+    onkeys: () => void;
   }
 
-  let { taking, about, laid, scale, view }: Props = $props();
+  let { taking, adjusting, laid, scale, view, onkeys }: Props = $props();
 
   const taken = $derived(taking.taken!);
-  const page = $derived(about.pages[taken.page - 1]);
-  const map = $derived(taking.maps.get(taken.page));
-  const on = (way: Way) => (map && page ? thereOn(way, map, page)[0] : undefined);
-  const there = $derived(on(taken));
-  const path = $derived(pathOf(taken, page?.on));
-  const facts = $derived(factsOf(taken, about, there, taking.look));
+  const about = $derived(adjusting.about);
+  const there = $derived(adjusting.there);
+  const path = $derived(pathOf(taken, about.pages[taken.page - 1]?.on));
+  const dials = $derived(adjusting.dials);
+  /** What is only told: of what can be adjusted, nothing but what a box has in it. */
+  const facts = $derived(
+    factsOf(taken, about, there, taking.look?.look).filter(
+      (fact) => !dials.length || fact.id === 'carries',
+    ),
+  );
+
+  // ---- turning a dial ----
+
+  const told = ({ of, value, unit }: Dial) =>
+    of === 'length'
+      ? lengthTold(value as number, unit)
+      : of === 'spaces'
+        ? t(spacesTold(value as number))
+        : String(value);
+
+  $effect(() => {
+    if (dials.some((dial) => dial.of === 'font')) untrack(() => fonts.ask());
+  });
+  const families = $derived(
+    [...fonts.ofComputer]
+      .sort((a, b) => a.localeCompare(b))
+      .map((font) => ({ value: font, label: font })),
+  );
+
+  function whereMenu(event: MouseEvent) {
+    const now = adjusting.place;
+    openMenu(
+      event.currentTarget as HTMLElement,
+      adjusting.places.map((place) => ({
+        label: place.name,
+        checked: !!now && keyOf(place) === keyOf(now),
+        action: () => adjusting.choose(place),
+      })),
+    );
+  }
+
+  /** A press on a button leaves the keys with the pages. */
+  function onmousedown(event: MouseEvent) {
+    if (!(event.target as Element).closest('input, select')) event.preventDefault();
+  }
+
+  // ---- where the bar stands ----
 
   let size = $state({ width: 0, height: 0 });
 
@@ -59,7 +122,7 @@
       height: (Math.max(...ys) - y) * scale,
     };
   }
-  const place = $derived.by(() => {
+  const usual = $derived.by(() => {
     if (!there) return null;
     const { point } = taking;
     const clicked = point && {
@@ -68,10 +131,122 @@
     };
     return barPlace(frameOf(there.area), size, view, clicked);
   });
+
+  /** Where in the view it stays, while something is turned by the pointer. */
+  let stays = $state.raw<{ left: number; top: number } | null>(null);
+  function stay() {
+    if (place) stays = { left: place.left - view.left, top: place.top - view.top };
+  }
+  const leave = () => (stays = null);
+  const place = $derived.by(() => {
+    if (!stays) return usual;
+    const [left, top] = [view.left + stays.left, view.top + stays.top];
+    // Its point is there only while it is at what it belongs to.
+    const at = usual && Math.abs(usual.left - left) < 1 && Math.abs(usual.top - top) < 1;
+    return { left, top, side: at ? usual.side : null, point: at ? usual.point : 0 };
+  });
+  $effect(() => {
+    void taking.takes;
+    untrack(leave);
+  });
+  $effect(() => {
+    if (!adjusting.dragging) return;
+    untrack(stay);
+    return leave;
+  });
 </script>
+
+<!-- Several words in one place, of which one is seen: what stands after it does not move when that is another. -->
+{#snippet steady(words: readonly string[], shown: string)}
+  <span class="steady">
+    {#each words as word (word)}
+      <span class:unseen={word !== shown} aria-hidden={word !== shown}>{word}</span>
+    {/each}
+  </span>
+{/snippet}
+
+{#snippet turned(dial: Dial)}
+  <div class="dial" data-dial={dial.id} data-told={told(dial)} data-on>
+    <span class="name">{dial.name}</span>
+    {#if dial.of === 'length'}
+      {#key `${taking.takes} ${dial.id}`}
+        <LengthField
+          label={dial.name}
+          told={told(dial)}
+          unit={dial.unit}
+          onfix={(points) => adjusting.fix(points)}
+          ondone={onkeys}
+        />
+      {/key}
+    {:else if dial.of === 'font'}
+      <span class="font" data-dial-value>
+        <Select
+          value={String(dial.value)}
+          options={families}
+          size="sm"
+          ariaLabel={dial.name}
+          onchange={(font) => {
+            adjusting.fix(font);
+            onkeys();
+          }}
+        />
+      </span>
+    {:else}
+      <span class="value" data-dial-value>
+        {@render steady(
+          SPACES_TOLD.map((id) => t(id)),
+          told(dial),
+        )}
+      </span>
+    {/if}
+    {#if dial.of !== 'font'}
+      <button
+        type="button"
+        class="tool"
+        disabled={!adjusting.canLess}
+        data-less
+        onclick={() => adjusting.ask(-1)}
+      >
+        <Minus size={13} />{dial.less}
+      </button>
+      <button type="button" class="tool" data-more onclick={() => adjusting.ask(1)}>
+        <Plus size={13} />{dial.more}
+      </button>
+    {/if}
+    {#if adjusting.canFix}
+      <button
+        type="button"
+        class="tool"
+        class:on={adjusting.fixed}
+        aria-pressed={adjusting.fixed}
+        data-pin
+        onclick={() => adjusting.pin()}
+      >
+        <Pin size={13} />
+        {@render steady(
+          [t('pages-fix'), t('pages-fixed')],
+          t(adjusting.fixed ? 'pages-fixed' : 'pages-fix'),
+        )}
+      </button>
+    {/if}
+    <button
+      type="button"
+      class="tool"
+      class:unseen={!adjusting.said}
+      aria-label={t('pages-let-go')}
+      disabled={!adjusting.said}
+      data-let-go
+      use:tooltip={{ text: t('pages-let-go'), side: 'bottom' }}
+      onclick={() => adjusting.letGo()}
+    >
+      <RotateCcw size={13} />
+    </button>
+  </div>
+{/snippet}
 
 {#if place}
   <!-- Shown once it has a size, by which it is placed. -->
+  <!-- svelte-ignore a11y_interactive_supports_focus -->
   <div
     class="bar"
     class:unseen={!size.width}
@@ -83,6 +258,10 @@
     style:max-width="{Math.max(160, view.width - 16)}px"
     bind:offsetWidth={size.width}
     bind:offsetHeight={size.height}
+    {onmousedown}
+    onpointerdown={stay}
+    onpointerleave={() => !adjusting.dragging && leave()}
+    onwheel={leave}
   >
     <div class="path">
       {#each path as way, i (i)}
@@ -96,7 +275,7 @@
             data-step={stepOf(way)}
             onclick={() => taking.take(way)}
           >
-            {nameOf(way, about, on(way))}
+            {nameOf(way, about, adjusting.on(way))}
           </button>
         {/if}
       {/each}
@@ -110,6 +289,40 @@
           </div>
         {/each}
       </dl>
+    {/if}
+    {#if dials.length}
+      <div class="dials">
+        {#each dials as dial (dial.id)}
+          {#if dial.id === adjusting.dial?.id}
+            {@render turned(dial)}
+          {:else}
+            <button
+              type="button"
+              class="dial tool"
+              data-dial={dial.id}
+              data-told={told(dial)}
+              onclick={() => adjusting.chooseDial(dial.id)}
+            >
+              <span class="name">{dial.name}</span>
+              <span class="value" data-dial-value>{told(dial)}</span>
+            </button>
+          {/if}
+        {/each}
+        {#if adjusting.place}
+          <span class="rule" role="separator"></span>
+          <button
+            type="button"
+            class="tool where"
+            aria-haspopup="menu"
+            aria-label={t('pages-holds', { place: adjusting.place.name })}
+            data-holds={keyOf(adjusting.place)}
+            onclick={whereMenu}
+          >
+            <span class="place">{adjusting.place.name}</span>
+            <ChevronDown size={12} />
+          </button>
+        {/if}
+      </div>
     {/if}
     {#if place.side}
       <span class="point {place.side}" style:left="{place.point}px" aria-hidden="true"></span>
@@ -189,6 +402,91 @@
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .dials,
+  .dial {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+  }
+  /* As high with a chooser of fonts in it as without. */
+  .dials {
+    gap: 4px 10px;
+    min-height: 26px;
+    margin-top: 4px;
+  }
+  .dial {
+    flex-wrap: nowrap;
+  }
+  .name {
+    margin-right: 2px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .value {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .font {
+    width: 170px;
+  }
+  .steady {
+    display: inline-grid;
+    text-align: start;
+  }
+  .steady > span {
+    grid-area: 1 / 1;
+  }
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 6px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tool:hover:not(:disabled) {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  .tool:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .tool.on {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .dial.tool {
+    margin: 0 -6px;
+  }
+  .dial.tool .name {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  .rule {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+  }
+  .where {
+    margin: 0 -6px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .place {
+    max-width: 26ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .point {
     position: absolute;

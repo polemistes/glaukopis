@@ -19,7 +19,14 @@ import { untrack } from 'svelte';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { documents, heldBy, holderOf, usualType, type TypeHolder } from './documents.svelte';
+import {
+  documents,
+  heldBy,
+  holderOf,
+  typeIdAt,
+  usualType,
+  type TypeHolder,
+} from './documents.svelte';
 
 /**
  * Where the documents of a project say their types, each element that
@@ -100,8 +107,22 @@ export function holdTypes(project: Project): () => void {
 }
 
 /**
+ * Whether what an element is to say of its type makes it another than it is
+ * now; `null` where it says what it said, and nothing where it is to follow
+ * the element over it.
+ */
+function isAnother(project: Project, { at, template }: { at: string; template?: string | null }) {
+  if (template === null) return false;
+  const over = project.pathTo(at).at(-2);
+  return (template ?? typeIdAt(project, over)) !== typeIdAt(project, at);
+}
+
+/**
  * Has `holder` hold a type chosen for it, read already (`typeToHold`), with
- * what the chooser writes of the element's document: one step of undo.
+ * what the chooser writes of the element's document: one step of undo. Where
+ * the type is another, what the element says otherwise than its design goes
+ * with the design it was said of; what is said in the elements under it, and
+ * what was adjusted at one place, stays.
  */
 export function holdChosen(
   project: Project,
@@ -109,11 +130,13 @@ export function holdChosen(
   holder: string | null,
   held: HeldType | null,
 ) {
+  const another = !!writes && isAnother(project, writes);
   project.checkpoint();
   project.transact(() => {
     if (writes && writes.template !== null) {
       project.setDocument(writes.at, { template: writes.template });
       if (writes.template === undefined && writes.at !== holder) project.letTypeGo(writes.at);
+      if (another) project.letDesignGo(writes.at);
     }
     if (holder && held) project.holdType(holder, held, true);
   });

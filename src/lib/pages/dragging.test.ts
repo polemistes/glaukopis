@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+import type { MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
+import { PT_PER, type Dial, type DialId, type Taken } from './adjusting';
+import { draggedTo, edgeAt, edgesOf } from './dragging';
+import { thereOn, type Way } from './ways';
+
+const size = { stamp: 1, width: 400, height: 600, label: '1' };
+const thing = (more: Partial<MapThing> = {}): MapThing => ({
+  kind: 'text',
+  place: { element: 'a', steps: [{ block: 0 }] },
+  style: 'text',
+  x: 50,
+  y: 60,
+  width: 300,
+  height: 100,
+  lines: [],
+  ...more,
+});
+const box = (things: MapThing[], more: Partial<MapBox> = {}): MapBox => ({
+  name: 'text',
+  carries: 'text',
+  x: 50,
+  y: 60,
+  width: 300,
+  height: 450,
+  things,
+  ...more,
+});
+const page = (more: Partial<PageMap> = {}): PageMap => ({
+  number: 1,
+  stamp: 1,
+  left: false,
+  margins: { inner: 50, outer: 70, top: 60, foot: 90 },
+  boxes: [box([thing()])],
+  ...more,
+});
+const dial = (id: DialId, value: number, unit: 'mm' | 'pt' = 'mm'): Dial => ({
+  id,
+  name: id,
+  of: 'length',
+  value,
+  unit,
+  step: 1,
+  least: 0,
+  less: '',
+  more: '',
+  here: [],
+  paths: null,
+});
+const taken = (way: Partial<Way>, map = page()): Taken => {
+  const whole: Way = { page: 1, ...way };
+  return { way: whole, page: size, map, there: thereOn(whole, map, size)[0] };
+};
+const edges = (way: Partial<Way>, map = page(), dials = [dial('width', 50), dial('height', 50)]) =>
+  edgesOf(taken(way, map), dials).map(({ side, at, by }) => [side, at, by]);
+
+describe('the edges that something is dragged by', () => {
+  it('of a margin is that towards the text, which the page at the left has on its other side', () => {
+    expect(edges({ margin: 'inner' })).toEqual([['right', 50, 1]]);
+    expect(edges({ margin: 'outer' })).toEqual([['left', 330, -1]]);
+    expect(edges({ margin: 'top' })).toEqual([['foot', 60, 1]]);
+    expect(edges({ margin: 'foot' })).toEqual([['top', 510, -1]]);
+    const left = page({ left: true });
+    expect(edges({ margin: 'inner' }, left)).toEqual([['left', 350, -1]]);
+    expect(edges({ margin: 'outer' }, left)).toEqual([['right', 70, 1]]);
+  });
+
+  it('of a box are its four, and of what is turned or cannot be turned there is none', () => {
+    const way = { box: { name: 'notes', nth: 0 } };
+    const notes = (more: Partial<MapBox> = {}) =>
+      page({ boxes: [box([], { name: 'notes', carries: 'notes', ...more })] });
+    expect(edges(way, notes())).toEqual([
+      ['left', 50, -1],
+      ['right', 350, 1],
+      ['top', 60, -1],
+      ['foot', 510, 1],
+    ]);
+    expect(edges(way, notes({ turn: 10 }))).toEqual([]);
+    expect(edges(way, notes(), [])).toEqual([]);
+    expect(edges({})).toEqual([]);
+  });
+
+  it('of an image is the side that stands free, and both where it stands in the middle', () => {
+    const at = (x: number, width: number, more: MapThing[] = []) => {
+      const picture = thing({ kind: 'picture', style: 'figure', x, width, lines: undefined });
+      const { kind, place, style } = picture;
+      const map = page({ boxes: [box([...more, picture])] });
+      return edges({ box: { name: 'text', nth: 0 }, thing: { kind, place, style } }, map);
+    };
+    expect(at(50, 100)).toEqual([['right', 150, 1]]);
+    expect(at(250, 100)).toEqual([['left', 250, -1]]);
+    expect(at(150, 100)).toEqual([
+      ['left', 150, -2],
+      ['right', 250, 2],
+    ]);
+    // In the first of two columns, at its right side.
+    const columns = [thing({ width: 140 }), thing({ x: 210, width: 140 })];
+    expect(at(90, 100, columns)).toEqual([['left', 90, -1]]);
+  });
+
+  it('of a space is its end, which is at the left where one reads from the right', () => {
+    const line = (...words: [number, number, number, number][]): MapLine => ({
+      x: 50,
+      y: 60,
+      base: 70,
+      width: 300,
+      height: 12,
+      words,
+    });
+    const at = (of: MapLine) => {
+      const { kind, place, style } = thing();
+      const way = {
+        box: { name: 'text', nth: 0 },
+        thing: { kind, place, style },
+        line: { from: 0, to: 11, nth: 0 },
+        space: { from: 5, to: 6, nth: 0 },
+      };
+      return edges(way, page({ boxes: [box([thing({ lines: [of] })])] }));
+    };
+    expect(at(line([50, 40, 0, 5], [95, 40, 6, 11]))).toEqual([['right', 95, 1]]);
+    expect(at(line([50, 40, 6, 11], [95, 40, 0, 5]))).toEqual([['left', 90, -1]]);
+  });
+});
+
+describe('a length that is dragged', () => {
+  const [inner] = edgesOf(taken({ margin: 'inner' }), [dial('width', 50)]);
+  const mm = (points: number) => Math.round((points / PT_PER.mm) * 1000) / 1000;
+
+  it('goes by half millimetres, and that of a space by tenths of a point', () => {
+    expect(mm(draggedTo(inner, dial('width', 50), 0))).toBe(17.5);
+    expect(mm(draggedTo(inner, dial('width', 50), 10))).toBe(21);
+    expect(draggedTo(inner, dial('width', 3, 'pt'), 0.43)).toBe(3.4);
+    // Of what grows to both sides, twice as far as its side is moved.
+    const both = { ...inner, by: -2 };
+    expect(draggedTo(both, dial('width', 30, 'pt'), -5)).toBe(40);
+    expect(edgeAt(both, 30, 40)).toBe(inner.at - 5);
+  });
+
+  it('is never nought, and leaves something between two margins', () => {
+    expect(mm(draggedTo(inner, dial('width', 50), -500))).toBe(0.5);
+    const most = draggedTo(inner, dial('width', 50), 500);
+    expect(most).toBeLessThanOrEqual(400 - 70 - 10 * PT_PER.mm);
+    expect(most).toBeGreaterThan(400 - 70 - 11 * PT_PER.mm);
+  });
+});

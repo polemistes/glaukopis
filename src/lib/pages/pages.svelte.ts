@@ -3,7 +3,8 @@
  * how many there are, how large, and the pictures and the maps of those that
  * are looked at. They are made and kept by the core (`api/pages.ts`); here
  * the document is sent when something in it has changed, a moment after the
- * writing pauses, and what is in view is asked for.
+ * writing pauses, or at once where it is of the pages themselves; and what is
+ * in view is asked for.
  *
  * A picture is kept by the stamp of its page, so that a page that only has
  * another number than it had is not drawn again. A map is kept only until the
@@ -11,6 +12,7 @@
  * in the text.
  */
 
+import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { isBackendError } from '$lib/api/backend';
 import {
@@ -23,11 +25,11 @@ import {
   pagesStop,
   type Found,
   type LookAsked,
+  type LookTold,
   type PageDrawn,
   type PageMap,
   type PageOf,
   type Spot,
-  type TextLook,
   type Trouble,
 } from '$lib/api/pages';
 import { designAt } from '$lib/document/designs';
@@ -60,6 +62,12 @@ export class Pages {
   /** Whether no page faces another. */
   single = $state(false);
   trouble = $state.raw<readonly Trouble[]>([]);
+  /** What was asked for in surroundings that are no more, by its id: it does nothing on these pages. */
+  asleep = $state.raw<ReadonlySet<string>>(new Set());
+  /** What elements without a name are called, by their ids: the division of the document that each is. */
+  called = $state.raw<Readonly<Record<string, string>>>({});
+  /** What was said of the pages that these were made with, as `Project.pagesChanged` counts it. */
+  madeWith = $state(0);
   /** Why the pages could not be made the last time, in the words of the core; nothing where they were. */
   failure = $state<string | null>(null);
   /** Whether they are being made. */
@@ -116,8 +124,16 @@ export class Pages {
     // changed: the document type they come from has been read, or is another.
     $effect(() => {
       void documents.choice(this.#project, this.#at);
-      void designAt(this.#project, this.#at);
+      void this.#project.documentsSaid;
       this.later();
+    });
+    // What is said of the pages, or taken back, is seen on them at once: only writing is waited for.
+    let said = untrack(() => this.#project.pagesChanged);
+    $effect(() => {
+      const now = this.#project.pagesChanged;
+      if (now === said) return;
+      said = now;
+      untrack(() => void this.refresh());
     });
     $effect(() => () => this.stop());
   }
@@ -158,13 +174,21 @@ export class Pages {
       const { style } = await documents.choiceRead(project, at);
       if (this.#gone) return;
       const began = performance.now();
+      const madeWith = project.pagesChanged;
       const lean = () => leanDocument(project, at, this.#sent);
       let document = lean();
-      const asked = { key: this.#key, ...styleAsked(project, style), ...designAt(project, at) };
+      const asked = {
+        key: this.#key,
+        ...styleAsked(project, style),
+        ...designAt(project, at, document),
+      };
       const from = `${JSON.stringify(asked)}\n${documentMark(document)}`;
       this.#reading = performance.now() - began;
       // Much that changes in a project changes nothing in the document.
-      if (from === this.#from) return;
+      if (from === this.#from) {
+        this.madeWith = madeWith;
+        return;
+      }
       this.working = true;
       let made;
       try {
@@ -190,6 +214,9 @@ export class Pages {
       this.#mapping.clear();
       this.single = made.single;
       this.trouble = made.trouble;
+      this.asleep = new Set(made.asleep);
+      this.called = made.called ?? {};
+      this.madeWith = madeWith;
       this.readOn = readOn;
       this.pages = made.pages;
       this.failure = null;
@@ -355,8 +382,8 @@ export class Pages {
     }
   }
 
-  /** How a text that stands on the pages is set, or a word of it; nothing where that cannot be had. */
-  async setting(asked: LookAsked): Promise<TextLook | null> {
+  /** How a text that stands on the pages is set, or a word of it, and where the design says it; nothing where that cannot be had. */
+  async setting(asked: LookAsked): Promise<LookTold | null> {
     if (this.#gone) return null;
     try {
       return await pagesLook(this.#key, asked);

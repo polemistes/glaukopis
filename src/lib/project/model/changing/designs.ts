@@ -18,10 +18,20 @@
  */
 
 import * as Y from 'yjs';
-import type { DesignChanges, Spot } from '$lib/api/pages';
+import type { AskedIn, DesignChanges, Spot } from '$lib/api/pages';
 import { newId } from '$lib/util/id';
 import type { Project } from '../project.svelte';
-import { anchored, sharedAt, spotOf } from '../spots';
+import type { NodeRecord } from '../types';
+import {
+  anchored,
+  anchoredThing,
+  lengthOf,
+  shared,
+  sharedAt,
+  spotOf,
+  standingsOf,
+  type Standings,
+} from '../spots';
 
 /** What stands before the path of a change of the design, and before the id of an adjustment, among an element's values. */
 export const DESIGN = 'design:';
@@ -42,14 +52,6 @@ export const ADJUSTABLE = [
 ] as const;
 export type Adjustable = (typeof ADJUSTABLE)[number];
 
-/** In what surroundings something was asked for: without them it does nothing. */
-export interface AskedIn {
-  words: string;
-  width: number;
-  font: string;
-  size: number;
-}
-
 /** What is said of one place alone, whatever the design says. */
 export interface Adjustment {
   on: Adjustable;
@@ -60,7 +62,7 @@ export interface Adjustment {
   box?: string;
   /** What is said: settings by name, as a style says them. */
   said: Record<string, unknown>;
-  /** It was asked for, and holds in these surroundings; else it is fixed, and holds until it is let go. */
+  /** It was asked for in these surroundings, and does nothing in others; else it holds until it is let go. */
   asked?: AskedIn;
 }
 
@@ -98,6 +100,8 @@ const saidOf = (design: DesignChanges, adjusted: Adjustment[]): PagesSaid | null
 interface Held extends Omit<Adjustment, 'from' | 'to'> {
   from?: Uint8Array;
   to?: Uint8Array;
+  /** It is made at a thing that has no letters, as a picture is, and not at what is said of that. */
+  thing?: true;
 }
 
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -111,32 +115,36 @@ const partsOf = (p: Project, element: string) => ({
 
 function held(p: Project, element: string, a: Adjustment): Held | null {
   const { from, to, ...rest } = a;
-  const end = (spot: Omit<Spot, 'element'>, before: boolean) => {
-    const there = sharedAt(partsOf(p, element), spot);
-    return there && Y.encodeRelativePosition(anchored(there.node, spot.at, before));
-  };
   const out: Held = plain(rest);
-  if (from) {
-    const at = end(from, false);
-    if (!at) return null;
-    out.from = at;
-  }
-  if (to) {
-    const at = end(to, true);
-    if (!at) return null;
-    out.to = at;
+  for (const end of ['from', 'to'] as const) {
+    const spot = a[end];
+    if (!spot) continue;
+    const there = sharedAt(partsOf(p, element), spot);
+    if (!there) return null;
+    if (!there.text) out.thing = true;
+    out[end] = Y.encodeRelativePosition(
+      there.text ? anchored(there.node, spot.at, end === 'to') : anchoredThing(there.node),
+    );
   }
   return out;
 }
 
-function read(p: Project, element: string, id: string, value: unknown): Adjusted | null {
+function read(
+  p: Project,
+  element: string,
+  id: string,
+  value: unknown,
+  standings?: Standings,
+): Adjusted | null {
   if (!record(value) || !record(value.said)) return null;
   const on = ADJUSTABLE.find((a) => a === value.on);
   if (!on) return null;
+  const parts = partsOf(p, element);
   const spot = (at: unknown) => {
     if (!(at instanceof Uint8Array)) return null;
     try {
-      const now = spotOf(p.doc, partsOf(p, element), Y.decodeRelativePosition(at));
+      const place = Y.decodeRelativePosition(at);
+      const now = spotOf(p.doc, parts, place, value.thing === true, standings);
       return now && { steps: now.place, at: now.at };
     } catch {
       return null;
@@ -157,6 +165,9 @@ function read(p: Project, element: string, id: string, value: unknown): Adjusted
     ...(record(value.asked) ? { asked: plain(value.asked) as unknown as AskedIn } : {}),
   };
 }
+
+/** What was adjusted in each element, as it was when the element was last read: a record is made anew with every change of it. */
+const adjusted = new WeakMap<NodeRecord, readonly Adjusted[]>();
 
 export const designChanges = {
   /** What an element says otherwise than the design it holds, by path. Reactive, as what else is read of an element. */
@@ -189,16 +200,42 @@ export const designChanges = {
     });
   },
 
+  /** Lets go of all that an element says otherwise than the design has it, as part of a change of the writer's. */
+  letDesignGo(this: Project, element: string) {
+    const paths = Object.keys(this.designSaid(element));
+    this.sayDesign(element, Object.fromEntries(paths.map((path) => [path, undefined])));
+  },
+
   /** What was adjusted in an element, with the places where that is now; not what was made at a text that is gone. */
   adjustmentsOf(this: Project, element: string): Adjusted[] {
     void this.nodes.get(element);
     const out: Adjusted[] = [];
+    // The text is gone through once for all of them.
+    const standings = standingsOf(partsOf(this, element));
     for (const [key, value] of this.yNodes.get(element) ?? []) {
       if (!key.startsWith(ADJUSTED)) continue;
-      const one = read(this, element, key.slice(ADJUSTED.length), value);
+      const one = read(this, element, key.slice(ADJUSTED.length), value, standings);
       if (one) out.push(one);
     }
     return out.sort((a, b) => (a.id < b.id ? -1 : 1));
+  },
+
+  /**
+   * The same, worked out once for as long as the element is as it is: for what reads it at every
+   * making of the pages, and not for a change that goes on.
+   */
+  adjustedIn(this: Project, element: string): readonly Adjusted[] {
+    const record = this.nodes.get(element);
+    if (!record) return [];
+    let found = adjusted.get(record);
+    if (!found) adjusted.set(record, (found = this.adjustmentsOf(element)));
+    return found;
+  },
+
+  /** How long a text of an element is, as the pages count it; nothing of what is no text, or is not there. */
+  lengthOfText(this: Project, element: string, steps: Spot['steps']): number | null {
+    const there = sharedAt(partsOf(this, element), { steps });
+    return there?.text ? lengthOf(shared, there.node) : null;
   },
 
   /** Adjusts something in an element, in place of the adjustment of an id where one is given. Returns the id; nothing where the place is not there. */

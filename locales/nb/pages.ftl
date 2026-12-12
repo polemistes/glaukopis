@@ -79,8 +79,10 @@ pages-font = Skrift
 # Hvor store bokstavene, en side, en boks eller et bilde er.
 pages-size = Størrelse
 pages-line-spacing = Linjeavstand
-# Om en marg, og om mellomrommet mellom to ord.
+# Om en side, en boks, et bilde, og om mellomrommet mellom to ord.
 pages-width = Bredde
+# Om en side og en boks.
+pages-height = Høyde
 # Mellomrommene mellom ordene på en linje, mot det som er best: ett av de tre etter.
 pages-spaces = Mellomrom
 pages-tight = Trange
@@ -101,3 +103,43 @@ pages-carries-nothing = Ingenting
 pages-mm = { $length } mm
 pages-pt = { $length } pt
 pages-mm-both = { $width } × { $height } mm
+
+## Å justere det som er valgt. Etter det som justeres og hvordan det er nå, står
+## to knapper, en minus og en pluss med et ord hver, som ber om litt mindre
+## eller litt mer: «Størrelse 10,5 pt  - Mindre  + Større».
+
+# Om bokstaver, om et bilde, og om mellomrommet mellom to ord.
+pages-smaller-it = Mindre
+pages-larger-it = Større
+# Om en marg, en side og en boks, på tvers.
+pages-narrower = Smalere
+pages-wider = Bredere
+# Om en side og en boks, fra topp til bunn.
+pages-lower = Lavere
+pages-higher = Høyere
+# Om mellomrommene mellom ordene på en linje, og om hvor langt det er mellom linjene.
+pages-tighter = Trangere
+pages-looser = Løsere
+
+# En knapp med en nål: det som justeres, blir som det er, hva som enn ellers
+# endres rundt det. Trykket sier den at det er slik, og trykkes den igjen, er det ikke det.
+pages-fix = Fest
+pages-fixed = Festet
+# En liten knapp med en pil tilbake: tar bort det som ble sagt her for hånd, så
+# det igjen er slik dokumentet har det.
+pages-let-go = Slipp
+
+## Hvor en justering gjelder: en meny etter en strek, vist med navnet på det som er valgt.
+
+# Ved dette avsnittet, denne linjen, dette ordet, mellomrommet eller bildet, og ikke noe annet sted.
+pages-only-here = Bare her
+pages-only-this-page = Bare denne siden
+# I et element og alt som står i det, $name: «I Tidevannet».
+pages-in = I { $name }
+# Om et avsnitt, en overskrift, en linje, et ord eller et bilde: for alle av samme slag i dokumentet.
+pages-everywhere = Alle steder som dette
+pages-all-pages = Alle sider
+# Der dokumentet har sider av flere utforminger: alle med samme utforming som denne.
+pages-every-page = Alle sider som denne
+# Knappen til menyen, sagt til dem som ikke kan se den; $place er en av dem over.
+pages-holds = Hvor det gjelder: { $place }

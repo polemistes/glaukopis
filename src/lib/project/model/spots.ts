@@ -187,6 +187,14 @@ export function far<N>(
   return null;
 }
 
+/** How long a text is, as the core counts it: all of it, or the first so many of what stands in it. */
+export function lengthOf<N>(r: Reading<N>, text: N, first = Infinity): number {
+  return r
+    .within(text)
+    .slice(0, first)
+    .reduce((sum, n) => sum + (r.name(n) === 'text' ? r.letters(n) : counted(r, n) ? 1 : 0), 0);
+}
+
 // ---- in the shared document ----
 
 type Part = Y.XmlFragment | Y.XmlElement | Y.XmlText;
@@ -211,45 +219,69 @@ export function anchored(text: Part, so: number, before = false): Y.RelativePosi
   return Y.createRelativePositionFromTypeIndex(text as Y.XmlElement, n, before ? -1 : 0);
 }
 
-/** Where such a place is now in the text of an element (or in its name); nothing where what it stood in is gone. */
+/** The place of a thing that has no letters, as a picture or a formula, in the shared document: what is said of it may be another. */
+export const anchoredThing = (thing: Part): Y.RelativePosition =>
+  Y.createRelativePositionFromTypeIndex(thing, 0);
+
+/** The texts of an element in the shared document. */
+export interface Parts {
+  title: Y.XmlFragment | null;
+  body: Y.XmlFragment | null;
+}
+
+/** What stands in an element, found by what it is in the shared document: as a text, or as a thing. */
+export type Standings = (node: Part, as: 'text' | 'thing') => Standing<Part> | undefined;
+
+/** Finds what stands in an element, for one place in it or for many: the text is gone through once, and only as far as it must be. */
+export function standingsOf(parts: Parts): Standings {
+  const all = (function* () {
+    if (parts.title) yield* name(shared, parts.title);
+    if (parts.body) yield* texts(shared, parts.body);
+  })();
+  const found = { text: new Map<Part, Standing<Part>>(), thing: new Map<Part, Standing<Part>>() };
+  return (node, as) => {
+    const there = found[as].get(node);
+    if (there) return there;
+    for (let next = all.next(); !next.done; next = all.next()) {
+      const one = next.value;
+      const kind = one.text ? 'text' : 'thing';
+      found[kind].set(one.node, one);
+      if (one.node === node && kind === as) return one;
+    }
+    return undefined;
+  };
+}
+
+/**
+ * Where such a place is now in the text of an element (or in its name); nothing where what it stood
+ * in is gone. With `thing` it is that of a thing itself, as a picture is, and not of what is said of it.
+ */
 export function spotOf(
   doc: Y.Doc,
-  parts: { title: Y.XmlFragment | null; body: Y.XmlFragment | null },
+  parts: Parts,
   place: Y.RelativePosition,
+  thing = false,
+  standings = standingsOf(parts),
 ): { place: TextPlace['steps']; at: number } | null {
   const now = Y.createAbsolutePositionFromRelativePosition(place, doc);
   if (!now) return null;
   const inLetters = now.type instanceof Y.XmlText;
   const line = (inLetters ? now.type.parent : now.type) as Part | null;
   if (!line) return null;
-  const all = function* () {
-    if (parts.title) yield* name(shared, parts.title);
-    if (parts.body) yield* texts(shared, parts.body);
-  };
-  for (const one of all()) {
-    if (!one.text || one.node !== line) continue;
-    if (inLetters) {
-      const so = far(shared, one.node, (n) => n === (now.type as unknown), now.index);
-      return so === null ? null : { place: one.steps, at: so };
-    }
-    const children = shared.within(one.node);
-    const next = children[now.index];
-    const so = next
-      ? far(shared, one.node, (n) => n === next)
-      : children.reduce(
-          (sum, n) => sum + (n instanceof Y.XmlText ? n.length : counted(shared, n) ? 1 : 0),
-          0,
-        );
-    return so === null ? null : { place: one.steps, at: so };
+  if (thing) {
+    const one = standings(line, 'thing');
+    return one ? { place: one.steps, at: 0 } : null;
   }
-  return null;
+  const one = standings(line, 'text');
+  if (!one) return null;
+  const so = inLetters
+    ? far(shared, line, (n) => n === (now.type as unknown), now.index)
+    : lengthOf(shared, line, now.index);
+  return so === null ? null : { place: one.steps, at: so };
 }
 
 /** The text a spot is in, in the shared document. */
-export function sharedAt(
-  parts: { title: Y.XmlFragment | null; body: Y.XmlFragment | null },
-  spot: Pick<Spot, 'steps'>,
-): Standing<Part> | null {
+export function sharedAt(parts: Parts, spot: Pick<Spot, 'steps'>): Standing<Part> | null {
   const root = spot.steps[0] === 'name' ? parts.title : parts.body;
   return root ? at<Part>(shared, root, spot.steps) : null;
 }
