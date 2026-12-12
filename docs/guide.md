@@ -28,22 +28,24 @@ bears on another without belonging under it. A document is one tree, and at
 its top stands the document itself, an element like the others: its name is
 the document's name, and its text is what comes before everything else.
 
-Any element can be looked at in three ways, with all that is under it, and
-it is the same element in all of them:
+Any element can be looked at in two ways, with all that is under it, and it is
+the same element in both:
 
 | View | What it is for |
 | --- | --- |
 | **Diagram** | Seeing the whole, and moving ideas about. The element stands at the centre, and what is under it about it: this is its map. |
 | **Text** | Writing. The name of the element is the title, and the names of those under it are the headings. |
-| **Typesetting** | Seeing the manuscript as it will be sent. |
 
-So there is no moment at which the outline is put away and the writing
-begins. An element with a name and nothing else is a thought to come back to;
-one with three paragraphs and citations is a section that is nearly done.
-Both are in the same tree. A thought that has no place yet is a tree of its
-own under the top of the document, until it is moved to where it belongs;
-and any element, a chapter or the whole book, can be entered, to be seen
-alone and typeset on its own (see *One tree, entered anywhere*).
+From either, what is written is printed, or made a file of, as a manuscript
+that can be sent (see *Printing and exporting*).
+
+So there is no moment at which the outline is put away and the writing begins.
+An element with a name and nothing else is a thought to come back to; one with
+three paragraphs and citations is a section that is nearly done. Both are in
+the same tree. A thought that has no place yet is a tree of its own under the
+top of the document, until it is moved to where it belongs; and any element, a
+chapter or the whole book, can be entered, to be seen alone and printed on its
+own (see *One tree, entered anywhere*).
 
 ## A first document
 
@@ -268,23 +270,21 @@ Where the element in view has one thing under it with things of its own,
 that stands under it, and the map spreads from there: a document that holds
 one book is laid out about the book, with the document's name over it.
 
-The map reads in the order of the document: down the right side of the
-element the map spreads from, then down the left, and each branch from the
-top down. Where an element stands says nothing of where it comes in the
-document. Drag one to the background and it is placed there by hand, the
-rest flowing around it, and it keeps its place in the order; **Place
-automatically** in its menu puts it back into the flow. To move an element
-to another place in the order, drag it between two of those beside it, or
-over the first or under the last: a line shows across them where it will go,
-and it flows there with the rest. Where the look prints no numbers on the
-headings, **Of every element** in the settings numbers every box of the map
-from the element in view, so that the order is read off it (see *The text*).
-A document opens with the document itself in view, and its whole tree about
-it. With nothing selected,
-**Alt+Enter** adds an element under the element in view, and **Enter** selects it.
-In the name of a new element, **Enter** keeps the name, and **Alt+Enter**
-keeps it and makes the next.
-See *One tree, entered anywhere*.
+The map reads in the order of the document: down the right side of the element
+the map spreads from, then down the left, and each branch from the top down.
+Where an element stands says nothing of where it comes in the document. Drag
+one to the background and it is placed there by hand, the rest flowing around
+it, and it keeps its place in the order; **Place automatically** in its menu
+puts it back into the flow. To move an element to another place in the order,
+drag it between two of those beside it, or over the first or under the last: a
+line shows across them where it will go, and it flows there with the rest.
+Where no numbers are printed on the headings, **Of every element** in the
+settings numbers every box of the map from the element in view, so that the
+order is read off it (see *The text*). A document opens with the document
+itself in view, and its whole tree about it. With nothing selected,
+**Alt+Enter** adds an element under the element in view, and **Enter** selects
+it. In the name of a new element, **Enter** keeps the name, and **Alt+Enter**
+keeps it and makes the next. See *One tree, entered anywhere*.
 
 Lines between an element and what is under it are straight. **Associations**
 are curved. To make one, right-click an element, choose **Associate with…**,
@@ -343,37 +343,36 @@ of documents, and is renamed there (see *One tree, entered anywhere*). Each
 element under it is a section: its name is the heading, and the depth of the
 heading is how deep the element stands under the one in view. So a new
 document is plain text until you add the first element, whose name is the
-first heading. Its text is always there, a line high where it is empty.
-When the element in view has no text yet, the cursor is in its text as it
-is shown, also when you come back to it from the diagram, and what is typed
-goes there; a press on it, anywhere on the page above the first heading, or
-on an empty page below it, puts the cursor in it.
-How deep each element stands is shown in the margin beside its heading, on
-the screen only: by its number, as in an outline (1, 1.2, 1.2.3, counting
-only the names printed as headings), by a dot for each level, or by setting
-each level further in, with a faint line down from the element it is under.
-Choose which under **Document structure** in the settings, where **Editor
-font** chooses the font your text is set in while you write, and the size
-beside it how large; neither touches the typesetting or what is exported.
-Under it, **Numbers of the headings** says what number stands before a
-name. **In the text view**, the number the heading will print, **As the
+first heading. Its text is always there, a line high where it is empty. When
+the element in view has no text yet, the cursor is in its text as it is shown,
+also when you come back to it from the diagram, and what is typed goes there;
+a press on it, anywhere on the page above the first heading, or on an empty
+page below it, puts the cursor in it. How deep each element stands is shown in
+the margin beside its heading, on the screen only: by its number, as in an
+outline (1, 1.2, 1.2.3, counting only the names printed as headings), by a dot
+for each level, or by setting each level further in, with a faint line down
+from the element it is under. Choose which under **Document structure** in the
+settings, where **Editor font** chooses the font your text is set in while you
+write, and the size beside it how large; neither touches what is printed or
+exported. Under it, **Numbers of the headings** says what number stands before
+a name. **In the text view**, the number the heading will print, **As the
 document prints them**, unless **Hidden**. **In the diagram** the same, or
-**Of every element**: every box of the map numbered from the element in
-view, 1, 2, 3 and 1.1, 1.2, whatever the look prints, so that the order of
-the map is read off it. The outline has the printed numbers always.
+**Of every element**: every box of the map numbered from the element in view,
+1, 2, 3 and 1.1, 1.2, whatever is printed, so that the order of the map is
+read off it. The outline has the printed numbers always.
 
-Write as in any editor. Each side has a bar of its own, of icons, each
-named when the pointer rests on it: the outline; **Diagram**, **Text**, and
-**Timeline** where the element has times; then the menus **Paragraph
-kind** and **Words kind**; **Bold** and **Italic**; the menu **Marks**; undo
-and redo; **Find**; spelling, and the marks of whitespace; **Insert**;
-**Document properties**, the page with the cogwheel, which opens the window
-of what is typeset: its title, its contributors, its document type (see
-*Document properties*); **Typesetting**, which opens the pane of the pages (see *Typesetting*);
-**Document**, which opens the pane of what goes with it (see *The document
-pane*); and **More**, the three dots, which holds **Print…** and **Export…**,
-to print what is typeset and make a file of it, as the typesetting pane does
-too. The **×** that closes the side stands in the row above.
+Write as in any editor. Each side has a bar of its own, of icons, each named
+when the pointer rests on it: the outline; **Diagram**, **Text**, and
+**Timeline** where the element has times; then the menus **Paragraph kind**
+and **Words kind**; **Bold** and **Italic**; the menu **Marks**; undo and
+redo; **Find**; spelling, and the marks of whitespace; **Insert**; **Document
+properties**, the page with the cogwheel, which opens the window of what is
+typeset: its title, its contributors, its document type, its reference style
+(see *Document properties*); **Document**, which opens the pane of what goes
+with it (see *The document pane*); and **More**, the three dots, which holds
+**Print…** and **Export…**, to print what is typeset and make a file of it
+(see *Printing and exporting*). The **×** that closes the side stands in the
+row above.
 
 The bar is always one line. Where the side is too narrow for all of it, what
 is used least goes into **More**, one group at a time: first the marks of
@@ -394,10 +393,10 @@ is under **More** (see *Glaukopis snippets, on a phone*).
   changes it: text, quotation, list, numbered list, verse, and the rest under
   **More…**, and kinds of your own (see *Kinds of paragraph and of words*).
 - **Words kind** says what some words are: foreign words, in a language; the
-  title of a work; a term; a mention of a word; a speaker or a
-  stage direction within a line; and kinds of your own. The format gives
-  each kind its look, so a term is a term in every format. The language of
-  a passage is set here too.
+  title of a work; a term; a mention of a word; a speaker or a stage direction
+  within a line; and kinds of your own. The document type gives each kind its
+  look, so a term is a term in every type. The language of a passage is set
+  here too.
 - **Bold** and **Italic** set the words selected in bold or in italics, or
   what you write next, at one press, and are lit where the words are so.
   They have **Ctrl+B** and **Ctrl+I**.
@@ -586,11 +585,11 @@ name opens the element, and the cursor goes into its text; the arrows up
 and down go past a text that is folded away.
 
 What is folded away is remembered with the document on this computer, and is
-as you left it when you open the document again. It is about what you see,
-and not about what is printed: nothing is folded for those you share the
-document with, the diagram is not changed by it, and the typesetting and the
-files that are made hold the whole text. The words counted under the
-text are those of the whole text as well.
+as you left it when you open the document again. It is about what you see, and
+not about what is printed: nothing is folded for those you share the document
+with, the diagram is not changed by it, and what is printed and the files that
+are made hold the whole text. The words counted under the text are those of
+the whole text as well.
 
 When something takes you to an element that is folded away, as a cross-reference,
 an association or a new element under a folded one, what it is under is
@@ -604,12 +603,12 @@ that it is read without being opened; pressing it opens it. The number is
 the one the note has in the document: the notes are numbered through all
 its elements. An element that is not printed numbers its own.
 
-Whether notes stand at the foot of the page or at the end of the text is
-said by the look of the document. Some books keep two kinds of notes apart: the
-author's remarks at the foot of the page, say, and the sources at the end.
-For that, a single note can be set to stand at the other place, in the panel
-it is written in. Such notes are lettered, *a*, *b*, *c*, in the text and in
-the document, so that they are told from the numbered ones.
+Whether notes stand at the foot of the page or at the end of the text is said
+by the document type. Some books keep two kinds of notes apart: the author's
+remarks at the foot of the page, say, and the sources at the end. For that, a
+single note can be set to stand at the other place, in the panel it is written
+in. Such notes are lettered, *a*, *b*, *c*, in the text and in the document,
+so that they are told from the numbered ones.
 
 ### Figures
 
@@ -647,18 +646,17 @@ Pressing the image opens the rest that can be said of it:
   document alone; every other figure goes on showing the one it names. See
   *Editing an image*.
 
-A picture is a picture: it has no number and no word before what is said
-under it, unless **Number pictures** is ticked under *Figures and tables*
-in Look. A thesis has it ticked, and so do the looks of journals,
-academic publishers and style guides; any other document can have it
-too. Whatever the document says, one picture can be numbered or left
-without its number by its own **Number**.
+A picture is a picture: it has no number and no word before what is said under
+it, unless the document type numbers the pictures, as that of a thesis does
+and those of journals, academic publishers and style guides. Whatever the
+document type says, one picture can be numbered or left without its number by
+its own **Number**.
 
-The word before the number, where what is said of the figure stands and how
-it is set, are said by the look of the document: *Figure 1.* under the
-image in one, **Figure 1** over it in another. A look can also have the figures
-gathered at the end of the document, as many journals ask of a manuscript;
-a line in the text then says where each belongs.
+The word before the number, where what is said of the figure stands and how it
+is set, are said by the document type: *Figure 1.* under the image in one,
+**Figure 1** over it in another. A document type can also have the figures
+gathered at the end of the document, as many journals ask of a manuscript; a
+line in the text then says where each belongs.
 
 PNG, JPEG and SVG are kept as they are. GIF, WebP, TIFF and BMP are made
 into PNG when they are put in, since not every kind of file can hold
@@ -687,16 +685,16 @@ headings. The cursor then stands in the first cell.
 - **Backspace** at the beginning of a table in which nothing is written
   takes the table away.
 
-A table has no number and no word before what is said of it, unless
-**Number tables** is ticked under *Figures and tables* in Look, as pictures
-have **Number pictures**. A thesis has it ticked, and so do the looks of
-journals, academic publishers and style guides. Whatever the document says,
-one table can be numbered or left without its number by its own **Number**.
-Where tables are numbered they are numbered through the document, and can
-be pointed to. The word before the number, whether what is said of the table
-stands over or under it, the lines of the table and the size of its type are
-said by the look of the document: most have a line over the table, one under its
-headings and one under the table, and no lines between the columns.
+A table has no number and no word before what is said of it, unless the
+document type numbers the tables, as it does the pictures: that of a thesis,
+and those of journals, academic publishers and style guides. Whatever the
+document type says, one table can be numbered or left without its number by
+its own **Number**. Where tables are numbered they are numbered through the
+document, and can be pointed to. The word before the number, whether what is
+said of the table stands over or under it, the lines of the table and the size
+of its type are said by the document type: most have a line over the table,
+one under its headings and one under the table, and no lines between the
+columns.
 
 A table that was copied, from a web page or a document, becomes a table
 when it is pasted into the text. Rows copied from a spreadsheet and pasted
@@ -742,21 +740,20 @@ Nothing else changes lines or paragraphs: changing the kind of a paragraph
 changes its kind and nothing more.
 
 A poem is written as it is written on paper: a line of verse ends with
-**Shift+Enter**, and a stanza with **Enter**; or, with Enter chosen to make
-a line break, a line with **Enter** and a stanza with Enter twice. Choose **Verse** as the kind of
-its paragraphs, and each paragraph is a stanza and each of its lines a line.
-Enter within a line parts the stanza there, the line break becoming the break
-between the two. Tab sets the line the cursor is in in a step, for the
-shorter lines of lyric, and Shift+Tab takes it back; over several lines
-selected, each of them. In any other kind of paragraph Tab sets the whole
-paragraph in. The step is the look's **Indentation step**, 0.6 cm unless
-it says otherwise (see *Look*, **Paragraphs**), and the steps stand where
-you write and in every kind of file: in the PDF, in LaTeX, on a page of the
-web, and in Word and Writer as four spaces that do not break for each step.
-A **Speaker** or a **Stage direction** is a paragraph of its own kind among
-the lines, and does not part them from each other; the same two are kinds
-of words as well, under **Words kind**, for a name or a direction within a
-line, as editions set them.
+**Shift+Enter**, and a stanza with **Enter**; or, with Enter chosen to make a
+line break, a line with **Enter** and a stanza with Enter twice. Choose
+**Verse** as the kind of its paragraphs, and each paragraph is a stanza and
+each of its lines a line. Enter within a line parts the stanza there, the line
+break becoming the break between the two. Tab sets the line the cursor is in
+in a step, for the shorter lines of lyric, and Shift+Tab takes it back; over
+several lines selected, each of them. In any other kind of paragraph Tab sets
+the whole paragraph in. The step is 0.6 cm, and the steps stand where you
+write and in every kind of file: in the PDF, in LaTeX, on a page of the web,
+and in Word and Writer as four spaces that do not break for each step. A
+**Speaker** or a **Stage direction** is a paragraph of its own kind among the
+lines, and does not part them from each other; the same two are kinds of words
+as well, under **Words kind**, for a name or a direction within a line, as
+editions set them.
 
 A line can begin where the line before ended: **Begins where the line
 before ended**, in the right-click menu of the text, sets it so, and a
@@ -778,13 +775,13 @@ in changes nothing of its count; **Counted** in **Numbering of this line…**
 does (see below).
 
 Numbers belong to what they number. **Line numbering from here…** and
-**Numbering of this line…**, in the right-click menu of the text, number
-the lines you write, the right press putting the cursor on the line it is
-pressed on, unless it is pressed within a selection; **Inline number…**, under **Insert**, marks a place in
-prose (see *Inline numbers*); and **Number every line of the printed page**,
-in *Document properties* under **Details**, numbers every line of the printed
-page in the margin, for the element and all under it, over what its
-look says.
+**Numbering of this line…**, in the right-click menu of the text, number the
+lines you write, the right press putting the cursor on the line it is pressed
+on, unless it is pressed within a selection; **Inline number…**, under
+**Insert**, marks a place in prose (see *Inline numbers*); and **Number every
+line of the printed page**, in *Document properties* under **Details**,
+numbers every line of the printed page in the margin, for the element and all
+under it, whatever the document type says.
 
 **Line numbering from here…** numbers the lines from the paragraph the
 cursor is in: that paragraph and those after it in the numbered stretch it
@@ -803,21 +800,19 @@ numbering…** in the menu of a bracket does the same for the whole run it is
 beside (see *Kinds of paragraph and of words*).
 
 In its window, **Numbering** is one of three: **Not numbered**; **Counted**,
-which counts the lines; or **Only the numbers given**, which shows the
-numbers you gave and counts nothing. **Number from** is where the count
-begins: it is filled in with the number the first counted line from here
-has now, and 1 where nothing is counted yet; write 45 for lines that begin
-at line 45. It is a setting of the numbering, not a number written on a
-line, and is shown as the others are. **Show a number every** and the side
-the numbers stand on are the look's unless you say otherwise here: every
-fifth line, at the left, in the looks that ship.
-**Count the lines of** is **Every kind** that is counted, or one kind
-only, chosen among the kinds of the paragraphs from here: with *Verse*, a
-quotation among the lines is passed over as a speaker is, and shows only a
-number you gave it. An empty line is never counted. The numbers stand in
-the margin, in the text and on the pages, as far from the text as the
-look says (see *Look*, **Line numbers**); in Word and Writer they stand
-at the head of their lines, small.
+which counts the lines; or **Only the numbers given**, which shows the numbers
+you gave and counts nothing. **Number from** is where the count begins: it is
+filled in with the number the first counted line from here has now, and 1
+where nothing is counted yet; write 45 for lines that begin at line 45. It is
+a setting of the numbering, not a number written on a line, and is shown as
+the others are. **Show a number every** and the side the numbers stand on are
+the document type's unless you say otherwise here: every fifth line, at the
+left, in those that come with Glaukopis. **Count the lines of** is **Every
+kind** that is counted, or one kind only, chosen among the kinds of the
+paragraphs from here: with *Verse*, a quotation among the lines is passed over
+as a speaker is, and shows only a number you gave it. An empty line is never
+counted. The numbers stand in the margin, in the text and on the pages; in
+Word and Writer they stand at the head of their lines, small.
 
 Which numbers are shown: of the counted lines, those that fall on every
 so many. Counted from 1 or from 41, every fifth shown, the first line shows
@@ -847,12 +842,10 @@ as those of Greek drama do not:
   a short line; where you write, the number it holds back stands faint in
   parentheses. Always: its number stands beside it where the count would not
   show it.
-- **Annotation in the right margin**, or **in the left margin**, as the
-  look sets the annotations: a note of the metre, the number another
-  edition gives, anything to stand beside the line. It is not counted. It
-  stands in the margin across from the numbers, unless the look says
-  otherwise (see *Look*, **Line numbers**), and in Word and Writer at the
-  end or the head of its line, small.
+- **Annotation in the right margin**, or **in the left margin**, across from
+  the numbers: a note of the metre, the number another edition gives, anything
+  to stand beside the line. It is not counted. In Word and Writer it stands at
+  the end or the head of its line, small.
 
 In a speaker's paragraph, or in one of a kind the stretch does not count,
 only the annotation is asked.
@@ -869,37 +862,36 @@ numbered paragraph, a faint **#** marks the place for a number at each line
 that shows none. Lines that are not numbered show nothing to press.
 
 A **screenplay** is written with the kinds of paragraph under *Script*:
-**scene heading**, **action**, **character**, **dialogue**,
-**parenthetical** and **transition**, each chosen from the kind menu, which
-offers every part of a script first while the cursor is in one. The
-*Screenplay* look sets every part where the standard script page has it.
+**scene heading**, **action**, **character**, **dialogue**, **parenthetical**
+and **transition**, each chosen from the kind menu, which offers every part of
+a script first while the cursor is in one. The document type *Screenplay* sets
+every part where the standard script page has it.
 
 **Two texts side by side**, under *Insert*, puts an original beside its
 translation: two columns, each a text of its own, in which verse and
-paragraphs are written as anywhere else. Tab goes from the left side to
-the right. They are typeset side by side; a word processor gets them
-as a table without lines.
+paragraphs are written as anywhere else. Tab goes from the left side to the
+right. They are printed side by side; a word processor gets them as a table
+without lines.
 
 **Page break** and **Column break**, under *Insert*, begin what follows on a
 new page, or at the top of the next column. Where you write each is a dashed
-line across the text with its name on it; every kind of file sets it.
-The text is set in columns by its arrangement: **Two columns** or **Three
-columns**, in the *Page* part of Look (see *Arrangements*). Where the text
-stands in no columns, a column break begins a new page.
+line across the text with its name on it; every kind of file sets it. Where
+the text stands in no columns, a column break begins a new page.
 
 ### Kinds of paragraph and of words
 
-Every paragraph is of a **kind**, and a run of words may be: a quotation,
-an epigraph, a line of verse, the heading of a scene, a point of a list, a
-word in another language. A kind says what the words are, not how they
-look, and it is a label and nothing more: no kind follows another, and the
-keys are the same in all of them. The look comes from the look of the
-document, which has one for every kind; where you write, the editor shows each kind by cues of its own, which are
-not printed: a speaker in small capitals, a direction in italics,
-and only what stands apart from the text by nature set in — a quotation,
-its attribution, code, an epigraph, and the lists, whose marks hang. The
-lines of a verse and the parts of a play or a script stand at the edge
-where you write, as text does; the page sets them in as the look says.
+Every paragraph is of a **kind**, and a run of words may be: a quotation, an
+epigraph, a line of verse, the heading of a scene, a point of a list, a word
+in another language. A kind says what the words are, not how they look, and it
+is a label and nothing more: no kind follows another, and the keys are the
+same in all of them. How each is set comes from the document type, which has a
+look for every kind; where you write, the editor shows each kind by cues of
+its own, which are not printed: a speaker in small capitals, a direction in
+italics, and only what stands apart from the text by nature set in — a
+quotation, its attribution, code, an epigraph, and the lists, whose marks
+hang. The lines of a verse and the parts of a play or a script stand at the
+edge where you write, as text does; the page sets them in as the document type
+says.
 
 You choose one thing: the kind of a paragraph. **Paragraph kind**, in the
 bar, shows the kind of the paragraph the cursor is in, or **Mixed**
@@ -912,23 +904,18 @@ together — lines a verse, quoted paragraphs a quotation, items a list,
 lines of code a code block — are set as one where the document has a form
 for them; that is the document's business, and nothing you need to tend.
 
-**Ctrl+Alt** with a digit chooses a kind of paragraph without the menu, as
-in Word and Google Docs: **Ctrl+Alt+0** is always **Text**, and the other
-digits are what the document type gives them. A plain document, an article
-and most others give 1 Quotation, 2 Verse, 3 List, 4 Numbered list, 5 Code,
-6 Epigraph and 7 Attribution; a book adds 8 Headword and 9 Gloss, and
-fiction 8 Break; a play gives 1 Speaker, 2 Stage direction, 3 Verse,
-4 Quotation, 5 List and 6 Numbered list; a screenplay 1 Scene heading,
-2 Action, 3 Character, 4 Dialogue, 5 Parenthetical and 6 Transition. The
-Paragraph kind menu shows each kind's key beside it, and the sheet of keys
-(**Ctrl+/**) lists them by the kinds of the document in view. To give a kind
-another digit, open its box in **Look**, under **Paragraph kinds**, and
-choose in its row **Key**: a digit another kind had leaves that kind
-without, and a document type that came with Glaukopis becomes one of your
-own, *…, changed*, as any change to it does, which the document then uses.
-The editor of a document type has the digits under **Keys**. Where AltGr
-writes a sign with a digit, as @ on a Norwegian keyboard on Windows, which
-sends AltGr as Ctrl+Alt, the sign is written and no kind is chosen.
+**Ctrl+Alt** with a digit chooses a kind of paragraph without the menu, as in
+Word and Google Docs: **Ctrl+Alt+0** is always **Text**, and the other digits
+are what the document type gives them. A plain document, an article and most
+others give 1 Quotation, 2 Verse, 3 List, 4 Numbered list, 5 Code, 6 Epigraph
+and 7 Attribution; a book adds 8 Headword and 9 Gloss, and fiction 8 Break; a
+play gives 1 Speaker, 2 Stage direction, 3 Verse, 4 Quotation, 5 List and 6
+Numbered list; a screenplay 1 Scene heading, 2 Action, 3 Character, 4
+Dialogue, 5 Parenthetical and 6 Transition. The Paragraph kind menu shows each
+kind's key beside it, and the sheet of keys (**Ctrl+/**) lists them by the
+kinds of the document in view. Where AltGr writes a sign with a digit, as @ on
+a Norwegian keyboard on Windows, which sends AltGr as Ctrl+Alt, the sign is
+written and no kind is chosen.
 
 Where you write, paragraphs of one kind standing together are shown by a
 thin line at their left, their **bracket**; speakers and directions among
@@ -964,7 +951,7 @@ write. **More…** has every kind, by its group:
 | **Verse** | **Verse**, a stanza of poetry, drama or a transcript, its lines kept as lines; **Speaker** and **Stage direction**: see *Lines and paragraphs, verse, and texts side by side* |
 | **Script** | **Scene heading**, **Action**, **Character**, **Dialogue**, **Parenthetical** and **Transition**: the parts of a screenplay |
 | **List** | **List**, a point with a mark before it; **Numbered list**, a point that is counted; and **To do**, a point with a box before it, to tick when it is done; an indent makes a list within the list |
-| **More** | **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the look gives it; **Draft note**, for your eyes, which is not printed |
+| **More** | **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the document type gives it; **Draft note**, for your eyes, which is not printed |
 
 Typing `> `, `- ` or `1. ` at the start of a paragraph of text makes it a
 quotation, a point or a numbered point, as Markdown has it; `7. ` begins a
@@ -990,15 +977,14 @@ of its own in the bar, and, in the menu **Marks**, **Small capitals**,
 through** and **Code in the line**. They are only looks.
 
 **Words kind**, beside it, has the kinds of words, which say what the words
-are, and whose look the look gives: **Foreign words**, with their language,
-which the spelling follows and which goes into every kind of file; the
-**Title of a work**; a **Term** where it is first used; a **Mention** of a
-word spoken of as a word, which stands in the quotation marks of the
-language of the text, « » in Norwegian, “ ” in English, „ “ in German;
-and a **Speaker** or a **Stage
-direction** within a line, as an edition sets *Me.* before the words of
-Medea or *aside* among them. Select the words first; with nothing selected,
-what you type next is of the kind.
+are, and whose look the document type gives: **Foreign words**, with their
+language, which the spelling follows and which goes into every kind of file;
+the **Title of a work**; a **Term** where it is first used; a **Mention** of a
+word spoken of as a word, which stands in the quotation marks of the language
+of the text, « » in Norwegian, “ ” in English, „ “ in German; and a
+**Speaker** or a **Stage direction** within a line, as an edition sets *Me.*
+before the words of Medea or *aside* among them. Select the words first; with
+nothing selected, what you type next is of the kind.
 
 **Language of the selection**, in the menu of the spelling button in the
 bar, gives what is selected a language of its own, from one word to many
@@ -1017,24 +1003,28 @@ hyphenation of Typst and LaTeX. Where foreign words say one language and
 the words around them another, the latter holds: foreign words are a kind, and
 italic, while words in another language are only that.
 
-**Make a kind…**, at the foot of **More…**, makes a kind of paragraph of
-your own, and **Make a kind of words…**, under **Words kind**, a kind of words.
-Give it a name, say what it is based on, and say only how it differs:
-italic, bold, underlined, letters, alignment, indents, space before and
-after, size; what you do not say is as the base has it. A kind of your own
-is set as the kind it is based on — one based on a line of verse is a
-stanza of verse, and its lines are indented one by one — and paragraphs of
-it standing together have a bracket named by it, so that paragraphs of a
-kind *Letter* stand together as a letter. What was selected is given the
-kind at once. A kind of your own is kept with the document, so that those
-you share it with have it, and works in every look, since it says no more
-than how it differs from a kind the look knows; its name is offered in
-your other documents when a kind is named there.
+**Make a kind…**, at the foot of **More…**, makes a kind of paragraph of your
+own, and **Make a kind of words…**, under **Words kind**, a kind of words.
+Give it a name, say what it is based on, and say only **how it differs**: its
+font, colour and size, italic, bold, underlined, its letters, and, for a
+paragraph, its alignment, its indents and first line, the space before and
+after and between the lines, whether it keeps with what follows, and whether
+it begins a new page; what you do not say is as the base has it. Every length
+is in centimetres. Small capitals are the font's own where it has them; in a
+font that has none, such as Times New Roman, the small letters are set as
+capitals a fifth smaller, as they are shown where you write. A kind of your
+own is set as the kind it is based on — one based on a line of verse is a
+stanza of verse, and its lines are indented one by one — and paragraphs of it
+standing together have a bracket named by it, so that paragraphs of a kind
+*Letter* stand together as a letter. What was selected is given the kind at
+once. A kind of your own is kept with the document, so that those you share it
+with have it, and is printed whatever the document type, since it says no more
+than how it differs from a kind every type knows; its name is offered in your
+other documents when a kind is named there. **Change a kind of your own…**,
+where the document has some, lists them, to change how one looks or to delete
+it.
 
-At the foot of the kind menu, **How “Quotation” looks…**, named for the
-kind the cursor is in, opens Look in the typesetting pane at the look of that kind, where it is
-changed; see *The look of a document*. A draft note is for
-the screen alone, and is not printed.
+A draft note is for the screen alone, and is not printed.
 
 ### Mathematics
 
@@ -1045,10 +1035,9 @@ while you write, and says so when it cannot be read. The symbols that are most
 often wanted are in the panel, to be put in by pressing them; what is
 selected goes into what is put in.
 
-A **formula** stands in the line, among the words. An **equation** stands on
-a line of its own, and can be numbered; what stands around the number,
-as in (1), is said by the look of the document. Pressing either opens it
-again.
+A **formula** stands in the line, among the words. An **equation** stands on a
+line of its own, and can be numbered; what stands around the number, as in
+(1), is said by the document type. Pressing either opens it again.
 
 ### Where things stand
 
@@ -1056,11 +1045,10 @@ A figure, a table and an equation each stand to the left, in the middle or
 to the right. The text can flow around a figure or a table that stands at a
 side, as it does in books; in the middle, nothing flows around it.
 
-What the look of the document says holds for all of them: a look may
-have its figures in the middle and its tables at the left margin. Of any one
-of them you can say something else, in the panel that opens when it is
-pressed; **From Look** takes what you said back. The panel tells what
-the look says.
+What the document type says holds for all of them: one may have its figures in
+the middle and its tables at the left margin. Of any one of them you can say
+something else, in the panel that opens when it is pressed; **As the document
+type** takes what you said back. The panel tells what the document type says.
 
 Several can stand **beside each other**: open the panel of the second, and
 choose **Put it beside the one before it**. A third and a fourth can join
@@ -1068,10 +1056,9 @@ them. Each has its share of the width, its own caption and its own number;
 the images stand with their feet on one line. **By itself again** takes
 one out of the row.
 
-Where you write, things stand as they will on the pages. How the text
-breaks around a figure differs a little between the kinds of file, as
-each has its own way of doing it; the PDF that is set by Typst is what the
-preview shows.
+Where you write, things stand as they will on the pages. How the text breaks
+around a figure differs a little between the kinds of file, as each has its
+own way of doing it.
 
 ### Cross-references to figures, tables, equations and parts
 
@@ -1084,21 +1071,21 @@ They can be found by what is said of them.
 
 The cross-reference then says what the document calls the thing:
 
-- a **figure** or a **table** by the word the look has for it and its
+- a **figure** or a **table** by the word the document type has for it and its
   number, *Figure 2*, *Table 1*, or by the number alone;
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
-- a **part** by its number where the look numbers the headings, *2.1*, and
-  by its name where it does not, or whenever you choose the name.
+- a **part** by its number where the headings are numbered, *2.1*, and by its
+  name where they are not, or whenever you choose the name.
 
 Words like *see* and *section* you write yourself. Press the cross-reference
 to change how it is shown, to go to what it refers to, or to have it refer
 to something else.
 
 In a PDF and on a web page a cross-reference leads to what it refers to when
-it is pressed. If that is taken away, or is not typeset, it is
-shown as **?** in red where you write and as **[?]** on the page, and
-the typesetting remarks on it.
+it is pressed. If that is taken away, or is not printed, it is shown as **?**
+in red where you write and as **[?]** on the page, and the export remarks on
+it.
 
 ### Inline numbers
 
@@ -1110,13 +1097,10 @@ letters; the window proposes the one
 that follows the mark before it, *3:17* after *3:16* and *327b* after
 *327a*. Press a mark to change its label, or to take it away.
 
-A mark is no part of the words: spelling, search and the count of words
-pass over it, so that *so loved* is found in *so ¹⁶loved*. Where you write
-it is small and raised. How the document sets them all is part of its
-look, under *Type* in Look: **small and raised in the line**, or **in
-the margin beside their line**, the right one. Word and Writer have no room
-in the margin, and raise them; the character style *Reference Mark* can be
-changed there.
+A mark is no part of the words: spelling, search and the count of words pass
+over it, so that *so loved* is found in *so ¹⁶loved*. Where you write it is
+small and raised, and so it is printed, in the line. In Word and Writer the
+character style *Reference Mark* can be changed.
 
 ## Pictures of elements
 
@@ -1515,14 +1499,13 @@ adding the library has: **New reference**, then **Import Bib(La)TeX…**,
 file dropped on the list goes where its kind belongs (see *Where the file is
 dropped*).
 
-References are copied as the reference style of the plain document writes
-them in a list of references, Harvard's unless you have changed it (see
-*Your own document types*), in the language new texts are given: select them and press **Ctrl+C**, or
-choose **Copy** in their menu, in the library and in the panel of references
-of a document alike. Each is a line, in the order the style puts them in; a
-program that takes more than words gets the titles in italics. **Copy
-citation key** and **Copy as BibLaTeX**, in the same menu, copy the key of a
-reference and its entry as the file has it.
+References are copied as Harvard, the reference style of the plain document,
+writes them in a list of references, in the language new texts are given:
+select them and press **Ctrl+C**, or choose **Copy** in their menu, in the
+library and in the panel of references of a document alike. Each is a line, in
+the order the style puts them in; a program that takes more than words gets
+the titles in italics. **Copy citation key** and **Copy as BibLaTeX**, in the
+same menu, copy the key of a reference and its entry as the file has it.
 
 **Collections** gather references for a subject or a piece of work. A
 collection holds links, not copies: a reference can be in any number of
@@ -2546,18 +2529,18 @@ and **Ctrl+W** closes the tab shown; the view closes with its last tab. Its
 ### Reading
 
 The bar holds what a file needs: the page in view, *Page 3 of 271*, with the
-number it has in print where that differs, *(xiv)*; a field to go to a page
-by either; and the zoom: a field that takes any percent from 5 to 800, and a
-menu of steps from an eighth to four times, beside *As wide as the view*,
-which for an image is *The whole image in the view*. **PageDown** and
-**PageUp** turn a page, **Home** and **End** go to the first and the last,
-and **Ctrl++**, **Ctrl+-** and **Ctrl+0** zoom, as in the typesetting pane;
-so does the wheel with **Ctrl**, about the pointer, which stays over the
-same place of the page. While the wheel turns, the pages are shown scaled
-as they are; a moment after it rests, they are drawn anew at the new size.
-The text the PDF has lies unseen over its pages, so
-that words can be selected and copied as letters; a scan that has no text
-shows its pages alone, and **Make searchable…** gives it text.
+number it has in print where that differs, *(xiv)*; a field to go to a page by
+either; and the zoom: a field that takes any percent from 5 to 800, and a menu
+of steps from an eighth to four times, beside *As wide as the view*, which for
+an image is *The whole image in the view*. **PageDown** and **PageUp** turn a
+page, **Home** and **End** go to the first and the last, and **Ctrl++**,
+**Ctrl+-** and **Ctrl+0** zoom, while the file has the pointer or the focus;
+so does the wheel with **Ctrl**, about the pointer, which stays over the same
+place of the page. While the wheel turns, the pages are shown scaled as they
+are; a moment after it rests, they are drawn anew at the new size. The text
+the PDF has lies unseen over its pages, so that words can be selected and
+copied as letters; a scan that has no text shows its pages alone, and **Make
+searchable…** gives it text.
 
 The printer in the bar, **Print…**, or **Ctrl+P** while the file has the
 focus, prints the file through the printing of your computer, as what is
@@ -2700,19 +2683,17 @@ paragraph that is given another kind keeps it.
 A part of your own may also say what its elements are when they are printed,
 under **In the document** in its dialog: an abstract, an appendix, a page of
 its own, chosen among the parts that come with Glaukopis (see *What is
-printed*). An *Author's note* that is a front section is then printed
-before the text, in every look. One that is **nothing in particular** there
-is a name and a colour, and is printed as an ordinary section.
+printed*). An *Author's note* that is a front section is then set as one,
+whatever the document type. One that is **nothing in particular** there is a
+name and a colour, and is printed as an ordinary section.
 
-**Part** in the element's menu has the document's own parts, in their
-colours; then every part that comes with Glaukopis, such as **Abstract** or
+**Part** in the element's menu has the document's own parts, in their colours;
+then every part that comes with Glaukopis, such as **Abstract** or
 **Appendix**, in one list: those the document type suggests first, in its
-usual order, then the others, as **Add a part** has them in Look (see
-*Parts in Look*, under *The look of a document*). **New part…** makes a part
-and gives it to the element, and **Parts of this document…** shows the
-document's own, with how many elements are each, to change or delete them. A
-name you have used in another document is offered as you type, with the
-colour it had there.
+usual order, then the others. **New part…** makes a part and gives it to the
+element, and **Parts of this document…** shows the document's own, with how
+many elements are each, to change or delete them. A name you have used in
+another document is offered as you type, with the colour it had there.
 
 The document itself is no part: in its own menu, and in the menu a right-click
 in its own text opens, **Part** puts a part in, as **Insert** › **Part** does.
@@ -2722,13 +2703,6 @@ diagram, as a dot in the outline, and as a small label over its name in the
 text; one that is a part that comes with Glaukopis carries the part's name
 in plain grey. None of it is printed, unless the part says what the element
 is there.
-
-With the pointer over that label, **Edit look** stands beside it. Pressed, it
-opens the typesetting pane with Look, where the part stands at the top with
-what is set of how it looks (see *Parts in Look*). **Edit look** in the
-element's menu, after **Part**, does the same. A part of your own that is
-nothing in particular in the document has no look of its own: Look opens at
-**Parts**.
 
 ## Timelines
 
@@ -2891,24 +2865,21 @@ Entering narrows the view; what is typeset starts at the element in view,
 unless you have said where it starts. To work in one chapter of a book while
 the book stays what is typeset, choose **Typeset from here** in the book's
 right-click menu, in the diagram or the text, or in the palette (**Ctrl+K**)
-for the element in view. Then the typesetting starts at the book wherever
-you are in the document: the typesetting pane sets the book, with its pages
-following the text where you write in it; **Export** and **Print** make the
-book; Look, **Ctrl+Shift+D** and **Document type…** in Look are of the book;
-and the numbers of the headings in the text view, the diagram and the
-outline are those the book prints, so that in chapter four entered the
-first section reads *4.1*. An element outside what
-is typeset carries no number, as it prints none. Where you are does not
-change: entering, going up, the diagram, the text, what is folded and the
-path are of the element in view, as always. The element the typesetting
-starts at has the open book of the **Typesetting** button before its name
-on its box in the diagram and in the path, and after it in the list of
-documents; in the diagram the pointer on it says *Typeset from here*.
-The typesetting starts at one element of a document: **Typeset from here**
-on another moves it there, and the item, checked on the element it starts
-at, takes it back to the element in view. Where it starts is kept with the
-document on this computer, as its folds are, and is there when the document
-is opened again; it is not written into the document or shared.
+for the element in view. Then the typesetting starts at the book wherever you
+are in the document: **Export** and **Print** make the book; **Ctrl+Shift+D**
+opens the properties of the book; and the numbers of the headings in the text
+view, the diagram and the outline are those the book prints, so that in
+chapter four entered the first section reads *4.1*. An element outside what is
+typeset carries no number, as it prints none. Where you are does not change:
+entering, going up, the diagram, the text, what is folded and the path are of
+the element in view, as always. The element the typesetting starts at has an
+open book before its name on its box in the diagram and in the path, and after
+it in the list of documents; in the diagram the pointer on it says *Typeset
+from here*. The typesetting starts at one element of a document: **Typeset
+from here** on another moves it there, and the item, checked on the element it
+starts at, takes it back to the element in view. Where it starts is kept with
+the document on this computer, as its folds are, and is there when the
+document is opened again; it is not written into the document or shared.
 
 **The path** at the top of the window says where you are: the folders the
 document lies in, small; the document, in bold with its sign; and the
@@ -2996,22 +2967,22 @@ consumed by the writing:
   where it came from: see *Where an element came from* below. A move to
   another document can be undone here, which brings the elements back, but
   leaves the copy there.
-- An element can be a **clone** of another element: **Clone other
-  element…**, in its menu, shows the tree of the document, and the element
-  chosen is printed in the clone's place, its text and all under it, under
-  the clone's own name; what would make the element hold itself cannot be
-  chosen. A clone has a name of its own and nothing else: no text and no
-  elements under it. So **Clone other element…** is offered only on an
-  element that has neither, and grey on one that has; on a clone, nothing
-  can be added, written or pasted under it, but it can be renamed. The tree
-  of the book then has one clone for each chapter, written elsewhere in the
-  document, and the chapter can have another title in the book than where it
-  is written. The original is printed at its own place as well, where that
-  is within what is typeset. On a clone the menu says **Clone of “…”**, with
-  **Choose another element…**, **Go to the original** and **No longer a
-  clone**; a clone of a clone is a clone of the original. In the text, a
-  clone is its name, with a line that says what it is a clone of: its text
-  is read in the original. The typesetting of the book shows the book.
+- An element can be a **clone** of another element: **Clone other element…**,
+  in its menu, shows the tree of the document, and the element chosen is
+  printed in the clone's place, its text and all under it, under the clone's
+  own name; what would make the element hold itself cannot be chosen. A clone
+  has a name of its own and nothing else: no text and no elements under it. So
+  **Clone other element…** is offered only on an element that has neither, and
+  grey on one that has; on a clone, nothing can be added, written or pasted
+  under it, but it can be renamed. The tree of the book then has one clone for
+  each chapter, written elsewhere in the document, and the chapter can have
+  another title in the book than where it is written. The original is printed
+  at its own place as well, where that is within what is typeset. On a clone
+  the menu says **Clone of “…”**, with **Choose another element…**, **Go to
+  the original** and **No longer a clone**; a clone of a clone is a clone of
+  the original. In the text, a clone is its name, with a line that says what
+  it is a clone of: its text is read in the original. What is printed of the
+  book has the whole text.
 - **Split view**, the button before the **×** of the side's path
   (**Ctrl+Shift+S**), opens a menu of what the other side shows. **This
   element, as diagram and text** shows the element in view both ways,
@@ -3047,8 +3018,7 @@ consumed by the writing:
   the side you are in, where it was left; the other side stays as it was.
 
 The line between the two sides can be dragged, as can those beside the
-typesetting, its Look and the document pane, and the outline. A double click
-on a line puts it back.
+document pane and the outline. A double click on a line puts it back.
 
 A document made before this version, with maps, opens as one tree: each map
 is a tree under the document, folded, with the map's settings on it, and the
@@ -3575,25 +3545,22 @@ thought not yet decided on is kept so; or the book is one tree under the top
 of the document, with the thoughts as trees beside it, and the typesetting
 starts at the book.
 
-An element's name is printed as its heading, unless the look says that
-the names of its level are not (**Names printed**, under each level in
-*Headings* of Look), or the element says otherwise of its own: **Name as a
-heading** in its menu, *As the document says*, *Printed* or *Not printed*.
-What the element says wins. The element the typesetting starts at says
-nothing of it there: its name is the title and never a heading, and at the
-top of a document the menu does not offer it. A name not printed is no heading in any kind of
-file, is not in the contents and is not numbered; what is under the
+An element's name is printed as its heading, unless the element says
+otherwise: **Name as a heading** in its menu, *As the document says*,
+*Printed* or *Not printed*. The element the typesetting starts at says nothing
+of it there: its name is the title and never a heading, and at the top of a
+document the menu does not offer it. A name not printed is no heading in any
+kind of file, is not in the contents and is not numbered; what is under the
 element stands as deep as it would. Where its level begins a new page, an
-element begins its page whether its name is printed or not, and whether it
-has a name or not; one with neither a name printed nor text makes no page.
+element begins its page whether its name is printed or not, and whether it has
+a name or not; one with neither a name printed nor text makes no page.
 
-Its document type, how its pages look and how it cites, its language,
-contributors, date, keywords and identifiers are set on an element and hold for
-everything under it that sets none of its own: set once at the top of the
-document, they hold for every chapter typeset alone. The title and the
-subtitle are an element's own, and never taken from above: a chapter typeset
-alone is not titled as the book. See *What you are writing*, *The look of a document* and
-*Document properties*.
+Its document type, its reference style, its language, contributors, date,
+keywords and identifiers are set on an element and hold for everything under
+it that sets none of its own: set once at the top of the document, they hold
+for every chapter typeset alone. The title and the subtitle are an element's
+own, and never taken from above: a chapter typeset alone is not titled as the
+book. See *What you are writing* and *Document properties*.
 
 An element can be one of the **parts** that come with Glaukopis: the
 abstract, the dedication, an appendix, the acknowledgements, the cover (see
@@ -3604,31 +3571,31 @@ Move it, and it moves on the page. Only the **cover** is on no page: an
 element that is the part **Cover** is what the e-book takes its cover from.
 
 What Glaukopis makes itself is placed the same way, as an element that is a
-part: the **title block**, the **half title**, the **keywords**, the **table of
-contents**, the **list of figures**, the **list of tables** and the
+part: the **title block**, the **half title**, the **keywords**, the **table
+of contents**, the **list of figures**, the **list of tables** and the
 **bibliography**. Each is printed where its element stands, and **not at all
-where there is none**: no bibliography, though the text cites, until you
-add one, and no title, though the document has a name, until you add a
-**title block**: a document type suggests one among its parts, and puts none
-in. The title block prints the title, the subtitle, the contributors and the
-date where its element stands, over what comes next, or on a page of its
-own where its look says so, as in every type of a book. The title is the name of the element the
-typesetting starts at, or the title written in *Document properties*; it is
-in the file's own properties all the same, in a PDF, Word, Writer, an
-e-book or a web page, and a header or a footer prints it where it is asked
-to. The name of the element is the heading over the table of
-contents, the lists and the bibliography, so *Works cited* is a bibliography
-named so; the title block, the half title and the keywords print no name.
-Text written in such an element is printed after what it makes.
+where there is none**: no bibliography, though the text cites, until you add
+one, and no title, though the document has a name, until you add a **title
+block**: a document type suggests one among its parts, and puts none in. The
+title block prints the title, the subtitle, the contributors and the date
+where its element stands, over what comes next, or on a page of its own where
+the document type says so, as every type of a book does. The title is the name
+of the element the typesetting starts at, or the title written in *Document
+properties*; it is in the file's own properties all the same, in a PDF, Word,
+Writer, an e-book or a web page, and a header or a footer prints it where the
+document type has it there. The name of the element is the heading over the
+table of contents, the lists and the bibliography, so *Works cited* is a
+bibliography named so; the title block, the half title and the keywords print
+no name. Text written in such an element is printed after what it makes.
 
-A part set **On a page of its own** (see *Parts in Look*) has a page that holds it
-and nothing more: first what Glaukopis makes of it, such as the title and
-the contributors, then the text written in the element. Whatever comes next
-in the tree begins on the next page, the abstract after the title as much as
-the first chapter, and so it is with no text written in the part too: an
-empty dedication is an empty page. It is the same in every kind of file that
-has pages. It can be set for one element only (see *Where changes hold*): one
-dedication on a page of its own and another not.
+Some parts have **a page of their own**: a dedication, an epigraph, the
+copyright page, and a title block where the document type says so. Such a page
+holds the part and nothing more, first what Glaukopis makes of it, such as the
+title and the contributors, then the text written in the element. Whatever
+comes next in the tree begins on the next page, the abstract after the title
+as much as the first chapter, and so it is with no text written in the part
+too: an empty dedication is an empty page. It is the same in every kind of
+file that has pages.
 
 A part belongs to the element it stands directly under: the abstract under
 the book is the book's, and the abstract under chapter three is chapter
@@ -3662,26 +3629,26 @@ used; the others are marked on their label, and the checklist of *Document
 properties* names them. The checklist says where works are cited with no
 bibliography over them.
 
-Not every kind of file can do all of it. A PDF and the pages, LaTeX, Word,
-Writer, a web page and an e-book make it all; Word fills a table of contents
-and a list when the document is opened, and Writer, a web page, an e-book
-and Markdown have the contents and the lists of an element written out as a
-list of links, without page numbers. Markdown keeps the citations as they
-were written, for the program that sets them, and makes no bibliography for
-an element. In LaTeX for BibLaTeX the citations under a bibliography with no
-other under it begin anew; one with bibliographies under it lists what is
-cited under it, numbered as the whole document. Where a kind of file cannot
-do what is asked, the remarks under the preview or the export say so.
+Not every kind of file can do all of it. A PDF, LaTeX, Word, Writer, a web
+page and an e-book make it all; Word fills a table of contents and a list when
+the document is opened, and Writer, a web page, an e-book and Markdown have
+the contents and the lists of an element written out as a list of links,
+without page numbers. Markdown keeps the citations as they were written, for
+the program that sets them, and makes no bibliography for an element. In LaTeX
+for BibLaTeX the citations under a bibliography with no other under it begin
+anew; one with bibliographies under it lists what is cited under it, numbered
+as the whole document. Where a kind of file cannot do what is asked, the
+export says so.
 
 The text written on an element itself comes before everything under it. An
 abstract under an article therefore comes after text written on the article;
 write the text in an element after the abstract instead.
 
-**Parts**, in Look, lists the parts that stand in what is typeset, and adds
-any part there is (see *Parts in Look*, under *The look of a document*). The
-order is yours all the same: where the parts stand otherwise than the type
-has them, the checklist says in what order the type has them, and nothing is
-moved.
+**Insert** › **Part**, over the text, puts in any part there is, and **Part**
+in the menu of an element makes the element one (see *Parts*). To take a part
+away, delete its element or make it **Not printed**. The order is yours: where
+the parts stand otherwise than the type has them, the checklist says in what
+order the type has them, and nothing is moved.
 
 ## What you are writing
 
@@ -3694,13 +3661,11 @@ and a play may stand in one document, each an element typeset on its own.
 When you know what you are writing, say so, and the parts, the pages and the
 citations follow.
 
-What you are writing, *Plain document* until you choose something else, is
-its **document type**, chosen under **Document type** in *Document
-properties*. **Document type…** at the top of Look opens it there, and so do
-**Document properties…** in the right-click menu of an element, and **What
-are you writing…** in the palette. The tab has a search at its top, with
-**New document type…** beside it; under them the document types of your own,
-then the plain document, alone; then the document types in their groups:
+What you are writing, *Plain document* until you choose something else, is its
+**document type**, chosen under **Document type** in *Document properties*;
+**Document type…** in the palette (**Ctrl+K**) opens it there. The tab has a
+search at its top; under it the plain document, alone; then the document types
+in their groups:
 
 - **Articles and papers**: a **journal article**, with an abstract and
   keywords before the text, and appendices and acknowledgements after it,
@@ -3725,33 +3690,35 @@ then the plain document, alone; then the document types in their groups:
 - **Stage and screen**: a **play**, with its cast and its setting before the
   acts and scenes, the speeches written as verse with their speakers and
   directions; and a **screenplay**, the script on the standard page.
-- **Other**: a **news article**, with a standfirst over the
-  text; a **blog post**, the text alone, as a web page or as Markdown for a
-  site that makes its own pages; a **letter**, the text and a signature;
-  and a **presentation**, pages shaped as a screen, each element a page (see
-  *A presentation*).
+- **Other**: a **news article**, with a standfirst over the text; a **blog
+  post**, the text alone, as a web page or as Markdown for a site that makes
+  its own pages; a **letter**, the text and a signature; and a
+  **presentation**, pages shaped as a screen, 16:9, in large type, a title
+  block on a page of its own where you add one, and every element directly
+  under the document a page, with its name at the top; made a PDF, it is shown
+  in any reader of PDFs.
 
-Under the name of each stands what it brings, and nothing else: its parts
-in their order; the paper, the font with its size and the line spacing of
-its pages, and the reference style where it has one of its own; and what it
+Under the name of each stands what it brings, and nothing else: its parts in
+their order; the paper, the font with its size and the line spacing of its
+pages, and the reference style where it has one of its own; and what it
 requires, where it requires anything, as *Words of text 12,000 · Words of
 abstract 250 · Keywords 8 · Anonymous*. Of the plain document it says *Generic
-text*, and of a document type of your own what you have written as its
-description.
+text*.
 
-The one in use is marked. Choosing takes effect
-at once, as a step of undo, and the typesetting follows; a double click chooses
-and closes. A document type chosen brings its look and its reference style;
-what the document has changed in Look stays changed.
+The one in use is marked. Choosing takes effect at once, as a step of undo; a
+double click chooses and closes. A document type chosen brings how the
+document looks in print and its reference style; a reference style you have
+chosen for the document yourself stays (see *The reference style*).
 
-**A document keeps its document type as it was when it was chosen.** What
-is changed in the type afterwards, by you from another document or by a new
-version of Glaukopis, and your changes of the plain document, reach no
-document that has it: its pages stay as they were. Choosing the type again,
-the one already marked too, takes it as it is now. The type goes with the
-document, to those you share it with, to your other computers and into a
-`.glaukopis` file, and the document is set the same there, whether they
-have the type or not.
+**A document keeps its document type as it was when it was chosen.** What a
+new version of Glaukopis changes in the type reaches no document that has it:
+its pages stay as they were. Choosing the type again, the one already marked
+too, takes it as it is now. The type goes with the document, to those you
+share it with, to your other computers and into a `.glaukopis` file, and the
+document is printed the same there, whether they have the type or not. A type
+a document has and this computer has not, as one made by somebody in an
+earlier version, stands first in the chooser, as *Kept in the document*; it
+can be chosen again for another element of the document.
 
 **Writing for a journal, a publisher or a style guide?**, under the
 groups, is the second step: a document type for each journal, publisher and
@@ -3764,831 +3731,257 @@ for a book, and so on; the search finds every one, whatever is chosen. The
 one in use says where its requirements were found, and when, and how sure
 that is.
 
-A document type holds for everything under the element it is chosen on:
-a chapter typeset alone is what the book is. Any element may be something
-else: a clone of a chapter (see *One tree, entered anywhere*) sends the
-chapter as an article, with the journal's document type, while the book
-stays a book. An element's own document type holds where the typesetting
-starts at it, or under it, and not where it starts higher up: the book
-typeset whole prints that chapter as the book, with what the chapter has
-changed in Look laid over the book's look, and not its own type or its
-reference style. Where it is taken from an element over this one, the chooser
-says **From** which. To have an element follow the one over it again, choose
-for it the document type the one over it has: it then says nothing of its
-own, and is what that is. A new document has the type new documents have,
-as it is when the document is made; what they are is chosen under
-*Settings* › *New documents*, as **Default document type**, the plain
-document unless you choose another, and a change there reaches no document
-there is. Whoever sends a manuscript chooses *Manuscript*, under
-*Other*, with its double spacing, or the document type of the publisher.
+A document type holds for everything under the element it is chosen on: a
+chapter typeset alone is what the book is. Any element may be something else:
+a clone of a chapter (see *One tree, entered anywhere*) sends the chapter as
+an article, with the journal's document type, while the book stays a book. An
+element's own document type holds where the typesetting starts at it, or under
+it, and not where it starts higher up: the book printed whole prints that
+chapter as the book, and not by its own type or its own reference style. Where
+it is taken from an element over this one, the chooser says **From** which. To
+have an element follow the one over it again, choose for it the document type
+the one over it has: it then says nothing of its own, and is what that is. A
+new document has the type new documents have, as it is when the document is
+made; what they are is chosen under *Settings* › *New documents*, as **Default
+document type**, the plain document unless you choose another, and a change
+there reaches no document there is. Whoever sends a manuscript chooses
+*Manuscript*, under *Other*, with its double spacing, or the document type of
+the publisher.
 
 A document type holds what a document consists of and how it looks, its
-reference style among the rest, and it says only what it has otherwise
-than the type it is based on: a journal article looks as the plain
-document does, a journal's type says what the journal asks for otherwise,
-and a type of your own says what you set otherwise than the type you made
-it from. The plain document says everything: the plain page, with no page
-number, Libertinus Serif at 11.5 points with close spacing, and Harvard
-(Cite Them Right), a common style by author and date, so that a citation
-reads *(Nagy 1979)*; it suggests no part. The document types that number
-their pages, the journal article, the book and the rest, say so themselves,
-and those that cite in notes, such as the book, the article and the thesis,
-say Chicago's notes and bibliography themselves. The reference style, how citations and the bibliography are
-written, is a setting of Look under **Notes and citations**, changed as the
-font is.
-
-### Your own document types
-
-A document type of your own is made from what is typeset: set it up in
-Look, seeing the pages, and then say where that goes. At the top of Look,
-under the name of the document type, one line counts what is set here
-otherwise than the type, *3 changes here*, with:
-
-- **Save to “Gentium book”**, where the document type is your own: puts
-  everything set here otherwise, the look, the reference style, what is
-  required, and the parts there are, into the type, and takes it off here:
-  this document then has the type as it is now, and looks as it did. The
-  other documents that have the type keep it as they had it, until it is
-  chosen again in them. It is dimmed where there is nothing to put.
-- **Save as document type…**, which asks a name, first the type's name and
-  *changed*, and makes a document type of your own of the one in use with
-  what is set here otherwise. The element the typesetting starts at then has
-  it, with no changes of its own. This is the way from a document type that
-  came with Glaukopis, and from the plain document, to one of your own.
-- **Reset**: takes every change made here away, those of the look and those
-  of what is required, in one step of undo.
-
-The parts a document type of your own suggests are the parts of what is
-typeset when it is saved, in the order they stand in the tree, with the text
-where it begins; where there is no part but the text, the type keeps the
-parts it had. What was set here otherwise is kept with the type as what it
-has otherwise than the type it was made from, and is no longer set here: in
-everything else it follows that type. It stands under **Your own**,
-first in the chooser, with its parts and its pages listed as every type's
-are; those that came with Glaukopis stay as they were.
-
-**New document type…**, at the top of the chooser, asks a **Name** and what
-to **Start from**: any document type, the one in use first, or **Nothing**,
-the plain document. **Create** makes it, gives it to the element, closes
-*Document properties* and opens Look on it, with *Editing the document type
-“Gentium book”* and **Done** at its top. While a document type is edited,
-every change you make in Look goes into it at once, and nothing is changed
-here of its own: the document it is edited through has the type as it is
-saved, and no other document changes. **Parts** then lists the parts the document type
-suggests: the **×** beside one takes it out of the type, and **Put into
-“Gentium book”…** puts one in, a part of the front before the text and one
-of the back after it. **Add a part** still adds an element to the document. **Done** ends the editing. A document type of your own in use has **Edit** in the
-chooser, which does the same.
-
-**The plain document is yours to change.** Chosen, it has **Edit** in the
-chooser too, which opens Look editing it: what you change there, a font, the
-margins, the reference style, goes into the plain document and into every
-type that does not say otherwise, the journal article, the paper, the report
-and the others, and those of your own made from them, and follows you to
-your other computers with your own document types. A type that says
-otherwise, as *Manuscript* says its font, keeps what it says. The document
-it is edited through has the plain document as it is saved; the other
-documents keep their types as they had them, and a type chosen from then on
-has the change. **Reset**, beside **Edit** once something is changed, takes
-your changes of the plain document away, and the document it is pressed in
-has the plain document as it then is.
-
-Under **Document type**, the last part of Look, a document type of your own
-also has what only it has: its **Name** and its **Description**, which stands
-under its name in the chooser; the **Paragraph and words kinds offered
-first**, those that belong to a document of its kind, as the parts of a
-script belong to a screenplay, each with a box; the kinds of file it is
-**Exported as**; and **Delete this document type…**, which asks, and says
-that the documents that have it keep it as it is: they do, and are set as
-before. The key a kind has is set where the kind is, in Look (see *Kinds of
-paragraph and of words*). A document has its document type in it, as it
-was when it was chosen, so that those you share the document with, and a
-`.glaukopis` file, have it. Where a document has a type this computer does
-not have, one deleted here or another's of their own, the chooser lists it
-under **Your own** as *Kept in the document*, and Look names it *(kept in
-the document)*; it can be chosen again for another element of the
-document, and Save as document type… makes one of your own of it.
+reference style among the rest, and it says only what it has otherwise than
+the type it is based on: a journal article looks as the plain document does,
+and a journal's type says what the journal asks for otherwise. The plain
+document says everything: the plain page, with no page number, Libertinus
+Serif at 11.5 points with close spacing, and Harvard (Cite Them Right), a
+common style by author and date, so that a citation reads *(Nagy 1979)*; it
+suggests no part. The document types that number their pages, the journal
+article, the book and the rest, say so themselves, and those that cite in
+notes, such as the book, the article and the thesis, say Chicago's notes and
+bibliography themselves.
 
 ## Document properties
 
-**Document properties** is a window of what is typeset from an element,
-and what it says of itself. The button of that name in the bar of a side,
-the page with the cogwheel before **Typesetting**, opens it, as
-**Ctrl+Shift+D** does, for what is typeset in
-the side you are in, from the element in view unless the typesetting starts
-elsewhere (*Typeset from here*). **Document properties…** in the
-right-click menu of any element, in the diagram and in the text, opens it
-for that element, and in the menu of a document in the list at the left, for
-the document whole, which is opened where it is not open. **Document
-type…** in Look opens it at what you are writing. Down its left stand its
-parts: **Details**, **Document type** (see *What you are writing*),
-**Language** and the checklist. **Number every line of the printed page**,
-among the details, numbers every line of the page in the margin. The
-language takes effect as it is chosen, a step of undo; the details are kept
-with **Save**.
+**Document properties** is a window of what is typeset from an element, and
+what it says of itself. The button of that name in the bar of a side, the page
+with the cogwheel before **Document**, opens it, as **Ctrl+Shift+D** does, for
+what is typeset in the side you are in, from the element in view unless the
+typesetting starts elsewhere (*Typeset from here*). **Document properties…**
+in the right-click menu of any element, in the diagram and in the text, opens
+it for that element, and in the menu of a document in the list at the left,
+for the document whole, which is opened where it is not open. Down its left
+stand its parts: **Details**, **Document type** (see *What you are writing*),
+**Reference style**, **Language** and **Checklist**. The type, the reference
+style, the language and what the checklist asks for take effect as they are
+chosen, each a step of undo; the details are kept with **Save**.
 
 **Details** is what stands on the first page, and what the files carry as
-metadata: the **title**, which is the element's name until one is written,
-and shows the name in its place meanwhile; the **subtitle**; the
-**contributors**, each with a role, **Author**, **Editor** or
-**Translator**, chosen before the name, and an affiliation, e-mail and
-ORCID; the **date**, as it is to be printed; the **keywords**, separated by
-commas, counted against what the document type allows; and the
-**identifiers**, ISBN, edition, publisher, place and DOI, and any other you
-name, such as an ISSN. **Add a contributor** adds a row, an author until
-you choose otherwise. A translation of an old text has the author in its
-title, *Aristophanes: Lysistrata*, and a translator alone; a translation
-of a modern work has both. The contributors, the
-date, the keywords and the identifiers are the element's own where it sets
-them, and otherwise taken from the nearest element over it that does, up to
-the top of the document: under such a setting the window says **From** which
-element it comes, and the field shows the inherited value in grey, until
-you write your own. The title and the subtitle are never taken from above:
-they are each element's own. Everything else is written in the tree.
+metadata: the **title**, which is the element's name until one is written, and
+shows the name in its place meanwhile; the **subtitle**; the **contributors**,
+each with a role, **Author**, **Editor** or **Translator**, chosen before the
+name, and an affiliation, e-mail and ORCID; the **date**, as it is to be
+printed; the **keywords**, separated by commas, counted against what the
+document type allows; and the **identifiers**, ISBN, edition, publisher, place
+and DOI, and any other you name, such as an ISSN. **Add a contributor** adds a
+row, an author until you choose otherwise. A translation of an old text has
+the author in its title, *Aristophanes: Lysistrata*, and a translator alone; a
+translation of a modern work has both. The contributors, the date, the
+keywords and the identifiers are the element's own where it sets them, and
+otherwise taken from the nearest element over it that does, up to the top of
+the document: under such a setting the window says **From** which element it
+comes, and the field shows the inherited value in grey, until you write your
+own. The title and the subtitle are never taken from above: they are each
+element's own. **Number every line of the printed page**, last among the
+details, numbers every line of the page in the margin, as some journals ask
+for review; it holds for the element and what is under it, so that one chapter
+can have it and the next not. Everything else is written in the tree.
 
 **Anonymize**, under the contributors, is for a text that is to be read
-without the reader knowing who wrote it, as a journal's reviewers do.
-Nothing that is made of the document then names a contributor: no title
-block, that of a chapter neither, no header and no footer, and not what a
-PDF, a file for Word or Writer, a web page or an e-book says of itself.
-Every image, too, goes into every file made, and into the preview, without
-what its file says of itself: where and when a photograph was taken and
-with what, who made a picture (see **Without its details** in *The files of
-the library*). The contributors stay in the document, in this window and
-for those you share it with, and the images of the library are not changed:
-turn **Anonymize** off, and everything is printed as before. It holds for
-everything under the element, as the contributors do. No document type
-turns it on; one that asks for an anonymous document says so in the
-checklist.
+without the reader knowing who wrote it, as a journal's reviewers do. Nothing
+that is made of the document then names a contributor: no title block, that of
+a chapter neither, no header and no footer, and not what a PDF, a file for
+Word or Writer, a web page or an e-book says of itself. Every image, too, goes
+into every file made without what its file says of itself: where and when a
+photograph was taken and with what, who made a picture (see **Without its
+details** in *The files of the library*). The contributors stay in the
+document, in this window and for those you share it with, and the images of
+the library are not changed: turn **Anonymize** off, and everything is printed
+as before. It holds for everything under the element, as the contributors do.
+No document type turns it on; one that asks for an anonymous document says so
+in the checklist.
 
-What you wrote yourself stays as it is, so where a contributor is named in
-the text, the window says so under the box: *The names of the contributors
-stand in the text of:* and the elements, a preface, or a chapter with a
-note. Press one to go to it in the text; the details are kept as you go.
-**Header** and **Footer** stand among them where the name is in words of
-your own there, and open Look at them. A name is found whole, the first name
-first or last, and the last name alone where it has a capital, as a word of
-its own: *Berge* is not found in *Bergen*. Looked through is everything that
-is printed: names of elements, titles, text, notes, captions, tables. The
-works you cite are passed over, your own too. The checklist says the same
-of a document that is anonymized; nothing is said when you export or print.
+What you wrote yourself stays as it is, so where a contributor is named in the
+text, the window says so under the box: *The names of the contributors stand
+in the text of:* and the elements, a preface, or a chapter with a note. Press
+one to go to it in the text; the details are kept as you go. A name is found
+whole, the first name first or last, and the last name alone where it has a
+capital, as a word of its own: *Berge* is not found in *Bergen*. Looked
+through is everything that is printed: names of elements, titles, text, notes,
+captions, tables. The works you cite are passed over, your own too. The
+checklist says the same of a document that is anonymized; nothing is said when
+you export or print.
 
 **Language** is the language of the text of this element, and of everything
-under it that is given no other, for a part written in another language
-than the rest. Where the element says none, it says **From** the element
-over it that does, naming the language; where none does, the text is
-written in the language of new texts, which is set under *Settings* ›
-*Language*: at first that of the computer, where Glaukopis has the words a
-document prints in it (every language Glaukopis speaks), and English
-otherwise. At the top of the document it is **the language of the
-document**, what the document is written in, for everyone it is shared with;
-a file brought in keeps the language the file says it is in. The language is
-written into the document, so that those you share it with typeset it
-alike. It decides what is printed in words of Glaukopis's own, the headings of the notes, the
-abstract and the bibliography, what a figure and a table are called, and the
-words of the reference style; the dictionary the spelling is checked by; and
-the quotation marks a mention stands in. **Languages…**, in the menu of the
-element in view, opens the window at this part.
+under it that is given no other, for a part written in another language than
+the rest. Where the element says none, it says **From** the element over it
+that does, naming the language; where none does, the text is written in the
+language of new texts, which is set under *Settings* › *Language*: at first
+that of the computer, where Glaukopis has the words a document prints in it
+(every language Glaukopis speaks), and English otherwise. At the top of the
+document it is **the language of the document**, what the document is written
+in, for everyone it is shared with; a file brought in keeps the language the
+file says it is in. The language is written into the document, so that it is
+printed alike by those you share it with. It decides what is printed in words
+of Glaukopis's own, the headings of the notes, the abstract and the
+bibliography, what a figure and a table are called, and the words of the
+reference style; the dictionary the spelling is checked by; and the quotation
+marks a mention stands in. **Languages…**, in the menu of the element in view,
+opens the window at this part.
 
-**Checklist** is what the document type requires, against the text
-and the tree; nothing is cut. What is required is changed for what is
-typeset under *Parts*, in Look. It says the words of the text against the
-limit, with the document type's note on what the limits count, and whether
-the contributors are not printed, for review; then what there is to remark
-on: more words than the document type allows, more words in the abstract,
-more keywords, a second element of a part that is printed once, beside the
-first, elements that are the part **Cover** where the document type makes no
-cover, works cited where there is no bibliography, the order the document
-type has the parts in where they stand otherwise, a document type that asks
-for an anonymous document where **Anonymize** is not turned on, the places
-where the contributors are named in the text where it is, and, where the
-look warns about long inline quotations, every paragraph of
-text with a quotation between quotation marks of so many words or lines.
-The lines are estimated from the look, from the width of the page less
-its margins and the size of the type, and said as *about*: how many lines a
-quotation takes is known only once it is set. Each names its elements,
-which open in the text; otherwise it says **Nothing to remark on**.
+**Checklist** is what is required of the document, against the text and the
+tree; nothing is cut. It says the words of the text against the limit, with
+the document type's note on what the limits count. Under it stands what is
+required: **Words of the text, at most**, **Words of the abstract, at most**,
+**Keywords, at most**, and whether the document is to be **Anonymous**, for
+review. They are as the document type has them until you write your own, for
+what an editor has asked of you; an empty field is no limit. What you write
+holds for the element and those under it, and is kept with the document. Then
+comes what there is to remark on: more words than the document type allows,
+more words in the abstract, more keywords, a second element of a part that is
+printed once, beside the first, elements that are the part **Cover** where the
+document type makes no cover, works cited where there is no bibliography, the
+order the document type has the parts in where they stand otherwise, a
+document type that asks for an anonymous document where **Anonymize** is not
+turned on, the places where the contributors are named in the text where it
+is, and, where the document type sets long quotations off from the text, every
+paragraph of text with a quotation between quotation marks of so many words or
+lines. The lines are estimated from the width of the page less its margins and
+the size of the type, and said as *about*: how many lines a quotation takes is
+known only once it is set. Each names its elements, which open in the text;
+otherwise it says **Nothing to remark on**.
 
-## Typesetting
+### The reference style
 
-**Typesetting**, the button with the open book in the bar of a side, or
-**Ctrl+T**, opens the typesetting pane beside the sides, for that side: the
-pages of what is typeset there, as they will be, set by Typst. The
-typesetting starts at the element in view, with all under it, unless it
-starts at an element chosen with **Typeset from here** (see *One tree,
-entered anywhere*); then the head of the pane names that element, with the
-open book, where it is not the element in view. The button is lit in the bar of the side the pages are of. Pressed in
-the other side's bar, it turns the pane to that side; pressed again in the
-same, it closes the pane. The pane does not follow the focus: write in one
-side while the pages of the other are set. When the side it shows closes,
-the pane closes with it. Whether it is open is kept with the window, not
-with the document.
+The **reference style** is how the citations and the bibliography are written:
+Chicago, MLA, APA, Harvard and other common styles come with Glaukopis, and
+any of the ten thousand styles of the Citation Style Language can be fetched
+by name. It is chosen under **Reference style** in *Document properties*, from
+a list of the styles by how they cite. The first in the list is **As the
+document type**, with the name of the style the type has, which holds until
+you choose another. The last, **More styles…**, finds a style by the words of
+its name and fetches it. A style you choose holds for the element and
+everything under it that has none of its own; where it is taken from an
+element over this one, the tab says **From** which.
 
-**In a window of its own**, the button with two windows in the head of the
-pane, takes the pane out of the window, its pages and its Look, into a window
-of its own, so that the sides have the whole width: on a second screen, say.
-It shows what the pane would show, and follows the side as you write and
-move about in it. A press that goes to the text goes to it in the first
-window, which comes to the front. What you change in its Look holds for
-what is typeset, as in the pane. **Typesetting** in the bar of a side, and
-**Ctrl+T**, bring that window to the front, turned to the side whose button
-was pressed. Its **×**, **Put back into the window**, closes it, and so does
-closing the window as you close any: the pane is back where it was. The
-window is opened where it was last, at its size, where the system lets a
-program place its windows; on Wayland it is placed by the desktop. It goes
-when the window it belongs to closes.
+**Change this reference style…** opens the style in use, beside works of your
+library as it writes them. It has the changes publishers most often ask for as
+simple choices, and the whole style, part by part, for the rest; what you
+change is kept as a style of your own, with its name, and the document takes
+it.
 
-The pages follow as you write, a moment behind: it waits until the writing pauses. Any
-element can be typeset: enter a chapter, and the typesetting shows the chapter
-alone, and exports it so, unless the typesetting starts at an element chosen
-with **Typeset from here**. Of a long document the pages take a few seconds to be
-made, and the typesetting waits the longer for it; the writing is not held up
-meanwhile. The pages that are looked at are the ones that are drawn, and
-the others as they are moved to.
+**New style…**, beside it and in the window of **More styles…**, makes a style
+of your own: give it a name, and choose what it begins from, a shape, **Author
+and date**, **Numbers** or **Notes**, the smallest style of its kind, or any
+style there is on your computer, found by the words of its name. It opens as a
+style that is changed does, and the document takes it.
 
-The pages are as wide as the pane until you zoom them. The button in the
-head of the pane says how large they are, **Fit the width** or a
-percentage, a hundred percent being a page as large as on paper; its menu
-offers the width of the pane and 50 to 200 %. **Ctrl** with the wheel over
-the pages zooms them a tenth at a time, and so do **Ctrl++** and **Ctrl+-**
-while the pane has the pointer or the focus; **Ctrl+0** fits them to the
-width again. Pages wider than the pane are moved sideways. The zoom is kept
-with the window, as the pane is.
+A document **holds the styles it uses**: the style is kept in the document
+itself, as it was when it was chosen, and the document is printed with that
+copy. So it goes wherever the document goes, to your other computers, to those
+you share it with and into a file of it, and is the same there whether they
+have the style or not. A style they do not have is named in the list with
+*(kept in the document)*. A new version of Glaukopis, or a change you make
+later to a style of your own, does not change a document that holds the style.
+**Choosing the style again** takes it as it is now. A document takes its style
+when the style is chosen, and otherwise when it first cites a work; one that
+cites nothing and has had no style chosen holds none.
 
-The text on the pages can be selected and copied, as it is set: a passage
-dragged over and copied with **Ctrl+C** comes out line by line, across
-pages. Two buttons over the pages bring the text and the pages to the same
-place. **Go to this place in the text** shows in the text the element whose
-pages are in view; **Show where the text is** moves the pages to where the
-element you are writing in begins, and points its page out for a moment.
+## Printing and exporting
 
-Over the pages, **Look** opens the look of the document in a column beside
-them (see *The look of a document*).
+What you have written is printed, or made a file of, from the side you are in:
+**Print…** and **Export…**, under **More**, the three dots at the end of the
+bar of a side, or **Ctrl+P** and **Ctrl+E** anywhere in a document. Both take
+what is typeset there: the element in view with all that is under it, so that
+a chapter that is entered is printed alone, unless the typesetting starts at
+an element chosen with **Typeset from here** (see *One tree, entered
+anywhere*). How the pages look, their paper and margins, the type, the
+headings, the numbers of the pages, is as the document type has it; what
+stands on them, and in what order, is as the tree has it (see *What is
+printed*).
 
-Every line of the pages knows what it is. Press one, without dragging, and
-a small chip in the margin beside it names it: *Text*, *Quotation*, *Verse*
-or another kind, *Heading 2*, *Note*, *Bibliography*, *Figure*, *Table*, the
-*Title block*, or a part such as the *Abstract*. What the look puts in the
-margins has its chip too, *Header* and *Footer*, and pressed on
-the page where no line is, a chip says *Page*. The chip stays until the same
-thing is pressed again, something else is pressed and the chip goes there,
-the page is left, or Escape is pressed; dragging to select text shows none.
-Pressing the chip opens Look with that thing at its top, under its name,
-with the rows of how it looks (see *The look of a document*). The chip knows the element its line stands
-in: pressed on a line of a chapter, Look opens with the changes set to hold
-for that chapter alone (see *Where changes hold*). The chips are turned off and on by the button
-with the tag at the foot of the typesetting, and by **Display look chips in
-the preview window** under *Settings* › *New documents*; the text of the pages is
-selected and copied the same either way.
+### Exporting
 
-The **look** is the page, the type, the spacing, the headings, as a
-publisher or a journal asks for them. The looks that come with Glaukopis
-each say where their requirements were found, and when. They are offered by
-kind: the general ones, **fiction** (a novel as a manuscript for submission,
-and as a book), **stage and screen** (a play script and a screenplay),
-**poetry** (a collection of poems), and the style guides, publishers and
-journals of academic writing. The **reference style** is how citations and
-the bibliography are written: Chicago, MLA, APA, Harvard and other common
-styles come with Glaukopis, and any of the ten thousand styles of the
-Citation Style Language can be fetched by name. A document is not of one
-kind: any document type, look or style can be given to any element, and
-changed at any time.
+**Export…** asks what kind of file, and then where to put it. The manuscript
+is made as PDF, Word, OpenDocument, LaTeX, Markdown, a web page, or an
+**e-book** (EPUB), in which the reader sets the text and each chapter is a
+part of its own. The cover of the e-book is the first image in an element that
+is the part **Cover** under the element the typesetting starts at (see *What
+is printed*). Where the file gives the text as it is written, in LaTeX or
+Markdown, its images are put in a folder beside it, named after it; LaTeX can
+**keep the citations as commands of BibLaTeX**, the references in a file of
+their own beside it. **Stop**, while a large file is made, ends the making,
+and nothing is then written.
 
-Both are chosen, and the look changed, in Look (see *The look of a
-document*).
+When the file is made, the window says so, with **Open** and **Show in
+folder**, and with what there is to remark about it: a font the document type
+asks for and the computer does not have, a work that is cited and is not in
+the library, a cross-reference to something that is not printed.
 
-**Export…**, in the bar of a side, in the head of the typesetting pane, or
-**Ctrl+E** anywhere in a document, makes a file of what is typeset in the side
-you are in, the same whether the typesetting pane is open or not: a window asks
-what kind of file, and then where to put it. The manuscript is made as PDF,
-Word, OpenDocument, LaTeX, Markdown, a web page, or an **e-book** (EPUB), in
-which the reader sets the text and each chapter is a part of its own. The
-cover of the e-book is the first image in an element that is the part **Cover**
-under the element the typesetting starts at (see *What is printed*). Where
-the file gives the text as it is written, in LaTeX, Typst or Markdown, its
-images are put in a folder beside it, named after it.
-
-Every file that is made follows the typesetting in what it holds and in
-what order: the half title, the title block, the abstract, the keywords and
-the contents stand where their elements stand in the tree, in Word, Writer, LaTeX and
-the web page as in the PDF, and what has no element is left out of
-them all. In the title block the authors stand under the title, with
-their affiliations; then a line for the editors, *Edited by …*, and one for
-the translators, *Translated by …*, or one line, *Edited and translated by
-…*, where the same persons did both; where there is no author, these lines
-stand in the authors' place. The words are those of the language of the
-document: *Oversatt av …* in a Norwegian one. The title and the authors are
-in the file's own properties all the same, where a word processor, a
-browser or a reader of PDFs shows them: every author, also where the title
-block shows none, unless the document is anonymized; Word and Writer name the
-editors and the translators among the file's own properties too. The
-e-book has them all in its package, the editors and the translators with
-their roles, and a Markdown file at its head, which has no page to place a
-title block on. In Word and Writer the lines of the editors and the
+Every kind of file holds the same, in the same order: the half title, the
+title block, the abstract, the keywords and the contents stand where their
+elements stand in the tree, in Word, Writer, LaTeX and the web page as in the
+PDF, and what has no element is left out of them all. In the title block the
+authors stand under the title, with their affiliations; then a line for the
+editors, *Edited by …*, and one for the translators, *Translated by …*, or one
+line, *Edited and translated by …*, where the same persons did both; where
+there is no author, these lines stand in the authors' place. The words are
+those of the language of the document: *Oversatt av …* in a Norwegian one. The
+title and the authors are in the file's own properties all the same, where a
+word processor, a browser or a reader of PDFs shows them: every author, also
+where the title block shows none, unless the document is anonymized; Word and
+Writer name the editors and the translators among the file's own properties
+too. The e-book has them all in its package, the editors and the translators
+with their roles, and a Markdown file at its head, which has no page to place
+a title block on. In Word and Writer the lines of the editors and the
 translators are in the paragraph style *Role*, beside *Author*.
 
-In Word and Writer every kind is a style, with the look the look gives
-it, so that a publisher can change every epigraph at once: the paragraph
+In Word and Writer every kind is a style, with the look the document type
+gives it, so that a publisher can change every epigraph at once: the paragraph
 styles *Attribution*, *Epigraph*, *Scene Heading*, *Action*, *Character*,
-*Dialogue*, *Parenthetical*, *Transition*, *Headword*, *Gloss*, *Source
-Code* and *Section Break*; the character styles *Speaker*, *Stage
-Direction*, *Foreign*, *Title of a Work*, *Term* and *Mention*; for a kind
-of your own, a style of its name; and for each part of the document, an
-abstract or an appendix, a paragraph style of its name as well. In every
-file that is made, foreign words and a passage in another language
-carry their language, a mention stands
-in the quotation marks of the language of the text, code is kept letter for
-letter, a highlight has its colour behind the words, and a break prints
-the sign the look gives it; a draft note goes into none of them.
-The numbers of the lines you number do not stand in the margin of Word,
-which numbers lines only by the section: they stand at the head of their
-lines, small, and the annotation of a line at its other end, or beside the
-number, further out, where the look sets the annotations on the numbers'
-side. Reference marks are raised there, whatever the look says.
+*Dialogue*, *Parenthetical*, *Transition*, *Headword*, *Gloss*, *Source Code*
+and *Section Break*; the character styles *Speaker*, *Stage Direction*,
+*Foreign*, *Title of a Work*, *Term* and *Mention*; for a kind of your own, a
+style of its name; and for each part of the document, an abstract or an
+appendix, a paragraph style of its name as well. In every file that is made,
+foreign words and a passage in another language carry their language, a
+mention stands in the quotation marks of the language of the text, code is
+kept letter for letter, a highlight has its colour behind the words, and a
+break prints the sign the document type gives it; a draft note goes into none
+of them. The numbers of the lines you number do not stand in the margin of
+Word, which numbers lines only by the section: they stand at the head of their
+lines, small, and the annotation of a line at its other end. Reference marks
+are raised in the line everywhere.
 
-There are two kinds of PDF. **PDF** is what the typesetting pane shows. **PDF, set by
-LaTeX** is the same, typeset by LaTeX, for those who
-prefer its pages or are asked for them; it needs LaTeX (TeX Live) on the
-computer, and takes a little longer. The two are alike in everything the
-look says, and differ in how lines and pages are broken. A language whose
-package of TeX Live is not installed, such as Norwegian without
-*texlive-langeuropean*, is set all the same, from what LaTeX knows of it
-itself; where LaTeX has no hyphenation patterns for the language, the
-export says so, and names the package to install.
-
-What there is to remark about what is typeset, such as a font the look asks for
-and the computer does not have, is said at the foot of the typesetting, with
-the words of the text against what the document type allows. Where a frame
-of an arrangement was given more than it has room for and does not run on,
-the element whose page it is is named under **More than fits in a frame**;
-press its name to go to it in the text. An export to PDF says the same.
-
-Glaukopis writes what is typeset for Typst itself, and Typst, which is part
-of Glaukopis, sets the pages: those of the typesetting, and those of the PDF,
-which are the same. Pandoc is asked for two things on the way: every
-citation and the bibliography, in the reference style, and the formulas. A
-text that neither cites nor has a formula is set without it. Every other
-kind of file is made by Pandoc.
+The PDF is set by Typst, which is part of Glaukopis. Pandoc is asked for two
+things on the way: every citation and the bibliography, in the reference
+style, and the formulas. A text that neither cites nor has a formula is set
+without it. Every other kind of file is made by Pandoc.
 
 ### Printing
 
-**Print…**, the printer in the bar of a side, in the head of the typesetting
-pane before *Export*, or **Ctrl+P** anywhere in a document, prints what is
-typeset in the side you are in through the printing of your computer: its
-own dialog, with its printers, the number of copies, the pages, printing on
-both sides and the rest. On Linux that is the dialog of GTK, which lists the
-printers your system knows through CUPS and *Print to File*, which makes a
-PDF or a PostScript file; on a Mac the print sheet; on Windows the print
-dialog of Edge, with a preview. The pages print as they are set, each on a
-sheet of its size with nothing added, and the dialog comes up with the paper
-of the pages: A4 pages on A4.
+**Print…** prints through the printing of your computer: its own dialog, with
+its printers, the number of copies, the pages, printing on both sides and the
+rest. On Linux that is the dialog of GTK, which lists the printers your system
+knows through CUPS and *Print to File*, which makes a PDF or a PostScript
+file; on a Mac the print sheet; on Windows the print dialog of Edge, with a
+preview. The pages print as they are set, each on a sheet of its size with
+nothing added, and the dialog comes up with the paper of the pages: A4 pages
+on A4.
 
-The typesetting pane need not be open, and printing does not open it. Where it
-is closed, a message says that the pages are being set, which takes a few
-seconds for a long book, and the dialog opens when they are; the pane stays as
-it was, and nothing of the pages is kept afterwards. Where the pane is open
-for the side, its pages are the ones that print. Nothing is printed that the
-typesetting does not show: the diagram and the text as you write it are not
-printed, what is typeset is.
-
-## The look of a document
-
-Everything that decides how the pages look is in one place: **Look**, a
-column of the typesetting pane, beside the pages. It opens from its button
-over the pages, from the foot of the paragraph kind menu, from a chip on the
-pages, from the palette, where **Change the font…** opens it at the type,
-and by **Ctrl+Shift+A**, which opens the typesetting pane as well where it
-is closed. It is the look of what the pane shows typeset: from the element
-the typesetting starts at in that side, with all under it.
-
-At its top stands the name of what you are writing, its document type, with
-**Document type…**, which opens *Document properties* to choose it. Under
-it one line says how many changes are made here to what the type has,
-*2 changes here*, with **Save to** the type, **Save as document
-type…** and **Reset** (see *Your own document types*, under *What you are
-writing*); where there is none, it names no number and has no **Reset**. Then a
-field finds any setting by its words: *font*, *margins*, *page numbers*,
-*citations*.
-
-Over everything else stands what you point at: what a chip pressed on the
-pages names, or where the cursor is in the text of the document, whichever
-you did last. The cursor in a paragraph points at its kind, or at the text;
-in the name of an element, at the heading of the level it is printed
-at, or at the title for the element at the top; in a note, at the notes.
-Under its name, *Heading 1*, *Quotation*, *Footer*, a line says where the
-rows hold, **In all that is typeset**, or **In “Book one” and what is under
-it** where the changes are set to hold for one element; then its rows. A
-size changed there for a heading changes every heading of that level.
-
-Then come the few rows most writers reach for: the **font**, the **type
-size**, the **line spacing**, the **page size**, whether **pages are
-numbered** and whether **headings are numbered**; and, where the text
-cites a work, or the reference style is changed, or the document type has a
-style of its own, the **reference style**. Each of them is also in its part below, where
-it says and sets the same.
-
-The parts follow one after another, in the order of the page from the
-outside in, each under its heading. Look shows the parts of what is
-typeset, and not the others: **Page**, **Type**, **Paragraphs**,
-**Headings**, **Parts** and **Document type** are always there; **Line
-numbers** where lines are numbered; **Notes and citations** where there are
-notes, a work is cited or a bibliography stands; **Figures and tables**
-with what of pictures, tables and equations there is. A part that
-has once been shown stays
-while you are in Look. **Show everything**, at the foot of Look, shows
-every part, so that a look can be set up before the thing is there; it is
-ticked while a document type is edited. The field at the top finds a
-setting whether its part is shown or not. Where a part sets something the page
-carries besides the text, it begins with whether that is shown, and goes on
-to how it looks. Every length is in centimetres: a look that says one in
-another unit has it shown converted, and written in centimetres once you
-change it.
-
-How a thing printed looks is set with the same rows wherever it is: the
-text, each level of heading, the title, what is said of a figure or a
-table, the notes, the bibliography, what stands in the header and the
-footer, each part, and every kind of paragraph and of words. Each has those
-of **Font**, **Colour**, **Size**, **Italic**, **Bold**, **Underlined**,
-**Letters**, **Alignment**, the spacing and the space about it that it can
-have, and no others. A row that says nothing is as the text, or for a kind
-as the kind it is based on, and says what that comes to: *As the text
-(11.5)*. The colour is one of the plain ones,
-or any other by **Another…**, which opens the computer's own chooser; the
-text's own colour is *Automatic*, the black every document begins with.
-The PDF, Word, Writer, the web page and the e-book follow all of it; LaTeX
-sets a font only where LuaLaTeX or XeLaTeX finds it on the computer, and
-sets the bibliography as the text.
-
-The chips over the parts stay at the top as
-you scroll, mark the part you are in, and go to each:
-
-- **Page**: its size, among them **Screen 16:9** and **Screen 4:3**, shaped
-  as a screen for what is shown as a presentation; the margins; **Each
-  element on a new page**, where every element begins a page of its own,
-  but one with nothing under it that stands under another element, which
-  stands on that element's page: an element with three pictures under it
-  is one page with its pictures; the
-  **Arrangement** of the page, how it is divided into frames (see
-  *Arrangements* below), where the text is set in columns too; then the
-  **Header** and the **Footer**, each beginning with
-  whether it is **Shown**, whether **On the first page too**, and whether
-  **On the pages where a chapter or a part begins too**, the pages where a
-  heading that begins a page, or a part on a page of its own, begins; and
-  whether it is **Different on left and right pages**. Each has three
-  places, **Left**, **Centre** and **Right**, and in each place stand any
-  of the page number, the title, the author, the editor, the translator,
-  the chapter (the heading of the first level the page is in), the date,
-  or words of your own, in the
-  order you add them with **Add…**, with what stands **Between the items**
-  (" · " unless you change it), and how what stands in it looks; where it
-  differs on left pages, three more places for those. Then the **Page numbers**, with the **Style of the
-  numbers**: 1, 2, 3, roman or letters. A look that says nothing has the
-  page number in the middle of the footer; **Pages are numbered** among the
-  first rows shows or hides the margin that holds it. A book puts the
-  author on the left pages and the chapter on the right, the number
-  outside, and leaves both off the pages where a chapter begins.
-- **Type**: the font, its size and its colour, the spacing, how italics and reference
-  marks are set. A font that is not installed is shown in the nearest one
-  in the preview. Reference marks in the margin are raised in Word and
-  Writer, which have no room for them there.
-- **Paragraphs**: **Indent first line**, **Indentation step**, the step by
-  which Tab sets a line of verse or a paragraph in, 0.6 cm in the looks
-  that ship, and **Space between paragraphs**, each 0 for none but the
-  step, and, while the first line is indented, **Also after a heading**: by
-  typographic custom the first paragraph after a heading is not indented,
-  and APA and others indent it. Then **Quotations**: **Warn
-  about long inline quotations**, and while that is on, **From this many
-  words** and **Or this many lines**, as publishers set a quotation off
-  from a length; the checklist of *Document properties* then names every
-  paragraph with such a quotation in it. A quotation set off is a paragraph
-  of the kind Quotation, whose look is set as every kind's is. Then
-  **Paragraph kinds** and **Words kinds**, every kind with its look.
-- **Headings**: whether they are **Numbered**, and each level: first its
-  **Numbering**, *As the level above*, *None*, or a style of its own, 1, A,
-  a, I or i. A level as the level above is numbered in that level's style,
-  under its number, so that with nothing changed the headings run 1, 1.1,
-  1.1.1; chapters in roman and sections in arabic are level 1 at *I, II,
-  III* and level 2 at *1, 2, 3*, giving I.1. A level at *None* has no
-  number, nor have the levels under it that follow it. Each level from the
-  second has a **Count** too: *Under the level above*, where the first
-  chapter of every part is chapter 1, or *Through the document*, where the
-  chapters of three parts run 1 to 9. A level counted through stands by its
-  own number, without the numbers of the levels above it, and the levels
-  under it are numbered under it: 4.1 in chapter 4. The numbers stand
-  before the names in the text view, in the boxes of the map and in the
-  outline too, as the document prints them, as soon as the headings are
-  numbered; **Numbers of the headings, as the document prints them** in the
-  settings hides them in the text view, in the diagram, or in both, where
-  the outline keeps them. A level that
-  **Begins the paragraph** runs into the text, and ends with a full stop.
-  **Names printed**, first among a level's rows, is whether the names of its
-  elements are printed as headings at all; an element can say otherwise
-  in its menu (see *What is printed*).
-  Then its **Placement**: *In the text*, *On a new page*, as the chapters of a book do,
-  or *On a right-hand page*, where a blank left page, with nothing in its
-  header or footer, is put in where one is needed. The blank page is
-  counted. Word begins such a chapter on an odd page itself; Writer begins
-  it on a new page only. Headings deeper than the deepest level are set as
-  that level. Each level has the rows of how it looks besides, between its
-  numbering and where it is placed: a chapter heading in another font and
-  colour than the text is set there.
-- **Line numbers**: how the numbers of lines you number are shown where they do
-  not say otherwise, **Show a number every** and **Numbers on the** left or
-  the right; **Annotations on the** **Other side from the numbers**, as the
-  looks that ship have them, **Left** or **Right**; how far from the text
-  they stand, **Numbers from the text** and **Annotations from the text**,
-  in centimetres, measured from the edge of the text to the nearer edge of
-  the number or the annotation: 0.25 cm for the numbers, and for the
-  annotations as far as the numbers across from them, 1.5 cm on their side,
-  outside a number of five digits, unless you write another length. Every
-  line keeps its distance, whether or not it shows its number, so that the
-  annotations stand in a column, on the page and where you write; there,
-  an annotation at the left stands outside the bracket of its passage, which
-  the page has not. And whether the lines of the page are numbered, as
-  some journals ask for review.
-- **Notes and citations**: footnotes or endnotes and how they look; the
-  **reference style**; and the bibliography, with its heading,
-  *Bibliography*, *References* or *Works Cited*, and how its entries look.
-- **Figures and tables**: what they are called, how their captions are set,
-  and where they stand; then **Inside the table**, its lines and headings;
-  then **Equations**. What stands between the number and the caption is
-  written as it is to stand, spaces too. Where a figure or a table stands
-  holds for every one of which nothing else is said; a caption beside one
-  that stands at a side stands at that side. Gathered at the end, as many
-  journals ask of a manuscript, each leaves a line in the text, in which
-  {} stands for its word and number. The label, *Figure 1*, is bold or
-  italic as its own rows say; how the caption looks is for what is said
-  after it.
-- **Parts**: the parts that stand in the document, how each looks, the
-  title block among them, **Add a part**, and what the type requires (below).
-- **Document type**: where the look is taken from, what is changed here
-  of it, and, of a document type of your own, what it is (below).
-
-Under **Paragraph kinds**, and again under **Words kinds**, every kind is listed: first those
-this document uses, then the rest by group, and your own kinds after them,
-each with what it is based on and, at the right of its line, what is said
-of it, or *as the base* where nothing is. A kind you open stays open while
-you change it, until you close it. Open a kind, and a line says how
-it will stand, **As it will stand**: the base look of the kind, then the
-kinds it is based on, then what the look and the document say, resolved
-into one. The rows under it are font, colour, size, italic, bold,
-underlining, letters, alignment, indents, the first line, space before and
-after, line spacing, letters of equal width, whether it keeps with what follows,
-and whether it begins a new page; where a row says nothing it shows what the base comes to, *As the
-base (1.27cm)*. Small capitals are the font's own where it has them; in a
-font that has none, such as Times New Roman, the small letters are set as
-capitals a fifth smaller, as they are shown where you write. **First
-line** is how far the first line begins in beyond the rest; **Kept with the
-next** keeps it from being left alone at the foot of a page; letters of
-equal width are set as code is; and what stands in a break is * * * where
-nothing is said, # for a manuscript. A kind of paragraph has a last row,
-**Key**: the digit Ctrl+Alt gives it with in the document type, or none
-(see *Kinds of paragraph and of words*); Text has Ctrl+Alt+0 in every type.
-
-The **reference style** stands under **Notes and citations** always, for
-whoever looks for it: the style in use, among the
-reference styles by kind, with **More styles…**, which fetches any of the
-ten thousand styles of the Citation Style Language by name. Another style
-chosen is a change made here like any other, said under the row and
-taken back by **Reset**. **Change this
-reference style…** has the changes publishers most often ask for as simple
-choices, and the whole style, part by part, for the rest; what you change
-in it is kept as a style of your own, with its name, and the document takes
-it.
-
-**New style…**, beside it and in the window of **More styles…**, makes a
-style of your own: give it a name, and choose what it begins from, a
-shape, **Author and date**, **Numbers** or **Notes**, the smallest style of
-its kind, or any style there is on your computer, found by the words of its
-name. It opens in the editor, and the document takes it.
-
-A document **holds the styles it uses**: the style is kept in the document
-itself, as it was when it was chosen, and the document is typeset with that
-copy. So it goes wherever the document goes, to your other computers, to
-those you share it with and into a file of it, and is set the same there
-whether they have the style or not. A style they do not have is named in
-the list with *(kept in the document)*. A new version of Glaukopis, or a
-change you make later to a style of your own, does not change a document
-that holds the style. **Choosing the style again**, under **More
-styles…**, takes it as it is now. A document takes its style when
-the style is chosen, and otherwise when it first cites a work; one that
-cites nothing and has had no style chosen holds none.
-
-### Parts in Look
-
-**Parts** in Look lists the parts that stand in what is typeset, and no
-other: such as the abstract or the dedication, and
-what Glaukopis makes itself, the title block, the table of contents, the
-bibliography. A part is listed where an element of it stands, however deep,
-once, in the order its first element stands in the tree, with its elements
-under it in the order of the tree; pressing one goes to it in the text. One
-that stands under another element than this one says that element's name
-beside it, small, so that the bibliography of one chapter is told from that
-of the next. A document with no part lists none.
-
-A part can stand in several places, and what Glaukopis makes is about the
-element it stands under: a bibliography under each chapter lists the works
-cited in that chapter, with its citations numbered anew, and one directly
-under the book lists them all; a table of contents under a chapter lists
-the chapter's headings (see *What is printed*).
-
-**Add a part** offers every part there is: those the document type suggests
-first, in its usual order, then the others. **Insert** › **Part** over the
-text offers them too. Nothing leaves the list: a part the document has
-already is offered again. The one chosen is made an element of its own, last
-under this one, or before its text where it has one and the part belongs in
-front, as a title block does; named after the part, and for a table of contents, a list or
-a bibliography with the word documents print over it, in the language of the
-document. It is printed where it stands: move it in the tree to where you
-want it. Of a part that is printed once, the second and the later among
-elements beside one another say **Only the first is used**. Under a part
-there is, **How it looks** opens the rows of its look: whether it stands **On
-a page of its own**, as a dedication does until you say otherwise, and its
-letters: a dedication is in italics and centred.
-
-The **title block** is a part as the others are: it is printed where an
-element that is it stands, and its rows are there where one does.
-**Include**: the authors, their affiliations, the **Editors and
-translators**, the date, the abstract. Then how the title looks, and **On a
-page of its own**; the subtitle is in the title's font and colour. A
-document that is to name nobody, for review, is anonymized with
-**Anonymize** in *Document properties*.
-
-An element that is the **Title block** can have an **Arrangement** of its
-own, from its menu (see *Arrangements*): where the title block stands on a
-page of its own, it is set in its frames. The frame of the heading holds
-the title with the subtitle, and the frames of the next thing, in their
-order, the contributors, the date and the element's own text. A frame can
-hold any one of them by itself as an item: the title, the **Subtitle**, the
-author, the date.
-
-Nothing is turned on or off here: to take a part away, delete its element
-or make it **Not printed**, and it is no longer listed, nor what stands
-under an element that is not printed. Another document type changes no
-part: the elements stay where they are, and are listed as before.
-
-**Requirements of the document type** are the words of the text, the words of the
-abstract and the keywords, each at most, an empty field for no limit, and
-whether it is **Anonymous**, for review; the checklist of
-*Document properties* and the typesetting count against them, and nothing is
-cut. A limit changed holds for the element it
-is changed on and those under it, says **Changed here** under
-its row, and is taken back by **Reset**, as a change of the look is.
-
-### The document type, and what you change
-
-**Document type**, the last part of Look, begins with **Look as in…**: the
-document types by their groups, your own first. Choosing one takes how that
-type looks, its pages, its type, its headings, its reference style and the
-rest, into what is typeset as changes made here, in one step of undo; it
-stays of its own type, with its parts, and **Reset** takes the changes
-away. Where the requirements of a publisher's type were found is
-said in *Document properties*, under the document type: **Source:** with its
-name, which opens the publisher's page.
-
-Under **Changed here** stands what is set here otherwise than the type,
-each change with where it was made, *Changed here* or *Changed in “The
-book”*, and **Reset**, which takes that
-change away; what it requires is listed there too. The same words and the
-same **Reset** stand under a row of Look that has been changed.
-
-What you change in Look is set here: the document type stays as it
-is, and the change is shown at once in the typesetting. The changes reach
-every element under the one they are made on, as the language does: in a
-chapter, a change made on the book says **Changed in “The book”**, and the
-chapter can change it again for itself. The changes are kept with the
-document, and in its Org form as the element's **LOOK** and **COMPOSITION**.
-
-To use the same look elsewhere, **Save as document type…** at the top of
-Look makes a document type of your own of what is typeset as it is set up,
-and **Save to** puts it into the document type of your own it has, which
-this document then has as it is now; other documents keep the type as they
-had it until it is chosen again in them (see *Your own document types*,
-under *What you are writing*). The document types that come with Glaukopis stay as they are. A
-look you have made stays among the looks to choose from, in every
-document, and under *Settings* › *New documents*.
-
-### Where changes hold
-
-A change made in Look holds for the element it is made on, wherever that
-element is printed: a chapter set in smaller type is smaller inside the
-book as well as printed alone. Where the text is at an element under the
-one the typesetting starts at, or a chip was pressed on one of its lines,
-Look has a line under its top, **These changes hold for**, offering **All
-that is typeset** or **Only** that element. Chosen, every row shows and sets
-that element's look; the chooser of what you are writing and *Parts* stay
-those of all that is typeset. An element with nothing changed of its own
-looks as all that is typeset looks.
-
-What changes the pages, their size, margins or columns, the header or the
-footer, or the style of the page numbers, begins the element on a new page,
-since no program that sets pages can change them in the middle of one; and
-the pages of the rest begin again after it. Under **Page numbers** such an
-element may **Begin counting the pages anew here**: the front matter in
-roman, the body from 1. To leave the number off a few pages and still count
-them, turn the footer off for the element they are in.
-
-What each kind of file follows:
-
-- The **preview** and the **PDF** follow every change.
-- **LaTeX** follows the pages (their size, landscape too, the margins, the
-  header and the footer, the numbers), the size of the type, the spacing of
-  the lines and how paragraphs are set; not another font, nor columns of
-  the element's own.
-- **Word** follows the pages, the margins, the columns, the line numbers,
-  the style and new count of the numbers, and whether the header and the
-  footer are shown; not what stands in them, which is that of all that is
-  typeset, nor
-  other type.
-- **Writer** follows the pages, the margins, the header and the footer with
-  what stands in them, and the numbers; not other type.
-- The **web page** and the **e-book** have no pages, and follow only what is
-  set of a part.
-
-What is set of a **part** for its element holds in every kind of file:
-whether it stands on a page of its own, and what a title block shows, so
-that the title block of one chapter can go without its authors. Its letters
-follow in all but Word and Writer, where a part looks the same everywhere.
-
-### Arrangements
-
-A page can be divided into **frames**, as the pages of a presentation or of
-a magazine are. In Look's part *Page*, under **Arrangement**, those that
-come with Glaukopis are drawn small: **The text alone**, the ordinary page;
-**Two columns** and **Three columns** under the heading, which are how the
-text is set in columns; **Heading over
-one**, **over two**, **over three** and **over six**, in two rows of three;
-**A picture beside words**, two thirds and one; and **A picture over the
-whole page**, past the margins. Press one, and the pages are set
-in it. An element can have its own: **Arrangement** in its menu, as Look's
-changes do where they hold for that element; it begins a page of its own.
-
-What goes into the frames is what the element that begins the page holds,
-in its order: its name in the frame of the heading, then the pieces of its
-own text, divided where a column break stands, then each element under it,
-with all under that, one to each frame. Where there is more than the
-frames take, it goes on in the same frames again, on a new page, without the
-heading: eight pictures in six frames are six on one page and two on the
-next. A single frame, or columns, takes all there is. A picture is made to
-fit its frame, with its name and what else stands in the frame with it.
-Where no frame holds the heading, the name is not printed on that page, and
-Look says so. With **Each element on a new page**, an element with elements
-under it is a page, and those under it with nothing under them stand in its
-frames: an element with three pictures under it is one page with three
-pictures.
-
-Under the small ones, the arrangement in force is drawn as large as Look
-allows, in the shape of the page, to be made your own. The header and the
-footer stand on it as bands in the margins, each with what its three places
-hold, faint where it is not shown; press one to go to its rows, under the
-drawing. Press a frame to
-choose it: **Split across** and **Split down** make two of it, **Join**
-makes the frames beside it one again, **Holds** says whether it holds the
-heading, the heading and the next thing, the next thing, or one of the
-header's items, such as the page number. Drag the line between two frames
-to make one larger. **More than fits** is said once for the page, and kept when another
-arrangement is chosen: it
-**Runs on to the next page**, where the frames grow; **Is not shown**, where
-what does not fit is cut at the foot of its frame; or **Is made smaller to
-fit**, down to half its size, and cut after that. Where it does not run on,
-**Where it stands** puts what a frame holds at its top, in its middle or at
-its foot, and a note in it stands under what the frame holds. When the
-frames side by side all hold the next thing, **Text runs from one into the
-next** makes them columns, and a column break in the text begins the next
-column. A page break in the text begins a new page of the same frames,
-which what follows fills from the first frame, without the heading again.
-**Gap between frames** is the room between two frames, and between
-two columns. An arrangement of your own has a **Name**, and goes into a
-document type of your own as everything in Look does.
-
-Only the PDF keeps a page to the room it has. Word, Writer and LaTeX set
-the frames side by side, as tables without lines, and let them run on, the
-same frames again below where there is more than they take; text
-that runs from frame to frame they set in columns of their own. The web
-page sets them as a grid; the e-book and Markdown set one thing after
-another. Look says so under the arrangement.
-
-### A presentation
-
-A **presentation** is a document type among the others, under *Other* in
-Document properties: pages shaped as a screen, 16:9, in large type without
-serifs, a title block on a page of its own where you add one, and every
-element directly under it a page, its name at the top. An element with elements under it is a page
-of its own too, and those under it with nothing under them stand on its
-page, in its frames: a page of the web taken into the Inbox and dragged in,
-with its texts and pictures, is one page, with each of them on it. Pictures and tables have no numbers.
-
-How a page is divided is its **Arrangement**. A presentation's own is
-the heading over one frame, made smaller where it holds more than fits, so
-that each page stays one page; any other can be chosen: the text alone, a
-heading over one, two, three or six frames, a picture beside words, a
-picture over the whole page, or one of your own (see *Arrangements*). Choose one in
-Look's part *Page* for every page, or from an element's menu for its page.
-**Screen 4:3** is among the sizes of the page, for an older projector.
-
-It is made as everything typeset is, into a PDF to be shown in any reader
-of PDFs, and into the other kinds of file, which set the frames as they
-can. Nothing is said to the speaker, and Glaukopis does not show it itself.
+A message says that the pages are being set, which takes a few seconds for a
+long book, and the dialog opens when they are. What is printed is the document
+as it is set, the same pages as in its PDF: the diagram, and the text as it
+stands where you write, are not printed.
 
 ## Working together
 
@@ -4786,8 +4179,8 @@ What follows you from computer to computer:
   the pictures of the documents are among them.
 - Your settings: your name and details, the languages, the colours, the
   parts you made, the defaults of new documents, how you like to write.
-- What you made your own: reference styles and document types, the words
-  you added to spelling, and the words of the interface you changed.
+- What you made your own: reference styles, the words you added to spelling,
+  and the words of the interface you changed.
 
 What stays on each computer:
 
@@ -5182,11 +4575,11 @@ which holds for everything under it that is given no other. See *Document
 properties*.
 
 The language of an element decides what is printed of it in words of
-Glaukopis's own: the headings of the notes, the abstract and the bibliography, what a
-figure and a table are called, and the words of the reference style, such as
-"and", "p." and "edited by". A look that has words of its own keeps them;
-those it has as they are in English are printed in the language of the
-text.
+Glaukopis's own: the headings of the notes, the abstract and the bibliography,
+what a figure and a table are called, and the words of the reference style,
+such as "and", "p." and "edited by". A document type that has words of its own
+keeps them; those it has as they are in English are printed in the language of
+the text.
 
 ## The words of Glaukopis
 
@@ -5451,23 +4844,22 @@ ending of the name:
 - **OPML** (`.opml`), the outline that outliners such as Workflowy,
   Dynalist and OmniOutliner share: names and texts only.
 
-The document's own element is the topic in the middle, and every element
-under it a topic, in its order. What crosses: each name, with its italics,
-small capitals, raised and lowered letters in Freeplane; each text, as the
-topic's note, with its paragraphs, lists, quotations, marks and tables,
-citations as their words, *(Nagy 1979, 12)*, notes in square brackets
-where they stand, a figure as its caption and an equation as its source;
-what is folded; how far the writing has come, as Freeplane's icons of an
-idea, a pencil and a tick, and as XMind's task markers; its part, the time
-and whether it is not printed, as attributes named *Kind*, *Time* and
-*Left out* in Freeplane and as labels in XMind, the part also in its colour
-in Freeplane; and the associations with their words, and in Freeplane
-with their arrows and colours too, a colour brought to the nearest of the
-colours parts have, and black or a grey to none. What does not cross:
-where you put elements by hand (a map opened is laid out anew), images,
-comments, that a clone is a clone, the look of documents, and the records
-of the works cited. Where something of the document has no place in the
-file, Glaukopis says what and how much.
+The document's own element is the topic in the middle, and every element under
+it a topic, in its order. What crosses: each name, with its italics, small
+capitals, raised and lowered letters in Freeplane; each text, as the topic's
+note, with its paragraphs, lists, quotations, marks and tables, citations as
+their words, *(Nagy 1979, 12)*, notes in square brackets where they stand, a
+figure as its caption and an equation as its source; what is folded; how far
+the writing has come, as Freeplane's icons of an idea, a pencil and a tick,
+and as XMind's task markers; its part, the time and whether it is not printed,
+as attributes named *Kind*, *Time* and *Left out* in Freeplane and as labels
+in XMind, the part also in its colour in Freeplane; and the associations with
+their words, and in Freeplane with their arrows and colours too, a colour
+brought to the nearest of the colours parts have, and black or a grey to none.
+What does not cross: where you put elements by hand (a map opened is laid out
+anew), images, comments, that a clone is a clone, the document type, and the
+records of the works cited. Where something of the document has no place in
+the file, Glaukopis says what and how much.
 
 **Import a mind map…**, in the **+** at the head of the list of documents, or
 a map dropped on the start screen, makes a new document of a file of
@@ -5497,8 +4889,7 @@ what is to be done by its name, and does it.
 | **Ctrl+Shift+L** | The list of documents at the left: hide it, or show it again; also the button after the house and the library in the row at the top |
 | **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
-| **Ctrl+T** | Typesetting: the pages of the side you are in, beside the sides |
-| **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the typesetting pane and in a file: larger pages, smaller pages, pages as wide as the pane |
+| **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In a file: larger pages, smaller pages, pages as wide as the pane |
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
 | **Ctrl+PageDown**, **Ctrl+PageUp** | In the tabs of files: the next tab, the one before |
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |
@@ -5507,9 +4898,8 @@ what is to be done by its name, and does it.
 | **Ctrl+G** | On a surface: gather what is chosen under a new element |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
-| **Ctrl+Shift+D** | Document properties: the details, the document type, the language and the checklist of what is typeset, from the element in view unless the typesetting starts elsewhere |
+| **Ctrl+Shift+D** | Document properties: the details, the document type, the reference style, the language and the checklist of what is typeset, from the element in view unless the typesetting starts elsewhere |
 | **Ctrl+Shift+Space** | In the text: a hard space |
-| **Ctrl+Shift+A** | The look of what is typeset: font, page, the looks of the kinds |
 | **Ctrl+Shift+R** | The references |
 | **Ctrl+Shift+P** | The images of the document |
 | **Ctrl+Shift+M** | The comments |
@@ -5603,25 +4993,19 @@ versions. **Quit** leaves the program, and nothing has been changed; the
 next start asks again. Where no document is from an earlier version, nothing
 is asked.
 
-Pandoc makes the citations and reads the formulas of the pages and the PDF,
-and makes every other kind of file: Pandoc 3.1.10 or newer. One that is
-older is said to be so under *Settings*. It is installed with Glaukopis when Glaukopis is
-installed as a package, and where it is found is shown under *Settings*.
-Typst, which sets the pages of the typesetting and of the PDF, is part of
-Glaukopis; it sets with the fonts of the computer, and on Windows and macOS
-with those it brings itself as well. On Arch the same fonts are packages:
-`otf-libertinus`, the serif it falls back on and the font mathematics is set
-in, is installed with Glaukopis, and `ttf-dejavu`, for code, and
-`otf-latin-modern`, for the font of LaTeX, are optional.
+Pandoc makes the citations and reads the formulas of what is printed and of
+the PDF, and makes every other kind of file: Pandoc 3.1.10 or newer. One that
+is older is said to be so under *Settings*. It is installed with Glaukopis
+when Glaukopis is installed as a package, and where it is found is shown under
+*Settings*. Typst, which sets the pages that are printed and those of the PDF,
+is part of Glaukopis; it sets with the fonts of the computer, and on Windows
+and macOS with those it brings itself as well. On Arch the same fonts are
+packages: `otf-libertinus`, the serif it falls back on and the font
+mathematics is set in, is installed with Glaukopis, and `ttf-dejavu`, for
+code, is optional.
 
-LaTeX is needed only for the PDF that is set by it. LuaLaTeX is used where
-it is installed, since it knows the fonts of the computer and can turn to
-another font for letters that the font of the document lacks, such as Greek
-with its accents.
-
-A drawing (SVG) in a PDF set by LaTeX, or in a Word file, is made into
-what those can hold by `rsvg-convert`, which comes with librsvg and is on
-most computers.
+A drawing (SVG) in a Word file is made into what that can hold by
+`rsvg-convert`, which comes with librsvg and is on most computers.
 
 Tesseract reads the text of scans and images. On Arch it is optional:
 the package `tesseract`, with `tesseract-data-eng` for English; the data of
