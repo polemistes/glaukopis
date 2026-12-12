@@ -1,16 +1,12 @@
-// A part added from Insert, and Edit look (record 0190). Insert › Part lists
-// every part in a plain document, whose type suggests none; in an academic
-// book those the type suggests first, under its name.
+// A part added from Insert (record 0190). Insert › Part lists every part in a
+// plain document, whose type suggests none; in an academic book those the type
+// suggests first, under its name.
 // From the text of the document itself, the part chosen stands first under
 // it, before that text where it belongs in front, the text an element
 // without a name after it; from the text of an element, after that element; one Undo takes it
-// away. The label of the part stands over the name of the element, and with
-// the pointer over it Edit look beside it, and without it nothing. Pressed,
-// the typesetting pane opens with Look and the part at the top with its
-// rows. On a page of its own set there puts what comes after the part on
-// the next page, and so it does set for the one element only, as it can be
-// turned off for it only (record 0191). Edit look in the element's menu does the same for another
-// part, and is not offered where an element has none. No errors in the
+// away. A dedication has a page of its own where the document is made a PDF, and
+// what stands after it begins the next. The menu of the element takes the part
+// away again, the element staying. No errors in the
 // page. Screenshots in e2e/output/insert-part-<n>-<what>.png.
 
 import { App, sleep } from './harness.mjs';
@@ -19,15 +15,6 @@ const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok: !!ok });
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
-}
-async function until(probe, ok, ms = 20000) {
-  const end = Date.now() + ms;
-  let got = await probe();
-  while (!ok(got) && Date.now() < end) {
-    await sleep(250);
-    got = await probe();
-  }
-  return got;
 }
 
 const app = await App.launch({ width: 1500, height: 920 });
@@ -70,11 +57,6 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section .heading')).find((h) => h.querySelector('.prose')?.textContent.trim() === arguments[0]) ?? null`,
       name,
-    );
-  const pointed = () =>
-    app.exec(
-      `const p = document.querySelector('.side .look .pointed');
-       return p ? { what: p.dataset.pointed, name: p.querySelector('h3').textContent.trim(), where: p.querySelector('[data-pointed-where]').textContent.trim(), rows: Array.from(p.querySelectorAll('.row .what')).map((w) => w.firstChild?.textContent.trim()) } : null;`,
     );
 
   // ---- from the text of the document itself ----
@@ -126,94 +108,14 @@ try {
   await app.keys('It is about anger.');
   await sleep(400);
 
-  // ---- Edit look beside the name of the part ----
-  const shown = async (name) =>
-    app.exec(
-      `const b = arguments[0].querySelector('[data-edit-look]');
-       const tag = arguments[0].querySelector('.tag.kind').getBoundingClientRect();
-       const r = b.getBoundingClientRect();
-       return { visible: getComputedStyle(b).visibility === 'visible', words: b.textContent.trim(), beside: r.left >= tag.right - 1 && r.left <= tag.right + 12 && Math.abs((r.top + r.bottom) / 2 - (tag.top + tag.bottom) / 2) < 3 };`,
-      await heading(name),
-    );
-  await app.hover('.text-view .section .body');
-  await sleep(200);
-  check('Edit look is not seen without the pointer over the name of the part', !(await shown('Dedication')).visible);
-  const tag = await app.exec(`return arguments[0].querySelector('.tag.kind')`, await heading('Dedication'));
-  await app.hover(tag);
-  await sleep(250);
-  const button = await shown('Dedication');
-  check('with the pointer over it, Edit look stands beside it', button.visible && button.beside && button.words === 'Edit look', JSON.stringify(button));
-  await app.screenshot('insert-part-3-edit-look');
-  const toLook = await app.exec(`return arguments[0].querySelector('[data-edit-look]')`, await heading('Dedication'));
-  await app.hover(toLook);
-  await sleep(200);
-  check('and stays while the pointer goes to it', (await shown('Dedication')).visible);
-  check('the typesetting pane is closed', !(await app.exists('.side.typesetting')));
-  await app.click(toLook);
-  await app.waitFor('.side .look .pointed', 20000);
-  await app.waitFor('.preview .page', 30000);
-  let at = await until(pointed, (p) => p?.what === 'part:dedication', 5000);
-  check('pressed, the pane opens with Look and the part at the top', at?.what === 'part:dedication' && at.name === 'Dedication', JSON.stringify(at));
-  check('with its rows, for all that is typeset', at?.rows.includes('On a page of its own') && at.rows.length > 4 && !/Dedication/.test(at.where), JSON.stringify(at));
-  check('Look stands at its top', (await app.exec(`return document.querySelector('.side .look .pointed').getBoundingClientRect().top < 400`)));
-  await app.screenshot('insert-part-4-look');
-
-  // ---- the part on a page of its own, and not ----
-  const pageOf = (words) =>
-    app.exec(
-      `return Array.from(document.querySelectorAll('.preview .page')).findIndex((p) => Array.from(p.querySelectorAll('.texts span, .line')).map((s) => s.textContent).join(' ').includes(arguments[0]))`,
-      words,
-    );
-  const where = async () => ({ dedication: await pageOf('For the goddess'), abstract: await pageOf('about anger') });
-  let pages = await until(where, (p) => p.dedication >= 0 && p.abstract > p.dedication);
-  check('a dedication has a page of its own, and the abstract is on the next', pages.abstract === pages.dedication + 1, JSON.stringify(pages));
-  const ownPage = () =>
-    app.exec(
-      `const row = Array.from(document.querySelectorAll('.side .look .pointed .row')).find((r) => r.querySelector('.what')?.firstChild?.textContent.trim() === 'On a page of its own');
-       row.querySelector('input').click();`,
-    );
-  await ownPage();
-  pages = await until(where, (p) => p.dedication >= 0 && p.abstract === p.dedication);
-  check('turned off there, they are on one page', pages.abstract === pages.dedication && pages.abstract >= 0, JSON.stringify(pages));
-  await app.screenshot('insert-part-5-one-page');
-
-  // ---- for the one element alone ----
-  /** Chooses what the changes hold for, by its words; says whether it is there to choose. */
-  const holdFor = async (words) => {
-    const there = await app.exec(
-      `const s = document.querySelector('.side .look select.scope');
-       const o = s && Array.from(s.options).find((o) => o.textContent.trim().startsWith(arguments[0]));
-       if (!o) return false;
-       s.value = o.value;
-       s.dispatchEvent(new Event('change', { bubbles: true }));
-       return true;`,
-      words,
-    );
-    await sleep(400);
-    return there;
-  };
-  check('the changes can hold for the dedication only', await holdFor('Only Dedication'));
-  await ownPage();
-  pages = await until(where, (p) => p.dedication >= 0 && p.abstract > p.dedication);
-  check('turned on for it only, it has its page again', pages.abstract === pages.dedication + 1, JSON.stringify(pages));
-  await app.screenshot('insert-part-6-for-one');
-  await holdFor('All that is typeset');
-  await ownPage();
-  await holdFor('Only Dedication');
-  await ownPage();
-  pages = await until(where, (p) => p.dedication >= 0 && p.abstract === p.dedication);
-  check('turned on in the document and off for it only, it has none', pages.abstract === pages.dedication && pages.abstract >= 0, JSON.stringify(pages));
-  await holdFor('All that is typeset');
-
-  // ---- from the element's menu ----
-  await app.elementMenu('Abstract', 'Edit look');
-  at = await until(pointed, (p) => p?.what === 'part:abstract', 5000);
-  check('Edit look in the menu of an element puts its part at the top', at?.what === 'part:abstract', JSON.stringify(at));
-  await app.elementMenu('Abstract');
-  const order = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"] .label .truncate')).map((l) => l.textContent.trim())`);
-  check('it stands after Part', order.indexOf('Edit look') === order.indexOf('Part') + 1 && order.includes('Part'), order.join(' | '));
-  await app.screenshot('insert-part-7-element-menu');
-  await app.closeMenu();
+  // ---- a part that has a page of its own ----
+  const pages = await app.pages();
+  const pageOf = (words) => pages.findIndex((p) => p.includes(words));
+  check(
+    'a dedication has a page of its own, and the abstract is on the next',
+    pageOf('For the goddess') >= 0 && pageOf('about anger') === pageOf('For the goddess') + 1,
+    `${pageOf('For the goddess')}, ${pageOf('about anger')} of ${pages.length}`,
+  );
 
   // ---- an element of no part ----
   await app.elementMenu('Abstract', 'Part');
@@ -221,9 +123,6 @@ try {
   await choosePart('None');
   now = await sections();
   check('the element has no part now', now.includes('—: Abstract'), now.join(' | '));
-  await app.elementMenu('Abstract');
-  check('and its menu has no Edit look', !(await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((l) => l.textContent.trim() === 'Edit look')`)));
-  await app.closeMenu();
 
   // ---- a type that suggests parts ----
   await app.chooseWhat('Academic book');
@@ -237,7 +136,7 @@ try {
     book[0] === '# Academic book' && line > 3 && book.filter((o) => o === '—').length === 1 && book.slice(1, line).includes('Title block') && book.length - 2 === offered.length,
     book.join(' | '),
   );
-  await app.screenshot('insert-part-8-a-book');
+  await app.screenshot('insert-part-3-a-book');
   // The submenu, then the menu.
   await app.press('Escape');
   await sleep(150);

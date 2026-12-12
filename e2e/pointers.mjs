@@ -1,6 +1,6 @@
 // Words that point: to figures, equations and the parts of the document.
 
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
@@ -92,13 +92,9 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
   await mark();
-  // A new document numbers no pictures (record 0133): here it does, so that the words say a number.
-  await app.openLook('Figures and tables');
-  await app.lookWrite('Number pictures, as “Figure 1”', true);
+  // A new document numbers no pictures (record 0133): a thesis does, so that the words say a number.
+  await app.chooseWhat('Thesis');
   await sleep(300);
-  // The typesetting pane, opened for Look, is closed again: Ctrl+T opens it below.
-  await app.keys(['Control', 't']);
-  await app.waitGone('.side .look', 5000);
 
   // ---- something to point to ----
   await app.click(`${section('The word')} .body`);
@@ -206,16 +202,9 @@ try {
   check('where the text is only shown, the words are there as well', true);
 
   // ---- in the document ----
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  const work = join(app.dataDir, 'work', project, 'preview', 'document.typ');
-  const typ = () => readFileSync(work, 'utf8');
-  await until('the document to hold the pointers', () => /#link\(<gk-to-/.test(typ()), 15000);
-  const made = typ();
+  const made = await app.typst();
   check('the document has the words, which lead to what they point to', /see #link\(<gk-to-[0-9A-Za-z]+>\)\[2\], and by #link\(<gk-to-[0-9A-Za-z]+>\)\[\\\(1\)\] in #link\(<gk-to-[0-9a-zA-Z-]+>\)\[The word\]\./.test(made), made.slice(made.indexOf('It is described'), made.indexOf('It is described') + 300));
   check('and what is pointed to has a place there', (made.match(/<gk-to-[0-9A-Za-z-]+>/g) ?? []).length >= 6);
-  await app.screenshot('pointers-4-preview');
 
   // ---- what is pointed to is taken away ----
   await mark();
@@ -228,11 +217,10 @@ try {
   await app.clickText('.figure-panel button', 'Remove the figure');
   await until('the words to have lost what they pointed to', async () => (await pointers())[0] === '?!');
   check('words that point to what is gone say so', true);
-  await until('the document to say so', () => typ().includes('#strong[\\[?\\]]'), 20000);
   check('nothing else is opened by taking the figure away', !(await app.exists('.formula-panel, .figure-panel')));
-  await until('the preview to remark on it', () => app.exists('.preview .remarks, .preview [class*="remark"]'), 5000).catch(() => {});
-  check('and so does the document', typ().includes('see #strong[\\[?\\]], and by'), typ().slice(-400));
-  await app.screenshot('pointers-5-gone');
+  const without = await app.typst();
+  check('and so does the document', without.includes('see #strong[\\[?\\]], and by'), without.slice(-400));
+  await app.screenshot('pointers-4-gone');
 
   // Pointed elsewhere.
   await mark();

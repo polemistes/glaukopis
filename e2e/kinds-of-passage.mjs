@@ -5,10 +5,9 @@
 // its gloss; a word underlined with Ctrl+U, one marked as a term and one as
 // a speaker from Words; a kind of the writer's own, made from "Make a
 // kind…" and given to the paragraph at once, its run named by it; and the
-// preview set with them all, without remark.
+// document made a PDF with them all, without remark, and as Typst with the
+// speaker in small capitals.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -335,35 +334,13 @@ try {
   check('its run is named by it', ownRun === 'Letter', String(ownRun));
   await app.screenshot('kinds-4-own-kind');
 
-  // --- The preview sets them all ---
-  await app.keys(['Control', 't']);
-  const opened = await app.waitFor('.preview', 3000).then(
-    () => true,
-    () => false,
-  );
-  if (!opened) await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  check('the preview is made without remark', !(await app.exists('.preview footer .issues')));
-  await app.screenshot('kinds-5-preview');
+  // --- Made a file, it has them all ---
+  const { warnings } = await app.exportAs('pdf');
+  check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
   // The speaker is set in small capitals: the font's own where it has them,
   // as Libertinus Serif of the plain document does, else made of capitals.
-  const page = await app.exec(
-    `return Array.from(document.querySelectorAll('.preview .page .texts span')).map((s) => s.textContent).join('|')`,
-  );
-  const typ = (() => {
-    const work = join(app.dataDir, 'work');
-    for (const project of readdirSync(work)) {
-      const path = join(work, project, 'preview', 'document.typ');
-      if (existsSync(path)) return readFileSync(path, 'utf8');
-    }
-    return '';
-  })();
-  check(
-    'the word marked a speaker is set in small capitals on the page',
-    typ.includes('#smallcaps[Dear]') && /Dear|EAR/.test(page),
-    page.slice(0, 400),
-  );
+  const typst = await app.typst();
+  check('the word marked a speaker is set in small capitals', typst.includes('#smallcaps[Dear]'), typst.slice(typst.indexOf('Dear') - 100, typst.indexOf('Dear') + 100));
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

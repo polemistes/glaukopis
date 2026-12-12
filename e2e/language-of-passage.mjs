@@ -6,7 +6,7 @@
 // cursor is in. Spelling checks the German by a German dictionary, and
 // leaves the Greek alone, which has none, where the English dictionary had
 // underlined them all; the text drawn without an editor does the same. The
-// preview is made without remark, and the Typst it was set from carries the
+// document is made a PDF without remark, and as Typst it carries the
 // languages; so does a document made as Word by the command of export, which
 // is asked here, as the dialog that asks where to save cannot be answered.
 
@@ -267,22 +267,12 @@ try {
   );
   await app.screenshot('language-5-drawn');
 
-  // --- The preview, set by Typst from the document, and a file made as Word ---
-  await app.keys(['Control', 't']);
-  const opened = await app.waitFor('.preview', 3000).then(
-    () => true,
-    () => false,
-  );
-  if (!opened) await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  check('the preview is made without remark', !(await app.exists('.preview footer .issues')));
-  await app.screenshot('language-6-preview');
-  // What the preview was set from is kept in the working folder of the data.
-  const typ = execFileSync('find', [dataDir, '-name', 'document.typ'], { encoding: 'utf8' }).trim().split('\n')[0];
-  const typst = typ ? readFileSync(typ, 'utf8') : '';
+  // --- The document made a file: a PDF, Typst and Word ---
+  const { warnings } = await app.exportAs('pdf');
+  check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
+  const typst = await app.typst();
   check(
-    'the Typst of the preview has the language of each passage',
+    'as Typst the document has the language of each passage',
     typst.includes('#text(lang: "de")[Weltschmerz]') &&
       typst.includes('#text(lang: "grc")[ἀρετή]') &&
       typst.includes('#text(lang: "de")[Ein zweiter Absatz auf Deutsch.]'),

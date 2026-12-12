@@ -1,16 +1,14 @@
 // The order of the tree (record 0118): a document is printed as its tree
 // stands, and what Glaukopis makes itself, a title page, a table of
 // contents, is printed only where an element of that kind stands, the title
-// page as the others (record 0181). A new plain document begins with its
-// text, and Parts in Look lists nothing, since it suggests no part; a title
-// page from Add a part is put last under the document, and is offered again
-// (record 0182); moved first in the tree, it is printed first; a table of
-// contents from Add a part is listed after it, and headed
-// by the name of its element; and the checklist of a journal article says in
-// what order the type has the parts, and moves nothing.
+// page as the others (record 0181). A new plain document is made with its
+// text alone; a title block put last under the document is printed there,
+// after the chapter; moved first in the tree, it is printed first; a table of
+// contents is printed where it stands, headed by the name of its element; and
+// the checklist of a journal article says in what order the type has the
+// parts, and moves nothing. What is printed is read in the Typst the document
+// is exported as.
 
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -40,81 +38,30 @@ try {
   await app.click('.diagram .node.root');
   await sleep(200);
 
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview header [data-look]', 15000);
-  await app.waitFor('.preview .page', 20000);
-  /** The Typst the preview was made of. */
-  const typ = () => {
-    const work = join(app.dataDir, 'work');
-    return readFileSync(join(work, readdirSync(work)[0], 'preview', 'document.typ'), 'utf8');
-  };
-  /** Waits until the Typst of the preview is as asked, and gives it. */
-  const typWhen = async (test) => {
-    const from = Date.now();
-    while (!test(typ()) && Date.now() - from < 15000) await sleep(300);
-    return typ();
-  };
   /** Where the title of the document stands in the Typst, as the title page sets it, a block with its label; -1 where there is none. */
   const titleAt = (source) => source.search(/(?<!#show )<gk-title>/);
   const chapterAt = (source) => source.lastIndexOf('The word');
 
-  let source = await typWhen((s) => s.includes('The word'));
+  let source = await app.typst();
   check(
     'a new document begins with its text: no title page, though it has a name',
     titleAt(source) < 0 && chapterAt(source) >= 0,
     `title at ${titleAt(source)}, chapter at ${chapterAt(source)}`,
   );
   check('and no table of contents', !/#outline\(/.test(source));
-  await app.screenshot('parts-1-nothing-placed');
 
-  // --- Parts, in Look: what stands in the document, and Add a part ---
-  await app.click('.preview header [data-look]');
-  await app.openLook('Parts');
-  const listed = () =>
-    app.exec(
-      `return Array.from(document.querySelectorAll('.side .look .place')).map((p) => ({
-         name: p.querySelector('.place-head strong').textContent.trim(),
-         elements: Array.from(p.querySelectorAll('.element')).map((e) => e.textContent.trim()),
-       }))`,
-    );
-  let parts = await listed();
-  check(
-    'Parts lists nothing for a plain document, which suggests no part, and nothing is turned on',
-    parts.length === 0 &&
-      (await app.exists('.side .look [data-add-part]')) &&
-      !(await app.exists('.side .look [data-part-switch]')),
-    JSON.stringify(parts),
-  );
-  /** What Add a part offers, by name, the menu closed again. */
-  const offered = async () => {
-    await app.click('.side .look [data-add-part]');
-    await app.waitFor('[role="menu"] [role="menuitem"]', 3000);
-    const names = await app.exec(
-      `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"] .label .truncate')).map((l) => l.textContent.trim())`,
-    );
-    await app.press('Escape');
-    await app.waitGone('[role="menu"]', 3000);
-    return names;
-  };
+  // --- A title block, last under the document ---
   await app.addPart('Title block');
-  parts = await listed();
-  const titlePage = parts.find((p) => p.name === 'Title block');
-  const again = await offered();
+  source = await app.typst();
   check(
-    'added from Add a part, the title page is an element, listed there, and offered again',
-    !!titlePage && titlePage.elements.length === 1 && titlePage.elements[0] === 'Title block' && again.includes('Title block'),
-    JSON.stringify(parts),
-  );
-  source = await typWhen((s) => titleAt(s) > chapterAt(s));
-  check(
-    'it stands last under the document, and is printed there: after the chapter',
+    'a title block put last under the document is printed there: after the chapter',
     titleAt(source) > chapterAt(source) && chapterAt(source) >= 0,
     `title at ${titleAt(source)}, chapter at ${chapterAt(source)}`,
   );
-  await app.screenshot('parts-2-title-page-last');
+  await app.screenshot('parts-1-title-block-last');
 
   // --- Moved first in the tree, it is printed first ---
-  // The diagram is narrow beside the preview and the panel: all of it is shown first.
+  /** A node of the diagram by its name, all of the diagram shown first. */
   const node = async (name) => {
     await app.click('.diagram');
     await app.keys(['Control', '0']);
@@ -125,33 +72,26 @@ try {
   await sleep(200);
   await app.keys(['Alt', 'ArrowUp']);
   await sleep(400);
-  source = await typWhen((s) => titleAt(s) >= 0 && titleAt(s) < chapterAt(s));
+  source = await app.typst();
   check(
-    'moved over the chapter in the tree, the title page is printed before it',
+    'moved over the chapter in the tree, it is printed before it',
     titleAt(source) >= 0 && titleAt(source) < chapterAt(source),
     `title at ${titleAt(source)}, chapter at ${chapterAt(source)}`,
   );
-  await app.screenshot('parts-3-title-page-first');
+  await app.screenshot('parts-2-title-block-first');
 
-  // --- Add a part: a table of contents, headed by the name of its element ---
+  // --- A table of contents, headed by the name of its element ---
   await app.click('.diagram .node.root');
   await sleep(200);
   await app.addPart('Table of contents');
-  parts = await listed();
-  const contents = parts.find((p) => p.name === 'Table of contents');
-  check(
-    'a table of contents from Add a part is listed after the title page, as it stands after it, named as documents name it',
-    !!contents && contents.elements[0] === 'Contents' && parts.at(-1).name === 'Table of contents',
-    JSON.stringify(parts.map((p) => `${p.name}: ${p.elements.join(',')}`)),
-  );
-  source = await typWhen((s) => /#outline\(/.test(s));
+  source = await app.typst();
   const outline = /#outline\(title: \[([^\]]*)\]/.exec(source);
   check(
-    'it is printed where it stands, last, under the name of its element',
-    !!outline && outline[1] === 'Contents' && source.indexOf('#outline(') > chapterAt(source),
+    'a table of contents is printed where it stands, last, under the name of its element',
+    !!outline && outline[1] === 'Table of contents' && source.indexOf('#outline(') > chapterAt(source),
     outline ? outline[0] : 'no outline',
   );
-  await app.screenshot('parts-4-contents');
+  await app.screenshot('parts-3-contents');
 
   // --- The checklist says the order of the type, and moves nothing ---
   await app.openAbout('Checklist');
@@ -183,7 +123,7 @@ try {
     after.some((r) => /^The document type has these parts in this order: Title block · The text/.test(r)),
     after.join(' | '),
   );
-  await app.screenshot('parts-5-checklist');
+  await app.screenshot('parts-4-checklist');
   await app.closeAbout();
 
   const errors = await app.pageErrors();

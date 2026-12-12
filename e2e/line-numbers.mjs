@@ -10,9 +10,9 @@
 // reference marks: one by its key, one from the Insert menu, whose label is
 // proposed from the one before, and one changed by pressing it. Search
 // finds words across a mark, and spelling passes over it. The paragraph
-// gains two lines, and the second of its three is given 9: the preview
-// shows it beside that line. The preview is made without remark from Typst
-// that has the numbers, the annotations and the marks; a document made as
+// gains two lines, and the second of its three is given 9: the PDF of the
+// document has it beside that line. The PDF is made without remark, and as
+// Typst the document has the numbers, the annotations and the marks; a document made as
 // Typst by the command of export, with the layout setting the marks in the
 // margin, has them there; and a verse with a quotation among its lines,
 // counting the lines of verse only, passes over the quotation.
@@ -429,41 +429,26 @@ try {
   );
   check('the second line of the text paragraph is given 9', nine);
 
-  // --- The preview, set by Typst from the document ---
-  await app.keys(['Control', 't']);
-  const opened = await app.waitFor('.preview', 3000).then(
-    () => true,
-    () => false,
-  );
-  if (!opened) await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  check('the preview is made without remark', !(await app.exists('.preview footer .issues')));
-  await app.screenshot('line-numbers-3-preview');
+  // --- The document made a file ---
+  const { path: pdf, warnings } = await app.exportAs('pdf');
+  check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
   // The number given on the later line stands on the page, beside that line, not off the page.
-  await app.waitFor('.preview .page .texts span', 10000).catch(() => {});
-  const besideLater = await app.exec(
-    `const spans = Array.from(document.querySelectorAll('.preview .page .texts span'));
-     const nine = spans.find((s) => s.textContent.trim() === '9');
-     const dark = spans.find((s) => s.textContent.includes('And darkness'));
-     if (!nine || !dark) return { nine: !!nine, dark: !!dark };
-     const page = nine.closest('.page').getBoundingClientRect();
-     const n = nine.getBoundingClientRect();
-     const d = dark.getBoundingClientRect();
-     const middle = (n.top + n.bottom) / 2;
-     return { onPage: n.left >= page.left && n.left < d.left, atLine: middle >= d.top - 2 && middle <= d.bottom + 2, n: [n.left, n.top], d: [d.left, d.top, d.bottom], page: page.left };`,
+  const words = [...execFileSync('pdftotext', ['-bbox', pdf, '-'], { encoding: 'utf8' }).matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</g)].map(
+    ([, left, top, right, bottom, word]) => ({ left: +left, top: +top, right: +right, bottom: +bottom, word }),
   );
+  const nineOnPage = words.find((w) => w.word === '9');
+  const darkness = words.find((w, i) => w.word === 'And' && words[i + 1]?.word.startsWith('darkness'));
+  const middle = nineOnPage && (nineOnPage.top + nineOnPage.bottom) / 2;
   check(
-    'a number given on a later line of a text paragraph stands beside that line in the preview',
-    besideLater.onPage && besideLater.atLine,
-    JSON.stringify(besideLater),
+    'a number given on a later line of a text paragraph stands beside that line on the page',
+    !!nineOnPage && !!darkness && nineOnPage.left >= 0 && nineOnPage.left < darkness.left && middle >= darkness.top - 2 && middle <= darkness.bottom + 2,
+    JSON.stringify({ nine: nineOnPage, darkness }),
   );
-  const typ = execFileSync('find', [app.dataDir, '-name', 'document.typ'], { encoding: 'utf8' }).trim().split('\n')[0];
-  const typst = typ ? readFileSync(typ, 'utf8') : '';
+  const typst = await app.typst();
   const at = typst.indexOf('#gk-verse[');
   const line = (n, margin = 'none') => `#gk-line("line", 0, n: ${n}, margin: ${margin}, side: "left")[`;
   check(
-    'the Typst of the preview has the lines in one block, with the numbers the page shows and the annotation',
+    'as Typst the document has the lines in one block, with the numbers the page shows and the annotation',
     (typst.match(/#gk-verse\[/g) ?? []).length === 1 &&
       typst.includes('#v(1em)') &&
       !/n: "1",/.test(typst) &&
@@ -477,7 +462,7 @@ try {
     typst.slice(at, at + 1400),
   );
   check(
-    'the Typst of the preview has the marks, raised',
+    'and the marks, raised',
     typst.includes('#gk-refmark("1:1a");') &&
       typst.includes('#gk-refmark("1:2");') &&
       typst.includes('#let gk-refmark(label) = super('),

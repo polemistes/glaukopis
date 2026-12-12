@@ -6,7 +6,7 @@
 //
 // Usage: see e2e/run.mjs.
 
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import {
   mkdtempSync,
   mkdirSync,
@@ -987,23 +987,58 @@ export class App {
     await sleep(300);
   }
 
-  // ---- the panes beside the sides: the typesetting pane and the document pane (record 0064) ----
+  /**
+   * Gives the document a part, an element of its own last under the element
+   * in view and named as the part is: "Title block", "Abstract" … Made by
+   * the menus, in the text or in the diagram.
+   */
+  async addPart(name) {
+    await this.newElementUnder();
+    await this.keys(name);
+    await this.press('Enter');
+    await sleep(400);
+    await this.press('Escape');
+    await sleep(300);
+    await this.elementMenu(name, 'Part');
+    await sleep(250);
+    const item = await this.exec(
+      `const menus = document.querySelectorAll('.menu');
+       return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`,
+      name,
+    );
+    if (!item) throw new Error(`the menu Part does not offer ${name}`);
+    await this.click(item);
+    await sleep(400);
+  }
+
+  // ---- the document as a file: what is printed is read in what Export… makes ----
 
   /**
-   * Presses the Typesetting button of the active side: in its bar where it
-   * has one, else by its key. It opens the pane for that side, turns the pane
-   * to it, or closes it. Says whether the pane is open after.
+   * Makes a file of the document of the side that has the focus, as Export…
+   * does once it has been told where: "typst", "docx", "odt", "latex", "pdf"
+   * … Gives what the making says of it: its `path`, in a folder of its own in
+   * the folder of the data, and its `warnings`, what there is to remark.
    */
-  async typeset() {
-    const button = await this.exec(
-      `const side = document.querySelector('[data-side-key].focused') ?? document.querySelector('[data-side-key]');
-       return side?.querySelector('[data-typeset]') ?? null;`,
-    );
-    if (button) await this.click(button);
-    else await this.keys(['Control', 't']);
-    await sleep(400);
-    return this.exists('.side.typesetting .preview');
+  async exportAs(target) {
+    const folder = join(this.dataDir, 'exported');
+    mkdirSync(folder, { recursive: true });
+    const path = join(folder, `exported.${{ typst: 'typ', latex: 'tex', markdown: 'md' }[target] ?? target}`);
+    return this.execAsync(`return await window.__glaukopisExport.to(arguments[0], arguments[1]);`, path, target);
   }
+
+  /** The document of the side that has the focus as the Typst its pages are set from. */
+  async typst() {
+    return readFileSync((await this.exportAs('typst')).path, 'utf8');
+  }
+
+  /** The words of its pages, page by page, read in its PDF with poppler's `pdftotext`. */
+  async pages() {
+    const { path } = await this.exportAs('pdf');
+    const read = execFileSync('pdftotext', ['-layout', path, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    return read.split('\f').slice(0, -1);
+  }
+
+  // ---- the document pane beside the sides (record 0064) ----
 
   /** The key of each tab of the document pane, which opens the pane at it. */
   static TAB_KEYS = { references: 'r', images: 'p', comments: 'm', found: 't', history: 'h', changes: 'e' };
@@ -1022,16 +1057,13 @@ export class App {
 
   /**
    * What the document of the element in view is, by the name of its
-   * template: as the Document type tab marks it where that is open, else as
-   * the Look column names it where that is open, else as the tab marks it,
-   * opened for the asking and closed again.
+   * template: as the Document type tab marks it, opened for the asking and
+   * closed again where it is not open.
    */
   async whatIs() {
     const chosen = `return document.querySelector('dialog[open] .chooser .template.chosen .name')?.textContent.trim() ?? null`;
     const open = await this.exec(chosen);
     if (open !== null) return open;
-    const look = await this.exec(`return document.querySelector('.side .look .whole .type-line .name')?.textContent.trim() ?? null`);
-    if (look !== null) return look;
     if (await this.exists('dialog[open]')) return '';
     await this.openChooser();
     await this.waitFor('dialog[open] .chooser .template.chosen', 5000).catch(() => {});
@@ -1090,7 +1122,34 @@ export class App {
     await sleep(150);
   }
 
-  // ---- Document properties: the details, the type, the language and the checklist of an element's document ----
+  // ---- the reference style: the tab of its own in Document properties ----
+
+  /** What the list of the Reference style tab holds, by its id; the tab is opened for the asking and closed again where it is not open. */
+  async styleChosen() {
+    const open = await this.exists('dialog[open] select[data-style]');
+    if (!open) await this.openAbout('Reference style');
+    const id = await this.exec(`return document.querySelector('dialog[open] select[data-style]')?.value ?? null`);
+    if (!open) await this.closeAbout();
+    return id;
+  }
+
+  /** Chooses a reference style in that tab by its id, as one in the list is chosen, and closes the window unless told not to. Says whether the list had it. */
+  async chooseStyle(id, { close = true } = {}) {
+    if (!(await this.exists('dialog[open] select[data-style]'))) await this.openAbout('Reference style');
+    const offered = await this.exec(
+      `const s = document.querySelector('dialog[open] select[data-style]');
+       if (!Array.from(s.options).some((o) => o.value === arguments[0])) return false;
+       s.value = arguments[0];
+       s.dispatchEvent(new Event('change', { bubbles: true }));
+       return true;`,
+      id,
+    );
+    await sleep(300);
+    if (close) await this.closeAbout();
+    return offered;
+  }
+
+  // ---- Document properties: the details, the type, the reference style, the language and the checklist of an element's document ----
 
   /** Opens Document properties for the element in view by Ctrl+Shift+D, at a part of the window named as it names it. */
   async openAbout(section) {
@@ -1100,7 +1159,7 @@ export class App {
     if (section) await this.documentSection(section);
   }
 
-  /** Turns to a part of Document properties: "Details", "Document type", "Language", "Checklist". */
+  /** Turns to a part of Document properties: "Details", "Document type", "Reference style", "Language", "Checklist". */
   async documentSection(section) {
     await this.clickText('dialog[open] .window nav button', section);
     await this.waitForText('dialog[open] .window .settings h3', section, 3000);
@@ -1109,8 +1168,8 @@ export class App {
 
   /**
    * Chooses in a chooser of Document properties, found by the words of its
-   * label ("Layout", "Reference style", "Language of the text"), the value
-   * given: written as it is chosen. Says whether the chooser offered it.
+   * label ("Language of the text"), the value given: written as it is
+   * chosen. Says whether the chooser offered it.
    */
   async documentChoose(label, value) {
     return this.exec(
@@ -1148,161 +1207,6 @@ export class App {
     await this.clickText('dialog[open] footer button', save ? 'Save' : 'Cancel');
     await this.waitGone('dialog[open] .window nav', 5000);
     await sleep(150);
-  }
-
-  // ---- the look of a document, the Look column of the typesetting pane (ADR 0042, 0064) ----
-
-  /**
-   * Opens the Look column of the typesetting pane by Ctrl+Shift+A, which
-   * opens the pane for the active side where it is closed, and goes to a
-   * part named as its chips name it.
-   */
-  async openLook(section) {
-    if (!(await this.exists('.side .look'))) await this.keys(['Control', 'Shift', 'a']);
-    await this.waitFor('.side .look', 5000);
-    await this.waitFor('.side .look .chips, .side .look .finds', 15000);
-    await sleep(200);
-    if (section) await this.lookSection(section);
-  }
-
-  /**
-   * Goes to a part of the look by its chip: "Page", "Type", "Paragraphs",
-   * "Notes and citations", "Document type"… Every part is on the panel at once;
-   * the rows are looked for in this part first after it (see `lookRow`).
-   */
-  async lookSection(section) {
-    await this.exec(`const q = document.querySelector('.side .look .search input'); if (q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }`);
-    await this.waitFor('.side .look .chips', 3000);
-    // A part of what the document does not have is shown by Show everything (record 0140).
-    const chipped = `return Array.from(document.querySelectorAll('.side .look .chips button')).some((b) => b.textContent.trim() === arguments[0])`;
-    if (!(await this.exec(chipped, section))) {
-      await this.lookEverything(true);
-      await this.waitUntil(chipped.replace('arguments[0]', JSON.stringify(section)), 3000, `the chip ${section}`);
-    }
-    await this.clickText('.side .look .chips button', section);
-    this.lookPart = await this.exec(
-      `return Array.from(document.querySelectorAll('.side .look .chips button')).find((b) => b.textContent.trim() === arguments[0])?.dataset.section ?? null`,
-      section,
-    );
-    // Until the part stands at the top of the panel, under the chips; pressed
-    // once more where the panel had not begun to move, as a hand would.
-    const there = `const f = document.querySelector('.side .look .through');
-       const p = f?.querySelector('.part[data-part="${this.lookPart}"]');
-       if (!f || !p) return false;
-       const d = p.getBoundingClientRect().top - f.getBoundingClientRect().top - f.querySelector('.chips').offsetHeight;
-       return Math.abs(d) < 40 || f.scrollTop + f.clientHeight >= f.scrollHeight - 2;`;
-    const arrived = await this.waitUntil(there, 4000, 'the part to be brought into view').then(() => true, () => false);
-    if (!arrived) {
-      await this.clickText('.side .look .chips button', section);
-      await this.waitUntil(there, 6000, 'the part to be brought into view').catch(() => {});
-    }
-    await sleep(150);
-  }
-
-  /** Ticks or unticks Show everything at the foot of the look (record 0140). */
-  async lookEverything(on) {
-    await this.exec(
-      `const box = document.querySelector('.side .look [data-everything]');
-       if (!box) throw new Error('no Show everything in the look');
-       if (box.checked !== arguments[0]) box.click();`,
-      on,
-    );
-    await sleep(150);
-  }
-
-  /** The parts of the look shown, by the names of their chips' sections. */
-  async lookParts() {
-    return this.exec(`return Array.from(document.querySelectorAll('.side .look .chips button')).map((b) => b.dataset.section)`);
-  }
-
-  /**
-   * A row of the look, found by the words of its label, as a script finds it
-   * in the page: an expression. In the part last gone to first, then
-   * anywhere in the panel: the first rows, the parts and what is found.
-   */
-  lookRow(label) {
-    const named = `(r) => r.querySelector('.what')?.firstChild?.textContent.trim() === ${JSON.stringify(label)}`;
-    const scoped = this.lookPart
-      ? `Array.from(document.querySelectorAll('.side .look .part[data-part="${this.lookPart}"] .row')).find(${named}) ?? `
-      : '';
-    return `(${scoped}Array.from(document.querySelectorAll('.side .look .row')).find(${named}))`;
-  }
-
-  /** Chooses in a chooser of the look, found by the words of its label, the value given. Says whether it was offered. */
-  async lookChoose(label, value) {
-    return this.exec(
-      `const row = ${this.lookRow(label)};
-       const s = row?.querySelector('select');
-       if (!s) throw new Error('no chooser labelled ' + arguments[0]);
-       const offered = Array.from(s.options).some((o) => o.value === arguments[1]);
-       if (!offered) {
-         const o = document.createElement('option');
-         o.value = arguments[1];
-         o.textContent = arguments[1];
-         s.append(o);
-       }
-       s.value = arguments[1];
-       s.dispatchEvent(new Event('change', { bubbles: true }));
-       return offered;`,
-      label,
-      value,
-    );
-  }
-
-  /** What a chooser of the look holds. */
-  async lookChosen(label) {
-    return this.exec(`return ${this.lookRow(label)}?.querySelector('select')?.value ?? null`);
-  }
-
-  /** Writes into the field of a row of the look, in place of what it holds, as typing does. */
-  async lookWrite(label, value) {
-    await this.exec(
-      `const i = ${this.lookRow(label)}?.querySelector('input, textarea');
-       if (!i) throw new Error('no field labelled ' + arguments[0]);
-       if (i.type === 'checkbox') { if (i.checked !== arguments[1]) i.click(); return; }
-       i.value = arguments[1];
-       i.dispatchEvent(new Event('input', { bubbles: true }));
-       i.dispatchEvent(new Event('change', { bubbles: true }));`,
-      label,
-      value,
-    );
-  }
-
-  /**
-   * The top of the look: what the document is, how many changes it has over
-   * its type, and that line in words ("2 changes here"); and
-   * whether a type is being edited there.
-   */
-  async lookTop() {
-    return this.exec(
-      `const w = document.querySelector('.side .look .whole');
-       return { what: w?.querySelector('.type-line .name')?.textContent.trim() ?? '',
-                line: w?.querySelector('.state-line .count')?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
-                changes: Number(w?.querySelector('.state-line')?.dataset.changes ?? 0),
-                editing: document.querySelector('.side .look [data-editing] span')?.textContent.trim() ?? '' };`,
-    );
-  }
-
-  /**
-   * Adds a part to the document of the look, as the writer does (record
-   * 0182): opens Look at Parts, presses Add a part and chooses the kind
-   * named in its list, which has every part. The element stands last under
-   * the element in view of Look.
-   */
-  async addPart(name) {
-    await this.openLook('Parts');
-    const place = `Array.from(document.querySelectorAll('.side .look .place')).find((p) => p.querySelector('.place-head strong')?.textContent.trim() === ${JSON.stringify(name)})`;
-    const before = await this.exec(`return ${place}?.querySelectorAll('.element').length ?? 0`);
-    await this.click('.side .look [data-add-part]');
-    await this.waitFor('[role="menu"] [role="menuitem"]', 3000);
-    const item = await this.exec(
-      `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`,
-      name,
-    );
-    if (!item) throw new Error(`Add a part does not offer ${name}`);
-    await this.click(item);
-    await this.waitUntil(`return (${place}?.querySelectorAll('.element').length ?? 0) > ${before}`, 5000, `the part ${name} to be added`);
-    await sleep(200);
   }
 
   async pageErrors() {
