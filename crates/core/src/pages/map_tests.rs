@@ -107,6 +107,43 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
     assert!(letters > 0 || doc.sections.is_empty());
 }
 
+/// The pages with what their maps say drawn over them, to be looked at: `GLAUKOPIS_MAPS=<folder>` says where they are put.
+pub(super) fn look_at_maps(book: &Book, name: &str) {
+    let Some(folder) = std::env::var_os("GLAUKOPIS_MAPS").map(std::path::PathBuf::from) else { return };
+    std::fs::create_dir_all(&folder).unwrap();
+    for n in 0..book.pages.len().min(6) {
+        let mut over = String::new();
+        let mut room = |of: [f64; 4], turn: (f64, f64, f64), colour: &str, fill: bool| {
+            let [x, y, width, height] = of;
+            let (turn, cx, cy) = turn;
+            let fill = if fill { "fill-opacity=\"0.25\"" } else { "fill=\"none\"" };
+            over.push_str(&format!(
+                "<rect x=\"{x}\" y=\"{y}\" width=\"{width}\" height=\"{height}\" stroke=\"{colour}\" stroke-width=\"0.4\" {fill} style=\"fill: {}\" transform=\"rotate({turn} {cx} {cy})\"/>",
+                if fill.contains("none") { "none" } else { colour }
+            ));
+        };
+        for of in map(book, n).boxes {
+            let about = |x: f64, y: f64, width: f64, height: f64, turn: f64| (turn, x + width / 2.0, y + height / 2.0);
+            let box_turn = about(of.x, of.y, of.width, of.height, of.turn);
+            room([of.x, of.y, of.width, of.height], box_turn, "#d02020", false);
+            for thing in of.things {
+                let MapThing { x, y, width, height, turn, .. } = thing;
+                let turn = if turn == 0.0 { box_turn } else { about(x, y, width, height, turn) };
+                room([x, y, width, height], turn, "#2060d0", false);
+                for line in thing.lines.iter().flatten() {
+                    for (n, word) in line.words.iter().enumerate() {
+                        let colour = if n % 2 == 0 { "#20a040" } else { "#e0a000" };
+                        room([word.0, line.y, word.1, line.height], box_turn, colour, true);
+                    }
+                }
+            }
+        }
+        let svg = super::drawing::svg(&book.flow, &book.pages[n], &book.running[n]);
+        let svg = svg.replace("</svg>", &format!("{over}</svg>"));
+        std::fs::write(folder.join(format!("{name}-{}.svg", n + 1)), svg).unwrap();
+    }
+}
+
 /// What is said of a table, which is not set yet.
 fn is_of_table(_: &Document, place: &Place, row: &[super::order::Stretch]) -> bool {
     let Some((Step::Caption, steps)) = place.steps.split_last() else { return false };

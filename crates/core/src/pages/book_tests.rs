@@ -580,15 +580,21 @@ fn a_stamp_is_another_where_what_a_page_says_of_itself_is_and_the_same_where_it_
     for (n, opens) in opens.iter().enumerate() {
         assert_eq!(before[n] != after[n], *opens, "{}", n + 1);
     }
-    // A chapter before them moves them, and that is not seen, but for which side they are at where pages face each other.
-    design.single = true;
-    let mut book = made(&doc, &design);
-    let before = stamps(&book);
-    doc.sections.insert(0, section("new", 1, "A chapter before", vec![prose(30, 1)]));
-    book.follow(read_in(&doc, &design, "chicago-author-date"));
-    let after = stamps(&book);
-    let by = after.len() - before.len();
-    assert_eq!((by, &after[by..]), (1, &before[..]));
+    // A chapter before them moves them, which is seen only where their numbers are printed.
+    let without = json!({"boxes": {"number": null}});
+    for (numbered, same) in [(true, 0), (false, before.len())] {
+        if !numbered {
+            say(&mut design, without.clone());
+        }
+        let mut book = made(&doc, &design);
+        let before = stamps(&book);
+        let mut doc = doc.clone();
+        doc.sections.insert(0, section("new", 1, "A chapter before", vec![prose(30, 1)]));
+        book.follow(read_in(&doc, &design, "chicago-author-date"));
+        let after = stamps(&book);
+        assert_eq!(after.len(), before.len() + 1);
+        assert_eq!(after[1..].iter().zip(&before).filter(|(a, b)| a == b).count(), same);
+    }
 }
 
 #[test]
@@ -614,7 +620,10 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
     doc.sections.push(section("e2", 1, "Last", vec![Block::paragraph(vec![text("As "), cited, text(" said.")])]));
     let mut design = small(220.0, 300.0, json!({}));
     let aside = json!({"carries": {"part": "Aside"}, "outer": -88, "width": 80, "top": 0, "height": 60});
-    say(&mut design, json!({"outer": 100, "width": 340, "boxes": {"note": aside}}));
+    say(
+        &mut design,
+        json!({"outer": 100, "width": 340, "boxes": {"note": aside, "number": {"carries": {"words": "– {page} –"}, "foot": -15}}}),
+    );
     let use_of = json!({"page": "text", "then": ["plain"], "numbers": "i"});
     design.pages.insert("plain".into(), json!({"boxes": {"note": null}}).as_object().cloned().unwrap());
     design.uses.insert("level-1".into(), serde_json::from_value(use_of).unwrap());
