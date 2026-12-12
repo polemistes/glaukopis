@@ -19,7 +19,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::Value;
 
-use super::typeset::{self, Place, TextRun};
+use super::measured::{Place, TextRun, places, texts};
+use super::typeset;
 use super::{Context, Prepared, Request, Target, arguments, particulars, preamble, tools};
 
 /// The document as Typst, as it was made before: written by Pandoc.
@@ -109,7 +110,7 @@ pub(super) fn held(
     }
     let near = |p: f32, q: f32| (p - q).abs() < 0.01;
     for n in 1..=was.pages().len() {
-        let (a, b) = (typeset::texts(&was, n), typeset::texts(&is, n));
+        let (a, b) = (texts(&was, n), texts(&is, n));
         if words(&a) != words(&b) {
             fail(format!("page {n} says\n  {}\nby Pandoc, and\n  {}\nby the core", words(&a), words(&b)));
         }
@@ -119,7 +120,7 @@ pub(super) fn held(
             }
         }
     }
-    let (a, b): (Vec<Place>, Vec<Place>) = (typeset::places(&was), typeset::places(&is));
+    let (a, b): (Vec<Place>, Vec<Place>) = (places(&was), places(&is));
     let same = a.len() == b.len()
         && a.iter().zip(&b).all(|(x, y)| x.element == y.element && x.page == y.page && near(x.y, y.y));
     if !same {

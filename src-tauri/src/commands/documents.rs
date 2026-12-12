@@ -11,9 +11,8 @@ use tauri::{AppHandle, Manager, State};
 use glaukopis_core::document::{
     Block, CarriedReference, Contributor, Document, ElementLook, Inline, OwnKind, Part, Section,
 };
-use glaukopis_core::export::{self, Context, ExportOptions, Exported, Page, Preview, Request, Target, Tools};
+use glaukopis_core::export::{self, Context, ExportOptions, Exported, Preview, Request, Target, Tools};
 use glaukopis_core::formats::DocumentFormat;
-use glaukopis_core::formats::looks;
 use glaukopis_core::styles::{Found, StyleSummary};
 use glaukopis_core::templates::{Output, Template};
 
@@ -86,15 +85,6 @@ pub fn styles_delete(state: State<'_, AppState>, id: String) -> CommandResult<()
     Ok(state.styles.delete(&id)?)
 }
 
-/// The look of every kind as a format resolves it, with the writer's own
-/// kinds, and of every thing printed: what Look shows each measure that
-/// says nothing as (ADR 0040, stage 11 of the plan of a general writing program).
-#[tauri::command(async)]
-pub fn format_looks(mut format: DocumentFormat, own: Vec<OwnKind>) -> CommandResult<looks::Looks> {
-    format.sanitise();
-    Ok(looks::all(&format, &own))
-}
-
 // ---- documents ----
 
 /// What the making of a document has of the library.
@@ -104,7 +94,7 @@ enum Of {
     /// The library itself, held while the work is done: for short work.
     Held,
     /// A copy of it as it is now, so that the library is free while the
-    /// work is done, which with a long document or LaTeX takes long.
+    /// work is done, which with a long document takes long.
     Copy,
 }
 
@@ -135,7 +125,7 @@ fn with_context<T>(
     Ok(work(&ctx)?)
 }
 
-/// A part of a document as it is sent for the preview: with its text, or
+/// A part of a document as it is sent for its pages: with its text, or
 /// without it where the same text was sent before, which the stamp says.
 ///
 /// A long document is sent anew every time something in it is changed.
@@ -175,7 +165,7 @@ pub struct LeanSection {
     pub blocks: Option<Vec<Block>>,
 }
 
-/// A document as it is sent for the preview: as `Document`, with its parts lean.
+/// A document as it is sent for its pages: as `Document`, with its parts lean.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LeanDocument {
@@ -323,50 +313,21 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
     ))
 }
 
-/// The pages of a document: how many there are, and those that are asked
-/// for. The library is held while what is cited is looked up, and not while
-/// the pages are made.
+/// Sets a document into pages, and tells how many there are and what was
+/// said of it; the pages are then fetched (`document_print_pages`). The
+/// library is held while what is cited is looked up, and not while the pages
+/// are made.
 #[tauri::command(async)]
-pub fn document_preview(state: State<'_, AppState>, request: LeanRequest, pages: Vec<u32>) -> CommandResult<Preview> {
+pub fn document_preview(state: State<'_, AppState>, request: LeanRequest) -> CommandResult<Preview> {
     let (request, stop) = whole(request)?;
     let readied = with_context(&state, Of::Held, &state.making, |ctx| export::preview_ready(ctx, &request))?;
-    with_context(&state, Of::Nothing, &state.making, |ctx| export::preview_made(ctx, &request, readied, &pages, &stop))
+    with_context(&state, Of::Nothing, &state.making, |ctx| export::preview_made(ctx, &request, readied, &stop))
 }
 
-/// Pages of the document that was made last for a key, as they come into
-/// view, each with the runs of its text. They may wait for the document to
-/// be set by the child that keeps it (record 0087), and so are drawn on the
-/// threads for blocking work.
-#[tauri::command]
-pub async fn document_preview_pages(app: AppHandle, key: String, pages: Vec<u32>) -> CommandResult<PagesOf> {
-    blocking(move || {
-        let state = app.state::<AppState>();
-        let tools = state.tools();
-        let fonts = state.fonts();
-        let ctx = Context {
-            tools: &tools,
-            resources: &state.resources,
-            styles: &state.styles,
-            library: None,
-            work: state.data.work(),
-            fonts: &fonts,
-            pictures: None,
-        };
-        let (count, pages) = export::preview_pages(&ctx, &key, &pages, &AtomicBool::new(false))?;
-        Ok(PagesOf { count, pages })
-    })
-    .await
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PagesOf {
-    pub count: usize,
-    pub pages: Vec<Page>,
-}
-
-/// The pages `from` to `to` of the document last set for the preview of a
-/// key, for printing (record 0075): as SVG, as many as are asked.
+/// The pages `from` to `to` of the document last set for a key, for printing
+/// (record 0075): as SVG, as many as are asked. They may wait for the
+/// document to be set by the child that keeps it (record 0087), and so are
+/// drawn on the threads for blocking work.
 #[tauri::command]
 pub async fn document_print_pages(
     app: AppHandle,
@@ -393,7 +354,7 @@ pub async fn document_print_pages(
 }
 
 /// Stops what is being made for a key, and lets go of what is kept for it:
-/// the preview was closed. The child that keeps its document is ended.
+/// its pages are done with. The child that keeps its document is ended.
 #[tauri::command(async)]
 pub fn document_preview_stop(state: State<'_, AppState>, key: String) {
     if let Some(kept) = previews().as_mut().and_then(|all| all.remove(&key)) {

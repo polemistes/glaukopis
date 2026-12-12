@@ -1,8 +1,9 @@
 //! Preview and export.
 //!
-//! The document is handed to Pandoc as JSON. Pandoc formats the citations and
-//! writes the output; for the preview and for PDF it writes Typst, which Typst
-//! makes into pages. See ADR 0005.
+//! A document is made one tree, in the shape of Pandoc's JSON. For its pages
+//! and its PDF the core writes the tree as Typst, which Typst makes into
+//! pages, and asks Pandoc only for the citations and the formulas (record
+//! 0152); every other kind of file is written by Pandoc. See ADR 0005.
 
 pub mod after;
 #[cfg(test)]
@@ -17,6 +18,8 @@ pub(crate) mod made;
 #[cfg(test)]
 mod made_tests;
 pub mod math;
+#[cfg(test)]
+pub(crate) mod measured;
 mod ranged;
 pub mod reference;
 pub mod served;
@@ -51,12 +54,11 @@ use crate::templates::{ContentsItem, GeneratedPart, Output, Template};
 use crate::tr;
 
 pub use tools::{Tool, Tools};
-pub use typeset::{Place, Spot, TextRun};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Target {
-    /// Pages set by Typst: what the preview shows.
+    /// Pages set by Typst.
     Pdf,
     Docx,
     Odt,
@@ -238,30 +240,13 @@ impl Request {
     }
 }
 
-/// A page of the preview.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Page {
-    /// Which page it is, the first being 1.
-    pub number: u32,
-    /// The page, as SVG.
-    pub svg: String,
-    /// The runs of text on the page, where they stand, for selecting and
-    /// copying what the drawing shows.
-    pub texts: Vec<TextRun>,
-}
-
-/// At most so many pages are given at once: a page is a quarter of a
-/// megabyte, and those that are looked at are few.
-pub const MOST_PAGES: usize = 12;
-
+/// What is told of a document whose pages are made. The pages are fetched
+/// afterwards ([`preview_print_pages`]).
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Preview {
     /// How many pages the document has.
     pub count: usize,
-    /// The pages that were asked for, in their order.
-    pub pages: Vec<Page>,
     /// The size of a page in points.
     pub width: f32,
     pub height: f32,
@@ -270,13 +255,6 @@ pub struct Preview {
     pub missing: Vec<String>,
     /// The font used in place of the one the format asks for, when that is not installed.
     pub substitute: Option<String>,
-    /// Where each element of the document begins on the pages, in the order
-    /// of the text, for keeping the text and the pages side by side.
-    pub places: Vec<Place>,
-    /// What stands where on the pages: the stretches of the quotations, the
-    /// headings, the notes and the rest, page by page, so that the preview
-    /// can say what a line is and open its look.
-    pub spots: Vec<Spot>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -1985,14 +1963,6 @@ fn typst_source(
     Ok((source, prepared, warnings))
 }
 
-/// All the pages of a document. For a document of many pages, see
-/// [`preview_ready`], [`preview_made`] and [`preview_pages`], which give the
-/// pages that are asked for and can be stopped.
-pub fn preview(ctx: &Context, request: &Request) -> Result<Preview> {
-    let readied = preview_ready(ctx, request)?;
-    preview_made(ctx, request, readied, &[], &AtomicBool::new(false))
-}
-
 /// What the making of the pages needs of the library and of the pictures,
 /// gathered at once, so that the library need not be held while the pages
 /// are made, which takes long of a long document.
@@ -2020,17 +1990,11 @@ pub fn preview_ready(ctx: &Context, request: &Request) -> Result<Readied> {
 }
 
 /// The second part: the document is written as Typst, its citations and its
-/// formulas made by Pandoc where it has any, and Typst sets the pages, of
-/// which those that are wanted are given; all of them where none is named.
-/// The library is not needed for it. It ends when `stop` is set, with an
-/// error of the kind [`tools::STOPPED`].
-pub fn preview_made(
-    ctx: &Context,
-    request: &Request,
-    readied: Readied,
-    wanted: &[u32],
-    stop: &AtomicBool,
-) -> Result<Preview> {
+/// formulas made by Pandoc where it has any, and Typst sets the pages, which
+/// are then fetched ([`preview_print_pages`]). The library is not needed for
+/// it. It ends when `stop` is set, with an error of the kind
+/// [`tools::STOPPED`].
+pub fn preview_made(ctx: &Context, request: &Request, readied: Readied, stop: &AtomicBool) -> Result<Preview> {
     let request = &*request.for_readers();
     let Readied { dir, mut prepared, mut citing } = readied;
     let began = std::time::Instant::now();
@@ -2048,66 +2012,21 @@ pub fn preview_made(
     warnings.extend(said);
     write_atomic(&dir.join("document.typ"), source.as_bytes())?;
 
-    let set = set_for_preview(&dir, stop, margins_of(&request.format))?;
-    warnings.extend(set.warnings);
-    let (count, pages) = drawn(&dir, wanted)?;
+    let served::Setting { count, warnings: said } = set_for_preview(&dir, stop)?;
+    warnings.extend(said);
     tracing::debug!(written = ?written, typst = ?(began.elapsed() - written), count, "the pages of the preview are made");
     let (width, height) = request.format.page.dimensions();
     Ok(Preview {
         count,
-        pages,
         width,
         height,
         warnings,
         missing: prepared.bibliography.missing,
         substitute: reference::substitute(&request.format, ctx.fonts),
-        places: set.places,
-        spots: set.spots,
     })
 }
 
-/// Where the text stands on every page: between the margins the opening of
-/// the document sets; in them, the header and the footer, where the layout
-/// shows them (ADRs 0056 and 0057).
-fn margins_of(f: &DocumentFormat) -> served::Margins {
-    served::Margins {
-        top: f.page.margin_top.points(),
-        bottom: f.page.margin_bottom.points(),
-        head: f.header.shown,
-        foot: f.footer.shown,
-    }
-}
-
-/// Pages of the document that was made last for a key: those that come into
-/// view when the preview is moved through. How many pages there are, and
-/// the pages. They are drawn from the document as it was set, by the child
-/// that keeps it (record 0087), which sets it again from what was written
-/// for it where it was ended meanwhile, as after the pane was idle.
-pub fn preview_pages(ctx: &Context, key: &str, wanted: &[u32], _stop: &AtomicBool) -> Result<(usize, Vec<Page>)> {
-    let dir = work_dir(ctx, key, "preview")?;
-    drawn(&dir, wanted)
-}
-
-/// The pages wanted of the document set in `dir`, and how many it has: from
-/// the document held here, where the child could not be started; else by
-/// the child; else set here and held.
-fn drawn(dir: &Path, wanted: &[u32]) -> Result<(usize, Vec<Page>)> {
-    if let Some(document) = held(dir) {
-        return Ok(pages_from(&document, wanted));
-    }
-    if !dir.join("document.typ").is_file() {
-        return Err(Error::NotFound(tr!("core-export-preview-document")));
-    }
-    // None named is all of them, to the child as well.
-    if let Some(drawn) = served::pages(dir, &chosen(wanted)) {
-        return drawn;
-    }
-    let document = set_here(dir)?.0;
-    Ok(pages_from(&document, wanted))
-}
-
-/// A page to be printed (record 0075): drawn as SVG, without the runs of its
-/// text, which the printing does not want.
+/// A page to be printed (record 0075), drawn as SVG.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PrintPage {
@@ -2116,9 +2035,11 @@ pub struct PrintPage {
     pub svg: String,
 }
 
-/// The pages `from` to `to` of the document last set for the preview of a
-/// key, for printing: as many as are asked, not the few the preview is
-/// given at a time; those the document has not are passed over.
+/// The pages `from` to `to` of the document last set for a key, for
+/// printing; those the document has not are passed over. They are drawn from
+/// the document as it was set, by the child that keeps it (record 0087),
+/// which sets it again from what was written for it where it was ended
+/// meanwhile.
 pub fn preview_print_pages(ctx: &Context, key: &str, from: u32, to: u32, _stop: &AtomicBool) -> Result<Vec<PrintPage>> {
     let dir = work_dir(ctx, key, "preview")?;
     let document = match held(&dir) {
@@ -2127,7 +2048,7 @@ pub fn preview_print_pages(ctx: &Context, key: &str, from: u32, to: u32, _stop: 
             if !dir.join("document.typ").is_file() {
                 return Err(Error::NotFound(tr!("core-export-preview-document")));
             }
-            if let Some(printed) = served::print(&dir, from, to) {
+            if let Some(printed) = served::pages(&dir, from, to) {
                 return printed;
             }
             set_here(&dir)?.0
@@ -2139,7 +2060,7 @@ pub fn preview_print_pages(ctx: &Context, key: &str, from: u32, to: u32, _stop: 
         .collect())
 }
 
-/// The pane of a key was closed: the child that keeps its document is
+/// The pages of a key are done with: the child that keeps its document is
 /// ended, and what Typst held of it is given back (record 0087). `work` is
 /// where work in progress is kept, as the context has it.
 pub fn preview_stop(work: &Path, key: &str) {
@@ -2155,7 +2076,7 @@ pub fn preview_stop(work: &Path, key: &str) {
 }
 
 /// Gives back to the system what this process has freed and the allocator
-/// keeps: the readying of a long document for the pane leaves tens of
+/// keeps: the readying of a long document for its pages leaves tens of
 /// megabytes free in the heaps of the threads that did it, which glibc
 /// does not give back by itself (record 0087).
 fn given_back() {
@@ -2170,7 +2091,7 @@ fn given_back() {
 
 /// The one document held here, where the child that keeps the documents
 /// could not be started: by the place it was made in. One at most, let go
-/// when its pane closes.
+/// when its pages are done with.
 static HELD: Mutex<Option<(PathBuf, Arc<typeset::PagedDocument>)>> = Mutex::new(None);
 
 fn held(dir: &Path) -> Option<Arc<typeset::PagedDocument>> {
@@ -2178,24 +2099,16 @@ fn held(dir: &Path) -> Option<Arc<typeset::PagedDocument>> {
     held.as_ref().filter(|(d, _)| d == dir).map(|(_, document)| document.clone())
 }
 
-/// What was set for the preview: how many pages, what Typst said, and where
-/// the elements and the rest stand on the pages.
-struct SetForPreview {
-    warnings: Vec<String>,
-    places: Vec<Place>,
-    spots: Vec<Spot>,
-}
-
 /// Sets the document that stands in a place of the preview, by the child
 /// that keeps it, or here where none can be started. Typst cannot be
 /// stopped while it sets, which takes a second or so of a long book: it is
 /// asked whether to stop before, and after.
-fn set_for_preview(dir: &Path, stop: &AtomicBool, margins: served::Margins) -> Result<SetForPreview> {
+fn set_for_preview(dir: &Path, stop: &AtomicBool) -> Result<served::Setting> {
     let stopped = || Error::Refused { kind: tools::STOPPED, message: tr!("program-stopped", program = "Typst") };
     if stop.load(Ordering::Relaxed) {
         return Err(stopped());
     }
-    let set = match served::set(dir, Some(margins)) {
+    let set = match served::set(dir) {
         Some(set) => {
             let set = set?;
             // A document held here before the child could be started is of no use now.
@@ -2203,13 +2116,11 @@ fn set_for_preview(dir: &Path, stop: &AtomicBool, margins: served::Margins) -> R
             if held.as_ref().is_some_and(|(d, _)| d == dir) {
                 *held = None;
             }
-            SetForPreview { warnings: set.warnings, places: set.places, spots: set.spots }
+            set
         }
         None => {
             let (document, warnings) = set_here(dir)?;
-            let places = typeset::places(&document);
-            let spots = typeset::spots(&document, &margins.typeset());
-            SetForPreview { warnings, places, spots }
+            served::Setting { count: document.pages().len(), warnings }
         }
     };
     // What was set is kept all the same, for the pages that are asked for next.
@@ -2228,36 +2139,6 @@ fn set_here(dir: &Path) -> Result<(Arc<typeset::PagedDocument>, Vec<String>)> {
     let document = Arc::new(set.document);
     *HELD.lock().unwrap_or_else(|p| p.into_inner()) = Some((dir.to_path_buf(), document.clone()));
     Ok((document, set.warnings))
-}
-
-/// The pages named, those that can be pages, in order, each once, and no
-/// more than [`MOST_PAGES`] of them.
-fn chosen(wanted: &[u32]) -> Vec<u32> {
-    let mut named: Vec<u32> = wanted.iter().copied().filter(|n| *n > 0).collect();
-    named.sort_unstable();
-    named.dedup();
-    named.truncate(MOST_PAGES);
-    named
-}
-
-/// The pages of a document that are wanted, drawn and with their text, and
-/// how many there are. Pages that are wanted and are not there are passed
-/// over; where none is named, all are drawn.
-pub(crate) fn pages_from(document: &typeset::PagedDocument, wanted: &[u32]) -> (usize, Vec<Page>) {
-    let count = document.pages().len();
-    let wanted: Vec<u32> = if wanted.is_empty() {
-        (1..=count as u32).collect()
-    } else {
-        chosen(wanted).into_iter().filter(|n| (*n as usize) <= count).collect()
-    };
-    let pages = wanted
-        .into_iter()
-        .filter_map(|number| {
-            let svg = typeset::svg(document, number as usize)?;
-            Some(Page { number, svg, texts: typeset::texts(document, number as usize) })
-        })
-        .collect();
-    (count, pages)
 }
 
 pub fn export(
@@ -3115,6 +2996,7 @@ pub fn count_words(document: &Document, with_notes: bool) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use super::measured::{Measured, preview};
     use super::*;
     use crate::document::fixtures::sample;
 
@@ -3577,112 +3459,6 @@ mod tests {
     }
 
     #[test]
-    fn the_preview_tells_what_stands_where_on_its_pages() {
-        use crate::document::fixtures::text;
-        use crate::document::{Block, Section};
-        use std::collections::BTreeMap;
-        let Some(s) = setup() else { return };
-        // The sample, with its heading, citations, note and quotation; figures
-        // and a table; the parts of an article; a deeper heading, a passage of
-        // a kind, and words of a kind.
-        let mut r = with_figures(&s);
-        let parts = with_parts();
-        r.document.parts = parts.document.parts;
-        r.template = parts.template;
-        r.key = "spots".into();
-        let foreign = Inline::Text {
-            text: "μῆνις".into(),
-            marks: BTreeMap::from([("kind".to_owned(), json!({"name": "foreign", "lang": "el"}))]),
-        };
-        r.document.sections.push(Section {
-            level: 2,
-            heading: Some(vec![text("Deeper")]),
-            blocks: vec![
-                Block::of_kind("epigraph", vec![text("Rage, goddess, sing.")]),
-                Block::of_kind("line", vec![text("Tell me, Muse, of the man.")]),
-                Block::paragraph(vec![text("Of "), foreign, text(", wrath.")]),
-                Block::Table(poems("t-poems", "The poems")),
-            ],
-            element: Some("e3".into()),
-            kind: None,
-            printed: None,
-            depth: 0,
-            ..Default::default()
-        });
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.iter().all(|w| w.contains("lost.jpg")), "{:?}", p.warnings);
-        for spot in &p.spots {
-            assert!(spot.page >= 1 && spot.page as usize <= p.count, "{spot:?}");
-            assert!(spot.top < spot.bottom && spot.bottom <= p.height, "{spot:?}");
-        }
-        // What each run of these words is, as the preview names a line: the innermost spot that holds it.
-        let names = |words: &str| -> Vec<Option<&str>> {
-            let mut out: Vec<Option<&str>> = p
-                .pages
-                .iter()
-                .flat_map(|page| page.texts.iter().map(move |r| (page.number, r)))
-                .filter(|(_, r)| r.text.trim() == words || r.text.trim().starts_with(&format!("{words} ")))
-                .map(|(page, r)| {
-                    p.spots
-                        .iter()
-                        .filter(|s| s.page == page && s.top - 0.5 <= r.baseline && r.baseline <= s.bottom + 0.5)
-                        .min_by(|a, b| (a.bottom - a.top).total_cmp(&(b.bottom - b.top)))
-                        .map(|s| s.what.as_str())
-                })
-                .collect();
-            assert!(!out.is_empty(), "“{words}” is not on the pages");
-            out.dedup();
-            out
-        };
-        assert!(names("Wrath and the hero").contains(&Some("front")), "{:?}", p.spots);
-        assert!(names("Contents").contains(&Some("part:contents")), "{:?}", p.spots);
-        assert_eq!(names("For the goddess."), [Some("part:dedication")]);
-        assert!(names("The word").contains(&Some("heading:1")), "{:?}", names("The word"));
-        assert!(names("Deeper").contains(&Some("heading:2")), "{:?}", names("Deeper"));
-        // The quotation is a block Pandoc writes as Typst's own; another kind is a block with its label.
-        assert_eq!(names("Sing, goddess, the wrath."), [Some("kind:quote")]);
-        assert_eq!(names("Rage, goddess, sing."), [Some("kind:epigraph")]);
-        // A line of verse is named by its kind, as the lines of a play are.
-        assert_eq!(names("Tell me, Muse, of the man."), [Some("kind:line")]);
-        assert_eq!(names("So the scholia"), [Some("note")]);
-        // A figure and a table, with what is said of them.
-        assert_eq!(names("Figure\u{a0}1. The shield, as"), [Some("figure")]);
-        assert_eq!(names("Figure\u{a0}2. A vase"), [Some("figure")]);
-        assert_eq!(names("Table\u{a0}1. The poems"), [Some("table")]);
-        assert_eq!(names("Iliad"), [Some("table")]);
-        assert_eq!(names("Notes of the scholiasts."), [Some("part:appendix")]);
-        assert_eq!(names("Thanks are due to the Muses."), [Some("part:acknowledgements")]);
-        assert!(names("Bibliography").ends_with(&[Some("bibliography")]), "{:?}", names("Bibliography"));
-        assert_eq!(names("Nagy, Gregory. 1979."), [Some("bibliography")]);
-        // The text is in no spot, nor are words of a kind within it.
-        assert_eq!(names("Before the first section."), [None]);
-        assert_eq!(names("Of"), [None]);
-        assert!(!p.spots.iter().any(|s| s.what.contains("foreign")), "{:?}", p.spots);
-        // The footer, in the margin at the foot, as the layout puts it there; no header.
-        assert!(
-            p.spots.iter().any(|s| s.page == 1 && s.what == "footer" && s.bottom > p.height - 1.0),
-            "{:?}",
-            p.spots
-        );
-        assert!(!p.spots.iter().any(|s| s.what == "header"), "{:?}", p.spots);
-        // A header with the title and the number, and no footer.
-        r.format.header = crate::formats::Margin {
-            shown: true,
-            places: crate::formats::Sides {
-                left: vec![crate::formats::Item::Title],
-                right: vec![crate::formats::Item::PageNumber],
-                ..Default::default()
-            },
-            ..Default::default()
-        };
-        r.format.footer.shown = false;
-        r.key = "spots-head".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.spots.iter().any(|s| s.page == 1 && s.what == "header" && s.top < 1.0), "{:?}", p.spots);
-        assert!(!p.spots.iter().any(|s| s.what == "footer"), "{:?}", p.spots);
-    }
-
-    #[test]
     fn a_preview_in_pages() {
         let Some(s) = setup() else { return };
         let p = preview(&s.ctx(), &request("chicago-author-date")).unwrap();
@@ -3702,7 +3478,7 @@ mod tests {
     }
 
     #[test]
-    fn a_document_is_given_whole_for_printing_past_the_few_pages_of_the_preview() {
+    fn the_pages_of_a_document_are_given_for_printing_as_many_as_are_asked() {
         use crate::document::fixtures::text;
         use crate::document::{Block, Section};
         let Some(s) = setup() else { return };
@@ -3719,18 +3495,26 @@ mod tests {
             ..Default::default()
         });
         let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.count > MOST_PAGES, "{}", p.count);
+        assert!(p.count > 12, "{}", p.count);
         let stop = AtomicBool::new(false);
-        let all = preview_print_pages(&s.ctx(), &r.key, 1, p.count as u32, &stop).unwrap();
-        assert_eq!(all.len(), p.count);
-        assert_eq!(all.last().unwrap().number, p.count as u32);
-        let some = preview_print_pages(&s.ctx(), &r.key, 2, 3, &stop).unwrap();
+        let print = |from: u32, to: u32| preview_print_pages(&s.ctx(), &r.key, from, to, &stop).unwrap();
+        // Those past the last are passed over.
+        let all = print(1, p.count as u32 + 5);
+        assert_eq!(all.iter().map(|page| page.number).collect::<Vec<_>>(), (1..=p.count as u32).collect::<Vec<_>>());
+        assert!(
+            all.iter().zip(&p.pages).all(|(printed, page)| printed.svg == page.svg && page.svg.starts_with("<svg"))
+        );
+        let some = print(2, 3);
         assert_eq!(some.iter().map(|page| page.number).collect::<Vec<_>>(), [2, 3]);
         assert_eq!(some[0].svg, all[1].svg);
+        assert!(print(0, 0).is_empty() && print(3, 2).is_empty());
+
+        // Of a document that was never made there are no pages.
+        assert!(preview_print_pages(&s.ctx(), "never", 1, 1, &stop).is_err());
     }
 
     #[test]
-    fn the_preview_tells_where_the_elements_are_and_what_the_pages_say() {
+    fn the_elements_are_marked_where_they_begin_on_the_pages_and_in_no_other_kind_of_file() {
         use crate::document::fixtures::text;
         use crate::document::{Block, Section};
         let Some(s) = setup() else { return };
@@ -3771,21 +3555,6 @@ mod tests {
         let heading = runs.iter().find(|r| r.text.starts_with("The word")).unwrap_or_else(|| panic!("{runs:?}"));
         assert!(heading.baseline > first.y && heading.baseline - first.y < 60.0, "{heading:?} {first:?}");
         assert!(word.baseline > heading.baseline);
-        // The pages asked for afterwards carry their text as well.
-        let (count, pages) = preview_pages(&s.ctx(), &r.key, &[1], &AtomicBool::new(false)).unwrap();
-        assert_eq!(count, p.count);
-        assert_eq!(pages[0].texts, p.pages[0].texts);
-        // The pages are given for printing as many as are asked, the last ones passed over that the document has not.
-        let stop = AtomicBool::new(false);
-        let printed = preview_print_pages(&s.ctx(), &r.key, 1, p.count as u32 + 5, &stop).unwrap();
-        assert_eq!(
-            printed.iter().map(|page| page.number).collect::<Vec<_>>(),
-            (1..=p.count as u32).collect::<Vec<_>>()
-        );
-        assert!(printed.iter().all(|page| page.svg.starts_with("<svg")));
-        assert_eq!(printed[0].svg, p.pages[0].svg);
-        assert!(preview_print_pages(&s.ctx(), &r.key, 0, 0, &stop).unwrap().is_empty());
-        assert!(preview_print_pages(&s.ctx(), &r.key, 3, 2, &stop).unwrap().is_empty());
 
         // The marks are no part of what the other formats are given.
         let out = s.work.join("out");
@@ -3840,7 +3609,7 @@ mod tests {
         assert!(pages[3].contains("Held") && pages[3].contains("Under held."), "{pages:?}");
     }
 
-    fn page_words(p: &Preview) -> Vec<String> {
+    fn page_words(p: &Measured) -> Vec<String> {
         (0..p.count)
             .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
             .collect()
@@ -6056,7 +5825,7 @@ mod tests {
         ];
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let runs: Vec<&TextRun> = p.pages.iter().flat_map(|page| page.texts.iter()).collect();
+        let runs: Vec<&measured::TextRun> = p.pages.iter().flat_map(|page| page.texts.iter()).collect();
         let line = |w: &str| *runs.iter().find(|r| r.text.contains(w)).unwrap_or_else(|| panic!("“{w}”: {runs:?}"));
         let (first, second) = (line("Ismene"), line("what evil"));
         let seven = runs.iter().find(|r| r.text.trim() == "7").unwrap_or_else(|| panic!("no 7 on the page: {runs:?}"));
@@ -6221,54 +5990,13 @@ mod tests {
     }
 
     #[test]
-    fn the_pages_that_are_wanted_are_given_and_no_others() {
-        let Some(s) = setup() else { return };
-        let mut r = with_figures(&s);
-        // Figures at the end make a document of two pages at the least.
-        r.format.figures.placement = crate::formats::FigurePlacement::AtEnd;
-        let go = AtomicBool::new(false);
-        let ctx = s.ctx();
-        let all = preview(&ctx, &r).unwrap();
-        assert!(all.count >= 2 && all.pages.len() == all.count);
-
-        let last = all.count as u32;
-        let readied = preview_ready(&ctx, &r).unwrap();
-        let some = preview_made(&ctx, &r, readied, &[last, last], &go).unwrap();
-        assert_eq!(some.count, all.count);
-        assert_eq!(some.pages.iter().map(|p| p.number).collect::<Vec<_>>(), vec![last]);
-        assert_eq!(some.pages[0].svg, all.pages[last as usize - 1].svg);
-
-        // As they come into view; one that is not there is passed over.
-        let (count, pages) = preview_pages(&ctx, &r.key, &[1, 999], &go).unwrap();
-        assert_eq!(count, all.count);
-        assert_eq!(pages.iter().map(|p| p.number).collect::<Vec<_>>(), vec![1]);
-        assert_eq!(pages[0].svg, all.pages[0].svg);
-        let (count, none) = preview_pages(&ctx, &r.key, &[999], &go).unwrap();
-        assert_eq!(count, all.count, "how many there are is known, though the page that was wanted is not there");
-        assert!(none.iter().all(|p| p.number == 1), "only the page that says how many there are");
-
-        // Nothing is left behind of the pages that were made.
-        let dir = s.work.join(&r.key).join("preview");
-        let left: Vec<String> = fs::read_dir(&dir)
-            .unwrap()
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .filter(|n| n.starts_with("page"))
-            .collect();
-        assert!(left.is_empty(), "{left:?}");
-
-        // Of a document that was never made there are no pages.
-        assert!(preview_pages(&ctx, "never", &[1], &go).is_err());
-    }
-
-    #[test]
     fn what_is_stopped_ends_and_says_so() {
         let Some(s) = setup() else { return };
         let r = with_figures(&s);
         let ctx = s.ctx();
         let readied = preview_ready(&ctx, &r).unwrap();
         let stop = AtomicBool::new(true);
-        let e = preview_made(&ctx, &r, readied, &[1], &stop).unwrap_err();
+        let e = preview_made(&ctx, &r, readied, &stop).unwrap_err();
         assert_eq!(e.kind(), tools::STOPPED, "{e}");
     }
 

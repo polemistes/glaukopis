@@ -709,10 +709,10 @@ impl Converter<'_> {
         }
     }
 
-    /// The mark of the element a section was made from, in the Typst that
-    /// sets the preview: metadata, of which nothing is set, with a label by
-    /// which the place of the section on the pages is asked for afterwards
-    /// (`export::typeset::places`). Nothing for the other formats, and
+    /// The mark of the element a section was made from, in Typst: metadata,
+    /// of which nothing is set, with a label by which the place of the
+    /// section on the pages can be asked for afterwards, as the tests do
+    /// (`export::measured::places`). Nothing for the other formats, and
     /// nothing for a section that was made from no element.
     pub(crate) fn mark(&self, section: &Section) -> Option<Value> {
         if self.extras.flavour != Flavour::Typst {
@@ -1045,9 +1045,9 @@ pub(crate) fn safe_href(href: &str) -> bool {
     !is_scheme || matches!(scheme.to_ascii_lowercase().as_str(), "http" | "https" | "mailto" | "ftp" | "doi")
 }
 
-/// What the label of the mark of an element begins with, in the Typst of
-/// the preview: `#metadata("ID") <gk-el-ID>` stands before each section that
-/// was made from an element, and is found again by `export::typeset::places`.
+/// What the label of the mark of an element begins with, in Typst:
+/// `#metadata("ID") <gk-el-ID>` stands before each section that was made
+/// from an element, and is found again by `export::measured::places`.
 pub const ELEMENT_LABEL: &str = "gk-el-";
 
 /// The name of a kind, or the id of an element, as a label of Typst or a

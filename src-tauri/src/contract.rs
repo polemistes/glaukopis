@@ -21,8 +21,8 @@ use std::path::Path;
 use serde::Serialize;
 use serde_json::Value;
 
+use glaukopis_core::export::Preview;
 use glaukopis_core::export::tools::{Tool, Tools};
-use glaukopis_core::export::{Page, Place, Preview, Spot, TextRun};
 use glaukopis_core::import::{self, bibfile};
 use glaukopis_core::library::{Library, attachments, draft_from_source};
 use glaukopis_core::paths::DataDir;
@@ -237,18 +237,11 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let preview = Preview {
         count: 2,
-        pages: vec![Page {
-            number: 1,
-            svg: "<svg/>".into(),
-            texts: vec![TextRun { x: 72.0, baseline: 100.5, width: 40.25, size: 11.0, text: "Wrath".into() }],
-        }],
         width: 595.0,
         height: 842.0,
         warnings: vec!["A remark.".into()],
         missing: vec!["gone".into()],
         substitute: Some("Libertinus Serif".into()),
-        places: vec![Place { element: "e1".into(), page: 1, y: 72.0 }],
-        spots: vec![Spot { page: 1, top: 90.5, bottom: 130.25, what: "kind:quote".into() }],
     };
 
     // What the rest of the commands send: built as they build it, or as
@@ -567,7 +560,6 @@ fn what_is_sent_is_what_the_interface_declares() {
         code: Some("ABCD-EFGH-JKMN".into()),
     };
     let ticket = crate::commands::sharing::Ticket { url: "wss://example.org/rooms/r1/socket?ticket=t".into() };
-    let pages_of = crate::commands::documents::PagesOf { count: preview.count, pages: preview.pages.clone() };
     let print_pages = vec![glaukopis_core::export::PrintPage { number: 1, svg: "<svg/>".into() }];
     let paper = crate::commands::printing::Paper { width: 595.28, height: 841.89 };
     let exported_document = glaukopis_core::export::Exported {
@@ -1140,11 +1132,6 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("styles", "documents.StyleSummary[]", &styles.list());
     put("preview", "documents.Preview", &preview);
     put("kinds", "documents.KindEntry[]", &glaukopis_core::formats::kinds::catalogue());
-    put(
-        "formatLooks",
-        "documents.FormatLooks",
-        &glaukopis_core::formats::looks::all(&templates.comes_to("manuscript").unwrap(), &[]),
-    );
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
     put("partKinds", "templates.PartKindEntry[]", &glaukopis_core::templates::kinds::catalogue());
@@ -1203,7 +1190,6 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("syncCode", "sync.SyncCode", &sync_code);
     put("apart", "sync.Apart", &apart);
     put("projectApart", "sync.ProjectApart", &project_apart);
-    put("pagesOf", "documents.PagesOf", &pages_of);
     put("printPages", "documents.PrintPage[]", &print_pages);
     put("paper", "printing.Paper", &paper);
     put("exportedDocument", "documents.Exported", &exported_document);

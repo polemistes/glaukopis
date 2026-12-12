@@ -5,6 +5,7 @@ use std::fs;
 use std::io::Read;
 use std::path::Path;
 
+use super::measured::preview;
 use super::there_tests::setup;
 use super::*;
 use crate::document::fixtures::text;

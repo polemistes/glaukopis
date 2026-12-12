@@ -5,6 +5,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use super::measured::{Measured, preview};
 use super::*;
 use crate::document::fixtures::{cite, para, reference, text};
 use crate::document::{About, Made, Placed};
@@ -108,7 +109,7 @@ fn book(style: &str) -> Request {
     Request::new(document, style, DocumentFormat { name: "Test".into(), ..Default::default() }, "made")
 }
 
-fn page_words(p: &Preview) -> String {
+fn page_words(p: &Measured) -> String {
     (0..p.count)
         .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
         .collect::<Vec<_>>()

@@ -1,20 +1,19 @@
-//! The typesetting pane's document, set and kept by a child (record 0087):
-//! Typst sets `document.typ` of the pane's work folder in a process of its
-//! own, bounded in memory, and keeps what it set to draw the pages asked of
-//! it, the pages for printing, and the places and spots of the chips, each
-//! written as a file for the core to take. The core keeps no typeset
-//! document, and what Typst held is given back whole when the child ends:
-//! a long-lived process does not always give back what it frees.
+//! A document set and kept by a child (record 0087): Typst sets
+//! `document.typ` of a work folder in a process of its own, bounded in
+//! memory, and keeps what it set to draw the pages asked of it, each written
+//! as a file for the core to take. The core keeps no typeset document, and
+//! what Typst held is given back whole when the child ends: a long-lived
+//! process does not always give back what it frees.
 //!
 //! The child and the parent are both here, as `ocr/server.rs` and the
 //! serving of `ocr/child.rs` are for a file shown in a view. A child serves
 //! one work folder, found by it; it is asked one thing at a time, so that
-//! each ask has its own time. It is ended when its pane closes
+//! each ask has its own time. It is ended when its pages are done with
 //! ([`end`]), when nothing has been asked of it for [`IDLE`], and when more
 //! than [`MOST_OPEN`] are served, the one asked of longest ago first; a
-//! pane whose child ended has its document set again, from the file, when
-//! it next asks. Where no child can be started, the caller sets in its own
-//! process (`export::set_for_preview`).
+//! document whose child ended is set again, from the file, when pages of it
+//! are next asked for. Where no child can be started, the caller sets in its
+//! own process (`export::set_for_preview`).
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -23,17 +22,17 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
-use super::typeset::{self, PagedDocument, Place, Spot, TextRun};
-use super::{Page, PrintPage};
+use super::PrintPage;
+use super::typeset::{self, PagedDocument};
 use crate::error::{Error, IoContext, Result};
 use crate::isolated::{self, Ended, Serving};
 use crate::tr;
 
-/// The most documents served at once: a pane in each of three windows.
+/// The most documents served at once.
 pub const MOST_OPEN: usize = 3;
 
 /// How long a document is kept with nothing asked of it: a writer reads a
-/// page, writes, and comes back to the pane (record 0087).
+/// page, writes, and comes back to the pages (record 0087).
 pub const IDLE: Duration = Duration::from_secs(600);
 
 /// How often the documents served are looked at, to let go of those idle.
@@ -56,7 +55,7 @@ pub const TASK: &str = "typeset-serve";
 /// What the child is given as it starts.
 #[derive(Debug, Serialize, Deserialize)]
 struct Job {
-    /// The work folder of the pane, where `document.typ` stands.
+    /// The work folder, where `document.typ` stands.
     dir: PathBuf,
     /// Where it writes what it gives.
     place: PathBuf,
@@ -64,62 +63,26 @@ struct Job {
     language: String,
 }
 
-/// Where the text stands on every page, as the parent has it from the
-/// format: what the spots are found within (`typeset::Margins`).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
-pub struct Margins {
-    pub top: f32,
-    pub bottom: f32,
-    /// Whether the header is shown, and the footer.
-    pub head: bool,
-    pub foot: bool,
-}
-
-impl Margins {
-    pub(super) fn typeset(self) -> typeset::Margins {
-        typeset::Margins {
-            top: self.top,
-            bottom: self.bottom,
-            head: self.head.then_some("header"),
-            foot: self.foot.then_some("footer"),
-        }
-    }
-}
-
 /// What the child is asked, a line each.
 #[derive(Debug, Serialize, Deserialize)]
 enum Ask {
-    /// To set `document.typ` anew, in place of what it set before; with
-    /// the margins, to tell the places and spots of what it set as well.
-    Set { margins: Option<Margins> },
-    /// These pages, the first being 1, each drawn and with its text; all
-    /// of them where none is named.
-    Pages(Vec<u32>),
-    /// The pages `from` to `to`, drawn for printing.
-    Print { from: u32, to: u32 },
+    /// To set `document.typ` anew, in place of what it set before.
+    Set,
+    /// The pages `from` to `to`, the first being 1, drawn.
+    Pages { from: u32, to: u32 },
 }
 
 /// What the child tells of an ask, a line each.
 #[derive(Debug, Serialize, Deserialize)]
 enum Answer {
-    /// The document is set: how many pages it has, what Typst said of it,
-    /// and the file of its places and spots where they were asked.
-    Set { count: usize, warnings: Vec<String>, file: Option<PathBuf> },
-    /// A page drawn, as SVG, and the runs of its text as JSON.
-    Page { number: u32, svg: PathBuf, texts: PathBuf },
-    /// A page drawn for printing.
-    Printed { number: u32, svg: PathBuf },
+    /// The document is set: how many pages it has, and what Typst said of it.
+    Set { count: usize, warnings: Vec<String> },
+    /// A page drawn, as SVG.
+    Page { number: u32, svg: PathBuf },
     /// Every page asked for that the document has has been told of.
     Done { count: usize },
     /// It could not do what was asked.
     Failed(Failure),
-}
-
-/// The places and spots of what was set, as the child writes them.
-#[derive(Debug, Default, Serialize, Deserialize)]
-struct Where {
-    places: Vec<Place>,
-    spots: Vec<Spot>,
 }
 
 /// Why the child could not do what was asked, as it crosses.
@@ -188,13 +151,8 @@ fn tell(number: u64, answer: &Answer) {
 
 /// Does what was asked, telling each page as it is drawn; what is told last.
 fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, number: u64) -> Answer {
-    let written = |name: String, bytes: &[u8]| -> std::result::Result<PathBuf, Failure> {
-        let path = job.place.join(name);
-        std::fs::write(&path, bytes).map_err(|e| Failure::Other(format!("{}: {e}", path.display())))?;
-        Ok(path)
-    };
     match ask {
-        Ask::Set { margins } => {
+        Ask::Set => {
             // What was set before is let go first, so that two are never held.
             *document = None;
             let set = match typeset::set(&job.dir, "document.typ") {
@@ -202,48 +160,19 @@ fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, number: u64
                 Err(e) => return Answer::Failed(Failure::of(e)),
             };
             let count = set.document.pages().len();
-            let file = match margins {
-                Some(margins) => {
-                    let found = Where {
-                        places: typeset::places(&set.document),
-                        spots: typeset::spots(&set.document, &margins.typeset()),
-                    };
-                    let bytes = serde_json::to_vec(&found).unwrap_or_default();
-                    match written("where.json".into(), &bytes) {
-                        Ok(path) => Some(path),
-                        Err(failure) => return Answer::Failed(failure),
-                    }
-                }
-                None => None,
-            };
             *document = Some(set.document);
-            Answer::Set { count, warnings: set.warnings, file }
+            Answer::Set { count, warnings: set.warnings }
         }
-        Ask::Pages(wanted) => {
-            let Some(document) = document.as_ref() else { return Answer::Failed(Failure::NotSet) };
-            // Drawn as the core draws them where it sets the document itself.
-            let (count, pages) = super::pages_from(document, &wanted);
-            for page in pages {
-                let n = page.number;
-                let texts = serde_json::to_vec(&page.texts).unwrap_or_default();
-                let told = written(format!("page-{n}.svg"), page.svg.as_bytes())
-                    .and_then(|svg| Ok((svg, written(format!("page-{n}.json"), &texts)?)));
-                match told {
-                    Ok((svg, texts)) => tell(number, &Answer::Page { number: n, svg, texts }),
-                    Err(failure) => return Answer::Failed(failure),
-                }
-            }
-            Answer::Done { count }
-        }
-        Ask::Print { from, to } => {
+        Ask::Pages { from, to } => {
             let Some(document) = document.as_ref() else { return Answer::Failed(Failure::NotSet) };
             let count = document.pages().len();
             for page in from.max(1)..=to.min(count as u32) {
                 let Some(svg) = typeset::svg(document, page as usize) else { continue };
-                match written(format!("print-{page}.svg"), svg.as_bytes()) {
-                    Ok(svg) => tell(number, &Answer::Printed { number: page, svg }),
-                    Err(failure) => return Answer::Failed(failure),
+                let path = job.place.join(format!("page-{page}.svg"));
+                if let Err(e) = std::fs::write(&path, svg) {
+                    return Answer::Failed(Failure::Other(format!("{}: {e}", path.display())));
                 }
+                tell(number, &Answer::Page { number: page, svg: path });
             }
             Answer::Done { count }
         }
@@ -256,7 +185,7 @@ fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, number: u64
 
 /// A document served: the child, and the folder it writes in.
 struct Served {
-    /// The work folder of the pane.
+    /// The work folder.
     dir: PathBuf,
     serving: Serving,
     /// Gone with the child, after it: declared after it, so dropped after it.
@@ -279,70 +208,40 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// What the child set: how many pages, what Typst said, and the places and
-/// spots where the margins were given.
+/// What the child set: how many pages, and what Typst said.
 pub struct Setting {
     pub count: usize,
     pub warnings: Vec<String>,
-    pub places: Vec<Place>,
-    pub spots: Vec<Spot>,
 }
 
-/// Starts the child of the pane in `dir`, where none serves it, so that it
-/// finds its fonts while the document is readied. Nothing is asked of it.
+/// Starts the child of the document in `dir`, where none serves it, so that
+/// it finds its fonts while the document is readied. Nothing is asked of it.
 pub fn begin(dir: &Path) {
     if let Some(Ok(served)) = served(dir) {
         done_asking(&served);
     }
 }
 
-/// Sets the document of the pane in `dir` in the child that serves it,
-/// started where none does. Nothing where no child can be started: the
+/// Sets the document in `dir` in the child that serves it, started where
+/// none does. Nothing where no child can be started: the
 /// caller sets it itself.
-pub fn set(dir: &Path, margins: Option<Margins>) -> Option<Result<Setting>> {
+pub fn set(dir: &Path) -> Option<Result<Setting>> {
     let served = match served(dir)? {
         Ok(served) => served,
         Err(e) => return Some(Err(e)),
     };
     let set = {
         let _turn = lock(&served.turn);
-        set_in(&served, margins)
+        set_in(&served)
     };
     done_asking(&served);
     Some(set)
 }
 
-/// Pages of the document of the pane in `dir`, those it has, drawn by the
-/// child, which sets the document first where it holds none. How many
-/// pages there are, and the pages. Nothing where no child can be started.
-pub fn pages(dir: &Path, wanted: &[u32]) -> Option<Result<(usize, Vec<Page>)>> {
-    let served = match served(dir)? {
-        Ok(served) => served,
-        Err(e) => return Some(Err(e)),
-    };
-    let drawn = {
-        let _turn = lock(&served.turn);
-        held_or_set(&served).and_then(|()| {
-            let mut pages = Vec::with_capacity(wanted.len());
-            let mut taken = Ok(());
-            let count = ask(&served, &Ask::Pages(wanted.to_vec()), DRAWING_TIME, &mut |answer| {
-                if let Answer::Page { number, svg, texts } = answer {
-                    match taken_page(number, &svg, &texts) {
-                        Ok(page) => pages.push(page),
-                        Err(e) => taken = Err(e),
-                    }
-                }
-            })?;
-            taken.map(|()| (count, pages))
-        })
-    };
-    done_asking(&served);
-    Some(drawn)
-}
-
-/// The pages `from` to `to` of the document of the pane in `dir`, for
-/// printing, drawn by the child. Nothing where no child can be started.
-pub fn print(dir: &Path, from: u32, to: u32) -> Option<Result<Vec<PrintPage>>> {
+/// The pages `from` to `to` of the document in `dir`, those it has, drawn by
+/// the child, which sets the document first where it holds none. Nothing
+/// where no child can be started.
+pub fn pages(dir: &Path, from: u32, to: u32) -> Option<Result<Vec<PrintPage>>> {
     let served = match served(dir)? {
         Ok(served) => served,
         Err(e) => return Some(Err(e)),
@@ -355,8 +254,8 @@ pub fn print(dir: &Path, from: u32, to: u32) -> Option<Result<Vec<PrintPage>>> {
             let pages_asked = to.saturating_sub(from).saturating_add(1).min(10_000);
             // The time of the drawing of so many: a page is drawn in milliseconds.
             let time = DRAWING_TIME + Duration::from_millis(250).saturating_mul(pages_asked);
-            ask(&served, &Ask::Print { from, to }, time, &mut |answer| {
-                if let Answer::Printed { number, svg } = answer {
+            ask(&served, &Ask::Pages { from, to }, time, &mut |answer| {
+                if let Answer::Page { number, svg } = answer {
                     match taken_text(&svg) {
                         Ok(svg) => pages.push(PrintPage { number, svg }),
                         Err(e) => taken = Err(e),
@@ -370,7 +269,7 @@ pub fn print(dir: &Path, from: u32, to: u32) -> Option<Result<Vec<PrintPage>>> {
     Some(drawn)
 }
 
-/// Ends the child of the pane in `dir`, where one serves it: the pane closed.
+/// Ends the child of the document in `dir`, where one serves it: its pages are done with.
 pub fn end(dir: &Path) {
     let gone: Vec<Arc<Served>> = {
         let mut all = lock(&SERVED);
@@ -394,27 +293,19 @@ pub fn end_all() {
 }
 
 /// Sets the document in the child, the turn held.
-fn set_in(served: &Served, margins: Option<Margins>) -> Result<Setting> {
+fn set_in(served: &Served) -> Result<Setting> {
     served.holds.store(false, Ordering::Relaxed);
     let mut setting = None;
-    ask(served, &Ask::Set { margins }, SETTING_TIME, &mut |answer| {
-        if let Answer::Set { count, warnings, file } = answer {
-            setting = Some((count, warnings, file));
+    ask(served, &Ask::Set, SETTING_TIME, &mut |answer| {
+        if let Answer::Set { count, warnings } = answer {
+            setting = Some(Setting { count, warnings });
         }
     })?;
-    let Some((count, warnings, file)) = setting else {
+    let Some(setting) = setting else {
         return Err(Error::invalid(tr!("core-export-typeset-ended", message = "no answer")));
     };
     served.holds.store(true, Ordering::Relaxed);
-    let found = match file {
-        Some(file) => {
-            let bytes = std::fs::read(&file).context(|| tr!("io-reading", path = &file));
-            let _ = std::fs::remove_file(&file);
-            serde_json::from_slice::<Where>(&bytes?)?
-        }
-        None => Where::default(),
-    };
-    Ok(Setting { count, warnings, places: found.places, spots: found.spots })
+    Ok(setting)
 }
 
 /// Sets the document where the child holds none, the turn held.
@@ -425,7 +316,7 @@ fn held_or_set(served: &Served) -> Result<()> {
     if !served.dir.join("document.typ").is_file() {
         return Err(Error::NotFound(tr!("core-export-preview-document")));
     }
-    set_in(served, None).map(|_| ())
+    set_in(served).map(|_| ())
 }
 
 /// Asks the child, handing each answer to `told` but the last, which says
@@ -486,15 +377,6 @@ fn ended_error(ended: &Ended) -> Error {
             Error::invalid(tr!("core-export-typeset-ended", message = why.as_str()))
         }
     }
-}
-
-/// A page the child wrote, read and its files removed.
-fn taken_page(number: u32, svg: &Path, texts: &Path) -> Result<Page> {
-    let svg = taken_text(svg)?;
-    let bytes = std::fs::read(texts).context(|| tr!("io-reading", path = texts));
-    let _ = std::fs::remove_file(texts);
-    let texts: Vec<TextRun> = serde_json::from_slice(&bytes?)?;
-    Ok(Page { number, svg, texts })
 }
 
 /// A file the child wrote, read as text and removed.
@@ -623,7 +505,7 @@ fn looked_at_while_served() {
             }
         });
         if let Err(e) = looking {
-            tracing::warn!(%e, "the documents typeset cannot be let go when idle: they end with their panes");
+            tracing::warn!(%e, "the documents typeset cannot be let go when idle: they end when their pages are done with");
         }
     });
 }

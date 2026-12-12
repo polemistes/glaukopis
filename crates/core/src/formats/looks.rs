@@ -3,14 +3,9 @@
 //! (`kinds::Look`), which the record of each thing takes in beside what is
 //! its own. What a thing comes to is the text's look, then what the thing
 //! is before anything is said of it (its base), then what the format says.
-//! Every kind of document sets a thing from what it comes to here, and Look
-//! shows a measure that says nothing as what it comes to.
+//! Every kind of document sets a thing from what it comes to here.
 
-use std::collections::BTreeMap;
-
-use serde::Serialize;
-
-use super::kinds::{self, KindLook, Look, OwnKind, Resolved};
+use super::kinds::{Look, Resolved};
 use super::{Align, DocumentFormat, Length};
 
 const NONE: Length = Length::pt(0.0);
@@ -117,39 +112,6 @@ pub fn margin(f: &DocumentFormat, m: &super::Margin) -> Resolved {
     over_text(f, base, &m.look)
 }
 
-/// What each thing comes to, by name, for Look: `heading-1` to the last
-/// level of headings the format has, `title`, `figure-caption`,
-/// `table-caption`, `notes`, `bibliography`, `header`, `footer`, and
-/// `part-` with the id of each kind of part.
-pub fn of_things(f: &DocumentFormat) -> BTreeMap<String, Resolved> {
-    let mut out = BTreeMap::new();
-    for e in crate::templates::kinds::catalogue() {
-        out.insert(format!("part-{}", e.id), crate::templates::kinds::resolve(f, e.id).look);
-    }
-    out.insert("notes".into(), notes(f));
-    out.insert("header".into(), margin(f, &f.header));
-    out.insert("footer".into(), margin(f, &f.footer));
-    out.insert("bibliography".into(), bibliography(f));
-    out.insert("title".into(), title(f));
-    out.insert("figure-caption".into(), caption(f, false));
-    out.insert("table-caption".into(), caption(f, true));
-    for level in 1..=f.headings.levels.len().max(1) {
-        out.insert(format!("heading-{level}"), heading(f, level));
-    }
-    out
-}
-
-/// What Look shows of how everything looks: every kind, and every thing printed.
-#[derive(Debug, Clone, Serialize)]
-pub struct Looks {
-    pub kinds: BTreeMap<String, KindLook>,
-    pub things: BTreeMap<String, Resolved>,
-}
-
-pub fn all(f: &DocumentFormat, own: &[OwnKind]) -> Looks {
-    Looks { kinds: kinds::looks(f, own), things: of_things(f) }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,6 +133,5 @@ mod tests {
         assert_eq!((second.font.as_str(), second.colour.as_str()), ("EB Garamond", "#a02020"));
         // Deeper than the levels: as the last.
         assert_eq!(heading(&f, 9), heading(&f, 3));
-        assert_eq!(of_things(&f).len(), 10 + crate::templates::kinds::catalogue().len());
     }
 }

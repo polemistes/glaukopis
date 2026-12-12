@@ -664,7 +664,7 @@ fn task(name: &str) -> Option<Task> {
         // The folds and angles of many images looked for, and many images edited and split (`library/figures/batch.rs`).
         crate::library::figures::batch::FOLDS_TASK => Some(crate::library::figures::batch::folds_task),
         crate::library::figures::batch::EDIT_TASK => Some(crate::library::figures::batch::edit_task),
-        // The typesetting pane's document, set and kept (`export/served.rs`).
+        // A document set and kept, and its pages drawn (`export/served.rs`).
         "typeset-serve" => Some(crate::export::served::serve_task),
         // For the tests of this module, only where they ask for them.
         "test-sleep" if testing() => Some(|_| {

@@ -4,6 +4,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use super::measured::preview;
 use super::*;
 use crate::document::fixtures::{para, text};
 use crate::document::{About, ElementLook, Made, Placed};
