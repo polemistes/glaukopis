@@ -67,6 +67,9 @@ pub struct Ready {
     pub things: BTreeMap<usize, Thing>,
     /// The notes referred to, each with where its sign begins.
     pub notes: Vec<(usize, usize)>,
+    /// What words lead to when they are pressed: an address, or `#` and the
+    /// id of something in the document.
+    pub links: Vec<(Range<usize>, String)>,
     pub places: Places,
     /// Tells this paragraph from every other that would be set otherwise.
     pub key: u64,
@@ -81,6 +84,7 @@ impl Ready {
             origins: Vec::new(),
             things: BTreeMap::new(),
             notes: Vec::new(),
+            links: Vec::new(),
             places: Places::default(),
             key: 0,
         }
@@ -109,6 +113,9 @@ impl Ready {
 
     /// Puts words in, from the place `source` in the writer's text on.
     pub fn words(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        if text.is_empty() {
+            return;
+        }
         let mut small: Option<Arc<Look>> = None;
         let caps = match look.caps {
             Caps::Small if !has_small_capitals(&look.font) => {
@@ -123,8 +130,16 @@ impl Ready {
         };
         if caps == Caps::None {
             let begin = self.text.len();
-            self.origin(source, true);
-            self.text.push_str(text);
+            // In stretches, so that finding one letter does not go through all.
+            let (mut at, mut within) = (source, 0);
+            for c in text.chars() {
+                if within == 0 {
+                    self.origin(at, true);
+                }
+                within = (within + 1) % 64;
+                at += c.len_utf16() as u32;
+                self.text.push(c);
+            }
             self.piece(begin, look);
             return;
         }
@@ -153,6 +168,24 @@ impl Ready {
         self.made("\u{fffc}", look, source);
     }
 
+    /// Takes away a space it ends with, for what is to stand close to the word before.
+    pub fn close_up(&mut self) {
+        if !self.text.ends_with(' ') {
+            return;
+        }
+        self.text.pop();
+        let end = self.text.len();
+        if let Some(last) = self.pieces.last_mut() {
+            last.range.end = end;
+            if last.range.is_empty() {
+                self.pieces.pop();
+            }
+        }
+        while self.origins.last().is_some_and(|o| o.at >= end) {
+            self.origins.pop();
+        }
+    }
+
     /// The place in the writer's text of a place in this one.
     pub fn source(&self, at: usize) -> u32 {
         let n = self.origins.partition_point(|o| o.at <= at);
@@ -165,24 +198,38 @@ impl Ready {
         o.source + self.text[o.at..at.min(end)].chars().map(|c| c.len_utf16() as u32).sum::<u32>()
     }
 
-    /// The place in this text of a place in the writer's: the first letter
-    /// that came from there or later.
+    /// The place in this text of a place in the writer's: the letter that
+    /// came from there, or else the first that came from later. What is
+    /// printed may stand in another order than it was written in, as the
+    /// sign of a note does after a full stop written after it.
     pub fn place(&self, source: u32) -> usize {
+        let mut best: Option<(u32, usize)> = None;
         for (n, o) in self.origins.iter().enumerate() {
             let end = self.origins.get(n + 1).map_or(self.text.len(), |next| next.at);
-            if o.letters {
-                let mut at = o.source;
-                for (i, c) in self.text[o.at..end].char_indices() {
-                    if at >= source {
-                        return o.at + i;
-                    }
-                    at += c.len_utf16() as u32;
+            let found = if o.letters {
+                // Past all of it: no letter has fewer bytes than units of UTF-16.
+                if o.source as usize + (end - o.at) <= source as usize {
+                    continue;
                 }
-            } else if o.source >= source {
-                return o.at;
+                let mut at = o.source;
+                self.text[o.at..end].char_indices().find_map(|(i, c)| {
+                    let here = at;
+                    at += c.len_utf16() as u32;
+                    (here >= source).then_some((here, o.at + i))
+                })
+            } else {
+                (o.source >= source && o.at < end).then_some((o.source, o.at))
+            };
+            if let Some(found) = found
+                && best.is_none_or(|b| found.0 < b.0)
+            {
+                if found.0 == source {
+                    return found.1;
+                }
+                best = Some(found);
             }
         }
-        self.text.len()
+        best.map_or(self.text.len(), |b| b.1)
     }
 
     /// Says that nothing more is put in.

@@ -17,15 +17,31 @@ use serde_json::{Map, Value};
 /// What is said of a thing: names and values, only those that were said.
 pub type Said = Map<String, Value>;
 
+/// What is said of the size of words as a part of the size they would have
+/// had: `"scale": 0.7`. It is no setting by itself, but changes `size`.
+const SCALE: &str = "scale";
+
 /// Lays what is said nearer over what is said further out. A null lets go
-/// of what was said further out.
+/// of what was said further out. A `scale` is of what stands under it: of
+/// two, the one is a part of the other, and a size said over it ends it.
 pub fn over(under: &mut Said, said: &Said) {
+    let scale = |s: &Said| s.get(SCALE).and_then(Value::as_f64);
+    let whole = match (scale(under), scale(said)) {
+        (Some(a), Some(b)) if !said.contains_key("size") => Some(a * b),
+        _ => None,
+    };
+    if said.contains_key("size") {
+        under.remove(SCALE);
+    }
     for (name, value) in said {
         if value.is_null() {
             under.remove(name);
         } else {
             under.insert(name.clone(), value.clone());
         }
+    }
+    if let Some(whole) = whole {
+        under.insert(SCALE.into(), whole.into());
     }
 }
 
@@ -159,8 +175,12 @@ pub struct Look {
     pub indent_end: f64,
     /// Every line but the first.
     pub indent_hanging: f64,
+    /// How far in it stands for each step it was set in with Tab.
+    pub indent_step: f64,
     pub before: f64,
     pub after: f64,
+    /// The room between two of the same kind, where it is another than what is before and after them.
+    pub between: Option<f64>,
     pub tabs: Vec<Tab>,
     /// Its lines stand on the lines of the page.
     pub grid: bool,
@@ -182,11 +202,15 @@ pub struct Look {
     pub begins: Begins,
 
     // A sign or number before it.
-    /// The sign of an item of a list; where it is numbered, how: `1.`, `a)`, `i.`.
+    /// The sign of an item of a list; where it is numbered, how: `1.`, `a)`,
+    /// `§ 1.1`, `@figure 1.` (`counting.rs`).
     pub sign: String,
-    /// How far before the text the sign stands.
+    /// The room between the sign and the text.
     pub sign_room: f64,
-    /// A heading's number: shown, or not.
+    /// The sign stands apart, before the first line, and is not the first in it.
+    pub sign_apart: bool,
+    /// The sign has a number in it, which counts. Where it has none, or is
+    /// not to be shown, a heading, a figure and a table have no sign.
     pub numbered: bool,
 
     // What is behind and about it.
@@ -245,8 +269,10 @@ impl Default for Look {
             indent_start: 0.0,
             indent_end: 0.0,
             indent_hanging: 0.0,
+            indent_step: 14.0,
             before: 0.0,
             after: 0.0,
+            between: None,
             tabs: Vec::new(),
             grid: false,
             across: false,
@@ -262,6 +288,7 @@ impl Default for Look {
             begins: Begins::Text,
             sign: String::new(),
             sign_room: 6.0,
+            sign_apart: false,
             numbered: false,
             ground: None,
             border: None,
@@ -276,7 +303,11 @@ impl Look {
     /// What is said, read: a name that is not known, or a value that is none
     /// of its kind, is as if it were not said.
     pub fn read(said: &Said) -> Look {
-        read(said)
+        let mut look: Look = read(said);
+        if let Some(scale) = said.get(SCALE).and_then(Value::as_f64) {
+            look.size *= scale;
+        }
+        look
     }
 
     /// A number that tells this look from every other.
@@ -319,6 +350,16 @@ mod tests {
         let look = Look::read(&s);
         assert_eq!((look.size, look.italic, look.hang), (12.0, false, 0.0));
         assert_eq!(look.line_spacing, Look::default().line_spacing);
+    }
+
+    #[test]
+    fn a_size_may_be_said_as_a_part_of_what_it_would_have_been() {
+        let mut s = said(json!({"size": 10}));
+        over(&mut s, &said(json!({"scale": 0.8})));
+        over(&mut s, &said(json!({"scale": 0.5})));
+        assert_eq!(Look::read(&s).size, 4.0);
+        over(&mut s, &said(json!({"size": 12})));
+        assert_eq!(Look::read(&s).size, 12.0);
     }
 
     #[test]

@@ -21,7 +21,7 @@ later step can tell what it broke.
 | Step | | Stands |
 | --- | --- | --- |
 | 1 | Letters and lines | done 2026-12-12 |
-| 2 | A document read into paragraphs | |
+| 2 | A document read into paragraphs | done 2026-12-12 |
 | 3 | Pages of text | |
 | 4 | Notes at the foot, and a book that follows a change | |
 | 5 | Page designs, and boxes that carry a part | |
@@ -57,7 +57,16 @@ then says so here.
 - `lines.rs`: where lines end, over the whole paragraph, each line with a room of
   its own. A page uses only the choice (`Line`); the letters are put in place
   (`set`) when the page is drawn or its map is asked for.
-- Formulas, and later tables, are set by Typst as whole things.
+- `reading.rs`: a document (`Document`) read into what is set (`Read`): its
+  elements, the row of paragraphs and things in them, and its notes, each with its
+  `Place`. A paragraph is ready for its lines and has beside it what stands outside
+  them: the sign of an item, the numbers of lines, words in the margin. The room of
+  a paragraph is the page's to give: `Look` says its indents, and nothing before
+  the page takes them off.
+- `order.rs`: the elements in the order they are printed, with what has a name and
+  how deep it is. `asking.rs`: the citations and formulas, asked of Pandoc in one
+  round each. `formula.rs`: a formula set by Typst as one whole thing, as tables
+  are later to be. `counting.rs`: numbers as they are written, said by an example.
 
 **Going on from one box to the next**: a paragraph is divided anew from the letter
 where the box ended, with what the last line carried (`Carry`). So a page is
@@ -68,7 +77,15 @@ start it comes out the same.
 
 - `colours` and `fonts` by name (`@text`, `@heading`);
 - `styles`: a set for each kind of paragraph (`text`, `quote`, `heading-1`,
-  `note`, `caption`…) and of words; laid over `text`, or the one it is based on;
+  `note`, `caption`…) and of words, in one map. One is laid over what it says it is
+  `based` on, or else what its name stands under (`heading-2` on `heading`), or
+  `text`. A depth has a style of its own by its number (`item-2`), what stands
+  before a paragraph by `-sign` (`note-sign`). `scale` is a size as a part of what it
+  would else be. A sign is said by an example: `1.`, `a)`, `Chapter I`, `1.1`,
+  `@figure 1.`, where `@` is the word for it in the document's language;
+- `parts`: of an element that is a part of a kind, whether its name is printed, and
+  the styles of its name and its text; `lines`: how often lines are numbered, and on
+  which side;
 - `pages`: the page designs. Size, margins (top, foot, inner, outer), columns,
   grid, ground, past the edge, and its boxes;
 - `uses`: which design begins an element of a kind, a part or one element, and

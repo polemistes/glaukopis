@@ -21,7 +21,7 @@ use crate::tr;
 
 /// A formula as it was turned: as Typst, and what kept it from being read,
 /// where something did; it then stands as it was written.
-type Turned = (String, Option<String>);
+pub(crate) type Turned = (String, Option<String>);
 
 /// The most formulas remembered.
 const REMEMBERED: usize = 20_000;
@@ -71,8 +71,21 @@ fn turn_in(value: &mut Value, turned: &HashMap<(bool, String), Turned>) {
 pub(super) fn formulas(tools: &Tools, resources: &Path, tree: &mut Value, stop: &AtomicBool) -> Result<Vec<String>> {
     let mut wanted = Vec::new();
     formulas_in(&tree["blocks"], &mut wanted);
+    let turned = turned(tools, resources, &wanted, stop)?;
+    turn_in(&mut tree["blocks"], &turned);
+    Ok(unread(&wanted, &turned))
+}
+
+/// Formulas as Typst's, each by whether it stands on a line of its own and
+/// how it was written, with what kept it from being read, where something did.
+pub(crate) fn turned(
+    tools: &Tools,
+    resources: &Path,
+    wanted: &[(bool, String)],
+    stop: &AtomicBool,
+) -> Result<HashMap<(bool, String), Turned>> {
     if wanted.is_empty() {
-        return Ok(Vec::new());
+        return Ok(HashMap::new());
     }
     let new: Vec<(bool, String)> = {
         let known = remembered().lock().unwrap_or_else(|e| e.into_inner());
@@ -121,22 +134,26 @@ pub(super) fn formulas(tools: &Tools, resources: &Path, tree: &mut Value, stop: 
         }
     }
     let known = remembered().lock().unwrap_or_else(|e| e.into_inner());
-    turn_in(&mut tree["blocks"], &known);
-    Ok(wanted
+    Ok(wanted.iter().filter_map(|key| Some((key.clone(), known.get(key)?.clone()))).collect())
+}
+
+/// What is said of the formulas that could not be read, in their order.
+pub(crate) fn unread(wanted: &[(bool, String)], turned: &HashMap<(bool, String), Turned>) -> Vec<String> {
+    wanted
         .iter()
         .filter_map(|key| {
-            let problem = known.get(key)?.1.as_ref()?;
+            let problem = turned.get(key)?.1.as_ref()?;
             let mut formula: String = key.1.chars().take(60).collect();
             if key.1.chars().count() > 60 {
                 formula.push('…');
             }
             Some(tr!("core-export-formula-as-written", formula = formula, problem = problem))
         })
-        .collect())
+        .collect()
 }
 
 /// What Pandoc is told to make the citations of a document: the style and the works.
-pub(super) fn citation_arguments(style: &Path, bib: &Path) -> Vec<String> {
+pub(crate) fn citation_arguments(style: &Path, bib: &Path) -> Vec<String> {
     vec![
         "-f".into(),
         "json".into(),
@@ -154,7 +171,7 @@ pub(super) fn citation_arguments(style: &Path, bib: &Path) -> Vec<String> {
 /// each as the reference style writes it, a note where the style makes
 /// notes, and the bibliography in the block `refs`. What Pandoc said beside
 /// it is returned.
-pub(super) fn citations(
+pub(crate) fn citations(
     tools: &Tools,
     args: &[String],
     tree: &mut Value,

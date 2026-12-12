@@ -15,10 +15,13 @@ use std::sync::{Arc, Mutex, OnceLock};
 use comemo::Track;
 use typst::diag::{FileError, FileResult};
 use typst::engine::{Engine, Route, Sink, Traced};
-use typst::foundations::{Bytes, Content, Datetime, Duration, NativeElement, Smart, StyleChain, Target, TargetElem};
+use typst::foundations::{
+    Bytes, Content, Context, Datetime, Duration, NativeElement, Scope, Smart, StyleChain, Target, TargetElem, Value,
+};
 use typst::introspection::{EmptyIntrospector, Introspector, Locator};
 use typst::layout::{Abs, Axes, Em, Frame, FrameItem, Point, Ratio, Region, Size};
-use typst::syntax::{FileId, RootedPath, Source, Span, VirtualPath, VirtualRoot};
+use typst::routines::SpanMode;
+use typst::syntax::{FileId, RootedPath, Source, Span, SyntaxMode, VirtualPath, VirtualRoot};
 use typst::text::{
     Font, FontBook, FontFamily, FontFeatures, FontInstance, FontList, FontStretch, FontStyle, FontWeight, Glyph, Lang,
     NumberType, NumberWidth, Smallcaps, TextElem, TextSize,
@@ -102,6 +105,26 @@ pub fn lay_in(content: &Content, regions: typst::layout::Regions) -> Result<Vec<
     typst_layout::layout_fragment(&mut engine, content, Locator::root(), base.chain(&target), regions)
         .map(|f| f.into_frames())
         .map_err(|e| e.iter().map(|d| d.message.to_string()).collect::<Vec<_>>().join("\n"))
+}
+
+/// Reads a piece of Typst, as a formula is.
+pub fn content_of(markup: &str) -> Result<Content, String> {
+    let world: &dyn World = &Alone;
+    let introspector: &dyn Introspector = &EmptyIntrospector;
+    let mut sink = Sink::new();
+    (library().routines.eval_string)(
+        world.track(),
+        library(),
+        sink.track_mut(),
+        introspector.track(),
+        Context::none().track(),
+        markup,
+        SpanMode::Uniform(Span::detached()),
+        SyntaxMode::Markup,
+        Scope::new(),
+    )
+    .map(Value::display)
+    .map_err(|e| e.iter().map(|d| d.message.to_string()).collect::<Vec<_>>().join("\n"))
 }
 
 /// A text in a look, for Typst, with its mark: on the text itself, not on what dresses it.

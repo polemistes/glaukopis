@@ -1,0 +1,287 @@
+//! The design of a document: its colours and fonts, by their names, and its
+//! styles, one for each kind of paragraph and of words.
+//!
+//! A style is what is said of one kind ([`Said`]), laid over the style it is
+//! based on and so down to `text`. Which that is can be said (`based`); else
+//! a name of parts is based on what stands before its last part, where that
+//! is a style: `heading-2` on `heading`, `caption-figure` on `caption`. Over
+//! the style of a thing some steps in is laid that of its depth, where there
+//! is one: `item-2`.
+//!
+//! The pages and their boxes are to stand here too.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use super::settings::{Look, Said, over};
+use crate::document::Side;
+use crate::formats::kinds::{self, OwnKind};
+use crate::templates::kinds as parts;
+
+/// What a style is based on when nothing else is said.
+pub const TEXT: &str = "text";
+
+const BASED: &str = "based";
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Design {
+    /// Colours by name, said elsewhere as `@name`.
+    pub colours: BTreeMap<String, String>,
+    /// Families of fonts by name, said elsewhere as `@name`.
+    pub fonts: BTreeMap<String, String>,
+    pub styles: BTreeMap<String, Said>,
+    /// What holds for an element that is a part of a kind: a dedication, an appendix.
+    pub parts: BTreeMap<String, PartSaid>,
+    /// The numbers of lines, where the text does not say.
+    pub lines: LineNumbers,
+}
+
+/// What is said of a part of a kind; what is not said is as in the kind it is based on.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PartSaid {
+    /// Whether its name is printed over it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub named: Option<bool>,
+    /// The style of its name, where it is another than that of a heading of its level.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heading: Option<String>,
+    /// The style of its text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct LineNumbers {
+    pub every: u32,
+    pub side: Side,
+}
+
+impl Default for LineNumbers {
+    fn default() -> Self {
+        LineNumbers { every: 5, side: Side::Left }
+    }
+}
+
+impl Design {
+    /// A plain design, for a document that has none.
+    pub fn plain() -> Design {
+        serde_json::from_str(include_str!("plain.json")).expect("the plain design is a design")
+    }
+
+    /// The name of the style of a kind at a depth: that of the depth, or of
+    /// the nearest above it, or the kind's own. A heading one level down is
+    /// `heading-1`.
+    pub fn at_depth(&self, kind: &str, depth: u32) -> String {
+        (1..=depth.min(99))
+            .rev()
+            .map(|n| format!("{kind}-{n}"))
+            .find(|name| self.styles.contains_key(name))
+            .unwrap_or_else(|| kind.to_owned())
+    }
+
+    /// The style another is based on; none of `text`, and none that comes back to itself.
+    fn base(&self, style: &str, own: &[OwnKind]) -> Option<String> {
+        if style == TEXT {
+            return None;
+        }
+        if let Some(based) = self.styles.get(style).and_then(|s| s.get(BASED)).and_then(Value::as_str) {
+            return Some(based.to_owned());
+        }
+        if let Some(kind) = own.iter().find(|k| k.id == style) {
+            return Some(if kind.based_on.is_empty() { TEXT.into() } else { kinds::renamed(&kind.based_on).into() });
+        }
+        if let Some(entry) = kinds::entry_of(style) {
+            return Some(entry.based_on.unwrap_or(TEXT).into());
+        }
+        let before = style.rsplit_once('-').map(|(before, _)| before);
+        Some(before.filter(|b| self.styles.contains_key(*b)).unwrap_or(TEXT).to_owned())
+    }
+
+    /// The style and those it is based on, the nearest first, `text` not among them.
+    fn chain(&self, style: &str, own: &[OwnKind]) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        let mut at = Some(style.to_owned());
+        while let Some(name) = at.filter(|n| n != TEXT && !out.contains(n)) {
+            at = self.base(&name, own);
+            out.push(name);
+        }
+        out
+    }
+
+    /// Lays what one style says itself, and nothing of what it is based on.
+    pub fn lay(&self, under: &mut Said, style: &str) {
+        if let Some(said) = self.styles.get(style) {
+            over(under, said);
+            under.remove(BASED);
+        }
+    }
+
+    /// All that is said of a paragraph of a style, so deep: 0 for one whose depth is nothing to it.
+    pub fn paragraph(&self, style: &str, depth: u32, own: &[OwnKind]) -> Said {
+        let mut said = Said::new();
+        self.lay(&mut said, TEXT);
+        for name in self.chain(style, own).iter().rev() {
+            self.lay(&mut said, name);
+            let deeper = self.at_depth(name, depth);
+            if deeper != *name {
+                self.lay(&mut said, &deeper);
+            }
+        }
+        said
+    }
+
+    /// Lays the style of some words over what they stand in: what the style
+    /// says itself, and nothing of the text it is at last based on.
+    pub fn words(&self, under: &mut Said, style: &str, own: &[OwnKind]) {
+        for name in self.chain(style, own).iter().rev() {
+            self.lay(under, name);
+        }
+    }
+
+    /// Lays what is said of the sign before a paragraph of a style: what
+    /// stands under its name and `-sign`, or under that of a style it is
+    /// based on.
+    pub fn sign(&self, under: &mut Said, style: &str, own: &[OwnKind]) {
+        for name in self.chain(style, own).iter().rev() {
+            self.lay(under, &format!("{name}-sign"));
+        }
+    }
+
+    /// What was said as a look, with the names of fonts and colours looked up.
+    pub fn look(&self, said: &Said) -> Look {
+        let mut look = Look::read(said);
+        let named = |value: &mut String, of: &BTreeMap<String, String>| {
+            if let Some(name) = value.strip_prefix('@') {
+                *value = of.get(name).or_else(|| of.get(TEXT)).cloned().unwrap_or_default();
+            }
+        };
+        for font in [&mut look.font, &mut look.drop_font] {
+            named(font, &self.fonts);
+        }
+        for colour in [&mut look.colour, &mut look.drop_colour] {
+            named(colour, &self.colours);
+        }
+        for colour in [&mut look.behind, &mut look.ground, &mut look.border].into_iter().flatten() {
+            named(colour, &self.colours);
+        }
+        look
+    }
+
+    /// What holds for a part of a kind, with what the kind it is based on says.
+    pub fn part(&self, kind: &str) -> PartSaid {
+        let mut out = PartSaid::default();
+        let mut at = Some(kind);
+        for _ in 0..4 {
+            let Some(name) = at else { break };
+            if let Some(said) = self.parts.get(name) {
+                out.named = out.named.or(said.named);
+                out.heading = out.heading.or_else(|| said.heading.clone());
+                out.text = out.text.or_else(|| said.text.clone());
+            }
+            at = parts::entry_of(name).and_then(|e| e.based_on);
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::counting::Sign;
+    use super::*;
+    use serde_json::json;
+
+    fn design(v: Value) -> Design {
+        serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn a_style_is_laid_over_what_it_is_based_on() {
+        let d = design(json!({
+            "fonts": {"text": "Alpha", "heading": "Beta"},
+            "colours": {"red": "#aa0000"},
+            "styles": {
+                "text": {"font": "@text", "size": 10, "indentFirst": 12},
+                "heading": {"font": "@heading", "weight": 700, "indentFirst": 0},
+                "heading-2": {"size": 14},
+                "aside": {"based": "quote", "colour": "@red", "scale": 0.5},
+                "quote": {"size": 8, "italic": true},
+            }
+        }));
+        let look = |style: &str| d.look(&d.paragraph(style, 0, &[]));
+        assert_eq!((look("text").font.as_str(), look("text").size), ("Alpha", 10.0));
+        let h = look("heading-2");
+        assert_eq!((h.font.as_str(), h.size, h.weight, h.indent_first), ("Beta", 14.0, 700, 0.0));
+        let a = look("aside");
+        assert_eq!((a.size, a.italic, a.colour.as_str(), a.indent_first), (4.0, true, "#aa0000", 12.0));
+        // What is not known is text, and what is based on itself ends.
+        assert_eq!(look("nothing"), look("text"));
+        let round = design(json!({"styles": {"a": {"based": "b", "size": 3}, "b": {"based": "a", "weight": 300}}}));
+        assert_eq!(round.look(&round.paragraph("a", 0, &[])).size, 3.0);
+    }
+
+    #[test]
+    fn a_kind_of_the_writers_own_is_as_what_it_is_based_on() {
+        let d = Design::plain();
+        let own = [OwnKind { id: "k1".into(), based_on: "quote".into(), ..Default::default() }];
+        assert_eq!(d.paragraph("k1", 0, &own), d.paragraph("quote", 0, &own));
+        // Words of a kind take nothing of the text at the foot of it.
+        let mut said = d.paragraph("heading-1", 0, &[]);
+        d.words(&mut said, "title", &[]);
+        let look = d.look(&said);
+        assert_eq!((look.size, look.italic), (18.0, true));
+    }
+
+    #[test]
+    fn a_depth_has_its_own_style_or_the_nearest_above() {
+        let d = Design::plain();
+        assert_eq!(d.at_depth("item", 1), "item");
+        assert_eq!(d.at_depth("item", 4), "item-2");
+        assert_eq!(d.at_depth("heading", 6), "heading-4");
+        assert_eq!(d.at_depth("quote", 3), "quote");
+        let sign = |kind: &str, depth: u32| d.look(&d.paragraph(kind, depth, &[])).sign;
+        assert_eq!((sign("item", 2).as_str(), sign("numbered", 2).as_str()), ("–", "a."));
+        assert_eq!((sign("heading", 2).as_str(), sign("numbered", 9).as_str()), ("1.1", "i."));
+        assert_eq!(d.part("epigraph").named, Some(false), "as the page of its own it is based on");
+    }
+
+    #[test]
+    fn every_name_and_every_setting_of_the_plain_design_is_one() {
+        let d = Design::plain();
+        let known = serde_json::to_value(Look { between: Some(0.0), ..Look::default() }).unwrap();
+        for (name, said) in &d.styles {
+            for (setting, value) in said {
+                let known = known.get(setting).is_some() || ["based", "scale"].contains(&setting.as_str());
+                assert!(known, "{name}: {setting}");
+                for of in [&d.fonts, &d.colours] {
+                    let at = value.as_str().and_then(|v| v.strip_prefix('@')).filter(|_| setting != "sign");
+                    if let Some(at) = at.filter(|_| (setting == "font") == std::ptr::eq(of, &d.fonts)) {
+                        assert!(of.contains_key(at), "{name}: {at}");
+                    }
+                }
+            }
+            // A word in a sign is one the program has.
+            if let Some(sign) = said.get("sign").and_then(Value::as_str) {
+                let whole = Sign::read(sign, Some("en")).write(&[1]).whole;
+                assert!(!whole.contains("document-") && !whole.contains('@'), "{name}: {whole}");
+            }
+            if let Some(based) = said.get("based").and_then(Value::as_str) {
+                assert!(d.styles.contains_key(based), "{name}: {based}");
+            }
+        }
+        for (kind, part) in &d.parts {
+            assert!(parts::entry_of(kind).is_some(), "{kind}");
+            for style in [&part.heading, &part.text].into_iter().flatten() {
+                assert!(d.styles.contains_key(style), "{kind}: {style}");
+            }
+        }
+        // Every kind that comes with the program is told apart from the text, but those that say nothing.
+        for entry in kinds::CATALOGUE.iter().filter(|e| !matches!(e.id, "text" | "draft" | "mention" | "highlight")) {
+            assert!(d.styles.contains_key(entry.id), "{}", entry.id);
+        }
+    }
+}
