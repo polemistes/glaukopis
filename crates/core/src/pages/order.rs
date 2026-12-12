@@ -1,4 +1,16 @@
-//! A document as one row of elements, in the order they are printed.
+//! A document as one row of elements, in the order they are printed, and
+//! which of the divisions of the document each of them is.
+//!
+//! The design names the divisions, from the outermost in, and which one an
+//! element is follows from what it stands in: under one of them comes the
+//! next, and where there is none over it the first. One that is only where the
+//! writer says so is passed over. What the writer says of an element always
+//! wins, and what stands under it goes on from there. One that is a part of
+//! another kind, as a preface is, is none, and so is all under it; and one
+//! without a name of which nothing is said is none, but what stands under it
+//! is as if it stood under what is over it. Deeper than the last there is none.
+
+use std::sync::Arc;
 
 use super::design::Design;
 use crate::document::{Block, Document, Inline, Made, Placed, Section, plain};
@@ -18,6 +30,13 @@ pub struct Stretch<'a> {
     pub name: Option<&'a [Inline]>,
     /// Its name, where it is printed.
     pub heading: Option<&'a [Inline]>,
+    /// Whether the writer said of it that its name is printed, or that it is not.
+    pub printed: Option<bool>,
+    /// Which of the divisions of the document it is.
+    pub division: Option<Division>,
+    /// It is a part of another kind than any division is, or stands in one;
+    /// never where the document says no divisions.
+    pub apart: bool,
     /// How deep its heading is: 1 for the first under the document.
     pub level: u8,
     /// How deep it stands in the tree.
@@ -31,10 +50,24 @@ pub struct Stretch<'a> {
     pub made: Option<&'a Made>,
 }
 
+/// Which of the divisions of a document an element is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Division {
+    /// Its number among them, the outermost first: [`Design::divisions`].
+    pub nth: usize,
+    /// What it is called there.
+    pub name: Arc<str>,
+}
+
 impl<'a> Stretch<'a> {
-    /// What it is called as a part: by the writer's own name, and by the kind it is of.
+    /// What the writer said it is as a part: by a name of their own, and by the kind it is of.
     pub fn parts(&self) -> impl Iterator<Item = &'a str> + use<'a> {
         self.called.into_iter().chain(self.part)
+    }
+
+    /// All that it is called as a part, with the division it is by where it stands.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.parts().chain(self.division.as_ref().map(|d| &*d.name))
     }
 }
 
@@ -51,14 +84,14 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
         let kind = part.kind.as_str();
         let called = part.called.as_deref();
         let name = named(Some(&part.title));
-        let shown = part.printed.or(design.part(called.into_iter().chain([kind])).named).unwrap_or(true);
         let own = part.sections.first().filter(|s| s.level == 0 && named(s.heading.as_deref()).is_none());
         out.push(Stretch {
             element: part.element.as_deref(),
             part: Some(kind),
             called,
             name,
-            heading: name.filter(|_| shown),
+            heading: name,
+            printed: part.printed,
             level: 1,
             depth: 1,
             blocks: own.map_or(&[], |s| s.blocks.as_slice()),
@@ -67,15 +100,17 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
             ..Default::default()
         });
         for s in part.sections.iter().skip(usize::from(own.is_some())) {
-            let mut under = section(s, design);
+            let mut under = section(s);
+            // It stands under the part, whose own text is the top of these.
             under.level = under.level.saturating_add(1);
+            under.depth = under.depth.saturating_add(1);
             under.within_part = true;
             out.push(under);
         }
     };
     let text = |from: usize, to: usize, out: &mut Vec<Stretch<'a>>| {
         let to = to.min(doc.sections.len());
-        out.extend(doc.sections[from.min(to)..to].iter().map(|s| section(s, design)));
+        out.extend(doc.sections[from.min(to)..to].iter().map(section));
     };
     match &doc.order {
         Some(order) => {
@@ -93,19 +128,51 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
             (0..doc.parts.len()).filter(back).for_each(|n| part(n, &mut out));
         }
     }
+    divide(&mut out, design);
+    for stretch in &mut out {
+        let shown = stretch.printed.or(design.part(stretch.names()).named).unwrap_or(true);
+        stretch.heading = stretch.heading.filter(|_| shown);
+    }
     out
 }
 
-fn section<'a>(s: &'a Section, design: &Design) -> Stretch<'a> {
-    let (kind, called) = (s.kind.as_deref(), s.called.as_deref());
+/// Settles which of the divisions that the design names each element is.
+fn divide(row: &mut [Stretch], design: &Design) {
+    let all = &design.divisions;
+    if all.is_empty() {
+        return;
+    }
+    let names: Vec<Arc<str>> = all.iter().map(|d| d.name.as_str().into()).collect();
+    let next = |over: Option<usize>| (over.map_or(0, |n| n + 1)..all.len()).find(|&n| !all[n].said);
+    // Those that the next may stand under, the nearest last: how deep each
+    // stands, the nearest division there, and whether that is past a part of another kind.
+    let mut open: Vec<(u8, Option<usize>, bool)> = Vec::new();
+    for stretch in row {
+        while open.last().is_some_and(|over| over.0 >= stretch.depth) {
+            open.pop();
+        }
+        let (over, apart) = open.last().map_or((None, false), |&(_, over, apart)| (over, apart));
+        let said = stretch.parts().find_map(|name| design.division(name));
+        let apart = said.is_none() && (apart || stretch.parts().next().is_some());
+        let by_place = || next(over).filter(|_| !apart && stretch.name.is_some());
+        let here = said.or_else(by_place);
+        stretch.division = here.map(|nth| Division { nth, name: names[nth].clone() });
+        stretch.apart = apart;
+        open.push((stretch.depth, here.or(over), apart));
+    }
+}
+
+fn section(s: &Section) -> Stretch<'_> {
     let name = named(s.heading.as_deref());
-    let shown = s.printed.or(design.part(called.into_iter().chain(kind)).named).unwrap_or(true);
     Stretch {
         element: s.element.as_deref(),
-        part: kind,
-        called,
+        part: s.kind.as_deref(),
+        called: s.called.as_deref(),
         name,
-        heading: name.filter(|_| shown && s.level > 0),
+        heading: name.filter(|_| s.level > 0),
+        printed: s.printed,
+        division: None,
+        apart: false,
         level: s.level,
         depth: s.depth(),
         within_part: false,

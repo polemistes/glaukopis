@@ -169,7 +169,7 @@ fn notes_are_counted_by_the_whole_or_by_the_chapter() {
         doc.sections.push(section("e2", 2, "Under it", vec![noted(20, 1, &[(3, 3)])]));
         doc.sections.push(section("e3", 1, "Second", vec![noted(20, 1, &[(3, 3)])]));
         let mut design = Design::plain();
-        design.notes.again = again;
+        design.notes.again = again.into();
         let (flow, pages) = set(&doc, &design);
         let of: BTreeSet<(usize, String)> = pages
             .iter()
@@ -252,7 +252,7 @@ pub(super) fn gibbon() -> Option<(Document, Design)> {
     let doc = book("gibbon.txt", "en")?;
     let mut design = novel();
     say(&mut design, json!({"width": 442, "height": 663, "top": 64, "foot": 62, "inner": 56, "outer": 64}));
-    design.notes.again = 1;
+    design.notes.again = 1.into();
     Some((doc, design))
 }
 

@@ -196,7 +196,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
     for (begins, even, by_chapter) in [("page", true, 1), ("text", true, 0), ("right", false, 1), ("page", false, 0)] {
         let mut design = small(220.0, 300.0, styles(begins));
         say(&mut design, json!({"grid": 14, "even": even}));
-        design.notes.again = by_chapter;
+        design.notes.again = by_chapter.into();
         let mut doc = chapters(6);
         let mut book = made(&doc, &design);
         for n in 0..110 {
@@ -527,7 +527,7 @@ fn a_long_book_follows_what_is_written() {
     let Some((doc, design)) = gibbon() else { return };
     for by_chapter in [1, 0] {
         let mut design = design.clone();
-        design.notes.again = by_chapter;
+        design.notes.again = by_chapter.into();
         let read = read_in(&doc, &design, "chicago-author-date");
         let begun = Instant::now();
         let flow = Flow::new(read);

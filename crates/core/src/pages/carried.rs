@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use super::design::Design;
+use super::design::{Again, Design};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
 use super::sheet::{BoxDesign, Carries, Use};
@@ -54,6 +54,10 @@ pub struct Taken {
 pub struct Settled {
     /// The element right over it.
     pub over: Option<usize>,
+    /// The nearest that is a division of the document, itself or one over it.
+    pub division: Option<usize>,
+    /// The notes are counted from 1 again at it.
+    pub again: bool,
     /// The element whose pages it stands on, itself where it has pages of
     /// its own; none where those are the document's.
     pub on: Option<usize>,
@@ -121,6 +125,7 @@ pub fn settle(row: &[Stretch], design: &Design) -> (Vec<Settled>, Pages) {
     let mut open: Vec<usize> = Vec::new();
     // How many parts of a name were carried for each element.
     let mut carried: HashMap<(Option<usize>, String), usize> = HashMap::new();
+    let mut anew = Anew::of(design);
     for (n, stretch) in row.iter().enumerate() {
         while open.last().is_some_and(|&m| row[m].depth >= stretch.depth) {
             open.pop();
@@ -128,13 +133,16 @@ pub fn settle(row: &[Stretch], design: &Design) -> (Vec<Settled>, Pages) {
         let over = open.last().copied();
         open.push(n);
         let within = over.and_then(|m| out[m].within);
-        let mut here = Settled { over, on: over.and_then(|m| out[m].on), within, ..Settled::default() };
+        let division = stretch.division.as_ref().map(|_| n).or(over.and_then(|m| out[m].division));
+        let again = anew.at(stretch, over);
+        let mut here =
+            Settled { over, division, again, on: over.and_then(|m| out[m].on), within, ..Settled::default() };
         if within.is_some() {
             out.push(here);
             continue;
         }
         let level = (stretch.part.is_none() && !stretch.within_part && stretch.name.is_some()).then_some(stretch.level);
-        if let Some(used) = design.use_of(stretch.element, stretch.parts(), level) {
+        if let Some(used) = design.use_of(stretch.element, stretch.names(), level) {
             let pages = Pages::of(design, Some(used));
             if stretch.heading.is_some() {
                 here.name = pages.boxes[0].iter().find(|b| b.carries == Carries::Name).map(|b| Taken {
@@ -147,7 +155,7 @@ pub fn settle(row: &[Stretch], design: &Design) -> (Vec<Settled>, Pages) {
             out.push(here);
             continue;
         }
-        let names: Vec<&str> = stretch.parts().collect();
+        let names: Vec<&str> = stretch.names().collect();
         if !names.is_empty() {
             let pages = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
             let (once, after) = pages.for_part(&names);
@@ -166,6 +174,46 @@ pub fn settle(row: &[Stretch], design: &Design) -> (Vec<Settled>, Pages) {
         out.push(here);
     }
     (out, whole)
+}
+
+/// Where notes are counted from 1 again, as one goes through the elements.
+struct Anew<'a> {
+    again: &'a Again,
+    /// The division that is said, where it is one.
+    division: Option<usize>,
+    /// Of each element, whether what stands in it goes on with its notes.
+    whole: Vec<bool>,
+}
+
+impl<'a> Anew<'a> {
+    fn of(design: &'a Design) -> Anew<'a> {
+        let again = &design.notes.again;
+        let division = match again {
+            Again::Depth(_) => None,
+            Again::Division(name) => design.division(name),
+        };
+        Anew { again, division, whole: Vec::new() }
+    }
+
+    /// Whether they begin again at the next element, that stands under one
+    /// before it: at one that is the division or one over it, and at
+    /// everything that stands beside such, and so in none of them, nor in
+    /// another thing that does.
+    fn at(&mut self, stretch: &Stretch, over: Option<usize>) -> bool {
+        let last = match (self.again, self.division) {
+            (Again::Depth(depth), _) => return (1..=*depth).contains(&stretch.level),
+            (_, None) => return false,
+            (_, Some(last)) => last,
+        };
+        let within = over.is_some_and(|m| self.whole[m]);
+        let nth = stretch.division.as_ref().map(|d| d.nth);
+        let whole = match nth {
+            Some(nth) => nth >= last,
+            None => stretch.apart || stretch.name.is_some(),
+        };
+        self.whole.push(within || whole);
+        !within || nth.is_some_and(|nth| nth <= last)
+    }
 }
 
 #[cfg(test)]

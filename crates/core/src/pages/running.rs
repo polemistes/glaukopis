@@ -7,8 +7,10 @@
 //! In such words `{page}` is the number of the page, `{pages}` how many
 //! there are, `{title}`, `{subtitle}` and `{author}` those of the document,
 //! `{name}` the element whose pages these are, `{name-1}` the name so deep
-//! that the page stands under and `{number-1}` its number. Where a name
-//! begins on the page it is the first that does, else the one before. `@`
+//! that the page stands under and `{number-1}` its number, and `{name-scene}`
+//! and `{number-scene}` those of the element that is of that division of the
+//! document. Where one begins on the page it is the first that does, else the
+//! one before. `@`
 //! and a name is a word of the document's language, as before a figure.
 //! Where all the fields in them come to nothing, nothing is printed.
 
@@ -19,7 +21,7 @@ use super::design::Design;
 use super::flow::Flow;
 use super::lines::{Line, Measured, Room, Want};
 use super::paging::Page;
-use super::reading::{About, Lane};
+use super::reading::{About, Element, Lane};
 use super::ready::Ready;
 use super::settings::Look;
 use super::sheet::BoxDesign;
@@ -39,9 +41,19 @@ enum Part {
     Title,
     Subtitle,
     Author,
-    /// The element whose pages these are, or the one so deep.
-    Name(Option<usize>),
-    Number(Option<usize>),
+    Name(Whose),
+    Number(Whose),
+}
+
+/// Which of the elements that a page stands under is meant.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Whose {
+    /// The one whose pages these are.
+    Pages,
+    /// The one whose name is so deep.
+    Deep(usize),
+    /// The one that is of a division, by its number among them.
+    Division(usize),
 }
 
 /// The words of a box, as they are said, and how they look.
@@ -60,6 +72,8 @@ pub struct Running {
     pub pages: usize,
     /// The elements it stands under, by how deep their names are.
     pub under: [Option<usize>; DEEP],
+    /// The same by the divisions of the document.
+    pub divisions: Vec<Option<usize>>,
 }
 
 impl Words {
@@ -74,20 +88,22 @@ impl Words {
         let words = |of: &str| Part::Words(Sign::words(of, about.language.as_deref()));
         while let Some(begin) = rest.find('{') {
             let Some(end) = rest[begin..].find('}').map(|n| begin + n) else { break };
-            let deep = |name: &str| name.parse().ok().filter(|n| (1..=DEEP).contains(n));
+            let whose = |name: &str| match name.parse() {
+                Ok(n) => (1..=DEEP).contains(&n).then_some(Whose::Deep(n)),
+                Err(_) => design.division(name).map(Whose::Division),
+            };
             let field = match rest[begin + 1..end].trim() {
                 "page" => Some(Part::Page),
                 "pages" => Some(Part::Pages),
                 "title" => Some(Part::Title),
                 "subtitle" => Some(Part::Subtitle),
                 "author" => Some(Part::Author),
-                "name" => Some(Part::Name(None)),
-                "number" => Some(Part::Number(None)),
-                said => said
-                    .strip_prefix("name-")
-                    .and_then(deep)
-                    .map(|n| Part::Name(Some(n)))
-                    .or_else(|| said.strip_prefix("number-").and_then(deep).map(|n| Part::Number(Some(n)))),
+                "name" => Some(Part::Name(Whose::Pages)),
+                "number" => Some(Part::Number(Whose::Pages)),
+                said => {
+                    let name = || said.strip_prefix("name-").and_then(whose).map(Part::Name);
+                    name().or_else(|| said.strip_prefix("number-").and_then(whose).map(Part::Number))
+                }
             };
             // What is no field is words.
             let to = if field.is_some() { begin } else { end + 1 };
@@ -112,11 +128,12 @@ impl Words {
     /// What they say on a page; nothing where its fields do.
     pub(super) fn said(&self, flow: &Flow, page: &Page, running: &Running) -> Option<String> {
         let about = &flow.read.about;
-        let element = |deep: &Option<usize>| match deep {
-            None => page.on,
-            Some(deep) => running.under[deep - 1],
+        let element = |whose: &Whose| match *whose {
+            Whose::Pages => page.on,
+            Whose::Deep(deep) => running.under[deep - 1],
+            Whose::Division(nth) => running.divisions.get(nth).copied().flatten(),
         };
-        let element = |deep: &Option<usize>| flow.read.elements.get(element(deep)?);
+        let element = |whose: &Whose| flow.read.elements.get(element(whose)?);
         let mut out = String::new();
         let (mut fields, mut some) = (false, false);
         for part in &self.parts {
@@ -130,8 +147,8 @@ impl Words {
                 Part::Title => about.title.clone(),
                 Part::Subtitle => about.subtitle.clone(),
                 Part::Author => about.authors.clone(),
-                Part::Name(deep) => element(deep).map(|e| e.name.clone()).unwrap_or_default(),
-                Part::Number(deep) => element(deep).and_then(|e| e.number.clone()).unwrap_or_default(),
+                Part::Name(whose) => element(whose).map(|e| e.name.clone()).unwrap_or_default(),
+                Part::Number(whose) => element(whose).and_then(|e| e.number.clone()).unwrap_or_default(),
             };
             fields = true;
             some |= !said.trim().is_empty();
@@ -162,15 +179,17 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let all = design.uses.get(ALL);
     let mut form = Sign::read(all.and_then(|u| u.numbers.as_deref()).unwrap_or("1"), None);
     let mut number = all.and_then(|u| u.count).unwrap_or(1);
-    // The elements with a name that stand in the running text, by where they begin.
+    // The elements with a name that stand in the running text, and those that are a division, by where they begin.
+    let named = |e: &Element| e.level > 0 && !e.name.is_empty();
     let mut coming = read
         .elements
         .iter()
         .enumerate()
-        .filter(|(_, e)| e.level > 0 && !e.name.is_empty())
+        .filter(|(_, e)| named(e) || e.division.is_some())
         .filter(|(_, e)| read.items.get(e.items.start).is_none_or(|i| i.lane == Lane::Text || e.pages.is_some()))
         .peekable();
     let mut under = [None; DEEP];
+    let mut divisions = vec![None; design.divisions.len()];
     let mut out = Vec::with_capacity(pages.len());
     for page in pages {
         if page.opens
@@ -184,7 +203,25 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         // The first so deep that begins here holds for the page, the last for those after it.
         let mut here = under;
         let mut begun = [false; DEEP];
+        let mut here_divisions = divisions.clone();
+        let mut begun_divisions = vec![false; divisions.len()];
         while let Some((n, element)) = coming.next_if(|(_, e)| e.items.start < page.next.at.item) {
+            // What it stands in is found in the tree, and not by what came before it.
+            divisions.fill(None);
+            for n in std::iter::successors(Some(n), |&n| read.elements[n].over) {
+                if let Some(of) = read.elements[n].division.as_ref().and_then(|d| divisions.get_mut(d.nth)) {
+                    of.get_or_insert(n);
+                }
+            }
+            for ((here, begun), now) in here_divisions.iter_mut().zip(&mut begun_divisions).zip(&divisions) {
+                if !*begun {
+                    *here = *now;
+                    *begun = *now == Some(n);
+                }
+            }
+            if !named(element) {
+                continue;
+            }
             let deep = usize::from(element.level).min(DEEP) - 1;
             under[deep] = Some(n);
             under[deep + 1..].fill(None);
@@ -198,7 +235,8 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
                 begun[deep] = true;
             }
         }
-        out.push(Running { page: form.write(&[number]).whole, pages: pages.len(), under: here });
+        let page = form.write(&[number]).whole;
+        out.push(Running { page, pages: pages.len(), under: here, divisions: here_divisions });
         number += 1;
     }
     out

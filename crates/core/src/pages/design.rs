@@ -12,6 +12,14 @@
 //!
 //! How pages are made is said in designs of their own (`sheet.rs`), and which
 //! of them an element has in `uses`.
+//!
+//! What a document is divided into is the document's, and has no name here:
+//! the design says its divisions, as many as there are, and which of them an
+//! element is follows from what it stands in (`order.rs`). All that goes by how
+//! deep an element stands can go by its division too, and what is said of the
+//! division wins: its pages (`uses`), the style of its name and of its text
+//! (`parts`), where notes are counted anew (`again`), and what stands right
+//! after its name, `text-after-heading-` and the name of the division.
 
 use std::collections::BTreeMap;
 
@@ -37,20 +45,61 @@ pub struct Design {
     /// Families of fonts by name, said elsewhere as `@name`.
     pub fonts: BTreeMap<String, String>,
     pub styles: BTreeMap<String, Said>,
+    /// What the document is divided into, from the outermost in, each by the
+    /// name of a part that an element can be.
+    pub divisions: Vec<DivisionSaid>,
     /// The designs of pages, by name: what is said of each over `text` (`sheet.rs`).
     pub pages: BTreeMap<String, Said>,
     /// Which designs the pages of an element have, by what it is: `level-1`
-    /// for one that has its name at that depth, the name of a part, `#` and
-    /// the id of one element; `all` for what is under none of them.
+    /// for one that has its name at that depth, the name of a part or of a
+    /// division, `#` and the id of one element; `all` for what is under none
+    /// of them.
     pub uses: BTreeMap<String, Use>,
     /// Every page stands alone, and none faces another.
     pub single: bool,
     /// What holds for an element that is a part of a kind, a dedication, an
-    /// appendix, or a part of the writer's own by its name.
+    /// appendix, or a part of the writer's own, or a division, by its name.
     pub parts: BTreeMap<String, PartSaid>,
     /// The numbers of lines, where the text does not say.
     pub lines: LineNumbers,
     pub notes: Notes,
+}
+
+/// One of the divisions of a document, said by its name alone or with more.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "DivisionRead")]
+pub struct DivisionSaid {
+    /// The name of a part, one that comes with the program or the writer's own.
+    pub name: String,
+    /// An element is one only where the writer says so, and none is by where it stands.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub said: bool,
+    /// They are counted on through what they stand in, and do not begin again there.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub through: bool,
+}
+
+/// The same as it is written.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum DivisionRead {
+    Name(String),
+    More {
+        name: String,
+        #[serde(default)]
+        said: bool,
+        #[serde(default)]
+        through: bool,
+    },
+}
+
+impl From<DivisionRead> for DivisionSaid {
+    fn from(read: DivisionRead) -> Self {
+        match read {
+            DivisionRead::Name(name) => DivisionSaid { name, ..DivisionSaid::default() },
+            DivisionRead::More { name, said, through } => DivisionSaid { name, said, through },
+        }
+    }
 }
 
 /// What is said of a part of a kind; what is not said is as in the kind it is based on.
@@ -88,9 +137,8 @@ impl Default for LineNumbers {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Notes {
-    /// They are counted from 1 again at every element so deep or less deep: 1
-    /// for every chapter; 0 where they are counted through the whole.
-    pub again: u8,
+    /// Where they are counted from 1 again.
+    pub again: Again,
     /// A note has no sign in the text, and is called by the number of the
     /// line it is to, as the lines of the page are counted.
     pub lines: bool,
@@ -107,10 +155,39 @@ pub struct Notes {
     pub most: f64,
 }
 
+/// At which elements notes are counted from 1 again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Again {
+    /// At every one so deep or less deep; 0 where they are counted through the whole.
+    Depth(u8),
+    /// At every one that is this division or one over it, by its name, and at
+    /// what stands beside those and is none, as a preface.
+    Division(String),
+}
+
+impl Default for Again {
+    fn default() -> Self {
+        Again::Depth(0)
+    }
+}
+
+impl From<u8> for Again {
+    fn from(depth: u8) -> Self {
+        Again::Depth(depth)
+    }
+}
+
+impl From<&str> for Again {
+    fn from(division: &str) -> Self {
+        Again::Division(division.to_owned())
+    }
+}
+
 impl Default for Notes {
     fn default() -> Self {
         Notes {
-            again: 0,
+            again: Again::default(),
             lines: false,
             before: 7.0,
             line: 56.0,
@@ -269,8 +346,21 @@ impl Design {
         notes
     }
 
+    /// Which of the divisions has a name, however that is written.
+    pub fn division(&self, name: &str) -> Option<usize> {
+        self.divisions.iter().position(|d| same_name(&d.name, name))
+    }
+
+    /// The name of a style as the design has it, however it is written here;
+    /// none where nothing is said of it.
+    pub fn style_named(&self, name: &str) -> Option<&str> {
+        let same = || self.styles.keys().find(|n| same_name(n, name));
+        self.styles.get_key_value(name).map(|s| s.0).or_else(same).map(String::as_str)
+    }
+
     /// What holds for a part, by the names it has: that which the writer gave
-    /// it and the kind it is of, with what the kind that is based on says.
+    /// it, the kind it is of and the division it is, with what the kind that
+    /// is based on says.
     pub fn part<'a>(&self, names: impl IntoIterator<Item = &'a str>) -> PartSaid {
         let mut out = PartSaid::default();
         for name in with_bases(names) {
@@ -284,7 +374,7 @@ impl Design {
     }
 
     /// Which pages an element has, where something is said of that: of it
-    /// alone, of the part it is, or of those whose names are so deep.
+    /// alone, of the part or the division it is, or of those whose names are so deep.
     pub fn use_of<'a>(
         &self,
         id: Option<&str>,
@@ -411,6 +501,28 @@ mod tests {
         assert_eq!((d.lines.every, d.notes), (5, Notes::default()));
         assert_eq!(left_out.len(), 3, "{left_out:?}");
         assert!(Design::changed(json!({"styles": 3}), &Said::new()).is_err());
+    }
+
+    #[test]
+    fn divisions_are_said_by_their_names_alone_or_with_more() {
+        let said = json!({
+            "divisions": [{"name": "Part", "said": true}, "Chapter", {"name": "section", "through": true}],
+            "notes": {"again": "chapter"},
+            "styles": {"text-after-heading-Chapter": {"dropLines": 3}}
+        });
+        let d = design(said);
+        let of = |name: &str, said, through| DivisionSaid { name: name.into(), said, through };
+        assert_eq!(d.divisions, [of("Part", true, false), of("Chapter", false, false), of("section", false, true)]);
+        assert_eq!([" chapter", "SECTION", "act"].map(|name| d.division(name)), [Some(1), Some(2), None]);
+        assert_eq!(d.style_named("text-after-heading-chapter"), Some("text-after-heading-Chapter"));
+        assert_eq!((&d.notes.again, design(json!({"notes": {"again": 2}})).notes.again), (&"chapter".into(), 2.into()));
+        // It is the same when it is written and read again.
+        assert_eq!(design(serde_json::to_value(&d).unwrap()), d);
+        // It is changed by its path as anything else, whole.
+        let changes = json!({"divisions": ["act", "scene"], "notes/again": "scene"});
+        let (d, left_out) = Design::changed(json!({}), changes.as_object().unwrap()).unwrap();
+        assert!(left_out.is_empty() && d.divisions.len() == 2 && d.notes.again == "scene".into());
+        assert!(Design::plain().divisions.is_empty());
     }
 
     #[test]
