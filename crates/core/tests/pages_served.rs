@@ -58,7 +58,7 @@ fn wanted(document: Document) -> Wanted {
     }
 }
 
-const NEVER: AtomicBool = AtomicBool::new(false);
+static NEVER: AtomicBool = AtomicBool::new(false);
 
 fn make(work: &Path, wanted: &Wanted) -> glaukopis_core::Result<PagesMade> {
     Ok(served::make(&served::begin(work, "side 1")?, wanted, &NEVER)?.0)
