@@ -12,7 +12,7 @@
 use std::ops::Range;
 
 use super::design::Notes;
-use super::flow::{Flow, Laid, Of, Owed, Put, Row, Space, Stands, State};
+use super::flow::{Aside, Called, Filled, Flow, Laid, Of, Owed, Put, Row, Space, Stands, State};
 use super::lines::{Carry, Line};
 
 /// So many empty lines it is worth that a note does not go on in the next box.
@@ -44,8 +44,7 @@ pub(super) struct Foot {
 /// A note from where it begins in the box, as if there were room for all of it.
 #[derive(Debug)]
 pub(super) struct Noted {
-    item: usize,
-    nth: usize,
+    called: Called,
     from: (usize, Carry),
     /// Its lines, counted down from the top of the first note.
     rows: Vec<Row>,
@@ -55,7 +54,7 @@ pub(super) struct Noted {
 
 impl Noted {
     fn of(&self) -> Of {
-        Of::Note { item: self.item, nth: self.nth }
+        Of::Note { item: self.called.item, nth: self.called.nth }
     }
 }
 
@@ -83,20 +82,27 @@ fn head(notes: &Notes) -> f64 {
     notes.before + line + notes.after
 }
 
+/// The lines of notes that have room, and what is left for another box.
+fn standing(notes: &[Noted], room: &Room) -> (Vec<Row>, Option<Owed>) {
+    let mut rows: Vec<Row> = notes[..room.whole].iter().flat_map(|note| &note.rows).copied().collect();
+    let owed = notes.get(room.whole).map(|note| {
+        let there = &note.rows[..room.lines];
+        rows.extend(there);
+        let last = there.last().and_then(|row| row.line);
+        let (at, carry) = last.map_or(note.from, |line| (line.next, line.carry));
+        Owed { notes: notes[room.whole..].iter().map(|n| n.called).collect(), at, carry }
+    });
+    (rows, owed)
+}
+
 impl Flow {
     /// The notes of the things that were called before a box and still are to stand in one.
     pub(super) fn left_over(&self, from: &State, space: &Space) -> Foot {
         let mut foot = Foot::default();
-        let Some(owed) = from.owed else { return foot };
-        for item in owed.item..=from.at.item {
-            for (nth, call) in self.calls(item).iter().enumerate() {
-                let first = (item, nth) == (owed.item, owed.nth);
-                let before = (item, nth) < (owed.item, owed.nth);
-                let after = item == from.at.item && call.at >= from.at.at;
-                if !before && !after {
-                    let at = if first { (owed.at, owed.carry) } else { Default::default() };
-                    self.add(&mut foot, (item, nth), at, space);
-                }
+        if let Some(owed) = &from.owed {
+            for (n, &note) in owed.notes.iter().enumerate() {
+                let at = if n == 0 { (owed.at, owed.carry) } else { Default::default() };
+                self.add(&mut foot, note, at, space);
             }
         }
         foot.left = foot.notes.len();
@@ -112,10 +118,13 @@ impl Flow {
     }
 
     /// Puts a note under those there are.
-    fn add(&self, foot: &mut Foot, (item, nth): (usize, usize), from: (usize, Carry), space: &Space) {
-        let of = Of::Note { item, nth };
+    fn add(&self, foot: &mut Foot, called: Called, from: (usize, Carry), space: &Space) {
+        let of = Of::Note { item: called.item, nth: called.nth };
         let block = self.block(of);
-        let lines = self.lines(of, from, space, &[]);
+        // Where notes are called by the line they are to, its number stands before the first of their own.
+        let number = called.line.filter(|_| self.read.asides.notes && from.0 == 0);
+        let before = number.map_or(0.0, |n| self.aside(&n.to_string(), Aside::Note).width + block.look.sign_room);
+        let lines = self.lines_after(of, from, space.width, &[], before);
         let mut y = 0.0;
         let mut joined = false;
         if let Some(last) = foot.notes.last() {
@@ -138,15 +147,20 @@ impl Flow {
                 nth,
                 count: lines.len(),
                 from_start: from.0 == 0,
+                x: 0.0,
+                width: space.width,
                 y: y + up,
                 up,
                 down,
                 bottom: y + up + deep + block.pad.foot,
                 line: Some(*line),
+                number: number.filter(|_| nth == 0),
+                then: Default::default(),
+                other: None,
             });
             y += up + down;
         }
-        foot.notes.push(Noted { item, nth, from, rows, end: y });
+        foot.notes.push(Noted { called, from, rows, end: y });
     }
 
     /// How many lines of a note are to stand in a box where so many would
@@ -189,24 +203,17 @@ impl Flow {
 
     /// Adds the notes that a line calls, where the line reaches so far down.
     /// False where they, or those before it, then have no room to begin in.
-    pub(super) fn hold(
-        &self,
-        foot: &mut Foot,
-        item: usize,
-        called: Range<usize>,
-        bottom: f64,
-        space: &Space,
-        notes: &Notes,
-    ) -> bool {
+    pub(super) fn hold(&self, foot: &mut Foot, row: &Row, called: Range<usize>, space: &Space, notes: &Notes) -> bool {
         for nth in called {
-            self.add(foot, (item, nth), Default::default(), space);
+            let called = Called { item: row.of.item(), nth, line: row.number };
+            self.add(foot, called, Default::default(), space);
         }
         let count = foot.notes.len();
         foot.upto.push(count);
         if count == foot.left {
             return true;
         }
-        let room = self.room(foot, count, space.foot - bottom, false, notes);
+        let room = self.room(foot, count, space.foot - row.bottom, false, notes);
         let late = count - room.begun().max(foot.left);
         let held = late <= foot.late;
         foot.late = late;
@@ -216,7 +223,8 @@ impl Flow {
     /// How far down the first rows reach, and how many notes there are with them.
     fn with(&self, laid: &Laid, count: usize) -> (f64, usize) {
         match count.checked_sub(1) {
-            Some(last) => (laid.rows[last].bottom, laid.foot.upto[last]),
+            // Notes that stand in the next box are not counted here.
+            Some(last) => (laid.rows[last].bottom, laid.foot.upto.get(last).copied().unwrap_or(laid.foot.left)),
             None => (0.0, laid.foot.left),
         }
     }
@@ -276,6 +284,19 @@ impl Flow {
         Some(cost)
     }
 
+    /// Notes in a box that has nothing else in it, from its top down, and what is left of them.
+    pub(super) fn notes_alone(&self, owed: &Owed, space: &Space) -> (Filled, Option<Owed>) {
+        let none = Notes { before: 0.0, line: 0.0, line_width: 0.0, after: 0.0, ..Notes::default() };
+        let foot = self.left_over(&State { owed: Some(owed.clone()), ..State::default() }, space);
+        let room = self.room(&foot, foot.notes.len(), space.height - space.deep, true, &none);
+        let (rows, owed) = standing(&foot.notes, &room);
+        let height = rows.last().map_or(0.0, |r: &Row| r.y + r.down.min(self.block(r.of).reach.1));
+        let mut things = Vec::new();
+        self.put_all(&rows, space, &mut things);
+        let seen = foot.notes.iter().map(|n| n.called.item).max().unwrap_or_default();
+        (Filled { things, height, end: height, needs: height, seen, ..Filled::default() }, owed)
+    }
+
     /// The notes of so many rows as they stand at the foot, the line over
     /// them, and what is left of them for the next box.
     pub(super) fn at_foot(
@@ -288,14 +309,7 @@ impl Flow {
         let (_, called) = self.with(laid, count);
         let foot = &laid.foot.notes[..called];
         let (room, _) = self.given(laid, count, space, notes);
-        let mut rows: Vec<Row> = foot[..room.whole].iter().flat_map(|note| &note.rows).copied().collect();
-        let owed = foot.get(room.whole).map(|note| {
-            let there = &note.rows[..room.lines];
-            rows.extend(there);
-            let last = there.last().and_then(|row| row.line);
-            let (at, carry) = last.map_or(note.from, |line| (line.next, line.carry));
-            Owed { item: note.item, nth: note.nth, at, carry }
-        });
+        let (mut rows, owed) = standing(foot, &room);
         let Some((first, last)) = rows.first().copied().zip(rows.last().copied()) else { return (rows, None, owed) };
         // The last of the lines stands where the last line of the text would.
         let by = space.foot - self.block(last.of).pad.foot - last.y;

@@ -16,10 +16,11 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::letters;
 use super::lines::{Bit, Kept, Line, Measured};
+use super::picture::Shown;
 use super::reading::{Text, What};
 use super::ready::{Ready, THING};
-use super::settings::{Align, Look};
-use crate::document::BreakKind;
+use super::settings::{Align, Begins, Look};
+use crate::document::{BreakKind, Side};
 use crate::formats::Stand;
 
 /// A thing of the row or a note, with what is known of it.
@@ -52,6 +53,13 @@ pub enum Kind {
         number: Option<Box<Single>>,
     },
     Break(BreakKind),
+    /// The pages of an element begin here.
+    Opening(Begins),
+    /// A picture that a box carries, with what is said under it.
+    Picture {
+        seen: Option<Shown>,
+        caption: Option<Arc<Block>>,
+    },
     /// Nothing that can be set yet.
     Nothing,
 }
@@ -98,6 +106,9 @@ impl Job<'_> {
         let mut h = DefaultHasher::new();
         let text = |text: &Text, h: &mut DefaultHasher| {
             (0u8, text.ready.key, text.sign.as_ref().map(|s| s.key)).hash(h);
+            for beside in &text.beside {
+                (beside.at, &beside.number, beside.side == Side::Left, &beside.margin).hash(h);
+            }
         };
         match self {
             Job::Note(of) => text(of, &mut h),
@@ -107,6 +118,13 @@ impl Job<'_> {
                 std::mem::discriminant(&formula_stands(f.align, &f.look)).hash(&mut h);
             }
             Job::What(What::Break(kind)) => (2u8, *kind == BreakKind::Page).hash(&mut h),
+            Job::What(What::Opening(begins)) => (4u8, *begins as u8).hash(&mut h),
+            Job::What(What::Picture(of)) => {
+                (5u8, &of.file, &of.alt, of.seen.is_some()).hash(&mut h);
+                if let Some(of) = &of.caption {
+                    text(of, &mut h);
+                }
+            }
             Job::What(_) => 3u8.hash(&mut h),
         }
         h.finish()
@@ -191,6 +209,11 @@ impl Block {
                 Block::with(formula.look.clone(), Kind::Whole { frame, align, number })
             }
             What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
+            What::Opening(begins) => Block::with(Arc::default(), Kind::Opening(*begins)),
+            What::Picture(picture) => {
+                let caption = picture.caption.as_ref().map(|text| Arc::new(Block::text(text, kept)));
+                Block::with(Arc::default(), Kind::Picture { seen: picture.seen.clone(), caption })
+            }
             _ => Block::with(Arc::default(), Kind::Nothing),
         }
     }
@@ -232,7 +255,7 @@ fn formula_stands(said: Option<Stand>, look: &Look) -> Align {
 }
 
 impl Single {
-    fn of(ready: impl Into<Arc<Ready>>) -> Single {
+    pub fn of(ready: impl Into<Arc<Ready>>) -> Single {
         let set = Measured::new(ready);
         let line = Line { end: set.ready.text.len(), next: set.ready.text.len(), last: true, ..Line::default() };
         let width = set.set(&line).width;

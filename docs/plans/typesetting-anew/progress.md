@@ -183,3 +183,53 @@ Left for the step it belongs to:
   bytes as Typst has it. If that is too much it can be made a third.
 - A change of the design makes a new `Book`: `follow` takes only another reading of
   the document. What is adjusted (10) will need more of it.
+
+## Step 5, page designs, and boxes that carry a part (2026-12-12)
+
+Built: `sheet.rs`, `carried.rs`, `rows.rs`, `filling.rs`, `pace.rs`, `picture.rs`,
+`running.rs` in `crates/core/src/pages/`, with `page_tests.rs`; `flow.rs`, `paging.rs`
+and `book.rs` for the most part made anew.
+
+- **Test pages 2, 5 and 6 are made**, and a textbook and an article in two columns
+  beside them. Their designs are in `crates/core/src/pages/tried/`, the same few
+  things said in each; `GLAUKOPIS_PAGES=<folder> cargo test -p glaukopis-core --lib
+  pages::page_tests::tried` writes them as PDFs. In the magazine the round picture
+  with text about it is left for step 6.
+- **Everything in the document keeps one numbering**, also what boxes carry, and each
+  text is a way through it. That is what let the book go on following a change.
+- **Changes by a throw of dice** over six designs with boxes, columns, sequences of
+  pages, notes in a box and facing texts: 7 560 of them at the end, and every time the
+  same pages as made from the start, and every letter of every text and note on one of
+  them. One throw of some hundred found most errors, and twenty times as many found
+  six more, each where two things met: a part with a page break in it, two texts side
+  by side within one that keeps pace, a note in the first of two parts in a box.
+- **A check that looks at too little says that all is well.** That nothing is lost was
+  first held of the text alone, and the dice went through with the notes that go on to
+  the next page gone. What a step adds that is printed is to be in that check
+  (`nothing_is_lost`).
+- As fast as before: in the book of 588 pages half of the changes take 6 ms, nine of
+  ten at most 16; the whole the first time 0.9 seconds.
+- **Which box takes a part was settled otherwise than it was thought**; why is told in
+  `steps.md`.
+- What is said to go `across` stands over all columns, and those over it are brought to
+  one height. Their notes then stand with those of the columns under it.
+- The numbers of lines and the words in the margin, which were to come in step 11, came
+  here, since notes that name their line needed the same.
+- The interface hands over what the writer called a part (`called`), which the core did
+  not know: it was only told of the parts that come with the program.
+
+Left for the step it belongs to:
+
+- A box in the way of the text ends it over or under itself, as wide as the column is
+  (6). A picture in the text is still not set (6).
+- A box has one place on the page. What is to stand beside the line it belongs to, as a
+  note in the margin, is for step 6.
+- Words in the margin stand on one line, however long they are (6).
+- The notes that name a line stand each on a line of its own; in editions they are often
+  run together in one paragraph (in the list of what can be adjusted).
+- Where two texts keep pace, all pages of the element are made again after a change in it,
+  since what ties the texts is sought in all of both.
+- A design does not hold a picture of its own, as the mark of a publisher (8, when a
+  document keeps its design).
+- What the program makes (a contents, a title page) is still set by no one (11), and has
+  no box.

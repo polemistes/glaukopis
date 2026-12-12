@@ -67,6 +67,8 @@ pub struct Ready {
     pub things: BTreeMap<usize, Thing>,
     /// The notes referred to, each with where its sign begins.
     pub notes: Vec<(usize, usize)>,
+    /// The marks of reference in it, what each says and where it stands.
+    pub marks: Vec<(String, usize)>,
     /// What words lead to when they are pressed: an address, or `#` and the
     /// id of something in the document.
     pub links: Vec<(Range<usize>, String)>,
@@ -84,6 +86,7 @@ impl Ready {
             origins: Vec::new(),
             things: BTreeMap::new(),
             notes: Vec::new(),
+            marks: Vec::new(),
             links: Vec::new(),
             places: Places::default(),
             key: 0,

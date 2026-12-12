@@ -28,6 +28,8 @@ pub struct Means<'a> {
     pub tools: &'a Tools,
     pub resources: &'a Path,
     pub library: Option<&'a Library>,
+    /// The folder the files of pictures are in.
+    pub pictures: Option<&'a Path>,
     /// The file of the reference style.
     pub style: &'a Path,
     /// Where files for Pandoc may be put.

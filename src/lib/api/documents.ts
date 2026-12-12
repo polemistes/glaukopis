@@ -395,6 +395,8 @@ export interface ExportSection {
   element: string | null;
   /** The kind of element the section was made from, where it is a kind of the catalogue (ADR 0038). */
   kind?: string;
+  /** The name the writer gave the part that the element is, where it is one of their own. */
+  called?: string;
   /** Whether the element says its name is printed, which wins over its level (ADR 0153). */
   printed?: boolean;
   /** How deep the element stands in the tree of the document, whatever names there are (ADR 0153). */
@@ -433,6 +435,8 @@ export interface ExportPart {
   element: string | null;
   title: Inline[];
   sections: ExportSection[];
+  /** The name the writer gave it, where it is a part of their own. */
+  called?: string;
   /** Whether the element says its name is printed, which wins over its kind (ADR 0153). */
   printed?: boolean;
 }
@@ -511,6 +515,7 @@ export interface LeanSection {
   heading: Inline[] | null;
   element: string | null;
   kind?: string;
+  called?: string;
   printed?: boolean;
   depth?: number;
   made?: ExportMade;

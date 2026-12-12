@@ -155,6 +155,9 @@ pub struct LeanSection {
     /// catalogue of parts (ADR 0038).
     #[serde(default)]
     pub kind: Option<String>,
+    /// The name of the part it is, where it is one the writer made.
+    #[serde(default)]
+    pub called: Option<String>,
     /// Whether the element says its name is printed (ADR 0153).
     #[serde(default)]
     pub printed: Option<bool>,
@@ -267,6 +270,7 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
             blocks: blocks.as_ref().clone(),
             element: section.element,
             kind: section.kind,
+            called: section.called,
             printed: section.printed,
             depth: section.depth,
             made: section.made,

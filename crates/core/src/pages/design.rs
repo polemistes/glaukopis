@@ -10,9 +10,8 @@
 //! more said of it for that: `text-after-heading-1`, whose first letter may
 //! be large.
 //!
-//! Of the pages there is so far their size, their margins and their grid, and
-//! how notes stand at the foot of them; their boxes are to come, and which is
-//! used where.
+//! How pages are made is said in designs of their own (`sheet.rs`), and which
+//! of them an element has in `uses`.
 
 use std::collections::BTreeMap;
 
@@ -20,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::settings::{Look, Said, over};
+use super::sheet::{Use, same_name};
 use crate::document::Side;
 use crate::formats::kinds::{self, OwnKind};
 use crate::templates::kinds as parts;
@@ -37,9 +37,16 @@ pub struct Design {
     /// Families of fonts by name, said elsewhere as `@name`.
     pub fonts: BTreeMap<String, String>,
     pub styles: BTreeMap<String, Said>,
-    /// The designs of pages, by name.
-    pub pages: BTreeMap<String, PageDesign>,
-    /// What holds for an element that is a part of a kind: a dedication, an appendix.
+    /// The designs of pages, by name: what is said of each over `text` (`sheet.rs`).
+    pub pages: BTreeMap<String, Said>,
+    /// Which designs the pages of an element have, by what it is: `level-1`
+    /// for one that has its name at that depth, the name of a part, `#` and
+    /// the id of one element; `all` for what is under none of them.
+    pub uses: BTreeMap<String, Use>,
+    /// Every page stands alone, and none faces another.
+    pub single: bool,
+    /// What holds for an element that is a part of a kind, a dedication, an
+    /// appendix, or a part of the writer's own by its name.
     pub parts: BTreeMap<String, PartSaid>,
     /// The numbers of lines, where the text does not say.
     pub lines: LineNumbers,
@@ -66,11 +73,13 @@ pub struct PartSaid {
 pub struct LineNumbers {
     pub every: u32,
     pub side: Side,
+    /// Every line of the running text is counted, anew on each page, whatever the text says of itself.
+    pub pages: bool,
 }
 
 impl Default for LineNumbers {
     fn default() -> Self {
-        LineNumbers { every: 5, side: Side::Left }
+        LineNumbers { every: 5, side: Side::Left, pages: false }
     }
 }
 
@@ -82,6 +91,9 @@ pub struct Notes {
     /// They are counted from 1 again at every element so deep or less deep: 1
     /// for every chapter; 0 where they are counted through the whole.
     pub again: u8,
+    /// A note has no sign in the text, and is called by the number of the
+    /// line it is to, as the lines of the page are counted.
+    pub lines: bool,
     /// The least room between the text and the line over the notes.
     pub before: f64,
     /// The line over them: how long it is, and how thick; nought for none.
@@ -99,6 +111,7 @@ impl Default for Notes {
     fn default() -> Self {
         Notes {
             again: 0,
+            lines: false,
             before: 7.0,
             line: 56.0,
             line_width: 0.4,
@@ -109,50 +122,10 @@ impl Default for Notes {
     }
 }
 
-/// How a page is made. Lengths in points.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct PageDesign {
-    pub width: f64,
-    pub height: f64,
-    /// The margins, the inner being that at the spine.
-    pub top: f64,
-    pub foot: f64,
-    pub inner: f64,
-    pub outer: f64,
-    /// From one line of its grid to the next, the first where the first line
-    /// of the text stands; none where it has no grid.
-    pub grid: Option<f64>,
-    /// The text of two pages that face each other ends at one height, a
-    /// line or two higher than it might where it must.
-    pub even: bool,
-}
-
-impl Default for PageDesign {
-    /// A sheet of A4.
-    fn default() -> Self {
-        PageDesign {
-            width: 595.28,
-            height: 841.89,
-            top: 85.0,
-            foot: 99.0,
-            inner: 113.0,
-            outer: 113.0,
-            grid: None,
-            even: false,
-        }
-    }
-}
-
 impl Design {
     /// A plain design, for a document that has none.
     pub fn plain() -> Design {
         serde_json::from_str(include_str!("plain.json")).expect("the plain design is a design")
-    }
-
-    /// The design of the pages the text stands on.
-    pub fn text_page(&self) -> PageDesign {
-        self.pages.get(TEXT).cloned().unwrap_or_default()
     }
 
     /// The name of the style of a kind at a depth: that of the depth, or of
@@ -249,6 +222,13 @@ impl Design {
         look
     }
 
+    /// A colour that is said by its name, looked up.
+    pub(super) fn name_colours(&self, colour: &mut Option<String>) {
+        if let Some(colour) = colour {
+            named(colour, &self.colours);
+        }
+    }
+
     /// How the notes stand, with the name of the colour looked up.
     pub fn foot(&self) -> Notes {
         let mut notes = self.notes.clone();
@@ -256,21 +236,49 @@ impl Design {
         notes
     }
 
-    /// What holds for a part of a kind, with what the kind it is based on says.
-    pub fn part(&self, kind: &str) -> PartSaid {
+    /// What holds for a part, by the names it has: that which the writer gave
+    /// it and the kind it is of, with what the kind that is based on says.
+    pub fn part<'a>(&self, names: impl IntoIterator<Item = &'a str>) -> PartSaid {
         let mut out = PartSaid::default();
-        let mut at = Some(kind);
-        for _ in 0..4 {
-            let Some(name) = at else { break };
-            if let Some(said) = self.parts.get(name) {
+        for name in with_bases(names) {
+            if let Some(said) = by_name(&self.parts, name) {
                 out.named = out.named.or(said.named);
                 out.heading = out.heading.or_else(|| said.heading.clone());
                 out.text = out.text.or_else(|| said.text.clone());
             }
-            at = parts::entry_of(name).and_then(|e| e.based_on);
         }
         out
     }
+
+    /// Which pages an element has, where something is said of that: of it
+    /// alone, of the part it is, or of those whose names are so deep.
+    pub fn use_of<'a>(
+        &self,
+        id: Option<&str>,
+        names: impl IntoIterator<Item = &'a str>,
+        level: Option<u8>,
+    ) -> Option<&Use> {
+        let one = id.and_then(|id| self.uses.get(&format!("#{id}")));
+        let part = || with_bases(names).into_iter().find_map(|name| by_name(&self.uses, name));
+        one.or_else(part).or_else(|| self.uses.get(&format!("level-{}", level?)))
+    }
+}
+
+/// Names of parts, each kind followed by those it is based on.
+fn with_bases<'a>(names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
+    let mut out = Vec::new();
+    for name in names {
+        let mut at = Some(name);
+        while let Some(name) = at.filter(|n| !out.contains(n)) {
+            out.push(name);
+            at = parts::entry_of(name).and_then(|e| e.based_on);
+        }
+    }
+    out
+}
+
+fn by_name<'a, T>(of: &'a BTreeMap<String, T>, name: &str) -> Option<&'a T> {
+    of.get(name).or_else(|| of.iter().find(|(n, _)| same_name(n, name)).map(|(_, said)| said))
 }
 
 /// What is said by a name is what stands under it.
@@ -283,6 +291,7 @@ fn named(value: &mut String, of: &BTreeMap<String, String>) {
 #[cfg(test)]
 mod tests {
     use super::super::counting::Sign;
+    use super::super::sheet::BoxDesign;
     use super::*;
     use serde_json::json;
 
@@ -337,7 +346,7 @@ mod tests {
         let sign = |kind: &str, depth: u32| d.look(&d.paragraph(kind, depth, &[])).sign;
         assert_eq!((sign("item", 2).as_str(), sign("numbered", 2).as_str()), ("–", "a."));
         assert_eq!((sign("heading", 2).as_str(), sign("numbered", 9).as_str()), ("1.1", "i."));
-        assert_eq!(d.part("epigraph").named, Some(false), "as the page of its own it is based on");
+        assert_eq!(d.part(["epigraph"]).named, Some(false), "as the page of its own it is based on");
     }
 
     #[test]
@@ -368,6 +377,20 @@ mod tests {
         let notes = serde_json::to_value(&d.notes).unwrap();
         assert!(said["notes"].as_object().unwrap().keys().all(|name| notes.get(name).is_some()));
         assert_eq!(d.foot().line_colour, "#000000");
+        for name in d.pages.keys() {
+            let known = serde_json::to_value(d.page(name, false)).unwrap();
+            let box_ = serde_json::to_value(BoxDesign::default()).unwrap();
+            for said in [&d.pages[name], d.pages[name].get("left").and_then(Value::as_object).unwrap_or(&Said::new())] {
+                assert!(
+                    said.keys().all(|s| known.get(s).is_some() || ["based", "left"].contains(&s.as_str())),
+                    "{name}"
+                );
+                let boxes = said.get("boxes").and_then(Value::as_object).into_iter().flat_map(|b| b.values());
+                for said in boxes.filter_map(Value::as_object) {
+                    assert!(said.keys().all(|s| box_.get(s).is_some()), "{name}: {said:?}");
+                }
+            }
+        }
         for (kind, part) in &d.parts {
             assert!(parts::entry_of(kind).is_some(), "{kind}");
             for style in [&part.heading, &part.text].into_iter().flatten() {

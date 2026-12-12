@@ -187,7 +187,7 @@ fn notes_are_counted_by_the_whole_or_by_the_chapter() {
 #[test]
 fn pages_with_notes_end_at_one_height_with_those_they_face() {
     let mut design = small(240.0, 300.0, json!({}));
-    design.pages.get_mut("text").unwrap().even = true;
+    say(&mut design, json!({"even": true}));
     let (mut apart, mut all) = (0, 0);
     for seed in 0..12 {
         let blocks = (0..30).map(|n| {
@@ -197,7 +197,7 @@ fn pages_with_notes_end_at_one_height_with_those_they_face() {
         let (flow, pages) = set(&of(blocks.collect()), &design);
         nothing_alone(&flow, &pages);
         for pair in pages[1..pages.len() - 1].as_chunks::<2>().0 {
-            let [left, right] = [0, 1].map(|n| pair[n].boxes[0].filled.height);
+            let [left, right] = [0, 1].map(|n| column(&pair[n]).filled.height);
             all += 1;
             apart += usize::from((left - right).abs() > 1.0);
         }
@@ -241,7 +241,7 @@ fn a_ground_of_notes_stands_within_the_foot() {
     let Stands::Ground { height, begins, ends, .. } = grounds[0].what else { panic!() };
     assert!(begins && ends);
     let lines = notes_of(&pages[0]);
-    let space = pages[0].boxes[0].space;
+    let space = column(&pages[0]).space;
     assert!(lines[0].1 > grounds[0].y + 4.0 && grounds[0].y + height <= space.height + 0.01);
     let signs = put(&pages[0]).iter().filter(|p| p.what == Stands::Sign && matches!(p.of, Of::Note { .. }));
     assert_eq!(signs.map(|p| flow.sign(p.of).unwrap().set.ready.text.clone()).collect::<Vec<_>>(), ["1", "2"]);
@@ -251,9 +251,7 @@ fn a_ground_of_notes_stands_within_the_foot() {
 pub(super) fn gibbon() -> Option<(Document, Design)> {
     let doc = book("gibbon.txt", "en")?;
     let mut design = novel();
-    let page = design.pages.get_mut("text").unwrap();
-    (page.width, page.height) = (442.0, 663.0);
-    (page.top, page.foot, page.inner, page.outer) = (64.0, 62.0, 56.0, 64.0);
+    say(&mut design, json!({"width": 442, "height": 663, "top": 64, "foot": 62, "inner": 56, "outer": 64}));
     design.notes.again = 1;
     Some((doc, design))
 }
@@ -273,7 +271,7 @@ fn a_book_with_many_notes_is_right() {
         let rule = put(page).iter().find(|p| matches!(p.what, Stands::Rule { .. }));
         let (Some(last), Some(rule)) = (text.last(), rule) else { continue };
         let by = (rule.y - last.1) / 14.0;
-        if page.boxes[0].filled.next.begins == Default::default() && by > 4.0 {
+        if column(page).filled.next.begins == Default::default() && by > 4.0 {
             open += 1;
             eprintln!("page {} is open by {by:.1} lines", page.number);
         }
@@ -285,5 +283,5 @@ fn a_book_with_many_notes_is_right() {
         "gibbon.txt: {lines} lines; of {all} notes {going_on} go on, {alone} with a line alone; {open} pages are open"
     );
     assert!(late == 0 && going_on * 12 < all && alone * 8 < going_on && open * 30 < pages.len());
-    look_at(&flow, &pages, "gibbon");
+    look_at(&flow, &pages, &design, "gibbon");
 }

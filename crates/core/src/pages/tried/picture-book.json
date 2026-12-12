@@ -1,0 +1,26 @@
+{
+  "fonts": { "sans": "Libertinus Sans" },
+  "colours": { "sand": "#f6efe2" },
+  "pages": {
+    "text": { "width": 540, "height": 540, "top": 120, "foot": 80, "inner": 80, "outer": 80, "past": 9 },
+    "picture": {
+      "boxes": {
+        "text": null,
+        "number": null,
+        "picture": { "carries": "picture", "from": "page", "inner": -9, "outer": -9, "top": -9, "foot": -9 }
+      }
+    },
+    "words": {
+      "ground": "@sand",
+      "boxes": {
+        "text": { "stands": "middle" },
+        "number": { "carries": { "words": "{page}" }, "foot": -40, "style": { "align": "middle", "size": 11 } }
+      }
+    }
+  },
+  "uses": { "level-1": { "page": "picture", "then": ["words"], "begins": "left" } },
+  "styles": {
+    "text": { "size": 20, "lineSpacing": 32, "align": "start", "hyphenate": false, "indentFirst": 0, "before": 12 },
+    "heading-1": { "begins": "text", "size": 30, "lineSpacing": 36, "before": 0, "after": 24, "weight": 400 }
+  }
+}

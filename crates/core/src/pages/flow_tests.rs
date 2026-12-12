@@ -6,9 +6,10 @@ use super::design::Design;
 use super::drawing;
 use super::flow::*;
 use super::lines::Line;
-use super::paging::{Page, pages};
+use super::paging::{Page, Piece, pages};
 use super::reading::What;
 use super::reading_tests::{book, of, pandoc, read_in, section};
+use super::running;
 use super::settings::Begins;
 use crate::document::fixtures::{cite, kind, lines, mark, marked, para, sample, text};
 use crate::document::{Block, BreakKind, Document, Inline, Numbering};
@@ -69,12 +70,27 @@ pub(super) fn prose(count: usize, from: usize) -> Block {
 }
 
 /// Paragraphs of every length from a line to a dozen.
-fn chapter(seed: usize) -> Vec<Block> {
+pub(super) fn chapter(seed: usize) -> Vec<Block> {
     (0..24).map(|n| prose(6 + (seed * 31 + n * 47) % 120, seed + n)).collect()
 }
 
 pub(super) fn put(page: &Page) -> &[Put] {
-    &page.boxes[0].filled.things
+    page.text().next().map_or(&[], |piece| &piece.filled.things)
+}
+
+/// The column the text of a page stands in.
+pub(super) fn column(page: &Page) -> &Piece {
+    page.text().next().unwrap()
+}
+
+/// Says more of the page the text stands on.
+pub(super) fn say(design: &mut Design, more: Value) {
+    design.pages.entry("text".into()).or_default().extend(more.as_object().cloned().unwrap());
+}
+
+/// What each page says of itself, and the pages as a PDF.
+fn written(flow: &Flow, pages: &[Page], design: &Design) -> Vec<u8> {
+    drawing::pdf(flow, pages, &running::of(flow, pages, design), Default::default()).unwrap()
 }
 
 /// The lines of the text on a page, each with the thing it is of and where it stands.
@@ -111,7 +127,9 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
     let mut come_notes = vec![0usize; flow.read.notes.len()];
     let (mut last, mut last_note) = (0, 0);
     for page in pages {
-        let space = page.boxes[0].space;
+        // One that is left empty for what is to begin at the other side.
+        let Some(piece) = page.text().next() else { continue };
+        let space = piece.space;
         let mut y = 0.0;
         for (item, at, line) in lines_of(page) {
             let text = &flow.text(Of::Item(item)).unwrap().ready.text;
@@ -199,7 +217,7 @@ fn no_line_stands_alone_and_no_heading_at_the_foot() {
         divided += pages.iter().filter(|p| lines_of(p).last().is_some_and(|l| l.2.hyphen)).count();
         // No page is shorter than it needs to be to keep a heading and two lines together.
         for page in &pages[..pages.len() - 1] {
-            let over = page.boxes[0].space.height - page.boxes[0].filled.height;
+            let over = column(page).space.height - column(page).filled.height;
             assert!(over < 100.0, "{over} is over on {}", page.number);
         }
     }
@@ -312,7 +330,7 @@ fn lines_stand_on_the_grid_and_the_room_over_is_before_a_heading() {
         "quote": {"before": 5, "after": 5, "lineSpacing": 12},
     });
     let mut design = small(240.0, 500.0, styles);
-    design.pages.get_mut("text").unwrap().grid = Some(14.0);
+    say(&mut design, json!({"grid": 14}));
     let mut doc = of(vec![prose(50, 1), kind("quote", vec![text("A quotation of one line.")]), prose(50, 2)]);
     doc.sections.push(section("e2", 2, "Under it", vec![prose(90, 4), prose(300, 3)]));
     let (flow, pages) = set(&doc, &design);
@@ -374,7 +392,7 @@ fn a_first_letter_stands_beside_the_lines_it_is_high() {
         let page = pages.iter().find(|p| put(p).iter().any(|p| p.what == Stands::Initial)).unwrap();
         let letter = put(page).iter().find(|p| p.what == Stands::Initial).unwrap();
         assert_eq!(flow.initial(letter.of).unwrap().letters.set.ready.text, "“A");
-        assert!(letter.y <= page.boxes[0].space.height);
+        assert!(letter.y <= column(page).space.height);
         let on = lines_of(page);
         let n = on.iter().position(|l| Of::Item(l.0) == letter.of).unwrap();
         assert!((letter.y - on[n].1 - 28.0).abs() < 0.01);
@@ -443,13 +461,13 @@ fn lines_of_verse_begin_anew_and_hang_where_they_are_too_long() {
 fn pages_that_face_each_other_end_at_one_height() {
     let mut design = small(240.0, 300.0, json!({}));
     let mut uneven = |even: bool| {
-        design.pages.get_mut("text").unwrap().even = even;
+        say(&mut design, json!({"even": even}));
         let mut apart = 0;
         for seed in 0..12 {
             let (flow, pages) = set(&of([chapter(seed), chapter(seed + 3)].concat()), &design);
             nothing_alone(&flow, &pages);
             for pair in pages[1..pages.len() - 1].as_chunks::<2>().0 {
-                let [left, right] = [0, 1].map(|n| pair[n].boxes[0].filled.height);
+                let [left, right] = [0, 1].map(|n| column(&pair[n]).filled.height);
                 assert!(left > 300.0 - 4.0 * 14.0 && right > 300.0 - 5.0 * 14.0, "{left} {right}");
                 apart += usize::from((left - right).abs() > 1.0);
             }
@@ -479,13 +497,14 @@ fn formulas_stand_in_the_middle_with_their_numbers_at_the_side() {
 fn the_pdf_holds_the_words_of_the_pages() {
     let mut doc = of(vec![prose(200, 1), prose(100, 2)]);
     doc.sections.push(section("e2", 1, "The second", vec![para(vec![text("Ærlig talt, office and affidavit.")])]));
-    let (flow, pages) = set(&doc, &small(240.0, 300.0, json!({})));
-    let pdf = drawing::pdf(&flow, &pages, Default::default()).unwrap();
+    let design = small(240.0, 300.0, json!({}));
+    let (flow, pages) = set(&doc, &design);
+    let pdf = written(&flow, &pages, &design);
     let said = pdf_text::extract_text_from_mem(&pdf).unwrap();
     for word in ["The second", "Ærlig talt, office and affidavit."] {
         assert!(said.contains(word), "{said}");
     }
-    let svg = drawing::svg(&flow, &pages[0]);
+    let svg = drawing::svg(&flow, &pages[0], &Default::default());
     assert!(svg.starts_with("<svg") && svg.contains("280"));
 }
 
@@ -501,7 +520,8 @@ fn a_novel_is_right() {
     for (name, language) in [("pride.txt", "en"), ("sult.txt", "nb")] {
         let Some(doc) = book(name, language) else { return };
         let begun = std::time::Instant::now();
-        let (flow, pages) = set(&doc, &novel());
+        let design = novel();
+        let (flow, pages) = set(&doc, &design);
         eprintln!("{name}: {} pages in {:?}", pages.len(), begun.elapsed());
         nothing_alone(&flow, &pages);
         let first = lines_of(&pages[1])[0].1;
@@ -523,16 +543,17 @@ fn a_novel_is_right() {
         assert_eq!(pages.iter().filter(begins).count(), chapters);
         eprintln!("{name}: of {all} lines {divided} end with a divided word, {open} are open, {foot} at the foot");
         assert!(divided * 15 < all && open * 60 < all && foot < 4);
-        look_at(&flow, &pages, name.trim_end_matches(".txt"));
+        look_at(&flow, &pages, &design, name.trim_end_matches(".txt"));
     }
 }
 
 /// Draws pages to be looked at: `GLAUKOPIS_PAGES=<folder>` says where they are put.
-pub(super) fn look_at(flow: &Flow, pages: &[Page], name: &str) {
+pub(super) fn look_at(flow: &Flow, pages: &[Page], design: &Design, name: &str) {
     let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) else { return };
-    let pdf = drawing::pdf(flow, pages, Default::default()).unwrap();
+    let pdf = written(flow, pages, design);
     std::fs::write(Path::new(&to).join(format!("{name}.pdf")), pdf).unwrap();
-    std::fs::write(Path::new(&to).join(format!("{name}.svg")), drawing::svg(flow, &pages[0])).unwrap();
+    std::fs::write(Path::new(&to).join(format!("{name}.svg")), drawing::svg(flow, &pages[0], &Default::default()))
+        .unwrap();
 }
 
 /// A document that has a little of everything, to be looked at.
@@ -569,6 +590,6 @@ fn a_document_to_look_at() {
         sound(&flow, &pages);
         assert!(flow.read.items.iter().any(|i| matches!(i.what, What::Formula(_))));
         assert!(flow.start().begins >= Begins::Text);
-        look_at(&flow, &pages, &format!("read-{style}"));
+        look_at(&flow, &pages, &design, &format!("read-{style}"));
     }
 }

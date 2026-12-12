@@ -4,16 +4,21 @@
 //! `progress.md` beside it. A document is read ([`reading`]) into paragraphs
 //! that are ready for their lines ([`ready`]), each in the look that the
 //! design ([`design`]) says. Typst is asked for letters ([`letters`]); where
-//! the lines end is chosen here ([`lines`]). The row of paragraphs
-//! ([`blocks`]) is put into boxes ([`flow`]), the notes at their foot
-//! (`feet.rs`), page after page ([`paging`]), and drawn ([`drawing`]) for the
-//! window and as a PDF. A [`book`] has its pages follow what is changed.
+//! the lines end is chosen here ([`lines`]). How pages are made, and what the
+//! boxes on them carry, is said in the design too ([`sheet`]); which part of
+//! the document goes into a box is settled first ([`carried`]), so that each
+//! text has its own way through the row of things ([`rows`], [`blocks`]).
+//! Each is put into its boxes ([`flow`], `filling.rs`), the notes at their
+//! foot (`feet.rs`), page after page ([`paging`]), and drawn ([`drawing`]) for
+//! the window and as a PDF, with what a page says of itself ([`running`]). A
+//! [`book`] has its pages follow what is changed.
 
 pub mod asking;
 pub mod blocks;
 pub mod book;
 #[cfg(test)]
 mod book_tests;
+pub mod carried;
 pub mod colour;
 pub mod counting;
 pub mod design;
@@ -21,6 +26,7 @@ pub mod drawing;
 mod feet;
 #[cfg(test)]
 mod feet_tests;
+mod filling;
 pub mod flow;
 #[cfg(test)]
 mod flow_tests;
@@ -30,9 +36,16 @@ pub mod lines;
 #[cfg(test)]
 mod lines_tests;
 pub mod order;
+pub mod pace;
+#[cfg(test)]
+mod page_tests;
 pub mod paging;
+pub mod picture;
 pub mod reading;
 #[cfg(test)]
 mod reading_tests;
 pub mod ready;
+pub mod rows;
+pub mod running;
 pub mod settings;
+pub mod sheet;

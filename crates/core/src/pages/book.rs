@@ -1,18 +1,17 @@
 //! A document with its pages, which follow what is changed in it.
 //!
-//! A page is decided by the state it begins in and by the things it looked
-//! at. So after a change the first pages that looked at something that is
-//! another are made again, and those after them, until one is to begin in
-//! the state an old one began in, past all that was changed: from there on
-//! the old ones are right. They come out as if all were made from the start,
-//! which `book_tests.rs` holds through hundreds of changes.
-
-use std::ops::Range;
+//! Pages that are seen together are decided by the state the first of them
+//! begins in and by the things they looked at. So after a change the old ones
+//! are right wherever they are to begin in a state in which they began, and
+//! nothing they looked at is another; the rest are made again. They come out
+//! as if all were made from the start, which `book_tests.rs` holds through
+//! hundreds of changes.
 
 use super::design::Design;
-use super::flow::{Flow, Of, State};
-use super::paging::{Maker, Page, at_left, pages};
+use super::flow::{At, Called, Flow, Of, Owed, Rest, State};
+use super::paging::{Maker, Page, PageBox, pages};
 use super::reading::Read;
+use super::running::{self, Running};
 
 /// A document, how it looks, and its pages.
 #[derive(Debug)]
@@ -20,6 +19,8 @@ pub struct Book {
     pub flow: Flow,
     pub design: Design,
     pub pages: Vec<Page>,
+    /// What each page says of itself.
+    pub running: Vec<Running>,
 }
 
 /// What is alike in two rows of things: so many at their beginning, and so
@@ -30,38 +31,93 @@ fn alike(old: &[u64], new: &[u64]) -> (usize, usize) {
     (before, old.iter().rev().zip(new.iter().rev()).take_while(|(a, b)| a == b).count())
 }
 
-/// So many things further on in the row.
-fn moved(item: usize, by: isize) -> usize {
-    item.saturating_add_signed(by)
+/// Where the things of a row are after a change in it.
+#[derive(Debug, Clone, Copy)]
+struct Moved {
+    /// The first that is another, and the first after it that is as it was.
+    first: usize,
+    same: usize,
+    /// So many more there are.
+    by: isize,
 }
 
-impl State {
-    fn moved(mut self, by: isize) -> State {
-        self.at.item = moved(self.at.item, by);
-        if let Some(owed) = &mut self.owed {
-            owed.item = moved(owed.item, by);
+impl Moved {
+    /// Where a thing is now; none for one that is another.
+    fn item(&self, item: usize) -> Option<usize> {
+        match item {
+            n if n < self.first => Some(n),
+            n if n >= self.same => Some(n.saturating_add_signed(self.by)),
+            _ => None,
         }
-        self
     }
-}
 
-impl Page {
-    /// The same page of a document where so many things more stand before
-    /// it, and so many pages.
-    fn move_on(&mut self, by: isize, pages: isize) {
-        self.number = moved(self.number, pages);
-        if by == 0 {
+    /// The same of a thing that is known to be as it was.
+    fn to(&self, item: usize) -> usize {
+        self.item(item).unwrap_or(item)
+    }
+
+    /// Nothing in a stretch of the row is another, and nothing was put into it.
+    fn keeps(&self, &(first, last): &(usize, usize)) -> bool {
+        last < self.first || first >= self.same
+    }
+
+    fn at(&self, at: &At) -> Option<At> {
+        Some(At { item: self.item(at.item)?, ..*at })
+    }
+
+    fn rest(&self, rest: &Rest) -> Option<Rest> {
+        let owed = match &rest.owed {
+            Some(owed) => {
+                let notes = owed.notes.iter().map(|note| Some(Called { item: self.item(note.item)?, ..*note }));
+                Some(Owed { notes: notes.collect::<Option<_>>()?, ..*owed })
+            }
+            None => None,
+        };
+        let beside = match &rest.beside {
+            Some(at) => Some(self.at(at)?),
+            None => None,
+        };
+        Some(Rest { at: self.at(&rest.at)?, beside, owed })
+    }
+
+    /// The same state after the change; none where something of it is another.
+    fn state(&self, state: &State) -> Option<State> {
+        let mut out = state.clone();
+        let text = self.rest(&state.rest())?;
+        (out.at, out.beside, out.owed) = (text.at, text.beside, text.owed);
+        if let Some(pace) = &state.pace {
+            out.pace = Some(self.rest(pace)?);
+        }
+        out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
+        out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
+        Some(out)
+    }
+
+    /// The same page, which looked at nothing that is another.
+    fn page(&self, page: &mut Page, number: usize) {
+        page.number = number;
+        if self.by == 0 {
             return;
         }
-        self.from = self.from.moved(by);
-        self.seen = moved(self.seen, by);
-        for filled in self.boxes.iter_mut().map(|b| &mut b.filled) {
-            filled.next = filled.next.moved(by);
-            filled.seen = moved(filled.seen, by);
+        let state = |state: &mut State| {
+            if let Some(moved) = self.state(state) {
+                *state = moved;
+            }
+        };
+        state(&mut page.from);
+        state(&mut page.next);
+        page.looked = page.looked.iter().map(|&(a, b)| (self.to(a), self.to(b))).collect();
+        for piece in page.boxes.iter_mut().flat_map(|b: &mut PageBox| b.holds.pieces_mut()) {
+            let filled = &mut piece.filled;
+            state(&mut filled.next);
+            filled.seen = self.to(filled.seen);
+            filled.last = filled.last.map(|n| self.to(n));
+            piece.space.goal = piece.space.goal.map(|(item, at)| (self.to(item), at));
             for put in &mut filled.things {
                 put.of = match put.of {
-                    Of::Item(item) => Of::Item(moved(item, by)),
-                    Of::Note { item, nth } => Of::Note { item: moved(item, by), nth },
+                    Of::Item(item) => Of::Item(self.to(item)),
+                    Of::Caption(item) => Of::Caption(self.to(item)),
+                    Of::Note { item, nth } => Of::Note { item: self.to(item), nth },
                 };
             }
         }
@@ -72,57 +128,80 @@ impl Book {
     pub fn new(read: Read, design: Design) -> Book {
         let flow = Flow::new(read);
         let pages = pages(&flow, &design);
-        Book { flow, design, pages }
+        let running = running::of(&flow, &pages, &design);
+        Book { flow, design, pages, running }
     }
 
     /// The document as it is after a change. Gives back which of its pages
-    /// were made for it: those before are as they were, and those after too,
-    /// but for their numbers.
-    pub fn follow(&mut self, read: Read) -> Range<usize> {
+    /// were made for it; the others are as they were, but for their numbers
+    /// and what they say of themselves.
+    pub fn follow(&mut self, read: Read) -> Vec<usize> {
         let flow = Flow::after(read, Some(&self.flow));
         let before = std::mem::replace(&mut self.flow, flow);
         let (old, new) = (&before.keys, &self.flow.keys);
         let (first, last) = alike(old, new);
-        if first == old.len() && first == new.len() {
-            return 0..0;
-        }
-        let by = new.len() as isize - old.len() as isize;
-        // From here on all is as it was.
-        let same = new.len() - last;
-        // The opening whose pages first looked at what is another.
-        let from = self.pages.iter().position(|page| page.seen >= first).unwrap_or(self.pages.len());
-        let from = if from > 0 && !at_left(from + 1) { from - 1 } else { from }.min(self.pages.len() - 1);
-        let state = match from.checked_sub(1) {
-            Some(before) => self.pages[before].next(),
-            None => self.flow.start(),
-        };
-        let mut pages = std::mem::take(&mut self.pages);
-        let rest = pages.split_off(from);
-        // The old page that begins in a state, at the same side.
-        let as_before = |number: usize, state: &State| {
-            let owed = state.owed.is_none_or(|owed| owed.item >= same);
-            if !owed || !self.flow.is_apart(&state.at, same) {
-                return None;
+        let mut made = Vec::new();
+        let moved = Moved { first, same: old.len() - last, by: new.len() as isize - old.len() as isize };
+        let maker = Maker::new(&self.flow, &self.design);
+        if first < old.len() || first < new.len() {
+            let mut pages: Vec<Page> = Vec::new();
+            let mut rest = std::mem::take(&mut self.pages).into_iter().peekable();
+            let mut state = self.flow.start();
+            let place = |at: &At| (at.item, at.at);
+            while pages.is_empty() || !maker.is_done(&state) {
+                let number = pages.len() + 1;
+                // Those that begin before this are passed, and those that begin in what is gone.
+                while rest.peek().is_some_and(|p| moved.at(&p.from.at).is_none_or(|at| place(&at) < place(&state.at))) {
+                    rest.next();
+                }
+                // Of those that begin at this place, the one that begins in this state, at the same side.
+                let mut kept = None;
+                while let Some(page) =
+                    rest.next_if(|p| moved.at(&p.from.at).is_some_and(|at| place(&at) == place(&state.at)))
+                {
+                    let same = (number > 1) == (page.number > 1)
+                        && maker.at_left(page.number) == maker.at_left(number)
+                        && page.looked.iter().all(|l| moved.keeps(l))
+                        && moved.state(&page.from).as_ref() == Some(&state);
+                    if same {
+                        kept = Some(page);
+                        break;
+                    }
+                }
+                let next = match kept {
+                    Some(mut page) => {
+                        // With the one that faces it, which was made with it.
+                        let facing =
+                            maker.at_left(number).then(|| rest.next_if(|p| p.number == page.number + 1)).flatten();
+                        moved.page(&mut page, number);
+                        pages.push(page);
+                        if let Some(mut page) = facing {
+                            moved.page(&mut page, number + 1);
+                            pages.push(page);
+                        }
+                        pages.last().map(|p| p.next.clone())
+                    }
+                    None => {
+                        let opening = maker.opening(number, &state);
+                        made.extend((0..opening.len()).map(|n| pages.len() + n));
+                        pages.extend(opening);
+                        pages.last().map(|p| p.next.clone())
+                    }
+                };
+                let next = next.unwrap_or_default();
+                if next == state && !maker.is_done(&state) && !pages.last().is_some_and(Page::is_left_empty) {
+                    tracing::error!("pages hold nothing at {state:?}");
+                    break;
+                }
+                state = next;
             }
-            let state = state.moved(-by);
-            let place = |state: &State| (state.at.item, state.at.at);
-            let n = rest.partition_point(|page| place(&page.from) < place(&state));
-            let there = rest[n..].iter().take_while(|page| place(&page.from) == place(&state));
-            there.zip(n..).find(|(page, _)| page.from == state && at_left(page.number) == at_left(number)).map(|p| p.1)
-        };
-        // Of the first there is nothing before it, and it is in no opening.
-        let found = |number: usize, state: &State| (number > 1).then(|| as_before(number, state)).flatten();
-        Maker::new(&self.flow, &self.design).go_on(&mut pages, state, |number, state| found(number, state).is_some());
-        let made = from..pages.len();
-        let next = pages.last().map_or(state, Page::next);
-        if let Some(n) = found(pages.len() + 1, &next) {
-            let further = pages.len() as isize - (from + n) as isize;
-            pages.extend(rest.into_iter().skip(n).map(|mut page| {
-                page.move_on(by, further);
-                page
-            }));
+            self.pages = pages;
         }
-        self.pages = pages;
+        // The elements may have come to be more or fewer, or another to have the same pages.
+        for page in &mut self.pages {
+            page.on = maker.on(&page.from);
+        }
+        self.running = running::of(&self.flow, &self.pages, &self.design);
         made
     }
 }

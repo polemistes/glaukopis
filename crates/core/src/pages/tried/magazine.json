@@ -1,0 +1,47 @@
+{
+  "fonts": { "sans": "Libertinus Sans", "display": "Libertinus Serif Display" },
+  "colours": { "ink": "cmyk(100, 70, 20, 30)", "warm": "cmyk(0, 60, 90, 0)", "pale": "cmyk(12, 4, 4, 0)", "white": "#ffffff" },
+  "pages": {
+    "text": {
+      "width": 595, "height": 794, "top": 62, "foot": 48, "inner": 48, "outer": 48, "past": 8.5,
+      "boxes": {
+        "text": { "columns": 3, "gap": 15.5 },
+        "number": { "carries": { "words": "{page}" }, "foot": -24, "style": { "font": "@sans", "weight": 700, "size": 8, "align": "end" } }
+      },
+      "left": { "boxes": { "number": { "style": { "align": "start" } } } }
+    },
+    "opener": {
+      "boxes": {
+        "picture": { "carries": "picture", "from": "page", "inner": -8.5, "outer": -8.5, "top": -8.5, "height": 372, "order": -1 },
+        "name": {
+          "carries": "name", "from": "page", "outer": 48, "width": 420, "top": 200, "height": 140, "stands": "end",
+          "style": { "font": "@display", "size": 58, "lineSpacing": 60, "weight": 400, "colour": "@white", "before": 0, "after": 0 }
+        },
+        "standfirst": {
+          "carries": { "part": "standfirst" }, "from": "page", "outer": 48, "width": 230, "top": 398,
+          "style": { "font": "@sans", "size": 14, "lineSpacing": 19, "italic": false, "colour": "@ink", "align": "start", "hyphenate": false }
+        },
+        "text": { "from": "page", "outer": 48, "width": 230, "top": 506, "foot": 48, "columns": 1 },
+        "text-2": { "carries": "text", "from": "page", "inner": 48, "width": 247, "top": 398, "foot": 48 }
+      }
+    },
+    "spread": {
+      "boxes": {
+        "text": { "from": "page", "inner": 48, "width": 156, "top": 62, "foot": 48, "columns": 1 },
+        "text-2": { "carries": "text", "from": "page", "outer": 48, "width": 327.5, "top": 62, "foot": 48, "columns": 2, "gap": 15.5 },
+        "box": {
+          "carries": { "part": "Box" }, "from": "page", "outer": -8.5, "width": 384, "foot": 48, "height": 120, "away": 14,
+          "inset": 14, "ground": "@pale",
+          "style": { "font": "@sans", "size": 8.6, "lineSpacing": 11.6, "align": "start", "indentFirst": 0 }
+        }
+      }
+    }
+  },
+  "uses": { "level-1": { "page": "opener", "then": ["spread", "text"], "begins": "left" } },
+  "styles": {
+    "text": { "size": 9.4, "lineSpacing": 12, "indentFirst": 10 },
+    "text-after-heading-1": { "dropLines": 3, "leadWords": 3, "dropColour": "@warm", "dropFont": "@display" },
+    "heading-box": { "based": "heading", "size": 11, "lineSpacing": 14, "weight": 700, "after": 6, "before": 0 }
+  },
+  "parts": { "standfirst": { "named": false, "text": "standfirst" } }
+}

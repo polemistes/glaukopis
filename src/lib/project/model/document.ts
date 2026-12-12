@@ -256,6 +256,13 @@ function aboutOf(project: Project, id: string): ExportAbout {
   };
 }
 
+/** The name of the part an element is, where it is one the writer made: by it a page knows what it carries. */
+function calledOf(project: Project, id: string): { called?: string } {
+  const kind = project.node(id)?.kind;
+  const name = project.kinds.find((k) => k.id === kind)?.name.trim();
+  return name ? { called: name } : {};
+}
+
 export function buildDocument(project: Project, id: string): ExportDocument {
   const body: Listed = { sections: [], depths: [], last: new Map() };
   const sections = body.sections;
@@ -288,6 +295,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
         order.push({ part: parts.length });
         const part: ExportPart = {
           kind: placed.kind ?? '',
+          ...calledOf(project, placed.id),
           element: placed.id,
           title: readTitle(project.fragment(placed.id, 'title') ?? undefined),
           sections: [],
@@ -315,6 +323,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
       blocks,
       element: placed.id,
       ...(placed.kind ? { kind: placed.kind } : {}),
+      ...calledOf(project, placed.id),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
     };
@@ -404,6 +413,7 @@ export function leanDocument(
       heading: section.heading,
       element: section.element,
       ...(section.kind ? { kind: section.kind } : {}),
+      ...(section.called ? { called: section.called } : {}),
       ...(section.printed !== undefined && section.printed !== null
         ? { printed: section.printed }
         : {}),
@@ -427,7 +437,7 @@ export function documentMark(document: LeanDocument): string {
   const { sections, ...head } = document;
   const parts = sections.map(
     (s) =>
-      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.kind ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
+      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.kind ?? ''}/${s.called ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
   );
   return `${JSON.stringify(head)}\n${parts.join('\n')}`;
 }

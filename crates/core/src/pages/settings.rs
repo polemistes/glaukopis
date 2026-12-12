@@ -85,8 +85,9 @@ pub enum Begins {
     Text,
     Column,
     Page,
-    /// On a page at the right.
+    /// On a page at the right, or at the left.
     Right,
+    Left,
 }
 
 /// A place in a line that a tab goes to.

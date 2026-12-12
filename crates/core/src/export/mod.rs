@@ -944,6 +944,7 @@ fn part_sections(part: &Part, letters: &mut u32) -> Vec<Section> {
         blocks: own,
         element: part.element.clone(),
         kind: Some(part.kind.clone()),
+        called: part.called.clone(),
         printed: part.printed,
         depth: 0,
         made: None,
@@ -3677,6 +3678,7 @@ mod tests {
             with_cover.document.identifiers.insert("isbn".into(), "978-0-00-000000-0".into());
             with_cover.document.identifiers.insert("publisher".into(), "The Press".into());
             with_cover.document.parts.push(Part {
+                called: None,
                 kind: "cover".into(),
                 element: Some("p-cov".into()),
                 title: vec![crate::document::fixtures::text("Cover")],
@@ -6657,6 +6659,7 @@ mod tests {
             let picture = add_picture(&s.pictures, "cover.png", &PNG);
             let mut with_cover = r.clone();
             with_cover.document.parts.push(Part {
+                called: None,
                 kind: "cover".into(),
                 element: Some("p-cov".into()),
                 title: vec![crate::document::fixtures::text("Cover")],
@@ -7764,6 +7767,7 @@ mod tests {
         r.document.sections[1].blocks.push(figure_of(&photo, "jpg"));
         r.document.identifiers.insert("isbn".into(), "978-0-00-000000-0".into());
         r.document.parts.push(Part {
+            called: None,
             kind: "cover".into(),
             element: Some("p-cov".into()),
             title: vec![crate::document::fixtures::text("Cover")],

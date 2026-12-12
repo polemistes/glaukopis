@@ -12,6 +12,8 @@ pub struct Stretch<'a> {
     pub element: Option<&'a str>,
     /// What part of the document it is, where it is one that has a name.
     pub part: Option<&'a str>,
+    /// The name the writer gave the part it is, where it is one of their own.
+    pub called: Option<&'a str>,
     /// Its name, as far as the document tells it.
     pub name: Option<&'a [Inline]>,
     /// Its name, where it is printed.
@@ -29,6 +31,13 @@ pub struct Stretch<'a> {
     pub made: Option<&'a Made>,
 }
 
+impl<'a> Stretch<'a> {
+    /// What it is called as a part: by the writer's own name, and by the kind it is of.
+    pub fn parts(&self) -> impl Iterator<Item = &'a str> + use<'a> {
+        self.called.into_iter().chain(self.part)
+    }
+}
+
 fn named(name: Option<&[Inline]>) -> Option<&[Inline]> {
     name.filter(|n| !plain(n).is_empty() || n.iter().any(|i| matches!(i, Inline::Math { .. })))
 }
@@ -40,12 +49,14 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
     let part = |n: usize, out: &mut Vec<Stretch<'a>>| {
         let Some(part) = doc.parts.get(n) else { return };
         let kind = part.kind.as_str();
+        let called = part.called.as_deref();
         let name = named(Some(&part.title));
-        let shown = part.printed.or(design.part(kind).named).unwrap_or(true);
+        let shown = part.printed.or(design.part(called.into_iter().chain([kind])).named).unwrap_or(true);
         let own = part.sections.first().filter(|s| s.level == 0 && named(s.heading.as_deref()).is_none());
         out.push(Stretch {
             element: part.element.as_deref(),
             part: Some(kind),
+            called,
             name,
             heading: name.filter(|_| shown),
             level: 1,
@@ -86,12 +97,13 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
 }
 
 fn section<'a>(s: &'a Section, design: &Design) -> Stretch<'a> {
-    let kind = s.kind.as_deref();
+    let (kind, called) = (s.kind.as_deref(), s.called.as_deref());
     let name = named(s.heading.as_deref());
-    let shown = s.printed.or(kind.and_then(|k| design.part(k).named)).unwrap_or(true);
+    let shown = s.printed.or(design.part(called.into_iter().chain(kind)).named).unwrap_or(true);
     Stretch {
         element: s.element.as_deref(),
         part: kind,
+        called,
         name,
         heading: name.filter(|_| shown && s.level > 0),
         level: s.level,

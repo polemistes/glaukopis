@@ -48,8 +48,7 @@ impl Sign {
                 let name: String = chars[i + 1..].iter().take_while(|c| c.is_alphabetic() || **c == '-').collect();
                 if !name.is_empty() {
                     i += 1 + name.chars().count();
-                    let message = format!("document-{name}");
-                    words.push_str(&term(language, &message));
+                    words.push_str(&word(&name, language));
                     continue;
                 }
             }
@@ -67,6 +66,24 @@ impl Sign {
             parts.push(Part::Words(words));
         }
         Sign(parts)
+    }
+
+    /// Words with those in them that are said by a name after `@`, in the language of the document.
+    pub fn words(said: &str, language: Option<&str>) -> String {
+        let mut out = String::new();
+        let mut rest = said;
+        while let Some(at) = rest.find('@') {
+            out.push_str(&rest[..at]);
+            let name = &rest[at + 1..];
+            let name = &name[..name.find(|c: char| !c.is_alphabetic() && c != '-').unwrap_or(name.len())];
+            if name.is_empty() {
+                out.push('@');
+            } else {
+                out.push_str(&word(name, language));
+            }
+            rest = &rest[at + 1 + name.len()..];
+        }
+        out + rest
     }
 
     /// How many numbers there are in it.
@@ -96,6 +113,12 @@ impl Sign {
         out.called = out.whole.trim_end_matches(['.', ':', ' ', '\u{a0}']).to_owned();
         out
     }
+}
+
+/// What a thing is called in the language of the document: `figure`.
+fn word(name: &str, language: Option<&str>) -> String {
+    let message = format!("document-{name}");
+    term(language, &message)
 }
 
 /// A number in a form.

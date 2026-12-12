@@ -525,6 +525,10 @@ pub struct Section {
     /// kind's look at the level it stands at. See ADR 0038.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
+    /// The name the writer gave the part that the element is, where it is
+    /// one of their own: by it a box on a page knows what it is to carry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub called: Option<String>,
     /// Whether the element says its name is printed as a heading, which wins
     /// over what its level says; nothing where it says nothing (ADR 0153).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -625,6 +629,9 @@ pub struct Part {
     pub printed: Option<bool>,
     /// The id of a kind of the catalogue of parts.
     pub kind: String,
+    /// The name the writer gave it, where it is a part of their own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub called: Option<String>,
     /// The element the part was made from.
     pub element: Option<String>,
     /// The name of the element, which is the heading where the kind prints one.

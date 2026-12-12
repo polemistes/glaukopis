@@ -24,7 +24,7 @@ later step can tell what it broke.
 | 2 | A document read into paragraphs | done 2026-12-12 |
 | 3 | Pages of text | done 2026-12-12 |
 | 4 | Notes at the foot, and a book that follows a change | done 2026-12-12 |
-| 5 | Page designs, and boxes that carry a part | |
+| 5 | Page designs, and boxes that carry a part | done 2026-12-12 |
 | 6 | Pictures, shapes, and text round them | |
 | 7 | The old typesetting taken out of the window | |
 | 8 | The pages in the window | |
@@ -63,6 +63,14 @@ then says so here.
   them: the sign of an item, the numbers of lines, words in the margin. The room of
   a paragraph is the page's to give: `Look` says its indents, and nothing before
   the page takes them off.
+- `carried.rs`: which element the pages are of, and what of it their boxes carry,
+  settled by the design and the tree before anything is read or put on a page. So
+  what a box carries is no part of the running text on any page, and is read in
+  the letters that the box says.
+- `rows.rs`: the texts of the document, each a way through the one row of its
+  things: the running text, the other of two that stand beside each other, and what
+  each box carries. A thing keeps its number in the row whatever text it is of, and
+  so a change is found where it was made.
 - `order.rs`: the elements in the order they are printed, with what has a name and
   how deep it is. `asking.rs`: the citations and formulas, asked of Pandoc in one
   round each. `formula.rs`: a formula set by Typst as one whole thing, as tables
@@ -72,36 +80,46 @@ then says so here.
   set otherwise: **whatever a step lets a thing have that is seen on the page must go
   into its key** (`Job::key`, and `Flow::after` for what is of its place in the row),
   or a page is kept that should be made again.
-- `flow.rs`: the row put into boxes. `Flow` is the document with its letters
-  measured; `fill` puts lines into one box from the state it begins in (`State`)
-  until one has no room, and then seeks backwards for the place to end at that costs
+- `flow.rs`: any one of the texts put into a box. `Flow` is the document with its
+  letters measured; `fill` puts lines into one box from the state it begins in
+  (`State`) until one has no room, and then seeks backwards for the place to end at that costs
   least: what a broken rule is worth is said in lines left empty. What it gives back
   is things with their places in the box, the lines as `Line`, each with what it is
   of (`Of`, a thing in the row or a note that one calls), and the state the next
   box begins in.
 - `feet.rs`: the notes at the foot of a box, which claim their room as the lines
   that call them are put in.
-- `paging.rs`: pages one after another. `drawing.rs`: a page drawn, of which the
-  window's picture and the PDF are both made.
+- `sheet.rs`: the designs of pages and of the boxes on them, laid over one another as
+  styles are. `paging.rs`: pages one after another, and the two that are seen
+  together. `filling.rs`: the boxes of one page filled, columns among it. `pace.rs`:
+  how far one text is to have come beside another. `picture.rs`: pictures read and
+  cut to their box. `running.rs`: the number of a page and the names it stands
+  under, worked out when all pages are made, since they have no part in how the
+  pages are made.
+- `drawing.rs`: a page drawn, of which the window's picture and the PDF are both made.
 - `book.rs`: a document with its pages (`Book`). `follow` takes the document as it
   was read after a change, and makes again only the pages that must be, saying
   which.
 
 **Going on from one box to the next**: a box is decided by the state it begins in
 alone (`State`): the place in the row (`At`: the thing, how far into its text, what
-the last line carried), whether what comes there is to begin a page, and what is
-left of the notes called before it (`Owed`). What a later step lets go on from a box
-to another, as a picture owed to the next page, belongs in it. A paragraph is
+the last line carried), whether what comes there is to begin a page, what is left of
+the notes called before it (`Owed`) and of each text in boxes of its own (`Rest`),
+what was carried before the text came to it (`ahead`), and how many pages of its
+element there were before it. What a later step lets go on from a box to another
+belongs in it. A paragraph is
 divided anew from the letter where the box ended. Two pages that face each other
 are made together where the design says that they end at one height (`even`): there
 it is the state at the left one that decides both.
 
-**After a change** the first pages made again are those that looked at something
-that is another (`Page::seen`: also what was tried and let go counts), and the last
-the one before a page that begins as an old one did, at the same side, past all
-that was changed. `book_tests.rs` holds it against pages made from the start,
-through hundreds of changes by a throw of dice: **what a step adds to a document is
-to be among what is changed there.**
+**After a change** an old page is kept where it is to begin in a state in which it
+began, at the same side, and nothing is another of what it looked at (`Page::looked`:
+also what was tried and let go counts, and all of an element where a part may stand
+anywhere in it). The rest are made again, wherever they are. `book_tests.rs` holds it
+against pages made from the start, through hundreds of changes by a throw of dice, and
+over designs with boxes of every kind: **what a step adds to a document or to a design
+is to be among what is changed and tried there**, and `GLAUKOPIS_DICE=20` throws
+twenty times as long, which found what one throw did not.
 
 **The design of a document** (step 2 the styles, step 5 the rest):
 
@@ -119,23 +137,43 @@ to be among what is changed there.**
 - `parts`: of an element that is a part of a kind, whether its name is printed, and
   the styles of its name and its text; `lines`: how often lines are numbered, and on
   which side;
-- `pages`: the page designs. So far there is one, `text`, with its size, margins
-  (top, foot, inner, outer), grid and `even`; columns, ground, past the edge, and its
-  boxes are to come;
+- `pages`: the page designs, each laid over the one it is `based` on, or over `text`.
+  Its size, margins (top, foot, inner, outer), what is printed `past` the edge, grid,
+  `even`, ground, and `boxes` by name. What is otherwise on a page at the left is in
+  `left`. There is always a box named `text` with the running text within the
+  margins, until a null lets it go;
 - `notes`: at which headings they are counted anew (`again`: 1 for every chapter, 0
-  for none), the line over them and the room about it, and the most of a page they
-  are given. How a note itself looks is its style. When boxes carry notes, what
-  stands over them belongs to the box;
-- `uses`: which design begins an element of a kind, a part or one element, and
-  which the pages after it have.
+  for none), whether they are called by the `lines` they are to, the line over them
+  and the room about it, and the most of a page they are given. How a note itself
+  looks is its style, and what stands over them in a box of their own is the box's;
+- `uses`: which pages an element has, by what it is: `level-1` for one that has its
+  name at that depth, the name of a part, `#` and the id of one element, `all` for
+  the document. `page` is the design of its first page and `then` those after it,
+  one for each, the last for all the rest; `begins` says the side, `count` and
+  `numbers` how its pages are numbered. An element with pages of its own begins one;
+- `single`: no page faces another.
 
-**A box** has a place said as from the edges of the page or of the margins
-(start, end, top, foot, width, height; what is not said follows from the rest or
-from what is in it), and what it carries: *a part, by its name*; the running
-text; words of its own with fields (page number, the heading over the page); a
-picture; notes; nothing. A part no box of the page carries stands in the text. A
-box on the page that opens an element carries the part from anywhere in that
-element; any other box carries it where the text has come to it.
+**A box** has a place said as from the margins or the edges of the page (inner, outer,
+top, foot, width, height; below nought is past them; what is not said follows from the
+rest or from what is in it, and the inner and outer change sides with the page), and
+what it carries: the running `text`; a `part`, by the name the writer gave it or the
+kind it is of; the `name` of the element; a `picture` of it; the other of two texts
+(`beside`); the `notes`; `words` of its own with fields (`{page}`, `{name-1}`,
+`{title}`); nothing. It has columns, room within it, a ground and lines, and may say
+something of all text in it (`style`). With `away` the running text gives room for it.
+
+**What a box takes**: where the pages that go on have a box for a part, it stands on the
+page where the text comes to it. Where only a page that comes once has one, as the one
+the element begins on, that takes it from anywhere in the element. (First settled
+otherwise, that the opening always takes it from anywhere: then everything told by the
+way came to the first page of a chapter, as soon as the opening was based on the other
+pages.) A part that no page of the element has a box for stands in the text. What has no
+room goes on in the next page's box for it, and where there will be none it stands past
+the end of this one, which says so (`PageBox::over`): nothing is ever lost.
+
+**Two texts keep pace** where a box with `pace` carries a part of the element, or one
+carries `beside`, what was written side by side. What ties them is found in them
+(`pace.rs`). The running text is cut until there is room for as much of the other.
 
 **An adjustment** is kept by itself: what it is made at (paragraph, words, the
 space after a word, a line, a box, a picture, a page), the set that is said,
@@ -196,10 +234,13 @@ and the rest, texts that keep pace. *Read*:
 `what-can-be-adjusted.md`, and sketches 8, 14 to 16. *Done when* test pages 2, 5
 and 6 are made.
 
-**6. Pictures, shapes, and text round them.** Pictures in the text and in boxes,
-captions, lines, shapes, grounds, turning, what is in front; text round a square,
-a shape, a picture's own outline; notes in the margin; a thing owed to the next
-page. *Done when* test pages 3 and 7 are made.
+**6. Pictures, shapes, and text round them.** Pictures in the text (in boxes they are
+since step 5, with what is said under them), captions, lines, shapes, turning, what
+is in front; text round a square, a shape, a picture's own outline, where so far a
+box in the way ends the text over or under it; what stands in the margin beside its
+own line, notes among it, where so far a box has one place on the page; a thing owed
+to the next page. *Done when* test pages 3 and 7 are made, and the round picture stands
+in the magazine (5).
 
 **7. The old typesetting taken out of the window.** Look, the arrangements, the
 pane of typesetting and its window, the settings and calls that served only them,
@@ -228,7 +269,7 @@ here, in this chapter, everywhere like this; let go. Undo. *Done when* sketches 
 to 6 can be done in the program.
 
 **11. The rest of what stands in a document.** Tables divided between pages,
-numbered formulas, code, numbers of lines, contents, lists of figures,
+numbered formulas, code, contents, lists of figures,
 bibliography, references to a page, what words lead to when pressed (`Ready::links`),
 in the pages and the PDF, notes at the end. *Done when* test page 4 and
 a thesis with all of it are made.

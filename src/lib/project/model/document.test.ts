@@ -332,6 +332,16 @@ describe('the kinds of elements that make a document', () => {
       { level: 0, heading: null, blocks: p.blocksOf(abstract), element: abstract },
     ]);
     expect(d.parts[2].sections).toEqual([]);
+    // A part of the writer's own says its name too, whatever it is in the
+    // document, by which a box on a page knows what it carries.
+    const called = (of: { called?: string | null }[]) => of.map((one) => one.called ?? null);
+    expect(called(d.parts)).toEqual([null, null, "Author's note"]);
+    expect(called(d.sections)).toEqual([null, 'Character']);
+    const lean = leanDocument(p, chapter);
+    expect(called(lean.sections)).toEqual([null, 'Character']);
+    const before = documentMark(lean);
+    p.updateKind(character, { name: 'Person' });
+    expect(documentMark(leanDocument(p, chapter))).not.toBe(before);
   });
 
   it('prints what Glaukopis makes where an element of its kind stands, under the document itself', () => {

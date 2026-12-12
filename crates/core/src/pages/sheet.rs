@@ -1,0 +1,500 @@
+//! How a page is made: its size, its margins, and the boxes on it, each with
+//! what it carries.
+//!
+//! A design of a page is a set that is said ([`Said`]), as a style is, laid
+//! over the one it is based on, which is `text` where nothing else is said;
+//! what is otherwise at a page at the left is said in `left`. Every design
+//! has a box named `text` that carries the running text within the margins,
+//! until it is let go of with a null.
+//!
+//! A box is placed from the edges of the page or from its margins. What is
+//! not said of its place follows from the rest, or from how much is in it.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use super::design::{Design, TEXT};
+use super::settings::{Align, Begins, Look, Said, read};
+
+/// What is said of pages by a set that is not read into [`PageDesign`].
+const BASED: &str = "based";
+const LEFT: &str = "left";
+
+/// What a box carries.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Carries {
+    /// Nothing: it is a ground, or a frame about others.
+    #[default]
+    Nothing,
+    /// The running text, which goes on from a box to the next.
+    Text,
+    /// The other of two texts that stand beside each other.
+    Beside,
+    /// The notes of the running text, which then has none at its foot.
+    Notes,
+    /// The name of the element that the page is of.
+    Name,
+    /// A picture of it.
+    Picture,
+    /// A part of it, by the name the writer gave that part or the kind it is of.
+    Part(String),
+    /// Words of its own, with fields such as `{page}` and `{name-1}`.
+    Words(String),
+}
+
+/// From where the place of a box is said.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum From {
+    /// The margins; what stands in a margin is so much past them, below nought.
+    #[default]
+    Margins,
+    /// The edges of the page; below nought is past the edge, to be cut.
+    Page,
+}
+
+/// How a picture stands in a box of another shape.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Fit {
+    /// It fills the box, and what is too much of it is cut away.
+    #[default]
+    Fill,
+    /// All of it is seen.
+    Whole,
+}
+
+/// A box on a page. Lengths in points.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct BoxDesign {
+    pub carries: Carries,
+    /// It keeps pace with the running text: what it carries goes on from
+    /// page to page as far as the text has come.
+    pub pace: bool,
+
+    pub from: From,
+    /// How far its sides are from those: the inner at the spine.
+    pub inner: Option<f64>,
+    pub outer: Option<f64>,
+    pub top: Option<f64>,
+    pub foot: Option<f64>,
+    pub width: Option<f64>,
+    pub height: Option<f64>,
+    /// Boxes are filled and drawn in this order, and by their names where it is alike.
+    pub order: f64,
+
+    /// The room within it, at every side.
+    pub inset: f64,
+    /// Where what it carries stands in it, when there is room over.
+    pub stands: Align,
+    pub columns: u32,
+    /// The room between its columns, and how thick a line stands in that.
+    pub gap: f64,
+    pub gap_line: f64,
+    /// Its columns end at one height.
+    pub even: bool,
+    /// What is said of all text in it, over its styles.
+    pub style: Said,
+    pub fit: Fit,
+
+    /// The running text gives room for it, and keeps so far from it; none
+    /// where it takes no heed of it.
+    pub away: Option<f64>,
+    pub ground: Option<String>,
+    pub border: Option<String>,
+    pub border_width: f64,
+    pub border_sides: String,
+}
+
+impl Default for BoxDesign {
+    fn default() -> Self {
+        BoxDesign {
+            carries: Carries::Nothing,
+            pace: false,
+            from: From::Margins,
+            inner: None,
+            outer: None,
+            top: None,
+            foot: None,
+            width: None,
+            height: None,
+            order: 0.0,
+            inset: 0.0,
+            stands: Align::Start,
+            columns: 1,
+            gap: 14.0,
+            gap_line: 0.0,
+            even: true,
+            style: Said::new(),
+            fit: Fit::Fill,
+            away: None,
+            ground: None,
+            border: None,
+            border_width: 0.5,
+            border_sides: String::new(),
+        }
+    }
+}
+
+/// How a page is made. Lengths in points.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PageDesign {
+    pub width: f64,
+    pub height: f64,
+    /// The margins, the inner being that at the spine.
+    pub top: f64,
+    pub foot: f64,
+    pub inner: f64,
+    pub outer: f64,
+    /// So far past the edge it is printed, to be cut.
+    pub past: f64,
+    /// From one line of its grid to the next, the first where the first line
+    /// of the text stands; none where it has no grid.
+    pub grid: Option<f64>,
+    /// The text of two pages that face each other ends at one height, a
+    /// line or two higher than it might where it must.
+    pub even: bool,
+    pub ground: Option<String>,
+    pub boxes: BTreeMap<String, BoxDesign>,
+}
+
+impl Default for PageDesign {
+    /// A sheet of A4.
+    fn default() -> Self {
+        PageDesign {
+            width: 595.28,
+            height: 841.89,
+            top: 85.0,
+            foot: 99.0,
+            inner: 113.0,
+            outer: 113.0,
+            past: 0.0,
+            grid: None,
+            even: false,
+            ground: None,
+            boxes: BTreeMap::new(),
+        }
+    }
+}
+
+/// Which designs the pages of an element have.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Use {
+    /// That of the page it begins on.
+    pub page: String,
+    /// Those of the pages after it, one for each, the last for all the rest;
+    /// as the document where nothing is said.
+    pub then: Vec<String>,
+    /// Where it begins: on a page, or on one at the left or the right.
+    pub begins: Option<Begins>,
+    /// The number its first page has.
+    pub count: Option<u32>,
+    /// How its pages are numbered, by an example: `1`, `i`.
+    pub numbers: Option<String>,
+}
+
+/// A part of a page: from its top left corner, and how large.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Rect {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+impl Rect {
+    pub fn foot(&self) -> f64 {
+        self.y + self.height
+    }
+
+    /// The same, so much larger at every side.
+    pub fn grown(&self, by: f64) -> Rect {
+        let Rect { x, y, width, height } = *self;
+        Rect { x: x - by, y: y - by, width: (width + 2.0 * by).max(0.0), height: (height + 2.0 * by).max(0.0) }
+    }
+
+    /// What is left of it over or under something that stands in its way,
+    /// the larger of the two; all of it where that does not.
+    pub fn less(&self, other: &Rect) -> Rect {
+        let beside = other.x + other.width <= self.x + 0.01 || other.x + 0.01 >= self.x + self.width;
+        if beside || other.foot() <= self.y + 0.01 || other.y + 0.01 >= self.foot() {
+            return *self;
+        }
+        let (over, under) = (other.y - self.y, self.foot() - other.foot());
+        let (y, height) = if over > under { (self.y, over) } else { (other.foot(), under) };
+        Rect { y, height: height.max(0.0), ..*self }
+    }
+}
+
+/// Lays a set over another, also what is in them. What is otherwise at the
+/// left is laid over the rest later, and so keeps what it lets go of.
+fn lay(under: &mut Said, said: &Said, keep: bool) {
+    for (name, value) in said {
+        let keep = keep || name == LEFT;
+        match (under.get_mut(name), value) {
+            (_, Value::Null) if !keep => _ = under.remove(name),
+            // What a box carries is one thing or another, and no mixture of them.
+            (Some(Value::Object(there)), Value::Object(said)) if name != "carries" => lay(there, said, keep),
+            (_, Value::Object(said)) => {
+                let mut there = Said::new();
+                lay(&mut there, said, keep);
+                under.insert(name.clone(), there.into());
+            }
+            (_, value) => _ = under.insert(name.clone(), value.clone()),
+        }
+    }
+}
+
+impl BoxDesign {
+    /// Where it stands on a page, when what it carries is so high. Where its
+    /// height is not said, and is not known either, it goes down to the foot
+    /// of what it is placed from.
+    pub fn place(&self, page: &PageDesign, left: bool, high: Option<f64>) -> Rect {
+        let (spine, edge) = if left { (page.outer, page.inner) } else { (page.inner, page.outer) };
+        let within = match self.from {
+            From::Page => Rect { x: 0.0, y: 0.0, width: page.width, height: page.height },
+            From::Margins => Rect {
+                x: spine,
+                y: page.top,
+                width: (page.width - spine - edge).max(0.0),
+                height: (page.height - page.top - page.foot).max(0.0),
+            },
+        };
+        let (at_left, at_right) = if left { (self.outer, self.inner) } else { (self.inner, self.outer) };
+        let along = |start: Option<f64>, end: Option<f64>, size: Option<f64>, from: f64, whole: f64, last: bool| {
+            let size = match (start, end, size) {
+                (Some(a), Some(b), _) => whole - a - b,
+                (_, _, Some(size)) => size,
+                _ => whole - start.unwrap_or(0.0) - end.unwrap_or(0.0),
+            };
+            let at = match (start, end) {
+                (Some(a), _) => a,
+                (None, Some(b)) => whole - b - size,
+                (None, None) if last => whole - size,
+                (None, None) => 0.0,
+            };
+            (from + at, size.max(0.0))
+        };
+        // What only its width is said of stands at the spine.
+        let (x, width) = along(at_left, at_right, self.width, within.x, within.width, left);
+        let (y, height) = along(self.top, self.foot, self.height.or(high), within.y, within.height, false);
+        Rect { x, y, width, height }
+    }
+
+    /// Its height is said, and does not follow from what is in it.
+    pub fn is_high(&self) -> bool {
+        self.height.is_some() || (self.top.is_some() && self.foot.is_some())
+    }
+
+    /// Between its edge and what it carries.
+    pub fn within(&self) -> f64 {
+        self.inset + if self.border.is_some() { self.border_width } else { 0.0 }
+    }
+
+    /// It carries a part that has one of these names.
+    pub fn carries_part(&self, names: &[&str]) -> bool {
+        matches!(&self.carries, Carries::Part(part) if names.iter().any(|n| same_name(n, part)))
+    }
+}
+
+/// Two names are the same part, however they were written.
+pub fn same_name(a: &str, b: &str) -> bool {
+    a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
+impl Design {
+    /// The design of pages by a name, for a page at the left or at the
+    /// right, with all that it is based on. What has no design of that name
+    /// is as `text`.
+    pub fn page(&self, name: &str, left: bool) -> PageDesign {
+        let mut chain: Vec<&Said> = Vec::new();
+        let mut names: Vec<&str> = Vec::new();
+        let mut at = Some(name);
+        while let Some(name) = at.filter(|n| !names.contains(n)) {
+            names.push(name);
+            let said = self.pages.get(name);
+            chain.extend(said);
+            at = match said.and_then(|s| s.get(BASED)).and_then(Value::as_str) {
+                Some(based) => Some(based),
+                None => (name != TEXT).then_some(TEXT),
+            };
+        }
+        let start = json!({"boxes": {TEXT: {"carries": "text"}}});
+        let mut all = start.as_object().cloned().unwrap_or_default();
+        for said in chain.into_iter().rev() {
+            lay(&mut all, said, false);
+        }
+        all.remove(BASED);
+        if let Some(Value::Object(said)) = all.remove(LEFT).filter(|_| left) {
+            lay(&mut all, &said, false);
+        }
+        let boxes = match all.remove("boxes") {
+            Some(Value::Object(boxes)) => boxes,
+            _ => Said::new(),
+        };
+        let mut page: PageDesign = read(&all);
+        let of = |said: &Value| read::<BoxDesign>(said.as_object().unwrap_or(&Said::new()));
+        page.boxes = boxes.iter().map(|(name, said)| (name.clone(), of(said))).collect();
+        self.name_colours(&mut page.ground);
+        for of in page.boxes.values_mut() {
+            self.name_colours(&mut of.ground);
+            self.name_colours(&mut of.border);
+        }
+        page
+    }
+
+    /// The boxes of a design in their order, as they are at either side.
+    pub fn boxes_of(&self, name: &str) -> Vec<(String, BoxDesign)> {
+        let mut all = self.page(name, false).boxes;
+        for (name, of) in self.page(name, true).boxes {
+            all.entry(name).or_insert(of);
+        }
+        in_order(all)
+    }
+
+    /// The designs of the pages of an element, or of the document itself
+    /// where none is given: that of its first page, and of those after it,
+    /// the last for all the rest. There are always two.
+    pub fn pages_of(&self, of: Option<&Use>) -> Vec<String> {
+        let all = self.uses.get(ALL);
+        let or_text = |name: &str| if name.trim().is_empty() { TEXT.to_owned() } else { name.to_owned() };
+        let usual = || match all {
+            Some(all) if !all.then.is_empty() => all.then.clone(),
+            Some(all) => vec![or_text(&all.page)],
+            None => vec![TEXT.to_owned()],
+        };
+        let first = or_text(of.or(all).map_or("", |u| u.page.as_str()));
+        let then = of.map(|u| u.then.clone()).filter(|t| !t.is_empty()).unwrap_or_else(usual);
+        [first].into_iter().chain(then).collect()
+    }
+
+    /// The ground and the lines of a box, as those of a paragraph are said.
+    pub fn box_look(of: &BoxDesign) -> Arc<Look> {
+        Arc::new(Look {
+            ground: of.ground.clone(),
+            border: of.border.clone(),
+            border_width: of.border_width,
+            border_sides: of.border_sides.clone(),
+            ..Look::default()
+        })
+    }
+}
+
+/// The pages of what is under no element that has a design of its own.
+pub const ALL: &str = "all";
+
+/// Boxes in the order they are filled and drawn in.
+pub fn in_order(boxes: BTreeMap<String, BoxDesign>) -> Vec<(String, BoxDesign)> {
+    let mut all: Vec<(String, BoxDesign)> = boxes.into_iter().collect();
+    all.sort_by(|a, b| a.1.order.total_cmp(&b.1.order));
+    all
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn design(v: Value) -> Design {
+        serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn a_page_is_laid_over_what_it_is_based_on_and_is_otherwise_at_the_left() {
+        let d = design(json!({
+            "colours": {"soft": "#eeeeee"},
+            "pages": {
+                "text": {
+                    "width": 400, "top": 50,
+                    "boxes": {
+                        "head": {"carries": {"words": "{name-1}"}, "top": -20},
+                        "number": {"carries": {"words": "{page}"}, "foot": -20},
+                    },
+                    "left": {"boxes": {"head": {"carries": {"words": "{title}"}}, "number": null}},
+                },
+                "opening": {"top": 150, "ground": "@soft", "boxes": {"head": null, "text": {"columns": 2}}},
+                "picture": {"based": "opening", "boxes": {"text": null}},
+                "round": {"based": "about"},
+                "about": {"based": "round", "width": 10},
+            }
+        }));
+        let names = |p: &PageDesign| p.boxes.keys().cloned().collect::<Vec<_>>().join(" ");
+        let text = d.page("text", false);
+        assert_eq!((text.width, text.top, names(&text).as_str()), (400.0, 50.0, "head number text"));
+        assert_eq!(text.boxes["text"].carries, Carries::Text);
+        assert_eq!(text.boxes["head"].carries, Carries::Words("{name-1}".into()));
+        let left = d.page("text", true);
+        assert_eq!(left.boxes["head"].carries, Carries::Words("{title}".into()));
+        assert_eq!((left.boxes["head"].top, names(&left).as_str()), (Some(-20.0), "head text"));
+        let opening = d.page("opening", false);
+        assert_eq!((opening.width, opening.top, names(&opening).as_str()), (400.0, 150.0, "number text"));
+        assert_eq!((opening.boxes["text"].columns, opening.ground.as_deref()), (2, Some("#eeeeee")));
+        assert_eq!(names(&d.page("picture", false)), "number");
+        assert_eq!(d.page("gone", false), text);
+        assert_eq!(d.page("round", false).width, 10.0);
+        // What is let go of at one side only is there at the other.
+        assert_eq!(d.boxes_of("text").len(), 3);
+    }
+
+    #[test]
+    fn a_box_stands_where_it_is_said_and_mirrored_on_the_page_that_faces_it() {
+        let page = PageDesign {
+            width: 400.0,
+            height: 600.0,
+            top: 50.0,
+            foot: 70.0,
+            inner: 40.0,
+            outer: 100.0,
+            ..Default::default()
+        };
+        let of = |v: Value| read::<BoxDesign>(v.as_object().unwrap());
+        let at = |v: Value, left: bool, high: Option<f64>| {
+            let r = of(v).place(&page, left, high);
+            (r.x, r.y, r.width, r.height)
+        };
+        // Within the margins, where nothing is said.
+        assert_eq!(at(json!({}), false, None), (40.0, 50.0, 260.0, 480.0));
+        assert_eq!(at(json!({}), true, None), (100.0, 50.0, 260.0, 480.0));
+        // In the outer margin, as high as what is in it.
+        let beside = json!({"outer": -90, "width": 80, "top": 30});
+        assert_eq!(at(beside.clone(), false, Some(44.0)), (310.0, 80.0, 80.0, 44.0));
+        assert_eq!(at(beside, true, Some(44.0)), (10.0, 80.0, 80.0, 44.0));
+        // Over the edges of the page.
+        let past = json!({"from": "page", "inner": -9, "outer": -9, "top": -9, "height": 200});
+        assert_eq!(at(past, false, None), (-9.0, -9.0, 418.0, 200.0));
+        // Standing on the foot.
+        assert_eq!(at(json!({"foot": 0}), false, Some(20.0)), (40.0, 510.0, 260.0, 20.0));
+        assert_eq!(at(json!({"foot": -30}), false, Some(20.0)), (40.0, 540.0, 260.0, 20.0));
+        // Only a width stands at the spine.
+        assert_eq!(at(json!({"width": 100}), true, Some(20.0)), (260.0, 50.0, 100.0, 20.0));
+    }
+
+    #[test]
+    fn what_is_in_the_way_leaves_the_larger_part() {
+        let all = Rect { x: 0.0, y: 0.0, width: 100.0, height: 100.0 };
+        let at = |x: f64, y: f64, width: f64, height: f64| all.less(&Rect { x, y, width, height });
+        assert_eq!(at(50.0, 0.0, 100.0, 30.0), Rect { y: 30.0, height: 70.0, ..all });
+        assert_eq!(at(0.0, 80.0, 100.0, 30.0), Rect { height: 80.0, ..all });
+        assert_eq!(at(100.0, 10.0, 50.0, 30.0), all);
+        assert_eq!(at(0.0, 100.0, 50.0, 30.0), all);
+    }
+
+    #[test]
+    fn an_element_has_the_pages_that_are_said_and_then_those_of_the_document() {
+        let d = design(json!({"uses": {
+            "all": {"page": "text", "then": ["text", "more"]},
+            "level-1": {"page": "opening"},
+            "cover": {"page": "cover", "then": ["cover"]},
+        }}));
+        let of = |name: &str| d.pages_of(d.uses.get(name)).join(" ");
+        assert_eq!((of("level-1").as_str(), of("cover").as_str()), ("opening text more", "cover cover"));
+        assert_eq!(d.pages_of(None).join(" "), "text text more");
+        assert_eq!(Design::default().pages_of(None).join(" "), "text text");
+    }
+}

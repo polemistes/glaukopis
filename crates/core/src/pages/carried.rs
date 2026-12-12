@@ -1,0 +1,254 @@
+//! Which element the pages are of, and what of it the boxes on them carry.
+//!
+//! All of it is said by the design and the tree, and settled before anything
+//! is put on a page: so what is carried by a box is no part of the running
+//! text, whatever page it comes to stand on.
+//!
+//! An element whose pages have a design of their own begins them, and what
+//! is under it stands on them. What a design has a box for is carried by it.
+//! Where the pages that go on have a box for a part, it stands on the page
+//! where the text comes to it; where only one that comes once has, as the one
+//! the element begins on, that takes it from anywhere in the element. A part
+//! that no page of the element has a box for stands in the text.
+
+use std::collections::HashMap;
+
+use super::design::Design;
+use super::order::Stretch;
+use super::settings::{Begins, Said};
+use super::sheet::{BoxDesign, Carries, Use};
+
+/// The pages of an element, or of the document itself.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Pages {
+    /// The design of its first page, and of those after it, the last for all the rest.
+    pub designs: Vec<String>,
+    pub begins: Option<Begins>,
+    /// The number its first page has, and how its pages are numbered.
+    pub count: Option<u32>,
+    pub numbers: Option<String>,
+    /// A box on them carries the other of two texts that stand beside each
+    /// other, and what it says of its letters.
+    pub beside: Option<Said>,
+    /// The boxes for pictures on those of its pages that come once, each with
+    /// which page that is; and that of the rest.
+    pub pictures: Vec<(usize, Said)>,
+    pub pictures_after: Option<Said>,
+    /// The boxes on each, as they are at either side.
+    boxes: Vec<Vec<BoxDesign>>,
+}
+
+/// How something is carried by a box.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Taken {
+    /// On which of the pages of its element; none where the text is to come to it.
+    pub on: Option<usize>,
+    /// It goes on from page to page beside the running text.
+    pub pace: bool,
+    /// What the box says of its letters.
+    pub style: Said,
+}
+
+/// What became of an element, by its number in the row.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Settled {
+    /// The element right over it.
+    pub over: Option<usize>,
+    /// The element whose pages it stands on, itself where it has pages of
+    /// its own; none where those are the document's.
+    pub on: Option<usize>,
+    pub pages: Option<Pages>,
+    /// It is carried by a box with all that is under it.
+    pub taken: Option<Taken>,
+    /// The element it is carried with, itself or one over it.
+    pub within: Option<usize>,
+    /// Its name is carried by a box of the page it begins on.
+    pub name: Option<Taken>,
+}
+
+impl Pages {
+    fn of(design: &Design, of: Option<&Use>) -> Pages {
+        let designs = design.pages_of(of);
+        let mut known: HashMap<&str, Vec<BoxDesign>> = HashMap::new();
+        for name in &designs {
+            let boxes = || design.boxes_of(name).into_iter().map(|b| b.1).collect();
+            known.entry(name).or_insert_with(boxes);
+        }
+        let boxes: Vec<Vec<BoxDesign>> = designs.iter().map(|name| known[name.as_str()].clone()).collect();
+        let pictures = |on: usize| boxes[on].iter().filter(|b| b.carries == Carries::Picture).map(|b| b.style.clone());
+        let last = designs.len() - 1;
+        Pages {
+            begins: of.and_then(|u| u.begins),
+            count: of.and_then(|u| u.count),
+            numbers: of.and_then(|u| u.numbers.clone()),
+            beside: boxes.iter().flatten().find(|b| b.carries == Carries::Beside).map(|b| b.style.clone()),
+            pictures: (0..last).flat_map(|on| pictures(on).map(move |style| (on, style))).collect(),
+            pictures_after: pictures(last).next(),
+            designs,
+            boxes,
+        }
+    }
+
+    /// Which of its pages has a design by its number from the first: the last of them for all after it.
+    pub fn nth(&self, n: usize) -> usize {
+        n.min(self.designs.len() - 1)
+    }
+
+    /// Whether a page after the `on`th has a box for something; after the last of them come others like it.
+    pub fn later(&self, on: usize, carries: impl Fn(&BoxDesign) -> bool) -> bool {
+        self.boxes.iter().skip((on + 1).min(self.boxes.len() - 1)).flatten().any(carries)
+    }
+
+    /// Whether the `nth` of its pages, or one after it that comes once, has a box for something.
+    pub fn once_from(&self, nth: usize, carries: impl Fn(&BoxDesign) -> bool) -> bool {
+        self.boxes[..self.boxes.len() - 1].iter().skip(nth).flatten().any(carries)
+    }
+
+    /// The boxes for a part on the pages that come once, and that of the rest.
+    fn for_part(&self, names: &[&str]) -> (Vec<(usize, &BoxDesign)>, Option<&BoxDesign>) {
+        let on = |on: usize| self.boxes[on].iter().find(|b| b.carries_part(names));
+        let last = self.designs.len() - 1;
+        ((0..last).filter_map(|n| Some((n, on(n)?))).collect(), on(last))
+    }
+}
+
+/// Settles what becomes of every element of a document, and the pages of
+/// the document itself.
+pub fn settle(row: &[Stretch], design: &Design) -> (Vec<Settled>, Pages) {
+    let whole = Pages::of(design, design.uses.get(super::sheet::ALL));
+    let mut out: Vec<Settled> = Vec::with_capacity(row.len());
+    // Those that the next may stand under, the nearest last.
+    let mut open: Vec<usize> = Vec::new();
+    // How many parts of a name were carried for each element.
+    let mut carried: HashMap<(Option<usize>, String), usize> = HashMap::new();
+    for (n, stretch) in row.iter().enumerate() {
+        while open.last().is_some_and(|&m| row[m].depth >= stretch.depth) {
+            open.pop();
+        }
+        let over = open.last().copied();
+        open.push(n);
+        let within = over.and_then(|m| out[m].within);
+        let mut here = Settled { over, on: over.and_then(|m| out[m].on), within, ..Settled::default() };
+        if within.is_some() {
+            out.push(here);
+            continue;
+        }
+        let level = (stretch.part.is_none() && !stretch.within_part && stretch.name.is_some()).then_some(stretch.level);
+        if let Some(used) = design.use_of(stretch.element, stretch.parts(), level) {
+            let pages = Pages::of(design, Some(used));
+            if stretch.heading.is_some() {
+                here.name = pages.boxes[0].iter().find(|b| b.carries == Carries::Name).map(|b| Taken {
+                    on: Some(0),
+                    pace: false,
+                    style: b.style.clone(),
+                });
+            }
+            (here.on, here.pages) = (Some(n), Some(pages));
+            out.push(here);
+            continue;
+        }
+        let names: Vec<&str> = stretch.parts().collect();
+        if !names.is_empty() {
+            let pages = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
+            let (once, after) = pages.for_part(&names);
+            let taken = match after {
+                Some(of) => Some((None, of)),
+                None => {
+                    // Where several pages that come once have a box for it, the first has the first of them.
+                    let count = carried.entry((here.on, names[0].to_lowercase())).or_default();
+                    *count += 1;
+                    once.get((*count).min(once.len()).saturating_sub(1)).map(|(on, of)| (Some(*on), *of))
+                }
+            };
+            here.taken = taken.map(|(on, of)| Taken { on, pace: of.pace, style: of.style.clone() });
+            here.within = here.taken.is_some().then_some(n);
+        }
+        out.push(here);
+    }
+    (out, whole)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn design() -> Design {
+        serde_json::from_value(json!({
+            "pages": {
+                "text": {"boxes": {"aside": {"carries": {"part": "Did you know"}, "outer": -90, "width": 80}}},
+                "opening": {"boxes": {
+                    "title": {"carries": "name"},
+                    "terms": {"carries": {"part": "key terms"}, "style": {"size": 8}},
+                    "aside": null
+                }},
+                "spread": {"boxes": {"other": {"carries": {"part": "Interview"}}}},
+                "slide": {"boxes": {"picture": {"carries": "picture"}}}
+            },
+            "uses": {
+                "level-1": {"page": "opening", "then": ["spread", "text"]},
+                "appendix": {"page": "text"},
+                "#one": {"page": "slide"}
+            }
+        }))
+        .unwrap()
+    }
+
+    /// An element so deep, called something, with what it is as a part.
+    fn at<'a>(depth: u8, id: &'a str, called: Option<&'a str>) -> Stretch<'a> {
+        static NAME: std::sync::OnceLock<Vec<crate::document::Inline>> = std::sync::OnceLock::new();
+        let name = NAME.get_or_init(|| vec![crate::document::fixtures::text("A name")]).as_slice();
+        Stretch {
+            element: Some(id),
+            called,
+            name: Some(name),
+            heading: Some(name),
+            level: depth,
+            depth,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_part_is_carried_where_a_page_of_its_element_has_a_box_for_it() {
+        let row = [
+            at(1, "a", None),
+            at(2, "b", None),
+            at(3, "c", Some("Key terms")),
+            at(4, "d", None),
+            at(2, "e", Some("did you know")),
+            at(2, "f", Some("Interview")),
+            at(2, "g", Some("Something else")),
+            at(2, "one", None),
+            at(1, "h", None),
+            Stretch { part: Some("appendix"), ..at(1, "i", None) },
+            at(2, "j", Some("Key terms")),
+            at(2, "k", Some("Did you know")),
+        ];
+        let (settled, whole) = settle(&row, &design());
+        let on: Vec<Option<usize>> = settled.iter().map(|s| s.on).collect();
+        assert_eq!(on, [0, 0, 0, 0, 0, 0, 0, 7, 8, 9, 9, 9].map(Some));
+        // The terms stand on the first page wherever they are, with what is under them.
+        let taken = |n: usize| settled[n].taken.as_ref().map(|t| t.on);
+        assert_eq!((taken(2), settled[3].within, taken(3)), (Some(Some(0)), Some(2), None));
+        assert_eq!(settled[2].taken.as_ref().unwrap().style["size"], 8);
+        // Where the text comes to it, on the page that comes once, and in the text.
+        assert_eq!([4, 5, 6].map(taken), [Some(None), Some(Some(1)), None]);
+        assert!(settled[0].name.is_some() && settled[9].name.is_none());
+        assert_eq!(settled[7].pages.as_ref().unwrap().pictures.len(), 1);
+        // An appendix has its own pages, which have no box for terms.
+        assert_eq!([10, 11].map(taken), [None, Some(None)]);
+        assert_eq!(whole.designs, ["text", "text"]);
+    }
+
+    #[test]
+    fn several_pages_that_come_once_share_the_parts_they_have_boxes_for() {
+        let mut d = design();
+        let then = json!({"page": "spread", "then": ["opening", "spread", "slide"]});
+        d.uses.insert("level-1".into(), serde_json::from_value(then).unwrap());
+        let interview = |n: &'static str| at(2, n, Some("Interview"));
+        let (settled, _) = settle(&[at(1, "a", None), interview("b"), interview("c"), interview("d")], &d);
+        let on: Vec<_> = settled[1..].iter().map(|s| s.taken.as_ref().unwrap().on).collect();
+        assert_eq!(on, [Some(0), Some(2), Some(2)]);
+    }
+}

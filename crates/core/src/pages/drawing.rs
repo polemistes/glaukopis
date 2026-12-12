@@ -2,7 +2,7 @@
 //! are made from, so that what is printed is what was seen.
 
 use typst::foundations::Smart;
-use typst::layout::{Abs, Frame, FrameItem, Point, Size};
+use typst::layout::{Abs, Frame, FrameItem, Point, Sides, Size};
 use typst::model::DocumentInfo;
 use typst::syntax::Span;
 use typst::visualize::Geometry;
@@ -11,19 +11,46 @@ use typst_layout::PagedDocument;
 use super::blocks::has_side;
 use super::colour;
 use super::flow::{Flow, Put, Stands};
-use super::paging::Page;
+use super::paging::{Holds, Page};
+use super::running::Running;
 use super::settings::Look;
+use super::sheet::Rect;
 use crate::error::{Error, Result};
 
-/// Draws a page.
-pub fn draw(flow: &Flow, page: &Page) -> Frame {
+/// Draws a page, with what it says of itself.
+pub fn draw(flow: &Flow, page: &Page, running: &Running) -> Frame {
     let mut frame = Frame::hard(size(page.width, page.height));
-    for text in &page.boxes {
-        // What is behind comes first.
-        let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
-            text.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
-        for put in grounds.into_iter().chain(rest) {
-            thing(flow, put, text.x + put.x, text.y + put.y, &mut frame);
+    if let Some(of) = &page.ground {
+        let past = page.past;
+        fill(&mut frame, [-past, -past, page.width + 2.0 * past, page.height + 2.0 * past], of);
+    }
+    // On a page with nothing of the document on it there is nothing to say.
+    let empty = page.is_empty();
+    for of in &page.boxes {
+        let Rect { x, y, width, height } = of.room;
+        match &of.holds {
+            Holds::Carried(pieces) | Holds::Beside(pieces) if pieces.is_empty() => continue,
+            Holds::Words(words) => {
+                let Some((set, lines)) = words.set(flow, page, running, width).filter(|_| !empty) else { continue };
+                ground(&of.look, [x, y, width, height], (true, true), &mut frame);
+                for (at, line) in lines {
+                    set.set(&line).onto(&mut frame, x + line.room.x, y + at);
+                }
+                continue;
+            }
+            _ => ground(&of.look, [x, y, width, height], (true, true), &mut frame),
+        }
+        for line in &of.lines {
+            let colour = of.look.border.as_deref().unwrap_or("#000000");
+            fill(&mut frame, [line.x, line.y, line.width, line.height], colour);
+        }
+        for piece in of.holds.pieces() {
+            // What is behind comes first.
+            let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
+                piece.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
+            for put in grounds.into_iter().chain(rest) {
+                thing(flow, put, piece.x + put.x, piece.y + put.y, &mut frame);
+            }
         }
     }
     frame
@@ -51,8 +78,20 @@ fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
                 frame.push_frame(point(x, y - whole.ascent().to_pt()), whole.clone());
             }
         }
+        Stands::Picture { width, height, fit } => {
+            let room = Rect { x, y, width: *width, height: *height };
+            match flow.picture_of(put.of) {
+                Some(shown) => shown.onto(frame, &room, *fit),
+                // One that is not there leaves its place to be seen.
+                None => fill(frame, [x, y, *width, *height], "#d9d9d9"),
+            }
+        }
         Stands::Ground { width, height, begins, ends } => {
             ground(flow.look(put.of), [x, y, *width, *height], (*begins, *ends), frame);
+        }
+        Stands::Aside { words, what } => {
+            let set = flow.aside(words, *what);
+            set.set.set(&set.line).onto(frame, x, y);
         }
         Stands::Rule { width, height, colour } => fill(frame, [x, y, *width, *height], colour),
     }
@@ -90,10 +129,10 @@ fn point(x: f64, y: f64) -> Point {
 }
 
 /// A page as Typst knows one, for what draws it.
-fn sheet(flow: &Flow, page: &Page) -> typst_layout::Page {
+fn sheet(flow: &Flow, page: &Page, running: &Running) -> typst_layout::Page {
     typst_layout::Page {
-        frame: draw(flow, page),
-        bleed: Default::default(),
+        frame: draw(flow, page, running),
+        bleed: Sides::splat(Abs::pt(page.past)),
         fill: Smart::Auto,
         numbering: None,
         supplement: Default::default(),
@@ -101,14 +140,14 @@ fn sheet(flow: &Flow, page: &Page) -> typst_layout::Page {
     }
 }
 
-/// A page as a picture for the window.
-pub fn svg(flow: &Flow, page: &Page) -> String {
-    typst_svg::svg(&sheet(flow, page), &typst_svg::SvgOptions::default())
+/// A page as a picture for the window, as it is when it is cut.
+pub fn svg(flow: &Flow, page: &Page, running: &Running) -> String {
+    typst_svg::svg(&sheet(flow, page, running), &typst_svg::SvgOptions::default())
 }
 
 /// The pages as a PDF, with what is told of the document in it.
-pub fn pdf(flow: &Flow, pages: &[Page], about: DocumentInfo) -> Result<Vec<u8>> {
-    let sheets = pages.iter().map(|page| sheet(flow, page)).collect();
+pub fn pdf(flow: &Flow, pages: &[Page], running: &[Running], about: DocumentInfo) -> Result<Vec<u8>> {
+    let sheets = pages.iter().zip(running).map(|(page, running)| sheet(flow, page, running)).collect();
     let options = typst_pdf::PdfOptions {
         creator: Smart::Custom(Some("Glaukopis".into())),
         // The marks that let it be read aloud are to be made; Typst has none for pages it did not make.

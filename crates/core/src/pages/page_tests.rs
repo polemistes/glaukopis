@@ -1,0 +1,934 @@
+use std::path::Path;
+
+use serde_json::{Value, json};
+
+use super::design::Design;
+use super::flow::*;
+use super::flow_tests::{chapter, look_at, prose, with};
+use super::paging::{Holds, Page, PageBox, Piece, pages};
+use super::reading::Read;
+use super::reading_tests::{book, of, read_in, read_with_pictures, section};
+use super::running::{self, Running};
+use crate::document::fixtures::{kind, para, text};
+use crate::document::{Block, Document, Inline, Section};
+
+const STYLE: &str = "chicago-author-date";
+
+/// A part of the writer's own, so deep.
+fn part(id: &str, level: u8, called: &str, name: &str, blocks: Vec<Block>) -> Section {
+    Section { called: Some(called.into()), ..section(id, level, name, blocks) }
+}
+
+fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
+    made_of(read_in(doc, design, STYLE), design)
+}
+
+fn made_of(read: Read, design: &Design) -> (Flow, Vec<Page>) {
+    let flow = Flow::new(read);
+    let pages = pages(&flow, design);
+    if std::env::var_os("GLAUKOPIS_TELL").is_some() {
+        tell(&flow, &pages);
+    }
+    nothing_is_lost(&flow, &pages);
+    (flow, pages)
+}
+
+/// Says what stands where, for finding out why.
+pub(super) fn tell(flow: &Flow, pages: &[Page]) {
+    for (n, carried) in flow.read.carried.iter().enumerate() {
+        eprintln!("carried {n}: {carried:?} from {:?}", flow.rows.carried(n));
+    }
+    for page in pages {
+        eprintln!("page {} {:?} of {:?} from {:?}", page.number, page.design, page.on, page.from);
+        for (b, piece) in pieces(page) {
+            let said = said(flow, piece);
+            let first = said.first().map(|s| s.chars().take(30).collect::<String>());
+            let things = piece.filled.things.iter().map(|p| p.of.item());
+            let (from, to) = (things.clone().min(), things.max());
+            let next = piece.filled.next.at;
+            let (x, y, lines) = (piece.x, piece.y, said.len());
+            eprintln!(
+                "    {} at {x:.0} {y:.0}: {lines} lines from {first:?}, {from:?} to {to:?}, next {} {}",
+                b.name, next.item, next.at
+            );
+        }
+    }
+}
+
+fn pieces(page: &Page) -> impl Iterator<Item = (&PageBox, &Piece)> {
+    page.boxes.iter().flat_map(|b| b.holds.pieces().iter().map(move |p| (b, p)))
+}
+
+/// The lines of some pieces, as they come.
+fn said(flow: &Flow, piece: &Piece) -> Vec<String> {
+    let line = |put: &Put| match put.what {
+        Stands::Line(line) => Some(flow.text(put.of)?.ready.text[line.start..line.end].to_owned()),
+        _ => None,
+    };
+    piece.filled.things.iter().filter_map(line).collect()
+}
+
+fn in_box(flow: &Flow, page: &Page, name: &str) -> String {
+    let pieces = pieces(page).filter(|(b, _)| &*b.name == name);
+    pieces.flat_map(|(_, piece)| said(flow, piece)).collect::<Vec<_>>().join(" ")
+}
+
+/// Holds that every letter of every text and every note stands on some page, once and in its order.
+pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
+    let mut come: std::collections::HashMap<Of, usize> = Default::default();
+    for page in pages {
+        // The boxes of one page are filled in an order of their own, but each text has one way through them.
+        for (_, piece) in pieces(page) {
+            for put in &piece.filled.things {
+                let Stands::Line(line) = put.what else { continue };
+                let text = &flow.text(put.of).unwrap().ready.text;
+                let come = come.entry(put.of).or_default();
+                let before = text[(*come).min(line.start)..line.start].trim();
+                let initial = flow.initial(put.of).is_some() && *come == 0;
+                assert!(line.start >= *come, "{:?} twice on {}", &text[line.start..line.end], page.number);
+                assert!(before.is_empty() || initial, "{before:?} is lost on {}", page.number);
+                *come = line.next;
+                let right = line.room.x + line.room.width + put.x - line.room.x;
+                assert!(put.x > -0.01 && right < piece.space.width + 0.02, "{right} of {:?}", piece.space);
+            }
+        }
+    }
+    let items = 0..flow.read.items.len();
+    let notes = items.clone().flat_map(|item| (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth }));
+    for of in items.map(Of::Item).chain(notes).filter(|of| flow.text(*of).is_some()) {
+        let text = &flow.text(of).unwrap().ready.text;
+        let come = come.get(&of).copied().unwrap_or_default();
+        if come != text.len() {
+            let item = of.item();
+            let near = |p: &&Page| p.from.at.item <= item + 8 && p.next.at.item + 8 >= item;
+            tell(flow, &pages.iter().filter(near).cloned().collect::<Vec<_>>());
+            let item = &flow.read.items[item];
+            panic!("{come} of {of:?}, {:?} of {:?}: {text}", item.lane, item.pair);
+        }
+    }
+}
+
+/// Nothing stands past the end of its box, or over another that takes room.
+fn nothing_stands_over_another(pages: &[Page], boxes: &[&str]) {
+    for page in pages {
+        let rooms: Vec<(&str, [f64; 4])> = pieces(page)
+            .filter(|(b, p)| boxes.contains(&&*b.name) && !p.filled.things.is_empty())
+            .map(|(b, p)| (&*b.name, [p.x, p.y, p.x + p.space.width, p.y + p.filled.height]))
+            .collect();
+        for (n, (name, a)) in rooms.iter().enumerate() {
+            for (other, b) in &rooms[n + 1..] {
+                let apart = a[2] <= b[0] + 0.1 || b[2] <= a[0] + 0.1 || a[3] <= b[1] + 0.1 || b[3] <= a[1] + 0.1;
+                assert!(apart, "{name} {a:?} and {other} {b:?} on {}", page.number);
+            }
+        }
+    }
+}
+
+fn running(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
+    running::of(flow, pages, design)
+}
+
+/// What the words in a box come to on a page.
+fn words_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<String> {
+    let of = page.boxes.iter().find(|b| &*b.name == name)?;
+    let Holds::Words(words) = &of.holds else { return None };
+    words.set(flow, page, running, 400.0).map(|(set, _)| set.ready.text.clone())
+}
+
+/// A page of 280 by 340, with a box in the outer margin for a part, and others as said.
+fn design(more: Value) -> Design {
+    let mut all = json!({
+        "pages": {"text": {
+            "width": 340, "height": 340, "top": 20, "foot": 20, "inner": 20, "outer": 100,
+            "boxes": {"number": null}
+        }},
+        "styles": {"text": {"size": 10}, "heading-1": {"begins": "text", "before": 14, "after": 14, "size": 14}}
+    });
+    let more = more.as_object().unwrap();
+    for (part, said) in more {
+        let under = all.as_object_mut().unwrap().entry(part).or_insert_with(|| json!({}));
+        for (name, said) in said.as_object().unwrap() {
+            match (under.get_mut(name).and_then(Value::as_object_mut), said) {
+                (Some(there), Value::Object(said)) => there.extend(said.clone()),
+                _ => _ = under.as_object_mut().unwrap().insert(name.clone(), said.clone()),
+            }
+        }
+    }
+    with(all)
+}
+
+#[test]
+fn the_text_goes_through_its_columns_and_on_to_the_next_page() {
+    for even in [false, true] {
+        let columns = json!({"columns": 2, "gap": 12, "even": even, "gapLine": 0.5});
+        let d = design(json!({"pages": {"text": {"width": 520, "boxes": {"text": columns}}}}));
+        let (mut apart, mut all) = (0, 0);
+        for seed in 0..8 {
+            let (_, pages) = made(&of([chapter(seed), chapter(seed + 3)].concat()), &d);
+            assert!(pages.len() > 3);
+            for page in &pages[..pages.len() - 1] {
+                let [left, right] = page.text().collect::<Vec<_>>()[..] else { panic!() };
+                assert_eq!((left.space.width, right.x - left.x), (194.0, 206.0));
+                all += 1;
+                apart += usize::from((left.filled.height - right.filled.height).abs() > 1.0);
+                assert!(left.filled.height > 300.0 - 5.0 * 14.0);
+                assert_eq!(page.boxes[0].lines.len(), 1);
+            }
+            // On the last page the two are as high as each other, where they are to be.
+            let last: Vec<&Piece> = pages.last().unwrap().text().collect();
+            let height = |n: usize| last.get(n).map_or(0.0, |p| p.filled.height);
+            if even {
+                assert!((height(0) - height(1)).abs() < 2.5 * 14.0, "{} {}", height(0), height(1));
+            }
+        }
+        assert_eq!(apart * 4 < all, even, "{apart} of {all}");
+    }
+}
+
+#[test]
+fn what_goes_over_all_columns_stands_between_them_at_one_height() {
+    let d = design(json!({
+        "pages": {"text": {"width": 520, "height": 440, "boxes": {"text": {"columns": 2, "gap": 12}}}},
+        "styles": {"heading-1": {"across": true, "begins": "text", "before": 14, "after": 7}}
+    }));
+    for seed in 0..10 {
+        let mut doc = of(chapter(seed)[..5].to_vec());
+        doc.sections.push(section("e2", 1, "The second, over both", chapter(seed + 2)[..7].to_vec()));
+        doc.sections.push(section("e3", 1, "The third", chapter(seed + 4)[..3].to_vec()));
+        let (flow, pages) = made(&doc, &d);
+        nothing_stands_over_another(&pages, &["text"]);
+        for page in &pages {
+            let all: Vec<&Piece> = page.text().collect();
+            for (n, piece) in all.iter().enumerate().filter(|(_, p)| p.space.width > 300.0) {
+                let words = said(&flow, piece);
+                assert!(words.iter().all(|w| w.starts_with("The ") || w == "First"), "{words:?}");
+                // What stands under it begins a line further down, and not alone.
+                let under: Vec<&&Piece> = all[n + 1..].iter().take_while(|p| p.space.width < 300.0).collect();
+                assert!(!under.is_empty(), "{words:?} is alone at the foot of {}", page.number);
+                assert!(under.iter().all(|p| (p.y - under[0].y).abs() < 0.01));
+                let over: Vec<&&Piece> = all[..n].iter().rev().take_while(|p| p.space.width < 300.0).collect();
+                let deep = |p: &&&Piece| p.y + p.filled.height;
+                if let [a, b] = over[..] {
+                    assert!((deep(&a) - deep(&b)).abs() < 2.5 * 14.0, "{} {}", deep(&a), deep(&b));
+                }
+            }
+        }
+    }
+}
+
+/// A chapter with its terms last, and things that are told by the way.
+fn textbook(chapters: usize) -> Document {
+    let mut doc = Document { language: Some("en".into()), title: vec![text("The Sea")], ..Default::default() };
+    for c in 0..chapters {
+        let id = |n: usize| format!("c{c}-{n}");
+        doc.sections.push(section(&id(0), 1, &format!("Chapter {c}"), chapter(c)[..6].to_vec()));
+        doc.sections.push(section(&id(1), 2, &format!("Section {c}.1"), chapter(c + 3)[..8].to_vec()));
+        doc.sections.push(part(&id(2), 2, "Did you know", "", vec![para(vec![text(&format!("An owl, {c}."))])]));
+        doc.sections.push(section(&id(3), 2, &format!("Section {c}.2"), chapter(c + 5)[..8].to_vec()));
+        doc.sections.push(part(&id(4), 2, "Key terms", "Key terms", vec![prose(14, c), prose(9, c + 1)]));
+        doc.sections.push(section(&id(5), 3, "Under them", vec![prose(6, c)]));
+    }
+    doc
+}
+
+fn textbook_design() -> Design {
+    design(json!({
+        "pages": {
+            "text": {"boxes": {
+                "number": {"carries": {"words": "{page}"}, "foot": -15, "style": {"size": 8, "align": "end"}},
+                "head": {"carries": {"words": "{name-1}"}, "top": -15, "style": {"size": 8}},
+                "aside": {
+                    "carries": {"part": "did you know"}, "outer": -90, "width": 80, "top": 100,
+                    "style": {"size": 8, "lineSpacing": 10}
+                }
+            }, "left": {"boxes": {"head": {"carries": {"words": "{title}"}}}}},
+            "opening": {"top": 60, "boxes": {
+                "head": null,
+                "terms": {
+                    "carries": {"part": "Key terms"}, "outer": -90, "width": 80, "top": 0,
+                    "style": {"size": 7.5, "lineSpacing": 9.5, "align": "start", "before": 0, "after": 0}
+                }
+            }}
+        },
+        "uses": {"level-1": {"page": "opening"}}
+    }))
+}
+
+#[test]
+fn a_box_carries_the_part_of_its_element() {
+    let d = textbook_design();
+    let (flow, pages) = made(&textbook(3), &d);
+    let opens: Vec<&Page> = pages.iter().filter(|p| p.opens).collect();
+    assert_eq!(opens.len(), 3);
+    for (c, page) in opens.iter().enumerate() {
+        assert_eq!(page.design.as_deref(), Some("opening"));
+        let terms = in_box(&flow, page, "terms");
+        // With its name and with what is under it, in the letters of the box.
+        assert!(terms.starts_with("Key terms") && terms.contains("Under them"), "{terms}");
+        let there = page.boxes.iter().find(|b| &*b.name == "terms").unwrap();
+        assert!(there.room.height < 280.0 && there.room.height > 50.0 && !there.over, "{there:?}");
+        let Holds::Carried(put) = &there.holds else { panic!() };
+        assert!(put[0].filled.things.iter().all(|p| flow.look(p.of).size == 7.5));
+        // It stands in the outer margin, at the left of a page at the left.
+        let left = page.number.is_multiple_of(2);
+        assert_eq!(there.room.x, if left { 10.0 } else { 250.0 });
+        assert!(in_box(&flow, page, "text").starts_with(&format!("Chapter {c}")));
+    }
+    // The other stands on the page the text comes to it on, and once for each chapter.
+    let with: Vec<&Page> = pages.iter().filter(|p| !in_box(&flow, p, "aside").is_empty()).collect();
+    assert_eq!(with.len(), 3);
+    for (c, page) in with.iter().enumerate() {
+        assert_eq!(in_box(&flow, page, "aside"), format!("An owl, {c}."));
+        let after = format!("Section {c}.2");
+        let here = pages.iter().position(|p| p.number == page.number).unwrap();
+        let next = pages[here..].iter().take(2).any(|p| in_box(&flow, p, "text").contains(&after));
+        assert!(next, "{} is not where it was written", page.number);
+    }
+    assert!(pages.iter().all(|p| !in_box(&flow, p, "text").contains("owl, ")));
+}
+
+#[test]
+fn a_page_says_its_number_and_the_names_it_stands_under() {
+    let mut d = textbook_design();
+    d.uses.insert("preface".into(), serde_json::from_value(json!({"numbers": "i", "then": ["text"]})).unwrap());
+    d.uses.get_mut("level-1").unwrap().numbers = Some("1".into());
+    let mut doc = textbook(2);
+    let preface = crate::document::Part {
+        kind: "preface".into(),
+        element: Some("pre".into()),
+        title: vec![text("Preface")],
+        sections: vec![section("pre", 0, "", chapter(3))],
+        ..Default::default()
+    };
+    doc.parts.push(preface);
+    let (flow, pages) = made(&doc, &d);
+    let says = running(&flow, &pages, &d);
+    let first = pages.iter().position(|p| p.design.as_deref() == Some("opening")).unwrap();
+    assert!(first > 2);
+    assert_eq!(says[..3].iter().map(|r| r.page.as_str()).collect::<Vec<_>>(), ["i", "ii", "iii"]);
+    assert_eq!(says[first].page, (first + 1).to_string());
+    let says_in = |n: usize, name: &str| words_in(&flow, &pages[n], &says[n], name);
+    for (n, page) in pages.iter().enumerate() {
+        assert_eq!(says_in(n, "number").as_deref(), Some(says[n].page.as_str()));
+        let head = says_in(n, "head");
+        match () {
+            () if page.design.as_deref() == Some("opening") => assert_eq!(head, None),
+            () if n % 2 == 1 => assert_eq!(head.as_deref(), Some("The Sea")),
+            () if n < first => assert_eq!(head.as_deref(), Some("Preface")),
+            () => assert!(head.unwrap().starts_with("Chapter ")),
+        }
+    }
+    // A new count begins where it is said.
+    d.uses.get_mut("level-1").unwrap().count = Some(5);
+    let says = running(&flow, &pages, &{
+        // What the pages of an element are was read with the document.
+        d.clone()
+    });
+    assert_eq!(says[first].page, (first + 1).to_string(), "a design that is another is read anew");
+    let (flow, pages) = made(&doc, &d);
+    assert_eq!(running(&flow, &pages, &d)[first].page, "5");
+}
+
+#[test]
+fn a_name_begins_on_the_page_it_is_the_first_of() {
+    let d = textbook_design();
+    let mut doc = of(vec![prose(20, 1)]);
+    doc.sections.extend([
+        section("a", 2, "A", vec![prose(10, 1)]),
+        section("b", 2, "B", vec![prose(200, 2), prose(160, 1)]),
+        section("c", 2, "C", vec![prose(20, 1)]),
+    ]);
+    let (flow, pages) = made(&doc, &d);
+    let says = running(&flow, &pages, &d);
+    let under = |n: usize| says[n].under[1].map(|e| flow.read.elements[e].name.clone());
+    assert_eq!(under(0).as_deref(), Some("A"));
+    assert_eq!(under(1).as_deref(), Some("B"));
+    let last = pages.len() - 1;
+    assert_eq!((under(last).as_deref(), says[last].under[0].is_some()), (Some("C"), true));
+}
+
+#[test]
+fn a_box_that_is_in_the_way_takes_its_room_from_the_text() {
+    let d = design(json!({
+        "pages": {"text": {"outer": 20, "boxes": {"aside": {
+            "carries": {"part": "Did you know"}, "foot": 0, "away": 10, "inset": 6, "ground": "#eeeeee",
+            "style": {"size": 8.5, "lineSpacing": 11}
+        }}}}
+    }));
+    for seed in 0..12 {
+        let mut doc = of(chapter(seed)[..9].to_vec());
+        for n in 0..3 {
+            let id = format!("p{n}");
+            doc.sections.push(part(&id, 2, "Did you know", "Did you know?", vec![prose(20 + seed * 3, n)]));
+            doc.sections.push(section(&format!("t{n}"), 2, "More", chapter(seed + n)[..4].to_vec()));
+        }
+        let (flow, pages) = made(&doc, &d);
+        nothing_stands_over_another(&pages, &["text", "aside"]);
+        let with: Vec<&Page> = pages.iter().filter(|p| !in_box(&flow, p, "aside").is_empty()).collect();
+        assert!(!with.is_empty());
+        for page in with {
+            let there = page.boxes.iter().find(|b| &*b.name == "aside").unwrap();
+            // It stands on the foot of the margins, and the text ends over it.
+            assert!((there.room.foot() - 320.0).abs() < 0.01 && !there.over);
+            let text = page.text().next().unwrap();
+            assert!((text.y + text.space.height - (there.room.y - 10.0)).abs() < 0.01);
+            assert!(text.filled.height > text.space.height - 5.0 * 14.0 || page.number == pages.len());
+        }
+    }
+}
+
+#[test]
+fn what_has_no_room_in_a_box_goes_on_in_the_next_or_stands_past_its_end() {
+    let with = |then: Value| {
+        design(json!({
+            "pages": {
+                "text": {"boxes": {}},
+                "opening": {"boxes": {"terms": {
+                    "carries": {"part": "T"}, "outer": -90, "width": 80, "top": 0, "height": 100,
+                    "style": {"size": 8, "lineSpacing": 10}
+                }}}
+            },
+            "uses": {"level-1": {"page": "opening", "then": then}}
+        }))
+    };
+    let mut doc = of(chapter(1)[..4].to_vec());
+    doc.sections.push(part("t", 2, "T", "", vec![prose(110, 2)]));
+    let (flow, pages) = made(&doc, &with(json!(["opening"])));
+    let on: Vec<usize> = pages.iter().filter(|p| !in_box(&flow, p, "terms").is_empty()).map(|p| p.number).collect();
+    // It begins where the text comes to it, and goes on from page to page.
+    assert!(on.len() > 2 && on[0] > 1 && on.windows(2).all(|w| w[1] == w[0] + 1), "{on:?}");
+    assert!(pages.iter().all(|p| p.boxes.iter().all(|b| !b.over)));
+    // Where no other page has a box for it, it is all there, and the box says that it is too much.
+    let (flow, pages) = made(&doc, &with(json!(["text"])));
+    let over: Vec<bool> = pages.iter().map(|p| p.boxes.iter().any(|b| b.over)).collect();
+    assert!(over[0] && over[1..].iter().all(|o| !o), "{over:?}");
+    assert!(in_box(&flow, &pages[0], "terms").len() > 300);
+}
+
+#[test]
+fn what_an_element_has_no_text_left_for_gets_the_pages_it_was_to_stand_on() {
+    let d = design(json!({
+        "pages": {
+            "opening": {},
+            "spread": {"boxes": {"other": {"carries": {"part": "Interview"}, "outer": -90, "width": 80}}},
+            "cover": {"boxes": {"text": null, "name": {"carries": "name", "top": 100, "style": {"align": "middle"}}}}
+        },
+        "uses": {
+            "cover": {"page": "cover", "then": ["text"]},
+            "level-1": {"page": "opening", "then": ["spread", "text"]}
+        }
+    }));
+    let mut doc = of(vec![prose(20, 1)]);
+    doc.sections.push(part("i", 2, "Interview", "", vec![para(vec![text("An answer.")])]));
+    doc.sections.push(section("e2", 1, "Second", vec![prose(30, 2)]));
+    // One that has no text at all has its page with its name on it.
+    doc.sections.insert(0, Section { kind: Some("cover".into()), ..section("c", 1, "The cover", vec![]) });
+    doc.sections[0].printed = Some(true);
+    let (flow, pages) = made(&doc, &d);
+    let names: Vec<&str> = pages.iter().map(|p| p.design.as_deref().unwrap()).collect();
+    assert_eq!(names, ["cover", "opening", "spread", "opening"]);
+    assert_eq!(in_box(&flow, &pages[0], "name"), "The cover");
+    assert_eq!((in_box(&flow, &pages[2], "text"), in_box(&flow, &pages[2], "other")), ("".into(), "An answer.".into()));
+    assert!(in_box(&flow, &pages[3], "text").starts_with("Second"));
+}
+
+/// Two texts of one another, paragraph by paragraph or by marks of reference.
+fn two_texts(count: usize, marks: bool) -> (Vec<Block>, Vec<Block>) {
+    let of = |longer: usize, seed: usize| {
+        let one = |n: usize| {
+            let Block::Paragraph { mut content, .. } = prose((20 + n * 37 % 90) * longer / 10, n + seed) else {
+                panic!()
+            };
+            if marks {
+                content.insert(0, Inline::RefMark { label: format!("§{n}") });
+            }
+            para(content)
+        };
+        (0..count).map(one).collect::<Vec<_>>()
+    };
+    (of(10, 1), of(13, 5))
+}
+
+#[test]
+fn two_texts_beside_each_other_begin_and_end_together() {
+    let d = design(json!({"pages": {"text": {"width": 520, "height": 300, "boxes": {"text": {"gap": 16}}}}}));
+    let (left, right) = two_texts(14, false);
+    let mut blocks = vec![prose(30, 2)];
+    for (left, right) in left.into_iter().zip(right) {
+        blocks.push(Block::Parallel { left: vec![left], right: vec![right, prose(6, 1)] });
+    }
+    // One of which nothing is written yet, and text after them.
+    blocks.push(Block::Parallel { left: vec![], right: vec![prose(20, 3)] });
+    blocks.push(prose(40, 4));
+    let (flow, pages) = made(&of(blocks), &d);
+    assert!(pages.len() > 3);
+    for page in &pages {
+        let piece = page.text().next().unwrap();
+        let mut begins: std::collections::BTreeMap<usize, Vec<(f64, f64)>> = Default::default();
+        let mut foot = [0.0f64; 2];
+        for put in &piece.filled.things {
+            let (Stands::Line(line), Some(pair)) = (&put.what, flow.read.items[put.of.item()].pair) else { continue };
+            let right = put.x > 200.0;
+            foot[usize::from(right)] = put.y;
+            if line.start == 0 {
+                begins.entry(pair).or_default().push((put.x, put.y));
+            }
+            assert!(line.room.width < 201.1, "{line:?}");
+        }
+        for at in begins.values().filter(|at| at.len() > 1) {
+            assert!((at[0].1 - at[1].1).abs() < 0.01 && at[0].0 < at[1].0, "{at:?}");
+        }
+        // Where a page ends for one of them it does for the other.
+        if page.number < pages.len() && foot.iter().all(|f| *f > 200.0) {
+            assert!((foot[0] - foot[1]).abs() < 3.1 * 14.0, "{foot:?} on {}", page.number);
+        }
+    }
+}
+
+#[test]
+fn what_was_written_side_by_side_stands_on_facing_pages_where_there_is_a_box_for_it() {
+    let mut d = facing_design();
+    let facing = json!({
+        "outer": 40, "inner": 40, "boxes": {"text": null, "other": {"carries": "beside", "style": {"size": 9, "lineSpacing": 12}}},
+        "left": {"boxes": {"text": {"carries": "text"}, "other": null}}
+    });
+    d.pages.insert("facing".into(), facing.as_object().cloned().unwrap());
+    let (one, other) = two_texts(22, false);
+    let mut blocks = vec![prose(30, 2)];
+    for (n, (left, right)) in one.into_iter().zip(other).enumerate() {
+        blocks.push(Block::Parallel { left: vec![left], right: vec![right] });
+        if n == 9 {
+            blocks.push(prose(25, 3));
+        }
+    }
+    let (flow, pages) = made(&of(blocks), &d);
+    let pairs = |page: &Page| {
+        let all = pieces(page).flat_map(|(_, p)| &p.filled.things).filter(|p| matches!(p.what, Stands::Line(_)));
+        all.filter_map(|p| flow.read.items[p.of.item()].pair).collect::<std::collections::BTreeSet<_>>()
+    };
+    let mut shown = 0;
+    for pair in pages[1..].as_chunks::<2>().0 {
+        assert!(in_box(&flow, &pair[1], "text").is_empty());
+        let (left, right) = (pairs(&pair[0]), pairs(&pair[1]));
+        let (Some(a), Some(b)) = (left.first().zip(left.last()), right.first().zip(right.last())) else { continue };
+        assert!(a.0.abs_diff(*b.0) < 2 && a.1.abs_diff(*b.1) < 2, "{left:?} {right:?} on {}", pair[0].number);
+        shown += 1;
+    }
+    assert!(shown > 3, "{shown}");
+}
+
+#[test]
+fn notes_stand_in_a_box_of_their_own() {
+    let doc = of((0..14).map(|n| super::feet_tests::noted(40 + n * 5, n, &[(9, 6 + n), (30, 12)])).collect());
+    // In the outer margin, where they take nothing from the text.
+    let beside = json!({"carries": "notes", "outer": -90, "width": 80});
+    let d = design(json!({"pages": {"text": {"boxes": {"notes": beside}}}}));
+    let (flow, pages) = made(&doc, &d);
+    let mut last = 0;
+    for page in &pages {
+        let notes = page.boxes.iter().find(|b| &*b.name == "notes").unwrap();
+        let text = page.text().next().unwrap();
+        assert!(text.filled.things.iter().all(|p| matches!(p.of, Of::Item(_))));
+        for put in notes.holds.pieces().iter().flat_map(|p| &p.filled.things) {
+            let n = flow.note(put.of).unwrap();
+            assert!(n >= last);
+            last = n;
+        }
+        assert!(notes.room.foot() < 320.5, "{:?}", notes.room);
+    }
+    assert_eq!(last, 27);
+    // At the foot of the page under both columns, which give them room.
+    let under =
+        json!({"carries": "notes", "foot": 0, "away": 10, "border": "#000000", "borderSides": "top", "inset": 4});
+    let columns = json!({"columns": 2, "gap": 12});
+    let d = design(json!({"pages": {"text": {"width": 520, "boxes": {"notes": under, "text": columns}}}}));
+    let (flow, pages) = made(&doc, &d);
+    nothing_stands_over_another(&pages, &["text", "notes"]);
+    for page in &pages {
+        let notes = page.boxes.iter().find(|b| &*b.name == "notes").unwrap();
+        // Every note begins on the page that calls it.
+        let called = |p: &Put| match (p.of, &p.what) {
+            (Of::Item(item), Stands::Line(line)) => {
+                let here = flow.calls(item).iter().filter(|c| line.start <= c.at && c.at < line.next);
+                here.map(|c| c.note).collect()
+            }
+            _ => Vec::new(),
+        };
+        let called: Vec<usize> = page.text().flat_map(|p| &p.filled.things).flat_map(called).collect();
+        let there: Vec<usize> =
+            notes.holds.pieces().iter().flat_map(|p| &p.filled.things).filter_map(|p| flow.note(p.of)).collect();
+        assert!(called.iter().all(|n| there.contains(n)), "{called:?} {there:?} on {}", page.number);
+        assert!((notes.room.foot() - 320.0).abs() < 0.01 && notes.room.width > 390.0);
+    }
+}
+
+#[test]
+fn pages_that_face_no_other_are_all_alike() {
+    let mut d = textbook_design();
+    d.single = true;
+    d.uses.get_mut("level-1").unwrap().begins = Some(super::settings::Begins::Right);
+    let (_, pages) = made(&textbook(3), &d);
+    for page in &pages {
+        assert!(page.design.is_some(), "{} is left empty", page.number);
+        assert_eq!(page.text().next().unwrap().x, 20.0);
+    }
+}
+
+/// What stands beside the lines of a piece, with the line it stands at.
+fn asides(piece: &Piece) -> Vec<(String, Aside, f64, f64)> {
+    let aside = |p: &Put| match &p.what {
+        Stands::Aside { words, what } => Some((words.clone(), *what, p.x, p.y)),
+        _ => None,
+    };
+    piece.filled.things.iter().filter_map(aside).collect()
+}
+
+#[test]
+fn notes_are_called_by_the_line_they_are_to() {
+    let mut d = design(json!({"pages": {"text": {"boxes": {"text": {"columns": 2}}, "width": 520}}}));
+    d.notes.lines = true;
+    (d.lines.pages, d.lines.every) = (true, 5);
+    let doc = of((0..12).map(|n| super::feet_tests::noted(40 + n * 5, n, &[(9, 6), (30, 12)])).collect());
+    let (flow, pages) = made(&doc, &d);
+    assert!(pages.len() > 2);
+    let mut notes = 0;
+    for page in &pages {
+        // The lines of the page, through both columns, without the name of the element.
+        let mut count = 0;
+        for piece in page.text() {
+            let mut lines: Vec<(usize, f64, usize, usize)> = Vec::new();
+            for put in &piece.filled.things {
+                if let (Of::Item(item), Stands::Line(line)) = (put.of, &put.what)
+                    && !flow.read.items[item].opens
+                {
+                    count += 1;
+                    lines.push((count, put.y, item, line.next));
+                }
+            }
+            let there = asides(piece);
+            for (words, _, x, y) in there.iter().filter(|a| a.1 == Aside::Number) {
+                let line = lines.iter().find(|l| (l.1 - y).abs() < 0.01).unwrap();
+                assert_eq!(words, &line.0.to_string());
+                assert!(line.0 % 5 == 0 && *x < -2.0, "{x}");
+            }
+            assert_eq!(
+                there.iter().filter(|a| a.1 == Aside::Number).count(),
+                lines.iter().filter(|l| l.0 % 5 == 0).count()
+            );
+            for put in &piece.filled.things {
+                let (Of::Note { item, nth }, Stands::Aside { words, what: Aside::Note }) = (put.of, &put.what) else {
+                    continue;
+                };
+                let called = flow.calls(item)[nth].at;
+                let line = lines.iter().find(|l| l.2 == item && l.3 > called).unwrap();
+                assert_eq!(words, &line.0.to_string());
+                notes += 1;
+            }
+        }
+    }
+    assert_eq!(notes, 24);
+    let words = &flow.text(Of::Item(1)).unwrap().ready.text;
+    assert!(!words.contains(char::is_numeric), "{words}");
+}
+
+#[test]
+fn verse_has_its_numbers_and_the_words_of_the_margin_beside_it() {
+    use crate::document::fixtures::{lines, mark};
+    use crate::document::{Numbering, Side};
+    let verse = lines(
+        "line",
+        vec![
+            (None, "Sing, goddess, the wrath"),
+            (Some(mark().margin("sic").done()), "of Achilles son of Peleus,"),
+            (None, "the ruinous"),
+        ],
+    );
+    let verse = verse.numbered(Numbering::Counted, Some(2), Some(Side::Right)).counting_from("1");
+    let (_, pages) = made(&of(vec![verse]), &design(json!({})));
+    let piece = pages[0].text().next().unwrap();
+    let there = asides(piece);
+    let what: Vec<(&str, Aside)> = there.iter().map(|a| (a.0.as_str(), a.1)).collect();
+    assert_eq!(what, [("2", Aside::Number), ("sic", Aside::Margin)]);
+    // The number at the right of the box and the word at its left, both at the second line.
+    assert!(there[0].2 > 220.0 && there[1].2 < 0.0 && there[0].3 == there[1].3);
+}
+
+fn facing_design() -> Design {
+    design(json!({
+        "pages": {"facing": {
+            "outer": 40, "inner": 40,
+            "boxes": {"text": null, "other": {"carries": {"part": "Other"}, "pace": true, "style": {"size": 9, "lineSpacing": 12}}},
+            "left": {"boxes": {"text": {"carries": "text"}, "other": null}}
+        }},
+        "uses": {"level-1": {"page": "facing", "then": ["facing"], "begins": "left"}}
+    }))
+}
+
+#[test]
+fn two_texts_on_facing_pages_keep_pace() {
+    for marks in [true, false] {
+        let (one, other) = two_texts(26, marks);
+        let mut doc = of(one);
+        doc.sections.push(part("o", 2, "Other", "", other));
+        doc.sections.push(section("e2", 1, "Second", vec![prose(30, 1)]));
+        let (flow, pages) = made(&doc, &facing_design());
+        // The first is at the right, and is left empty.
+        assert!(pages[0].is_empty() && pages[0].design.is_none());
+        let paragraph = |item: usize| match flow.read.items[item].place.steps.last() {
+            Some(super::reading::Step::Block(n)) => Some(*n as usize),
+            _ => None,
+        };
+        let numbers = |page: &Page| {
+            let all = pieces(page).flat_map(|(_, p)| &p.filled.things).filter(|p| matches!(p.what, Stands::Line(_)));
+            let all: Vec<usize> = all.filter_map(|p| paragraph(p.of.item())).collect();
+            Some((*all.iter().min()?, *all.iter().max()?))
+        };
+        let of_first = pages.iter().take_while(|p| p.on != pages.last().unwrap().on || p.number < 4);
+        let spreads: Vec<&Page> = of_first.skip(1).collect();
+        let mut shown = 0;
+        for pair in spreads.as_chunks::<2>().0 {
+            let (Some(left), Some(right)) = (numbers(pair[0]), numbers(pair[1])) else { continue };
+            assert_eq!(pair[0].number + 1, pair[1].number);
+            assert!(in_box(&flow, pair[0], "other").is_empty() && in_box(&flow, pair[1], "text").is_empty());
+            assert!(
+                left.0.abs_diff(right.0) < 2 && left.1.abs_diff(right.1) < 2,
+                "{left:?} {right:?} {}",
+                pair[0].number
+            );
+            shown += 1;
+        }
+        assert!(shown > 3, "{shown}");
+    }
+}
+
+/// Drawn pictures, a wide one and a tall one, in a folder as the library keeps its files.
+pub(super) fn gallery() -> (tempfile::TempDir, [(String, &'static str); 3]) {
+    use sha2::Digest;
+    let folder = tempfile::tempdir().unwrap();
+    let keep = |bytes: Vec<u8>, extension: &'static str| {
+        let hash: String = sha2::Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
+        let stored = crate::library::attachments::path_for(&hash, &format!("picture.{extension}"));
+        let file = crate::library::attachments::absolute(folder.path(), &stored).unwrap();
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, bytes).unwrap();
+        (hash, extension)
+    };
+    let sky = |width: u32, height: u32, warm: f32| {
+        let mut image = image::RgbImage::new(width, height);
+        for (x, y, pixel) in image.enumerate_pixels_mut() {
+            let (x, y) = (x as f32 / width as f32, y as f32 / height as f32);
+            let wave = ((x * 9.0 + (y * 5.0).sin() * 2.0).sin() * 0.5 + 0.5) * (1.0 - y);
+            let of =
+                |from: f32, to: f32, light: f32| ((from + (to - from) * y) * 200.0 + wave * light).min(255.0) as u8;
+            *pixel = image::Rgb([of(0.1, 0.9 * warm, 40.0), of(0.2, 0.7, 110.0), of(0.45, 0.6, 60.0)]);
+        }
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+        bytes.into_inner()
+    };
+    let sun = r##"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#f3ead8"/><circle cx="150" cy="150" r="110" fill="#c2543a"/></svg>"##;
+    let all = [keep(sky(1200, 800, 0.4), "png"), keep(sky(600, 900, 1.0), "png"), keep(sun.into(), "svg")];
+    (folder, all)
+}
+
+pub(super) fn figure((file, extension): &(String, &str), caption: &str) -> Block {
+    Block::Figure {
+        id: String::new(),
+        file: file.clone(),
+        extension: (*extension).into(),
+        name: "a picture".into(),
+        caption: if caption.is_empty() { vec![] } else { vec![text(caption)] },
+        alt: "what it shows".into(),
+        width: 100,
+        numbered: Some(false),
+        align: None,
+        wrap: None,
+    }
+}
+
+#[test]
+fn a_box_carries_a_picture_to_the_edge_of_the_page() {
+    let d = with(json!({
+        "pages": {"show": {
+            "width": 400, "height": 300, "top": 220, "foot": 20, "inner": 40, "outer": 40, "past": 9,
+            "boxes": {
+                "picture": {"carries": "picture", "from": "page", "inner": -9, "outer": -9, "top": -9, "height": 209, "order": -1},
+                "small": {"carries": "picture", "from": "page", "outer": 20, "width": 60, "foot": 20, "style": {"size": 7, "lineSpacing": 9}},
+                "number": null
+            }
+        }},
+        "styles": {"heading-1": {"before": 0, "after": 4, "size": 12, "lineSpacing": 14}},
+        "uses": {"level-1": {"page": "show"}}
+    }));
+    let (folder, all) = gallery();
+    let one = |c: usize| {
+        let pictures =
+            if c == 1 { vec![figure(&all[1], "")] } else { vec![figure(&all[0], ""), figure(&all[2], "The sun.")] };
+        section(&format!("e{c}"), 1, &format!("Picture {c}"), [pictures, vec![prose(20, c)]].concat())
+    };
+    let doc = Document { sections: (0..3).map(one).collect(), ..Default::default() };
+    let (flow, pages) = made_of(read_with_pictures(&doc, &d, STYLE, Some(folder.path().into())), &d);
+    assert_eq!(pages.len(), 3);
+    for (c, page) in pages.iter().enumerate() {
+        let of = |name: &str| page.boxes.iter().find(|b| &*b.name == name).unwrap();
+        let put = &of("picture").holds.pieces()[0].filled.things[0];
+        assert_eq!(put.what, Stands::Picture { width: 418.0, height: 209.0, fit: super::sheet::Fit::Fill });
+        assert!(flow.picture_of(put.of).is_some());
+        let small = of("small");
+        assert_eq!(small.holds.pieces().is_empty(), c == 1);
+        if c != 1 {
+            // As high as the picture is at that width, with what is said of it under it, on the foot of the page.
+            assert_eq!(in_box(&flow, page, "small"), "The sun.");
+            assert!(small.room.height > 66.0 && small.room.height < 80.0 && (small.room.foot() - 280.0).abs() < 0.01);
+        }
+    }
+    let pdf = super::drawing::pdf(&flow, &pages, &running(&flow, &pages, &d), Default::default()).unwrap();
+    let pdf = lopdf::Document::load_mem(&pdf).unwrap();
+    let first = pdf.get_pages()[&1];
+    let width = |name: &[u8]| {
+        let of = pdf.get_dictionary(first).unwrap().get(name).unwrap().as_array().unwrap().clone();
+        of[2].as_float().unwrap() - of[0].as_float().unwrap()
+    };
+    assert_eq!((width(b"MediaBox"), width(b"TrimBox")), (418.0, 400.0));
+}
+
+/// The pages the typesetting is tried on that have boxes: `GLAUKOPIS_PAGES=<folder>` says where they are put.
+mod tried {
+    use super::*;
+
+    fn read(name: &str) -> Design {
+        let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/pages/tried").join(name);
+        let said: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+        with(said)
+    }
+
+    fn show(doc: &Document, design: &Design, name: &str, pictures: Option<&Path>) -> (Flow, Vec<Page>) {
+        let (flow, pages) = made_of(read_with_pictures(doc, design, STYLE, pictures.map(Path::to_owned)), design);
+        look_at(&flow, &pages, design, name);
+        (flow, pages)
+    }
+
+    /// Texts of some books that are not in git, or words that are none.
+    fn written(name: &str, language: &str, count: usize) -> Vec<Block> {
+        match book(name, language) {
+            Some(doc) => doc.sections.into_iter().flat_map(|s| s.blocks).take(count).collect(),
+            None => chapter(3).into_iter().cycle().take(count).collect(),
+        }
+    }
+
+    /// Notes to words of a text, by a rule: so they are no real readings.
+    fn with_notes(blocks: Vec<Block>) -> Vec<Block> {
+        let mut words = 0;
+        let mut noted = |inline: Inline| {
+            let Inline::Text { text: all, marks } = inline else { return vec![inline] };
+            let mut out = Vec::new();
+            let mut from = 0;
+            for (at, _) in all.match_indices(' ') {
+                words += 1;
+                let word = all[from..at].rsplit(' ').next().unwrap_or_default();
+                if words % 43 == 0 && word.chars().count() > 4 {
+                    out.push(Inline::Text { text: all[from..at].into(), marks: marks.clone() });
+                    let said = format!("{} omitted, or written twice", word.trim_end_matches([',', '.', '·', ';']));
+                    out.push(Inline::Footnote { content: vec![text(&said)], place: None });
+                    from = at;
+                }
+            }
+            out.push(Inline::Text { text: all[from..].into(), marks });
+            out
+        };
+        let mut one = |block: Block| match block {
+            Block::Paragraph { content, .. } => para(content.into_iter().flat_map(&mut noted).collect()),
+            block => block,
+        };
+        blocks.into_iter().map(&mut one).collect()
+    }
+
+    /// Page 2: two texts that keep pace on pages that face each other, with notes that name the lines.
+    #[test]
+    fn two_texts_on_facing_pages() {
+        let mut doc = of(with_notes(written("greek.txt", "grc", 60)));
+        doc.title = vec![text("Apology")];
+        doc.sections[0].heading = Some(vec![text("ΑΠΟΛΟΓΙΑ ΣΩΚΡΑΤΟΥΣ")]);
+        doc.sections.push(part("t", 2, "Translation", "", written("english.txt", "en", 60)));
+        let design = read("two-texts.json");
+        let (_, pages) = show(&doc, &design, "two-texts", None);
+        assert!(pages.len() > 10);
+    }
+
+    /// Page 5: a spread of a magazine, one text through columns of three widths.
+    #[test]
+    fn a_spread_of_a_magazine() {
+        let (folder, all) = gallery();
+        let mut blocks = vec![figure(&all[0], "")];
+        blocks.extend(written("story.txt", "en", 16));
+        let mut doc = of(blocks);
+        doc.sections[0].heading = Some(vec![text("The Arctic Night")]);
+        doc.sections.push(Section {
+            kind: Some("standfirst".into()),
+            ..section(
+                "s",
+                2,
+                "",
+                vec![para(vec![text(
+                    "Frozen into the ice in September 1893, Fridtjof Nansen writes of the sky over the Fram.",
+                )])],
+            )
+        });
+        let other = "This box carries a text of its own. The story passes it by: its two last columns end over it, and the first goes on to the foot of the page.";
+        doc.sections.push(part("b", 2, "Box", "Another text in a box of its own", vec![para(vec![text(other)])]));
+        let (_, pages) = show(&doc, &read("magazine.json"), "magazine", Some(folder.path()));
+        assert!(pages.len() > 2);
+        nothing_stands_over_another(&pages, &["text", "text-2", "box", "standfirst"]);
+    }
+
+    /// Page 6: a book of pictures, which go to the edges.
+    #[test]
+    fn a_book_of_pictures() {
+        let (folder, all) = gallery();
+        let names = ["The Owl Wakes", "Over the Hills", "The Other Owl", "Home"];
+        let one =
+            |n: usize| section(&format!("e{n}"), 1, names[n], vec![figure(&all[n % 2], ""), prose(24 + n * 9, n + 2)]);
+        let mut doc = Document { sections: (0..4).map(one).collect(), ..Default::default() };
+        doc.title = vec![text("The Owl Who Was Awake")];
+        let (_, pages) = show(&doc, &read("picture-book.json"), "picture-book", Some(folder.path()));
+        assert_eq!(pages.iter().filter(|p| !p.is_empty()).count(), 8);
+    }
+
+    /// A textbook, whose chapters have their terms beside them.
+    #[test]
+    fn a_textbook_with_boxes() {
+        let mut doc = textbook(3);
+        doc.sections.iter_mut().filter(|s| s.called.as_deref() == Some("Did you know")).for_each(|s| {
+            s.heading = Some(vec![text("Did you know?")]);
+            s.blocks.push(prose(30, 2));
+        });
+        let (_, pages) = show(&doc, &read("textbook.json"), "textbook", None);
+        nothing_stands_over_another(&pages, &["text", "terms", "aside"]);
+    }
+
+    /// An article in two columns, its name and what it is about over both.
+    #[test]
+    fn an_article_in_two_columns() {
+        let mut doc = of(vec![]);
+        doc.sections[0].heading = Some(vec![text("On the Vision of Owls in Very Little Light")]);
+        let about = Section { kind: Some("abstract".into()), ..section("a", 2, "Abstract", vec![prose(70, 4)]) };
+        doc.sections.push(about);
+        for n in 0..4 {
+            let mut blocks = chapter(n + 2)[..9].to_vec();
+            blocks[1] = super::super::feet_tests::noted(60, n, &[(9, 20), (30, 8)]);
+            blocks.insert(
+                4,
+                kind("quote", vec![text("Words of another, set in a little from both sides of the column.")]),
+            );
+            doc.sections.push(section(
+                &format!("s{n}"),
+                2,
+                ["Introduction", "Method", "What was found", "Discussion"][n],
+                blocks,
+            ));
+        }
+        let (_, pages) = show(&doc, &read("article.json"), "article", None);
+        assert!(pages.len() > 2);
+        nothing_stands_over_another(&pages, &["text", "name", "abstract"]);
+    }
+}

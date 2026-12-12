@@ -6,11 +6,12 @@ use super::book::Book;
 use super::design::Design;
 use super::feet_tests::{gibbon, note, noted};
 use super::flow::Flow;
-use super::flow_tests::{prose, small, sound};
-use super::paging::pages;
+use super::flow_tests::{prose, say, small, sound};
+use super::page_tests::nothing_is_lost;
+use super::paging::{Page, pages};
 use super::reading_tests::{read_in, section};
 use crate::document::fixtures::{kind, text};
-use crate::document::{Block, BreakKind, Document, Inline};
+use crate::document::{Block, BreakKind, Document, Inline, Section};
 
 /// Numbers that are the same each time.
 struct Dice(u64);
@@ -106,6 +107,12 @@ fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
     }
 }
 
+/// A first number for the dice, another for each of so many turns: `GLAUKOPIS_DICE=20` throws longer.
+fn turns(first: u64) -> impl Iterator<Item = Dice> {
+    let turns = std::env::var("GLAUKOPIS_DICE").ok().and_then(|n| n.parse().ok()).unwrap_or(1u64);
+    (0..turns).map(move |n| Dice(first.wrapping_add(n.wrapping_mul(0x9e37_79b9_7f4a_7c15)) | 1))
+}
+
 /// Chapters with notes, some of the things that are no paragraphs, and what is not set yet.
 fn chapters(count: usize) -> Document {
     let sections = (0..count).map(|c| {
@@ -145,8 +152,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
     let (mut changes, mut again, mut all) = (0, 0, 0);
     for (begins, even, by_chapter) in [("page", true, 1), ("text", true, 0), ("right", false, 1), ("page", false, 0)] {
         let mut design = small(220.0, 300.0, styles(begins));
-        let page = design.pages.get_mut("text").unwrap();
-        (page.grid, page.even) = (Some(14.0), even);
+        say(&mut design, json!({"grid": 14, "even": even}));
         design.notes.again = by_chapter;
         let mut doc = chapters(6);
         let mut book = made(&doc, &design);
@@ -159,7 +165,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
             let from_start = pages(start.as_ref().unwrap_or(&book.flow), &design);
             for (a, b) in book.pages.iter().zip(&from_start) {
                 let here = format!("{n}: {what}: page {} of {made:?}", a.number);
-                assert!(a == b, "{here}\n{:?} {:?}\n{:?} {:?}", a.from, a.next(), b.from, b.next());
+                assert!(a == b, "{here}\n{:?} {:?}\n{:?} {:?}", a.from, a.next, b.from, b.next);
             }
             assert_eq!(book.pages.len(), from_start.len(), "{n}: {what}");
             changes += 1;
@@ -170,6 +176,149 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
     }
     eprintln!("after {changes} changes {again} of {all} pages were made");
     assert!(again * 2 < all);
+}
+
+/// Pages with boxes of every kind, by how the elements are used.
+fn with_boxes(which: usize) -> Design {
+    let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "away": 8, "style": {"size": 8, "lineSpacing": 10}});
+    let terms = json!({"carries": {"part": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": {"size": 8, "lineSpacing": 10}});
+    let other = json!({"carries": {"part": "Other"}, "pace": true, "style": {"size": 8, "lineSpacing": 10}});
+    let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "text"}, "heading-2": {"across": true}}));
+    say(&mut design, json!({"even": which != 1, "outer": 100, "width": 340}));
+    let page = |said: serde_json::Value| said.as_object().cloned().unwrap();
+    let opening = page(json!({"top": 80, "boxes": {"terms": terms, "name": {"carries": "name", "top": -50}}}));
+    match which {
+        0 => {
+            say(&mut design, json!({"boxes": {"aside": aside}}));
+            design.pages.insert("opening".into(), opening);
+        }
+        1 => {
+            say(&mut design, json!({"width": 560, "boxes": {"text": {"columns": 2}, "aside": aside, "terms": terms}}));
+            design.pages.insert("opening".into(), page(json!({"boxes": {"aside": null}})));
+            // The notes are called by the lines, through both columns.
+            (design.notes.lines, design.lines.pages) = (true, true);
+        }
+        2 => {
+            let left = json!({"boxes": {"text": {"carries": "text"}, "other": null}});
+            let facing = json!({"boxes": {"text": null, "other": other, "aside": aside}, "left": left});
+            design.pages.insert("opening".into(), page(facing));
+        }
+        3 => {
+            // Each page of an element is another, until they are all alike.
+            let first = json!({"top": 150, "boxes": {"name": {"carries": "name", "top": -80}, "text": {"width": 100}}});
+            let second = json!({"boxes": {
+                "other": {"carries": {"part": "Other"}, "outer": -88, "width": 80, "height": 90},
+                "text": {"outer": 115}, "text-2": {"carries": "text", "inner": 115, "foot": 60}, "aside": aside
+            }});
+            design.pages.insert("opening".into(), page(first));
+            design.pages.insert("second".into(), page(second));
+            design.pages.insert("third".into(), page(json!({"boxes": {"terms": terms}})));
+        }
+        4 => {
+            // Both texts on every page, the one that follows at the left of it.
+            say(
+                &mut design,
+                json!({"even": false, "boxes": {
+                    "text": {"width": 105, "inner": 0}, "terms": terms, "aside": aside,
+                    "other": {"carries": {"part": "Other"}, "pace": true, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
+                }}),
+            );
+            design.pages.insert("opening".into(), page(json!({"top": 60})));
+        }
+        _ => {
+            // What was written side by side has a box of its own, and so have the notes, under both columns.
+            let notes = json!({"carries": "notes", "foot": 0, "away": 10});
+            let beside =
+                json!({"carries": "beside", "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
+            let boxes = json!({"text": {"columns": 2}, "notes": notes, "beside": beside, "aside": aside});
+            say(&mut design, json!({"width": 560, "boxes": boxes}));
+            design.pages.insert("opening".into(), page(json!({"boxes": {"notes": null}})));
+            (design.notes.lines, design.lines.pages) = (true, true);
+        }
+    }
+    let then = [json!([]), json!([]), json!(["opening"]), json!(["second", "third", "text"]), json!([]), json!([])];
+    let begins = ["page", "right", "left", "left", "page", "page"][which];
+    let used = serde_json::from_value(json!({"page": "opening", "then": then[which], "begins": begins})).unwrap();
+    design.uses.insert("level-1".into(), used);
+    design
+}
+
+/// Some of the elements are parts that boxes carry, and some are so no longer.
+fn change_parts(doc: &mut Document, dice: &mut Dice) -> &'static str {
+    let n = dice.next(doc.sections.len());
+    match dice.next(6) {
+        0 | 1 => {
+            let name = ["Aside", "Terms", "Other"][dice.next(3)];
+            let id = format!("p{}", dice.next(100_000));
+            let blocks = (0..1 + dice.next(4)).map(|k| prose(4 + dice.next(60), k)).collect();
+            let of = Section { called: Some(name.into()), ..section(&id, 2, name, blocks) };
+            doc.sections.insert(n + 1, of);
+            "a part put in"
+        }
+        2 => {
+            let parts: Vec<usize> = (0..doc.sections.len()).filter(|&n| doc.sections[n].called.is_some()).collect();
+            if let Some(&n) = parts.get(dice.next(parts.len())) {
+                doc.sections.remove(n);
+            }
+            "a part taken out"
+        }
+        3 => {
+            if let Some(part) = doc.sections.iter_mut().filter(|s| s.called.is_some()).nth(dice.next(4)) {
+                part.called = Some(["Aside", "Terms", "Other", "Nothing"][dice.next(4)].into());
+            }
+            "another part"
+        }
+        4 => {
+            if n > 0 {
+                doc.sections[n].level = 3 - doc.sections[n].level.clamp(1, 2);
+            }
+            "a chapter that is a section, or the other way"
+        }
+        _ => {
+            let Some(Block::Paragraph { content, .. }) = doc.sections[n].blocks.first().cloned() else {
+                return "nothing";
+            };
+            let both =
+                Block::Parallel { left: vec![prose(30, n)], right: vec![Block::paragraph(content), prose(25, n)] };
+            doc.sections[n].blocks.insert(0, both);
+            "two texts beside each other put in"
+        }
+    }
+}
+
+#[test]
+fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
+    for (mut dice, which) in turns(2_463_534_242).flat_map(|d| (0..6).map(move |which| (Dice(d.0), which))) {
+        let design = with_boxes(which);
+        let mut doc = chapters(6);
+        let mut book = made(&doc, &design);
+        let (mut again, mut all) = (0, 0);
+        for n in 0..90 {
+            let what = if dice.next(3) == 0 { change_parts(&mut doc, &mut dice) } else { change(&mut doc, &mut dice) };
+            let made = book.follow(read_in(&doc, &design, "chicago-author-date"));
+            let from_start = pages(&book.flow, &design);
+            for (a, b) in book.pages.iter().zip(&from_start) {
+                let here = format!("{which}, {n}: {what}: page {} of {made:?}", a.number);
+                let facts = |p: &Page| (p.from.clone(), p.next.clone(), p.on, p.design.clone(), p.looked.clone());
+                assert_eq!(facts(a), facts(b), "{here}");
+                if a != b {
+                    super::page_tests::tell(&book.flow, &[a.clone(), b.clone()]);
+                    let differ = a.boxes.iter().zip(&b.boxes).find(|(a, b)| a != b);
+                    let holds = differ.map(|(a, b)| (a.holds.clone(), b.holds.clone()));
+                    panic!("{here}\n{holds:?}\n{:?} {:?}", a.looked, a.ground);
+                }
+            }
+            assert_eq!(book.pages.len(), from_start.len(), "{which}, {n}: {what}");
+            if std::env::var("GLAUKOPIS_TELL").is_ok_and(|at| at == format!("{which} {n}")) {
+                super::page_tests::tell(&book.flow, &book.pages);
+            }
+            nothing_is_lost(&book.flow, &book.pages);
+            again += made.len();
+            all += book.pages.len();
+        }
+        eprintln!("{which}: {again} of {all} pages were made");
+        assert!(again * 2 < all, "{which}: {again} of {all}");
+    }
 }
 
 #[test]

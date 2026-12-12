@@ -4,7 +4,8 @@
 //!
 //! Nothing here knows of pages. What is printed of the document and in what
 //! order is `order.rs`; what each thing looks like is said by the design;
-//! what is asked of other programs is `asking.rs`.
+//! what is asked of other programs is `asking.rs`; what a box on a page is to
+//! carry, and so is no part of the running text, is `carried.rs`.
 
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
@@ -15,13 +16,15 @@ use serde_json::{Value, json};
 use typst::layout::{Abs, Frame, Size};
 
 use super::asking::{self, Asked, Means};
+use super::carried::{Pages, Settled, Taken, settle};
 use super::counting::{Sign, Written};
 use super::design::Design;
 use super::formula;
 use super::letters::Shaped;
 use super::order::{Stretch, in_order};
+use super::picture::{self, Shown as Seen};
 use super::ready::{Ready, Thing};
-use super::settings::{Look, Said, over};
+use super::settings::{Begins, Look, Said, over};
 use crate::document::grounds::ground_of;
 use crate::document::pandoc::safe_href;
 use crate::document::{
@@ -86,6 +89,46 @@ pub struct Element {
     pub depth: u8,
     /// Its own things among those of the document, without those of the elements under it.
     pub items: std::ops::Range<usize>,
+    /// The element right over it, in [`Read::elements`].
+    pub over: Option<usize>,
+    /// The element whose pages it stands on; none where those are the document's own.
+    pub on: Option<usize>,
+    /// Its own pages, where it has some.
+    pub pages: Option<Arc<Pages>>,
+}
+
+/// Which text a thing is of. All things of a document stand in one row, and
+/// each text goes through those that are its own.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum Lane {
+    /// The running text, and the first of two that stand beside each other.
+    #[default]
+    Text,
+    /// The other of the two, in the box that the first stands in.
+    Right,
+    /// The other of the two, in a box of its own.
+    Beside,
+    /// What a box carries, by its number in [`Read::carried`].
+    Box(usize),
+}
+
+/// What is carried by a box.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Cargo {
+    Name,
+    Picture,
+    /// A part, by the names it has.
+    Part(Vec<String>),
+}
+
+/// Some things in the row that a box carries.
+#[derive(Debug, Clone)]
+pub struct Carried {
+    pub cargo: Cargo,
+    /// The element on whose pages it is carried; none for those of the document.
+    pub of: Option<usize>,
+    /// On which of them; none where the text is to come to it.
+    pub on: Option<usize>,
 }
 
 /// A paragraph.
@@ -126,6 +169,10 @@ pub struct Item {
     pub opens: bool,
     /// A style was laid over it for what it stands after, and the room said there is that between the two.
     pub paired: bool,
+    pub lane: Lane,
+    /// Of two texts that stand beside each other, which two: those of one
+    /// number begin at one height.
+    pub pair: Option<usize>,
     pub what: What,
 }
 
@@ -137,12 +184,11 @@ pub enum What {
     Table(Table),
     /// Things that stand beside each other.
     Row(Vec<Item>),
-    /// An original and its translation, side by side.
-    Sides {
-        left: Vec<Item>,
-        right: Vec<Item>,
-    },
     Break(BreakKind),
+    /// The pages of an element begin here.
+    Opening(Begins),
+    /// Nothing, in the stead of a text that has none.
+    Empty,
     /// What the program makes: a title page, a contents, a bibliography, by
     /// the name of the part; and what of the document it is about, where that
     /// is not all of it.
@@ -176,6 +222,8 @@ pub struct Picture {
     pub align: Option<Stand>,
     pub wrap: Option<bool>,
     pub caption: Option<Text>,
+    /// The picture itself, where it is there and is to be set.
+    pub seen: Option<Seen>,
 }
 
 #[derive(Debug, Clone)]
@@ -210,11 +258,39 @@ pub struct Note {
     pub text: Option<Text>,
 }
 
+/// What is told of a document where its pages say what it is.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct About {
+    pub title: String,
+    pub subtitle: String,
+    pub authors: String,
+    pub language: Option<String>,
+}
+
+/// How what stands beside the lines looks: their numbers, the writer's words
+/// in the margin, and the number of the line that a note is to.
+#[derive(Debug, Clone, Default)]
+pub struct Asides {
+    pub number: Arc<Look>,
+    pub margin: Arc<Look>,
+    pub note: Arc<Look>,
+    /// Every how many of the lines of a page show their number, and on
+    /// which side; none where the lines of a page are not counted.
+    pub lines: Option<(u32, Side)>,
+    /// Notes are called by the line they are to.
+    pub notes: bool,
+}
+
 /// A document read.
 #[derive(Debug, Clone, Default)]
 pub struct Read {
+    pub asides: Asides,
+    pub about: About,
+    /// The pages of what is under no element that has its own.
+    pub pages: Arc<Pages>,
     pub elements: Vec<Element>,
     pub items: Vec<Item>,
+    pub carried: Vec<Carried>,
     /// The notes, in the order they are referred to; a paragraph says which by their number here.
     pub notes: Vec<Note>,
     /// The works cited that nothing is known of.
@@ -243,11 +319,7 @@ impl Read {
                         t.rows.iter().flatten().for_each(|cell| go(&cell.items, show));
                     }
                     What::Row(items) => go(items, show),
-                    What::Sides { left, right } => {
-                        go(left, show);
-                        go(right, show);
-                    }
-                    What::Formula(_) | What::Break(_) | What::Made { .. } => {}
+                    What::Formula(_) | What::Break(_) | What::Made { .. } | What::Opening(_) | What::Empty => {}
                 }
             }
         }
@@ -264,13 +336,27 @@ impl Read {
 pub fn read(doc: &Document, design: &Design, means: &Means) -> Result<Read> {
     let row = in_order(doc, design);
     let asked = asking::ask(doc, &row, means)?;
-    Ok(read_with(doc, design, &row, asked))
+    Ok(read_with(doc, design, &row, asked, means.pictures))
 }
 
 /// Reads a document for which all has been asked.
-fn read_with(doc: &Document, design: &Design, row: &[Stretch], asked: Asked) -> Read {
+fn read_with(
+    doc: &Document,
+    design: &Design,
+    row: &[Stretch],
+    asked: Asked,
+    pictures: Option<&std::path::Path>,
+) -> Read {
+    let (settled, pages) = settle(row, design);
     let mut reader = Reader {
         design,
+        pictures,
+        settled,
+        given: vec![Said::new()],
+        box_: 0,
+        lane: Lane::Text,
+        pairs: 0,
+        shown: HashMap::new(),
         own: &doc.kinds,
         language: doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty()),
         asked,
@@ -285,12 +371,13 @@ fn read_with(doc: &Document, design: &Design, row: &[Stretch], asked: Asked) -> 
         continues: false,
         line_before: 0.0,
         noted: 0,
-        out: Read::default(),
+        out: Read { pages: Arc::new(pages), about: about(doc), ..Read::default() },
     };
     reader.count(row);
     for (n, stretch) in row.iter().enumerate() {
         reader.stretch(n, stretch);
     }
+    reader.out.asides = reader.asides();
     let mut out = reader.out;
     out.missing = reader.asked.missing;
     out.said = reader.asked.said;
@@ -298,6 +385,16 @@ fn read_with(doc: &Document, design: &Design, row: &[Stretch], asked: Asked) -> 
         out.said.push(tr!("core-export-astray", count = reader.astray));
     }
     out
+}
+
+fn about(doc: &Document) -> About {
+    let names: Vec<&str> = doc.authors().map(|a| a.name.trim()).collect();
+    About {
+        title: plain(&doc.title),
+        subtitle: doc.subtitle.clone().unwrap_or_default().trim().to_owned(),
+        authors: names.join(", "),
+        language: doc.language.clone(),
+    }
 }
 
 /// What some words stand in: all that is said of it, and what that comes to.
@@ -379,7 +476,20 @@ struct Reader<'a> {
     own: &'a [OwnKind],
     language: Option<&'a str>,
     asked: Asked,
-    unders: HashMap<(String, u32, u32, String), Rc<Under>>,
+    /// Where the files of pictures are.
+    pictures: Option<&'a std::path::Path>,
+    /// What became of each element.
+    settled: Vec<Settled>,
+    /// What boxes say of the text in them, and which of these holds here: the first is nothing.
+    given: Vec<Said>,
+    box_: usize,
+    /// The text that what is read is of.
+    lane: Lane,
+    /// How many times two texts stand beside each other.
+    pairs: usize,
+    /// How many pictures were carried on the pages of an element.
+    shown: HashMap<Option<usize>, usize>,
+    unders: HashMap<(String, u32, u32, String, usize), Rc<Under>>,
     looks: HashMap<(usize, String), Arc<Look>>,
     /// The number of each heading, by its stretch.
     headings: Vec<Option<Written>>,
@@ -406,12 +516,13 @@ impl<'a> Reader<'a> {
     /// All that is said of a paragraph that stands so.
     fn under(&mut self, stands: Stands) -> Rc<Under> {
         let Stands { style, depth, steps, after } = stands;
-        let key = (style.to_owned(), depth, steps, after.to_owned());
+        let key = (style.to_owned(), depth, steps, after.to_owned(), self.box_);
         if let Some(under) = self.unders.get(&key) {
             return under.clone();
         }
         let mut said = self.design.paragraph(style, depth, self.own);
         self.design.lay(&mut said, after);
+        over(&mut said, &self.given[self.box_]);
         if let Some(language) = self.language {
             said.entry("language").or_insert_with(|| language.into());
         }
@@ -420,6 +531,21 @@ impl<'a> Reader<'a> {
         let under = Rc::new(Under { said, look: Arc::new(look), id: self.unders.len() });
         self.unders.insert(key, under.clone());
         under
+    }
+
+    /// How what stands beside the lines looks.
+    fn asides(&mut self) -> Asides {
+        (self.box_, self.lane) = (0, Lane::Text);
+        let text = self.under(Stands::of(super::design::TEXT));
+        let note = self.under(Stands::of("note"));
+        let lines = &self.design.lines;
+        Asides {
+            number: self.named_look(&text, "line-number"),
+            margin: self.named_look(&text, "line-margin"),
+            note: self.sign_look(&note, "note"),
+            lines: lines.pages.then_some((lines.every.max(1), lines.side)),
+            notes: self.design.notes.lines,
+        }
     }
 
     /// The look of words that are more than the text they stand in, by what `lay` says over it.
@@ -490,13 +616,40 @@ impl<'a> Reader<'a> {
         Arc::new(ready.done())
     }
 
+    /// From here on what is read stands in a box that says this of its
+    /// letters. Gives back what held before.
+    fn give(&mut self, said: &Said) -> usize {
+        let mut said = said.clone();
+        // No page begins within a box.
+        said.insert("begins".into(), "text".into());
+        let there = self.given.iter().position(|g| *g == said).unwrap_or_else(|| {
+            self.given.push(said);
+            self.given.len() - 1
+        });
+        std::mem::replace(&mut self.box_, there)
+    }
+
+    /// Reads what stands in a box that carries it, as a text of its own.
+    fn carry<T>(&mut self, taken: &Taken, cargo: Cargo, of: Option<usize>, read: impl FnOnce(&mut Self) -> T) -> T {
+        let lane = if taken.pace {
+            Lane::Beside
+        } else {
+            self.out.carried.push(Carried { cargo, of, on: taken.on });
+            Lane::Box(self.out.carried.len() - 1)
+        };
+        let before = (self.give(&taken.style), std::mem::replace(&mut self.lane, lane));
+        let out = read(self);
+        (self.box_, self.lane) = before;
+        out
+    }
+
     // ---- numbers
 
     /// The style of the heading of a stretch and its depth, and whether the
     /// part it is says a style of its own for it.
     fn heading_style(&self, stretch: &Stretch) -> (String, u32, bool) {
         let depth = u32::from(stretch.level.clamp(1, 9));
-        match stretch.part.and_then(|p| self.design.part(p).heading) {
+        match self.design.part(stretch.parts()).heading {
             Some(style) => (style, depth, true),
             None => ("heading".into(), depth, false),
         }
@@ -508,8 +661,10 @@ impl<'a> Reader<'a> {
         let mut headings = [0u32; 6];
         let mut lettered: HashMap<String, u32> = HashMap::new();
         let mut counts: HashMap<&str, Count> = HashMap::new();
-        for stretch in row {
+        for (n, stretch) in row.iter().enumerate() {
             let mut number = None;
+            // What a box carries is not counted among what stands in the text.
+            let carried = self.settled[n].within.is_some();
             if stretch.heading.is_some() {
                 let (style, depth, own) = self.heading_style(stretch);
                 let look = self.under(Stands { depth, ..Stands::of(&style) }).look.clone();
@@ -520,7 +675,7 @@ impl<'a> Reader<'a> {
                         *n += 1;
                         number = Some(sign.write(&[*n]));
                     }
-                } else if stretch.part.is_none() && !stretch.within_part {
+                } else if stretch.part.is_none() && !stretch.within_part && !carried {
                     let level = usize::from(stretch.level.clamp(1, 6));
                     headings[level - 1] += 1;
                     headings[level..].fill(0);
@@ -563,7 +718,28 @@ impl<'a> Reader<'a> {
 
     // ---- the row
 
+    /// An element's own things. One that a box carries is read with all that
+    /// is under it, one after another, into the same text.
     fn stretch(&mut self, n: usize, stretch: &Stretch<'a>) {
+        let here = self.settled[n].clone();
+        if here.within.is_none() {
+            (self.box_, self.lane) = (0, Lane::Text);
+        }
+        match &here.taken {
+            Some(taken) => {
+                let cargo = Cargo::Part(stretch.parts().map(str::to_owned).collect());
+                let lane = self.carry(taken, cargo, here.on, |reader| {
+                    reader.own_things(n, stretch, &here);
+                    (reader.box_, reader.lane)
+                });
+                // What is under it goes on in it.
+                (self.box_, self.lane) = lane;
+            }
+            None => self.own_things(n, stretch, &here),
+        }
+    }
+
+    fn own_things(&mut self, n: usize, stretch: &Stretch<'a>, here: &Settled) {
         let from = self.out.items.len();
         self.element = self.out.elements.len();
         let id: Option<Arc<str>> = stretch.element.map(Into::into);
@@ -577,6 +753,9 @@ impl<'a> Reader<'a> {
             level: stretch.level,
             depth: stretch.depth,
             items: from..from,
+            over: here.over,
+            on: here.on,
+            pages: here.pages.clone().map(Arc::new),
         });
         if (1..=self.design.notes.again).contains(&stretch.level) {
             self.noted = 0;
@@ -587,20 +766,28 @@ impl<'a> Reader<'a> {
         walk(stretch.blocks, &mut |_| {}, &mut |line| {
             self.continues |= line.iter().any(|i| matches!(i, Inline::LineMark { continues: true, .. }));
         });
-        self.text = stretch.part.and_then(|p| self.design.part(p).text).unwrap_or_else(|| super::design::TEXT.into());
+        self.text = self.design.part(stretch.parts()).text.unwrap_or_else(|| super::design::TEXT.into());
 
         let mut items = Vec::new();
+        if let Some(pages) = &here.pages {
+            let of = stretch.heading.map(|_| self.heading_style(stretch));
+            let usual = of.map(|(style, depth, _)| self.under(Stands { depth, ..Stands::of(&style) }).look.begins);
+            let begins = pages.begins.or(usual).unwrap_or_default().max(Begins::Page);
+            items.push(self.item(place.clone(), "opening".into(), What::Opening(begins)));
+        }
         if let Some(heading) = stretch.heading {
-            let (style, depth, _) = self.heading_style(stretch);
-            let place = place.to(Step::Name);
-            let stands = Stands { depth, ..Stands::of(&style) };
-            let text = self.paragraph(&place, stands, heading, number.as_ref(), None, false);
-            let at_depth = self.design.at_depth(&style, depth);
-            items.extend(text.map(|text| Item {
-                style: at_depth,
-                opens: true,
-                ..self.item(place, style, What::Text(text))
-            }));
+            let read = |reader: &mut Self| {
+                let (style, depth, _) = reader.heading_style(stretch);
+                let place = place.to(Step::Name);
+                let stands = Stands { depth, ..Stands::of(&style) };
+                let text = reader.paragraph(&place, stands, heading, number.as_ref(), None, false);
+                let at_depth = reader.design.at_depth(&style, depth);
+                text.map(|text| Item { style: at_depth, opens: true, ..reader.item(place, style, What::Text(text)) })
+            };
+            items.extend(match &here.name {
+                Some(taken) => self.carry(taken, Cargo::Name, here.on, read),
+                None => read(self),
+            });
         }
         if stretch.makes {
             let part = stretch.part.unwrap_or_default().to_owned();
@@ -612,7 +799,20 @@ impl<'a> Reader<'a> {
     }
 
     fn item(&self, place: Place, style: String, what: What) -> Item {
-        Item { place, element: self.element, kind: style.clone(), style, opens: false, paired: false, what }
+        let (element, lane) = (self.element, self.lane);
+        Item { place, element, kind: style.clone(), style, opens: false, paired: false, lane, pair: None, what }
+    }
+
+    /// A thing is the name of an element, though a box carries it: the text after it begins as after one.
+    fn is_name(&self, item: &Item) -> bool {
+        matches!(item.lane, Lane::Box(n) if self.out.carried[n].cargo == Cargo::Name)
+    }
+
+    /// The last thing in the row that is of the same text, where the one
+    /// that is read now goes on after it.
+    fn before(&self) -> Option<&Item> {
+        let last = self.out.items.iter().rev().find(|i| i.lane == self.lane)?;
+        (!matches!(last.what, What::Opening(_))).then_some(last)
     }
 
     /// What is said of a paragraph for the thing it stands after:
@@ -631,8 +831,15 @@ impl<'a> Reader<'a> {
             let place = within.to(Step::Block(n as u32));
             let Block::Paragraph { name, indent, new, done, content, .. } = block else {
                 counted.clear();
-                if let Some((style, what)) = self.thing(block, &place) {
-                    out.push(self.item(place, style, what));
+                match block {
+                    Block::Parallel { left, right } => self.beside_each_other(left, right, &place, out),
+                    Block::Figure { .. } if self.lane == Lane::Text && within.steps.is_empty() => {
+                        out.extend(self.own_picture(block, &place));
+                    }
+                    _ => {
+                        let thing = self.thing(block, &place);
+                        out.extend(thing.map(|(style, what)| self.item(place, style, what)));
+                    }
                 }
                 continue;
             };
@@ -668,7 +875,10 @@ impl<'a> Reader<'a> {
                 _ => name.to_owned(),
             };
             let depth = *indent + 1;
-            let before = out.last().or_else(|| self.out.items.last().filter(|_| within.steps.is_empty()));
+            let before = match out.iter().rev().find(|i| i.lane == self.lane || self.is_name(i)) {
+                None if within.steps.is_empty() => self.before(),
+                before => before.filter(|i| !matches!(i.what, What::Opening(_))),
+            };
             let after = self.after(&style, before);
             let stands = Stands { style: &style, depth, steps: *indent, after: &after };
             let look = self.under(stands).look.clone();
@@ -714,21 +924,58 @@ impl<'a> Reader<'a> {
         out
     }
 
+    /// Two texts that stand beside each other: the first in the running
+    /// text, the other beside it, or in a box of its own where there is one.
+    fn beside_each_other(&mut self, left: &[Block], right: &[Block], place: &Place, out: &mut Vec<Item>) {
+        let pair = self.pairs;
+        self.pairs += 1;
+        let on = self.out.elements.get(self.element).and_then(|e| e.on);
+        let pages = on.and_then(|n| self.out.elements[n].pages.clone()).unwrap_or_else(|| self.out.pages.clone());
+        let boxed = pages.beside.as_ref().filter(|_| self.lane == Lane::Text);
+        for (n, side) in [left, right].into_iter().enumerate() {
+            let before = (self.box_, self.lane);
+            if n == 1 {
+                self.lane = if boxed.is_some() { Lane::Beside } else { Lane::Right };
+                if let Some(said) = boxed {
+                    self.give(said);
+                }
+            }
+            let mut items = Vec::new();
+            self.blocks(side, &place.to(Step::Side(n as u32)), &mut items);
+            if items.is_empty() {
+                items.push(self.item(place.to(Step::Side(n as u32)), "text".into(), What::Empty));
+            }
+            (self.box_, self.lane) = before;
+            out.extend(items.into_iter().map(|item| Item { pair: item.pair.or(Some(pair)), ..item }));
+        }
+    }
+
+    /// A picture of an element, which a box on its pages may carry.
+    fn own_picture(&mut self, block: &Block, place: &Place) -> Option<Item> {
+        let on = self.out.elements.get(self.element).and_then(|e| e.on);
+        let pages = on.and_then(|n| self.out.elements[n].pages.clone()).unwrap_or_else(|| self.out.pages.clone());
+        let shown = self.shown.entry(on).or_default();
+        let taken = match pages.pictures.get(*shown) {
+            Some((page, style)) => Taken { on: Some(*page), pace: false, style: style.clone() },
+            None => Taken { on: None, pace: false, style: pages.pictures_after.clone().unwrap_or_default() },
+        };
+        let carried = taken.on.is_some() || pages.pictures_after.is_some();
+        *shown += usize::from(carried);
+        let read = |reader: &mut Self| {
+            let (style, what) = reader.thing(block, place)?;
+            Some(reader.item(place.clone(), style, what))
+        };
+        if carried { self.carry(&taken, Cargo::Picture, on, read) } else { read(self) }
+    }
+
     /// What is no paragraph, with its style.
     fn thing(&mut self, block: &Block, place: &Place) -> Option<(String, What)> {
         let written = self.numbers.get(&std::ptr::from_ref(block)).cloned();
         Some(match block {
             Block::Paragraph { .. } => return None,
             Block::Break { what } => ("break".into(), What::Break(*what)),
-            Block::Parallel { left, right } => {
-                let mut sides = [left, right].into_iter().enumerate().map(|(n, side)| {
-                    let mut items = Vec::new();
-                    self.blocks(side, &place.to(Step::Side(n as u32)), &mut items);
-                    items
-                });
-                let (left, right) = (sides.next()?, sides.next()?);
-                ("text".into(), What::Sides { left, right })
-            }
+            // Read where it stands in the row; it is in no row of things beside each other.
+            Block::Parallel { .. } => return None,
             Block::Row { items } => {
                 let of = items.iter().enumerate().filter_map(|(n, item)| {
                     let place = place.to(Step::Of(n as u32));
@@ -759,10 +1006,14 @@ impl<'a> Reader<'a> {
             Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
                 let of = place.to(Step::Caption);
                 let caption = self.paragraph(&of, Stands::of("caption-figure"), caption, written.as_ref(), None, false);
+                let extension = extension.trim_start_matches('.').to_ascii_lowercase();
+                // So far a picture is set only where a box carries it.
+                let seen = matches!(self.lane, Lane::Box(_)).then_some(self.pictures).flatten();
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
-                    extension: extension.trim_start_matches('.').to_ascii_lowercase(),
+                    seen: seen.and_then(|folder| picture::load(folder, file, &extension, alt)),
+                    extension,
                     name: name.clone(),
                     alt: alt.clone(),
                     width: *width,
@@ -923,6 +1174,7 @@ impl<'a> Reader<'a> {
                 }
                 Inline::RefMark { label } => {
                     let look = self.named_look(under, "refmark");
+                    ready.marks.push((label.trim().to_owned(), ready.text.len()));
                     self.made(ready, label.trim(), &look, here);
                 }
                 Inline::Break => {
@@ -1083,13 +1335,20 @@ impl<'a> Reader<'a> {
         let written = Sign::read(&of.look.sign, self.language).write(&[number]);
         let call = self.named_look(under, "note-call");
         let begin = ready.text.len();
-        ready.notes.push((n, begin));
-        self.made(ready, &written.number, &call, here);
-        // The sign is on the line of what it stands after.
-        if let Some(before) = ready.text[..begin].chars().next_back().filter(|c| !c.is_whitespace()) {
-            ready.places.whole.push(begin - before.len_utf8()..ready.text.len());
+        let before = ready.text[..begin].chars().next_back().filter(|c| !c.is_whitespace());
+        let by_line = self.design.notes.lines;
+        if by_line {
+            // It is of the word before it, and of the line that word is on.
+            ready.notes.push((n, begin - before.map_or(0, char::len_utf8)));
+        } else {
+            ready.notes.push((n, begin));
+            self.made(ready, &written.number, &call, here);
+            // The sign is on the line of what it stands after.
+            if let Some(before) = before {
+                ready.places.whole.push(begin - before.len_utf8()..ready.text.len());
+            }
         }
-        let sign = of.look.numbered.then_some(&written);
+        let sign = (of.look.numbered && !by_line).then_some(&written);
         let text = match contents {
             Contents::Written(list) => self.paragraph(&place, Stands::of("note"), list, sign, None, false),
             Contents::Made(list) => {

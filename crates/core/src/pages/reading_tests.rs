@@ -35,12 +35,24 @@ pub(super) fn pandoc() -> bool {
 }
 
 pub(super) fn read_in(doc: &Document, design: &Design, style: &str) -> Read {
+    read_with_pictures(doc, design, style, None)
+}
+
+/// The same, with the folder that the files of pictures are in.
+pub(super) fn read_with_pictures(doc: &Document, design: &Design, style: &str, pictures: Option<PathBuf>) -> Read {
     let work = tempfile::tempdir().unwrap();
     let style = resources().join(format!("csl/styles/{style}.csl"));
     assert!(style.exists());
     let stop = AtomicBool::new(false);
-    let means =
-        Means { tools: tools(), resources: &resources(), library: None, style: &style, work: work.path(), stop: &stop };
+    let means = Means {
+        tools: tools(),
+        resources: &resources(),
+        library: None,
+        pictures: pictures.as_deref(),
+        style: &style,
+        work: work.path(),
+        stop: &stop,
+    };
     read(doc, design, &means).unwrap()
 }
 
