@@ -26,7 +26,7 @@ later step can tell what it broke.
 | 4 | Notes at the foot, and a book that follows a change | done 2026-12-12 |
 | 5 | Page designs, and boxes that carry a part | done 2026-12-12 |
 | 6 | Pictures, shapes, and text round them | done 2026-12-12 |
-| 7 | The old typesetting taken out of the window | |
+| 7 | The old typesetting taken out of the window | done 2026-12-12 |
 | 8 | The pages in the window | |
 | 9 | Clicking: what is under the pointer, the path, the bar | |
 | 10 | Adjusting: ask, fix, where it holds, let go | |
@@ -283,8 +283,9 @@ ask for. Exports to other kinds of file stay as they are, looking as they happen
 until stage 10 of the plan. *Read*: `background.md`. *Done when* it builds, its
 tests pass, and nothing in the window speaks of Look.
 
-**8. The pages in the window.** The engine in a child process, as the pane's is
-now (`export/served.rs`); the calls; the map. What a document keeps, in the
+**8. The pages in the window.** The engine in a child process, as what is printed is
+now set in one (`export/served.rs`); the calls; the map. What step 7 left for this one,
+and what of the old pane is worth reading, is last in `progress.md`. What a document keeps, in the
 project's model, with undo and sharing. Pages as a third view beside Diagram and
 Text, also beside the text: only what is in view drawn. A double click goes to
 the word in the text, and the text to its page. *Read*: sketch 2. *Done when* a

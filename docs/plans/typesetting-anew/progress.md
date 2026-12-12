@@ -301,3 +301,47 @@ Left for the step it belongs to:
 - A picture on a white ground, as a photograph of a thing, has that ground for its shape:
   only what is seen through has an outline of its own.
 - A file that is not there leaves its place grey, and nothing says so yet (8).
+
+## Step 7, the old typesetting taken out of the window (2026-12-12)
+
+Gone: Look, the pane of pages with its chips and its window, the arrangements, document
+types of one's own, the PDF by LaTeX. Record 0193 says what was decided and what is lost.
+The window, the core, and the scripts with the guide were each done by one head at the same
+time, against one page that said beforehand what goes, what stays and how the calls are to be.
+
+- **Two things in Look were nothing of the pages**, and had to have a place before Look
+  could go: the reference style, now a setting of the document (`document.style`) with a tab
+  in Document properties, and what a document requires otherwise than its type, now with
+  the checklist. Looks that documents had are let go as they are opened (`migrate.ts`); the
+  style and that a document was anonymized are kept out of them.
+- **Where things went**: `preview/` is dissolved. The types and what a document reads of the
+  one it holds are `document/documents.svelte.ts` and `held-types.svelte.ts`; the reference
+  styles `styles/`; the export and the printing `print/`; the zoom `ui/zoom.ts`.
+- **How a document looks is now the type's alone**, in the old form (`DocumentFormat`), read
+  by the exports and by what is printed. A document holds its type as before (0184). When a
+  document is to hold a design, the held type is where it goes in, and the watcher that
+  gives a document the type it lacks (`held-types.svelte.ts`) needs little changed.
+- The exports and the printing still go the old way, by Typst writing pages from a text
+  (`document/typst.rs`, `formats/typst.rs`, `export/typeset.rs`).
+
+For step 8:
+
+- **What is sent**: `leanDocument` and `documentMark` (`project/model/document.ts`) stand
+  with their tests and no one who uses them: the document with only those texts that were not
+  sent before, and a mark that changes when anything printed does. The core puts the texts
+  back (`LeanRequest`, `whole` in `src-tauri/src/commands/documents.rs`), and says `lacking`
+  where it has them not.
+- **The child**: `export/served.rs` sets `document.typ` and keeps it, and draws the pages
+  asked of it. What is of use is the child and how it is begun, asked, ended when idle and
+  begun again.
+- **The old pane** is worth reading for what it found out about the window, not for how it
+  looked: `git show 607a8c07:src/lib/preview/PreviewPanel.svelte`. Pages are drawn as
+  pictures from an address (a blob), never as SVG in the page; a place is given only to those
+  in view and two on each side; what is replaced is let go two seconds later; pages are never
+  made twice at once; what is in the middle of the view stays there when the zoom changes;
+  the count of words waits for the writing to pause. `ui/zoom.ts` still has the steps and the
+  bounds for pages (`PAGES`, `ZOOMS`, `stepped`).
+- **A window of its own** for the pages, which the owner asked for, is gone with the old one.
+  It was made in `src-tauri/src/application.rs` (`make_typesetting_window`) and
+  `src/lib/typesetting/between.ts` at 607a8c07.
+- Ctrl+T, the key of the old pane, is free.

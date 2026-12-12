@@ -29,8 +29,8 @@ language would use, not a transliteration of the English.
 - **typeset from here** — the element the typesetting starts at: the top
   of the document unless another is chosen, in the menu of an element
   (*Typeset from here*, checked where it starts); the same words are its
-  sign in the path, the list and the head of the typesetting pane. What is
-  typeset from there is what the typesetting pane shows, Look sets and the
+  sign in the path and the list. What is
+  typeset from there is what is printed and what the
   export makes: it is *what is typeset*, never *the document*, which is the
   whole. In Bokmål *Brekk om herfra*, and *det som brekkes om*.
 - **printed**, **not printed** — an element that stays in the document
@@ -61,11 +61,12 @@ language would use, not a transliteration of the English.
   like, as against a PDF, an image or another file. Never *document*. In
   Bokmål *tekstfil*.
 - **look** — how a kind is set in a document: size, spacing, italics and
-  so on. Looks belong to the document, set in Look, not to the text.
+  so on. Looks belong to the document type, and those of kinds of the
+  writer's own to the kind, not to the text.
 - **layout** — not said to the writer (2026-11-22). Underneath, how the
   pages of a document look: the margins, the fonts, the headings, the notes,
   the looks of the kinds. To the writer this is the **look** of a document,
-  set in Look, and a document type holds it. The files and the code call it
+  and a document type holds it. The files and the code call it
   the *format*; the word "format" is kept for file formats (Word, PDF) only.
 - **document type** — never "template" (2026-11-22): what a document of a
   kind consists of and how its pages look: which parts it suggests and in
@@ -73,8 +74,7 @@ language would use, not a transliteration of the English.
   reference style, what it requires (words, keywords, anonymity), and which
   files it makes. "Journal article", "Novel" and a journal's own are
   document types. One is chosen in Document properties, and inherits down
-  the tree; one of the writer's own is made from a document in Look (*Save
-  as document type…*) or in the chooser (*New document type…*). The code
+  the tree. The code
   and the files call it a *template*.
 - **style** — the reference style only: how citations and the bibliography
   are written (author–date, notes, numbers). Never used for looks.
@@ -89,12 +89,9 @@ language would use, not a transliteration of the English.
   comes with say how the element is set when it is printed. In Bokmål *del*.
 - **title block** — the part that prints the title, the subtitle, the
   contributors and the date of a document; never *title page* (2026-12-11),
-  since it has a page of its own only where its look says so. In Bokmål
+  since it has a page of its own only where the document type says so. In Bokmål
   *tittelblokk*.
-- **the manuscript** — what is typeset, as it is printed or exported; what
-  the preview shows.
-- **the preview** — the pages of what is typeset, set as they will print,
-  shown beside the text.
+- **the manuscript** — what is typeset, as it is printed or exported.
 - **export** — making what is typeset as a file for others, as Word, PDF,
   LaTeX and so on: *the file* that is made, never *the document*. A
   document is *exported* too, as a document file, as Org or as a mind map:
@@ -158,7 +155,7 @@ language would use, not a transliteration of the English.
 - **foreign words** — a kind of words: words in another language than the
   map's, which carry their language, for spelling and for the document.
 - **title of a work** — a kind of words: the title of a book or article
-  named in the text, set as Look says (usually italics).
+  named in the text, set as the document type says (usually italics).
 - **term** — a kind of words: a word where it is introduced or defined.
 - **mention** — a kind of words: a word spoken of *as a word*, set in the
   quotation marks of the language of the map.
