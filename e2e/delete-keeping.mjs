@@ -1,8 +1,8 @@
 // A title block put into a plain document that has a text, and an element
 // deleted with its text kept (the addendum of 2026-12-12 to record 0190).
 // From Insert › Part, and from Part in the menu a right-click in the text
-// opens, the title block stands before the text, in the text view and on the
-// pages, and is in view; one Undo takes it away and leaves the text as it
+// opens, the title block stands before the text, in the text view and where it
+// is printed, and is in view; one Undo takes it away and leaves the text as it
 // was. A bibliography put in from the same text stands after it, and is
 // gone to. Delete, keep the text, in the menu of the only element, puts its
 // text in the document's own; with an element before it, at the end of that
@@ -16,15 +16,6 @@ const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok: !!ok });
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
-}
-async function until(probe, ok, ms = 20000) {
-  const end = Date.now() + ms;
-  let got = await probe();
-  while (!ok(got) && Date.now() < end) {
-    await sleep(250);
-    got = await probe();
-  }
-  return got;
 }
 
 const app = await App.launch({ width: 1500, height: 920 });
@@ -44,10 +35,13 @@ try {
          return { part: s.querySelector('.heading .tag.kind')?.textContent.trim() ?? '', name: (s.querySelector('.heading .prose')?.textContent.trim() ?? '').replace(/^Name of the element$/, ''), first: paragraphs[0] ?? '', last: paragraphs.at(-1) ?? '', count: paragraphs.length };
        })`,
     );
-  const lines = () =>
-    app.exec(
-      `return Array.from(document.querySelectorAll('.preview .page .line')).map((l) => l.textContent.trim()).filter(Boolean)`,
-    );
+  /** The lines of the pages, as they are printed. */
+  const lines = async () =>
+    (await app.pages())
+      .join('\n')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
   const inView = (name) =>
     app.exec(
       `const h = Array.from(document.querySelectorAll('.text-view .section .heading')).find((h) => h.querySelector('.prose')?.textContent.trim() === arguments[0]);
@@ -80,9 +74,6 @@ try {
     if (i < 24) await app.press('Enter');
   }
   await sleep(400);
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await until(lines, (l) => l.some((x) => x.startsWith('Paragraph 24')));
   await app.click('.text-view .section.level-0 .body p:last-of-type');
   await sleep(300);
 
@@ -93,7 +84,7 @@ try {
   let now = await sections();
   check('Insert › Part › Title block, from the end of the text, stands before the text', isBefore(now), said(now));
   check('and is in view', await inView('Title block'));
-  let page = await until(lines, (l) => l[0] === 'Wrath');
+  const page = await lines();
   check('on the pages, the title is first and the text after it', page[0] === 'Wrath' && page[1].startsWith('Paragraph 1 '), page.slice(0, 3).join(' | '));
   await app.screenshot('delete-keeping-1-title-block');
   await undo();

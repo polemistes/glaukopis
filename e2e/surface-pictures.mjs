@@ -1,20 +1,15 @@
-// Pictures in the frames of a page and on a surface (the addendum of
-// 2026-12-08 to record 0153, and the cards of
-// docs/plans/the-inbox-and-surfaces.md, stage 2): eight pictures of three
-// shapes, wide, tall and square, drawn in the page's canvas, are each dropped
-// on an element in the diagram of a document, whose text they are from then.
-// The eight set in Heading over six are six on one page, each made to fit
-// its frame, and two on the next in the same frames, and no page more. The
-// document laid on a surface is one card; expanded, its eight pictures are
-// cards inside it; two of them dragged out onto the ground are cards as
+// Pictures on a surface (the cards of docs/plans/the-inbox-and-surfaces.md,
+// stage 2): eight pictures of three shapes, wide, tall and square, drawn in
+// the page's canvas, are each dropped on an element in the diagram of a
+// document, whose text they are from then. The document laid on a surface is
+// one card; expanded, its eight pictures are cards inside it; two of them dragged out onto the ground are cards as
 // high as their pictures at the card's width, with nothing round the picture
 // but the name over it; a card made wider by its edge is higher with it,
 // and its picture fills it; two presses on the edge give back the usual. No
 // errors in the page. Screenshots in
-// e2e/output/pictures-in-frames-<n>-<what>.png.
+// e2e/output/surface-pictures-<n>-<what>.png.
 
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
@@ -36,7 +31,7 @@ async function until(probe, ok, ms = 8000) {
   return got;
 }
 
-const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-pictures-in-frames-desk-'));
+const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-surface-pictures-desk-'));
 const SURFACE = '[data-surface-cards]';
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
 /** Eight plates: four wide, two tall, two square, each of a colour of its own. */
@@ -127,12 +122,6 @@ async function dragTo(from, to) {
 const groundAt = (dx, dy) =>
   app.exec(`const r = document.querySelector('${SURFACE}').getBoundingClientRect(); return { x: Math.round(r.left + arguments[0]), y: Math.round(r.top + arguments[1]) }`, dx, dy);
 
-/** The Typst of the preview, as last made; nothing before it is. */
-function typst() {
-  const found = execFileSync('find', [app.dataDir, '-name', 'document.typ'], { encoding: 'utf8' }).trim().split('\n')[0];
-  return found ? readFileSync(found, 'utf8') : '';
-}
-
 try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
@@ -197,29 +186,6 @@ try {
   );
   check('eight pictures dropped on eight elements are among the library’s files', PLATES.every((p) => (files.files ?? []).some((f) => f.name === p.file)), String((files.files ?? []).length));
 
-  // ---- the eight in six frames: six on a page, two on the next ----
-  await app.view('text');
-  await app.waitFor('.text-view .section', 8000);
-  await sleep(300);
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await sleep(800);
-  await app.openLook('Page');
-  await app.waitFor('.side .look .given .choice', 5000);
-  await app.exec(
-    `const b = Array.from(document.querySelectorAll('.side .look .given .choice')).find((e) => e.textContent.trim() === 'Heading over six' || e.title === 'Heading over six');
-     if (!b) throw new Error('no Heading over six');
-     b.click();`,
-  );
-  const source = await until(() => typst(), (t) => (t.match(/#gk-page\(/g) ?? []).length === 2, 20000);
-  const pages = await until(() => app.count('.preview .page'), (n) => n === 2, 20000);
-  const sheets = source.split('#gk-page(').slice(1);
-  const pictures = sheets.map((s) => (s.match(/#gk-picture\(/g) ?? []).length);
-  check('eight pictures in six frames are six on one page and two in the same frames again', pictures.join(',') === '6,2', pictures.join(','));
-  check('each picture is told the room of its frame, to be made to fit it', sheets.every((s) => (s.match(/cap: gk-room/g) ?? []).length === (s.match(/#gk-picture\(/g) ?? []).length), '');
-  check('and they are two pages, none going over to another', pages === 2, String(pages));
-  await app.screenshot('pictures-in-frames-3-pages');
-
   // ---- on a surface: the document one card, its pictures cards inside it ----
   await app.home();
   await sleep(1200);
@@ -244,7 +210,7 @@ try {
   check('laid on a surface and expanded, the document holds its eight pictures as cards inside its card, those it shows drawn', count === '8' && inside.length >= 3 && inside.every((c) => c.picture), JSON.stringify([count, inside.map((c) => [c.name, !!c.picture])]));
   const high = (name) => inside.find((c) => c.name === name)?.card.height ?? 0;
   check('a wide picture on a low card, a tall one on a high card', high('Plate 8') > 60 && high('Plate 6') > 1.5 * high('Plate 8'), JSON.stringify([high('Plate 8'), high('Plate 7'), high('Plate 6')]));
-  await app.screenshot('pictures-in-frames-4-inside');
+  await app.screenshot('surface-pictures-1-inside');
 
   // ---- dragged out onto the ground: each a card as high as its picture ----
   for (const [name, x] of [
@@ -268,7 +234,7 @@ try {
     !!wide && !!tall && holdsOnly(wide) && holdsOnly(tall) && wide.card.width > 2 * wide.card.height && tall.card.height > 1.5 * tall.card.width,
     JSON.stringify([wide?.card, wide?.picture, tall?.card, tall?.picture]),
   );
-  await app.screenshot('pictures-in-frames-5-on-the-ground');
+  await app.screenshot('surface-pictures-2-on-the-ground');
 
   // ---- a card made wider by its edge is higher with it, the picture filling it ----
   const one = `${SURFACE} [data-ground][data-card="${wide.id}"]`;
@@ -284,7 +250,7 @@ try {
     !!wider && wider.card.width > wide.card.width * 1.15 && wider.card.height > wide.card.height * 1.1 && holdsOnly(wider),
     JSON.stringify([wide.card, wider?.card, wider?.picture]),
   );
-  await app.screenshot('pictures-in-frames-6-wider');
+  await app.screenshot('surface-pictures-3-wider');
   await app.exec(`document.querySelector(arguments[0]).dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`, `${one} [data-card-edge]`);
   const usual = await until(
     async () => (await cards(app)).find((c) => c.id === wide.id),
@@ -296,7 +262,7 @@ try {
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {
   check('the script ran to its end', false, String(error?.stack ?? error));
-  await app.screenshot('pictures-in-frames-failed').catch(() => {});
+  await app.screenshot('surface-pictures-failed').catch(() => {});
 } finally {
   await app.close();
   rmSync(desk, { recursive: true, force: true });

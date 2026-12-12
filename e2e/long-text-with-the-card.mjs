@@ -1,10 +1,9 @@
 // A long text of elements under one another, opened where it was left,
-// beside the typesetting pane, where WebKitGTK draws with the graphics card
-// (record 0178): the application is closed with the text open and started
-// again, as a writer comes back to it, and the page answers at once while
-// the cursor blinks in the text, the wheel scrolls the text and the pages,
-// and words are written as fast as they are typed. With WebKitGTK 2.54.4
-// the window of 0.3.1 stood still there, for seconds at each redraw (run
+// where WebKitGTK draws with the graphics card (record 0178): the
+// application is closed with the text open and started again, as a writer
+// comes back to it, and the page answers at once while the cursor blinks in
+// the text, the wheel scrolls the text, and words are written as fast as they
+// are typed. With WebKitGTK 2.54.4 the window of 0.3.1 stood still there, for seconds at each redraw (run
 // this with GLAUKOPIS_E2E_BINARY=/usr/bin/glaukopis where that version is
 // installed, and it fails). Every other script runs without the card, where
 // it never did; this one asks for the card, and says so and passes where
@@ -130,9 +129,6 @@ try {
     () => app.exec(`return document.querySelectorAll('.text-view .body .prose > p').length >= ${150 * PARTS}`),
     30000,
   );
-  const open = await app.typeset();
-  check('the typesetting pane is open beside the text', open);
-  await app.waitFor('.pages .page img', 60000);
   // Read a little into the first part, so that there is a place the text was left at.
   await app.exec(
     `const scroller = document.querySelector('.text-view .scroller');
@@ -152,8 +148,6 @@ try {
     () => app.exec(`return document.querySelectorAll('.text-view .body .prose > p').length >= ${150 * PARTS}`),
     60000,
   );
-  check('the typesetting pane is open again', await app.exists('.side.typesetting .preview'));
-  await app.waitFor('.pages .page img', 60000);
   await sleep(1500);
 
   // The cursor in the text, blinking: each blink is a redraw.
@@ -173,17 +167,11 @@ try {
   check('twenty letters are written without waiting', written < 5, `${written.toFixed(2)} s`);
   check('and the page answers after them', (await answering(3)) < 1);
 
-  const scrolled = () =>
-    app.exec(
-      `return { text: Math.round(document.querySelector('.text-view .scroller').scrollTop), pages: Math.round(document.querySelector('.pages').scrollTop) };`,
-    );
+  const scrolled = () => app.exec(`return Math.round(document.querySelector('.text-view .scroller').scrollTop)`);
   const before = await scrolled();
   await wheel('.text-view .scroller', 900);
-  const inText = await scrolled();
-  check('the wheel scrolls the text', inText.text > before.text + 300, `${before.text} → ${inText.text}`);
-  await wheel('.pages', 900);
-  const inPages = await scrolled();
-  check('the wheel scrolls the pages', inPages.pages > before.pages + 300, `${before.pages} → ${inPages.pages}`);
+  const after = await scrolled();
+  check('the wheel scrolls the text', after > before + 300, `${before} → ${after}`);
   // Longer than the text is held at its place: nothing of the holding is left behind.
   await sleep(3500);
   check('and the page still answers at once', (await answering(3)) < 1);

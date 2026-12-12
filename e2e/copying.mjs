@@ -164,12 +164,11 @@ try {
   await app.waitGone('.editor');
 
   // The document is given another style, one of notes: the citation is copied in that.
-  await app.openLook();
-  const offered = await app.lookChoose('Reference style', 'chicago-notes-bibliography');
+  const offered = await app.chooseStyle('chicago-notes-bibliography');
   await sleep(600);
   check(
     'the document is given the style of Chicago’s notes',
-    offered && (await app.lookChosen('Reference style')) === 'chicago-notes-bibliography',
+    offered && (await app.styleChosen()) === 'chicago-notes-bibliography',
   );
   await app.click(`${body} .citation`);
   await app.waitFor('.editor [data-citation-copy]', 3000);
@@ -191,8 +190,7 @@ try {
   // Selected alone, Ctrl+C copies it so too, once the style has written it.
   // The text has the focus again where the citation was closed.
   await app.waitUntil(`return !!document.activeElement?.closest?.('${body}')`, 3000, 'the text to have the focus');
-  // The arrows select the citation on their way through the text: back from its end,
-  // since the line is broken where the look stands beside it.
+  // The arrows select the citation on their way through the text, back from its end.
   await app.keys(['Control', 'End']);
   let selected = false;
   for (let i = 0; i < 30 && !selected; i++) {

@@ -48,12 +48,6 @@ try {
   await sleep(2000);
   const words = await app.exec(`return document.querySelector('.text-view footer span').textContent.trim()`);
   console.log(`      the text of the map: ${words}`);
-  // The preview is closed, if it was left open: the search is measured by itself.
-  if (await app.exists('.preview')) {
-    await app.keys(['Control', 't']);
-    await sleep(3000);
-  }
-
   // What is measured: from a key going down until the window has drawn what came of it,
   // and the longest time the window stood still.
   await app.exec(

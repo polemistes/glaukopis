@@ -1038,6 +1038,22 @@ export class App {
     return read.split('\f').slice(0, -1);
   }
 
+  /** Every word on its pages in the order it is read, with the page it stands on, the first being 1, and its place there in points from the top left. */
+  async wordsOnPages() {
+    const { path } = await this.exportAs('pdf');
+    const read = execFileSync('pdftotext', ['-bbox', path, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    return read.split('<page ').slice(1).flatMap((page, i) =>
+      [...page.matchAll(/<word xMin="([^"]+)" yMin="([^"]+)" xMax="([^"]+)" yMax="([^"]+)">([^<]*)</g)].map(([, left, top, right, bottom, word]) => ({
+        page: i + 1,
+        word,
+        left: Number(left),
+        top: Number(top),
+        right: Number(right),
+        bottom: Number(bottom),
+      })),
+    );
+  }
+
   // ---- the document pane beside the sides (record 0064) ----
 
   /** The key of each tab of the document pane, which opens the pane at it. */

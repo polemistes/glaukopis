@@ -402,13 +402,13 @@ try {
        undo: !!b.querySelector('[data-undo]') || Number(b.dataset.barLevel) >= 4,
        redo: !!b.querySelector('[data-redo]') || Number(b.dataset.barLevel) >= 4,
        more: !!b.querySelector('[data-bar-more]'),
-       typeset: !!b.querySelector('[data-typeset]'), document: !!b.querySelector('[data-document]'),
+       document: !!b.querySelector('[data-document]'),
        close: !!b.querySelector('[data-close-side]'), split: !!b.querySelector('[data-side-by-side]'),
      }));`,
   );
   check(
-    'each side has its bar, with its views, undo and redo (in More where it is narrow), Typesetting, Document and More, and neither × nor Split view',
-    bars.length === 2 && bars.every((b) => b.views >= 2 && b.undo && b.redo && b.typeset && b.document && b.more && !b.close && !b.split),
+    'each side has its bar, with its views, undo and redo (in More where it is narrow), Document and More, and neither × nor Split view',
+    bars.length === 2 && bars.every((b) => b.views >= 2 && b.undo && b.redo && b.document && b.more && !b.close && !b.split),
     JSON.stringify(bars),
   );
   check('between the two cells stands Split view, and no button that switches the sides', (await app.exists('.top .join [data-side-by-side]')) && !(await app.exists('[data-switch-sides]')));

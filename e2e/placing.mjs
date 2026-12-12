@@ -1,7 +1,7 @@
 // Where figures and equations stand: at a side, with the text flowing around
 // them, beside each other; and that the width of a figure can be set.
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
@@ -70,7 +70,6 @@ try {
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
-  const project = (await invoke('project_list'))[0].id;
   await app.keys(['Control', 'd']);
   await app.waitFor('.text-view .section', 5000);
   await app.click('.text-view .section .body');
@@ -188,18 +187,12 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await until('the figures as they stand', async () => (await figures()).join('|') === 'right+around|-+row|-+row', 8000).catch(() => {});
   check('where the text is shown, they stand as they were put', (await figures()).join('|') === 'right+around|-+row|-+row', (await figures()).join('|'));
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  const typ = () => readFileSync(join(app.dataDir, 'work', project, 'preview', 'document.typ'), 'utf8');
-  await until('the document', () => /#gk-row\(2/.test(typ()), 20000);
-  const made = typ();
+  const made = await app.typst();
   check('the document has the text flowing around the figure', /#gk-around\(right, \d+\.0%, \[/.test(made), made.slice(made.indexOf('#gk-around'), made.indexOf('#gk-around') + 120));
   check('the equation to the left', made.includes('#show math.equation: set align(left)'));
   check('and the two beside each other', /#gk-row\(2, \(bottom, top,\), \[/.test(made), made.slice(made.indexOf('#gk-row(2'), made.indexOf('#gk-row(2') + 80));
-  await sleep(1500);
-  const remarks = await app.exec(`const r = document.querySelector('.preview footer'); return r ? r.textContent : ''`);
-  check('which Typst sets without complaint', !/remark/.test(remarks), remarks);
-  await app.screenshot('placing-4-preview');
+  const { warnings } = await app.exportAs('pdf');
+  check('which Typst sets without complaint', warnings.length === 0, warnings.join(' | '));
 
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));

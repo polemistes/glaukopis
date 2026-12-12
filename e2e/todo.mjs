@@ -3,9 +3,9 @@
 // box ticks it; Ctrl+Enter unticks it; Enter gives a new point, not
 // ticked; the points copied and pasted are points again, ticked as they
 // were, and the clipboard holds them as Org writes them (`- [X] `); the
-// typeset pages set each with a box that is drawn, in the place of the
-// list's dot (the screenshot shows the boxes; the script reads that no dot
-// and no sign of a font stands before the words); they are there, ticked as
+// PDF of the document sets each with a box that is drawn, in the place of the
+// list's dot (the script reads that no dot and no sign of a font stands
+// before the words); they are there, ticked as
 // they were, after the document is closed and opened again, in the text as
 // it is shown before it is written in. Screenshots at each stage in
 // e2e/output/todo-<n>-<what>.png.
@@ -168,23 +168,15 @@ try {
   );
   await app.screenshot('todo-3-pasted');
 
-  // --- The typeset pages set each point with its box ---
+  // --- Made a PDF, each point has its box ---
   // The box is drawn, so the words of the page hold neither a sign for it
-  // nor the dot of a list: the screenshot shows the boxes themselves.
-  await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await app.waitFor('.preview .page .texts span', 15000);
-  const runs = await app.exec(
-    `return Array.from(document.querySelectorAll('.preview .page .texts span')).map((s) => s.textContent).join(' ').replace(/\\s+/g, ' ')`,
-  );
+  // nor the dot of a list.
+  const words = (await app.pages()).join(' ').replace(/\s+/g, ' ');
   check(
-    'the typeset pages hold the points, with no dot of a list and no sign of a font before them',
-    runs.includes('Buy bread') && runs.includes('Read the proofs') && !/[☐☒•]/.test(runs),
-    runs.slice(0, 200),
+    'the pages hold the points, with no dot of a list and no sign of a font before them',
+    words.includes('Buy bread') && words.includes('Read the proofs') && !/[☐☒•]/.test(words),
+    words.slice(0, 200),
   );
-  await app.screenshot('todo-4-typeset');
-  await app.typeset();
-  await sleep(300);
 
   // --- Closed and opened again, the points are as they were ---
   await sleep(1500);
@@ -196,7 +188,7 @@ try {
     got.join('|') === '[X] Buy bread|[ ] Read the proofs|[X] Buy bread|[ ] Read the proofs',
     got.join(' | '),
   );
-  await app.screenshot('todo-5-reopened');
+  await app.screenshot('todo-4-reopened');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

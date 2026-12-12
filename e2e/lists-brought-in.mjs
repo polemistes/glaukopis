@@ -1,7 +1,7 @@
 // A numbered list brought in from an ODT file, with paragraphs of text
 // between its points: only the points are numbered, the paragraphs between
 // them are set in under the point before them, and the count goes on past
-// them, in the text and in the Typst of the preview. Both as LibreOffice
+// them, in the text and in the Typst the document is exported as. Both as LibreOffice
 // writes such paragraphs (entries without a number, `text:list-header`)
 // and as further paragraphs of an entry.
 
@@ -49,28 +49,6 @@ odt(
 );
 
 const app = await App.launch({ width: 1360, height: 900 });
-
-/** The Typst of the preview, as last made. */
-function typst() {
-  // The one made last: each document in view has its own.
-  const found = execFileSync('find', [app.dataDir, '-name', 'document.typ', '-printf', '%T@ %p\n'], { encoding: 'utf8' })
-    .trim()
-    .split('\n')
-    .sort((a, b) => Number(a.split(' ')[0]) - Number(b.split(' ')[0]))
-    .pop()
-    ?.split(' ')
-    .slice(1)
-    .join(' ');
-  return found ? readFileSync(found, 'utf8') : '';
-}
-async function typstHas(pattern, ms = 20000) {
-  const until = Date.now() + ms;
-  while (Date.now() < until) {
-    if (pattern.test(typst())) return true;
-    await sleep(300);
-  }
-  return false;
-}
 
 try {
   await app.installErrorHook();
@@ -159,19 +137,14 @@ try {
     );
     await app.screenshot(`lists-brought-in-${file.replace('.odt', '')}-written`);
     await app.press('Escape');
-    await app.keys(['Control', 't']);
-    await app.waitFor('.preview .page', 30000);
+    const typst = await app.typst();
     check(
       `${how}: in the document the count goes on past them, 2 and 3`,
-      (await typstHas(/Third rule/)) &&
-        /start: 2\)\s*\+ Second rule/.test(typst()) &&
-        /start: 3\)\s*\+ Third rule/.test(typst()) &&
-        /inset: \(left: [^)]+\)\)\[\s*Said of the first/.test(typst()),
-      typst().slice(typst().indexOf('<gk-front>\n') + 11),
+      /start: 2\)\s*\+ Second rule/.test(typst) &&
+        /start: 3\)\s*\+ Third rule/.test(typst) &&
+        /inset: \(left: [^)]+\)\)\[\s*Said of the first/.test(typst),
+      typst.slice(typst.indexOf('<gk-front>\n') + 11),
     );
-    await app.screenshot(`lists-brought-in-${file.replace('.odt', '')}-preview`);
-    await app.keys(['Control', 't']);
-    await sleep(400);
   }
 
   const errors = await app.pageErrors();

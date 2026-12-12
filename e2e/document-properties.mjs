@@ -1,5 +1,5 @@
 // Document properties where it is easy to find (record 0191): its button at
-// the end of the row over the text, before Typesetting, opens the window for
+// the end of the row over the text, before Document, opens the window for
 // what is typeset of the side, from the text and from the diagram; of two
 // sides, each button opens it for its own, and in narrow sides the button
 // still stands whole within the row. In the menu of a document in the list
@@ -42,7 +42,7 @@ const standing = () =>
        const pane = p.getBoundingClientRect();
        const bar = p.querySelector('[data-bar]');
        const b = bar.querySelector('[data-document-properties]')?.getBoundingClientRect();
-       const t = bar.querySelector('[data-typeset]').getBoundingClientRect();
+       const t = bar.querySelector('[data-document]').getBoundingClientRect();
        const more = bar.querySelector('[data-bar-more]').getBoundingClientRect();
        const views = bar.querySelector('.views').getBoundingClientRect();
        return { width: Math.round(pane.width), level: bar.dataset.barLevel, shown: !!b && b.width > 10,
@@ -90,7 +90,7 @@ try {
   const label = await app.exec(`return document.querySelector('[data-document-properties]')?.getAttribute('aria-label')`);
   check('the button says what it opens', label === 'Document properties', String(label));
   let stands = await standing();
-  check('it stands before Typesetting', stands[0]?.shown && stands[0].before && stands[0].clear, JSON.stringify(stands));
+  check('it stands before Document', stands[0]?.shown && stands[0].before && stands[0].clear, JSON.stringify(stands));
   await app.hover(await button(0));
   await sleep(900);
   await app.screenshot('document-properties-2-text');
@@ -131,11 +131,11 @@ try {
   await app.click(await button(1));
   check('of two sides the button of the second opens it for its own', (await opened()) === 'Odyssey', String(await about()));
   await app.closeAbout();
-  await app.typeset();
-  await sleep(1500);
+  await app.documentPane();
+  await sleep(800);
   stands = await standing();
   check(
-    'in narrow sides it stands whole in the row, before Typesetting',
+    'in narrow sides it stands whole in the row, before Document',
     stands.length === 2 && stands.every((s) => s.shown && s.before && s.clear && s.within),
     JSON.stringify(stands),
   );

@@ -1,11 +1,10 @@
 // The page as a whole never moves in its window (the addendum of 2026-12-12
-// to record 0052). With Look open beside a text with a section taller than
-// the window, nothing of the page is higher than the window; the section
-// brought into view, and the page asked to scroll, leave the row at the top
-// where it is; every closed part of Look opened, the same; and started again
-// with the cursor in that section and Look open, the window comes up in its
-// place. Before, the choosers of colours in Look hung below the window, and
-// the page went up by the rows over the text, with every button in them. No
+// to record 0052). With the document pane open beside a text with a section
+// taller than the window, nothing of the page is higher than the window; the
+// section brought into view, and the page asked to scroll, leave the row at
+// the top where it is; and started again with the cursor in that section, the
+// window comes up in its place. Where something hung below the window, the
+// page went up by the rows over the text, with every button in them. No
 // errors in the page. Screenshots in e2e/output/page-in-place-<n>-<what>.png.
 
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -47,13 +46,10 @@ try {
   }
   const { bar } = await page();
 
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await app.keys(['Control', 'Shift', 'a']);
-  await app.waitFor('.side .look .chips', 15000);
-  await sleep(1000);
+  await app.documentPane();
+  await sleep(800);
   let now = await page();
-  check('with Look open, the page is as high as the window', inPlace(now, bar), JSON.stringify(now));
+  check('with the document pane open, the page is as high as the window', inPlace(now, bar), JSON.stringify(now));
 
   await app.exec(`document.querySelector('.text-view .section.level-1').scrollIntoView({ block: 'nearest' })`);
   now = await page();
@@ -62,12 +58,7 @@ try {
   now = await page();
   check('asked to scroll, the page stays', inPlace(now, bar), JSON.stringify(now));
 
-  await app.exec(`for (const d of document.querySelectorAll('.side .look details')) d.open = true;`);
-  await sleep(800);
-  await app.exec(`const all = document.querySelectorAll('.side .look input[type="color"]'); all[all.length - 1].scrollIntoView();`);
-  now = await page();
-  check('with every part of Look open, and its last colour brought into view, too', inPlace(now, bar), JSON.stringify(now));
-  await app.screenshot('page-in-place-1-look');
+  await app.screenshot('page-in-place-1-pane');
 
   await app.click('.text-view .section.level-1 .body p');
   await app.keys(['Control', 'Home']);
@@ -76,7 +67,7 @@ try {
   await app.quit();
 
   app = await App.launch({ ...size, dataDir });
-  await app.waitFor('.side .look', 20000);
+  await app.waitFor('[data-document-pane]', 20000);
   await sleep(2500);
   now = await page();
   check('started again where it was left, the window comes up in its place', inPlace(now, bar), JSON.stringify(now));

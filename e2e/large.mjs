@@ -258,13 +258,6 @@ async function measure() {
       await sleep(1500);
     }
 
-    // The preview is closed, if it was left open.
-    if (await app.exists('.preview')) {
-      console.log('      the preview was open, and is closed');
-      await app.keys(['Control', 't']);
-      await sleep(3000);
-    }
-
     // With GLAUKOPIS_E2E_OUTLINE, the outline stands beside the text while it is measured.
     if (process.env.GLAUKOPIS_E2E_OUTLINE) {
       await app.keys(['Control', 'Shift', 'o']);
@@ -340,41 +333,6 @@ async function measure() {
       );
     };
     await write('the text alone', 50);
-
-    // ---- with the preview open ----
-    await app.keys(['Control', 't']);
-    await app.waitFor('.preview .page', 120000);
-    await sleep(3000);
-    await write('with the preview', 80);
-    await sleep(6000);
-    const after = await took();
-    console.log(
-      `      while the preview is made anew the window stood still for ${after.still} ms at the most`,
-    );
-    // Pages fetched as the preview is moved through: drawn from what was set.
-    const fetched = await app.execAsync(
-      `const key = location.hash.split('/')[2].split('?')[0];
-       const invoke = window.__TAURI_INTERNALS__.invoke;
-       const times = [];
-       let count = 0;
-       for (const at of [40, 120, 200, 280, 360]) {
-         const began = performance.now();
-         const answer = await invoke('document_preview_pages', { key, pages: [at, at + 1, at + 2] });
-         times.push(Math.round(performance.now() - began));
-         count = answer.count;
-       }
-       return { times, count };`,
-    );
-    console.log(
-      `      three pages fetched further on, in ${fetched.times.join(', ')} ms, of ${fetched.count} pages`,
-    );
-    check(
-      'pages are fetched as the preview is moved through at once',
-      Math.max(...fetched.times) < 1000,
-      `${Math.max(...fetched.times)} ms`,
-    );
-    await app.keys(['Control', 't']);
-    await sleep(500);
 
     // ---- the history, read and compared ----
     if (history) {

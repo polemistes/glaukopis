@@ -218,7 +218,7 @@ try {
   await app.keys('The shield of Achilles, as the poem has it');
   const caption = await app.text('.box .text figure figcaption');
   check('what is typed then is what is said of it', caption === 'The shield of Achilles, as the poem has it', caption);
-  // What is typeset of a new document numbers no pictures (Look, Number pictures, is off): no word and no number before it.
+  // What is typeset of a new document numbers no pictures: no word and no number before it.
   await sleep(500);
   const label = await app.exec(`return document.querySelector('.box .text figure figcaption').dataset.label || null`);
   check('before which stand no word and no number: the document numbers no pictures', label === null, JSON.stringify(label));
@@ -318,13 +318,9 @@ try {
   await sleep(400);
   await app.screenshot('figures-6-text');
 
-  // ---- the preview ----
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  const remarks = await app.exec(`const r = document.querySelector('.preview .remarks, .preview .warnings'); return r ? r.textContent.trim() : ''`);
-  check('the preview has the document with its figures', !/picture/i.test(remarks), remarks);
-  await app.screenshot('figures-7-preview');
+  // ---- the document made a PDF ----
+  const { warnings } = await app.exportAs('pdf');
+  check('the document is made a PDF with its figures, none said to be lacking', !warnings.some((w) => /picture/i.test(w)), warnings.join(' | '));
 
   // ---- the documents that are made ----
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));

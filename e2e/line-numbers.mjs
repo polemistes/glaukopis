@@ -17,7 +17,6 @@
 // margin, has them there; and a verse with a quotation among its lines,
 // counting the lines of verse only, passes over the quotation.
 
-import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -430,18 +429,16 @@ try {
   check('the second line of the text paragraph is given 9', nine);
 
   // --- The document made a file ---
-  const { path: pdf, warnings } = await app.exportAs('pdf');
+  const { warnings } = await app.exportAs('pdf');
   check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
   // The number given on the later line stands on the page, beside that line, not off the page.
-  const words = [...execFileSync('pdftotext', ['-bbox', pdf, '-'], { encoding: 'utf8' }).matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</g)].map(
-    ([, left, top, right, bottom, word]) => ({ left: +left, top: +top, right: +right, bottom: +bottom, word }),
-  );
+  const words = await app.wordsOnPages();
   const nineOnPage = words.find((w) => w.word === '9');
   const darkness = words.find((w, i) => w.word === 'And' && words[i + 1]?.word.startsWith('darkness'));
   const middle = nineOnPage && (nineOnPage.top + nineOnPage.bottom) / 2;
   check(
     'a number given on a later line of a text paragraph stands beside that line on the page',
-    !!nineOnPage && !!darkness && nineOnPage.left >= 0 && nineOnPage.left < darkness.left && middle >= darkness.top - 2 && middle <= darkness.bottom + 2,
+    !!darkness && nineOnPage?.page === darkness.page && nineOnPage.left >= 0 && nineOnPage.left < darkness.left && middle >= darkness.top - 2 && middle <= darkness.bottom + 2,
     JSON.stringify({ nine: nineOnPage, darkness }),
   );
   const typst = await app.typst();

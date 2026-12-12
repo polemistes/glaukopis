@@ -6,8 +6,8 @@
 // line shared by two speakers, the second half set to begin where the first
 // ended from the right-click menu, counted until its window says it is not;
 // an original and its translation side by side; a script whose parts are
-// chosen from the kind menu, Enter keeping the kind; and the preview set
-// with them, without remark, the second half beginning past the first.
+// chosen from the kind menu, Enter keeping the kind; and the
+// document made a PDF, without remark, the second half beginning past the first.
 
 import { App, sleep } from './harness.mjs';
 
@@ -405,24 +405,16 @@ try {
   await app.waitForText('.pane-bar [data-paragraph-kind]', 'Dialogue', 3000);
   await app.screenshot('verse-2b-script');
 
-  // --- The preview sets them ---
-  await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  check('the preview is made without remark', !(await app.exists('.preview footer .issues')));
-  await app.screenshot('verse-3-preview');
-  const onPage = await app.exec(
-    `const spans = Array.from(document.querySelectorAll('.preview .page .texts span'));
-     const first = spans.find((s) => s.textContent.includes('my sister?'));
-     const second = spans.find((s) => s.textContent.includes('It is.'));
-     if (!first || !second) return { first: !!first, second: !!second };
-     const a = first.getBoundingClientRect(), b = second.getBoundingClientRect();
-     return { end: Math.round(a.right), begin: Math.round(b.left), below: b.top > a.top };`,
-  );
+  // --- The document made a PDF ---
+  const { warnings } = await app.exportAs('pdf');
+  check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
+  const words = await app.wordsOnPages();
+  const asked = words.find((w, i) => w.word === 'sister?' && words[i - 1]?.word === 'my');
+  const answered = words.find((w, i) => w.word === 'It' && words[i + 1]?.word === 'is.');
   check(
     'on the page the second half of the shared line begins to the right of where the first ended',
-    onPage.below && onPage.begin > onPage.end,
-    JSON.stringify(onPage),
+    !!asked && !!answered && answered.top > asked.top && answered.left > asked.right,
+    JSON.stringify({ asked, answered }),
   );
 
   const errors = await app.pageErrors();
