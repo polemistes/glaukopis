@@ -472,7 +472,8 @@ does sketches 2 to 6 in a novel, a play with acts and scenes, a book in parts an
 - **The dice threw adjustments too**: 107 throws of 90 changes each, with words put in and taken
   out among them, and what followed was what is made from the start. Within the divisions they found
   that a page is to be made again where an element comes to hold more or less than it did, though
-  nothing in it is another (`Rows::ended`).
+  nothing in it is another (`Rows::ended`). What stands under a preface or an appendix was not
+  under it, so that a box or pages for that did not hold it: mended, also where no divisions are said.
 - **How quick**: with a book of 586 pages 40 ms for a changed word and 56 for larger headings,
   with another test running at the same time; 30 and 37 were measured alone in step 8.
 - A script that sends Ctrl and a letter is to send them together, `keys(['Control', 'z'])`: one after
