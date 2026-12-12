@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use typst::layout::{Abs, Frame, Size};
 
-use super::settings::{Caps, Look};
+use super::settings::{Caps, Look, key_of};
 
 /// What stands for a thing in the text: a formula, a picture in the line.
 pub const THING: char = '\u{fffc}';
@@ -122,7 +122,7 @@ impl Ready {
             last.range.end = end;
             return;
         }
-        let key = look.key();
+        let key = key_of(look);
         self.pieces.push(Piece { range: begin..end, look: look.clone(), key });
     }
 
@@ -289,7 +289,7 @@ impl Ready {
     pub fn done(mut self) -> Self {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.text.hash(&mut h);
-        self.look.key().hash(&mut h);
+        key_of(&self.look).hash(&mut h);
         for p in &self.pieces {
             p.range.hash(&mut h);
             p.key.hash(&mut h);

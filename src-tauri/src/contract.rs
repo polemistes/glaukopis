@@ -564,8 +564,15 @@ fn what_is_sent_is_what_the_interface_declares() {
     let paper = crate::commands::printing::Paper { width: 595.28, height: 841.89 };
     let text_place = {
         use glaukopis_core::pages::reading::{Place, Step};
-        let steps =
-            vec![Step::Name, Step::Block(2), Step::Caption, Step::Cell(0, 1), Step::Side(1), Step::Of(0), Step::Note(7)];
+        let steps = vec![
+            Step::Name,
+            Step::Block(2),
+            Step::Caption,
+            Step::Cell(0, 1),
+            Step::Side(1),
+            Step::Of(0),
+            Step::Note(7),
+        ];
         Place { element: Some("e1".into()), steps }
     };
     let pages_made = {
@@ -581,8 +588,42 @@ fn what_is_sent_is_what_the_interface_declares() {
             ],
         }
     };
-    let pages_drawn =
-        vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
+    let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
+    let page_maps = {
+        use glaukopis_core::pages::map::{Kind, MapBox, MapLine, MapThing, PageMap};
+        let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
+        let line = MapLine { x: 72.0, base: 90.0, y: 80.5, width: 35.0, height: 12.0, words };
+        let thing = |kind: Kind, turn: f64, lines: Option<Vec<MapLine>>| MapThing {
+            kind,
+            place: text_place.clone(),
+            style: "text".into(),
+            x: 72.0,
+            y: 80.5,
+            width: 300.0,
+            height: 12.0,
+            turn,
+            lines,
+        };
+        let things = vec![
+            thing(Kind::Text, 0.0, Some(vec![line.clone()])),
+            thing(Kind::Note, 0.0, Some(vec![line.clone()])),
+            thing(Kind::Caption, 0.0, Some(vec![line])),
+            thing(Kind::Picture, 10.0, None),
+            thing(Kind::Formula, 0.0, None),
+        ];
+        let boxes = ["text", "beside", "part", "name", "picture", "notes", "words", "nothing"].map(|carries| MapBox {
+            name: "text".into(),
+            carries: carries.into(),
+            x: 72.0,
+            y: 72.0,
+            width: 300.0,
+            height: 500.0,
+            turn: if carries == "part" { 30.0 } else { 0.0 },
+            things: if carries == "text" { things.clone() } else { Vec::new() },
+        });
+        vec![PageMap { number: 1, stamp: 7, boxes: boxes.into() }]
+    };
+    let found_on_page = glaukopis_core::pages::map::Found { page: 1, x: 72.0, y: 80.5, width: 20.5, height: 12.0 };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),
         also: vec!["/data/wrath.bib".into()],
@@ -1215,6 +1256,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("paper", "printing.Paper", &paper);
     put("pagesMade", "pages.PagesMade", &pages_made);
     put("pagesDrawn", "pages.PageDrawn[]", &pages_drawn);
+    put("pageMaps", "pages.PageMap[]", &page_maps);
+    put("foundOnPage", "pages.Found", &found_on_page);
     put("exportedDocument", "documents.Exported", &exported_document);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);

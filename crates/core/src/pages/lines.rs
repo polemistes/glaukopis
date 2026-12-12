@@ -24,7 +24,7 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::colour;
 use super::letters::{self, Cluster, Kind, Shaped, Stretches};
 use super::ready::{Piece, Ready};
-use super::settings::{Align, Look, Tab};
+use super::settings::{Align, Look, Tab, key_of};
 
 /// A place where a line may end.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -232,7 +232,7 @@ impl Measured {
     /// A number made of all that has a part in how lines are chosen.
     fn told_apart(&self) -> u64 {
         let mut h = DefaultHasher::new();
-        self.ready.look.key().hash(&mut h);
+        key_of(&self.ready.look).hash(&mut h);
         for p in &self.ready.pieces {
             (p.range.start, p.range.end, p.key).hash(&mut h);
         }
@@ -576,7 +576,7 @@ impl Measured {
         };
         let width = (from + until - x).max(look.size * 0.25);
         if !tab.fill.is_empty() {
-            let sign = letters::sign(&tab.fill, look, look.key());
+            let sign = letters::sign(&tab.fill, look, key_of(look));
             let step = sign.2.max(1.0) * if tab.fill.trim() == "." { 2.0 } else { 1.0 };
             let count = ((width - look.size * 0.5) / step).floor().max(0.0) as usize;
             // The dots of all lines stand under each other: counted from the end.
@@ -844,7 +844,7 @@ fn hyphen(ready: &Ready, at: usize) -> Arc<(Ready, Shaped, f64)> {
     let n = ready.pieces.partition_point(|p| p.range.end <= at.saturating_sub(1));
     match ready.pieces.get(n).or(ready.pieces.last()) {
         Some(piece) => letters::sign("-", &piece.look, piece.key),
-        None => letters::sign("-", &ready.look, ready.look.key()),
+        None => letters::sign("-", &ready.look, key_of(&ready.look)),
     }
 }
 

@@ -15,7 +15,7 @@ use super::map_tests::maps_are_right;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
 use super::reading_tests::{read_in, section};
-use super::told::{stamp_of, told};
+use super::told::{Trouble, stamp_of, told};
 use crate::document::fixtures::{kind, text};
 use crate::document::{Block, BreakKind, Document, Inline, Section};
 
@@ -472,7 +472,10 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             all += book.pages.len();
         }
         let Stamps { seen, again: twice, needless } = &stamps;
-        eprintln!("{which}: {again} of {all} pages were made; of {} drawn {twice} had a stamp seen before, {needless} one they need not have had", seen.len() + twice);
+        eprintln!(
+            "{which}: {again} of {all} pages were made; of {} drawn {twice} had a stamp seen before, {needless} one they need not have had",
+            seen.len() + twice
+        );
         assert!(*twice > 60, "{twice}");
         // Where two texts keep pace all of an element is made again, and that may come to be most of the document.
         let most = if [2, 4, 5].contains(&which) { 0.75 } else { 0.5 };
@@ -555,4 +558,91 @@ fn a_long_book_follows_what_is_written() {
         let at = |part: usize| took[(took.len() - 1) * part / 100];
         eprintln!("notes counted {}: half {:?}, nine of ten {:?}, worst {:?}", by_chapter, at(50), at(90), at(100));
     }
+}
+
+#[test]
+fn a_stamp_is_another_where_what_a_page_says_of_itself_is_and_the_same_where_it_has_only_moved() {
+    let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "page"}}));
+    let head = json!({"carries": {"words": "{title}"}, "top": -20});
+    design.pages.insert("opening".into(), json!({"boxes": {"head": head}}).as_object().cloned().unwrap());
+    design.uses.insert("level-1".into(), serde_json::from_value(json!({"page": "opening"})).unwrap());
+    let stamps = |book: &Book| told(book, &[]).pages.iter().map(|page| page.stamp).collect::<Vec<_>>();
+    let mut doc = chapters(4);
+    doc.title = vec![text("A title")];
+    let mut book = made(&doc, &design);
+    let before = stamps(&book);
+    let opens: Vec<bool> = book.pages.iter().map(|page| page.opens).collect();
+    assert!(opens.iter().filter(|opens| **opens).count() > 1 && opens.contains(&false));
+    // Another title is seen on the pages that say it, and on no other.
+    doc.title = vec![text("Another title")];
+    assert!(book.follow(read_in(&doc, &design, "chicago-author-date")).is_empty());
+    let after = stamps(&book);
+    for (n, opens) in opens.iter().enumerate() {
+        assert_eq!(before[n] != after[n], *opens, "{}", n + 1);
+    }
+    // A chapter before them moves them, and that is not seen, but for which side they are at where pages face each other.
+    design.single = true;
+    let mut book = made(&doc, &design);
+    let before = stamps(&book);
+    doc.sections.insert(0, section("new", 1, "A chapter before", vec![prose(30, 1)]));
+    book.follow(read_in(&doc, &design, "chicago-author-date"));
+    let after = stamps(&book);
+    let by = after.len() - before.len();
+    assert_eq!((by, &after[by..]), (1, &before[..]));
+}
+
+#[test]
+fn a_book_that_comes_to_look_otherwise_is_as_if_it_were_made_so() {
+    let doc = chapters(4);
+    let design = small(220.0, 300.0, json!({}));
+    let other = small(200.0, 320.0, json!({"quote": {"size": 8, "italic": true}}));
+    let before = made(&doc, &design);
+    let read = read_in(&doc, &other, "chicago-author-date");
+    let after = Book::after(read, other.clone(), Some(&before));
+    let new = made(&doc, &other);
+    assert!(after.pages == new.pages && after.running == new.running);
+    assert_eq!(told(&after, &[]), told(&new, &[]));
+}
+
+#[test]
+fn what_the_writer_is_to_know_of_is_told_with_its_page() {
+    let figure = || shot(60, None, None, "It is said.");
+    let mut doc = super::reading_tests::of(vec![prose(200, 0), prose(200, 3), figure()]);
+    let row = Block::Row { items: vec![figure(), figure()] };
+    doc.sections.push(Section { called: Some("Aside".into()), ..section("a", 2, "", vec![prose(200, 1), row]) });
+    let cited = crate::document::fixtures::cite("gone", None);
+    doc.sections.push(section("e2", 1, "Last", vec![Block::paragraph(vec![text("As "), cited, text(" said.")])]));
+    let mut design = small(220.0, 300.0, json!({}));
+    let aside = json!({"carries": {"part": "Aside"}, "outer": -88, "width": 80, "top": 0, "height": 60});
+    say(&mut design, json!({"outer": 100, "width": 340, "boxes": {"note": aside}}));
+    let use_of = json!({"page": "text", "then": ["plain"], "numbers": "i"});
+    design.pages.insert("plain".into(), json!({"boxes": {"note": null}}).as_object().cloned().unwrap());
+    design.uses.insert("level-1".into(), serde_json::from_value(use_of).unwrap());
+    let book = made(&doc, &design);
+    let told = told(&book, &["Something else.".into()]);
+    let mut kinds = Vec::new();
+    for trouble in &told.trouble {
+        kinds.push(match trouble {
+            Trouble::Picture { page, place, .. } => {
+                let page = &book.pages[page - 1];
+                let all = page.boxes.iter().flat_map(|b| b.holds.pieces()).flat_map(|p| &p.filled.things);
+                assert!(all.filter_map(|put| book.flow.shown(put.of)).any(|item| item.place == *place));
+                "picture"
+            }
+            Trouble::Over { page, name } => {
+                assert_eq!((*page, name.as_str()), (1, "note"));
+                "over"
+            }
+            Trouble::Work { id } => id,
+            Trouble::Said { words } => words,
+        });
+    }
+    kinds.sort_unstable();
+    assert_eq!(kinds, ["Something else.", "gone", "over", "picture", "picture", "picture"]);
+    let labels: Vec<&str> = told.pages.iter().map(|page| page.label.as_str()).collect();
+    assert!(labels.starts_with(&["i", "ii"]), "{labels:?}");
+    // Where no page of them has a box for its number, they have none.
+    design.pages.get_mut("text").unwrap().insert("boxes".into(), json!({"number": null}));
+    let without = super::told::told(&made(&doc, &design), &[]);
+    assert!(without.pages.iter().all(|page| page.label.is_empty()));
 }

@@ -4,13 +4,16 @@
 //! program for children is set once for the whole process, and the pages that
 //! are kept are the process's own.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard, Once, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Document, Inline, Section};
-use glaukopis_core::pages::served::{self, Wanted};
+use glaukopis_core::pages::map::Spot;
+use glaukopis_core::pages::reading::{Place, Step};
+use glaukopis_core::pages::served::{self, Took, Wanted};
 use glaukopis_core::pages::told::{PagesMade, Trouble};
 use serde_json::json;
 
@@ -58,7 +61,7 @@ fn wanted(document: Document) -> Wanted {
 const NEVER: AtomicBool = AtomicBool::new(false);
 
 fn make(work: &Path, wanted: &Wanted) -> glaukopis_core::Result<PagesMade> {
-    served::make(&served::begin(work, "side 1")?, wanted, &NEVER)
+    Ok(served::make(&served::begin(work, "side 1")?, wanted, &NEVER)?.0)
 }
 
 fn stamps(made: &PagesMade) -> Vec<u64> {
@@ -96,6 +99,17 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
     let same = stamps(&first).iter().zip(stamps(&then)).take_while(|(a, b)| *a == b).count();
     assert!(same > 2 && same < then.pages.len(), "{same} of {}", then.pages.len());
     assert_eq!(served::serving(work, "side 1"), Some(child));
+
+    // The map of a page, and a letter found by it.
+    let maps = served::maps(work, "side 1", &[3, 900]).unwrap();
+    assert_eq!((maps.len(), maps[0].number, maps[0].stamp), (1, 3, then.pages[2].stamp));
+    let thing = &maps[0].boxes.iter().find(|of| of.carries == "text").unwrap().things[0];
+    let line = &thing.lines.as_ref().unwrap()[0];
+    let (x, width, from, _) = line.words[1];
+    let found = served::find(work, "side 1", &Spot { place: thing.place.clone(), at: from }, 1).unwrap().unwrap();
+    assert_eq!((found.page, found.x, found.y, found.width), (3, x, line.y, width));
+    let nowhere = Place { element: Some("gone".into()), steps: Vec::new() };
+    assert_eq!(served::find(work, "side 1", &Spot { place: nowhere, at: 0 }, 1).unwrap(), None);
 
     // A child that was ended is begun again with nothing said, and tells the same.
     served::let_go_idle(Duration::ZERO);
@@ -158,4 +172,103 @@ fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
     wanted.document.references.clear();
     let then = make(work.path(), &wanted).unwrap();
     assert_eq!(then.trouble, [Trouble::Work { id: "r1".into() }]);
+}
+
+/// A book of some hundred pages with thousands of notes, for knowing how long a
+/// writer waits. It is not in git.
+fn long_book() -> Option<Document> {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/plans/typesetting-anew/trial/text/gibbon.txt");
+    let written = std::fs::read_to_string(file).ok()?;
+    let notes: HashMap<&str, &str> =
+        written.lines().filter_map(|line| line.strip_prefix("N\t")?.split_once('\t')).collect();
+    let mut sections: Vec<Section> = Vec::new();
+    for line in written.lines() {
+        match line.split_once('\t') {
+            Some(("C", name)) => sections.push(Section {
+                level: 1,
+                heading: Some(vec![text(name)]),
+                element: Some(format!("c{}", sections.len())),
+                ..Default::default()
+            }),
+            Some(("P", words)) => {
+                let mut content = Vec::new();
+                for piece in words.split('{') {
+                    let (said, words) = piece.split_once('}').unwrap_or(("", piece));
+                    if let Some(note) = said.strip_prefix("n:").and_then(|n| notes.get(n)) {
+                        content.push(Inline::Footnote { content: vec![text(note)], place: None });
+                    }
+                    content.push(text(words));
+                }
+                sections.last_mut()?.blocks.push(Block::paragraph(content));
+            }
+            _ => {}
+        }
+    }
+    Some(Document { language: Some("en".into()), sections, ..Default::default() })
+}
+
+/// What a writer waits from a change of a word until the pages are known,
+/// part by part. Run it with the core optimized, and `--nocapture`.
+#[test]
+fn a_long_book_follows_a_change_of_a_word() {
+    let _turn = one_at_a_time();
+    let Some(document) = long_book() else { return };
+    let work = tempfile::tempdir().unwrap();
+    let mut wanted = wanted(document);
+    let page = json!({"pages/text/width": 442, "pages/text/height": 663, "pages/text/top": 64, "pages/text/foot": 62,
+        "pages/text/inner": 56, "pages/text/outer": 64, "notes/again": 1});
+    wanted.changes = page.as_object().cloned().unwrap();
+    let mut all = Vec::new();
+    let mut told = Vec::new();
+    for n in 0..24usize {
+        let sections = wanted.document.sections.len();
+        let of = &mut wanted.document.sections[n * 7 % sections].blocks;
+        let at = n * 13 % of.len();
+        if let Block::Paragraph { content, .. } = &mut of[at] {
+            content.insert(0, text("Nevertheless "));
+        }
+        let begun = Instant::now();
+        let dir = served::begin(work.path(), "side 1").unwrap();
+        let (made, took) = served::make(&dir, &wanted, &NEVER).unwrap();
+        let took_all = begun.elapsed();
+        if n == 0 {
+            eprintln!("{} pages the first time in {took_all:?}: {took:?}", made.pages.len());
+            continue;
+        }
+        all.push(took_all);
+        told.push(took);
+    }
+    all.sort();
+    let half = |of: fn(&Took) -> u64| {
+        let mut all: Vec<u64> = told.iter().map(of).collect();
+        all.sort_unstable();
+        all[all.len() / 2] as f64 / 1000.0
+    };
+    eprintln!("a word changed: half {:?}, the worst {:?}", all[all.len() / 2], all[all.len() - 1]);
+    eprintln!(
+        "in milliseconds: written {}, read {}, into paragraphs {}, pages {}, told {}",
+        half(|t| t.writing),
+        half(|t| t.file),
+        half(|t| t.reading),
+        half(|t| t.making),
+        half(|t| t.telling)
+    );
+    let pid = served::serving(work.path(), "side 1").unwrap();
+    let held = std::fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default();
+    eprintln!("the child holds {:?}", held.lines().find(|line| line.starts_with("VmRSS")));
+    let begun = Instant::now();
+    let drawn = served::drawn(work.path(), "side 1", &[200, 201, 202, 203, 204, 205]).unwrap();
+    let length = drawn.iter().map(|page| page.svg.len()).sum::<usize>() / drawn.len();
+    eprintln!("six pages drawn in {:?}, each {length} long", begun.elapsed());
+    let begun = Instant::now();
+    let maps = served::maps(work.path(), "side 1", &[200, 201]).unwrap();
+    eprintln!("two maps in {:?}, {} long", begun.elapsed(), serde_json::to_string(&maps).unwrap().len());
+    let spot = Spot { place: Place { element: Some("c9".into()), steps: vec![Step::Block(12)] }, at: 400 };
+    let begun = Instant::now();
+    assert!(served::find(work.path(), "side 1", &spot, 1).unwrap().is_some());
+    eprintln!("a letter found in {:?}", begun.elapsed());
+    wanted.changes.insert("styles/heading/size".into(), 30.into());
+    let begun = Instant::now();
+    let (_, took) = served::make(&served::begin(work.path(), "side 1").unwrap(), &wanted, &NEVER).unwrap();
+    eprintln!("the headings larger in {:?}: {took:?}", begun.elapsed());
 }

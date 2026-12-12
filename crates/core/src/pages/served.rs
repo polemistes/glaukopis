@@ -27,6 +27,7 @@ use super::book::Book;
 use super::design::Design;
 use super::drawing;
 use super::letters;
+use super::map::{self, Found, PageMap, Spot};
 use super::reading;
 use super::settings::Said;
 use super::told::{self, PagesMade};
@@ -94,6 +95,10 @@ enum Ask {
     Make,
     /// Pages drawn, by their numbers.
     Drawn(Vec<usize>),
+    /// The maps of pages.
+    Maps(Vec<usize>),
+    /// Where a letter stands, at a page or after it.
+    Find(Spot, usize),
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -105,6 +110,8 @@ enum Answer {
         stamp: u64,
         svg: PathBuf,
     },
+    Map(PageMap),
+    Found(Option<Found>),
     /// Everything asked for has been told.
     Done,
     Failed(Failure),
@@ -123,6 +130,8 @@ enum Failure {
 /// How long each part of the making took, in microseconds.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 pub struct Took {
+    /// Writing the file for the child.
+    pub writing: u64,
     /// Reading the file.
     pub file: u64,
     /// Reading the document into paragraphs.
@@ -181,24 +190,28 @@ pub(crate) fn serve_task(input: &Path) -> std::result::Result<Vec<u8>, String> {
 }
 
 fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) -> Answer {
-    let numbers = match ask {
-        Ask::Make => {
-            return match make_here(&job.dir, kept) {
-                Ok((made, took)) => Answer::Made(made, took),
-                Err(e) => Answer::Failed(Failure::of(e)),
-            };
-        }
-        Ask::Drawn(numbers) => numbers,
-    };
+    if matches!(ask, Ask::Make) {
+        return match make_here(&job.dir, kept) {
+            Ok((made, took)) => Answer::Made(made, took),
+            Err(e) => Answer::Failed(Failure::of(e)),
+        };
+    }
     let Some(Kept { book, .. }) = kept.as_ref() else { return Answer::Failed(Failure::NotMade) };
-    for number in numbers {
-        let Some(n) = number.checked_sub(1).filter(|n| *n < book.pages.len()) else { continue };
-        let svg = job.place.join(format!("page-{number}.svg"));
-        let drawn = drawing::svg(&book.flow, &book.pages[n], &book.running[n]);
-        if let Err(e) = std::fs::write(&svg, drawn) {
-            return Answer::Failed(Failure::Other(format!("{}: {e}", svg.display())));
+    let there = |number: &usize| number.checked_sub(1).filter(|n| *n < book.pages.len());
+    match ask {
+        Ask::Make => {}
+        Ask::Drawn(numbers) => {
+            for n in numbers.iter().filter_map(there) {
+                let svg = job.place.join(format!("page-{}.svg", n + 1));
+                let drawn = drawing::svg(&book.flow, &book.pages[n], &book.running[n]);
+                if let Err(e) = std::fs::write(&svg, drawn) {
+                    return Answer::Failed(Failure::Other(format!("{}: {e}", svg.display())));
+                }
+                tell(&Answer::Page { number: n + 1, stamp: told::stamp_of(book, n), svg });
+            }
         }
-        tell(&Answer::Page { number, stamp: told::stamp_of(book, n), svg });
+        Ask::Maps(numbers) => numbers.iter().filter_map(there).for_each(|n| tell(&Answer::Map(map::map(book, n)))),
+        Ask::Find(spot, from) => return Answer::Found(map::find(book, &spot, from)),
     }
     Answer::Done
 }
@@ -259,11 +272,10 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
 
 /// The design with its changes. One that cannot be read is said, and left out.
 fn design_of(wanted: &Wanted, said: &mut Vec<String>) -> Design {
-    let plain = || serde_json::to_value(Design::plain()).unwrap_or_default();
-    let design = wanted.design.clone().unwrap_or_else(plain);
+    let design = wanted.design.clone().unwrap_or_else(Design::plain_said);
     let changed = Design::changed(design, &wanted.changes).or_else(|e| {
         said.push(tr!("core-pages-design-unread", message = e.to_string()));
-        Design::changed(plain(), &wanted.changes)
+        Design::changed(Design::plain_said(), &wanted.changes)
     });
     let (design, left_out) = changed.unwrap_or_else(|_| (Design::plain(), Vec::new()));
     said.extend(left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
@@ -304,8 +316,8 @@ pub fn begin(work: &Path, key: &str) -> Result<PathBuf> {
 
 /// Makes the pages of a document, or has those made before in the same
 /// folder follow it. Where `stop` was set before it was its turn, as when the
-/// document was sent again meanwhile, nothing is made.
-pub fn make(dir: &Path, wanted: &Wanted, stop: &AtomicBool) -> Result<PagesMade> {
+/// document was sent again meanwhile, nothing is made. Says how long it took.
+pub fn make(dir: &Path, wanted: &Wanted, stop: &AtomicBool) -> Result<(PagesMade, Took)> {
     asked(dir, |child| {
         if stop.load(Ordering::Relaxed) {
             return Err(stopped());
@@ -319,10 +331,11 @@ pub fn make(dir: &Path, wanted: &Wanted, stop: &AtomicBool) -> Result<PagesMade>
             std::io::Write::flush(&mut out)
         };
         write().context(|| tr!("io-writing", path = &path))?;
-        let written = begun.elapsed();
+        let writing = begun.elapsed().as_micros() as u64;
         let (made, took) = make_in(child)?;
-        tracing::debug!(?written, all = ?begun.elapsed(), ?took, pages = made.pages.len(), "pages are made");
-        Ok(made)
+        let took = Took { writing, ..took };
+        tracing::debug!(all = ?begun.elapsed(), ?took, pages = made.pages.len(), "pages are made");
+        Ok((made, took))
     })
 }
 
@@ -342,6 +355,32 @@ pub fn drawn(work: &Path, key: &str, numbers: &[usize]) -> Result<Vec<PageDrawn>
             }
         })?;
         read.map(|()| out)
+    })
+}
+
+/// The maps of pages, of those asked for that there are.
+pub fn maps(work: &Path, key: &str, numbers: &[usize]) -> Result<Vec<PageMap>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = Vec::new();
+        ask(child, &Ask::Maps(numbers.to_vec()), ASKING_TIME, &mut |answer| {
+            if let Answer::Map(map) = answer {
+                out.push(map);
+            }
+        })?;
+        Ok(out)
+    })
+}
+
+/// Where a letter of the text stands, at a page or after it where it is printed more than once.
+pub fn find(work: &Path, key: &str, spot: &Spot, from: usize) -> Result<Option<Found>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = None;
+        ask(child, &Ask::Find(spot.clone(), from), ASKING_TIME, &mut |answer| {
+            if let Answer::Found(found) = answer {
+                out = found;
+            }
+        })?;
+        Ok(out)
     })
 }
 
@@ -402,11 +441,11 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             failed = Some(failure);
             true
         }
-        Answer::Made(..) => {
+        Answer::Made(..) | Answer::Found(_) => {
             told(answer);
             true
         }
-        Answer::Page { .. } => {
+        Answer::Page { .. } | Answer::Map(_) => {
             told(answer);
             false
         }

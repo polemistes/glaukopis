@@ -20,7 +20,7 @@ use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
 use super::reading::{Item, Picture, Text, What};
 use super::ready::{Ready, THING};
-use super::settings::{Align, Begins, Look};
+use super::settings::{Align, Begins, Look, key_of};
 use crate::document::{BreakKind, Side};
 use crate::formats::Stand;
 
@@ -128,13 +128,13 @@ impl Job<'_> {
             Job::Note(of) => text(of, &mut h),
             Job::What(What::Text(of)) => text(of, &mut h),
             Job::What(What::Formula(f)) => {
-                (1u8, f.look.key(), f.formula.key, f.number.as_ref().map(|n| n.key)).hash(&mut h);
+                (1u8, key_of(&f.look), f.formula.key, f.number.as_ref().map(|n| n.key)).hash(&mut h);
                 std::mem::discriminant(&formula_stands(f.align, &f.look)).hash(&mut h);
             }
             Job::What(What::Break(kind)) => (2u8, *kind == BreakKind::Page).hash(&mut h),
             Job::What(What::Opening(begins)) => (4u8, *begins as u8).hash(&mut h),
             Job::What(What::Picture(of)) => {
-                (5u8, &of.file, &of.alt, of.seen.is_some(), of.look.key(), of.wide.map(f64::to_bits)).hash(&mut h);
+                (5u8, &of.file, &of.alt, of.seen.is_some(), key_of(&of.look), of.wide.map(f64::to_bits)).hash(&mut h);
                 serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
                 if let Some(of) = &of.caption {
                     text(of, &mut h);

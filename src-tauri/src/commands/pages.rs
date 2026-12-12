@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
+use glaukopis_core::pages::map::{Found, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
 use glaukopis_core::pages::told::PagesMade;
 
@@ -62,7 +63,7 @@ pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<
             style: state.styles.file_for(&style, style_xml.as_deref(), &dir)?,
             pictures: Some(state.data.library()),
         };
-        Ok(served::make(&dir, &wanted, &stop)?)
+        Ok(served::make(&dir, &wanted, &stop)?.0)
     })
     .await
 }
@@ -71,6 +72,19 @@ pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<
 #[tauri::command]
 pub async fn pages_drawn(app: AppHandle, key: String, numbers: Vec<usize>) -> CommandResult<Vec<PageDrawn>> {
     blocking(move || Ok(served::drawn(&app.state::<AppState>().data.work(), &key, &numbers)?)).await
+}
+
+/// What stands where on pages, of those asked for that there are.
+#[tauri::command]
+pub async fn pages_maps(app: AppHandle, key: String, numbers: Vec<usize>) -> CommandResult<Vec<PageMap>> {
+    blocking(move || Ok(served::maps(&app.state::<AppState>().data.work(), &key, &numbers)?)).await
+}
+
+/// Where a letter of the text stands: the first place at the page `from` or
+/// after it, where it is printed more than once.
+#[tauri::command]
+pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<usize>) -> CommandResult<Option<Found>> {
+    blocking(move || Ok(served::find(&app.state::<AppState>().data.work(), &key, &spot, from.unwrap_or(1))?)).await
 }
 
 /// Lets go of the pages of a key, which are no longer shown.

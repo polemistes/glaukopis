@@ -203,8 +203,7 @@ fn set_in(child: &Child) -> Result<Setting> {
             setting = Some(Setting { count, warnings });
         }
     })?;
-    let setting =
-        setting.ok_or_else(|| Error::invalid(tr!("core-export-typeset-ended", message = "no answer")))?;
+    let setting = setting.ok_or_else(|| Error::invalid(tr!("core-export-typeset-ended", message = "no answer")))?;
     child.now_holds(true);
     Ok(setting)
 }

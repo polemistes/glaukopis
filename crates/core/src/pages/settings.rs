@@ -8,8 +8,10 @@
 //! one (a space of `0.8` is four fifths of the font's own), and what belongs
 //! to letters in parts of their size.
 
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -332,6 +334,29 @@ impl Look {
         serde_json::to_string(self).unwrap_or_default().hash(&mut h);
         h.finish()
     }
+}
+
+/// As many looks are remembered with their numbers by each thread.
+const REMEMBERED: usize = 2000;
+
+/// The number of a look ([`Look::key`]), worked out once for each: it is asked
+/// for with every few words of a document, which have a few looks among them.
+/// One that is remembered is held, so that no other can come to stand in its
+/// place in memory, or be changed there.
+pub fn key_of(look: &Arc<Look>) -> u64 {
+    type Known = HashMap<*const Look, (Arc<Look>, u64)>;
+    thread_local!(static KNOWN: RefCell<Known> = RefCell::default());
+    KNOWN.with_borrow_mut(|known| {
+        if let Some((_, key)) = known.get(&Arc::as_ptr(look)) {
+            return *key;
+        }
+        if known.len() >= REMEMBERED {
+            known.clear();
+        }
+        let key = look.key();
+        known.insert(Arc::as_ptr(look), (look.clone(), key));
+        key
+    })
 }
 
 /// Reads a set of what was said into what holds all of it. Where a value

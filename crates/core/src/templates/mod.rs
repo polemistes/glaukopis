@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use crate::error::{Error, IoContext, Result};
 use crate::formats::{DocumentFormat, Source};
+use crate::pages::design::Design;
 use crate::tr;
 
 pub use kinds::{PartLook, Place};
@@ -183,6 +184,11 @@ pub struct Template {
     /// Nothing where it has nothing otherwise. Never filled in from the base.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub look: Option<serde_json::Value>,
+    /// How its text looks and its pages are made, whole: the JSON of a
+    /// `Design` (`pages/design.rs`). Nothing where it has none of its own, and
+    /// never filled in from its base: [`Templates::design_of`] finds it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub design: Option<serde_json::Value>,
     /// The order of the document.
     pub contents: Vec<ContentsItem>,
     /// The kinds of elements it puts in hand, by catalogue id.
@@ -205,7 +211,7 @@ pub const KEY_ZERO: &str = "text";
 
 /// The fields of a file that are its own: every other is inherited from
 /// the template it is based on.
-const OWN_FIELDS: [&str; 7] = ["id", "name", "group", "description", "source", "basedOn", "look"];
+const OWN_FIELDS: [&str; 8] = ["id", "name", "group", "description", "source", "basedOn", "look", "design"];
 
 impl Template {
     /// The root template: title page, body, notes, bibliography; no kinds;
@@ -256,8 +262,10 @@ impl Template {
     pub fn sanitise(&mut self) {
         let id_ok = |id: &String| !id.trim().is_empty() && id.len() <= 80;
         self.name = self.name.split_whitespace().collect::<Vec<_>>().join(" ");
-        if self.look.as_ref().is_some_and(|l| !l.is_object()) {
-            self.look = None;
+        for of in [&mut self.look, &mut self.design] {
+            if of.as_ref().is_some_and(|said| !said.is_object()) {
+                *of = None;
+            }
         }
         self.contents.retain(|item| match item {
             ContentsItem::Part { .. } => true,
@@ -475,19 +483,15 @@ impl Templates {
         })
     }
 
-    /// What a type comes to: the bare look with the looks of its chain laid
-    /// over it, from the plain document down to it (record 0149). A base
-    /// that cannot be found is the plain document; the type itself must be
-    /// there.
-    pub fn comes_to(&self, id: &str) -> Result<DocumentFormat> {
-        let first = self.get(id)?;
-        let (id, name) = (first.id.clone(), first.name.clone());
+    /// A type and those it is based on, down to the plain document. A base that
+    /// cannot be found is the plain document.
+    fn chain(&self, first: Template) -> Result<Vec<Template>> {
         let mut chain = Vec::new();
         let mut at = Some(first);
         for _ in 0..16 {
             let Some(t) = at.take() else { break };
             let base = (t.id != PLAIN).then(|| t.based_on.clone().filter(|b| *b != t.id).unwrap_or(PLAIN.into()));
-            chain.push(t.look);
+            chain.push(t);
             at = match base {
                 Some(b) => Some(self.get(&b).or_else(|_| self.get(PLAIN))?),
                 None => None,
@@ -495,8 +499,36 @@ impl Templates {
         }
         if at.is_some() {
             // A chain that goes round: the plain document under it.
-            chain.push(self.get(PLAIN)?.look);
+            chain.push(self.get(PLAIN)?);
         }
+        Ok(chain)
+    }
+
+    /// The design of a type: its own, or that of the nearest it is based on
+    /// that has one, or the plain one. One that cannot be read is passed over.
+    pub fn design_of(&self, id: &str) -> Value {
+        let chain = self.get(id).and_then(|first| self.chain(first)).unwrap_or_default();
+        let readable = |t: Template| {
+            let design = t.design?;
+            match Design::deserialize(&design) {
+                Ok(_) => Some(design),
+                Err(e) => {
+                    tracing::warn!(%e, id = t.id, "the design of a template could not be read");
+                    None
+                }
+            }
+        };
+        chain.into_iter().find_map(readable).unwrap_or_else(Design::plain_said)
+    }
+
+    /// What a type comes to: the bare look with the looks of its chain laid
+    /// over it, from the plain document down to it (record 0149). A base
+    /// that cannot be found is the plain document; the type itself must be
+    /// there.
+    pub fn comes_to(&self, id: &str) -> Result<DocumentFormat> {
+        let first = self.get(id)?;
+        let (id, name) = (first.id.clone(), first.name.clone());
+        let chain: Vec<Option<Value>> = self.chain(first)?.into_iter().map(|t| t.look).collect();
         let mut look = serde_json::to_value(DocumentFormat::default())?;
         for over in chain.iter().rev().flatten() {
             chain::laid_over(&mut look, over);
@@ -578,6 +610,38 @@ mod tests {
         assert_eq!(plain.kind_of_key('1'), Some("quote"));
         assert_eq!(plain.kind_of_key('5'), Some("code"));
         assert_eq!(plain.kind_of_key('9'), None);
+    }
+
+    #[test]
+    fn a_type_has_the_design_of_the_nearest_it_is_based_on() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::create_dir_all(tmp.path().join("templates")).unwrap();
+        let write = |id: &str, said: Value| {
+            fs::write(tmp.path().join(format!("templates/{id}.json")), said.to_string()).unwrap();
+        };
+        let novel = serde_json::json!({"styles": {"text": {"size": 11}}, "pages": {"text": {"width": 360}}});
+        write("plain", serde_json::json!({"id": "plain", "name": "Plain"}));
+        write("novel", serde_json::json!({"id": "novel", "name": "Novel", "basedOn": "plain", "design": novel}));
+        write("letters", serde_json::json!({"id": "letters", "name": "Letters", "basedOn": "novel"}));
+        write(
+            "broken",
+            serde_json::json!({"id": "broken", "name": "B", "basedOn": "letters", "design": {"styles": 3}}),
+        );
+        write("a", serde_json::json!({"id": "a", "name": "A", "basedOn": "b"}));
+        write("b", serde_json::json!({"id": "b", "name": "B", "basedOn": "a"}));
+        let templates = Templates::new(tmp.path());
+        for id in ["novel", "letters", "broken"] {
+            assert_eq!(templates.design_of(id), novel, "{id}");
+        }
+        assert_eq!(templates.get("letters").unwrap().design, None, "it says only its own");
+        for id in ["plain", "a", "gone", "../x"] {
+            assert_eq!(templates.design_of(id), Design::plain_said(), "{id}");
+        }
+        // Every type there is has one that can be read, and the plain one whole.
+        let there = Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"));
+        for t in there.all() {
+            assert!(Design::deserialize(&there.design_of(&t.id)).is_ok(), "{}", t.id);
+        }
     }
 
     #[test]

@@ -5,6 +5,7 @@
 
 import { call } from './backend';
 import type { DocumentFormat, Look } from './documents';
+import type { Design } from './pages';
 
 export type TemplateGroup =
   | 'plain'
@@ -100,6 +101,8 @@ export interface Template {
    * value only where it is set (record 0149). The core alone reads it.
    */
   look?: Record<string, unknown>;
+  /** How its text looks and its pages are made, where it has a design of its own. */
+  design?: Design;
   contents: ContentsItem[];
   /** The kinds of elements it puts in hand, by catalogue id. */
   kinds: string[];
@@ -147,3 +150,5 @@ export const templatesList = () => call<TemplateSummary[]>('templates_list');
 export const templatesGet = (id: string) => call<Template>('templates_get', { id });
 /** What a type comes to: the plain document's look with every look down to it laid over each other. */
 export const templatesComeTo = (id: string) => call<DocumentFormat>('templates_come_to', { id });
+/** The design of a type: its own, or that of the nearest it is based on, or the plain one. */
+export const templatesDesign = (id: string) => call<Design>('templates_design', { id });

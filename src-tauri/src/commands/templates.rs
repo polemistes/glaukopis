@@ -24,3 +24,10 @@ pub fn templates_get(state: State<'_, AppState>, id: String) -> CommandResult<Te
 pub fn templates_come_to(state: State<'_, AppState>, id: String) -> CommandResult<DocumentFormat> {
     Ok(state.templates.comes_to(&id)?)
 }
+
+/// The design of a type, how its text looks and its pages are made: its own,
+/// or that of the nearest it is based on, or the plain one.
+#[tauri::command(async)]
+pub fn templates_design(state: State<'_, AppState>, id: String) -> CommandResult<serde_json::Value> {
+    Ok(state.templates.design_of(&id))
+}

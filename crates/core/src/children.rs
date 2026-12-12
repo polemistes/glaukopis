@@ -330,7 +330,8 @@ impl Children {
             }))),
             Err(ended) => {
                 let task = self.task;
-                self.not_started.call_once(|| tracing::warn!(task, %ended, "a process to be kept could not be started"));
+                self.not_started
+                    .call_once(|| tracing::warn!(task, %ended, "a process to be kept could not be started"));
                 None
             }
         }

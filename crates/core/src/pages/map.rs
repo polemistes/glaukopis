@@ -104,6 +104,7 @@ pub struct PageMap {
 pub struct Spot {
     #[serde(flatten)]
     pub place: Place,
+    #[serde(default)]
     pub at: u32,
 }
 
@@ -133,7 +134,11 @@ fn near(n: f64) -> f64 {
 pub fn map(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
-    PageMap { number: page.number, stamp: told::stamp_of(book, n), boxes: drawn.map(|of| of_box(&book.flow, of)).collect() }
+    PageMap {
+        number: page.number,
+        stamp: told::stamp_of(book, n),
+        boxes: drawn.map(|of| of_box(&book.flow, of)).collect(),
+    }
 }
 
 /// Something is seen of a box, if only its ground.
@@ -504,8 +509,9 @@ fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
     std::iter::once(Of::Item(item)).chain(captions).chain(notes)
 }
 
-/// Of some things of the document that are printed, the last that does not
-/// come after a place, where that ends; or else the first.
+/// Of some things of the document that are printed, the one that a place is
+/// in, where that begins; or the last before it, where that ends; or else the
+/// first.
 fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At<'a>> {
     let (mut before, mut after): (Option<At>, Option<At>) = (None, None);
     let is_seen = |what: &Stands| matches!(what, Stands::Line(_) | Stands::Picture { .. } | Stands::Whole);
@@ -515,7 +521,11 @@ fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At
             continue;
         }
         let is = |other: At| other.put.of.item();
-        if book.flow.read.items[item].place.steps <= place.steps {
+        let there = &book.flow.read.items[item].place.steps;
+        if !there.is_empty() && place.steps.starts_with(there) {
+            return Some(at);
+        }
+        if *there <= place.steps {
             if before.is_none_or(|last| is(last) <= item) {
                 before = Some(at);
             }

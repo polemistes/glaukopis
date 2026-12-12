@@ -13,7 +13,6 @@
 
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
@@ -24,7 +23,7 @@ use super::paging::{Holds, Page, PageBox, Piece};
 use super::picture::Framed;
 use super::reading::{Place, What};
 use super::running::Running;
-use super::settings::Look;
+use super::settings::key_of;
 use super::shapes::Shape;
 use super::sheet::{Fit, Rect};
 
@@ -71,9 +70,8 @@ pub struct PagesMade {
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
 pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let numbered = Numbered::of(book);
-    let mut looks = Looks::default();
     let one = |(page, running): (&Page, &Running)| PageOf {
-        stamp: stamp(&book.flow, page, running, &mut looks),
+        stamp: stamp(&book.flow, page, running),
         width: page.width,
         height: page.height,
         label: if numbered.is(page) { running.page.clone() } else { String::new() },
@@ -84,7 +82,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
 
 /// The stamp of one page of a book, by its place among them.
 pub fn stamp_of(book: &Book, n: usize) -> u64 {
-    stamp(&book.flow, &book.pages[n], &book.running[n], &mut Looks::default())
+    stamp(&book.flow, &book.pages[n], &book.running[n])
 }
 
 /// Which of the designs of pages print the number of the page.
@@ -139,23 +137,11 @@ fn trouble(book: &Book, said: &[String]) -> Vec<Trouble> {
     out
 }
 
-/// The keys of looks that were asked for, by where they are in memory: the
-/// boxes of all pages share a few, and to work out a key takes longer than all
-/// the rest of a page.
-#[derive(Default)]
-struct Looks(HashMap<*const Look, u64>);
-
-impl Looks {
-    fn key(&mut self, look: &Arc<Look>) -> u64 {
-        *self.0.entry(Arc::as_ptr(look)).or_insert_with(|| look.key())
-    }
-}
-
 /// As many whole numbers as JavaScript can tell apart.
 const WHOLE: u64 = (1 << 53) - 1;
 
 /// A number made of all that is drawn on a page.
-fn stamp(flow: &Flow, page: &Page, running: &Running, looks: &mut Looks) -> u64 {
+fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     let mut h = DefaultHasher::new();
     numbers(&[page.width, page.height, page.past], &mut h);
     page.ground.hash(&mut h);
@@ -164,7 +150,7 @@ fn stamp(flow: &Flow, page: &Page, running: &Running, looks: &mut Looks) -> u64 
         // What is over in a box is told of, and not seen; nor are its name and what it was to carry.
         let PageBox { name: _, carries: _, room, look, shape, turn, holds, lines, over: _ } = of;
         room_of(room, &mut h);
-        looks.key(look).hash(&mut h);
+        key_of(look).hash(&mut h);
         shape_of(shape, &mut h);
         turn.to_bits().hash(&mut h);
         lines.len().hash(&mut h);
@@ -173,7 +159,7 @@ fn stamp(flow: &Flow, page: &Page, running: &Running, looks: &mut Looks) -> u64 
             Holds::Nothing => 0u8.hash(&mut h),
             Holds::Words(words) => {
                 let said = words.said(flow, page, running).filter(|_| !empty);
-                (1u8, looks.key(&words.look), said).hash(&mut h);
+                (1u8, key_of(&words.look), said).hash(&mut h);
             }
             // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
             Holds::Text(pieces) => (2u8, pieces.len()).hash(&mut h),
@@ -182,14 +168,14 @@ fn stamp(flow: &Flow, page: &Page, running: &Running, looks: &mut Looks) -> u64 
         for Piece { x, y, space: _, filled } in holds.pieces() {
             numbers(&[*x, *y], &mut h);
             filled.things.len().hash(&mut h);
-            filled.things.iter().for_each(|put| thing(flow, put, looks, &mut h));
+            filled.things.iter().for_each(|put| thing(flow, put, &mut h));
         }
     }
     h.finish() & WHOLE
 }
 
 /// A thing, by what it is and not by its number in the document.
-fn thing(flow: &Flow, put: &Put, looks: &mut Looks, h: &mut DefaultHasher) {
+fn thing(flow: &Flow, put: &Put, h: &mut DefaultHasher) {
     let Put { of, x, y, what } = put;
     let (kind, nth) = match *of {
         Of::Item(_) => (0u8, 0),
@@ -230,7 +216,7 @@ fn thing(flow: &Flow, put: &Put, looks: &mut Looks, h: &mut DefaultHasher) {
                 Aside::Margin => &asides.margin,
                 Aside::Note => &asides.note,
             };
-            (6u8, words, looks.key(look), width.map(f64::to_bits), *align as u8).hash(h);
+            (6u8, words, key_of(look), width.map(f64::to_bits), *align as u8).hash(h);
         }
         Stands::Rule { width, height, colour } => {
             (7u8, colour).hash(h);

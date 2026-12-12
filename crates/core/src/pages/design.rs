@@ -125,7 +125,12 @@ impl Default for Notes {
 impl Design {
     /// A plain design, for a document that has none.
     pub fn plain() -> Design {
-        serde_json::from_str(include_str!("plain.json")).expect("the plain design is a design")
+        Design::deserialize(&Design::plain_said()).expect("the plain design is a design")
+    }
+
+    /// The same, as it is said.
+    pub fn plain_said() -> Value {
+        serde_json::from_str(include_str!("plain.json")).expect("the plain design is JSON")
     }
 
     /// A design with changes laid on it, each at its path in it:
@@ -395,7 +400,9 @@ mod tests {
         // What cannot be read is left out, and nothing else with it.
         let (d, left_out) = Design::changed(
             said.clone(),
-            &changes(json!({"lines/every": "often", "notes": 3, "styles/text/size/x": 1, "": 1, "styles/quote/size": 8})),
+            &changes(
+                json!({"lines/every": "often", "notes": 3, "styles/text/size/x": 1, "": 1, "styles/quote/size": 8}),
+            ),
         )
         .unwrap();
         assert_eq!((&d.styles["text"]["size"], &d.styles["quote"]["size"]), (&json!(10), &json!(8)));
