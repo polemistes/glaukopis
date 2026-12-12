@@ -466,6 +466,9 @@ fn of_line(
 
 /// How far the spaces of a line are from their best, where they were made wider or closer at all.
 fn spaces(look: &Look, line: &Line) -> f64 {
+    if line.loose != 0.0 {
+        return near(line.loose);
+    }
     let align = if line.last && look.align == Align::Justified { look.last_line } else { look.align };
     if align == Align::Justified || line.ratio < 0.0 { near(line.ratio) } else { 0.0 }
 }

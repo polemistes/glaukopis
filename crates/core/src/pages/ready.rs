@@ -56,11 +56,50 @@ pub struct Thing {
     pub key: u64,
 }
 
+/// What was said of a line of the text by hand, told by the words that stood on it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Wish {
+    /// From its first letter to the place after its last.
+    pub range: Range<usize>,
+    pub what: Wished,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Wished {
+    /// These words are a line of their own.
+    Line,
+    /// Its spaces are to be wider than in a line where they are so far from
+    /// their best ([`Line::ratio`](super::lines::Line::ratio)), or closer. It
+    /// was asked in a room so wide, and in another is of no account.
+    Wider {
+        than: f64,
+        room: f64,
+    },
+    Closer {
+        than: f64,
+        room: f64,
+    },
+}
+
+impl Hash for Wish {
+    fn hash<H: Hasher>(&self, h: &mut H) {
+        let (kind, than, room) = match self.what {
+            Wished::Line => (0u8, 0.0, 0.0),
+            Wished::Wider { than, room } => (1, than, room),
+            Wished::Closer { than, room } => (2, than, room),
+        };
+        (&self.range, kind, than.to_bits(), room.to_bits()).hash(h);
+    }
+}
+
 /// What was said of places in the text by hand.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Places {
     /// Spaces of a width of their own, by where they begin.
     pub gaps: BTreeMap<usize, f64>,
+    /// Spaces that are so much wider than they would be, or closer, by where they begin.
+    pub wider: BTreeMap<usize, f64>,
+    pub wishes: Vec<Wish>,
     /// Places where a line ends, whatever else is said.
     pub ends: Vec<usize>,
     /// Stretches that stand on one line.
@@ -297,9 +336,11 @@ impl Ready {
         for (at, t) in &self.things {
             (at, t.key).hash(&mut h);
         }
-        for (at, gap) in &self.places.gaps {
+        for (at, gap) in self.places.gaps.iter().chain(&self.places.wider) {
             (at, gap.to_bits()).hash(&mut h);
         }
+        (self.places.gaps.len(), self.places.wishes.len()).hash(&mut h);
+        self.places.wishes.iter().for_each(|wish| wish.hash(&mut h));
         for (_, at) in &self.notes {
             at.hash(&mut h);
         }

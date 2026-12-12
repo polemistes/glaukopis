@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use super::letters::Kind;
 use super::lines::*;
-use super::ready::{Ready, Thing};
+use super::ready::{Ready, Thing, Wish, Wished};
 use super::settings::{Align, Caps, Look, Tab};
 
 const ENGLISH: &str = "The owl of Athena, which the Greeks called glaux, looked out over the sleeping city, and nothing \
@@ -307,4 +307,140 @@ fn a_page_to_look_at() {
         number: 1,
     };
     std::fs::write(std::path::Path::new(&to).join("lines.svg"), typst_svg::svg(&page, &Default::default())).unwrap();
+}
+
+/// A paragraph of which something was asked.
+fn wished(text: &str, look: &Look, wishes: &[Wish]) -> Measured {
+    let look = Arc::new(look.clone());
+    let mut r = Ready::new(look.clone());
+    r.words(text, &look, 0);
+    r.places.wishes = wishes.to_vec();
+    Measured::new(r.done())
+}
+
+/// The line of some that has a place.
+fn with(lines: &[Line], at: usize) -> Line {
+    *lines.iter().find(|l| l.start <= at && at < l.next).unwrap()
+}
+
+#[test]
+fn a_line_that_was_asked_to_be_looser_or_tighter_is_so_wherever_it_can_be() {
+    let (mut asked, mut done, mut open) = (0, 0, 0);
+    // As the text of the plain design, in columns that a book may have.
+    let look = || Look { letter_min: 0.01, letter_max: 0.012, ..look() };
+    for text in [ENGLISH, NORWEGIAN] {
+        for width in (200..380).step_by(4) {
+            let room = f64::from(width);
+            let usual = measured(text, look());
+            let lines = whole(&usual, room);
+            for line in lines.iter().filter(|l| !l.last) {
+                let (range, than) = (line.start..line.end, line.ratio);
+                let middle = line.start.midpoint(line.end);
+                for what in [Wished::Wider { than, room }, Wished::Closer { than, room }] {
+                    let wider = matches!(what, Wished::Wider { .. });
+                    // Asked of lines that one would ask it of.
+                    if (wider && than > -0.4) || (!wider && than < 0.7) {
+                        continue;
+                    }
+                    let m = wished(text, &look(), &[Wish { range: range.clone(), what }]);
+                    let now = whole(&m, room);
+                    covers(&m, &now);
+                    assert!(now.iter().all(|l| !l.too_full()), "{width}: {now:?}");
+                    let is = with(&now, middle).ratio;
+                    if std::env::var_os("SHOW").is_some() {
+                        let of = |lines: &[Line]| {
+                            lines
+                                .iter()
+                                .map(|l| format!("{:.2}{}", l.ratio, if l.hyphen { "-" } else { "" }))
+                                .collect::<Vec<_>>()
+                                .join(" ")
+                        };
+                        println!("{width} {wider} {than:.2} -> {is:.2}: {} | {}", of(&lines), of(&now));
+                    }
+                    asked += 1;
+                    done += usize::from(if wider { is > than + 0.04 } else { is < than - 0.04 });
+                    open += usize::from(
+                        now.iter().any(|l| !l.last && l.ratio > 2.4) && lines.iter().all(|l| l.last || l.ratio < 1.5),
+                    );
+                    // In a room of another width it is of no account.
+                    assert_eq!(whole(&m, room + 1.0), whole(&usual, room + 1.0));
+                }
+            }
+        }
+    }
+    println!("{done} of {asked} as they were asked, {open} with a line too open for it");
+    assert!(asked > 40 && done * 10 >= asked * 9, "{done} of {asked}");
+    assert!(open * 10 <= asked, "{open} of {asked}");
+}
+
+#[test]
+fn the_spaces_of_a_line_that_is_not_justified_are_made_wider_themselves() {
+    for align in [Align::Start, Align::Middle, Align::End, Align::Justified] {
+        let l = Look { align, hang: 0.0, ..look() };
+        let usual = measured(ENGLISH, l.clone());
+        let lines = whole(&usual, 240.0);
+        let last = *lines.last().unwrap();
+        let ask = |than: f64, wider: bool| {
+            let room = 240.0;
+            let what = if wider { Wished::Wider { than, room } } else { Wished::Closer { than, room } };
+            let m = wished(ENGLISH, &l, &[Wish { range: last.start..last.end, what }]);
+            let now = whole(&m, 240.0);
+            assert_eq!(now.iter().map(|l| l.end).collect::<Vec<_>>(), lines.iter().map(|l| l.end).collect::<Vec<_>>());
+            let set = m.set(now.last().unwrap());
+            (set.width, set.start, now.last().unwrap().loose)
+        };
+        let (was, start) = (usual.set(&last).width, usual.set(&last).start);
+        let (wider, from, loose) = ask(0.0, true);
+        assert!(wider > was + 0.4 && loose == 0.25, "{align:?}: {was} {wider}");
+        assert!(ask(loose, true).0 > wider + 0.4, "asked again, it is more");
+        assert!(ask(0.0, false).0 < was - 0.1);
+        // It still stands at its side, or in the middle.
+        match align {
+            Align::End => assert!((from + wider - start - was).abs() < 0.01),
+            Align::Middle => assert!((2.0 * from + wider - 2.0 * start - was).abs() < 0.01),
+            _ => assert_eq!(from, start),
+        }
+    }
+}
+
+#[test]
+fn words_that_are_kept_as_a_line_stay_one_whatever_is_written_before_them() {
+    let l = look();
+    let m = measured(ENGLISH, l.clone());
+    let line = whole(&m, 240.0)[2];
+    let kept = &ENGLISH[line.start..line.end];
+    let (mut held, mut hyphen) = (0, 0);
+    for words in ["", "So ", "It is said that ", "It is said by some, who should have known it, that ", "Well then, "] {
+        let text = format!("{words}{ENGLISH}");
+        let range = words.len() + line.start..words.len() + line.end;
+        let m = wished(&text, &l, &[Wish { range, what: Wished::Line }]);
+        for width in [240.0, 244.0, 250.0] {
+            let lines = whole(&m, width);
+            covers(&m, &lines);
+            held += usize::from(lines.iter().any(|l| &text[l.start..l.end] == kept));
+            hyphen += usize::from(lines.iter().any(Line::too_full));
+        }
+        // Where there is no room for them they are divided as any others.
+        assert!(whole(&m, 120.0).iter().all(|l| !l.too_full()));
+    }
+    assert_eq!((held, hyphen), (15, 0));
+}
+
+#[test]
+fn a_space_can_be_so_much_wider_than_it_would_be() {
+    let l = Arc::new(Look { align: Align::Start, ..look() });
+    let set = |wider: f64| {
+        let mut r = Ready::new(l.clone());
+        r.words("one two three", &l, 0);
+        if wider != 0.0 {
+            r.places.wider.insert(3, wider);
+        }
+        let m = Measured::new(r.done());
+        let line = whole(&m, 200.0)[0];
+        let places = m.set(&line).places;
+        [3, 7].map(|at| places.iter().find(|p| p.start == at).unwrap().width)
+    };
+    let usual = set(0.0);
+    assert!((set(1.5)[0] - usual[0] - 1.5).abs() < 1e-9 && set(1.5)[1] == usual[1]);
+    assert!(set(-50.0)[0] > 0.0);
 }

@@ -196,9 +196,10 @@ fn thing(flow: &Flow, put: &Put, h: &mut DefaultHasher) {
     match what {
         Stands::Line(line) => {
             // How its spaces are is worked out of its room again as it is drawn.
-            let Line { start, end, next: _, hyphen, last, end_of_paragraph: _, room, ratio: _, carry: _ } = line;
+            let Line { start, end, next: _, hyphen, last, end_of_paragraph: _, room, ratio: _, loose, gives, carry: _ } =
+                line;
             (0u8, start, end, hyphen, last).hash(h);
-            numbers(&[room.x, room.width], h);
+            numbers(&[room.x, room.width, *loose, *gives], h);
         }
         Stands::Sign => 1u8.hash(h),
         Stands::Initial => 2u8.hash(h),

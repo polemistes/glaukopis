@@ -23,7 +23,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::colour;
 use super::letters::{self, Cluster, Kind, Shaped, Stretches};
-use super::ready::{Piece, Ready};
+use super::ready::{Piece, Ready, Wished};
 use super::settings::{Align, Look, Tab, key_of};
 
 /// A place where a line may end.
@@ -110,6 +110,8 @@ struct Sum {
     width: f64,
     wider: f64,
     closer: f64,
+    /// The sizes of the letters.
+    letters: f64,
     spaces: u32,
     tabs: u32,
 }
@@ -157,6 +159,12 @@ pub struct Line {
     pub room: Room,
     /// How far the spaces are from their best: 1 the widest they may be, -1 the closest, beyond that too open.
     pub ratio: f64,
+    /// Its spaces are no wider than they are in the font, but that the writer
+    /// asked for it: how far they are then from their best.
+    pub loose: f64,
+    /// How much nearer and further its letters may come than those of other
+    /// lines, in parts of their size, as the writer asked something of it.
+    pub gives: f64,
     pub carry: Carry,
 }
 
@@ -177,6 +185,20 @@ const LAST_DIVIDED: f64 = 15_000.0;
 const LAST_A_PART: f64 = 150_000.0;
 /// What it costs that two lines after one another are unlike.
 const UNLIKE: f64 = 6_000.0;
+/// What it costs that a line is not as the writer asked: no line beside it is to be more than about twice as open as it
+/// should for that.
+const NOT_AS_ASKED: f64 = 1_000.0;
+/// What it costs that words do not make a line of their own that the writer
+/// said are one: more than anything but that they have no room there.
+const NOT_KEPT: f64 = 1.0e6;
+/// So much further from their best are the spaces of a line that was asked to
+/// be more open, or less, at the least; and of one that is not justified, always.
+const FURTHER: f64 = 0.05;
+/// How much the letters of such a line may give, in parts of their size, and
+/// what that costs: where the words cannot be divided otherwise, what its spaces
+/// gain or lose is taken from its letters, a little of each.
+const GIVES: [(f64, f64); 3] = [(0.0, 0.0), (0.012, 250.0), (0.024, 500.0)];
+const LOOSER: f64 = 0.25;
 
 impl Measured {
     pub fn new(ready: impl Into<Arc<Ready>>) -> Measured {
@@ -208,6 +230,7 @@ impl Measured {
                 Kind::Letter => {
                     sum.wider += look.letter_max.max(0.0) * size;
                     sum.closer += look.letter_min.max(0.0) * size;
+                    sum.letters += size;
                 }
                 Kind::Tab => sum.tabs += 1,
                 _ => {}
@@ -244,6 +267,7 @@ impl Measured {
         for e in &self.ends {
             (e.at, e.next, e.hyphen, e.must, e.full, e.extra.to_bits(), e.width.to_bits()).hash(&mut h);
         }
+        self.ready.places.wishes.iter().for_each(|wish| wish.hash(&mut h));
         h.finish()
     }
 
@@ -353,44 +377,68 @@ impl Measured {
                 let indent = self.indent(node.at, want);
                 let width = b.width - a.width + hyphen.unwrap_or(0.0) - hung.0 - hung.1;
                 let left = room.width - indent - width;
-                let (wider, closer) = (b.wider - a.wider, b.closer - a.closer);
+                let (wider, closer, letters) = (b.wider - a.wider, b.closer - a.closer, b.letters - a.letters);
                 let spaces = f64::from(b.spaces - a.spaces);
                 let tabbed = b.tabs > a.tabs;
                 let justified = look.align == Align::Justified && !tabbed;
                 let closing = end.must && !end.full;
-                let ratio = if left >= 0.0 {
-                    if !justified {
+                // With letters that give so much.
+                let ratio_of = |gives: f64| {
+                    let (wider, closer) = (wider + gives * letters, closer + gives * letters);
+                    if left >= 0.0 {
+                        if !justified {
+                            0.0
+                        } else if wider > 0.0 {
+                            left / wider
+                        } else {
+                            // Nothing in it may be wider, and it is open at its end.
+                            1.0 + left / (look.size * 0.5)
+                        }
+                    } else if closer > 0.0 && justified {
+                        left / closer
+                    } else if left > -0.01 {
                         0.0
-                    } else if wider > 0.0 {
-                        left / wider
                     } else {
-                        // Nothing in it may be wider, and it is open at its end.
-                        1.0 + left / (look.size * 0.5)
+                        -1.0 + left / look.size.max(1.0) * 4.0
                     }
-                } else if closer > 0.0 && justified {
-                    left / closer
-                } else if left > -0.01 {
-                    0.0
-                } else {
-                    -1.0 + left / look.size.max(1.0) * 4.0
                 };
+                let badness_of = |ratio: f64| {
+                    if ratio < -1.0 - 1e-6 {
+                        // It has to be some way: the least of what is too much.
+                        1.0e7 * (1.0 - ratio)
+                    } else if closing {
+                        let short = width < look.shortest_last * look.size && !begins;
+                        let under = if ratio < 0.0 { 100.0 * ratio.abs().powi(3) } else { 0.0 };
+                        under + if short { 600.0 } else { 0.0 }
+                    } else if justified {
+                        100.0 * ratio.abs().min(12.0).powi(3)
+                    } else {
+                        100.0 * (left / (look.size * 7.0)).min(6.0).powi(2)
+                    }
+                };
+                let wide = room.width - indent;
+                let (mut ratio, mut gives) = (ratio_of(0.0), 0.0);
                 if ratio < -1.0 - 1e-6 {
                     // Nothing that comes after can be on this line either.
                     gone.push(k);
                 }
-                let badness = if ratio < -1.0 - 1e-6 {
-                    // It has to be some way: the least of what is too much.
-                    1.0e7 * (1.0 - ratio)
-                } else if closing {
-                    let short = width < look.shortest_last * look.size && !begins;
-                    let under = if ratio < 0.0 { 100.0 * ratio.abs().powi(3) } else { 0.0 };
-                    under + if short { 600.0 } else { 0.0 }
-                } else if justified {
-                    100.0 * ratio.abs().min(12.0).powi(3)
-                } else {
-                    100.0 * (left / (look.size * 7.0)).min(6.0).powi(2)
+                let mut badness = badness_of(ratio);
+                let asked = self.asked(node.at, end, wide);
+                if asked.is_any() && justified && !closing && ratio >= -1.0 {
+                    let ways = GIVES.iter().map(|&(gives, costs)| {
+                        let ratio = ratio_of(gives);
+                        (badness_of(ratio) + costs + asked.lacks(ratio), ratio, gives)
+                    });
+                    (badness, ratio, gives) =
+                        ways.min_by(|a, b| a.0.total_cmp(&b.0)).unwrap_or((badness, ratio, gives));
+                }
+                // What is not stretched to its sides is made wider as far as there is room, and closer.
+                let loose = match asked.loose() {
+                    _ if tabbed || ratio < 0.0 || (justified && !closing) => 0.0,
+                    loose if loose > 0.0 && wider > 0.0 => loose.min(left / wider),
+                    loose => loose.max(-1.0),
                 };
-                let mut penalty = 0.0;
+                let mut penalty = if asked.divided { NOT_KEPT } else { 0.0 };
                 let hyphens = if end.hyphen { node.carry.hyphens + 1 } else { 0 };
                 if end.hyphen {
                     penalty += (HYPHEN + end.extra) * look.hyphen_cost;
@@ -420,8 +468,10 @@ impl Measured {
                     hyphen: end.hyphen,
                     last: closing,
                     end_of_paragraph: end.must && end.next >= self.ready.text.len() && n + 1 == ends.len(),
-                    room: Room { x: room.x + indent, width: room.width - indent },
+                    room: Room { x: room.x + indent, width: wide },
                     ratio,
+                    loose,
+                    gives,
                     carry: Carry { ratio: settled as f32, hyphens },
                 };
                 match best.iter_mut().find(|b| b.0 == line) {
@@ -454,6 +504,35 @@ impl Measured {
             at = nodes[at].from;
         }
         out.reverse();
+        out
+    }
+
+    /// What the writer asked of the lines comes to for one that goes from a
+    /// place to an end, in a room so wide.
+    fn asked(&self, at: usize, end: &End, wide: f64) -> AskedOf {
+        let mut out = AskedOf::default();
+        for wish in &self.ready.places.wishes {
+            let (from, to) = (wish.range.start, wish.range.end);
+            if wish.what == Wished::Line {
+                let is = at == from && end.at == to;
+                out.divided |= !is && at < to && from < end.at;
+                continue;
+            }
+            // The line that has the middle of those words is the one that is meant, however it ends now.
+            let middle = from.midpoint(to);
+            if !(at <= middle && middle < end.next) {
+                continue;
+            }
+            match wish.what {
+                Wished::Wider { than, room } if (wide - room).abs() < SAME_ROOM => {
+                    out.over = Some(out.over.map_or(than, |over| over.max(than)));
+                }
+                Wished::Closer { than, room } if (wide - room).abs() < SAME_ROOM => {
+                    out.under = Some(out.under.map_or(than, |under| under.min(than)));
+                }
+                _ => {}
+            }
+        }
         out
     }
 
@@ -513,7 +592,17 @@ impl Measured {
             look.align
         };
         // How much each space and each letter is made wider.
-        let spread = Spread::of(self, clusters, left, (align == Align::Justified || left < 0.0) && !tabs);
+        let spread = match line.loose {
+            0.0 => Spread::of(self, clusters, left, line.gives, (align == Align::Justified || left < 0.0) && !tabs),
+            loose => Spread { space: loose.abs(), beyond: 0.0, letter: 0.0, wider: loose > 0.0 },
+        };
+        let wider = if line.loose == 0.0 {
+            0.0
+        } else {
+            let spaces = clusters.iter().filter(|c| c.kind == Kind::Space);
+            spaces.map(|c| spread.space(self.look(c), c)).sum()
+        };
+        let left = left - wider;
         let mut x = match align {
             _ if tabs => -hung.0,
             Align::Middle => -hung.0 + left.max(0.0) / 2.0,
@@ -592,6 +681,38 @@ impl Measured {
     }
 }
 
+/// Two rooms are as wide as each other, as the window is told of them.
+pub(super) const SAME_ROOM: f64 = 0.02;
+
+/// What the writer asked of the lines, for one that might be chosen.
+#[derive(Debug, Clone, Copy, Default)]
+struct AskedOf {
+    /// It has some words of those that are to be a line of their own, and is not that line.
+    divided: bool,
+    /// Its spaces are to be further from their best than so much, and less far than so much.
+    over: Option<f64>,
+    under: Option<f64>,
+}
+
+impl AskedOf {
+    fn is_any(&self) -> bool {
+        self.over.is_some() || self.under.is_some()
+    }
+
+    /// What it costs that the spaces of a line that is stretched to its sides are not so.
+    fn lacks(&self, ratio: f64) -> f64 {
+        let over = self.over.map_or(0.0, |than| than + FURTHER - ratio);
+        let under = self.under.map_or(0.0, |than| ratio - than + FURTHER);
+        let cost = |lacks: f64| if lacks > 0.0 { NOT_AS_ASKED * (1.0 + lacks.min(1.0)) } else { 0.0 };
+        cost(over) + cost(under)
+    }
+
+    /// How far the spaces are to be from their best where it is not stretched.
+    fn loose(&self) -> f64 {
+        self.over.map(|than| than + LOOSER).or(self.under.map(|than| than - LOOSER)).unwrap_or(0.0)
+    }
+}
+
 /// What each space and each letter of a line is given or loses.
 struct Spread {
     /// In parts of what a space may be wider, or closer where it is below nought.
@@ -604,7 +725,7 @@ struct Spread {
 }
 
 impl Spread {
-    fn of(m: &Measured, clusters: &[&Cluster], left: f64, justified: bool) -> Spread {
+    fn of(m: &Measured, clusters: &[&Cluster], left: f64, gives: f64, justified: bool) -> Spread {
         let mut none = Spread { space: 0.0, beyond: 0.0, letter: 0.0, wider: left > 0.0 };
         if !justified || left.abs() < 1e-9 {
             return none;
@@ -619,7 +740,8 @@ impl Spread {
                     by_spaces += room_of(look, c, wider);
                 }
                 Kind::Letter if n + 1 < clusters.len() => {
-                    by_letters += if wider { look.letter_max } else { look.letter_min }.max(0.0) * look.size;
+                    let usual = if wider { look.letter_max } else { look.letter_min };
+                    by_letters += (usual.max(0.0) + gives) * look.size;
                 }
                 _ => {}
             }
@@ -628,7 +750,7 @@ impl Spread {
         let part = if all > 0.0 { (left.abs() / all).min(1.0) } else { 0.0 };
         none.space = part;
         let look = &m.ready.look;
-        none.letter = if wider { look.letter_max } else { -look.letter_min } * part;
+        none.letter = if wider { look.letter_max.max(0.0) + gives } else { -look.letter_min.max(0.0) - gives } * part;
         let rest = left.abs() - all * part;
         if wider && rest > 0.0 && spaces > 0 {
             none.beyond = rest / spaces as f64;

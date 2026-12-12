@@ -332,8 +332,10 @@ impl Shaped {
         for p in ready.pieces[first..].iter().take_while(|p| p.range.start < range.end) {
             (p.key, p.range.end.min(range.end) - range.start).hash(&mut h);
         }
-        for (at, gap) in ready.places.gaps.range(range.clone()) {
-            (at - range.start, gap.to_bits()).hash(&mut h);
+        for (kind, places) in [&ready.places.gaps, &ready.places.wider].into_iter().enumerate() {
+            for (at, gap) in places.range(range.clone()) {
+                (kind, at - range.start, gap.to_bits()).hash(&mut h);
+            }
         }
         let key = h.finish();
         let begin = self.clusters.len();
@@ -415,7 +417,11 @@ impl Shaped {
                 let space = letters == " " || letters == "\u{a0}";
                 let (kind, width) = match ready.places.gaps.get(&start) {
                     Some(gap) if space => (Kind::Fixed, *gap),
-                    _ if space => (Kind::Space, natural * look.space_best + look.tracking * size),
+                    _ if space => {
+                        let best = natural * look.space_best + look.tracking * size;
+                        let wider = ready.places.wider.get(&start).unwrap_or(&0.0);
+                        (Kind::Space, (best + wider).max(best * NARROWEST))
+                    }
                     _ if is_fixed_space(letters) => (Kind::Fixed, natural),
                     _ => (Kind::Letter, natural + look.tracking * size * letters.chars().count().max(1) as f64),
                 };
@@ -440,6 +446,9 @@ impl Shaped {
         (self.faces.len() - 1) as u16
     }
 }
+
+/// How much is left of a space that was asked to be as close as it can be.
+const NARROWEST: f64 = 0.2;
 
 /// Whether a letter runs from right to left, or a sign says that what follows does.
 fn runs_backwards(c: char) -> bool {
