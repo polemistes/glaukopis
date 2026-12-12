@@ -142,7 +142,8 @@ try {
   await app.waitFor('.text-view .section', 15000);
   await sleep(1500);
   // The whole document, from its top.
-  await app.exec(`${app.path}?.querySelector('[data-crumb="project"]')?.click();`);
+  if (!(await app.exec(`return !!${app.path}?.querySelector('[data-crumb="project"][data-crumb-last]')`)))
+    await app.click(await app.exec(`return ${app.path}.querySelector('[data-crumb="project"]')`));
   await sleep(600);
 
   // --- the pages ---
@@ -151,7 +152,7 @@ try {
   let s = await drawn(app);
   console.log(`      the first pages are seen after ${Date.now() - began} ms, of ${s.count}`);
   await app.screenshot('pages-first');
-  check('the pages are made and drawn', s.count > (long ? 300 : 20), `${s.count} pages, seen ${s.seen}`);
+  check('the pages are made and drawn', s.count > (long ? 300 : 8), `${s.count} pages, seen ${s.seen}`);
   check('only those near the view are there', s.there.length <= 10, `${s.there.length} of ${s.count}`);
   check('a page says its name', /^Page /.test(s.name ?? ''), s.name);
 

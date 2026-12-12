@@ -365,7 +365,8 @@ export class Sides {
       key: newKey(),
       project: side.project,
       at: side.at,
-      mode: side.mode === 'diagram' ? 'text' : 'diagram',
+      // Beside the pages the text, which is written in.
+      mode: side.mode === 'diagram' || side.mode === 'pages' ? 'text' : 'diagram',
       outline: false,
     };
     this.sides = [side, spec];
