@@ -1,0 +1,10 @@
+# What the trial fetched, builds and makes.
+/target
+/cargo-home
+/tmp
+/run.log
+/text/*
+!/text/prepare.py
+*.pdf
+/small/**/*.png
+/small/**/target

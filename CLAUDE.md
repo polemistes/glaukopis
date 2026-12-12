@@ -1,5 +1,16 @@
 # Glaukopis, for whoever works on the code
 
+> **This is the branch `typesetting`, not `main`.** On it the typesetting is made
+> anew, a step a session: read `docs/plans/typesetting-anew/steps.md` and do the next
+> step of its table. The branch is finished or thrown away whole (the owner,
+> 2026-12-12), so the program need not work on the way, and the old is taken out
+> when convenient. What is done is pushed to `origin/typesetting`, **never to
+> `main`**, and nothing of it is merged there before the owner says so. Where this
+> file speaks of pushing to `main`, read the branch. No package or release is made
+> from here but the one the owner is to try. Something to be mended in the
+> program as people have it is mended on `main`, in a worktree of its own.
+> This paragraph goes when the branch is done.
+
 Glaukopis is a desktop application for writing. A project is one tree of
 elements, read as a diagram, as text and as the finished document, with a
 library of references, files and pictures beside it, an Inbox, a folder of

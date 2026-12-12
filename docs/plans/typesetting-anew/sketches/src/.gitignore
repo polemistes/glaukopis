@@ -1,0 +1,5 @@
+# The fonts of the window in the sketches, and what is made on the way.
+*.woff2
+*.pdf
+*.png
+/ff

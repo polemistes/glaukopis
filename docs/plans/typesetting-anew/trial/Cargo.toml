@@ -1,0 +1,22 @@
+[package]
+name = "trial"
+version = "0.0.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+typst = "0.15.1"
+typst-layout = "0.15.1"
+typst-library = "0.15.1"
+typst-pdf = "0.15.1"
+typst-kit = { version = "0.15.1", default-features = false, features = ["scan-fonts"] }
+typst-eval = "0.15.1"
+comemo = "0.5"
+ecow = "0.2"
+rayon = "1"
+
+[profile.release]
+opt-level = 3
+debug = false
+codegen-units = 16

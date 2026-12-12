@@ -9,14 +9,16 @@
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 git rev-parse --verify --quiet origin/main >/dev/null || exit 0
+# The branch this one follows on GitHub: main, or that of a branch kept by itself.
+up=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || echo origin/main)
 
 reached=yes
 GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh} -o BatchMode=yes -o ConnectTimeout=8" \
   timeout 20 git fetch --quiet --prune origin 2>/dev/null || reached=no
 
 branch=$(git symbolic-ref --quiet --short HEAD || echo "no branch")
-behind=$(git rev-list --count HEAD..origin/main)
-ahead=$(git rev-list --count origin/main..HEAD)
+behind=$(git rev-list --count HEAD..$up)
+ahead=$(git rev-list --count $up..HEAD)
 changed=$(git status --porcelain --untracked-files=no | wc -l)
 
 echo "How this tree stands to GitHub (docs/two-computers.md), on $branch at $(git rev-parse --short HEAD):"
@@ -24,17 +26,17 @@ if [ "$reached" = no ]; then
   echo "- GitHub was not reached. What follows is as of the last fetch: fetch again before anything is changed."
 fi
 if [ "$behind" -gt 0 ]; then
-  echo "- origin/main has $behind commit(s) that are not here. Take them before anything is changed (git pull --rebase):"
-  git log --format='    %h %<(110,trunc)%s' -n 8 HEAD..origin/main
+  echo "- $up has $behind commit(s) that are not here. Take them before anything is changed (git pull --rebase):"
+  git log --format='    %h %<(110,trunc)%s' -n 8 HEAD..$up
 fi
 if [ "$ahead" -gt 0 ]; then
-  echo "- $ahead commit(s) here are not on origin/main, and do not exist for the other computer until they are pushed:"
-  git log --format='    %h %<(110,trunc)%s' -n 8 origin/main..HEAD
+  echo "- $ahead commit(s) here are not on $up, and do not exist for the other computer until they are pushed:"
+  git log --format='    %h %<(110,trunc)%s' -n 8 $up..HEAD
 fi
 if [ "$changed" -gt 0 ]; then
   echo "- $changed tracked file(s) are changed and not committed."
 fi
 if [ "$behind" -eq 0 ] && [ "$ahead" -eq 0 ] && [ "$changed" -eq 0 ]; then
-  echo "- The same as origin/main, and nothing uncommitted."
+  echo "- The same as $up, and nothing uncommitted."
 fi
 exit 0
