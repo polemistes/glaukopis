@@ -36,12 +36,6 @@ writeFileSync(
 const app = await App.launch({ width: 1600, height: 900 });
 try {
   await app.installErrorHook();
-  const invoke = (command, args = {}) =>
-    app.execAsync(
-      `return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1]);`,
-      command,
-      args,
-    );
   const drop = (paths, x, y) =>
     app.execAsync(
       `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });

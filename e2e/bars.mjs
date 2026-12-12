@@ -5,9 +5,9 @@
 // More one group at a time, the marks of whitespace, spelling, Find, undo
 // and redo, then the menus of kinds show their icon, then the outline's
 // button; each is found in More in its turn. Narrower still, the bar is cut
-// before its end, and Typesetting, Document and More stay in sight. Find chosen from More opens the
-// search. Wide again, everything is back in the bar. No errors in the page.
-// Screenshots in e2e/output/bars-<n>-<what>.png.
+// before its end, and Document and More stay in sight. Find chosen from More
+// opens the search. Wide again, everything is back in the bar. No errors in
+// the page. Screenshots in e2e/output/bars-<n>-<what>.png.
 
 import { App, sleep } from './harness.mjs';
 

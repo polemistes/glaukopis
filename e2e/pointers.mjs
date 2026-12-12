@@ -30,8 +30,6 @@ writeFileSync(join(desk, 'A vase.svg'), drawing('#2e4a7a'));
 const app = await App.launch({ width: 1360, height: 900 });
 try {
   await app.installErrorHook();
-  const invoke = (command, args = {}) =>
-    app.execAsync(`return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1]);`, command, args);
   const drop = (paths, x, y) =>
     app.execAsync(
       `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });
@@ -74,7 +72,6 @@ try {
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
-  const project = (await invoke('project_list'))[0].id;
   await app.click('.diagram .node.root');
   const add = async (where, name) => {
     // A new element under the one selected, or after it: the keys of the tree.

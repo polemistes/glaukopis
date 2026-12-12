@@ -7,11 +7,10 @@
 // with that key. The first highlight has the document say the second form of
 // its texts. The highlight that was a kind of words is no longer under
 // Words kind. Any colour is taken as from the system's chooser. The
-// typesetting pane sets the ground of the words. The readable copy says
+// document is exported with the ground of the words. The readable copy says
 // them, and they are there, drawn the same, when the document is opened again.
 // Screenshots in e2e/output/highlight-<n>-<what>.png.
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as Y from 'yjs';
@@ -73,12 +72,6 @@ async function onDisk(id) {
   if (loaded.state) Y.applyUpdate(doc, bytes(loaded.state));
   for (const update of loaded.updates) Y.applyUpdate(doc, bytes(update));
   return doc;
-}
-
-/** The Typst of the preview, as last made; nothing before it is. */
-function typst() {
-  const found = execFileSync('find', [app.dataDir, '-name', 'document.typ'], { encoding: 'utf8' }).trim().split('\n')[0];
-  return found ? readFileSync(found, 'utf8') : '';
 }
 
 try {
@@ -163,16 +156,11 @@ try {
   check('any colour is set as from the system’s chooser', now.find((m) => m.words === 'four')?.colour === '#3366cc', JSON.stringify(now));
   await app.screenshot('highlight-2-any');
 
-  // ---- the typesetting pane ----
-  await app.typeset();
-  const set = await until(async () => typst(), (t) => t.includes('#highlight(fill: rgb("#ffe066"))['), 30000);
-  check('the typesetting pane sets the ground of the words', /#highlight\(fill: rgb\("#ffe066"\)\)\[delta\];/.test(set) && /#highlight\(fill: rgb\("#3366cc"\)\)\[four\];/.test(set) && (set.match(/#highlight\(/g) ?? []).length === 2, (set.match(/[^\n]*four[^\n]*/) ?? [''])[0].slice(0, 200));
-  const pages = await until(() => app.exec(`return document.querySelectorAll('.side.typesetting .preview img, .side.typesetting .preview canvas, .side.typesetting .preview .page').length`), (n) => n > 0, 30000);
-  const failed = await app.exec(`return document.querySelector('.side.typesetting [role="alert"]')?.textContent.trim() ?? ''`);
-  check('the pages are made', pages > 0 && !failed, `${pages} ${failed}`);
-  await sleep(1200);
-  await app.screenshot('highlight-3-typeset');
-  await app.typeset();
+  // ---- exported ----
+  const set = await app.typst();
+  check('the document is exported with the ground of the words', /#highlight\(fill: rgb\("#ffe066"\)\)\[delta\];/.test(set) && /#highlight\(fill: rgb\("#3366cc"\)\)\[four\];/.test(set) && (set.match(/#highlight\(/g) ?? []).length === 2, (set.match(/[^\n]*four[^\n]*/) ?? [''])[0].slice(0, 200));
+  const { warnings } = await app.exportAs('pdf');
+  check('and is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
 
   // ---- the readable copy, and opened again ----
   const written = await grounds();
@@ -183,7 +171,7 @@ try {
   await app.go(`#/project/${encodeURIComponent(id)}`);
   await app.waitFor(`${PROSE} mark[data-ground]`, 10000);
   const shown = await until(grounds, (g) => g.length === written.length, 8000);
-  await app.screenshot('highlight-4-shown');
+  await app.screenshot('highlight-3-shown');
   check(
     'opened again, the grounds are there and drawn the same where the text is only shown',
     shown.length === 2 && shown.every((m, i) => m.words === written[i].words && m.colour === written[i].colour && m.drawn === written[i].drawn),

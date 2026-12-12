@@ -1,7 +1,6 @@
 // Printing (records 0075 and 0091), tried through the interface: the
-// typesetting pane's Print…, Ctrl+P, the Print… and Export… of the bar of a
-// side, Ctrl+E (with the pane open or closed: printing with it closed sets
-// the pages out of sight and leaves the pane closed), and a file's Print….
+// Print… and Export… in More of the bar of a side, Ctrl+P and Ctrl+E, which
+// set the document of the side out of sight, and a file's Print….
 //
 // The system's own print dialog cannot be pressed by WebDriver, and is not
 // tried here. The pages are printed instead to a PDF file through GTK's
@@ -95,7 +94,7 @@ const app = await App.launch({ width: 1500, height: 920, env: { LC_ALL: 'C' } })
 try {
   await app.installErrorHook();
 
-  // ---- a document of a few pages, printed from the typesetting pane ----
+  // ---- a document of a few pages, printed ----
   await app.beginProject();
   await app.type('dialog input', 'Printed matter');
   await app.clickText('dialog footer button', 'Create');
@@ -106,29 +105,8 @@ try {
     await app.keys(PARAGRAPH.repeat(2));
     await app.press('Enter');
   }
-  await app.typeset();
-  await app.waitFor('.preview .page', 20000);
-  const counted = () =>
-    app.exec(`return Number(document.querySelector('.preview .pages')?.dataset.count ?? 0)`);
-  for (const until = Date.now() + 20000; Date.now() < until && (await counted()) < 2; ) await sleep(300);
-  await sleep(1500);
-  const count = await counted();
+  const count = (await app.pages()).length;
   check('the document has more than one page', count >= 2, `${count}`);
-
-  const button = await app.exec(
-    `const b = document.querySelector('.preview [data-print]');
-     return b && { words: b.textContent.trim(), disabled: b.disabled };`,
-  );
-  check(
-    'the typesetting pane has Print… in its head, before Export',
-    button?.words === 'Print…' && !button.disabled &&
-      (await app.exec(
-        `const b = document.querySelector('.preview [data-print]');
-         return !!b.nextElementSibling && b.nextElementSibling.textContent.includes('Export');`,
-      )),
-    JSON.stringify(button),
-  );
-  await app.screenshot('print-1-pane');
 
   const pdf = join(outputDir, 'print-document.pdf');
   rmSync(pdf, { force: true });
@@ -156,18 +134,9 @@ try {
   }
   check('the pages leave the page when they are printed', !(await app.exists('#print-pages')));
 
-  // ---- the keys: Ctrl+T the typesetting pane, Ctrl+P printing ----
+  // ---- the keys: Ctrl+P printing, Ctrl+E exporting ----
   await app.click('.text-view .section .body');
   await sleep(200);
-  await app.keys(['Control', 't']);
-  const closed = await app.waitGone('.preview', 5000).then(() => true, () => false);
-  check('Ctrl+T closes the typesetting pane', closed);
-  await app.keys(['Control', 't']);
-  const opened = await app.waitFor('.preview', 5000).then(() => true, () => false);
-  check('and opens it again', opened);
-  await app.keys(['Control', 't']);
-  await app.waitGone('.preview', 5000).catch(() => {});
-
   await app.keys(['Control', 'k']);
   await app.waitFor('dialog[open] .query', 3000);
   await sleep(200);
@@ -199,9 +168,9 @@ try {
     `return Array.from(document.querySelectorAll('dialog[open] dt')).map((dt) => dt.textContent.trim() + ' ' + Array.from(dt.nextElementSibling.querySelectorAll('kbd')).map((k) => k.textContent.trim()).join(' '))`,
   );
   check(
-    'the sheet of the keys has Print as Ctrl+P and Typesetting as Ctrl+T',
-    rows.includes('Print Ctrl+P') && rows.includes('Typesetting Ctrl+T'),
-    rows.filter((r) => /^(Print|Typesetting) /.test(r)).join(' | '),
+    'the sheet of the keys has Print as Ctrl+P',
+    rows.includes('Print Ctrl+P'),
+    rows.filter((r) => /^Print /.test(r)).join(' | '),
   );
   check(
     'and Export as Ctrl+E',
@@ -211,44 +180,24 @@ try {
   await app.press('Escape');
   await app.waitGone('dialog[open]');
 
-  // ---- the pane closed: Print… and Ctrl+P print the document, and the pane stays closed ----
-  check('the typesetting pane is closed', !(await app.exists('.preview')));
+  // ---- from the bar ----
   const barOrder = await app.exec(
     `const bar = document.querySelector('[data-side-key] [data-bar]');
-     return Array.from(bar.querySelectorAll('[data-typeset], [data-document], [data-bar-more]')).map((b) =>
-       b.hasAttribute('data-typeset') ? 'typesetting' : b.hasAttribute('data-document') ? 'document' : 'more');`,
+     return Array.from(bar.querySelectorAll('[data-document-properties], [data-document], [data-bar-more]')).map((b) =>
+       b.hasAttribute('data-document-properties') ? 'properties' : b.hasAttribute('data-document') ? 'document' : 'more');`,
   );
   check(
-    'the bar of the side ends with Typesetting, Document and More (record 0171)',
-    barOrder.join(' ') === 'typesetting document more',
+    'the bar of the side ends with Document properties, Document and More (record 0171)',
+    barOrder.join(' ') === 'properties document more',
     barOrder.join(' '),
   );
   const moreRows = await fromMore(null);
   check('More holds Print… and Export…, to be pressed', moreRows.includes('Print…') && moreRows.includes('Export…'), moreRows.join(' | '));
-  await app.screenshot('print-1b-bar');
+  await app.screenshot('print-1-more');
   await app.press('Escape');
   await sleep(200);
 
-  // What Ctrl+P prints with the pane closed, to a file, with no dialog.
-  const hidden = join(outputDir, 'print-hidden.pdf');
-  rmSync(hidden, { force: true });
-  const printedHidden = await app.execAsync(
-    'return await window.__glaukopisPrint.toFile(arguments[0]);',
-    hidden,
-  );
-  check('with the pane closed the document is printed', !!printedHidden && (await written(hidden)), JSON.stringify(printedHidden));
-  if (printedHidden && existsSync(hidden)) {
-    const info = infoOf(hidden);
-    check(
-      'every page of it, as the pane printed it',
-      info.pages === count && printedHidden.count === count && near(info.width, 595.28),
-      `${info.pages} printed of ${count}`,
-    );
-  }
-  check('and the pane stays closed', !(await app.exists('.preview')));
-  check('the pages leave the page when they are printed', !(await app.exists('#print-pages')));
-
-  // Ctrl+P and the bar's Print… with the pane closed: the pages are set out of
+  // Ctrl+P and the bar's Print…: the pages are set out of
   // sight, and the system's dialog opens over the window. It is seen on the
   // private display and closed with Escape, which prints nothing.
   const onTheDisplay = { env: { ...process.env, DISPLAY: app.display }, encoding: 'utf8', timeout: 20000 };
@@ -274,25 +223,23 @@ try {
   await sleep(200);
   await app.keys(['Control', 'p']);
   const opened1 = await seenAndClosed('print-2-dialog.png');
-  check("Ctrl+P with the pane closed opens the system's print dialog", opened1);
+  check("Ctrl+P opens the system's print dialog", opened1);
   check('closed without printing, the pages leave the page', await app.waitGone('#print-pages', 10000).then(() => true, () => false));
-  check('and the pane has not been opened', !(await app.exists('.preview')));
 
   await fromMore('Print…');
   const opened2 = await seenAndClosed(null);
   check("Print… in More of the bar opens the system's print dialog as well", opened2);
   check('closed without printing, the pages leave the page', await app.waitGone('#print-pages', 10000).then(() => true, () => false));
-  check('and the pane is still closed', !(await app.exists('.preview')));
 
-  // ---- Export…, from the bar and by its key, with the pane closed ----
+  // ---- Export…, from the bar and by its key ----
   // The dialog of the system that asks where to write cannot be driven: the dialog of the kinds is seen, and left.
   await fromMore('Export…');
   const kinds = await app.waitFor('dialog .kinds', 10000).then(() => true, () => false);
-  check('Export… in More of the bar opens the dialog of the kinds of file', kinds && !(await app.exists('.preview')));
+  check('Export… in More of the bar opens the dialog of the kinds of file', kinds);
   if (kinds) {
     const offered = await app.text('dialog .kinds');
     check('with the kinds of file a document is made as', /PDF/.test(offered) && /Word/.test(offered), offered.replace(/\s+/g, ' ').slice(0, 80));
-    await app.screenshot('print-2b-export');
+    await app.screenshot('print-3-export');
     await app.clickText('dialog footer button', 'Cancel');
     await app.waitGone('dialog', 3000).catch(() => {});
   }
@@ -300,26 +247,8 @@ try {
   await sleep(200);
   await app.keys(['Control', 'e']);
   const kindsByKey = await app.waitFor('dialog .kinds', 10000).then(() => true, () => false);
-  check('Ctrl+E opens it too, and the pane stays closed', kindsByKey && !(await app.exists('.preview')));
+  check('Ctrl+E opens it too', kindsByKey);
   if (kindsByKey) {
-    await app.clickText('dialog footer button', 'Cancel');
-    await app.waitGone('dialog', 3000).catch(() => {});
-  }
-
-  // With the pane open, Ctrl+P prints through it, and the pane stays open.
-  check('the pane is opened again', await app.typeset());
-  await app.waitFor('.preview .page', 20000);
-  await app.click('.text-view .section .body');
-  await sleep(200);
-  await app.keys(['Control', 'p']);
-  const opened3 = await seenAndClosed(null);
-  check("Ctrl+P with the pane open opens the system's print dialog", opened3);
-  check('closed without printing, the pages leave the page', await app.waitGone('#print-pages', 10000).then(() => true, () => false));
-  check('and the pane stays open', await app.exists('.preview'));
-  await fromMore('Export…');
-  const kindsOpen = await app.waitFor('dialog .kinds', 10000).then(() => true, () => false);
-  check('Export… with the pane open opens the dialog of the kinds as well', kindsOpen);
-  if (kindsOpen) {
     await app.clickText('dialog footer button', 'Cancel');
     await app.waitGone('dialog', 3000).catch(() => {});
   }
@@ -354,7 +283,7 @@ try {
     range.all && range.words === 'All 2 pages' && range.to === '2',
     JSON.stringify(range),
   );
-  await app.screenshot('print-3-range');
+  await app.screenshot('print-4-range');
   await app.press('Escape');
   await app.waitGone('dialog[open]', 3000);
 

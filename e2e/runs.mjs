@@ -5,12 +5,9 @@
 // kept; the numbers in the margin, set from the Numbers menu and edited in
 // place, the label then saying "numbered"; the Numbers menu's switch for
 // the lines of the page; page and column breaks from Insert, seen in the
-// text and in the preview; and Look, which has a part for the numbers,
-// every kind with its look, and the columns of the page, which are an
-// arrangement (record 0154): Two columns, with the gap between frames.
+// text and in what the document is exported as, where the page break begins
+// a page.
 
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -315,93 +312,20 @@ try {
       /^column:Column break:true:After the column break\.$/.test(breaks[1]),
     breaks.join(' | '),
   );
-  await app.screenshot('runs-7-breaks');
+  await app.screenshot('runs-6-breaks');
 
-  // --- The look of the document: a part for the numbers, every kind with its look, and the columns ---
-  await toLine(0);
-  await app.click('.pane-bar [data-paragraph-kind]');
-  await app.clickText('[role="menuitem"]', 'looks…');
-  await app.waitFor('.side .look .chips', 8000);
-  await sleep(300);
-  const nav = await app.exec(`return Array.from(document.querySelectorAll('.side .look .chips button')).map((b) => b.textContent.trim())`);
-  check('the look has a part for the numbers', nav.includes('Line numbers'), nav.join(' | '));
-  await app.lookSection('Paragraphs');
-  await app
-    .waitUntil(`return !!document.querySelector('.side .look details[data-kind="scene"] p.resolved[data-resolved]')`, 8000, 'the looks as resolved')
-    .catch(() => {});
-  const scene = await app.exec(
-    `const d = document.querySelector('.side .look details[data-kind="scene"]');
-     if (!d) return null;
-     d.open = true;
-     return { said: d.hasAttribute('data-said'), quiet: !!d.querySelector('summary .said.quiet'),
-              summary: d.querySelector('summary .said')?.textContent.trim() ?? null,
-              resolved: d.querySelector('p.resolved[data-resolved]')?.textContent.trim() ?? null,
-              kinds: document.querySelectorAll('.side .look details[data-kind]').length };`,
-  );
+  // --- The document made a file, with its breaks ---
+  const { warnings } = await app.exportAs('pdf');
+  check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
+  const typst = await app.typst();
   check(
-    'the kinds part lists every kind, and one Look says nothing of is shown as resolved',
-    !!scene && !scene.said && scene.quiet && !!scene.resolved && scene.kinds >= 20,
-    JSON.stringify(scene),
-  );
-  await sleep(200);
-  await app.exec(`document.querySelector('.side .look details[data-kind="scene"]').scrollIntoView({ block: 'center' });`);
-  await sleep(200);
-  await app.screenshot('runs-8-layout-kinds');
-
-  // --- The preview: the breaks set by Typst, on the ordinary page ---
-  await app.keys(['Control', 't']);
-  const opened = await app.waitFor('.preview', 3000).then(
-    () => true,
-    () => false,
-  );
-  if (!opened) await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await sleep(2000);
-  check('the preview is made without remark', !(await app.exists('.preview footer .issues')));
-  const pages = await app.count('.preview .page');
-  const typ = execFileSync('find', [app.dataDir, '-name', 'document.typ'], { encoding: 'utf8' }).trim().split('\n')[0];
-  const typst = typ ? readFileSync(typ, 'utf8') : '';
-  check(
-    'the Typst of the preview has the page break and the column break',
+    'it has the page break and the column break',
     typst.includes('#pagebreak()') && typst.includes('#colbreak()'),
     typst.slice(typst.indexOf('#set page'), typst.indexOf('#set page') + 300),
   );
-  check('the page break begins a new page', pages >= 2, `${pages} pages`);
-  await app.screenshot('runs-9-preview');
-
-  // The page in two columns: an arrangement, with the gap between its frames, asked for only then.
-  await app.lookSection('Page');
-  await sleep(300);
-  const row = (label) => app.lookRow(label);
-  const gapBefore = await app.exec(`return !!${row('Gap between frames')}`);
-  await app.exec(
-    `const b = Array.from(document.querySelectorAll('.side .look .given button')).find((e) => e.title === 'Two columns'); b.click();`,
-  );
-  await sleep(600);
-  const gapAfter = await app.exec(`return ${row('Gap between frames')}?.querySelector('input')?.value ?? null`);
-  check(
-    'Two columns is chosen among the arrangements, and the gap between frames is asked for only then',
-    !gapBefore && gapAfter === '0.5cm',
-    `${gapBefore} ${gapAfter}`,
-  );
-  const lookTop = await app.lookTop();
-  check('the columns are the document’s change, not a new document type', lookTop.line === '1 change here' && lookTop.changes === 1, lookTop.line);
-  await app.screenshot('runs-10-layout-columns');
-  const columned = await (async () => {
-    const until = Date.now() + 20000;
-    while (Date.now() < until) {
-      const t = readFileSync(typ, 'utf8');
-      if (t.includes('#columns(2, gutter: 0.5cm)[')) return t;
-      await sleep(300);
-    }
-    return readFileSync(typ, 'utf8');
-  })();
-  check(
-    'the text is set in two columns, and the column break breaks the column in them',
-    columned.includes('#columns(2, gutter: 0.5cm)[') && columned.indexOf('#colbreak()') > columned.indexOf('#columns(2'),
-    columned.slice(columned.indexOf('gk-frame('), columned.indexOf('gk-frame(') + 200),
-  );
-  await app.screenshot('runs-11-preview-columns');
+  const pages = await app.pages();
+  const pageOf = (words) => pages.findIndex((p) => p.includes(words));
+  check('the page break begins a new page', pageOf('After the page break') === pageOf('Maecenas') + 1, `${pages.length} pages`);
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

@@ -1,13 +1,13 @@
 // What Glaukopis makes is about the element it stands under, wherever that
 // is (record 0182). A document of two chapters, each citing and each with
 // an element Bibliography under it, and a table of contents under the
-// first: the pages show each chapter's own bibliography with its own works,
-// and the first chapter's contents list its sections alone; typeset from
-// the first chapter, the same; a bibliography added at the top of the
+// first: the pages of its PDF show each chapter's own bibliography with its
+// own works, and the first chapter's contents list its sections alone; typeset
+// from the first chapter, the same; a bibliography added at the top of the
 // document lists every work. No errors in the page. Screenshots in
 // e2e/output/parts-wherever-<n>-<what>.png.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
 
@@ -115,23 +115,8 @@ try {
   await app.screenshot('parts-wherever-2-the-text');
 
   // --- The pages of the whole document ---
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 20000);
   /** The text of the pages. */
-  const pagesText = () =>
-    app.exec(
-      `return Array.from(document.querySelectorAll('.side.typesetting .preview .page .texts span')).map((s) => s.textContent).join(' ')`,
-    );
-  /** Waits until the text of the pages is as asked, and gives it. */
-  const pagesWhen = async (test, ms = 30000) => {
-    const from = Date.now();
-    let text = await pagesText();
-    while (!test(text) && Date.now() - from < ms) {
-      await sleep(400);
-      text = await pagesText();
-    }
-    return text;
-  };
+  const pagesText = async () => (await app.pages()).join(' ');
   /** From where some words stand last, the heading after any line of contents, up to where others do, or to the end. */
   const between = (text, from, to) => {
     const start = text.lastIndexOf(from);
@@ -140,13 +125,8 @@ try {
     return text.slice(start, end < 0 ? text.length : end);
   };
   const count = (text, words) => text.split(words).length - 1;
-  /** The Typst the preview was made of. */
-  const typ = () => {
-    const work = join(app.dataDir, 'work');
-    return readFileSync(join(work, readdirSync(work)[0], 'preview', 'document.typ'), 'utf8');
-  };
 
-  let text = await pagesWhen((t) => t.includes('Works on Hector') && t.includes('West'));
+  let text = await pagesText();
   const ofAchilles = between(text, 'Works on Achilles', 'Hector');
   const ofHector = between(text, 'Works on Hector', null);
   check(
@@ -164,28 +144,26 @@ try {
     count(text, 'The shield') === 3 && count(text, 'Works on Hector') === 1 && count(text, 'Works on Achilles') === 2,
     `${count(text, 'The shield')} ${count(text, 'Works on Hector')} ${count(text, 'Works on Achilles')}`,
   );
-  check('the contents are an outline bounded by the chapter', /#outline\(title: none[^\n]*\.after\(<gk-from-\d+>\)\.before\(<gk-to-\d+>\)/.test(typ()));
-  await app.screenshot('parts-wherever-3-the-pages');
+  check('the contents are an outline bounded by the chapter', /#outline\(title: none[^\n]*\.after\(<gk-from-\d+>\)\.before\(<gk-to-\d+>\)/.test(await app.typst()));
 
   // --- Typeset from the first chapter ---
   await app.elementMenu('Achilles', 'Typeset from here');
-  text = await pagesWhen((t) => !t.includes('Hector') && t.includes('Works on Achilles'));
+  text = await pagesText();
   const alone = between(text, 'Works on Achilles', null);
   check(
     'typeset from the chapter, its bibliography lists its works, and its contents its sections',
     !text.includes('Hector') && alone.includes('Nagy') && alone.includes('West') && count(text, 'The shield') === 3,
     text.slice(0, 400),
   );
-  await app.screenshot('parts-wherever-4-from-the-chapter');
+  await app.screenshot('parts-wherever-3-from-the-chapter');
   await app.elementMenu('Achilles', 'Typeset from here');
-  await pagesWhen((t) => t.includes('Hector'));
 
   // --- A bibliography of the whole document lists every work ---
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await addUnder('.diagram .node.root', 'Works of the book');
   await kindOf('Works of the book', 'Bibliography');
-  text = await pagesWhen((t) => t.includes('Works of the book') && between(t, 'Works of the book', null).includes('West'));
+  text = await pagesText();
   const ofBook = between(text, 'Works of the book', null);
   check('a bibliography at the top lists every work cited in the document', ofBook.includes('Nagy') && ofBook.includes('West'), ofBook.slice(0, 300));
   check(
@@ -193,7 +171,7 @@ try {
     !between(text, 'Works on Hector', 'Works of the book').includes('Nagy'),
     between(text, 'Works on Hector', 'Works of the book').slice(0, 300),
   );
-  await app.screenshot('parts-wherever-5-the-book');
+  await app.screenshot('parts-wherever-4-the-book');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
