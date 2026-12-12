@@ -10,8 +10,9 @@
 //! more said of it for that: `text-after-heading-1`, whose first letter may
 //! be large.
 //!
-//! Of the pages there is so far their size, their margins and their grid;
-//! their boxes are to come, and which is used where.
+//! Of the pages there is so far their size, their margins and their grid, and
+//! how notes stand at the foot of them; their boxes are to come, and which is
+//! used where.
 
 use std::collections::BTreeMap;
 
@@ -42,6 +43,7 @@ pub struct Design {
     pub parts: BTreeMap<String, PartSaid>,
     /// The numbers of lines, where the text does not say.
     pub lines: LineNumbers,
+    pub notes: Notes,
 }
 
 /// What is said of a part of a kind; what is not said is as in the kind it is based on.
@@ -69,6 +71,41 @@ pub struct LineNumbers {
 impl Default for LineNumbers {
     fn default() -> Self {
         LineNumbers { every: 5, side: Side::Left }
+    }
+}
+
+/// How the notes are counted, and how they stand at the foot of a page: what
+/// a note looks like itself is said by its style. Lengths in points.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Notes {
+    /// They are counted from 1 again at every element so deep or less deep: 1
+    /// for every chapter; 0 where they are counted through the whole.
+    pub again: u8,
+    /// The least room between the text and the line over the notes.
+    pub before: f64,
+    /// The line over them: how long it is, and how thick; nought for none.
+    pub line: f64,
+    pub line_width: f64,
+    pub line_colour: String,
+    /// Between that line and the first of them.
+    pub after: f64,
+    /// The most of the height of the page that notes are given which can be
+    /// divided, where there is text to stand over them; in parts of one.
+    pub most: f64,
+}
+
+impl Default for Notes {
+    fn default() -> Self {
+        Notes {
+            again: 0,
+            before: 7.0,
+            line: 56.0,
+            line_width: 0.4,
+            line_colour: "@text".into(),
+            after: 5.0,
+            most: 0.75,
+        }
     }
 }
 
@@ -200,11 +237,6 @@ impl Design {
     /// What was said as a look, with the names of fonts and colours looked up.
     pub fn look(&self, said: &Said) -> Look {
         let mut look = Look::read(said);
-        let named = |value: &mut String, of: &BTreeMap<String, String>| {
-            if let Some(name) = value.strip_prefix('@') {
-                *value = of.get(name).or_else(|| of.get(TEXT)).cloned().unwrap_or_default();
-            }
-        };
         for font in [&mut look.font, &mut look.drop_font] {
             named(font, &self.fonts);
         }
@@ -215,6 +247,13 @@ impl Design {
             named(colour, &self.colours);
         }
         look
+    }
+
+    /// How the notes stand, with the name of the colour looked up.
+    pub fn foot(&self) -> Notes {
+        let mut notes = self.notes.clone();
+        named(&mut notes.line_colour, &self.colours);
+        notes
     }
 
     /// What holds for a part of a kind, with what the kind it is based on says.
@@ -231,6 +270,13 @@ impl Design {
             at = parts::entry_of(name).and_then(|e| e.based_on);
         }
         out
+    }
+}
+
+/// What is said by a name is what stands under it.
+fn named(value: &mut String, of: &BTreeMap<String, String>) {
+    if let Some(name) = value.strip_prefix('@') {
+        *value = of.get(name).or_else(|| of.get(TEXT)).cloned().unwrap_or_default();
     }
 }
 
@@ -318,6 +364,10 @@ mod tests {
                 assert!(d.styles.contains_key(based), "{name}: {based}");
             }
         }
+        let said: Value = serde_json::from_str(include_str!("plain.json")).unwrap();
+        let notes = serde_json::to_value(&d.notes).unwrap();
+        assert!(said["notes"].as_object().unwrap().keys().all(|name| notes.get(name).is_some()));
+        assert_eq!(d.foot().line_colour, "#000000");
         for (kind, part) in &d.parts {
             assert!(parts::entry_of(kind).is_some(), "{kind}");
             for style in [&part.heading, &part.text].into_iter().flatten() {

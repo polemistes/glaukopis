@@ -4,15 +4,23 @@
 //! `progress.md` beside it. A document is read ([`reading`]) into paragraphs
 //! that are ready for their lines ([`ready`]), each in the look that the
 //! design ([`design`]) says. Typst is asked for letters ([`letters`]); where
-//! the lines end is chosen here ([`lines`]). The row of paragraphs is put
-//! into boxes ([`flow`]), page after page ([`paging`]), and drawn
-//! ([`drawing`]) for the window and as a PDF.
+//! the lines end is chosen here ([`lines`]). The row of paragraphs
+//! ([`blocks`]) is put into boxes ([`flow`]), the notes at their foot
+//! (`feet.rs`), page after page ([`paging`]), and drawn ([`drawing`]) for the
+//! window and as a PDF. A [`book`] has its pages follow what is changed.
 
 pub mod asking;
+pub mod blocks;
+pub mod book;
+#[cfg(test)]
+mod book_tests;
 pub mod colour;
 pub mod counting;
 pub mod design;
 pub mod drawing;
+mod feet;
+#[cfg(test)]
+mod feet_tests;
 pub mod flow;
 #[cfg(test)]
 mod flow_tests;

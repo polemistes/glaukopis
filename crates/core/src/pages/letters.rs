@@ -1,12 +1,15 @@
 //! Typst asked for letters: the glyphs of a stretch of text in its fonts,
 //! how wide each is, and which letters of the text it stands for.
 //!
-//! The text is set on one line without end. Where the lines of a paragraph
-//! end, and what becomes of the spaces, is decided in `lines.rs`; Typst is
-//! asked again only for a word that is divided within a glyph, and for a
-//! line of a text that runs both ways.
+//! The text is set on one line without end, in short stretches: Typst tries
+//! a line at every place it might end, so that a long one takes far longer
+//! than its parts. Where the lines of a paragraph end, and what becomes of
+//! the spaces, is decided in `lines.rs`; Typst is asked again only for a
+//! word that is divided within a glyph, and for a line of a text that runs
+//! both ways. After a change it is asked for the stretches that are new.
 
 use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 use std::ops::Range;
 use std::str::FromStr;
@@ -178,7 +181,7 @@ fn ttf_tag(name: &str) -> Option<typst::text::Tag> {
 }
 
 /// What a cluster of glyphs is to a line.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Kind {
     Letter,
     /// A space that may be wider or narrower.
@@ -218,6 +221,28 @@ pub struct Face {
     pub lang: Lang,
 }
 
+/// A stretch of a text that was set by itself.
+#[derive(Debug, Clone)]
+struct Stretch {
+    /// Tells it from every other whose letters would be others.
+    key: u64,
+    /// Where it begins in the text, and the first of its pieces.
+    at: usize,
+    piece: usize,
+    clusters: Range<usize>,
+}
+
+/// Stretches that were set before, by their keys.
+#[derive(Debug, Default)]
+pub struct Stretches<'a>(HashMap<u64, (&'a Shaped, &'a Stretch)>);
+
+impl<'a> Stretches<'a> {
+    /// Those of some texts.
+    pub fn of(texts: impl Iterator<Item = &'a Shaped>) -> Stretches<'a> {
+        Stretches(texts.flat_map(|text| text.stretches.iter().map(move |s| (s.key, (text, s)))).collect())
+    }
+}
+
 /// A text with its letters set, on one line without end.
 #[derive(Debug, Clone, Default)]
 pub struct Shaped {
@@ -227,9 +252,13 @@ pub struct Shaped {
     pub faces: Vec<Face>,
     /// Whether some of it runs from right to left.
     pub mixed: bool,
+    stretches: Vec<Stretch>,
 }
 
-/// The longest stretch asked of Typst at once, in bytes: places within one are numbers of 16 bits.
+/// How long a stretch is, in bytes, before it is ended at the next space; and
+/// where some of the text runs from right to left, and is not to be parted,
+/// for as long as Typst can count in it.
+const STRETCH: usize = 160;
 const LONGEST: usize = 30_000;
 
 impl Shaped {
@@ -238,28 +267,47 @@ impl Shaped {
         &self.glyphs[cluster.glyphs.start as usize..cluster.glyphs.end as usize]
     }
 
-    /// Sets the letters of a stretch of a paragraph.
+    /// Sets the letters of a part of a paragraph.
     pub fn of(ready: &Ready, range: Range<usize>) -> Shaped {
+        Shaped::with(ready, range, &Stretches::default())
+    }
+
+    /// The same, where some of it may have been set before.
+    pub fn with(ready: &Ready, range: Range<usize>, kept: &Stretches) -> Shaped {
         let mut out = Shaped::default();
         let text = &ready.text;
+        let backwards = text[range.clone()].chars().any(runs_backwards);
+        let longest = if backwards { LONGEST } else { STRETCH };
+        // The sign of a note stands by itself, so that what is about it is as before where it has another number.
+        let mut signs = ready.notes.iter().filter(|n| !backwards && range.contains(&n.1)).flat_map(|n| {
+            let piece = ready.pieces.partition_point(|p| p.range.end <= n.1);
+            [n.1, ready.pieces.get(piece).map_or(n.1, |p| p.range.end)]
+        });
+        let mut sign = signs.next();
         let mut begin = range.start;
         for (i, c) in text[range.clone()].char_indices() {
             let at = range.start + i;
+            while sign.is_some_and(|sign| sign <= at) {
+                if sign == Some(at) {
+                    out.stretch(ready, begin..at, kept);
+                    begin = at;
+                }
+                sign = signs.next();
+            }
             let kind = match c {
                 THING => Kind::Thing,
                 '\n' => Kind::End,
                 '\t' => Kind::Tab,
                 '\u{ad}' => Kind::Soft,
                 _ => {
-                    // A very long text is set by parts, divided at a space.
-                    if at - begin > LONGEST && c == ' ' {
-                        out.text(ready, begin..at);
+                    if at - begin > longest && c == ' ' {
+                        out.stretch(ready, begin..at, kept);
                         begin = at;
                     }
                     continue;
                 }
             };
-            out.text(ready, begin..at);
+            out.stretch(ready, begin..at, kept);
             begin = at + c.len_utf8();
             let width = match kind {
                 Kind::Thing => ready.things.get(&at).map_or(0.0, |t| t.frame.width().to_pt()),
@@ -269,14 +317,58 @@ impl Shaped {
             let none = out.glyphs.len() as u32;
             out.clusters.push(Cluster { start: at, end: begin, kind, width, face: 0, piece, glyphs: none..none });
         }
-        out.text(ready, begin..range.end);
+        out.stretch(ready, begin..range.end, kept);
         out
     }
 
-    fn text(&mut self, ready: &Ready, range: Range<usize>) {
+    /// Sets a stretch, or takes it from where it was set before.
+    fn stretch(&mut self, ready: &Ready, range: Range<usize>, kept: &Stretches) {
         if range.is_empty() {
             return;
         }
+        let first = ready.pieces.partition_point(|p| p.range.end <= range.start);
+        let mut h = DefaultHasher::new();
+        ready.text[range.clone()].hash(&mut h);
+        for p in ready.pieces[first..].iter().take_while(|p| p.range.start < range.end) {
+            (p.key, p.range.end.min(range.end) - range.start).hash(&mut h);
+        }
+        for (at, gap) in ready.places.gaps.range(range.clone()) {
+            (at - range.start, gap.to_bits()).hash(&mut h);
+        }
+        let key = h.finish();
+        let begin = self.clusters.len();
+        match kept.0.get(&key) {
+            Some((text, stretch)) => self.take(text, stretch, range.start, first),
+            None => self.text(ready, range.clone()),
+        }
+        self.stretches.push(Stretch { key, at: range.start, piece: first, clusters: begin..self.clusters.len() });
+    }
+
+    /// Takes a stretch from another text, to stand at a place in this one.
+    fn take(&mut self, text: &Shaped, stretch: &Stretch, at: usize, piece: usize) {
+        for c in &text.clusters[stretch.clusters.clone()] {
+            let face = &text.faces[c.face as usize];
+            let face = self.face(&face.font, face.size, face.lang);
+            let from = self.glyphs.len() as u32;
+            self.glyphs.extend_from_slice(text.glyphs(c));
+            self.put(Cluster {
+                start: c.start - stretch.at + at,
+                end: c.end - stretch.at + at,
+                face,
+                piece: (c.piece as usize - stretch.piece + piece) as u16,
+                glyphs: from..self.glyphs.len() as u32,
+                ..*c
+            });
+        }
+    }
+
+    fn put(&mut self, cluster: Cluster) {
+        self.mixed |= self.clusters.last().is_some_and(|last| last.start > cluster.start);
+        self.clusters.push(cluster);
+    }
+
+    /// Has Typst set a stretch.
+    fn text(&mut self, ready: &Ready, range: Range<usize>) {
         let mut parts = Vec::new();
         let first = ready.pieces.partition_point(|p| p.range.end <= range.start);
         for (n, p) in ready.pieces.iter().enumerate().skip(first) {
@@ -300,7 +392,7 @@ impl Shaped {
         collect(&frame, Point::zero(), &mut items);
         items.sort_by_key(|i| i.0.x);
         for (at, item) in items {
-            let face = self.face(item);
+            let face = self.face(&item.font, item.size.to_pt(), item.lang);
             let size = item.size.to_pt();
             let lift = (base - at.y).to_pt();
             let mut i = 0;
@@ -328,29 +420,36 @@ impl Shaped {
                     _ => (Kind::Letter, natural + look.tracking * size * letters.chars().count().max(1) as f64),
                 };
                 let from = self.glyphs.len() as u32;
-                self.glyphs.extend(item.glyphs[i..j].iter().map(|g| (g.clone(), lift)));
-                if let Some(last) = self.clusters.last()
-                    && last.start > start
-                {
-                    self.mixed = true;
-                }
+                // The mark has said what it was to say.
+                let plain = |g: &Glyph| Glyph { span: (Span::detached(), 0), ..g.clone() };
+                self.glyphs.extend(item.glyphs[i..j].iter().map(|g| (plain(g), lift)));
                 let glyphs = from..self.glyphs.len() as u32;
-                self.clusters.push(Cluster { start, end, kind, width, face, piece: piece as u16, glyphs });
+                self.put(Cluster { start, end, kind, width, face, piece: piece as u16, glyphs });
                 i = j;
             }
         }
     }
 
-    fn face(&mut self, item: &typst::text::TextItem) -> u16 {
-        let size = item.size.to_pt();
-        let same = |f: &Face| f.size == size && f.font == item.font && f.lang == item.lang;
+    fn face(&mut self, font: &FontInstance, size: f64, lang: Lang) -> u16 {
         // The last is the likeliest.
+        let same = |f: &Face| f.size == size && f.font == *font && f.lang == lang;
         if let Some(n) = self.faces.iter().rposition(same) {
             return n as u16;
         }
-        self.faces.push(Face { font: item.font.clone(), size, lang: item.lang });
+        self.faces.push(Face { font: font.clone(), size, lang });
         (self.faces.len() - 1) as u16
     }
+}
+
+/// Whether a letter runs from right to left, or a sign says that what follows does.
+fn runs_backwards(c: char) -> bool {
+    matches!(c, '\u{590}'..='\u{8ff}' | '\u{200f}' | '\u{202b}' | '\u{202e}' | '\u{2067}' | '\u{fb1d}'..='\u{fdff}'
+        | '\u{fe70}'..='\u{fefc}' | '\u{10800}'..='\u{10fff}' | '\u{1e800}'..='\u{1efff}')
+}
+
+/// Lets go of what Typst remembers of what it was asked for: it is remembered here.
+pub fn let_go() {
+    comemo::evict(0);
 }
 
 fn is_fixed_space(text: &str) -> bool {

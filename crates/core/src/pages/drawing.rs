@@ -8,8 +8,9 @@ use typst::syntax::Span;
 use typst::visualize::Geometry;
 use typst_layout::PagedDocument;
 
+use super::blocks::has_side;
 use super::colour;
-use super::flow::{Flow, Put, Stands, has_side};
+use super::flow::{Flow, Put, Stands};
 use super::paging::Page;
 use super::settings::Look;
 use crate::error::{Error, Result};
@@ -31,39 +32,36 @@ pub fn draw(flow: &Flow, page: &Page) -> Frame {
 fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
     match &put.what {
         Stands::Line(line) => {
-            if let Some(text) = flow.text(put.item) {
+            if let Some(text) = flow.text(put.of) {
                 text.set(line).onto(frame, x, y);
             }
         }
         Stands::Sign => {
-            if let Some(sign) = flow.sign(put.item) {
+            if let Some(sign) = flow.sign(put.of) {
                 sign.set.set(&sign.line).onto(frame, x, y);
             }
         }
         Stands::Initial => {
-            if let Some(initial) = flow.initial(put.item) {
+            if let Some(initial) = flow.initial(put.of) {
                 initial.letters.set.set(&initial.letters.line).onto(frame, x, y);
             }
         }
         Stands::Whole => {
-            if let Some(whole) = flow.whole(put.item) {
+            if let Some(whole) = flow.whole(put.of) {
                 frame.push_frame(point(x, y - whole.ascent().to_pt()), whole.clone());
             }
         }
         Stands::Ground { width, height, begins, ends } => {
-            ground(flow.look(put.item), [x, y, *width, *height], (*begins, *ends), frame);
+            ground(flow.look(put.of), [x, y, *width, *height], (*begins, *ends), frame);
         }
+        Stands::Rule { width, height, colour } => fill(frame, [x, y, *width, *height], colour),
     }
 }
 
 /// A ground, and the lines at its sides, which stand within it.
 fn ground(look: &Look, [x, y, width, height]: [f64; 4], (begins, ends): (bool, bool), frame: &mut Frame) {
-    let mut fill = |x: f64, y: f64, width: f64, height: f64, of: &str| {
-        let shape = Geometry::Rect(size(width, height)).filled(colour::paint(of));
-        frame.push(point(x, y), FrameItem::Shape(shape, Span::detached()));
-    };
     if let Some(of) = &look.ground {
-        fill(x, y, width, height, of);
+        fill(frame, [x, y, width, height], of);
     }
     let Some(of) = &look.border else { return };
     let line = look.border_width;
@@ -73,9 +71,14 @@ fn ground(look: &Look, [x, y, width, height]: [f64; 4], (begins, ends): (bool, b
         ("start", true, [x, y, line, height]),
         ("end", true, [x + width - line, y, line, height]),
     ];
-    for (_, _, [x, y, width, height]) in sides.iter().filter(|s| s.1 && has_side(look, s.0)) {
-        fill(*x, *y, *width, *height, of);
+    for (_, _, side) in sides.iter().filter(|s| s.1 && has_side(look, s.0)) {
+        fill(frame, *side, of);
     }
+}
+
+fn fill(frame: &mut Frame, [x, y, width, height]: [f64; 4], colour: &str) {
+    let shape = Geometry::Rect(size(width, height)).filled(colour::paint(colour));
+    frame.push(point(x, y), FrameItem::Shape(shape, Span::detached()));
 }
 
 fn size(width: f64, height: f64) -> Size {

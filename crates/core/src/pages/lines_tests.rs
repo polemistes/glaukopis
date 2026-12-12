@@ -34,7 +34,7 @@ fn want(rooms: &[Room]) -> Want<'_> {
 }
 
 fn whole(m: &Measured, width: f64) -> Vec<Line> {
-    m.lines(&want(&wide(width)))
+    m.lines(&want(&wide(width))).to_vec()
 }
 
 /// Every letter of the text is on one line and no other.
@@ -113,7 +113,7 @@ fn a_line_that_goes_on_in_another_box_is_divided_as_if_nothing_happened() {
     let all = whole(&m, 170.0);
     for n in 1..all.len() {
         let rest = m.lines(&Want { start: all[n].start, first: None, carry: all[n - 1].carry, ..want(&wide(170.0)) });
-        assert_eq!(rest, all[n..], "from line {n}");
+        assert_eq!(rest[..], all[n..], "from line {n}");
     }
     // And where no word may be divided at the foot, the line ends elsewhere.
     let divided = all.iter().find(|l| l.hyphen).expect("a divided word");
@@ -278,8 +278,8 @@ fn a_page_to_look_at() {
     let mut frame = Frame::soft(Size::new(Abs::pt(400.0), Abs::pt(560.0)));
     let mut y = 40.0;
     let mut put = |m: &Measured, rooms: &[Room]| {
-        for l in m.lines(&Want { first: Some(m.ready.look.indent_first), ..want(rooms) }) {
-            m.set(&l).onto(&mut frame, 50.0 + l.room.x, y);
+        for l in m.lines(&Want { first: Some(m.ready.look.indent_first), ..want(rooms) }).iter() {
+            m.set(l).onto(&mut frame, 50.0 + l.room.x, y);
             y += m.ready.look.line_spacing;
         }
         y += 8.0;

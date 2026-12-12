@@ -116,5 +116,6 @@
     "half-title": { "named": false },
     "keywords": { "named": false }
   },
-  "lines": { "every": 5, "side": "left" }
+  "lines": { "every": 5, "side": "left" },
+  "notes": { "again": 0, "before": 7, "line": 56, "after": 5, "most": 0.75 }
 }

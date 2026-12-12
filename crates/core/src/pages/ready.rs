@@ -247,6 +247,9 @@ impl Ready {
         for (at, gap) in &self.places.gaps {
             (at, gap.to_bits()).hash(&mut h);
         }
+        for (_, at) in &self.notes {
+            at.hash(&mut h);
+        }
         self.places.ends.hash(&mut h);
         self.places.whole.hash(&mut h);
         self.places.divided.hash(&mut h);

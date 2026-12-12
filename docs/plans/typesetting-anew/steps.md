@@ -23,7 +23,7 @@ later step can tell what it broke.
 | 1 | Letters and lines | done 2026-12-12 |
 | 2 | A document read into paragraphs | done 2026-12-12 |
 | 3 | Pages of text | done 2026-12-12 |
-| 4 | Notes at the foot, and a book that follows a change | |
+| 4 | Notes at the foot, and a book that follows a change | done 2026-12-12 |
 | 5 | Page designs, and boxes that carry a part | |
 | 6 | Pictures, shapes, and text round them | |
 | 7 | The old typesetting taken out of the window | |
@@ -67,21 +67,41 @@ then says so here.
   how deep it is. `asking.rs`: the citations and formulas, asked of Pandoc in one
   round each. `formula.rs`: a formula set by Typst as one whole thing, as tables
   are later to be. `counting.rs`: numbers as they are written, said by an example.
+- `blocks.rs`: what is known of each thing whatever box it stands in, its letters
+  measured above all. A thing has a key that tells it from every other that would be
+  set otherwise: **whatever a step lets a thing have that is seen on the page must go
+  into its key** (`Job::key`, and `Flow::after` for what is of its place in the row),
+  or a page is kept that should be made again.
 - `flow.rs`: the row put into boxes. `Flow` is the document with its letters
-  measured; `fill` puts lines into one box from a place in the row (`At`: the thing,
-  how far into its text, what the last line carried) until one has no room, and then
-  seeks backwards for the last place where no rule is broken. What it gives back is
-  things with their places in the box, the lines as `Line`, and where the next box
-  begins.
+  measured; `fill` puts lines into one box from the state it begins in (`State`)
+  until one has no room, and then seeks backwards for the place to end at that costs
+  least: what a broken rule is worth is said in lines left empty. What it gives back
+  is things with their places in the box, the lines as `Line`, each with what it is
+  of (`Of`, a thing in the row or a note that one calls), and the state the next
+  box begins in.
+- `feet.rs`: the notes at the foot of a box, which claim their room as the lines
+  that call them are put in.
 - `paging.rs`: pages one after another. `drawing.rs`: a page drawn, of which the
   window's picture and the PDF are both made.
+- `book.rs`: a document with its pages (`Book`). `follow` takes the document as it
+  was read after a change, and makes again only the pages that must be, saying
+  which.
 
-**Going on from one box to the next**: a paragraph is divided anew from the letter
-where the box ended, with what the last line carried (`Carry`). So a page is
-decided by the state it begins in alone, and made after a change or from the
-start it comes out the same. Two pages that face each other are made together
-where the design says that they end at one height (`even`): there it is the state
-at the left one that decides both, and pages are to be remade two by two.
+**Going on from one box to the next**: a box is decided by the state it begins in
+alone (`State`): the place in the row (`At`: the thing, how far into its text, what
+the last line carried), whether what comes there is to begin a page, and what is
+left of the notes called before it (`Owed`). What a later step lets go on from a box
+to another, as a picture owed to the next page, belongs in it. A paragraph is
+divided anew from the letter where the box ended. Two pages that face each other
+are made together where the design says that they end at one height (`even`): there
+it is the state at the left one that decides both.
+
+**After a change** the first pages made again are those that looked at something
+that is another (`Page::seen`: also what was tried and let go counts), and the last
+the one before a page that begins as an old one did, at the same side, past all
+that was changed. `book_tests.rs` holds it against pages made from the start,
+through hundreds of changes by a throw of dice: **what a step adds to a document is
+to be among what is changed there.**
 
 **The design of a document** (step 2 the styles, step 5 the rest):
 
@@ -102,6 +122,10 @@ at the left one that decides both, and pages are to be remade two by two.
 - `pages`: the page designs. So far there is one, `text`, with its size, margins
   (top, foot, inner, outer), grid and `even`; columns, ground, past the edge, and its
   boxes are to come;
+- `notes`: at which headings they are counted anew (`again`: 1 for every chapter, 0
+  for none), the line over them and the room about it, and the most of a page they
+  are given. How a note itself looks is its style. When boxes carry notes, what
+  stands over them belongs to the box;
 - `uses`: which design begins an element of a kind, a part or one element, and
   which the pages after it have.
 

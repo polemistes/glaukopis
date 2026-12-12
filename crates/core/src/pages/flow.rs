@@ -1,31 +1,41 @@
 //! The row of a document put into boxes, line after line.
 //!
-//! A box is filled from a place in the row ([`At`]), and what it comes to is
-//! decided by that place and the box alone: so a page made after a change is
-//! the same as one made from the start. Lines are put in until one has no
-//! room; then the place to end at is sought backwards, the last where no rule
-//! is broken: that so many lines of a paragraph stand together, that a
-//! heading is on the page of its text, that no word is divided at the foot.
-//! Where no such place is, the rules give way, the least of them first.
+//! A box is filled from the state it begins in ([`State`]), and what it
+//! comes to is decided by that and the box alone: so a page made after a
+//! change is the same as one made from the start. Lines are put in until one
+//! has no room, the notes of each taking theirs at the foot (`feet.rs`); then
+//! the place to end at is sought backwards: the last where no rule is broken,
+//! that so many lines of a paragraph stand together, that a heading is on the
+//! page of its text, that a note begins where its sign is, that no word is
+//! divided at the foot. What a broken rule is worth is said in lines that
+//! are left empty, and the least of it all is taken: so a rule gives way
+//! where a page would else have a hole in it.
 
 use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use typst::layout::Frame;
-use unicode_segmentation::UnicodeSegmentation;
 
-use super::letters;
-use super::lines::{Bit, Carry, Line, Measured, Room, Want};
+use super::blocks::{self, Block, Initial, Job, Kind, Paragraph, Single};
+use super::design::Notes;
+use super::feet::Foot;
+use super::lines::{Carry, Line, Measured, Room, Want};
 use super::reading::{Read, What};
-use super::ready::{Ready, THING};
 use super::settings::{Align, Begins, Look};
-use crate::document::BreakKind;
-use crate::formats::Stand;
+use crate::document::{BreakKind, NotePlace};
 
-/// A place in the row, where a box begins or ends: a thing, how far into its
-/// text, and what the line before left.
+/// So many empty lines it is worth that no line of a paragraph stands alone.
+const LINE_ALONE: f64 = 12.0;
+/// That a paragraph is kept whole which is to be, and a heading with its text: any number.
+const DIVIDED: f64 = 1_000.0;
+const PARTED: f64 = 2_000.0;
+/// That no word is divided at the foot.
+const DIVIDED_WORD: f64 = 3.0;
+
+/// A place in the row: a thing, how far into its text, and what the line
+/// before left.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct At {
     pub item: usize,
@@ -33,22 +43,65 @@ pub struct At {
     pub carry: Carry,
 }
 
-/// The room of a box, and the lines of the page's grid in it: where the
-/// first is from its top, and how far apart they are.
+/// The notes that were called and are still to be printed: from a place in
+/// one, the `nth` that a thing calls, to the last that is called before the
+/// place the text has come to.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Owed {
+    pub item: usize,
+    pub nth: usize,
+    pub at: usize,
+    pub carry: Carry,
+}
+
+/// The state a box begins in: all that those before it have decided of what
+/// comes after them.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct State {
+    pub at: At,
+    /// Where what comes next is to stand: in any box, or only on a new page.
+    pub begins: Begins,
+    pub owed: Option<Owed>,
+}
+
+/// The room of a box, and how the lines of its text stand in it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Space {
     pub width: f64,
     pub height: f64,
+    /// The lines of the page's grid: where the first is from the top, and how far apart they are.
     pub grid: Option<(f64, f64)>,
+    /// From one line of the text to the next.
+    pub line: f64,
+    /// Where the last line stands in a box full of text, and how deep its
+    /// letters go under that. The last line of the notes stands there too.
+    pub foot: f64,
+    pub deep: f64,
+}
+
+/// What a thing in a box is of: one of the row, by its number in
+/// [`Read::items`], or the `nth` of the notes that one calls.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Of {
+    Item(usize),
+    Note { item: usize, nth: usize },
+}
+
+impl Of {
+    /// The thing of the row it belongs to.
+    pub fn item(&self) -> usize {
+        match *self {
+            Of::Item(item) | Of::Note { item, .. } => item,
+        }
+    }
 }
 
 /// A thing where it stands, from the top left corner of its box.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Put {
-    /// What it is of, in [`Read::items`].
-    pub item: usize,
+    pub of: Of,
     pub x: f64,
-    /// Where letters stand; of a ground its top.
+    /// Where letters stand; of a ground and a line over notes its top.
     pub y: f64,
     pub what: Stands,
 }
@@ -70,162 +123,49 @@ pub enum Stands {
         begins: bool,
         ends: bool,
     },
+    /// The line over the notes.
+    Rule {
+        width: f64,
+        height: f64,
+        colour: String,
+    },
 }
 
 /// What a box was filled with.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Filled {
+    /// The text from the top down, and then the notes.
     pub things: Vec<Put>,
-    /// Where the next box begins.
-    pub next: At,
-    /// Where what comes next is to stand: in any box, or only on a new page.
-    pub begins: Begins,
+    /// The state the next box begins in.
+    pub next: State,
     /// How far down the last line reaches.
     pub height: f64,
+    /// The last thing in the row that was looked at to come to this: what
+    /// comes after it has no part in it.
+    pub seen: usize,
+}
+
+/// A note that is called in a text, and where its sign is there.
+#[derive(Debug)]
+pub(super) struct Call {
+    pub at: usize,
+    /// Its number in [`Read::notes`].
+    pub note: usize,
+    pub block: Arc<Block>,
 }
 
 /// A document ready to be put into boxes.
 #[derive(Debug)]
 pub struct Flow {
     pub read: Read,
-    blocks: Vec<Block>,
-}
-
-/// A thing of the row with what is known of it whatever box it stands in.
-#[derive(Debug)]
-struct Block {
-    look: Arc<Look>,
-    kind: Kind,
-    /// How high the letters of its look reach over the line, and how deep under.
-    reach: (f64, f64),
-    /// The same for the whole of what a line takes, up to the next.
-    band: (f64, f64),
-    /// The room within its ground and border: at its top and foot, its start and end.
-    pad: Pad,
-}
-
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
-struct Pad {
-    top: f64,
-    foot: f64,
-    start: f64,
-    end: f64,
-}
-
-#[derive(Debug)]
-enum Kind {
-    Text(Box<Paragraph>),
-    Whole {
-        frame: Frame,
-        align: Align,
-        number: Option<Box<Single>>,
-    },
-    Break(BreakKind),
-    /// Nothing that can be set yet.
-    Nothing,
-}
-
-#[derive(Debug)]
-struct Paragraph {
-    text: Measured,
-    sign: Option<Single>,
-    initial: Option<Initial>,
-}
-
-/// A few words on one line.
-#[derive(Debug)]
-pub struct Single {
-    pub set: Measured,
-    pub line: Line,
-    pub width: f64,
-}
-
-/// The first letters of a paragraph, made so many lines high.
-#[derive(Debug)]
-pub struct Initial {
-    pub letters: Single,
-    /// Where the rest of the text begins.
-    rest: usize,
-    lines: usize,
-    /// How far the letters are moved, so that what is seen of them begins at the side.
-    shift: f64,
-    /// What the lines beside them stand in.
-    width: f64,
-}
-
-impl Single {
-    fn of(ready: impl Into<Arc<Ready>>) -> Single {
-        let set = Measured::new(ready);
-        let line = Line { end: set.ready.text.len(), next: set.ready.text.len(), last: true, ..Line::default() };
-        let width = set.set(&line).width;
-        Single { set, line, width }
-    }
-}
-
-impl Initial {
-    fn of(ready: &Ready) -> Option<Initial> {
-        let look = &ready.look;
-        let lines = look.drop_lines as usize;
-        if lines < 2 || look.drop_letters == 0 {
-            return None;
-        }
-        // So many letters, with the signs that open before them.
-        let (mut end, mut letters) = (0, 0);
-        for (at, letter) in ready.text.grapheme_indices(true) {
-            if letter.chars().all(|c| c.is_whitespace() || c == THING) {
-                break;
-            }
-            end = at + letter.len();
-            letters += u32::from(letter.chars().any(char::is_alphanumeric));
-            if letters == look.drop_letters {
-                break;
-            }
-        }
-        if letters == 0 {
-            return None;
-        }
-        let mut large =
-            Look { hang: 0.0, raise: 0.0, underline: false, strike: false, behind: None, ..(**look).clone() };
-        for (own, usual) in [(&look.drop_font, &mut large.font), (&look.drop_colour, &mut large.colour)] {
-            if !own.is_empty() {
-                usual.clone_from(own);
-            }
-        }
-        large.size = 1.0;
-        let high = (lines - 1) as f64 * look.line_spacing + letters::capital(look);
-        large.size = high / letters::capital(&large);
-        let large = Arc::new(large);
-        let mut of = Ready::new(large.clone());
-        of.words(&ready.text[..end], &large, ready.source(0));
-        let letters = Single::of(of.done());
-        let (mut from, mut to) = (f64::INFINITY, f64::NEG_INFINITY);
-        for bit in letters.set.set(&letters.line).bits {
-            if let Bit::Text { x, item, .. } = bit {
-                let seen = item.bbox();
-                from = from.min(x + seen.min.x.to_pt());
-                to = to.max(x + seen.max.x.to_pt());
-            }
-        }
-        if from >= to {
-            (from, to) = (0.0, letters.width);
-        }
-        let after = ready.text[end..].trim_start_matches(' ');
-        let apart = if after.len() < ready.text.len() - end { look.size * 0.25 } else { 0.0 };
-        let width = to - from + look.drop_gap + apart;
-        Some(Initial { letters, rest: ready.text.len() - after.len(), lines, shift: -from, width })
-    }
-}
-
-impl Pad {
-    /// A side has room within it where it has a ground or a line.
-    fn of(look: &Look) -> Pad {
-        let side = |name: &str| {
-            let line = look.border.is_some() && (look.border_sides.trim().is_empty() || has_side(look, name));
-            let width = if line { look.border_width } else { 0.0 };
-            if line || look.ground.is_some() { look.inset + width } else { 0.0 }
-        };
-        Pad { top: side("top"), foot: side("bottom"), start: side("start"), end: side("end") }
-    }
+    blocks: Vec<Arc<Block>>,
+    /// Of every thing in the row, the notes it calls that stand at the foot.
+    calls: Vec<Vec<Call>>,
+    /// Of every thing in the row, what tells it from every other that would
+    /// come to something else in a box, its notes with it.
+    pub(super) keys: Vec<u64>,
+    /// What was measured, by its key.
+    known: HashMap<u64, Arc<Block>>,
 }
 
 /// Lines so far apart stand all on lines of a grid, where the first does.
@@ -234,109 +174,159 @@ fn on_lines_of(spacing: f64, step: f64) -> bool {
     step > 0.0 && of > 0.5 && (of - of.round()).abs() < 0.001
 }
 
-/// Whether a paragraph has a line at a side.
-pub fn has_side(look: &Look, name: &str) -> bool {
-    look.border_sides.trim().is_empty() || look.border_sides.split_whitespace().any(|s| s == name)
-}
-
 /// A line as it was put into a box, before it is known whether it stays.
 #[derive(Debug, Clone, Copy)]
-struct Row {
-    item: usize,
+pub(super) struct Row {
+    pub of: Of,
     /// Its number among the lines its paragraph has from here on, and how many they are.
-    nth: usize,
-    of: usize,
+    pub nth: usize,
+    pub count: usize,
     /// It is the first of its paragraph, or goes on from a first in this box.
-    from_start: bool,
+    pub from_start: bool,
     /// Where its letters stand, and what it takes over and under that.
-    y: f64,
-    up: f64,
-    down: f64,
+    pub y: f64,
+    pub up: f64,
+    pub down: f64,
+    /// How far down it reaches, with all that belongs to it.
+    pub bottom: f64,
     /// None of a thing that is no text.
-    line: Option<Line>,
+    pub line: Option<Line>,
 }
 
 impl Row {
-    fn hyphen(&self) -> bool {
-        self.line.is_some_and(|l| l.hyphen)
-    }
     fn ends(&self) -> bool {
         self.line.is_none_or(|l| l.end_of_paragraph)
     }
 }
 
-/// The lines of the paragraphs in a box, by the number of the thing.
+/// What a box would hold if it held as much as it can.
+#[derive(Debug, Default)]
+pub(super) struct Laid {
+    pub rows: Vec<Row>,
+    pub foot: Foot,
+    /// Where the next box begins, where the text came to an end before the
+    /// box did; none where a row had no room.
+    pub ended: Option<(At, Begins)>,
+    /// The last thing that was looked at.
+    last: usize,
+}
+
+/// The lines of the paragraphs in a box that are other than the best for the sake of its foot.
 type Chosen = HashMap<usize, Arc<Vec<Line>>>;
 
 impl Flow {
-    /// Measures all the letters of a document, on all processors.
+    /// Measures all the letters of a document.
     pub fn new(read: Read) -> Flow {
-        let count = read.items.len();
-        let next = AtomicUsize::new(0);
-        let hands = std::thread::available_parallelism().map_or(1, usize::from).min(count.div_ceil(8)).max(1);
-        let read_ref = &read;
-        let mut blocks: Vec<(usize, Block)> = std::thread::scope(|scope| {
-            let work = || {
-                let mut done = Vec::new();
-                loop {
-                    let n = next.fetch_add(1, Ordering::Relaxed);
-                    let Some(item) = read_ref.items.get(n) else { break done };
-                    done.push((n, Block::of(&item.what)));
+        Flow::after(read, None)
+    }
+
+    /// The same for a document that is another after a change: what was there
+    /// before is not measured again.
+    pub fn after(read: Read, before: Option<&Flow>) -> Flow {
+        let of_items: Vec<u64> = read.items.iter().map(|item| Job::What(&item.what).key()).collect();
+        // Notes at the end of the text are to come with what else stands there.
+        let at_foot = |n: usize| {
+            let note = read.notes.get(n)?;
+            note.text.as_ref().filter(|_| note.stands != Some(NotePlace::End))
+        };
+        let of_notes: Vec<Option<u64>> = (0..read.notes.len()).map(|n| Some(Job::Note(at_foot(n)?).key())).collect();
+        let items = of_items.iter().copied().zip(read.items.iter().map(|item| Job::What(&item.what)));
+        let notes = (0..read.notes.len()).filter_map(|n| Some((of_notes[n]?, Job::Note(at_foot(n)?))));
+        let none = HashMap::new();
+        let known = blocks::measure(items.chain(notes), before.map_or(&none, |b| &b.known));
+        let mut calls: Vec<Vec<Call>> = Vec::with_capacity(read.items.len());
+        let mut keys = Vec::with_capacity(read.items.len());
+        for (item, key) in read.items.iter().zip(&of_items) {
+            let mut called = Vec::new();
+            if let What::Text(text) = &item.what {
+                for &(note, at) in &text.ready.notes {
+                    // One that stands within another comes right after it.
+                    let mut open = vec![note];
+                    while let Some(note) = open.pop() {
+                        if let Some(key) = of_notes.get(note).copied().flatten() {
+                            called.push(Call { at, note, block: known[&key].clone() });
+                        }
+                        let within = read.notes.get(note).and_then(|n| n.text.as_ref());
+                        open.extend(within.iter().flat_map(|t| t.ready.notes.iter().rev().map(|n| n.0)));
+                    }
                 }
-            };
-            let others: Vec<_> = (1..hands).map(|_| scope.spawn(work)).collect();
-            let mut all = work();
-            for other in others {
-                all.extend(other.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)));
             }
-            all
-        });
-        blocks.sort_by_key(|b| b.0);
-        Flow { read, blocks: blocks.into_iter().map(|b| b.1).collect() }
+            let mut h = DefaultHasher::new();
+            (key, &item.kind, item.opens, item.paired).hash(&mut h);
+            for call in &called {
+                (call.at, of_notes[call.note]).hash(&mut h);
+            }
+            keys.push(h.finish());
+            calls.push(called);
+        }
+        let blocks = of_items.iter().map(|key| known[key].clone()).collect();
+        Flow { read, blocks, calls, keys, known }
     }
 
-    /// Where the first box begins.
-    pub fn start(&self) -> (At, Begins) {
-        self.settled(0, Begins::Text)
+    /// The state the first box begins in.
+    pub fn start(&self) -> State {
+        let (at, begins) = self.settled(0, Begins::Text);
+        State { at, begins, owed: None }
     }
 
-    /// Nothing comes after a place.
+    /// All the text stands before this.
     pub fn is_done(&self, at: &At) -> bool {
         at.item >= self.blocks.len()
     }
 
-    /// The paragraph a thing is, with its letters.
-    pub fn text(&self, item: usize) -> Option<&Measured> {
-        match &self.blocks.get(item)?.kind {
-            Kind::Text(p) => Some(&p.text),
+    pub(super) fn block(&self, of: Of) -> &Block {
+        match of {
+            Of::Item(item) => &self.blocks[item],
+            Of::Note { item, nth } => &self.calls[item][nth].block,
+        }
+    }
+
+    /// The number in [`Read::notes`] of a note that stands in a box.
+    pub fn note(&self, of: Of) -> Option<usize> {
+        match of {
+            Of::Item(_) => None,
+            Of::Note { item, nth } => Some(self.calls.get(item)?.get(nth)?.note),
+        }
+    }
+
+    /// The notes a thing calls.
+    pub(super) fn calls(&self, item: usize) -> &[Call] {
+        self.calls.get(item).map_or(&[], Vec::as_slice)
+    }
+
+    fn paragraph(&self, of: Of) -> Option<&Paragraph> {
+        match &self.block(of).kind {
+            Kind::Text(p) => Some(p),
             _ => None,
         }
     }
 
-    pub fn sign(&self, item: usize) -> Option<&Single> {
-        match &self.blocks.get(item)?.kind {
+    /// The paragraph a thing is, with its letters.
+    pub fn text(&self, of: Of) -> Option<&Measured> {
+        self.paragraph(of).map(|p| &p.text)
+    }
+
+    pub fn sign(&self, of: Of) -> Option<&Single> {
+        match &self.block(of).kind {
             Kind::Text(p) => p.sign.as_ref(),
             Kind::Whole { number, .. } => number.as_deref(),
             _ => None,
         }
     }
 
-    pub fn initial(&self, item: usize) -> Option<&Initial> {
-        match &self.blocks.get(item)?.kind {
-            Kind::Text(p) => p.initial.as_ref(),
-            _ => None,
-        }
+    pub fn initial(&self, of: Of) -> Option<&Initial> {
+        self.paragraph(of).and_then(|p| p.initial.as_ref())
     }
 
-    pub fn whole(&self, item: usize) -> Option<&Frame> {
-        match &self.blocks.get(item)?.kind {
+    pub fn whole(&self, of: Of) -> Option<&Frame> {
+        match &self.block(of).kind {
             Kind::Whole { frame, .. } => Some(frame),
             _ => None,
         }
     }
 
-    pub fn look(&self, item: usize) -> &Look {
-        &self.blocks[item].look
+    pub fn look(&self, of: Of) -> &Look {
+        &self.block(of).look
     }
 
     /// The place where a thing begins, or the first after it where it is
@@ -366,31 +356,54 @@ impl Flow {
         (At { item, ..At::default() }, begins)
     }
 
-    /// The last thing before another that stands in a box.
+    /// The last thing before another, and the first after it, that is something.
     fn before(&self, item: usize) -> Option<usize> {
         (0..item).rev().find(|&n| !matches!(self.blocks[n].kind, Kind::Nothing))
     }
 
+    fn next(&self, item: usize) -> Option<usize> {
+        (item + 1..self.blocks.len()).find(|&n| !matches!(self.blocks[n].kind, Kind::Nothing))
+    }
+
+    /// The first thing after some place in the row that stands in a box;
+    /// where there is none, the end of it.
+    fn set_after(&self, item: usize) -> usize {
+        (item + 1..self.blocks.len()).find(|&n| self.blocks[n].is_set()).unwrap_or(self.blocks.len())
+    }
+
+    /// Whether what comes to stand in a box from a place on is the same
+    /// whatever stands before `item`: how a thing begins depends on the one
+    /// before it.
+    pub(super) fn is_apart(&self, at: &At, item: usize) -> bool {
+        let first = item.checked_sub(1).map_or(0, |before| self.next(before).unwrap_or(self.blocks.len()));
+        at.item > first || (at.item == first && (at.at > 0 || self.is_done(at)))
+    }
+
+    fn kind(&self, of: Of) -> &str {
+        match of {
+            Of::Item(item) => &self.read.items[item].kind,
+            Of::Note { .. } => "note",
+        }
+    }
+
     /// The room between two things after one another.
-    fn between(&self, a: usize, b: usize) -> f64 {
-        let (over, under) = (&self.blocks[a].look, &self.blocks[b].look);
-        let (first, second) = (&self.read.items[a], &self.read.items[b]);
+    pub(super) fn between(&self, a: Of, b: Of) -> f64 {
+        let (over, under) = (self.look(a), self.look(b));
+        let paired = matches!(b, Of::Item(item) if self.read.items[item].paired);
         match under.between {
-            Some(between) if second.paired || first.kind == second.kind => between,
+            Some(between) if paired || self.kind(a) == self.kind(b) => between,
             _ => over.after.max(under.before),
         }
     }
 
     /// Two things after one another stand on one ground, which goes on between them.
-    fn joined(&self, a: usize, b: usize) -> bool {
+    pub(super) fn joined(&self, a: Of, b: Of) -> bool {
         let ground = |l: &Look| {
             let sides = [l.indent_start, l.indent_end, l.inset, l.border_width];
             (l.ground.clone(), l.border.clone(), l.border_sides.clone(), sides)
         };
-        let (over, under) = (&self.blocks[a], &self.blocks[b]);
-        over.on_ground()
-            && self.read.items[a].kind == self.read.items[b].kind
-            && ground(&over.look) == ground(&under.look)
+        let (over, under) = (self.block(a), self.block(b));
+        over.on_ground() && self.kind(a) == self.kind(b) && ground(&over.look) == ground(&under.look)
     }
 
     /// A thing begins here that was said to begin a page or a column.
@@ -400,37 +413,42 @@ impl Flow {
 
     /// How far in the first line of a paragraph stands: where it does not
     /// follow another, its beginning is seen without that.
-    fn first_indent(&self, at: &At) -> f64 {
-        let look = &self.blocks[at.item].look;
-        let follows = !self.begun(at)
-            && self.before(at.item).is_some_and(|before| {
-                matches!(self.blocks[before].kind, Kind::Text(_)) && !self.read.items[before].opens
-            });
+    fn first_indent(&self, of: Of) -> f64 {
+        let look = self.look(of);
+        let follows = match of {
+            Of::Item(item) => {
+                !self.begun(&At { item, ..At::default() })
+                    && self.before(item).is_some_and(|before| {
+                        matches!(self.blocks[before].kind, Kind::Text(_)) && !self.read.items[before].opens
+                    })
+            }
+            Of::Note { .. } => true,
+        };
         if follows || look.indent_always || look.indent_first < 0.0 { look.indent_first } else { 0.0 }
     }
 
-    /// The lines of a paragraph from a place in it on, as wide as the box lets them be.
-    fn lines(&self, at: &At, space: &Space, whole: &[usize]) -> Vec<Line> {
-        let block = &self.blocks[at.item];
-        let Kind::Text(paragraph) = &block.kind else { return Vec::new() };
+    /// The lines of a paragraph or a note from a place in it on, as wide as the box lets them be.
+    pub(super) fn lines(&self, of: Of, (at, carry): (usize, Carry), space: &Space, whole: &[usize]) -> Arc<Vec<Line>> {
+        let block = self.block(of);
+        let Kind::Text(paragraph) = &block.kind else { return Arc::default() };
         let Paragraph { text, initial, .. } = &**paragraph;
         let (look, pad) = (&block.look, &block.pad);
         let x = look.indent_start + pad.start;
         let width = (space.width - x - look.indent_end - pad.end).max(1.0);
         let usual = Room { x, width };
-        let (mut start, mut first) = (at.at, (at.at == 0).then(|| self.first_indent(at)));
+        let (mut start, mut first) = (at, (at == 0).then(|| self.first_indent(of)));
         let mut rooms = Vec::new();
-        if let Some(initial) = initial.as_ref().filter(|_| at.at == 0) {
+        if let Some(initial) = initial.as_ref().filter(|_| at == 0) {
             (start, first) = (initial.rest, Some(0.0));
             let beside = Room { x: x + initial.width, width: (width - initial.width).max(1.0) };
             rooms.resize(initial.lines, beside);
         }
         rooms.push(usual);
-        let lines = text.lines(&Want { start, first, carry: at.carry, rooms: &rooms, whole });
+        let lines = text.lines(&Want { start, first, carry, rooms: &rooms, whole });
         if lines.is_empty() {
             // Nothing is written in it, or no more than its first letter: what is before its lines stands alone.
             let end = text.ready.text.len();
-            return vec![Line {
+            return Arc::new(vec![Line {
                 start,
                 room: rooms[0],
                 last: true,
@@ -438,38 +456,48 @@ impl Flow {
                 next: end,
                 end,
                 ..Line::default()
-            }];
+            }]);
         }
         lines
     }
 
-    /// Puts lines into a box until one has no room. Gives back them, and
-    /// where the next stands that is not to be in it; none where one has no room.
-    fn rows(&self, from: At, space: &Space, chosen: &mut Chosen) -> (Vec<Row>, Option<(At, Begins)>) {
-        let mut rows: Vec<Row> = Vec::new();
+    /// Puts lines into a box until one has no room.
+    fn laid(&self, from: &State, space: &Space, notes: &Notes, chosen: &Chosen) -> Laid {
+        let mut laid = Laid { last: from.at.item, ..Laid::default() };
+        laid.foot = self.left_over(from, space);
+        // What is to begin a page leaves this to the notes from before it.
+        if from.owed.is_some() && from.begins != Begins::Text {
+            return laid;
+        }
         // How far down the box is taken.
         let mut y = 0.0f64;
         // The first of the rows since the last that stands on the grid.
         let mut loose = 0;
-        let mut last: Option<usize> = None;
-        for item in from.item..self.blocks.len() {
+        let mut last: Option<Of> = None;
+        for item in from.at.item..self.blocks.len() {
+            let of = Of::Item(item);
             let block = &self.blocks[item];
             let look = &block.look;
+            laid.last = item;
             match block.kind {
                 Kind::Nothing => continue,
-                Kind::Break(_) => return (rows, Some(self.settled(item, Begins::Text))),
+                Kind::Break(_) => {
+                    laid.ended = Some(self.settled(item, Begins::Text));
+                    return laid;
+                }
                 _ => {}
             }
-            let at = if from.item == item { from } else { At { item, ..At::default() } };
+            let at = if from.at.item == item { from.at } else { At { item, ..At::default() } };
             // What begins a page as it was said to has its room over it; at the top of any other, nothing has.
             let begun = self.begun(&at);
-            if begun && !rows.is_empty() {
-                return (rows, Some(self.settled(item, Begins::Text)));
+            if begun && !laid.rows.is_empty() {
+                laid.ended = Some(self.settled(item, Begins::Text));
+                return laid;
             }
             let joined = match last {
                 Some(last) => {
-                    y += self.between(last, item);
-                    self.joined(last, item)
+                    y += self.between(last, of);
+                    self.joined(last, of)
                 }
                 None => {
                     y += if begun { look.before } else { 0.0 };
@@ -479,17 +507,17 @@ impl Flow {
             if !joined {
                 y += block.pad.top;
             }
-            last = Some(item);
+            last = Some(of);
             let top = y;
-            let lines = match &block.kind {
-                Kind::Text(_) => chosen.entry(item).or_insert_with(|| Arc::new(self.lines(&at, space, &[]))).clone(),
-                _ => Arc::default(),
+            let lines = match chosen.get(&item) {
+                Some(lines) => lines.clone(),
+                None => self.lines(of, (at.at, at.carry), space, &[]),
             };
             let count = lines.len().max(1);
             for nth in 0..count {
                 let line = lines.get(nth).copied();
-                let (mut up, down, deep) = self.takes(item, line.as_ref());
-                if rows.is_empty() && !begun {
+                let (mut up, down, deep) = block.takes(line.as_ref());
+                if laid.rows.is_empty() && !begun {
                     // The letters of the first line reach the top of the box.
                     up -= (block.band.0 - block.reach.0).max(0.0);
                 }
@@ -500,156 +528,171 @@ impl Flow {
                     let on = first + ((base - first) / step - 0.01).ceil().max(0.0) * step;
                     (over, base) = (on - base, on);
                 }
+                let begins = at.at == 0 && nth == 0;
                 // Large letters need their lines, however few the paragraph has.
-                let initial = self.initial(item).filter(|_| at.at == 0 && nth == 0);
+                let initial = self.initial(of).filter(|_| begins);
                 let under = initial.map_or(0.0, |i| (i.lines - 1) as f64 * look.line_spacing);
-                if base + under + deep + block.pad.foot > space.height + 0.01 && !rows.is_empty() {
-                    return (rows, None);
+                let bottom = base + under + deep + block.pad.foot;
+                let called = line.map_or(0..0, |line| self.called(item, &line, begins));
+                let alone = laid.rows.is_empty() && from.owed.is_none();
+                let held = self.hold(&mut laid.foot, item, called, bottom, space, notes);
+                if !alone && (!held || bottom > space.height + 0.01) {
+                    return laid;
                 }
                 if grid.is_some() {
                     // What stands loose between lines of the grid has the room that is over about it: a heading all of it over it.
-                    if over > 0.01 && loose > 0 && loose < rows.len() {
-                        let by = if self.blocks[rows[loose].item].look.with_next { over } else { over / 2.0 };
-                        rows[loose..].iter_mut().for_each(|r| r.y += by);
+                    if over > 0.01 && loose > 0 && loose < laid.rows.len() {
+                        let by = if self.look(laid.rows[loose].of).with_next { over } else { over / 2.0 };
+                        for row in &mut laid.rows[loose..] {
+                            (row.y, row.bottom) = (row.y + by, row.bottom + by);
+                        }
                     }
-                    loose = rows.len() + 1;
+                    loose = laid.rows.len() + 1;
                 }
-                rows.push(Row { item, nth, of: count, from_start: at.at == 0, y: base, up, down, line });
+                laid.rows.push(Row { of, nth, count, from_start: at.at == 0, y: base, up, down, bottom, line });
                 y = base + down;
             }
-            if let Some(initial) = self.initial(item).filter(|_| at.at == 0) {
+            if let Some(initial) = self.initial(of).filter(|_| at.at == 0) {
                 y = y.max(top + initial.lines as f64 * look.line_spacing);
             }
-            let goes_on = (item + 1..self.blocks.len()).find(|&n| !matches!(self.blocks[n].kind, Kind::Nothing));
-            if !goes_on.is_some_and(|next| self.joined(item, next)) {
+            if !self.next(item).is_some_and(|next| self.joined(of, Of::Item(next))) {
                 y += block.pad.foot;
             }
         }
-        (rows, Some((At { item: self.blocks.len(), ..At::default() }, Begins::Text)))
+        laid.ended = Some((At { item: self.blocks.len(), ..At::default() }, Begins::Text));
+        laid
     }
 
-    /// What a line takes over where it stands and under that, and how deep its letters go.
-    fn takes(&self, item: usize, line: Option<&Line>) -> (f64, f64, f64) {
-        let block = &self.blocks[item];
-        match (&block.kind, line) {
-            (Kind::Whole { frame, .. }, _) => {
-                let (up, down) = (frame.ascent().to_pt(), frame.descent().to_pt());
-                (up, down, down)
-            }
-            (Kind::Text(paragraph), Some(line)) => {
-                // What is higher than the letters moves the lines apart.
-                let (up, down) = paragraph.text.reach(line);
-                let more = |by: f64| if by > 0.01 { by } else { 0.0 };
-                let (over, under) = (more(up - block.reach.0), more(down - block.reach.1));
-                (block.band.0.max(up + over.min(1.0)), block.band.1.max(down + under.min(1.0)), down)
-            }
-            _ => (block.band.0, block.band.1, block.reach.1),
-        }
-    }
-
-    /// How bad it is that a box ends after a row: nought where no rule is broken.
-    fn ends_badly(&self, rows: &[Row], n: usize) -> u8 {
-        let row = &rows[n];
-        let look = &self.blocks[row.item].look;
+    /// What it costs that a box ends after a row; nought where no rule is broken.
+    fn ends_badly(&self, row: &Row) -> f64 {
+        let look = self.look(row.of);
         if row.ends() {
-            let (next, begins) = self.settled(row.item + 1, Begins::Text);
+            let (next, begins) = self.settled(row.of.item() + 1, Begins::Text);
             let parted = look.with_next && begins == Begins::Text && !self.is_done(&next);
-            return if parted { 4 } else { 0 };
+            return if parted { PARTED } else { 0.0 };
         }
         if look.together {
-            return 3;
+            return DIVIDED;
         }
         // The lines beside a large letter are not parted from it.
-        let beside = self.initial(row.item).map_or(0, |i| i.lines);
+        let beside = self.initial(row.of).map_or(0, |i| i.lines);
         let alone = row.from_start && row.nth + 1 < beside.max(look.orphans as usize);
-        let left = row.of - row.nth - 1 < look.widows as usize;
-        if alone || left { 2 } else { 0 }
+        let left = row.count - row.nth - 1 < look.widows as usize;
+        if alone || left { LINE_ALONE } else { 0.0 }
     }
 
-    /// The row to end a full box after: the last where the least is broken.
-    fn end(&self, rows: &[Row]) -> usize {
-        let mut best = (u8::MAX, 0);
-        for n in (0..rows.len()).rev() {
-            let bad = self.ends_badly(rows, n);
-            if bad < best.0 {
-                best = (bad, n);
+    /// What it costs that so many of the rows stay: the lines that are left
+    /// empty, the rules that are broken, and what becomes of the notes.
+    fn cost(&self, laid: &Laid, count: usize, space: &Space, notes: &Notes) -> f64 {
+        let row = count.checked_sub(1).map(|n| &laid.rows[n]);
+        let broken = row.map_or(0.0, |row| self.ends_badly(row));
+        let empty = || row.map_or(0.0, |row| (space.foot - row.y) / space.line);
+        broken + self.foot_cost(laid, count, space, notes).unwrap_or_else(empty)
+    }
+
+    /// How many of the rows stay in the box, and what that costs.
+    fn end(&self, laid: &Laid, space: &Space, notes: &Notes) -> (usize, f64) {
+        let all = laid.rows.len();
+        if laid.ended.is_some() && self.holds_all(laid, space, notes) {
+            return (all, 0.0);
+        }
+        let mut best = (all, f64::INFINITY);
+        // With nothing but notes, where some are left from before.
+        for count in (usize::from(laid.foot.left == 0).min(all)..=all).rev() {
+            let cost = self.cost(laid, count, space, notes);
+            if cost < best.1 {
+                best = (count, cost);
             }
-            if bad == 0 {
+            // Further up are only more empty lines.
+            let row = count.checked_sub(1).map(|n| &laid.rows[n]);
+            if laid.foot.notes.is_empty() && row.is_some_and(|row| self.ends_badly(row) == 0.0) {
                 break;
             }
         }
-        best.1
+        best
     }
 
-    /// Fills a box from a place in the row.
-    pub fn fill(&self, from: At, space: &Space) -> Filled {
-        let mut chosen = Chosen::new();
-        let (mut rows, next) = self.rows(from, space, &mut chosen);
-        let (next, begins) = match next {
-            Some(next) => next,
-            None => {
-                rows = self.undivided(from, space, rows, &mut chosen);
-                let Some(last) = rows.last() else { return Filled { next: from, ..Filled::default() } };
-                match last.line {
-                    Some(line) if !line.end_of_paragraph => {
-                        (At { item: last.item, at: line.next, carry: line.carry }, Begins::Text)
-                    }
-                    _ => self.settled(last.item + 1, Begins::Text),
+    /// Fills a box from the state it begins in.
+    pub fn fill(&self, from: &State, space: &Space, notes: &Notes) -> Filled {
+        let laid = self.laid(from, space, notes, &Chosen::new());
+        let mut last = laid.last;
+        let (laid, count) = self.undivided(from, laid, space, notes, &mut last);
+        let rows = &laid.rows[..count];
+        let (at, begins) = match (rows.last(), laid.ended) {
+            (_, Some(ended)) if count == laid.rows.len() => ended,
+            (None, _) => (from.at, from.begins),
+            (Some(last), _) => match last.line {
+                Some(line) if !line.end_of_paragraph => {
+                    (At { item: last.of.item(), at: line.next, carry: line.carry }, Begins::Text)
                 }
-            }
+                _ => self.settled(last.of.item() + 1, Begins::Text),
+            },
         };
-        let height = rows.last().map_or(0.0, |r| r.y + r.down.min(self.blocks[r.item].reach.1));
-        let mut things = self.grounds(&rows, space);
-        for row in &rows {
-            self.put(row, space, &mut things);
-        }
-        Filled { things, next, begins, height }
+        let mut things = Vec::new();
+        self.put_all(rows, space, &mut things);
+        let (notes, rule, owed) = self.at_foot(&laid, count, space, notes);
+        let height = match rows.last() {
+            _ if !notes.is_empty() => space.foot + space.deep,
+            Some(r) => r.y + r.down.min(self.block(r.of).reach.1),
+            None => 0.0,
+        };
+        things.extend(rule);
+        self.put_all(&notes, space, &mut things);
+        Filled { things, next: State { at, begins, owed }, height, seen: self.set_after(last) }
     }
 
     /// Ends the rows of a full box, with no word divided at its foot where
-    /// that can be had and the lines are as good without.
-    fn undivided(&self, from: At, space: &Space, mut rows: Vec<Row>, chosen: &mut Chosen) -> Vec<Row> {
-        let end = self.end(&rows);
-        let last = rows[end];
-        let divided = |row: &Row| row.hyphen() && !self.blocks[row.item].look.hyphen_last;
-        let only = |mut rows: Vec<Row>, end: usize| {
-            rows.truncate(end + 1);
-            rows
-        };
+    /// that can be had and the lines are as good without. Says what in the
+    /// row was looked at last.
+    fn undivided(&self, from: &State, laid: Laid, space: &Space, notes: &Notes, seen: &mut usize) -> (Laid, usize) {
+        let (count, cost) = self.end(&laid, space, notes);
+        let Some(last) = count.checked_sub(1).map(|n| laid.rows[n]) else { return (laid, 0) };
+        let divided = |row: &Row| row.line.is_some_and(|l| l.hyphen) && !self.look(row.of).hyphen_last;
         if !divided(&last) {
-            return only(rows, end);
+            return (laid, count);
         }
         // How open the worst of the lines is.
         let worst = |lines: &[Line]| {
             lines.iter().map(|l| if l.too_full() { f64::INFINITY } else { l.ratio }).fold(0.0, f64::max)
         };
-        let Some(before) = chosen.get(&last.item).cloned() else { return only(rows, end) };
-        let at = if from.item == last.item { from } else { At { item: last.item, ..At::default() } };
+        let item = last.of.item();
+        let at = if from.at.item == item { (from.at.at, from.at.carry) } else { Default::default() };
+        let before = worst(&self.lines(last.of, at, space, &[]));
         let mut whole = vec![last.line.map_or(0, |l| l.end)];
         for _ in 0..3 {
-            let lines = self.lines(&at, space, &whole);
-            if worst(&lines) > worst(&before).max(1.0) + 0.1 {
+            let lines = self.lines(last.of, at, space, &whole);
+            if worst(&lines) > before.max(1.0) + 0.1 {
                 break;
             }
-            chosen.insert(last.item, Arc::new(lines));
-            let (again, next) = self.rows(from, space, chosen);
-            if next.is_some() || again.is_empty() {
+            let again = self.laid(from, space, notes, &Chosen::from([(item, lines)]));
+            *seen = again.last.max(*seen);
+            if again.rows.is_empty() || (again.ended.is_some() && laid.ended.is_none()) {
                 break;
             }
-            let end = self.end(&again);
-            if !divided(&again[end]) {
-                return only(again, end);
+            let (count, now) = self.end(&again, space, notes);
+            let end = count.checked_sub(1).map(|n| again.rows[n]);
+            let Some(end) = end.filter(|_| now < cost + DIVIDED_WORD) else { break };
+            if !divided(&end) {
+                return (again, count);
             }
-            if again[end].item != last.item {
+            if end.of != last.of {
                 break;
             }
-            whole.push(again[end].line.map_or(0, |l| l.end));
+            whole.push(end.line.map_or(0, |l| l.end));
         }
-        chosen.insert(last.item, before);
         // Else the line before, where the box may end there.
-        let shorter = end.checked_sub(1).filter(|&n| self.ends_badly(&rows, n) == 0 && !divided(&rows[n]));
-        rows.truncate(shorter.unwrap_or(end) + 1);
-        rows
+        let shorter = count.checked_sub(1).filter(|&n| {
+            n > 0 && !divided(&laid.rows[n - 1]) && self.cost(&laid, n, space, notes) < cost + DIVIDED_WORD
+        });
+        (laid, shorter.unwrap_or(count))
+    }
+
+    /// Puts rows where they stand, with what is behind them.
+    fn put_all(&self, rows: &[Row], space: &Space, out: &mut Vec<Put>) {
+        out.extend(self.grounds(rows, space));
+        for row in rows {
+            self.put(row, space, out);
+        }
     }
 
     /// What is behind the rows: one ground for those that stand on one.
@@ -658,31 +701,36 @@ impl Flow {
         let mut from = 0;
         while from < rows.len() {
             let same = |n: usize| {
-                let (a, b) = (rows[n - 1].item, rows[n].item);
+                let (a, b) = (rows[n - 1].of, rows[n].of);
                 a == b || self.joined(a, b)
             };
             let to = (from + 1..rows.len()).find(|&n| !same(n)).unwrap_or(rows.len());
             let Range { start, end } = from..to;
             from = to;
             let (first, last) = (&rows[start], &rows[end - 1]);
-            let block = &self.blocks[first.item];
+            let block = self.block(first.of);
             if !block.on_ground() {
                 continue;
             }
-            let goes_on = |a: Option<usize>, b: usize| a.is_some_and(|a| self.joined(a, b));
-            let next = (last.item + 1 < self.blocks.len()).then_some(last.item + 1);
+            // In the row one may go on from a box to another; every note has its own.
+            let beside = |of: Of, to: fn(&Flow, usize) -> Option<usize>| match of {
+                Of::Item(item) => to(self, item).map(Of::Item),
+                Of::Note { .. } => None,
+            };
+            let goes_on = beside(first.of, Flow::before).is_some_and(|before| self.joined(before, first.of));
+            let goes_further = beside(last.of, Flow::next).is_some_and(|next| self.joined(last.of, next));
             let look = &block.look;
             let top = (first.y - first.up - block.pad.top).max(0.0);
-            let foot = (last.y + last.down + self.blocks[last.item].pad.foot).min(space.height);
+            let foot = (last.y + last.down + self.block(last.of).pad.foot).min(space.height);
             out.push(Put {
-                item: first.item,
+                of: first.of,
                 x: look.indent_start,
                 y: top,
                 what: Stands::Ground {
                     width: space.width - look.indent_start - look.indent_end,
                     height: foot - top,
-                    begins: first.from_start && first.nth == 0 && !goes_on(self.before(first.item), first.item),
-                    ends: last.ends() && next.is_none_or(|next| !self.joined(last.item, next)),
+                    begins: first.from_start && first.nth == 0 && !goes_on,
+                    ends: last.ends() && !goes_further,
                 },
             });
         }
@@ -691,9 +739,9 @@ impl Flow {
 
     /// Puts what a row holds where it stands.
     fn put(&self, row: &Row, space: &Space, out: &mut Vec<Put>) {
-        let block = &self.blocks[row.item];
+        let block = self.block(row.of);
         let look = &block.look;
-        let put = |x: f64, y: f64, what: Stands| Put { item: row.item, x, y, what };
+        let put = |x: f64, y: f64, what: Stands| Put { of: row.of, x, y, what };
         let x = look.indent_start + block.pad.start;
         let first = row.from_start && row.nth == 0;
         match &block.kind {
@@ -724,38 +772,5 @@ impl Flow {
             }
             Kind::Break(_) | Kind::Nothing => {}
         }
-    }
-}
-
-impl Block {
-    fn on_ground(&self) -> bool {
-        self.look.ground.is_some() || self.look.border.is_some()
-    }
-
-    fn of(what: &What) -> Block {
-        let (look, kind) = match what {
-            What::Text(text) => {
-                let initial = Initial::of(&text.ready).filter(|_| text.sign.is_none());
-                let sign = text.sign.clone().map(Single::of);
-                let paragraph = Paragraph { text: Measured::new(text.ready.clone()), sign, initial };
-                (text.ready.look.clone(), Kind::Text(Box::new(paragraph)))
-            }
-            What::Formula(formula) => {
-                let align = match formula.align {
-                    Some(Stand::Left) => Align::Start,
-                    Some(Stand::Right) => Align::End,
-                    Some(Stand::Center) => Align::Middle,
-                    None => formula.look.align,
-                };
-                let number = formula.number.clone().map(|number| Box::new(Single::of(number)));
-                (formula.look.clone(), Kind::Whole { frame: formula.formula.frame.clone(), align, number })
-            }
-            What::Break(kind) => (Arc::default(), Kind::Break(*kind)),
-            _ => (Arc::default(), Kind::Nothing),
-        };
-        let reach = letters::reach(&look);
-        // The room between lines is half over the letters and half under.
-        let up = reach.0 + (look.line_spacing - reach.0 - reach.1) / 2.0;
-        Block { kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look }
     }
 }

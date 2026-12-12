@@ -1,0 +1,312 @@
+//! What is known of each thing of a document, whatever box it comes to
+//! stand in: its letters measured, its sign, the large letters it begins
+//! with, how much a line of it takes.
+//!
+//! Measuring the letters is most of the work, so a thing has a key that
+//! tells it from every other that would be set otherwise, and one that was
+//! there before a change is the same after it, with the lines it remembers.
+
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use typst::layout::Frame;
+use unicode_segmentation::UnicodeSegmentation;
+
+use super::letters;
+use super::lines::{Bit, Kept, Line, Measured};
+use super::reading::{Text, What};
+use super::ready::{Ready, THING};
+use super::settings::{Align, Look};
+use crate::document::BreakKind;
+use crate::formats::Stand;
+
+/// A thing of the row or a note, with what is known of it.
+#[derive(Debug)]
+pub struct Block {
+    pub look: Arc<Look>,
+    pub kind: Kind,
+    /// How high the letters of its look reach over the line, and how deep under.
+    pub reach: (f64, f64),
+    /// The same for the whole of what a line takes, up to the next.
+    pub band: (f64, f64),
+    /// The room within its ground and border: at its top and foot, its start and end.
+    pub pad: Pad,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Pad {
+    pub top: f64,
+    pub foot: f64,
+    pub start: f64,
+    pub end: f64,
+}
+
+#[derive(Debug)]
+pub enum Kind {
+    Text(Box<Paragraph>),
+    Whole {
+        frame: Frame,
+        align: Align,
+        number: Option<Box<Single>>,
+    },
+    Break(BreakKind),
+    /// Nothing that can be set yet.
+    Nothing,
+}
+
+#[derive(Debug)]
+pub struct Paragraph {
+    pub text: Measured,
+    pub sign: Option<Single>,
+    pub initial: Option<Initial>,
+}
+
+/// A few words on one line.
+#[derive(Debug)]
+pub struct Single {
+    pub set: Measured,
+    pub line: Line,
+    pub width: f64,
+}
+
+/// The first letters of a paragraph, made so many lines high.
+#[derive(Debug)]
+pub struct Initial {
+    pub letters: Single,
+    /// Where the rest of the text begins.
+    pub rest: usize,
+    pub lines: usize,
+    /// How far the letters are moved, so that what is seen of them begins at the side.
+    pub shift: f64,
+    /// What the lines beside them stand in.
+    pub width: f64,
+}
+
+/// What is to be measured.
+#[derive(Debug, Clone, Copy)]
+pub enum Job<'a> {
+    What(&'a What),
+    Note(&'a Text),
+}
+
+impl Job<'_> {
+    /// What tells it from every other thing that would be set otherwise.
+    /// Whatever comes to be set of a thing is to have its part in this.
+    pub fn key(&self) -> u64 {
+        let mut h = DefaultHasher::new();
+        let text = |text: &Text, h: &mut DefaultHasher| {
+            (0u8, text.ready.key, text.sign.as_ref().map(|s| s.key)).hash(h);
+        };
+        match self {
+            Job::Note(of) => text(of, &mut h),
+            Job::What(What::Text(of)) => text(of, &mut h),
+            Job::What(What::Formula(f)) => {
+                (1u8, f.look.key(), f.formula.key, f.number.as_ref().map(|n| n.key)).hash(&mut h);
+                std::mem::discriminant(&formula_stands(f.align, &f.look)).hash(&mut h);
+            }
+            Job::What(What::Break(kind)) => (2u8, *kind == BreakKind::Page).hash(&mut h),
+            Job::What(_) => 3u8.hash(&mut h),
+        }
+        h.finish()
+    }
+
+    fn measure(&self, kept: &Kept) -> Block {
+        match self {
+            Job::Note(text) => Block::text(text, kept),
+            Job::What(what) => Block::of(what, kept),
+        }
+    }
+}
+
+/// Measures all of these, on all processors, but those that are known. One
+/// that is like another which is no longer there takes what it can from it.
+pub fn measure<'a>(
+    jobs: impl IntoIterator<Item = (u64, Job<'a>)>,
+    known: &HashMap<u64, Arc<Block>>,
+) -> HashMap<u64, Arc<Block>> {
+    let mut out: HashMap<u64, Arc<Block>> = HashMap::new();
+    let mut new: HashMap<u64, Job> = HashMap::new();
+    for (key, job) in jobs {
+        match known.get(&key) {
+            Some(block) => _ = out.insert(key, block.clone()),
+            None => _ = new.insert(key, job),
+        }
+    }
+    if new.is_empty() {
+        return out;
+    }
+    let new: Vec<(u64, Job)> = new.into_iter().collect();
+    let gone = known.iter().filter(|(key, _)| !out.contains_key(key)).filter_map(|(_, block)| match &block.kind {
+        Kind::Text(p) => Some(&p.text),
+        _ => None,
+    });
+    let kept = Kept::of(gone);
+    let next = AtomicUsize::new(0);
+    let hands = std::thread::available_parallelism().map_or(1, usize::from).min(new.len().div_ceil(8)).max(1);
+    let work = || {
+        let mut done = Vec::new();
+        loop {
+            let n = next.fetch_add(1, Ordering::Relaxed);
+            let Some((key, job)) = new.get(n) else { break done };
+            done.push((*key, Arc::new(job.measure(&kept))));
+        }
+    };
+    std::thread::scope(|scope| {
+        let others: Vec<_> = (1..hands).map(|_| scope.spawn(work)).collect();
+        out.extend(work());
+        for other in others {
+            out.extend(other.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)));
+        }
+    });
+    letters::let_go();
+    out
+}
+
+impl Block {
+    pub fn on_ground(&self) -> bool {
+        self.look.ground.is_some() || self.look.border.is_some()
+    }
+
+    /// It stands in a box.
+    pub fn is_set(&self) -> bool {
+        matches!(self.kind, Kind::Text(_) | Kind::Whole { .. })
+    }
+
+    fn text(text: &Text, kept: &Kept) -> Block {
+        let initial = Initial::of(&text.ready).filter(|_| text.sign.is_none());
+        let sign = text.sign.clone().map(Single::of);
+        let paragraph = Paragraph { text: Measured::with(text.ready.clone(), kept), sign, initial };
+        Block::with(text.ready.look.clone(), Kind::Text(Box::new(paragraph)))
+    }
+
+    fn of(what: &What, kept: &Kept) -> Block {
+        match what {
+            What::Text(text) => Block::text(text, kept),
+            What::Formula(formula) => {
+                let align = formula_stands(formula.align, &formula.look);
+                let number = formula.number.clone().map(|number| Box::new(Single::of(number)));
+                let frame = formula.formula.frame.clone();
+                Block::with(formula.look.clone(), Kind::Whole { frame, align, number })
+            }
+            What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
+            _ => Block::with(Arc::default(), Kind::Nothing),
+        }
+    }
+
+    fn with(look: Arc<Look>, kind: Kind) -> Block {
+        let reach = letters::reach(&look);
+        // The room between lines is half over the letters and half under.
+        let up = reach.0 + (look.line_spacing - reach.0 - reach.1) / 2.0;
+        Block { kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look }
+    }
+
+    /// What a line takes over where it stands and under that, and how deep its letters go.
+    pub fn takes(&self, line: Option<&Line>) -> (f64, f64, f64) {
+        match (&self.kind, line) {
+            (Kind::Whole { frame, .. }, _) => {
+                let (up, down) = (frame.ascent().to_pt(), frame.descent().to_pt());
+                (up, down, down)
+            }
+            (Kind::Text(paragraph), Some(line)) => {
+                // What is higher than the letters moves the lines apart.
+                let (up, down) = paragraph.text.reach(line);
+                let more = |by: f64| if by > 0.01 { by } else { 0.0 };
+                let (over, under) = (more(up - self.reach.0), more(down - self.reach.1));
+                (self.band.0.max(up + over.min(1.0)), self.band.1.max(down + under.min(1.0)), down)
+            }
+            _ => (self.band.0, self.band.1, self.reach.1),
+        }
+    }
+}
+
+/// How a formula stands between the sides.
+fn formula_stands(said: Option<Stand>, look: &Look) -> Align {
+    match said {
+        Some(Stand::Left) => Align::Start,
+        Some(Stand::Right) => Align::End,
+        Some(Stand::Center) => Align::Middle,
+        None => look.align,
+    }
+}
+
+impl Single {
+    fn of(ready: impl Into<Arc<Ready>>) -> Single {
+        let set = Measured::new(ready);
+        let line = Line { end: set.ready.text.len(), next: set.ready.text.len(), last: true, ..Line::default() };
+        let width = set.set(&line).width;
+        Single { set, line, width }
+    }
+}
+
+impl Initial {
+    fn of(ready: &Ready) -> Option<Initial> {
+        let look = &ready.look;
+        let lines = look.drop_lines as usize;
+        if lines < 2 || look.drop_letters == 0 {
+            return None;
+        }
+        // So many letters, with the signs that open before them.
+        let (mut end, mut letters) = (0, 0);
+        for (at, letter) in ready.text.grapheme_indices(true) {
+            if letter.chars().all(|c| c.is_whitespace() || c == THING) {
+                break;
+            }
+            end = at + letter.len();
+            letters += u32::from(letter.chars().any(char::is_alphanumeric));
+            if letters == look.drop_letters {
+                break;
+            }
+        }
+        if letters == 0 {
+            return None;
+        }
+        let mut large =
+            Look { hang: 0.0, raise: 0.0, underline: false, strike: false, behind: None, ..(**look).clone() };
+        for (own, usual) in [(&look.drop_font, &mut large.font), (&look.drop_colour, &mut large.colour)] {
+            if !own.is_empty() {
+                usual.clone_from(own);
+            }
+        }
+        large.size = 1.0;
+        let high = (lines - 1) as f64 * look.line_spacing + letters::capital(look);
+        large.size = high / letters::capital(&large);
+        let large = Arc::new(large);
+        let mut of = Ready::new(large.clone());
+        of.words(&ready.text[..end], &large, ready.source(0));
+        let letters = Single::of(of.done());
+        let (mut from, mut to) = (f64::INFINITY, f64::NEG_INFINITY);
+        for bit in letters.set.set(&letters.line).bits {
+            if let Bit::Text { x, item, .. } = bit {
+                let seen = item.bbox();
+                from = from.min(x + seen.min.x.to_pt());
+                to = to.max(x + seen.max.x.to_pt());
+            }
+        }
+        if from >= to {
+            (from, to) = (0.0, letters.width);
+        }
+        let after = ready.text[end..].trim_start_matches(' ');
+        let apart = if after.len() < ready.text.len() - end { look.size * 0.25 } else { 0.0 };
+        let width = to - from + look.drop_gap + apart;
+        Some(Initial { letters, rest: ready.text.len() - after.len(), lines, shift: -from, width })
+    }
+}
+
+impl Pad {
+    /// A side has room within it where it has a ground or a line.
+    pub fn of(look: &Look) -> Pad {
+        let side = |name: &str| {
+            let line = look.border.is_some() && (look.border_sides.trim().is_empty() || has_side(look, name));
+            let width = if line { look.border_width } else { 0.0 };
+            if line || look.ground.is_some() { look.inset + width } else { 0.0 }
+        };
+        Pad { top: side("top"), foot: side("bottom"), start: side("start"), end: side("end") }
+    }
+}
+
+/// Whether a paragraph has a line at a side.
+pub fn has_side(look: &Look, name: &str) -> bool {
+    look.border_sides.trim().is_empty() || look.border_sides.split_whitespace().any(|s| s == name)
+}

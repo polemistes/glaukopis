@@ -127,3 +127,59 @@ Left for the step it belongs to:
   where it begins and how wide it is: step 4.
 - A large first letter stands before a straight edge, whatever its shape: step 6 has
   what it needs to do better.
+
+## Step 4, notes at the foot, and a book that follows a change (2026-12-12)
+
+Built: `blocks.rs` (taken out of `flow.rs`), `feet.rs`, `book.rs` in
+`crates/core/src/pages/`, with `feet_tests.rs` and `book_tests.rs`; more in all that
+was there.
+
+- **Gibbon with his notes is right**: 588 pages, 1638 notes, 92 of them going on to
+  the next page, every one beginning on the page where it is called.
+  `GLAUKOPIS_PAGES=<folder>` writes it as a PDF with the others.
+- **A change in it takes 6 ms, nine of ten at most 16, the worst of 200 tried 36**,
+  and 35 ms to read the document again. Where the notes are counted through the whole
+  book and one is put in near its beginning, every number after it is another, and
+  it takes 75 to 110 ms.
+  The whole book the first time: 0.8 seconds. (The engine optimized, Typst not
+  wholly, 16 processors: `GLAUKOPIS_CHANGES=200 cargo test --config
+  profile.dev.package.glaukopis-core.opt-level=2 -p glaukopis-core --lib
+  pages::book_tests::a_long -- --nocapture`.)
+- **Typst is to be asked for short stretches.** It tries a line at every place where it
+  might end, and copies all that is before it each time, so that a paragraph asked
+  for on one endless line took as the square of its length, and the processors
+  waited for each other's memory. In stretches of some 160 letters it takes a
+  seventh. A stretch is remembered by itself, and the sign of a note is one, so that
+  a paragraph with a new number has all its other letters from before; and where the
+  number is as wide as the old one, its lines too.
+- What Typst remembers of what it was asked for is let go (`letters::let_go`), or
+  it would grow for as long as one writes.
+- **A rule that never gives way makes holes.** With rules in ranks, a line that may not
+  stand alone left 19 empty lines over the notes. Now a broken rule is worth so many
+  empty lines: that a line of the text stands alone 12, one of a note 5, that a note
+  goes on 3 and a little for each line of it. A short note leaves a line alone before
+  the text does, as it is hardly seen.
+- **An error worth remembering**: after one of the 440 changes the pages were one too
+  many. Two facing pages are tried at several heights, and what was looked at in a
+  try that was let go had a part in which was kept. So an opening remembers all that
+  it looked at.
+- Where a note goes on is said by the thing that calls it and which of its notes it
+  is, not by its number in the document, so that only the numbers of things are moved
+  after a change.
+- The sign of a note is not parted from the word before it, and that word may be
+  divided; before, none with a note was.
+
+Left for the step it belongs to:
+
+- A note set to stand at the end of the text is read and numbered, and not printed (11).
+  Those set against what the document has are not yet told apart by letters.
+- Notes run together in one paragraph, and numbers that begin again on every page:
+  in the lists of what can be adjusted, and not asked for in this step.
+- Notes called in tables and captions (6, 11).
+- Two of Gibbon's pages have nothing but notes: one where a chapter ends and its last
+  note goes on, and one where a note longer than a page meets a line that calls the
+  next. It can be mended only as the chapters that end with two lines can: step 10.
+- The letters of the long book take some 160 MB where they are kept, a glyph 72
+  bytes as Typst has it. If that is too much it can be made a third.
+- A change of the design makes a new `Book`: `follow` takes only another reading of
+  the document. What is adjusted (10) will need more of it.

@@ -9,8 +9,10 @@
 //! beside one that is close. Each line may have a width of its own, which is
 //! how text runs round a shape.
 
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
-use std::sync::{Arc, LazyLock};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use icu_segmenter::options::LineBreakOptions;
 use icu_segmenter::{LineSegmenter, LineSegmenterBorrowed};
@@ -20,7 +22,7 @@ use typst::visualize::Paint;
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::colour;
-use super::letters::{self, Cluster, Kind, Shaped};
+use super::letters::{self, Cluster, Kind, Shaped, Stretches};
 use super::ready::{Piece, Ready};
 use super::settings::{Align, Look, Tab};
 
@@ -38,6 +40,8 @@ struct End {
     full: bool,
     /// What it costs to divide the word here, beside what any division costs.
     extra: f64,
+    /// How wide the hyphen is that then stands here.
+    width: f64,
 }
 
 /// A paragraph with its letters measured, and the places where its lines may end.
@@ -51,6 +55,54 @@ pub struct Measured {
     /// wider and narrower they may be, and how many spaces.
     sums: Vec<Sum>,
     ends: Vec<End>,
+    /// Tells it from every other that would be divided otherwise.
+    alike: u64,
+    known: Arc<Known>,
+}
+
+/// The lines a paragraph was divided into, each time with what was wanted.
+type Known = Mutex<Vec<(Wanted, Arc<Vec<Line>>)>>;
+
+/// What was found out of paragraphs that are no longer there, for those that are like them.
+#[derive(Debug, Default)]
+pub struct Kept<'a> {
+    stretches: Stretches<'a>,
+    /// Where only a number is another, and as wide, the lines are the same.
+    lines: HashMap<u64, &'a Arc<Known>>,
+}
+
+impl<'a> Kept<'a> {
+    pub fn of(gone: impl Iterator<Item = &'a Measured> + Clone) -> Kept<'a> {
+        Kept {
+            stretches: Stretches::of(gone.clone().map(|m| &m.shaped)),
+            lines: gone.map(|m| (m.alike, &m.known)).collect(),
+        }
+    }
+}
+
+/// As many ways of dividing a paragraph are remembered.
+const REMEMBERED: usize = 48;
+
+/// What was wanted of lines that are remembered.
+#[derive(Debug)]
+struct Wanted {
+    start: usize,
+    first: Option<f64>,
+    carry: Carry,
+    rooms: Vec<Room>,
+    whole: Vec<usize>,
+}
+
+impl Wanted {
+    fn of(want: &Want) -> Wanted {
+        let Want { start, first, carry, rooms, whole } = *want;
+        Wanted { start, first, carry, rooms: rooms.to_vec(), whole: whole.to_vec() }
+    }
+    fn is(&self, want: &Want) -> bool {
+        (self.start, self.first, self.carry) == (want.start, want.first, want.carry)
+            && self.rooms == want.rooms
+            && self.whole == want.whole
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -128,8 +180,12 @@ const UNLIKE: f64 = 6_000.0;
 
 impl Measured {
     pub fn new(ready: impl Into<Arc<Ready>>) -> Measured {
-        let ready = ready.into();
-        let shaped = Shaped::of(&ready, 0..ready.text.len());
+        Measured::with(ready.into(), &Kept::default())
+    }
+
+    /// The same, where some of it may have been set before.
+    pub fn with(ready: Arc<Ready>, kept: &Kept) -> Measured {
+        let shaped = Shaped::with(&ready, 0..ready.text.len(), &kept.stretches);
         let mut order: Vec<u32> = (0..shaped.clusters.len() as u32).collect();
         if shaped.mixed {
             order.sort_by_key(|&n| shaped.clusters[n as usize].start);
@@ -158,8 +214,47 @@ impl Measured {
             }
             sums.push(sum);
         }
-        let ends = ends(&ready);
-        Measured { ready, shaped, order, sums, ends }
+        let mut ends = ends(&ready);
+        // The hyphen is as wide after every word of one look.
+        let mut hyphens: Vec<Option<f64>> = vec![None; ready.pieces.len() + 1];
+        for end in ends.iter_mut().filter(|e| e.hyphen) {
+            let n = ready.pieces.partition_point(|p| p.range.end <= end.at.saturating_sub(1));
+            end.width = *hyphens[n].get_or_insert_with(|| hyphen(&ready, end.at).2);
+        }
+        let mut new = Measured { ready, shaped, order, sums, ends, alike: 0, known: Arc::default() };
+        new.alike = new.told_apart();
+        if let Some(known) = kept.lines.get(&new.alike) {
+            new.known = Arc::clone(known);
+        }
+        new
+    }
+
+    /// A number made of all that has a part in how lines are chosen.
+    fn told_apart(&self) -> u64 {
+        let mut h = DefaultHasher::new();
+        self.ready.look.key().hash(&mut h);
+        for p in &self.ready.pieces {
+            (p.range.start, p.range.end, p.key).hash(&mut h);
+        }
+        for n in 0..self.order.len() {
+            let c = self.cluster(n);
+            let hangs = [true, false].map(|before| self.hangs(c, before).to_bits());
+            (c.start, c.end, c.kind, c.width.to_bits(), hangs).hash(&mut h);
+        }
+        for e in &self.ends {
+            (e.at, e.next, e.hyphen, e.must, e.full, e.extra.to_bits(), e.width.to_bits()).hash(&mut h);
+        }
+        h.finish()
+    }
+
+    /// How much of a sign hangs outside the line it begins or ends.
+    fn hangs(&self, c: &Cluster, before: bool) -> f64 {
+        let look = self.look(c);
+        let mut chars = self.ready.text.get(c.start..c.end).unwrap_or("").chars();
+        match (chars.next(), chars.next()) {
+            (Some(sign), None) if look.hang > 0.0 => hang(sign, before) * look.hang * c.width,
+            _ => 0.0,
+        }
     }
 
     fn cluster(&self, n: usize) -> &Cluster {
@@ -181,30 +276,13 @@ impl Measured {
         if from >= to {
             return (0.0, 0.0);
         }
-        let of = |n: usize, before: bool| {
-            let c = self.cluster(n);
-            let look = self.look(c);
-            let letters = self.ready.text.get(c.start..c.end).unwrap_or("");
-            let mut chars = letters.chars();
-            match (chars.next(), chars.next()) {
-                (Some(sign), None) if look.hang > 0.0 => hang(sign, before) * look.hang * c.width,
-                _ => 0.0,
-            }
-        };
         let after = match hyphen {
             Some(width) => hang('-', false) * self.ready.look.hang * width,
-            None => of(to - 1, false),
+            None => self.hangs(self.cluster(to - 1), false),
         };
         let last = self.look(self.cluster(to - 1));
         let after = after + last.tracking * last.size;
-        (of(from, true), after)
-    }
-
-    /// The width of the hyphen that would stand after a place.
-    fn hyphen_at(&self, at: usize) -> f64 {
-        let look = self.ready.look_at(at.saturating_sub(1));
-        let key = self.ready.pieces.iter().find(|p| Arc::ptr_eq(&p.look, look)).map_or_else(|| look.key(), |p| p.key);
-        letters::sign("-", look, key).2
+        (self.hangs(self.cluster(from), true), after)
     }
 
     /// How far in a line stands that begins at a place.
@@ -217,8 +295,24 @@ impl Measured {
         }
     }
 
-    /// Chooses the lines of the paragraph from a place in it on.
-    pub fn lines(&self, want: &Want) -> Vec<Line> {
+    /// The lines of the paragraph from a place in it on. They are remembered:
+    /// the same is asked for again and again as pages are made.
+    pub fn lines(&self, want: &Want) -> Arc<Vec<Line>> {
+        let known = || self.known.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some((_, lines)) = known().iter().rev().find(|(wanted, _)| wanted.is(want)) {
+            return lines.clone();
+        }
+        let lines = Arc::new(self.choose(want));
+        let mut known = known();
+        if known.len() >= REMEMBERED {
+            known.drain(..REMEMBERED / 2);
+        }
+        known.push((Wanted::of(want), lines.clone()));
+        lines
+    }
+
+    /// Chooses the lines.
+    fn choose(&self, want: &Want) -> Vec<Line> {
         let look = &self.ready.look;
         let Want { start, carry, rooms, .. } = *want;
         let ends: Vec<End> =
@@ -242,7 +336,7 @@ impl Measured {
         let mut firsts = vec![first];
         for (n, end) in ends.iter().enumerate() {
             let to = self.first_at(end.at);
-            let hyphen = end.hyphen.then(|| self.hyphen_at(end.at));
+            let hyphen = end.hyphen.then_some(end.width);
             // The best for each number of lines so far.
             let mut best: Vec<(usize, f64, usize, Line)> = Vec::new();
             let mut gone = Vec::new();
@@ -406,10 +500,7 @@ impl Measured {
 
     fn placed(&self, line: &Line, shaped: &Shaped, clusters: &[&Cluster]) -> SetLine {
         let look = &self.ready.look;
-        let hyphen = line.hyphen.then(|| {
-            let of = self.ready.look_at(line.end.saturating_sub(1));
-            letters::sign("-", of, of.key())
-        });
+        let hyphen = line.hyphen.then(|| hyphen(&self.ready, line.end));
         let (from, to) = (self.first_at(line.start), self.first_at(line.end));
         let hung = self.hanging(from, to, hyphen.as_ref().map(|h| h.2));
         let mut natural: f64 = clusters.iter().map(|c| c.width).sum();
@@ -748,12 +839,22 @@ impl SetLine {
     }
 }
 
+/// The hyphen that stands where a word is divided at a place.
+fn hyphen(ready: &Ready, at: usize) -> Arc<(Ready, Shaped, f64)> {
+    let n = ready.pieces.partition_point(|p| p.range.end <= at.saturating_sub(1));
+    match ready.pieces.get(n).or(ready.pieces.last()) {
+        Some(piece) => letters::sign("-", &piece.look, piece.key),
+        None => letters::sign("-", &ready.look, ready.look.key()),
+    }
+}
+
 /// The places where the lines of a paragraph may end.
 fn ends(ready: &Ready) -> Vec<End> {
     let text = &ready.text;
     let mut out: Vec<End> = Vec::new();
     let whole = |at: usize| ready.places.whole.iter().any(|w| w.start < at && at < w.end);
-    let plain = |at: usize, next: usize| End { at, next, hyphen: false, must: false, full: false, extra: 0.0 };
+    let plain =
+        |at: usize, next: usize| End { at, next, hyphen: false, must: false, full: false, extra: 0.0, width: 0.0 };
     for next in SEGMENTER.segment_str(text) {
         if next == 0 || next >= text.len() {
             continue;
@@ -776,6 +877,9 @@ fn ends(ready: &Ready) -> Vec<End> {
         }
     }
     for (begin, word) in text.split_word_bound_indices() {
+        // The sign of a note is no part of the word it stands after.
+        let sign = ready.notes.iter().find(|n| begin < n.1 && n.1 < begin + word.len());
+        let word = sign.map_or(word, |n| &word[..n.1 - begin]);
         if word.len() < 4 || whole(begin + 1) {
             continue;
         }
@@ -840,7 +944,7 @@ fn divide(begin: usize, word: &str, look: &Look, out: &mut Vec<End>) {
         if chars >= look.hyphen_before as usize && after >= look.hyphen_after as usize {
             // Near the ends of a word it is worse.
             let extra = 15.0 * (4usize.saturating_sub(chars) + 4usize.saturating_sub(after)) as f64;
-            out.push(End { at, next: at, hyphen: true, must: false, full: false, extra });
+            out.push(End { at, next: at, hyphen: true, must: false, full: false, extra, width: 0.0 });
         }
     }
 }

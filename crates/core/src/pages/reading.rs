@@ -284,6 +284,7 @@ fn read_with(doc: &Document, design: &Design, row: &[Stretch], asked: Asked) -> 
         text: super::design::TEXT.into(),
         continues: false,
         line_before: 0.0,
+        noted: 0,
         out: Read::default(),
     };
     reader.count(row);
@@ -394,6 +395,8 @@ struct Reader<'a> {
     continues: bool,
     /// Where the last line of verse ended.
     line_before: f64,
+    /// How many notes there are since they were last counted from 1.
+    noted: u32,
     out: Read,
 }
 
@@ -575,6 +578,9 @@ impl<'a> Reader<'a> {
             depth: stretch.depth,
             items: from..from,
         });
+        if (1..=self.design.notes.again).contains(&stretch.level) {
+            self.noted = 0;
+        }
         // No line of it begins where one of another element ended.
         self.line_before = 0.0;
         self.continues = false;
@@ -1068,14 +1074,21 @@ impl<'a> Reader<'a> {
         here: &mut Here,
     ) {
         let n = self.out.notes.len();
+        self.noted += 1;
+        let number = self.noted;
         let place = here.place.to(Step::Note(here.source));
         let made = matches!(contents, Contents::Made(_));
-        self.out.notes.push(Note { place: place.clone(), number: n as u32 + 1, stands, made, text: None });
+        self.out.notes.push(Note { place: place.clone(), number, stands, made, text: None });
         let of = self.under(Stands::of("note"));
-        let written = Sign::read(&of.look.sign, self.language).write(&[n as u32 + 1]);
+        let written = Sign::read(&of.look.sign, self.language).write(&[number]);
         let call = self.named_look(under, "note-call");
-        ready.notes.push((n, ready.text.len()));
+        let begin = ready.text.len();
+        ready.notes.push((n, begin));
         self.made(ready, &written.number, &call, here);
+        // The sign is on the line of what it stands after.
+        if let Some(before) = ready.text[..begin].chars().next_back().filter(|c| !c.is_whitespace()) {
+            ready.places.whole.push(begin - before.len_utf8()..ready.text.len());
+        }
         let sign = of.look.numbered.then_some(&written);
         let text = match contents {
             Contents::Written(list) => self.paragraph(&place, Stands::of("note"), list, sign, None, false),

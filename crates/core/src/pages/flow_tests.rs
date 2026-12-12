@@ -14,7 +14,7 @@ use crate::document::fixtures::{cite, kind, lines, mark, marked, para, sample, t
 use crate::document::{Block, BreakKind, Document, Inline, Numbering};
 
 /// The plain design with more said over it.
-fn with(more: Value) -> Design {
+pub(super) fn with(more: Value) -> Design {
     let mut design = serde_json::to_value(Design::plain()).unwrap();
     for (part, said) in more.as_object().unwrap() {
         for (name, said) in said.as_object().unwrap() {
@@ -29,7 +29,7 @@ fn with(more: Value) -> Design {
 }
 
 /// A novel: the first of the pages the typesetting is tried on.
-fn novel() -> Design {
+pub(super) fn novel() -> Design {
     with(json!({
         "pages": {"text": {
             "width": 368.5, "height": 581.1, "top": 54, "foot": 65, "inner": 48, "outer": 54, "grid": 14, "even": true
@@ -46,12 +46,12 @@ fn novel() -> Design {
 }
 
 /// A page so wide and high within its margins, without a grid.
-fn small(width: f64, height: f64, styles: Value) -> Design {
+pub(super) fn small(width: f64, height: f64, styles: Value) -> Design {
     let page = json!({"width": width + 40.0, "height": height + 40.0, "top": 20, "foot": 20, "inner": 20, "outer": 20});
     with(json!({"pages": {"text": page}, "styles": styles}))
 }
 
-fn set(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
+pub(super) fn set(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
     let flow = Flow::new(read_in(doc, design, "chicago-author-date"));
     let pages = pages(&flow, design);
     sound(&flow, &pages);
@@ -59,7 +59,7 @@ fn set(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
 }
 
 /// Words enough for a paragraph of so many, never the same twice.
-fn prose(count: usize, from: usize) -> Block {
+pub(super) fn prose(count: usize, from: usize) -> Block {
     let words = "the owl of Athena looked out over a sleeping city and nothing that stirred beneath its battlements \
         escaped those extraordinary luminous eyes for wisdom as philosophers never tired of repeating begins to fly \
         only when day is already ending whatever morning had left unexplained was considered carefully without haste";
@@ -73,60 +73,100 @@ fn chapter(seed: usize) -> Vec<Block> {
     (0..24).map(|n| prose(6 + (seed * 31 + n * 47) % 120, seed + n)).collect()
 }
 
-fn put(page: &Page) -> &[Put] {
+pub(super) fn put(page: &Page) -> &[Put] {
     &page.boxes[0].filled.things
 }
 
-/// The lines of a page, each with the thing it is of and where it stands.
-fn lines_of(page: &Page) -> Vec<(usize, f64, Line)> {
-    put(page)
-        .iter()
-        .filter_map(|p| match p.what {
-            Stands::Line(line) => Some((p.item, p.y, line)),
-            _ => None,
-        })
-        .collect()
+/// The lines of the text on a page, each with the thing it is of and where it stands.
+pub(super) fn lines_of(page: &Page) -> Vec<(usize, f64, Line)> {
+    let of = |(of, y, line)| if let Of::Item(item) = of { Some((item, y, line)) } else { None };
+    every_line(page).into_iter().filter_map(of).collect()
+}
+
+/// The lines of its notes.
+pub(super) fn notes_of(page: &Page) -> Vec<(Of, f64, Line)> {
+    every_line(page).into_iter().filter(|l| matches!(l.0, Of::Note { .. })).collect()
+}
+
+fn every_line(page: &Page) -> Vec<(Of, f64, Line)> {
+    let line = |p: &Put| if let Stands::Line(line) = p.what { Some((p.of, p.y, line)) } else { None };
+    put(page).iter().filter_map(line).collect()
 }
 
 /// What stands on a page, a line for each line.
-fn words(flow: &Flow, page: &Page) -> Vec<String> {
-    lines_of(page).iter().map(|(item, _, l)| flow.text(*item).unwrap().ready.text[l.start..l.end].to_owned()).collect()
+pub(super) fn words(flow: &Flow, page: &Page) -> Vec<String> {
+    lines_of(page)
+        .iter()
+        .map(|(item, _, l)| flow.text(Of::Item(*item)).unwrap().ready.text[l.start..l.end].to_owned())
+        .collect()
 }
 
 /// Holds what is to hold of all pages: every letter is on one of them and no
 /// other, in its order, and nothing stands outside its box or over another.
-fn sound(flow: &Flow, pages: &[Page]) {
+/// The notes come in their order, none before the page it is called on, and
+/// stand under the line that is over them.
+pub(super) fn sound(flow: &Flow, pages: &[Page]) {
     // How far each text has come.
     let mut come = vec![0usize; flow.read.items.len()];
-    let mut last = 0;
+    let mut come_notes = vec![0usize; flow.read.notes.len()];
+    let (mut last, mut last_note) = (0, 0);
     for page in pages {
         let space = page.boxes[0].space;
         let mut y = 0.0;
         for (item, at, line) in lines_of(page) {
-            let text = &flow.text(item).unwrap().ready.text;
+            let text = &flow.text(Of::Item(item)).unwrap().ready.text;
             assert!(item >= last, "{item} after {last} on {}", page.number);
             last = item;
             let before = text[come[item]..line.start].trim();
-            let initial = flow.initial(item).is_some() && come[item] == 0;
+            let initial = flow.initial(Of::Item(item)).is_some() && come[item] == 0;
             assert!(before.is_empty() || initial, "{before:?} is lost on {}", page.number);
             come[item] = line.next;
             assert!(at > y, "{} on {}", &text[line.start..line.end], page.number);
             y = at;
-            let reach = flow.text(item).unwrap().reach(&line);
+            let reach = flow.text(Of::Item(item)).unwrap().reach(&line);
             assert!(at - reach.0 > -0.01 && at + reach.1 < space.height + 0.02, "{at} of {space:?}");
             assert!(line.room.x >= 0.0 && line.room.x + line.room.width < space.width + 0.01);
         }
+        let lines = notes_of(page);
+        let rule = put(page).iter().find(|p| matches!(p.what, Stands::Rule { .. }));
+        assert_eq!(rule.is_some(), !lines.is_empty(), "the line over the notes of {}", page.number);
+        if let Some(rule) = rule {
+            assert!(rule.y > y + 3.0, "the notes are over the text on {}", page.number);
+            y = rule.y;
+            // The last of them stands where the last line of a full page does.
+            let last = lines.last().unwrap();
+            let foot = space.foot - flow.block(last.0).pad.foot;
+            assert!((last.1 - foot).abs() < 0.01, "{}", page.number);
+        }
+        for (of, at, line) in lines {
+            let n = flow.note(of).unwrap();
+            let set = flow.text(of).unwrap();
+            assert!(n >= last_note, "{n} after {last_note} on {}", page.number);
+            last_note = n;
+            let before = set.ready.text[come_notes[n]..line.start].trim();
+            assert!(before.is_empty(), "{before:?} of a note is lost on {}", page.number);
+            come_notes[n] = line.next;
+            assert!(at - set.reach(&line).0 > y, "{at} under {y} on {}", page.number);
+            y = at;
+            // It has been called: here, or on a page before.
+            let called = flow.calls(of.item()).iter().find(|c| c.note == n).unwrap().at;
+            assert!(come[of.item()] > called, "{n} stands before its sign on {}", page.number);
+        }
     }
     for (item, come) in come.into_iter().enumerate() {
-        if let Some(text) = flow.text(item) {
+        if let Some(text) = flow.text(Of::Item(item)) {
             assert_eq!(come, text.ready.text.len(), "{}", text.ready.text);
+            for call in flow.calls(item) {
+                let Some(text) = &flow.read.notes[call.note].text else { continue };
+                assert_eq!(come_notes[call.note], text.ready.text.len(), "{}", text.ready.text);
+            }
         }
     }
 }
 
 /// Holds that no page begins with the last line of a paragraph alone, ends
 /// with the first, or with a heading.
-fn nothing_alone(flow: &Flow, pages: &[Page]) {
+pub(super) fn nothing_alone(flow: &Flow, pages: &[Page]) {
     for page in pages {
         let lines = lines_of(page);
         let Some(((first, _, begins), (item, _, ends))) = lines.first().copied().zip(lines.last().copied()) else {
@@ -136,7 +176,7 @@ fn nothing_alone(flow: &Flow, pages: &[Page]) {
         assert!(ends.start != 0 || ends.end_of_paragraph, "page {} ends with {item}", page.number);
         let done = item + 1 == flow.read.items.len();
         assert!(
-            done || !ends.end_of_paragraph || !flow.look(item).with_next,
+            done || !ends.end_of_paragraph || !flow.look(Of::Item(item)).with_next,
             "page {} ends with a heading",
             page.number
         );
@@ -256,10 +296,10 @@ fn the_room_between_things_is_the_greater_of_theirs_or_that_of_their_kind() {
     let signs: Vec<&Put> = put(&pages[0]).iter().filter(|p| p.what == Stands::Sign).collect();
     assert_eq!(signs.len(), 3);
     for sign in signs {
-        let line = lines_of(&pages[0]).into_iter().find(|l| l.0 == sign.item).unwrap();
+        let line = lines_of(&pages[0]).into_iter().find(|l| Of::Item(l.0) == sign.of).unwrap();
         assert_eq!(line.1, sign.y);
-        let room = line.2.room.x - sign.x - flow.sign(sign.item).unwrap().width;
-        assert!((room - flow.look(sign.item).sign_room).abs() < 0.01);
+        let room = line.2.room.x - sign.x - flow.sign(sign.of).unwrap().width;
+        assert!((room - flow.look(sign.of).sign_room).abs() < 0.01);
     }
 }
 
@@ -304,15 +344,15 @@ fn a_first_letter_stands_beside_the_lines_it_is_high() {
     let (flow, pages) = set(&of(vec![prose(80, 1), prose(40, 2)]), &design);
     let things = put(&pages[0]);
     let letter = things.iter().find(|p| p.what == Stands::Initial).unwrap();
-    let initial = flow.initial(letter.item).unwrap();
-    let body: Vec<_> = lines_of(&pages[0]).into_iter().filter(|l| l.0 == letter.item).collect();
+    let initial = flow.initial(letter.of).unwrap();
+    let body: Vec<_> = lines_of(&pages[0]).into_iter().filter(|l| Of::Item(l.0) == letter.of).collect();
     // It stands on the third line, and is as high as from there to the top of the first.
     assert_eq!(letter.y, body[2].1);
     let size = initial.letters.set.ready.look.size;
     assert!(size > 45.0 && size < 60.0, "{size}");
     assert!(body[..3].iter().all(|l| l.2.room.x > 15.0) && body[3..].iter().all(|l| l.2.room.x == 0.0));
     // The rest begins after it, the first words in small capitals; only the first paragraph has it.
-    let body_text = &flow.text(letter.item).unwrap().ready;
+    let body_text = &flow.text(letter.of).unwrap().ready;
     assert_eq!(body[0].2.start, initial.letters.set.ready.text.len());
     let caps = |at: usize| body_text.look_at(at).caps != Default::default();
     let second = body_text.text.find(' ').unwrap() + 1;
@@ -333,10 +373,10 @@ fn a_first_letter_stands_beside_the_lines_it_is_high() {
         let (flow, pages) = set(&first, &small(240.0, 200.0, json!({"text-after-heading-2": {"dropLines": 3}})));
         let page = pages.iter().find(|p| put(p).iter().any(|p| p.what == Stands::Initial)).unwrap();
         let letter = put(page).iter().find(|p| p.what == Stands::Initial).unwrap();
-        assert_eq!(flow.initial(letter.item).unwrap().letters.set.ready.text, "“A");
+        assert_eq!(flow.initial(letter.of).unwrap().letters.set.ready.text, "“A");
         assert!(letter.y <= page.boxes[0].space.height);
         let on = lines_of(page);
-        let n = on.iter().position(|l| l.0 == letter.item).unwrap();
+        let n = on.iter().position(|l| Of::Item(l.0) == letter.of).unwrap();
         assert!((letter.y - on[n].1 - 28.0).abs() < 0.01);
         assert!(on.get(n + 1).is_none_or(|next| next.1 > letter.y + 10.0));
     }
@@ -429,10 +469,10 @@ fn formulas_stand_in_the_middle_with_their_numbers_at_the_side() {
     let (flow, pages) = set(&of(vec![prose(20, 1), equation, prose(20, 2)]), &small(240.0, 300.0, json!({})));
     let of = |what: Stands| put(&pages[0]).iter().find(|p| p.what == what).unwrap();
     let (whole, number) = (of(Stands::Whole), of(Stands::Sign));
-    let width = flow.whole(whole.item).unwrap().width().to_pt();
+    let width = flow.whole(whole.of).unwrap().width().to_pt();
     assert!((whole.x + width / 2.0 - 120.0).abs() < 0.01);
     assert_eq!(whole.y, number.y);
-    assert!((number.x + flow.sign(number.item).unwrap().width - 240.0).abs() < 0.01);
+    assert!((number.x + flow.sign(number.of).unwrap().width - 240.0).abs() < 0.01);
 }
 
 #[test]
@@ -488,7 +528,7 @@ fn a_novel_is_right() {
 }
 
 /// Draws pages to be looked at: `GLAUKOPIS_PAGES=<folder>` says where they are put.
-fn look_at(flow: &Flow, pages: &[Page], name: &str) {
+pub(super) fn look_at(flow: &Flow, pages: &[Page], name: &str) {
     let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) else { return };
     let pdf = drawing::pdf(flow, pages, Default::default()).unwrap();
     std::fs::write(Path::new(&to).join(format!("{name}.pdf")), pdf).unwrap();
@@ -528,7 +568,7 @@ fn a_document_to_look_at() {
         let pages = pages(&flow, &design);
         sound(&flow, &pages);
         assert!(flow.read.items.iter().any(|i| matches!(i.what, What::Formula(_))));
-        assert!(flow.start().1 >= Begins::Text);
+        assert!(flow.start().begins >= Begins::Text);
         look_at(&flow, &pages, &format!("read-{style}"));
     }
 }
