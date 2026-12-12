@@ -2,7 +2,7 @@
 // in the panel at the side: files with citations made by Zotero and
 // Mendeley, and with tags, against a library that has some of the works.
 
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
@@ -251,22 +251,11 @@ try {
       name,
     );
 
-  // ---- the preview ----
-  const source = () => {
-    const work = join(app.dataDir, 'work');
-    const project = readdirSync(work)[0];
-    return readFileSync(join(work, project, 'preview', 'document.typ'), 'utf8');
-  };
-  const style = async (id) => {
-    const before = source();
-    // The style is the element's, chosen in the look of its document (ADR 0042).
-    await app.openLook();
-    await app.lookChoose('Reference style', id);
-    await until(`the preview in the style ${id}`, async () => source() !== before, 20000).catch(
-      () => {},
-    );
-    await sleep(1200);
-    return source();
+  // ---- the document as it is made ----
+  /** The document as Typst, with its citations as a reference style writes them, chosen in Document properties. */
+  const inStyle = async (id) => {
+    await app.chooseStyle(id);
+    return app.typst();
   };
 
   await invoke('import_apply', { plan: await invoke('import_bib_text', { text: LIBRARY }) });
@@ -712,37 +701,24 @@ try {
     JSON.stringify(text),
   );
 
-  // ---- the preview ----
+  // ---- the document as it is made ----
   await closeWindow();
-  await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  await app.openLook();
-  const styles = await app.exec(
-    `return Array.from(${app.lookRow('Reference style')}?.querySelectorAll('select option') ?? []).map((o) => o.value)`,
-  );
   // The document is given a style of notes: the plain document's cites by author and date (record 0183).
-  const was = 'chicago-notes-bibliography';
-  let typ = await style(was);
+  let typ = await inStyle('chicago-notes-bibliography');
   const around = (t, words) => {
     const at = t.indexOf(words);
     return at < 0 ? '' : t.slice(Math.max(0, at - 200), at + 260).replace(/\s+/g, ' ');
   };
-  console.log(`      in ${was}: ${around(typ, 'Not all agree')}`);
   check(
     'in a style of notes, the citation that was made of the note is set as a note, with its words before and after',
     // Between the page and words that begin with a sign of punctuation there is room, which is
     // for the one who writes what Pandoc is given to mend: both are taken here.
-    // Nothing chosen is the style of the look in use, which is one of notes.
-    (was === 'chicago-notes-bibliography' || was === '') &&
-      /Not all agree\.#footnote\[See Gregory Nagy,.*?73 ?\\?; but he says otherwise elsewhere\.?\]/.test(
-        typ.replace(/\s+/g, ' '),
-      ),
+    /Not all agree\.#footnote\[See Gregory Nagy,.*?73 ?\\?; but he says otherwise elsewhere\.?\]/.test(
+      typ.replace(/\s+/g, ' '),
+    ),
     around(typ, 'Not all agree'),
   );
-  const authorDate = styles.includes('chicago-author-date') ? 'chicago-author-date' : 'apa';
-  typ = await style(authorDate);
-  console.log(`      in ${authorDate}: ${around(typ, 'Not all agree')}`);
+  typ = await inStyle('chicago-author-date');
   check(
     'in a style of author and year, it is set in the line before the full stop, apart from the word before it',
     /Not all agree \\?\(See Nagy,? 1979, (p\. )?73 ?\\?; but he says otherwise elsewhere\)\./.test(
@@ -750,10 +726,7 @@ try {
     ),
     around(typ, 'Not all agree'),
   );
-  await app.screenshot('found-doc-7-preview');
-  typ = await style(was);
-  await app.typeset();
-  await sleep(300);
+  await app.chooseStyle('chicago-notes-bibliography');
 
   // ---- the rest, and what is left for later ----
   await openWindow();
@@ -1127,23 +1100,13 @@ try {
     JSON.stringify(kept),
   );
 
-  // ---- the preview ----
+  // ---- the document as it is made ----
   await closeWindow();
-  await app.typeset();
-  await app.waitFor('.preview .page', 30000);
-  await until(
-    'the preview of this map',
-    async () => /What looks like citations/.test(source()),
-    20000,
-  ).catch(() => {});
   // A style of notes, as the check asks: the plain document's cites by author and date (record 0183).
-  await style('chicago-notes-bibliography');
-  await sleep(1200);
-  typ = source().replace(/\s+/g, ' ');
+  typ = (await inStyle('chicago-notes-bibliography')).replace(/\s+/g, ' ');
   const shown = typ.slice(typ.indexOf('The wrath is that'), typ.indexOf('The wrath is that') + 900);
-  console.log(`      the preview: ${shown}`);
   check(
-    'the preview has the citations, as notes where the style has notes, and what was left as text as text',
+    'the document has the citations, as notes where the style has notes, and what was left as text as text',
     /a hero,?#footnote\[Gregory Nagy,.*?73\.?\]/.test(typ) &&
       /Janko#footnote\[/.test(typ) &&
       /Not all agree\.#footnote\[See (Gregory )?Nagy,.*?but cf\. (Albert B\. )?Lord,.*?12 ?, who argues otherwise\.?\]/.test(
@@ -1152,9 +1115,6 @@ try {
       /formulas \(Parry 1971\)/.test(typ),
     shown,
   );
-  await app.screenshot('found-doc-10-preview');
-  await app.typeset();
-  await sleep(300);
 
   // ---- opened anew ----
   await openWindow();

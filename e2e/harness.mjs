@@ -1001,6 +1001,12 @@ export class App {
     await sleep(300);
     await this.elementMenu(name, 'Part');
     await sleep(250);
+    await this.choosePart(name);
+    await sleep(400);
+  }
+
+  /** Chooses in the menu Part that is open, under the menu it was opened from. */
+  async choosePart(name) {
     const item = await this.exec(
       `const menus = document.querySelectorAll('.menu');
        return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`,
@@ -1008,7 +1014,14 @@ export class App {
     );
     if (!item) throw new Error(`the menu Part does not offer ${name}`);
     await this.click(item);
-    await sleep(400);
+  }
+
+  /** Puts a part into the document from the text the cursor is in, by Insert › Part: it stands where such a part belongs beside that text. */
+  async insertPart(name) {
+    await this.insert('Part');
+    await sleep(300);
+    await this.choosePart(name);
+    await sleep(500);
   }
 
   // ---- the document as a file: what is printed is read in what Export… makes ----
@@ -1140,7 +1153,12 @@ export class App {
 
   // ---- the reference style: the tab of its own in Document properties ----
 
-  /** What the list of the Reference style tab holds, by its id; the tab is opened for the asking and closed again where it is not open. */
+  /**
+   * The reference style the element in view says itself, by its id, as the
+   * list of the Reference style tab holds it: empty where it says none, and
+   * that of the type or of an element over it holds. The tab is opened for
+   * the asking and closed again where it is not open.
+   */
   async styleChosen() {
     const open = await this.exists('dialog[open] select[data-style]');
     if (!open) await this.openAbout('Reference style');
@@ -1149,7 +1167,11 @@ export class App {
     return id;
   }
 
-  /** Chooses a reference style in that tab by its id, as one in the list is chosen, and closes the window unless told not to. Says whether the list had it. */
+  /**
+   * Chooses a reference style in that tab by its id, as one in the list is
+   * chosen, or none of the element's own by an empty one, and closes the
+   * window unless told not to. Says whether the list had it.
+   */
   async chooseStyle(id, { close = true } = {}) {
     if (!(await this.exists('dialog[open] select[data-style]'))) await this.openAbout('Reference style');
     const offered = await this.exec(

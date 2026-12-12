@@ -14,7 +14,6 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -48,8 +47,8 @@ async function author(name) {
   await app.keys(['Control', 'a']);
   await app.keys(name);
 }
-/** The words on the pages of the typesetting. */
-const pages = () => app.exec(`return Array.from(document.querySelectorAll('.preview .page .line')).map((l) => l.textContent.trim()).join(' / ')`);
+/** The words on the pages of the document. */
+const pages = async () => (await app.pages()).join(' ').replace(/\s+/g, ' ');
 /** The body of the section of an element in the text, by its name. */
 const bodyOf = async (name) => {
   const id = await app.exec(
@@ -98,8 +97,7 @@ try {
   check('Anonymize stands under Details, and is off', (await anonymized()) === false);
   check('nothing is said of names while it is off', (await named()) === null);
   await app.closeAbout(true);
-  if (!(await app.exists('.side.typesetting .preview'))) await app.typeset();
-  const before = await until(pages, (p) => p.includes('Anna Bergstrand'), 40000);
+  const before = await pages();
   check('the author stands on the title block', /Anna Bergstrand/.test(before), before.slice(0, 200));
 
   // ---- checked: said at once ----
@@ -131,10 +129,10 @@ try {
      return !!b && b.top >= top.top - 2 && b.top < top.bottom;`,
   );
   check('the preface is in the text', there);
-  const after = await until(pages, (p) => p && !p.includes('Anna Bergstrand'), 30000);
+  const after = await pages();
   check('the details were kept: the author is off the title block', !/Anna Bergstrand/.test(after) && /Wrath/.test(after), after.slice(0, 200));
   check('and the text is as it was', /Bergstrand family/.test(after));
-  await app.screenshot('anonymize-2-pages');
+  await app.screenshot('anonymize-2-preface');
 
   // ---- the checklist ----
   await app.openAbout('Checklist');
@@ -168,15 +166,10 @@ try {
   await app.closeAbout();
 
   // ---- what is made ----
-  const exported = async (name, target) => {
-    const path = join(app.dataDir, name);
-    await app.execAsync(`await window.__glaukopisExport.to(arguments[0], arguments[1]); return true;`, path, target);
-    return path;
-  };
   const inWord = (path) => execFileSync('unzip', ['-p', path], { encoding: 'latin1', maxBuffer: 1 << 26 });
-  const word = await exported('anonymous.docx', 'docx');
+  const word = (await app.exportAs('docx')).path;
   check('the file for Word has the text, and no author', /Sing, goddess/.test(inWord(word)) && !/Bergstrand/.test(inWord(word)));
-  const pdf = await exported('anonymous.pdf', 'pdf');
+  const { path: pdf } = await app.exportAs('pdf');
   const read = (path) => {
     const of = (tool, args) => {
       try {
@@ -195,7 +188,7 @@ try {
   await app.openAbout('Details');
   await app.click('dialog[open] [data-anonymize] input');
   await app.closeAbout(true);
-  const named2 = await exported('named.docx', 'docx');
+  const named2 = (await app.exportAs('docx')).path;
   check('turned off, the author is in the file again', /Anna Bergstrand/.test(inWord(named2)));
 
   const errors = await app.pageErrors();

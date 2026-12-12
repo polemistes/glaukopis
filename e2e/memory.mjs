@@ -1,10 +1,10 @@
 // What the application holds in memory (record 0087): a book of 40,000
 // words in 12 chapters is brought in from an Org file, read in the text
-// view, typeset, and closed, then opened, typeset and closed again with
-// its pane open, and what each process holds is printed at each state, as
-// a table of PSS, RSS and anonymous memory in megabytes.
+// view, printed to a file, and closed, and what each process holds is
+// printed at each state, as a table of PSS, RSS and anonymous memory in
+// megabytes.
 // It measures, and fails only where memory is kept that should not be:
-// where the Rust process, twenty seconds after the typeset document was
+// where the Rust process, twenty seconds after the printed document was
 // closed, holds more than 80 MB over what it held at the start screen (the
 // allocator keeps some of what was freed; a document kept is hundreds), or
 // a child of the typesetting is still alive then. The page's memory is
@@ -29,10 +29,10 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-/** The most the Rust process may hold, twenty seconds after the typeset document was closed, over what it held at the start screen, in megabytes. */
+/** The most the Rust process may hold, twenty seconds after the printed document was closed, over what it held at the start screen, in megabytes. */
 const KEPT_MOST = 80;
 
-/** The task of the child that sets the typesetting pane's document. */
+/** The task of the child that sets a document for printing. */
 const TYPESETTING = 'typeset-serve';
 
 // --- The book ---
@@ -153,7 +153,8 @@ const orgFile = join(place, 'memory-book.org');
 writeFileSync(orgFile, made.text);
 console.log(`      the book: ${made.words} words in 12 chapters, ${Math.round(made.text.length / 1024)} kB of Org`);
 
-const app = await App.launch({ width: 1500, height: 920 });
+// GTK names the printer that writes a file by the locale.
+const app = await App.launch({ width: 1500, height: 920, env: { LC_ALL: 'C' } });
 try {
   await app.installErrorHook();
   await app.waitFor('[data-start]', 15000);
@@ -175,36 +176,27 @@ try {
   check('the book is a document', !!name, name ?? '');
   await settled(app, 'The book open in the text view', 10);
 
-  // --- Typeset: the time to the first page, from the press of the button ---
+  // --- Printed to a file, as printing sets it: out of sight, in a child, its pages fetched ---
+  const asked = Date.now();
+  // Longer than a script of the page may take: begun, and waited for.
   await app.exec(
-    `window.__memoryAsked = performance.now(); window.__memoryCame = null;
-     const watching = setInterval(() => {
-       if (document.querySelector('.preview .page img')) {
-         window.__memoryCame = performance.now();
-         clearInterval(watching);
-       }
-     }, 20);`,
+    `window.__memoryPrinted = null;
+     window.__glaukopisPrint.toFile(arguments[0]).then((p) => (window.__memoryPrinted = p ?? { count: 0 }), () => (window.__memoryPrinted = { count: 0 }));`,
+    join(place, 'book.pdf'),
   );
-  await app.typeset();
-  await app.waitUntil('return window.__memoryCame !== null', 120000, 'the first page of the book');
-  const firstPage = await app.exec('return Math.round(window.__memoryCame - window.__memoryAsked)');
-  const pages = await app.exec(`return Number(document.querySelector('.preview .pages')?.dataset.count ?? 0)`);
-  console.log(`      the first page came ${firstPage} ms after the pane was asked for; the book has ${pages} pages`);
-  check('the book is typeset', pages > 1, `${pages} pages`);
-  await app.screenshot('memory-1-typeset');
-  const typesetting = await settled(app, 'The typesetting pane open, its first pages come', 5);
-  const children = typesetting.rows.filter((p) => p.role === 'Typesetting');
-  console.log(`      children of the typesetting while the pane is open: ${children.length}`);
+  await app.waitUntil('return window.__memoryPrinted !== null', 240000, 'the book to be printed');
+  const printed = await app.exec('return window.__memoryPrinted');
+  console.log(`      the book was printed to a file in ${Date.now() - asked} ms, ${printed.count} pages`);
+  check('the book is printed', printed.count > 1, `${printed.count} pages`);
+  await settled(app, 'The book printed', 5);
 
-  // --- The pane closed, and the document closed ---
-  const stillOpen = await app.typeset();
-  check('the typesetting pane closes', !stillOpen);
+  // --- The document closed ---
   await app.home();
-  const closed = await settled(app, 'Pane and document closed, twenty seconds later', 20);
+  const closed = await settled(app, 'The document closed, twenty seconds later', 20);
   const rustStart = start.byRole.Rust ?? 0;
   const rustClosed = closed.byRole.Rust ?? 0;
   check(
-    `the Rust process holds no more than ${KEPT_MOST} MB over the start screen once the typeset document is closed`,
+    `the Rust process holds no more than ${KEPT_MOST} MB over the start screen once the printed document is closed`,
     mb(rustClosed - rustStart) <= KEPT_MOST,
     `${mb(rustStart)} MB at the start, ${mb(rustClosed)} MB now, ${mb(rustClosed - rustStart)} MB over`,
   );
@@ -213,22 +205,6 @@ try {
     'no child of the typesetting is alive once the document is closed',
     left.length === 0,
     left.map((p) => `${p.pid}, ${mb(p.pss)} MB`).join('; '),
-  );
-
-  // --- The book opened again, typeset, and closed with its pane open ---
-  await app.openProject(name);
-  await app.waitFor('.text-view .section, .diagram .node.root', 30000);
-  await sleep(3000);
-  if (!(await app.exists('.preview'))) await app.typeset();
-  await app.waitFor('.preview .page img', 120000);
-  await sleep(2000);
-  await app.home();
-  const again = await settled(app, 'The book opened again, typeset, and closed with its pane open', 10);
-  const leftAgain = again.rows.filter((p) => p.role === 'Typesetting');
-  check(
-    'no child of the typesetting is alive once the document is closed with its pane open',
-    leftAgain.length === 0,
-    leftAgain.map((p) => `${p.pid}, ${mb(p.pss)} MB`).join('; '),
   );
 
   // --- A second window, where the ⋯ menu has New window ---

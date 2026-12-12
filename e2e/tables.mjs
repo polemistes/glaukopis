@@ -32,7 +32,7 @@ writeFileSync(
   Array.from({ length: 2001 }, (_, i) => `${i},x`).join('\n'),
 );
 
-// Wide enough that the text, beside the list of documents and the preview, has room for a table with text around it.
+// Wide enough that the text, beside the list of documents, has room for a table with text around it.
 const app = await App.launch({ width: 1600, height: 900 });
 try {
   await app.installErrorHook();
@@ -142,7 +142,6 @@ try {
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
-  const project = (await invoke('project_list'))[0].id;
   await app.click('.diagram .node.root');
   const add = async (where, name) => {
     // A new element under the one selected, or after it: the keys of the tree.
@@ -162,28 +161,8 @@ try {
   await mark();
   const text = `${section('The catalogue')} .ProseMirror.body`;
 
-  // ---- the document numbers its tables, as Look says (record 0140) ----
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await sleep(600);
-  await app.click('.preview header [data-look]');
-  await app.waitFor('.side .look .chips', 15000);
-  await sleep(400);
-  check(
-    'a document without a table has no part Figures and tables in Look',
-    !(await app.lookParts()).includes('figures'),
-    (await app.lookParts()).join(' '),
-  );
-  await app.lookSection('Figures and tables');
-  await app.lookWrite('Number tables, as “Table 1”', true);
-  await sleep(600);
-  await app.lookEverything(false);
-  // Look and the typesetting pane closed by their buttons, so that the text has its width again
-  // and the pane, opened later, opens without Look.
-  await app.keys(['Control', 'Shift', 'a']);
-  await app.waitGone('.side .look', 3000);
-  await app.click('.preview header button[aria-label="Hide the typesetting"]');
-  await app.waitGone('.preview .page', 5000);
+  // ---- a document that numbers its tables: a plain one does not (record 0140) ----
+  await app.chooseWhat('Thesis');
   await sleep(300);
 
   // ---- a table, asked for by its size ----
@@ -860,17 +839,7 @@ try {
   await app.setTheme('light');
 
   // ---- in the document ----
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await sleep(1500);
-  const work = join(app.dataDir, 'work', project, 'preview', 'document.typ');
-  const typ = () => readFileSync(work, 'utf8');
-  await until(
-    'the document to hold the tables',
-    () => (typ().match(/#table\(/g) ?? []).length >= 4,
-    15000,
-  );
-  const made = typ();
+  const made = await app.typst();
   check(
     'the document has the tables',
     (made.match(/#table\(/g) ?? []).length === 4,
@@ -901,11 +870,8 @@ try {
       /<gk-to-/.test(made.replace(/#link\(<gk-to-[^>]+>\)/g, '')),
     (made.match(/#link\(<gk-to-[^\]]+\]/) ?? ['no link'])[0],
   );
-  const remarks = await app.exec(
-    `const r = document.querySelector('.preview .remarks, .preview .warnings'); return r ? r.textContent.trim() : ''`,
-  );
-  check('and nothing is said to be lacking of them', !/table/i.test(remarks), remarks);
-  await app.screenshot('tables-10-preview');
+  const { warnings } = await app.exportAs('pdf');
+  check('and nothing is said to be lacking of them', !warnings.some((w) => /table/i.test(w)), warnings.join(' | '));
 
   // ---- beside each other, and with the text around it ----
   await mark();
@@ -962,10 +928,7 @@ try {
     /beside others, in a row/.test(await app.text('.table-panel')),
   );
   await app.screenshot('tables-11-beside');
-  await until('the document to have them in a row', () => /#gk-row\(2, /.test(typ()), 15000);
-  check('and so in the document', /#gk-row\(2, /.test(typ()));
-  await sleep(1500);
-  await app.screenshot('tables-11-beside-preview');
+  check('and so in the document', /#gk-row\(2, /.test(await app.typst()));
   await app.clickText('.table-panel button', 'By itself again');
   await sleep(400);
   check(
@@ -987,11 +950,9 @@ try {
     JSON.stringify(flowing),
   );
   await app.screenshot('tables-12-around');
-  await until('the document to have the text around it', () => /#gk-around\(/.test(typ()), 15000);
-  check('and so in the document', /#gk-around\(/.test(typ()));
-  await sleep(1500);
-  await app.screenshot('tables-12-around-preview');
-  await app.clickText('.table-panel [role="radiogroup"] button', 'From Look');
+  check('and so in the document', /#gk-around\(/.test(await app.typst()));
+  // Where it stands is the document type's to say again: the first of the choices.
+  await app.exec(`Array.from(document.querySelectorAll('.table-panel [role="radiogroup"] button')).find((b) => b.textContent.trim() === 'Left').closest('[role="radiogroup"]').querySelector('button').click()`);
   await app.clickText('.table-panel button', 'Stands apart');
   await sleep(200);
   await app.clickText('.table-panel button', 'Done');

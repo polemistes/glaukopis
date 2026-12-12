@@ -1,10 +1,11 @@
-// Where the notes of a document stand, as Look says: at the foot of the page
-// or at the end of the text, and back again, in the Typst of the preview;
-// the same in a file brought in, whose notes follow Look as
-// the notes written here do.
+// Where the notes of a document stand, as its document type says: at the
+// foot of the page in a plain document, at the end of the text in one of
+// poems, and at the foot again, in the Typst the document is exported as;
+// the same in a file brought in, whose notes follow the type as the notes
+// written here do.
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
@@ -17,22 +18,6 @@ function check(name, ok, detail = '') {
 
 const app = await App.launch({ width: 1440, height: 900 });
 
-/** The Typst of the preview, as last made; nothing before it is. */
-function typst() {
-  const found = execFileSync('find', [app.dataDir, '-name', 'document.typ'], { encoding: 'utf8' })
-    .trim()
-    .split('\n')[0];
-  return found ? readFileSync(found, 'utf8') : '';
-}
-/** Waits until the Typst of the preview holds what is asked, or not. */
-async function typstHas(pattern, yes = true, ms = 20000) {
-  const until = Date.now() + ms;
-  while (Date.now() < until) {
-    if (pattern.test(typst()) === yes) return true;
-    await sleep(300);
-  }
-  return false;
-}
 const FOOT = /#footnote\[/;
 
 // A text with two notes, as another program saves it.
@@ -64,25 +49,16 @@ try {
   await app.waitGone('.note-panel');
   await sleep(300);
 
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  check('the note stands at the foot of the page, as the layout has it', await typstHas(FOOT));
-  await app.openLook('Notes and citations');
-  await app.lookChoose('Notes stand', 'endnotes');
-  check('set to stand at the end of the text, it is no footnote', await typstHas(FOOT, false));
-  await app.screenshot('notes-placed-1-end');
-  await app.lookChoose('Notes stand', 'footnotes');
-  check(
-    'set to stand at the foot of the page again, it is a footnote again',
-    await typstHas(FOOT),
-    typst().slice(-600),
-  );
-  await app.screenshot('notes-placed-2-foot');
+  let typst = await app.typst();
+  check('in a plain document the note stands at the foot of the page', FOOT.test(typst));
+  await app.chooseWhat('Poems');
+  typst = await app.typst();
+  check('in one of poems it stands at the end of the text, and is no footnote', typst.includes('Polytropos') && !FOOT.test(typst), typst.slice(-600));
+  await app.chooseWhat('Plain document');
+  typst = await app.typst();
+  check('a plain document again, it is a footnote again', FOOT.test(typst), typst.slice(-600));
 
   // ---- a file brought in ----
-  await app.openLook();
-  await app.keys(['Control', 'Shift', 'a']);
-  await app.waitGone('.side .look', 3000).catch(() => {});
   const at = await app.exec(
     `const r = document.querySelector('.project .work .panes').getBoundingClientRect();
      return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`,
@@ -99,7 +75,7 @@ try {
   );
   await app.waitFor('dialog [data-fact="words"]', 20000);
   await sleep(300);
-  await app.screenshot('notes-placed-3-bring-in');
+  await app.screenshot('notes-placed-1-bring-in');
   await app.clickText('dialog footer button', 'Bring it in');
   await app.waitGone('dialog[open]', 15000);
   await sleep(600);
@@ -107,21 +83,16 @@ try {
   const brought = trees.find((n) => n !== 'Odyssey') ?? trees[trees.length - 1];
   await app.openMap(brought);
   await sleep(800);
-  await app.screenshot('notes-placed-4-brought');
+  await app.screenshot('notes-placed-2-brought');
   const shownNotes = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .footnote')).map((n) => (n.dataset.place || '') + ':' + n.textContent)`,
   );
   console.log('notes in the text:', JSON.stringify(shownNotes));
-  await sleep(1500);
-  console.log('typst of the file brought in:', typst().slice(-900));
-  check('the notes brought in stand at the foot of the page, as the layout has it', await typstHas(FOOT));
-  await app.openLook('Notes and citations');
-  console.log('look says:', await app.lookChosen('Notes stand'));
-  await app.lookChoose('Notes stand', 'endnotes');
-  check('set to stand at the end of the text, they are no footnotes', await typstHas(FOOT, false));
-  await app.lookChoose('Notes stand', 'footnotes');
-  check('and at the foot of the page again, footnotes again', await typstHas(FOOT), typst().slice(-900));
-  await app.screenshot('notes-placed-5-brought-foot');
+  typst = await app.typst();
+  check('the notes brought in stand at the foot of the page', FOOT.test(typst), typst.slice(-900));
+  await app.chooseWhat('Poems');
+  typst = await app.typst();
+  check('and follow the type to the end of the text', typst.includes('learned their minds') && !FOOT.test(typst), typst.slice(-900));
 
   console.log(`\n${checks.filter((c) => c.ok).length} of ${checks.length} passed`);
   const errors = await app.pageErrors();

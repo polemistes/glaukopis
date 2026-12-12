@@ -1,11 +1,11 @@
 // A plain document is a blank page (record 0181). A new document has no name
 // over its text, and the cursor is in its text, also back from the diagram,
 // where its empty text takes a press, a press on the sheet below it, and
-// typing; typeset, its page is blank:
+// typing; made a PDF, its page is blank:
 // no title, no date, no page number. Text written, the page holds that text
 // and nothing else. An element added, from the menu a right-click on the last
 // crumb of the path opens, its name is the first heading, after the text. A
-// title block added from Add a part in Look stands before the text, and is
+// title block put in from Insert › Part stands before the text, and is
 // printed there, first.
 // Entered, an element has no name over its text either. The name of where one
 // is is renamed in the path: Escape leaves it as it was, Enter keeps it, and
@@ -20,23 +20,14 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-/** The lines of the pages of the preview, as they are drawn: each with its text and what it is. */
-const lines = (app) =>
-  app.exec(
-    `return Array.from(document.querySelectorAll('.preview .page')).map((p, page) =>
-       Array.from(p.querySelectorAll('.line')).map((l) => ({ page, text: l.textContent.trim(), what: l.dataset.what ?? '' })).filter((l) => l.text)).flat()`,
-  );
-/** Waits until the lines of the pages are as asked, and gives them. */
-const linesWhen = async (app, test, ms = 20000) => {
-  const from = Date.now();
-  let now = await lines(app);
-  while (!test(now) && Date.now() - from < ms) {
-    await sleep(300);
-    now = await lines(app);
-  }
-  return now;
-};
-const words = (list) => list.map((l) => l.text).join(' | ');
+/** The lines of the pages of the document, as they are printed. */
+const lines = async (app) =>
+  (await app.pages())
+    .join('\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+const words = (list) => list.join(' | ');
 /** The name the last crumb of the path gives where one is. */
 const lastCrumb = (app) => app.exec(`return ${app.path}?.querySelector('[data-crumb-last] .name')?.textContent.trim() ?? null`);
 
@@ -101,23 +92,19 @@ try {
   await app.press('Backspace');
   await sleep(300);
 
-  // --- Typeset: a blank page ---
-  await app.keys(['Control', 't']);
-  await app.waitFor('.preview .page', 30000);
-  await sleep(2500);
+  // --- Made a PDF: a blank page ---
+  const pages = await app.pages();
+  check('made a PDF, it is one page', pages.length === 1, String(pages.length));
   let now = await lines(app);
-  const pages = await app.count('.preview .page');
-  check('typeset, it is one page', pages === 1, String(pages));
   check('and the page is blank: no title, no date, no page number', now.length === 0, words(now));
-  await app.screenshot('blank-page-1-blank');
 
   // --- Text written: that and nothing else ---
   await app.click('.text-view .page');
   await sleep(300);
   await app.keys('Plain words on the page.');
-  now = await linesWhen(app, (l) => l.some((x) => x.text.includes('Plain words')));
+  now = await lines(app);
   check('with text written, the page holds that text and nothing else', words(now) === 'Plain words on the page.', words(now));
-  await app.screenshot('blank-page-2-text');
+  await app.screenshot('blank-page-1-text');
 
   // --- An element added from the menu of the last crumb: its name is the first heading ---
   await app.thisElement('Add child element');
@@ -126,22 +113,21 @@ try {
   await app.press('Enter');
   await sleep(300);
   await app.keys('Its own words.');
-  now = await linesWhen(app, (l) => l.some((x) => x.text === 'First part') && l.some((x) => x.text.includes('Its own words')));
-  const at = (text) => now.findIndex((l) => l.text === text || l.text.includes(text));
-  const heading = now.find((l) => l.text === 'First part');
-  check('an element added, its name is the first heading', !!heading && /^heading/.test(heading.what), JSON.stringify(heading));
+  now = await lines(app);
+  const at = (text) => now.findIndex((l) => l.includes(text));
+  check('an element added, its name is the first heading', /^= First part\b/m.test(await app.typst()), words(now));
   check('after the plain text, and before its own', at('Plain words') < at('First part') && at('First part') < at('Its own words'), words(now));
-  check('and still no title', !now.some((l) => l.text.includes('A blank page')), words(now));
-  await app.screenshot('blank-page-3-element');
+  check('and still no title', !now.some((l) => l.includes('A blank page')), words(now));
+  await app.screenshot('blank-page-2-element');
 
-  // --- A title page added: printed where it stands ---
-  await app.addPart('Title block');
-  now = await linesWhen(app, (l) => l.some((x) => x.text.includes('A blank page')));
-  check('a title page added, the title is printed', at('A blank page') >= 0, words(now));
+  // --- A title block put in from the text of the document: printed where it stands ---
+  await app.click('.text-view .section .body');
+  await sleep(200);
+  await app.insertPart('Title block');
+  now = await lines(app);
+  check('a title block put in, the title is printed', at('A blank page') >= 0, words(now));
   check('where its element stands, before the text', at('A blank page') === 0 && at('Plain words') === 1 && at('First part') > 1, words(now));
-  await app.screenshot('blank-page-4-title-page');
-  await app.click('.side.typesetting [data-look]').catch(() => {});
-  await sleep(300);
+  await app.screenshot('blank-page-3-title-block');
 
   // --- Entered, an element has no name over its text ---
   await app.openMap('First part');
@@ -166,7 +152,7 @@ try {
   check('Escape in the name in the path leaves it as it was', (await lastCrumb(app)) === 'First part', String(await lastCrumb(app)));
   await rename('The first part', 'Enter');
   check('Enter keeps the new name', (await lastCrumb(app)) === 'The first part', String(await lastCrumb(app)));
-  await app.screenshot('blank-page-5-renamed-element');
+  await app.screenshot('blank-page-4-renamed-element');
 
   // The document's own name, at its top, is the name in the list.
   await app.click(await app.exec(`return ${app.path}?.querySelector('[data-crumb="project"]')`));
@@ -181,7 +167,7 @@ try {
     'the document renamed in the list',
   ).then(() => true, () => false);
   check('the document renamed in the path is renamed in the list', listed && (await lastCrumb(app)) === 'A page renamed', String(await lastCrumb(app)));
-  await app.screenshot('blank-page-6-renamed-document');
+  await app.screenshot('blank-page-5-renamed-document');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
