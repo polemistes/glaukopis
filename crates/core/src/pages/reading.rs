@@ -13,7 +13,6 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use typst::layout::{Abs, Frame, Size};
 
 use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, settle};
@@ -41,8 +40,9 @@ use crate::tr;
 /// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.
 const BESIDE_TEXT: f64 = 0.45;
 
-/// One step of the way to a text within an element.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+/// One step of the way to a text within an element. The name comes before
+/// all else that is in it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Step {
     /// The name of the element.
@@ -72,7 +72,7 @@ pub struct Place {
 }
 
 impl Place {
-    fn to(&self, step: Step) -> Place {
+    pub fn to(&self, step: Step) -> Place {
         let mut steps = self.steps.clone();
         steps.push(step);
         Place { element: self.element.clone(), steps }
@@ -621,7 +621,7 @@ impl<'a> Reader<'a> {
             said.insert("align".into(), "start".into());
         });
         let mut ready = Ready::new(look.clone());
-        ready.made(words, &look, 0);
+        ready.given(words, &look, 0);
         Arc::new(ready.done())
     }
 
@@ -1145,13 +1145,13 @@ impl<'a> Reader<'a> {
             return Some(self.apart(under, style, &sign.whole));
         }
         let look = self.sign_look(under, style);
-        ready.made(&sign.whole, &look, 0);
+        ready.given(&sign.whole, &look, 0);
         // “Figure 5” is on one line, however narrow the caption.
         ready.places.whole.push(0..ready.text.len());
         if more {
             ready.places.gaps.insert(ready.text.len(), under.look.sign_room);
             // It is no space between words, and no line ends at it.
-            ready.made("\u{a0}", &under.look, 0);
+            ready.given("\u{a0}", &under.look, 0);
         }
         None
     }
@@ -1174,7 +1174,7 @@ impl<'a> Reader<'a> {
                     let (open, close) = kinds::quotes(self.language);
                     let mention = |i: Option<&Inline>| matches!(i, Some(Inline::Text { marks, .. }) if kind_of(marks) == Some("mention"));
                     if quoted && !mention(n.checked_sub(1).and_then(|n| list.get(n))) {
-                        self.made(ready, open, &look, here);
+                        self.given(ready, open, &look, here);
                     }
                     let begin = ready.text.len();
                     let lead = lead(ready, text, &mut here.lead);
@@ -1187,7 +1187,7 @@ impl<'a> Reader<'a> {
                     self.words(ready, &text[lead..], &look, here);
                     link(ready, begin, marks);
                     if quoted && !mention(next) {
-                        self.made(ready, close, &look, here);
+                        self.given(ready, close, &look, here);
                     }
                     continue;
                 }
@@ -1289,6 +1289,12 @@ impl<'a> Reader<'a> {
         }
     }
 
+    /// Puts in words that came of nothing that stands here.
+    fn given(&self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
+        ready.given(text, look, here.source);
+        here.fresh = false;
+    }
+
     // ---- lines that were ended by hand
 
     fn begin_line(&mut self, ready: &mut Ready, under: &Under, first: Option<&Inline>, here: &mut Here) {
@@ -1307,8 +1313,7 @@ impl<'a> Reader<'a> {
             }
         }
         if here.inset > 0.0 {
-            let frame = Frame::soft(Size::new(Abs::pt(here.inset), Abs::zero()));
-            ready.thing(Thing { frame, key: here.inset.to_bits() }, &under.look, here.source);
+            ready.room(here.inset, &under.look, here.source);
         }
         here.begin = ready.text.len();
     }

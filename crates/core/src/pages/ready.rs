@@ -11,7 +11,7 @@ use std::hash::{Hash, Hasher};
 use std::ops::Range;
 use std::sync::Arc;
 
-use typst::layout::Frame;
+use typst::layout::{Abs, Frame, Size};
 
 use super::settings::{Caps, Look};
 
@@ -26,6 +26,19 @@ pub struct Piece {
     pub key: u64,
 }
 
+/// How a stretch of the text came of the writer's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Came {
+    /// Letter by letter, as it was written.
+    Letters,
+    /// All of it of one letter, which takes so many units: a small one made capital.
+    Letter(u32),
+    /// All of it of a thing that counts one: a citation, a formula, the sign of a note.
+    Thing,
+    /// Of nothing there: the program put it in, as the sign of an item.
+    Nothing,
+}
+
 /// Where a stretch of the text came from.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Origin {
@@ -33,8 +46,7 @@ struct Origin {
     /// The place in the writer's text, counted as the interface counts: in
     /// units of UTF-16, and one for each thing that is no text.
     source: u32,
-    /// Letter by letter as written, or all of it from one place.
-    letters: bool,
+    came: Came,
 }
 
 /// A thing in a line, as wide as its frame, standing on its baseline.
@@ -93,9 +105,9 @@ impl Ready {
         }
     }
 
-    fn origin(&mut self, source: u32, letters: bool) {
+    fn origin(&mut self, source: u32, came: Came) {
         let at = self.text.len();
-        self.origins.push(Origin { at, source, letters });
+        self.origins.push(Origin { at, source, came });
     }
 
     fn piece(&mut self, begin: usize, look: &Arc<Look>) {
@@ -137,7 +149,7 @@ impl Ready {
             let (mut at, mut within) = (source, 0);
             for c in text.chars() {
                 if within == 0 {
-                    self.origin(at, true);
+                    self.origin(at, Came::Letters);
                 }
                 within = (within + 1) % 64;
                 at += c.len_utf16() as u32;
@@ -150,7 +162,7 @@ impl Ready {
         let mut at = source;
         for c in text.chars() {
             let begin = self.text.len();
-            self.origin(at, false);
+            self.origin(at, Came::Letter(c.len_utf16() as u32));
             self.text.extend(c.to_uppercase());
             let look = small.as_ref().filter(|_| c.is_lowercase()).unwrap_or(look);
             self.piece(begin, look);
@@ -158,10 +170,19 @@ impl Ready {
         }
     }
 
-    /// Puts in words that were made, and all came from one place.
+    /// Puts in words that were made of a thing in the writer's text, and so all came from its place.
     pub fn made(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        self.put(text, look, source, Came::Thing);
+    }
+
+    /// Puts in words that came of nothing in the writer's text, at a place there.
+    pub fn given(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        self.put(text, look, source, Came::Nothing);
+    }
+
+    fn put(&mut self, text: &str, look: &Arc<Look>, source: u32, came: Came) {
         let begin = self.text.len();
-        self.origin(source, false);
+        self.origin(source, came);
         self.text.push_str(text);
         self.piece(begin, look);
     }
@@ -169,6 +190,13 @@ impl Ready {
     pub fn thing(&mut self, thing: Thing, look: &Arc<Look>, source: u32) {
         self.things.insert(self.text.len(), thing);
         self.made("\u{fffc}", look, source);
+    }
+
+    /// Room in the line, so wide, which nothing in the writer's text stands for.
+    pub fn room(&mut self, width: f64, look: &Arc<Look>, source: u32) {
+        let frame = Frame::soft(Size::new(Abs::pt(width), Abs::zero()));
+        self.things.insert(self.text.len(), Thing { frame, key: width.to_bits() });
+        self.given("\u{fffc}", look, source);
     }
 
     /// Takes away a space it ends with, for what is to stand close to the word before.
@@ -194,22 +222,44 @@ impl Ready {
         let n = self.origins.partition_point(|o| o.at <= at);
         let Some(o) = n.checked_sub(1).map(|n| self.origins[n]) else { return 0 };
         let end = self.origins.get(n).map_or(self.text.len(), |next| next.at);
-        if !o.letters {
-            // Past the last of it is after what it came from.
-            return o.source + u32::from(at >= end && at > o.at);
-        }
-        o.source + self.text[o.at..at.min(end)].chars().map(|c| c.len_utf16() as u32).sum::<u32>()
+        let takes = match o.came {
+            Came::Letters => {
+                return o.source + self.text[o.at..at.min(end)].chars().map(|c| c.len_utf16() as u32).sum::<u32>();
+            }
+            Came::Letter(units) => units,
+            Came::Thing => 1,
+            Came::Nothing => 0,
+        };
+        // Past the last of it is after what it came from.
+        if at >= end && at > o.at { o.source + takes } else { o.source }
+    }
+
+    /// Where in the writer's text a stretch of this one came from: from its
+    /// first place there to the one after its last, and how it came of it.
+    pub fn came(&self, range: Range<usize>) -> (u32, u32, Came) {
+        let origin = |at: usize| self.origins.partition_point(|o| o.at <= at).checked_sub(1).map(|n| self.origins[n]);
+        let last = self.text[range.clone()].char_indices().next_back();
+        let Some((first, (at, last))) = origin(range.start).zip(last) else { return (0, 0, Came::Nothing) };
+        let at = range.start + at;
+        let to = match origin(at).map_or(first.came, |o| o.came) {
+            Came::Letters => self.source(at) + last.len_utf16() as u32,
+            Came::Letter(units) => self.source(at) + units,
+            Came::Thing => self.source(at) + 1,
+            Came::Nothing => self.source(at),
+        };
+        (self.source(range.start), to, first.came)
     }
 
     /// The place in this text of a place in the writer's: the letter that
-    /// came from there, or else the first that came from later. What is
+    /// came from there, or else the first that came from later, never what
+    /// the program put in. What is
     /// printed may stand in another order than it was written in, as the
     /// sign of a note does after a full stop written after it.
     pub fn place(&self, source: u32) -> usize {
         let mut best: Option<(u32, usize)> = None;
         for (n, o) in self.origins.iter().enumerate() {
             let end = self.origins.get(n + 1).map_or(self.text.len(), |next| next.at);
-            let found = if o.letters {
+            let found = if o.came == Came::Letters {
                 // Past all of it: no letter has fewer bytes than units of UTF-16.
                 if o.source as usize + (end - o.at) <= source as usize {
                     continue;
@@ -221,7 +271,7 @@ impl Ready {
                     (here >= source).then_some((here, o.at + i))
                 })
             } else {
-                (o.source >= source && o.at < end).then_some((o.source, o.at))
+                (o.source >= source && o.at < end && o.came != Came::Nothing).then_some((o.source, o.at))
             };
             if let Some(found) = found
                 && best.is_none_or(|b| found.0 < b.0)
@@ -284,14 +334,23 @@ mod tests {
         r.words("straße", &upper, 3);
         r.made(" (Nagy 1979)", &look, 9);
         r.words(" 𝔸b", &look, 10);
+        r.given("”", &look, 14);
         let r = r.done();
-        assert_eq!(r.text, "På STRASSE (Nagy 1979) 𝔸b");
+        assert_eq!(r.text, "På STRASSE (Nagy 1979) 𝔸b”");
         let source = |s: &str| r.source(r.text.find(s).unwrap());
         assert_eq!((source("På"), source("å"), source("T"), source("E (")), (0, 1, 4, 8));
         assert_eq!((source("Nagy"), source(" 𝔸"), source("b")), (9, 10, 13));
         assert_eq!(r.source(r.text.len()), 14);
+        let came = |s: &str| {
+            let at = r.text.find(s).unwrap();
+            r.came(at..at + s.len())
+        };
+        assert_eq!((came("På"), came("SS")), ((0, 2, Came::Letters), (7, 8, Came::Letter(1))));
+        assert_eq!((came("1979"), came("𝔸")), ((9, 10, Came::Thing), (11, 13, Came::Letters)));
+        assert_eq!((came("b”"), came("”")), ((13, 14, Came::Letters), (14, 14, Came::Nothing)));
         assert_eq!(&r.text[r.place(8)..][..3], "E (");
         assert_eq!(&r.text[r.place(9)..][..3], " (N");
-        assert_eq!(&r.text[r.place(13)..], "b");
+        assert_eq!(&r.text[r.place(13)..], "b”");
+        assert_eq!(r.place(14), r.text.len());
     }
 }

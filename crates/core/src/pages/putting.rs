@@ -80,7 +80,7 @@ impl Flow {
     pub fn aside(&self, words: &str, what: Aside) -> Single {
         let look = self.aside_look(what);
         let mut ready = Ready::new(look.clone());
-        ready.made(words, look, 0);
+        ready.given(words, look, 0);
         Single::of(ready.done())
     }
 

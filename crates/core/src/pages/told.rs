@@ -161,8 +161,8 @@ fn stamp(flow: &Flow, page: &Page, running: &Running, looks: &mut Looks) -> u64 
     page.ground.hash(&mut h);
     let empty = page.is_empty();
     for of in &page.boxes {
-        // What is over in a box is told of, and not seen; its name is neither.
-        let PageBox { name: _, room, look, shape, turn, holds, lines, over: _ } = of;
+        // What is over in a box is told of, and not seen; nor are its name and what it was to carry.
+        let PageBox { name: _, carries: _, room, look, shape, turn, holds, lines, over: _ } = of;
         room_of(room, &mut h);
         looks.key(look).hash(&mut h);
         shape_of(shape, &mut h);

@@ -13,7 +13,8 @@
 //! their foot (`feet.rs`) or beside their lines (`margin.rs`), page after page
 //! ([`paging`]), and drawn ([`drawing`]) for the window and as a PDF, with what
 //! a page says of itself ([`running`]). A [`book`] has its pages follow what
-//! is changed.
+//! is changed. What the window is told of pages is in [`told`] and [`map`], and
+//! the child that keeps them for it is [`served`].
 
 mod around;
 pub mod asking;
@@ -42,6 +43,7 @@ pub mod letters;
 pub mod lines;
 #[cfg(test)]
 mod lines_tests;
+pub mod map;
 mod margin;
 pub mod order;
 pub mod pace;

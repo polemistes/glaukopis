@@ -58,6 +58,8 @@ pub struct Page {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PageBox {
     pub name: Arc<str>,
+    /// What its design says that it carries, as a word ([`Carries::name`]).
+    pub carries: &'static str,
     pub room: Rect,
     /// Its ground and the lines about it.
     pub look: Arc<Look>,
@@ -163,7 +165,7 @@ impl SheetBox {
     /// The box on a page, with what it holds.
     pub fn holding(&self, room: Rect, holds: Holds) -> PageBox {
         let (name, look, shape) = (self.name.clone(), self.look.clone(), self.of.shape.clone());
-        PageBox { name, room, look, shape, turn: self.of.turn, holds, lines: Vec::new(), over: false }
+        PageBox { name, carries: self.of.carries.name(), room, look, shape, turn: self.of.turn, holds, lines: Vec::new(), over: false }
     }
 
     /// It carries a text that keeps pace with the running text.

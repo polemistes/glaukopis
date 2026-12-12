@@ -1,0 +1,552 @@
+//! What stands where on a page, for the window: the boxes, the things in
+//! them, their lines and their words, each with where in the writer's text it
+//! came from. Clicking, the way to the text and from it, and all that is marked
+//! out on a page, read this and nothing else. The other side of it is
+//! `src/lib/api/pages.ts`.
+//!
+//! It is made from the same [`Put`]s as the drawing, and sets each line as that
+//! does, so that a word is where it is seen. How the letters are measured is
+//! shared by all paragraphs that are printed alike, wherever they are and
+//! however they were written: so where a word came from is asked of the
+//! paragraph as it was read, never of what was measured.
+
+use std::ops::Range;
+
+use serde::{Deserialize, Serialize};
+use unicode_segmentation::UnicodeSegmentation;
+
+use super::book::Book;
+use super::flow::{Aside, Flow, Of, Put, Stands};
+use super::lines::{Line, Measured, Placed};
+use super::paging::{Holds, Page, PageBox, Piece};
+use super::reading::{Item, Place, Step, Text, What};
+use super::ready::{Came, Ready, THING};
+use super::shapes::{Shape, turned};
+use super::sheet::Rect;
+use super::told;
+
+/// Some letters of a line that stand together: from where on the page and how
+/// wide, and the first place in the writer's text that they came from and the
+/// one after it.
+pub type MapWord = (f64, f64, u32, u32);
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapLine {
+    pub x: f64,
+    /// Where its letters stand.
+    pub base: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// From left to right.
+    pub words: Vec<MapWord>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Text,
+    Note,
+    Caption,
+    Picture,
+    Formula,
+}
+
+/// What stands in a box: a text, or so many of its lines as do, or a thing that stands in one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapThing {
+    pub kind: Kind,
+    pub place: Place,
+    /// The name of its style in the design.
+    pub style: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// By how many degrees it is turned about its middle.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub turn: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lines: Option<Vec<MapLine>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapBox {
+    /// Its name in the design of its page.
+    pub name: String,
+    /// What it carries, as a word.
+    pub carries: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// By how many degrees it is turned about its middle, with all that is in
+    /// it: what is in it is told of as if it were not.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub turn: f64,
+    pub things: Vec<MapThing>,
+}
+
+/// What stands where on a page, in points from its top left corner, what is in front last.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PageMap {
+    pub number: usize,
+    pub stamp: u64,
+    pub boxes: Vec<MapBox>,
+}
+
+/// A letter of a text of the writer's, as far into it as the positions of an editor count.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Spot {
+    #[serde(flatten)]
+    pub place: Place,
+    pub at: u32,
+}
+
+/// Where something stands on the pages.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Found {
+    pub page: usize,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+/// The style of the writer's words in the margin.
+const MARGIN: &str = "line-margin";
+
+fn is_nought(n: &f64) -> bool {
+    *n == 0.0
+}
+
+/// As near as a hundredth of a point: no nearer is seen, and it is a third as long to send.
+fn near(n: f64) -> f64 {
+    (n * 100.0).round() / 100.0
+}
+
+/// The map of one page of a book, by its place among them.
+pub fn map(book: &Book, n: usize) -> PageMap {
+    let page = &book.pages[n];
+    let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
+    PageMap { number: page.number, stamp: told::stamp_of(book, n), boxes: drawn.map(|of| of_box(&book.flow, of)).collect() }
+}
+
+/// Something is seen of a box, if only its ground.
+fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
+    match &of.holds {
+        Holds::Carried(pieces) | Holds::Beside(pieces) => !pieces.is_empty(),
+        Holds::Words(words) => !page.is_empty() && words.said(&book.flow, page, &book.running[n]).is_some(),
+        Holds::Text(_) | Holds::Nothing => true,
+    }
+}
+
+fn of_box(flow: &Flow, of: &PageBox) -> MapBox {
+    let mut things = Vec::new();
+    for piece in of.holds.pieces() {
+        // What goes on in another column is another thing there.
+        let mut here: Vec<Standing> = Vec::new();
+        for put in &piece.filled.things {
+            thing(flow, put, piece.x + put.x, piece.y + put.y, &mut here);
+        }
+        things.extend(here.into_iter().filter_map(Standing::told));
+    }
+    let Rect { x, y, width, height } = of.room;
+    MapBox {
+        name: of.name.to_string(),
+        carries: of.carries.to_owned(),
+        x: near(x),
+        y: near(y),
+        width: near(width),
+        height: near(height),
+        turn: of.turn,
+        things,
+    }
+}
+
+/// A thing as it is put together of all that is put on the page of it.
+struct Standing<'a> {
+    of: Of,
+    kind: Kind,
+    place: Place,
+    style: &'a str,
+    /// What it takes, as far as that is known.
+    room: Option<Rect>,
+    turn: f64,
+    lines: Vec<MapLine>,
+    /// What stands before its first line, and is put on the page before that.
+    sign: Option<MapWord>,
+    initial: Vec<Placed>,
+}
+
+impl<'a> Standing<'a> {
+    fn new(of: Of, kind: Kind, place: Place, style: &'a str) -> Standing<'a> {
+        let (lines, initial) = (Vec::new(), Vec::new());
+        Standing { of, kind, place, style, room: None, turn: 0.0, lines, sign: None, initial }
+    }
+
+    fn takes(&mut self, room: Rect) {
+        self.room = Some(self.room.map_or(room, |before| before.with(&room)));
+    }
+
+    fn told(self) -> Option<MapThing> {
+        let Standing { kind, place, style, room, turn, lines, .. } = self;
+        let Rect { x, y, width, height } = room?;
+        let lines = matches!(kind, Kind::Text | Kind::Note | Kind::Caption).then_some(lines);
+        let (x, y, width, height) = (near(x), near(y), near(width), near(height));
+        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, lines })
+    }
+}
+
+/// The paragraph that some lines are of, as it was read, with its place and its style.
+struct Source<'a> {
+    text: &'a Text,
+    kind: Kind,
+    place: Place,
+    style: &'a str,
+}
+
+fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
+    Some(match of {
+        Of::Item(item) => {
+            let item = flow.read.items.get(item)?;
+            let What::Text(text) = &item.what else { return None };
+            Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style }
+        }
+        Of::Caption { .. } => {
+            let item = flow.shown(of)?;
+            let What::Picture(picture) = &item.what else { return None };
+            let place = item.place.to(Step::Caption);
+            Source { text: picture.caption.as_ref()?, kind: Kind::Caption, place, style: "caption-figure" }
+        }
+        Of::Note { .. } => {
+            let note = flow.read.notes.get(flow.note(of)?)?;
+            Source { text: note.text.as_ref()?, kind: Kind::Note, place: note.place.clone(), style: "note" }
+        }
+        Of::Picture { .. } => return None,
+    })
+}
+
+/// Puts into the map what is put on the page.
+fn thing<'a>(flow: &'a Flow, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'a>>) {
+    let of = put.of;
+    match &put.what {
+        Stands::Line(line) => {
+            let Some((measured, source)) = flow.text(of).zip(source_of(flow, of)) else { return };
+            let (up, down) = measured.reach(line);
+            let room = Rect { x, y: y - up, width: line.room.width, height: up + down };
+            let standing = text(of, &source, out);
+            let initial = std::mem::take(&mut standing.initial);
+            let sign = standing.sign.take();
+            let told = of_line(&source.text.ready, measured, line, (x, y), initial, sign);
+            standing.takes(room.with(&Rect { x: told.x, y: room.y, width: told.width, height: room.height }));
+            standing.lines.push(told);
+        }
+        Stands::Sign => {
+            let Some(sign) = flow.sign(of) else { return };
+            match source_of(flow, of) {
+                Some(source) => text(of, &source, out).sign = Some((x, sign.width, 0, 0)),
+                // The number of a formula.
+                None => {
+                    let Some(formula) = out.iter_mut().rev().find(|there| there.of == of) else { return };
+                    let (up, down) = sign.set.reach(&sign.line);
+                    formula.takes(Rect { x, y: y - up, width: sign.width, height: up + down });
+                }
+            }
+        }
+        Stands::Initial => {
+            let Some((initial, source)) = flow.initial(of).zip(source_of(flow, of)) else { return };
+            let letters = initial.letters.set.set(&initial.letters.line).places;
+            let standing = text(of, &source, out);
+            standing.initial = letters.into_iter().map(|of| Placed { x: x + of.x, ..of }).collect();
+        }
+        Stands::Whole => {
+            let Some((frame, item)) = flow.whole(of).zip(flow.read.items.get(of.item())) else { return };
+            let mut standing = Standing::new(of, Kind::Formula, item.place.clone(), &item.style);
+            let (width, height) = (frame.width().to_pt(), frame.height().to_pt());
+            standing.takes(Rect { x, y: y - frame.ascent().to_pt(), width, height });
+            out.push(standing);
+        }
+        Stands::Picture { width, height, framed } => {
+            let Some(Item { place, style, .. }) = flow.shown(of) else { return };
+            let mut standing = Standing::new(of, Kind::Picture, place.clone(), style);
+            standing.takes(Rect { x, y, width: *width, height: *height });
+            standing.turn = framed.turn;
+            out.push(standing);
+        }
+        Stands::Aside { words, what, width, align } => {
+            let Some(source) = source_of(flow, of) else { return };
+            match what {
+                // The number of a line is the program's.
+                Aside::Number => {}
+                // That of the line that a note is to stands before it as its sign does.
+                Aside::Note => {
+                    let wide = flow.aside(words, *what).width;
+                    let standing = text(of, &source, out);
+                    let there = standing.lines.iter_mut().find(|line| (line.base - y).abs() < 0.02);
+                    let Some(line) = there else { return };
+                    line.words.insert(0, (near(x), near(wide), 0, 0));
+                    let right = (line.x + line.width).max(x + wide);
+                    line.x = near(line.x.min(x));
+                    line.width = near(right - line.x);
+                    let room = Rect { x, y: line.y, width: wide, height: line.height };
+                    standing.takes(room);
+                }
+                // What the writer put in the margin leads to the line that it stands beside.
+                Aside::Margin => {
+                    let Some(line) = out.iter().rev().find(|there| there.of == of).and_then(|there| there.lines.last())
+                    else {
+                        return;
+                    };
+                    let at = line.words.iter().map(|word| word.2).min().unwrap_or_default();
+                    let mut standing = Standing::new(of, source.kind, source.place.clone(), MARGIN);
+                    let (set, lines) = match width {
+                        Some(width) => flow.aside_in(words, *what, *width, *align),
+                        None => {
+                            let single = flow.aside(words, *what);
+                            (single.set, vec![single.line])
+                        }
+                    };
+                    for (n, line) in lines.iter().enumerate() {
+                        let base = y + n as f64 * set.ready.look.line_spacing;
+                        let mut told = of_line(&set.ready, &set, line, (x, base), Vec::new(), None);
+                        told.words.iter_mut().for_each(|word| (word.2, word.3) = (at, at));
+                        standing.takes(Rect { x: told.x, y: told.y, width: told.width, height: told.height });
+                        standing.lines.push(told);
+                    }
+                    // Not where the next line of the paragraph looks for its own.
+                    out.insert(0, standing);
+                }
+            }
+        }
+        Stands::Ground { .. } | Stands::Rule { .. } => {}
+    }
+}
+
+/// The text that some lines are of, as far as it stands in the map already.
+fn text<'a, 'b>(of: Of, source: &Source<'a>, out: &'b mut Vec<Standing<'a>>) -> &'b mut Standing<'a> {
+    let there = out.iter().rposition(|there| there.of == of && there.style != MARGIN);
+    let n = there.unwrap_or_else(|| {
+        out.push(Standing::new(of, source.kind, source.place.clone(), source.style));
+        out.len() - 1
+    });
+    &mut out[n]
+}
+
+/// A line whose room begins at a place and whose letters stand there, with
+/// the large letters and the sign that stand before it.
+fn of_line(
+    ready: &Ready,
+    measured: &Measured,
+    line: &Line,
+    (x, base): (f64, f64),
+    initial: Vec<Placed>,
+    sign: Option<MapWord>,
+) -> MapLine {
+    let set = measured.set(line);
+    let (up, down) = measured.reach(line);
+    let (mut from, mut to) = (x + set.start, x + set.start + set.width);
+    let last = set.places.iter().map(|of| of.x + of.width).fold(set.start, f64::max);
+    let letters = set.places.iter().map(|of| Placed { x: x + of.x, ..*of });
+    let mut words = words(ready, initial.into_iter().chain(letters).collect());
+    // The hyphen belongs to the word that is divided.
+    let hyphen = set.start + set.width - last;
+    if line.hyphen && hyphen > 0.0 {
+        let ends = words.iter_mut().max_by(|a, b| (a.0 + a.1).total_cmp(&(b.0 + b.1)));
+        ends.into_iter().for_each(|word| word.1 += hyphen);
+    }
+    words.extend(sign);
+    words.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for word in &mut words {
+        (from, to) = (from.min(word.0), to.max(word.0 + word.1));
+        (word.0, word.1) = (near(word.0), near(word.1));
+    }
+    let (y, width, height) = (near(base - up), near(to - from), near(up + down));
+    MapLine { x: near(from), base: near(base), y, width, height, words }
+}
+
+/// The words that some letters of a paragraph are, each where it stands.
+fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
+    // A text that runs from right to left has its words in the order it is read in.
+    letters.sort_by_key(|of| of.start);
+    let Some((first, last)) = letters.first().zip(letters.last()) else { return Vec::new() };
+    let all = first.start..last.end;
+    let is_word = |of: &str| of.chars().any(char::is_alphanumeric);
+    let begins = ready.text[all.clone()].split_word_bound_indices().filter(|(_, word)| is_word(word));
+    let begins: Vec<usize> = begins.map(|(at, _)| all.start + at).collect();
+
+    struct Word {
+        left: f64,
+        right: f64,
+        from: u32,
+        to: u32,
+        /// The thing it was made of, by its place.
+        thing: Option<u32>,
+        /// There are letters in it, and not signs alone.
+        is_word: bool,
+        end: usize,
+    }
+    let mut out: Vec<Word> = Vec::new();
+    for of in &letters {
+        let text = &ready.text[of.start..of.end];
+        let (from, to, came) = ready.came(of.start..of.end);
+        // How far in a line begins is nothing that can be taken.
+        let nothing = came == Came::Nothing && text.starts_with(THING);
+        if nothing || text.chars().all(|c| c.is_whitespace() || c == '\u{ad}' || c == '\u{200b}') {
+            continue;
+        }
+        let thing = (came == Came::Thing).then_some(from);
+        let (left, right) = (of.x, of.x + of.width);
+        let goes_on = out.last_mut().filter(|word| {
+            !ready.text[word.end.min(of.start)..of.start].contains(char::is_whitespace)
+                && (word.thing == thing || (came == Came::Nothing && word.thing.is_none()))
+                && !(word.is_word && begins.binary_search(&of.start).is_ok())
+        });
+        match goes_on {
+            Some(word) => {
+                (word.left, word.right) = (word.left.min(left), word.right.max(right));
+                (word.from, word.to) = (word.from.min(from), word.to.max(to));
+                (word.is_word, word.end) = (word.is_word || is_word(text), of.end);
+            }
+            None => out.push(Word { left, right, from, to, thing, is_word: is_word(text), end: of.end }),
+        }
+    }
+    out.into_iter().map(|word| (word.left, word.right - word.left, word.from, word.to)).collect()
+}
+
+// ---------------------------------------------------------------------------
+// Finding
+// ---------------------------------------------------------------------------
+
+/// Something that is put on a page: on which, by its place among them, in
+/// which box and which piece of what that holds, and what it is of.
+#[derive(Clone, Copy)]
+struct At<'a> {
+    page: usize,
+    of: &'a PageBox,
+    piece: &'a Piece,
+    put: &'a Put,
+}
+
+/// All that is put on the pages.
+fn all_put(book: &Book) -> impl Iterator<Item = At<'_>> {
+    book.pages.iter().enumerate().flat_map(|(page, there)| {
+        let pieces = there.boxes.iter().flat_map(|of| of.holds.pieces().iter().map(move |piece| (of, piece)));
+        pieces.flat_map(move |(of, piece)| piece.filled.things.iter().map(move |put| At { page, of, piece, put }))
+    })
+}
+
+/// Where a letter of the writer's text stands: the word it is in, or the
+/// nearest that is printed of the same text, or else the nearest thing of its
+/// element. Where it is printed more than once, the first at a page or after
+/// it. Only the one paragraph that is found is set.
+pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
+    let flow = &book.flow;
+    let elements = &flow.read.elements;
+    let is_own = |n: &usize| elements[*n].id == spot.place.element;
+    let own: Vec<usize> = (0..elements.len()).filter(is_own).collect();
+    let mut found = Vec::new();
+    for of in own.iter().flat_map(|n| elements[*n].items.clone()).flat_map(|item| texts_of(flow, item)) {
+        let Some(source) = source_of(flow, of).filter(|source| source.place == spot.place) else { continue };
+        let letter = source.text.ready.place(spot.at);
+        // Its lines come in their order: the first that does not end before the letter has it.
+        let there = all_put(book).find(|at| match &at.put.what {
+            Stands::Line(line) => at.put.of == of && (letter < line.next || line.end_of_paragraph),
+            _ => false,
+        });
+        found.extend(there.and_then(|at| found_at(book, &at, Some(spot.at))));
+    }
+    if !found.is_empty() {
+        return first_from(found, from);
+    }
+    // What is in a note that is not printed is where the note is called.
+    let mut place = spot.place.clone();
+    if let Some(Step::Note(at)) = place.steps.pop() {
+        return find(book, &Spot { place, at }, from);
+    }
+    let near = |n: &usize| nearest(book, &elements[*n].items, &spot.place);
+    let mut near: Vec<At> = own.iter().filter_map(near).collect();
+    if near.is_empty() {
+        // An element with nothing printed of itself is where what is under it begins.
+        let is_under = |n: usize| std::iter::successors(Some(n), |&n| elements[n].over).any(|n| own.contains(&n));
+        let under = (0..elements.len()).filter(|&n| is_under(n));
+        near.extend(under.filter_map(|n| nearest(book, &elements[n].items, &spot.place)).next());
+    }
+    first_from(near.iter().filter_map(|at| found_at(book, at, None)).collect(), from)
+}
+
+/// Of some places the first at a page or after it, or else the first of all.
+fn first_from(mut found: Vec<Found>, from: usize) -> Option<Found> {
+    found.sort_by_key(|found| (found.page < from, found.page));
+    found.first().copied()
+}
+
+/// The texts that a thing has: its own, what is said of its pictures, and the notes called in it.
+fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
+    let captions = (0..flow.shots(item).len()).map(move |nth| Of::Caption { item, nth });
+    let notes = (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth });
+    std::iter::once(Of::Item(item)).chain(captions).chain(notes)
+}
+
+/// Of some things of the document that are printed, the last that does not
+/// come after a place, where that ends; or else the first.
+fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At<'a>> {
+    let (mut before, mut after): (Option<At>, Option<At>) = (None, None);
+    let is_seen = |what: &Stands| matches!(what, Stands::Line(_) | Stands::Picture { .. } | Stands::Whole);
+    for at in all_put(book) {
+        let item = at.put.of.item();
+        if !items.contains(&item) || !is_seen(&at.put.what) || matches!(at.put.of, Of::Note { .. }) {
+            continue;
+        }
+        let is = |other: At| other.put.of.item();
+        if book.flow.read.items[item].place.steps <= place.steps {
+            if before.is_none_or(|last| is(last) <= item) {
+                before = Some(at);
+            }
+        } else if after.is_none_or(|first| item < is(first)) {
+            after = Some(at);
+        }
+    }
+    before.or(after)
+}
+
+/// Where something stands that is put on a page: of a paragraph the word
+/// that a letter is in, or the nearest to it, or else the line.
+fn found_at(book: &Book, at: &At, letter: Option<u32>) -> Option<Found> {
+    let (Piece { x, y, filled, .. }, put) = (at.piece, at.put);
+    let mut here = Vec::new();
+    for put in filled.things.iter().filter(|there| there.of == put.of) {
+        thing(&book.flow, put, x + put.x, y + put.y, &mut here);
+    }
+    let there = here.into_iter().find(|there| there.style != MARGIN)?;
+    let apart = |letter: u32, word: &MapWord| match letter {
+        n if n < word.2 => word.2 - n,
+        // A word that came from nothing in the text is no nearer than what did.
+        n if n >= word.3 => n - word.3 + 1,
+        _ => 0,
+    };
+    let word = letter.and_then(|letter| {
+        let words = there.lines.iter().flat_map(|line| line.words.iter().map(move |word| (line, word)));
+        words.min_by_key(|(_, word)| apart(letter, word))
+    });
+    let line = || there.lines.iter().find(|line| (line.base - y - put.y).abs() < 0.02);
+    let room = match (word, line()) {
+        (Some((line, word)), _) => Rect { x: word.0, y: line.y, width: word.1, height: line.height },
+        (None, Some(line)) => Rect { x: line.x, y: line.y, width: line.width, height: line.height },
+        (None, None) => there.room?,
+    };
+    // What is turned takes what it is seen to take.
+    let mut points = Shape::Square.points(&room);
+    for (about, turn) in [(there.room.unwrap_or(room), there.turn), (at.of.room, at.of.turn)] {
+        turned(&mut points, (about.x + about.width / 2.0, about.y + about.height / 2.0), turn);
+    }
+    let corner = Rect { x: points[0].0, y: points[0].1, ..Rect::default() };
+    let room = points.iter().fold(corner, |all, (x, y)| all.with(&Rect { x: *x, y: *y, ..Rect::default() }));
+    let Rect { x, y, width, height } = room;
+    let page = book.pages[at.page].number;
+    Some(Found { page, x: near(x), y: near(y), width: near(width), height: near(height) })
+}

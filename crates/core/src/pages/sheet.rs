@@ -52,6 +52,20 @@ pub enum Carries {
 }
 
 impl Carries {
+    /// What it is, as a word.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Carries::Nothing => "nothing",
+            Carries::Text => "text",
+            Carries::Beside => "beside",
+            Carries::Notes => "notes",
+            Carries::Name => "name",
+            Carries::Picture => "picture",
+            Carries::Part(_) => "part",
+            Carries::Words(_) => "words",
+        }
+    }
+
     /// Words with the number of the page among them.
     pub fn says_the_number(&self) -> bool {
         let Carries::Words(words) = self else { return false };
