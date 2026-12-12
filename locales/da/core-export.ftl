@@ -3,6 +3,7 @@
 
 ## Making a document.
 
+core-export-element-unnamed = et element uden navn
 core-export-picture-missing = Billedet »{ $name }« findes ikke på denne computer og er udeladt af dokumentet.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
@@ -21,7 +22,6 @@ core-export-lacking = { $count ->
 }
 # Shown after "not found: ".
 core-export-preview-document = forhåndsvisningens dokument
-core-export-reading-pdf = kunne ikke læse den PDF, der blev lavet
 core-export-reading-made = kunne ikke læse det dokument, der blev lavet
 
 ## The pattern document, from which Word and OpenDocument take their styles.

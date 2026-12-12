@@ -17,7 +17,6 @@ core-export-lacking = { $count ->
 }
 # Shown after "not found: ".
 core-export-preview-document = dokument pregleda
-core-export-reading-pdf = čitanje napravljenog PDF-a
 core-export-reading-made = čitanje napravljenog dokumenta
 
 ## The pattern document, from which Word and OpenDocument take their styles.

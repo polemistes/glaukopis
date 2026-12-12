@@ -3,6 +3,7 @@
 
 ## 文書を作成する。
 
+core-export-element-unnamed = 名前のない要素
 core-export-picture-missing = 画像「{ $name }」はこのコンピューターにないため、文書から除かれます。
 # 画像庫にあって、文書を作成する場所に置けなかった画像：$error は最初のものが置けなかった理由。
 core-export-files-not-placed = { $count ->
@@ -17,7 +18,6 @@ core-export-astray = { $count ->
 core-export-lacking = 文書のテキスト{ $count }件が送られておらず、保持もされていません。
 # 「見つかりません：」の後に示す。
 core-export-preview-document = プレビューの文書
-core-export-reading-pdf = 作成したPDFの読み込み
 core-export-reading-made = 作成した文書の読み込み
 
 ## ひな形文書。WordとOpenDocumentはこれからスタイルを取る。

@@ -18,11 +18,13 @@ core-export-lacking = { $count ->
    *[other] { $count } tekster i dokumentet ble ikke sendt, og er ikke tatt vare på.
 }
 core-export-preview-document = dokumentet til forhåndsvisningen
-core-export-reading-pdf = kunne ikke lese PDF-en som ble laget
 core-export-reading-made = kunne ikke lese filen som ble laget
 
+# What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
 core-export-made-kept-citations = Kildehenvisningene beholdes slik de er skrevet, og litteraturlisten til { $name } overlates til programmet som setter dem.
 core-export-made-biblatex-within = BibLaTeX kan ikke begynne kildehenvisningene på nytt under { $name }, som har litteraturlister under seg: litteraturlisten viser det som er henvist til under den, nummerert slik hele dokumentet er.
+# What stands for that name, where the element has none.
+core-export-element-unnamed = et element uten navn
 
 ## Mønsterdokumentet, som Word og OpenDocument henter stilene sine fra.
 

@@ -18,11 +18,13 @@ core-export-astray = { $count ->
 core-export-lacking = { $count } texts of the document were not sent, and are not kept.
 # Shown after "not found: ".
 core-export-preview-document = the document of the preview
-core-export-reading-pdf = reading the PDF that was made
 core-export-reading-made = reading the file that was made
 
+# What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
 core-export-made-kept-citations = The citations are kept as they were written, and the bibliography of { $name } is left to the program that sets them.
 core-export-made-biblatex-within = BibLaTeX cannot begin the citations anew under { $name }, which has bibliographies under it: its bibliography lists what is cited under it, numbered as the whole document is.
+# What stands for that name, where the element has none.
+core-export-element-unnamed = an element without a name
 
 ## The pattern document, from which Word and OpenDocument take their styles.
 

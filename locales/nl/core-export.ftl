@@ -12,7 +12,6 @@ core-export-astray = { $count ->
 core-export-lacking = { $count } teksten van het document zijn niet verstuurd en zijn niet bewaard.
 # Shown after "not found: ".
 core-export-preview-document = het document van het voorbeeld
-core-export-reading-pdf = het lezen van de gemaakte PDF
 core-export-reading-made = het lezen van het gemaakte document
 
 ## The pattern document, from which Word and OpenDocument take their styles.

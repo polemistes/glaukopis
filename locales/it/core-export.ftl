@@ -3,6 +3,7 @@
 
 ## Making a document.
 
+core-export-element-unnamed = un elemento senza nome
 core-export-picture-missing = L'immagine «{ $name }» non è su questo computer, e resta fuori dal documento.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
@@ -24,7 +25,6 @@ core-export-lacking = { $count ->
 }
 # Shown after "not found: ".
 core-export-preview-document = il documento dell'anteprima
-core-export-reading-pdf = lettura del PDF prodotto
 core-export-reading-made = lettura del documento prodotto
 
 ## The pattern document, from which Word and OpenDocument take their styles.

@@ -11,7 +11,6 @@ core-export-astray = { $count ->
 core-export-lacking = 文档中有 { $count } 段文本没有发送过来，也没有保存。
 # Shown after "not found: ".
 core-export-preview-document = 预览的文档
-core-export-reading-pdf = 读取生成的 PDF
 core-export-reading-made = 读取生成的文档
 
 ## The pattern document, from which Word and OpenDocument take their styles.

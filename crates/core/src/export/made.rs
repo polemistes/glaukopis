@@ -55,7 +55,7 @@ impl Here {
     /// What it is called in what is said of the document: its name, or what an element without one is.
     pub fn called(&self) -> String {
         let name = crate::document::plain(&self.name).trim().to_owned();
-        if name.is_empty() { tr!("core-export-too-much-unnamed") } else { name }
+        if name.is_empty() { tr!("core-export-element-unnamed") } else { name }
     }
 
     fn is(&self, part: GeneratedPart) -> bool {

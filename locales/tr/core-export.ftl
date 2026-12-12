@@ -12,7 +12,6 @@ core-export-astray = { $count ->
 core-export-lacking = Belgenin { $count } metni gönderilmedi ve saklanmıyor.
 # Shown after "not found: ".
 core-export-preview-document = önizlemenin belgesi
-core-export-reading-pdf = oluşturulan PDF okunurken
 core-export-reading-made = oluşturulan belge okunurken
 
 ## The pattern document, from which Word and OpenDocument take their styles.

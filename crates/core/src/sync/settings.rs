@@ -45,7 +45,6 @@ pub const FOLLOW: &[&str] = &[
     "passageKinds",
     "found",
     "spelling",
-    "pageChips",
     "headingNumbers",
     "headingNumbersText",
     "headingNumbersDiagram",
@@ -73,7 +72,6 @@ pub const FOLLOW: &[&str] = &[
 pub const STAY: &[&str] = &[
     // The screen.
     "window",
-    "typesettingWindow",
     "arrangement",
     "projectsPaneWidth",
     "librarySideWidth",

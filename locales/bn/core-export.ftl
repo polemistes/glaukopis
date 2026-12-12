@@ -12,7 +12,6 @@ core-export-astray = { $count ->
 core-export-lacking = নথির { $count }টি লেখা পাঠানো হয়নি, এবং সেগুলো রাখা নেই।
 # Shown after "not found: ".
 core-export-preview-document = পূর্বরূপের নথি
-core-export-reading-pdf = তৈরি করা পিডিএফটি পড়া
 core-export-reading-made = তৈরি করা নথিটি পড়া
 
 ## The pattern document, from which Word and OpenDocument take their styles.
