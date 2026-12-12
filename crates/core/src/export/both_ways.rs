@@ -298,11 +298,7 @@ mod tests {
                 "left": [of("text", vec![words("μῆνιν ἄειδε θεά")]), of("text", vec![words("Πηληϊάδεω Ἀχιλῆος")])],
                 "right": [of("text", vec![words("Sing, goddess, the wrath")]), of("text", vec![words("of Peleus’ son Achilles")])],
             }),
-            json!({"kind": "paragraph", "name": "text", "rich": "first", "hand": {"align": "center", "spaceBefore": "6pt"}, "content": [
-                marked("By hand", json!({"font": {"family": "Libertinus Serif"}, "size": {"pt": 15}, "colour": {"value": "#a02020"}})),
-            ]}),
-            json!({"kind": "paragraph", "name": "text", "rich": "in", "content": []}),
-            json!({"kind": "paragraph", "name": "text", "rich": "in", "content": [words("and on.")]}),
+            of("text", vec![marked("Marked", json!({"ground": {"value": "#ffe066"}, "strong": true}))]),
             json!({"kind": "break", "what": "page"}),
             of("text", vec![words("On a new page.")]),
         ];

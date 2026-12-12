@@ -144,8 +144,9 @@ pub struct Extras {
     pub(super) line_before: RefCell<Option<super::passages::Before>>,
     /// Whether the document can carry the classes of kinds, as a page of the web can.
     pub classes: bool,
-    /// The styles made for what is set by hand, as the document is written for Word or Writer.
-    pub hand_styles: RefCell<HandStyles>,
+    /// The colours behind words, as the document is written for Word or
+    /// Writer: a style is made for each (`highlight_style`).
+    pub highlights: RefCell<std::collections::BTreeSet<String>>,
     /// How many columns what is written stands in: those of a frame of a
     /// page whose text runs from part to part, nought outside one (ADR 0154).
     pub in_columns: Cell<u8>,
@@ -1099,66 +1100,21 @@ pub(super) fn looked(mut current: Vec<Value>, look: &Resolved) -> Vec<Value> {
     current
 }
 
-/// What is set by hand of words, in a box of rich text (ADR 0113), and
-/// the ground of words, in any text (ADR 0116): each only where it is said
-/// and is one. A name of a font without what could
-/// end what it is written in, in any kind of document; a size letters can
-/// have, to the half point; a colour of six digits.
+/// The font and the colour of a kind of words, where they are not the text's.
 #[derive(Debug, Clone, PartialEq)]
-pub struct HandWords {
-    pub font: Option<String>,
-    pub size: Option<f64>,
+struct Letters {
+    font: Option<String>,
     /// The six digits, in small letters, without the sign before them.
-    pub colour: Option<String>,
-    /// The colour behind the words, their ground (ADR 0116), as the colour
-    /// is kept. Of the words of any text, and not of a box of rich text
-    /// alone, as the rest here is.
-    pub ground: Option<String>,
+    colour: Option<String>,
 }
 
-impl HandWords {
-    /// What the marks of some words say by hand; nothing where they say none.
-    pub fn of(marks: &std::collections::BTreeMap<String, Value>) -> Option<HandWords> {
-        let family = marks.get("font").and_then(|v| v.get("family")).and_then(Value::as_str).map(str::trim);
-        let font = family
-            .filter(|f| {
-                !f.is_empty()
-                    && f.chars().count() <= 100
-                    && !f.chars().any(|c| c.is_control() || "\"'\\{}<>;".contains(c))
-            })
-            .map(str::to_owned);
-        let size = marks
-            .get("size")
-            .and_then(|v| v.get("pt"))
-            .and_then(Value::as_f64)
-            .filter(|pt| pt.is_finite() && (4.0..=400.0).contains(pt))
-            .map(|pt| (pt * 2.0).round() / 2.0);
-        let colour = marks
-            .get("colour")
-            .and_then(|v| v.get("value"))
-            .and_then(Value::as_str)
-            .filter(|c| c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|d| d.is_ascii_hexdigit()))
-            .map(|c| c[1..].to_ascii_lowercase());
-        let ground = marks
-            .get(super::grounds::GROUND)
-            .and_then(|v| v.get("value"))
-            .and_then(Value::as_str)
-            .filter(|c| c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|d| d.is_ascii_hexdigit()))
-            .map(|c| c[1..].to_ascii_lowercase());
-        let said = HandWords { font, size, colour, ground };
-        (said.font.is_some() || said.size.is_some() || said.colour.is_some() || said.ground.is_some()).then_some(said)
-    }
-
-    /// As Typst's `text` takes it: `font: ("EB Garamond",), size: 20pt,
-    /// fill: rgb("#a02020")`. One font is named: where it is not there,
-    /// Typst sets the words in the document's.
-    pub fn typst(&self) -> String {
+impl Letters {
+    /// As Typst's `text` takes it: `font: ("EB Garamond",), fill: rgb("#a02020")`.
+    /// One font is named: where it is not there, Typst sets the words in the document's.
+    fn typst(&self) -> String {
         let mut said = Vec::new();
         if let Some(font) = &self.font {
             said.push(format!("font: ({},)", crate::formats::typst::string(font)));
-        }
-        if let Some(pt) = self.size {
-            said.push(format!("size: {pt}pt"));
         }
         if let Some(hex) = &self.colour {
             said.push(format!("fill: rgb(\"#{hex}\")"));
@@ -1171,120 +1127,24 @@ impl HandWords {
     /// XeLaTeX) and has this one: else the words are in the document's
     /// font, and the document is set all the same. A name with a sign that
     /// LaTeX reads as its own is not given to it.
-    pub fn latex(&self) -> String {
+    fn latex(&self) -> String {
         let mut open = String::from("{");
         if let Some(font) = self.font.as_deref().filter(|f| !f.chars().any(|c| "#%&_^~$".contains(c))) {
             let _ =
                 write!(open, "\\ifdefined\\IfFontExistsTF\\IfFontExistsTF{{{font}}}{{\\fontspec{{{font}}}}}{{}}\\fi ");
-        }
-        if let Some(pt) = self.size {
-            let _ = write!(open, "\\fontsize{{{pt}pt}}{{{}pt}}\\selectfont ", (pt * 12.0).round() / 10.0);
         }
         if let Some(hex) = &self.colour {
             let _ = write!(open, "\\color[HTML]{{{}}}", hex.to_ascii_uppercase());
         }
         open
     }
-
-    /// The name of the style that Word and Writer are given the words in:
-    /// said by what it sets, so that the same look has the same style
-    /// wherever it stands, and of letters, digits and spaces alone, which
-    /// both keep in a name as they are. `Rich text 20pt A02020 EB Garamond`.
-    pub fn style_name(&self) -> String {
-        // A ground alone is a highlight, in any text.
-        if let (Some(hex), None, None, None) = (&self.ground, &self.font, self.size, &self.colour) {
-            return format!("Highlight {}", hex.to_ascii_uppercase());
-        }
-        let mut name = String::from("Rich text");
-        if let Some(pt) = self.size {
-            let _ = write!(name, " {}pt", plain_number(pt));
-        }
-        if let Some(hex) = &self.colour {
-            let _ = write!(name, " {}", hex.to_ascii_uppercase());
-        }
-        if let Some(hex) = &self.ground {
-            let _ = write!(name, " on {}", hex.to_ascii_uppercase());
-        }
-        if let Some(font) = &self.font {
-            let _ = write!(name, " {}", plain_words(font));
-        }
-        name
-    }
-
-    /// As a style of a page of the web says it.
-    pub fn css(&self) -> String {
-        let mut said = Vec::new();
-        if let Some(font) = &self.font {
-            said.push(format!("font-family: '{font}'"));
-        }
-        if let Some(pt) = self.size {
-            said.push(format!("font-size: {pt}pt"));
-        }
-        if let Some(hex) = &self.colour {
-            said.push(format!("color: #{hex}"));
-        }
-        if let Some(hex) = &self.ground {
-            said.push(format!("background-color: #{hex}"));
-        }
-        said.join("; ")
-    }
 }
 
-/// A number as a name of a style can hold it: `10 5` for 10.5.
-fn plain_number(n: f64) -> String {
-    format!("{}", (n * 100.0).round() / 100.0).replace('.', " ")
-}
-
-/// Words as a name of a style can hold them: their letters and digits, with single spaces between.
-fn plain_words(text: &str) -> String {
-    let kept: String = text.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect();
-    kept.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-/// The name of the style that Word and Writer are given a paragraph in that
-/// stands by hand: the style it would have had, and what was said of it.
-/// `Rich text Body Text centred 1 5 lines before 6pt after 12pt`.
-pub(super) fn hand_style_name(base: &str, hand: &super::Hand) -> String {
-    use crate::formats::Align;
-    let mut name = format!("Rich text {}", plain_words(base));
-    if hand.heading().is_some() {
-        name.push_str(" heading");
-    }
-    match hand.align() {
-        Some(Align::Left) => name.push_str(" left"),
-        Some(Align::Center) => name.push_str(" centred"),
-        Some(Align::Right) => name.push_str(" right"),
-        Some(Align::Justified) => name.push_str(" justified"),
-        None => {}
-    }
-    if let Some(spacing) = hand.line_spacing() {
-        let _ = write!(name, " {} lines", plain_number(f64::from(spacing)));
-    }
-    let lengths = [
-        ("before", hand.space_before()),
-        ("after", hand.space_after()),
-        ("in", hand.indent_left()),
-        ("in right", hand.indent_right()),
-        ("first", hand.first_line()),
-    ];
-    for (word, length) in lengths {
-        if let Some(length) = length {
-            let _ = write!(name, " {word} {}", plain_words(&length.to_string().replace('.', " ")));
-        }
-    }
-    name
-}
-
-/// The styles made for what is set by hand in a document (ADR 0113), by
-/// their names: gathered as the document is written for Word or Writer,
-/// and put into the pattern document afterwards, as the styles of the kinds
-/// are.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct HandStyles {
-    /// Of words: what each sets.
-    pub words: std::collections::BTreeMap<String, HandWords>,
-    /// Of paragraphs: the style each is based on, by its name in Word, and what it says by hand.
-    pub paragraphs: std::collections::BTreeMap<String, (String, super::Hand)>,
+/// The name of the style that Word and Writer are given words in that have
+/// a colour behind them: said by the colour, so that the same has the same
+/// style wherever it stands. `Highlight FFE066`.
+pub fn highlight_style(hex: &str) -> String {
+    format!("Highlight {}", hex.to_ascii_uppercase())
 }
 
 /// The words of inlines as one string: for code, which holds its text as it stands.
@@ -1372,16 +1232,14 @@ impl Converter<'_> {
                                     upper(&mut current);
                                 }
                                 current = looked(current, &i.look);
-                                // Its font and its colour, where they are not the text's, as words set by hand are.
+                                // Its font and its colour, where they are not the text's.
                                 let text = x.kinds.get("text").map(|t| &t.look);
-                                let words = HandWords {
+                                let words = Letters {
                                     font: i.look.font_beside(text.map_or("", |t| &t.font)).map(str::to_owned),
-                                    size: None,
                                     colour: i
                                         .look
                                         .colour_beside(text.map_or("", |t| &t.colour))
                                         .map(str::to_ascii_lowercase),
-                                    ground: None,
                                 };
                                 if words.font.is_some() || words.colour.is_some() {
                                     current = self.letters_of(current, &words);
@@ -1412,80 +1270,53 @@ impl Converter<'_> {
             };
             current = vec![node];
         }
-        self.by_hand(current, marks)
+        self.grounded(current, marks)
     }
 
     /// Words in a font or a colour of their own, as their kind says: in
-    /// Typst and LaTeX as words set by hand are; a page of the web and a book
-    /// for e-readers have it by the kind's class, Word and Writer by its style.
-    fn letters_of(&self, current: Vec<Value>, said: &HandWords) -> Vec<Value> {
-        let around = |format: &str, open: String, close: &str| {
-            let mut out = Vec::with_capacity(current.len() + 2);
-            out.push(json!({"t": "RawInline", "c": [format, open]}));
-            out.extend(current.iter().cloned());
-            out.push(json!({"t": "RawInline", "c": [format, close]}));
-            out
-        };
+    /// Typst and LaTeX about the words; a page of the web and a book for
+    /// e-readers have it by the kind's class, Word and Writer by its style.
+    fn letters_of(&self, current: Vec<Value>, said: &Letters) -> Vec<Value> {
         match self.extras.flavour {
-            Flavour::Typst => around("typst", format!("#text({})[", said.typst()), "];"),
-            Flavour::Latex => around("latex", said.latex(), "}"),
+            Flavour::Typst => within("typst", format!("#text({})[", said.typst()), current, "];"),
+            Flavour::Latex => within("latex", said.latex(), current, "}"),
             _ => current,
         }
     }
 
-    /// Words as they are set by hand, in a box of rich text (ADR 0113):
-    /// their font, their size, their colour, about everything else that is
-    /// said of them. In Typst and in LaTeX within what each has for it; on
-    /// a page of the web and in a book for e-readers in a span with its
-    /// style. Markdown has the words alone; Word and Writer are given them
-    /// in named styles (`styled`).
-    fn by_hand(&self, current: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
-        if current.is_empty() {
-            return current;
-        }
-        let Some(said) = HandWords::of(marks) else { return current };
+    /// Words with the colour behind them that their writer gave them (ADR
+    /// 0116), about everything else that is said of them. Markdown has the
+    /// words alone; Word and Writer are given them in a named style, which
+    /// the pattern document is given (`export/reference.rs`).
+    fn grounded(&self, current: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
+        let Some(hex) = super::grounds::ground_of(marks).filter(|_| !current.is_empty()) else { return current };
         let x = &self.extras;
-        let around = |format: &str, open: String, close: &str| {
-            let mut out = Vec::with_capacity(current.len() + 2);
-            out.push(json!({"t": "RawInline", "c": [format, open]}));
-            out.extend(current.iter().cloned());
-            out.push(json!({"t": "RawInline", "c": [format, close]}));
-            out
-        };
         match x.flavour {
-            // Ended, so that what follows is not read as more of it. The ground is about the words as they are set.
-            Flavour::Typst => {
-                let (mut open, mut close) = (String::new(), String::new());
-                if let Some(hex) = &said.ground {
-                    let _ = write!(open, "#highlight(fill: rgb(\"#{hex}\"))[");
-                    close.push_str("];");
-                }
-                let text = said.typst();
-                if !text.is_empty() {
-                    let _ = write!(open, "#text({text})[");
-                    close.insert_str(0, "];");
-                }
-                around("typst", open, &close)
-            }
-            // The ground by a command of the document's own (`export/latex.rs`), which breaks with the line where LaTeX can.
-            Flavour::Latex => match &said.ground {
-                Some(hex) => {
-                    around("latex", format!("\\gkground{{{}}}{{{}", hex.to_ascii_uppercase(), said.latex()), "}}")
-                }
-                None => around("latex", said.latex(), "}"),
-            },
+            // Ended, so that what follows is not read as more of it.
+            Flavour::Typst => within("typst", format!("#highlight(fill: rgb(\"#{hex}\"))["), current, "];"),
+            // By a command of the document's own (`export/latex.rs`), which breaks with the line where LaTeX can.
+            Flavour::Latex => within("latex", format!("\\gkground{{{}}}{{", hex.to_ascii_uppercase()), current, "}"),
             Flavour::Plain if x.classes => {
-                vec![json!({"t": "Span", "c": [["", [], [["style", said.css()]]], current]})]
+                let style = format!("background-color: #{hex}");
+                vec![json!({"t": "Span", "c": [["", [], [["style", style]]], current]})]
             }
-            // In a style made for it, which the pattern document is given (`export/reference.rs`).
             Flavour::Docx | Flavour::Odt => {
-                let name = said.style_name();
-                x.hand_styles.borrow_mut().words.insert(name.clone(), said);
+                let name = highlight_style(&hex);
+                x.highlights.borrow_mut().insert(hex);
                 vec![json!({"t": "Span", "c": [["", [], [["custom-style", name]]], current]})]
             }
             Flavour::Plain => current,
         }
     }
+}
+
+/// Inlines between two pieces that are written as they are.
+fn within(format: &str, open: String, inner: Vec<Value>, close: &str) -> Vec<Value> {
+    let mut out = Vec::with_capacity(inner.len() + 2);
+    out.push(json!({"t": "RawInline", "c": [format, open]}));
+    out.extend(inner);
+    out.push(json!({"t": "RawInline", "c": [format, close]}));
+    out
 }
 
 pub fn meta_inlines(inlines: Vec<Value>) -> Value {

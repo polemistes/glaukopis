@@ -29,7 +29,6 @@
    * (the addendum of 2026-12-01 to record 0163).
    */
   import type { Snippet } from 'svelte';
-  import ALargeSmall from '@lucide/svelte/icons/a-large-small';
   import AlignLeft from '@lucide/svelte/icons/align-left';
   import Bold from '@lucide/svelte/icons/bold';
   import BookType from '@lucide/svelte/icons/book-type';
@@ -120,9 +119,7 @@
   import { editPassageKind, newPassageKind } from './own-kinds.svelte';
   import { editorUi, hooksOf } from './ui.svelte';
   import { askRefMark } from './refmarks';
-  import { insertBox } from '$lib/byhand/box';
   import { groundAt, groundItems, groundsOpenedIn, toggleGround } from './ground';
-  import { putBox } from '$lib/byhand/put';
   import { insertParallel } from './parallel';
 
   interface Props {
@@ -496,14 +493,6 @@
             },
           ]
         : []),
-      // A box of rich text (ADR 0112): in a text of a project and in a note alike.
-      { kind: 'separator' },
-      {
-        label: t('byhand-name'),
-        icon: ALargeSmall,
-        disabled: !body || !insertBox(view.state),
-        action: () => putBox(view),
-      },
     ];
   }
 
@@ -563,13 +552,15 @@
   /**
    * For a finger, what the row has no room for: the menus of the words kind,
    * the marks, the colours of the highlight and Insert, each a submenu that
-   * holds what its own menu holds elsewhere, and opens at a press.
+   * holds what its own menu holds elsewhere, and opens at a press. Insert
+   * is not there where the text has nothing to put in.
    */
   function more(event: MouseEvent) {
     if (!s) return;
     const view = s.view;
     const name = s.kind === 'title';
     groundsOpenedIn(view);
+    const inserts = insertItems(view);
     open(event, [
       {
         kind: 'submenu',
@@ -591,13 +582,17 @@
         disabled: name,
         items: groundItems(view),
       },
-      {
-        kind: 'submenu',
-        label: t('editor-insert'),
-        icon: Plus,
-        disabled: name,
-        items: insertItems(view),
-      },
+      ...(inserts.some((item) => item.kind !== 'separator')
+        ? [
+            {
+              kind: 'submenu' as const,
+              label: t('editor-insert'),
+              icon: Plus,
+              disabled: name,
+              items: inserts,
+            },
+          ]
+        : []),
     ]);
   }
   /** The ground of what is selected, for the button to show: a colour, none, or several. */

@@ -363,11 +363,25 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         url: 'https://github.com/helix-editor/spellbook',
       },
       {
-        name: 'ICU4X (icu_properties)',
+        name: 'ICU4X (icu_properties, icu_segmenter)',
         what: 'credits-what-icu',
         licence: 'Unicode-3.0',
         url: 'https://github.com/unicode-org/icu4x',
         by: 'Unicode, Inc.',
+      },
+      {
+        name: 'unicode-segmentation',
+        what: 'credits-what-unicode-segmentation',
+        licence: 'MIT OR Apache-2.0',
+        url: 'https://github.com/unicode-rs/unicode-segmentation',
+        by: 'The Rust Project Developers',
+      },
+      {
+        name: 'hypher',
+        what: 'credits-what-hypher',
+        licence: 'MIT OR Apache-2.0',
+        url: 'https://github.com/typst/hypher',
+        by: 'Laurenz Mädje',
       },
       {
         name: 'unicode-normalization',

@@ -8,7 +8,7 @@
 // spelling and no breaks, which write the settings), an
 // empty Name, and To the Inbox pressed by nothing while it is empty; a name
 // is written, and Enter goes to the text; a list is typed with
-// "- ", a word made bold by Ctrl+B and one italic by the button Italic, Rich text put in from Insert, a picture and a file added through the
+// "- ", a word made bold by Ctrl+B and one italic by the button Italic, a picture and a file added through the
 // hook of the system's dialog, and Ctrl+S sends it: the window is gone, the
 // process ended, and a thing lies in the inbox of that folder with its text
 // and both files beside it. Opened again, words written and the window
@@ -17,8 +17,8 @@
 // the same folder then makes a document of it in the Inbox, named as the
 // window named it, with an element for its text and one for its picture, in
 // that order (read by the hook `__glaukopisTakingIn.read`): Show opens the
-// document, whose text has the list, the bold word and the box of rich
-// text; neither element has a source, and both came by the window; the
+// document, whose text has the list and the bold
+// word; neither element has a source, and both came by the window; the
 // file, which is neither text nor image, is put in Files, said in a
 // message; while the application runs, a thing sent from another such
 // window is a document in the Inbox within a few seconds. With the settings
@@ -214,29 +214,19 @@ try {
   );
   await sleep(250);
 
-  // A box of rich text (record 0112), from Insert in the row: written in, and left by Enter in an empty line at its end.
-  await win.keys(['Enter']);
+  // What Insert in the row offers.
   await win.click(`${ROW} [data-insert]`);
   await win.waitFor('.menu', 3000).catch(() => {});
   const inserts = await win.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
   check(
     'Insert offers what a text of the window holds, and no citation, table or formula',
-    inserts.some((i) => i.startsWith('Rich text')) && !inserts.some((i) => /^(Citation|Table|Formula|Equation)/.test(i)),
+    inserts.some((i) => i.startsWith('Image')) && !inserts.some((i) => /^(Citation|Table|Formula|Equation)/.test(i)),
     inserts.join(' | '),
   );
-  await win.clickText('.menu [role="menuitem"]', 'Rich text');
-  await win.waitFor(`${FIELD} .rich`, 5000).catch(() => {});
-  await win.keys('In a box');
-  await win.keys(['Enter']);
-  await win.keys(['Enter']);
-  check(
-    'Rich text from Insert puts a box into the note',
-    (await win.exec(`return document.querySelector('${FIELD} .rich .rich-body')?.textContent ?? ''`)).includes('In a box') &&
-      (await win.exec(`return document.querySelector('${FIELD} .rich .rich-head')?.textContent.trim() ?? ''`)) === 'Rich text',
-  );
-  check('Enter in an empty line at its end leaves the box', await win.exec(`return document.getSelection()?.anchorNode?.parentElement?.closest('.rich') == null`));
+  await win.keys(['Escape']);
+  await sleep(200);
 
-  // The highlight (record 0116), from its button in the row; and the menus of a sheet of rich text, which open in this window too.
+  // The highlight (record 0116), from its button in the row.
   await win.exec(
     `const p = Array.from(document.querySelectorAll('${FIELD} p')).find((p) => p.textContent.includes('A bold word'));
      const n = Array.from(p.childNodes).find((c) => c.nodeType === 3 && c.data.includes('word'));
@@ -252,30 +242,8 @@ try {
   await win.clickText('.menu [role="menuitem"]', 'Green');
   await sleep(300);
   check('a colour chosen there stands behind the words selected', (await win.exec(`const m = document.querySelector('${FIELD} mark[data-ground]'); return m ? m.textContent + ' ' + m.dataset.ground : ''`)) === 'word #b7eb8f');
-  await win.exec(`const b = document.querySelector('${FIELD} .rich .rich-body p'); const s = getSelection(); s.selectAllChildren(b);`);
-  await sleep(300);
-  await win.click(`${FIELD} .rich [data-rich-menu]`);
-  await win.waitFor('.menu', 3000).catch(() => {});
-  const ofSheet = await win.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
-  check('the menu of a sheet of rich text opens in this window', ofSheet.includes('Select') && ofSheet.includes('Make it ordinary text') && ofSheet.includes('Delete'), ofSheet.join(' | '));
-  await win.keys(['Escape']);
-  await sleep(200);
-  // The highlighter of the sheet: in the row of its head, or folded into More tools where the window is narrow.
-  await win.exec(`const b = document.querySelector('${FIELD} .rich .rich-body p'); const s = getSelection(); s.selectAllChildren(b);`);
-  await sleep(300);
-  if (await win.exists(`${FIELD} .rich [data-rich-ground]`)) await win.click(`${FIELD} .rich [data-rich-ground]`);
-  else {
-    await win.click(`${FIELD} .rich [data-rich-folded]`);
-    await win.waitFor('.menu', 3000).catch(() => {});
-    await win.clickText('.menu [role="menuitem"]', 'Highlight');
-  }
-  await sleep(250);
-  await win.clickText('.menu [role="menuitem"]', 'Yellow');
-  await sleep(300);
-  check('and the highlighter of the sheet sets the ground of its words', (await win.exec(`const m = document.querySelector('${FIELD} .rich mark[data-ground]'); return m ? m.textContent + ' ' + m.dataset.ground : ''`)) === 'In a box #ffe066');
-
   // Clear: everything is taken away in one step, and undo brings it back.
-  // What is written, paragraph by paragraph, without the tools in the head of a sheet.
+  // What is written, paragraph by paragraph.
   const writtenNow = () => win.exec(`return Array.from(document.querySelectorAll('${FIELD} p')).map((p) => p.textContent.replace(/\u200b/g, '')).join(' | ')`);
   const beforeClear = await writtenNow();
   await win.click('[data-note-window-clear]');
@@ -287,10 +255,10 @@ try {
   );
   await win.keys(['Control', 'z']);
   await sleep(400);
-  check('and undo brings it back', (await writtenNow()) === beforeClear && beforeClear.includes('In a box') && (await sendDisabled(win)) === false, `${beforeClear} / ${await writtenNow()}`);
+  check('and undo brings it back', (await writtenNow()) === beforeClear && beforeClear.includes('A bold word') && (await sendDisabled(win)) === false, `${beforeClear} / ${await writtenNow()}`);
   check('the name with it', (await nameNow()) === 'A walk by the sea', await nameNow());
-  check('with what was set just before it: the highlights are both there', (await win.exec(`return Array.from(document.querySelectorAll('${FIELD} mark[data-ground]')).map((m) => m.dataset.ground).join(' ')`)) === '#b7eb8f #ffe066');
-  // The cursor after the sheet again, for what follows.
+  check('with what was set just before it: the highlight is there', (await win.exec(`return Array.from(document.querySelectorAll('${FIELD} mark[data-ground]')).map((m) => m.dataset.ground).join(' ')`)) === '#b7eb8f');
+  // The cursor at the end again, for what follows.
   await win.exec(`const all = document.querySelectorAll('${FIELD} > p'); const s = getSelection(); s.selectAllChildren(all[all.length - 1]); s.collapseToEnd();`);
   await sleep(200);
 
@@ -376,7 +344,6 @@ try {
     String(await app.exec(`return document.querySelectorAll('.text-view [data-kind="item"]').length`)),
   );
   check('the bold word is bold', (await app.exec(`return document.querySelector('.text-view strong')?.textContent ?? ''`)) === 'bold');
-  check('the box of rich text is a box in the document too', (await app.exec(`return document.querySelector('.text-view .rich')?.textContent ?? ''`)).includes('In a box'));
   const read = await readDocument(app, made);
   const parts = read.filter((e) => e.depth === 1);
   check(

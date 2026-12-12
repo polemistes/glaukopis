@@ -75,7 +75,7 @@ pub struct Look {
     /// What stands in a passage that holds no text of its own: the sign of a break.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
-    /// The family of the font, as a font set by hand is kept (`byhand/hand.ts`).
+    /// The family of the font.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub font: Option<String>,
     /// `#rrggbb`, in small letters.
@@ -83,7 +83,8 @@ pub struct Look {
     pub colour: Option<String>,
 }
 
-/// The family of a font as it is kept, as `fontOf` of `src/lib/byhand/hand.ts`
+/// The family of a font as it is kept, as `fontOf` of the
+/// interface (`project/model/changing/passage-kinds.ts`)
 /// has it: without what a name of a font does not hold and a typesetter
 /// could read as something else; nothing where nothing is left.
 pub fn font_of(given: &str) -> Option<String> {
@@ -93,7 +94,7 @@ pub fn font_of(given: &str) -> Option<String> {
 }
 
 /// A colour as it is kept, `#rrggbb` in small letters, as `colourOf` of
-/// `src/lib/byhand/hand.ts` has it; the short form is read too.
+/// `src/lib/ui/colours.ts` has it; the short form is read too.
 pub fn colour_of(given: &str) -> Option<String> {
     let hex = given.trim().to_ascii_lowercase();
     let digits = hex.strip_prefix('#')?;
@@ -1038,7 +1039,7 @@ mod tests {
     }
 
     #[test]
-    fn a_font_and_a_colour_are_kept_as_set_by_hand() {
+    fn a_font_and_a_colour_are_kept_in_one_form() {
         let mut look =
             Look { font: Some("  EB   \"Garamond\"; ".into()), colour: Some("#A0B".into()), ..Default::default() };
         look.sanitise();

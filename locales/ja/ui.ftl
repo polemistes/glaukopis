@@ -11,3 +11,17 @@ ui-no-backend = Glaukopisはブラウザーではなく、アプリケーショ�
 ui-list-between = 、
 ui-words-between = {""}
 ui-sentence-end = 。
+
+## Colours, wherever one is chosen.
+
+# The plain colours, by their names.
+ui-colour-black = 黒
+ui-colour-grey = グレー
+ui-colour-red = 赤
+ui-colour-orange = オレンジ
+ui-colour-green = 緑
+ui-colour-blue = 青
+ui-colour-purple = 紫
+ui-colour-brown = 茶色
+# The last entry of a list of colours: opens the system's own window for choosing any colour.
+ui-colour-other = その他の色…

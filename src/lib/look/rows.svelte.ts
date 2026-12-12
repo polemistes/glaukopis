@@ -8,7 +8,7 @@
 import type { DocumentFormat, KindFamily, Look, ResolvedLook } from '$lib/api/documents';
 import { points } from '$lib/editor/kinds';
 import { languages, t } from '$lib/i18n';
-import { PLAIN_COLOURS } from '$lib/byhand/hand';
+import { PLAIN_COLOURS } from '$lib/ui/colours';
 import {
   lengthOk,
   rowsOf,
@@ -331,7 +331,7 @@ export function lookRows<T>(
 /** A colour in words: the name of a plain one, else its digits. */
 export function colourWords(colour: string): string {
   const plain = PLAIN_COLOURS.find(([, c]) => c === colour);
-  return plain ? t(`byhand-colour-${plain[0]}`) : colour;
+  return plain ? t(`ui-colour-${plain[0]}`) : colour;
 }
 
 /**

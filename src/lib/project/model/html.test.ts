@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { blocksHtml, excerpt } from './html';
-import { boxed, linemark, pagebreak, paragraph, type Inline, type ParagraphBlock } from './text';
+import { linemark, pagebreak, paragraph, type Inline, type ParagraphBlock } from './text';
 
 const t = (text: string, marks: Record<string, Record<string, unknown>> = {}): Inline => ({
   kind: 'text',
@@ -115,76 +115,6 @@ describe('a text as HTML', () => {
       'data-number="2"><span class="linemark" data-number="2"></span>second',
       'data-number="3">third',
     ]);
-  });
-
-  it('draws a box of rich text as a sheet around what stands in it, and one for each box', () => {
-    const words = (text: string, name = 'text') =>
-      paragraph([{ kind: 'text', text, marks: {} }], name);
-    // Each sheet says its name beside what it holds, for the head it is drawn with.
-    const sheet = '<div class="rich" data-rich data-rich-name="Rich text">';
-    const html = blocksHtml([
-      words('Before'),
-      boxed(words('One'), 'first'),
-      boxed(words('A point', 'item'), 'in'),
-      // A point after the box is a list of its own.
-      words('A point outside', 'item'),
-      boxed(words('Two'), 'first'),
-      boxed(words('Three'), 'first'),
-    ]);
-    expect(html).toBe(
-      '<p>Before</p>' +
-        `${sheet}<p>One</p><ul><li><p data-kind="item">A point</p></li></ul></div>` +
-        '<ul><li><p data-kind="item">A point outside</p></li></ul>' +
-        `${sheet}<p>Two</p></div>` +
-        `${sheet}<p>Three</p></div>`,
-    );
-  });
-
-  it('draws what is set by hand in rich text as the editor draws it', () => {
-    const html = blocksHtml([
-      boxed(
-        paragraph(
-          [
-            t('Plain '),
-            t('set', {
-              font: { family: 'EB Garamond' },
-              size: { pt: 20 },
-              colour: { value: '#a02020' },
-            }),
-          ],
-          'text',
-          { indent: 0, hand: { align: 'center', spaceAfter: '12pt' } },
-        ),
-        'first',
-      ),
-    ]);
-    const root = document.createElement('div');
-    root.innerHTML = html;
-    const p = root.querySelector('p')!;
-    expect(JSON.parse(p.dataset.hand!)).toEqual({ align: 'center', spaceAfter: '12pt' });
-    expect(p.style.textAlign).toBe('center');
-    expect(p.getAttribute('style')).toContain('padding-bottom: calc(');
-    const font = root.querySelector<HTMLElement>('span[data-font]')!;
-    expect(font.dataset.font).toBe('EB Garamond');
-    expect(font.style.fontFamily).toBe('"EB Garamond"');
-    expect(root.querySelector<HTMLElement>('span[data-size]')!.getAttribute('style')).toBe(
-      'font-size: calc(var(--text-size, 17px) * 20 / var(--hand-base, 11))',
-    );
-    expect(root.querySelector<HTMLElement>('span[data-colour]')!.dataset.colour).toBe('#a02020');
-    expect(p.textContent).toBe('Plain set');
-  });
-
-  it('says of a heading of rich text that it is one, for the style sheet', () => {
-    const html = blocksHtml([
-      boxed(paragraph([t('Title')], 'text', { indent: 0, hand: { heading: 2 } }), 'first'),
-      boxed(paragraph([t('Text')]), 'in'),
-    ]);
-    const root = document.createElement('div');
-    root.innerHTML = html;
-    const [title, text] = Array.from(root.querySelectorAll('p'));
-    expect(title.dataset.heading).toBe('2');
-    expect(title.style.textIndent).toBe('0px');
-    expect(text.dataset.heading).toBeUndefined();
   });
 
   it('draws the ground of words as the editor draws it', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
+import { formOf } from '$lib/editor/form';
 import { blockElements, writeBody, writeName } from './blocks';
 import {
   bodyFacts,
@@ -531,5 +532,34 @@ describe('text written without an editor', () => {
     writeName(fragment, [t('Another')]);
     expect(readTitle(fragment)).toEqual([t('Another')]);
     expect(fragment.length).toBe(1);
+  });
+});
+
+describe('the ground of words, written without an editor', () => {
+  const yellow = { ground: { value: '#ffe066' } };
+  const textOf = (blocks: Block[]) => {
+    const text = new Y.Doc().getXmlFragment('text');
+    text.insert(0, blockElements(blocks));
+    return text;
+  };
+
+  it('is kept, in a note at the foot too, where it is a colour', () => {
+    const marked = p(t('Marked', yellow), { kind: 'footnote', content: [t('A note', yellow)] });
+    expect(readBody(textOf([marked]))).toEqual([marked]);
+    const bad = p(t('x', { ground: { value: 'yellow' } }));
+    expect(readBody(textOf([bad]))).toEqual([p(t('x'))]);
+  });
+
+  it('has the document say the second form of the texts, and not a text written after it that has none', () => {
+    const doc = new Y.Doc();
+    const text = doc.getXmlFragment('text');
+    writeBody(text, [p(t('Plain'))]);
+    expect(formOf(doc)).toBe(1);
+    writeBody(text, [p(t('Marked', yellow))]);
+    expect(formOf(doc)).toBe(2);
+    const other = new Y.Doc();
+    blockElements([p(t('Marked', yellow))]);
+    writeBody(other.getXmlFragment('text'), [p(t('Plain'))]);
+    expect(formOf(other)).toBe(1);
   });
 });

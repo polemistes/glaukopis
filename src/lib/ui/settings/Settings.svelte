@@ -1,5 +1,5 @@
 <script lang="ts" generics="T">
-  import { PLAIN_COLOURS } from '$lib/byhand/hand';
+  import { PLAIN_COLOURS } from '$lib/ui/colours';
   import { t } from '$lib/i18n';
   import {
     fromCm,
@@ -148,10 +148,10 @@
             >
               {#if row.blank !== undefined}<option value="">{row.blank}</option>{/if}
               {#each PLAIN_COLOURS as [name, c] (c)}
-                <option value={c}>{t(`byhand-colour-${name}`)}</option>
+                <option value={c}>{t(`ui-colour-${name}`)}</option>
               {/each}
               {#if colour && !plain}<option value={colour}>{colour}</option>{/if}
-              <option value={OTHER}>{t('byhand-colour-other')}</option>
+              <option value={OTHER}>{t('ui-colour-other')}</option>
             </select>
             <input
               class="picker"

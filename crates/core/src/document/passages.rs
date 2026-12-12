@@ -43,10 +43,10 @@ use std::fmt::Write as _;
 use serde_json::{Value, json};
 
 use super::numbers::{Shown, lines_of, stretch_numbers, stretches};
-use super::pandoc::{Converter, Flavour, attr, hand_style_name, label, looked, tokens, upper};
-use super::{Block, BreakKind, Hand, Inline, Numbering, Side};
-use crate::formats::typst::{leading, string};
-use crate::formats::{Align, Case, Length};
+use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
+use super::{Block, BreakKind, Inline, Numbering, Side};
+use crate::formats::Case;
+use crate::formats::typst::string;
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
     json!({"t": "RawBlock", "c": [format, text.into()]})
@@ -54,181 +54,6 @@ fn raw(format: &str, text: impl Into<String>) -> Value {
 
 fn raw_inline(format: &str, text: impl Into<String>) -> Value {
     json!({"t": "RawInline", "c": [format, text.into()]})
-}
-
-/// How a paragraph stands by hand, as Typst is told: what opens it and what
-/// closes it. How it stands across the line, its line spacing and its first
-/// line are said for the paragraph alone, with nothing set about it, so
-/// that it stands among the paragraphs beside it as before. The space
-/// before and after it is room added there. Set in from the left or the
-/// right, it stands in a block of its own, where its first line begins as
-/// the writer said, or with the rest.
-fn hand_typst(hand: &Hand) -> (String, String) {
-    let mut said = Vec::new();
-    match hand.align() {
-        Some(Align::Justified) => said.push("#set align(left); #set par(justify: true)".to_owned()),
-        Some(to) => said.push(format!(
-            "#set align({}); #set par(justify: false)",
-            match to {
-                Align::Center => "center",
-                Align::Right => "right",
-                _ => "left",
-            }
-        )),
-        None => {}
-    }
-    if let Some(spacing) = hand.line_spacing() {
-        said.push(format!("#set par(leading: {})", leading(spacing)));
-    }
-    let (left, right) = (hand.indent_left(), hand.indent_right());
-    let set_in = left.is_some() || right.is_some();
-    // Within a block of its own a paragraph is the first, and would begin with the rest whatever the layout says.
-    if let Some(first) = hand.first_line().or(set_in.then(|| Length::pt(0.0))) {
-        said.push(format!("#set par(first-line-indent: (amount: {first}, all: true))"));
-    }
-    // A heading of rich text (ADR 0115) stands as a heading does: in a block
-    // that is kept with what follows it, the space before and after it all
-    // the room there is about it, and not added to what stands between
-    // paragraphs. The block is as wide as the text, so that the heading
-    // stands across it as it was said to.
-    let heading = hand.heading().is_some();
-    let mut open = if heading {
-        let mut block = vec!["width: 100%".to_owned(), "sticky: true".to_owned()];
-        if let Some(before) = hand.space_before() {
-            block.push(format!("above: {before}"));
-        }
-        if let Some(after) = hand.space_after() {
-            block.push(format!("below: {after}"));
-        }
-        format!("#block({})[{}", block.join(", "), said.join("; "))
-    } else {
-        format!("#[{}", said.join("; "))
-    };
-    if let Some(before) = hand.space_before().filter(|_| !heading) {
-        let _ = write!(open, "\n#v({before})");
-    }
-    if set_in {
-        let zero = Length::pt(0.0);
-        let _ = write!(open, "\n#pad(left: {}, right: {})[", left.unwrap_or(zero), right.unwrap_or(zero));
-    }
-    let mut close = String::new();
-    if set_in {
-        close.push_str("]\n");
-    }
-    if let Some(after) = hand.space_after().filter(|_| !heading) {
-        let _ = writeln!(close, "#v({after})");
-    }
-    close.push(']');
-    (open, close)
-}
-
-/// How a paragraph stands by hand, as LaTeX is told: a group about the
-/// paragraph, as about a paragraph of a kind (`export/latex.rs`, `around`),
-/// with only what was said. Centred or set to a side, its first line begins
-/// with the rest unless one was said; set in, the room at its sides is that
-/// much and whatever its alignment adds.
-fn hand_latex(hand: &Hand) -> (String, String) {
-    let mut open = String::from("{\\par");
-    if let Some(before) = hand.space_before() {
-        let _ = write!(open, "\\vspace{{{before}}}");
-    }
-    let align = hand.align();
-    match align {
-        Some(Align::Center) => open.push_str("\\centering"),
-        Some(Align::Right) => open.push_str("\\raggedleft"),
-        Some(Align::Left) => open.push_str("\\ifdefined\\RaggedRight\\RaggedRight\\else\\raggedright\\fi"),
-        // Where the text is set ragged, the package that sets it so can set it justified.
-        Some(Align::Justified) => open.push_str("\\ifdefined\\justifying\\justifying\\fi"),
-        None => {}
-    }
-    let (left, right) = (hand.indent_left(), hand.indent_right());
-    if left.is_some() || right.is_some() {
-        let zero = Length::pt(0.0);
-        let (l, r) = (left.unwrap_or(zero), right.unwrap_or(zero));
-        let (stretch_left, stretch_right) = match align {
-            Some(Align::Center) => (" plus 1fil", " plus 1fil"),
-            Some(Align::Right) => (" plus 1fil", ""),
-            Some(Align::Left) => ("", " plus 1fil"),
-            _ => ("", ""),
-        };
-        let _ = write!(open, "\\leftskip={l}{stretch_left}\\rightskip={r}{stretch_right}");
-    }
-    if let Some(first) = hand.first_line() {
-        let _ = write!(open, "\\parindent={first}");
-    }
-    if let Some(spacing) = hand.line_spacing() {
-        let _ = write!(open, "\\setstretch{{{spacing}}}");
-    }
-    open.push(' ');
-    let mut close = String::from("\\par");
-    // A heading of rich text is kept with what follows it: no page is broken at the room under it.
-    if hand.heading().is_some() {
-        close.push_str("\\nobreak");
-    }
-    if let Some(after) = hand.space_after() {
-        let _ = write!(close, "\\vspace{{{after}}}");
-    }
-    close.push('}');
-    (open, close)
-}
-
-/// How a paragraph stands by hand, on a page of the web and in a book for
-/// e-readers: the classes and the style of a division about it. The style
-/// sheet has every paragraph begin as the layout says (`export/mod.rs`);
-/// where a first line is said by hand, or the paragraph is centred or set
-/// to the right, the class `gk-hand-first` has it begin as the division
-/// says. The space before and after is room within the division, added to
-/// what stands between paragraphs.
-fn hand_css(hand: &Hand) -> (Vec<&'static str>, String) {
-    let mut said = Vec::new();
-    let align = hand.align();
-    if let Some(to) = align {
-        said.push(format!(
-            "text-align: {}",
-            match to {
-                Align::Left => "left",
-                Align::Center => "center",
-                Align::Right => "right",
-                Align::Justified => "justify",
-            }
-        ));
-    }
-    if let Some(spacing) = hand.line_spacing() {
-        said.push(format!("line-height: {}", (spacing * 120.0).round() / 100.0));
-    }
-    if let Some(before) = hand.space_before() {
-        said.push(format!("padding-top: {before}"));
-    }
-    if let Some(after) = hand.space_after() {
-        said.push(format!("padding-bottom: {after}"));
-    }
-    if let Some(left) = hand.indent_left() {
-        said.push(format!("margin-left: {left}"));
-    }
-    if let Some(right) = hand.indent_right() {
-        said.push(format!("margin-right: {right}"));
-    }
-    // A heading of rich text is kept with what follows it.
-    if hand.heading().is_some() {
-        said.push("break-after: avoid".to_owned());
-        said.push("page-break-after: avoid".to_owned());
-    }
-    let mut classes = vec!["gk-hand"];
-    let first = hand.first_line().or(matches!(align, Some(Align::Center | Align::Right)).then(|| Length::pt(0.0)));
-    if let Some(first) = first {
-        said.push(format!("text-indent: {first}"));
-        classes.push("gk-hand-first");
-    }
-    (classes, said.join("; "))
-}
-
-/// The style of a paragraph of text in Word, by its name; Writer calls it otherwise (`export/reference.rs`).
-const BODY_TEXT: &str = "Body Text";
-
-/// A line with nothing on it: a paragraph that holds a space that is not
-/// broken at, which every kind of document sets as an empty line.
-fn blank_line() -> Value {
-    json!({"t": "Para", "c": [{"t": "Str", "c": "\u{a0}"}]})
 }
 
 /// Text as Pandoc's tokens.
@@ -247,10 +72,6 @@ struct Para<'a> {
     new: bool,
     /// A point to tick that is ticked.
     done: bool,
-    /// Whether it stands in a box of rich text.
-    boxed: bool,
-    /// How it stands by hand, in a box of rich text.
-    hand: Option<&'a Hand>,
     content: &'a [Inline],
     shown: &'a [Option<Shown>],
 }
@@ -421,16 +242,9 @@ impl Converter<'_> {
                 .iter()
                 .zip(&shown)
                 .filter_map(|(b, shown)| match b {
-                    Block::Paragraph { name, indent, new, done, rich, hand, content, .. } => Some(Para {
-                        name,
-                        indent: *indent,
-                        new: *new,
-                        done: *done,
-                        boxed: rich.is_some(),
-                        hand: hand.as_deref().filter(|h| rich.is_some() && !h.is_empty()),
-                        content,
-                        shown,
-                    }),
+                    Block::Paragraph { name, indent, new, done, content, .. } => {
+                        Some(Para { name, indent: *indent, new: *new, done: *done, content, shown })
+                    }
                     _ => None,
                 })
                 .collect();
@@ -444,9 +258,7 @@ impl Converter<'_> {
                 {
                     let inner = self.lined(run[0].content, Numbers { shown: run[0].shown, side });
                     if !inner.is_empty() {
-                        self.handed(run[0].hand, vec![self.paragraph_after(inner)], BODY_TEXT, out);
-                    } else if run[0].boxed {
-                        out.push(blank_line());
+                        out.push(self.paragraph_after(inner));
                     }
                     continue;
                 }
@@ -520,9 +332,7 @@ impl Converter<'_> {
             "quote" => {
                 let mut inner = Vec::new();
                 for p in run {
-                    let mut own = Vec::new();
-                    self.kind_paragraph(p.name, p.content, Numbers { shown: p.shown, side }, p.indent, &mut own);
-                    self.handed(p.hand, own, "Block Text", &mut inner);
+                    self.kind_paragraph(p.name, p.content, Numbers { shown: p.shown, side }, p.indent, &mut inner);
                 }
                 if !inner.is_empty() {
                     out.push(json!({"t": "BlockQuote", "c": inner}));
@@ -539,90 +349,9 @@ impl Converter<'_> {
             "glossary" => self.glossary(run, side, out),
             _ => {
                 for p in run {
-                    let mut own = Vec::new();
-                    self.kind_paragraph(p.name, p.content, Numbers { shown: p.shown, side }, p.indent, &mut own);
-                    // In a box of rich text an empty paragraph is a blank line, as those it is for make room.
-                    if own.is_empty() && p.boxed && p.name == "text" {
-                        own.push(blank_line());
-                    }
-                    self.handed(p.hand, own, BODY_TEXT, out);
+                    self.kind_paragraph(p.name, p.content, Numbers { shown: p.shown, side }, p.indent, out);
                 }
             }
-        }
-    }
-
-    /// What a paragraph was written as, standing as its writer set it by
-    /// hand (ADR 0113), where anything is: laid over what the layout gives
-    /// its kind, each measure only where it is said. In Typst, in LaTeX,
-    /// and on a page of the web and in a book for e-readers; Markdown has
-    /// nothing to say it with, and Word and Writer are given it in named
-    /// styles (`styled`).
-    ///
-    /// `base` is the style of Word and Writer that a paragraph of what was
-    /// written is in where it names none itself: that of text, or that of a
-    /// quotation.
-    fn handed(&self, hand: Option<&Hand>, own: Vec<Value>, base: &str, out: &mut Vec<Value>) {
-        let Some(hand) = hand.filter(|_| !own.is_empty()) else {
-            out.extend(own);
-            return;
-        };
-        let x = &self.extras;
-        match x.flavour {
-            Flavour::Typst => {
-                let (open, close) = hand_typst(hand);
-                out.push(raw("typst", open));
-                out.extend(own);
-                out.push(raw("typst", close));
-            }
-            Flavour::Latex => {
-                let (open, close) = hand_latex(hand);
-                out.push(raw("latex", open));
-                out.extend(own);
-                out.push(raw("latex", close));
-            }
-            Flavour::Plain if x.classes => {
-                let (classes, style) = hand_css(hand);
-                out.push(json!({"t": "Div", "c": [["", classes, [["style", style]]], own]}));
-            }
-            Flavour::Docx | Flavour::Odt => out.extend(own.into_iter().map(|block| self.styled(hand, block, base))),
-            Flavour::Plain => out.extend(own),
-        }
-    }
-
-    /// A block as Word and Writer are given it where its paragraph stands
-    /// by hand: in a style made for it, based on the style it would have
-    /// had, with what was said (`export/reference.rs`). A paragraph in a
-    /// style of its kind, or the first after a heading, is in a division
-    /// that names that style: the name is changed for the made one. A
-    /// paragraph of text is put in one, based on the style of text.
-    fn styled(&self, hand: &Hand, block: Value, base: &str) -> Value {
-        let record = |base: &str| {
-            let name = hand_style_name(base, hand);
-            let mut styles = self.extras.hand_styles.borrow_mut();
-            styles.paragraphs.entry(name.clone()).or_insert_with(|| (base.to_owned(), hand.clone()));
-            name
-        };
-        match block["t"].as_str() {
-            Some("Para" | "Plain") => {
-                let name = record(base);
-                json!({"t": "Div", "c": [["", [], [["custom-style", name]]], [block]]})
-            }
-            Some("Div") => {
-                let mut block = block;
-                let base = block["c"][0][2].as_array().and_then(|attrs| {
-                    attrs.iter().find(|a| a[0] == "custom-style").and_then(|a| a[1].as_str()).map(str::to_owned)
-                });
-                if let Some(base) = base {
-                    let name = record(&base);
-                    if let Some(attrs) = block["c"][0][2].as_array_mut() {
-                        for a in attrs.iter_mut().filter(|a| a[0] == "custom-style") {
-                            a[1] = json!(name);
-                        }
-                    }
-                }
-                block
-            }
-            _ => block,
         }
     }
 
@@ -1396,182 +1125,6 @@ mod tests {
         .into_iter()
         .map(|b| b.counting_from("1"))
         .collect()
-    }
-
-    /// A text as the interface hands it over: a paragraph before a box of
-    /// rich text, and in the box words set by hand, an empty paragraph, and
-    /// paragraphs that stand by hand.
-    fn by_hand() -> Vec<Block> {
-        serde_json::from_value(json!([
-            { "kind": "paragraph", "name": "text", "content": [{ "kind": "text", "text": "Before.", "marks": {} }] },
-            { "kind": "paragraph", "name": "text", "rich": "first", "content": [
-                { "kind": "text", "text": "Dear ", "marks": {} },
-                { "kind": "text", "text": "all", "marks": {
-                    "strong": true,
-                    "font": { "family": "EB Garamond" }, "size": { "pt": 20 }, "colour": { "value": "#A02020" }
-                } },
-                { "kind": "text", "text": ", welcome.", "marks": { "size": { "pt": 10.5 } } }
-            ] },
-            { "kind": "paragraph", "name": "text", "rich": "in", "content": [] },
-            { "kind": "paragraph", "name": "text", "rich": "in",
-              "hand": { "align": "center", "lineSpacing": 1.5, "spaceBefore": "6pt", "spaceAfter": "12pt" },
-              "content": [{ "kind": "text", "text": "Centred.", "marks": {} }] },
-            { "kind": "paragraph", "name": "quote", "rich": "in",
-              "hand": { "align": "justified", "indentLeft": "1cm", "firstLine": "0.5cm" },
-              "content": [{ "kind": "text", "text": "Set in.", "marks": {} }] },
-            { "kind": "paragraph", "name": "text", "rich": "in",
-              "hand": { "align": "sideways", "lineSpacing": 90, "indentRight": "wide" },
-              "content": [{ "kind": "text", "text": "Nothing said well.", "marks": {} }] },
-            { "kind": "paragraph", "name": "text", "content": [] },
-            { "kind": "paragraph", "name": "text", "hand": { "align": "right" },
-              "content": [{ "kind": "text", "text": "Outside a box.", "marks": { "colour": { "value": "#a02020" } } }] }
-        ]))
-        .unwrap()
-    }
-
-    #[test]
-    fn what_is_set_by_hand_of_words_is_set_in_typst() {
-        let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Typst);
-        let typst = flat(&Value::Array(written(&c, &by_hand())));
-        // The font, the size and the colour about the words, and bold within them.
-        assert!(
-            typst.contains(
-                "Dear #text(font: (\"EB Garamond\",), size: 20pt, fill: rgb(\"#a02020\"))[all];#text(size: 10.5pt)[, welcome.];"
-            ),
-            "{typst}"
-        );
-        // Markdown has the words alone.
-        let plain = flat(&Value::Array(written(&converter(&keys, Flavour::Plain), &by_hand())));
-        assert!(plain.contains("Dear all, welcome."), "{plain}");
-        assert!(!plain.contains("#text"), "{plain}");
-    }
-
-    #[test]
-    fn what_is_no_font_no_size_and_no_colour_is_not_set() {
-        use super::super::pandoc::HandWords;
-        let marks = |v: Value| serde_json::from_value::<std::collections::BTreeMap<String, Value>>(v).unwrap();
-        let hand_text = |m: &std::collections::BTreeMap<String, Value>| HandWords::of(m).map(|said| said.typst());
-        assert_eq!(hand_text(&marks(json!({ "strong": true }))), None);
-        assert_eq!(
-            hand_text(&marks(json!({
-                "font": { "family": "Bad\"]; #panic()" }, "size": { "pt": 9000 }, "colour": { "value": "red" }
-            }))),
-            None
-        );
-        assert_eq!(hand_text(&marks(json!({ "size": { "pt": 12.26 } }))).as_deref(), Some("size: 12.5pt"));
-        assert_eq!(
-            hand_text(&marks(json!({ "font": { "family": " Noto Serif " } }))).as_deref(),
-            Some("font: (\"Noto Serif\",)")
-        );
-    }
-
-    #[test]
-    fn a_paragraph_stands_as_it_was_set_by_hand_in_typst() {
-        let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Typst);
-        let out = written(&c, &by_hand());
-        let said = raws(&out);
-        // Across the line, its line spacing, and room before and after it, with nothing set about it.
-        assert!(
-            said.contains(&"#[#set align(center); #set par(justify: false); #set par(leading: 0.8em)\n#v(6pt)"),
-            "{said:?}"
-        );
-        assert!(said.contains(&"#v(12pt)\n]"), "{said:?}");
-        // Set in, within a quotation, it stands in a block of its own, its first line as far in as was said.
-        let typst = flat(&Value::Array(out));
-        assert!(
-            typst.contains(
-                "#[#set align(left); #set par(justify: true); #set par(first-line-indent: (amount: 0.5cm, all: true))\n#pad(left: 1cm, right: 0pt)[\nSet in.\n]\n]\n"
-            ),
-            "{typst}"
-        );
-        // What is said and is no measure is as if it were not said: nothing is set about that paragraph.
-        assert_eq!(typst.matches("#[").count(), 2, "{typst}");
-        assert!(typst.contains("\nNothing said well.\n"), "{typst}");
-        // Outside a box nothing stands by hand, whatever the paragraph says.
-        assert!(!typst.contains("align(right)"), "{typst}");
-        // Markdown has nothing to say it with.
-        let plain = written(&converter(&keys, Flavour::Plain), &by_hand());
-        assert!(raws(&plain).iter().all(|r| !r.starts_with("#[")), "{plain:?}");
-    }
-
-    #[test]
-    fn what_is_set_by_hand_is_set_in_latex() {
-        let keys = HashMap::new();
-        let latex = flat(&Value::Array(written(&converter(&keys, Flavour::Latex), &by_hand())));
-        // The font where LaTeX takes the fonts of the computer and has this one; the size with its line; the colour.
-        assert!(
-            latex.contains(
-                "Dear {\\ifdefined\\IfFontExistsTF\\IfFontExistsTF{EB Garamond}{\\fontspec{EB Garamond}}{}\\fi \\fontsize{20pt}{24pt}\\selectfont \\color[HTML]{A02020}all}{\\fontsize{10.5pt}{12.6pt}\\selectfont , welcome.}"
-            ),
-            "{latex}"
-        );
-        // A paragraph in a group of its own, with what was said and nothing else.
-        assert!(
-            latex.contains("{\\par\\vspace{6pt}\\centering\\setstretch{1.5} \nCentred.\n\\par\\vspace{12pt}}\n"),
-            "{latex}"
-        );
-        assert!(
-            latex.contains("{\\par\\ifdefined\\justifying\\justifying\\fi\\leftskip=1cm\\rightskip=0pt\\parindent=0.5cm \nSet in.\n\\par}\n"),
-            "{latex}"
-        );
-        assert_eq!(latex.matches("{\\par").count(), 2, "{latex}");
-        assert!(!latex.contains("raggedleft"), "outside a box nothing stands by hand: {latex}");
-    }
-
-    #[test]
-    fn a_name_of_a_font_that_latex_would_read_as_its_own_signs_is_not_given_to_it() {
-        use super::super::pandoc::HandWords;
-        let marks = |v: Value| serde_json::from_value::<std::collections::BTreeMap<String, Value>>(v).unwrap();
-        let said = HandWords::of(&marks(json!({ "font": { "family": "R&D 100%" }, "colour": { "value": "#00ff00" } })))
-            .unwrap();
-        assert_eq!(said.latex(), "{\\color[HTML]{00FF00}");
-        assert_eq!(said.css(), "font-family: 'R&D 100%'; color: #00ff00");
-    }
-
-    #[test]
-    fn what_is_set_by_hand_is_set_on_a_page_of_the_web_and_not_in_markdown() {
-        let keys = HashMap::new();
-        let mut c = converter(&keys, Flavour::Plain);
-        c.extras.classes = true;
-        let out = written(&c, &by_hand());
-        let json = serde_json::to_string(&out).unwrap();
-        // The words in a span with its style.
-        assert!(
-            json.contains(r##"["style","font-family: 'EB Garamond'; font-size: 20pt; color: #a02020"]"##),
-            "{json}"
-        );
-        assert!(json.contains(r#"["style","font-size: 10.5pt"]"#), "{json}");
-        // A paragraph in a division with its style; centred, its first line begins with the rest.
-        assert!(
-            json.contains(
-                r#"["",["gk-hand","gk-hand-first"],[["style","text-align: center; line-height: 1.8; padding-top: 6pt; padding-bottom: 12pt; text-indent: 0pt"]]]"#
-            ),
-            "{json}"
-        );
-        assert!(
-            json.contains(r#"["",["gk-hand","gk-hand-first"],[["style","text-align: justify; margin-left: 1cm; text-indent: 0.5cm"]]]"#),
-            "{json}"
-        );
-        assert_eq!(json.matches("gk-hand\"").count(), 2, "{json}");
-        // Markdown has the words, and nothing set by hand.
-        let markdown = serde_json::to_string(&written(&converter(&keys, Flavour::Plain), &by_hand())).unwrap();
-        assert!(!markdown.contains("style") && !markdown.contains("gk-hand"), "{markdown}");
-        // Word and Writer are given what is set by hand in named styles, and nothing raw.
-        let word = serde_json::to_string(&written(&converter(&keys, Flavour::Docx), &by_hand())).unwrap();
-        assert!(!word.contains("RawInline") && !word.contains("gk-hand"), "{word}");
-    }
-
-    #[test]
-    fn an_empty_paragraph_is_a_blank_line_in_a_box_of_rich_text_and_nothing_outside_one() {
-        let keys = HashMap::new();
-        for flavour in [Flavour::Typst, Flavour::Latex, Flavour::Docx, Flavour::Plain] {
-            let out = written(&converter(&keys, flavour), &by_hand());
-            let blank =
-                out.iter().filter(|v| v["t"] == "Para" && v["c"] == json!([{ "t": "Str", "c": "\u{a0}" }])).count();
-            assert_eq!(blank, 1, "{flavour:?}: {out:?}");
-        }
     }
 
     #[test]

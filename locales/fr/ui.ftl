@@ -15,3 +15,17 @@ ui-no-backend = Glaukopis doit être lancé comme application, non dans un navig
 ui-list-between = ,{" "}
 ui-words-between = {" "}
 ui-sentence-end = .
+
+## Colours, wherever one is chosen.
+
+# The plain colours, by their names.
+ui-colour-black = Noir
+ui-colour-grey = Gris
+ui-colour-red = Rouge
+ui-colour-orange = Orange
+ui-colour-green = Vert
+ui-colour-blue = Bleu
+ui-colour-purple = Violet
+ui-colour-brown = Marron
+# The last entry of a list of colours: opens the system's own window for choosing any colour.
+ui-colour-other = Une autre…

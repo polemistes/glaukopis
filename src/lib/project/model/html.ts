@@ -9,24 +9,14 @@
  * holds its paragraph. A page or column break is a `div.pagebreak`.
  */
 
-import {
-  colourOf,
-  colourStyle,
-  fontOf,
-  fontStyle,
-  groundStyle,
-  handOf,
-  handStyle,
-  sizeOf,
-  sizeStyle,
-} from '$lib/byhand/hand';
 import { citationLabel, isMissing } from '$lib/editor/references.svelte';
-import { figureWidth, foundAttrs, tableWidth } from '$lib/editor/schema';
+import { figureWidth, foundAttrs, groundStyle, tableWidth } from '$lib/editor/schema';
 import { isPictureName } from '$lib/figures/pictures.svelte';
 import { languageName, t } from '$lib/i18n';
+import { colourOf } from '$lib/ui/colours';
 import { groupingOf, type BasedKind } from './families';
 import { linesOf, stretches, stretchNumbers, type Shown } from './lines';
-import type { Block, Boxed, Inline, InlineLineMark, ParagraphBlock } from './text';
+import type { Block, Inline, InlineLineMark, ParagraphBlock } from './text';
 
 /** The notes met so far. */
 type Notes = { n: number };
@@ -60,16 +50,6 @@ function inlines(list: Inline[], notes: Notes): string {
         if (i.marks.strike) html = `<s>${html}</s>`;
         if (i.marks.underline) html = `<u>${html}</u>`;
         if (i.marks.code) html = `<code>${html}</code>`;
-        // What is set by hand in rich text, drawn as the editor draws it.
-        const font = fontOf(i.marks.font);
-        if (font)
-          html = `<span data-font="${escape(font)}" style="${escape(fontStyle(font))}">${html}</span>`;
-        const size = sizeOf(i.marks.size);
-        if (size !== null)
-          html = `<span data-size="${size}" style="${escape(sizeStyle(size))}">${html}</span>`;
-        const colour = colourOf(i.marks.colour);
-        if (colour)
-          html = `<span data-colour="${colour}" style="${escape(colourStyle(colour))}">${html}</span>`;
         // The ground of words, a highlight (ADR 0116).
         const ground = colourOf(i.marks.ground);
         if (ground)
@@ -155,17 +135,10 @@ function placing(b: { align?: string; wrap?: boolean }): string {
  * it stands in.
  */
 function paragraphAttrs(p: ParagraphBlock): string {
-  // How it stands by hand, in rich text, drawn as the editor draws it.
-  const hand = handOf(p.hand);
-  const style = [p.indent ? `--indent: ${p.indent}` : '', handStyle(hand)]
-    .filter(Boolean)
-    .join('; ');
   return (
     (p.name !== 'text' ? ` data-kind="${escape(p.name)}"` : '') +
     (p.indent ? ` data-indent="${p.indent}"` : '') +
-    (hand ? ` data-hand="${escape(JSON.stringify(hand))}"` : '') +
-    (hand?.heading ? ` data-heading="${hand.heading}"` : '') +
-    (style ? ` style="${escape(style)}"` : '') +
+    (p.indent ? ` style="--indent: ${p.indent}"` : '') +
     (p.numbering ? ` data-numbering="${p.numbering}"` : '') +
     (p.every ? ` data-every="${p.every}"` : '') +
     (p.side ? ` data-side="${p.side}"` : '') +
@@ -280,37 +253,17 @@ function listHtml(
   return level(Math.min(...items.map((i) => i.item.indent)));
 }
 
-/** What a block says of standing in a box of rich text: nothing, where it stands in none. */
-const richOf = (b: Block | undefined): Boxed | null =>
-  !b || b.kind === 'parallel' ? null : (b.rich ?? null);
-
 function blocks(list: Block[], notes: Notes, own: readonly BasedKind[]): string {
   const numbers = numbersOf(list, own);
   let out = '';
-  // A box of rich text is drawn as a sheet around the blocks that stand in it (ADR 0112).
-  let sheet = false;
   for (let at = 0; at < list.length; at++) {
     const b = list[at];
-    const rich = richOf(b);
-    if (sheet && rich !== 'in') {
-      out += '</div>';
-      sheet = false;
-    }
-    if (rich && !sheet) {
-      // Its name is said beside it and is no text of it: the sheet is drawn with the head the editor gives it (app.css).
-      out += `<div class="rich" data-rich data-rich-name="${escape(t('byhand-name'))}">`;
-      sheet = true;
-    }
     switch (b.kind) {
       case 'paragraph': {
         if (listed(b, own)) {
-          // The items that stand together, until one begins a new run, or the box they stand in ends.
+          // The items that stand together, until one begins a new run.
           const items = [{ item: b, shown: numbers.get(at) }];
-          while (
-            listed(list[at + 1], own) &&
-            !(list[at + 1] as ParagraphBlock).new &&
-            richOf(list[at + 1]) === (rich ? 'in' : null)
-          ) {
+          while (listed(list[at + 1], own) && !(list[at + 1] as ParagraphBlock).new) {
             at++;
             items.push({ item: list[at] as ParagraphBlock, shown: numbers.get(at) });
           }
@@ -371,7 +324,6 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[]): string 
       }
     }
   }
-  if (sheet) out += '</div>';
   return out;
 }
 

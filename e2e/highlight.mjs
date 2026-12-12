@@ -6,11 +6,9 @@
 // colour chosen last and takes a highlight away, and Marks has Highlight
 // with that key. The first highlight has the document say the second form of
 // its texts. The highlight that was a kind of words is no longer under
-// Words kind. On a sheet of rich text the highlighter in the head sets the
-// same, shows what is set, and takes any colour as from the system's
-// chooser. The typesetting pane sets the ground of the words wherever they
-// stand, in the text and on the sheet. The readable copy says them, and
-// they are there, drawn the same, when the document is opened again.
+// Words kind. Any colour is taken as from the system's chooser. The
+// typesetting pane sets the ground of the words. The readable copy says
+// them, and they are there, drawn the same, when the document is opened again.
 // Screenshots in e2e/output/highlight-<n>-<what>.png.
 
 import { execFileSync } from 'node:child_process';
@@ -39,10 +37,10 @@ async function until(probe, ok, ms = 6000) {
 const PROSE = '.text-view .section .body .prose';
 const app = await App.launch({ width: 1360, height: 880 });
 
-/** The grounds in the text: the words of each, its colour as it is kept and as it is drawn, and whether it stands on a sheet. */
+/** The grounds in the text: the words of each, its colour as it is kept and as it is drawn. */
 const grounds = () =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${PROSE} mark[data-ground]')).map((m) => ({ words: m.textContent, colour: m.dataset.ground, drawn: getComputedStyle(m).backgroundColor, sheet: !!m.closest('.rich') }));`,
+    `return Array.from(document.querySelectorAll('${PROSE} mark[data-ground]')).map((m) => ({ words: m.textContent, colour: m.dataset.ground, drawn: getComputedStyle(m).backgroundColor }));`,
   );
 
 /** Selects a word of the text, as a hand would by double-clicking it. */
@@ -52,7 +50,7 @@ const selectWord = (word) =>
      const walker = document.createTreeWalker(prose, NodeFilter.SHOW_TEXT);
      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
        const at = n.data.indexOf(arguments[0]);
-       if (at < 0 || n.parentElement.closest('.rich-head')) continue;
+       if (at < 0) continue;
        const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + arguments[0].length);
        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
        return true;
@@ -105,7 +103,7 @@ try {
   await app.screenshot('highlight-1-menu');
   await app.clickText('.menu [role="menuitem"]', 'Green');
   let now = await until(grounds, (g) => g.length === 1, 3000);
-  check('a colour chosen there stands behind the words selected', now.length === 1 && now[0].words === 'beta' && now[0].colour === '#b7eb8f' && !now[0].sheet, JSON.stringify(now));
+  check('a colour chosen there stands behind the words selected', now.length === 1 && now[0].words === 'beta' && now[0].colour === '#b7eb8f', JSON.stringify(now));
   check('drawn in its colour, with dark words on it', now[0]?.drawn === 'rgb(183, 235, 143)' && (await app.exec(`return getComputedStyle(document.querySelector('${PROSE} mark[data-ground]')).color`)) === 'rgb(31, 37, 40)', now[0]?.drawn);
   const button = await app.exec(`return document.querySelector('[data-highlight]')?.dataset.ground ?? null`);
   check('the highlighter shows the colour of what is selected', (await selectWord('beta')) && (await until(() => app.exec(`return document.querySelector('[data-highlight]')?.dataset.ground ?? null`), (g) => g === '#b7eb8f', 3000)) === '#b7eb8f', String(button));
@@ -146,30 +144,15 @@ try {
   await app.press('Escape');
   await sleep(200);
 
-  // ---- on a sheet of rich text ----
+  // ---- any colour, as from the system's chooser, which no script can press ----
   await app.exec(`const p = document.querySelector('${PROSE} > p'); const s = getSelection(); s.selectAllChildren(p); s.collapseToEnd();`);
   await sleep(200);
   await app.press('Enter');
-  await app.insert('Rich text');
-  await app.waitFor(`${PROSE} .rich [data-rich-ground]`, 5000);
   await app.keys('one two three four');
   await sleep(200);
-  const head = await app.exec(`const t = document.querySelector('${PROSE} .rich [data-rich-tools]'); return { folded: !!t.querySelector('[data-rich-folded]'), fits: t.scrollWidth <= t.clientWidth, lists: t.querySelectorAll('[data-rich-list]').length };`);
-  check('with the highlighter, every tool of the head is still in the row at the usual width', !head.folded && head.fits && head.lists === 2, JSON.stringify(head));
-  await selectWord('two');
-  await sleep(250);
-  await app.click('[data-rich-ground]');
-  await app.waitFor('.menu');
-  await app.clickText('.menu [role="menuitem"]', 'Yellow');
-  now = await until(grounds, (g) => g.some((m) => m.sheet), 3000);
-  const two = now.find((m) => m.words === 'two');
-  check('the highlighter in the head of a sheet sets the ground of the words selected', two?.colour === '#ffe066' && two?.sheet === true && two?.drawn === 'rgb(255, 224, 102)', JSON.stringify(now));
-  const tool = await until(() => app.exec(`return document.querySelector('${PROSE} .rich [data-rich-ground]')?.dataset.richGround ?? null`), (v) => v === '#ffe066', 3000);
-  check('and shows what is set of them', tool === '#ffe066', tool);
-  // Any colour, as from the system's chooser, which no script can press.
   await selectWord('four');
   await sleep(250);
-  await app.click('[data-rich-ground]');
+  await app.click('[data-highlight]');
   await app.waitFor('.menu');
   await app.press('Escape');
   await sleep(200);
@@ -178,13 +161,12 @@ try {
   await app.exec(`window.__glaukopisGround('#3366cc')`);
   now = await until(grounds, (g) => g.some((m) => m.words === 'four'), 3000);
   check('any colour is set as from the system’s chooser', now.find((m) => m.words === 'four')?.colour === '#3366cc', JSON.stringify(now));
-  await app.screenshot('highlight-2-sheet');
+  await app.screenshot('highlight-2-any');
 
   // ---- the typesetting pane ----
   await app.typeset();
   const set = await until(async () => typst(), (t) => t.includes('#highlight(fill: rgb("#ffe066"))['), 30000);
-  check('the typesetting pane sets the ground of the words of the sheet', /#highlight\(fill: rgb\("#ffe066"\)\)\[two\];/.test(set) && /#highlight\(fill: rgb\("#3366cc"\)\)\[four\];/.test(set), (set.match(/[^\n]*two[^\n]*/) ?? [''])[0].slice(0, 200));
-  check('and that of the words of the text', /#highlight\(fill: rgb\("#ffe066"\)\)\[delta\];/.test(set) && (set.match(/#highlight\(/g) ?? []).length === 3, `${(set.match(/#highlight\(/g) ?? []).length}`);
+  check('the typesetting pane sets the ground of the words', /#highlight\(fill: rgb\("#ffe066"\)\)\[delta\];/.test(set) && /#highlight\(fill: rgb\("#3366cc"\)\)\[four\];/.test(set) && (set.match(/#highlight\(/g) ?? []).length === 2, (set.match(/[^\n]*four[^\n]*/) ?? [''])[0].slice(0, 200));
   const pages = await until(() => app.exec(`return document.querySelectorAll('.side.typesetting .preview img, .side.typesetting .preview canvas, .side.typesetting .preview .page').length`), (n) => n > 0, 30000);
   const failed = await app.exec(`return document.querySelector('.side.typesetting [role="alert"]')?.textContent.trim() ?? ''`);
   check('the pages are made', pages > 0 && !failed, `${pages} ${failed}`);
@@ -197,14 +179,14 @@ try {
   await app.home();
   const orgPath = join(app.dataDir, 'projects', id, 'project.org');
   const org = await until(() => (existsSync(orgPath) ? readFileSync(orgPath, 'utf8') : ''), (text) => text.includes('ground=#3366cc'), 20000);
-  check('the readable copy says the ground of words, on a sheet and in a text', org.includes('[delta]{ground=#ffe066}') && org.includes('[two]{ground=#ffe066}') && org.includes('[four]{ground=#3366cc}'), org.slice(org.indexOf('alpha'), org.indexOf('alpha') + 200));
+  check('the readable copy says the ground of words', org.includes('[delta]{ground=#ffe066}') && org.includes('[four]{ground=#3366cc}'), org.slice(org.indexOf('alpha'), org.indexOf('alpha') + 200));
   await app.go(`#/project/${encodeURIComponent(id)}`);
-  await app.waitFor(`${PROSE} .rich`, 10000);
+  await app.waitFor(`${PROSE} mark[data-ground]`, 10000);
   const shown = await until(grounds, (g) => g.length === written.length, 8000);
   await app.screenshot('highlight-4-shown');
   check(
     'opened again, the grounds are there and drawn the same where the text is only shown',
-    shown.length === 3 && shown.every((m, i) => m.words === written[i].words && m.colour === written[i].colour && m.drawn === written[i].drawn && m.sheet === written[i].sheet),
+    shown.length === 2 && shown.every((m, i) => m.words === written[i].words && m.colour === written[i].colour && m.drawn === written[i].drawn),
     `${JSON.stringify(shown)} ${JSON.stringify(written)}`,
   );
 

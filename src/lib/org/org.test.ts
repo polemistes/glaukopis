@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Block, Inline } from '$lib/project/model/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
-import { br, everything, first, mark, p, t, trapBlocks, TRAPS, within } from './fixtures';
+import { br, everything, mark, p, t, trapBlocks, TRAPS } from './fixtures';
 import { normalInlines } from './inline';
 import { readProperties, writeProperties } from './properties';
 import { readBlocks, readProject } from './read';
@@ -15,8 +15,7 @@ function normal(blocks: readonly Block[]): Block[] {
   for (const b of blocks) {
     if (b.kind === 'paragraph') {
       const content = normalInlines(b.content);
-      // In a box of rich text an empty paragraph is a blank line, and is kept.
-      if (content.length || b.name === 'break' || b.rich) out.push({ ...b, content });
+      if (content.length || b.name === 'break') out.push({ ...b, content });
     } else if (b.kind === 'table')
       out.push({
         ...b,
@@ -797,132 +796,8 @@ describe('the Org form of a text', () => {
   });
 });
 
-describe('a box of rich text in Org', () => {
-  it('is a block of its own around the blocks that stand in it, each written as it would be without it', () => {
-    const blocks: Block[] = [
-      p([t('Before.')]),
-      first(p([t('In the box, '), t('bold', { strong: true }), t('.')])),
-      within(p([t('Quoted.')], 'quote')),
-      within(p([t('A point')], 'item')),
-      p([t('After.')]),
-    ];
-    expect(written(blocks)).toBe(
-      lines(
-        'Before.',
-        '',
-        '#+BEGIN_rich',
-        'In the box, *bold*.',
-        '',
-        '#+BEGIN_QUOTE',
-        'Quoted.',
-        '#+END_QUOTE',
-        '',
-        '- A point',
-        '#+END_rich',
-        '',
-        'After.',
-      ),
-    );
-  });
-
-  it('is two blocks where two boxes stand together', () => {
-    const blocks: Block[] = [first(p([t('One.')])), within(p([t('More.')])), first(p([t('Two.')]))];
-    expect(written(blocks)).toBe(
-      lines(
-        '#+BEGIN_rich',
-        'One.',
-        '',
-        'More.',
-        '#+END_rich',
-        '',
-        '#+BEGIN_rich',
-        'Two.',
-        '#+END_rich',
-      ),
-    );
-  });
-
-  it('holds the words that look like signs, and reads them back', () => {
-    const blocks = trapBlocks().map((b, n) =>
-      b.kind === 'parallel' ? b : n ? within(b) : first(b),
-    );
-    const text = writeBlocks(blocks);
-    expect(text.startsWith('#+BEGIN_rich\n')).toBe(true);
-    expect(readBlocks(text)).toEqual(normal(blocks));
-  });
-
-  it('is read whatever the case of its name, and its name is no kind of the writer’s own', () => {
-    const read = readBlocks(
-      lines('#+begin_RICH', 'Words.', '', '- A point', '#+end_RICH', '', 'After.'),
-    );
-    expect(read).toEqual([
-      first(p([t('Words.')])),
-      within(p([t('A point')], 'item')),
-      p([t('After.')]),
-    ]);
-    // A kind of the writer's own that is called Rich is written under another name than the box's.
-    const kinds: PassageKindRecord[] = [
-      { id: 'k9', name: 'Rich', family: 'paragraph', basedOn: 'text', look: {}, order: 'a' },
-    ];
-    const text = written([p([t('Of a kind called Rich.')], 'k9')], { paragraphKinds: kinds });
-    expect(text).not.toMatch(/^#\+BEGIN_rich$/im);
-  });
-
-  it('that holds nothing but empty paragraphs is not written', () => {
-    expect(writeBlocks([first(p([])), within(p([])), p([t('After.')])])).toBe(lines('After.'));
-  });
-
-  it('keeps an empty paragraph as a blank line, written as a break of the line alone', () => {
-    const blocks: Block[] = [
-      first(p([t('One.')])),
-      within(p([])),
-      within({ ...p([]), hand: { spaceAfter: '12pt' } }),
-      within(p([t('Two.')])),
-    ];
-    expect(written(blocks)).toBe(
-      lines(
-        '#+BEGIN_rich',
-        'One.',
-        '',
-        '\\\\',
-        '',
-        '#+ATTR_GLAUKOPIS: :space-after 12pt',
-        '\\\\',
-        '',
-        'Two.',
-        '#+END_rich',
-      ),
-    );
-    // Outside a box an empty paragraph is nothing, as before.
-    expect(writeBlocks([p([t('One.')]), p([]), p([t('Two.')])])).toBe(lines('One.', '', 'Two.'));
-  });
-
-  it('says what is set by hand: of words in the bracket, of a paragraph on the line before it', () => {
-    const blocks: Block[] = [
-      first({
-        ...p([
-          t('Dear all, '),
-          t('welcome', { size: { pt: 20 }, colour: { value: '#a02020' } }),
-          t(' to the '),
-          t('opening', { font: { family: 'EB Garamond' } }),
-          t('.'),
-        ]),
-        hand: { align: 'center', spaceAfter: '12pt' },
-      }),
-      within({ ...p([t('A point')], 'item'), hand: { indentLeft: '1cm' } }),
-    ];
-    expect(written(blocks)).toBe(
-      lines(
-        '#+BEGIN_rich',
-        '#+ATTR_GLAUKOPIS: :align center :space-after 12pt',
-        'Dear all, [welcome]{size=20 colour=#a02020} to the [opening]{font="EB Garamond"}.',
-        '',
-        '#+ATTR_GLAUKOPIS: :indent-left 1cm',
-        '- A point',
-        '#+END_rich',
-      ),
-    );
-    // The ground of words, a highlight, is said as what is set by hand is, in a box and outside one; the highlight that is a kind of words is another thing.
+describe('the ground of words and the sheets of an earlier version, in Org', () => {
+  it('writes a ground in the bracket; the highlight that is a kind of words is another thing', () => {
     expect(
       written([
         p([
@@ -931,45 +806,15 @@ describe('a box of rich text in Org', () => {
           t(' and '),
           t('of the kind', { kind: { name: 'highlight', lang: '' } }),
         ]),
-        first(p([t('large on green', { size: { pt: 20 }, ground: { value: '#b7eb8f' } })])),
       ]),
-    ).toBe(
-      lines(
-        'Plain [marked]{ground=#ffe066} and [of the kind]{highlight}',
-        '',
-        '#+BEGIN_rich',
-        '[large on green]{size=20 ground=#b7eb8f}',
-        '#+END_rich',
-      ),
+    ).toBe(lines('Plain [marked]{ground=#ffe066} and [of the kind]{highlight}'));
+  });
+
+  it('reads what stood on a sheet of rich text as ordinary text', () => {
+    const read = readBlocks(
+      lines('#+BEGIN_rich', 'Words.', '', '- A point', '#+END_rich', '', 'After.'),
     );
-    // A heading of rich text is said so of its paragraph: it is no headline of Org, which is an element.
-    expect(
-      written([
-        first({ ...p([t('The opening')]), hand: { heading: 1 } }),
-        within(p([t('Dear all.')])),
-        within({ ...p([t('The programme')]), hand: { heading: 2, align: 'center' } }),
-      ]),
-    ).toBe(
-      lines(
-        '#+BEGIN_rich',
-        '#+ATTR_GLAUKOPIS: :heading 1',
-        'The opening',
-        '',
-        'Dear all.',
-        '',
-        '#+ATTR_GLAUKOPIS: :heading 2 :align center',
-        'The programme',
-        '#+END_rich',
-      ),
-    );
-    // Where a list cannot say how one of its points stands, it is written so that it reads back: `written` holds it to that.
-    written([
-      first(p([t('One')], 'item')),
-      within({ ...p([t('Two')], 'item'), hand: { align: 'right' } }),
-      within({ ...p([t('Three')], 'item', { indent: 1 }), hand: { spaceAfter: '6pt' } }),
-      within({ ...p([t('A line')], 'line'), hand: { align: 'center' } }),
-      within({ ...p([t('and another')], 'line'), hand: { lineSpacing: 2 } }),
-    ]);
+    expect(read).toEqual([p([t('Words.')]), p([t('A point')], 'item'), p([t('After.')])]);
   });
 });
 

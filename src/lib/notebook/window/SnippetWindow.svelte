@@ -512,7 +512,7 @@
     <p class="told" role="status" data-note-window-told>{t('notebook-note-window-sent')}</p>
   {/if}
 </div>
-<!-- What the tools of a text open, here as in the window of the application: the menus (of colours, of a sheet of rich text) and what is asked before something is taken away. -->
+<!-- What the tools of a text open, here as in the window of the application: the menus (of colours) and what is asked before something is taken away. -->
 <ConfirmHost />
 <MenuHost />
 <Toaster />

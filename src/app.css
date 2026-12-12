@@ -1605,179 +1605,6 @@ span.math.selected {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--focus-ring);
 }
-/* A box of rich text (ADR 0112): a stretch of the text in which the look is
-   set by hand, shown as a sheet of the document's paper. The sheet is white
-   whatever the scheme of the window, and what stands on it is drawn in the
-   colours of the light scheme, as `:root` has them (a test holds the two
-   alike): ink on white, as the document will have it. Its head is the box's
-   own and no text; it stays at the top of what is seen while a long box is
-   scrolled through, and leaves with the box's end. Where a text is only
-   shown, the sheet holds its blocks itself, and the head is drawn before
-   them with the name the sheet says, of the same measures: so nothing moves
-   when the text is pressed and the editor takes its place. */
-.prose .rich {
-  --paper: #fbfaf7;
-  --paper-raised: #ffffff;
-  --paper-sunken: #f4f2ed;
-  --paper-hover: #eeebe4;
-  --ink: #1f2528;
-  --ink-2: #4b555a;
-  --ink-3: #636d71;
-  --ink-4: #858f92;
-  --line: #e6e2da;
-  --line-strong: #d2cdc3;
-  --accent: #3f7174;
-  --accent-strong: #2e595c;
-  --accent-soft: #e2eeec;
-  --accent-softer: #f0f6f5;
-  --accent-ink: #ffffff;
-  --gold: #b9832a;
-  --gold-soft: #f6ecd8;
-  --highlight: rgba(248, 214, 76, 0.5);
-  --danger: #b0412f;
-  --danger-soft: #f8e6e2;
-  --ok: #4b7a4a;
-  --ok-soft: #e5f0e3;
-  --warn: #a8741a;
-  --selection: rgba(63, 113, 116, 0.22);
-  --focus-ring: rgba(63, 113, 116, 0.45);
-  color-scheme: light;
-
-  position: relative;
-  margin: 0.9em 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  background: #ffffff;
-  color: var(--ink);
-}
-.prose .rich-head,
-.prose .rich:not(:has(> .rich-head))::before {
-  display: block;
-  box-sizing: border-box;
-  height: 27px;
-  /* Before the name the sign of the grip the sheet is moved by (Lucide's
-     grip-vertical, in the third ink of the sheet), drawn here so that it
-     stands the same where the text is only shown. */
-  padding: 0 4px 0 28px;
-  border-bottom: 1px solid var(--line);
-  border-radius: 3px 3px 0 0;
-  background: var(--paper-sunken)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858f92' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='12' r='1'/%3E%3Ccircle cx='9' cy='5' r='1'/%3E%3Ccircle cx='9' cy='19' r='1'/%3E%3Ccircle cx='15' cy='12' r='1'/%3E%3Ccircle cx='15' cy='5' r='1'/%3E%3Ccircle cx='15' cy='19' r='1'/%3E%3C/svg%3E")
-    9px center / 14px 14px no-repeat;
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
-  font-style: normal;
-  font-weight: 500;
-  font-variant: normal;
-  line-height: 26px;
-  letter-spacing: 0.02em;
-  text-indent: 0;
-  text-align: left;
-  white-space: nowrap;
-  color: var(--ink-3);
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: default;
-}
-.prose .rich-head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-}
-/* The room about what the sheet holds, the same where it is written in and
-   where it is only shown; there the head, drawn within that room, is set
-   out to the edges of the sheet. */
-.prose .rich-body,
-.prose .rich:not(:has(> .rich-body)) {
-  padding: 12px 18px 14px;
-}
-.prose .rich:not(:has(> .rich-head))::before {
-  content: attr(data-rich-name);
-  margin: -12px -18px 12px;
-}
-/* The look of the document on the sheet (ADR 0113): where the text is of a
-   document, what holds it says how the document sets its text
-   (`byhand/sheet.ts`), and the paragraphs of text on the sheet are drawn
-   so: in its font, with its lines, its alignment, the indent of its first
-   lines and the space between its paragraphs. Lengths are numbers of
-   points of the document, drawn in proportion as the sizes of letters are.
-   A paragraph of text that follows another begins in; the first of a run
-   begins with the rest unless the layout sets every one in, and the first
-   on a sheet follows what stands before the sheet. A text of no document
-   says nothing of this, and its sheets are drawn as the text around them.
-   The kinds of paragraph are drawn as the editor draws them everywhere. */
-.prose .rich {
-  --sheet-point: calc(var(--text-size, 17px) / var(--hand-base, 11));
-  /* No value at all where the text says no space between paragraphs: what reads it then has its own. */
-  --sheet-between-drawn: calc(var(--sheet-point) * var(--sheet-between));
-  font-family: var(--sheet-font, inherit);
-}
-.prose .rich p {
-  line-height: var(--sheet-line, inherit);
-}
-.prose .rich p:not([data-kind]) {
-  text-align: var(--sheet-align, inherit);
-  text-indent: calc(var(--sheet-point) * var(--sheet-indent-first, 0));
-}
-/* What stands in a line as a thing of its own does not begin in within itself. */
-.prose .rich p:not([data-kind]) > * {
-  text-indent: 0;
-}
-.prose .rich p:not([data-kind]) + p:not([data-kind]),
-.prose p:not([data-kind]) + .rich > .rich-body > p:not([data-kind]):first-child,
-.prose p:not([data-kind]) + .rich > p:not([data-kind]):first-child {
-  text-indent: calc(var(--sheet-point) * var(--sheet-indent, 0));
-}
-/* Between two paragraphs of text: what the layout says beyond the line;
-   where nothing is said, what the editor has between paragraphs. */
-.prose .rich p:not([data-kind]) + p:not([data-kind]) {
-  margin-top: var(--sheet-between-drawn, 0.62em);
-}
-/* A heading on a sheet (ADR 0115): a paragraph of text that is drawn as
-   the layout sets the headings one level under the element the text is of
-   (1), or two (2), and is no element. What holds the text says the looks
-   of the two levels (`byhand/sheet.ts`); a text of no document says none,
-   and a heading there is bold and somewhat larger. What is set by hand of
-   the paragraph is laid over it, as over any. */
-.prose .rich p[data-heading]:not([data-kind]) {
-  font-family: var(--sheet-h1-font, inherit);
-  color: var(--sheet-h1-colour, inherit);
-  font-size: calc(var(--sheet-point) * var(--sheet-h1-size, 15.4));
-  font-weight: var(--sheet-h1-weight, 700);
-  font-style: var(--sheet-h1-style, normal);
-  font-variant-caps: var(--sheet-h1-caps, normal);
-  text-transform: var(--sheet-h1-transform, none);
-  text-align: var(--sheet-h1-align, left);
-  line-height: var(--hand-single, 1.3);
-  margin-left: calc(var(--sheet-point) * var(--sheet-h1-in, 0));
-  padding-top: calc(var(--sheet-point) * var(--sheet-h1-before, 9));
-  padding-bottom: calc(var(--sheet-point) * var(--sheet-h1-after, 2));
-}
-.prose .rich p[data-heading='2']:not([data-kind]) {
-  font-family: var(--sheet-h2-font, inherit);
-  color: var(--sheet-h2-colour, inherit);
-  font-size: calc(var(--sheet-point) * var(--sheet-h2-size, 12.65));
-  font-weight: var(--sheet-h2-weight, 700);
-  font-style: var(--sheet-h2-style, normal);
-  font-variant-caps: var(--sheet-h2-caps, normal);
-  text-transform: var(--sheet-h2-transform, none);
-  text-align: var(--sheet-h2-align, left);
-  margin-left: calc(var(--sheet-point) * var(--sheet-h2-in, 0));
-  padding-top: calc(var(--sheet-point) * var(--sheet-h2-before, 7));
-  padding-bottom: calc(var(--sheet-point) * var(--sheet-h2-after, 1));
-}
-/* What follows a heading is the first of a run, and stands as near it as the heading says. */
-.prose .rich p[data-heading]:not([data-kind]) + p:not([data-kind]) {
-  margin-top: 0;
-  text-indent: calc(var(--sheet-point) * var(--sheet-indent-first, 0));
-}
-/* What a box holds is drawn on the sheet: the ground of what stands over
-   the text within it is the sheet's. */
-.prose .rich .pagebreak-label,
-.prose .rich .run-label {
-  background: #ffffff;
-}
-
 /* Two texts side by side. */
 .prose .parallel {
   display: grid;
@@ -1809,8 +1636,7 @@ span.math.selected {
 /* The ground of words, a highlight (ADR 0116): the colour its mark says,
    behind the words, as every kind of document sets it. A highlight is made
    to be read on with dark ink, so the words on it are dark whatever the
-   scheme of the window. On a sheet of rich text the words keep the colour
-   they are set in by hand there. */
+   scheme of the window. */
 .prose mark[data-ground] {
   background: var(--ground, #ffe066);
   color: #1f2528;
@@ -1818,11 +1644,6 @@ span.math.selected {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.prose .rich mark[data-ground] {
-  color: inherit;
-  border-radius: 0;
-}
-
 /* A paragraph of any kind begins at its edge; the rest of each kind's
    look is in the cues of editor/kinds.ts. */
 .prose p[data-kind] {

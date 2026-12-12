@@ -62,8 +62,6 @@
   import { toCm } from '$lib/ui/settings/rows';
   import { annotationsGapWhere, numbersGap } from '$lib/document/line-gaps';
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
-  import { sheetLook } from '$lib/byhand/sheet';
-  import { BoxView } from '$lib/byhand/view';
   import { saysForm } from './form';
   import { RefMarkView } from './refmarks';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
@@ -198,18 +196,6 @@
       step: step !== null && step > 0 ? (step * 72) / 2.54 : LAYOUT_STEP,
     };
   });
-  /**
-   * The look of the document, as the sheets of rich text in the text draw
-   * it (`byhand/sheet.ts`, ADR 0113): its font, its lines and its
-   * paragraphs, and its size of type, to which what is set by hand is drawn
-   * in proportion. Nothing where the text is of no document, as a snippet
-   * of the notebook.
-   */
-  const sheet = $derived(
-    kind === 'body' && owner && holder.has(owner)
-      ? sheetLook(holder.formatOf(owner), holder.depthOf(owner, at))
-      : '',
-  );
   /**
    * How far the numbers and the annotations stand from the text, as the
    * layout in force puts them on the page (ADR 0076): the annotations as
@@ -643,7 +629,6 @@
                 refmark: (node, v, getPos) => new RefMarkView(node, v, getPos),
                 pagebreak: (node) => new PageBreakView(node),
                 file: (node, v, getPos) => new HeldFileView(node, v, getPos),
-                rich: (node, v, getPos) => new BoxView(node, v, getPos),
               }
             : {},
         attributes: {
@@ -787,7 +772,6 @@
 <div
   bind:this={host}
   class="rich-text {className}"
-  style={sheet || undefined}
   style:--step="{numbersLayout.step}pt"
   style:--numbers-gap={gaps.numbers}
   style:--annotations-gap-across={gaps.across}

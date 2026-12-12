@@ -81,19 +81,6 @@ describe('a document parted into snippets of one kind', () => {
     expect(parts[4]).toEqual({ kind: 'file', hash: 'c'.repeat(64), name: 'letter.pdf' });
   });
 
-  it('parts a box of rich text around a picture, each part of its text still a box', () => {
-    const A = 'a'.repeat(64);
-    const parts = partsOfDoc(
-      doc([{ type: 'rich', content: [paragraph('Before'), figure(A), paragraph('After')] }]),
-    );
-    expect(parts.map((p) => p.kind)).toEqual(['text', 'picture', 'text']);
-    for (const part of [parts[0], parts[2]]) {
-      if (part.kind !== 'text') throw new Error('a text');
-      expect(part.doc.firstChild!.type.name).toBe('rich');
-      part.doc.check();
-    }
-  });
-
   it('leaves out text that holds no words', () => {
     const A = 'a'.repeat(64);
     expect(partsOfDoc(doc([{ type: 'paragraph' }, figure(A), { type: 'paragraph' }]))).toEqual([

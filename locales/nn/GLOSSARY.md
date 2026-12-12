@@ -353,13 +353,6 @@ prosjekt hadde vorte eitt tre.
 
 ## Nytt 2026-11-19: formatert tekst, uthevingsfargar, ei nyare versjon
 
-- **rich text** — **formatert tekst** (`byhand-name`): eit stykke av ein
-  tekst der utsjånaden blir stilt for hand, som i eit tekstbehandlingsprogram,
-  vist som eit kvitt ark med verktøy øvst. Aldri eit ord for «boks». Som i
-  bokmål («Formatert tekst»)
-- **Text**, **Heading**, **Subheading** (i formatert tekst) — **Tekst**,
-  **Overskrift**, **Mellomtittel**; ein overskrift her ser berre ut som ein
-  overskrift. *Undertittel* er *subtitle* i opplysningane til eit dokument
 - **As the document** — **Som dokumentet**: vala som tek ein font, ein
   storleik eller ein farge sett for hand bort att
 - **Several** — **Fleire**; **More tools** — **Fleire verktøy**; **More**

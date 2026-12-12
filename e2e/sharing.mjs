@@ -521,27 +521,18 @@ try {
   await until('the guest to be given what the owner wrote', async () => (await titles(guest)).includes('Milton'), 45000);
   check('when the server is back, each is given what the other wrote meanwhile', true);
 
-  // ---- rich text in a shared document (record 0112): nothing is asked, and both, who know the form, go on ----
-  // Both know the second form of the texts, and tell the server so: neither is let go when the document comes to be of it.
+  // ---- a highlight in a shared document (record 0116): both know the second form of the texts, and go on ----
+  // They tell the server so: neither is let go when the document comes to be of it.
   await owner.view('text');
   await owner.click('.text-view .section .body');
   await owner.keys(['Control', 'End']);
-  await owner.keys('Shared words.');
-  await owner.press('Enter');
-  await owner.insert('Rich text');
-  await sleep(400);
-  check('rich text is put into a shared document without a question', !(await owner.exists('dialog[open]')));
-  await owner.waitFor('.text-view .prose .rich', 5000);
-  await owner.keys('In a box, for both.');
+  await owner.keys('Shared words');
+  await owner.keys(['Control', 'Shift', 'ArrowLeft']);
+  await owner.keys(['Control', 'Alt', 'h']);
+  await owner.waitFor('.text-view .prose mark[data-ground]', 5000);
   await guest.view('text');
-  await until('the box to reach the guest', async () => ((await guest.exec(`return document.querySelector('.text-view .rich')?.textContent ?? ''`)) ?? '').includes('In a box, for both.'), 15000);
-  check('the box is with the other, who knows the form too, and both stay connected', (await owner.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')) === 'connected' && (await guest.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')) === 'connected');
-  // A second box, as the first.
-  await owner.press('Enter');
-  await owner.press('Enter');
-  await owner.insert('Rich text');
-  await until('a second box', async () => (await owner.count('.text-view .prose .rich')) === 2, 5000);
-  check('a second box is put in without asking', !(await owner.exists('dialog[open]')));
+  await until('the highlight to reach the guest', async () => ((await guest.exec(`return document.querySelector('.text-view mark[data-ground]')?.textContent ?? ''`)) ?? '') === 'words', 15000);
+  check('the highlight is with the other, and both stay connected', (await owner.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')) === 'connected' && (await guest.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')) === 'connected');
   await owner.view('diagram');
   await guest.view('diagram');
   await owner.waitFor('.diagram .node.root', 8000);

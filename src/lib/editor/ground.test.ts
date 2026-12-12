@@ -1,24 +1,19 @@
 import { DOMParser, type Node } from 'prosemirror-model';
 import { EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
-import { onlyInBoxes } from '$lib/byhand/rule';
 import { EditorView } from 'prosemirror-view';
 import { groundAt, GROUNDS, lastGround, putGround, setGround, toggleGround } from './ground';
 import { bodySchema, MARKER } from './schema';
 
 const s = bodySchema;
-const { paragraph, rich } = s.nodes;
+const { paragraph } = s.nodes;
 const p = (...content: Node[]) => paragraph.create(null, content);
 const text = (...blocks: Node[]) => s.node('doc', null, blocks);
 const old = s.marks.kind.create({ name: 'highlight', lang: '' });
 const title = s.marks.kind.create({ name: 'title', lang: '' });
 
 function state(doc: Node, from: number, to = from): EditorState {
-  return EditorState.create({
-    doc,
-    selection: TextSelection.create(doc, from, to),
-    plugins: [onlyInBoxes()],
-  });
+  return EditorState.create({ doc, selection: TextSelection.create(doc, from, to) });
 }
 
 function run(command: Command, before: EditorState): EditorState | null {
@@ -41,19 +36,13 @@ const grounds = (doc: Node): string => {
 };
 
 describe('the ground of words', () => {
-  it('is set of the words selected, in a text that is no sheet of rich text, and stays there', () => {
+  it('is set of the words selected, and stays there', () => {
     const before = state(text(p(s.text('alpha beta gamma'))), 7, 11);
     const after = run(setGround('#A5D8FF'), before)!;
     expect(grounds(after.doc)).toBe('alpha |beta(#a5d8ff)| gamma');
     expect(groundAt(after)).toBe('#a5d8ff');
-    // Written on: the rule that keeps the look by hand to a sheet leaves it.
     const on = after.apply(after.tr.insertText('!', 1));
     expect(grounds(on.doc)).toBe('!alpha |beta(#a5d8ff)| gamma');
-  });
-
-  it('is set on a sheet of rich text as anywhere', () => {
-    const before = state(text(rich.create(null, p(s.text('alpha beta')))), 2, 7);
-    expect(grounds(run(setGround(MARKER), before)!.doc)).toBe(`alpha(${MARKER})| beta`);
   });
 
   it('is one colour at a time: another takes the place of the first, and none takes it away', () => {

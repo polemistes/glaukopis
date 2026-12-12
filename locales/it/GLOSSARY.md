@@ -381,9 +381,6 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| rich text | testo formattato | un tratto di testo in cui l'aspetto è impostato a mano, come in un programma di videoscrittura; come «testo formattato» nei programmi di posta. Mai una parola per «scatola» |
-| Text, Heading, Subheading (in rich text) | Testo, Titolo, Sottotitolo | gli stessi di `settings-sample-heading` e `settings-sample-subheading`, come nell'elenco degli stili di Word; un titolo qui ha solo l'aspetto di un titolo |
-| Make it ordinary text | Trasforma in testo normale | «normale» come lo stile Normale di Word; «testo semplice» resta il testo senza formato di un file |
 | As the document | Come il documento | ciò che toglie un font, una dimensione o un colore impostati a mano |
 | Several | Diversi | al posto di un font, di una dimensione o di un colore quando le parole selezionate ne hanno più d'uno; al maschile plurale, forma neutra |
 | Another… (menu of colours) | Altri colori… | apre la finestra del sistema per scegliere un colore qualunque, come in Word |

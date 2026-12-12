@@ -39,7 +39,8 @@ export const OBJECT = '￼';
  * Blocks that hold other blocks, and are not changes of their own. A
  * `passage`, as texts were once written, held paragraphs, and is read as
  * what it holds; of an older shape still, it was a paragraph of a kind, and
- * is told by what it holds (`holdsBlocks`).
+ * is told by what it holds (`holdsBlocks`). A `rich` was a sheet of rich
+ * text, which a text of now has none of.
  */
 const CONTAINERS = new Set([
   'passage',

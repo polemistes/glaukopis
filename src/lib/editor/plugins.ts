@@ -56,9 +56,6 @@ import { continuesPlugin } from './continues';
 import { movesDragged } from './dragged';
 import { toggleGround } from './ground';
 import { LAYOUT_NUMBERS, stretchNumbersPlugin, type NumbersLayout } from './numbers';
-import { afterHeading, backOutOfBox, leaveBox } from '$lib/byhand/box';
-import { showsTools } from '$lib/byhand/now.svelte';
-import { onlyInBoxes } from '$lib/byhand/rule';
 import { acrossParallel, backOutOfParallel } from './parallel';
 import { refMarkKey } from './refmarks';
 import { hardSpaces, insertHardSpace } from './hard-space';
@@ -361,7 +358,6 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
         (state) => isAtStart(state) && state.selection.$from.depth === 1,
       ),
       backOutOfParallel,
-      backOutOfBox,
       joinLineKey,
       joinBackward,
       selectNodeBackward,
@@ -373,14 +369,7 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
   };
   // The same in every kind of paragraph: see `keys.ts`. What comes before the
   // break itself is the same whichever break the key makes.
-  const before: Command[] = [
-    openSelected,
-    leaveCaption,
-    // After a heading in a box of rich text the text goes on.
-    afterHeading,
-    // An empty paragraph at the end of a box of rich text leaves the box, as an empty point leaves a list.
-    leaveBox,
-  ];
+  const before: Command[] = [openSelected, leaveCaption];
   /** The break between paragraphs. */
   const parts = chainCommands(...before, enterKey, createParagraphNear, liftEmptyBlock, splitBlock);
   /** Whether the writer has Enter make the line break, and Shift+Enter the paragraph's: read as the key is pressed. */
@@ -433,10 +422,6 @@ export function bodyPlugins(schema: Schema, hooks: EditorHooks): Plugin[] {
 
   return [
     passes(),
-    // What is set by hand lives only in a box of rich text: see `byhand/rule.ts`.
-    onlyInBoxes(),
-    // What the tools in the head of a box show: see `byhand/now.svelte.ts`.
-    showsTools(),
     inputRules({ rules: [...dashes, ...blockRules(schema)] }),
     kindKeys,
     cite,

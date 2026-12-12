@@ -488,17 +488,6 @@ est devenu **Propriétés du document** ; « Ouvrir comme carte » est devenu
 
 ## Le texte enrichi, le surlignage en couleurs, « plus récente » (0.2.14)
 
-- **rich text** → le **texte enrichi** : un passage du texte où l’aspect se
-  règle à la main, comme dans un traitement de texte, montré comme une feuille
-  blanche avec ses outils en haut. Le mot des logiciels de courrier et de
-  traitement de texte en français ; jamais un mot qui dise « boîte ». **Make it
-  ordinary text** → **En faire du texte ordinaire** (les mots restent, ce qui
-  est réglé à la main disparaît).
-- **Text** / **Heading** / **Subheading** (dans le texte enrichi) →
-  **Texte** / **Titre** / **Sous-titre**, comme l’échantillon des réglages
-  (`settings-sample-heading`, `settings-sample-subheading`) et comme la liste
-  de styles d’un traitement de texte. Un titre n’y est que de l’aspect : il
-  ne fait pas partie du plan et n’a pas de numéro.
 - **As the document** → **Selon le document** : ce qui retire une police, une
   taille ou une couleur réglée à la main ; un champ laissé vide fait de même
   (« Vide : selon le document. »). **Several** → **Plusieurs**.

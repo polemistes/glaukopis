@@ -284,7 +284,7 @@ editor-line-annotation-placeholder = Et versemål, en annen utgaves nummer
 # I høyreklikkmenyen i teksten, med en hake mens linjen markøren står i, gjør det.
 editor-line-continues = Begynner der linjen før sluttet
 
-## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text and in the head of rich text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
+## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
 
 # In the menu of colours for a highlight: takes the highlight away.
 editor-highlight-none = Ingen

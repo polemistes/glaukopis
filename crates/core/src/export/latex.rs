@@ -239,7 +239,7 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
     // of that line, measured into this length (ADR 0067).
     let _ = writeln!(h, "\\newlength{{\\gkafter}}");
 
-    // The ground of words set by hand in rich text (ADR 0116): a colour
+    // The ground of words (ADR 0116): a colour
     // behind them. With LuaLaTeX and the package for it, it breaks with the
     // line; else it is a box of that colour about the words, which does not.
     if p.grounds {

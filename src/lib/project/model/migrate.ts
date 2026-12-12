@@ -5,8 +5,9 @@
  * An abstract or a cover written into an element's settings becomes an
  * element under it (ADR 0038); the authors of a document become its
  * contributors in the role of author; and a document whose look anonymized
- * its title block is anonymized itself (record 0191). Texts are not written anew: what is read of
- * them takes old shapes without falling over (`text.ts`). Done within a
+ * its title block is anonymized itself (record 0191). Texts are not written anew, what is read of
+ * them taking old shapes without falling over (`text.ts`), but for their sheets
+ * of rich text, which are made ordinary text (`sheets.ts`). Done within a
  * transaction of the caller's; nothing happens to a project that is in
  * shape, so it can be asked of every document that is read.
  */
@@ -14,6 +15,7 @@
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { str } from './origins';
+import { sheetsOf, sheetsOut } from './sheets';
 import { fillBody, fillTitle, inlineText, readTitle } from './text';
 import {
   PROJECT,
@@ -51,12 +53,14 @@ const holdsAnonymity = (n: YNode): boolean => {
 /**
  * Whether the document is not yet in shape: without its project element,
  * with maps, with an abstract or a cover in an element's settings, with
- * authors where contributors are, or with the anonymity in a look.
+ * authors where contributors are, with the anonymity in a look, or with a
+ * sheet of rich text in a text.
  */
 export function needsMigration(doc: Y.Doc): boolean {
   if (doc.getMap('maps').size > 0 || !doc.getMap('nodes').has(PROJECT)) return true;
   for (const n of doc.getMap<YNode>('nodes').values())
-    if (holdsParts(n) || holdsAuthors(n) || holdsAnonymity(n)) return true;
+    if (holdsParts(n) || holdsAuthors(n) || holdsAnonymity(n) || sheetsOf(n.get('body')).length)
+      return true;
   return false;
 }
 
@@ -127,6 +131,7 @@ export function migrate(
   if (partsOut(yNodes, word)) changed = true;
   if (contributorsOut(yNodes)) changed = true;
   if (anonymityOut(yNodes)) changed = true;
+  if (sheetsOut(doc)) changed = true;
   return changed;
 }
 

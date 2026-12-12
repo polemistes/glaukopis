@@ -1,8 +1,7 @@
 /**
  * The fonts to choose among: those most documents are set in, and those of
  * this computer, which the core lists. Listed once, when they are first
- * asked for, for every chooser of fonts: the Look's, and the one in the
- * head of a box of rich text.
+ * asked for, for every chooser of fonts.
  */
 
 import { fontsList } from '$lib/api/documents';

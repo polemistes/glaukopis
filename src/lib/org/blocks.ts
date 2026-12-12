@@ -27,15 +27,10 @@
  * Texts side by side are `#+BEGIN_parallel` with `#+BEGIN_left` and
  * `#+BEGIN_right` in it; figures, formulas and tables side by side
  * `#+BEGIN_row`; a page or column break `#+BREAK: page`.
- *
- * A box of rich text (ADR 0112) is `#+BEGIN_rich … #+END_rich` around the
- * blocks that stand in it, each written as it would be without the box: to
- * other tools a block they do not know, with ordinary paragraphs in it.
  */
 
 import type {
   Block,
-  Boxed,
   BreakBlock,
   EquationBlock,
   FigureBlock,
@@ -51,7 +46,6 @@ import {
   type BasedKind,
   type Numbering,
 } from '$lib/project/model/families';
-import { handOf, type HandLook } from '$lib/byhand/hand';
 import { escapeCodeLine, isConstruct, isEscapedLine, slug, unescapeCodeLine } from './escape';
 import { readGrid, writeGrid } from './grid';
 import {
@@ -146,11 +140,10 @@ function makeParagraph(
   more: Partial<
     Pick<
       ParagraphBlock,
-      'indent' | 'numbering' | 'every' | 'side' | 'only' | 'from' | 'new' | 'done' | 'hand'
+      'indent' | 'numbering' | 'every' | 'side' | 'only' | 'from' | 'new' | 'done'
     >
   > = {},
 ): ParagraphBlock {
-  const hand = handOf(more.hand);
   return {
     kind: 'paragraph',
     name,
@@ -162,37 +155,8 @@ function makeParagraph(
     ...(more.from ? { from: more.from } : {}),
     ...(more.new ? { new: true as const } : {}),
     ...(more.done ? { done: true as const } : {}),
-    ...(hand ? { hand } : {}),
     content,
   };
-}
-
-/**
- * How a paragraph stands by hand (ADR 0113), by the words the settings line
- * says it in: `:align center :space-after 12pt`.
- */
-const HAND_KEYS: [keyof HandLook, string][] = [
-  ['heading', 'heading'],
-  ['align', 'align'],
-  ['lineSpacing', 'line-spacing'],
-  ['spaceBefore', 'space-before'],
-  ['spaceAfter', 'space-after'],
-  ['indentLeft', 'indent-left'],
-  ['indentRight', 'indent-right'],
-  ['firstLine', 'first-line'],
-];
-
-/** What the settings line says of how a paragraph stands by hand. */
-function handSaid(p: ParagraphBlock): [string, Value | undefined][] {
-  const hand = handOf(p.hand);
-  return HAND_KEYS.map(([key, word]) => [word, hand?.[key]]);
-}
-
-/** How a paragraph stands by hand, from what a settings line said. */
-function handRead(said: Map<string, unknown>): HandLook | null {
-  const given: Record<string, unknown> = {};
-  for (const [key, word] of HAND_KEYS) if (said.has(word)) given[key] = said.get(word);
-  return handOf(given);
 }
 
 /** Whether a paragraph holds anything: an empty one is not written, as Org has none, but for a break. */
@@ -318,7 +282,6 @@ function paragraphSaid(
     ['indent', opts.indent && p.indent ? p.indent : undefined],
     ['new', opts.isNew === null ? undefined : opts.isNew],
     ['done', p.done && !opts.boxed ? true : undefined],
-    ...handSaid(p),
   ];
 }
 
@@ -777,66 +740,6 @@ function stretchLines(
   };
 }
 
-/** What a block says of standing in a box of rich text: nothing, where it stands in none. */
-const richOf = (b: Block): Boxed | null => (b.kind === 'parallel' ? null : (b.rich ?? null));
-
-/**
- * A block as one that stands in a box of rich text, or in none: as `boxed`
- * of `project/model/text.ts`, which this module takes no values from.
- */
-function boxed(block: Block, rich: Boxed | null): Block {
-  if (block.kind === 'parallel' || richOf(block) === rich) return block;
-  const { rich: _, ...plain } = block;
-  return (rich ? { ...plain, rich } : plain) as Block;
-}
-
-/**
- * An empty paragraph in a box of rich text, as it is written: Org's own
- * sign for a break of the line, alone on its line. In a box an empty
- * paragraph is a blank line of the document (ADR 0113); anywhere else it is
- * nothing, and is not written.
- */
-const BLANK = '\\\\';
-
-/** Whether a block is an empty paragraph of text. */
-const isBlank = (b: Block): b is ParagraphBlock =>
-  b.kind === 'paragraph' && b.name === 'text' && !b.content.length;
-
-/** Whether a paragraph that was read is the sign of an empty one: a break of the line and nothing else. */
-const readsBlank = (b: Block): b is ParagraphBlock =>
-  b.kind === 'paragraph' &&
-  b.name === 'text' &&
-  b.content.length === 1 &&
-  b.content[0].kind === 'break';
-
-/**
- * The lines of what a box of rich text holds: its blocks as they are
- * written anywhere, and each empty paragraph among them as the sign of
- * one, with how it stands by hand before it where it says so. One that
- * holds empty paragraphs and nothing else is not written.
- */
-function boxLines(held: Block[], ctx: TextContext): string[] {
-  if (held.every(isBlank)) return [];
-  const out: string[] = [];
-  const add = (lines: string[]) => {
-    if (!lines.length) return;
-    if (out.length) out.push('');
-    out.push(...lines);
-  };
-  let run: Block[] = [];
-  for (const b of held) {
-    if (!isBlank(b)) {
-      run.push(b);
-      continue;
-    }
-    add(bodyLines(run, ctx));
-    run = [];
-    add([...attrLine(handSaid(b)), BLANK]);
-  }
-  add(bodyLines(run, ctx));
-  return out;
-}
-
 /** The lines of a text: its blocks, parted by blank lines. */
 export function bodyLines(blocks: readonly Block[], ctx: TextContext): string[] {
   const items: string[][] = [];
@@ -844,22 +747,10 @@ export function bodyLines(blocks: readonly Block[], ctx: TextContext): string[] 
   let k = 0;
   while (k < blocks.length) {
     const b = blocks[k];
-    if (richOf(b)) {
-      // A box of rich text: the blocks that stand in it, to the next that begins another or stands in none.
-      let end = k + 1;
-      while (end < blocks.length && richOf(blocks[end]) === 'in') end++;
-      const held = blocks.slice(k, end).map((held) => boxed(held, null));
-      const lines = boxLines(held, ctx);
-      if (lines.length) items.push(['#+BEGIN_rich', ...lines, '#+END_rich']);
-      before = null;
-      k = end;
-      continue;
-    }
     if (b.kind === 'paragraph') {
       let end = k + 1;
       while (end < blocks.length) {
         const next = blocks[end];
-        if (richOf(next)) break;
         if (next.kind !== 'paragraph' || settingsKey(next) !== settingsKey(b)) break;
         end++;
       }
@@ -945,8 +836,6 @@ function sayOn(
       out = { ...out, indent: Math.max(0, Math.min(8, Math.round(indent))) };
   }
   if (bool(said.get('done')) === true) out = { ...out, done: true };
-  const hand = handRead(said);
-  if (hand) out = { ...out, hand: { ...out.hand, ...hand } };
   if (which.isNew) {
     const isNew = bool(said.get('new'));
     if (isNew === true) out = { ...out, new: true };
@@ -1423,13 +1312,6 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
         } else if (lower === 'row') {
           const items = readBody(inner, ctx);
           push(items.length ? [{ kind: 'row', items }] : []);
-        } else if (lower === 'rich') {
-          // A box of rich text: what it holds, each block saying that it stands in it; a break of the line alone is an empty paragraph there.
-          push(
-            readBody(inner, ctx)
-              .map((held) => (readsBlank(held) ? { ...held, content: [] } : held))
-              .map((held, n) => boxed(held, n ? 'in' : 'first')),
-          );
         } else if (lower === 'parallel') {
           const sides: Block[][] = [[], []];
           for (let k = 0; k < inner.length; k++) {
@@ -1440,7 +1322,8 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
             k = e;
           }
           push([{ kind: 'parallel', left: sides[0], right: sides[1] }]);
-        } else if (lower === 'left' || lower === 'right') {
+        } else if (lower === 'left' || lower === 'right' || lower === 'rich') {
+          // A `rich` is of an earlier version, which had sheets of rich text: what stands on it.
           push(readBody(inner, ctx));
         } else {
           const kind = ctx.kindOf(lower === 'numbered-item' ? 'numbered' : name);

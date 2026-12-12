@@ -225,7 +225,7 @@ fn a_file_is_written_in_the_form_of_its_texts() {
     };
     assert_eq!(written_as(0), 1, "the first, where nothing is said");
     assert_eq!(written_as(1), 1);
-    // A project that holds a box of rich text: a version that knows only the first form refuses the file.
+    // A project with colours behind words: a version that knows only the first form refuses the file.
     assert_eq!(written_as(2), 2);
     assert_eq!(written_as(FORMAT + 5), FORMAT, "never in a form this version does not read");
 }

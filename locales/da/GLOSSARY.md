@@ -445,16 +445,6 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
 
 ## Nyt i 0.2.14 (2026-11-19)
 
-- **rich text** (en strækning af en tekst, hvor udseendet sættes for hånd,
-  som i et tekstbehandlingsprogram; vist som et hvidt ark med værktøjer
-  øverst) — formateret tekst, som danske tekstbehandlings- og
-  mailprogrammer kalder det. Aldrig et ord for »boks«. *Make it ordinary
-  text* — Gør til almindelig tekst
-- **Text / Heading / Subheading** (afsnittets slags i formateret tekst; en
-  overskrift ser her kun ud som en) — Tekst / Overskrift / Underoverskrift.
-  Bokmåls *Mellomtittel* er journalistens »mellemrubrik«; »underoverskrift«
-  siger, at den står et trin under overskriften, og forveksles ikke med
-  *Undertitel* (et værks undertitel).
 - **As the document** (vælger en skrift, en størrelse eller en farve væk
   igen) — Som dokumentet; *an empty field* — Tomt felt: som dokumentet har
   det

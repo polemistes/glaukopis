@@ -283,7 +283,7 @@ editor-line-annotation-placeholder = 韻律、別の版の番号
 # テキストの右クリックメニューにあり、カーソルのある行がそうなっている間はチェックが付く。
 editor-line-continues = 前の行の終わりから始める
 
-## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text and in the head of rich text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
+## The ground of words, a highlight with a choice of colours (record 0116): a tool in the bar of a text, and under Marks. The name of it is editor-highlight, above. It goes into every document.
 
 # In the menu of colours for a highlight: takes the highlight away.
 editor-highlight-none = なし

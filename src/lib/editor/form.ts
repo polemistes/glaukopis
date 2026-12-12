@@ -25,8 +25,10 @@ import * as Y from 'yjs';
 
 /**
  * The form of the texts this version writes and reads. The second came with
- * the box of rich text (ADR 0112). The third is the notebook reshaped into
- * snippets (`docs/plans/snippets-and-stacks.md`, stage 3): no block or mark
+ * the ground of words, a highlight (ADR 0116), and the sheets of rich text,
+ * which are no more: one in a document is made ordinary text before a text
+ * is shown (`project/model/sheets.ts`). The third is the notebook reshaped into
+ * snippets (`docs/plans/snippets-and-stacks.md`, stage 3): no mark
  * came with it, so nothing below names it; the document of Snippets says it
  * before the first snippet of the new shape is in it
  * (`notebook/model/notebook.svelte.ts`, `SNIPPETS_FORM`), since what an
@@ -35,18 +37,7 @@ import * as Y from 'yjs';
  */
 export const FORM = 3;
 
-/**
- * The blocks of a text that an earlier form does not know, by their names
- * in the schema, each with the form it came with. A block is asked at the
- * top of a text only, where each of these stands.
- */
-const SINCE: Readonly<Record<string, number>> = { rich: 2 };
-
-/**
- * The marks of words that an earlier form does not know, as the blocks
- * above. The ground of words came with the second form too (ADR 0116):
- * no version that knew the box and not the ground was released.
- */
+/** The marks of words that an earlier form does not know, by their names in the schema, each with the form it came with. */
 const SINCE_MARKS: Readonly<Record<string, number>> = { ground: 2 };
 
 /** The form a mark of words needs, by its name; the first for one every form knows. */
@@ -81,15 +72,6 @@ export function raiseForm(doc: Y.Doc, to: number): void {
   doc.transact(() => said.set(String(to), true));
 }
 
-/** The form the blocks of a text need, as the editor has it: asked at the top of the text only. */
-function formOfBlocks(text: Node): number {
-  let form = 1;
-  text.forEach((block) => {
-    form = Math.max(form, SINCE[block.type.name] ?? 1);
-  });
-  return form;
-}
-
 /** The form the marks of the words in a piece of a text need. */
 function formOfMarksIn(piece: Node | Fragment): number {
   let form = 1;
@@ -100,32 +82,23 @@ function formOfMarksIn(piece: Node | Fragment): number {
   return form;
 }
 
-/** The form a text is of by what it holds, its blocks and the marks of its words: the first where it holds nothing a later form brought. */
-export function formOfText(text: Node): number {
-  return Math.max(formOfBlocks(text), formOfMarksIn(text));
-}
+/** The form a text is of by what it holds: the first where it holds nothing a later form brought. */
+export const formOfText = (text: Node): number => formOfMarksIn(text);
 
 /**
- * The form of what a change puts into a text: of the blocks the text then
- * has, and of the marks the change itself brings, on words it puts in or
- * on words that were there. The words that were there already are not gone
- * through: this is asked of every change, and a text may be long.
+ * The form of what a change puts into a text: of the marks the change
+ * itself brings, on words it puts in or on words that were there. The words
+ * that were there already are not gone through: this is asked of every
+ * change, and a text may be long.
  */
 function formOfChange(tr: Transaction): number {
-  let form = formOfBlocks(tr.doc);
+  let form = 1;
   for (const step of tr.steps) {
     if (form >= FORM) break;
     if (step instanceof AddMarkStep) form = Math.max(form, formOfMark(step.mark.type.name));
     else if (step instanceof ReplaceStep || step instanceof ReplaceAroundStep)
       form = Math.max(form, formOfMarksIn(step.slice.content));
   }
-  return form;
-}
-
-/** The form the blocks of a text are of, as the document keeps them. */
-export function formOfElements(blocks: readonly Y.XmlElement[]): number {
-  let form = 1;
-  for (const block of blocks) form = Math.max(form, SINCE[block.nodeName] ?? 1);
   return form;
 }
 

@@ -1,9 +1,9 @@
 //! The ground of words (ADR 0116): the colour behind them, a highlight.
 //! A mark of words as bold and italic are, with the colour it holds, and
-//! set in every kind of document wherever it stands: in a text, on a sheet
-//! of rich text, in a note at the foot, in what is said of a figure, in a
-//! cell of a table. The writers set it with what is set by hand of words
-//! (`pandoc.rs`, `HandWords`).
+//! set in every kind of document wherever it stands: in a text, in a note at
+//! the foot, in what is said of a figure, in a cell of a table. The writers
+//! set it about everything else that is said of the words (`pandoc.rs`,
+//! `grounded`).
 
 use super::{Document, Inline};
 
@@ -16,6 +16,17 @@ fn in_line(line: &[Inline]) -> bool {
         Inline::Footnote { content, .. } => in_line(content),
         _ => false,
     })
+}
+
+/// The colour behind some words, its six digits in small letters, as their
+/// marks have it; nothing where they have none or what they have is no colour.
+pub fn ground_of(marks: &std::collections::BTreeMap<String, serde_json::Value>) -> Option<String> {
+    marks
+        .get(GROUND)
+        .and_then(|v| v.get("value"))
+        .and_then(serde_json::Value::as_str)
+        .filter(|c| c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|d| d.is_ascii_hexdigit()))
+        .map(|c| c[1..].to_ascii_lowercase())
 }
 
 /// Whether any words of a document have a ground: for what a target must be told before it can set one.

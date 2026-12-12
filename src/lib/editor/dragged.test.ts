@@ -3,22 +3,16 @@ import { Slice } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dragWhole, draggedIn, movesDragged } from './dragged';
+import { draggedIn, movesDragged } from './dragged';
 import { bodySchema } from './schema';
 
-const { paragraph, rich } = bodySchema.nodes;
+const { paragraph } = bodySchema.nodes;
 const p = (words = '') => paragraph.create({ kind: 'text' }, words ? bodySchema.text(words) : null);
-const box = (...blocks: Node[]) => rich.create(null, blocks);
 const text = (...blocks: Node[]) => bodySchema.node('doc', null, blocks);
 
-/** A text as its blocks, a box in brackets. */
-const shape = (doc: Node): string => {
-  const one = (n: Node): string =>
-    n.type.name === 'rich'
-      ? `[${Array.from({ length: n.childCount }, (_, i) => one(n.child(i))).join(' | ')}]`
-      : n.textContent;
-  return Array.from({ length: doc.childCount }, (_, i) => one(doc.child(i))).join(' | ');
-};
+/** A text as its blocks. */
+const shape = (doc: Node): string =>
+  Array.from({ length: doc.childCount }, (_, i) => doc.child(i).textContent).join(' | ');
 
 const plugin = movesDragged();
 let view: EditorView;
@@ -63,7 +57,7 @@ describe('words that are dragged', () => {
     const at = { pos: 9 };
     const v = editor(text(p('alpha beta gamma'), p('delta')), at, 7, 11);
     begin(v);
-    expect(draggedIn(v)).toEqual({ from: 7, to: 11, whole: false });
+    expect(draggedIn(v)).toEqual({ from: 7, to: 11 });
     // The web view lets the selection go when the drag has begun.
     v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 9)));
     at.pos = 23;
@@ -78,7 +72,7 @@ describe('words that are dragged', () => {
     const v = editor(text(p('alpha beta gamma'), p('delta')), at, 7, 11);
     begin(v);
     v.dispatch(v.state.tr.insertText('Now ', 1));
-    expect(draggedIn(v)).toEqual({ from: 11, to: 15, whole: false });
+    expect(draggedIn(v)).toEqual({ from: 11, to: 15 });
     v.dispatch(v.state.tr.delete(10, 16));
     expect(draggedIn(v)).toBeNull();
   });
@@ -111,83 +105,5 @@ describe('words that are dragged', () => {
     const w = editor(text(p('alpha beta gamma')), { pos: 9 }, 9);
     begin(w);
     expect(draggedIn(w)).toBeNull();
-  });
-});
-
-describe('a block dragged whole by its grip', () => {
-  /** One | [Two | Three] | Four | Five: the box is at 5 to 17. */
-  const doc = () => text(p('One'), box(p('Two'), p('Three')), p('Four'), p('Five'));
-  const grip = (v: EditorView, pos: number) => {
-    expect(dragWhole(v, pos, event())).toBe(true);
-    vi.runAllTimers();
-  };
-
-  it('is put after the block it is dropped on the later half of, and taken away where it stood', () => {
-    const at = { pos: 0 };
-    const v = editor(doc(), at);
-    grip(v, 5);
-    expect(draggedIn(v)).toEqual({ from: 5, to: 19, whole: true });
-    expect(v.dragging?.slice.content.firstChild?.type.name).toBe('rich');
-    // In "Five", at its end.
-    at.pos = v.state.doc.content.size - 1;
-    expect(drop(v)).toBe(true);
-    expect(shape(v.state.doc)).toBe('One | Four | Five | [Two | Three]');
-    expect(draggedIn(v)).toBeNull();
-    // The cursor is in it.
-    expect(v.state.selection.$from.parent.textContent).toBe('Two');
-  });
-
-  it('is put before the block it is dropped on the first half of', () => {
-    const at = { pos: 0 };
-    const v = editor(doc(), at);
-    grip(v, 5);
-    at.pos = 1;
-    expect(drop(v)).toBe(true);
-    expect(shape(v.state.doc)).toBe('[Two | Three] | One | Four | Five');
-    expect(v.state.selection.$from.parent.textContent).toBe('Two');
-  });
-
-  it('stays where it is when it is dropped on itself', () => {
-    const at = { pos: 0 };
-    const v = editor(doc(), at);
-    grip(v, 5);
-    at.pos = 8;
-    const before = v.state.doc;
-    expect(drop(v)).toBe(true);
-    expect(v.state.doc.eq(before)).toBe(true);
-    expect(draggedIn(v)).toBeNull();
-  });
-
-  it('is put down a second time where it is copied', () => {
-    const at = { pos: 0 };
-    const v = editor(doc(), at);
-    grip(v, 5);
-    at.pos = v.state.doc.content.size - 1;
-    expect(drop(v, false)).toBe(true);
-    expect(shape(v.state.doc)).toBe('One | [Two | Three] | Four | Five | [Two | Three]');
-  });
-
-  it('is put beside another box, never within it', () => {
-    const at = { pos: 0 };
-    const v = editor(text(box(p('One')), p('Two'), box(p('Three'), p('Four'))), at);
-    grip(v, 0);
-    // In "Four", within the other box.
-    at.pos = v.state.doc.content.size - 3;
-    expect(drop(v)).toBe(true);
-    expect(shape(v.state.doc)).toBe('Two | [Three | Four] | [One]');
-  });
-
-  it('is the only thing in a text and stays so', () => {
-    const at = { pos: 2 };
-    const v = editor(text(box(p('One'))), at, 2);
-    grip(v, 0);
-    expect(drop(v)).toBe(true);
-    expect(shape(v.state.doc)).toBe('[One]');
-  });
-
-  it('is not dragged in a text that is not written in', () => {
-    const v = editor(doc(), { pos: 0 });
-    v.setProps({ editable: () => false });
-    expect(dragWhole(v, 5, event())).toBe(false);
   });
 });

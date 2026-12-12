@@ -2,17 +2,17 @@
  * The ground of words (ADR 0116): the colour behind them, a highlight. A
  * mark of words as bold and italic are, with the colour it holds. It is
  * set of the words selected in any text, by a key, from the Marks menu and
- * from a tool of its own with the colours, in the bar of a text and in the
- * head of a sheet of rich text; and every kind of document sets it.
+ * from a tool of its own with the colours in the bar of a text; and every
+ * kind of document sets it.
  */
 
 import type { Command, EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { colourOf, GROUND, handMarkAttrs } from '$lib/byhand/hand';
 import { t } from '$lib/i18n';
 import { testHook } from '$lib/shell/testing';
+import { colourOf } from '$lib/ui/colours';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { MARKER } from './schema';
+import { GROUND, MARKER } from './schema';
 
 /** The colours offered, those of marker pens, by their plain names. */
 export const GROUNDS: readonly (readonly [string, string])[] = [
@@ -41,8 +41,9 @@ export function setGround(value: unknown): Command {
     const type = state.schema.marks[GROUND];
     if (!type) return false;
     const none = value == null || value === '';
-    const attrs = none ? null : handMarkAttrs(GROUND, value);
-    if (!none && !attrs) return false;
+    const colour = none ? null : colourOf(value);
+    if (!none && !colour) return false;
+    const attrs = colour ? { value: colour } : null;
     if (dispatch) {
       const { from, to, empty } = state.selection;
       const tr = state.tr;

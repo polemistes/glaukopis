@@ -8,7 +8,7 @@
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import type { KindFamily, Look } from '$lib/api/documents';
-import { colourOf, fontOf } from '$lib/byhand/hand';
+import { colourOf } from '$lib/ui/colours';
 import { newId } from '$lib/util/id';
 import type { Project } from '../project.svelte';
 import type { PassageKindRecord } from '../types';
@@ -20,6 +20,21 @@ const ALIGNS = ['left', 'center', 'right', 'justified'];
 const CASES = ['none', 'upper', 'smallcaps'];
 /** A length as it is written: `1.27cm`, `12pt`, `0.5in`, `25mm`, or points without a unit. */
 const LENGTH = /^-?\d+(?:[.,]\d+)?(?:pt|mm|cm|in)?$/i;
+
+/**
+ * The name of a font as it is kept: as it was given, without what a name
+ * of a font does not hold and a style sheet or a typesetter could read as
+ * something else; nothing where nothing is left.
+ */
+export function fontOf(given: unknown): string | null {
+  if (typeof given !== 'string') return null;
+  // eslint-disable-next-line no-control-regex
+  const name = given
+    .replace(/[\u0000-\u001f\u007f"'\\{}<>;]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return name && name.length <= 100 ? name : null;
+}
 
 /** The measures of a look, each with what it is. */
 const MEASURES: Record<

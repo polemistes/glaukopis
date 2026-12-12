@@ -450,7 +450,7 @@ fn particulars(doc: &Document, f: &DocumentFormat) -> Particulars {
         own_kinds: doc.kinds.clone(),
         grounds: crate::document::grounds::has_grounds(doc),
         // Known when the document has been written for Word or Writer: see `export_until`.
-        hand_styles: Default::default(),
+        highlights: Default::default(),
     }
 }
 
@@ -743,8 +743,8 @@ struct Prepared {
     json: Value,
     /// The parts made deeper down than the parts, by their numbers (record 0182).
     heres: Vec<made::Here>,
-    /// The styles made for what is set by hand, where the document is written for Word or Writer.
-    hand_styles: crate::document::pandoc::HandStyles,
+    /// The colours behind words, where the document is written for Word or Writer.
+    highlights: std::collections::BTreeSet<String>,
     bibliography: Bibliography,
     has_citations: bool,
     /// What there is to say of the document that was prepared.
@@ -1228,12 +1228,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     crate::document::there::settle(&mut document, &request.format);
     // A name its element or its level says is not printed is no heading, in any kind of document (ADR 0153).
     crate::document::printed::leave_out(&mut document, &request.format);
-    // The headings of rich text are paragraphs, set as the layout sets the headings of their level (`document/headed.rs`).
-    crate::document::headed::set_headings(
-        &mut document,
-        &request.format,
-        matches!(target, Target::Pdf | Target::Typst),
-    );
     // What Glaukopis makes deeper down than the parts is numbered, and the bounds of what each is about marked.
     let heres = made::number(&mut document);
     let style = request.style_summary(ctx.styles);
@@ -1846,8 +1840,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         })
         .collect();
 
-    let hand_styles = converter.extras.hand_styles.take();
-    Ok(Prepared { json, heres, hand_styles, bibliography, has_citations, remarks, toc, lof, lot })
+    let highlights = converter.extras.highlights.take();
+    Ok(Prepared { json, heres, highlights, bibliography, has_citations, remarks, toc, lof, lot })
 }
 
 /// The arguments for Pandoc that are the same for every target.
@@ -2489,8 +2483,8 @@ pub fn export_until(
         Target::Docx | Target::Odt => {
             let name = if target == Target::Docx { "reference.docx" } else { "reference.odt" };
             let default = tools::run(&pandoc.path, "Pandoc", ["--print-default-data-file", name], None, None)?.stdout;
-            // The pattern is given the styles made for what is set by hand, which the writing of the document named.
-            let p = Particulars { hand_styles: prepared.hand_styles.clone(), ..p.clone() };
+            // The pattern is given a style for each colour behind words, which the writing of the document found.
+            let p = Particulars { highlights: prepared.highlights.clone(), ..p.clone() };
             let pattern = if target == Target::Docx {
                 reference::docx(&default, &request.format, &p)?
             } else {
@@ -2769,7 +2763,6 @@ p {{ margin: 0 0 {between} 0; text-indent: {indent}; }}
 h1 {{ text-align: {h1_align}; font-weight: {h1_weight}; font-style: {h1_style}; margin: 2em 0 1em; }}
 h2 {{ text-align: {h2_align}; font-weight: {h2_weight}; font-style: {h2_style}; margin: 1.5em 0 0.8em; }}
 h1 + p, h2 + p, h3 + p {{ text-indent: 0; }}
-.gk-hand-first > p {{ text-indent: inherit; }}
 blockquote {{ margin: 1em 1.5em; }}
 .line-block {{ margin-left: 1.5em; white-space: pre-wrap; }}
 .line-block p {{ text-indent: 0; margin: 0; }}
@@ -2886,8 +2879,7 @@ fn html_styles(f: &DocumentFormat, doc: &Document) -> String {
     };
     let above = |c: CaptionPosition| if c == CaptionPosition::Above { "0.2em" } else { "0.6em" };
     let mut css = format!(
-        ".gk-hand-first > p {{ text-indent: inherit; }}\n\
-         .gk-figure, .gk-table {{ margin: 1.5em 0; }}\n\
+        ".gk-figure, .gk-table {{ margin: 1.5em 0; }}\n\
          .gk-figure img {{ max-width: 100%; height: auto; }}\n\
          .gk-figure.gk-center, .gk-table.gk-center {{ text-align: center; }}\n\
          .gk-figure.gk-right, .gk-table.gk-right {{ text-align: right; }}\n\
@@ -5476,139 +5468,6 @@ mod tests {
         assert!(m.contains("\\newpage") && !m.contains("break-before"), "{m}");
     }
 
-    /// A box of rich text as the interface hands it over: words set by hand,
-    /// one in a font no computer has, an empty paragraph, and paragraphs that
-    /// stand by hand.
-    fn rich_text() -> Vec<crate::document::Block> {
-        serde_json::from_value(serde_json::json!([
-            { "kind": "paragraph", "name": "text", "rich": "first", "content": [
-                { "kind": "text", "text": "Dear ", "marks": {} },
-                { "kind": "text", "text": "all", "marks": {
-                    "strong": true, "size": { "pt": 20 }, "colour": { "value": "#a02020" }
-                } },
-                { "kind": "text", "text": ", in a font that is not there", "marks": {
-                    "font": { "family": "No Such Font Of Any Computer" }, "size": { "pt": 9.5 }
-                } },
-                { "kind": "text", "text": ".", "marks": {} }
-            ] },
-            { "kind": "paragraph", "name": "text", "rich": "in", "content": [] },
-            { "kind": "paragraph", "name": "text", "rich": "in",
-              "hand": { "align": "center", "lineSpacing": 1.5, "spaceBefore": "6pt", "spaceAfter": "12pt" },
-              "content": [{ "kind": "text", "text": "Centred by hand.", "marks": {} }] },
-            { "kind": "paragraph", "name": "text", "rich": "in",
-              "hand": { "align": "right", "indentLeft": "1cm", "indentRight": "5mm", "firstLine": "0pt" },
-              "content": [{ "kind": "text", "text": "Set in and to the right.", "marks": { "colour": { "value": "#2060a0" } } }] },
-            { "kind": "paragraph", "name": "quote", "rich": "in",
-              "hand": { "align": "justified", "firstLine": "0.5cm" },
-              "content": [{ "kind": "text", "text": "A quotation that stands by hand.", "marks": {} }] }
-        ]))
-        .unwrap()
-    }
-
-    /// A heading and a subheading of rich text, with text under each (ADR 0115).
-    fn headed_text() -> Vec<crate::document::Block> {
-        serde_json::from_value(serde_json::json!([
-            { "kind": "paragraph", "name": "text", "rich": "first", "hand": { "heading": 1 },
-              "content": [{ "kind": "text", "text": "A heading of the sheet", "marks": {} }] },
-            { "kind": "paragraph", "name": "text", "rich": "in",
-              "content": [{ "kind": "text", "text": "Text under the heading.", "marks": {} }] },
-            { "kind": "paragraph", "name": "text", "rich": "in", "hand": { "heading": 2, "align": "right" },
-              "content": [{ "kind": "text", "text": "A subheading set to the right", "marks": {} }] },
-            { "kind": "paragraph", "name": "text", "rich": "in",
-              "content": [{ "kind": "text", "text": "Text under the subheading.", "marks": {} }] }
-        ]))
-        .unwrap()
-    }
-
-    #[test]
-    fn a_heading_of_rich_text_in_every_kind_of_document() {
-        let Some(s) = setup() else { return };
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        let mut r = request("chicago-author-date");
-        let level = usize::from(r.document.sections[1].level);
-        r.document.sections[1].blocks.extend(headed_text());
-        // The levels the two are set as, made to be told apart.
-        let levels = &mut r.format.headings.levels;
-        while levels.len() < level + 2 {
-            levels.push(levels.last().cloned().unwrap_or_default());
-        }
-        levels[level].look.size = Some(17.0);
-        levels[level].look.bold = Some(true);
-        levels[level].look.italic = Some(false);
-        levels[level].look.align = Some(crate::formats::Align::Center);
-        levels[level].look.space_before = Some(crate::formats::Length::pt(21.0));
-        levels[level].look.space_after = Some(crate::formats::Length::pt(7.0));
-        levels[level + 1].look.size = Some(13.0);
-        levels[level + 1].look.bold = Some(false);
-        levels[level + 1].look.italic = Some(true);
-        r.format.text.line_spacing = 1.0;
-
-        // Typst: a block kept with what follows, with the room of the level; the words in its size and weight; and no heading of the document.
-        let typ = out.join("headed.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(
-            t.contains("#block(width: 100%, sticky: true, above: 21pt, below: 7pt)[#set align(center); #set par(justify: false)"),
-            "{t}"
-        );
-        assert!(t.contains("#text(size: 17pt)[#strong[A heading of the sheet]]"), "{t}");
-        assert!(t.contains("#block(width: 100%, sticky: true,") && t.contains("#set align(right)"), "{t}");
-        assert!(t.contains("#text(size: 13pt)[#emph[A subheading set to the right]]"), "{t}");
-        assert!(
-            !t.lines().any(|l| l.starts_with('=') && l.contains("of the sheet")),
-            "it is no heading of the document: {t}"
-        );
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(!p.pages.is_empty(), "{:?}", p.warnings);
-
-        // LaTeX: no page is broken under it.
-        let tex = out.join("headed.tex");
-        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-        let l = fs::read_to_string(&tex).unwrap();
-        assert!(l.contains("\\par\\nobreak\\vspace{7pt}}"), "{l}");
-        assert!(l.contains("\\fontsize{17pt}"), "{l}");
-        assert!(!l.contains("section{A heading of the sheet"), "{l}");
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("headed.pdf");
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        }
-
-        // A page of the web: kept with what follows, and no heading of the page.
-        let html = out.join("headed.html");
-        export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
-        let h = fs::read_to_string(&html).unwrap();
-        assert!(h.contains("break-after: avoid"), "{h}");
-        assert!(h.contains("<span style=\"font-size: 17pt\"><strong>A heading of the sheet</strong></span>"), "{h}");
-        assert!(!h.contains(">A heading of the sheet</h"), "{h}");
-
-        // Word and Writer: a style of its own that keeps it with what follows.
-        let docx = out.join("headed.docx");
-        let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
-        let styles = unzip(&docx, "word/styles.xml");
-        roxmltree::Document::parse(&styles).unwrap();
-        let document = unzip(&docx, "word/document.xml");
-        let named = "RichtextBodyTextheadingcentred1linesbefore21ptafter7ptfirst0pt";
-        assert!(document.contains(&format!("<w:pStyle w:val=\"{named}\"")), "{document}");
-        let at = styles.find(&format!("w:styleId=\"{named}\"")).unwrap_or_else(|| panic!("{styles}"));
-        let style = &styles[at..at + styles[at..].find("</w:style>").unwrap()];
-        assert!(style.contains("<w:keepNext") && style.contains("<w:jc w:val=\"center\""), "{style}");
-        let odt = out.join("headed.odt");
-        let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
-        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
-        let styles = unzip(&odt, "styles.xml");
-        roxmltree::Document::parse(&styles).unwrap();
-        assert!(styles.contains("fo:keep-with-next=\"always\""), "{styles}");
-
-        // Markdown has the words, in bold where the level is.
-        let md = out.join("headed.md");
-        export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
-        let m = fs::read_to_string(&md).unwrap();
-        assert!(m.contains("**A heading of the sheet**") && !m.contains("# A heading of the sheet"), "{m}");
-    }
-
     #[test]
     fn the_ground_of_words_is_set_in_every_kind_of_document_wherever_it_stands() {
         let Some(s) = setup() else { return };
@@ -5619,12 +5478,12 @@ mod tests {
             { "kind": "paragraph", "name": "text", "content": [
                 { "kind": "text", "text": "Marked in the text", "marks": { "ground": { "value": "#a5d8ff" } } }
             ] },
-            { "kind": "paragraph", "name": "text", "rich": "first", "content": [
-                { "kind": "text", "text": "On the sheet ", "marks": {} },
+            { "kind": "paragraph", "name": "text", "content": [
+                { "kind": "text", "text": "And ", "marks": {} },
                 { "kind": "text", "text": "this stands on yellow", "marks": { "ground": { "value": "#FFE066" } } },
                 { "kind": "text", "text": " and ", "marks": {} },
-                { "kind": "text", "text": "this large on green", "marks": {
-                    "ground": { "value": "#b7eb8f" }, "size": { "pt": 20 }
+                { "kind": "text", "text": "this bold on green", "marks": {
+                    "ground": { "value": "#b7eb8f" }, "strong": true
                 } },
                 { "kind": "text", "text": ".", "marks": {} }
             ] }
@@ -5632,12 +5491,12 @@ mod tests {
         .unwrap();
         r.document.sections[1].blocks.extend(marked);
 
-        // Typst: a highlight of that colour about the words, in the text and on the sheet.
+        // Typst: a highlight of that colour about the words, whatever else is said of them.
         let typ = out.join("ground.typ");
         export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
         let t = fs::read_to_string(&typ).unwrap();
         assert!(t.contains("#highlight(fill: rgb(\"#ffe066\"))[this stands on yellow];"), "{t}");
-        assert!(t.contains("#highlight(fill: rgb(\"#b7eb8f\"))[#text(size: 20pt)[this large on green];];"), "{t}");
+        assert!(t.contains("#highlight(fill: rgb(\"#b7eb8f\"))[#strong[this bold on green]];"), "{t}");
         assert!(t.contains("#highlight(fill: rgb(\"#a5d8ff\"))[Marked in the text];"), "{t}");
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(!p.pages.is_empty(), "{:?}", p.warnings);
@@ -5647,9 +5506,9 @@ mod tests {
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
         assert!(l.contains("\\newcommand{\\gkground}[2]"), "{l}");
-        assert!(l.contains("\\gkground{FFE066}{{this stands on yellow}}"), "{l}");
-        assert!(l.contains("\\gkground{B7EB8F}{{\\fontsize{20pt}"), "{l}");
-        assert!(l.contains("\\gkground{A5D8FF}{{Marked in the text}}"), "{l}");
+        assert!(l.contains("\\gkground{FFE066}{this stands on yellow}"), "{l}");
+        assert!(l.contains("\\gkground{B7EB8F}{\\textbf{this bold on green}}"), "{l}");
+        assert!(l.contains("\\gkground{A5D8FF}{Marked in the text}"), "{l}");
         if s.tools.latex_engine().is_ok() {
             let pdf = out.join("ground.pdf");
             let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
@@ -5664,7 +5523,10 @@ mod tests {
         export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
         let h = fs::read_to_string(&html).unwrap();
         assert!(h.contains("<span style=\"background-color: #ffe066\">this stands on yellow</span>"), "{h}");
-        assert!(h.contains("font-size: 20pt; background-color: #b7eb8f"), "{h}");
+        assert!(
+            h.contains("<span style=\"background-color: #b7eb8f\"><strong>this bold on green</strong></span>"),
+            "{h}"
+        );
         assert!(h.contains("<span style=\"background-color: #a5d8ff\">Marked in the text</span>"), "{h}");
 
         // Word and Writer: in a style made for it.
@@ -5676,7 +5538,7 @@ mod tests {
         let document = unzip(&docx, "word/document.xml");
         assert!(document.contains("<w:rStyle w:val=\"HighlightFFE066\""), "{document}");
         assert!(styles.contains("w:val=\"Highlight FFE066\"") && styles.contains("w:fill=\"FFE066\""), "{styles}");
-        assert!(styles.contains("w:val=\"Rich text 20pt on B7EB8F\""), "{styles}");
+        assert!(styles.contains("w:val=\"Highlight B7EB8F\""), "{styles}");
         assert!(styles.contains("w:val=\"Highlight A5D8FF\"") && document.contains("HighlightA5D8FF"), "{styles}");
         let odt = out.join("ground.odt");
         let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
@@ -5690,145 +5552,6 @@ mod tests {
         export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
         let m = fs::read_to_string(&md).unwrap();
         assert!(m.contains("this stands on yellow") && !m.contains("ffe066"), "{m}");
-    }
-
-    #[test]
-    fn what_is_set_by_hand_in_every_kind_of_document() {
-        let Some(s) = setup() else { return };
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        let mut r = request("chicago-author-date");
-        r.document.sections[1].blocks.extend(rich_text());
-
-        // Typst: the words and the paragraphs as they were set; the pages are made, a font that is not there or not.
-        let typ = out.join("hand.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#text(size: 20pt, fill: rgb(\"#a02020\"))["), "{t}");
-        assert!(t.contains("#[#set align(center); #set par(justify: false); #set par(leading: 0.8em)\n#v(6pt)"), "{t}");
-        assert!(t.contains("#pad(left: 1cm, right: 5mm)["), "{t}");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(!p.pages.is_empty(), "{:?}", p.warnings);
-
-        // LaTeX: groups about the words and the paragraphs, and the pages are made with them.
-        let tex = out.join("hand.tex");
-        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-        let l = fs::read_to_string(&tex).unwrap();
-        assert!(l.contains("\\fontsize{20pt}{24pt}\\selectfont \\color[HTML]{A02020}"), "{l}");
-        assert!(l.contains("\\IfFontExistsTF{No Such Font Of Any Computer}"), "{l}");
-        assert!(l.contains("{\\par\\vspace{6pt}\\centering\\setstretch{1.5}"), "{l}");
-        assert!(l.contains("\\raggedleft\\leftskip=1cm plus 1fil\\rightskip=5mm\\parindent=0pt"), "{l}");
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("hand.pdf");
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        }
-
-        // A page of the web and a book for e-readers: spans and divisions with their styles, and the rule for first lines.
-        let html = out.join("hand.html");
-        export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
-        let h = fs::read_to_string(&html).unwrap();
-        assert!(h.contains("<span style=\"font-size: 20pt; color: #a02020\">"), "{h}");
-        assert!(h.contains("class=\"gk-hand gk-hand-first\""), "{h}");
-        assert!(
-            h.contains(
-                "text-align: center; line-height: 1.8; padding-top: 6pt; padding-bottom: 12pt; text-indent: 0pt"
-            ),
-            "{h}"
-        );
-        assert!(h.contains(".gk-hand-first > p { text-indent: inherit; }"), "{h}");
-        let epub = out.join("hand.epub");
-        export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
-        assert!(fs::metadata(&epub).unwrap().len() > 0);
-
-        // What a pattern says of the style of a name: from where the style begins to where it ends.
-        // Pandoc writes the styles anew, its attributes in an order of its own.
-        fn said_of<'a>(styles: &'a str, named: &str, end: &str) -> &'a str {
-            let at = styles.find(named).unwrap_or_else(|| panic!("no style {named} in {styles}"));
-            let from = styles[..at].rfind('<').unwrap_or(at);
-            let rest = &styles[from..];
-            &rest[..rest.find(end).unwrap_or(rest.len())]
-        }
-
-        // Word: the words and the paragraphs in styles made for them, which its styles have, each based on the style it would have had.
-        let docx = out.join("hand.docx");
-        let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
-        let document = unzip(&docx, "word/document.xml");
-        roxmltree::Document::parse(&document).unwrap();
-        let styles = unzip(&docx, "word/styles.xml");
-        roxmltree::Document::parse(&styles).unwrap();
-        assert!(document.contains("<w:rStyle w:val=\"Richtext20ptA02020\""), "{document}");
-        let words = said_of(&styles, "w:styleId=\"Richtext20ptA02020\"", "</w:style>");
-        assert!(words.contains("w:val=\"Rich text 20pt A02020\""), "{words}");
-        assert!(words.contains("<w:color w:val=\"A02020\"") && words.contains("<w:sz w:val=\"40\""), "{words}");
-        assert!(styles.contains("w:ascii=\"No Such Font Of Any Computer\""), "{styles}");
-        let centred = "RichtextBodyTextcentred15linesbefore6ptafter12pt";
-        assert!(document.contains(&format!("<w:pStyle w:val=\"{centred}\"")), "{document}");
-        let paragraph = said_of(&styles, &format!("w:styleId=\"{centred}\""), "</w:style>");
-        assert!(paragraph.contains("<w:basedOn w:val=\"BodyText\""), "{paragraph}");
-        for part in ["w:before=\"120\"", "w:after=\"240\"", "w:line=\"360\"", "<w:jc w:val=\"center\""] {
-            assert!(paragraph.contains(part), "{part}: {paragraph}");
-        }
-        assert!(!paragraph.contains("<w:ind"), "nothing is said of what was not set by hand: {paragraph}");
-        // Set in and to the right; and a quotation, based on the style of quotations.
-        let set_in = said_of(&styles, "w:styleId=\"RichtextBodyTextrightin1cminright5mmfirst0pt\"", "</w:style>");
-        for part in ["w:left=\"567\"", "w:right=\"283\"", "w:firstLine=\"0\"", "<w:jc w:val=\"right\""] {
-            assert!(set_in.contains(part), "{part}: {set_in}");
-        }
-        let quoted = said_of(&styles, "w:styleId=\"RichtextBlockTextjustifiedfirst05cm\"", "</w:style>");
-        assert!(quoted.contains("<w:basedOn w:val=\"BlockText\""), "{quoted}");
-        // Every style the document names for what is set by hand is one its styles have.
-        let mut named = 0;
-        for used in document.split("w:val=\"Richtext").skip(1) {
-            let id = format!("Richtext{}", used.split('"').next().unwrap());
-            assert!(styles.contains(&format!("w:styleId=\"{id}\"")), "{id} is not among the styles");
-            named += 1;
-        }
-        assert!(named >= 6, "{named}: {document}");
-
-        // Writer: the same, in its own styles.
-        let odt = out.join("hand.odt");
-        let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
-        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
-        let content = unzip(&odt, "content.xml");
-        roxmltree::Document::parse(&content).unwrap();
-        let styles = unzip(&odt, "styles.xml");
-        roxmltree::Document::parse(&styles).unwrap();
-        assert!(content.contains("\"Rich_20_text_20_20pt_20_A02020\""), "{content}");
-        let words = said_of(&styles, "style:name=\"Rich_20_text_20_20pt_20_A02020\"", "</style:style>");
-        assert!(
-            words.contains("style:display-name=\"Rich text 20pt A02020\"") && words.contains("style:family=\"text\""),
-            "{words}"
-        );
-        assert!(words.contains("fo:font-size=\"20pt\"") && words.contains("fo:color=\"#a02020\""), "{words}");
-        assert!(styles.contains("style:name=\"No Such Font Of Any Computer\""), "{styles}");
-        let centred = "Rich_20_text_20_Body_20_Text_20_centred_20_1_20_5_20_lines_20_before_20_6pt_20_after_20_12pt";
-        assert!(content.contains(centred), "{content}");
-        let paragraph = said_of(&styles, &format!("style:name=\"{centred}\""), "</style:style>");
-        assert!(paragraph.contains("style:parent-style-name=\"Text_20_body\""), "{paragraph}");
-        for part in [
-            "fo:text-align=\"center\"",
-            "fo:line-height=\"150%\"",
-            "fo:margin-top=\"0.0833in\"",
-            "fo:margin-bottom=\"0.1667in\"",
-        ] {
-            assert!(paragraph.contains(part), "{part}: {paragraph}");
-        }
-        assert!(styles.contains("style:parent-style-name=\"Quotations\""), "{styles}");
-        let mut named = 0;
-        for used in content.split("style-name=\"Rich_20_text").skip(1) {
-            let name = format!("Rich_20_text{}", used.split('"').next().unwrap());
-            assert!(styles.contains(&format!("style:name=\"{name}\"")), "{name} is not among the styles");
-            named += 1;
-        }
-        assert!(named >= 6, "{named}: {content}");
-
-        // Markdown has the words alone.
-        let md = out.join("hand.md");
-        export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
-        let m = fs::read_to_string(&md).unwrap();
-        assert!(m.contains("Centred by hand.") && !m.contains("style=") && !m.contains("gk-hand"), "{m}");
     }
 
     #[test]

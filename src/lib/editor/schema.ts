@@ -7,18 +7,7 @@
  * content is stored in the project document, so they must not be changed.
  */
 
-import {
-  colourOf,
-  colourStyle,
-  fontOf,
-  fontStyle,
-  groundStyle,
-  handOf,
-  handStyle,
-  sizeOf,
-  sizeStyle,
-  type HandLook,
-} from '$lib/byhand/hand';
+import { colourOf } from '$lib/ui/colours';
 import { Schema, type MarkSpec, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
 
@@ -267,76 +256,7 @@ const marks: Record<string, MarkSpec> = {
     ],
     toDOM: (mark) => ['span', { class: 'taken', 'data-passage': mark.attrs.passage }, 0],
   },
-  /**
-   * What is set by hand of words in a box of rich text (ADR 0113): their
-   * font, by its name; their size, in points; their colour. Three marks, so
-   * that a colour is laid over words of several sizes without cutting them
-   * up. They live only in a box: what carries one outside a box loses it at
-   * once (`byhand/rule.ts`). Each is read from our own HTML alone, not from
-   * the styles of what is pasted from another program.
-   *
-   * A size is drawn in proportion: the size of type of the document
-   * (`--hand-base`, in points) is the editor's own size of text.
-   */
-  font: {
-    attrs: { family: {} },
-    excludes: 'font',
-    parseDOM: [
-      {
-        tag: 'span[data-font]',
-        getAttrs: (node) => {
-          const family = fontOf((node as HTMLElement).getAttribute('data-font'));
-          return family ? { family } : false;
-        },
-      },
-    ],
-    toDOM: (mark) => {
-      const family = fontOf(mark.attrs.family) ?? '';
-      return ['span', { 'data-font': family, style: fontStyle(family) }, 0];
-    },
-  },
-  size: {
-    attrs: { pt: {} },
-    excludes: 'size',
-    parseDOM: [
-      {
-        tag: 'span[data-size]',
-        getAttrs: (node) => {
-          const pt = sizeOf((node as HTMLElement).getAttribute('data-size'));
-          return pt === null ? false : { pt };
-        },
-      },
-    ],
-    toDOM: (mark) => {
-      const pt = sizeOf(mark.attrs.pt) ?? 0;
-      return [
-        'span',
-        {
-          'data-size': String(pt),
-          style: sizeStyle(pt),
-        },
-        0,
-      ];
-    },
-  },
-  colour: {
-    attrs: { value: {} },
-    excludes: 'colour',
-    parseDOM: [
-      {
-        tag: 'span[data-colour]',
-        getAttrs: (node) => {
-          const value = colourOf((node as HTMLElement).getAttribute('data-colour'));
-          return value ? { value } : false;
-        },
-      },
-    ],
-    toDOM: (mark) => {
-      const value = colourOf(mark.attrs.value) ?? '';
-      return ['span', { 'data-colour': value, style: colourStyle(value) }, 0];
-    },
-  },
-  // The ground of words (ADR 0116): the colour behind them, a highlight. In every text, not in a box alone.
+  // The ground of words (ADR 0116): the colour behind them, a highlight. Of every text, as bold and italic are.
   ground: {
     attrs: { value: {} },
     excludes: 'ground',
@@ -361,15 +281,11 @@ const marks: Record<string, MarkSpec> = {
 /** The yellow of a marker pen: the ground of what another program has marked. */
 export const MARKER = '#ffe066';
 
-/** How a paragraph stands by hand, from what a paragraph of our own HTML says of it. */
-function handFromData(data: string | null): HandLook | null {
-  if (!data) return null;
-  try {
-    return handOf(JSON.parse(data));
-  } catch {
-    return null;
-  }
-}
+/** The name of the mark of the ground of words. */
+export const GROUND = 'ground';
+
+/** The ground of words as the style of what holds them: the colour is said, and the style sheet draws it (`app.css`). */
+export const groundStyle = (value: string) => `--ground: ${value}`;
 
 /** What the mark `found` holds, from what may be it. Nothing, where it has no id. */
 export function foundAttrs(value: unknown): {
@@ -475,8 +391,6 @@ const bodyNodes: Record<string, NodeSpec> = {
       from: { default: null },
       new: { default: null },
       done: { default: null },
-      // How it stands by hand, in a box of rich text (ADR 0113): see `byhand/hand.ts`. Nothing outside a box.
-      hand: { default: null },
     },
     parseDOM: [
       {
@@ -484,7 +398,6 @@ const bodyNodes: Record<string, NodeSpec> = {
         getAttrs: (node) => {
           const el = node as HTMLElement;
           return {
-            hand: handFromData(el.getAttribute('data-hand')),
             kind: el.getAttribute('data-kind') || 'text',
             indent: indentAttr(el.getAttribute('data-indent')),
             numbering: numberingAttr(el.getAttribute('data-numbering')),
@@ -500,19 +413,12 @@ const bodyNodes: Record<string, NodeSpec> = {
     ],
     toDOM: (node) => {
       const every = everyAttr(node.attrs.every);
-      const hand = handOf(node.attrs.hand);
-      const style = [node.attrs.indent ? `--indent: ${node.attrs.indent}` : '', handStyle(hand)]
-        .filter(Boolean)
-        .join('; ');
       return [
         'p',
         {
           'data-kind': node.attrs.kind && node.attrs.kind !== 'text' ? node.attrs.kind : null,
           'data-indent': node.attrs.indent ? String(node.attrs.indent) : null,
-          'data-hand': hand ? JSON.stringify(hand) : null,
-          // A heading in rich text is drawn by the style sheet, as the layout sets its level (`byhand/sheet.ts`).
-          'data-heading': hand?.heading ? String(hand.heading) : null,
-          style: style || null,
+          style: node.attrs.indent ? `--indent: ${node.attrs.indent}` : null,
           'data-numbering': numberingAttr(node.attrs.numbering),
           'data-every': every ? String(every) : null,
           'data-side': sideAttr(node.attrs.side),
@@ -1023,33 +929,8 @@ const heldNodes: Record<string, NodeSpec> = {
   },
 };
 
-/**
- * A box of rich text (ADR 0112): a stretch of a text in which the look is
- * set by hand, as in a word processor, shown where one writes as a sheet of
- * the document's paper with its tools at its head (`byhand/`). It holds
- * what a text holds, each paragraph of its own kind, but neither another
- * box nor texts side by side; and it stands only at the top of a text.
- *
- * It is a block of its own for the editor's sake alone: so that the sheet
- * is one, and its head stays in view. Whatever reads a text otherwise reads
- * it as if there were no box, each block saying that it stands in one
- * (`project/model/text.ts`). An earlier version of the application does not
- * know it, so a document that is given one says the second form of the
- * texts first (`form.ts`).
- */
-const boxNodes: Record<string, NodeSpec> = {
-  rich: {
-    group: 'block',
-    content: '(paragraph | pagebreak | equation | figure | tabular | row | file)+',
-    defining: true,
-    isolating: true,
-    parseDOM: [{ tag: 'div[data-rich]' }],
-    toDOM: () => ['div', { 'data-rich': '', class: 'rich' }, 0],
-  },
-};
-
 export const bodySchema = new Schema({
-  nodes: { ...bodyNodes, ...figureNodes, ...tableNodesOfOurs, ...heldNodes, ...boxNodes },
+  nodes: { ...bodyNodes, ...figureNodes, ...tableNodesOfOurs, ...heldNodes },
   marks,
 });
 

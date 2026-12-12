@@ -109,9 +109,8 @@ function pictureOf(figure: PMNode): PicturePart {
 /**
  * A document of the body schema parted into what snippets of one kind are
  * made of, in the order it holds them: each run of text between pictures a
- * text, each picture (one of a row too) a picture, each file a file. A box
- * of rich text is parted the same way, each part of it that holds text
- * still a box. A text that holds no words is left out.
+ * text, each picture (one of a row too) a picture, each file a file. A text
+ * that holds no words is left out.
  */
 export function partsOfDoc(doc: PMNode): DocPart[] {
   const parts: DocPart[] = [];
@@ -143,24 +142,7 @@ export function partsOfDoc(doc: PMNode): DocPart[] {
     return false;
   };
   doc.forEach((node) => {
-    if (other(node)) return;
-    if (node.type.name !== 'rich') {
-      run.push(node);
-      return;
-    }
-    // A box of rich text: what of it is text stays in a box, the rest is parted out of it.
-    let held: PMNode[] = [];
-    const endHeld = () => {
-      if (held.length) run.push(node.copy(Fragment.from(held)));
-      held = [];
-    };
-    node.forEach((child) => {
-      if (['figure', 'row', 'file'].includes(child.type.name)) {
-        endHeld();
-        other(child);
-      } else held.push(child);
-    });
-    endHeld();
+    if (!other(node)) run.push(node);
   });
   endRun();
   return parts;

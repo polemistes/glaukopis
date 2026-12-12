@@ -172,7 +172,6 @@ describe('the window of a snippet', () => {
     const items = [...document.querySelectorAll('.menu [role="menuitem"]')].map((i) =>
       i.textContent!.trim(),
     );
-    expect(items.some((i) => i.startsWith('Rich text'))).toBe(true);
     expect(items.some((i) => i.startsWith('Image'))).toBe(true);
     for (const not of ['Citation', 'Table', 'Formula', 'Equation'])
       expect(

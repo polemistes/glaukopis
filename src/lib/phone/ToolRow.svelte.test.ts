@@ -18,7 +18,7 @@ const { SvelteMap } = await import('svelte/reactivity');
 const { EditorState, TextSelection } = await import('prosemirror-state');
 const { EditorView } = await import('prosemirror-view');
 const { bodySchema } = await import('$lib/editor/schema');
-const { editorUi } = await import('$lib/editor/ui.svelte');
+const { editorUi, hooksOf } = await import('$lib/editor/ui.svelte');
 const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { default: MenuHost } = await import('$lib/ui/MenuHost.svelte');
 const { default: ToolRow } = await import('./ToolRow.svelte');
@@ -100,6 +100,8 @@ function written(words: string) {
     bodySchema.node('paragraph', null, [bodySchema.text(words)]),
   ]);
   const view = new EditorView(place, { state: EditorState.create({ schema: bodySchema, doc }) });
+  // What the holder of a text of the phone says of it.
+  hooksOf.set(view, { undo: () => {}, redo: () => {}, tablesAndFormulas: false });
   view.dispatch(
     view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 1 + words.length)),
   );
@@ -223,14 +225,14 @@ describe('the row of tools over the keyboard', () => {
     view.destroy();
   });
 
-  it('has under More the words kind, the marks, the colours of the highlight and Insert, each opened by a press, leaving the focus where it is', () => {
+  it('has under More the words kind, the marks and the colours of the highlight, each opened by a press, leaving the focus where it is', () => {
     const { target } = setUp();
     const view = written('Under');
     target.querySelector<HTMLButtonElement>('[data-more]')!.click();
     flushSync();
     expect(menuState.current?.keepFocus).toBe(true);
     const [more] = menus();
-    expect(itemsOf(more)).toEqual(['Words kind', 'Marks', 'Highlight colour', 'Insert']);
+    expect(itemsOf(more)).toEqual(['Words kind', 'Marks', 'Highlight colour']);
     const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     more.querySelector('[role="menuitem"]')!.dispatchEvent(down);
     expect(down.defaultPrevented).toBe(true);
@@ -256,7 +258,6 @@ describe('the row of tools over the keyboard', () => {
     for (const [submenu, holds] of [
       ['Words kind', 'Foreign words'],
       ['Highlight colour', 'None'],
-      ['Insert', 'Rich text'],
     ]) {
       target.querySelector<HTMLButtonElement>('[data-more]')!.click();
       flushSync();
@@ -283,21 +284,6 @@ describe('the row of tools over the keyboard', () => {
       .click();
     flushSync();
     expect(view.state.doc.firstChild!.attrs.kind).toBe('todo');
-    view.destroy();
-  });
-
-  it('offers no picture in Insert, the phone having its own at the end', () => {
-    const { target } = setUp();
-    const view = written('Words');
-    target.querySelector<HTMLButtonElement>('[data-more]')!.click();
-    flushSync();
-    pressItem(menus()[0], 'Insert');
-    const insert = menus()[1];
-    const items = itemsOf(insert);
-    expect(items.some((i) => i.startsWith('Image'))).toBe(false);
-    expect(items.some((i) => i.startsWith('Rich text'))).toBe(true);
-    // What leads a submenu is an item, not a line.
-    expect(insert.firstElementChild?.getAttribute('role')).toBe('menuitem');
     view.destroy();
   });
 

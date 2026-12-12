@@ -32,10 +32,10 @@ interface Stand {
   assoc: number;
 }
 
-function standOf(p: Project, text: Y.XmlFragment, encoded: Uint8Array): Stand | null {
+export function standOf(doc: Y.Doc, text: Y.XmlFragment, encoded: Uint8Array): Stand | null {
   try {
     const position = Y.decodeRelativePosition(encoded);
-    const at = Y.createAbsolutePositionFromRelativePosition(position, p.doc);
+    const at = Y.createAbsolutePositionFromRelativePosition(position, doc);
     if (!at) return null;
     const way: number[] = [];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -56,7 +56,7 @@ function standOf(p: Project, text: Y.XmlFragment, encoded: Uint8Array): Stand | 
 }
 
 /** The same place in a text that holds the other from `from` on. */
-function placeAt(text: Y.XmlFragment, from: number, stand: Stand): Uint8Array | null {
+export function placeAt(text: Y.XmlFragment, from: number, stand: Stand): Uint8Array | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let type: Y.AbstractType<any> = text;
   let index = stand.index;
@@ -122,8 +122,8 @@ export const textChanges = {
           return {
             thread,
             passage,
-            begins: passage && moved ? standOf(this, source, passage.from) : null,
-            ends: passage && moved ? standOf(this, source, passage.to) : null,
+            begins: passage && moved ? standOf(this.doc, source, passage.from) : null,
+            ends: passage && moved ? standOf(this.doc, source, passage.to) : null,
           };
         });
 

@@ -11,3 +11,17 @@ ui-no-backend = Glaukopis måste köras som ett program, inte i en webbläsare.
 ui-list-between = ,{" "}
 ui-words-between = {" "}
 ui-sentence-end = .
+
+## Colours, wherever one is chosen.
+
+# The plain colours, by their names.
+ui-colour-black = Svart
+ui-colour-grey = Grå
+ui-colour-red = Röd
+ui-colour-orange = Orange
+ui-colour-green = Grön
+ui-colour-blue = Blå
+ui-colour-purple = Lila
+ui-colour-brown = Brun
+# The last entry of a list of colours: opens the system's own window for choosing any colour.
+ui-colour-other = En annan…
