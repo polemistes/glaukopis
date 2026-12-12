@@ -46,6 +46,7 @@ vi.mock('$lib/api/templates', async (original) => ({
   ],
   templatesComeTo: async (id: string) => structuredClone(comeTo[id]),
   templatesGet: async (id: string) => ({ id }),
+  templatesDesign: async () => ({}),
 }));
 vi.mock('$lib/api/documents', async (original) => ({
   ...(await original<object>()),

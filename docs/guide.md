@@ -1105,7 +1105,7 @@ character style *Reference Mark* can be changed.
 ## The pages
 
 **Ctrl+T**, or **Pages** in the bar of a side, after **Diagram** and **Text**,
-shows the document as its pages will be printed. They are read as a book is:
+shows the document as pages. They are read as a book is:
 one page under another, or two that face each other side by side, with the
 first alone at the right. Turn the wheel to go through them, or use the
 arrows, **PageUp** and **PageDown**; **Home** and **End** go to the first page

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { DocumentFormat } from '$lib/api/documents';
 import { format as manuscript } from '$lib/api/contract.generated';
 import type { Template, TemplateSummary } from '$lib/api/templates';
+import { designAt } from './designs';
 import { makePortable, portable } from '$lib/project/model/portable';
 import { Project } from '$lib/project/model/project.svelte';
 import { fillBody } from '$lib/project/model/text';
@@ -65,6 +66,8 @@ vi.mock('$lib/api/templates', async (original) => ({
   templatesList: async (): Promise<Partial<TemplateSummary>[]> =>
     Object.values(types).map((t) => ({ id: t.id, name: t.name, group: t.group })),
   templatesComeTo: async (id: string) => comeTo(id),
+  // A design that says the size of the text, as the type has it now.
+  templatesDesign: async (id: string) => ({ styles: { text: { size: fonts[id].size } } }),
   templatesGet: async (id: string) => {
     if (!types[id]) throw new Error(`the document type “${id}” is not there`);
     return structuredClone(types[id]);
@@ -168,6 +171,13 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     expect((await documentRequest(p, 'wrath', PROJECT)).format.font.family).not.toBe(
       'Journal Serif',
     );
+    // Its pages are made by the design it holds, with what is said otherwise there and nowhere else.
+    p.sayDesign(chapter, { 'styles/text/size': 9 });
+    fonts.journal.size = 20;
+    const size = { styles: { text: { size: manuscript.font.size } } };
+    expect(designAt(p, chapter)).toEqual({ design: size, changes: { 'styles/text/size': 9 } });
+    expect(designAt(p, p.addChild(chapter)!)).toEqual(designAt(p, chapter));
+    expect(designAt(p, PROJECT)).toEqual({ design: size, changes: {} });
     // Back to following the top: it says no type, and holds none.
     await chooseType(p, chapter, 'plain', undefined);
     expect(p.node(chapter)!.document.template).toBeUndefined();

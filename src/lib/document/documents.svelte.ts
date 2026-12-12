@@ -25,6 +25,7 @@ import {
 } from '$lib/api/documents';
 import {
   templatesComeTo,
+  templatesDesign,
   templatesGet,
   templatesList,
   type Template,
@@ -155,14 +156,18 @@ class Documents {
 
   /**
    * A type as a document is to hold it (record 0184): as this computer has
-   * it now, the type and what it comes to; where this computer lacks it, as
+   * it now, the type, what it comes to and the design of its pages; where this computer lacks it, as
    * an element of the project holds it. Fails where neither has it.
    */
   async typeToHold(id: string, project?: Project | null): Promise<HeldType> {
     await this.load();
     if (this.templateSummary(id)) {
-      const [type, format] = await Promise.all([this.templateOf(id), this.comeTo(id)]);
-      return JSON.parse(JSON.stringify({ type, format })) as HeldType;
+      const [type, format, design] = await Promise.all([
+        this.templateOf(id),
+        this.comeTo(id),
+        templatesDesign(id),
+      ]);
+      return JSON.parse(JSON.stringify({ type, format, design })) as HeldType;
     }
     const held = project?.heldType(id);
     if (held) return JSON.parse(JSON.stringify(held)) as HeldType;
