@@ -232,7 +232,7 @@ describe('the pictures of the pages', () => {
       [3, 4],
       [1, 2, 5, 6],
     ]);
-    expect(pages.picture(3)).toBe('blob:1');
+    expect(pages.picture(3)).toBe('<svg>3</svg>');
     expect(pages.picture(7)).toBeUndefined();
     // Looked at again, nothing is asked for.
     pages.look([4, 5], [2, 3, 4, 5, 6]);
@@ -250,8 +250,8 @@ describe('the pictures of the pages', () => {
     write(first, 'longer');
     await vi.advanceTimersByTimeAsync(AFTER.most);
     expect(core.drawn).toEqual([[1, 2, 3], [2]]);
-    expect(pages.picture(3)).toBe('blob:2');
-    expect(pages.picture(2)).toBe('blob:4');
+    expect(pages.picture(3)).toBe('<svg>2</svg>');
+    expect(pages.picture(2)).toBe('<svg>99</svg>');
   });
 
   it('stay where they are until those of the pages as they now are have come', async () => {
@@ -272,10 +272,6 @@ describe('the pictures of the pages', () => {
     come([{ number: 1, stamp: 11, svg: '<svg/>' }]);
     await settled();
     expect(pages.picture(1)).not.toBe(before);
-    // The one before is let go a moment after, when the new has been drawn.
-    expect(let_go).toEqual([]);
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(let_go).toEqual([before]);
   });
 
   it('are let go far from what is looked at', async () => {

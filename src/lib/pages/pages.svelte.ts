@@ -40,8 +40,6 @@ export const AFTER = { least: 350, most: 2500 };
 const PAUSES = 15;
 /** So many pictures are asked for at once: those in view come first, and what is asked for next is what is in view then. */
 const AT_ONCE = 4;
-/** A picture that was replaced is let go so much later, when the one in its place has been drawn. */
-const LET_GO_AFTER = 2000;
 /** Where the core has lost the pages, they are made again; but not over and over. */
 const LOST_AGAIN = 5000;
 
@@ -88,7 +86,7 @@ export class Pages {
   #reading = 0;
   #lost = -LOST_AGAIN;
 
-  /** The pictures, by the stamps of their pages, each an address of its own. */
+  /** The pages as the core wrote them, by their stamps. */
   readonly #pictures = new SvelteMap<number, string>();
   /** The stamp a page was shown by last: its picture stays until the new one has come. */
   readonly #shown = new Map<number, number>();
@@ -241,7 +239,7 @@ export class Pages {
     void this.#draw();
   }
 
-  /** The address of the picture of a page: as it is, or as it was until that has come; nothing before the first. */
+  /** A page as the core wrote it: as it is, or as it was until that has come; nothing before the first. */
   picture(page: number): string | undefined {
     const stamp = this.pages[page - 1]?.stamp;
     const now = stamp === undefined ? undefined : this.#pictures.get(stamp);
@@ -281,11 +279,7 @@ export class Pages {
 
   #take(page: PageDrawn) {
     // Made anew meanwhile, the page may be another than was asked for: it is kept as what it is.
-    if (!this.#pictures.has(page.stamp))
-      this.#pictures.set(
-        page.stamp,
-        URL.createObjectURL(new Blob([page.svg], { type: 'image/svg+xml' })),
-      );
+    if (!this.#pictures.has(page.stamp)) this.#pictures.set(page.stamp, page.svg);
     this.#shown.set(page.number, page.stamp);
   }
 
@@ -302,15 +296,8 @@ export class Pages {
     const first = Math.max(1, Math.min(near[0], middle - (KEPT >> 1)));
     const last = Math.min(this.pages.length, Math.max(near[near.length - 1], middle + (KEPT >> 1)));
     for (let n = first; n <= last; n++) use.add(this.pages[n - 1].stamp);
-    const gone: string[] = [];
-    for (const [stamp, url] of this.#pictures) {
-      if (use.has(stamp)) continue;
-      gone.push(url);
-      this.#pictures.delete(stamp);
-    }
+    for (const stamp of this.#pictures.keys()) if (!use.has(stamp)) this.#pictures.delete(stamp);
     for (const n of this.#shown.keys()) if (n < first || n > last) this.#shown.delete(n);
-    if (gone.length)
-      setTimeout(() => gone.forEach((url) => URL.revokeObjectURL(url)), LET_GO_AFTER);
   }
 
   // ---- what stands where ----
@@ -365,7 +352,6 @@ export class Pages {
     if (this.#gone) return;
     this.#gone = true;
     clearTimeout(this.#timer);
-    for (const url of this.#pictures.values()) URL.revokeObjectURL(url);
     this.#pictures.clear();
     void pagesStop(this.#key).catch(() => {});
   }

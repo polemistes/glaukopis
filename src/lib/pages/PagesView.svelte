@@ -473,7 +473,7 @@
             <canvas
               aria-hidden="true"
               use:drawn={{
-                url: pages.picture(n),
+                svg: pages.picture(n),
                 width: laid.widths[i],
                 height: laid.heights[i],
               }}
