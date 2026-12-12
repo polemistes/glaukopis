@@ -446,3 +446,50 @@ For step 10:
 - Where something holds is found by going up the tree from `way.thing.place.element`: the path in
   the bar has only the element whose pages they are.
 - The hook of the scripts, `__glaukopisPages.design(changes)`, says a design of the document.
+
+## Step 10, adjusting, and the divisions of a document (2026-12-13)
+
+Built: `adjusting.rs` and `within.rs` in `crates/core/src/pages/`, the divisions in `order.rs`,
+`carried.rs`, `counting.rs` and `running.rs`, wishes of lines in `lines.rs`, and what the map and
+`pages_look` tell of where things are said; `adjusting.ts`, `adjusting.svelte.ts`, `dragging.ts`,
+`Edges.svelte` and `LengthField.svelte` in `src/lib/pages/`, and the bar. Record 0196. The form of
+the calls was written first again (`api/pages.ts`); then the divisions and the window were built
+by one helper each while the main thread built the adjusting in the engine. `e2e/adjusting.mjs`
+does sketches 2 to 6 in a novel, a play with acts and scenes, a book in parts and a poster;
+`e2e/on-pages.mjs` is what it shares with `taking.mjs`.
+
+- **Asked and fixed are one thing said in two ways**: `{"by": 0.5}` and `11`. This gave *asked* a
+  meaning for everything and not for lines alone, with no second mechanism: it is worked out
+  wherever one set is laid over another.
+- **A tight line can nearly always be made looser, if its letters may give a little.** By dividing
+  the paragraph otherwise alone, 88 of 272 lines in narrow columns came out as asked; with letters
+  that give at most 2.4 hundredths of their size, 178 of 178 in columns a book may have. When that
+  cost too much beside dividing otherwise, a very tight line went to too open at once; now it goes
+  a step at a time.
+- **What is said of one page is found by making the page first** without it: only then is it known
+  whether the letter it goes with stands there. What has been used and still has its letter to come
+  is in the state that goes on (`State::pinned`), or two pages would have it.
+- **The dice threw adjustments too**: 107 throws of 90 changes each, with words put in and taken
+  out among them, and what followed was what is made from the start. Within the divisions they found
+  that a page is to be made again where an element comes to hold more or less than it did, though
+  nothing in it is another (`Rows::ended`).
+- **How quick**: with a book of 586 pages 40 ms for a changed word and 56 for larger headings,
+  with another test running at the same time; 30 and 37 were measured alone in step 8.
+- A script that sends Ctrl and a letter is to send them together, `keys(['Control', 'z'])`: one after
+  the other they are no key at all, and it looked as if nothing could be undone.
+
+For the steps that come:
+
+- (11) What is said of one place alone reaches texts, formulas and images. A table, and what the
+  program makes, are to have their dials where they come to stand on the pages (`dialsOf`), and
+  what a cell is at is a place with two steps more, which `Adjusting::whole` finds already.
+- (12) The types are to name their divisions, and to have the sizes of things said so that asking
+  works well: a style that says a size of its own does not follow when the text is made larger,
+  and one that says `scale` does. `__glaukopisPages.called` says of elements what part they are, for
+  scripts.
+- (stage 5) `pages_look` tells all of a `Look` and where each is said: the three dots need no other
+  call. (stage 7) `PagesMade.asleep` has what sleeps; nothing shows it yet, and nothing warns where
+  what is fixed has no room.
+- A box that is dragged by the side it is placed from grows at the other side.
+- The owner was asked whether the changes of a design are to go when another type is chosen, and
+  had not answered: they go, and undo brings them back.

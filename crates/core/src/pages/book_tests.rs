@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::json;
 
+use super::adjusting::Nearer;
 use super::book::Book;
 use super::design::Design;
 use super::drawing::svg;
@@ -11,11 +12,12 @@ use super::feet_tests::{gibbon, note, noted};
 use super::figure_tests::{margins_are_clear, nothing_stands_on_a_picture, shot};
 use super::flow::Flow;
 use super::flow_tests::{prose, say, small, sound, with};
+use super::map;
 use super::map_tests::maps_are_right;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
 use super::reading::Read;
-use super::reading_tests::{in_parts, read_in, section, tree};
+use super::reading_tests::{in_parts, read_in, read_whole, section, tree};
 use super::told::{Trouble, stamp_of, told};
 use crate::document::fixtures::{kind, text};
 use crate::document::{Block, BreakKind, Document, Inline, Part, Section};
@@ -734,6 +736,145 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
         eprintln!("divided {which}: {again} of {all} pages were made");
         assert!(again * 4 < all * 3, "{which}: {again} of {all}");
     }
+}
+
+/// Says something of a place that stands on the pages, as one does who takes
+/// it there, or within an element; or lets go of what was said. Says what was done.
+fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String {
+    let all = &mut nearer.adjusted;
+    if all.len() + nearer.within.len() > 14 || (dice.next(4) == 0 && !all.is_empty()) {
+        if dice.next(3) == 0 && !nearer.within.is_empty() {
+            let id = nearer.within.keys().nth(dice.next(nearer.within.len())).cloned().unwrap();
+            nearer.within.remove(&id);
+            return format!("what was said in {id} let go");
+        }
+        if !all.is_empty() {
+            return format!("{:?} let go", all.remove(dice.next(all.len())).on);
+        }
+    }
+    let by = |dice: &mut Dice, most: usize| json!({"by": dice.next(2 * most) as f64 - most as f64 + 0.5});
+    if dice.next(4) == 0 {
+        let named: Vec<String> = book.flow.read.elements.iter().filter_map(|e| Some(e.id.as_deref()?.into())).collect();
+        let id = named[dice.next(named.len())].clone();
+        let (path, value) = match dice.next(5) {
+            0 | 1 => ("styles/text/size", by(dice, 2)),
+            2 => ("pages/text/inner", by(dice, 14)),
+            3 => ("pages/text/foot", by(dice, 40)),
+            _ => ("styles/heading-1/size", json!(20)),
+        };
+        nearer.within.entry(id.clone()).or_default().insert(path.into(), value.clone());
+        return format!("in {id} {path} {value}");
+    }
+    let page = map::map(book, dice.next(book.pages.len()));
+    let things: Vec<_> = page.boxes.iter().flat_map(|of| &of.things).filter(|t| t.place.element.is_some()).collect();
+    if things.is_empty() {
+        return "nothing".into();
+    }
+    let thing = things[dice.next(things.len())];
+    let there = |at: u32| json!({"steps": thing.place.steps, "at": at});
+    let reach = |words: &[map::MapWord]| (words.iter().map(|w| w.2).min(), words.iter().map(|w| w.3).max());
+    let mut one = json!({"id": format!("{n}"), "element": thing.place.element, "from": there(0), "to": there(0)});
+    let mut say = |said: serde_json::Value| one.as_object_mut().unwrap().extend(said.as_object().unwrap().clone());
+    let line = thing.lines.as_ref().filter(|l| !l.is_empty()).map(|lines| lines[dice.next(lines.len())].clone());
+    match (dice.next(8), line) {
+        (0, _) if thing.kind == map::Kind::Picture => say(json!({"on": "picture", "said": {"width": by(dice, 40)}})),
+        (0 | 1, Some(_)) => say(json!({"on": "paragraph", "said": {"size": by(dice, 2), "lineSpacing": by(dice, 2)}})),
+        (2, Some(line)) if !line.words.is_empty() => {
+            let word = line.words[dice.next(line.words.len())];
+            let said = json!({"size": by(dice, 3), "weight": 700});
+            say(
+                json!({"on": "words", "from": there(word.2), "to": there(word.3 + dice.next(30) as u32), "said": said}),
+            );
+        }
+        (3, Some(line)) if line.words.len() > 2 => {
+            let n = dice.next(line.words.len() - 1);
+            let width = if dice.next(2) == 0 { json!(9) } else { by(dice, 3) };
+            let (from, to) = (line.words[n].3, line.words[n + 1].2);
+            say(json!({"on": "space", "from": there(from), "to": there(to), "said": {"width": width}}));
+        }
+        (4 | 5, Some(line)) if line.words.len() > 3 => {
+            let (Some(from), Some(to)) = reach(&line.words) else { unreachable!() };
+            let spot = map::Spot { place: thing.place.clone(), at: from };
+            let asked = map::Asked { kind: thing.kind, style: thing.style.clone(), spot, letter: false, to: Some(to) };
+            let Some(told) = map::look(book, &asked) else { return "nothing".into() };
+            let room = line.room.unwrap_or(line.width);
+            let asked = json!({"words": told.words, "width": room, "font": told.look.font, "size": told.look.size});
+            let said = match dice.next(3) {
+                0 => json!({"spaces": {"over": line.spaces}}),
+                1 => json!({"spaces": {"under": line.spaces}}),
+                _ => json!({"whole": true}),
+            };
+            say(json!({"on": "line", "from": there(from), "to": there(to), "said": said, "asked": asked}));
+        }
+        _ => {
+            let Some(from) = &page.from else { return "nothing".into() };
+            say(json!({"element": from.place.element, "from": {"steps": from.place.steps, "at": from.at}}));
+            if dice.next(3) == 0 {
+                let of = &page.boxes[dice.next(page.boxes.len())].name;
+                say(json!({"on": "box", "box": of, "said": {"width": by(dice, 20)}}));
+            } else {
+                say(json!({"on": "page", "said": {"top": by(dice, 60), "outer": by(dice, 20)}}));
+            }
+        }
+    }
+    let said = one.to_string();
+    nearer.adjusted.push(serde_json::from_value(one).unwrap());
+    said
+}
+
+#[test]
+fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_from_the_start() {
+    let only = std::env::var("GLAUKOPIS_THROW").ok();
+    const WAYS: usize = 5;
+    let all = turns(6_364_136_223).enumerate().flat_map(|(t, d)| (0..WAYS).map(move |which| (t, Dice(d.0), which)));
+    let mut slept = 0;
+    for (turn, mut dice, which) in all {
+        if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
+            continue;
+        }
+        let (mut doc, design) = match which {
+            0 => (chapters(5), small(220.0, 300.0, json!({"text-after-heading-1": {"dropLines": 2}}))),
+            1 => (chapters(5), with_boxes(0)),
+            2 => (chapters(5), with_boxes(6)),
+            3 => divided(0),
+            _ => (chapters(4), {
+                let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "right"}}));
+                say(&mut design, json!({"even": true, "grid": 14}));
+                design
+            }),
+        };
+        let mut nearer = Nearer::default();
+        let read = |doc: &Document, nearer: &Nearer| read_whole(doc, &design, nearer, "chicago-author-date", None);
+        let mut book = Book::new(read(&doc, &nearer), design.clone());
+        let mut stamps = Stamps::default();
+        let mut drawn = Dice(dice.0 ^ 0x3333);
+        let (mut again, mut all) = (0, 0);
+        for n in 0..90 {
+            stamps.hold(&book, &mut drawn);
+            let what = match dice.next(4) {
+                0 => change(&mut doc, &mut dice).to_owned(),
+                1 if which < 3 => change_pictures(&mut doc, &mut dice).to_owned(),
+                _ => adjust(&mut nearer, &book, &mut dice, n),
+            };
+            if only.is_some() {
+                eprintln!("{n}: {what}");
+            }
+            let made = book.follow(read(&doc, &nearer));
+            let here = format!("{turn}.{which}, {n}: {what}: {made:?}");
+            let fresh = Book::new(read(&doc, &nearer), design.clone());
+            let facts = |p: &Page| (p.number, p.from.clone(), p.next.clone(), p.on, p.margins.map(f64::to_bits));
+            for (a, b) in book.pages.iter().zip(&fresh.pages) {
+                assert_eq!(facts(a), facts(b), "{here}");
+            }
+            assert_eq!(told(&book, &[]), told(&fresh, &[]), "{here}");
+            nothing_is_lost(&book.flow, &book.pages);
+            slept += told(&book, &[]).asleep.len();
+            again += made.len();
+            all += book.pages.len();
+        }
+        eprintln!("{turn}.{which}: {again} of {all} pages were made, {} things said at last", nearer.adjusted.len());
+    }
+    eprintln!("{slept} times something slept");
 }
 
 #[test]

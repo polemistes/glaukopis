@@ -29,7 +29,7 @@ later step can tell what it broke.
 | 7 | The old typesetting taken out of the window | done 2026-12-12 |
 | 8 | The pages in the window | done 2026-12-12 |
 | 9 | Clicking: what is under the pointer, the path, the bar | done 2026-12-12 |
-| 10 | Adjusting: ask, fix, where it holds, let go | |
+| 10 | Adjusting: ask, fix, where it holds, let go | done 2026-12-13 |
 | 11 | Tables, contents, bibliography and the rest of a document | |
 | 12 | Three types to try with, everything gone through, a package | |
 
@@ -46,7 +46,9 @@ then says so here.
 - `settings.rs`: everything that is adjusted is said in one way, a name and a
   value (`"size": 10.5`). A text style, what a box gives its text, and an
   adjustment are such sets (`Said`), laid over one another, the nearest last, and
-  read into `Look`, where nothing is unsaid. Lengths in points.
+  read into `Look`, where nothing is unsaid. Lengths in points. A length that was
+  asked to be more and not fixed is `{"by": 0.5}`: so much more than it comes to
+  without, wherever one set is laid over another (`over`, and `lay` in `sheet.rs`).
 - `ready.rs`: a paragraph as it is printed, piece by piece with the look of each,
   and for every letter its place in the writer's own text. A place is *the
   element, the number of the paragraph in it, and the offset in units of UTF-16*,
@@ -55,7 +57,7 @@ then says so here.
   span, and Typst hands that back with each glyph and how far into the piece it
   is: so it is always known which letter a glyph is, also of a ligature.
 - `lines.rs`: where lines end, over the whole paragraph, each line with a room of
-  its own. A page uses only the choice (`Line`); the letters are put in place
+  its own, and what was asked of one (`Wish` in `ready.rs`) a cost among the others. A page uses only the choice (`Line`); the letters are put in place
   (`set`) when the page is drawn or its map is asked for.
 - `reading.rs`: a document (`Document`) read into what is set (`Read`): its
   elements, the row of paragraphs and things in them, and its notes, each with its
@@ -71,8 +73,15 @@ then says so here.
   things: the running text, the other of two that stand beside each other, and what
   each box carries. A thing keeps its number in the row whatever text it is of, and
   so a change is found where it was made.
-- `order.rs`: the elements in the order they are printed, with what has a name and
-  how deep it is. `asking.rs`: the citations and formulas, asked of Pandoc in one
+- `adjusting.rs`: what is said of one place alone, by the element it is in (`Adjusted`),
+  found as the text there is read; what was asked in surroundings that are no more sleeps.
+  What is said of one page is a `Pin`, the letter it goes with: a page is made, and made
+  again with what is said of it where that letter came to stand on it (`Maker::page`).
+- `within.rs`: what is said within an element: a design of its own for each that says
+  something, made of that which holds about it. `Read::designs` has them, `Pages::by`
+  says which an element's pages are made by, `Book::design_of` which a page is.
+- `order.rs`: the elements in the order they are printed, with what has a name, how
+  deep it is, and which division of the document it is (*Divisions*, below). `asking.rs`: the citations and formulas, asked of Pandoc in one
   round each. `formula.rs`: a formula set by Typst as one whole thing, as tables
   are later to be. `counting.rs`: numbers as they are written, said by an example.
 - `blocks.rs`: what is known of each thing whatever box it stands in, its letters
@@ -215,18 +224,20 @@ the end of this one, which says so (`PageBox::over`): nothing is ever lost.
 carries `beside`, what was written side by side. What ties them is found in them
 (`pace.rs`). The running text is cut until there is room for as much of the other.
 
-**An adjustment** is kept by itself: what it is made at (paragraph, words, the
-space after a word, a line, a box, a picture, a page), the set that is said,
-*asked* or *fixed*, and, for what was asked, the words, width, font and size it
-was asked in, without which it does nothing. "Everywhere like this" is no
-adjustment but a change of the design; "in *The tides*" is a set for a style
-under one element, whichever it is and however deep.
+**An adjustment** (step 10, record 0196) is said in one of three places, and the same names and
+values say it in all. *Only here* it is kept by itself: what it is made at (paragraph, words, the
+space between two, a line, a picture, a page, a box), its place, and the set that is said
+(`AdjustedAt` in `api/pages.ts` has each). *In an element* it is a change of the design by its
+path, said of that element (`PagesRequest.within`). *Everywhere like this* the same, said of the
+document; the path is told by the core (`LookTold`, `PageMap.paths`, `MapBox.path`), and never
+worked out by the window. What was asked of a line or a space has the words, font and size it was
+asked in, and of a line the width of its room, without which it does nothing.
 
 **Divisions** (the owner's word, 2026-12-12). What a document is divided into is the
 document's, and nothing in the engine or the interface is made for a chapter. Where the
 sketches say *This chapter*, *Every chapter* or *The text of the chapter*, this holds
-and not they: those are sketches of a novel and a textbook, which have chapters. Step 10
-builds it, and step 12 gives the types theirs.
+and not they: those are sketches of a novel and a textbook, which have chapters. Built in
+step 10; step 12 gives the types theirs.
 
 1. *Where an adjustment holds is found in the tree*: **Only here**; then each element
    that the thing stands in, the nearest first, by its own name (in *The tides*, in
@@ -246,13 +257,24 @@ builds it, and step 12 gives the types theirs.
    introduction beside *Part One* is as the chapters are, and not as the parts. Deeper
    than the last there is no word, and depth alone holds, as it does in a document whose
    type names none.
-4. *All that goes by depth can go by division too*, the nearest said winning: the pages
-   (`uses`) and the styles of names, which go by the name of a part already; and, by depth
-   alone until now, where notes are counted anew (`again`), the names and numbers on a page
-   (`{name-1}`, `{number-1}`), and what stands right after a heading
-   (`text-after-heading-1`). Numbers too: a part whose name has a style of its own is now
-   counted by itself and left out of the numbers of what stands under it, so that
-   chapters that go on counting through the parts cannot yet have a section 3.2.
+4. *All that goes by depth can go by division too*, the nearest said winning, and all under the
+   name of the division as the design says it: the pages (`uses`), the style of a name and of a
+   text and whether a name is printed (`parts`), where notes are counted anew (`again`), the names
+   and numbers on a page (`{name-act}`, `{number-act}`), and what stands right after a name
+   (`text-after-heading-scene`). Every division is counted by itself, anew in each of the one over
+   it or on through them, and a sign takes the last numbers of the row: so chapters that go on
+   through the parts have a section 3.2 and a figure 3.1.
+
+   ```json
+   {"divisions": [{"name": "part", "said": true}, {"name": "chapter", "through": true}, "section"],
+    "uses": {"chapter": {"page": "opening", "then": ["text"]}},
+    "parts": {"chapter": {"heading": "heading-chapter"}},
+    "notes": {"again": "chapter"}}
+   ```
+
+   `said`: an element is one only where the writer says so. One that the writer says is a part of
+   another kind, as a preface, is none, and nothing under it is; one without a name of which
+   nothing is said is passed over.
 
 **In the project's document** (Yjs, step 8: `project/model/changing/designs.ts`), as values of
 the element whose type it is: the design as its type gave it (within `heldType`), the changes
@@ -260,9 +282,10 @@ of it each by its path (`design:styles/text/size`); and of any element, the adju
 in it, each by an id (`adjust:…`), its place kept as a relative position, as comments keep
 theirs (`project/model/spots.ts`). So what two writers change at once does not collide, undo is
 the project's own, and all of it goes with the element. The changes are laid on the design by
-the core (`Design::changed`); one that cannot be read is left out and said. The adjustments are
-kept, and not yet sent; and what holds within one element can be said of that element by the
-same means, which nothing reads yet: both are for step 10.
+the core (`Design::changed`); one that cannot be read is left out and said. All of it is
+sent at every making, also what is said within elements; only the elements that say something of
+pages are looked at (`Project.elementsOfPages`). What is said is made at once, and only writing
+is waited for (`Project.pagesChanged`).
 
 **To the window**: for a page its drawing and its *map* (`map.rs`), the boxes, paragraphs,
 lines and words with their places and where they came from; a map holds for one making of
@@ -276,6 +299,11 @@ anew. `Taking` holds it and finds it again after every making; the bar reads it.
 of a page its margins, of a box what it carries, of a line how far its spaces are from their
 best, and `PageOf::on` whose pages they are; how a text or a word is set is asked for
 (`pagesLook`, `map::look`): a whole `Look`, by the names that a design says it with.
+
+**What can be adjusted** (`src/lib/pages/adjusting.ts`): the dials of what is taken, each with how
+it is now and what it is said by, and the places where that can hold; `Adjusting`
+(`adjusting.svelte.ts`) asks, fixes and lets go, each as one step of undo; `dragging.ts` has the
+edges that are dragged. What a later step lets be adjusted is a dial there.
 
 ## The steps
 

@@ -503,6 +503,10 @@ impl<'a> Stands<'a> {
     }
 }
 
+/// What a paragraph stands in: the design that holds there, its style, how
+/// deep it is and in how many steps, what it stands after, and its box.
+type UnderKey = (usize, String, u32, u32, String, usize);
+
 struct Reader<'a> {
     /// The design of the document, and those that hold within elements of it.
     whole: &'a Design,
@@ -530,7 +534,7 @@ struct Reader<'a> {
     pairs: usize,
     /// How many pictures were carried on the pages of an element.
     shown: HashMap<Option<usize>, usize>,
-    unders: HashMap<(usize, String, u32, u32, String, usize), Rc<Under>>,
+    unders: HashMap<UnderKey, Rc<Under>>,
     /// The same with what was said of them by hand, by what they are laid over.
     adjusted: HashMap<(usize, String), Rc<Under>>,
     looks: HashMap<(usize, String), Arc<Look>>,

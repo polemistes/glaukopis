@@ -256,13 +256,18 @@ pub(super) struct Draft {
     pub nth: usize,
 }
 
+/// What a sheet is of: the design by its number and the name in it, whether it
+/// stands at the left, whether all the rest are made as it, and what is said of
+/// the one page alone that it is for.
+type SheetKey = (usize, String, bool, bool, String);
+
 pub(super) struct Maker<'a> {
     pub flow: &'a Flow,
     pub design: &'a Design,
     pub notes: Notes,
     /// The lines of the running text.
     pub text: Measure,
-    sheets: RefCell<HashMap<(usize, String, bool, bool, String), Rc<Sheet>>>,
+    sheets: RefCell<HashMap<SheetKey, Rc<Sheet>>>,
     paces: RefCell<HashMap<Option<usize>, Rc<Pace>>>,
     /// What the pages that are being made looked at.
     looked: RefCell<Vec<(usize, usize)>>,

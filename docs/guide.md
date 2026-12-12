@@ -1136,16 +1136,46 @@ While the pages are shown, the bar has
   a work cited that was not found. Press it for the list, and a line of the list
   to go to its page.
 
-**Click** something on a page to see what it is. The first click takes the
+**Click** something on a page to take it. The first click takes the
 paragraph, the heading, the note or the image; click again to go further in, to
 the line, and then to the word, or to the space between two words. What a click
 would take is outlined under the pointer. In the empty edges of a page the
 margin is taken. A small bar stands at what is taken. At its top is the path to
 it, such as *Page 12 › Text › Paragraph › Line*: click a step to go out again,
-and from the page on to the document. Under the path is what it is like: the
-font, the size and the line spacing of a paragraph, whether the spaces of a line
-are tight or open, how wide a margin is. **Escape**, or a click beside the pages,
-lets it go. Nothing can be changed there yet.
+and from the page on to the document. **Escape**, or a click beside the pages,
+lets it go.
+
+Under the path is what can be adjusted of it: the font, the size and the line
+spacing of a paragraph, the spaces of a line, how wide a margin or an image is.
+Where there are several, press the one you want to change.
+
+- **−** and **+** ask for a little less or a little more, such as **Smaller** and
+  **Larger**, or **Looser** for a line that is too tight. Glaukopis finds out
+  how: for a line the paragraph is divided otherwise. What you have asked for is
+  so much more than it would be without, and follows what it stands in: a
+  quotation you asked to be larger stays larger than the text when you change
+  the size of the text.
+- **Write** a size in the field and press **Enter**, or **drag** the edge of a
+  margin, an image, a box or a space, and it is **fixed**: it stays so, whatever
+  else you change. **Fix** fixes it as it is now. Of a line, **Fix** keeps its
+  words together on one line. Lengths are written with or without *mm*, *cm*,
+  *pt* or *in*.
+- The arrow back, **Let go**, takes away what you said there.
+- Last in the bar is **where it holds**: **Only here**, or **Only this page**; in
+  each element it stands in, by its own name, such as *In The tides*, and then it
+  holds in that and in all under it; or **Everywhere like this**, and for a
+  margin **All pages**. What you have just adjusted goes along when you choose
+  another.
+
+Each of these is undone with **Ctrl+Z** and done again with **Ctrl+Shift+Z**.
+
+What you asked of a line, or of the space between two words, is remembered for
+those words: if they come to stand together like that again, it is done again,
+and if the font, its size or the width of the text is another, it does nothing.
+What you say of one page goes with the first letter on it, also when that comes
+to another page. Choose another document type, and what you changed for the whole
+document is let go, since it was changed in the design of the old type; what you
+said of one place or in one element stays.
 
 **Double-click** a word on a page to go to it in the text, where it is
 selected, so that you can go on writing there: the text opens beside the

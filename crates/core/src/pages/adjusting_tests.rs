@@ -35,7 +35,7 @@ fn maps(book: &Book) -> Vec<PageMap> {
     (0..book.pages.len()).map(|n| map(book, n)).collect()
 }
 
-fn things<'a>(maps: &'a [PageMap], kind: Kind) -> impl Iterator<Item = (&'a PageMap, &'a MapBox, &'a MapThing)> {
+fn things(maps: &[PageMap], kind: Kind) -> impl Iterator<Item = (&PageMap, &MapBox, &MapThing)> {
     let boxes = maps.iter().flat_map(|map| map.boxes.iter().map(move |of| (map, of)));
     boxes.flat_map(|(map, of)| of.things.iter().map(move |thing| (map, of, thing))).filter(move |t| t.2.kind == kind)
 }
