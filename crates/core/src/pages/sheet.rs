@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::design::{Design, TEXT};
-use super::settings::{Align, Begins, Look, Said, read};
+use super::settings::{Align, Begins, Look, Said, asked, more, read};
 use super::shapes::{Around, Shape};
 
 /// What is said of pages by a set that is not read into [`PageDesign`].
@@ -123,8 +123,11 @@ pub struct BoxDesign {
     pub outer: Option<f64>,
     pub top: Option<f64>,
     pub foot: Option<f64>,
+    /// Where both sides are said and the width too, the width holds, from the inner side.
     pub width: Option<f64>,
     pub height: Option<f64>,
+    /// How much more each of these is than it follows from the rest, by its name.
+    pub more: BTreeMap<String, f64>,
     /// Boxes are filled and drawn in this order, and by their names where it is alike.
     pub order: f64,
 
@@ -172,6 +175,7 @@ impl Default for BoxDesign {
             foot: None,
             width: None,
             height: None,
+            more: BTreeMap::new(),
             order: 0.0,
             inset: 0.0,
             stands: Align::Start,
@@ -287,6 +291,11 @@ impl Rect {
 fn lay(under: &mut Said, said: &Said, keep: bool) {
     for (name, value) in said {
         let keep = keep || name == LEFT;
+        if let Some(by) = asked(value) {
+            let more = more(under.get(name), by);
+            under.insert(name.clone(), more);
+            continue;
+        }
         match (under.get_mut(name), value) {
             (_, Value::Null) if !keep => _ = under.remove(name),
             // What a box carries is one thing or another, and no mixture of them.
@@ -317,23 +326,29 @@ impl BoxDesign {
             },
         };
         let (at_left, at_right) = if left { (self.outer, self.inner) } else { (self.inner, self.outer) };
-        let along = |start: Option<f64>, end: Option<f64>, size: Option<f64>, from: f64, whole: f64, last: bool| {
-            let size = match (start, end, size) {
-                (Some(a), Some(b), _) => whole - a - b,
-                (_, _, Some(size)) => size,
-                _ => whole - start.unwrap_or(0.0) - end.unwrap_or(0.0),
-            };
+        // From the start or the end, where both are said and how large it is too.
+        let along = |[start, end]: [Option<f64>; 2], size: f64, (from, whole): (f64, f64), last: bool| {
             let at = match (start, end) {
+                (Some(_), Some(b)) if last => whole - b - size,
                 (Some(a), _) => a,
                 (None, Some(b)) => whole - b - size,
                 (None, None) if last => whole - size,
                 (None, None) => 0.0,
             };
-            (from + at, size.max(0.0))
+            from + at
+        };
+        // As it is said, or as it follows from its sides or from what is in it.
+        let large = |name: &str, said: Option<f64>, [start, end]: [Option<f64>; 2], high: Option<f64>, whole: f64| {
+            let between = whole - start.unwrap_or(0.0) - end.unwrap_or(0.0);
+            let follows = if start.is_some() && end.is_some() { between } else { high.unwrap_or(between) };
+            (said.unwrap_or(follows) + self.more.get(name).unwrap_or(&0.0)).max(0.0)
         };
         // What only its width is said of stands at the spine.
-        let (x, width) = along(at_left, at_right, self.width, within.x, within.width, left);
-        let (y, height) = along(self.top, self.foot, self.height.or(high), within.y, within.height, false);
+        let (across, down) = ([at_left, at_right], [self.top, self.foot]);
+        let width = large("width", self.width, across, None, within.width);
+        let height = large("height", self.height, down, high, within.height);
+        let x = along(across, width, (within.x, within.width), left);
+        let y = along(down, height, (within.y, within.height), false);
         Rect { x, y, width, height }
     }
 
@@ -502,6 +517,23 @@ mod tests {
     }
 
     #[test]
+    fn what_was_asked_to_be_more_of_a_page_is_more_than_what_that_is_based_on() {
+        let d = design(json!({"pages": {
+            "text": {"inner": 40, "top": {"by": 5}, "boxes": {"side": {"width": 80, "style": {"size": 8}}}},
+            "opening": {
+                "inner": {"by": 6}, "foot": {"by": -9},
+                "boxes": {"side": {"width": {"by": -10}, "style": {"size": {"by": 1}}}},
+                "left": {"inner": {"by": 1}}
+            },
+        }}));
+        let usual = PageDesign::default();
+        let opening = d.page("opening", false);
+        assert_eq!((opening.inner, opening.top, opening.foot), (46.0, usual.top + 5.0, usual.foot - 9.0));
+        assert_eq!((opening.boxes["side"].width, &opening.boxes["side"].style["size"]), (Some(70.0), &json!(9.0)));
+        assert_eq!(d.page("opening", true).inner, 47.0);
+    }
+
+    #[test]
     fn a_box_stands_where_it_is_said_and_mirrored_on_the_page_that_faces_it() {
         let page = PageDesign {
             width: 400.0,
@@ -532,6 +564,12 @@ mod tests {
         assert_eq!(at(json!({"foot": -30}), false, Some(20.0)), (40.0, 540.0, 260.0, 20.0));
         // Only a width stands at the spine.
         assert_eq!(at(json!({"width": 100}), true, Some(20.0)), (260.0, 50.0, 100.0, 20.0));
+        // So much more than follows from its sides or from what is in it, and from the inner side.
+        let more = json!({"inner": 20, "outer": 20, "width": {"by": 10}, "height": {"by": 5}});
+        assert_eq!(at(more.clone(), false, Some(20.0)), (60.0, 50.0, 230.0, 25.0));
+        assert_eq!(at(more, true, Some(20.0)), (110.0, 50.0, 230.0, 25.0));
+        let both = json!({"inner": 20, "outer": 20, "width": 100, "top": 0, "foot": 0, "height": {"by": -80}});
+        assert_eq!(at(both, true, Some(20.0)), (240.0, 50.0, 100.0, 400.0));
     }
 
     #[test]

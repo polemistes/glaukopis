@@ -18,7 +18,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::settings::{Look, Said, over};
+use super::settings::{Look, Said, asked, more, over};
 use super::sheet::{Use, same_name};
 use crate::document::Side;
 use crate::formats::kinds::{self, OwnKind};
@@ -314,15 +314,17 @@ fn by_name<'a, T>(of: &'a BTreeMap<String, T>, name: &str) -> Option<&'a T> {
     of.get(name).or_else(|| of.iter().find(|(n, _)| same_name(n, name)).map(|(_, said)| said))
 }
 
-/// Puts a value at a path, with what is not there yet on the way to it.
-/// Says whether it could: not where there is something else on the way.
+/// Puts a value at a path, with what is not there yet on the way to it: what
+/// was asked to be more is so much more than what is there. Says whether it
+/// could: not where there is something else on the way.
 fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
     let mut at = of;
     let mut names = path.split('/').map(|name| name.replace("~1", "/").replace("~0", "~")).peekable();
     while let Some(name) = names.next() {
         let Value::Object(there) = at else { return false };
         if names.peek().is_none() {
-            there.insert(name, value.clone());
+            let value = asked(value).map_or_else(|| value.clone(), |by| more(there.get(&name), by));
+            there.insert(name, value);
             return true;
         }
         at = there.entry(name).or_insert_with(|| Said::new().into());

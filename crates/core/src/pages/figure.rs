@@ -7,6 +7,8 @@
 //! of a page a picture is as wide as the box, and as high as that where the
 //! box says how high it is.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::blocks::{Block, Kind, Pad, Shot};
@@ -44,6 +46,9 @@ pub enum CaptionAt {
 pub struct Standing {
     /// How much of the width of the text it takes, where the writer has not said; in parts of one.
     pub wide: f64,
+    /// So wide, however wide the text is; and how much more than it would be, by the same name.
+    pub width: Option<f64>,
+    pub more: BTreeMap<String, f64>,
     /// The text goes beside it, and how.
     pub around: Around,
     /// How far from it the text then keeps.
@@ -65,6 +70,8 @@ impl Default for Standing {
     fn default() -> Self {
         Standing {
             wide: 1.0,
+            width: None,
+            more: BTreeMap::new(),
             around: Around::None,
             away: 12.0,
             shape: Shape::Square,
@@ -303,7 +310,9 @@ impl Flow {
 /// each other, and all of them no wider than there is room for.
 fn shares(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
     if let [one] = all {
-        return vec![width * one.wide.unwrap_or(stands.wide).clamp(0.01, 1.0)];
+        let usual = stands.width.unwrap_or(width * one.wide.unwrap_or(stands.wide));
+        let more = stands.more.get("width").unwrap_or(&0.0);
+        return vec![(usual + more).clamp((width * 0.01).min(1.0), width)];
     }
     let width = (width - stands.apart * (all.len() as f64 - 1.0)).max(1.0);
     let tall = |shot: &Shot| shot.seen.as_ref().map_or(TALL, |s| s.tall);

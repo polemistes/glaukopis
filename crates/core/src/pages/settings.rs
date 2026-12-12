@@ -7,6 +7,10 @@
 //! which nothing is left unsaid. Lengths are in points, shares in parts of
 //! one (a space of `0.8` is four fifths of the font's own), and what belongs
 //! to letters in parts of their size.
+//!
+//! A length that was asked to be more or less, and not fixed, is said as so
+//! much more than it would be without: `"size": {"by": 0.5}`. So it follows
+//! what it is laid over.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -22,28 +26,63 @@ pub type Said = Map<String, Value>;
 /// What is said of the size of words as a part of the size they would have
 /// had: `"scale": 0.7`. It is no setting by itself, but changes `size`.
 const SCALE: &str = "scale";
+const SIZE: &str = "size";
+/// What is said of a length that is to be so much more than it would be.
+const BY: &str = "by";
+/// Where what is so much more than follows from something else is put as a set is read.
+const MORE: &str = "more";
+
+/// How much more a length was asked to be, where it was asked and not fixed.
+pub fn asked(value: &Value) -> Option<f64> {
+    value.as_object().filter(|said| said.len() == 1)?.get(BY)?.as_f64()
+}
+
+/// What a length comes to that is asked to be so much more than what was said of it before.
+pub fn more(before: Option<&Value>, by: f64) -> Value {
+    match before.map(|before| (before.as_f64(), asked(before))) {
+        Some((Some(length), _)) => (length + by).into(),
+        Some((_, Some(before))) => Said::from_iter([(BY.to_owned(), (before + by).into())]).into(),
+        _ => Said::from_iter([(BY.to_owned(), by.into())]).into(),
+    }
+}
+
+/// No letters are smaller, and no lines closer.
+const LEAST: f64 = 1.0;
 
 /// Lays what is said nearer over what is said further out. A null lets go
 /// of what was said further out. A `scale` is of what stands under it: of
-/// two, the one is a part of the other, and a size said over it ends it.
+/// two, the one is a part of the other, and a size said over it ends it;
+/// one that is asked to be more is so much more than it comes to with it.
 pub fn over(under: &mut Said, said: &Said) {
     let scale = |s: &Said| s.get(SCALE).and_then(Value::as_f64);
+    let larger = said.get(SIZE).and_then(asked);
     let whole = match (scale(under), scale(said)) {
-        (Some(a), Some(b)) if !said.contains_key("size") => Some(a * b),
+        (Some(a), Some(b)) if larger.is_some() || !said.contains_key(SIZE) => Some(a * b),
         _ => None,
     };
-    if said.contains_key("size") {
+    if said.contains_key(SIZE) && larger.is_none() {
         under.remove(SCALE);
     }
     for (name, value) in said {
         if value.is_null() {
             under.remove(name);
+        } else if let Some(by) = asked(value) {
+            if name != SIZE {
+                let more = more(under.get(name), by);
+                under.insert(name.clone(), more);
+            }
         } else {
             under.insert(name.clone(), value.clone());
         }
     }
     if let Some(whole) = whole {
         under.insert(SCALE.into(), whole.into());
+    }
+    if let Some(by) = larger {
+        let usual = Look::default().size;
+        let size = under.get(SIZE).map_or(Some(usual), |size| size.as_f64().or(asked(size).map(|by| usual + by)));
+        let scale = under.remove(SCALE).and_then(|scale| scale.as_f64()).unwrap_or(1.0);
+        under.insert(SIZE.into(), (size.unwrap_or(usual) * scale + by).into());
     }
 }
 
@@ -325,6 +364,9 @@ impl Look {
         if let Some(scale) = said.get(SCALE).and_then(Value::as_f64) {
             look.size *= scale;
         }
+        // However much less it was asked to be, there is something left of it.
+        look.size = look.size.max(LEAST);
+        look.line_spacing = look.line_spacing.max(LEAST);
         look
     }
 
@@ -360,8 +402,28 @@ pub fn key_of(look: &Arc<Look>) -> u64 {
 }
 
 /// Reads a set of what was said into what holds all of it. Where a value
-/// cannot be read, that one is left out, and the rest stands.
-pub fn read<T: Default + for<'a> Deserialize<'a>>(said: &Said) -> T {
+/// cannot be read, that one is left out, and the rest stands. What was asked
+/// to be more is so much more than it is where nobody says anything; where
+/// that is nothing, as it follows from something else, how much more is put
+/// in `more` by its name, for those that have that.
+pub fn read<T: Default + Serialize + for<'a> Deserialize<'a>>(said: &Said) -> T {
+    if said.values().any(|value| asked(value).is_some()) {
+        let usual = serde_json::to_value(T::default()).unwrap_or_default();
+        let (mut all, mut rest) = (said.clone(), Said::new());
+        for (name, value) in said {
+            let Some(by) = asked(value) else { continue };
+            if let Some(length) = usual.get(name).and_then(Value::as_f64) {
+                all.insert(name.clone(), (length + by).into());
+            } else {
+                all.remove(name);
+                rest.insert(name.clone(), by.into());
+            }
+        }
+        if !rest.is_empty() {
+            all.insert(MORE.into(), rest.into());
+        }
+        return read(&all);
+    }
     if let Ok(all) = T::deserialize(&Value::Object(said.clone())) {
         return all;
     }
@@ -401,6 +463,29 @@ mod tests {
         assert_eq!(Look::read(&s).size, 4.0);
         over(&mut s, &said(json!({"size": 12})));
         assert_eq!(Look::read(&s).size, 12.0);
+    }
+
+    #[test]
+    fn what_was_asked_to_be_more_is_more_than_what_it_is_laid_over() {
+        let by = |by: f64| json!({ "by": by });
+        let look = |sets: &[Value]| {
+            let mut all = Said::new();
+            sets.iter().for_each(|set| over(&mut all, &said(set.clone())));
+            Look::read(&all)
+        };
+        assert_eq!(look(&[json!({"size": 10}), json!({"size": by(1.5)}), json!({"size": by(-0.5)})]).size, 11.0);
+        // What nobody has said is as it is where nothing is said.
+        let usual = Look::default();
+        assert_eq!(look(&[json!({"size": by(1.0), "before": by(3.0)})]).before, 3.0);
+        assert_eq!(look(&[json!({"size": by(1.0)})]).size, usual.size + 1.0);
+        assert_eq!(look(&[json!({"lineSpacing": by(1.0)}), json!({"lineSpacing": by(1.0)})]).line_spacing, 16.0);
+        // Fixed over it, it is that; and so much more than it comes to as a part of something.
+        assert_eq!(look(&[json!({"size": 10}), json!({"size": by(1.0)}), json!({"size": 9})]).size, 9.0);
+        assert_eq!(look(&[json!({"size": 10, "scale": 0.5}), json!({"size": by(1.0)})]).size, 6.0);
+        assert_eq!(look(&[json!({"size": 10}), json!({"scale": 0.5, "size": by(1.0)})]).size, 6.0);
+        assert_eq!(look(&[json!({"size": 10}), json!({"size": by(2.0)}), json!({"scale": 0.5})]).size, 6.0);
+        // There is always something left of it.
+        assert_eq!(look(&[json!({"size": 10}), json!({"size": by(-20.0)})]).size, 1.0);
     }
 
     #[test]
