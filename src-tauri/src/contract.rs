@@ -562,6 +562,27 @@ fn what_is_sent_is_what_the_interface_declares() {
     let ticket = crate::commands::sharing::Ticket { url: "wss://example.org/rooms/r1/socket?ticket=t".into() };
     let print_pages = vec![glaukopis_core::export::PrintPage { number: 1, svg: "<svg/>".into() }];
     let paper = crate::commands::printing::Paper { width: 595.28, height: 841.89 };
+    let text_place = {
+        use glaukopis_core::pages::reading::{Place, Step};
+        let steps =
+            vec![Step::Name, Step::Block(2), Step::Caption, Step::Cell(0, 1), Step::Side(1), Step::Of(0), Step::Note(7)];
+        Place { element: Some("e1".into()), steps }
+    };
+    let pages_made = {
+        use glaukopis_core::pages::told::{PageOf, PagesMade, Trouble};
+        PagesMade {
+            pages: vec![PageOf { stamp: (1 << 53) - 1, width: 442.0, height: 663.5, label: "xii".into() }],
+            single: false,
+            trouble: vec![
+                Trouble::Picture { page: 1, name: "plate.png".into(), place: text_place.clone() },
+                Trouble::Over { page: 1, name: "aside".into() },
+                Trouble::Work { id: "gone".into() },
+                Trouble::Said { words: "A remark.".into() },
+            ],
+        }
+    };
+    let pages_drawn =
+        vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),
         also: vec!["/data/wrath.bib".into()],
@@ -1192,6 +1213,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("projectApart", "sync.ProjectApart", &project_apart);
     put("printPages", "documents.PrintPage[]", &print_pages);
     put("paper", "printing.Paper", &paper);
+    put("pagesMade", "pages.PagesMade", &pages_made);
+    put("pagesDrawn", "pages.PageDrawn[]", &pages_drawn);
     put("exportedDocument", "documents.Exported", &exported_document);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);

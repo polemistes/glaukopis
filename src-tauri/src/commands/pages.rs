@@ -1,0 +1,85 @@
+//! Commands for the pages of a document, which Glaukopis makes itself: made
+//! and kept by a child of the core while they are shown
+//! (`crates/core/src/pages/served.rs`). Mirrors `src/lib/api/pages.ts`.
+//!
+//! Pages are asked for while others are made, so all of it is done on the
+//! threads for blocking work, and nothing of the application is held while the
+//! child works: the library only while what the document cites is looked up.
+
+use serde::Deserialize;
+use serde_json::{Map, Value};
+use tauri::{AppHandle, Manager};
+
+use glaukopis_core::document::bibliography;
+use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
+use glaukopis_core::pages::told::PagesMade;
+
+use super::lean::{LeanDocument, Sent};
+use super::viewer::blocking;
+use crate::error::CommandResult;
+use crate::state::AppState;
+
+/// What was sent of the documents whose pages are shown.
+static SENT: Sent = Sent::new();
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PagesRequest {
+    /// Tells the pages from others that are shown at the same time.
+    pub key: String,
+    pub document: LeanDocument,
+    /// The reference style by its id, and as the document holds it (record 0183).
+    pub style: String,
+    #[serde(default)]
+    pub style_xml: Option<String>,
+    /// The design the document holds; the plain one where nothing is given.
+    #[serde(default)]
+    pub design: Option<Value>,
+    /// What it says otherwise than its design, each by its path.
+    #[serde(default)]
+    pub changes: Map<String, Value>,
+}
+
+/// Makes the pages of a document, or has those made before for its key follow what has changed.
+#[tauri::command]
+pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<PagesMade> {
+    blocking(move || {
+        let state = app.state::<AppState>();
+        let PagesRequest { key, document, style, style_xml, design, changes } = request;
+        let (mut document, stop) = SENT.whole(&key, document)?;
+        // The child finds its fonts while the document is readied for it.
+        let dir = served::begin(&state.data.work(), &key)?;
+        if document.anonymous {
+            document = document.for_readers().into_owned();
+        }
+        bibliography::carry(&mut document, Some(&state.library()));
+        let wanted = Wanted {
+            document,
+            design,
+            changes,
+            tools: state.tools(),
+            resources: state.resources.clone(),
+            style: state.styles.file_for(&style, style_xml.as_deref(), &dir)?,
+            pictures: Some(state.data.library()),
+        };
+        Ok(served::make(&dir, &wanted, &stop)?)
+    })
+    .await
+}
+
+/// The pages drawn, those asked for that there are.
+#[tauri::command]
+pub async fn pages_drawn(app: AppHandle, key: String, numbers: Vec<usize>) -> CommandResult<Vec<PageDrawn>> {
+    blocking(move || Ok(served::drawn(&app.state::<AppState>().data.work(), &key, &numbers)?)).await
+}
+
+/// Lets go of the pages of a key, which are no longer shown.
+#[tauri::command]
+pub async fn pages_stop(app: AppHandle, key: String) -> CommandResult<()> {
+    blocking(move || {
+        SENT.done(&key);
+        served::stop(&app.state::<AppState>().data.work(), &key);
+        Ok(())
+    })
+    .await
+}

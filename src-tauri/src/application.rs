@@ -335,6 +335,9 @@ pub fn run() {
             commands::documents::document_preview_stop,
             commands::documents::document_export,
             commands::documents::document_export_stop,
+            commands::pages::pages_make,
+            commands::pages::pages_drawn,
+            commands::pages::pages_stop,
             commands::documents::open_path,
             commands::printing::print_pages,
             commands::printing::print_paper,
@@ -422,6 +425,7 @@ pub fn run() {
             glaukopis_core::ocr::server::end_all();
             // And those that keep the documents set into pages (record 0087).
             glaukopis_core::export::served::end_all();
+            glaukopis_core::pages::served::end_all();
         }
         _ => {}
     });

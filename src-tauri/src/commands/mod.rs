@@ -9,6 +9,7 @@ pub mod found;
 pub mod history;
 pub mod import;
 pub mod languages;
+mod lean;
 pub mod library;
 pub mod math;
 pub mod notebook;
@@ -17,6 +18,9 @@ pub mod notes;
 pub mod notewindow;
 pub mod notices;
 pub mod ocr;
+// The pages of a document are shown on a computer alone.
+#[cfg(desktop)]
+pub mod pages;
 // Printing is a computer's: a phone's web view has none to ask for.
 #[cfg(desktop)]
 pub mod printing;

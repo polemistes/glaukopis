@@ -203,9 +203,11 @@ impl Styles {
     /// aside for the one used where none can be read, as a file that cannot
     /// be read is. Where no text is given, the computer's style of the id.
     pub fn file_for(&self, id: &str, held: Option<&str>, dir: &Path) -> Result<PathBuf> {
+        let path = dir.join("style.csl");
         match held {
+            // Written for the pages before this, and read then.
+            Some(xml) if fs::read(&path).is_ok_and(|there| there == xml.as_bytes()) => Ok(path),
             Some(xml) if check_style(xml).is_ok() => {
-                let path = dir.join("style.csl");
                 write_atomic(&path, xml.as_bytes())?;
                 Ok(path)
             }
