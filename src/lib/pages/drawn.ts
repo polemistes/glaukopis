@@ -36,6 +36,8 @@ function inTurn(draw: () => void) {
 
 export function drawn(canvas: HTMLCanvasElement, given: Drawing) {
   let asked = given;
+  /** The picture that was read last: to be drawn at another size, it need not be read again. */
+  let read: { url: string; picture: HTMLImageElement } | null = null;
   /** What is in the canvas. */
   let has = { url: undefined as string | undefined, width: 0 };
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -47,14 +49,18 @@ export function drawn(canvas: HTMLCanvasElement, given: Drawing) {
     const mine = ++turn;
     const { url, width } = asked;
     if (!url) return;
-    const picture = new Image();
-    picture.src = url;
-    try {
-      await picture.decode();
-    } catch {
-      return;
+    if (read?.url !== url) {
+      const picture = new Image();
+      picture.src = url;
+      try {
+        await picture.decode();
+      } catch {
+        return;
+      }
+      if (mine !== turn) return;
+      read = { url, picture };
     }
-    if (mine !== turn) return;
+    const { picture } = read;
     inTurn(() => {
       const context = mine === turn ? canvas.getContext('2d') : null;
       if (!context) return;

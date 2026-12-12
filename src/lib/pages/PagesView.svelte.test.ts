@@ -24,6 +24,7 @@ const core = {
   found: null as Found | null,
   sought: [] as [Spot, number | undefined][],
   trouble: [] as PagesMade['trouble'],
+  element: 'a',
 };
 const map = (number: number): PageMap => ({
   number,
@@ -39,7 +40,7 @@ const map = (number: number): PageMap => ({
       things: [
         {
           kind: 'text',
-          place: { element: 'a', steps: [{ block: number }] },
+          place: { element: core.element, steps: [{ block: number }] },
           style: 'text',
           x: 50,
           y: 50,
@@ -195,6 +196,7 @@ beforeEach(() => {
     found: null,
     sought: [],
     trouble: [],
+    element: 'a',
   });
   Object.assign(going, { shown: [], wanted: null, taken: [] });
 });
@@ -230,6 +232,16 @@ describe('the pages in a side', () => {
     expect(view.twoShown()).toBe(false);
   });
 
+  it('show the page that was gone to when two become one', async () => {
+    room.width = 1200;
+    const { view, resize } = await setUp();
+    view.toPage(7);
+    expect(view.pageNow()).toBe(7);
+    resize(448);
+    expect(view.twoShown()).toBe(false);
+    expect(view.pageNow()).toBe(7);
+  });
+
   it('have no two to choose where no page faces another', async () => {
     core.single = true;
     room.width = 2000;
@@ -258,6 +270,20 @@ describe('the pages in a side', () => {
     expect(view.pageCount()).toBe(22);
     expect(view.pageNow()).toBe(8);
     expect(scroller.scrollTop).toBe(24 + 7 * (378 + 24) + 189 - 300);
+  });
+
+  it('stay at the text that is read where pages came before it and every number printed is another', async () => {
+    const { view, project, scroll, write, settled } = await setUp();
+    core.element = project.addChild(PROJECT, { title: 'Two', body: 'of Achilles' })!;
+    scroll(24 + 5 * 624);
+    await settled(3000);
+    expect(view.pageNow()).toBe(6);
+    core.found = { page: 8, x: 50, y: 60, width: 10, height: 10 };
+    core.stamps = Array.from({ length: 22 }, (_, i) => 100 + i);
+    write('much more');
+    await settled(3000);
+    expect(core.sought.map(([spot]) => spot.element)).toEqual([core.element]);
+    expect(view.pageNow()).toBe(8);
   });
 
   it('do not move while one writes beside and the pages before are as they were', async () => {

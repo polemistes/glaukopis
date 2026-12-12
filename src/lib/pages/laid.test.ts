@@ -118,7 +118,9 @@ describe('a place on a page', () => {
   it('is on the page at that side of the spine', () => {
     const laid = lay(pages(5), 1, true, 1000);
     expect(placeAt(laid, 499, laid.tops[1]).page).toBe(2);
-    expect(placeAt(laid, 500, laid.tops[1]).page).toBe(3);
+    // On the spine, the first of the two.
+    expect(placeAt(laid, 500, laid.tops[1]).page).toBe(2);
+    expect(placeAt(laid, 510, laid.tops[1]).page).toBe(3);
     // Beside the first, where no page is, the nearest edge.
     expect(placeAt(laid, 100, laid.tops[0])).toEqual({ page: 1, x: 0, y: 0 });
   });
@@ -153,6 +155,10 @@ describe('the page that is read, when the pages are made anew', () => {
     expect(followed(made(1, 2, 3, 4), made(1, 9, 2, 3, 4), 3)).toBe(4);
     expect(followed(made(1, 2, 3, 4), made(1, 3, 4), 4)).toBe(3);
     expect(followed(made(1, 2, 3, 4), made(1, 2, 3, 4), 2)).toBe(2);
+  });
+  it('is the one its text is found on, where every page after looks otherwise', () => {
+    expect(followed(made(1, 2, 3), made(1, 7, 8, 9), 3, 4)).toBe(4);
+    expect(followed(made(1, 2, 3), made(1, 7, 8, 3), 3, 2)).toBe(4);
   });
   it('is the one of its number where it looks otherwise, or the last', () => {
     expect(followed(made(1, 2, 3), made(1, 8, 3), 2)).toBe(2);

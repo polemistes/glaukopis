@@ -144,12 +144,16 @@
     if (Math.abs(el.scrollTop - y) >= 1) el.scrollTop = y;
   }
 
-  const middle = () =>
-    placeAt(
+  function middle(): Place {
+    const found = placeAt(
       laid,
       (scroller?.scrollLeft ?? 0) + room.width / 2,
       (scroller?.scrollTop ?? 0) + room.height / 2,
     );
+    // Of two with the spine in the middle, the right one where that was gone to.
+    const right = laid.two && found.x === 1 && asked === found.page + 1 && asked % 2 === 1;
+    return right ? { ...found, page: asked, x: 0 } : found;
+  }
 
   function onscroll() {
     const el = scroller;
@@ -157,8 +161,8 @@
     scrolled = el.scrollTop;
     if (Math.abs(el.scrollLeft - put.x) < 1 && Math.abs(el.scrollTop - put.y) < 1) return;
     put = { x: -1, y: -1 };
-    place = middle();
     asked = page === asked ? asked : 0;
+    place = middle();
     toKeep();
   }
 
@@ -185,11 +189,26 @@
   $effect(() => {
     const now = pages.pages;
     untrack(() => {
-      if (standing) place = { ...place, page: followed(were, now, place.page) };
+      if (standing) place = { ...place, page: followed(were, now, place.page, pages.readOn) };
       were = now;
       stand();
+      pages.read = null;
+      void hold();
     });
   });
+
+  /** Says what is read: a letter in the middle of the page, so that a line more before it does not put it on the next. */
+  async function hold() {
+    const n = place.page;
+    if (!standing || pages.read?.page === n) return;
+    pages.read = null;
+    const map = await pages.map(n);
+    if (gone || !map || place.page !== n) return;
+    // Of a page that ends before its middle, the first.
+    const spot = firstUnder(map, (pages.pages[n - 1]?.height ?? 0) / 2) ?? firstUnder(map, 0);
+    const text = spot?.element && project.stampOf(spot.element);
+    if (text) pages.read = { page: n, spot, text };
+  }
 
   /** Where the view stands is told a moment after it rests. */
   let keeping: ReturnType<typeof setTimeout> | undefined;
@@ -200,6 +219,7 @@
   function keep() {
     clearTimeout(keeping);
     keeping = undefined;
+    if (!gone) void hold();
     const round = (n: number) => Math.round(n * 10000) / 10000;
     tell?.(document_, {
       place: { page: place.page, x: round(place.x), y: round(place.y) },
@@ -208,9 +228,9 @@
     });
   }
   onDestroy(() => {
-    if (keeping !== undefined) keep();
-    clearTimeout(lighting);
     gone = true;
+    clearTimeout(lighting);
+    if (keeping !== undefined) keep();
   });
 
   // ---- going to a page, and larger and smaller ----
@@ -242,6 +262,8 @@
   }
   function setTwo(next: boolean) {
     two = next;
+    // The spine was in the middle, or now is: of one page alone, its own middle.
+    if (!next) place = { ...place, x: 0.5 };
     flushSync();
     stand();
     toKeep();

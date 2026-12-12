@@ -154,7 +154,8 @@ export function seen(laid: Laid, from: number, to: number): { view: number[]; ne
 export function placeAt(laid: Laid, x: number, y: number): Place {
   const row = laid.rows[rowAt(laid, y)];
   if (!row) return { page: 1, x: 0.5, y: 0 };
-  const i = row.last > row.first && x >= laid.lefts[row.last] ? row.last : row.first;
+  // On the spine itself, which is in the middle of the view as two are read, the left one: the first of them.
+  const i = row.last > row.first && x > laid.lefts[row.last] + 1 ? row.last : row.first;
   return {
     page: i + 1,
     x: within((x - laid.lefts[i]) / laid.widths[i], 0, 1),
@@ -188,12 +189,15 @@ export function pageInView(laid: Laid, top: number, height: number, asked = 0): 
 /**
  * The page that a page of before now is, so that what is read stays in view
  * while pages are made anew: the nearest that looks the same, where there is
- * one, since pages may have come or gone before it; else the one of its number.
+ * one, since pages may have come or gone before it; else the one on which its
+ * text was `found`, where that is known, since a page that only has another
+ * number printed on it looks otherwise; else the one of its number.
  */
 export function followed(
   before: readonly { stamp: number }[],
   now: readonly { stamp: number }[],
   page: number,
+  found: number | null = null,
 ): number {
   const stamp = before[page - 1]?.stamp;
   const most = Math.max(1, now.length);
@@ -202,5 +206,5 @@ export function followed(
     if (now[page - 1 + by]?.stamp === stamp) return page + by;
     if (now[page - 1 - by]?.stamp === stamp) return page - by;
   }
-  return Math.min(page, most);
+  return Math.min(found ?? page, most);
 }

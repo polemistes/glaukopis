@@ -45,6 +45,14 @@ const LET_GO_AFTER = 2000;
 /** Where the core has lost the pages, they are made again; but not over and over. */
 const LOST_AGAIN = 5000;
 
+/** A letter on the page that is read, by which the page is found again when others have come or gone before it. */
+export interface Read {
+  page: number;
+  spot: Spot;
+  /** What the text of its element was, by its stamp: where that is another, the letter may stand elsewhere in it. */
+  text: string;
+}
+
 export class Pages {
   /** The pages there are, in their order, as they were made last. */
   pages = $state.raw<readonly PageOf[]>([]);
@@ -55,6 +63,10 @@ export class Pages {
   failure = $state<string | null>(null);
   /** Whether they are being made. */
   working = $state(false);
+  /** What is read, as the view says it. */
+  read: Read | null = null;
+  /** The page on which what was read stands now that the pages were made anew; nothing where it was not sought. */
+  readOn: number | null = null;
 
   readonly #key: string;
   readonly #project: Project;
@@ -163,6 +175,7 @@ export class Pages {
         document = lean();
         made = await pagesMake({ ...asked, document });
       }
+      const readOn = await this.#seek(made.pages);
       if (this.#gone) return;
       this.#sent = new Set(document.sections.map((s) => s.stamp).filter((s) => !s.startsWith('?')));
       this.#from = from;
@@ -176,6 +189,7 @@ export class Pages {
       this.#mapping.clear();
       this.single = made.single;
       this.trouble = made.trouble;
+      this.readOn = readOn;
       this.pages = made.pages;
       this.failure = null;
       void this.#draw();
@@ -185,6 +199,21 @@ export class Pages {
       this.failure = describeError(error) ?? '';
     } finally {
       this.working = false;
+    }
+  }
+
+  /**
+   * The page, of those just made, that what is read now stands on: sought
+   * only where the page of its number is another, and its text is the same.
+   */
+  async #seek(now: readonly PageOf[]): Promise<number | null> {
+    const read = this.read;
+    if (!read || now[read.page - 1]?.stamp === this.pages[read.page - 1]?.stamp) return null;
+    if (!read.spot.element || this.#project.stampOf(read.spot.element) !== read.text) return null;
+    try {
+      return (await pagesFind(this.#key, read.spot, Math.max(1, read.page - 2)))?.page ?? null;
+    } catch {
+      return null;
     }
   }
 

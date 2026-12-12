@@ -308,6 +308,32 @@ describe('what stands where on the pages', () => {
     expect(await pages.map(99)).toBeNull();
   });
 
+  it('finds what is read again where its text is the same and its page is another', async () => {
+    const { project, first, second, write } = book();
+    const pages = shown(project);
+    await settled();
+    const read = () => ({
+      page: 5,
+      spot: { element: second, steps: [{ block: 0 }], at: 0 },
+      text: project.stampOf(second)!,
+    });
+    pages.read = read();
+    // Nothing is sought while the page is as it was.
+    write(first, 'one');
+    await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect(pages.readOn).toBeNull();
+    // Every page after the second has another number on it, and looks otherwise.
+    core.stamps = [1, 2, 33, 34, 35, 36, 37, 38, 39];
+    write(first, 'two');
+    await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect(pages.readOn).toBe(3);
+    // Where one writes in the text that is read, the letter may stand elsewhere.
+    core.stamps = [1, 2, 43, 44, 45, 46];
+    write(second, 'three');
+    await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect(pages.readOn).toBeNull();
+  });
+
   it('is sought in the pages as the text is now', async () => {
     const { project, first, write } = book();
     const pages = shown(project);

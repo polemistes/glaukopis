@@ -1,0 +1,196 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Trouble } from '$lib/api/pages';
+import type { Zoom } from './laid';
+
+// The tools are mounted and pressed, so with the browser's Svelte: the tests
+// otherwise run with the server's, in which nothing is followed.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
+const { flushSync, mount, unmount } = await import('svelte');
+const { menuState } = await import('$lib/ui/menu.svelte');
+const { default: PagesTools } = await import('./PagesTools.svelte');
+
+let done = () => {};
+afterEach(() => {
+  done();
+  done = () => {};
+  menuState.close();
+});
+
+/** The tools over pages that a test makes up. */
+function setUp(
+  said: {
+    page?: number;
+    labels?: string[];
+    zoom?: Zoom;
+    factor?: number;
+    two?: boolean | null;
+    trouble?: Trouble[];
+  } = {},
+  props: { narrow?: boolean; tuck?: { two?: boolean; steps?: boolean } } = {},
+) {
+  const labels = said.labels ?? Array.from({ length: 340 }, (_, i) => String(i + 1));
+  const view = {
+    pageNow: () => said.page ?? 12,
+    pageCount: () => labels.length,
+    labels: () => labels,
+    zoomChosen: () => said.zoom ?? null,
+    factor: () => said.factor ?? 1,
+    twoShown: () => (said.two === undefined ? false : said.two),
+    trouble: () => said.trouble ?? [],
+    toPage: vi.fn(),
+    zoomTo: vi.fn(),
+    zoomBy: vi.fn(),
+    setTwo: vi.fn(),
+    focus: vi.fn(),
+    spotInView: async () => null,
+  };
+  const target = document.createElement('div');
+  document.body.append(target);
+  const tools = mount(PagesTools, { target, props: { view: view as never, ...props } });
+  flushSync();
+  done = () => {
+    void unmount(tools);
+    target.remove();
+  };
+  const find = <T extends HTMLElement>(what: string) => document.querySelector<T>(what);
+  return {
+    target,
+    view,
+    tools,
+    find,
+    field: find<HTMLInputElement>('[data-pages-go]')!,
+    press(what: string) {
+      find(what)!.click();
+      flushSync();
+    },
+    /** The entries of the menu that is open, with a mark at those chosen. */
+    menu: () =>
+      (menuState.current?.items ?? []).flatMap((i) =>
+        'action' in i ? [`${i.checked ? '* ' : ''}${i.label}`] : [],
+      ),
+  };
+}
+
+describe('the bar while the pages are shown', () => {
+  it('says the page in view, as it is printed, and how many there are', () => {
+    const { field, find } = setUp({ page: 3, labels: ['i', 'ii', 'iii', '1', '2'] });
+    expect(field.value).toBe('iii');
+    expect(find('[data-pages-count]')?.textContent).toBe('of 5');
+  });
+
+  it('goes to the page that is written, by the number that is printed on it, and gives the pages the keys', () => {
+    const { field, view } = setUp({ page: 1, labels: ['i', 'ii', '1', '2', '3'] });
+    const write = (said: string) => {
+      field.focus();
+      field.value = said;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync();
+      field.form!.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+      flushSync();
+    };
+    write('2');
+    expect(view.toPage).toHaveBeenLastCalledWith(4);
+    expect(view.focus).toHaveBeenCalled();
+    // What is no page goes nowhere, and the field says again where one is.
+    write('seven');
+    expect(view.toPage).toHaveBeenCalledTimes(1);
+    expect(field.value).toBe('i');
+  });
+
+  it('has the sizes in a menu, with the one that is shown marked', () => {
+    const { press, menu, view } = setUp();
+    press('[data-pages-zoom]');
+    expect(menu()).toEqual([
+      'Fit the width',
+      'Whole page',
+      '50 %',
+      '75 %',
+      '* 100 %',
+      '125 %',
+      '150 %',
+      '200 %',
+    ]);
+    const whole = menuState.current!.items[1];
+    if ('action' in whole) whole.action();
+    expect(view.zoomTo).toHaveBeenCalledWith('page');
+    press('[data-pages-larger]');
+    press('[data-pages-smaller]');
+    expect(view.zoomBy.mock.calls).toEqual([[1], [-1]]);
+  });
+
+  it('says that pages are fitted where there is no room for them as on paper', () => {
+    const { press, menu, find } = setUp({ factor: 0.62 });
+    expect(find('[data-pages-zoom]')?.textContent).toContain('62 %');
+    press('[data-pages-zoom]');
+    expect(menu().filter((i) => i.startsWith('*'))).toEqual(['* Fit the width']);
+  });
+
+  it('chooses one page or two, and offers no choice where no page faces another', () => {
+    const { press, view, find } = setUp({ two: true });
+    expect(find('[data-pages-two]')?.getAttribute('aria-pressed')).toBe('true');
+    press('[data-pages-one]');
+    expect(view.setTwo).toHaveBeenCalledWith(false);
+    done();
+    setUp({ two: null });
+    expect(find('[data-pages-one]')).toBeNull();
+  });
+
+  it('gives what it has no room for to the menu More', () => {
+    const { tools, find, view } = setUp({ two: true }, { tuck: { two: true, steps: true } });
+    expect(find('[data-pages-one]')).toBeNull();
+    expect(find('[data-pages-larger]')).toBeNull();
+    const items = tools.tuckedItems();
+    expect(items.map((i) => ('label' in i ? i.label : ''))).toEqual([
+      'Larger pages',
+      'Smaller pages',
+      'One page',
+      'Two pages',
+    ]);
+    const one = items[2];
+    if ('action' in one) one.action();
+    expect(view.setTwo).toHaveBeenCalledWith(false);
+    expect(setUp({}, { narrow: true }).target.querySelector('[data-pages-count]')).toBeNull();
+  });
+
+  it('tells what there is to know of the pages, in their order, and goes to the page that is pressed', () => {
+    const { find, press, view } = setUp({
+      trouble: [
+        { kind: 'said', words: 'A font is not installed.' },
+        { kind: 'over', page: 30, box: 'margin' },
+        { kind: 'work', id: 'a' },
+        { kind: 'picture', page: 4, name: 'map.png', place: { element: null, steps: [] } },
+        { kind: 'work', id: 'b' },
+      ],
+    });
+    expect(find('[data-pages-trouble]')?.textContent?.trim()).toBe('4');
+    press('[data-pages-trouble]');
+    const told = [...document.querySelectorAll('[data-pages-told] > *')];
+    expect(told.map((x) => x.textContent)).toEqual([
+      'Page 4: the image “map.png” is not there',
+      'Page 30: more than there is room for in “margin”',
+      '2 works cited were not found, neither in the library nor in the document.',
+      'A font is not installed.',
+    ]);
+    (told[1] as HTMLElement).click();
+    flushSync();
+    expect(view.toPage).toHaveBeenCalledWith(30);
+    expect(find('[data-pages-told]')).toBeNull();
+  });
+
+  it('has no sign where there is nothing to know', () => {
+    expect(setUp().find('[data-pages-trouble]')).toBeNull();
+  });
+});
