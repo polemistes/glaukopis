@@ -220,7 +220,6 @@ ocr-script = { $script ->
 # $alike: the letters that look alike, in pairs, the first script's first: "ϲ c, ο o, ν v".
 ocr-languages-scripts-alike = L'alfabeto { $a } è letto insieme con quello { $b }: lettere che si somigliano nei due ({ $alike }) sono spesso lette l'una per l'altra, e parole intere vengono fuori sbagliate. Per un alfabeto solo, togli gli altri.
 
-
 ## The strip of the pages of a PDF, drawn small, to choose a page from.
 
 ocr-strip = Le pagine

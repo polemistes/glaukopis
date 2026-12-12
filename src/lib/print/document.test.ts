@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
-import { panes } from '$lib/project/panes.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 
 const api = vi.hoisted(() => ({
@@ -19,7 +18,7 @@ vi.mock('$lib/api/documents', () => ({
   documentPreviewStop: api.stop,
   documentPrintPages: api.pages,
 }));
-vi.mock('$lib/preview/documents.svelte', () => ({
+vi.mock('$lib/document/documents.svelte', () => ({
   documentRequest: api.request,
   documents: { choiceRead: api.choiceRead },
 }));
@@ -28,16 +27,8 @@ vi.mock('./pages', async (original) => ({
   printPages: api.printPages,
 }));
 
-const {
-  NO_PAGE,
-  PRINT_BATCH,
-  paneOpened,
-  printDocument,
-  printKey,
-  printSetPages,
-  printSide,
-  requestOf,
-} = await import('./document');
+const { PRINT_BATCH, printDocument, printKey, printSetPages, requestOf } =
+  await import('./document');
 
 /** A page as Typst draws it: an SVG whose viewBox is its size in points. */
 const svg = (width: number, height: number) =>
@@ -58,7 +49,6 @@ beforeEach(() => {
   URL.createObjectURL = () => `blob:page-${++made}`;
   URL.revokeObjectURL = (url: string) => void revoked.push(url);
   for (const toast of [...toasts.list]) toasts.dismiss(toast.id);
-  panes.typesetting = null;
   api.request.mockReset().mockImplementation(async (_p: Project, id: string) => ({
     document: {},
     style: 'chicago',
@@ -122,17 +112,6 @@ describe('the pages of a set document printed', () => {
     expect(toasts.list).toHaveLength(0);
   });
 
-  it('are not printed where the fetching is called off, and their pictures are let go of', async () => {
-    let calls = 0;
-    const printed = await printSetPages('k', 50, { width: 1, height: 2 }, 'Iliad', {
-      cancelled: () => ++calls > 1,
-    });
-    expect(printed).toBeNull();
-    expect(api.printPages).not.toHaveBeenCalled();
-    expect(revoked).toHaveLength(PRINT_BATCH);
-    expect(toasts.list).toHaveLength(0);
-  });
-
   it('say what failed when a batch cannot be fetched, and let go of what was fetched', async () => {
     api.pages.mockImplementationOnce(async () => [{ number: 1, svg: svg(10, 10) }]);
     api.pages.mockRejectedValueOnce(new Error('no more'));
@@ -144,17 +123,12 @@ describe('the pages of a set document printed', () => {
   });
 });
 
-describe('a document printed out of sight', () => {
-  it('is set under a key of its own with none of its pages drawn, printed, and let go of', async () => {
+describe('a document printed', () => {
+  it('is set under a key of its own, printed, and let go of', async () => {
     const printed = await printDocument(project, 'p1', 'e1');
     expect(printKey('p1')).toBe('p1-print');
     expect(api.whole).toHaveBeenCalledTimes(1);
-    const [request, wanted] = api.whole.mock.calls[0];
-    // The pane's key is the project's own: it is not touched.
-    expect(request.key).toBe('p1-print');
-    // Asked for none, the core would draw every page with its text and send them all; asked for a page that is not there, it draws none.
-    expect(wanted).toEqual([NO_PAGE]);
-    expect(NO_PAGE).toBeGreaterThan(1_000_000);
+    expect(api.whole.mock.calls[0][0].key).toBe('p1-print');
     expect(api.pages.mock.calls).toEqual([['p1-print', 1, 3]]);
     expect(api.printPages.mock.calls[0][1]).toBe('Iliad');
     expect(printed).toEqual({ count: 3, width: 300, height: 400 });
@@ -193,7 +167,7 @@ describe('a document printed out of sight', () => {
     expect(api.stop.mock.calls).toEqual([['p1-print']]);
     const [told] = toasts.list;
     expect(told.kind).toBe('error');
-    expect(told.message).toBe(t('preview-print-failed'));
+    expect(told.message).toBe(t('export-print-failed'));
     // The notice of the setting is gone.
     expect(toasts.list).toHaveLength(1);
   });
@@ -237,50 +211,5 @@ describe('a document printed out of sight', () => {
     expect(await printDocument(project, 'p1', 'e1')).toBeNull();
     expect(api.pages).not.toHaveBeenCalled();
     expect(api.stop.mock.calls).toEqual([['p1-print']]);
-  });
-});
-
-describe('the document of a side printed', () => {
-  const side = { key: 'a', project: 'p1' };
-
-  it('goes through the typesetting pane where it is open for the side', async () => {
-    const print = vi.fn(async () => ({ count: 2, width: 1, height: 1 }));
-    const closed = paneOpened({ print });
-    panes.typesetting = 'a';
-    expect(await printSide(side, project, 'e1', '/tmp/x.pdf')).toEqual({
-      count: 2,
-      width: 1,
-      height: 1,
-    });
-    expect(print).toHaveBeenCalledWith('/tmp/x.pdf');
-    expect(api.whole).not.toHaveBeenCalled();
-    closed();
-  });
-
-  it('is set out of sight where the pane shows the other side, and the pane stays as it is', async () => {
-    const print = vi.fn();
-    const closed = paneOpened({ print });
-    panes.typesetting = 'b';
-    await printSide(side, project, 'e1');
-    expect(print).not.toHaveBeenCalled();
-    expect(api.whole).toHaveBeenCalledTimes(1);
-    expect(panes.typesetting).toBe('b');
-    closed();
-  });
-
-  it('is set out of sight where the pane is closed, and the pane stays closed', async () => {
-    await printSide(side, project, 'e1');
-    expect(api.whole).toHaveBeenCalledTimes(1);
-    expect(panes.typesetting).toBeNull();
-  });
-
-  it('is set out of sight once the pane that was open has gone', async () => {
-    const print = vi.fn();
-    const closed = paneOpened({ print });
-    closed();
-    panes.typesetting = 'a';
-    await printSide(side, project, 'e1');
-    expect(print).not.toHaveBeenCalled();
-    expect(api.whole).toHaveBeenCalledTimes(1);
   });
 });

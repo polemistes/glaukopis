@@ -1,13 +1,5 @@
 # Document formats: their kinds, and the editor of a format.
 
-## The kinds of document format, as the formats are grouped by them.
-
-
-## The format editor.
-
-
-## The parts of a format, as they are chosen at the left.
-
 ## Words that stand in several parts.
 
 format-size = Μέγεθος
@@ -16,94 +8,39 @@ format-italic = Πλάγια
 format-letters = Γράμματα
 format-alignment = Στοίχιση
 format-line-spacing = Διάστιχο
-format-as-the-text = Όπως το κείμενο
-# Beside a size of 0, in the place of its unit.
-format-as-the-text-zero = όπως το κείμενο
 format-align-left = Αριστερά
 format-align-center = Στο κέντρο
 format-align-right = Δεξιά
 format-align-justified = Πλήρης
-format-align-ragged = Αριστερά, ελεύθερα δεξιά
 format-case-none = Όπως γράφεται
 format-case-upper = ΚΕΦΑΛΑΙΑ
 format-case-smallcaps = Μικρά κεφαλαία
 format-spacing-single = Μονό
 format-spacing-one-and-a-half = Ενάμισι
 format-spacing-double = Διπλό
-format-stands-left = Αριστερά
-format-stands-center = Στη μέση
-format-stands-right = Δεξιά
 
 ## The page.
 
 format-page-custom = Άλλο μέγεθος
 format-page-width = Πλάτος
 format-page-height = Ύψος
-format-margins = Περιθώρια
-format-margin-top = Πάνω
-format-margin-bottom = Κάτω
-format-margin-left = Αριστερά
-format-margin-right = Δεξιά
 format-lengths-hint = Τα μήκη γράφονται με τη μονάδα τους: 2.5cm, 1in, 25mm, 12pt.
-format-line-numbers = Αρίθμηση των γραμμών
 
 ## Type and spacing, and paragraphs.
 
 format-typeface = Γραμματοσειρά
-format-hyphenate = Συλλαβισμός στο τέλος των γραμμών
-format-indent-first = Και μετά από επικεφαλίδα
-format-space-between = Διάστημα ανάμεσα στις παραγράφους
-format-italics = Τα πλάγια τυπώνονται
-format-italics-italic = Ως πλάγια
-format-italics-underline = Υπογραμμισμένα, όπως στα δακτυλογραφημένα χειρόγραφα
 
 ## Headings.
 
-format-numbered = Αριθμημένες
-format-level = Επίπεδο { $number }
 # What a level of headings is, in short, beside its number: "14 pt, bold, centred".
 format-level-size = { $size } pt
-format-level-bold = έντονα
-format-level-italic = πλάγια
-format-level-capitals = κεφαλαία
-format-level-small-caps = μικρά κεφαλαία
-format-level-centred = στο κέντρο
-format-level-right = δεξιά
-format-level-run-in = συνεχίζει στο κείμενο
-format-level-indent = Με εσοχή, όπως μια παράγραφος
-format-level-new-page-said = σε νέα σελίδα
 format-space-before = Διάστημα πριν
 format-space-after = Διάστημα μετά
-format-level-add = Ένα βαθύτερο επίπεδο
-format-level-remove = Αφαίρεση του βαθύτερου
-
-## The title and the abstract.
-
-format-title-authors = Συγγραφείς
-format-title-affiliations = Οι φορείς τους
-format-title-date = Ημερομηνία
-format-title-abstract = Περίληψη και λέξεις-κλειδιά
-format-title-abstract-label = Επικεφαλίδα της περίληψης
-format-title-keywords-label = Λέξη πριν από τις λέξεις-κλειδιά
-
-## Quotations, notes and the bibliography.
-
-format-quote-from-words = Από τόσες λέξεις
-format-quote-from-lines = Ή τόσες γραμμές
-format-notes-kind = Οι σημειώσεις μπαίνουν
-format-notes-footnotes = Στο κάτω μέρος της σελίδας
-format-notes-endnotes = Στο τέλος του κειμένου
-format-notes-title = Επικεφαλίδα των σημειώσεων
-format-bibliography-title = Επικεφαλίδα
-format-bibliography-new-page = Αρχίζει σε νέα σελίδα
-format-bibliography-hanging-indent = Προεξοχή πρώτης γραμμής
-format-bibliography-entry-spacing = Διάστημα ανάμεσα στις εγγραφές
 
 ## The kinds of paragraph and of words: how each differs from the kind it
 ## is based on. The rows are those of the dialog for a kind of one's own
 ## too; what is not said is as the base has it.
 
-format-kind-based-on = βασισμένο σε { $base }
 format-as-the-base = Όπως η βάση
 # In an empty field for a size, in the place of its number.
 format-as-the-base-blank = όπως η βάση
@@ -121,107 +58,6 @@ format-keep-with-next-hint = Δεν μένει μόνη στο κάτω μέρο
 format-new-page = Αρχίζει νέα σελίδα
 format-break-text = Τι μπαίνει σε ένα διαχωριστικό
 format-break-text-hint = * * * όπου δεν λέγεται τίποτα· # για χειρόγραφο
-# What a look says, in short, on the line of its kind: "10 pt, italic, centred".
-format-look-not-bold = όχι έντονα
-format-look-not-italic = όχι πλάγια
-format-look-underlined = υπογραμμισμένα
-format-look-not-underlined = όχι υπογραμμισμένα
-format-look-as-written = όπως γράφεται
-format-look-left = αριστερά
-format-look-justified = πλήρης στοίχιση
-format-look-indent-left = { $length } εσοχή αριστερά
-format-look-indent-right = { $length } εσοχή δεξιά
-format-look-first-line = πρώτη γραμμή { $length }
-format-look-space-before = { $length } πριν
-format-look-space-after = { $length } μετά
-format-look-line-spacing = διάστιχο { $spacing }
-format-look-equal-width = γράμματα ίσου πλάτους
-format-look-not-equal-width = γράμματα άνισου πλάτους
-format-look-kept = μαζί με την επόμενη
-format-look-not-kept = όχι μαζί με την επόμενη
-format-look-no-new-page = χωρίς νέα σελίδα
-format-look-text = «{ $text }» στο διαχωριστικό
-
-## Figures and tables, which are told alike. The kind is figure or table: where
-## English has the same words for both, another language may not (the caption
-## of a figure and of a table can have different names).
-
-format-figures = Σχήματα
-format-tables = Πίνακες
-format-captioned-called = { $kind ->
-    [figure] Ένα σχήμα λέγεται
-   *[table] Ένας πίνακας λέγεται
-}
-format-captioned-reference = Όπου το κείμενο παραπέμπει σε αυτό
-format-captioned-label-bold = Η λέξη και ο αριθμός με έντονα
-format-captioned-label-italic = Η λέξη και ο αριθμός με πλάγια
-format-captioned-between = { $kind ->
-    [figure] Ανάμεσα στον αριθμό και τη λεζάντα
-   *[table] Ανάμεσα στον αριθμό και τη λεζάντα
-}
-# What stands between the number and the caption; called is the word and number, "Figure 1".
-format-between-stop = { $kind ->
-    [figure] Τελεία ({ $called }. Λεζάντα)
-   *[table] Τελεία ({ $called }. Λεζάντα)
-}
-format-between-colon = { $kind ->
-    [figure] Άνω και κάτω τελεία ({ $called }: Λεζάντα)
-   *[table] Άνω και κάτω τελεία ({ $called }: Λεζάντα)
-}
-format-between-line = { $kind ->
-    [figure] Η λεζάντα σε δική της γραμμή
-   *[table] Η λεζάντα σε δική της γραμμή
-}
-format-between-other = Άλλο…
-format-captioned-separator = Τι μπαίνει ανάμεσά τους
-format-captioned-own-line = { $kind ->
-    [figure] Έπειτα η λεζάντα σε δική της γραμμή
-   *[table] Έπειτα η λεζάντα σε δική της γραμμή
-}
-format-caption = { $kind ->
-    [figure] Λεζάντα
-   *[table] Λεζάντα
-}
-format-caption-stands = { $kind ->
-    [figure] Η λεζάντα μπαίνει
-   *[table] Η λεζάντα μπαίνει
-}
-format-caption-below = { $kind ->
-    [figure] Κάτω από την εικόνα
-   *[table] Κάτω από τον πίνακα
-}
-format-caption-above = { $kind ->
-    [figure] Πάνω από την εικόνα
-   *[table] Πάνω από τον πίνακα
-}
-format-captioned-where = { $kind ->
-    [figure] Πού μπαίνουν τα σχήματα
-   *[table] Πού μπαίνουν οι πίνακες
-}
-format-captioned-stand = { $kind ->
-    [figure] Τα σχήματα μπαίνουν
-   *[table] Οι πίνακες μπαίνουν
-}
-format-captioned-wrap = Το κείμενο ρέει γύρω τους
-format-captioned-placement = Στο έγγραφο
-format-captioned-in-text = Μέσα στο κείμενο
-format-captioned-at-end = Συγκεντρωμένα στο τέλος
-format-captioned-end-title = { $kind ->
-    [figure] Επικεφαλίδα πάνω από τα σχήματα
-   *[table] Επικεφαλίδα πάνω από τους πίνακες
-}
-# What is left in the text where a figure or table gathered at the end belongs.
-format-captioned-placeholder = Γραμμή που μένει στο κείμενο
-format-captioned-placeholder-missing = Πρέπει να περιέχει {"{}"}, εκεί που μπαίνουν η λέξη και ο αριθμός
-format-table-rules = Γραμμές
-format-table-rules-horizontal = Πάνω, κάτω, και κάτω από τις επικεφαλίδες
-format-table-rules-grid = Γύρω από κάθε κελί
-format-table-rules-none = Καμία
-format-table-header-bold = Επικεφαλίδες με έντονα
-format-equations = Εξισώσεις
-format-equations-stand = Οι εξισώσεις μπαίνουν
-format-equations-before = Πριν από τον αριθμό
-format-equations-after = Μετά τον αριθμό
 
 ## Page numbers and the running head.
 

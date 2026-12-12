@@ -39,9 +39,9 @@ editor-numbering = Numbering
 editor-numbering-none = Not numbered
 editor-numbering-counted = Counted from the first number given
 editor-numbering-given = Only the numbers given
-editor-line-numbers-every-layout = From Look: every { $every }
+editor-line-numbers-every-layout = As the document type: every { $every }
 editor-line-numbers-side = Numbers on the
-editor-side-layout = From Look ({ $side })
+editor-side-layout = As the document type ({ $side })
 editor-side-left = Left
 editor-side-right = Right
 # Over a number in the margin of the text, which opens a field for it when pressed.
@@ -74,7 +74,7 @@ editor-gloss-hint = What the headword means
 editor-code = Code
 editor-code-hint = A line of code or of anything kept letter for letter
 editor-break = Break
-editor-break-hint = A pause between parts, with the sign Look gives it
+editor-break-hint = A pause between parts, with the sign the document type gives it
 editor-draft = Draft note
 editor-draft-hint = For your eyes: it is not printed
 editor-foreign = Foreign words
@@ -167,12 +167,9 @@ editor-pointer = Cross-reference…
 editor-refmark-title = Inline number
 editor-refmark-label = Label
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = The mark is no part of the words: spelling, search and the count of words pass over it. Look says whether it is raised in the line or set in the margin.
+editor-refmark-dialog-hint = The mark is no part of the words: spelling, search and the count of words pass over it. The document type says whether it is raised in the line or set in the margin.
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = image
-
-## More.
-
 
 ## Choosing a work to cite.
 
@@ -241,7 +238,7 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Note { $number }
 editor-note-place = Where the note stands
-editor-note-place-format = Where Look puts the notes
+editor-note-place-format = Where the document type puts the notes
 editor-note-place-foot = At the foot of the page
 editor-note-place-end = At the end of the text
 editor-note-placeholder = The text of the note
@@ -305,3 +302,6 @@ editor-highlight-colour = Highlight colour
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = The language of the document
+
+# The group of every font, where the font of a kind of the writer's own is chosen.
+editor-own-kind-fonts = All fonts

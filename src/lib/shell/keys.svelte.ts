@@ -31,7 +31,6 @@ export type Place =
   | 'writing'
   | 'library'
   | 'files'
-  | 'preview'
   | 'viewer'
   | 'surface';
 
@@ -65,7 +64,6 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
     'writing',
     'library',
     'files',
-    'preview',
     'viewer',
     'surface',
   ],
@@ -78,7 +76,6 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
     'list',
     'text',
     'writing',
-    'preview',
     'viewer',
   ],
   review: ['everywhere', 'project', 'review', 'tree', 'text', 'writing'],
@@ -89,10 +86,8 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
   writing: ['everywhere', 'project', 'review', 'tree', 'text', 'writing'],
   library: ['everywhere', 'library'],
   files: ['everywhere', 'files'],
-  // The typesetting pane's keys hold while it has the focus or the pointer, not the diagram's.
-  preview: ['everywhere', 'project', 'preview', 'viewer'],
-  // A file in a side: its pages, with the typesetting pane's keys of zoom.
-  viewer: ['everywhere', 'project', 'preview', 'viewer'],
+  // A file in a side: its pages, and how large they are, while it has the focus or the pointer.
+  viewer: ['everywhere', 'project', 'viewer'],
   // A surface is a thing of its own, shown where no document is: only what holds everywhere holds there besides.
   surface: ['everywhere', 'surface'],
 };
@@ -114,16 +109,13 @@ const ENTRIES = [
   { id: 'diagram-or-text', keys: 'Ctrl+D', place: 'project', bound: true },
   // L for the list of projects.
   { id: 'projects-pane', keys: 'Ctrl+Shift+L', place: 'project', bound: true },
-  // P prints, as in every program (record 0075); the typesetting pane takes T, its first letter.
+  // P prints, as in every program (record 0075).
   { id: 'print', keys: 'Ctrl+P', place: 'project', bound: true },
-  // E exports, beside P printing: both act on the document of the side, the typesetting pane open or not (record 0091).
+  // E exports, beside P printing: both act on the document of the side (record 0091).
   { id: 'export', keys: 'Ctrl+E', place: 'project', bound: true },
-  { id: 'preview', keys: 'Ctrl+T', place: 'project', bound: true },
   { id: 'document-settings', keys: 'Ctrl+Shift+D', place: 'project', bound: true },
   { id: 'what-document', keys: '', place: 'project', bound: true },
   { id: 'mark-document', keys: '', place: 'project', bound: true },
-  { id: 'side-look', keys: 'Ctrl+Shift+A', place: 'project', bound: true },
-  { id: 'look-type', keys: '', place: 'project', bound: true },
   { id: 'side-references', keys: 'Ctrl+Shift+R', place: 'project', bound: true },
   { id: 'side-pictures', keys: 'Ctrl+Shift+P', place: 'project', bound: true },
   // No key of its own: the palette finds it (record 0101).
@@ -260,14 +252,12 @@ const ENTRIES = [
   { id: 'surface-undo', keys: 'Ctrl+Z', place: 'surface' },
   { id: 'surface-redo', keys: 'Ctrl+Shift+Z', place: 'surface' },
 
-  // The settings in plain words, stage 2: the zoom of the typesetting pane, while it has the focus or the pointer.
-  { id: 'preview-zoom-in', keys: 'Ctrl++', place: 'preview', bound: true },
+  // A file shown in a side (ADR 0069): how large it is, and its pages.
+  { id: 'viewer-zoom-in', keys: 'Ctrl++', place: 'viewer', bound: true },
   // Where + is over the =, as on an English keyboard, as the browsers have it.
-  { id: 'preview-zoom-in-equal', keys: 'Ctrl+=', place: 'preview', bound: true },
-  { id: 'preview-zoom-out', keys: 'Ctrl+-', place: 'preview', bound: true },
-  { id: 'preview-zoom-fit', keys: 'Ctrl+0', place: 'preview', bound: true },
-
-  // A file shown in a side (ADR 0069): its pages; the zoom is that of the typesetting pane's keys.
+  { id: 'viewer-zoom-in-equal', keys: 'Ctrl+=', place: 'viewer', bound: true },
+  { id: 'viewer-zoom-out', keys: 'Ctrl+-', place: 'viewer', bound: true },
+  { id: 'viewer-zoom-fit', keys: 'Ctrl+0', place: 'viewer', bound: true },
   { id: 'viewer-next', keys: 'PageDown', place: 'viewer', bound: true, notInFields: true },
   { id: 'viewer-previous', keys: 'PageUp', place: 'viewer', bound: true, notInFields: true },
   { id: 'viewer-first', keys: 'Home', place: 'viewer', bound: true, notInFields: true },

@@ -33,12 +33,9 @@ keys-palette = Que faire ?
 keys-sheet = Les touches
 keys-diagram-or-text = Diagramme ou texte
 keys-projects-pane = La liste des projets à gauche
-keys-preview = Composition
 keys-document-settings = Propriétés du document
 keys-what-document = Type de document…
 keys-mark-document = En faire le document
-keys-side-look = Aspect
-keys-look-type = Changer la police…
 keys-side-references = Références
 keys-side-pictures = Les images du projet
 keys-side-comments = Commentaires
@@ -129,13 +126,6 @@ keys-switch-sides = Intervertir les côtés
 keys-writing-marks = Afficher ou masquer les caractères invisibles
 keys-writing-hard-space = Une espace insécable, où la ligne ne se coupe pas
 
-## The settings in plain words, stage 2: the zoom of the typesetting pane
-keys-place-preview = Dans le volet Composition
-keys-preview-zoom-in = Pages plus grandes
-keys-preview-zoom-in-equal = Pages plus grandes
-keys-preview-zoom-out = Pages plus petites
-keys-preview-zoom-fit = Pages aussi larges que le volet
-
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = Le type de paragraphe que le type de document attribue à ce chiffre
 
@@ -159,3 +149,10 @@ keys-export = Exporter
 ## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 
 keys-new-window = Nouvelle fenêtre
+
+## A file shown in a side: how large it is.
+
+keys-viewer-zoom-in = Pages plus grandes
+keys-viewer-zoom-in-equal = Pages plus grandes
+keys-viewer-zoom-out = Pages plus petites
+keys-viewer-zoom-fit = Pages aussi larges que le volet

@@ -54,7 +54,6 @@ project-pictures = Bilder
 project-side-tabs = Was der Dokumentbereich zeigt
 project-side-map = Karte
 project-between-maps = Zwischen den beiden Karten
-project-between-preview = Zwischen den Fensterseiten und dem Umbruch
 project-between-pictures = Zwischen den Fensterseiten und den Bildern
 project-between-references = Zwischen den Fensterseiten und dem Dokumentbereich
 
@@ -126,9 +125,6 @@ project-printed = Name als Überschrift
 project-printed-usual = Wie das Dokument es sagt
 project-printed-yes = Gedruckt
 project-printed-no = Nicht gedruckt
-# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
-project-arrangement = Seitenaufteilung
-project-arrangement-usual = Wie das Dokument es sagt
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Kopieren nach
 project-cut = Ausschneiden
@@ -310,7 +306,6 @@ project-path-hidden = Mehr vom Pfad
 project-switch-sides = Seiten tauschen
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-project-bar-typesetting = Umbruch
 project-bar-document = Dokument
 project-badge-offline = der Server ist nicht zu erreichen
 project-badge-refused = der Server nimmt die letzten Änderungen nicht an

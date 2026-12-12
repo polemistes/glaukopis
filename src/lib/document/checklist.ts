@@ -13,7 +13,6 @@
 
 import type { DocumentFormat } from '$lib/api/documents';
 import type { Template } from '$lib/api/templates';
-import { leaves, runsAcross } from '$lib/look/arrangements';
 import { points, specOf } from '$lib/editor/kinds';
 import { t } from '$lib/i18n';
 import { countWords } from '$lib/project/model/document';
@@ -21,7 +20,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
 import { isDoubled, partOf, partSpec, type PartSpec } from '$lib/project/parts';
-import { namesInText, type NamedPlace } from './names-in-text';
+import { namesInText } from './names-in-text';
 import { partsStanding } from './stands';
 import { generatedPartWords } from './templates';
 
@@ -43,8 +42,6 @@ export interface Remark {
   text: string;
   /** The elements it is about, where it is about some. */
   elements?: string[];
-  /** The places it is about, where a header or a footer is among them. */
-  places?: NamedPlace[];
 }
 
 /** The sizes of the pages a layout names, in points: width and height. */
@@ -58,7 +55,7 @@ const PAGES: Record<string, [number, number]> = {
 
 /**
  * How many letters a line of the text holds, about, as the layout sets it:
- * the width of a column, its page less the margins and the gaps, over half
+ * the width of its page less the margins, over half
  * the size of the type, which is near the width of a letter of a book face.
  * The lines a quotation takes are known only once it is set; this is what
  * the checklist can know before.
@@ -66,13 +63,7 @@ const PAGES: Record<string, [number, number]> = {
 export function lettersALine(f: DocumentFormat): number {
   const pt = (length: string) => points(length) ?? 0;
   const [width] = f.page.size === 'custom' ? [pt(f.page.width)] : (PAGES[f.page.size] ?? PAGES.a4);
-  // Columns are a frame of the arrangement whose text runs across (ADR 0154).
-  const flowing = f.page.arrangement
-    ? leaves(f.page.arrangement.frame).find(runsAcross)
-    : undefined;
-  const columns = Math.max(1, flowing?.parts.length ?? 1);
-  const gaps = (columns - 1) * pt(f.page.arrangement?.gap ?? '0.5cm');
-  const measure = (width - pt(f.page.marginLeft) - pt(f.page.marginRight) - gaps) / columns;
+  const measure = width - pt(f.page.marginLeft) - pt(f.page.marginRight);
   return Math.max(10, measure / (0.5 * Math.max(1, f.font.size)));
 }
 
@@ -270,8 +261,8 @@ export function checklist(
 
   // An anonymized document whose own words name the contributors.
   if (project.documentOf(at).settings.anonymous) {
-    const places = namesInText(project, at, format);
-    if (places.length) remarks.push({ kind: 'names', text: t('about-names-in-text'), places });
+    const elements = namesInText(project, at);
+    if (elements.length) remarks.push({ kind: 'names', text: t('about-names-in-text'), elements });
   }
 
   // Quotations in the text, in a paragraph of text, that the layout would set off by their length.

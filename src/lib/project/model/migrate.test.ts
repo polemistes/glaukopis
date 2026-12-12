@@ -100,7 +100,7 @@ describe('a project brought into one tree', () => {
     expect(r.node(PROJECT)?.document.contributors).toBeUndefined();
   });
 
-  it('a title block anonymized by a look anonymizes its document, and no look says it more', () => {
+  it('how a document was made to look is let go, but for its reference style and that it was anonymized', () => {
     const doc = new Y.Doc();
     migrate(doc, 'Wrath');
     const nodes = doc.getMap<Y.Map<unknown>>('nodes');
@@ -120,6 +120,8 @@ describe('a project brought into one tree', () => {
         date: 'May',
       });
       child('3', { look: { title: { anonymous: true } }, anonymous: false });
+      child('4', { look: { style: 'apa' } });
+      child('5', { look: { style: 'apa' }, style: 'mla' });
     });
     expect(needsMigration(doc)).toBe(true);
     // Every copy writes the same.
@@ -131,9 +133,11 @@ describe('a project brought into one tree', () => {
       const said = (id: string) =>
         copy.getMap<Y.Map<unknown>>('nodes').get(id)!.get('document') as unknown;
       expect(said('1')).toEqual({ anonymous: true });
-      // Where it said no, that is only taken away.
-      expect(said('2')).toEqual({ look: { title: { size: 20 }, font: { size: 11 } }, date: 'May' });
+      expect(said('2')).toEqual({ date: 'May' });
+      // What the document says itself stands.
       expect(said('3')).toEqual({ anonymous: false });
+      expect(said('4')).toEqual({ style: 'apa' });
+      expect(said('5')).toEqual({ style: 'mla' });
     }
   });
 

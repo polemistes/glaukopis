@@ -2,7 +2,7 @@
  * The numbers of headings as the document prints them: the rule of the core
  * (`resolved_numbering`, `count_heading` and `heading_number` in
  * `crates/core/src/formats/mod.rs`), so that the list, the text view and the
- * map show the number the typesetting pane does (record 0079).
+ * map show the number the document prints (record 0079).
  */
 
 import type { DocumentFormat, NumberStyle } from '$lib/api/documents';

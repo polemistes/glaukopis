@@ -2,7 +2,7 @@
 <script lang="ts">
   import { KEY_DIGITS, kindKeysOf, kindName } from '$lib/editor/kinds';
   import { t } from '$lib/i18n';
-  import { templateUsedCached } from '$lib/preview/documents.svelte';
+  import { templateUsedCached } from '$lib/document/documents.svelte';
   import { openProjects } from '$lib/project/open-projects.svelte';
   import { sides } from '$lib/project/sides.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -18,7 +18,6 @@
     'list',
     'text',
     'writing',
-    'preview',
     'viewer',
     'review',
     'library',

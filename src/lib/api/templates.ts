@@ -5,7 +5,6 @@
 
 import { call } from './backend';
 import type { DocumentFormat, Look } from './documents';
-import type { LookChanges } from '$lib/look/changes';
 
 export type TemplateGroup =
   | 'plain'
@@ -45,7 +44,7 @@ export interface Requirements {
 }
 
 export type OutputTarget =
-  'pdf' | 'pdf-latex' | 'docx' | 'odt' | 'latex' | 'typst' | 'markdown' | 'html' | 'epub';
+  'pdf' | 'docx' | 'odt' | 'latex' | 'typst' | 'markdown' | 'html' | 'epub';
 
 /** A file the template makes: the document itself, or a cover (a later piece). */
 export interface Output {
@@ -76,7 +75,6 @@ export interface TemplateSummary {
   name: string;
   group: TemplateGroup;
   description: string;
-  own: boolean;
   confidence: string;
   checked: string;
   /** What it was made from: the template it is based on. */
@@ -98,11 +96,10 @@ export interface Template {
   /** What it was made from. */
   basedOn?: string;
   /**
-   * How it looks otherwise than its base, as a document's own changes are
-   * kept, the reference style (`style`) among them (record 0149); the plain
-   * document says everything. Never filled in from the base.
+   * How it looks otherwise than its base, of the shape of a format, each
+   * value only where it is set (record 0149). The core alone reads it.
    */
-  look?: LookChanges;
+  look?: Record<string, unknown>;
   contents: ContentsItem[];
   /** The kinds of elements it puts in hand, by catalogue id. */
   kinds: string[];
@@ -148,14 +145,5 @@ export interface PartKindEntry {
 
 export const templatesList = () => call<TemplateSummary[]>('templates_list');
 export const templatesGet = (id: string) => call<Template>('templates_get', { id });
-export const templatesSave = (template: Template) => call<Template>('templates_save', { template });
-export const templatesDelete = (id: string) => call<void>('templates_delete', { id });
 /** What a type comes to: the plain document's look with every look down to it laid over each other. */
 export const templatesComeTo = (id: string) => call<DocumentFormat>('templates_come_to', { id });
-/** The writer's changes of the plain document; nothing where there are none. */
-export const templatesPlainChanges = () => call<LookChanges | null>('templates_plain_changes');
-/** Keeps the writer's changes of the plain document, in place of those before; none take them away. */
-export const templatesSavePlain = (look: LookChanges) =>
-  call<void>('templates_save_plain', { look });
-/** Takes the writer's changes of the plain document away. */
-export const templatesResetPlain = () => call<void>('templates_reset_plain');

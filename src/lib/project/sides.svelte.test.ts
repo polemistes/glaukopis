@@ -41,15 +41,10 @@ const maps = (sides: SideSpec[]): MapSide[] => sides.filter(isMap);
 
 const route = (project: string, at?: string) => ({ view: 'project' as const, project, at });
 const panes = {
-  typesetting: null,
-  look: false,
   document: false,
   tab: 'references' as const,
   marks: true,
-  typesettingWidth: 0,
   documentWidth: 0,
-  lookWidth: 0,
-  zoom: null,
 };
 
 describe('the sides of the window', () => {
@@ -105,8 +100,8 @@ describe('the sides of the window', () => {
     s.beside('b', 'y', 'text');
     s.switchSides();
     s.split = 0.3;
-    const kept = JSON.parse(JSON.stringify(s.toKeep({ ...panes, typesetting: s.sides[0].key })));
-    expect(kept).toMatchObject({ focused: 1, mirrored: true, split: 0.3, typesetting: 0 });
+    const kept = JSON.parse(JSON.stringify(s.toKeep({ ...panes, document: true })));
+    expect(kept).toMatchObject({ focused: 1, mirrored: true, split: 0.3, document: true });
 
     const again = new Sides(new FakeSources());
     again.arrange(kept, route('b'));
@@ -115,7 +110,7 @@ describe('the sides of the window', () => {
       ['b', 'y', 'text'],
     ]);
     expect([again.index, again.mirrored, again.split]).toEqual([1, true, 0.3]);
-    expect(paneParts(kept, again).typesetting).toBe(again.sides[0].key);
+    expect(paneParts(kept).document).toBe(true);
   });
 
   it('are one side at the place where it names another project, or a project kept is gone', () => {
@@ -129,24 +124,13 @@ describe('the sides of the window', () => {
     expect(maps(s.sides).map((x) => x.project)).toEqual(['a']);
   });
 
-  it('read the tabs of an older arrangement: Look as the references, the pictures as the images', () => {
-    const s = new Sides(new FakeSources());
-    s.open('a');
-    expect(paneParts({ tab: 'look' } as never, s).tab).toBe('references');
-    expect(paneParts({ tab: 'pictures' } as never, s).tab).toBe('images');
-    expect(paneParts({ tab: 'history', lookWidth: 300 }, s)).toMatchObject({
+  it('read the tabs of an older arrangement: what is gone as the references, the pictures as the images', () => {
+    expect(paneParts({ tab: 'look' } as never).tab).toBe('references');
+    expect(paneParts({ tab: 'pictures' } as never).tab).toBe('images');
+    expect(paneParts({ tab: 'history', documentWidth: 300 })).toMatchObject({
       tab: 'history',
-      lookWidth: 300,
+      documentWidth: 300,
     });
-  });
-
-  it('keep the zoom of the typesetting pane, none being the width of the pane', () => {
-    const s = new Sides(new FakeSources());
-    s.open('a');
-    expect(s.toKeep({ ...panes, zoom: 1.5 }).zoom).toBe(1.5);
-    expect(paneParts({ zoom: 1.5 }, s).zoom).toBe(1.5);
-    expect(paneParts({}, s).zoom).toBe(null);
-    expect(paneParts({ zoom: 'large' } as never, s).zoom).toBe(null);
   });
 
   it('show a file beside the map, among its sources, and go to its tab when it is shown again', () => {

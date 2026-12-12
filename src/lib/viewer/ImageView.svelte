@@ -2,7 +2,7 @@
   /**
    * An image of the library's files in a side
    * (ADR 0069): as one page in the middle of the side, fitted to it, the
-   * whole of it seen, or at a factor of its size; zoomed with the typesetting pane's keys and Ctrl
+   * whole of it seen, or at a factor of its size; zoomed with its keys and Ctrl
    * and the wheel, about the pointer, which stays over the same place of
    * the image. While the wheel turns, the image is shown scaled as it is, a
    * transform and nothing laid out anew; once the zoom rests it is laid out
@@ -19,7 +19,7 @@
   import type { Edit } from '$lib/api/files';
   import { fileRead } from '$lib/api/system';
   import { t } from '$lib/i18n';
-  import { clampZoom, FILE, rung, wheeled } from '$lib/preview/zoom';
+  import { clampZoom, FILE, rung, wheeled } from '$lib/ui/zoom';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { cssFilter, cssTransform, shownSize } from './editing';
   import { AROUND, boxTransform, REST, STILL, turned, under, type Gesture } from './pages';
@@ -198,10 +198,10 @@
     el.addEventListener('wheel', onwheel, { passive: false });
     const here = () => pointerIn || el.contains(document.activeElement);
     const unbind = shortcuts.bind({
-      'preview-zoom-in': { run: () => zoomBy(1), when: here },
-      'preview-zoom-in-equal': { run: () => zoomBy(1), when: here },
-      'preview-zoom-out': { run: () => zoomBy(-1), when: here },
-      'preview-zoom-fit': { run: () => zoomAt(null, undefined, undefined, true), when: here },
+      'viewer-zoom-in': { run: () => zoomBy(1), when: here },
+      'viewer-zoom-in-equal': { run: () => zoomBy(1), when: here },
+      'viewer-zoom-out': { run: () => zoomBy(-1), when: here },
+      'viewer-zoom-fit': { run: () => zoomAt(null, undefined, undefined, true), when: here },
     });
     return () => {
       observer.disconnect();

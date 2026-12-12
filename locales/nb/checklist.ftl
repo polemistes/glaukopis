@@ -29,14 +29,14 @@ checklist-long-quotation = { $by ->
     [lines] «{ $element }» har et sitat på { $words } ord i teksten, omtrent { $lines ->
         [one] { $lines } linje
        *[other] { $lines } linjer
-    }; Utseende setter sitater for seg fra { $limit } linjer.
+    }; dokumenttypen setter sitater for seg fra { $limit } linjer.
    *[words] «{ $element }» har et sitat på { $words } ord i teksten, omtrent { $lines ->
         [one] { $lines } linje
        *[other] { $lines } linjer
-    }; Utseende setter sitater for seg fra { $limit } ord.
+    }; dokumenttypen setter sitater for seg fra { $limit } ord.
 }
 
 ## Treets rekkefølge: det som sies om delene, og aldri rettes.
 
-checklist-no-bibliography = Det vises til verk, og dokumentet har ingen litteraturliste. Legg til en under Deler i Utseende.
+checklist-no-bibliography = Det vises til verk, og dokumentet har ingen litteraturliste. Sett inn en med Sett inn.
 checklist-order = Dokumenttypen har disse delene i denne rekkefølgen: { $parts }.

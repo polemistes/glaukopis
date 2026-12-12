@@ -5,7 +5,6 @@ import { Project } from '$lib/project/model/project.svelte';
 import type { Block } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { checklist, lettersALine, quotationsIn } from './checklist';
-import { given } from '$lib/look/arrangements';
 import { format as manuscriptFile } from '$lib/api/contract.generated';
 
 /** The general manuscript layout, as the document uses it, with what is said of quotations. */
@@ -199,7 +198,7 @@ describe('the checklist of a document', () => {
     expect(checklist(p, article, template(), layout())).toEqual([]);
     p.setDocument(article, { anonymous: true });
     const remarks = checklist(p, article, template(), layout());
-    expect(remarks.map((r) => [r.kind, r.places])).toEqual([['names', [{ element: preface }]]]);
+    expect(remarks.map((r) => [r.kind, r.elements])).toEqual([['names', [preface]]]);
     expect(remarks[0].text).toBe('The names of the contributors stand in the text of:');
   });
 
@@ -252,10 +251,6 @@ describe('the checklist of a document', () => {
     roomy.page.marginLeft = roomy.page.marginRight = '1cm';
     roomy.font.size = 10;
     expect(checklist(p, article, template(), roomy)).toEqual([]);
-    // Two columns halve the measure.
-    const columns = layout();
-    columns.page.arrangement = given('two-columns');
-    expect(lettersALine(columns)).toBeLessThan(lettersALine(layout()) / 2);
   });
 
   it('reads the quotation marks of each language, and not the space between two quotations', () => {

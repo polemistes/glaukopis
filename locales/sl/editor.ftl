@@ -46,7 +46,6 @@ editor-gloss-hint = Kaj geslo pomeni
 editor-code = Koda
 editor-code-hint = Ohranjena črko za črko, v enako širokih črkah
 editor-break = Premor
-editor-break-hint = Premor med deli, z znakom, ki mu ga daje format
 editor-draft = Delovna opomba
 editor-draft-hint = Za vaše oči: ne gre v noben dokument
 editor-foreign = Tujejezične besede
@@ -123,9 +122,6 @@ editor-pointer = Sklic…
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = slika
 
-## More.
-
-
 ## Choosing a work to cite.
 
 editor-picker = Izberite vir
@@ -187,7 +183,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Opomba { $number }
 editor-note-place = Kje stoji opomba
-editor-note-place-format = Kjer ima format svoje opombe
 editor-note-place-foot = Pod črto
 editor-note-place-end = Na koncu besedila
 editor-note-placeholder = Besedilo opombe

@@ -178,9 +178,8 @@ describe('what a project keeps of how it was looked at', () => {
     });
   });
 
-  it('gives the panes beside the sides what the room allows', () => {
-    expect(sideWidth('references', 300, -1000, 1200)).toBe(600);
-    expect(sideWidth('references', 300, 1000, 1200)).toBe(240);
-    expect(sideWidth('preview', 500, -2000, 1000)).toBe(700);
+  it('gives the pane beside the sides what the room allows', () => {
+    expect(sideWidth(300, -1000, 1200)).toBe(600);
+    expect(sideWidth(300, 1000, 1200)).toBe(240);
   });
 });

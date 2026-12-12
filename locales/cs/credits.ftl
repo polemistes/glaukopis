@@ -42,7 +42,6 @@ credits-what-fluent-rs = Slova jádra ve všech jazycích a kontrola vlastních 
 credits-what-pluralrules = Který tvar slova patří k číslu, v každém jazyce.
 credits-what-unic-langid = Čte názvy jazyků.
 credits-what-sys-locale = Zjišťuje jazyk systému.
-credits-what-typst = Sází stránky náhledu a vytváří soubory PDF.
 credits-what-comemo = Pamatuje si, co Typst už spočítal, aby se stránky znovu vysázely rychle.
 credits-what-hayro = Vykresluje stránky souborů PDF, aby se dal číst jejich text a aby se daly zobrazit.
 credits-what-lopdf = Čte a zapisuje soubory PDF: pro text, který PDF má, i pro text položený přes sken.

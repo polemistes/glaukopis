@@ -52,7 +52,6 @@ project-pictures = Bilder
 project-side-tabs = Hva dokumentpanelet viser
 project-side-map = Kart
 project-between-maps = Mellom de to kartene
-project-between-preview = Mellom sidene og ombrekkingen
 project-between-pictures = Mellom sidene og bildene
 project-between-references = Mellom sidene og dokumentpanelet
 
@@ -113,8 +112,6 @@ project-printed = Navnet som overskrift
 project-printed-usual = Slik dokumentet sier
 project-printed-yes = Skrives ut
 project-printed-no = Skrives ikke ut
-project-arrangement = Sideinndeling
-project-arrangement-usual = Slik dokumentet sier
 project-copy-to = Kopier til
 project-cut = Klipp ut
 project-join = Slå sammen
@@ -265,7 +262,6 @@ project-path-hidden = Mer av stien
 project-switch-sides = Bytt side
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-project-bar-typesetting = Ombrekking
 project-bar-document = Dokument
 project-badge-offline = serveren kan ikke nås
 project-badge-refused = serveren tar ikke imot de siste endringene

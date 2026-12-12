@@ -92,7 +92,6 @@ settings-program-needs-newer-system = 見つかった{ $program }にはmacOS { $
 # プログラムの場所を入れる欄と、それを選ぶダイアログの題。
 settings-program-where = { $program }の場所
 settings-program-found-by-itself = 自動で検出
-settings-no-latex = LaTeXは見つかりませんでした。なくてもかまいません。LaTeXのソースはLaTeXなしで書き出せ、PDFはTypstで作成します。
 settings-look-again = もう一度探す
 settings-error-programs = プログラムを探せませんでした
 
@@ -123,18 +122,11 @@ settings-language-error-load = { $language }の文言を読み込めませんで
 
 settings-logs = ログ
 
-## プレビューの行が何であるか：ページの端のラベルがそれを示すかどうか。
-
-settings-page-chips-on = オン
-settings-page-chips-off = オフ
-
 ## わかりやすい言葉での設定、第1段階：新しいプロジェクトと文書の既定、見た目ラベル。
 
 # 新しいプロジェクトをダイアグラムで開くかテキストで開くか。選択肢は二つの表示の名前。
 settings-default-view = 新しいプロジェクトの既定の表示
 settings-default-type = 既定の文書種別
-# プレビューの行を押したとき、それが何かを言い、そこで見た目の欄を開くラベルをページの端に出すかどうか。
-settings-look-chips = プレビューに見た目ラベルを表示する
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 

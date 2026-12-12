@@ -377,7 +377,6 @@ files-remove-used = このファイルは{ $count }件のプロジェクトで�
 # 簡単な画像の編集（docs/plans/a-simple-image-editor.md）：ファイルから作ったコピー。リンクとして。
 files-copies = このファイルから作ったコピー
 
-
 # 文献によるファイルに、求めに応じて名前を付ける。タブのためのプロジェクトのメニュー。
 files-tabs-no-project = 追加先のプロジェクトがありません
 files-added-to-tabs = { $project }のタブに追加しました
@@ -653,7 +652,6 @@ files-column-added = 追加日
 files-column-kind = 種別
 files-columns = 列
 files-sort-folder = フォルダー順
-
 
 # Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
 files-thing-show = 含まれるものを表示

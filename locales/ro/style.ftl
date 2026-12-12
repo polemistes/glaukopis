@@ -116,7 +116,6 @@ style-entry-ends-with = Fiecare se încheie cu
 style-author-repeated = La un autor repetat
 style-author-repeated-hint = În locul numelui, în intrările de după prima
 style-hanging-indent = Alineat agățat
-style-hanging-indent-hint = Formatul documentului hotărăște cât de adânc
 style-second-field = Numerele sau etichetele stau
 style-second-field-line = În rând
 style-second-field-column = Într-o coloană a lor

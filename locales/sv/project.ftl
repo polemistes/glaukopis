@@ -54,7 +54,6 @@ project-pictures = Bilder
 project-side-tabs = Vad dokumentpanelen visar
 project-side-map = Karta
 project-between-maps = Mellan de två kartorna
-project-between-preview = Mellan fönstrets sidor och ombrytningen
 project-between-pictures = Mellan fönstrets sidor och bilderna
 project-between-references = Mellan fönstrets sidor och dokumentpanelen
 
@@ -126,9 +125,6 @@ project-printed = Namnet som rubrik
 project-printed-usual = Som dokumentet säger
 project-printed-yes = Skrivs ut
 project-printed-no = Skrivs inte ut
-# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
-project-arrangement = Sidindelning
-project-arrangement-usual = Som dokumentet säger
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Kopiera till
 project-cut = Klipp ut
@@ -310,7 +306,6 @@ project-path-hidden = Mer av sökvägen
 project-switch-sides = Byt plats på sidorna
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-project-bar-typesetting = Ombrytning
 project-bar-document = Dokument
 project-badge-offline = servern kan inte nås
 project-badge-refused = servern tar inte emot de senaste ändringarna

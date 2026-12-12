@@ -46,7 +46,6 @@ credits-what-fluent-rs = Die Texte des Kerns, in jeder Sprache, und das Prüfen 
 credits-what-pluralrules = Welche Form eines Wortes zu einer Zahl gehört, in jeder Sprache.
 credits-what-unic-langid = Liest die Namen von Sprachen.
 credits-what-sys-locale = Findet die Sprache des Systems heraus.
-credits-what-typst = Setzt die Seiten der Vorschau und erzeugt die PDF-Dateien.
 credits-what-comemo = Merkt sich, was Typst ausgerechnet hat, so dass Seiten schnell neu gesetzt werden.
 credits-what-hayro = Zeichnet die Seiten von PDF-Dateien, um ihren Text zu lesen und um sie zu zeigen, und liest die Bilder eines PDF, das verkleinert wird.
 credits-what-fax = Schreibt Schwarzweißbilder als Fax, um PDF-Dateien zu verkleinern.

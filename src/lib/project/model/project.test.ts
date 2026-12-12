@@ -1342,6 +1342,16 @@ describe('the document type an element holds (record 0184)', () => {
     expect(again.node(root)!.heldType).toEqual(held('letter'));
   });
 
+  it('a type held from before is read without the kinds of file that are made no more', () => {
+    const { p, root } = project();
+    const before = held('letter');
+    before.type.outputs = [{ id: 'document', targets: ['pdf', 'pdf-latex' as 'pdf', 'docx'] }];
+    p.holdType(root, before);
+    expect(p.node(root)!.heldType?.type.outputs).toEqual([
+      { id: 'document', targets: ['pdf', 'docx'] },
+    ]);
+  });
+
   it('what elements say of their documents is followed by a count a text written does not raise', () => {
     const { p, root } = project();
     const a = p.addChild(root, { title: 'A' })!;
@@ -1350,7 +1360,7 @@ describe('the document type an element holds (record 0184)', () => {
     p.setTitle(a, 'B');
     expect(p.documentsSaid).toBe(said);
     expect(p.documentElements()).toEqual([PROJECT]);
-    p.setDocument(a, { look: { font: { size: 12 } } });
+    p.setDocument(a, { date: 'May' });
     expect(p.documentsSaid).toBeGreaterThan(said);
     expect(p.documentElements()).toEqual([PROJECT, a]);
     const now = p.documentsSaid;
@@ -1359,54 +1369,26 @@ describe('the document type an element holds (record 0184)', () => {
   });
 });
 
-describe('the changes of a document to its layout', () => {
-  it('reach down the tree, each said by the element that makes it', () => {
-    const { p, root } = project();
-    const book = p.addChild(root, { title: 'Book' })!;
-    const chapter = p.addChild(book, { title: 'Chapter' })!;
-    p.setDocument(book, { look: { font: { family: 'EB Garamond', size: 12 } } });
-    p.setDocument(chapter, { look: { font: { size: 11 } } });
-    const { changes, from } = p.lookOf(chapter);
-    expect(changes).toEqual({ font: { family: 'EB Garamond', size: 11 } });
-    expect(from.get('font.family')).toBe(book);
-    expect(from.get('font.size')).toBe(chapter);
-    expect(p.lookOf(book).changes).toEqual({ font: { family: 'EB Garamond', size: 12 } });
-    // Every change taken back leaves nothing behind.
-    p.setDocument(chapter, { look: {} });
-    expect(p.yNodes.get(chapter)!.has('document')).toBe(false);
-  });
-});
-
 describe('what a document sets otherwise than its template', () => {
-  it('reaches down the tree path by path, each said by the element that sets it', () => {
+  it('reaches down the tree one requirement at a time, each said by the element that sets it', () => {
     const { p, root } = project();
     const book = p.addChild(root, { title: 'Book' })!;
     const chapter = p.addChild(book, { title: 'Chapter' })!;
     const other = p.addChild(book, { title: 'Another chapter' })!;
-    p.setDocument(book, { composition: { parts: { contents: false } } });
-    p.setDocument(chapter, {
-      composition: { parts: { 'list-of-figures': true }, requirements: { words: null } },
-    });
-    const { changes, from } = p.compositionOf(chapter);
-    expect(changes).toEqual({
-      parts: { contents: false, 'list-of-figures': true },
-      requirements: { words: null },
-    });
-    expect(from.get('parts.contents')).toBe(book);
-    expect(from.get('parts.list-of-figures')).toBe(chapter);
-    expect(from.get('requirements.words')).toBe(chapter);
-    expect(p.compositionOf(book).changes).toEqual({ parts: { contents: false } });
-    expect(p.compositionOf(other).changes).toEqual({ parts: { contents: false } });
+    const requires = (id: string) => p.compositionOf(id).changes.requirements;
+    p.setDocument(book, { composition: { requirements: { keywords: 5 } } });
+    p.setDocument(chapter, { composition: { requirements: { words: null } } });
+    expect(requires(chapter)).toEqual({ keywords: 5, words: null });
+    const { from } = p.compositionOf(chapter);
+    expect([from.get('keywords'), from.get('words')]).toEqual([book, chapter]);
+    expect(requires(other)).toEqual({ keywords: 5 });
     expect(p.compositionOf(root).changes).toEqual({});
     // A chapter that says otherwise than the book says it for itself.
-    p.setDocument(other, { composition: { parts: { contents: true } } });
-    expect(p.compositionOf(other).changes).toEqual({ parts: { contents: true } });
-    expect(p.compositionOf(other).from.get('parts.contents')).toBe(other);
-    // What is read is a copy: changing it changes nothing in the project.
-    changes.parts!.contents = true;
-    expect(p.compositionOf(chapter).changes.parts?.contents).toBe(false);
+    p.setDocument(other, { composition: { requirements: { keywords: 8 } } });
+    expect(requires(other)).toEqual({ keywords: 8 });
+    expect(p.compositionOf(other).from.get('keywords')).toBe(other);
     // Every change taken back leaves nothing behind.
-    p.setDocument(chapter, { composition: {} });
+    p.setDocument(chapter, { composition: undefined });
     expect(p.yNodes.get(chapter)!.has('document')).toBe(false);
   });
 });

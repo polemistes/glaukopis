@@ -37,32 +37,15 @@ figures-stands-where = Wo die { $kind ->
         [table] Tabelle
        *[equation] Gleichung
     } steht
-figures-side-format = Aus „Aussehen“
 figures-side-left = Links
 figures-side-middle = Mitte
 figures-side-right = Rechts
-# What the layout of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = In „Aussehen“ stehen { $kind ->
-        [figure] Abbildungen
-        [table] Tabellen
-       *[equation] Gleichungen
-    } { $side ->
-        [left] links
-        [right] rechts
-       *[center] in der Mitte
-    }{ $flow ->
-        [around] , vom Text umflossen
-        [apart] , vom Text abgesetzt
-       *[none] {""}
-    }.
 figures-text = Text
 figures-flows-where = Ob der Text die { $kind ->
         [figure] Abbildung
         [table] Tabelle
        *[equation] Gleichung
     } umfließt
-figures-flow-format = Aus „Aussehen“
 figures-flow-around = Umfließt sie
 figures-flow-apart = Steht abgesetzt
 figures-flow-at-side = Der Text umfließt, was an einer Seite steht.
@@ -135,7 +118,6 @@ figures-targets-figure-unsaid = Eine Abbildung, zu der nichts gesagt ist
 figures-targets-table-unsaid = Eine Tabelle, zu der nichts gesagt ist
 figures-targets-no-match = Nichts im Dokument entspricht diesen Wörtern.
 figures-targets-none = Es gibt noch nichts, worauf verwiesen werden könnte: keine Abbildung, keine Tabelle, keine nummerierte Gleichung, keinen Teil mit Namen.
-figures-targets-hint = Ein Verweis folgt dem, worauf er verweist: seiner Nummer und dem, wie es „Aussehen“ nennt.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

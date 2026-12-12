@@ -116,7 +116,6 @@ style-entry-ends-with = Svaka završava s
 style-author-repeated = Za ponovljenog autora
 style-author-repeated-hint = Umjesto imena, u jedinicama iza prve
 style-hanging-indent = Viseća uvlaka
-style-hanging-indent-hint = Koliko duboko, odlučuje format dokumenta
 style-second-field = Brojevi ili oznake stoje
 style-second-field-line = U retku
 style-second-field-column = U zasebnom stupcu

@@ -42,7 +42,6 @@ credits-what-fluent-rs = Riječi jezgre, na svakom jeziku, i provjera riječi su
 credits-what-pluralrules = Koji oblik riječi ide uz broj, u svakom jeziku.
 credits-what-unic-langid = Čita nazive jezika.
 credits-what-sys-locale = Utvrđuje jezik sustava.
-credits-what-typst = Slaže stranice pretpregleda i izrađuje PDF datoteke.
 credits-what-comemo = Pamti što je Typst već izračunao, kako bi se stranice brzo ponovno složile.
 credits-what-hayro = Iscrtava stranice PDF datoteka, da bi se pročitao njihov tekst i da bi se prikazale.
 credits-what-lopdf = Čita i zapisuje PDF datoteke, za tekst koji PDF ima i za tekst položen preko skena.

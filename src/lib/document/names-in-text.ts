@@ -14,17 +14,12 @@
  * any other's.
  */
 
-import type { DocumentFormat, Margin } from '$lib/api/documents';
 import { walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { readTitle, type Block, type Inline } from '$lib/project/model/text';
 import type { Contributor } from '$lib/project/model/types';
 import { Matcher, NO_OPTIONS, type Made } from '$lib/search/matching';
 import { bodyPassages, titlePassage } from '$lib/search/passages';
-
-/** A place a name stands in: an element, or what the writer wrote in the header or the footer, of the document or of one element. */
-export type NamedPlace =
-  { element: string } | { margin: 'header' | 'footer'; element: string | null };
 
 /** What the window has that is not kept yet, said of the element the document is of. */
 export interface AsWritten {
@@ -89,28 +84,11 @@ function besides(blocks: readonly Block[]): string[] {
   return out;
 }
 
-/** The words the writer wrote in a header or a footer that is shown. */
-function marginWords(margin: Partial<Margin> | null | undefined): string[] {
-  if (!margin || margin.shown === false) return [];
-  const sides = [margin, ...(margin.alternate && margin.even ? [margin.even] : [])];
-  return sides.flatMap((s) =>
-    [s.left, s.center, s.right].flatMap((items) =>
-      (items ?? []).flatMap((item) => (item.kind === 'text' ? [item.text] : [])),
-    ),
-  );
-}
-
 /**
- * The places the contributors are named in, in the order of the document:
- * the elements that would be printed of `at`, each once, and the header and
- * the footer last. `format` is the look as the document uses it.
+ * The elements the contributors are named in, of those that would be printed
+ * of `at`, in the order of the document, each once.
  */
-export function namesInText(
-  project: Project,
-  at: string,
-  format: DocumentFormat | null | undefined,
-  written: AsWritten = {},
-): NamedPlace[] {
+export function namesInText(project: Project, at: string, written: AsWritten = {}): string[] {
   const { settings } = project.documentOf(at);
   const persons: Pick<Contributor, 'name'>[] = [
     ...(written.contributors ?? settings.contributors ?? []),
@@ -130,7 +108,7 @@ export function namesInText(
   const named = namedIn(persons);
   if (!named) return [];
 
-  const places: NamedPlace[] = [];
+  const places: string[] = [];
   for (const [id, { name }] of printed) {
     const own = id === at ? { ...settings, ...written } : project.documentOf(id).settings;
     const title = own.title?.trim();
@@ -144,17 +122,7 @@ export function namesInText(
       const blocks = project.blocksOf(id);
       return bodyPassages(blocks).some((p) => named(p.text)) || besides(blocks).some(named);
     };
-    if (says || text()) places.push({ element: id });
-  }
-  for (const margin of ['header', 'footer'] as const) {
-    if (marginWords(format?.[margin]).some(named)) places.push({ margin, element: null });
-    // An element under it may have a header or a footer of its own.
-    for (const id of printed.keys()) {
-      if (id === at) continue;
-      const own = project.node(id)?.document.look?.[margin] as Partial<Margin> | null | undefined;
-      if (own && marginWords({ ...format?.[margin], ...own }).some(named))
-        places.push({ margin, element: id });
-    }
+    if (says || text()) places.push(id);
   }
   return places;
 }

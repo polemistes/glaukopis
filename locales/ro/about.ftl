@@ -10,8 +10,6 @@ about-section-details = Detalii
 about-section-language = Limbă
 about-section-checklist = Listă de verificare
 
-## The template.
-
 ## The details: what stands on the first page, and in the metadata of the files.
 
 about-title = Titlu
@@ -43,11 +41,6 @@ about-identifier-name-placeholder = ISSN, LCCN…
 # Beside a plus: adds the identifier named.
 about-identifier-add = identificator
 
-## The parts: the kinds of elements the template gives the document a place for.
-
-## The look: the layout and the citations, which are chosen and set in the
-## panel beside the preview, where the rest of the look is.
-
 ## The language.
 
 about-language = Limba textului
@@ -56,3 +49,19 @@ about-language = Limba textului
 
 about-checklist-clear = Nimic de semnalat.
 about-requirement-words = Cuvintele textului
+
+# The last among the reference styles, which opens the search for more.
+about-style-more = Mai multe stiluri…
+about-words = { $count ->
+    [one] { $count } cuvânt
+    [few] { $count } cuvinte
+   *[other] { $count } de cuvinte
+}
+# The words of the text, and the most the format allows.
+about-words-of = { $limit ->
+    [one] { $count } din { $limit } cuvânt
+    [few] { $count } din { $limit } cuvinte
+   *[other] { $count } din { $limit } de cuvinte
+}
+about-section-style = Stil de citare
+about-style-change = Modifică acest stil de citare…

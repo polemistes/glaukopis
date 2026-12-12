@@ -125,4 +125,3 @@ viewer-edit-straighten = Räta upp
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Hitta
 viewer-edit-no-lines = Inga textrader hittades
-

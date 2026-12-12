@@ -10,7 +10,7 @@ import { kindKeysOf } from '$lib/editor/kinds';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/figures/pictures.svelte';
 import { citationWrittenIn } from '$lib/library/copying';
-import { documents, templateUsedCached } from '$lib/preview/documents.svelte';
+import { documents, templateUsedCached } from '$lib/document/documents.svelte';
 import type { Project } from './model/project.svelte';
 
 const holders = new WeakMap<Project, TextHolder>();

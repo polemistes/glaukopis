@@ -18,7 +18,6 @@ notebook-file-not-here = Il file non è su questo dispositivo
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Alcuni file non si sono potuti aggiungere
 
-
 ## Sources
 
 notebook-source-none = Nessuna fonte

@@ -38,9 +38,7 @@ editor-numbering = 番号付け
 editor-numbering-none = 番号なし
 editor-numbering-counted = 最初に指定した番号から数える
 editor-numbering-given = 指定した番号だけ
-editor-line-numbers-every-layout = 見た目のとおり：{ $every }行ごと
 editor-line-numbers-side = 番号の位置
-editor-side-layout = 見た目のとおり（{ $side }）
 editor-side-left = 左
 editor-side-right = 右
 # テキストの余白の番号の上に出る。押すと、その番号の入力欄が開く。
@@ -73,7 +71,6 @@ editor-gloss-hint = 見出し語の意味
 editor-code = コード
 editor-code-hint = コード、または一字一字そのまま保つものの行
 editor-break = 区切り
-editor-break-hint = 部分と部分のあいだの間。見た目が定める記号で示す
 editor-draft = 下書きメモ
 editor-draft-hint = 自分用。どの文書にも入りません
 editor-foreign = 外国語
@@ -165,12 +162,8 @@ editor-pointer = 相互参照…
 editor-refmark-title = 文中番号
 editor-refmark-label = ラベル
 editor-refmark-placeholder = 3:16、327a、1094a1
-editor-refmark-dialog-hint = この番号は語の一部ではありません。スペルチェック、検索、語数の計算では飛ばされます。行の中で上付きにするか、余白に置くかは見た目が決めます。
 # 名前なしで貼り付けた画像が、画像庫で何と呼ばれるか。
 editor-pasted-picture = 画像
-
-## その他。
-
 
 ## 引用する作品を選ぶ。
 
@@ -238,7 +231,6 @@ editor-locator-sub-verbo = 項目（s.v.）
 # 番号は注の番号。独自の場所に置かれる注では文字になる。
 editor-note-numbered = 注{ $number }
 editor-note-place = 注の位置
-editor-note-place-format = 見た目が定める位置
 editor-note-place-foot = ページの下
 editor-note-place-end = テキストの末尾
 editor-note-placeholder = 注の本文
@@ -303,3 +295,6 @@ editor-highlight-colour = ハイライトの色
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 
 editor-language-document-title = 文書の言語
+
+# The group of every font, where the font of a kind of the writer's own is chosen.
+editor-own-kind-fonts = すべてのフォント

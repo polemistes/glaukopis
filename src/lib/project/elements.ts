@@ -36,16 +36,12 @@ import { goThrough } from '$lib/found/found.svelte';
 import { truncate } from '$lib/library/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
-import { insertPartItems } from '$lib/look/adding-parts';
-import { openPartLook } from '$lib/look/part-look';
+import { insertPartItems } from '$lib/project/adding-parts';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
 import { kindLabel, partsMenu } from './parts';
-import { documents, typeAtCached } from '$lib/preview/documents.svelte';
+import { documents, typeAtCached } from '$lib/document/documents.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import type { Arrangement } from '$lib/api/documents';
-import { GIVEN, choose, givenOf } from '$lib/look/arrangements';
-import { changesOver, withoutPath, type LookChanges } from '$lib/look/changes';
 import { compareCopy } from './copies.svelte';
 import { canPaste } from './clipboard.svelte';
 import { notify, notifyError, toasts } from '$lib/ui/toast.svelte';
@@ -652,7 +648,7 @@ export function elementMenu(
   // What kind of element what is chosen is: a kind of the project, then
   // every part of the catalogue in one list, those the type of the first
   // element suggests first, in its order, whatever kinds the type lists
-  // (ADR 0038; the order is that of Add a part in Look).
+  // (ADR 0038; the order is that of Insert).
   const added = (id: string) => actions.select?.([id]);
   const kindSaid = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
   // The type as the document holds it (record 0184).
@@ -707,14 +703,6 @@ export function elementMenu(
               : []),
           ],
   });
-
-  // How the part of the element looks, where it has one: Look at it, in the typesetting pane.
-  if (one && one.id !== PROJECT && kindLabel(project, one.kind))
-    items.push({
-      label: t('look-edit'),
-      icon: Palette,
-      action: () => openPartLook(project, one.id),
-    });
 
   // How far the writing of what is chosen has come.
   const said = nodes.every((n) => n.status === nodes[0].status) ? nodes[0].status : undefined;
@@ -779,48 +767,6 @@ export function elementMenu(
       checked: allOut,
       action: () =>
         project.transact(() => nodes.forEach((n) => project.setExcluded(n.id, !allOut))),
-    });
-    // The arrangement of the element's pages: its own change of Look, which holds for its stretch (record 0153).
-    const ownArrangement = (id: string) =>
-      (
-        project.node(id)?.document.look as
-          { page?: { arrangement?: Arrangement | null } } | undefined
-      )?.page?.arrangement;
-    const saidOf = nodes.map((n) => ownArrangement(n.id));
-    const arrangedSame = saidOf.every((a) => JSON.stringify(a) === JSON.stringify(saidOf[0]));
-    // Each element's own, of what is chosen; nothing takes its own away.
-    const arrange = (to: (id: string) => Arrangement | null | undefined) =>
-      project.transact(() => {
-        for (const id of ids) {
-          const look = project.node(id)?.document.look;
-          const own = to(id);
-          project.setDocument(id, {
-            look:
-              own === undefined
-                ? withoutPath(look, 'page.arrangement')
-                : changesOver(look, { page: { arrangement: own } } as LookChanges),
-          });
-        }
-      });
-    items.push({
-      kind: 'submenu',
-      label: t('project-arrangement'),
-      icon: LayoutPanelTop,
-      items: [
-        {
-          label: t('project-arrangement-usual'),
-          checked: arrangedSame && saidOf[0] === undefined,
-          action: () => arrange(() => undefined),
-        },
-        { kind: 'separator' },
-        ...GIVEN.map((id): MenuItem => ({
-          label: t(`format-arrangement-${id}`),
-          checked: arrangedSame && saidOf[0] !== undefined && givenOf(saidOf[0]) === id,
-          // What is done with more than fits on the element's page is kept (record 0155).
-          action: () =>
-            arrange((at) => choose(id, documents.formatForCached(project, at)?.page.arrangement)),
-        })),
-      ],
     });
     if (one?.include) {
       const original = one.include;

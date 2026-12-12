@@ -37,32 +37,15 @@ figures-stands-where = Πού τοποθετείται { $kind ->
         [table] ο πίνακας
        *[equation] η εξίσωση
     }
-figures-side-format = Όπως η μορφή
 figures-side-left = Αριστερά
 figures-side-middle = Στη μέση
 figures-side-right = Δεξιά
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = Η μορφή βάζει { $kind ->
-        [figure] τα σχήματα
-        [table] τους πίνακες
-       *[equation] τις εξισώσεις
-    } { $side ->
-        [left] αριστερά
-        [right] δεξιά
-       *[center] στη μέση
-    }{ $flow ->
-        [around] , με το κείμενο να ρέει γύρω τους
-        [apart] , χωριστά από το κείμενο
-       *[none] {""}
-    }.
 figures-text = Κείμενο
 figures-flows-where = Αν το κείμενο ρέει γύρω από { $kind ->
         [figure] το σχήμα
         [table] τον πίνακα
        *[equation] την εξίσωση
     }
-figures-flow-format = Όπως η μορφή
 figures-flow-around = Ρέει γύρω του
 figures-flow-apart = Μένει χωριστά
 figures-flow-at-side = Το κείμενο ρέει γύρω από ό,τι τοποθετείται στο πλάι.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Ένα σχήμα για το οποίο δεν 
 figures-targets-table-unsaid = Ένας πίνακας για τον οποίο δεν λέγεται τίποτα
 figures-targets-no-match = Τίποτα στο έγγραφο δεν ανταποκρίνεται σε αυτές τις λέξεις.
 figures-targets-none = Δεν υπάρχει ακόμη τίποτα να παραπέμψετε: κανένα σχήμα, κανένας πίνακας, καμία αριθμημένη εξίσωση, κανένα μέρος με όνομα.
-figures-targets-hint = Μια εσωτερική παραπομπή ακολουθεί αυτό στο οποίο παραπέμπει: τον αριθμό του, και πώς το ονομάζει η μορφή.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

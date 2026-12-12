@@ -78,7 +78,6 @@ settings-program-old = Eldre enn Glaukopis trenger: { $least } eller nyere.
 settings-program-needs-newer-system = { $program } som ble funnet, krever macOS { $least } eller nyere.
 settings-program-where = Hvor { $program } er
 settings-program-found-by-itself = Blir funnet av seg selv
-settings-no-latex = Ingen LaTeX ble funnet. Det trengs ikke: LaTeX-kilde kan eksporteres uten, og PDF lages med Typst.
 settings-look-again = Let igjen
 settings-error-programs = Kunne ikke lete etter programmene
 
@@ -108,16 +107,10 @@ settings-language-error-load = Ordene på { $language } kunne ikke lastes inn
 
 settings-logs = Loggen
 
-## Hva en linje i forhåndsvisningen er: om en merkelapp i kanten av siden sier det.
-
-settings-page-chips-on = På
-settings-page-chips-off = Av
-
 ## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
 
 settings-default-view = Standardvisning for nye dokumenter
 settings-default-type = Standard dokumenttype
-settings-look-chips = Vis merkelapper for utseende i forhåndsvisningen
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 

@@ -4,7 +4,7 @@
  * them (`Verse::numbers_gap` and `Verse::annotations_gap` in
  * `crates/core/src/formats/mod.rs`). Each is measured from the edge the
  * paragraphs share to the near edge of what stands in the margin, the same
- * on every line. Look shows them, and the text view stands by them.
+ * on every line. The text view stands by them.
  */
 
 import type { DocumentFormat } from '$lib/api/documents';

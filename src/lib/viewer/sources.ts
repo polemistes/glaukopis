@@ -5,7 +5,7 @@
  * value and leaves the one it was given as it was.
  */
 
-import { FILE, keptZoom } from '$lib/preview/zoom';
+import { FILE, keptZoom } from '$lib/ui/zoom';
 import { newId } from '$lib/util/id';
 import type { Place } from './pages';
 

@@ -19,7 +19,7 @@
   import { fontsList, openPath, toolsInfo, type ToolsInfo } from '$lib/api/documents';
   import { templatesList, type TemplateSummary } from '$lib/api/templates';
   import { templateGroupWords, TEMPLATE_GROUPS } from '$lib/document/templates';
-  import { calledName } from '$lib/preview/documents.svelte';
+  import { calledName } from '$lib/document/documents.svelte';
   import { languageName, languages, t, TEXT_LANGUAGES } from '$lib/i18n';
   import {
     systemInfo,
@@ -414,27 +414,14 @@
       <div class="pair">
         {#if templateOptions.length}
           <Select
-            value={settings.value.defaultTemplate || 'plain'}
+            value={templates.some((s) => s.id === settings.value.defaultTemplate)
+              ? settings.value.defaultTemplate
+              : 'plain'}
             label={t('settings-default-type')}
             options={templateOptions}
             onchange={(id) => settings.set('defaultTemplate', id)}
           />
         {/if}
-      </div>
-      <!-- Whether a chip at the edge of a page of the preview names the line the pointer rests on. -->
-      <div class="row top" data-page-chips>
-        <div class="what">
-          <div class="label">{t('settings-look-chips')}</div>
-        </div>
-        <Segmented
-          value={settings.value.pageChips === false ? 'off' : 'on'}
-          label={t('settings-look-chips')}
-          options={[
-            { value: 'on', label: t('settings-page-chips-on') },
-            { value: 'off', label: t('settings-page-chips-off') },
-          ]}
-          onchange={(on: 'on' | 'off') => settings.set('pageChips', on === 'on')}
-        />
       </div>
     </section>
 
@@ -592,11 +579,6 @@
         </div>
       {/each}
       <OcrSettings {tools} onlooked={(found) => (tools = found)} />
-      {#if tools && tools.pandoc && !tools.latex.length}
-        <p class="hint note">
-          {t('settings-no-latex')}
-        </p>
-      {/if}
       <div>
         <Button size="sm" disabled={looking} onclick={lookAgain}>
           {#snippet icon()}<RefreshCw size={13} />{/snippet}
@@ -918,9 +900,6 @@
     gap: 8px;
     align-items: center;
     padding-left: 30px;
-  }
-  .note {
-    margin-top: -4px;
   }
   .aboutus {
     display: flex;

@@ -114,11 +114,9 @@ describe('the Org form of a project', () => {
     );
     expect(text).toContain(':IDENTIFIERS:  isbn=978-3-16-148410-0 doi="10.1000/xyz 1"\n');
     expect(text).toContain(':LINE_NUMBERS: t\n');
+    expect(text).toContain(':TEMPLATE:     play\n:STYLE:        apa\n');
     expect(text).toContain(
-      ':LOOK:         {"font":{"family":"EB Garamond"},"kinds":{"quote":{"italic":null}}}\n',
-    );
-    expect(text).toContain(
-      ':COMPOSITION:  {"parts":{"contents":true,"title-page":false},"requirements":{"words":8000,"keywords":null,"anonymous":true}}\n',
+      ':COMPOSITION:  {"requirements":{"words":8000,"keywords":null,"anonymous":true}}\n',
     );
     expect(text).toContain('*** Kinds\n:PROPERTIES:\n:ID:     kinds\n:KIND:   Character\n');
     expect(text).toContain('** \\TODO Buy milk :work\\:\n');
@@ -951,12 +949,19 @@ describe('reading an Org file written by hand', () => {
   });
 
   it('reads what a document sets otherwise than its template, and keeps a line of it that does not read', () => {
-    const read = readProperties([':COMPOSITION: {"parts":{"keywords":false}}']);
-    expect(read.document.composition).toEqual({ parts: { keywords: false } });
+    const read = readProperties([':COMPOSITION: {"requirements":{"words":5000}}']);
+    expect(read.document.composition).toEqual({ requirements: { words: 5000 } });
     expect(read.unknown).toEqual([]);
     const bad = readProperties([':COMPOSITION: {"parts":', ':COMPOSITION: [1, 2]']);
     expect(bad.document.composition).toBeUndefined();
     expect(bad.unknown).toEqual([':COMPOSITION: {"parts":', ':COMPOSITION: [1, 2]']);
+  });
+
+  it('reads of how a document was made to look the reference style alone, where the document says none', () => {
+    const look = ':LOOK: {"style":"mla","font":{"size":11}}';
+    expect(readProperties([look])).toMatchObject({ document: { style: 'mla' }, unknown: [] });
+    expect(readProperties([':STYLE: apa', look]).document).toEqual({ style: 'apa' });
+    expect(readProperties([':LOOK: {"font":{"size":11}}']).document).toEqual({});
   });
 
   it('reads the associations as written before arrows and colours, and passes over what it does not know in the braces', () => {

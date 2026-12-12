@@ -46,7 +46,6 @@ credits-what-fluent-rs = Le parole del nucleo, in ogni lingua, e il controllo di
 credits-what-pluralrules = Quale forma di una parola va con un numero, in ogni lingua.
 credits-what-unic-langid = Legge i nomi delle lingue.
 credits-what-sys-locale = Scopre la lingua del sistema.
-credits-what-typst = Compone le pagine dell'anteprima e fa i file PDF.
 credits-what-comemo = Ricorda ciò che Typst ha già calcolato, così che le pagine si ricompongano in fretta.
 credits-what-hayro = Disegna le pagine dei file PDF, per leggerne il testo e per mostrarle, e legge le immagini di un PDF che viene ridotto.
 credits-what-fax = Scrive le immagini in bianco e nero come fax, per ridurre i file PDF.

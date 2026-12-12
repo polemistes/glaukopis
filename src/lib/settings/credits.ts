@@ -384,6 +384,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'Laurenz Mädje',
       },
       {
+        name: 'resvg',
+        what: 'credits-what-resvg',
+        licence: 'Apache-2.0 OR MIT',
+        url: 'https://github.com/linebender/resvg',
+        by: 'The Resvg Authors',
+      },
+      {
         name: 'unicode-normalization',
         what: 'credits-what-unicode-normalization',
         licence: 'MIT OR Apache-2.0',

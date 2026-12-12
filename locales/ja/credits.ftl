@@ -46,7 +46,6 @@ credits-what-fluent-rs = 中核の文言を、すべての言語で。独自の�
 credits-what-pluralrules = 各言語で、数に合う語の形を決めます。
 credits-what-unic-langid = 言語の名前を読み取ります。
 credits-what-sys-locale = システムの言語を調べます。
-credits-what-typst = プレビューのページを組み、PDFファイルを作成します。
 credits-what-comemo = Typstが計算した結果を覚えておき、ページをすばやく組み直せるようにします。
 credits-what-hayro = PDFファイルのページを描画します。テキストを読み取るためと、表示するため。また、PDFを小さくするとき、その画像を読み取ります。
 credits-what-fax = PDFファイルを小さくするために、白黒の画像をファクスの形式で書き込みます。

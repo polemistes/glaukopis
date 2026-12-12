@@ -37,16 +37,11 @@ editor-numbering = Numeracja
 editor-numbering-none = Bez numeracji
 editor-numbering-counted = Liczona od pierwszego podanego numeru
 editor-numbering-given = Tylko podane numery
-editor-line-numbers-every-layout = Jak w układzie: co { $every }
 editor-line-numbers-side = Strona numerów
-editor-side-layout = Jak w układzie ({ $side })
 editor-side-left = Lewa
 editor-side-right = Prawa
 # Over a number in the margin of the text, which opens a field for it when pressed.
 editor-line-number-press = Numer tego wiersza: naciśnij, by go zmienić
-
-## Numbers belong to what they number (ADR 0041): the Numbers menu offers
-## the three, each saying what it numbers.
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
@@ -75,7 +70,6 @@ editor-gloss-hint = Co znaczy hasło
 editor-code = Kod
 editor-code-hint = Wiersz kodu lub czegokolwiek zachowanego litera w literę
 editor-break = Przerywnik
-editor-break-hint = Pauza między częściami, ze znakiem, jaki daje jej układ
 editor-draft = Notatka robocza
 editor-draft-hint = Tylko dla twoich oczu: nie trafia do żadnego dokumentu
 editor-foreign = Słowa obcojęzyczne
@@ -168,12 +162,8 @@ editor-pointer = Odsyłacz…
 editor-refmark-title = Znacznik miejsca
 editor-refmark-label = Etykieta
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = Znacznik nie jest częścią słów: sprawdzanie pisowni, wyszukiwanie i liczenie słów go pomijają. Układ decyduje, czy jest podniesiony w wierszu, czy postawiony na marginesie.
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = obraz
-
-## More.
-
 
 ## Choosing a work to cite.
 
@@ -236,7 +226,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Przypis { $number }
 editor-note-place = Gdzie stoi przypis
-editor-note-place-format = Tam, gdzie układ ma przypisy
 editor-note-place-foot = U dołu strony
 editor-note-place-end = Na końcu tekstu
 editor-note-placeholder = Tekst przypisu

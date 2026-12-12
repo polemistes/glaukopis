@@ -46,7 +46,6 @@ editor-gloss-hint = Τι σημαίνει το λήμμα
 editor-code = Κώδικας
 editor-code-hint = Γράμμα προς γράμμα, με γράμματα ίσου πλάτους
 editor-break = Διαχωριστικό
-editor-break-hint = Μια παύση ανάμεσα σε μέρη, με το σημάδι που της δίνει η μορφή
 editor-draft = Πρόχειρη σημείωση
 editor-draft-hint = Για τα μάτια σας: δεν μπαίνει σε κανένα έγγραφο
 editor-foreign = Ξένες λέξεις
@@ -121,9 +120,6 @@ editor-pointer = Εσωτερική παραπομπή…
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = εικόνα
 
-## More.
-
-
 ## Choosing a work to cite.
 
 editor-picker = Επιλογή αναφοράς
@@ -185,7 +181,6 @@ editor-locator-sub-verbo = Λήμμα (s.v.)
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Σημείωση { $number }
 editor-note-place = Πού μπαίνει η σημείωση
-editor-note-place-format = Όπου βάζει τις σημειώσεις της η μορφή
 editor-note-place-foot = Στο κάτω μέρος της σελίδας
 editor-note-place-end = Στο τέλος του κειμένου
 editor-note-placeholder = Το κείμενο της σημείωσης

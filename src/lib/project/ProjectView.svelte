@@ -40,8 +40,7 @@
   /**
    * The window while projects are shown (ADR 0064): the top row with the
    * places of the window, the path of each side and Split view (ADR 0096);
-   * the sides, each a project of its own (`SideView`); the typesetting
-   * pane, with its Look column, of the side whose button was pressed; the
+   * the sides, each a project of its own (`SideView`); the
    * document pane, of the active side's
    * document. What is of the window (the
    * keys, the dialogs, the title, the pictures, the editor's dialogs) reads
@@ -114,25 +113,9 @@
   import FileSide from '$lib/viewer/FileSide.svelte';
   import FilePath from '$lib/viewer/FilePath.svelte';
   import PanelRight from '@lucide/svelte/icons/panel-right';
-  import PreviewPanel from '$lib/preview/PreviewPanel.svelte';
-  import { typesettingWindow } from '$lib/api/system';
-  import {
-    CLOSED,
-    FOLLOW,
-    GO,
-    LOOK,
-    READY,
-    hear,
-    ownLabel,
-    tell,
-    typesettingLabel,
-    type Followed,
-  } from '$lib/typesetting/between';
   import { documentExport, type Target } from '$lib/api/documents';
-  import { printSide, requestOf } from '$lib/print/document';
+  import { printDocument, requestOf } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
-  import LookPanel from '$lib/look/LookPanel.svelte';
-  import { lookUi } from '$lib/look/look.svelte';
   import { aboutDocumentUi } from '$lib/document/about-document.svelte';
   import { historyOf } from '$lib/history/history.svelte';
   import { me } from '$lib/history/me.svelte';
@@ -470,36 +453,23 @@
       : project?.node((documentPane.kind === 'changes' && documentPane.review?.at) || at),
   );
 
-  // ---- the typesetting pane, of the side whose button was pressed ----
-
-  /** The side the typesetting pane shows, and its project. It does not follow the focus. */
-  const previewSpec = $derived.by(() => {
-    const spec = sides.byKey(panes.typesetting);
-    return isMap(spec) ? spec : undefined;
-  });
-  const previewOpen = $derived(previewSpec ? openOf(previewSpec) : undefined);
-
-  /** What the Typesetting button of the active side does: opens the pane for it, turns it to it, or closes it. */
-  function togglePreview() {
-    if (active) panes.typesetFor(active.key);
-  }
+  // ---- the document of the side printed and exported ----
 
   /**
    * Prints what the side that has the focus shows (records 0075 and 0091): a
-   * file side its file; else the document of the side, through the
-   * typesetting pane where it is open for it, else out of sight.
+   * file side its file; else the document of the side.
    */
   async function printActive() {
     const shown = sides.active;
     if (isFile(shown)) return fileSideViews[shown.key]?.print();
-    if (active && project) await printSide(active, project, activeDocument);
+    if (active && project) await printDocument(project, active.project, activeDocument);
   }
 
   // The e2e scripts print the document of the active side to a file, where the dialog cannot be pressed.
   onMount(() => {
     testHook('__glaukopisPrint', {
       toFile: (path: string) =>
-        active && project ? printSide(active, project, activeDocument, path) : null,
+        active && project ? printDocument(project, active.project, activeDocument, path) : null,
     });
     // And export it, as Export… in More does once the system has been asked where.
     testHook('__glaukopisExport', {
@@ -512,127 +482,6 @@
       testHook('__glaukopisPrint', undefined);
       testHook('__glaukopisExport', undefined);
     };
-  });
-
-  /** The element the text of the side the typesetting pane shows is at; nothing where it shows no text. */
-  function previewCurrent(): string | null {
-    const spec = previewSpec;
-    if (!spec || spec.mode !== 'text') return null;
-    return sideApis.get(spec.key)?.text()?.currentElement() ?? null;
-  }
-
-  /** Shows an element of the document the typesetting pane shows, in the text of its side. From the pages and from Look. */
-  function toTextOfPreview(element: string) {
-    const spec = previewSpec;
-    if (spec) sideApis.get(spec.key)?.goTo(element, { mode: 'text' });
-  }
-
-  // ---- the typesetting pane in a window of its own (record 0172) ----
-
-  /** The document the typesetting pane sets: the element marked as the document, else the element in view of its side. */
-  const typesetAtNow = $derived(
-    previewSpec?.at && previewOpen?.project
-      ? documentOf(previewOpen.document, previewOpen.project.nodes, previewSpec.at)
-      : null,
-  );
-  const apartLabel = typesettingLabel(ownLabel());
-
-  /** Takes the pane out into a window of its own, which shows what it showed. */
-  async function takeOut() {
-    const spec = previewSpec;
-    if (!spec || !typesetAtNow) return;
-    try {
-      await typesettingWindow(spec.project, typesetAtNow);
-      panes.apart = true;
-    } catch (error) {
-      notifyError(t('typesetting-window-failed'), error);
-    }
-  }
-
-  /** What the window of the pane is to show, as the side it shows has it now. */
-  function followed(): Followed | null {
-    const spec = previewSpec;
-    const of = previewOpen?.project;
-    if (!spec || !of || !typesetAtNow) return null;
-    return {
-      project: spec.project,
-      at: typesetAtNow,
-      named:
-        typesetAtNow !== spec.at ? of.node(typesetAtNow)?.title || t('project-untitled') : null,
-      current: previewCurrent(),
-      look: panes.look,
-    };
-  }
-
-  // The window of the pane is told what to show as the side moves, and where its text is as the
-  // cursor goes, at most a few times a second; once, where it was told so already.
-  let toldLast = '';
-  let telling: ReturnType<typeof setTimeout> | undefined;
-  $effect(() => {
-    if (!panes.apart) return;
-    void editorUi.selection;
-    const now = followed();
-    untrack(() => {
-      clearTimeout(telling);
-      telling = setTimeout(() => {
-        const said = JSON.stringify(now);
-        if (!now || said === toldLast) return;
-        toldLast = said;
-        tell(apartLabel, FOLLOW, now);
-      }, 250);
-    });
-  });
-
-  // What the window of the pane tells: show an element in the text; it is ready to be told; it closed,
-  // and the pane is back here.
-  onMount(() => {
-    panes.front = () => void takeOut();
-    const stops = [
-      hear<{ element: string }>(GO, ({ element }) => {
-        toTextOfPreview(element);
-        // The text is in this window: it comes to the front.
-        if (inTauri)
-          void getCurrentWindow()
-            .setFocus()
-            .catch(() => {});
-      }),
-      hear(READY, () => {
-        const now = followed();
-        if (now) tell(apartLabel, FOLLOW, now);
-      }),
-      hear(CLOSED, () => {
-        panes.apart = false;
-        toldLast = '';
-      }),
-    ];
-    return () => {
-      panes.front = null;
-      clearTimeout(telling);
-      for (const stop of stops) void stop.then((s) => s());
-    };
-  });
-
-  // The look of the document is asked for from elsewhere: a chip on the
-  // pages, the foot of the kind menu, the palette. The Look column opens, and
-  // the typesetting pane for the active side where it is closed. It depends
-  // on the count of the asks alone, and one asked before the window was made
-  // is not for it.
-  let lookAsked = untrack(() => lookUi.asked);
-  $effect(() => {
-    const asked = lookUi.asked;
-    if (asked === lookAsked) return;
-    lookAsked = asked;
-    untrack(() => {
-      if (!active) return;
-      // Asked for an element that is not among what the pane shows of another side: it turns to this one.
-      const element = lookUi.request.of;
-      const of = previewOpen?.project;
-      if (element && !(of && typesetAtNow && of.tree(typesetAtNow).sequence.includes(element)))
-        panes.typesetting = active.key;
-      panes.openLook(active.key);
-      // In a window of its own the pane has a Look of its own, which is asked there.
-      if (panes.apart) tell(apartLabel, LOOK, lookUi.request);
-    });
   });
 
   // ---- the window, while projects are shown ----
@@ -808,7 +657,6 @@
 
   /** Closes a side, by its × or by Ctrl+W; with none left, the start screen comes. */
   function closeSideOf(key: string) {
-    panes.sideGone(key);
     sides.close(key);
   }
 
@@ -1039,9 +887,7 @@
   // ---- the room each part has ----
 
   let work = $state<HTMLDivElement>();
-  /** The pages of the typesetting pane, its Look column, and the document pane, as drawn. */
-  let previewEl = $state<HTMLDivElement>();
-  let lookEl = $state<HTMLDivElement>();
+  /** The document pane, as drawn. */
   let referencesEl = $state<HTMLDivElement>();
 
   function moveSplit(dx: number) {
@@ -1050,28 +896,14 @@
     if (width) sides.split = clamp(sides.split + (sides.mirrored ? -dx : dx) / width, 0.2, 0.8);
   }
 
-  /** The panes are measured when the dragging begins: until then they have what they are given. */
-  function measure(which: 'preview' | 'look' | 'references') {
-    const el = which === 'preview' ? previewEl : which === 'look' ? lookEl : referencesEl;
-    if (!el) return;
-    if (which === 'preview' && !panes.typesettingWidth) panes.typesettingWidth = el.offsetWidth;
-    if (which === 'look' && !panes.lookWidth) panes.lookWidth = el.offsetWidth;
-    if (which === 'references' && !panes.documentWidth) panes.documentWidth = el.offsetWidth;
+  /** The pane is measured when the dragging begins: until then it has what it is given. */
+  function measure() {
+    if (referencesEl && !panes.documentWidth) panes.documentWidth = referencesEl.offsetWidth;
   }
 
-  function moveSide(which: 'preview' | 'look' | 'references', dx: number) {
-    const room = work?.offsetWidth ?? 1200;
-    if (which === 'preview')
-      panes.typesettingWidth = sideWidth(which, panes.typesettingWidth, dx, room);
-    else if (which === 'look') panes.lookWidth = sideWidth('references', panes.lookWidth, dx, room);
-    else panes.documentWidth = sideWidth(which, panes.documentWidth, dx, room);
+  function moveSide(dx: number) {
+    panes.documentWidth = sideWidth(panes.documentWidth, dx, work?.offsetWidth ?? 1200);
   }
-
-  /** How wide the typesetting pane is: its pages, as dragged or as given, and its Look column where it is open. */
-  const typesettingWidth = $derived.by(() => {
-    const pages = panes.typesettingWidth ? `${panes.typesettingWidth}px` : 'min(46%, 640px)';
-    return panes.look ? `calc(${pages} + ${panes.lookWidth || 340}px + 1px)` : pages;
-  });
 
   // ---- what the panel and the keys ask of the active side ----
 
@@ -1130,7 +962,6 @@
         },
         when: onMap,
       },
-      preview: { run: togglePreview, when: shown },
       print: { run: () => void printActive(), when: () => !!sides.active },
       export: {
         run: () => {
@@ -1159,13 +990,6 @@
         when: () => !!project,
       },
       'projects-pane': toggleProjectsPane,
-      'side-look': {
-        run: () => {
-          if (active) panes.toggleLook(active.key);
-        },
-        when: shown,
-      },
-      'look-type': () => lookUi.open({ section: 'type' }),
       'side-references': () => documentPane.show('references'),
       // Not Ctrl+Shift+I, which the window keeps for itself while the application is being developed.
       'side-pictures': () => documentPane.show('images'),
@@ -1344,72 +1168,6 @@
       {/each}
     </div>
 
-    <!-- the typesetting pane -->
-    {#if previewSpec && previewOpen?.project && previewSpec.at && !panes.apart}
-      {@const of = previewOpen?.project as Project}
-      <!-- The document of the side the pane shows: the element marked as the document, else the element in view. -->
-      {@const typesetAt = documentOf(previewOpen.document, of.nodes, previewSpec.at)}
-      <Divider
-        label={t('project-between-preview')}
-        onstart={() => measure('preview')}
-        onmove={(dx) => moveSide('preview', dx)}
-        onreset={() => (panes.typesettingWidth = 0)}
-      />
-      <!-- Of the side whose Typesetting button was pressed, not of the focus. -->
-      <div
-        class="side typesetting"
-        data-typesetting={previewSpec?.key}
-        style:width={typesettingWidth}
-      >
-        <div class="pages-part" bind:this={previewEl}>
-          <!-- Of the project of the side it shows: made anew when that is another. -->
-          {#key previewSpec?.project}
-            <PreviewPanel
-              project={of}
-              projectId={previewSpec?.project ?? ''}
-              at={typesetAt}
-              named={typesetAt !== previewSpec.at
-                ? of.node(typesetAt)?.title || t('project-untitled')
-                : null}
-              look={panes.look}
-              onlook={() => {
-                if (previewSpec) panes.toggleLook(previewSpec.key);
-              }}
-              onclose={() => panes.closeTypesetting()}
-              ondetach={() => void takeOut()}
-              ongo={toTextOfPreview}
-              current={previewCurrent}
-            />
-          {/key}
-        </div>
-        {#if panes.look}
-          <Divider
-            label={t('look-between')}
-            onstart={() => measure('look')}
-            onmove={(dx) => moveSide('look', dx)}
-            onreset={() => (panes.lookWidth = 0)}
-          />
-          <div
-            class="look-column"
-            bind:this={lookEl}
-            style:width={panes.lookWidth ? `${panes.lookWidth}px` : undefined}
-          >
-            <!-- The look of the document the pages show. -->
-            {#key `${previewSpec?.project}\n${typesetAt}`}
-              <LookPanel
-                project={of}
-                at={typesetAt}
-                passageKinds={of.passageKinds}
-                ongo={toTextOfPreview}
-                onclose={() => (panes.look = false)}
-                current={previewCurrent}
-              />
-            {/key}
-          </div>
-        {/if}
-      </div>
-    {/if}
-    <!-- /the typesetting pane -->
     <!-- the document pane -->
     {#if documentPane.kind && project && active}
       {@const kind = tabShown(documentPane.kind, activeOpen)}
@@ -1434,8 +1192,8 @@
                 : kind === 'chat'
                   ? t('chat-between')
                   : t('project-between-references')}
-        onstart={() => measure('references')}
-        onmove={(dx) => moveSide('references', dx)}
+        onstart={measure}
+        onmove={moveSide}
         onreset={() => (panes.documentWidth = 0)}
       />
       <div
@@ -1726,32 +1484,5 @@
   }
   .side-map .grow {
     flex: 1;
-  }
-  /* The typesetting pane: its pages, and its Look column beside them. */
-  .side.typesetting {
-    flex-direction: row;
-    max-width: 85%;
-  }
-  .pages-part {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-  }
-  .pages-part > :global(.preview) {
-    flex: 1;
-    min-height: 0;
-  }
-  .look-column {
-    display: flex;
-    flex-direction: column;
-    flex: none;
-    width: 340px;
-    min-height: 0;
-  }
-  .look-column > :global(.panel) {
-    flex: 1;
-    min-height: 0;
   }
 </style>

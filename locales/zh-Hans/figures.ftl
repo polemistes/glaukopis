@@ -37,32 +37,15 @@ figures-stands-where = { $kind ->
         [table] 表格
        *[equation] 公式
     }的位置
-figures-side-format = 按格式
 figures-side-left = 左
 figures-side-middle = 中
 figures-side-right = 右
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = 格式把{ $kind ->
-        [figure] 插图
-        [table] 表格
-       *[equation] 公式
-    }放在{ $side ->
-        [left] 左侧
-        [right] 右侧
-       *[center] 中间
-    }{ $flow ->
-        [around] ，文字环绕其周围
-        [apart] ，与文字分开
-       *[none] {""}
-    }。
 figures-text = 文字
 figures-flows-where = 文字是否环绕{ $kind ->
         [figure] 插图
         [table] 表格
        *[equation] 公式
     }
-figures-flow-format = 按格式
 figures-flow-around = 文字环绕
 figures-flow-apart = 单独成行
 figures-flow-at-side = 放在一侧的内容，文字会环绕它。
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = 一幅没有说明的插图
 figures-targets-table-unsaid = 一个没有说明的表格
 figures-targets-no-match = 文档中没有与这些词相符的内容。
 figures-targets-none = 还没有可引用的对象：没有插图、表格、带编号的公式，也没有带名称的部分。
-figures-targets-hint = 交叉引用会跟随所引用的对象：其编号，以及格式对它的称呼。
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

@@ -14,7 +14,7 @@ import { documentWord, t } from '$lib/i18n';
 import { untrack } from 'svelte';
 import { createSubscriber } from 'svelte/reactivity';
 import type { DocumentFormat, NumberStyle } from '$lib/api/documents';
-import { documents } from '$lib/preview/documents.svelte';
+import { documents } from '$lib/document/documents.svelte';
 import { countHeading, headingNumber, resolvedNumbering, throughLevels } from './headingNumbers';
 import { walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';

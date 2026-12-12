@@ -2,7 +2,6 @@ import type { HeldType } from './changing/held-types';
 import type { About } from './sources';
 import type { KindFamily, Look } from '$lib/api/documents';
 import type { CompositionChanges } from '$lib/document/composition';
-import type { LookChanges } from '$lib/look/changes';
 import type { When } from '$lib/timeline/solve';
 import type { SetOff } from './text';
 /** The records of a project, as the interface reads them from the document. */
@@ -39,7 +38,7 @@ export type Contributor = Person & { role: Role };
 
 /**
  * What belongs to an element as a document (ADR 0037). Shown only with
- * preview and export. What an element does not set it takes from the
+ * what is made of it. What an element does not set it takes from the
  * nearest element over it that does (`Project.documentOf`), but for what is
  * its own: see `OWN_SETTINGS`.
  */
@@ -53,6 +52,8 @@ export interface DocumentSettings {
   date?: string;
   /** Id of the template: what the document consists of (ADR 0038). */
   template?: string;
+  /** Id of the reference style; nothing for that of the template. */
+  style?: string;
   /** Language of the text, as a BCP 47 tag: en-GB, nb, de, el. */
   language?: string;
   /** What the file formats carry as metadata: isbn, edition, publisher, place, doi. */
@@ -65,12 +66,10 @@ export interface DocumentSettings {
    * for the element the typesetting starts at.
    */
   anonymous?: boolean;
-  /** What the document sets otherwise than what its type comes to, the reference style among it, laid over the changes of the elements above it (ADR 0042, record 0149). */
-  look?: LookChanges;
   /**
-   * What the document sets otherwise than its template: parts turned on or
-   * off, requirements; laid over the changes of the elements above it, as
-   * the look is (ADR 0054). The name is kept in projects: never change it.
+   * What the document requires otherwise than its template, laid over what
+   * the elements above it say (ADR 0054). The name is kept in projects:
+   * never change it.
    */
   composition?: CompositionChanges;
 }

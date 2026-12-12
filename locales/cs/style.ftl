@@ -116,7 +116,6 @@ style-entry-ends-with = Každý končí
 style-author-repeated = U opakovaného autora
 style-author-repeated-hint = Místo jména, v záznamech po prvním
 style-hanging-indent = Předsazení
-style-hanging-indent-hint = Jak hluboko, rozhoduje formát dokumentu
 style-second-field = Čísla nebo návěští stojí
 style-second-field-line = V řádku
 style-second-field-column = Ve vlastním sloupci

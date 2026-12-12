@@ -15,9 +15,6 @@ template-group-journal = 学術誌
 template-group-publisher = 出版社
 template-group-style-guide = スタイルガイド
 
-## 要素の種類が文書のどこに置かれるか。
-
-
 ## アプリケーションが自動で作る文書の部分。
 
 template-generated-half-title = 前扉
@@ -30,27 +27,9 @@ template-generated-body = 本文
 template-generated-notes = 注
 template-generated-bibliography = 参考文献
 
-## 文書種別が作るファイルの種類。
-
-template-target-pdf = PDF
-template-target-pdf-latex = PDF（LaTeXで組版）
-template-target-docx = Word
-template-target-odt = LibreOffice Writer
-template-target-latex = LaTeX
-template-target-typst = Typst
-template-target-markdown = Markdown
-template-target-html = ウェブページ
-template-target-epub = 電子書籍
-
 ## 独自の文書種別の保存と削除。
 
-# 独自の文書種別に最初に付く名前。もとにした文書種別の名前から作る。
-template-name-changed = { $name }（変更）
-template-saved = 「{ $name }」を独自の文書種別に保存しました
 template-save-failed = 文書種別を保存できませんでした。
-template-delete-failed = 文書種別を削除できませんでした。
-template-delete-title = 文書種別「{ $name }」を削除しますか？
-template-delete-confirm = 文書種別を削除
 
 ## 要件。
 
@@ -59,9 +38,6 @@ template-requirement-abstract-words = 要旨の語数
 template-requirement-keywords = キーワードの数
 # 数が 0 のとき、単位の位置に出る。
 template-no-limit = 上限なし
-
-## テンプレートが作るファイル。
-
 
 ## Glaukopisに付属のテキストの種類の名前。何を書くかの選択画面とプレビューの上の
 ## ボタンに出る。学術誌、出版社、スタイルガイドは自分の名前のまま。

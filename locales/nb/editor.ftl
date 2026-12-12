@@ -39,9 +39,9 @@ editor-numbering = Nummerering
 editor-numbering-none = Ikke nummerert
 editor-numbering-counted = Telt fra det første nummeret som er gitt
 editor-numbering-given = Bare numrene som er gitt
-editor-line-numbers-every-layout = Fra Utseende: hver { $every }
+editor-line-numbers-every-layout = Som dokumenttypen: hver { $every }
 editor-line-numbers-side = Numrene på
-editor-side-layout = Fra Utseende ({ $side })
+editor-side-layout = Som dokumenttypen ({ $side })
 editor-side-left = Venstre
 editor-side-right = Høyre
 # Over et nummer i margen av teksten, som åpner et felt for det når det trykkes.
@@ -74,7 +74,7 @@ editor-gloss-hint = Hva oppslagsordet betyr
 editor-code = Kode
 editor-code-hint = En linje kode, eller noe annet som beholdes bokstav for bokstav
 editor-break = Skille
-editor-break-hint = Et opphold mellom deler, med tegnet Utseende gir det
+editor-break-hint = Et opphold mellom deler, med tegnet dokumenttypen gir det
 editor-draft = Kladd
 editor-draft-hint = For dine øyne: det skrives ikke ut
 editor-foreign = Annet språk
@@ -167,12 +167,9 @@ editor-pointer = Kryssreferanse …
 editor-refmark-title = Tall i linjen
 editor-refmark-label = Merke
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = Merket er ingen del av ordene: stavekontroll, søk og ordtelling går forbi det. Utseende bestemmer om det heves i linjen eller settes i margen.
+editor-refmark-dialog-hint = Merket er ingen del av ordene: stavekontroll, søk og ordtelling går forbi det. Dokumenttypen bestemmer om det heves i linjen eller settes i margen.
 # Det et bilde som ble limt inn uten eget navn, heter i bildelageret.
 editor-pasted-picture = bilde
-
-## Mer.
-
 
 ## Å velge et verk å henvise til.
 
@@ -239,7 +236,7 @@ editor-locator-sub-verbo = Sub verbo
 # Tallet er notens nummer, eller en bokstav for en note som står et eget sted.
 editor-note-numbered = Note { $number }
 editor-note-place = Hvor noten står
-editor-note-place-format = Der Utseende setter notene
+editor-note-place-format = Der dokumenttypen setter notene
 editor-note-place-foot = Nederst på siden
 editor-note-place-end = Til slutt i teksten
 editor-note-placeholder = Teksten i noten
@@ -303,3 +300,6 @@ editor-highlight-colour = Uthevingsfarge
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = Språket i dokumentet
+
+# The group of every font, where the font of a kind of the writer's own is chosen.
+editor-own-kind-fonts = Alle skrifter

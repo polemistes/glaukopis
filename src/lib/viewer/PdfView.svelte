@@ -25,7 +25,7 @@
   import { ocrStop } from '$lib/api/ocr';
   import { fileKeep, filePage, type FileFacts } from '$lib/api/viewer';
   import { t } from '$lib/i18n';
-  import { clampZoom, FILE, PX_PER_PT, rung, wheeled } from '$lib/preview/zoom';
+  import { clampZoom, FILE, PX_PER_PT, rung, wheeled } from '$lib/ui/zoom';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { newId } from '$lib/util/id';
@@ -395,10 +395,10 @@
 
   onMount(() =>
     shortcuts.bind({
-      'preview-zoom-in': { run: () => zoomBy(1), when: here },
-      'preview-zoom-in-equal': { run: () => zoomBy(1), when: here },
-      'preview-zoom-out': { run: () => zoomBy(-1), when: here },
-      'preview-zoom-fit': { run: () => zoomAt(null, undefined, undefined, true), when: here },
+      'viewer-zoom-in': { run: () => zoomBy(1), when: here },
+      'viewer-zoom-in-equal': { run: () => zoomBy(1), when: here },
+      'viewer-zoom-out': { run: () => zoomBy(-1), when: here },
+      'viewer-zoom-fit': { run: () => zoomAt(null, undefined, undefined, true), when: here },
       'viewer-next': { run: () => goTo(page + 1), when: here },
       'viewer-previous': { run: () => goTo(page - 1), when: here },
       'viewer-first': { run: () => goTo(1), when: here },

@@ -116,7 +116,6 @@ style-entry-ends-with = Cada uma acaba em
 style-author-repeated = Para um autor repetido
 style-author-repeated-hint = Em vez do nome, nas entradas depois da primeira
 style-hanging-indent = Avanço pendente
-style-hanging-indent-hint = O formato do documento decide quanto
 style-second-field = Os números ou rótulos ficam
 style-second-field-line = Na linha
 style-second-field-column = Numa coluna própria

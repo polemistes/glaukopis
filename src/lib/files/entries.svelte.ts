@@ -16,7 +16,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { styleEntries, type ExportReference } from '$lib/api/documents';
 import { newTextLanguage } from '$lib/i18n';
 import { entriesApart, type Written } from '$lib/library/written';
-import { documents } from '$lib/preview/documents.svelte';
+import { documents } from '$lib/document/documents.svelte';
 
 /** A work of the library, by its id alone. */
 const byId = (id: string): ExportReference => ({ id, key: '', type: '', fields: {}, names: {} });

@@ -35,7 +35,7 @@ style-new-name = Name
 style-new-from = Begin from
 style-new-create = Create
 style-new-failed = The style could not be made.
-# A reference style kept in the document and not on this computer, in the list of styles of Look.
+# A reference style kept in the document and not on this computer, in the list of styles.
 style-held = { $name } (kept in the document)
 
 ## The style editor.
@@ -128,7 +128,7 @@ style-entry-ends-with = Each ends with
 style-author-repeated = For an author repeated
 style-author-repeated-hint = In place of the name, in the entries after the first
 style-hanging-indent = Hanging indent
-style-hanging-indent-hint = Look decides how deep
+style-hanging-indent-hint = The document type decides how deep
 style-second-field = Numbers or labels stand
 style-second-field-line = In the line
 style-second-field-column = In a column of their own

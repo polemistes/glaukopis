@@ -1,10 +1,9 @@
 # Document properties: what an element's document says of itself, its
-# details, its type (what you are writing, its template), its language and
-# the checklist of what its template requires. How it looks and what it
-# contains are set in Look.
+# details, its type (what you are writing, its template), its reference
+# style, its language and the checklist of what is required of it.
 
 about-window = Document properties
-# In the menu of an element, and at the foot of Look.
+# In the menu of an element.
 about-menu = Document properties…
 about-sections = Parts of the window
 
@@ -13,8 +12,6 @@ about-sections = Parts of the window
 about-section-details = Details
 about-section-language = Language
 about-section-checklist = Checklist
-
-## The template.
 
 ## The details: what stands on the first page, and in the metadata of the files.
 
@@ -45,11 +42,6 @@ about-identifier-name = Name of another identifier
 about-identifier-name-placeholder = ISSN, LCCN…
 # Beside a plus: adds the identifier named.
 about-identifier-add = identifier
-
-## The parts the template gives the document a place for.
-
-## The look: the layout and the citations, which are chosen and set in the
-## panel beside the preview, where the rest of the look is.
 
 ## The language.
 
@@ -89,3 +81,24 @@ about-page-lines = Number every line of the printed page
 about-anonymize = Anonymize
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
 about-names-in-text = The names of the contributors stand in the text of:
+
+## The tab Reference style, and what the document requires, in the tab Checklist.
+
+# The last among the reference styles, which opens the search for more.
+about-style-more = More styles…
+about-words = { $count ->
+    [one] { $count } word
+   *[other] { $count } words
+}
+# The words of the text, and the most the template allows.
+about-words-of = { $limit ->
+    [one] { $count } of { $limit } word
+   *[other] { $count } of { $limit } words
+}
+about-limit-words = Words of the text, at most
+about-limit-abstract-words = Words of the abstract, at most
+about-limit-keywords = Keywords, at most
+about-section-style = Reference style
+about-style-change = Change this reference style…
+# The choice of no style of the document's own: that of its document type, by its name.
+about-style-of-type = As the document type: { $name }

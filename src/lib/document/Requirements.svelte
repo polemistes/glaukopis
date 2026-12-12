@@ -1,0 +1,104 @@
+<!--
+  What a document requires: its limits and whether it is to be anonymous,
+  as its type has them, or as the document says otherwise, which is written
+  at once, a step of undo of its own. What is set to what holds without a
+  word of the element's own is not said: the element then follows it.
+-->
+<script lang="ts">
+  import { t } from '$lib/i18n';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import {
+    LIMITS,
+    withRequired,
+    type Limit,
+    type Required,
+    type RequirementChanges,
+  } from './composition';
+  import { templateUsedCached } from './documents.svelte';
+
+  interface Props {
+    project: Project;
+    /** The element whose document it is. */
+    at: string;
+  }
+
+  let { project, at }: Props = $props();
+
+  /** What is required as the document is used. */
+  const used = $derived(templateUsedCached(project, at)?.requirements);
+  /** What would be where the element said nothing: what the elements over it say, over the type. */
+  const unsaid = $derived.by(() => {
+    const over = project.pathTo(at).at(-2);
+    return templateUsedCached(project, at, over ? project.compositionOf(over).changes : {})
+      ?.requirements;
+  });
+
+  const words: Record<Limit, () => string> = {
+    words: () => t('about-limit-words'),
+    abstractWords: () => t('about-limit-abstract-words'),
+    keywords: () => t('about-limit-keywords'),
+  };
+  /** How far a limit goes, and by what step. */
+  const range: Record<Limit, { max: number; step: number }> = {
+    words: { max: 1000000, step: 500 },
+    abstractWords: { max: 5000, step: 10 },
+    keywords: { max: 50, step: 1 },
+  };
+
+  function set<K extends Required>(which: K, value: RequirementChanges[K]) {
+    const said = value === (unsaid?.[which] ?? null) ? undefined : value;
+    const composition = withRequired(project.node(at)?.document.composition, which, said);
+    project.checkpoint();
+    project.setDocument(at, { composition });
+    project.checkpoint();
+  }
+
+  /** A limit from its field: a whole number, empty or nought for none; what can be no limit is not written. */
+  function setLimit(limit: Limit, field: HTMLInputElement) {
+    const count = Number(field.value.trim());
+    if (!Number.isFinite(count) || count < 0) {
+      field.value = String(used?.[limit] ?? '');
+      return;
+    }
+    const most = Math.round(count) || null;
+    field.value = most === null ? '' : String(most);
+    set(limit, most);
+  }
+</script>
+
+{#if used}
+  {#each LIMITS as limit (limit)}
+    <label class="row">
+      <span class="what">{words[limit]()}</span>
+      <span class="with-unit">
+        <input
+          class="short"
+          type="number"
+          min="0"
+          max={range[limit].max}
+          step={range[limit].step}
+          data-limit={limit}
+          value={used[limit] ?? ''}
+          onchange={(e) => setLimit(limit, e.currentTarget)}
+        />
+        <em>{used[limit] ? '' : t('template-no-limit')}</em>
+      </span>
+    </label>
+  {/each}
+  <label class="row check">
+    <span class="what">{t('template-requirement-anonymity')}</span>
+    <input
+      type="checkbox"
+      data-limit="anonymous"
+      checked={used.anonymous}
+      onchange={(e) => set('anonymous', e.currentTarget.checked)}
+    />
+  </label>
+{/if}
+
+<style>
+  em {
+    font-style: normal;
+    color: var(--ink-4);
+  }
+</style>

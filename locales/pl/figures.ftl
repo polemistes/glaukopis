@@ -37,32 +37,15 @@ figures-stands-where = Gdzie stoi { $kind ->
         [table] tabela
        *[equation] równanie
     }
-figures-side-format = Jak w układzie
 figures-side-left = Z lewej
 figures-side-middle = Pośrodku
 figures-side-right = Z prawej
-# What the layout of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = Układ stawia { $kind ->
-        [figure] ryciny
-        [table] tabele
-       *[equation] równania
-    } { $side ->
-        [left] z lewej
-        [right] z prawej
-       *[center] pośrodku
-    }{ $flow ->
-        [around] , a tekst je opływa
-        [apart] , osobno od tekstu
-       *[none] {""}
-    }.
 figures-text = Tekst
 figures-flows-where = Czy tekst opływa { $kind ->
         [figure] rycinę
         [table] tabelę
        *[equation] równanie
     }
-figures-flow-format = Jak w układzie
 figures-flow-around = Opływa
 figures-flow-apart = Stoi osobno
 figures-flow-at-side = Tekst opływa to, co stoi z boku.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Rycina, o której nic nie powiedziano
 figures-targets-table-unsaid = Tabela, o której nic nie powiedziano
 figures-targets-no-match = Nic w dokumencie nie odpowiada tym słowom.
 figures-targets-none = Nie ma jeszcze na co wskazać: żadnej ryciny, tabeli, numerowanego równania ani części z nazwą.
-figures-targets-hint = Odsyłacz podąża za tym, na co wskazuje: za jego numerem i tym, jak nazywa go układ.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

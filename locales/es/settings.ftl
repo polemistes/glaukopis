@@ -49,7 +49,6 @@ settings-program-old = Más antiguo de lo que necesita Glaukopis: { $least } o m
 # The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Dónde está { $program }
 settings-program-found-by-itself = Encontrado por sí solo
-settings-no-latex = No se encontró LaTeX. No hace falta: el código LaTeX se puede exportar sin él, y el PDF se hace con Typst.
 settings-look-again = Volver a buscar
 settings-error-programs = No se pudieron buscar los programas
 

@@ -37,32 +37,15 @@ figures-stands-where = Waar de { $kind ->
         [table] tabel
        *[equation] vergelijking
     } staat
-figures-side-format = Zoals het formaat
 figures-side-left = Links
 figures-side-middle = Midden
 figures-side-right = Rechts
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = Het formaat zet { $kind ->
-        [figure] figuren
-        [table] tabellen
-       *[equation] vergelijkingen
-    } { $side ->
-        [left] links
-        [right] rechts
-       *[center] in het midden
-    }{ $flow ->
-        [around] , met de tekst eromheen
-        [apart] , los van de tekst
-       *[none] {""}
-    }.
 figures-text = Tekst
 figures-flows-where = Of de tekst om de { $kind ->
         [figure] figuur
         [table] tabel
        *[equation] vergelijking
     } heen loopt
-figures-flow-format = Zoals het formaat
 figures-flow-around = Loopt eromheen
 figures-flow-apart = Staat los
 figures-flow-at-side = De tekst loopt om wat aan een zijde staat.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Een figuur waarover niets is gezegd
 figures-targets-table-unsaid = Een tabel waarover niets is gezegd
 figures-targets-no-match = Niets in het document beantwoordt aan deze woorden.
 figures-targets-none = Er is nog niets om naar te verwijzen: geen figuur, geen tabel, geen genummerde vergelijking, geen deel met een naam.
-figures-targets-hint = Een kruisverwijzing volgt waar ze naar verwijst: het nummer, en hoe het formaat het noemt.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

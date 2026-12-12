@@ -14,8 +14,6 @@ about-section-details = Informations
 about-section-language = Langue
 about-section-checklist = Liste de contrôle
 
-## The template.
-
 ## The details: what stands on the first page, and in the metadata of the files.
 
 about-title = Titre
@@ -46,11 +44,6 @@ about-identifier-name = Nom d’un autre identifiant
 about-identifier-name-placeholder = ISSN, LCCN…
 # Beside a plus: adds the identifier named.
 about-identifier-add = identifiant
-
-## The parts: the kinds of elements the template gives the document a place for.
-
-## The look: the layout and the citations, which are chosen and set in the
-## panel beside the preview, where the rest of the look is.
 
 ## The language.
 
@@ -86,3 +79,22 @@ about-contributor-email = Courriel du contributeur { $number }
 about-contributor-orcid = ORCID du contributeur { $number }
 # Under the details: whether every line of the printed page is numbered in the margin.
 about-page-lines = Numéroter chaque ligne de la page imprimée
+
+# The last among the reference styles, which opens the search for more.
+about-style-more = Plus de styles…
+about-words = { $count ->
+    [one] { $count } mot
+    [many] { $count } mots
+   *[other] { $count } mots
+}
+# The words of the text, and the most the template allows.
+about-words-of = { $count ->
+    [one] { $count } mot sur { $limit }
+    [many] { $count } mots sur { $limit }
+   *[other] { $count } mots sur { $limit }
+}
+about-limit-words = Mots du texte, au plus
+about-limit-abstract-words = Mots du résumé, au plus
+about-limit-keywords = Mots-clés, au plus
+about-section-style = Style de référence
+about-style-change = Modifier ce style de référence…

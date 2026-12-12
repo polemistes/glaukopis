@@ -42,7 +42,6 @@ credits-what-fluent-rs = De woorden van de kern, in elke taal, en het controlere
 credits-what-pluralrules = Welke vorm van een woord bij een getal hoort, in elke taal.
 credits-what-unic-langid = Leest de namen van talen.
 credits-what-sys-locale = Zoekt uit wat de taal van het systeem is.
-credits-what-typst = Zet de pagina's van het voorbeeld en maakt de PDF-bestanden.
 credits-what-comemo = Onthoudt wat Typst heeft uitgerekend, zodat pagina's snel opnieuw worden gezet.
 credits-what-hayro = Tekent de pagina's van PDF-bestanden, om hun tekst te lezen en om ze te tonen.
 credits-what-lopdf = Leest en schrijft PDF-bestanden, voor de tekst die een PDF heeft en voor de tekst die over een scan wordt gelegd.

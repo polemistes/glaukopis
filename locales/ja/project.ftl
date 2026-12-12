@@ -54,7 +54,6 @@ project-pictures = 画像
 project-side-tabs = 文書ペインに表示するもの
 project-side-map = マップ
 project-between-maps = 二つのマップの境
-project-between-preview = 側と組版の境
 project-between-pictures = 側と画像の境
 project-between-references = 側と文書ペインの境
 
@@ -126,9 +125,6 @@ project-printed = 見出しとしての名前
 project-printed-usual = 文書のとおり
 project-printed-yes = 印刷する
 project-printed-no = 印刷しない
-# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
-project-arrangement = 区割り
-project-arrangement-usual = 文書のとおり
 # 要素を、プロジェクト自体へ、そのツリーの一つへ、または別のプロジェクトへコピーまたは移動する。
 project-copy-to = コピー先
 project-cut = 切り取り
@@ -281,7 +277,6 @@ project-path-hidden = パスの続き
 project-switch-sides = 左右を入れ替える
 
 ## 側、ペイン、バーの第3段階（エージェント「bars」）
-project-bar-typesetting = 組版
 project-bar-document = 文書
 project-badge-offline = サーバーに接続できません
 project-badge-refused = サーバーが最新の変更を受け付けません

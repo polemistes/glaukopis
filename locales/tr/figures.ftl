@@ -37,32 +37,15 @@ figures-stands-where = { $kind ->
         [table] Tablonun
        *[equation] Denklemin
     } yeri
-figures-side-format = Formattaki gibi
 figures-side-left = Sol
 figures-side-middle = Orta
 figures-side-right = Sağ
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = Format { $kind ->
-        [figure] şekilleri
-        [table] tabloları
-       *[equation] denklemleri
-    } { $side ->
-        [left] sola
-        [right] sağa
-       *[center] ortaya
-    }{ $flow ->
-        [around] , metin çevrelerinden akacak biçimde
-        [apart] , metinden ayrı olarak
-       *[none] {""}
-    } koyar.
 figures-text = Metin
 figures-flows-where = Metnin { $kind ->
         [figure] şeklin
         [table] tablonun
        *[equation] denklemin
     } çevresinden akıp akmadığı
-figures-flow-format = Formattaki gibi
 figures-flow-around = Çevresinden akar
 figures-flow-apart = Ayrı durur
 figures-flow-at-side = Metin, bir yanda duranın çevresinden akar.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Hakkında hiçbir şey söylenmemiş bir şekil
 figures-targets-table-unsaid = Hakkında hiçbir şey söylenmemiş bir tablo
 figures-targets-no-match = Belgede bu sözcüklere uyan bir şey yok.
 figures-targets-none = Henüz gönderme yapılacak bir şey yok: şekil yok, tablo yok, numaralı denklem yok, adı olan bölüm yok.
-figures-targets-hint = Gönderme, gösterdiği şeyi izler: numarasını ve formatın ona verdiği adı.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

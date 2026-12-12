@@ -27,10 +27,8 @@ function written(texts: Record<string, Block[]>) {
     blocks[id] = text;
   }
   vi.spyOn(p, 'blocksOf').mockImplementation((id) => blocks[id] ?? []);
-  const names = (places: ReturnType<typeof namesInText>) =>
-    places.map((x) =>
-      'margin' in x ? x.margin : (Object.keys(ids).find((n) => ids[n] === x.element) ?? x.element),
-    );
+  const names = (elements: string[]) =>
+    elements.map((x) => Object.keys(ids).find((n) => ids[n] === x) ?? x);
   return { p, ids, names };
 }
 
@@ -103,7 +101,7 @@ describe('where the contributors are named in a document', () => {
       Nothing: [paragraph(said('Bergen, and a mountain.'))],
       'By Anna Berge': [],
     });
-    expect(names(namesInText(p, PROJECT, null))).toEqual([
+    expect(names(namesInText(p, PROJECT))).toEqual([
       'Preface',
       'Note',
       'Figure',
@@ -124,9 +122,9 @@ describe('where the contributors are named in a document', () => {
         } as Inline),
       ],
     });
-    expect(names(namesInText(p, PROJECT, null))).toEqual(['Out']);
+    expect(names(namesInText(p, PROJECT))).toEqual(['Out']);
     p.setExcluded(ids.Out, true);
-    expect(namesInText(p, PROJECT, null)).toEqual([]);
+    expect(namesInText(p, PROJECT)).toEqual([]);
   });
 
   it('looks for the contributor of a chapter too, and of a chapter alone for those over it', () => {
@@ -134,40 +132,23 @@ describe('where the contributors are named in a document', () => {
       One: [paragraph(said('With thanks to Dahl.'))],
       Two: [paragraph(said('As Berge says.'))],
     });
-    expect(names(namesInText(p, PROJECT, null))).toEqual(['Two']);
+    expect(names(namesInText(p, PROJECT))).toEqual(['Two']);
     p.setDocument(ids.Two, { contributors: [{ name: 'Carl Dahl', role: 'author' }] });
-    expect(names(namesInText(p, PROJECT, null))).toEqual(['One', 'Two']);
+    expect(names(namesInText(p, PROJECT))).toEqual(['One', 'Two']);
     // Two is by Dahl alone, where it is the document.
-    expect(names(namesInText(p, ids.Two, null))).toEqual([]);
-    expect(names(namesInText(p, ids.One, null))).toEqual([]);
+    expect(names(namesInText(p, ids.Two))).toEqual([]);
+    expect(names(namesInText(p, ids.One))).toEqual([]);
   });
 
   it('goes by what is written in the window where that is given', () => {
     const { p, names } = written({ One: [paragraph(said('With thanks to Dahl.'))] });
-    expect(namesInText(p, PROJECT, null)).toEqual([]);
+    expect(namesInText(p, PROJECT)).toEqual([]);
     const dahl = [{ name: 'Carl Dahl', role: 'author' as const }];
-    expect(names(namesInText(p, PROJECT, null, { contributors: dahl }))).toEqual(['One']);
+    expect(names(namesInText(p, PROJECT, { contributors: dahl }))).toEqual(['One']);
     // The title and the subtitle written in Document properties stand on the element itself.
-    expect(namesInText(p, PROJECT, null, { title: 'The wrath of Berge' })).toEqual([
-      { element: PROJECT },
-    ]);
+    expect(namesInText(p, PROJECT, { title: 'The wrath of Berge' })).toEqual([PROJECT]);
     p.setDocument(PROJECT, { subtitle: 'A study by Anna Berge' });
-    expect(namesInText(p, PROJECT, null)).toEqual([{ element: PROJECT }]);
-    expect(namesInText(p, PROJECT, null, { subtitle: 'A study' })).toEqual([]);
-  });
-
-  it("finds the writer's own words in the header and the footer, where they are shown", () => {
-    const { p, ids } = written({ One: [] });
-    const f = JSON.parse(JSON.stringify(manuscriptFile)) as DocumentFormat;
-    const own = [{ kind: 'text' as const, text: 'Berge: Wrath' }];
-    f.header = { ...f.header, shown: true, left: own };
-    f.footer = { ...f.footer, shown: false, right: own };
-    expect(namesInText(p, PROJECT, f)).toEqual([{ margin: 'header', element: null }]);
-    // The item of the author is no word of the writer's, and is taken out.
-    f.header = { ...f.header, left: [{ kind: 'author' }] };
-    expect(namesInText(p, PROJECT, f)).toEqual([]);
-    // One element with a header of its own.
-    p.setDocument(ids.One, { look: { header: { left: own } } });
-    expect(namesInText(p, PROJECT, f)).toEqual([{ margin: 'header', element: ids.One }]);
+    expect(namesInText(p, PROJECT)).toEqual([PROJECT]);
+    expect(namesInText(p, PROJECT, { subtitle: 'A study' })).toEqual([]);
   });
 });

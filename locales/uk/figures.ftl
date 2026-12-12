@@ -37,32 +37,15 @@ figures-stands-where = Де стоїть { $kind ->
         [table] таблиця
        *[equation] рівняння
     }
-figures-side-format = Як у форматі
 figures-side-left = Ліворуч
 figures-side-middle = Посередині
 figures-side-right = Праворуч
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = У форматі { $kind ->
-        [figure] рисунки
-        [table] таблиці
-       *[equation] рівняння
-    } стоять { $side ->
-        [left] ліворуч
-        [right] праворуч
-       *[center] посередині
-    }{ $flow ->
-        [around] , і текст обтікає їх
-        [apart] , окремо від тексту
-       *[none] {""}
-    }.
 figures-text = Текст
 figures-flows-where = Чи обтікає текст { $kind ->
         [figure] рисунок
         [table] таблицю
        *[equation] рівняння
     }
-figures-flow-format = Як у форматі
 figures-flow-around = Обтікає
 figures-flow-apart = Стоїть окремо
 figures-flow-at-side = Текст обтікає те, що стоїть збоку.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Рисунок, про який нічого н�
 figures-targets-table-unsaid = Таблиця, про яку нічого не сказано
 figures-targets-no-match = Ніщо в документі не відповідає цим словам.
 figures-targets-none = Поки що немає на що посилатися: ні рисунка, ні таблиці, ні нумерованого рівняння, ні частини з назвою.
-figures-targets-hint = Посилання йде за тим, на що вказує: за його номером і тим, як формат його називає.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

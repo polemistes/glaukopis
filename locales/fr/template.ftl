@@ -28,27 +28,9 @@ template-generated-body = Le texte
 template-generated-notes = Notes
 template-generated-bibliography = Bibliographie
 
-## The kinds of file a template makes.
-
-template-target-pdf = PDF
-template-target-pdf-latex = PDF, composé par LaTeX
-template-target-docx = Word
-template-target-odt = LibreOffice Writer
-template-target-latex = LaTeX
-template-target-typst = Typst
-template-target-markdown = Markdown
-template-target-html = Page web
-template-target-epub = Livre numérique
-
 ## Saving and deleting a document type of the writer's own.
 
-# The name a document type of one's own is first given, made from that of the type it is made from.
-template-name-changed = { $name }, modifié
-template-saved = « { $name } » est enregistré parmi vos propres types de document
 template-save-failed = Le type de document n’a pas pu être enregistré.
-template-delete-failed = Le type de document n’a pas pu être supprimé.
-template-delete-title = Supprimer le type de document « { $name } » ?
-template-delete-confirm = Supprimer le type de document
 
 ## The requirements.
 

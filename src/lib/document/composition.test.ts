@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { GeneratedPart, Template } from '$lib/api/templates';
-import {
-  composed,
-  compositionPaths,
-  suggestedParts,
-  withCompositionPath,
-  withoutCompositionPath,
-} from './composition';
-import { documents, templateUsed, templateUsedCached } from '$lib/preview/documents.svelte';
+import type { Template } from '$lib/api/templates';
+import { composed, suggestedParts, withRequired } from './composition';
+import { documents, templateUsed, templateUsedCached } from '$lib/document/documents.svelte';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { format as manuscript } from '$lib/api/contract.generated';
@@ -49,14 +43,9 @@ describe('the parts a document type suggests', () => {
 });
 
 describe('what a document sets otherwise than its template', () => {
-  it('leaves the contents of the type as they are: a part is an element, and turned on by none', () => {
+  it('is laid over a copy of the type', () => {
     const template = article();
-    const used = composed(template, {
-      parts: { contents: true, 'title-page': false },
-      requirements: { words: 9000 },
-    });
-    expect(used.contents).toEqual(article().contents);
-    expect(used.requirements.words).toBe(9000);
+    expect(composed(template, { requirements: { words: 9000 } }).requirements.words).toBe(9000);
     expect(composed(template, undefined)).toEqual(article());
     expect(template).toEqual(article());
   });
@@ -92,58 +81,24 @@ describe('what a document sets otherwise than its template', () => {
 
   it('passes over what is not of its shape, as a file written by hand may hold', () => {
     const odd = {
-      parts: { contents: 'yes', 'no-such-part': true, keywords: null },
       requirements: { words: -3, abstractWords: 'many', keywords: Infinity, anonymous: 'no' },
       more: true,
     } as unknown as Parameters<typeof composed>[1];
     expect(composed(article(), odd)).toEqual(article());
-    expect(composed(article(), { parts: [] as never, requirements: 7 as never })).toEqual(
-      article(),
-    );
+    expect(composed(article(), { requirements: 7 as never })).toEqual(article());
   });
 
-  it('gives every path that is set, and takes one away with what it leaves empty', () => {
-    const changes = {
-      parts: { contents: true, 'title-page': false } as Partial<Record<GeneratedPart, boolean>>,
-      requirements: { words: null },
-    };
-    expect(compositionPaths(changes)).toEqual([
-      'parts.contents',
-      'parts.title-page',
-      'requirements.words',
-    ]);
-    expect(compositionPaths(undefined)).toEqual([]);
-    expect(compositionPaths({})).toEqual([]);
-    expect(withoutCompositionPath(changes, 'parts.contents')).toEqual({
-      parts: { 'title-page': false },
-      requirements: { words: null },
+  it('is said and let go one requirement at a time, the changes given untouched', () => {
+    const changes = { requirements: { words: null } };
+    expect(withRequired(changes, 'keywords', 5)).toEqual({
+      requirements: { words: null, keywords: 5 },
     });
-    expect(withoutCompositionPath(changes, 'requirements.words')).toEqual({
-      parts: { contents: true, 'title-page': false },
+    expect(withRequired(undefined, 'anonymous', true)).toEqual({
+      requirements: { anonymous: true },
     });
-    const left = withoutCompositionPath(
-      withoutCompositionPath(withoutCompositionPath(changes, 'parts.contents'), 'parts.title-page'),
-      'requirements.words',
-    );
-    expect(left).toEqual({});
-    expect(withoutCompositionPath(undefined, 'parts.contents')).toEqual({});
-    // The changes given are not touched.
-    expect(changes.parts).toEqual({ contents: true, 'title-page': false });
-  });
-
-  it('sets a value at a path, with the objects on the way, the changes given untouched', () => {
-    const changes = { parts: { contents: true } as Partial<Record<GeneratedPart, boolean>> };
-    expect(withCompositionPath(changes, 'requirements.words', 5000)).toEqual({
-      parts: { contents: true },
-      requirements: { words: 5000 },
-    });
-    expect(withCompositionPath(changes, 'parts.contents', false)).toEqual({
-      parts: { contents: false },
-    });
-    expect(withCompositionPath(undefined, 'parts.keywords', true)).toEqual({
-      parts: { keywords: true },
-    });
-    expect(changes).toEqual({ parts: { contents: true } });
+    // Nothing said any more leaves nothing.
+    expect(withRequired(changes, 'words', undefined)).toBeUndefined();
+    expect(changes).toEqual({ requirements: { words: null } });
   });
 });
 

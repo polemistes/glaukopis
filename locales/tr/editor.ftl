@@ -46,7 +46,6 @@ editor-gloss-hint = Madde başının anlamı
 editor-code = Kod
 editor-code-hint = Harfi harfine korunur, eşit genişlikte harflerle
 editor-break = Ara
-editor-break-hint = Bölümler arasında bir duraklama; formatın verdiği işaretle
 editor-draft = Taslak notu
 editor-draft-hint = Yalnızca sizin için: hiçbir belgeye girmez
 editor-foreign = Yabancı sözcükler
@@ -121,9 +120,6 @@ editor-pointer = Gönderme…
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = resim
 
-## More.
-
-
 ## Choosing a work to cite.
 
 editor-picker = Bir kaynak seçin
@@ -185,7 +181,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Not { $number }
 editor-note-place = Notun yeri
-editor-note-place-format = Formatın notları koyduğu yer
 editor-note-place-foot = Sayfanın altında
 editor-note-place-end = Metnin sonunda
 editor-note-placeholder = Notun metni

@@ -39,9 +39,7 @@ editor-numbering = Nummerering
 editor-numbering-none = Ikke nummereret
 editor-numbering-counted = Talt fra det første angivne nummer
 editor-numbering-given = Kun de angivne numre
-editor-line-numbers-every-layout = Fra Udseende: for hver { $every }
 editor-line-numbers-side = Side for numrene
-editor-side-layout = Fra Udseende ({ $side })
 editor-side-left = Venstre
 editor-side-right = Højre
 # Over a number in the margin of the text, which opens a field for it when pressed.
@@ -74,7 +72,6 @@ editor-gloss-hint = Hvad opslagsordet betyder
 editor-code = Kode
 editor-code-hint = En linje kode eller andet, der bevares bogstav for bogstav
 editor-break = Skille
-editor-break-hint = En pause mellem dele, med det tegn, Udseende giver den
 editor-draft = Arbejdsnotat
 editor-draft-hint = Kun for dine øjne: det kommer ikke med i noget dokument
 editor-foreign = Andet sprog
@@ -167,11 +164,8 @@ editor-pointer = Krydshenvisning…
 editor-refmark-title = Tal i linjen
 editor-refmark-label = Betegnelse
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = Mærket er ingen del af ordene: stavekontrol, søgning og ordtælling springer det over. Udseende afgør, om det hæves i linjen eller sættes i margenen.
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = billede
-
-## More.
 
 ## Choosing a work to cite.
 
@@ -240,7 +234,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Note { $number }
 editor-note-place = Hvor noten står
-editor-note-place-format = Hvor Udseende sætter noterne
 editor-note-place-foot = Nederst på siden
 editor-note-place-end = Sidst i teksten
 editor-note-placeholder = Notens tekst
@@ -304,3 +297,6 @@ editor-highlight-colour = Fremhævningsfarve
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = Dokumentets sprog
+
+# The group of every font, where the font of a kind of the writer's own is chosen.
+editor-own-kind-fonts = Alle skrifter

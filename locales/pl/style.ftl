@@ -116,7 +116,6 @@ style-entry-ends-with = Każda kończy się na
 style-author-repeated = Dla powtórzonego autora
 style-author-repeated-hint = W miejsce nazwiska, w pozycjach po pierwszej
 style-hanging-indent = Wysunięcie
-style-hanging-indent-hint = Jak głębokie, decyduje format dokumentu
 style-second-field = Numery lub etykiety stoją
 style-second-field-line = W wierszu
 style-second-field-column = W osobnej kolumnie

@@ -9,10 +9,10 @@
   import { tick, untrack } from 'svelte';
   import type { KindFamily, Look } from '$lib/api/documents';
   import { CATALOGUE, GROUPS, specOf } from '$lib/editor/kinds';
+  import { fonts } from '$lib/editor/fonts.svelte';
+  import { kindRows, lengthsOk } from '$lib/editor/kind-rows';
   import { rememberPassageKind } from '$lib/editor/own-kinds.svelte';
   import { t } from '$lib/i18n';
-  import { fonts } from '$lib/look/fonts.svelte';
-  import { lengthsOk, lookRows, unsaid, type LookReach } from '$lib/look/rows.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
@@ -80,20 +80,16 @@
     return undefined;
   }
 
-  const reach: LookReach<Look> = {
-    get: (l) => l,
-    set: (l, key, value) => {
-      if (unsaid(value)) delete l[key];
-      else (l as Record<string, unknown>)[key] = value;
-    },
-  };
   // The fonts to choose among are listed once for every chooser of them: see `fonts.svelte.ts`.
   $effect(() => fonts.ask());
   const rows = $derived(
-    lookRows<Look>(family, reach, {
+    kindRows(family, {
       sign: rootOf(basedOn) === 'break',
       fonts: [
-        { label: t('look-fonts-all'), fonts: [...fonts.all].sort((a, b) => a.localeCompare(b)) },
+        {
+          label: t('editor-own-kind-fonts'),
+          fonts: [...fonts.all].sort((a, b) => a.localeCompare(b)),
+        },
       ],
     }),
   );

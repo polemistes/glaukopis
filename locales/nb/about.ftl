@@ -1,10 +1,9 @@
 # Dokumentegenskaper: det et elements dokument sier om seg selv,
-# opplysningene, typen (hva du skriver, malen), språket og sjekklisten over
-# det malen krever. Hvordan det ser ut og hva det inneholder, settes i
-# Utseende.
+# opplysningene, typen (hva du skriver, malen), referansestilen, språket og
+# sjekklisten over det som kreves av det.
 
 about-window = Dokumentegenskaper
-# I menyen til et element, og nederst i Utseende.
+# I menyen til et element.
 about-menu = Dokumentegenskaper …
 about-sections = Delene av vinduet
 
@@ -13,8 +12,6 @@ about-sections = Delene av vinduet
 about-section-details = Opplysninger
 about-section-language = Språk
 about-section-checklist = Sjekkliste
-
-## Malen.
 
 ## Opplysningene: det som står på første side, og i metadataene til filene.
 
@@ -45,11 +42,6 @@ about-identifier-name = Navn på en annen identifikator
 about-identifier-name-placeholder = ISSN, LCCN …
 # Ved siden av et pluss: legger til identifikatoren som er navngitt.
 about-identifier-add = identifikator
-
-## Delene: slagene elementer malen gir dokumentet plass til.
-
-## Utseendet: oppsettet og kildehenvisningene, som velges og stilles inn i
-## panelet ved siden av forhåndsvisningen.
 
 ## Språket.
 
@@ -86,3 +78,18 @@ about-page-lines = Nummerer hver linje på den trykte siden
 about-anonymize = Anonymiser
 # Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
 about-names-in-text = Navnene på bidragsyterne står i teksten i:
+
+## Fanen Referansestil, og det dokumentet krever, i fanen Sjekkliste.
+
+# Det siste blant referansestilene, som åpner søket etter flere.
+about-style-more = Flere stiler …
+about-words = { $count } ord
+# Ordene i teksten, og det meste malen tillater.
+about-words-of = { $count } av { $limit } ord
+about-limit-words = Ord i teksten, høyst
+about-limit-abstract-words = Ord i sammendraget, høyst
+about-limit-keywords = Nøkkelord, høyst
+about-section-style = Referansestil
+about-style-change = Endre denne referansestilen …
+# Valget av ingen egen stil for dokumentet: den dokumenttypen har, med navnet.
+about-style-of-type = Som dokumenttypen: { $name }

@@ -142,8 +142,8 @@ describe('the keys', () => {
     expect(matches(entry('Ctrl+Z'), press('я', { ctrlKey: true, code: 'KeyZ' }))).toBe(true);
   });
 
-  it('zoom the typesetting pane with + where it is a key and where it is over the =', () => {
-    const larger = KEYS.filter((k) => k.id.startsWith('preview-zoom-in'));
+  it('zoom a file in a side with + where it is a key and where it is over the =', () => {
+    const larger = KEYS.filter((k) => k.id.startsWith('viewer-zoom-in'));
     const any = (event: KeyboardEvent) => larger.some((k) => matches(k, event));
     // A Norwegian keyboard has + of its own; an English one over the =, with Shift.
     expect(any(press('+', { ctrlKey: true, code: 'Minus' }))).toBe(true);
@@ -225,13 +225,13 @@ describe('the keys', () => {
 
   it('do what is bound, while it is bound, and leave what another has taken', () => {
     let done = 0;
-    const unbind = shortcuts.bind({ preview: () => done++ });
-    expect(shortcuts.handle(press('t', { ctrlKey: true }))).toBe(true);
-    const taken = press('t', { ctrlKey: true });
+    const unbind = shortcuts.bind({ print: () => done++ });
+    expect(shortcuts.handle(press('p', { ctrlKey: true }))).toBe(true);
+    const taken = press('p', { ctrlKey: true });
     taken.preventDefault();
     expect(shortcuts.handle(taken)).toBe(false);
     unbind();
-    expect(shortcuts.handle(press('t', { ctrlKey: true }))).toBe(false);
+    expect(shortcuts.handle(press('p', { ctrlKey: true }))).toBe(false);
     expect(done).toBe(1);
   });
 

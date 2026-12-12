@@ -91,7 +91,6 @@ settings-program-needs-newer-system = The { $program } found needs macOS { $leas
 # The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Where { $program } is
 settings-program-found-by-itself = Found by itself
-settings-no-latex = No LaTeX was found. It is not needed: LaTeX source can be exported without it, and PDF is made with Typst.
 settings-look-again = Look again
 settings-error-programs = The programs could not be looked for
 
@@ -122,18 +121,11 @@ settings-language-error-load = The words of { $language } could not be loaded
 
 settings-logs = The log
 
-## What a line of the preview is: whether a chip at the edge of a page names it.
-
-settings-page-chips-on = On
-settings-page-chips-off = Off
-
 ## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
 # Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = Default view for new documents
 settings-default-type = Default document type
-# Whether a line of the preview, pressed, shows a chip at the edge of the page that says what it is and opens Look at it.
-settings-look-chips = Display look chips in the preview window
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 

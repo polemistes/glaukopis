@@ -14,7 +14,7 @@
   import Pencil from '@lucide/svelte/icons/pencil';
   import Printer from '@lucide/svelte/icons/printer';
   import { t } from '$lib/i18n';
-  import { FILE, FILE_ZOOMS, zoomAsked } from '$lib/preview/zoom';
+  import { FILE, FILE_ZOOMS, zoomAsked } from '$lib/ui/zoom';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -120,7 +120,7 @@
         {
           label: t(picture ? 'viewer-fit-image' : 'viewer-fit-width'),
           checked: zoom === null,
-          shortcut: keysFor('preview-zoom-fit'),
+          shortcut: keysFor('viewer-zoom-fit'),
           action: () => onzoom(null),
         },
         { kind: 'separator' },

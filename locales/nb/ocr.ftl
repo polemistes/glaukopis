@@ -209,7 +209,6 @@ ocr-script = { $script ->
 # $alike: bokstavene som ligner hverandre, parvis, det første alfabetets først: «ϲ c, ο o, ν v».
 ocr-languages-scripts-alike = Det { $a } alfabetet leses sammen med det { $b }: bokstaver som ligner hverandre i de to ({ $alike }), leses ofte som hverandre, og hele ord blir feil. For bare ett alfabet, ta de andre bort.
 
-
 ## Stripen med sidene i en PDF, tegnet små, til å velge en side fra.
 
 ocr-strip = Sidene

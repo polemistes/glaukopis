@@ -9,7 +9,7 @@
 
 import { styleWritten, type Cited, type ExportReference } from '$lib/api/documents';
 import { newTextLanguage, t } from '$lib/i18n';
-import { documents } from '$lib/preview/documents.svelte';
+import { documents } from '$lib/document/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { citationWritten, entriesWritten, type Written } from './written';

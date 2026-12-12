@@ -28,27 +28,9 @@ template-generated-body = Texten
 template-generated-notes = Noter
 template-generated-bibliography = Litteraturförteckning
 
-## The kinds of file a template makes.
-
-template-target-pdf = PDF
-template-target-pdf-latex = PDF, satt med LaTeX
-template-target-docx = Word
-template-target-odt = LibreOffice Writer
-template-target-latex = LaTeX
-template-target-typst = Typst
-template-target-markdown = Markdown
-template-target-html = Webbsida
-template-target-epub = E-bok
-
 ## Saving and deleting a document type of the writer's own.
 
-# The name a document type of one's own is first given, made from that of the type it is made from.
-template-name-changed = { $name }, ändrad
-template-saved = ”{ $name }” är sparad bland dina egna dokumenttyper
 template-save-failed = Dokumenttypen kunde inte sparas.
-template-delete-failed = Dokumenttypen kunde inte raderas.
-template-delete-title = Radera dokumenttypen ”{ $name }”?
-template-delete-confirm = Radera dokumenttypen
 
 ## The requirements.
 

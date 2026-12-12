@@ -33,12 +33,9 @@ keys-palette = Vad ska göras?
 keys-sheet = Tangenterna
 keys-diagram-or-text = Diagram eller text
 keys-projects-pane = Projektlistan till vänster
-keys-preview = Ombrytning
 keys-document-settings = Dokumentegenskaper
 keys-what-document = Dokumenttyp…
 keys-mark-document = Gör detta till dokumentet
-keys-side-look = Utseende
-keys-look-type = Byt typsnitt…
 keys-side-references = Referenser
 keys-side-pictures = Projektets bilder
 keys-side-comments = Kommentarer
@@ -129,13 +126,6 @@ keys-switch-sides = Byt plats på sidorna
 keys-writing-marks = Visa eller dölj osynliga tecken
 keys-writing-hard-space = Ett hårt mellanslag, där raden inte bryts
 
-## The settings in plain words, stage 2: the zoom of the typesetting pane
-keys-place-preview = I ombrytningspanelen
-keys-preview-zoom-in = Större sidor
-keys-preview-zoom-in-equal = Större sidor
-keys-preview-zoom-out = Mindre sidor
-keys-preview-zoom-fit = Sidor lika breda som panelen
-
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = Det slag av stycke som dokumenttypen ger siffran
 
@@ -159,3 +149,10 @@ keys-export = Exportera
 ## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 
 keys-new-window = Nytt fönster
+
+## A file shown in a side: how large it is.
+
+keys-viewer-zoom-in = Större sidor
+keys-viewer-zoom-in-equal = Större sidor
+keys-viewer-zoom-out = Mindre sidor
+keys-viewer-zoom-fit = Sidor lika breda som panelen

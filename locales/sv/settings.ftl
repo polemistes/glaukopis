@@ -91,7 +91,6 @@ settings-program-needs-newer-system = { $program } som hittades behöver macOS {
 # The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Var { $program } finns
 settings-program-found-by-itself = Hittat av sig självt
-settings-no-latex = Inget LaTeX hittades. Det behövs inte: LaTeX-källa kan exporteras utan det, och PDF görs med Typst.
 settings-look-again = Leta igen
 settings-error-programs = Programmen kunde inte letas upp
 
@@ -122,18 +121,11 @@ settings-language-error-load = Orden på { $language } kunde inte läsas in
 
 settings-logs = Loggen
 
-## What a line of the preview is: whether a chip at the edge of a page names it.
-
-settings-page-chips-on = På
-settings-page-chips-off = Av
-
 ## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
 
 # Whether a new project opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = Förvald vy för nya projekt
 settings-default-type = Förvald dokumenttyp
-# Whether a line of the preview, pressed, shows a chip at the edge of the page that says what it is and opens Look at it.
-settings-look-chips = Visa utseendeetiketter i förhandsvisningen
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 

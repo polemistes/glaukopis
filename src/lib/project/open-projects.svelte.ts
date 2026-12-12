@@ -15,8 +15,8 @@
 import { SvelteMap } from 'svelte/reactivity';
 import { projectSaveView, type ProjectInfo, type Sharing } from '$lib/api/projects';
 import { historyOf } from '$lib/history/history.svelte';
-import { holdStyles } from '$lib/preview/held-styles.svelte';
-import { holdTypes } from '$lib/preview/held-types.svelte';
+import { holdStyles } from '$lib/styles/held-styles.svelte';
+import { holdTypes } from '$lib/document/held-types.svelte';
 import { me } from '$lib/history/me.svelte';
 import { ProjectSharing } from '$lib/sharing/sharing.svelte';
 import { beforeClose } from '$lib/state/closing';

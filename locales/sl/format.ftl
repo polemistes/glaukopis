@@ -1,13 +1,5 @@
 # Document formats: their kinds, and the editor of a format.
 
-## The kinds of document format, as the formats are grouped by them.
-
-
-## The format editor.
-
-
-## The parts of a format, as they are chosen at the left.
-
 ## Words that stand in several parts.
 
 format-size = Velikost
@@ -16,94 +8,39 @@ format-italic = Ležeče
 format-letters = Črke
 format-alignment = Poravnava
 format-line-spacing = Razmik med vrsticami
-format-as-the-text = Kakor besedilo
-# Beside a size of 0, in the place of its unit.
-format-as-the-text-zero = kakor besedilo
 format-align-left = Levo
 format-align-center = Sredinsko
 format-align-right = Desno
 format-align-justified = Obojestransko
-format-align-ragged = Levo, desni rob neporavnan
 format-case-none = Kakor je napisano
 format-case-upper = VELIKE ČRKE
 format-case-smallcaps = Kapitelke
 format-spacing-single = Enojni
 format-spacing-one-and-a-half = Poldrugi
 format-spacing-double = Dvojni
-format-stands-left = Na levi
-format-stands-center = Na sredini
-format-stands-right = Na desni
 
 ## The page.
 
 format-page-custom = Druga velikost
 format-page-width = Širina
 format-page-height = Višina
-format-margins = Robovi
-format-margin-top = Zgoraj
-format-margin-bottom = Spodaj
-format-margin-left = Levo
-format-margin-right = Desno
 format-lengths-hint = Dolžine se pišejo z enoto: 2.5cm, 1in, 25mm, 12pt.
-format-line-numbers = Oštevilči vrstice
 
 ## Type and spacing, and paragraphs.
 
 format-typeface = Pisava
-format-hyphenate = Deli besede na koncu vrstic
-format-indent-first = Tudi za naslovom
-format-space-between = Presledek med odstavki
-format-italics = Ležeče je postavljeno
-format-italics-italic = Kot ležeče
-format-italics-underline = Podčrtano, kakor v tipkanih rokopisih
 
 ## Headings.
 
-format-numbered = Oštevilčeni
-format-level = Raven { $number }
 # What a level of headings is, in short, beside its number: "14 pt, bold, centred".
 format-level-size = { $size } pt
-format-level-bold = krepko
-format-level-italic = ležeče
-format-level-capitals = velike črke
-format-level-small-caps = kapitelke
-format-level-centred = sredinsko
-format-level-right = desno
-format-level-run-in = teče v besedilo
-format-level-indent = Zamaknjen kakor odstavek
-format-level-new-page-said = na novi strani
 format-space-before = Presledek pred
 format-space-after = Presledek za
-format-level-add = Globlja raven
-format-level-remove = Odstrani najglobljo
-
-## The title and the abstract.
-
-format-title-authors = Avtorji
-format-title-affiliations = Njihove ustanove
-format-title-date = Datum
-format-title-abstract = Izvleček in ključne besede
-format-title-abstract-label = Naslov izvlečka
-format-title-keywords-label = Beseda pred ključnimi besedami
-
-## Quotations, notes and the bibliography.
-
-format-quote-from-words = Od toliko besed
-format-quote-from-lines = Ali od toliko vrstic
-format-notes-kind = Opombe stojijo
-format-notes-footnotes = Pod črto
-format-notes-endnotes = Na koncu besedila
-format-notes-title = Naslov opomb
-format-bibliography-title = Naslov
-format-bibliography-new-page = Začne se na novi strani
-format-bibliography-hanging-indent = Viseči zamik
-format-bibliography-entry-spacing = Presledek med vnosi
 
 ## The kinds of paragraph and of words: how each differs from the kind it
 ## is based on. The rows are those of the dialog for a kind of one's own
 ## too; what is not said is as the base has it.
 
-format-kind-based-on = osnova: { $base }
 format-as-the-base = Kakor osnova
 # In an empty field for a size, in the place of its number.
 format-as-the-base-blank = kakor osnova
@@ -121,107 +58,6 @@ format-keep-with-next-hint = Ne ostane sam na dnu strani
 format-new-page = Začne novo stran
 format-break-text = Kaj stoji v premoru
 format-break-text-hint = * * *, kjer ni rečeno nič; # za rokopis
-# What a look says, in short, on the line of its kind: "10 pt, italic, centred".
-format-look-not-bold = ne krepko
-format-look-not-italic = ne ležeče
-format-look-underlined = podčrtano
-format-look-not-underlined = ne podčrtano
-format-look-as-written = kakor je napisano
-format-look-left = levo
-format-look-justified = obojestransko
-format-look-indent-left = zamik { $length } na levi
-format-look-indent-right = zamik { $length } na desni
-format-look-first-line = prva vrstica { $length }
-format-look-space-before = { $length } pred
-format-look-space-after = { $length } za
-format-look-line-spacing = razmik { $spacing }
-format-look-equal-width = enako široke črke
-format-look-not-equal-width = neenako široke črke
-format-look-kept = skupaj z naslednjim
-format-look-not-kept = ne skupaj z naslednjim
-format-look-no-new-page = brez nove strani
-format-look-text = »{ $text }« v premoru
-
-## Figures and tables, which are told alike. The kind is figure or table: where
-## English has the same words for both, another language may not (the caption
-## of a figure and of a table can have different names).
-
-format-figures = Ilustracije
-format-tables = Tabele
-format-captioned-called = { $kind ->
-    [figure] Ilustracija se imenuje
-   *[table] Tabela se imenuje
-}
-format-captioned-reference = Kjer besedilo kaže nanjo
-format-captioned-label-bold = Beseda in številka krepko
-format-captioned-label-italic = Beseda in številka ležeče
-format-captioned-between = { $kind ->
-    [figure] Med številko in napisom
-   *[table] Med številko in napisom
-}
-# What stands between the number and the caption; called is the word and number, "Figure 1".
-format-between-stop = { $kind ->
-    [figure] Pika ({ $called }. Napis)
-   *[table] Pika ({ $called }. Napis)
-}
-format-between-colon = { $kind ->
-    [figure] Dvopičje ({ $called }: Napis)
-   *[table] Dvopičje ({ $called }: Napis)
-}
-format-between-line = { $kind ->
-    [figure] Napis v svoji vrstici
-   *[table] Napis v svoji vrstici
-}
-format-between-other = Drugo…
-format-captioned-separator = Kaj stoji med njima
-format-captioned-own-line = { $kind ->
-    [figure] Nato napis v svoji vrstici
-   *[table] Nato napis v svoji vrstici
-}
-format-caption = { $kind ->
-    [figure] Napis
-   *[table] Napis
-}
-format-caption-stands = { $kind ->
-    [figure] Napis stoji
-   *[table] Napis stoji
-}
-format-caption-below = { $kind ->
-    [figure] Pod sliko
-   *[table] Pod tabelo
-}
-format-caption-above = { $kind ->
-    [figure] Nad sliko
-   *[table] Nad tabelo
-}
-format-captioned-where = { $kind ->
-    [figure] Kje stojijo ilustracije
-   *[table] Kje stojijo tabele
-}
-format-captioned-stand = { $kind ->
-    [figure] Ilustracije stojijo
-   *[table] Tabele stojijo
-}
-format-captioned-wrap = Besedilo teče okoli njih
-format-captioned-placement = V dokumentu
-format-captioned-in-text = V besedilu
-format-captioned-at-end = Zbrane na koncu
-format-captioned-end-title = { $kind ->
-    [figure] Naslov nad ilustracijami
-   *[table] Naslov nad tabelami
-}
-# What is left in the text where a figure or table gathered at the end belongs.
-format-captioned-placeholder = Vrstica, ki ostane v besedilu
-format-captioned-placeholder-missing = Vsebovati mora {"{}"}, kamor gresta beseda in številka
-format-table-rules = Črte
-format-table-rules-horizontal = Nad, pod in pod naslovi
-format-table-rules-grid = Okoli vsake celice
-format-table-rules-none = Brez
-format-table-header-bold = Naslovi krepko
-format-equations = Enačbe
-format-equations-stand = Enačbe stojijo
-format-equations-before = Pred številko
-format-equations-after = Za številko
 
 ## Page numbers and the running head.
 

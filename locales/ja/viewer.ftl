@@ -122,4 +122,3 @@ viewer-edit-straighten = 傾きを補正
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = 検出
 viewer-edit-no-lines = テキストの行が見つかりませんでした
-

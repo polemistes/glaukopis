@@ -46,7 +46,6 @@ editor-gloss-hint = Шта одредница значи
 editor-code = Кôд
 editor-code-hint = Задржан слово по слово, словима једнаке ширине
 editor-break = Прекид
-editor-break-hint = Пауза између делова, са знаком који јој формат даје
 editor-draft = Радна белешка
 editor-draft-hint = За ваше очи: не улази ни у један документ
 editor-foreign = Страни језик
@@ -122,9 +121,6 @@ editor-pointer = Упутница…
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = слика
 
-## More.
-
-
 ## Choosing a work to cite.
 
 editor-picker = Изаберите референцу
@@ -186,7 +182,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Напомена { $number }
 editor-note-place = Где напомена стоји
-editor-note-place-format = Где формат има напомене
 editor-note-place-foot = У дну стране
 editor-note-place-end = На крају текста
 editor-note-placeholder = Текст напомене

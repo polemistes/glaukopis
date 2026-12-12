@@ -1647,7 +1647,7 @@
   /* The text is a region of its own: how large it is does not follow from
      what is written in it, and what is written changes nothing outside
      it. Without this being said, every key has the whole window laid out
-     and painted anew, the preview beside the text with it. */
+     and painted anew, what stands beside the text with it. */
   .scroller {
     contain: strict;
     flex: 1;

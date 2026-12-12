@@ -392,7 +392,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
 }
 
 /**
- * A document as it is sent for the preview: the text of a part is sent only
+ * A document as it is sent to be set into pages: the text of a part is sent only
  * if it was not sent before, which `sent` says, by the stamps of the texts.
  * Of a long document in which a word was changed, the part with the word
  * is what is sent.

@@ -46,7 +46,6 @@ credits-what-fluent-rs = Kernens ord, på alle sprog, og kontrollen af ens egne 
 credits-what-pluralrules = Hvilken form af et ord der hører til et tal, på hvert sprog.
 credits-what-unic-langid = Læser sprogenes navne.
 credits-what-sys-locale = Finder ud af, hvilket sprog systemet har.
-credits-what-typst = Sætter siderne i forhåndsvisningen og laver PDF-filerne.
 credits-what-comemo = Husker, hvad Typst har regnet ud, så siderne hurtigt kan sættes igen.
 credits-what-hayro = Tegner siderne i PDF-filer, for at læse deres tekst og for at vise dem, og læser billederne i en PDF, der gøres mindre.
 credits-what-fax = Skriver sort-hvide billeder som fax, for at gøre PDF-filer mindre.

@@ -91,7 +91,6 @@ settings-program-needs-newer-system = La versione di { $program } trovata richie
 # The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Dove si trova { $program }
 settings-program-found-by-itself = Trovato da sé
-settings-no-latex = Non è stato trovato nessun LaTeX. Non serve: il sorgente LaTeX si può esportare senza, e il PDF si fa con Typst.
 settings-look-again = Cerca di nuovo
 settings-error-programs = Non si sono potuti cercare i programmi
 
@@ -122,18 +121,11 @@ settings-language-error-load = Le parole di { $language } non si sono potute car
 
 settings-logs = Il registro
 
-## What a line of the preview is: whether a chip at the edge of a page names it.
-
-settings-page-chips-on = Acceso
-settings-page-chips-off = Spento
-
 ## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
 
 # Whether a new project opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = Vista predefinita dei nuovi progetti
 settings-default-type = Tipo di documento predefinito
-# Whether a line of the preview, pressed, shows a chip at the edge of the page that says what it is and opens Look at it.
-settings-look-chips = Mostra i cartellini dell'aspetto nell'anteprima
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 

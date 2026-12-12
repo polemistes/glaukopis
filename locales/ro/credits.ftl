@@ -42,7 +42,6 @@ credits-what-fluent-rs = Cuvintele nucleului, în fiecare limbă, și verificare
 credits-what-pluralrules = Ce formă a unui cuvânt merge cu un număr, în fiecare limbă.
 credits-what-unic-langid = Citește numele limbilor.
 credits-what-sys-locale = Află limba sistemului.
-credits-what-typst = Așază paginile previzualizării și face fișierele PDF.
 credits-what-comemo = Ține minte ce a calculat Typst, ca paginile să fie așezate din nou repede.
 credits-what-hayro = Desenează paginile fișierelor PDF, ca să li se citească textul și ca să fie arătate.
 credits-what-lopdf = Citește și scrie fișiere PDF, pentru textul pe care îl are un PDF și pentru textul așezat peste o scanare.

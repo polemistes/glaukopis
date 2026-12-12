@@ -1,6 +1,6 @@
 /**
  * The export of a document, asked for from the bar of a side and by its key
- * (record 0091), whether the typesetting pane is open or not: the dialog of
+ * (record 0091): the dialog of
  * the kinds of file is shown over the window for the document of the side.
  * The window mounts it once (`ProjectDialogs.svelte`).
  */

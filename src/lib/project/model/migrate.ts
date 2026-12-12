@@ -4,8 +4,9 @@
  * maps with a centre each and loose elements beside them, becomes one tree.
  * An abstract or a cover written into an element's settings becomes an
  * element under it (ADR 0038); the authors of a document become its
- * contributors in the role of author; and a document whose look anonymized
- * its title block is anonymized itself (record 0191). Texts are not written anew, what is read of
+ * contributors in the role of author; and how a document was made to look
+ * otherwise than its type is let go, but for its reference style and that it
+ * was anonymized, which its document says itself now (records 0191, 0193). Texts are not written anew, what is read of
  * them taking old shapes without falling over (`text.ts`), but for their sheets
  * of rich text, which are made ordinary text (`sheets.ts`). Done within a
  * transaction of the caller's; nothing happens to a project that is in
@@ -44,22 +45,22 @@ const holdsAuthors = (n: YNode): boolean => {
   return !!document && 'authors' in document;
 };
 
-/** Whether an element's own look still says whether its title block is anonymized, which its document says now. */
-const holdsAnonymity = (n: YNode): boolean => {
-  const title = record(record(record(n.get('document'))?.look)?.title);
-  return !!title && 'anonymous' in title;
+/** Whether an element's settings still say how its document is to look. */
+const holdsLook = (n: YNode): boolean => {
+  const document = record(n.get('document'));
+  return !!document && 'look' in document;
 };
 
 /**
  * Whether the document is not yet in shape: without its project element,
  * with maps, with an abstract or a cover in an element's settings, with
- * authors where contributors are, with the anonymity in a look, or with a
+ * authors where contributors are, with a look of its own, or with a
  * sheet of rich text in a text.
  */
 export function needsMigration(doc: Y.Doc): boolean {
   if (doc.getMap('maps').size > 0 || !doc.getMap('nodes').has(PROJECT)) return true;
   for (const n of doc.getMap<YNode>('nodes').values())
-    if (holdsParts(n) || holdsAuthors(n) || holdsAnonymity(n) || sheetsOf(n.get('body')).length)
+    if (holdsParts(n) || holdsAuthors(n) || holdsLook(n) || sheetsOf(n.get('body')).length)
       return true;
   return false;
 }
@@ -130,32 +131,29 @@ export function migrate(
   }
   if (partsOut(yNodes, word)) changed = true;
   if (contributorsOut(yNodes)) changed = true;
-  if (anonymityOut(yNodes)) changed = true;
+  if (looksOut(yNodes)) changed = true;
   if (sheetsOut(doc)) changed = true;
   return changed;
 }
 
 /**
- * A document whose own look anonymized the title block is anonymized
- * itself, on the element that said it, unless it says that already; the
- * look says it no more, and where it said no, that is only taken away
- * (record 0191). The same is written by every copy of a shared project, as
- * by `contributorsOut`.
+ * How an element's document was made to look otherwise than its type is let
+ * go (record 0193). Two things it said are no look, and are kept as the
+ * document's own where it does not say them already: the reference style,
+ * and that the title block was anonymized (record 0191). The same is written
+ * by every copy of a shared project, as by `contributorsOut`.
  */
-function anonymityOut(yNodes: Y.Map<YNode>): boolean {
+function looksOut(yNodes: Y.Map<YNode>): boolean {
   let changed = false;
   for (const n of yNodes.values()) {
-    if (!holdsAnonymity(n)) continue;
+    if (!holdsLook(n)) continue;
     const document = { ...record(n.get('document')) };
-    const look = { ...record(document.look) };
-    const title = { ...record(look.title) };
-    if (title.anonymous === true && typeof document.anonymous !== 'boolean')
+    const look = record(document.look);
+    const style = str(look?.style).trim();
+    if (style && !document.style) document.style = style;
+    if (record(look?.title)?.anonymous === true && typeof document.anonymous !== 'boolean')
       document.anonymous = true;
-    delete title.anonymous;
-    if (Object.keys(title).length) look.title = title;
-    else delete look.title;
-    if (Object.keys(look).length) document.look = look;
-    else delete document.look;
+    delete document.look;
     if (Object.keys(document).length) n.set('document', document);
     else n.delete('document');
     changed = true;

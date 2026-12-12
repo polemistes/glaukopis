@@ -16,7 +16,7 @@ import { projectLoad, type ProjectInfo } from '$lib/api/projects';
 import type { LabelWords } from '$lib/editor/labels';
 import { citationWordsData } from '$lib/editor/references.svelte';
 import { countingOf } from '$lib/figures/numbering.svelte';
-import { documents, usualType } from '$lib/preview/documents.svelte';
+import { documents, usualType } from '$lib/document/documents.svelte';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
 import { projects } from '$lib/state/projects.svelte';
 import { router } from '$lib/state/router.svelte';

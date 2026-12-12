@@ -30,12 +30,9 @@ keys-palette = Hva skal gjøres?
 keys-sheet = Tastene
 keys-diagram-or-text = Diagram eller tekst
 keys-projects-pane = Dokumentlisten til venstre
-keys-preview = Ombrekking
 keys-document-settings = Dokumentegenskaper
 keys-what-document = Dokumenttype …
 keys-mark-document = Brekk om herfra
-keys-side-look = Utseende
-keys-look-type = Endre skriften …
 keys-side-references = Referanser
 keys-side-pictures = Bildene i dokumentet
 keys-side-comments = Kommentarer
@@ -127,13 +124,6 @@ keys-switch-sides = Bytt side
 keys-writing-marks = Vise eller skjule tegn for mellomrom og avsnitt
 keys-writing-hard-space = Et hardt mellomrom, der linjen ikke brytes
 
-## The settings in plain words, stage 2: the zoom of the typesetting pane
-keys-place-preview = I ombrekkingspanelet
-keys-preview-zoom-in = Større sider
-keys-preview-zoom-in-equal = Større sider
-keys-preview-zoom-out = Mindre sider
-keys-preview-zoom-fit = Sider like brede som panelet
-
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = Avsnittstypen dokumenttypen gir sifferet
 
@@ -168,3 +158,10 @@ keys-surface-rename = Gi nytt navn
 keys-surface-shift = Flytt et kort inni et annet opp eller ned
 keys-surface-undo = Angre
 keys-surface-redo = Gjør om
+
+## A file shown in a side: how large it is.
+
+keys-viewer-zoom-in = Større sider
+keys-viewer-zoom-in-equal = Større sider
+keys-viewer-zoom-out = Mindre sider
+keys-viewer-zoom-fit = Sider like brede som panelet

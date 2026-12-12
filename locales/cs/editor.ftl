@@ -46,7 +46,6 @@ editor-gloss-hint = Co heslo znamená
 editor-code = Kód
 editor-code-hint = Zachován písmeno po písmenu, písmem stejné šířky
 editor-break = Předěl
-editor-break-hint = Pauza mezi částmi, se znakem, který jí dává formát
 editor-draft = Pracovní poznámka
 editor-draft-hint = Jen pro vaše oči: do žádného dokumentu nejde
 editor-foreign = Cizojazyčná slova
@@ -122,9 +121,6 @@ editor-pointer = Křížový odkaz…
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = obrazek
 
-## More.
-
-
 ## Choosing a work to cite.
 
 editor-picker = Vyberte záznam
@@ -186,7 +182,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Poznámka { $number }
 editor-note-place = Kde poznámka stojí
-editor-note-place-format = Kde má formát své poznámky
 editor-note-place-foot = Pod čarou
 editor-note-place-end = Na konci textu
 editor-note-placeholder = Text poznámky

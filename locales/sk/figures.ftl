@@ -37,32 +37,15 @@ figures-stands-where = Kde { $kind ->
         [table] tabuľka
        *[equation] rovnica
     } stojí
-figures-side-format = Ako formát
 figures-side-left = Vľavo
 figures-side-middle = V strede
 figures-side-right = Vpravo
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = Formát má { $kind ->
-        [figure] vyobrazenia
-        [table] tabuľky
-       *[equation] rovnice
-    } { $side ->
-        [left] vľavo
-        [right] vpravo
-       *[center] v strede
-    }{ $flow ->
-        [around] , s textom obtekajúcim okolo nich
-        [apart] , oddelene od textu
-       *[none] {""}
-    }.
 figures-text = Text
 figures-flows-where = Či text obteká { $kind ->
         [figure] vyobrazenie
         [table] tabuľku
        *[equation] rovnicu
     }
-figures-flow-format = Ako formát
 figures-flow-around = Obteká
 figures-flow-apart = Stojí oddelene
 figures-flow-at-side = Text obteká to, čo stojí pri okraji.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Vyobrazenie, o ktorom nie je nič povedané
 figures-targets-table-unsaid = Tabuľka, o ktorej nie je nič povedané
 figures-targets-no-match = Nič v dokumente nezodpovedá týmto slovám.
 figures-targets-none = Zatiaľ nie je na čo odkázať: žiadne vyobrazenie, tabuľka, číslovaná rovnica ani časť s názvom.
-figures-targets-hint = Odkaz sleduje to, na čo odkazuje: jeho číslo a to, ako to formát nazýva.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

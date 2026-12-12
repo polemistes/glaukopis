@@ -14,8 +14,6 @@ about-section-details = Oplysninger
 about-section-language = Sprog
 about-section-checklist = Tjekliste
 
-## The template.
-
 ## The details: what stands on the first page, and in the metadata of the files.
 
 about-title = Titel
@@ -45,11 +43,6 @@ about-identifier-name = Navnet på en anden identifikator
 about-identifier-name-placeholder = ISSN, LCCN…
 # Beside a plus: adds the identifier named.
 about-identifier-add = identifikator
-
-## The parts: the kinds of elements the template gives the document a place for.
-
-## The look: the layout and the citations, which are chosen and set in the
-## panel beside the preview, where the rest of the look is.
 
 ## The language.
 
@@ -85,3 +78,20 @@ about-contributor-email = E-mail for bidragyder { $number }
 about-contributor-orcid = ORCID for bidragyder { $number }
 # Under the details: whether every line of the printed page is numbered in the margin.
 about-page-lines = Nummerer hver linje på den trykte side
+
+# The last among the reference styles, which opens the search for more.
+about-style-more = Flere stile…
+about-words = { $count ->
+    [one] { $count } ord
+   *[other] { $count } ord
+}
+# The words of the text, and the most the template allows.
+about-words-of = { $limit ->
+    [one] { $count } af { $limit } ord
+   *[other] { $count } af { $limit } ord
+}
+about-limit-words = Ord i teksten, højst
+about-limit-abstract-words = Ord i resuméet, højst
+about-limit-keywords = Nøgleord, højst
+about-section-style = Referencestil
+about-style-change = Ændr denne referencestil…

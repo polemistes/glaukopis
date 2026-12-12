@@ -33,12 +33,9 @@ keys-palette = 何をしますか？
 keys-sheet = キー
 keys-diagram-or-text = ダイアグラムまたはテキスト
 keys-projects-pane = 左のプロジェクト一覧
-keys-preview = 組版
 keys-document-settings = 文書のプロパティ
 keys-what-document = 文書種別…
 keys-mark-document = これを文書にする
-keys-side-look = 見た目
-keys-look-type = フォントを変更…
 keys-side-references = 文献
 keys-side-pictures = プロジェクトの画像
 keys-side-comments = コメント
@@ -129,13 +126,6 @@ keys-switch-sides = 左右を入れ替える
 keys-writing-marks = 編集記号の表示・非表示
 keys-writing-hard-space = 改行しない空白（行はそこで折り返さない）
 
-## 設定を平易な言葉で、第2段階：組版ペインのズーム
-keys-place-preview = 組版ペインの中
-keys-preview-zoom-in = ページを大きく
-keys-preview-zoom-in-equal = ページを大きく
-keys-preview-zoom-out = ページを小さく
-keys-preview-zoom-fit = ページをペインの幅に合わせる
-
 ## 設定を平易な言葉で、第4段階：種類のキー
 keys-writing-kind = 文書種別がその数字に割り当てた段落の種類
 
@@ -159,3 +149,10 @@ keys-export = 書き出し
 ## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 
 keys-new-window = 新しいウィンドウ
+
+## A file shown in a side: how large it is.
+
+keys-viewer-zoom-in = ページを大きく
+keys-viewer-zoom-in-equal = ページを大きく
+keys-viewer-zoom-out = ページを小さく
+keys-viewer-zoom-fit = ページをペインの幅に合わせる

@@ -127,4 +127,3 @@ viewer-edit-straighten = Raddrizza
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Trova
 viewer-edit-no-lines = Nessuna riga di testo trovata
-

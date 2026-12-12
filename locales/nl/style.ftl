@@ -116,7 +116,6 @@ style-entry-ends-with = Elk eindigt met
 style-author-repeated = Bij een herhaalde auteur
 style-author-repeated-hint = In plaats van de naam, in de items na het eerste
 style-hanging-indent = Hangende inspringing
-style-hanging-indent-hint = Het documentformaat bepaalt hoe diep
 style-second-field = Nummers of labels staan
 style-second-field-line = In de regel
 style-second-field-column = In een eigen kolom

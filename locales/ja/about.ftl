@@ -13,8 +13,6 @@ about-section-details = 詳細
 about-section-language = 言語
 about-section-checklist = チェックリスト
 
-## テンプレート。
-
 ## 詳細：最初のページと、ファイルのメタデータに入るもの。
 
 about-title = タイトル
@@ -41,11 +39,6 @@ about-identifier-name = ほかの識別子の名前
 about-identifier-name-placeholder = ISSN、LCCN…
 # プラスの隣：名前を入れた識別子を追加する。
 about-identifier-add = 識別子
-
-## 部分：テンプレートが文書に場所を与える要素の種類。
-
-## 見た目：レイアウトと引用。プレビューの隣のパネルで、見た目のほかの部分と
-## ともに選び、設定する。
 
 ## 言語。
 
@@ -81,3 +74,18 @@ about-contributor-email = { $number }人目のメールアドレス
 about-contributor-orcid = { $number }人目のORCID
 # 詳細の下：印刷されるページのすべての行に、余白で番号を振るかどうか。
 about-page-lines = 印刷されるページのすべての行に番号を振る
+
+# 引用スタイルの最後の項目。ほかのスタイルの検索を開く。
+about-style-more = その他のスタイル…
+about-words = { $count ->
+   *[other] { $count }語
+}
+# 本文の語数と、テンプレートが認める上限。
+about-words-of = { $limit ->
+   *[other] { $count }語（上限{ $limit }語）
+}
+about-limit-words = 本文の語数の上限
+about-limit-abstract-words = 要旨の語数の上限
+about-limit-keywords = キーワードの数の上限
+about-section-style = 引用スタイル
+about-style-change = この引用スタイルを変更…

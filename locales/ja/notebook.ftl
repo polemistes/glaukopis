@@ -18,7 +18,6 @@ notebook-file-not-here = このデバイスにファイルがありません
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = 取り込めなかったファイルがあります
 
-
 ## Sources
 
 notebook-source-none = 出典なし

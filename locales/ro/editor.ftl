@@ -37,16 +37,11 @@ editor-numbering = Numerotare
 editor-numbering-none = Nenumerotate
 editor-numbering-counted = Numărate de la primul număr dat
 editor-numbering-given = Numai numerele date
-editor-line-numbers-every-layout = Ca macheta: la fiecare { $every }
 editor-line-numbers-side = Partea numerelor
-editor-side-layout = Cum spune macheta ({ $side })
 editor-side-left = Stânga
 editor-side-right = Dreapta
 # Over a number in the margin of the text, which opens a field for it when pressed.
 editor-line-number-press = Numărul acestui rând: apăsați ca să-l schimbați
-
-## Numbers belong to what they number (ADR 0041): the Numbers menu offers
-## the three, each saying what it numbers.
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
@@ -75,7 +70,6 @@ editor-gloss-hint = Ce înseamnă cuvântul-titlu
 editor-code = Cod
 editor-code-hint = Un rând de cod sau de orice se păstrează literă cu literă
 editor-break = Pauză
-editor-break-hint = O pauză între părți, cu semnul pe care i-l dă macheta
 editor-draft = Notă de lucru
 editor-draft-hint = Pentru ochii dumneavoastră: nu intră în niciun document
 editor-foreign = Cuvinte străine
@@ -167,12 +161,8 @@ editor-pointer = Trimitere…
 editor-refmark-title = Reper
 editor-refmark-label = Etichetă
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = Reperul nu face parte din cuvinte: ortografia, căutarea și numărarea cuvintelor trec peste el. Macheta spune dacă se ridică în rând sau se așază pe margine.
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = imagine
-
-## More.
-
 
 ## Choosing a work to cite.
 
@@ -235,7 +225,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Nota { $number }
 editor-note-place = Unde stă nota
-editor-note-place-format = Unde își are macheta notele
 editor-note-place-foot = La subsolul paginii
 editor-note-place-end = La sfârșitul textului
 editor-note-placeholder = Textul notei

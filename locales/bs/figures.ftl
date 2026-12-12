@@ -37,32 +37,15 @@ figures-stands-where = Gdje { $kind ->
         [table] tabela
        *[equation] jednačina
     } stoji
-figures-side-format = Kao format
 figures-side-left = Lijevo
 figures-side-middle = Sredina
 figures-side-right = Desno
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = Format { $kind ->
-        [figure] ilustracije
-        [table] tabele
-       *[equation] jednačine
-    } smješta { $side ->
-        [left] lijevo
-        [right] desno
-       *[center] u sredinu
-    }{ $flow ->
-        [around] , s tekstom koji teče oko njih
-        [apart] , odvojeno od teksta
-       *[none] {""}
-    }.
 figures-text = Tekst
 figures-flows-where = Teče li tekst oko { $kind ->
         [figure] ilustracije
         [table] tabele
        *[equation] jednačine
     }
-figures-flow-format = Kao format
 figures-flow-around = Teče oko nje
 figures-flow-apart = Stoji odvojeno
 figures-flow-at-side = Tekst teče oko onoga što stoji sa strane.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Ilustracija o kojoj ništa nije rečeno
 figures-targets-table-unsaid = Tabela o kojoj ništa nije rečeno
 figures-targets-no-match = Ništa u dokumentu ne odgovara ovim riječima.
 figures-targets-none = Još nema ničega na šta bi se uputilo: nijedne ilustracije, tabele, numerirane jednačine ni dijela s nazivom.
-figures-targets-hint = Uputnica prati ono na šta upućuje: njegov broj i kako ga format zove.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

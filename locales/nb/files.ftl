@@ -439,7 +439,6 @@ files-remove-used = { $count ->
 # En enkel bilderedigering (docs/plans/a-simple-image-editor.md): kopiene laget av en fil, som lenker.
 files-copies = Kopier laget av den
 
-
 # Filer etter referansene, navn på forespørsel, og en meny av dokumenter for fanene.
 files-tabs-no-project = Ingen dokumenter å legge til i
 files-added-to-tabs = Lagt til i fanene til { $project }

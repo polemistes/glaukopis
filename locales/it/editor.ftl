@@ -39,9 +39,7 @@ editor-numbering = Numerazione
 editor-numbering-none = Non numerate
 editor-numbering-counted = Contate dal primo numero dato
 editor-numbering-given = Solo i numeri dati
-editor-line-numbers-every-layout = Come in Aspetto: ogni { $every }
 editor-line-numbers-side = Lato dei numeri
-editor-side-layout = Come in Aspetto ({ $side })
 editor-side-left = Sinistra
 editor-side-right = Destra
 # Over a number in the margin of the text, which opens a field for it when pressed.
@@ -74,7 +72,6 @@ editor-gloss-hint = Che cosa significa il lemma
 editor-code = Codice
 editor-code-hint = Una riga di codice, o di qualunque cosa tenuta lettera per lettera
 editor-break = Stacco
-editor-break-hint = Una pausa tra parti, con il segno che le dà Aspetto
 editor-draft = Appunto di lavoro
 editor-draft-hint = Per i tuoi occhi: non va in nessun documento
 editor-foreign = Parole straniere
@@ -168,12 +165,8 @@ editor-pointer = Rimando…
 editor-refmark-title = Numero nel testo
 editor-refmark-label = Etichetta
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = Il segno non fa parte delle parole: l'ortografia, la ricerca e il conto delle parole lo saltano. Aspetto dice se sta in alto nel rigo o a margine.
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = immagine
-
-## More.
-
 
 ## Choosing a work to cite.
 
@@ -242,7 +235,6 @@ editor-locator-sub-verbo = Sub voce
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Nota { $number }
 editor-note-place = Dove sta la nota
-editor-note-place-format = Dove Aspetto mette le note
 editor-note-place-foot = A piè di pagina
 editor-note-place-end = Alla fine del testo
 editor-note-placeholder = Il testo della nota
@@ -306,3 +298,6 @@ editor-highlight-colour = Colore di evidenziazione
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = La lingua del documento
+
+# The group of every font, where the font of a kind of the writer's own is chosen.
+editor-own-kind-fonts = Tutti i font

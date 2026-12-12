@@ -8,7 +8,7 @@
 
 import type { ContentsItem, Requirements, TemplatePages } from '$lib/api/templates';
 import { languages, t } from '$lib/i18n';
-import { paperName } from '$lib/look/papers';
+import { paperName } from './papers';
 import { PARTS } from '$lib/project/parts';
 import { generatedPartWords } from './templates';
 

@@ -11,7 +11,7 @@
 
 import { modeOf, type MapMode, type Route } from '$lib/state/router.svelte';
 import type { Beside } from './layout';
-import { FILE, keptZoom } from '$lib/preview/zoom';
+import { FILE, keptZoom } from '$lib/ui/zoom';
 import type { Place } from '$lib/viewer/pages';
 import {
   activated,
@@ -108,7 +108,7 @@ export function besideOnArrival(
   return beside.kind;
 }
 
-/** What the document pane shows. Look is a column of the typesetting pane. */
+/** What the document pane shows. */
 export type DocumentTab =
   'references' | 'images' | 'comments' | 'found' | 'history' | 'changes' | 'chat';
 
@@ -121,21 +121,13 @@ export interface Arrangement {
   split: number;
   /** The project the window was last in: a file shown with no project open shows its sources. */
   lastProject: string | null;
-  /** The side the typesetting pane shows, by its place among the sides; none while it is closed. */
-  typesetting: number | null;
-  /** Whether the Look column of the typesetting pane is open. */
-  look: boolean;
   /** Whether the document pane is open, and what it shows. */
   document: boolean;
   tab: DocumentTab;
   /** Whether the marks of whitespace are shown. */
   marks: boolean;
-  /** The widths of the panes, and of the Look column, in pixels; nought for what is given. */
-  typesettingWidth: number;
+  /** The width of the document pane, in pixels; nought for what is given. */
   documentWidth: number;
-  lookWidth: number;
-  /** How large the pages of the typesetting pane are shown: a factor of their size on paper, or none for the width of the pane. */
-  zoom: number | null;
 }
 
 const TABS: readonly DocumentTab[] = [
@@ -147,8 +139,8 @@ const TABS: readonly DocumentTab[] = [
   'changes',
   'chat',
 ];
-/** Tabs as an older arrangement kept them: Look went to the typesetting pane, the pictures are the images. */
-const OLD_TABS: Readonly<Record<string, DocumentTab>> = { look: 'references', pictures: 'images' };
+/** Tabs as an older arrangement kept them: the pictures are the images. */
+const OLD_TABS: Readonly<Record<string, DocumentTab>> = { pictures: 'images' };
 
 let made = 0;
 /** A key of a side, new each time: two sides of one project are told apart by it. */
@@ -202,15 +194,10 @@ const clamp = (value: number, least: number, most: number) =>
 
 /** The parts of the arrangement that are of the panes, as the panes hold them. */
 export interface PaneParts {
-  typesetting: string | null;
-  look: boolean;
   document: boolean;
   tab: DocumentTab;
   marks: boolean;
-  typesettingWidth: number;
   documentWidth: number;
-  lookWidth: number;
-  zoom: number | null;
 }
 
 export class Sides {
@@ -738,7 +725,6 @@ export class Sides {
 
   /** The arrangement as it is, to keep, with the parts the panes hold. */
   toKeep(panes: PaneParts): Arrangement {
-    const typesetting = this.indexOf(panes.typesetting);
     return {
       sides: this.sides.map((s) => {
         if (!isMap(s)) return s;
@@ -749,35 +735,24 @@ export class Sides {
       mirrored: this.sides.length > 1 && this.mirrored,
       split: this.split,
       lastProject: this.lastProject,
-      typesetting: typesetting >= 0 ? typesetting : null,
-      look: panes.look,
       document: panes.document,
       tab: panes.tab,
       marks: panes.marks,
-      typesettingWidth: panes.typesettingWidth,
       documentWidth: panes.documentWidth,
-      lookWidth: panes.lookWidth,
-      zoom: panes.zoom,
     };
   }
 }
 
-/** The parts of a kept arrangement that are of the panes, read with care, the sides already laid out. */
-export function paneParts(kept: Partial<Arrangement> | null | undefined, sides: Sides): PaneParts {
-  const at = Number.isInteger(kept?.typesetting) ? (kept!.typesetting as number) : -1;
+/** The parts of a kept arrangement that are of the panes, read with care. */
+export function paneParts(kept: Partial<Arrangement> | null | undefined): PaneParts {
   const width = (w: unknown) => (typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : 0);
   return {
-    typesetting: sides.sides[at]?.key ?? null,
-    look: kept?.look === true,
     document: kept?.document === true,
     tab: TABS.includes(kept?.tab as DocumentTab)
       ? (kept!.tab as DocumentTab)
       : (OLD_TABS[String(kept?.tab)] ?? 'references'),
     marks: kept?.marks !== false,
-    typesettingWidth: width(kept?.typesettingWidth),
     documentWidth: width(kept?.documentWidth),
-    lookWidth: width(kept?.lookWidth),
-    zoom: keptZoom(kept?.zoom),
   };
 }
 

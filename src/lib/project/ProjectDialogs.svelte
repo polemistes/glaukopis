@@ -4,7 +4,7 @@
   an element (a copy compared, a kind, a kind of one's own, when it is, the
   kinds managed) is done in the project of the pane that has the focus;
   Document properties in the project it was asked for; the export of the
-  document of a side, whether the typesetting pane is open or not.
+  document of a side.
 -->
 <script lang="ts">
   import { onDestroy } from 'svelte';

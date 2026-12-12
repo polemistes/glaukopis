@@ -18,7 +18,6 @@ notebook-file-not-here = Fila er ikkje på denne eininga
 # Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Nokre filer kunne ikkje takast inn
 
-
 ## Sources
 
 notebook-source-none = Inga kjelde

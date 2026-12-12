@@ -27,25 +27,7 @@ checklist-unplaced = { $count ->
    *[other] Le type de document ne fait pas de couverture : { $count } éléments d’un type de couverture ne sont pas imprimés.
 }
 
-## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
-
-# A quotation within a paragraph of text, between quotation marks, as long as the layout sets quotations off from. The lines are estimated from the layout.
-checklist-long-quotation = { $by ->
-    [lines] « { $element } » contient une citation de { $words } mots dans le texte, d’environ { $lines ->
-        [one] { $lines } ligne
-        [many] { $lines } lignes
-       *[other] { $lines } lignes
-    } ; l’Aspect met en retrait les citations à partir de { $limit } lignes.
-   *[words] « { $element } » contient une citation de { $words } mots dans le texte, d’environ { $lines ->
-        [one] { $lines } ligne
-        [many] { $lines } lignes
-       *[other] { $lines } lignes
-    } ; l’Aspect met en retrait les citations à partir de { $limit } mots.
-}
-
 ## The order of the tree: what is said of the parts, and never mended.
 
-# Works are cited in the text, and no element of the kind Bibliography stands under the document.
-checklist-no-bibliography = Des œuvres sont citées, et le document n’a pas de bibliographie. Ajoutez-en une sous « Parties », dans l’Aspect.
 # The parts the document has, in the order its type has them: "Title page · Abstract · The text · Bibliography".
 checklist-order = Le type de document comporte ces parties dans cet ordre : { $parts }.

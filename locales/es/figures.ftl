@@ -37,32 +37,15 @@ figures-stands-where = Dónde se coloca la { $kind ->
         [table] tabla
        *[equation] ecuación
     }
-figures-side-format = Como el formato
 figures-side-left = Izquierda
 figures-side-middle = Centro
 figures-side-right = Derecha
-# What the format of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = El formato pone las { $kind ->
-        [figure] figuras
-        [table] tablas
-       *[equation] ecuaciones
-    } { $side ->
-        [left] a la izquierda
-        [right] a la derecha
-       *[center] en el centro
-    }{ $flow ->
-        [around] , con el texto fluyendo alrededor
-        [apart] , separadas del texto
-       *[none] {""}
-    }.
 figures-text = Texto
 figures-flows-where = Si el texto fluye alrededor de la { $kind ->
         [figure] figura
         [table] tabla
        *[equation] ecuación
     }
-figures-flow-format = Como el formato
 figures-flow-around = Fluye alrededor
 figures-flow-apart = Queda aparte
 figures-flow-at-side = El texto fluye alrededor de lo que se coloca a un lado.
@@ -133,7 +116,6 @@ figures-targets-figure-unsaid = Una figura de la que no se dice nada
 figures-targets-table-unsaid = Una tabla de la que no se dice nada
 figures-targets-no-match = Nada en el documento responde a estas palabras.
 figures-targets-none = Aún no hay nada a lo que remitir: ninguna figura, ninguna tabla, ninguna ecuación numerada, ninguna parte con nombre.
-figures-targets-hint = Una remisión sigue a aquello a lo que remite: su número, y como lo llama el formato.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

@@ -516,4 +516,3 @@ library-import-bibtex = Bib(La)TeXをインポート…
 
 # The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 library-back-to-references = 文献の一覧に戻る
-

@@ -125,4 +125,3 @@ viewer-edit-straighten = Ret op
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Find
 viewer-edit-no-lines = Ingen tekstlinjer fundet
-

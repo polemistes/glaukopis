@@ -116,7 +116,6 @@ style-entry-ends-with = Chacune se termine par
 style-author-repeated = Pour un auteur répété
 style-author-repeated-hint = À la place du nom, dans les notices après la première
 style-hanging-indent = Retrait suspendu
-style-hanging-indent-hint = L’Aspect décide de sa profondeur
 style-second-field = Les numéros ou étiquettes se placent
 style-second-field-line = Dans la ligne
 style-second-field-column = Dans une colonne à part

@@ -33,12 +33,9 @@ keys-palette = What is to be done?
 keys-sheet = The keys
 keys-diagram-or-text = Diagram or text
 keys-projects-pane = The list of documents at the left
-keys-preview = Typesetting
 keys-document-settings = Document properties
 keys-what-document = Document type…
 keys-mark-document = Typeset from here
-keys-side-look = Look
-keys-look-type = Change the font…
 keys-side-references = References
 keys-side-pictures = The images of the document
 keys-side-comments = Comments
@@ -130,13 +127,6 @@ keys-switch-sides = Switch sides
 keys-writing-marks = Show or hide the marks of whitespace
 keys-writing-hard-space = A hard space, at which the line does not break
 
-## The settings in plain words, stage 2: the zoom of the typesetting pane
-keys-place-preview = In the typesetting pane
-keys-preview-zoom-in = Larger pages
-keys-preview-zoom-in-equal = Larger pages
-keys-preview-zoom-out = Smaller pages
-keys-preview-zoom-fit = Pages as wide as the pane
-
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = The kind of paragraph the document type gives the digit
 
@@ -172,3 +162,10 @@ keys-surface-rename = Rename
 keys-surface-shift = Move a card inside another up or down
 keys-surface-undo = Undo
 keys-surface-redo = Redo
+
+## A file shown in a side: how large it is.
+
+keys-viewer-zoom-in = Larger pages
+keys-viewer-zoom-in-equal = Larger pages
+keys-viewer-zoom-out = Smaller pages
+keys-viewer-zoom-fit = Pages as wide as the pane

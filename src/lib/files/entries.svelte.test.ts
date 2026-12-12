@@ -18,7 +18,7 @@ vi.mock('$lib/api/documents', () => ({
     return { html: `<div id="refs">${blocks.join('')}</div>`, keys };
   }),
 }));
-vi.mock('$lib/preview/documents.svelte', () => ({
+vi.mock('$lib/document/documents.svelte', () => ({
   documents: { plainStyle: async () => 'chicago-author-date' },
 }));
 

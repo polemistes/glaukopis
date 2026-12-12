@@ -46,7 +46,6 @@ editor-gloss-hint = Lo que significa el lema
 editor-code = Código
 editor-code-hint = Conservado letra por letra, en letras de igual anchura
 editor-break = Separación
-editor-break-hint = Una pausa entre partes, con el signo que le da el formato
 editor-draft = Nota de borrador
 editor-draft-hint = Solo para sus ojos: no va a ningún documento
 editor-foreign = Palabras en otro idioma
@@ -122,9 +121,6 @@ editor-pointer = Remisión…
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = imagen
 
-## More.
-
-
 ## Choosing a work to cite.
 
 editor-picker = Elegir una referencia
@@ -186,7 +182,6 @@ editor-locator-sub-verbo = Sub voce
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Nota { $number }
 editor-note-place = Dónde va la nota
-editor-note-place-format = Donde el formato pone sus notas
 editor-note-place-foot = A pie de página
 editor-note-place-end = Al final del texto
 editor-note-placeholder = El texto de la nota

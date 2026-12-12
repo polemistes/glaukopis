@@ -54,7 +54,6 @@ project-pictures = Billeder
 project-side-tabs = Hvad dokumentpanelet viser
 project-side-map = Kort
 project-between-maps = Mellem de to kort
-project-between-preview = Mellem vinduets sider og ombrydningen
 project-between-pictures = Mellem vinduets sider og billederne
 project-between-references = Mellem vinduets sider og dokumentpanelet
 
@@ -126,9 +125,6 @@ project-printed = Navnet som overskrift
 project-printed-usual = Som dokumentet siger
 project-printed-yes = Udskrives
 project-printed-no = Udskrives ikke
-# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
-project-arrangement = Sideinddeling
-project-arrangement-usual = Som dokumentet siger
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Kopiér til
 project-cut = Klip
@@ -313,7 +309,6 @@ project-path-hidden = Mere af stien
 project-switch-sides = Byt side
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-project-bar-typesetting = Ombrydning
 project-bar-document = Dokument
 project-badge-offline = serveren kan ikke nås
 project-badge-refused = serveren tager ikke imod de seneste ændringer

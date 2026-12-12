@@ -125,4 +125,3 @@ viewer-edit-straighten = Gerade ausrichten
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Finden
 viewer-edit-no-lines = Keine Textzeilen gefunden
-

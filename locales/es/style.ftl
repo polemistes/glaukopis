@@ -116,7 +116,6 @@ style-entry-ends-with = Cada una termina con
 style-author-repeated = Para un autor repetido
 style-author-repeated-hint = En lugar del nombre, en las entradas después de la primera
 style-hanging-indent = Sangría francesa
-style-hanging-indent-hint = El formato del documento decide cuánta
 style-second-field = Los números o etiquetas van
 style-second-field-line = En la línea
 style-second-field-column = En una columna propia

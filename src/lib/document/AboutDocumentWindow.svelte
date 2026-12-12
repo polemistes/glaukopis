@@ -4,23 +4,20 @@
    * window per element (ADR 0038, as it stands since 2026-10-23): the
    * details that stand on its first page and in the metadata of its files,
    * with whether the lines of its pages are numbered; its type, what you are
-   * writing, which is its template; its language; and the checklist of what
-   * its template requires, as the document uses it. How it looks and what it
-   * contains is set in Look. What the element does not set it takes from the
+   * writing, which is its template; its reference style; its language; and
+   * the checklist of what is required of it, with what the document requires
+   * otherwise than its type. What the element does not set it takes from the
    * elements over it (ADR 0037): that is shown, and left for it to set its
    * own.
    *
-   * The type and the language are written as they are chosen, each a step
-   * of undo of its own; the details are written together when the window is
+   * The type, the style, the language and what is required are written as
+   * they are chosen, each a step of undo of its own; the details are written together when the window is
    * saved.
    */
   import { untrack } from 'svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
-  import type { DocumentFormat } from '$lib/api/documents';
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
-  import { laidOver } from '$lib/look/changes';
-  import { lookUi } from '$lib/look/look.svelte';
   import { countWords } from '$lib/project/model/document';
   import type { Project } from '$lib/project/model/project.svelte';
   import {
@@ -35,10 +32,11 @@
   import Select from '$lib/ui/Select.svelte';
   import { ABOUT_SECTIONS, type AboutSection } from './about-document.svelte';
   import { checklist, type Remark } from './checklist';
-  import { namesInText, type NamedPlace } from './names-in-text';
+  import { namesInText } from './names-in-text';
   import DocumentType from './DocumentType.svelte';
-  import { documents, templateUsedCached } from '$lib/preview/documents.svelte';
-  import { lookFor } from '$lib/preview/spots';
+  import Requirements from './Requirements.svelte';
+  import { documents, templateUsedCached } from './documents.svelte';
+  import ReferenceStyle from '$lib/styles/ReferenceStyle.svelte';
 
   interface Props {
     project: Project;
@@ -67,12 +65,13 @@
 
   /**
    * The template as the document uses it, with what the document requires
-   * otherwise (set in Look, under what the document contains): for what it
-   * requires. Nothing until it has been read.
+   * otherwise: for what it requires. Nothing until it has been read.
    */
   const template = $derived(templateUsedCached(project, at) ?? null);
-  /** What the type the document holds comes to, whole; nothing until it has been worked out. */
-  const format = $derived(documents.typeFormatAtCached(project, at) ?? null);
+  /** How the document looks, as its files are made: what the checklist judges the quotations by. Nothing until it has been worked out. */
+  const format = $derived(documents.formatForCached(project, at) ?? null);
+  /** Whether the lines are numbered where no element says so. */
+  const typeNumbers = $derived(documents.typeFormatAtCached(project, at)?.lineNumbers ?? false);
 
   /**
    * The name of the element over this one that a setting is taken from;
@@ -146,7 +145,7 @@
   );
   /** Whether the lines of the pages are numbered: as the element says, else as those over it, else as its layout. */
   const linesNumbered = $derived(
-    draft.lineNumbers ?? inherited.settings.lineNumbers ?? format?.lineNumbers ?? false,
+    draft.lineNumbers ?? inherited.settings.lineNumbers ?? typeNumbers,
   );
   /** Where the numbering of the lines comes from while the element says nothing of its own: an element over it, or the layout. */
   const linesFrom = $derived(draft.lineNumbers === undefined ? from('lineNumbers') : null);
@@ -170,10 +169,8 @@
 
   // ---- the names of the contributors in the text (record 0191) ----
 
-  /** The look as the document uses it, with its changes: what the checklist judges the quotations by, and whose header and footer are read. */
-  const used = $derived(format ? laidOver(format, project.lookOf(at).changes) : null);
   /** Where the contributors, as the window names them, stand in an anonymized document. */
-  let places = $state.raw<NamedPlace[]>([]);
+  let places = $state.raw<string[]>([]);
   /** What the names are looked for by, in few signs. */
   const lookedFor = $derived(
     anonymized
@@ -181,7 +178,6 @@
           (draft.contributors ?? []).map((c) => c.name.trim()).filter(Boolean),
           draft.title?.trim() ?? '',
           draft.subtitle?.trim() ?? '',
-          !!used,
         ])
       : null,
   );
@@ -198,7 +194,7 @@
         const way = project.pathTo(at);
         const over = way.length > 1 ? project.documentOf(way[way.length - 2]).settings : {};
         const own = contributorsNamed();
-        places = namesInText(project, at, used, {
+        places = namesInText(project, at, {
           contributors: own.length ? own : (over.contributors ?? []),
           title: draft.title,
           subtitle: draft.subtitle,
@@ -213,29 +209,10 @@
     return () => clearTimeout(timer);
   });
 
-  const placeWords = (place: NamedPlace) =>
-    'margin' in place
-      ? `${t(`format-margin-${place.margin}`)}${place.element ? ` (${nameOf(place.element)})` : ''}`
-      : nameOf(place.element);
-
-  /** Goes to a place a name stands in: the element in the text, or the header or the footer in Look. */
-  function goTo(place: NamedPlace) {
-    if (!('margin' in place)) {
-      ongo(place.element);
-      return;
-    }
-    const what = place.margin;
-    lookUi.open({
-      ...lookFor(what),
-      what,
-      ...(place.element ? { element: place.element } : { of: at }),
-    });
-  }
-
-  /** Keeps the details and goes to the place: what was just checked is not lost. */
-  function keepAndGo(place: NamedPlace) {
+  /** Keeps the details and goes to the element: what was just checked is not lost. */
+  function keepAndGo(element: string) {
     save();
-    goTo(place);
+    ongo(element);
   }
 
   function save() {
@@ -258,9 +235,9 @@
     onclose();
   }
 
-  function go(place: NamedPlace) {
+  function go(element: string) {
     onclose();
-    goTo(place);
+    ongo(element);
   }
 
   // ---- the language ----
@@ -286,7 +263,7 @@
   /** Whether the reference style of the document lists the works cited: one that has all in its notes asks for no bibliography. */
   const listsWorks = $derived(documents.styleOf(project, choice.style)?.bibliography ?? true);
   const remarks = $derived<Remark[]>(
-    template ? checklist(project, at, template, used, listsWorks) : [],
+    template ? checklist(project, at, template, format, listsWorks) : [],
   );
   const words = $derived(countWords(project, at));
   const wordsMost = $derived(template?.requirements.words ?? null);
@@ -295,11 +272,11 @@
 </script>
 
 <!-- What a remark is about, each to be pressed. -->
-{#snippet links(list: NamedPlace[], press: (place: NamedPlace) => void)}
-  {#if list.length}
+{#snippet links(elements: string[], press: (element: string) => void)}
+  {#if elements.length}
     <span class="links">
-      {#each list as place ('margin' in place ? `${place.margin}/${place.element}` : place.element)}
-        <button type="button" class="link" onclick={() => press(place)}>{placeWords(place)}</button>
+      {#each elements as element (element)}
+        <button type="button" class="link" onclick={() => press(element)}>{nameOf(element)}</button>
       {/each}
     </span>
   {/if}
@@ -511,6 +488,9 @@
       {:else if section === 'type'}
         <h3>{t('about-section-type')}</h3>
         <DocumentType {project} {at} {onclose} />
+      {:else if section === 'style'}
+        <h3>{t('about-section-style')}</h3>
+        <ReferenceStyle {project} {at} />
       {:else if section === 'language'}
         <h3>{t('about-section-language')}</h3>
         <label class="row">
@@ -542,10 +522,11 @@
           >
           <span class="count" class:over={!!wordsMost && words.text > wordsMost}>
             {wordsMost
-              ? t('preview-words-of', { count: words.text, limit: wordsMost })
-              : t('preview-words', { count: words.text })}
+              ? t('about-words-of', { count: words.text, limit: wordsMost })
+              : t('about-words', { count: words.text })}
           </span>
         </div>
+        <Requirements {project} {at} />
         {#if template?.requirements.anonymous && inherited.settings.anonymous}
           <p class="hint">{t('about-requirement-anonymous')}</p>
         {/if}
@@ -553,10 +534,7 @@
           {#each remarks as remark, i (i)}
             <li>
               <span>{remark.text}</span>
-              {@render links(
-                remark.places ?? (remark.elements ?? []).map((element) => ({ element })),
-                go,
-              )}
+              {@render links(remark.elements ?? [], go)}
             </li>
           {:else}
             <li class="clear">{t('about-checklist-clear')}</li>

@@ -39,9 +39,7 @@ editor-numbering = Numrering
 editor-numbering-none = Inte numrerade
 editor-numbering-counted = Räknade från det första nummer som anges
 editor-numbering-given = Bara de nummer som anges
-editor-line-numbers-every-layout = Från Utseende: var { $every }:e
 editor-line-numbers-side = Numren till
-editor-side-layout = Från Utseende ({ $side })
 editor-side-left = Vänster
 editor-side-right = Höger
 # Over a number in the margin of the text, which opens a field for it when pressed.
@@ -74,7 +72,6 @@ editor-gloss-hint = Vad uppslagsordet betyder
 editor-code = Kod
 editor-code-hint = En rad kod, eller av något som bevaras bokstav för bokstav
 editor-break = Avdelare
-editor-break-hint = En paus mellan delar, med det tecken Utseende ger den
 editor-draft = Arbetsanteckning
 editor-draft-hint = För dina ögon: den hamnar inte i något dokument
 editor-foreign = Främmande ord
@@ -167,12 +164,8 @@ editor-pointer = Korshänvisning…
 editor-refmark-title = Nummer i raden
 editor-refmark-label = Beteckning
 editor-refmark-placeholder = 3:16, 327a, 1094a1
-editor-refmark-dialog-hint = Märket är ingen del av orden: stavningen, sökningen och ordräkningen går förbi det. Utseende avgör om det sätts upphöjt i raden eller i marginalen.
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = bild
-
-## More.
-
 
 ## Choosing a work to cite.
 
@@ -241,7 +234,6 @@ editor-locator-sub-verbo = Sub verbo
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = Not { $number }
 editor-note-place = Var noten står
-editor-note-place-format = Där Utseende placerar noterna
 editor-note-place-foot = Längst ner på sidan
 editor-note-place-end = I slutet av texten
 editor-note-placeholder = Notens text
@@ -305,3 +297,6 @@ editor-highlight-colour = Överstrykningsfärg
 
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = Dokumentets språk
+
+# The group of every font, where the font of a kind of the writer's own is chosen.
+editor-own-kind-fonts = Alla typsnitt

@@ -37,32 +37,15 @@ figures-stands-where = Hvor { $kind ->
         [table] tabellen
        *[equation] ligningen
     } står
-figures-side-format = Fra Udseende
 figures-side-left = Venstre
 figures-side-middle = Midten
 figures-side-right = Højre
-# What the layout of the document says of where things of a kind stand. The
-# flow is none for equations, and for what stands in the middle.
-figures-usual = Udseende har { $kind ->
-        [figure] figurer
-        [table] tabeller
-       *[equation] ligninger
-    } { $side ->
-        [left] til venstre
-        [right] til højre
-       *[center] i midten
-    }{ $flow ->
-        [around] , med teksten løbende omkring dem
-        [apart] , adskilt fra teksten
-       *[none] {""}
-    }.
 figures-text = Tekst
 figures-flows-where = Om teksten løber omkring { $kind ->
         [figure] figuren
         [table] tabellen
        *[equation] ligningen
     }
-figures-flow-format = Fra Udseende
 figures-flow-around = Løber omkring
 figures-flow-apart = Står for sig
 figures-flow-at-side = Teksten løber omkring det, der står i en side.
@@ -135,7 +118,6 @@ figures-targets-figure-unsaid = En figur, der intet er sagt om
 figures-targets-table-unsaid = En tabel, der intet er sagt om
 figures-targets-no-match = Intet i dokumentet svarer til disse ord.
 figures-targets-none = Der er intet at henvise til endnu: ingen figur, ingen tabel, ingen nummereret ligning, ingen del med et navn.
-figures-targets-hint = En krydshenvisning følger det, den henviser til: dets nummer, og hvad Udseende kalder det.
 
 ## Shown by the stylesheet, where the page has no element for the words.
 

@@ -209,7 +209,6 @@ ocr-script = { $script ->
 # $alike: the letters that look alike, in pairs, the first script's first: "ϲ c, ο o, ν v".
 ocr-languages-scripts-alike = Det { $a } alfabetet blir lese saman med det { $b }: bokstavar som liknar kvarandre i dei to ({ $alike }), blir ofte lesne som kvarandre, og heile ord blir feil. For berre eitt alfabet, ta bort dei andre.
 
-
 ## The strip of the pages of a PDF, drawn small, to choose a page from.
 
 ocr-strip = Sidene

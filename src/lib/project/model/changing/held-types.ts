@@ -2,14 +2,13 @@
  * The document type an element holds (record 0184): the type as it was when
  * it was chosen, or when the document first lacked it, kept with the element
  * whose type it is, so that nothing reaches the document afterwards: not a
- * new version of Glaukopis, not a change of the writer's to the type or to
- * the plain document. It is the element's own value `heldType` in the
+ * new version of Glaukopis. It is the element's own value `heldType` in the
  * document, beside what the element says of its document and not in it, so
  * that changing a title or a date does not write it anew; it goes with the
  * element wherever the element is copied or moved, as every other value of
  * an element does. These are methods of `Project`, which takes them in (see
  * there). When a type is taken, and what reads it, is
- * `preview/held-types.svelte.ts`'s and `preview/documents.svelte.ts`'s to say.
+ * `document/held-types.svelte.ts`'s and `document/documents.svelte.ts`'s to say.
  */
 
 import type { DocumentFormat } from '$lib/api/documents';
@@ -53,6 +52,17 @@ function kindKeysOf(value: unknown): { kindKeys?: Record<string, string> } {
   return Object.keys(keys).length ? { kindKeys: keys } : {};
 }
 
+/** The kinds of file that were made once and are no more: a type held from before may name them. */
+const GONE = new Set(['pdf-latex']);
+
+/** What is made of a type, with no kind of file that is made no more. */
+const outputsOf = (value: unknown): Record<string, unknown>[] =>
+  (Array.isArray(value) ? value : []).flatMap((given) => {
+    const output = record(given);
+    if (!output) return [];
+    return [{ ...output, targets: strings(output.targets).filter((t) => !GONE.has(t)) }];
+  });
+
 /**
  * A type as an element can hold it: a plain record with what a type has,
  * each field as it should be; nothing where what is given has no id.
@@ -84,9 +94,7 @@ export function cleanType(value: unknown): Template | null {
         anonymous: requirements.anonymous === true,
         note: typeof requirements.note === 'string' ? requirements.note : '',
       },
-      outputs: Array.isArray(given.outputs)
-        ? given.outputs.filter((o) => o && typeof o === 'object')
-        : [],
+      outputs: outputsOf(given.outputs),
     }),
   ) as Template;
 }

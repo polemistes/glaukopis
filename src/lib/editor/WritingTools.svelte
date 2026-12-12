@@ -76,9 +76,8 @@
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
-  import { documents, templateUsedCached, typeAtCached } from '$lib/preview/documents.svelte';
-  import { insertPartItems } from '$lib/look/adding-parts';
-  import { lookUi } from '$lib/look/look.svelte';
+  import { documents, templateUsedCached, typeAtCached } from '$lib/document/documents.svelte';
+  import { insertPartItems } from '$lib/project/adding-parts';
   import { panes } from '$lib/project/panes.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
@@ -803,11 +802,6 @@
     ];
   }
 
-  /** Opens the look of the document at the look of the kind the cursor is in. */
-  function changeLook() {
-    lookUi.open({ section: 'paragraphs', kind });
-  }
-
   function kinds(event: MouseEvent) {
     // The text loses the cursor while the menu is open: what it was is kept.
     const view = s?.view;
@@ -825,18 +819,6 @@
       ...hand.map((id) => kindItem(id, view)),
       { kind: 'separator' },
       { kind: 'submenu', label: t('editor-kinds-menu-more'), items: moreItems(view) },
-      // The look of a kind is the document's: a text in no project has none to change.
-      ...(project
-        ? [
-            { kind: 'separator' as const },
-            {
-              label: t('editor-kinds-change-look', { kind: nameOf(kind) }),
-              icon: Palette,
-              disabled: !element,
-              action: changeLook,
-            },
-          ]
-        : []),
     ]);
   }
 

@@ -114,11 +114,6 @@ export interface MoreSettings {
   /** The kinds of paragraph and of words made in any project, the latest first. */
   passageKinds: RememberedPassageKind[];
   /**
-   * Whether a chip at the edge of a page of the preview says what the line
-   * the pointer rests on is, and opens Look at it. On, unless turned off.
-   */
-  pageChips: boolean;
-  /**
    * Whether the number a heading will print stands before its name in the
    * text view (records 0079, 0081). Shown, unless turned off; the outline
    * has it always.
@@ -277,7 +272,6 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   passageKinds: Array.isArray(kept.passageKinds)
     ? kept.passageKinds.filter((k) => k && typeof k.name === 'string')
     : [],
-  pageChips: typeof kept.pageChips === 'boolean' ? kept.pageChips : true,
   headingNumbersText: shownOr(kept.headingNumbersText, kept),
   headingNumbersDiagram: diagramNumbersOf(kept.headingNumbersDiagram, kept),
   filesView: filesViewOf(kept.filesView),

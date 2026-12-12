@@ -30,16 +30,16 @@ checklist-long-quotation = { $by ->
     [lines] “{ $element }” has a quotation of { $words } words in the text, about { $lines ->
         [one] { $lines } line
        *[other] { $lines } lines
-    }; Look sets quotations off from { $limit } lines.
+    }; the document type sets quotations off from { $limit } lines.
    *[words] “{ $element }” has a quotation of { $words } words in the text, about { $lines ->
         [one] { $lines } line
        *[other] { $lines } lines
-    }; Look sets quotations off from { $limit } words.
+    }; the document type sets quotations off from { $limit } words.
 }
 
 ## The order of the tree: what is said of the parts, and never mended.
 
 # Works are cited in the text, and no element that is the part Bibliography stands under the document.
-checklist-no-bibliography = Works are cited, and the document has no bibliography. Add one under Parts in Look.
+checklist-no-bibliography = Works are cited, and the document has no bibliography. Put one in with Insert.
 # The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = The document type has these parts in this order: { $parts }.

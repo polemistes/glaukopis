@@ -33,12 +33,9 @@ keys-palette = Was soll geschehen?
 keys-sheet = Die Tasten
 keys-diagram-or-text = Diagramm oder Text
 keys-projects-pane = Die Liste der Projekte links
-keys-preview = Umbruch
 keys-document-settings = Dokumenteigenschaften
 keys-what-document = Dokumenttyp…
 keys-mark-document = Dies zum Dokument machen
-keys-side-look = Aussehen
-keys-look-type = Die Schrift ändern…
 keys-side-references = Quellen
 keys-side-pictures = Die Bilder des Projekts
 keys-side-comments = Kommentare
@@ -129,13 +126,6 @@ keys-switch-sides = Seiten tauschen
 keys-writing-marks = Formatierungszeichen ein- oder ausblenden
 keys-writing-hard-space = Ein geschütztes Leerzeichen, an dem die Zeile nicht umbricht
 
-## The settings in plain words, stage 2: the zoom of the typesetting pane
-keys-place-preview = Im Umbruch
-keys-preview-zoom-in = Größere Seiten
-keys-preview-zoom-in-equal = Größere Seiten
-keys-preview-zoom-out = Kleinere Seiten
-keys-preview-zoom-fit = Seiten an die Breite anpassen
-
 ## The settings in plain words, stage 4: the keys of the kinds
 keys-writing-kind = Die Absatzart, die der Dokumenttyp der Ziffer gibt
 
@@ -159,3 +149,10 @@ keys-export = Exportieren
 ## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 
 keys-new-window = Neues Fenster
+
+## A file shown in a side: how large it is.
+
+keys-viewer-zoom-in = Größere Seiten
+keys-viewer-zoom-in-equal = Größere Seiten
+keys-viewer-zoom-out = Kleinere Seiten
+keys-viewer-zoom-fit = Seiten an die Breite anpassen

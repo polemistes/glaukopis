@@ -104,7 +104,6 @@ notebook-tag-add = Add a tag
 notebook-tag-take-away = Remove { $tag }
 notebook-tags-offered = Tags
 
-
 ## The words read in pictures, and what is made of them
 
 # Words read in the images of snippets, kept for finding.

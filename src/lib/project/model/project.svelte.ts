@@ -72,17 +72,10 @@ import {
 } from './saving.svelte';
 import { gather, ReadableCopy } from '$lib/org/folder';
 import {
-  getAt,
-  modernised,
-  pathsOf,
-  setAt,
-  type LookChanges,
-  type LookPath,
-} from '$lib/look/changes';
-import {
-  compositionPaths,
+  REQUIRED,
+  requiredOtherwise,
   type CompositionChanges,
-  type CompositionPath,
+  type Required,
 } from '$lib/document/composition';
 import { migrate, needsMigration } from './migrate';
 import {
@@ -354,14 +347,7 @@ export class Project {
   /** Rises when the shape of any tree changes. */
   structure = $state(0);
   /**
-   * Rises when the kind of any element changes, or whether it is printed:
-   * with the shape of the tree, all that the list of the parts of a document
-   * reads of its elements (`partsInDocument`), which a word typed does not
-   * change.
-   */
-  elementKinds = $state(0);
-  /**
-   * Rises when what an element says of its document (its type, its look
+   * Rises when what an element says of its document (its type, its title
    * and the rest) or the type it holds changes, when elements come or go,
    * and when the shape of the tree changes: and not when a text is written.
    * What watches every element's document follows it, and reads the
@@ -712,7 +698,6 @@ export class Project {
     this.#readChatReaders();
     this.#readChatReactions();
     this.structure++;
-    this.elementKinds++;
     this.documentsSaid++;
   }
 
@@ -1210,8 +1195,6 @@ export class Project {
 
   #nodesChanged(events: Y.YEvent<Y.AbstractType<unknown>>[]) {
     let structural = false;
-    /** Whether the kind of an element was changed, or whether it is printed. */
-    let kinded = false;
     /** Whether what an element says of its document, or the type it holds, was changed. */
     let said = false;
     const touched = new Set<string>();
@@ -1232,7 +1215,6 @@ export class Project {
       if (where.own) {
         for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
           if (key === 'parent' || key === 'order') structural = true;
-          if (key === 'kind' || key === 'excluded') kinded = true;
           if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'body') written.add(where.id);
         }
@@ -1243,7 +1225,6 @@ export class Project {
     }
     for (const id of touched) this.#readNode(id, written.has(id));
     if (structural) this.structure++;
-    if (kinded) this.elementKinds++;
     if (structural || said) this.documentsSaid++;
   }
 
@@ -1338,43 +1319,22 @@ export class Project {
   }
 
   /**
-   * The changes of an element's document to its layout: those of the
-   * elements over it, laid over by its own, path by path; and which element
-   * sets each path (ADR 0042).
+   * What an element's document requires otherwise than its template: what
+   * the elements over it say, laid over by its own, one requirement at a
+   * time; and which element says each (ADR 0054).
    */
-  lookOf(id: string): { changes: LookChanges; from: Map<LookPath, string> } {
-    const changes: LookChanges = {};
-    const from = new Map<LookPath, string>();
+  compositionOf(id: string): { changes: CompositionChanges; from: Map<Required, string> } {
+    const requirements: Record<string, unknown> = {};
+    const from = new Map<Required, string>();
     for (const at of this.pathTo(id)) {
-      const own = modernised(this.nodes.get(at)?.document?.look);
-      for (const path of pathsOf(own)) {
-        setAt(changes, path, structuredClone(getAt(own, path)));
-        from.set(path, at);
+      const own = requiredOtherwise(this.nodes.get(at)?.document?.composition);
+      for (const which of REQUIRED) {
+        if (own[which] === undefined) continue;
+        requirements[which] = own[which];
+        from.set(which, at);
       }
     }
-    return { changes, from };
-  }
-
-  /**
-   * What an element's document sets otherwise than its template: the parts
-   * turned on or off and the requirements set by the elements over it,
-   * laid over by its own, path by path; and which element sets each path
-   * (ADR 0054). As `lookOf` has the changes to the layout.
-   */
-  compositionOf(id: string): {
-    changes: CompositionChanges;
-    from: Map<CompositionPath, string>;
-  } {
-    const changes: CompositionChanges = {};
-    const from = new Map<CompositionPath, string>();
-    for (const at of this.pathTo(id)) {
-      const own = this.nodes.get(at)?.document?.composition;
-      for (const path of compositionPaths(own)) {
-        setAt(changes, path, structuredClone(getAt(own, path)));
-        from.set(path, at);
-      }
-    }
-    return { changes, from };
+    return { changes: from.size ? { requirements } : {}, from };
   }
 
   /** The content of an element's name or text, for an editor to bind to. */

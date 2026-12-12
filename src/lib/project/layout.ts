@@ -212,14 +212,8 @@ export function toStore(memory: Memory, elements: Elements, folded: string[]): S
 export const clamp = (value: number, least: number, most: number) =>
   Math.min(Math.max(value, least), most);
 
-/** The width of a pane beside the sides, dragged by so much, within what the room of the window allows. */
-export function sideWidth(
-  which: 'preview' | 'references',
-  width: number,
-  dx: number,
-  room: number,
-) {
-  const least = which === 'preview' ? 320 : 240;
-  const most = Math.max(least, which === 'preview' ? room * 0.7 : Math.min(640, room * 0.5));
-  return clamp(width - dx, least, most);
+/** The width of the pane beside the sides, dragged by so much, within what the room of the window allows. */
+export function sideWidth(width: number, dx: number, room: number) {
+  const least = 240;
+  return clamp(width - dx, least, Math.max(least, Math.min(640, room * 0.5)));
 }

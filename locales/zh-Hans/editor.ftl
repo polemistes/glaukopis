@@ -46,7 +46,6 @@ editor-gloss-hint = 词目的意思
 editor-code = 代码
 editor-code-hint = 逐字保留，用等宽字体
 editor-break = 分隔
-editor-break-hint = 两部分之间的停顿，用格式规定的符号表示
 editor-draft = 草稿备注
 editor-draft-hint = 只给你自己看：不会进入任何文档
 editor-foreign = 外文词
@@ -120,9 +119,6 @@ editor-pointer = 交叉引用…
 # What a picture that was pasted without a name of its own is called in the store of pictures.
 editor-pasted-picture = 图片
 
-## More.
-
-
 ## Choosing a work to cite.
 
 editor-picker = 选择文献
@@ -184,7 +180,6 @@ editor-locator-sub-verbo = 词条
 # The number is that of the note, or a letter for a note that stands in a place of its own.
 editor-note-numbered = 注释 { $number }
 editor-note-place = 注释的位置
-editor-note-place-format = 按格式规定的位置
 editor-note-place-foot = 页脚
 editor-note-place-end = 文末
 editor-note-placeholder = 注释的内容

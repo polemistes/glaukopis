@@ -10,8 +10,6 @@ about-section-details = Datos
 about-section-language = Idioma
 about-section-checklist = Lista de comprobación
 
-## The template.
-
 ## The details: what stands on the first page, and in the metadata of the files.
 
 about-title = Título
@@ -43,11 +41,6 @@ about-identifier-name-placeholder = ISSN, LCCN…
 # Beside a plus: adds the identifier named.
 about-identifier-add = identificador
 
-## The parts: the kinds of elements the template gives the document a place for.
-
-## The look: the layout and the citations, which are chosen and set in the
-## panel beside the preview, where the rest of the look is.
-
 ## The language.
 
 about-language = Idioma del texto
@@ -56,3 +49,19 @@ about-language = Idioma del texto
 
 about-checklist-clear = No hay nada que señalar.
 about-requirement-words = Palabras del texto
+
+# The last among the reference styles, which opens the search for more.
+about-style-more = Más estilos…
+about-words = { $count ->
+    [one] { $count } palabra
+    [many] { $count } de palabras
+   *[other] { $count } palabras
+}
+# The words of the text, and the most the format allows.
+about-words-of = { $limit ->
+    [one] { $count } de { $limit } palabra
+    [many] { $count } de { $limit } de palabras
+   *[other] { $count } de { $limit } palabras
+}
+about-section-style = Estilo de citas
+about-style-change = Cambiar este estilo de citas…

@@ -1,4 +1,4 @@
-/** Preview and export, reference styles, document formats. Mirrors `commands/documents.rs`. */
+/** Printing and export, reference styles, how documents look. Mirrors `commands/documents.rs`. */
 
 import type { Block, Inline } from '$lib/project/model/text';
 import { call } from './backend';
@@ -13,7 +13,6 @@ export interface Tool {
 
 export interface ToolsInfo {
   pandoc: Tool | null;
-  latex: string[];
   pandocApi: number[];
   /** Reads text in pictures: see `api/ocr.ts`. */
   tesseract: Tool | null;
@@ -73,36 +72,6 @@ export interface HeadingLevel extends Look {
   indent: boolean;
   /** The names of the elements of the level are printed as headings (ADR 0153). */
   printed?: boolean;
-}
-
-/** Where what a frame or a page holds stands in its height (ADR 0153). */
-export type Stands = 'top' | 'middle' | 'foot';
-
-/** A frame of an arrangement: split into parts, or holding something (ADR 0153). Every field is always there. */
-export interface Frame {
-  split: 'across' | 'down';
-  /** The share of each part; nought for a part that takes what it needs. */
-  shares: number[];
-  parts: Frame[];
-  /** Of a split across whose parts hold the next thing: the text runs from one into the next, as columns. */
-  flows: boolean;
-  holds: 'heading' | 'heading-and-next' | 'next' | 'item';
-  item: MarginItem | null;
-  tooMuch: 'runs-on' | 'not-shown' | 'smaller';
-  /** The smallest share of its size what it holds is made to. */
-  smallest: number;
-  stands: Stands;
-}
-
-/** How a page is divided into frames (ADR 0153). */
-export interface Arrangement {
-  /** The id of one that comes with the program; empty for one's own. */
-  id: string;
-  name: string;
-  /** The frames take the whole page, past its margins. */
-  wholePage: boolean;
-  gap: string;
-  frame: Frame;
 }
 
 /** What stands in a place of the header or the footer (ADR 0057). */
@@ -170,44 +139,6 @@ export interface Look {
   colour?: string;
 }
 
-/**
- * The look of a kind with everything said, as the core resolves it against
- * the base looks, the kinds it is based on and the layout's row
- * (`Resolved` in `formats/kinds.rs`): lengths with their unit, a size of
- * nought that of the text around, for a kind of words.
- */
-export interface ResolvedLook {
-  size: number;
-  lineSpacing: number;
-  align: Align;
-  indentLeft: string;
-  indentRight: string;
-  firstLine: string;
-  spaceBefore: string;
-  spaceAfter: string;
-  bold: boolean;
-  italic: boolean;
-  case: Case;
-  underline: boolean;
-  monospace: boolean;
-  keepWithNext: boolean;
-  newPage: boolean;
-  text: string;
-  /** The family of the font; empty for that of the text around. */
-  font: string;
-  /** `#rrggbb`; empty for that of the text around. */
-  colour: string;
-}
-
-/** The look of a kind as the layout editor shows it, and whether the layout's own row says anything of it (ADR 0040). */
-export interface KindLook {
-  look: ResolvedLook;
-  said: boolean;
-}
-
-/** The resolved look of every kind, by id: the catalogue's and the writer's own. */
-export type KindLooks = Record<string, KindLook>;
-
 /** Of paragraphs, or of words within them. */
 export type KindFamily = 'paragraph' | 'words';
 
@@ -242,8 +173,7 @@ export interface OwnKind {
 }
 
 /**
- * How a document looks: what its type comes to (record 0149), with the
- * document's own changes over it.
+ * How a document looks: what its type comes to (record 0149).
  */
 export interface DocumentFormat {
   /** The type it is what that comes to, and its name. */
@@ -264,8 +194,6 @@ export interface DocumentFormat {
     numbering: NumberStyle;
     /** The pages begin to be counted anew where the element this is set on begins (ADR 0059). */
     restart: boolean;
-    /** How the page is divided into frames; nothing for the ordinary page (ADR 0153). */
-    arrangement?: Arrangement | null;
     /** Every element begins a page, but one with nothing under it that stands under another element (ADR 0153). */
     eachElement?: boolean;
   };
@@ -486,11 +414,11 @@ export interface ExportDocument {
   references: ExportReference[];
   /** The kinds of paragraph and of words that are the writer's own, which the project carries. */
   kinds?: OwnKind[];
-  /** The looks of the elements under the one printed that have their own: what holds for each one's stretch (ADR 0059). */
+  /** How the stretches of the elements look that say something of their own (ADR 0059). */
   looks?: ElementLook[];
 }
 
-/** The layout an element under the one printed uses, with its changes (ADR 0059). */
+/** How the stretch of an element under the one printed looks, where it says something of its own: whether its lines are numbered (ADR 0059). */
 export interface ElementLook {
   element: string;
   format: DocumentFormat;
@@ -509,7 +437,7 @@ export interface DocumentRequest {
   key: string;
 }
 
-/** A part of a document as it is sent for the preview: its text is sent once, and named by its stamp from then on. */
+/** A part of a document as it is sent to be set: its text is sent once, and named by its stamp from then on. */
 export interface LeanSection {
   level: number;
   heading: Inline[] | null;
@@ -539,73 +467,17 @@ export interface PreviewRequest {
   key: string;
 }
 
-/**
- * A run of text on a page, as it was set: where it stands, in points from
- * the top left corner of the page. The text is laid over the drawn page,
- * unseen, so that it can be selected and copied.
- */
-export interface TextRun {
-  /** Where the run begins. */
-  x: number;
-  /** The y of its baseline. */
-  baseline: number;
-  /** Its advance: how far it reaches from `x`. */
-  width: number;
-  /** The size of the type. */
-  size: number;
-  text: string;
-}
-
-/** A page of the preview. */
-export interface PreviewPage {
-  /** Which page it is, the first being 1. */
-  number: number;
-  svg: string;
-  /** The text on the page, run by run. */
-  texts: TextRun[];
-}
-
-/** Where an element of the map begins in the document: the page, from 1, and the y in points from the top of it. */
-export interface Place {
-  element: string;
-  page: number;
-  y: number;
-}
-
-/**
- * A stretch of a page and what stands in it: the page, from 1, and the top
- * and the bottom in points from the top of it. `what` is `kind:<id>` for a
- * kind of paragraph, `part:<id>` for an element of a kind that makes a
- * document or a part the core makes (`part:contents`), `heading:<level>`,
- * `note`, `bibliography`, `figure`, `table` or `front`. See `preview/spots.ts`.
- */
-export interface Spot {
-  page: number;
-  top: number;
-  bottom: number;
-  what: string;
-}
-
+/** A document that was set: how many pages it has, how large the first is, in points, and what was found on the way. */
 export interface Preview {
-  /** How many pages the document has. */
   count: number;
-  /** The pages that were asked for. */
-  pages: PreviewPage[];
   width: number;
   height: number;
-  /** Where each element of the map begins, in the order of the text. */
-  places: Place[];
-  /** What stands where on all the pages, page by page, from the top. */
-  spots: Spot[];
   warnings: string[];
   missing: string[];
   substitute: string | null;
-  /** The elements of which a frame held more than it had room for (ADR 0153). */
-  tooMuch: string[];
 }
 
-export type Target =
-  'pdf' | 'pdflatex' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub' | 'typst';
+export type Target = 'pdf' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub' | 'typst';
 
 export interface Exported {
   path: string;
@@ -677,50 +549,26 @@ export interface StyleEntries {
 export const styleEntries = (style: string, references: ExportReference[], language?: string) =>
   call<StyleEntries>('style_entries', { style, references, language: language ?? null });
 
-/** The look of every kind as the format resolves it, with the writer's own kinds. */
-/** How every kind and every thing printed looks, as the core resolves it: what Look shows a measure that says nothing as. */
-export interface FormatLooks {
-  kinds: KindLooks;
-  /** By name: `heading-1` and on. */
-  things: Record<string, ResolvedLook>;
-}
-
-export const formatLooks = (format: DocumentFormat, own: OwnKind[]) =>
-  call<FormatLooks>('format_looks', { format, own });
-
 /**
- * The pages of a document: how many there are, and those that are asked
- * for, which are those that are looked at. It fails with the kind `lacking`
- * where texts were not sent and are not kept: the document is then to be
- * sent whole. With the kind `stopped` it was stopped.
+ * Sets a document for its key, in a child that keeps it until it is let go
+ * of, or another is set in its place. It fails with the kind `lacking` where
+ * texts were not sent and are not kept: the document is then to be sent
+ * whole. With the kind `stopped` it was stopped.
  */
-export const documentPreview = (request: PreviewRequest, pages: number[]) =>
-  call<Preview>('document_preview', { request, pages });
+export const documentPreview = (request: PreviewRequest) =>
+  call<Preview>('document_preview', { request });
 
 /** The same of a document that is sent whole. */
-export const documentPreviewWhole = (request: DocumentRequest, pages: number[]) =>
-  documentPreview(
-    {
-      ...request,
-      document: {
-        ...request.document,
-        sections: request.document.sections.map((s, i) => ({ ...s, stamp: `?.${i}` })),
-      },
+export const documentPreviewWhole = (request: DocumentRequest) =>
+  documentPreview({
+    ...request,
+    document: {
+      ...request.document,
+      sections: request.document.sections.map((s, i) => ({ ...s, stamp: `?.${i}` })),
     },
-    pages,
-  );
+  });
 
-/** Pages of the document that was made last for a key, as they come into view. */
-/** Pages of a preview made before: how many it has, and those asked for. */
-export interface PagesOf {
-  count: number;
-  pages: PreviewPage[];
-}
-
-export const documentPreviewPages = (key: string, pages: number[]) =>
-  call<PagesOf>('document_preview_pages', { key, pages });
-
-/** Stops what is being made for a key: the preview was closed. */
+/** Stops what is being made for a key, and lets go of what was set for it. */
 export const documentPreviewStop = (key: string) => call<void>('document_preview_stop', { key });
 
 /** A page to be printed (record 0075): as SVG, without the runs of its text. */
@@ -730,7 +578,7 @@ export interface PrintPage {
   svg: string;
 }
 
-/** The pages `from` to `to` of the document last set for the preview of a key, for printing: as many as are asked. */
+/** The pages `from` to `to` of the document last set for a key, for printing: as many as are asked. */
 export const documentPrintPages = (key: string, from: number, to: number) =>
   call<PrintPage[]>('document_print_pages', { key, from, to });
 export const documentExport = (

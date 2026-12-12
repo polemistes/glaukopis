@@ -43,7 +43,6 @@ import {
   type TimelineSettings,
 } from '$lib/project/model/types';
 import type { CompositionChanges } from '$lib/document/composition';
-import type { LookChanges } from '$lib/look/changes';
 import type { When } from '$lib/timeline/solve';
 import { escapeCodeLine, slug, unescapeCodeLine } from './escape';
 import type { OrgElement, OrgLink, OrgNote, OrgThread } from './types';
@@ -372,6 +371,7 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ['DATE', d.date !== undefined ? propertyText(d.date) : undefined],
     ['KEYWORDS', d.keywords?.length ? listText(d.keywords) : undefined],
     ['TEMPLATE', d.template !== undefined ? propertyText(d.template) : undefined],
+    ['STYLE', d.style !== undefined ? propertyText(d.style) : undefined],
     ['LANGUAGE', d.language !== undefined ? propertyText(d.language) : undefined],
     [
       'IDENTIFIERS',
@@ -381,7 +381,6 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ],
     ['LINE_NUMBERS', d.lineNumbers === undefined ? undefined : d.lineNumbers ? 't' : 'nil'],
     ['ANONYMOUS', d.anonymous === undefined ? undefined : d.anonymous ? 't' : 'nil'],
-    ['LOOK', d.look && Object.keys(d.look).length ? JSON.stringify(d.look) : undefined],
     [
       'COMPOSITION',
       d.composition && Object.keys(d.composition).length
@@ -521,6 +520,9 @@ export function readProperties(lines: string[]): ReadProperties {
       case 'TEMPLATE':
         d.template = v;
         break;
+      case 'STYLE':
+        d.style = v;
+        break;
       case 'LANGUAGE':
         d.language = v;
         break;
@@ -541,9 +543,9 @@ export function readProperties(lines: string[]): ReadProperties {
         break;
       }
       case 'LOOK': {
-        const look = jsonOf(raw);
-        if (look && typeof look === 'object' && !Array.isArray(look)) d.look = look as LookChanges;
-        else if (raw) out.unknown.push(line.trim());
+        // How a document was made to look, as files written before say it: of it the reference style alone is the document's.
+        const look = jsonOf(raw) as { style?: unknown } | null;
+        if (look && typeof look.style === 'string' && look.style) d.style ??= look.style;
         break;
       }
       case 'COMPOSITION': {

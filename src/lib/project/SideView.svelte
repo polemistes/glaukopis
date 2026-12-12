@@ -229,8 +229,6 @@
 
   onDestroy(() => {
     if (sideApis.get(key) === api) sideApis.delete(key);
-    // The typesetting pane that showed this side closes with it.
-    panes.sideGone(key);
     void openProjects.release(projectId);
   });
 

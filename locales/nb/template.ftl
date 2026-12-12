@@ -27,28 +27,9 @@ template-generated-body = Teksten
 template-generated-notes = Noter
 template-generated-bibliography = Litteraturliste
 
-## Filtypene en mal lager.
-
-template-target-pdf = PDF
-template-target-pdf-latex = PDF, satt med LaTeX
-template-target-docx = Word
-template-target-odt = LibreOffice Writer
-template-target-latex = LaTeX
-template-target-typst = Typst
-template-target-markdown = Markdown
-template-target-html = Nettside
-template-target-epub = E-bok
-
 ## Redigeringen av en mal.
 
-# Navnet en egen mal først får, laget av navnet på malen den lages av.
-template-name-changed = { $name }, endret
-template-saved = «{ $name }» er lagret blant dine egne dokumenttyper
 template-save-failed = Dokumenttypen kunne ikke lagres.
-template-delete-failed = Dokumenttypen kunne ikke slettes.
-template-delete-title = Slette dokumenttypen «{ $name }»?
-template-delete-message = Dokumenter som har den, beholder den som den er.
-template-delete-confirm = Slett dokumenttypen
 
 ## Kravene.
 

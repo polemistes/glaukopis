@@ -16,7 +16,6 @@ import { forwardToLog } from '$lib/shell/page-log';
 import { isSnippetWindow } from '$lib/notebook/window/label';
 import { isPhone } from '$lib/phone/label';
 import { isCutWindow } from '$lib/cut/label';
-import { isTypesettingWindow } from '$lib/typesetting/between';
 import { missingFromWebView, sayTooOld } from '$lib/shell/web-view';
 
 nameLanguagesBy(languageName);
@@ -53,9 +52,9 @@ if (inTauri && !/\bAndroid\b/i.test(navigator.userAgent))
       .catch((error) => console.error('The window could not be shown', error));
   }, 5000);
 
-// The window of a snippet (record 0109), the phone (docs/plans/an-app-for-android.md),
-// the windows that mark a part of the screen (record 0164) and the window of a typesetting
-// pane taken out (record 0172) have pages of their own, and nothing of the application: each is loaded
+// The window of a snippet (record 0109), the phone (docs/plans/an-app-for-android.md)
+// and the windows that mark a part of the screen (record 0164)
+// have pages of their own, and nothing of the application: each is loaded
 // only where it is shown. A web view too old for any of them is told of in
 // their place (shell/web-view.ts), rather than failing here and there.
 const target = document.getElementById('app')!;
@@ -68,8 +67,6 @@ const app = missing.length
       ? import('$lib/notebook/window/mount').then((page) => page.mountSnippetWindow(target))
       : isCutWindow()
         ? import('$lib/cut/mount').then((page) => page.mountCutWindow(target))
-        : isTypesettingWindow()
-          ? import('$lib/typesetting/mount').then((page) => page.mountTypesettingWindow(target))
-          : import('./App.svelte').then(({ default: App }) => mount(App, { target }));
+        : import('./App.svelte').then(({ default: App }) => mount(App, { target }));
 
 export default app;

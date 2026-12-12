@@ -54,7 +54,6 @@ project-pictures = Images
 project-side-tabs = What the document pane shows
 project-side-map = Map
 project-between-maps = Between the two maps
-project-between-preview = Between the sides and the typesetting
 project-between-pictures = Between the sides and the images
 project-between-references = Between the sides and the document pane
 
@@ -126,9 +125,6 @@ project-printed = Name as a heading
 project-printed-usual = As the document says
 project-printed-yes = Printed
 project-printed-no = Not printed
-# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
-project-arrangement = Arrangement
-project-arrangement-usual = As the document says
 # Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = Copy to
 project-cut = Cut
@@ -310,7 +306,6 @@ project-path-hidden = More of the path
 project-switch-sides = Switch sides
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
-project-bar-typesetting = Typesetting
 project-bar-document = Document
 project-badge-offline = the server cannot be reached
 project-badge-refused = the server does not take the latest changes

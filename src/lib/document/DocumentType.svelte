@@ -6,42 +6,36 @@
   style guides, narrowed to those made for the type in use. The search finds
   every one. Under each name stands what the type brings, worked out from
   the type itself (`brings.ts`), and nothing that explains. Choosing writes
-  at once, as a step of undo of its own. New document type… makes a type of
-  the writer's own, from another or from nothing, and opens Look to edit it;
-  a type of the writer's own in use has Edit, which does the same for it.
+  at once, as a step of undo of its own.
 -->
 <script lang="ts">
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Search from '@lucide/svelte/icons/search';
   import { openPath } from '$lib/api/documents';
-  import {
-    templatesSave,
-    type ContentsItem,
-    type Requirements,
-    type Template,
-    type TemplateGroup,
-    type TemplatePages,
+  import type {
+    ContentsItem,
+    Requirements,
+    Template,
+    TemplateGroup,
+    TemplatePages,
   } from '$lib/api/templates';
   import type { DocumentFormat } from '$lib/api/documents';
   import { has, t } from '$lib/i18n';
-  import { styleName } from '$lib/look/choosing.svelte';
-  import { styleChosen } from '$lib/preview/held-styles.svelte';
-  import { chooseType, holdAnew } from '$lib/preview/held-types.svelte';
-  import { lookUi } from '$lib/look/look.svelte';
+  import { styleName } from '$lib/styles/choosing';
+  import { styleChosen } from '$lib/styles/held-styles.svelte';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import { PROJECT } from '$lib/project/model/types';
+  import { notifyError } from '$lib/ui/toast.svelte';
+  import { limitsBrought, pagesBrought, partsBrought } from './brings';
   import {
     documents,
     PLAIN_TEMPLATE,
     templateName,
     typeAtCached,
-  } from '$lib/preview/documents.svelte';
-  import type { Project } from '$lib/project/model/project.svelte';
-  import { PROJECT } from '$lib/project/model/types';
-  import { settings } from '$lib/state/settings.svelte';
-  import Button from '$lib/ui/Button.svelte';
-  import Dialog from '$lib/ui/Dialog.svelte';
-  import { describeError, notifyError } from '$lib/ui/toast.svelte';
-  import { limitsBrought, pagesBrought, partsBrought } from './brings';
-  import { asOwn, confidenceWords, templateGroupWords, typeSaid } from './templates';
+    usualType,
+  } from './documents.svelte';
+  import { chooseType } from './held-types.svelte';
+  import { confidenceWords, templateGroupWords, typeSaid } from './templates';
 
   interface Props {
     project: Project;
@@ -98,13 +92,12 @@
     pages?: TemplatePages;
     contents: ContentsItem[];
     requirements: Requirements;
-    own?: boolean;
     ofProject?: boolean;
   }
   /**
    * The types elements of the document hold that this computer lacks
    * (record 0184): brought by a shared document or a file from a computer
-   * that has them, or deleted here since. They stand among the writer's own.
+   * that has them, or one of the writer's own from before. They stand first.
    */
   const ofProject = $derived<Listed[]>(
     project
@@ -123,9 +116,6 @@
       })),
   );
   const all = $derived<Listed[]>([...documents.templates, ...ofProject]);
-
-  /** Whether a type is edited in Look: the writer's own, and the plain document, which is theirs to change. */
-  const editable = (s: Listed) => (s.group === 'own' && !s.ofProject) || s.id === PLAIN_TEMPLATE;
 
   /** What a list says of the pages of a type, from what it comes to. */
   function pagesOf(format: DocumentFormat | undefined): TemplatePages | undefined {
@@ -147,10 +137,10 @@
   /**
    * What is said of a type in words: of one that came with the application,
    * what the interface says of it, which is little (`template-described-<id>`);
-   * of a writer's own, what the writer wrote.
+   * of another, what it says itself.
    */
   function described(s: Listed): string {
-    if (s.own || s.ofProject) return s.description;
+    if (s.ofProject) return s.description;
     return has(`template-described-${s.id}`) ? t(`template-described-${s.id}`) : '';
   }
   /** The reference style of the plain document, which a type that names no other of its own follows. */
@@ -246,8 +236,6 @@
     );
   }
   const nameOf = (id: string) => project.node(id)?.title || t('project-untitled');
-  /** What a document is where nothing over it says: the writer's usual. */
-  const usual = $derived(settings.value.defaultTemplate || PLAIN_TEMPLATE);
   /**
    * What the document is where its element says nothing of its own: what
    * the nearest element over it chooses, else what the top holds, else the
@@ -258,7 +246,7 @@
     return (
       (setter && project.node(setter)?.document.template) ||
       project.node(PROJECT)?.heldType?.type.id ||
-      usual
+      usualType()
     );
   }
 
@@ -282,82 +270,13 @@
     // The style it comes to is the document's, and one no longer named goes (record 0183).
     void styleChosen(project);
   }
-
-  /**
-   * Takes the writer's changes of the plain document away; the document it
-   * is pressed in holds the plain document as it is then, and no other
-   * (record 0184).
-   */
-  async function resetPlain() {
-    try {
-      await documents.resetPlain();
-      if (choice.template === PLAIN_TEMPLATE) await holdAnew(project, at, PLAIN_TEMPLATE);
-    } catch (error) {
-      notifyError(t('template-save-failed'), error);
-    }
-  }
-
-  /**
-   * Edits a type of the writer's own in Look, on this document, or the
-   * writer's changes of the plain document: Document properties closes.
-   */
-  function edit(id: string) {
-    lookUi.editing = id;
-    onclose();
-    lookUi.open({ section: 'document-type' });
-  }
-
-  // ---- a new type ----
-
-  /** The name of a new type and what it starts from, while they are asked for; nothing while they are not. */
-  let making = $state<{ name: string; from: string } | null>(null);
-  let creating = $state(false);
-  let makingError = $state<string | null>(null);
-  /** Every type to start from, by its name. */
-  const startFrom = $derived(
-    [...all].sort((a, b) => nameOfTemplate(a).localeCompare(nameOfTemplate(b))),
-  );
-
-  /**
-   * Makes a type of the writer's own from the one chosen to start from, or
-   * from the plain type, gives it to the element, and edits it in Look.
-   */
-  async function create() {
-    if (!making || !making.name.trim() || creating) return;
-    creating = true;
-    makingError = null;
-    try {
-      // The type to start from as this computer has it, else as the document holds it.
-      const from = $state.snapshot(
-        documents.templateSummary(making.from)
-          ? await documents.templateOf(making.from)
-          : (project.heldType(making.from)?.type ?? (await documents.templateOf(making.from))),
-      ) as Template;
-      const taken = documents.templates.map((s) => s.id);
-      const saved = await templatesSave(asOwn(from, making.name, taken, true));
-      documents.forgetTemplate(saved.id);
-      await documents.reload();
-      await setTemplate(saved.id);
-      making = null;
-      edit(saved.id);
-    } catch (e) {
-      makingError = describeError(e) ?? t('template-save-failed');
-    } finally {
-      creating = false;
-    }
-  }
 </script>
 
 <div class="chooser">
   <div class="top">
-    <div class="search-line">
-      <div class="search">
-        <Search size={14} />
-        <input bind:value={query} aria-label={t('chooser-search')} spellcheck="false" />
-      </div>
-      <Button size="sm" data-new-type onclick={() => (making = { name: '', from: choice.template })}
-        >{t('chooser-new')}</Button
-      >
+    <div class="search">
+      <Search size={14} />
+      <input bind:value={query} aria-label={t('chooser-search')} spellcheck="false" />
     </div>
     {#if templateFrom}
       <p class="from" data-from>{t('documents-inherited-from', { name: templateFrom })}</p>
@@ -398,44 +317,6 @@
   </div>
 </div>
 
-{#if making}
-  {@const m = making}
-  <Dialog open title={t('chooser-new-title')} width={420} onclose={() => (making = null)}>
-    <form
-      id="new-type"
-      class="new-type settings"
-      onsubmit={(e) => {
-        e.preventDefault();
-        void create();
-      }}
-    >
-      {#if makingError}<p class="error selectable" role="alert">{makingError}</p>{/if}
-      <label class="row">
-        <span class="what">{t('chooser-new-name')}</span>
-        <!-- svelte-ignore a11y_autofocus -->
-        <input bind:value={m.name} data-new-name autofocus />
-      </label>
-      <label class="row">
-        <span class="what">{t('chooser-start-from')}</span>
-        <select bind:value={m.from} data-start-from>
-          <option value={PLAIN_TEMPLATE}>{t('chooser-start-nothing')}</option>
-          {#each startFrom as s (s.id)}<option value={s.id}>{nameOfTemplate(s)}</option>{/each}
-        </select>
-      </label>
-    </form>
-    {#snippet footer()}
-      <Button variant="ghost" onclick={() => (making = null)}>{t('common-cancel')}</Button>
-      <Button
-        type="submit"
-        form="new-type"
-        variant="primary"
-        data-create
-        disabled={creating || !m.name.trim()}>{t('chooser-create')}</Button
-      >
-    {/snippet}
-  </Dialog>
-{/if}
-
 {#snippet entry(s: Listed)}
   {@const chosen = s.id === choice.template}
   <div class="template" class:chosen data-template={s.id}>
@@ -455,33 +336,22 @@
       {#each brought(s) as line, i (i)}<span class="description" data-brings>{line}</span>{/each}
       {#if s.ofProject}<span class="description">{t('chooser-of-project')}</span>{/if}
     </button>
-    {#if chosen && template && template.id === s.id && (source || editable(s))}
+    {#if chosen && template && template.id === s.id && source}
       <div class="about">
-        {#if source}
-          {@const from = source}
-          <p class="selectable" data-source>
-            <button
-              type="button"
-              class="link"
-              onclick={() =>
-                openPath(from.url).catch((e) => notifyError(t('common-link-open-failed'), e))}
-              >{t('about-layout-source', { name: from.name })}
-              <ExternalLink size={11} /></button
-            >
-          </p>
-          <p class="read">
-            {#if from.checked}{t('format-source-read', { date: from.checked })}{/if}
-            {confidenceWords(from.confidence)}
-          </p>
-        {/if}
-        {#if editable(s)}
-          <div class="actions">
-            <Button size="sm" data-edit-type onclick={() => edit(s.id)}>{t('chooser-edit')}</Button>
-            {#if s.id === PLAIN_TEMPLATE && documents.plainChanges}
-              <Button size="sm" data-reset-plain onclick={resetPlain}>{t('chooser-reset')}</Button>
-            {/if}
-          </div>
-        {/if}
+        <p class="selectable" data-source>
+          <button
+            type="button"
+            class="link"
+            onclick={() =>
+              openPath(source.url).catch((e) => notifyError(t('common-link-open-failed'), e))}
+            >{t('about-layout-source', { name: source.name })}
+            <ExternalLink size={11} /></button
+          >
+        </p>
+        <p class="read">
+          {#if source.checked}{t('format-source-read', { date: source.checked })}{/if}
+          {confidenceWords(source.confidence)}
+        </p>
       </div>
     {/if}
   </div>
@@ -503,14 +373,7 @@
     font-size: var(--text-sm);
     color: var(--ink-3);
   }
-  .search-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   .search {
-    flex: 1;
-    min-width: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -588,11 +451,6 @@
   .about .read {
     color: var(--ink-3);
   }
-  .actions {
-    display: flex;
-    gap: 8px;
-    margin: 8px 0 0;
-  }
   .step {
     margin-top: 18px;
     border-top: 1px solid var(--line);
@@ -631,13 +489,5 @@
   }
   .link:hover {
     text-decoration: underline;
-  }
-  .error {
-    padding: 8px 12px;
-    margin-bottom: 12px;
-    border-radius: var(--radius-m);
-    background: var(--danger-soft);
-    color: var(--danger);
-    white-space: pre-wrap;
   }
 </style>
