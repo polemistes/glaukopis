@@ -45,6 +45,16 @@ describe('pages laid out', () => {
     expect(laid.rows[1].height).toBe(600);
   });
 
+  it('are never a pixel wider than the view they are fitted to', () => {
+    const odd = { width: 383, height: 595 };
+    for (let width = 300; width < 1400; width++)
+      for (const two of [false, true]) {
+        const room = { width, height: 700 };
+        const laid = lay(pages(3, odd), scaleOf('width', pages(3, odd), two, room), two, width);
+        expect(laid.width).toBe(width);
+      }
+  });
+
   it('are as wide as they are where the view is narrower, with the room at their sides', () => {
     const laid = lay(pages(1), 2, false, 500);
     expect(laid.width).toBe(800 + 2 * AROUND.side);

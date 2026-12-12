@@ -83,9 +83,11 @@ export function roomForTwo(pages: readonly Size[], room: Size): boolean {
 
 /** The pages laid out at a scale, in the middle of a view that is wider than they are. */
 export function lay(pages: readonly Size[], scale: number, two: boolean, room: number): Laid {
-  // Whole pixels, so that the edges of the pages are sharp.
-  const widths = pages.map((p) => Math.max(1, Math.round(p.width * scale)));
-  const heights = pages.map((p) => Math.max(1, Math.round(p.height * scale)));
+  // Whole pixels, so that the edges of the pages are sharp, and none too many, so that pages
+  // that are fitted to the view are not moved sideways in it.
+  const whole = (points: number) => Math.max(1, Math.floor(points * scale + 0.001));
+  const widths = pages.map((p) => whole(p.width));
+  const heights = pages.map((p) => whole(p.height));
   const column = widths.reduce((a, b) => Math.max(a, b), 0) * (two ? 2 : 1);
   const width = Math.max(room, column + 2 * AROUND.side);
   const middle = Math.floor(width / 2);
