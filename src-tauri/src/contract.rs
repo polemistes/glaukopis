@@ -588,13 +588,16 @@ fn what_is_sent_is_what_the_interface_declares() {
                 Trouble::Work { id: "gone".into() },
                 Trouble::Said { words: "A remark.".into() },
             ],
+            asleep: vec!["a1".into()],
+            called: [("e2".into(), "Scene".into())].into(),
         }
     };
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
         use glaukopis_core::pages::map::{Kind, MapBox, MapLine, MapThing, Margins, PageMap};
         let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
-        let line = MapLine { x: 72.0, base: 90.0, y: 80.5, width: 35.0, height: 12.0, spaces: -0.5, words };
+        let line =
+            MapLine { x: 72.0, base: 90.0, y: 80.5, width: 35.0, height: 12.0, spaces: -0.5, room: Some(300.0), words };
         let thing = |kind: Kind, turn: f64, lines: Option<Vec<MapLine>>| MapThing {
             kind,
             place: text_place.clone(),
@@ -617,6 +620,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             name: "text".into(),
             carries: carries.into(),
             said: (carries == "part").then(|| "Key terms".into()),
+            path: Some("pages/text/boxes/text".into()),
+            by_line: carries == "notes",
             x: 72.0,
             y: 72.0,
             width: 300.0,
@@ -626,12 +631,38 @@ fn what_is_sent_is_what_the_interface_declares() {
         });
         let margins = Margins { inner: 48.0, outer: 72.0, top: 72.0, foot: 90.5 };
         vec![
-            PageMap { number: 1, stamp: 7, left: false, margins: Some(margins), boxes: boxes.into() },
-            PageMap { number: 2, stamp: 8, left: true, margins: None, boxes: Vec::new() },
+            PageMap {
+                number: 1,
+                stamp: 7,
+                left: false,
+                margins: Some(margins),
+                paths: ["width", "height", "inner", "outer", "top", "foot"]
+                    .map(|of| (of.into(), format!("pages/text/{of}")))
+                    .into(),
+                within: vec!["e1".into()],
+                from: Some(glaukopis_core::pages::map::Spot { place: text_place.clone(), at: 4 }),
+                boxes: boxes.into(),
+            },
+            PageMap {
+                number: 2,
+                stamp: 8,
+                left: true,
+                margins: None,
+                paths: Default::default(),
+                within: Vec::new(),
+                from: None,
+                boxes: Vec::new(),
+            },
         ]
     };
     let found_on_page = glaukopis_core::pages::map::Found { page: 1, x: 72.0, y: 80.5, width: 20.5, height: 12.0 };
     let text_look = glaukopis_core::pages::settings::Look::default();
+    let look_told = glaukopis_core::pages::map::LookTold {
+        look: text_look.clone(),
+        path: Some("styles/heading-1".into()),
+        paths: [("size".into(), "pages/text/boxes/terms/style/size".into())].into(),
+        words: Some("likely that".into()),
+    };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),
         also: vec!["/data/wrath.bib".into()],
@@ -1267,6 +1298,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);
+    put("lookTold", "pages.LookTold", &look_told);
     put("exportedDocument", "documents.Exported", &exported_document);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);

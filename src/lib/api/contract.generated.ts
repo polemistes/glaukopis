@@ -6635,6 +6635,12 @@ export const paper: printing.Paper = {
 };
 
 export const pagesMade: pages.PagesMade = {
+  "asleep": [
+    "a1"
+  ],
+  "called": {
+    "e2": "Scene"
+  },
   "pages": [
     {
       "height": 663.5,
@@ -6713,6 +6719,7 @@ export const pageMaps: pages.PageMap[] = [
         "carries": "text",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "things": [
           {
             "height": 12.0,
@@ -6721,6 +6728,7 @@ export const pageMaps: pages.PageMap[] = [
               {
                 "base": 90.0,
                 "height": 12.0,
+                "room": 300.0,
                 "spaces": -0.5,
                 "width": 35.0,
                 "words": [
@@ -6778,6 +6786,7 @@ export const pageMaps: pages.PageMap[] = [
               {
                 "base": 90.0,
                 "height": 12.0,
+                "room": 300.0,
                 "spaces": -0.5,
                 "width": 35.0,
                 "words": [
@@ -6835,6 +6844,7 @@ export const pageMaps: pages.PageMap[] = [
               {
                 "base": 90.0,
                 "height": 12.0,
+                "room": 300.0,
                 "spaces": -0.5,
                 "width": 35.0,
                 "words": [
@@ -6961,6 +6971,7 @@ export const pageMaps: pages.PageMap[] = [
         "carries": "beside",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "things": [],
         "width": 300.0,
         "x": 72.0,
@@ -6970,6 +6981,7 @@ export const pageMaps: pages.PageMap[] = [
         "carries": "part",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "said": "Key terms",
         "things": [],
         "turn": 30.0,
@@ -6981,6 +6993,7 @@ export const pageMaps: pages.PageMap[] = [
         "carries": "name",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "things": [],
         "width": 300.0,
         "x": 72.0,
@@ -6990,15 +7003,18 @@ export const pageMaps: pages.PageMap[] = [
         "carries": "picture",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "things": [],
         "width": 300.0,
         "x": 72.0,
         "y": 72.0
       },
       {
+        "byLine": true,
         "carries": "notes",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "things": [],
         "width": 300.0,
         "x": 72.0,
@@ -7008,6 +7024,7 @@ export const pageMaps: pages.PageMap[] = [
         "carries": "words",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "things": [],
         "width": 300.0,
         "x": 72.0,
@@ -7017,12 +7034,39 @@ export const pageMaps: pages.PageMap[] = [
         "carries": "nothing",
         "height": 500.0,
         "name": "text",
+        "path": "pages/text/boxes/text",
         "things": [],
         "width": 300.0,
         "x": 72.0,
         "y": 72.0
       }
     ],
+    "from": {
+      "at": 4,
+      "element": "e1",
+      "steps": [
+        "name",
+        {
+          "block": 2
+        },
+        "caption",
+        {
+          "cell": [
+            0,
+            1
+          ]
+        },
+        {
+          "side": 1
+        },
+        {
+          "of": 0
+        },
+        {
+          "note": 7
+        }
+      ]
+    },
     "left": false,
     "margins": {
       "foot": 90.5,
@@ -7031,7 +7075,18 @@ export const pageMaps: pages.PageMap[] = [
       "top": 72.0
     },
     "number": 1,
-    "stamp": 7
+    "paths": {
+      "foot": "pages/text/foot",
+      "height": "pages/text/height",
+      "inner": "pages/text/inner",
+      "outer": "pages/text/outer",
+      "top": "pages/text/top",
+      "width": "pages/text/width"
+    },
+    "stamp": 7,
+    "within": [
+      "e1"
+    ]
   },
   {
     "boxes": [],
@@ -7123,6 +7178,89 @@ export const textLook: pages.TextLook = {
   "widows": 2,
   "width": 1.0,
   "withNext": false
+};
+
+export const lookTold: pages.LookTold = {
+  "look": {
+    "across": false,
+    "after": 0.0,
+    "align": "justified",
+    "before": 0.0,
+    "begins": "text",
+    "behind": null,
+    "between": null,
+    "border": null,
+    "borderDash": [],
+    "borderSides": "",
+    "borderWidth": 0.5,
+    "caps": "none",
+    "colour": "#000000",
+    "corners": 0.0,
+    "dropColour": "",
+    "dropFont": "",
+    "dropGap": 2.0,
+    "dropLetters": 1,
+    "dropLines": 0,
+    "figures": "font",
+    "font": "@text",
+    "forms": [],
+    "grid": false,
+    "ground": null,
+    "hang": 1.0,
+    "hyphenAfter": 3,
+    "hyphenBefore": 2,
+    "hyphenCapitals": true,
+    "hyphenCost": 1.0,
+    "hyphenLast": false,
+    "hyphenShortest": 5,
+    "hyphenate": true,
+    "hyphensInRow": 2,
+    "indentAlways": false,
+    "indentEnd": 0.0,
+    "indentFirst": 0.0,
+    "indentHanging": 0.0,
+    "indentStart": 0.0,
+    "indentStep": 14.0,
+    "inset": 0.0,
+    "italic": false,
+    "kerning": true,
+    "language": null,
+    "lastLine": "start",
+    "leadWords": 0,
+    "letterMax": 0.0,
+    "letterMin": 0.0,
+    "ligatures": true,
+    "lineSpacing": 14.0,
+    "linesApart": false,
+    "numbered": false,
+    "oldLigatures": false,
+    "orphans": 2,
+    "raise": 0.0,
+    "rareLigatures": false,
+    "shortestLast": 2.0,
+    "sign": "",
+    "signApart": false,
+    "signRoom": 6.0,
+    "size": 10.5,
+    "spaceBest": 1.0,
+    "spaceMax": 1.45,
+    "spaceMin": 0.75,
+    "strike": false,
+    "tabs": [],
+    "tabular": false,
+    "together": false,
+    "tracking": 0.0,
+    "underline": false,
+    "weight": 400,
+    "widows": 2,
+    "width": 1.0,
+    "withNext": false
+  },
+  "path": "styles/heading-1",
+  "paths": {
+    "size": "pages/text/boxes/terms/style/size"
+  },
+  "words": "likely that"
 };
 
 export const exportedDocument: documents.Exported = {

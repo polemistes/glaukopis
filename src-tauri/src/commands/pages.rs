@@ -11,9 +11,9 @@ use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
-use glaukopis_core::pages::map::{Asked, Found, PageMap, Spot};
+use glaukopis_core::pages::adjusting::Nearer;
+use glaukopis_core::pages::map::{Asked, Found, LookTold, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
-use glaukopis_core::pages::settings::Look;
 use glaukopis_core::pages::told::PagesMade;
 
 use super::lean::{LeanDocument, Sent};
@@ -37,9 +37,13 @@ pub struct PagesRequest {
     /// The design the document holds; the plain one where nothing is given.
     #[serde(default)]
     pub design: Option<Value>,
-    /// What it says otherwise than its design, each by its path.
+    /// What is said otherwise than its design, each by its path, from the
+    /// element that holds the design in to the document itself.
     #[serde(default)]
-    pub changes: Map<String, Value>,
+    pub changes: Vec<Map<String, Value>>,
+    /// What is said within elements of it, and of single places.
+    #[serde(flatten)]
+    pub nearer: Nearer,
 }
 
 /// Makes the pages of a document, or has those made before for its key follow what has changed.
@@ -47,7 +51,7 @@ pub struct PagesRequest {
 pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<PagesMade> {
     blocking(move || {
         let state = app.state::<AppState>();
-        let PagesRequest { key, document, style, style_xml, design, changes } = request;
+        let PagesRequest { key, document, style, style_xml, design, changes, nearer } = request;
         let (mut document, stop) = SENT.whole(&key, document)?;
         // The child finds its fonts while the document is readied for it.
         let dir = served::begin(&state.data.work(), &key)?;
@@ -59,6 +63,7 @@ pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<
             document,
             design,
             changes,
+            nearer,
             tools: state.tools(),
             resources: state.resources.clone(),
             style: state.styles.file_for(&style, style_xml.as_deref(), &dir)?,
@@ -88,9 +93,9 @@ pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<us
     blocking(move || Ok(served::find(&app.state::<AppState>().data.work(), &key, &spot, from.unwrap_or(1))?)).await
 }
 
-/// How a text that stands on the pages is set, or a word of it.
+/// How a text that stands on the pages is set, or a word of it, and where the design says it.
 #[tauri::command]
-pub async fn pages_look(app: AppHandle, key: String, asked: Asked) -> CommandResult<Option<Look>> {
+pub async fn pages_look(app: AppHandle, key: String, asked: Asked) -> CommandResult<Option<LookTold>> {
     blocking(move || Ok(served::look(&app.state::<AppState>().data.work(), &key, &asked)?)).await
 }
 
