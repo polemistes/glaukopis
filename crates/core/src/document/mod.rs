@@ -497,14 +497,6 @@ impl Block {
         }
         self
     }
-
-    /// The text of a paragraph; nothing of any other block.
-    pub fn paragraph_content(&self) -> Option<&[Inline]> {
-        match self {
-            Block::Paragraph { content, .. } => Some(content),
-            _ => None,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]

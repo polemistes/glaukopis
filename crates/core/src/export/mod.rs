@@ -318,15 +318,14 @@ impl Placed {
     }
 }
 
-/// The widest a picture is in the preview, in points of the picture: a
-/// page is looked at there, at the size of a window.
+/// The widest a picture is on the pages that are fetched one by one, in
+/// points of the picture: each is sent with its pictures in it.
 const WIDEST_SHOWN: u32 = 1400;
 
 /// Puts the files of the figures into a directory beside what is made.
 ///
-/// With `light`, large pictures are put there smaller than they are: the
-/// preview is made again and again as the text is written, and shows its
-/// pages at the size of a window.
+/// With `light`, large pictures are put there smaller than they are
+/// ([`WIDEST_SHOWN`]): for the pages that are fetched, not for a file.
 ///
 /// Where the document is anonymized, every picture is put there without
 /// what it says of itself (the plan of Snippets, stage 7): a photograph

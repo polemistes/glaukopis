@@ -645,7 +645,7 @@ mod bundled {
     use super::*;
 
     /// A thesis numbers its pictures in whatever layout it is written, and
-    /// a type based on another takes what that sets in Look (record 0133).
+    /// a type based on another takes what that says of it (record 0133).
     #[test]
     fn a_thesis_numbers_its_pictures_and_its_tables() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");

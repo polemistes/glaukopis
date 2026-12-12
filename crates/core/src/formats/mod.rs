@@ -1333,11 +1333,6 @@ impl DocumentFormat {
     pub fn set_title_own_page(&mut self, own: bool) {
         self.parts.entry("title-page".into()).or_default().own_page = Some(own);
     }
-
-    /// Levels of heading that run into the text.
-    pub fn run_in_levels(&self) -> Vec<u8> {
-        self.headings.levels.iter().enumerate().filter(|(_, l)| l.run_in).map(|(i, _)| i as u8 + 1).collect()
-    }
 }
 
 /// Fonts that may stand in for one that is asked for and not installed. The

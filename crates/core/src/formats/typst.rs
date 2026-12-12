@@ -395,7 +395,7 @@ pub fn number_pattern(style: NumberStyle) -> &'static str {
 }
 
 /// An item of a margin as Typst content, or None where it stands for nothing.
-pub(crate) fn margin_item(item: &Item, look: &Resolved, format: &DocumentFormat, p: &Particulars) -> Option<String> {
+fn margin_item(item: &Item, look: &Resolved, format: &DocumentFormat, p: &Particulars) -> Option<String> {
     Some(match item {
         Item::PageNumber => format!("counter(page).display({})", string(number_pattern(format.page.numbering))),
         // The heading of the first level the page is in: one that begins on

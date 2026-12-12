@@ -1334,22 +1334,6 @@ pub fn meta_list(items: Vec<Value>) -> Value {
     json!({"t": "MetaList", "c": items})
 }
 
-/// Several paragraphs of plain text, as the abstract is.
-pub fn meta_blocks(text: &str) -> Value {
-    let paragraphs: Vec<Value> = text
-        .split("\n\n")
-        .flat_map(|p| p.split('\n'))
-        .map(str::trim)
-        .filter(|p| !p.is_empty())
-        .map(|p| {
-            let mut inner = Vec::new();
-            tokens(p, &mut inner);
-            json!({"t": "Para", "c": inner})
-        })
-        .collect();
-    json!({"t": "MetaBlocks", "c": paragraphs})
-}
-
 #[cfg(test)]
 mod tests {
     use super::super::fixtures::*;
