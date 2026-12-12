@@ -195,9 +195,10 @@ const NOT_KEPT: f64 = 1.0e6;
 /// be more open, or less, at the least; and of one that is not justified, always.
 const FURTHER: f64 = 0.05;
 /// How much the letters of such a line may give, in parts of their size, and
-/// what that costs: where the words cannot be divided otherwise, what its spaces
-/// gain or lose is taken from its letters, a little of each.
-const GIVES: [(f64, f64); 3] = [(0.0, 0.0), (0.012, 250.0), (0.024, 500.0)];
+/// what that costs: where the words cannot be divided otherwise but to make it
+/// too open for one that was too close, what its spaces gain or lose is taken
+/// from its letters, a little of each.
+const GIVES: [(f64, f64); 3] = [(0.0, 0.0), (0.012, 120.0), (0.024, 240.0)];
 const LOOSER: f64 = 0.25;
 
 impl Measured {

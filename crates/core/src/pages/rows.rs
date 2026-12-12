@@ -29,6 +29,8 @@ pub struct Rows {
     beside: HashMap<Option<usize>, usize>,
     /// The things of each element with all that is under it.
     under: Vec<Range<usize>>,
+    /// How many elements that have pages of their own end right before each thing.
+    ended: HashMap<usize, usize>,
 }
 
 /// Tells one text from another.
@@ -80,6 +82,9 @@ impl Rows {
                 out.under[over].end = out.under[over].end.max(out.under[n].end);
             }
         }
+        for (under, _) in out.under.iter().zip(&read.elements).filter(|(_, e)| e.pages.is_some()) {
+            *out.ended.entry(under.end).or_default() += 1;
+        }
         out
     }
 
@@ -113,7 +118,10 @@ impl Rows {
     }
 
     /// What of a thing's place among the texts tells it from another: which
-    /// text it is of, whether that begins with it, and which pages it is on.
+    /// text it is of, whether that begins with it, which pages it is on, and
+    /// whether some end before it. An element may come to hold more or less
+    /// than it did with nothing in it being another, and a page that was made
+    /// of all that it holds is then to be made again.
     pub fn mark<H: Hasher>(&self, read: &Read, item: usize, h: &mut H) {
         let of = &read.items[item];
         let first = self.before(item).is_none();
@@ -140,5 +148,6 @@ impl Rows {
         if let Some(by) = pages.and_then(|p| read.designs.get(p.by.checked_sub(1)?)) {
             by.mark.hash(h);
         }
+        self.ended.get(&item).hash(h);
     }
 }

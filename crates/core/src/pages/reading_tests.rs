@@ -179,7 +179,8 @@ pub(super) fn written_at<'a>(row: &[Stretch<'a>], place: &Place) -> &'a [Inline]
                         Inline::Text { text, .. } => text.encode_utf16().count() as u32,
                         _ => 1,
                     };
-                    here == *offset
+                    // A text of no letters may stand there too.
+                    here == *offset && !matches!(i, Inline::Text { .. })
                 });
                 match found {
                     Some(Inline::Footnote { content, .. }) => At::Line(content),

@@ -14,6 +14,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
+import { bar, broughtIn, click, drawn, letGo, move, says, scroller, stamps as stampsOf, until, wordAt } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -36,125 +37,10 @@ for (const [n, name] of ['The tides', 'The winds', 'The shores'].entries()) {
 copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'Harbour.jpg'));
 writeFileSync(join(desk, 'book.md'), book);
 
-const until = async (what, fn, ms = 15000) => {
-  const began = Date.now();
-  for (;;) {
-    const got = await fn();
-    if (got) return got;
-    if (Date.now() - began > ms) throw new Error(`timed out waiting for ${what}`);
-    await sleep(80);
-  }
-};
-const scroller = `document.querySelector('.pages-view .scroller')`;
-const drawn = (app) =>
-  until('the pages in view to be drawn', () =>
-    app.exec(`
-      const s = ${scroller}; if (!s) return false;
-      const box = s.getBoundingClientRect();
-      const seen = [...s.querySelectorAll('[data-page]')].filter((p) => { const b = p.getBoundingClientRect(); return b.bottom > box.top + 4 && b.top < box.bottom - 4; });
-      return seen.length > 0 && seen.every((p) => p.querySelector('canvas[data-drawn]'));`), 60000);
-/** Goes to the first page that has a word, and says where it stands in the window. */
-const wordAt = async (app, start) => {
-  const ask = () =>
-    app.execAsync(
-      `const s = ${scroller}; const box = s.getBoundingClientRect();
-       const pages = Number(document.querySelector('.pages-view').dataset.pages);
-       for (let n = 1; n <= pages; n++) {
-         const [at] = await window.__glaukopisPages.word(n, arguments[0]);
-         if (!at) continue;
-         const page = s.querySelector('[data-page="' + n + '"]');
-         if (!page) { s.scrollTop += 500; return 'on'; }
-         const b = page.getBoundingClientRect();
-         const x = b.left + (at.x / at.page.width) * b.width, y = b.top + (at.y / at.page.height) * b.height;
-         if (y < box.top + 150 || y > box.bottom - 60) { s.scrollTop += y - box.top - box.height / 2; return 'on'; }
-         return { x: Math.round(x), y: Math.round(y), page: n };
-       }
-       return null;`,
-      start,
-    );
-  let last;
-  const at = await until(`“${start}” on the pages`, async () => {
-    const now = await ask();
-    if (now === 'on' || !now) return (last = null);
-    // Where it stands once the scrolling has come to rest.
-    const same = last && Math.abs(last.y - now.y) < 1;
-    last = now;
-    return same ? now : null;
-  });
-  await drawn(app);
-  return at;
-};
-const pointer = async (app, actions) => {
-  await app.cmd('POST', '/actions', {
-    actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions }],
-  });
-};
-const move = (app, { x, y }) =>
-  pointer(app, [{ type: 'pointerMove', origin: 'viewport', x, y, duration: 30 }]);
-/** A click, with so long since the last that the two are not one double click. */
-const click = async (app, { x, y }) => {
-  await sleep(700);
-  await pointer(app, [
-    { type: 'pointerMove', origin: 'viewport', x, y },
-    { type: 'pointerDown', button: 0 },
-    { type: 'pointerUp', button: 0 },
-  ]);
-  await sleep(250);
-};
-/** The bar as it is read; nothing where none is. */
-const bar = (app) =>
-  app.exec(`
-    const at = document.querySelector('[data-taken-bar]');
-    if (!at) return null;
-    const b = at.getBoundingClientRect();
-    const s = ${scroller}.getBoundingClientRect();
-    return {
-      is: at.dataset.takenBar,
-      path: [...at.querySelectorAll('[data-step]')].map((e) => e.textContent.trim()).join(' > '),
-      facts: [...at.querySelectorAll('[data-fact]')].map((e) => [...e.children].map((c) => c.textContent).join(' ')),
-      inView: b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom,
-      box: { left: b.left, top: b.top, right: b.right, bottom: b.bottom },
-    };`);
-const says = (b) => (b ? `${b.path}: ${b.facts.join(', ')}` : 'nothing');
-const letGo = async (app) => {
-  await app.press('Escape');
-  await until('nothing to be taken', async () => !(await bar(app)));
-};
-
 const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
 try {
   await app.installErrorHook();
-  await app.beginProject();
-  await app.waitFor('dialog input');
-  await app.type('dialog input', 'The Sea');
-  await app.clickText('dialog footer button', 'Create');
-  await app.waitFor('.text-view .section', 8000);
-  await app.view('diagram');
-  await app.waitFor('.diagram .node.root', 8000);
-  await sleep(300);
-  const at = await app.exec(
-    `const r = document.querySelector('.project .work .panes').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }`,
-  );
-  await app.execAsync(
-    `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });
-     const position = { x: arguments[1] * devicePixelRatio, y: arguments[2] * devicePixelRatio };
-     await emit('tauri://drag-enter', { paths: arguments[0], position });
-     await emit('tauri://drag-over', { position });
-     await emit('tauri://drag-drop', { paths: arguments[0], position });`,
-    [join(desk, 'book.md')],
-    at.x,
-    at.y,
-  );
-  await app.waitFor('dialog [data-fact="words"]', 30000);
-  await app.clickText('dialog footer button', 'Bring it in');
-  await until('the book', () => app.exec(`return !document.querySelector('dialog[open]')`), 60000);
-  await app.waitFor('.text-view .section', 15000);
-  await sleep(1200);
-  if (!(await app.exec(`return !!${app.path}?.querySelector('[data-crumb="project"][data-crumb-last]')`)))
-    await app.click(await app.exec(`return ${app.path}.querySelector('[data-crumb="project"]')`));
-  await sleep(500);
-  await app.view('pages');
-  await drawn(app);
+  await broughtIn(app, 'The Sea', join(desk, 'book.md'));
   check('nothing stands on the pages at first', !(await bar(app)) && !(await app.exec(`return !!document.querySelector('[data-taken], [data-next]')`)));
 
   // --- inwards ---
@@ -166,7 +52,7 @@ try {
   let b = await bar(app);
   await app.screenshot('taking-paragraph');
   check('the first click takes the paragraph', b?.is === 'thing' && /^Page .+ > Text > Paragraph$/.test(b.path), says(b));
-  check('the bar says how it is set', b?.facts.length === 3 && /pt$/.test(b.facts[1]), b?.facts.join(', '));
+  check('the bar says how it is set', b?.facts.length === 3 && /^Size .*pt$/.test(b.facts[1]), b?.facts.join(', '));
   check('and stands in the view, not on the pointer', b?.inView && !(word.y >= b.box.top && word.y <= b.box.bottom && word.x >= b.box.left && word.x <= b.box.right));
   await click(app, word);
   b = await bar(app);
@@ -182,7 +68,7 @@ try {
   await click(app, { x: Math.round(end.x), y: end.y });
   b = await bar(app);
   await app.screenshot('taking-space');
-  check('beside it the space is taken', b?.is === 'space' && /^Width [\d.]+ pt$/.test(b.facts[0] ?? ''), says(b));
+  check('beside it the space is taken', b?.is === 'space' && /^Space [\d.]+ pt$/.test(b.facts[0] ?? ''), says(b));
 
   // --- outwards ---
   for (const [step, path] of [
@@ -229,14 +115,14 @@ try {
   await click(app, await edge());
   b = await bar(app);
   await app.screenshot('taking-margin');
-  check('a margin is taken at the edge of a page', b?.is === 'margin' && /margin$/.test(b.path) && /^Width [\d.]+ mm$/.test(b.facts[0]), says(b));
+  check('a margin is taken at the edge of a page', b?.is === 'margin' && /margin$/.test(b.path) && /margin [\d.]+ mm$/.test(b.facts[0]), says(b));
   const beside = await app.exec(`const s = ${scroller}.getBoundingClientRect(); return { x: Math.round(s.left + 6), y: Math.round(s.top + s.height / 2) };`);
   await click(app, beside);
   check('a click beside the pages lets go', !(await bar(app)));
 
   // --- in a design with more on its pages ---
   const tried = JSON.parse(readFileSync(join(root, 'crates/core/src/pages/tried/margin.json'), 'utf8'));
-  const stamps = () => app.exec(`return window.__glaukopisPages.stamps().join()`);
+  const stamps = () => stampsOf(app);
   const were = await stamps();
   await app.exec(
     `const tried = arguments[0]; const changes = {};

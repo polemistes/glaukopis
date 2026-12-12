@@ -38,6 +38,47 @@ function two(): [Project, Project, () => void] {
 const at = (block: number, so: number) => ({ steps: [{ block }], at: so });
 
 describe('what a document says of its pages', () => {
+  it('goes from one place to another and back as one step, and forth again', () => {
+    const p = project('One', 'Two');
+    const said = () => ({
+      page: p.adjustmentsOf(PROJECT).length,
+      within: 'pages/text/inner' in p.designSaid(PROJECT),
+      all: 'pages/text/outer' in p.designSaid(PROJECT),
+    });
+    const states = [];
+    let id: string | null = null;
+    const step = (change: () => void) => {
+      p.checkpoint();
+      p.transact(change);
+      p.checkpoint();
+      states.push(said());
+    };
+    states.push(said());
+    step(() => p.sayDesign(PROJECT, { 'pages/text/outer': { by: 3 } }));
+    step(() => {
+      p.sayDesign(PROJECT, { 'pages/text/outer': undefined });
+      id = p.adjust(PROJECT, { on: 'page', from: at(0, 0), said: { inner: { by: 3 } } });
+    });
+    step(() => {
+      p.letAdjustmentGo(PROJECT, id!);
+      p.sayDesign(PROJECT, { 'pages/text/inner': { by: 3 } });
+    });
+    step(() => {
+      p.sayDesign(PROJECT, { 'pages/text/inner': undefined });
+      p.sayDesign(PROJECT, { 'pages/text/outer': { by: 3 } });
+    });
+    for (const round of [1, 2, 3]) {
+      for (let i = states.length - 2; i >= 0; i--) {
+        p.undo();
+        expect(said(), `undone to ${i} in round ${round}`).toEqual(states[i]);
+      }
+      for (let i = 1; i < states.length; i++) {
+        p.redo();
+        expect(said(), `done again to ${i} in round ${round}`).toEqual(states[i]);
+      }
+    }
+  });
+
   it('is kept change by change, undone as any change, and let go of', () => {
     const p = project('One');
     const before = p.documentsSaid;

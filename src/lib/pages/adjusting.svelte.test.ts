@@ -458,6 +458,25 @@ describe('where it holds', () => {
     expect(all().part).toBeUndefined();
   });
 
+  it('after something was undone the place is shown where something is said', async () => {
+    const { project, adjusting, take, paragraph, to, settled } = await setUp();
+    await take(paragraph);
+    adjusting.ask(1);
+    to('Only here');
+    await settled();
+    expect(adjusting.place?.name).toBe('Only here');
+    project.undo();
+    await settled();
+    expect([adjusting.place?.name, adjusting.said]).toEqual(['Everywhere like this', true]);
+    // A place that is chosen with nothing said there yet is kept, and so is one that was let go.
+    to('In Part One');
+    expect(adjusting.place?.name).toBe('In Part One');
+    adjusting.ask(1);
+    adjusting.letGo();
+    await settled();
+    expect([adjusting.place?.name, adjusting.said]).toEqual(['In Part One', false]);
+  });
+
   it('nothing goes along of what was undone, let go of, or said by another', async () => {
     const { project, adjusting, take, paragraph, to, settled, all } = await setUp();
     await take(paragraph);

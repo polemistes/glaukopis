@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const skip = new Set(['harness.mjs', 'run.mjs']);
+const skip = new Set(['harness.mjs', 'run.mjs', 'on-pages.mjs']);
 const wanted = process.argv.slice(2);
 const scripts = readdirSync(here)
   .filter((f) => f.endsWith('.mjs') && !skip.has(f))

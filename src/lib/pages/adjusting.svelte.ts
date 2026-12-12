@@ -83,7 +83,9 @@ export class Adjusting {
   readonly #at: string;
 
   /** What was chosen since something was taken, which holds as long as that is. */
-  #chosen = $state.raw<{ takes: number; dial?: DialId; place?: string }>({ takes: -1 });
+  #chosen = $state.raw<{ takes: number; dial?: DialId; place?: string; said?: number }>({
+    takes: -1,
+  });
   /** What a dial comes to that was just turned, until the pages have been made with it: pressed again and again, it goes on from there. */
   #ahead = $state.raw<{ dial: DialId; value: number | string; said: number } | null>(null);
   /** What a dial is dragged to. */
@@ -143,8 +145,9 @@ export class Adjusting {
     this.#chosen.takes === this.#taking.takes ? this.#chosen : null,
   );
   #choose(what: { dial?: DialId; place?: string }) {
-    const { dial, place } = this.#mine ?? {};
-    this.#chosen = { dial, place, ...what, takes: this.#taking.takes };
+    const { dial, place, said } = this.#mine ?? {};
+    const now = what.place === undefined ? said : this.#project.pagesChanged;
+    this.#chosen = { dial, place, ...what, said: now, takes: this.#taking.takes };
   }
 
   /** What can be adjusted of it, each with its value as it is, or as it was just asked to be. */
@@ -170,12 +173,15 @@ export class Adjusting {
   );
   /** The place that what is said holds at. */
   readonly place = $derived.by((): Place | undefined => {
-    const chosen = this.#mine?.place;
+    const { place: chosen, said } = this.#mine ?? {};
     const found = chosen && this.places.find((place) => keyOf(place) === chosen);
-    if (found || !this.#now) return found || undefined;
-    return firstPlace(this.#now, this.places, (place) =>
-      this.dials.some((dial) => isSaid(this.#saying(place, dial))),
-    );
+    if (!this.#now) return found || undefined;
+    const says = (place: Place) => this.dials.some((dial) => isSaid(this.#saying(place, dial)));
+    // Where something was chosen and nothing is said of it there after something was undone, it is
+    // shown where something is said, if anywhere.
+    if (found && (said === this.#project.pagesChanged || says(found) || !this.places.some(says)))
+      return found;
+    return firstPlace(this.#now, this.places, says);
   });
 
   chooseDial(id: DialId) {
@@ -354,9 +360,9 @@ export class Adjusting {
 
   #say(dial: Dial, place: Place, next: Saying, since: SaidSince | null, value?: number | string) {
     const of = this.#sinceOf(dial, place, this.#here);
+    this.#change(() => this.#write(place, [{ dial, saying: next }]));
     // The place stays, also where what is said makes another the nearest with something in it.
     this.#choose({ dial: dial.id, place: keyOf(place) });
-    this.#change(() => this.#write(place, [{ dial, saying: next }]));
     if (since) of.states.set(sign(this.#saying(place, dial)), since);
     else this.#sinceNow().delete(dial.id);
     const said = this.#project.pagesChanged;

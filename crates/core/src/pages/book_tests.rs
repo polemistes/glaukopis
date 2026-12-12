@@ -737,6 +737,32 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 #[test]
+fn what_an_element_comes_to_hold_is_on_its_pages_though_nothing_in_it_is_another() {
+    let terms = json!({"carries": {"part": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": {"size": 8}});
+    let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "text"}}));
+    say(&mut design, json!({"outer": 100, "width": 340}));
+    design.pages.insert("opening".into(), json!({"boxes": {"terms": terms}}).as_object().cloned().unwrap());
+    for id in ["One", "Two"] {
+        design.uses.insert(format!("#{id}"), serde_json::from_value(json!({"page": "opening"})).unwrap());
+    }
+    // The terms stand in the first element, after the second, under one that has no name.
+    let mut doc = tree("One\n  Two\n  -\n    - : Terms", |n| vec![prose(150, n)]);
+    let mut book = made(&doc, &design);
+    let on = |book: &Book| {
+        let with = |page: &&Page| !super::page_tests::in_box(&book.flow, page, "terms").is_empty();
+        book.pages.iter().filter(with).map(|page| page.on).collect::<Vec<_>>()
+    };
+    assert_eq!(on(&book), [Some(0)]);
+    // That one is moved into the second, and looks as it did.
+    for (depth, there) in [(3, 1), (2, 0), (3, 1)] {
+        (doc.sections[2].depth, doc.sections[3].depth) = (depth, depth + 1);
+        book.follow(read_in(&doc, &design, "chicago-author-date"));
+        assert_eq!(on(&book), [Some(there)]);
+        assert!(book.pages == pages(&book.flow, &design));
+    }
+}
+
+#[test]
 fn the_first_note_of_a_document_changes_no_other_page() {
     // Something in the way at the foot that leaves nothing beside it, round and square.
     for shape in ["round", "square"] {

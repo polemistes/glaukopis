@@ -468,6 +468,14 @@
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
+      // What the writer says that the elements of a name are in the document, by a name of their own.
+      called: (names: string[], part: string) => {
+        const ids = [...project.nodes].flatMap(([id, n]) => (names.includes(n.title) ? [id] : []));
+        project.setKind(
+          ids,
+          project.createKind({ name: part, colour: '', template: '', begins: '', basedOn: '' }),
+        );
+      },
     });
     return () => testHook('__glaukopisPages', undefined);
   });
