@@ -28,7 +28,7 @@ later step can tell what it broke.
 | 6 | Pictures, shapes, and text round them | done 2026-12-12 |
 | 7 | The old typesetting taken out of the window | done 2026-12-12 |
 | 8 | The pages in the window | done 2026-12-12 |
-| 9 | Clicking: what is under the pointer, the path, the bar | |
+| 9 | Clicking: what is under the pointer, the path, the bar | done 2026-12-12 |
 | 10 | Adjusting: ask, fix, where it holds, let go | |
 | 11 | Tables, contents, bibliography and the rest of a document | |
 | 12 | Three types to try with, everything gone through, a package | |
@@ -268,6 +268,14 @@ same means, which nothing reads yet: both are for step 10.
 lines and words with their places and where they came from; a map holds for one making of
 the pages, since a page may look as it did and come from other paragraphs. Clicking, outlining,
 the path and going to the text read the map and nothing else.
+
+**What is taken** (step 9, record 0195) is a `Way` (`src/lib/pages/ways.ts`): the page, and
+as far in as it goes a margin, or a box, a thing in it, a line, a word or a space. Each is
+told by what it is and by the letters it came from, so that it is the same in pages made
+anew. `Taking` holds it and finds it again after every making; the bar reads it. The map says
+of a page its margins, of a box what it carries, of a line how far its spaces are from their
+best, and `PageOf::on` whose pages they are; how a text or a word is set is asked for
+(`pagesLook`, `map::look`): a whole `Look`, by the names that a design says it with.
 
 ## The steps
 

@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Document, Inline, Section};
-use glaukopis_core::pages::map::Spot;
+use glaukopis_core::pages::map::{Asked, Spot};
 use glaukopis_core::pages::reading::{Place, Step};
 use glaukopis_core::pages::served::{self, Took, Wanted};
 use glaukopis_core::pages::told::{PagesMade, Trouble};
@@ -109,6 +109,13 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
     let (x, width, from, _) = line.words[1];
     let found = served::find(work, "side 1", &Spot { place: thing.place.clone(), at: from }, 1).unwrap().unwrap();
     assert_eq!((found.page, found.x, found.y, found.width), (3, x, line.y, width));
+    let asked = Asked {
+        kind: thing.kind,
+        style: thing.style.clone(),
+        spot: Spot { place: thing.place.clone(), at: 0 },
+        letter: false,
+    };
+    assert!(served::look(work, "side 1", &asked).unwrap().is_some_and(|look| look.size > 5.0));
     let nowhere = Place { element: Some("gone".into()), steps: Vec::new() };
     assert_eq!(served::find(work, "side 1", &Spot { place: nowhere, at: 0 }, 1).unwrap(), None);
 

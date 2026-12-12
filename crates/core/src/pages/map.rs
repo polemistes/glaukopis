@@ -11,6 +11,7 @@
 //! paragraph as it was read, never of what was measured.
 
 use std::ops::Range;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
@@ -21,8 +22,9 @@ use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::reading::{Item, Place, Step, Text, What};
 use super::ready::{Came, Ready, THING};
+use super::settings::{Align, Look};
 use super::shapes::{Shape, turned};
-use super::sheet::Rect;
+use super::sheet::{Carries, Rect};
 use super::told;
 
 /// Some letters of a line that stand together: from where on the page and how
@@ -39,6 +41,10 @@ pub struct MapLine {
     pub y: f64,
     pub width: f64,
     pub height: f64,
+    /// How far its spaces are from their best: 1 the widest they are to be, -1
+    /// the closest. Nothing where they are as wide as they are in the font.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub spaces: f64,
     /// From left to right.
     pub words: Vec<MapWord>,
 }
@@ -79,6 +85,9 @@ pub struct MapBox {
     pub name: String,
     /// What it carries, as a word.
     pub carries: String,
+    /// Which part, by its name; which words, with their fields as they are written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub said: Option<String>,
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -90,13 +99,42 @@ pub struct MapBox {
     pub things: Vec<MapThing>,
 }
 
+/// How wide the margins of a page are, the inner being that at the spine.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Margins {
+    pub inner: f64,
+    pub outer: f64,
+    pub top: f64,
+    pub foot: f64,
+}
+
 /// What stands where on a page, in points from its top left corner, what is in front last.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PageMap {
     pub number: usize,
     pub stamp: u64,
+    /// It stands at the left of the spine.
+    pub left: bool,
+    /// None of a page that is left empty, which has no design.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub margins: Option<Margins>,
     pub boxes: Vec<MapBox>,
+}
+
+/// A text on a page, or a word of it, whose look is asked for.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Asked {
+    pub kind: Kind,
+    /// The name of its style, as the map has it.
+    pub style: String,
+    /// The text, and a letter in it.
+    #[serde(flatten)]
+    pub spot: Spot,
+    /// What is asked for is how that letter looks, and not the text.
+    #[serde(default)]
+    pub letter: bool,
 }
 
 /// A letter of a text of the writer's, as far into it as the positions of an editor count.
@@ -134,11 +172,51 @@ fn near(n: f64) -> f64 {
 pub fn map(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
+    let left = !book.design.single && page.number.is_multiple_of(2);
+    let design = page.design.as_ref().map(|name| book.design.page(name, left));
+    let said = |of: &PageBox| match &design.as_ref()?.boxes.get(&*of.name)?.carries {
+        Carries::Part(said) | Carries::Words(said) => Some(said.clone()),
+        _ => None,
+    };
     PageMap {
         number: page.number,
         stamp: told::stamp_of(book, n),
-        boxes: drawn.map(|of| of_box(&book.flow, of)).collect(),
+        left,
+        margins: design.as_ref().map(|of| Margins { inner: of.inner, outer: of.outer, top: of.top, foot: of.foot }),
+        boxes: drawn.map(|of| MapBox { said: said(of), ..of_box(&book.flow, of) }).collect(),
     }
+}
+
+/// How a text that stands on the pages is set, or a letter of it: all that is
+/// said of it, with what nobody said. Nothing of a thing that is no text.
+pub fn look(book: &Book, asked: &Asked) -> Option<Arc<Look>> {
+    let Asked { kind, style, spot, letter } = asked;
+    let flow = &book.flow;
+    let items = flow.read.elements.iter().filter(|e| e.id == spot.place.element).flat_map(|e| e.items.clone());
+    for of in items.flat_map(|item| texts_of(flow, item)) {
+        if let (Of::Item(n), Kind::Formula) = (of, kind)
+            && let Some(Item { place, what: What::Formula(formula), .. }) = flow.read.items.get(n)
+            && *place == spot.place
+        {
+            return Some(formula.look.clone());
+        }
+        let is_it = |source: &Source| {
+            source.kind == *kind && source.place == spot.place && source.made.is_none_or(|at| at == spot.at)
+        };
+        let Some(Source { text, made, .. }) = source_of(flow, of).filter(is_it) else { continue };
+        if style == MARGIN {
+            let words = text.beside.iter().find_map(|beside| beside.margin.as_ref())?;
+            return Some(flow.aside(words, Aside::Margin).set.ready.look.clone());
+        }
+        let ready = &text.ready;
+        if !letter || made.is_some() {
+            return Some(ready.look.clone());
+        }
+        let at = ready.place(spot.at);
+        let piece = ready.pieces.iter().find(|piece| piece.range.contains(&at));
+        return Some(piece.map_or(&ready.look, |piece| &piece.look).clone());
+    }
+    None
 }
 
 /// Something is seen of a box, if only its ground.
@@ -164,6 +242,7 @@ fn of_box(flow: &Flow, of: &PageBox) -> MapBox {
     MapBox {
         name: of.name.to_string(),
         carries: of.carries.to_owned(),
+        said: None,
         x: near(x),
         y: near(y),
         width: near(width),
@@ -382,7 +461,13 @@ fn of_line(
         (word.0, word.1) = (near(word.0), near(word.1));
     }
     let (y, width, height) = (near(base - up), near(to - from), near(up + down));
-    MapLine { x: near(from), base: near(base), y, width, height, words }
+    MapLine { x: near(from), base: near(base), y, width, height, spaces: spaces(&ready.look, line), words }
+}
+
+/// How far the spaces of a line are from their best, where they were made wider or closer at all.
+fn spaces(look: &Look, line: &Line) -> f64 {
+    let align = if line.last && look.align == Align::Justified { look.last_line } else { look.align };
+    if align == Align::Justified || line.ratio < 0.0 { near(line.ratio) } else { 0.0 }
 }
 
 /// The words that some letters of a paragraph are, each where it stands.

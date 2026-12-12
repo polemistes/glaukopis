@@ -17,14 +17,17 @@ import {
   LACKING,
   pagesDrawn,
   pagesFind,
+  pagesLook,
   pagesMake,
   pagesMaps,
   pagesStop,
   type Found,
+  type LookAsked,
   type PageDrawn,
   type PageMap,
   type PageOf,
   type Spot,
+  type TextLook,
   type Trouble,
 } from '$lib/api/pages';
 import { designAt } from '$lib/document/designs';
@@ -309,6 +312,11 @@ export class Pages {
     return this.#maps.get(page) ?? null;
   }
 
+  /** The same, where it is there already. */
+  mapNow(page: number): PageMap | undefined {
+    return this.#maps.get(page);
+  }
+
   /** The maps of pages asked for, those that are not there: over when they have come. */
   async maps(pages: readonly number[]): Promise<void> {
     const lacking = pages.filter(
@@ -343,6 +351,17 @@ export class Pages {
       return await pagesFind(this.#key, spot, Math.max(1, from));
     } catch (error) {
       if (!this.#gone && !this.#lack(error)) console.warn('a place was not found', error);
+      return null;
+    }
+  }
+
+  /** How a text that stands on the pages is set, or a word of it; nothing where that cannot be had. */
+  async setting(asked: LookAsked): Promise<TextLook | null> {
+    if (this.#gone) return null;
+    try {
+      return await pagesLook(this.#key, asked);
+    } catch (error) {
+      if (!this.#gone && !this.#lack(error)) console.warn('how a text is set was not told', error);
       return null;
     }
   }

@@ -11,8 +11,9 @@ use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
-use glaukopis_core::pages::map::{Found, PageMap, Spot};
+use glaukopis_core::pages::map::{Asked, Found, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
+use glaukopis_core::pages::settings::Look;
 use glaukopis_core::pages::told::PagesMade;
 
 use super::lean::{LeanDocument, Sent};
@@ -85,6 +86,12 @@ pub async fn pages_maps(app: AppHandle, key: String, numbers: Vec<usize>) -> Com
 #[tauri::command]
 pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<usize>) -> CommandResult<Option<Found>> {
     blocking(move || Ok(served::find(&app.state::<AppState>().data.work(), &key, &spot, from.unwrap_or(1))?)).await
+}
+
+/// How a text that stands on the pages is set, or a word of it.
+#[tauri::command]
+pub async fn pages_look(app: AppHandle, key: String, asked: Asked) -> CommandResult<Option<Look>> {
+    blocking(move || Ok(served::look(&app.state::<AppState>().data.work(), &key, &asked)?)).await
 }
 
 /// Lets go of the pages of a key, which are no longer shown.

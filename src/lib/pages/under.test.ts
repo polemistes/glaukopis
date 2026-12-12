@@ -33,11 +33,51 @@ const box = (things: MapThing[], more: Partial<MapBox> = {}): MapBox => ({
   things,
   ...more,
 });
-const page = (...boxes: MapBox[]): PageMap => ({ number: 1, stamp: 1, boxes });
+const page = (...boxes: MapBox[]): PageMap => ({
+  number: 1,
+  stamp: 1,
+  left: false,
+  boxes,
+});
 
 const paragraph = text(0, 100, [line(100, 100, 0, 6), line(100, 114, 36, 3)]);
 
 describe('what stands under a point of a page', () => {
+  it('is the picture that a text goes round, and what is said of it, and not that text', () => {
+    const round = text(
+      0,
+      100,
+      [line(100, 100, 0, 2), line(100, 114, 12, 2), line(100, 170, 24, 6)],
+      {
+        height: 90,
+      },
+    );
+    const picture = {
+      ...text(1, 100, []),
+      kind: 'picture' as const,
+      x: 220,
+      width: 150,
+      height: 40,
+    };
+    const { lines: _, ...shown } = picture;
+    const caption = text(1, 144, [line(220, 144, 0, 2)], {
+      kind: 'caption',
+      x: 220,
+      width: 150,
+      height: 14,
+    });
+    for (const things of [
+      [shown, caption, round],
+      [round, shown, caption],
+    ]) {
+      const map = page(box(things));
+      expect(under(map, 300, 120)?.thing?.kind).toBe('picture');
+      expect(under(map, 240, 150)?.thing?.kind).toBe('caption');
+      expect(under(map, 110, 120)?.thing?.kind).toBe('text');
+      expect(under(map, 250, 176)?.thing?.kind).toBe('text');
+    }
+  });
+
   it('is found inwards: the box, the thing, the line and the word', () => {
     const way = under(page(box([paragraph])), 160, 105);
     expect(way?.box.name).toBe('text');

@@ -45,7 +45,12 @@ vi.mock('$lib/api/pages', () => ({
   },
   pagesMaps: async (_: string, numbers: number[]): Promise<PageMap[]> => {
     core.maps.push(numbers);
-    return numbers.map((number) => ({ number, stamp: core.stamps[number - 1], boxes: [] }));
+    return numbers.map((number) => ({
+      number,
+      stamp: core.stamps[number - 1],
+      left: false,
+      boxes: [],
+    }));
   },
   pagesFind: async (_: string, __: unknown, from: number) => ({
     page: from,

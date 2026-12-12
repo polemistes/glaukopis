@@ -1,0 +1,294 @@
+import { describe, expect, it } from 'vitest';
+import type { MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
+import { inwards, pathOf, renewed, same, stepOf, thereOn, wayAt, type Way } from './ways';
+
+const size = { width: 400, height: 600 };
+
+/** A line of words of 40 points with a space of 10 between them. */
+const line = (x: number, y: number, from: number, words: number): MapLine => ({
+  x,
+  y,
+  base: y + 9,
+  width: words * 50 - 10,
+  height: 12,
+  words: Array.from({ length: words }, (_, i) => [x + i * 50, 40, from + i * 6, from + i * 6 + 5]),
+});
+const text = (block: number, y: number, lines: MapLine[], more: Partial<MapThing> = {}) =>
+  ({
+    kind: 'text',
+    place: { element: 'a', steps: [{ block }] },
+    style: 'text',
+    x: 50,
+    y,
+    width: 300,
+    height: lines.length * 14,
+    lines,
+    ...more,
+  }) satisfies MapThing;
+const box = (things: MapThing[], more: Partial<MapBox> = {}): MapBox => ({
+  name: 'text',
+  carries: 'text',
+  x: 50,
+  y: 60,
+  width: 300,
+  height: 450,
+  things,
+  ...more,
+});
+const page = (number: number, ...boxes: MapBox[]): PageMap => ({
+  number,
+  stamp: number,
+  left: number % 2 === 0,
+  margins: { inner: 50, outer: 50, top: 60, foot: 90 },
+  boxes,
+});
+
+const first = text(0, 60, [line(50, 60, 0, 6), line(50, 74, 36, 6), line(50, 88, 72, 2)]);
+const second = text(1, 130, [line(50, 130, 0, 6)]);
+const one = page(1, box([first, second]));
+
+/** What clicks at some points come to take, one after another. */
+function clicks(map: PageMap, ...points: [number, number][]): Way {
+  let taken: Way | null = null;
+  for (const [x, y] of points) taken = inwards(taken, wayAt(map, size, x, y));
+  return taken!;
+}
+const steps = (way: Way, element?: string) => pathOf(way, element).map(stepOf);
+
+describe('what a click takes', () => {
+  it('the paragraph first, then the line, then the word, which stays', () => {
+    const at: [number, number] = [110, 66];
+    expect(stepOf(clicks(one, at))).toBe('thing');
+    const lined = clicks(one, at, at);
+    expect([stepOf(lined), lined.line]).toEqual(['line', { from: 0, to: 35, nth: 0 }]);
+    const word = clicks(one, at, at, at);
+    expect([stepOf(word), word.word]).toEqual(['word', { from: 6, to: 11, nth: 0 }]);
+    expect(same(clicks(one, at, at, at, at), word)).toBe(true);
+  });
+
+  it('the space, between two words', () => {
+    const at: [number, number] = [95, 66];
+    const space = clicks(one, at, at, at);
+    expect([stepOf(space), space.space]).toEqual(['space', { from: 5, to: 6, nth: 0 }]);
+    expect(thereOn(space, one, size)[0].area).toMatchObject({ x: 90, y: 60, width: 10 });
+    // And from it to a word of the same line, one step and not two.
+    expect(stepOf(inwards(space, wayAt(one, size, 110, 66)))).toBe('word');
+  });
+
+  it('what stands beside what is taken, as far in as both are of the same', () => {
+    const other = clicks(one, [110, 66], [110, 66], [110, 66], [110, 80]);
+    expect([stepOf(other), other.line?.from]).toEqual(['line', 36]);
+    const another = clicks(one, [110, 66], [110, 66], [110, 136]);
+    expect([stepOf(another), another.thing?.place.steps]).toEqual(['thing', [{ block: 1 }]]);
+  });
+
+  it('a margin, the box where nothing stands in it, and the page where nothing is at all', () => {
+    expect(clicks(one, [20, 300])).toEqual({ page: 1, margin: 'inner' });
+    expect(clicks(one, [380, 300])).toEqual({ page: 1, margin: 'outer' });
+    expect(clicks(page(2, box([first])), [20, 300])).toEqual({ page: 2, margin: 'outer' });
+    expect(clicks(one, [200, 20])).toEqual({ page: 1, margin: 'top' });
+    expect(clicks(one, [200, 590])).toEqual({ page: 1, margin: 'foot' });
+    expect(clicks(one, [200, 480])).toEqual({ page: 1, box: { name: 'text', nth: 0 } });
+    expect(clicks(page(1), [200, 300])).toEqual({ page: 1 });
+    expect(clicks({ ...page(1), margins: undefined }, [20, 300])).toEqual({ page: 1 });
+  });
+
+  it('the paragraph, where the page or its box was taken by the path', () => {
+    for (const taken of [{ page: 1 }, { page: 1, box: { name: 'text', nth: 0 } }])
+      expect(stepOf(inwards(taken, wayAt(one, size, 110, 66)))).toBe('thing');
+    for (const over of ['document', 'element'] as const)
+      expect(stepOf(inwards({ over, page: 1 }, wayAt(one, size, 110, 66)))).toBe('thing');
+  });
+
+  it('a line of a paragraph that goes on from the page before, where that is taken', () => {
+    const next = page(2, box([text(1, 60, [line(50, 60, 36, 6)])]));
+    const taken = clicks(one, [110, 136]);
+    const on = inwards(taken, wayAt(next, size, 110, 66));
+    expect([stepOf(on), on.page]).toEqual(['line', 2]);
+  });
+});
+
+describe('the path', () => {
+  it('leads from the page to what is taken, and from the page to the document', () => {
+    const at: [number, number] = [110, 66];
+    expect(steps(clicks(one, at, at, at))).toEqual(['page', 'box', 'thing', 'line', 'word']);
+    expect(steps(clicks(one, [20, 300]), 'a')).toEqual(['page', 'margin']);
+    expect(steps({ page: 1 }, 'a')).toEqual(['document', 'element', 'page']);
+    expect(steps({ page: 1 })).toEqual(['document', 'page']);
+    expect(steps({ over: 'element', element: 'a', page: 1 }, 'a')).toEqual(['document', 'element']);
+    expect(steps({ over: 'document', page: 1 }, 'a')).toEqual(['document']);
+  });
+
+  it('gives back what it led through', () => {
+    const word = clicks(one, [110, 66], [110, 66], [110, 66]);
+    const back = pathOf(word);
+    expect(same(back[3], clicks(one, [110, 66], [110, 66]))).toBe(true);
+    expect(same(back[2], clicks(one, [110, 66]))).toBe(true);
+  });
+});
+
+describe('where it stands', () => {
+  it('a thing in every column and on every page it goes on in', () => {
+    const both = page(
+      1,
+      box([text(0, 60, [line(50, 60, 0, 2)])]),
+      box([text(0, 60, [line(220, 60, 12, 2)], { x: 220 })], { name: 'text-2', x: 220 }),
+    );
+    const taken = clicks(both, [60, 66]);
+    expect(thereOn(taken, both, size).map((there) => there.area.x)).toEqual([50, 220]);
+    expect(thereOn(taken, page(2, box([first])), size)).toHaveLength(1);
+    expect(thereOn({ ...taken, thing: undefined }, page(2, box([first])), size)).toEqual([]);
+  });
+
+  it('an element on its own pages alone, and the document on all', () => {
+    const on = (way: Way) =>
+      ['a', 'b', undefined].map((on) => thereOn(way, one, { ...size, on }).length);
+    expect(on({ over: 'element', element: 'a', page: 1 })).toEqual([1, 0, 0]);
+    expect(on({ over: 'document', page: 1 })).toEqual([1, 1, 1]);
+  });
+
+  it('of what is turned, what it is turned about, the outermost first', () => {
+    const turned = page(1, box([{ ...second, turn: 5 }], { turn: 30 }));
+    const [there] = thereOn(
+      { page: 1, box: { name: 'text', nth: 0 }, thing: { ...second, kind: 'text' } },
+      turned,
+      size,
+    );
+    expect(there.area.turns).toEqual([
+      { x: 200, y: 285, by: 30 },
+      { x: 200, y: 137, by: 5 },
+    ]);
+  });
+
+  it('notes that citations made, and words in the margin, are told from each other', () => {
+    const steps = [{ block: 0 }];
+    const made = (at: number, y: number): MapThing => ({
+      ...text(0, y, [
+        { ...line(50, y, 0, 3), words: [0, 1, 2].map((i) => [50 + i * 50, 40, at, at + 1]) },
+      ]),
+      kind: 'note',
+      place: { element: 'a', steps },
+      style: 'note',
+    });
+    const map = page(1, box([first, made(7, 400), made(20, 420)]));
+    const note = clicks(map, [60, 426]);
+    expect(note.thing?.cited).toBe(20);
+    expect(thereOn(note, map, size).map((there) => there.area.y)).toEqual([420]);
+    // All its words came from the one citation, and are still one and another.
+    const word = clicks(map, [110, 426], [110, 426], [110, 426]);
+    expect(thereOn(word, map, size)[0].area).toMatchObject({ x: 100, width: 40 });
+    const space = clicks(map, [145, 426], [145, 426], [145, 426]);
+    expect(thereOn(space, map, size)[0].area).toMatchObject({ x: 140, width: 10 });
+  });
+});
+
+describe('when the pages are made anew', () => {
+  const word = clicks(one, [110, 80], [110, 80], [110, 80]);
+  /** The same paragraph with its lines ended elsewhere. */
+  const anew = page(
+    3,
+    box([text(0, 60, [line(50, 60, 0, 5), line(50, 74, 30, 5), line(50, 88, 60, 4)])]),
+  );
+
+  it('a word is the same on the line it has come to, and that line is its line', () => {
+    const now = renewed(word, anew, size)!;
+    expect([now.page, stepOf(now), now.word]).toEqual([3, 'word', word.word]);
+    expect(now.line).toEqual({ from: 30, to: 59, nth: 0 });
+  });
+
+  it('a line is the one its first letter has come to', () => {
+    const { word: _, ...taken } = word;
+    expect(renewed(taken, anew, size)!.line).toEqual({ from: 30, to: 59, nth: 0 });
+  });
+
+  it('of a space that a line now ends at, the line is left', () => {
+    const at: [number, number] = [245, 66];
+    const space = clicks(one, at, at, at);
+    expect(space.space).toEqual({ from: 23, to: 24, nth: 0 });
+    expect(stepOf(renewed(space, anew, size)!)).toBe('space');
+    const ended = page(1, box([text(0, 60, [line(50, 60, 0, 4), line(50, 74, 24, 10)])]));
+    expect(stepOf(renewed(space, ended, size)!)).toBe('line');
+  });
+
+  it('what is there no more is not found', () => {
+    expect(renewed(word, page(1, box([second])), size)).toBeNull();
+    expect(renewed({ page: 1, box: { name: 'aside', nth: 0 } }, one, size)).toBeNull();
+    expect(renewed({ page: 1, margin: 'top' }, page(2), size)).toEqual({ page: 2, margin: 'top' });
+  });
+});
+
+/** Pages that the engine made of the documents it is tried on (`look_at_maps` in `crates/core/src/pages/map_tests.rs`). */
+describe('on the pages the typesetting is tried on', () => {
+  const files = import.meta.glob<PageMap>('/tests/page-maps/*.json', {
+    eager: true,
+    import: 'default',
+  });
+  expect(Object.keys(files).length).toBeGreaterThan(6);
+  for (const [file, map] of Object.entries(files))
+    it(`everything on ${file.split('/').at(-1)} can be taken, and its path is right`, () => {
+      const { margins } = map;
+      // The map does not say how large its page is: as far as anything on it reaches, with the margin.
+      const right = Math.max(...map.boxes.map((b) => b.x + b.width));
+      const foot = Math.max(...map.boxes.map((b) => b.y + b.height));
+      const size = { width: right + 10, height: foot + 10 };
+      expect(margins && Object.values(margins).every((m) => m > 0)).toBe(true);
+
+      const turned = (about: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        turn?: number;
+      }) => {
+        const a = ((about.turn ?? 0) * Math.PI) / 180;
+        const [cx, cy] = [about.x + about.width / 2, about.y + about.height / 2];
+        return ([x, y]: [number, number]): [number, number] => [
+          cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a),
+          cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a),
+        ];
+      };
+      let [words, spaces] = [0, 0];
+      for (const box of map.boxes)
+        for (const thing of box.things) {
+          const seen = (x: number, y: number) => turned(box)(turned(thing)([x, y]));
+          if (!thing.lines) {
+            const at = seen(thing.x + thing.width / 2, thing.y + thing.height / 2);
+            const taken = clicks(map, at, at, at);
+            // Words may stand on a picture: those are in front of it.
+            if (map.boxes.indexOf(box) === map.boxes.length - 1)
+              expect(stepOf(taken)).toBe('thing');
+            continue;
+          }
+          for (const line of thing.lines)
+            line.words.forEach(([x, width], i) => {
+              const y = line.y + line.height / 2;
+              const at = seen(x + width / 2, y);
+              const word = clicks(map, at, at, at);
+              expect(steps(word)).toEqual(['page', 'box', 'thing', 'line', 'word']);
+              expect(word.box?.name).toBe(box.name);
+              expect(word.thing).toMatchObject({ kind: thing.kind, style: thing.style });
+              const there = thereOn(word, map, size);
+              expect(there.some((t) => t.area.x === x && t.area.width === width)).toBe(true);
+              words++;
+
+              const next = line.words[i + 1];
+              const gap = next ? next[0] - x - width : 0;
+              if (gap <= 0.07 * line.height) return;
+              const between = seen(x + width + gap / 2, y);
+              const space = clicks(map, between, between, between);
+              expect(stepOf(space)).toBe('space');
+              const stands = thereOn(space, map, size).map((t) => t.area);
+              expect(stands.some((a) => Math.abs(a.x - x - width) < 0.01)).toBe(true);
+              spaces++;
+            });
+        }
+      expect(words).toBeGreaterThan(8);
+      expect(spaces).toBeGreaterThan(3);
+      // Every box that nothing stands in is taken itself, where nothing is in front of it.
+      for (const [i, box] of map.boxes.entries()) {
+        if (box.things.length || i < map.boxes.length - 1) continue;
+        const at = [box.x + box.width / 2, box.y + box.height / 2] as [number, number];
+        expect(clicks(map, at).box?.name).toBe(box.name);
+      }
+    });
+});

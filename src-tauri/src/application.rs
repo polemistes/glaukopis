@@ -340,6 +340,7 @@ pub fn run() {
             commands::pages::pages_drawn,
             commands::pages::pages_maps,
             commands::pages::pages_find,
+            commands::pages::pages_look,
             commands::pages::pages_stop,
             commands::documents::open_path,
             commands::printing::print_pages,

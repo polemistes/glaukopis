@@ -38,6 +38,9 @@ pub struct PageOf {
     pub height: f64,
     /// Its number as it is printed; empty where its pages have none.
     pub label: String,
+    /// The element whose pages these are, where that has pages of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on: Option<String>,
 }
 
 /// Something the writer is to know of the pages.
@@ -75,6 +78,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         width: page.width,
         height: page.height,
         label: if numbered.is(page) { running.page.clone() } else { String::new() },
+        on: page.on.and_then(|n| book.flow.read.elements[n].id.as_deref().map(str::to_owned)),
     };
     let pages = book.pages.iter().zip(&book.running).map(one).collect();
     PagesMade { pages, single: book.design.single, trouble: trouble(book, said) }

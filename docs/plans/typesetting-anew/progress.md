@@ -410,3 +410,39 @@ For the steps that come:
   since every number after it is another.
 - Words on the pages cannot be selected and copied, as they could in the old pane. Not asked for.
 - With a throw of the wheel through many pages at once a page may be white for a moment.
+
+## Step 9, clicking (2026-12-12)
+
+Built: `ways.ts`, `taking.svelte.ts`, `told.ts`, `bar-place.ts`, `Marked.svelte` and
+`TakenBar.svelte` in `src/lib/pages/`, with their tests; a little in `map.rs`, `told.rs` and
+`served.rs`. Record 0195. `e2e/taking.mjs` clicks its way in and out in the real window, in the
+plain design and in that of test page 3.
+
+- **Everything on the test pages can be taken, and its path is right**: eight pages that the
+  engine made of seven of the documents it is tried on are kept as maps in `tests/page-maps/`,
+  and every thing, line, word and space on them is clicked (`ways.test.ts`). Where a map comes
+  to say more, they are made again: `GLAUKOPIS_MAPS=<folder>` writes every page of the tried
+  documents as a map too, and the eight are copied from there.
+- **Those pages found what made-up ones did not**: where a text goes round a picture, what it
+  takes has the picture in it, and what is said of that; a click on the caption took the
+  paragraph. Now a text is under the pointer only where a line of it is (`under.ts`).
+- **Two things were seen only by looking**, with every check passing: an element that was taken
+  had all pages marked, also those of others; and the bar of a margin stood at the end of the
+  page, on the next.
+- What a step of the path was pressed at is gone from the page, and the keys with it: Escape is
+  heard by the window.
+
+For step 10:
+
+- The bar says what is (`factsOf` in `told.ts`); each `Fact` has an id, and is to become what is
+  asked and fixed. `taking.taken` stays through a making, so one can ask again and again; what
+  `Taking` lets go of is only what has another text than it had.
+- `pagesLook` gives what holds at a place, whoever said it: the design, the document, an
+  adjustment or nobody. Who did is not told, and must be before *let go* can be offered.
+- `Way` has no size of its own for what was asked in (`AskedIn`: the words, the width, the font
+  and the size); the line of the map has the words and the room, `pagesLook` the rest.
+- What `nth` a box is of those of its name may be another after a making, where notes beside
+  their lines come and go: an adjustment of such a box is of the note's element, not of the box.
+- Where something holds is found by going up the tree from `way.thing.place.element`: the path in
+  the bar has only the element whose pages they are.
+- The hook of the scripts, `__glaukopisPages.design(changes)`, says a design of the document.

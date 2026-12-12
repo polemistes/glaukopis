@@ -27,9 +27,9 @@ use super::book::Book;
 use super::design::Design;
 use super::drawing;
 use super::letters;
-use super::map::{self, Found, PageMap, Spot};
+use super::map::{self, Asked, Found, PageMap, Spot};
 use super::reading;
-use super::settings::Said;
+use super::settings::{Look, Said};
 use super::told::{self, PagesMade};
 use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
@@ -99,6 +99,8 @@ enum Ask {
     Maps(Vec<usize>),
     /// Where a letter stands, at a page or after it.
     Find(Spot, usize),
+    /// How a text or a word of it is set.
+    Look(Asked),
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -112,6 +114,7 @@ enum Answer {
     },
     Map(PageMap),
     Found(Option<Found>),
+    Look(Option<Box<Look>>),
     /// Everything asked for has been told.
     Done,
     Failed(Failure),
@@ -212,6 +215,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         }
         Ask::Maps(numbers) => numbers.iter().filter_map(there).for_each(|n| tell(&Answer::Map(map::map(book, n)))),
         Ask::Find(spot, from) => return Answer::Found(map::find(book, &spot, from)),
+        Ask::Look(asked) => return Answer::Look(map::look(book, &asked).map(|look| Box::new((*look).clone()))),
     }
     Answer::Done
 }
@@ -384,6 +388,19 @@ pub fn find(work: &Path, key: &str, spot: &Spot, from: usize) -> Result<Option<F
     })
 }
 
+/// How a text that stands on the pages is set, or a word of it; nothing of what is no text.
+pub fn look(work: &Path, key: &str, asked: &Asked) -> Result<Option<Look>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = None;
+        ask(child, &Ask::Look(asked.clone()), ASKING_TIME, &mut |answer| {
+            if let Answer::Look(look) = answer {
+                out = look.map(|look| *look);
+            }
+        })?;
+        Ok(out)
+    })
+}
+
 /// Lets go of the pages of a key: they are no longer shown.
 pub fn stop(work: &Path, key: &str) {
     let dir = folder(work, key);
@@ -441,7 +458,7 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             failed = Some(failure);
             true
         }
-        Answer::Made(..) | Answer::Found(_) => {
+        Answer::Made(..) | Answer::Found(_) | Answer::Look(_) => {
             told(answer);
             true
         }

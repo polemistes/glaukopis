@@ -41,3 +41,63 @@ pages-works-gone = { $count ->
     [one] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.
    *[other] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.
 }
+
+## Det som er valgt på en side ved å klikke på det. Over det står en liten linje
+## med veien dit utenfra og inn, «Side 3 > Tekst > Avsnitt > Linje», og under
+## den hvordan det er: «Størrelse 10,5 pt». Ett ord på hver, eller to.
+
+# Selve linjen, sagt til dem som ikke kan se den.
+pages-taken = Det som er valgt på siden
+# De tomme kantene på en side. Den indre er ved ryggen, der to sider står mot hverandre.
+pages-margin-inner = Indre marg
+pages-margin-outer = Ytre marg
+pages-margin-left = Venstre marg
+pages-margin-right = Høyre marg
+pages-margin-top = Toppmarg
+pages-margin-foot = Bunnmarg
+# Den delen av en side som den løpende teksten står i.
+pages-box-text = Tekst
+# En annen del av en side med noe i: sidetallet, notene, et bilde.
+pages-box = Boks
+pages-thing-paragraph = Avsnitt
+pages-thing-heading = Overskrift
+pages-thing-note = Note
+# Teksten ved et bilde som sier hva det er.
+pages-thing-caption = Bildetekst
+pages-thing-picture = Bilde
+pages-thing-formula = Formel
+# Noen få ord forfatteren har skrevet, som står i margen ved siden av en linje.
+pages-thing-margin = Ord i margen
+# En linje i et avsnitt.
+pages-line = Linje
+pages-word = Ord
+# Mellomrommet mellom to ord.
+pages-space = Mellomrom
+
+# Skriftfamilien, foran navnet på den: «Skrift Libertinus Serif».
+pages-font = Skrift
+# Hvor store bokstavene, en side, en boks eller et bilde er.
+pages-size = Størrelse
+pages-line-spacing = Linjeavstand
+# Om en marg, og om mellomrommet mellom to ord.
+pages-width = Bredde
+# Mellomrommene mellom ordene på en linje, mot det som er best: ett av de tre etter.
+pages-spaces = Mellomrom
+pages-tight = Trange
+pages-normal = Normale
+pages-open = Åpne
+# Foran det en boks har i seg: «Inneholder Noter». En del forfatteren har laget selv, står der med navnet sitt.
+pages-carries = Inneholder
+pages-carries-text = Tekst
+pages-carries-notes = Noter
+# Navnet på elementet som sidene er til, som øverst på den første av dem.
+pages-carries-name = Navn
+pages-carries-picture = Bilde
+pages-carries-number = Sidetall
+# Ord som står likt på mange sider, som tittelen på boken øverst.
+pages-carries-words = Egne ord
+pages-carries-nothing = Ingenting
+# $length: et tall slik språket skriver det.
+pages-mm = { $length } mm
+pages-pt = { $length } pt
+pages-mm-both = { $width } × { $height } mm

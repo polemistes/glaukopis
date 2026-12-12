@@ -2,9 +2,11 @@
   /**
    * The pages of a document in a side (typesetting anew, step 8), read and
    * scrolled as a book: one under another, or two that face each other
-   * beside each other. Nothing stands here but the pages; what is chosen of
-   * them is in the bar of the side (`PagesTools.svelte`), which reads this
-   * view (`PagesBar`).
+   * beside each other. Nothing stands here but the pages, until something on
+   * them is clicked: then that is marked out (`Marked.svelte`), with a small
+   * bar at it (`TakenBar.svelte`; what can be taken, and what a click takes,
+   * is in `ways.ts`). How the pages are shown is chosen in the bar of the side
+   * (`PagesTools.svelte`), which reads this view (`PagesBar`).
    *
    * Each page has its place from its size, and only those in view and near it
    * stand in the document, so that a book of a thousand pages is scrolled as
@@ -14,7 +16,8 @@
    */
   import { flushSync, onDestroy, onMount, untrack } from 'svelte';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-  import type { Found, Spot, Trouble } from '$lib/api/pages';
+  import type { DesignChanges, Found, Spot, Trouble } from '$lib/api/pages';
+  import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/project/layout';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -40,7 +43,10 @@
     type Place,
     type Zoom,
   } from './laid';
+  import Marked from './Marked.svelte';
   import { Pages } from './pages.svelte';
+  import TakenBar from './TakenBar.svelte';
+  import { Taking, type Point } from './taking.svelte';
   import { wordsOn } from './testing';
   import { cameFrom, firstUnder, under } from './under';
 
@@ -81,6 +87,9 @@
   // svelte-ignore state_referenced_locally
   const pages = new Pages(`${side}-${newId()}`, project, at);
   pages.follow();
+  // svelte-ignore state_referenced_locally
+  const taking = new Taking(pages, project);
+  taking.follow();
 
   // ---- how they lie ----
 
@@ -89,6 +98,7 @@
   let two = $state<boolean | null>(before?.two ?? null);
   let room = $state.raw({ width: 0, height: 0 });
   let scrolled = $state(0);
+  let scrolledLeft = $state(0);
   /** The page gone to last, which is said while it is seen. */
   let asked = $state(0);
 
@@ -103,7 +113,11 @@
 
   $effect(() => {
     const { view, near: all } = near;
-    if (room.height) untrack(() => pages.look(view, all));
+    if (room.height)
+      untrack(() => {
+        pages.look(view, all);
+        taking.see(view);
+      });
   });
 
   // ---- the place, kept ----
@@ -133,6 +147,7 @@
     }
     put = { x: el.scrollLeft, y: el.scrollTop };
     scrolled = el.scrollTop;
+    scrolledLeft = el.scrollLeft;
     if (!standing) {
       standing = true;
       if (!before) place = middle();
@@ -162,6 +177,7 @@
     const el = scroller;
     if (!el || !standing) return;
     scrolled = el.scrollTop;
+    scrolledLeft = el.scrollLeft;
     if (Math.abs(el.scrollLeft - put.x) < 1 && Math.abs(el.scrollTop - put.y) < 1) return;
     put = { x: -1, y: -1 };
     asked = page === asked ? asked : 0;
@@ -313,18 +329,53 @@
 
   // ---- to the text, and from it ----
 
-  /** The maps of the pages in view are had ready once the pointer is over one. */
-  function onpointermove() {
+  /** Where the pointer is on a page, in points. */
+  function pointAt(event: MouseEvent, page: number): Point {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return {
+      page,
+      x: (event.clientX - box.left) / scale,
+      y: (event.clientY - box.top) / scale,
+    };
+  }
+
+  function onpointermove(event: PointerEvent, n: number) {
+    // The maps of the pages in view are had ready once the pointer is over one.
     void pages.maps(near.view);
+    void taking.over(pointAt(event, n));
+  }
+
+  function onclick(event: MouseEvent, n: number) {
+    // The second of two that follow at once is of a double click, which goes to the text.
+    if (event.detail < 2) void taking.press(pointAt(event, n));
   }
 
   async function ondblclick(event: MouseEvent, n: number) {
-    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const [x, y] = [(event.clientX - box.left) / scale, (event.clientY - box.top) / scale];
+    const { x, y } = pointAt(event, n);
     const map = await pages.map(n);
     const from = map && !gone ? cameFrom(under(map, x, y)) : null;
-    if (from) showInText(beside, from.spot, from.to);
+    if (!from) return;
+    taking.letGo();
+    showInText(beside, from.spot, from.to);
   }
+
+  /** A click beside the pages lets go of what is taken. */
+  function outside(event: MouseEvent) {
+    if (!(event.target as Element).closest('[data-page], [data-taken-bar]')) taking.letGo();
+  }
+
+  // Escape lets go of what is taken: heard by the window, since a step of the path that was
+  // pressed is gone, and the keys with it.
+  onMount(() => {
+    const onkeydown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !taking.taken || !here()) return;
+      event.preventDefault();
+      taking.letGo();
+      scroller?.focus({ preventScroll: true });
+    };
+    window.addEventListener('keydown', onkeydown);
+    return () => window.removeEventListener('keydown', onkeydown);
+  });
 
   /** Where a letter that was asked for stands, lit for a moment. */
   let lit = $state.raw<Found | null>(null);
@@ -409,6 +460,9 @@
         return map ? wordsOn(project, pages.pages[n - 1], map, start) : [];
       },
       stamps: () => pages.pages.map((p) => p.stamp),
+      // No document type has a design of its own yet: what is tried is said here.
+      design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
+      map: (n: number) => pages.map(n),
     });
     return () => testHook('__glaukopisPages', undefined);
   });
@@ -440,12 +494,14 @@
       <Button onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
     </EmptyState>
   {/if}
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <!-- What is taken is reached by the pointer; Escape lets go of it, and the bar at it has the keys of buttons. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
   <div
     class="scroller"
     class:empty={!count}
     bind:this={scroller}
     {onscroll}
+    onclick={outside}
     tabindex="0"
     role="document"
     aria-label={t('pages-title')}
@@ -456,7 +512,7 @@
         {#each near.near as n (n)}
           {@const i = n - 1}
           {@const facing = laid.two && (n % 2 === 0 ? n < count : n > 1)}
-          <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+          <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
           <div
             class="page"
             class:left={facing && n % 2 === 0}
@@ -468,7 +524,9 @@
             style:top="{laid.tops[i]}px"
             style:width="{laid.widths[i]}px"
             style:height="{laid.heights[i]}px"
-            {onpointermove}
+            onpointermove={(event) => onpointermove(event, n)}
+            onpointerleave={() => taking.out()}
+            onclick={(event) => onclick(event, n)}
             ondblclick={(event) => void ondblclick(event, n)}
           >
             <canvas
@@ -479,6 +537,18 @@
                 height: laid.heights[i],
               }}
             ></canvas>
+            {#if taking.taken || taking.next}
+              {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
+              {#if map}
+                <Marked
+                  {map}
+                  size={pages.pages[i]}
+                  {scale}
+                  taken={taking.taken}
+                  next={taking.next?.page === n ? taking.next : null}
+                />
+              {/if}
+            {/if}
             {#if lit?.page === n}
               <div
                 class="lit"
@@ -491,6 +561,15 @@
             {/if}
           </div>
         {/each}
+        {#if taking.taken}
+          <TakenBar
+            {taking}
+            about={{ project, at, pages: pages.pages, single: pages.single }}
+            {laid}
+            {scale}
+            view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
+          />
+        {/if}
       </div>
     {:else if pages.failure === null}
       <div class="coming" data-pages-coming><Spinner size={22} /></div>

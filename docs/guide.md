@@ -1136,6 +1136,17 @@ While the pages are shown, the bar has
   a work cited that was not found. Press it for the list, and a line of the list
   to go to its page.
 
+**Click** something on a page to see what it is. The first click takes the
+paragraph, the heading, the note or the image; click again to go further in, to
+the line, and then to the word, or to the space between two words. What a click
+would take is outlined under the pointer. In the empty edges of a page the
+margin is taken. A small bar stands at what is taken. At its top is the path to
+it, such as *Page 12 › Text › Paragraph › Line*: click a step to go out again,
+and from the page on to the document. Under the path is what it is like: the
+font, the size and the line spacing of a paragraph, whether the spaces of a line
+are tight or open, how wide a margin is. **Escape**, or a click beside the pages,
+lets it go. Nothing can be changed there yet.
+
 **Double-click** a word on a page to go to it in the text, where it is
 selected, so that you can go on writing there: the text opens beside the
 pages, or the side of the pages turns to it where there are two sides already.

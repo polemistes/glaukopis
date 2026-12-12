@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Found, PageMap, PagesMade, Spot } from '$lib/api/pages';
+import type { Found, LookAsked, PageMap, PagesMade, Spot } from '$lib/api/pages';
 import type { PagesLeft } from '$lib/project/layout';
 
 // The view is mounted, pressed and scrolled, so with the browser's Svelte:
@@ -25,10 +25,14 @@ const core = {
   sought: [] as [Spot, number | undefined][],
   trouble: [] as PagesMade['trouble'],
   element: 'a',
+  asked: [] as LookAsked[],
+  on: undefined as string | undefined,
 };
 const map = (number: number): PageMap => ({
   number,
   stamp: core.stamps[number - 1],
+  left: number % 2 === 0,
+  margins: { inner: 50, outer: 50, top: 50, foot: 50 },
   boxes: [
     {
       name: 'text',
@@ -65,6 +69,7 @@ vi.mock('$lib/api/pages', () => ({
         width: 400,
         height: 600,
         label: core.labels(i + 1),
+        on: core.on,
       })),
       single: core.single,
       trouble: core.trouble,
@@ -76,6 +81,10 @@ vi.mock('$lib/api/pages', () => ({
   pagesFind: async (_: string, spot: Spot, from?: number) => {
     core.sought.push([spot, from]);
     return core.found;
+  },
+  pagesLook: async (_: string, asked: LookAsked) => {
+    core.asked.push(asked);
+    return { font: 'Libertinus Serif', size: 10.5, lineSpacing: 14, align: 'justified' };
   },
   pagesStop: async () => {},
 }));
@@ -199,6 +208,8 @@ beforeEach(() => {
     sought: [],
     trouble: [],
     element: 'a',
+    asked: [],
+    on: undefined,
   });
   Object.assign(going, { shown: [], wanted: null, taken: [] });
 });
@@ -420,5 +431,164 @@ describe('from the pages to the text, and back', () => {
     expect(await view.spotInView()).toEqual({ element: 'a', steps: [{ block: 1 }], at: 6 });
     scroll(24 + 200);
     expect(await view.spotInView()).toEqual({ element: 'a', steps: [{ block: 2 }], at: 0 });
+  });
+});
+
+describe('what is taken of a page', () => {
+  /** A click at a point of a page; `detail` 2 for the second of two that follow at once. */
+  const click = (page: HTMLElement, x: number, y: number, detail = 1) =>
+    page.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, detail }));
+  const over = (page: HTMLElement, x: number, y: number) =>
+    page.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+  /** The bar as it is read: what is taken, the path, and what is said of it. */
+  const bar = (target: HTMLElement) => {
+    const at = target.querySelector<HTMLElement>('[data-taken-bar]');
+    if (!at) return null;
+    const words = (of: string) => [...at.querySelectorAll(of)].map((e) => e.textContent!.trim());
+    return {
+      is: at.dataset.takenBar,
+      path: words('[data-step]'),
+      facts: [...at.querySelectorAll('[data-fact]')].map((e) =>
+        [...e.children].map((c) => c.textContent).join(' '),
+      ),
+    };
+  };
+  const step = (target: HTMLElement, name: string) =>
+    target.querySelector<HTMLButtonElement>(`[data-taken-bar] button[data-step="${name}"]`)!;
+
+  it('is nothing at first; then the paragraph, the line and the word, each with its path', async () => {
+    const { target, page, settled } = await setUp();
+    expect(bar(target)).toBeNull();
+    const at = [60, 70] as const;
+    click(page(2), ...at);
+    await settled();
+    expect(bar(target)).toEqual({
+      is: 'thing',
+      path: ['Page 2', 'Text', 'Paragraph'],
+      facts: ['Font Libertinus Serif', 'Size 10.5 pt', 'Line spacing 14 pt'],
+    });
+    expect(core.asked).toEqual([
+      { element: 'a', steps: [{ block: 2 }], at: 0, kind: 'text', style: 'text' },
+    ]);
+    const marked = () => target.querySelector<HTMLElement>('[data-taken]')!.style;
+    expect([marked().left, marked().top, marked().width]).toEqual(['46px', '46px', '308px']);
+
+    click(page(2), ...at);
+    await settled();
+    expect(bar(target)).toMatchObject({ is: 'line', facts: ['Spaces Normal'] });
+    click(page(2), ...at);
+    await settled();
+    expect(bar(target)).toMatchObject({
+      path: ['Page 2', 'Text', 'Paragraph', 'Line', 'Word'],
+      facts: ['Font Libertinus Serif', 'Size 10.5 pt'],
+    });
+    expect(core.asked.at(-1)).toMatchObject({ at: 6, letter: true });
+  });
+
+  it('is what the path is clicked at, out to the document, and Escape lets it go', async () => {
+    const { target, page, scroller, settled } = await setUp();
+    click(page(1), 60, 70);
+    await settled();
+    step(target, 'box').click();
+    await settled();
+    expect(bar(target)).toMatchObject({ is: 'box', facts: ['Size 105.8 × 176.4 mm'] });
+    step(target, 'page').click();
+    await settled();
+    expect(bar(target)).toMatchObject({ is: 'page', facts: ['Size 141.1 × 211.7 mm'] });
+    expect(bar(target)!.path).toEqual(['Wrath', 'Page 1']);
+    step(target, 'document').click();
+    await settled();
+    expect(bar(target)).toEqual({ is: 'document', path: ['Wrath'], facts: ['Pages 20'] });
+    scroller.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    flushSync();
+    expect(bar(target)).toBeNull();
+    expect(target.querySelector('[data-taken]')).toBeNull();
+  });
+
+  it('an element is called by its own name, with the pages it has', async () => {
+    const { target, project, page, write, settled } = await setUp();
+    core.on = project.addChild(PROJECT, { title: 'The tides', body: '' })!;
+    write('other');
+    await settled(3000);
+    click(page(1), 5, 300);
+    await settled();
+    expect(bar(target)).toEqual({
+      is: 'margin',
+      path: ['Page 1', 'Inner margin'],
+      facts: ['Width 17.6 mm'],
+    });
+    step(target, 'page').click();
+    await settled();
+    expect(bar(target)!.path).toEqual(['Wrath', 'The tides', 'Page 1']);
+    step(target, 'element').click();
+    await settled();
+    expect(bar(target)).toMatchObject({ is: 'element', facts: ['Pages 1–20'] });
+  });
+
+  it('where no page faces another the margins are those at the left and the right', async () => {
+    core.single = true;
+    const { target, page, settled } = await setUp();
+    click(page(1), 395, 300);
+    await settled();
+    expect(bar(target)!.path).toEqual(['Page 1', 'Right margin']);
+  });
+
+  it('what a click would take is marked under the pointer, and not what is taken', async () => {
+    const { target, page, settled } = await setUp();
+    over(page(1), 60, 70);
+    await settled();
+    const next = () => target.querySelector<HTMLElement>('[data-next]');
+    expect(next()!.style.height).toBe('38px');
+    click(page(1), 60, 70);
+    await settled();
+    expect(next()).toBeNull();
+    over(page(1), 61, 70);
+    await settled();
+    expect(next()!.style.height).toBe('18px');
+    page(1).dispatchEvent(new MouseEvent('pointerleave'));
+    flushSync();
+    expect(next()).toBeNull();
+  });
+
+  it('a double click goes to the text, and nothing is left taken', async () => {
+    const { target, page, settled } = await setUp();
+    click(page(2), 60, 70);
+    click(page(2), 60, 70, 2);
+    page(2).dispatchEvent(new MouseEvent('dblclick', { clientX: 60, clientY: 70, bubbles: true }));
+    await settled();
+    expect(going.shown).toHaveLength(1);
+    expect(bar(target)).toBeNull();
+  });
+
+  it('a click beside the pages lets go, and one in the bar does not', async () => {
+    const { target, page, scroller, settled } = await setUp();
+    click(page(1), 60, 70);
+    await settled();
+    target
+      .querySelector('[data-taken-bar]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync();
+    expect(bar(target)).not.toBeNull();
+    scroller.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flushSync();
+    expect(bar(target)).toBeNull();
+  });
+
+  it('stays while the pages are made anew, and is let go of where its own text was changed', async () => {
+    const { target, project, page, write, settled } = await setUp();
+    core.element = project.addChild(PROJECT, { title: 'Two', body: 'of Achilles' })!;
+    await settled(3000);
+    click(page(2), 60, 70);
+    await settled();
+    expect(bar(target)!.is).toBe('thing');
+    core.stamps = core.stamps.map((s) => s + 100);
+    write('otherwise');
+    await settled(3000);
+    expect(bar(target)).toMatchObject({ is: 'thing', path: ['Page 2', 'Text', 'Paragraph'] });
+
+    project.transact(() => fillBody(project.fragment(core.element, 'body')!, 'no more'));
+    core.stamps = core.stamps.map((s) => s + 100);
+    await settled(3000);
+    expect(bar(target)).toBeNull();
   });
 });

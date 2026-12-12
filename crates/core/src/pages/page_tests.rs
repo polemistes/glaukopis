@@ -6,7 +6,7 @@ use super::book::Book;
 use super::design::Design;
 use super::flow::*;
 use super::flow_tests::{chapter, look_at, prose, with};
-use super::map_tests::{look_at_maps, maps_are_right};
+use super::map_tests::{look_at_maps, looks_are_told, maps_are_right};
 use super::paging::{Holds, Page, PageBox, Piece, pages};
 use super::reading::Read;
 use super::reading_tests::{book, of, read_in, read_with_pictures, section};
@@ -838,6 +838,7 @@ mod tried {
         let running = running::of(&flow, &pages, design);
         let book = Book { flow, design: design.clone(), pages, running };
         maps_are_right(doc, &book);
+        looks_are_told(&book);
         look_at_maps(&book, name);
         (book.flow, book.pages)
     }

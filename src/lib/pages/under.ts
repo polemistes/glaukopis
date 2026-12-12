@@ -13,6 +13,8 @@ export interface Under {
   thing?: MapThing;
   line?: MapLine;
   word?: MapWord;
+  /** How far across the page the point is, were nothing turned: as what is in the thing is told of. */
+  x?: number;
 }
 
 interface Turned {
@@ -75,24 +77,40 @@ function wordAt(line: MapLine, x: number): MapWord | undefined {
   return found;
 }
 
+/** So much of the height of its line the space between two words is at the least: what is less is between two that stand together. */
+const SPACE = 0.07;
+
+/** Of the words of a line, the one after which the space under a point stands; nothing where a word is, or no space. */
+export function spaceAt(line: MapLine, x: number): number | null {
+  for (let i = 0; i + 1 < line.words.length; i++) {
+    const [left, right] = [line.words[i][0] + line.words[i][1], line.words[i + 1][0]];
+    if (x > left && x < right) return right - left > SPACE * line.height ? i : null;
+  }
+  return null;
+}
+
 /** The way inwards from a thing at a point, the point being told of as if the thing were not turned. */
 function inThing(box: MapBox, thing: MapThing, p: Point): Under {
   const line = lineAt(thing.lines ?? [], p);
   const word = line && wordAt(line, p[0]);
-  return { box, thing, ...(line ? { line } : {}), ...(word ? { word } : {}) };
+  return { box, thing, x: p[0], ...(line ? { line } : {}), ...(word ? { word } : {}) };
 }
 
 function inBox(box: MapBox, point: Point): Under | null {
   const p = straight(point, box);
   if (!inside(p, box)) return null;
-  // What is in front is last.
-  for (let i = box.things.length - 1; i >= 0; i--) {
-    const thing = box.things[i];
+  // What is in front is last. A text that goes round a picture has that within what it takes, and
+  // what is said of the picture too: so it is there only where a line of it is, or nothing else.
+  const here = box.things.flatMap((thing) => {
     const q = straight(p, thing);
-    if (inside(q, thing)) return inThing(box, thing, q);
-  }
+    return inside(q, thing) ? [{ thing, q }] : [];
+  });
+  const isThere = ({ thing, q }: (typeof here)[number]) =>
+    !thing.lines || thing.lines.some((line) => inside(q, line));
+  const found = here.findLast(isThere) ?? here.at(-1);
+  if (found) return inThing(box, found.thing, found.q);
   // Beside a text that is narrower than its box, as a quotation that is set in: the line at that height.
-  let found: Under | null = null;
+  let nearest: Under | null = null;
   let least = Infinity;
   for (const thing of box.things) {
     if (thing.turn || !thing.lines?.length) continue;
@@ -100,10 +118,10 @@ function inBox(box: MapBox, point: Point): Under | null {
     if (p[1] < thing.y || p[1] > thing.y + thing.height || away >= least) continue;
     const way = inThing(box, thing, p);
     if (!way.line) continue;
-    found = way;
+    nearest = way;
     least = away;
   }
-  return found ?? { box };
+  return nearest ?? { box };
 }
 
 /**

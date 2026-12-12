@@ -71,6 +71,8 @@ export interface PageOf {
   height: number;
   /** Its number as it is printed, in roman where they are so; empty where its pages are not numbered. */
   label: string;
+  /** The element whose pages these are, where that has pages of its own. */
+  on?: string;
 }
 
 /** Something the writer is to know of the pages. */
@@ -115,6 +117,11 @@ export interface MapLine {
   y: number;
   width: number;
   height: number;
+  /**
+   * How far its spaces are from their best: 1 the widest they are to be, -1
+   * the closest. Nothing where they are as wide as they are in the font.
+   */
+  spaces?: number;
   words: MapWord[];
 }
 
@@ -139,6 +146,8 @@ export interface MapBox {
   /** Its name in the design of its page. */
   name: string;
   carries: 'text' | 'beside' | 'part' | 'name' | 'picture' | 'notes' | 'words' | 'nothing';
+  /** Which part, by its name; which words, with their fields, `{page}`, as they are written. */
+  said?: string;
   x: number;
   y: number;
   width: number;
@@ -152,7 +161,36 @@ export interface MapBox {
 export interface PageMap {
   number: number;
   stamp: number;
+  /** It stands at the left of the spine. */
+  left: boolean;
+  /** How wide its margins are, the inner being that at the spine. None of a page that is left empty. */
+  margins?: Record<Margin, number>;
   boxes: MapBox[];
+}
+
+export type Margin = 'inner' | 'outer' | 'top' | 'foot';
+
+/** A text on a page whose look is asked for, as its map tells of it. */
+export interface LookAsked extends Spot {
+  kind: MapThing['kind'];
+  style: string;
+  /** What is asked for is how the letter there looks, and not the text. */
+  letter?: boolean;
+}
+
+/**
+ * How a text is set, by the names that a style of the design says it with
+ * (`Look` in `crates/core/src/pages/settings.rs`), also what nobody said.
+ * Lengths in points. Named here is what the window speaks of.
+ */
+export interface TextLook {
+  /** The family of the font. */
+  font: string;
+  size: number;
+  /** From one line to the next. */
+  lineSpacing: number;
+  align: string;
+  [name: string]: unknown;
 }
 
 /** Where a letter of the text stands on the pages. */
@@ -184,6 +222,10 @@ export const pagesMaps = (key: string, numbers: number[]) =>
  */
 export const pagesFind = (key: string, spot: Spot, from?: number) =>
   call<Found | null>('pages_find', { key, spot, from });
+
+/** How a text that stands on the pages is set, or a word of it; nothing of what is no text. */
+export const pagesLook = (key: string, asked: LookAsked) =>
+  call<TextLook | null>('pages_look', { key, asked });
 
 /** Lets go of the pages of a key, which are no longer shown. */
 export const pagesStop = (key: string) => call<void>('pages_stop', { key });

@@ -138,9 +138,36 @@ pub(super) fn look_at_maps(book: &Book, name: &str) {
                 }
             }
         }
+        // Some of them are in `tests/page-maps/`, on which the window's way inwards is tried.
+        std::fs::write(folder.join(format!("{name}-{}.json", n + 1)), serde_json::to_string(&map(book, n)).unwrap())
+            .unwrap();
         let svg = super::drawing::svg(&book.flow, &book.pages[n], &book.running[n]);
         let svg = svg.replace("</svg>", &format!("{over}</svg>"));
         std::fs::write(folder.join(format!("{name}-{}.svg", n + 1)), svg).unwrap();
+    }
+}
+
+/// Every text that stands on the pages says how it is set, and every word of it.
+pub(super) fn looks_are_told(book: &Book) {
+    for of in (0..book.pages.len()).flat_map(|n| map(book, n).boxes) {
+        for MapThing { kind, place, style, lines, .. } in of.things {
+            let ask = |at: u32, letter: bool| {
+                let spot = Spot { place: place.clone(), at };
+                look(book, &Asked { kind, style: style.clone(), spot, letter })
+            };
+            let here = format!("{kind:?} {style} {place:?}");
+            let words: Vec<u32> = lines.iter().flatten().flat_map(|line| &line.words).map(|word| word.2).collect();
+            match kind {
+                Kind::Picture => assert!(ask(0, false).is_none(), "{here}"),
+                Kind::Formula => assert!(ask(0, false).is_some(), "{here}"),
+                _ => {
+                    let first = words.first().copied().unwrap_or_default();
+                    let of_text = ask(first, false).unwrap_or_else(|| panic!("{here} is not told of"));
+                    assert!(of_text.size > 0.0 && !of_text.font.starts_with('@'), "{here}");
+                    assert!(words.iter().all(|at| ask(*at, true).is_some()), "{here}");
+                }
+            }
+        }
     }
 }
 
@@ -398,4 +425,56 @@ fn a_letter_that_is_printed_twice_is_found_at_the_page_that_is_read_or_after_it(
         [from(1), from(first), from(first + 1), from(second), from(second + 1)],
         [first, first, second, second, first]
     );
+}
+
+#[test]
+fn a_text_says_how_it_is_set_and_so_does_a_word_of_it() {
+    let line = kind("line", vec![mark().margin("sic").done(), text("Sing, goddess")]);
+    let noted = para(vec![text("As "), marked("it", &["smallcaps"]), text(" is"), note(4, 1), text(".")]);
+    let mut doc = of(vec![noted, line]);
+    doc.sections[0].heading = Some(vec![text("A name")]);
+    let styles = json!({"heading-1": {"size": 20}, "smallcaps": {"size": 8}, "note": {"size": 7}, "line-margin": {"size": 6, "scale": 1}});
+    let mut design = small(300.0, 400.0, styles);
+    say(&mut design, json!({"outer": 90}));
+    let book = book(&doc, &design);
+    let size = |kind: Kind, style: &str, steps: &[Step], at_: u32, letter: bool| {
+        let spot = Spot { place: at("e1", steps), at: at_ };
+        look(&book, &Asked { kind, style: style.into(), spot, letter }).map(|look| look.size)
+    };
+    let text_size = design.look(&design.paragraph("text", 0, &[])).size;
+    let first = [Step::Block(0)];
+    assert_eq!(size(Kind::Text, "heading-1", &[Step::Name], 0, false), Some(20.0));
+    assert_eq!(size(Kind::Text, "text", &first, 3, false), Some(text_size));
+    assert_eq!(size(Kind::Text, "text", &first, 3, true), Some(8.0), "the word in small capitals");
+    assert_eq!(size(Kind::Text, "text", &first, 0, true), Some(text_size));
+    let called = first.iter().copied().chain([Step::Note(8)]).collect::<Vec<_>>();
+    assert_eq!(size(Kind::Note, "note", &called, 0, false), Some(7.0));
+    assert_eq!(size(Kind::Text, "line-margin", &[Step::Block(1)], 1, false), Some(6.0));
+    assert_eq!(size(Kind::Picture, "figure", &first, 0, false), None);
+    assert_eq!(size(Kind::Text, "text", &[Step::Block(7)], 0, false), None);
+    looks_are_told(&book);
+}
+
+#[test]
+fn a_map_says_what_its_page_its_boxes_and_its_lines_are() {
+    let doc = of((0..9).map(|n| prose(40, n)).collect());
+    let mut design = small(200.0, 300.0, json!({"text": {"align": "justified", "letterMin": 0, "letterMax": 0}}));
+    let boxes = json!({"aside": {"carries": {"words": "{page}"}, "foot": -20}});
+    say(&mut design, json!({"inner": 30, "outer": 20, "top": 25, "foot": 35, "boxes": boxes}));
+    let mut book = book(&doc, &design);
+    let first = map(&book, 0);
+    assert_eq!(first.margins, Some(Margins { inner: 30.0, outer: 20.0, top: 25.0, foot: 35.0 }));
+    assert_eq!((first.left, map(&book, 1).left), (false, true));
+    let of = |name: &str| first.boxes.iter().find(|of| of.name == name).unwrap().said.clone();
+    assert_eq!((of("text"), of("aside")), (None, Some("{page}".into())));
+    // The text begins at the spine, on the one side and the other.
+    let x = |n: usize| map(&book, n).boxes.iter().find(|of| of.carries == "text").unwrap().x;
+    assert_eq!((x(0), x(1)), (30.0, 20.0));
+    // The last line of a paragraph has its spaces as they are in the font, and others more or less.
+    let things = things(&book, 1, Kind::Text);
+    let lines = things[1].lines.as_ref().unwrap();
+    assert_eq!(lines.last().unwrap().spaces, 0.0);
+    assert!(lines.iter().any(|line| line.spaces != 0.0), "{lines:?}");
+    book.design.single = true;
+    assert!(!map(&book, 1).left);
 }
