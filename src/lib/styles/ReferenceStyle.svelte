@@ -59,36 +59,34 @@
   }
 </script>
 
-<label class="row">
-  <span class="what">{t('about-section-style')}</span>
-  <select
-    data-style
-    value={own}
-    onchange={(e) => {
-      const id = e.currentTarget.value;
-      if (id !== '…') return choose(id);
-      e.currentTarget.value = own;
-      browsing = true;
-    }}
+<select
+  data-style
+  aria-label={t('about-section-style')}
+  value={own}
+  onchange={(e) => {
+    const id = e.currentTarget.value;
+    if (id !== '…') return choose(id);
+    e.currentTarget.value = own;
+    browsing = true;
+  }}
+>
+  <option value=""
+    >{overIt
+      ? t('languages-map-none')
+      : t('about-style-of-type', { name: ofType ? nameOf(ofType) : '' })}</option
   >
-    <option value=""
-      >{overIt
-        ? t('languages-map-none')
-        : t('about-style-of-type', { name: ofType ? nameOf(ofType) : '' })}</option
+  {#each styleGroups() as [name, styles] (name)}
+    <optgroup label={name}>
+      {#each styles as s (s.id)}<option value={s.id}>{nameOf(s.id)}</option>{/each}
+    </optgroup>
+  {/each}
+  {#if own && !documents.style(own)}
+    <option value={own} data-held={project.styleCopy(own) ? '' : undefined}
+      >{project.styleCopy(own) ? t('style-held', { name: nameOf(own) }) : own}</option
     >
-    {#each styleGroups() as [name, styles] (name)}
-      <optgroup label={name}>
-        {#each styles as s (s.id)}<option value={s.id}>{nameOf(s.id)}</option>{/each}
-      </optgroup>
-    {/each}
-    {#if own && !documents.style(own)}
-      <option value={own} data-held={project.styleCopy(own) ? '' : undefined}
-        >{project.styleCopy(own) ? t('style-held', { name: nameOf(own) }) : own}</option
-      >
-    {/if}
-    <option value="…">{t('about-style-more')}</option>
-  </select>
-</label>
+  {/if}
+  <option value="…">{t('about-style-more')}</option>
+</select>
 {#if from}
   <p class="from" data-from>{t('documents-inherited-from', { name: from })} · {nameOf(style)}</p>
 {/if}
@@ -138,6 +136,10 @@
 {/if}
 
 <style>
+  /* As wide as the tab: the names of styles are long. */
+  select {
+    width: 100%;
+  }
   .from {
     margin: 0 0 10px;
     font-size: var(--text-sm);

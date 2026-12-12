@@ -105,8 +105,7 @@ compressed swap kept in that memory, pages of 4 kB.
   cap where nothing is said, is too much when the desktop is full: read
   `MemAvailable` first, and with less than 10 GB free give
   `CAPPED_MEMORY=5G`, which is two compilers.
-- Installed for the tests: the whole of TeX Live, so every test of LaTeX
-  runs there; Tesseract 5.5.5 with the data of Danish, German, English,
+- Installed for the tests: Tesseract 5.5.5 with the data of Danish, German, English,
   French, ancient Greek, Italian, Latin, Norwegian, Spanish and Swedish;
   Typst; Xvfb and WebKitWebDriver for the scripts of `e2e/`; the SDK and
   the NDK of Android (`packaging/android/env.sh`).
@@ -221,5 +220,3 @@ there, for the owner's own use.
 3. **Go through your own memory** for what the owner told you that the
    repository does not say, and write it into CLAUDE.md as the first did.
 4. **Is `gh` installed and signed in there?** Step 3 of a release needs it.
-5. `sudo pacman -S texlive-langenglish`, for the owner to run, lets the one
-   test of LaTeX pass there.

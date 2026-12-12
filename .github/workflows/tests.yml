@@ -2,8 +2,7 @@
 # application in Rust, and the interface. Pandoc, Tesseract with English,
 # Poppler and the program Typst (which the tests of OCR make their scans
 # with) are installed, and GLAUKOPIS_TESTS_NEED_ALL makes a test that would
-# be passed over for want of one of them fail instead. LaTeX is not
-# installed: the one test of a PDF set by LaTeX says so and goes on.
+# be passed over for want of one of them fail instead.
 #
 # The tests of the running application (e2e/) are not run here: they need a
 # display and WebKitWebDriver, and are run on a desktop.

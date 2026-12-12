@@ -296,21 +296,27 @@
     const scrolling = scroller;
     const section = scrolling?.querySelector(`[data-section="${id}"]`);
     if (!scrolling || !section || !column) return;
-    /** Where the holding last put the text. */
+    /** Where the holding last put the text, and how high the text was then. */
     let held = scrolling.scrollTop;
+    let high = column.offsetHeight;
     const align = () => {
       heldUntil = performance.now() + 400;
       toTop(section);
       atTop = id;
       held = scrolling.scrollTop;
+      high = column?.offsetHeight ?? 0;
     };
     align();
     const watch = new ResizeObserver(align);
     watch.observe(column);
     watch.observe(scrolling);
     // The text is elsewhere than the holding put it: the reader scrolled
-    // it, by the wheel, a finger, the keys or the bar.
+    // it, by the wheel, a finger, the keys or the bar. Not where it was laid
+    // out anew meanwhile: a text that has become much shorter, as when the
+    // window takes its size, is scrolled back by the browser to where it
+    // ends, and is about to be brought to its place.
     const scrolled = () => {
+      if (column?.offsetHeight !== high) return;
       if (Math.abs(scrolling.scrollTop - held) > 1) stop();
     };
     const stop = () => {

@@ -379,7 +379,8 @@ try {
   }
 
   // --- The settings offer the usual template ---
-  await app.keys(['Control', ',']);
+  // By the gear: the cursor is in a text, where Ctrl+, is the key of a subscript.
+  await app.click('button[data-place="settings"]');
   await app.waitForText('dialog[open] header h2', 'Settings', 5000);
   await sleep(300);
   const usual = await app.exec(

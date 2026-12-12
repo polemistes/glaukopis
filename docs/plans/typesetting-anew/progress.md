@@ -323,6 +323,12 @@ time, against one page that said beforehand what goes, what stays and how the ca
   gives a document the type it lacks (`held-types.svelte.ts`) needs little changed.
 - The exports and the printing still go the old way, by Typst writing pages from a text
   (`document/typst.rs`, `formats/typst.rs`, `export/typeset.rs`).
+- What the old pane asked of the pages (where each element begins, what a line is, the runs of
+  its text) is gone from the core; the tests of the export still measure by it, in
+  `export/measured.rs`, which is made for tests alone.
+- **What is tried by no script any more** though it is still there: numbers and annotations of
+  lines at the other side, and headings numbered in Roman or through the parts, since no
+  document type has them and Look was the only way to them; a `.tex` file set by a real LaTeX.
 
 For step 8:
 
@@ -331,8 +337,8 @@ For step 8:
   sent before, and a mark that changes when anything printed does. The core puts the texts
   back (`LeanRequest`, `whole` in `src-tauri/src/commands/documents.rs`), and says `lacking`
   where it has them not.
-- **The child**: `export/served.rs` sets `document.typ` and keeps it, and draws the pages
-  asked of it. What is of use is the child and how it is begun, asked, ended when idle and
+- **The child**: `export/served.rs` sets `document.typ` and keeps it (`set`), and draws the
+  pages asked of it (`pages`). What is of use is the child and how it is begun, asked, ended when idle and
   begun again.
 - **The old pane** is worth reading for what it found out about the window, not for how it
   looked: `git show 607a8c07:src/lib/preview/PreviewPanel.svelte`. Pages are drawn as
@@ -345,3 +351,8 @@ For step 8:
   It was made in `src-tauri/src/application.rs` (`make_typesetting_window`) and
   `src/lib/typesetting/between.ts` at 607a8c07.
 - Ctrl+T, the key of the old pane, is free.
+- **The window is drawn first with no width**, while it is still hidden, and whatever is worked
+  out from its room then is wrong. With the old pane gone, a text came back at its end and not
+  at the place it was read at: laid out a word to a line it was a million pixels high, the
+  browser scrolled it back when it became short, and that was taken for the reader's doing
+  (`readFromTop` in `MapText.svelte`, mended). The same fault is in `main`.
