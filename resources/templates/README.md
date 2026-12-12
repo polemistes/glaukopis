@@ -7,14 +7,12 @@ the type it is based on (record 0149). One JSON file each, named by its id;
 the fields are those of `src/lib/api/templates.ts`.
 
 `look` is what the type has otherwise than its base in how it looks, path by
-path as a document's own changes are kept: the pages, the font, the
-headings, the reference style (`style`) and every other setting of Look.
-What a type comes to is the look of the plain document with the looks of
-every type down to it laid over each other; the core works it out
-(`Templates::comes_to`). Where a document says otherwise in Look, the
-document wins. The writer's changes of the plain document are kept among
-their own types, as `plain.json` holding only `look`, and hold for every
-type that does not say otherwise.
+path: the pages, the font, the headings, the reference style (`style`) and
+every other setting of `DocumentFormat`. What a type comes to is the look of
+the plain document with the looks of every type down to it laid over each
+other; the core works it out (`Templates::comes_to`), and it is read by what
+makes the files. Where a document says another reference style, the document
+wins. The types are these alone: the writer makes none of their own.
 
 `plain.json` is the root: the text and the notes, and no other part, no
 kinds, no requirements, the document output with every target, and in

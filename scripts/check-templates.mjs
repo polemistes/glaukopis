@@ -48,7 +48,7 @@ const PARAGRAPH_KINDS = new Set([
   'headword', 'gloss', 'code', 'break', 'draft',
 ]);
 const REQUIREMENT_FIELDS = ['words', 'abstractWords', 'keywords', 'anonymous', 'note'];
-const TARGETS = new Set(['pdf', 'pdf-latex', 'docx', 'odt', 'latex', 'typst', 'markdown', 'html', 'epub']);
+const TARGETS = new Set(['pdf', 'docx', 'odt', 'latex', 'typst', 'markdown', 'html', 'epub']);
 const OUTPUT_FIELDS = new Set(['id', 'name', 'targets', 'places']);
 const PLACES = new Set(['front', 'back', 'here', 'cover', 'none']);
 

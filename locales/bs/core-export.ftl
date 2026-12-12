@@ -9,7 +9,6 @@ core-export-astray = { $count ->
     [few] { $count } uputnice u tekstu upućuju na ono čega nema u dokumentu. Postavljene su kao [?].
    *[other] { $count } uputnica u tekstu upućuje na ono čega nema u dokumentu. Postavljene su kao [?].
 }
-core-export-latex-font = { $font } nije instaliran. Dokument je složen u fontu Latin Modern, vlastitom fontu LaTeX-a.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } tekst dokumenta nije poslan i nije sačuvan.

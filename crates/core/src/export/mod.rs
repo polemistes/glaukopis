@@ -58,8 +58,6 @@ pub use typeset::{Place, Spot, TextRun};
 pub enum Target {
     /// Pages set by Typst: what the preview shows.
     Pdf,
-    /// Pages set by LaTeX, for those who want its typesetting or are asked for it.
-    PdfLatex,
     Docx,
     Odt,
     Latex,
@@ -73,7 +71,7 @@ pub enum Target {
 impl Target {
     pub fn extension(self) -> &'static str {
         match self {
-            Target::Pdf | Target::PdfLatex => "pdf",
+            Target::Pdf => "pdf",
             Target::Docx => "docx",
             Target::Odt => "odt",
             Target::Latex => "tex",
@@ -89,7 +87,7 @@ impl Target {
             Target::Pdf | Target::Typst => "typst",
             Target::Docx => "docx",
             Target::Odt => "odt",
-            Target::Latex | Target::PdfLatex => "latex",
+            Target::Latex => "latex",
             Target::Markdown => "markdown",
             Target::Html => "html",
             Target::Epub => "epub3",
@@ -103,7 +101,7 @@ impl Target {
             Target::Pdf | Target::Typst => Some(raw("typst", "#pagebreak(weak: true)")),
             Target::Docx => Some(raw("openxml", "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>")),
             Target::Odt => Some(raw("opendocument", "<text:p text:style-name=\"Pagebreak\"/>")),
-            Target::Latex | Target::PdfLatex => Some(raw("latex", "\\clearpage")),
+            Target::Latex => Some(raw("latex", "\\clearpage")),
             Target::Markdown | Target::Html | Target::Epub => None,
         }
     }
@@ -140,7 +138,7 @@ impl Target {
                 vec![if off_openers { section("nextPage") } else { self.page_break().expect("Word has pages") }],
                 vec![section("oddPage")],
             ),
-            Target::Latex | Target::PdfLatex => (
+            Target::Latex => (
                 vec![raw("latex", "\\clearpage\\thispagestyle{opener}")],
                 vec![raw(
                     "latex",
@@ -590,7 +588,7 @@ fn title_page(
         }
         // LaTeX's own title, set where the template puts it: the title with the subtitle under
         // it, the authors with the lines of their affiliations, the date, and `\maketitle`.
-        Target::Latex | Target::PdfLatex => {
+        Target::Latex => {
             let tex = |s: &str| json!({"t": "RawInline", "c": ["latex", s]});
             let words = |s: &str| meta_text(s)["c"].as_array().cloned().unwrap_or_default();
             let mut line: Vec<Value> = vec![tex("\\title{")];
@@ -963,7 +961,7 @@ fn look_switch(
     match target {
         Target::Pdf | Target::Typst => vec![raw("typst", typst::switch(from, to, p, entering))],
         // LaTeX: the page, the type and the paragraphs of the look it comes to.
-        Target::Latex | Target::PdfLatex => vec![raw("latex", latex::switch(from, to, entering))],
+        Target::Latex => vec![raw("latex", latex::switch(from, to, entering))],
         // Word and Writer follow the pages, where what they can say of them
         // differs or the count begins anew: Word begins a section, Writer a
         // page of the look's master page. Neither can set one stretch in
@@ -1063,7 +1061,7 @@ fn titled(
 ) -> Vec<Value> {
     let Some(look) = there.look.filter(|_| !made.is_empty()) else { return made };
     match target {
-        Target::Latex | Target::PdfLatex => {
+        Target::Latex => {
             made.insert(0, raw("latex", latex::title_commands(f, base)));
             made.push(raw("latex", latex::title_commands(base, base)));
         }
@@ -1186,7 +1184,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         extras: Extras::new(
             match target {
                 Target::Pdf | Target::Typst => Flavour::Typst,
-                Target::Latex | Target::PdfLatex => Flavour::Latex,
+                Target::Latex => Flavour::Latex,
                 Target::Docx => Flavour::Docx,
                 Target::Odt => Flavour::Odt,
                 Target::Markdown | Target::Html | Target::Epub => Flavour::Plain,
@@ -1272,7 +1270,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         })
         .filter(|b| !b.is_empty());
     let typst = matches!(target, Target::Pdf | Target::Typst);
-    let latex = matches!(target, Target::Latex | Target::PdfLatex);
+    let latex = target == Target::Latex;
     let words = |id: &str| crate::document::term(doc.language.as_deref(), id);
 
     // The title block of Typst: blocks with labels, gathered in one block
@@ -1756,13 +1754,11 @@ fn arguments(
         args.push("--lua-filter".into());
         args.push(filters.join("styles.lua").display().to_string());
     }
-    if matches!(target, Target::Latex | Target::PdfLatex) {
+    if target == Target::Latex {
         args.push("--lua-filter".into());
         args.push(filters.join("tables.lua").display().to_string());
     }
-    if request.format.headings.plain_numbering()
-        && !matches!(target, Target::Pdf | Target::Typst | Target::Latex | Target::PdfLatex)
-    {
+    if request.format.headings.plain_numbering() && !matches!(target, Target::Pdf | Target::Typst | Target::Latex) {
         args.push("--number-sections".into());
     }
     // The lists, where Pandoc makes them: not in Typst, where they are
@@ -2353,34 +2349,10 @@ pub fn export_until(
             args.push("--reference-doc".into());
             args.push(pattern_path.display().to_string());
         }
-        Target::Latex | Target::PdfLatex => {
+        Target::Latex => {
             let looks: Vec<&DocumentFormat> = request.document.looks.iter().map(|l| &l.format).collect();
             let settings = latex::settings(&request.format, &looks, &p);
-            let mut without_font = false;
-            if target == Target::PdfLatex {
-                let engine = ctx.tools.latex_engine()?;
-                args.push(format!("--pdf-engine={engine}"));
-                let fonts = tools::system_fonts();
-                // LaTeX ends with an error where it does not find the font.
-                // The document is then set in the font LaTeX has of its own,
-                // and that is said.
-                without_font = engine == "pdflatex" || !tools::has_font(&fonts, &request.format.font.family);
-                if without_font && engine != "pdflatex" {
-                    exported.warnings.push(tr!("core-export-latex-font", font = &request.format.font.family));
-                }
-                // A font has the letters it has. For those it lacks, as many
-                // lack Greek with its accents, others are asked in turn.
-                if engine == "lualatex" {
-                    for fallback in latex::FALLBACK_FONTS.iter().filter(|f| tools::has_font(&fonts, f)).take(4) {
-                        args.push("-V".into());
-                        args.push(format!("mainfontfallback={fallback}:"));
-                    }
-                }
-            }
             for (name, value) in &settings.variables {
-                if without_font && name == "mainfont" {
-                    continue;
-                }
                 args.push("-V".into());
                 args.push(format!("{name}={value}"));
             }
@@ -2388,18 +2360,13 @@ pub fn export_until(
             let mut said = settings.header;
             // What the parts made deeper down need of the preamble (record 0182).
             said.push_str(&made::latex_preamble(&prepared.heres, &prepared.bibliography.keys, biblatex));
-            // Whether the language has hyphenation patterns, asked of a PDF
-            // only: the LaTeX given away is the writer's to run.
-            if target == Target::PdfLatex {
-                said.push_str(latex::HYPHENATION_CHECK);
-            }
             write_atomic(&header, said.as_bytes())?;
             args.push("--include-in-header".into());
             args.push(header.display().to_string());
             if settings.number_sections {
                 args.push("--number-sections".into());
             }
-            if target == Target::Latex && options.biblatex && prepared.has_citations {
+            if biblatex && prepared.has_citations {
                 let kind = request.style_summary(ctx.styles).map(|s| s.kind).unwrap_or_default();
                 let target_bib = beside_bib();
                 args.push("--biblatex".into());
@@ -2474,47 +2441,13 @@ pub fn export_until(
         }
         Target::Pdf | Target::Typst => unreachable!(),
     }
-    // In a PDF the citations are always set by the reference style.
-    debug_assert!(target != Target::PdfLatex || !keep_citations);
 
     let made = dir.join(format!("document.{}", target.extension()));
     args.push("-o".into());
     args.push(made.display().to_string());
     let input = serde_json::to_vec(&prepared.json)?;
-    let mut ran = tools::run_until(&pandoc.path, "Pandoc", &args, Some(&input), Some(&dir), stop);
-    // Where babel does not know the language, its package of TeX Live not
-    // being installed, it is asked again to take it from its own files.
-    if target == Target::PdfLatex
-        && matches!(&ran, Err(Error::Program { message, .. }) if latex::lacks_language(message))
-    {
-        args.push("-V".into());
-        args.push(format!("classoption={}", latex::FROM_LOCALE_FILES));
-        ran = tools::run_until(&pandoc.path, "Pandoc", &args, Some(&input), Some(&dir), stop);
-    }
-    let out = ran.map_err(|e| match e {
-        // What LaTeX says when it fails is long, and the first of it says little.
-        Error::Program { message, .. } if target == Target::PdfLatex => {
-            Error::Program { program: "LaTeX".into(), message: latex::what_went_wrong(&message) }
-        }
-        other => other,
-    })?;
-    let mut warnings = warnings_of(&out.messages);
-    if target == Target::PdfLatex {
-        // What the preamble wrote of the hyphenation is said as what it means.
-        let without: Vec<String> = warnings.iter().filter_map(|w| latex::without_patterns(w).flatten()).collect();
-        warnings.retain(|w| latex::without_patterns(w).is_none());
-        for language in without {
-            let warning = tr!("core-export-latex-no-hyphenation", language = language);
-            if !warnings.contains(&warning) {
-                warnings.push(warning);
-            }
-        }
-    }
-    exported.warnings.extend(warnings.into_iter().filter(|w| {
-        // What LaTeX says of its own packages is of no use to the one who writes.
-        target != Target::PdfLatex
-            || !(w.contains("LaTeX Warning: Command") || w.contains("Check if current package is valid"))
-    }));
+    let out = tools::run_until(&pandoc.path, "Pandoc", &args, Some(&input), Some(&dir), stop)?;
+    exported.warnings.extend(warnings_of(&out.messages));
     exported.missing = prepared.bibliography.missing;
     let bytes = fs::read(&made).context(|| tr!("core-export-reading-made"))?;
     // What Pandoc cannot be told, of a document for a word processor, is set right after.
@@ -4308,24 +4241,6 @@ mod tests {
         assert!(back.contains("\\gdef\\thepage{\\arabic{page}}") && !back.contains("\\pagenumbering"), "{back}");
         assert!(back.contains("\\gktype{12}{14.4}"), "{back}");
         assert_eq!(l.matches("\\newgeometry").count(), 2, "no look elsewhere: {l}");
-
-        // The PDF, where there is LaTeX: Two begins a page of its own, in landscape, numbered i.
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("looks.pdf");
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-            let text = std::process::Command::new("pdftotext").args(["-layout"]).arg(&pdf).arg("-").output();
-            if let Some(text) = text.ok().filter(|t| t.status.success()) {
-                let pages: Vec<String> =
-                    String::from_utf8_lossy(&text.stdout).split('\u{c}').map(|p| p.to_owned()).collect();
-                let words = |n: usize| pages[n].split_whitespace().collect::<Vec<_>>().join(" ");
-                assert!(words(0).contains("One") && !words(0).contains("Two"), "{pages:?}");
-                assert!(words(1).starts_with("i ") && words(1).contains("Two Words of Two."), "{pages:?}");
-                assert!(words(2).contains("Three") && words(2).ends_with('2'), "counted on from Two's one: {pages:?}");
-            }
-        } else {
-            eprintln!("LaTeX is not installed: the PDF of the looks by LaTeX is not tested");
-        }
     }
 
     #[test]
@@ -4900,11 +4815,6 @@ mod tests {
         assert!(l.contains("\\gkground{FFE066}{this stands on yellow}"), "{l}");
         assert!(l.contains("\\gkground{B7EB8F}{\\textbf{this bold on green}}"), "{l}");
         assert!(l.contains("\\gkground{A5D8FF}{Marked in the text}"), "{l}");
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("ground.pdf");
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        }
         let plain = out.join("plain.tex");
         export(&s.ctx(), &request("chicago-author-date"), Target::Latex, &plain, &ExportOptions::default()).unwrap();
         assert!(!fs::read_to_string(&plain).unwrap().contains("gkground"));
@@ -5231,11 +5141,6 @@ mod tests {
         let half = begin + at(&l[begin..], "Wrath and the hero");
         let after = half + at(&l[half..], "\\clearpage");
         assert!(after < at(&l, "\\maketitle"), "{l}");
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("book.pdf");
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        }
     }
 
     #[test]
@@ -5499,31 +5404,6 @@ mod tests {
         let pdf = out.join("wrath.pdf");
         export(&s.ctx(), &r, Target::Pdf, &pdf, &ExportOptions::default()).unwrap();
         assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
-
-        // The same by LaTeX, where there is one.
-        if s.tools.latex_engine().is_ok() {
-            let by_latex = out.join("wrath-latex.pdf");
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &by_latex, &ExportOptions { biblatex: true }).unwrap();
-            assert!(fs::read(&by_latex).unwrap().starts_with(b"%PDF"));
-            assert!(e.also.is_empty(), "the references are in the document, not beside it");
-            assert!(!e.warnings.iter().any(|w| w.contains("glaukopis-hyphenation")), "{:?}", e.warnings);
-            assert!(!e.warnings.iter().any(|w| w.contains("hyphenation patterns")), "{:?}", e.warnings);
-            // Norwegian, which babel takes from its own files where the
-            // language's package of TeX Live is not installed (tried by hand
-            // with the package hidden); and German, which babel's own files
-            // do not take by the name Pandoc gives it.
-            for language in ["nb", "de"] {
-                let mut other = r.clone();
-                other.document.language = Some(language.into());
-                let e = export(&s.ctx(), &other, Target::PdfLatex, &by_latex, &ExportOptions { biblatex: true })
-                    .unwrap_or_else(|e| panic!("{language}: {e}"));
-                assert!(fs::read(&by_latex).unwrap().starts_with(b"%PDF"));
-                assert!(!e.warnings.iter().any(|w| w.contains("glaukopis-hyphenation")), "{:?}", e.warnings);
-            }
-        } else {
-            // LaTeX is too large to ask of every machine the tests run on.
-            eprintln!("LaTeX is not installed: the PDF by LaTeX is not tested");
-        }
     }
 
     /// The sample, with a drawing, a photograph that is not there, and mathematics.
@@ -5719,11 +5599,6 @@ mod tests {
         let pdf = out.join("figures.pdf");
         export(&s.ctx(), &r, Target::Pdf, &pdf, &ExportOptions::default()).unwrap();
         assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
-        if s.tools.latex_engine().is_ok() {
-            let by_latex = out.join("figures-latex.pdf");
-            export(&s.ctx(), &r, Target::PdfLatex, &by_latex, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&by_latex).unwrap().starts_with(b"%PDF"));
-        }
     }
 
     /// A table of poems.
@@ -5839,11 +5714,6 @@ mod tests {
         assert!(!t.contains("\\endlastfoot\n\\end{tabular}") && !t.contains("endhead\nIliad"), "{t}");
         assert!(t.contains("\\begin{minipage}[b]{0.4800\\linewidth}\\centering"), "{t}");
         assert!(t.contains("\\end{minipage}%\n\\hfill\\begin{minipage}"), "{t}");
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("stands-latex.pdf");
-            export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
-        }
 
         // For word processors.
         let docx = out.join("stands.docx");
@@ -6298,11 +6168,6 @@ mod tests {
         assert!(t.contains("here in \\hyperref[gk-to-e2]{Under the word}"), "{t}");
         assert!(t.contains("\\label{gk-to-eq-sum}%\n\\begin{equation*}"), "{t}");
         assert!(t.contains("\\label{gk-to-e1}"), "{t}");
-        if s.tools.latex_engine().is_ok() {
-            let pdf = out.join("points.pdf");
-            export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
-        }
 
         // In a document for a word processor they are words, and not links.
         let docx = out.join("points.docx");

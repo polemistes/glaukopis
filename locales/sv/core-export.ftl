@@ -14,7 +14,6 @@ core-export-astray = { $count ->
     [one] En korshänvisning i texten pekar på något som inte finns i dokumentet. Den sätts som [?].
    *[other] { $count } korshänvisningar i texten pekar på sådant som inte finns i dokumentet. De sätts som [?].
 }
-core-export-latex-font = { $font } är inte installerat. Dokumentet sätts i Latin Modern, det typsnitt LaTeX har av sig självt.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } text i dokumentet skickades inte, och finns inte kvar.
@@ -69,10 +68,6 @@ core-export-template-bad-look = Utseendet för dokumenttypen ”{ $id }” kan i
 core-export-the-template = dokumenttypen ”{ $id }”
 core-export-output-not-yet = Filen ”{ $id }” i dokumenttypen kan inte göras än: bara dokumentet kan göras.
 core-export-output-unknown = Dokumenttypen har ingen fil ”{ $id }”.
-
-## Stage 5 of the settings in plain words: LaTeX's hyphenation.
-
-core-export-latex-no-hyphenation = LaTeX har inga avstavningsmönster för { $language }: orden avstavas som engelska ord tills språkets paket i TeX Live är installerat (på Arch texlive-langeuropean för de flesta europeiska språk).
 
 ## The data folder, more than one window, favourites: the typesetting in a child of its own.
 

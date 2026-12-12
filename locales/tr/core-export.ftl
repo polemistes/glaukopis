@@ -8,7 +8,6 @@ core-export-astray = { $count ->
     [one] Metindeki bir gönderme belgede olmayan bir şeyi gösteriyor. [?] olarak dizildi.
    *[other] Metindeki { $count } gönderme belgede olmayan şeyleri gösteriyor. [?] olarak dizildiler.
 }
-core-export-latex-font = { $font } kurulu değil. Belge, LaTeX’in kendi yazı tipi olan Latin Modern ile dizildi.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = Belgenin { $count } metni gönderilmedi ve saklanmıyor.
 # Shown after "not found: ".

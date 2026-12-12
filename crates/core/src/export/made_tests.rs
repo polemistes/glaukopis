@@ -401,18 +401,6 @@ fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     assert_eq!(count(&t, "\\printbibliography[heading=none]"), 2, "{t}");
     assert!(at(&t, "\\end{refsection}") < at(&t, "Zephyr"), "{t}");
     assert!(t.contains("\\nocite{nagy1979,west1988}"), "{t}");
-
-    // The PDF of LaTeX, where there is LaTeX: the chapter's contents list its sections, not the second chapter.
-    if s.tools.latex_engine().is_ok() {
-        let (pdf, e) = made(Target::PdfLatex, "made.pdf", &plain);
-        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        let text = std::process::Command::new("pdftotext").arg(&pdf).arg("-").output();
-        if let Some(text) = text.ok().filter(|t| t.status.success()) {
-            let text = String::from_utf8_lossy(&text.stdout).split_whitespace().collect::<Vec<_>>().join(" ");
-            assert_eq!(count(&text, "Beta"), 3, "the heading, the contents, the words: {text}");
-            assert_eq!(count(&text, "Zephyr"), 1, "{text}");
-        }
-    }
 }
 
 /// A book of thirty chapters, each of ten paragraphs that cite two of forty

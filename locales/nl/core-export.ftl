@@ -8,7 +8,6 @@ core-export-astray = { $count ->
     [one] Een kruisverwijzing in de tekst wijst naar iets dat niet in het document staat. Ze is gezet als [?].
    *[other] { $count } kruisverwijzingen in de tekst wijzen naar iets dat niet in het document staat. Ze zijn gezet als [?].
 }
-core-export-latex-font = { $font } is niet geïnstalleerd. Het document is gezet in Latin Modern, het lettertype dat LaTeX zelf heeft.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } teksten van het document zijn niet verstuurd en zijn niet bewaard.
 # Shown after "not found: ".

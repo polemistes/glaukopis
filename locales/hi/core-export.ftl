@@ -8,7 +8,6 @@ core-export-astray = { $count ->
     [one] पाठ का एक संकेत किसी ऐसी चीज़ की ओर है जो दस्तावेज़ में नहीं है। उसे [?] लिखा गया है।
    *[other] पाठ के { $count } संकेत ऐसी चीज़ों की ओर हैं जो दस्तावेज़ में नहीं हैं। उन्हें [?] लिखा गया है।
 }
-core-export-latex-font = { $font } स्थापित नहीं है। दस्तावेज़ Latin Modern में सजाया गया है, जो फ़ॉन्ट LaTeX का अपना है।
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = दस्तावेज़ के { $count } पाठ भेजे नहीं गए, और रखे हुए भी नहीं हैं।
 # Shown after "not found: ".

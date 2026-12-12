@@ -7,7 +7,6 @@ core-export-picture-missing = 图片“{ $name }”不在这台计算机上，�
 core-export-astray = { $count ->
    *[other] 文本中有 { $count } 处交叉引用指向文档中没有的内容，已显示为 [?]。
 }
-core-export-latex-font = 没有安装 { $font }。文档改用 LaTeX 自带的字体 Latin Modern 排印。
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = 文档中有 { $count } 段文本没有发送过来，也没有保存。
 # Shown after "not found: ".

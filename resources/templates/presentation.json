@@ -125,7 +125,7 @@
   "outputs": [
     {
       "id": "document",
-      "targets": ["pdf", "pdf-latex", "docx", "odt", "latex", "typst", "markdown", "html", "epub"]
+      "targets": ["pdf", "docx", "odt", "latex", "typst", "markdown", "html", "epub"]
     }
   ]
 }

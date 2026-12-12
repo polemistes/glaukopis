@@ -1066,9 +1066,6 @@ export const folder: projects.Folder = {
 };
 
 export const tools: documents.ToolsInfo = {
-  "latex": [
-    "lualatex"
-  ],
   "ocrLanguages": [],
   "pandoc": {
     "path": "/usr/bin/pandoc",
@@ -3356,7 +3353,6 @@ export const template: templates.Template = {
       "id": "document",
       "targets": [
         "pdf",
-        "pdf-latex",
         "docx",
         "odt",
         "latex",

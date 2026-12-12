@@ -10,7 +10,6 @@ core-export-astray = { $count ->
     [many] { $count } перекрёстных ссылок в тексте указывают на то, чего нет в документе. Они набраны как [?].
    *[other] { $count } перекрёстные ссылки в тексте указывают на то, чего нет в документе. Они набраны как [?].
 }
-core-export-latex-font = Шрифт { $font } не установлен. Документ набран шрифтом Latin Modern — собственным шрифтом LaTeX.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } текст документа не был отправлен и не сохранён.

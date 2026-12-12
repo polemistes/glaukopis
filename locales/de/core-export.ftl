@@ -14,7 +14,6 @@ core-export-astray = { $count ->
     [one] Ein Verweis im Text zeigt auf etwas, das nicht im Dokument ist. Er wird als [?] gesetzt.
    *[other] { $count } Verweise im Text zeigen auf etwas, das nicht im Dokument ist. Sie werden als [?] gesetzt.
 }
-core-export-latex-font = { $font } ist nicht installiert. Das Dokument wird in Latin Modern gesetzt, der eigenen Schrift von LaTeX.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } Texte des Dokuments wurden nicht gesendet und sind nicht aufbewahrt.
 # Shown after "not found: ".
@@ -66,10 +65,6 @@ core-export-template-bad-look = Das Aussehen des Dokumenttyps „{ $id }“ kann
 core-export-the-template = der Dokumenttyp „{ $id }“
 core-export-output-not-yet = Die Ausgabe „{ $id }“ des Dokumenttyps kann noch nicht erzeugt werden, nur das Dokument.
 core-export-output-unknown = Der Dokumenttyp hat keine Ausgabe „{ $id }“.
-
-## Stage 5 of the settings in plain words: LaTeX's hyphenation.
-
-core-export-latex-no-hyphenation = LaTeX hat keine Trennmuster für { $language }: die Wörter werden wie englische getrennt, bis das Paket der Sprache aus TeX Live installiert ist (unter Arch texlive-langeuropean für die meisten europäischen Sprachen).
 
 ## The data folder, more than one window, favourites: the typesetting in a child of its own.
 

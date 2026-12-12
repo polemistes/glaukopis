@@ -10,7 +10,6 @@ core-export-astray = { $count ->
     [few] { $count } sklici v besedilu kažejo na nekaj, česar v dokumentu ni. Izpisani so kot [?].
    *[other] { $count } sklicev v besedilu kaže na nekaj, česar v dokumentu ni. Izpisani so kot [?].
 }
-core-export-latex-font = Pisava { $font } ni nameščena. Dokument je stavljen v pisavi Latin Modern, ki jo ima LaTeX sam.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } besedilo dokumenta ni bilo poslano in ni shranjeno.

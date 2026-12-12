@@ -9,7 +9,6 @@ core-export-astray = { $count ->
     [many] { $count } remissões do texto remetem para o que não está no documento. Ficam marcadas como [?].
    *[other] { $count } remissões do texto remetem para o que não está no documento. Ficam marcadas como [?].
 }
-core-export-latex-font = A fonte { $font } não está instalada. O documento é composto em Latin Modern, a fonte que o LaTeX tem de seu.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } texto do documento não foi enviado, e não está guardado.

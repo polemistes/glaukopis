@@ -9,7 +9,6 @@ core-export-astray = { $count ->
     [few] { $count } trimiteri din text se referă la ceva ce nu este în document. Sunt așezate ca [?].
    *[other] { $count } de trimiteri din text se referă la ceva ce nu este în document. Sunt așezate ca [?].
 }
-core-export-latex-font = { $font } nu este instalat. Documentul este așezat în Latin Modern, fontul pe care LaTeX îl are al lui.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] Un text al documentului nu a fost trimis și nu este păstrat.

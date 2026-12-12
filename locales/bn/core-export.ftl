@@ -8,7 +8,6 @@ core-export-astray = { $count ->
     [one] পাঠের একটি নির্দেশ এমন কিছুর দিকে, যা নথিতে নেই। সেটি [?] হিসেবে বসানো হয়েছে।
    *[other] পাঠের { $count }টি নির্দেশ এমন কিছুর দিকে, যা নথিতে নেই। সেগুলো [?] হিসেবে বসানো হয়েছে।
 }
-core-export-latex-font = { $font } ইনস্টল করা নেই। নথিটি Latin Modern-এ সাজানো হয়েছে, LaTeX-এর নিজের ফন্টে।
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = নথির { $count }টি লেখা পাঠানো হয়নি, এবং সেগুলো রাখা নেই।
 # Shown after "not found: ".

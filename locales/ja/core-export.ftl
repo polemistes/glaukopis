@@ -13,7 +13,6 @@ core-export-cover-left-out = 表紙の画像を本を作成する場所に置け
 core-export-astray = { $count ->
    *[other] テキスト中の相互参照{ $count }件が、文書にないものを指しています。[?]として組まれます。
 }
-core-export-latex-font = { $font }がインストールされていません。文書はLaTeXに備わっているフォント、Latin Modernで組まれます。
 # インターフェースが送り直さず、保持もされなかったプレビューのテキスト：インターフェースはそれをすべて送る。
 core-export-lacking = 文書のテキスト{ $count }件が送られておらず、保持もされていません。
 # 「見つかりません：」の後に示す。
@@ -65,10 +64,6 @@ core-export-template-bad-look = 文書種別「{ $id }」の見た目を読み�
 core-export-the-template = 文書種別「{ $id }」
 core-export-output-not-yet = 文書種別の出力「{ $id }」はまだ作成できません。作成できるのは文書だけです。
 core-export-output-unknown = 文書種別に出力「{ $id }」はありません。
-
-## わかりやすい言葉での設定、第5段階：LaTeXのハイフネーション。
-
-core-export-latex-no-hyphenation = LaTeXには{ $language }のハイフネーションのパターンがありません。TeX Liveのその言語のパッケージをインストールするまで（Archでは、ほとんどのヨーロッパ言語はtexlive-langeuropean）、語は英語と同じように分割されます。
 
 ## The data folder, more than one window, favourites: the typesetting in a child of its own.
 

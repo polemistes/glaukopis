@@ -285,7 +285,7 @@ fn list_place(n: u32, of: &str) -> Value {
 /// said of it, where the kind of document cannot do what is asked.
 pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
     let typst = matches!(m.target, Target::Pdf | Target::Typst);
-    let latex = matches!(m.target, Target::Latex | Target::PdfLatex);
+    let latex = m.target == Target::Latex;
     // What is made is made as the look has it that holds where it stands.
     let f = here.there.format(m.doc, m.f);
     let n = here.n;
@@ -508,7 +508,7 @@ pub(super) fn finish(blocks: &mut Vec<Value>, target: Target, heres: &[Here], bi
         let side = if opens { "from" } else { "to" };
         match target {
             Target::Pdf | Target::Typst => out.push(raw("typst", format!("#metadata(none) <gk-{side}-{n}>"))),
-            Target::Latex | Target::PdfLatex => {
+            Target::Latex => {
                 let name = mark_name(n);
                 let tex = match (here.part, opens) {
                     (GeneratedPart::Contents, true) => format!("\\startcontents[{name}]"),

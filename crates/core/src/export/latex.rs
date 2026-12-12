@@ -25,90 +25,6 @@ pub fn escape(text: &str) -> String {
     out
 }
 
-/// What LaTeX said when it failed, brought down to what went wrong: the
-/// lines that begin with an exclamation mark, and the line that says where.
-pub fn what_went_wrong(messages: &str) -> String {
-    let lines: Vec<&str> = messages.lines().collect();
-    let mut out: Vec<String> = Vec::new();
-    for (i, line) in lines.iter().enumerate() {
-        if let Some(said) = line.strip_prefix('!') {
-            let mut text = said.trim().to_owned();
-            // "l.42 …" follows within a few lines, and says where in the source.
-            if let Some(at) = lines.iter().skip(i + 1).take(6).find(|l| l.starts_with("l.")) {
-                text.push_str(&format!(" ({})", at.trim()));
-            }
-            if !out.contains(&text) {
-                out.push(text);
-            }
-        }
-    }
-    if out.is_empty() {
-        return messages.lines().take(12).collect::<Vec<_>>().join("\n");
-    }
-    out.truncate(6);
-    out.join("\n")
-}
-
-/// What the preamble of a PDF set by LaTeX says of the hyphenation of the
-/// document's language, for the export to find. Where babel has no
-/// patterns for the language, it says in its log that the language's
-/// "Hyphen rules" are set to English, and divides the words as English
-/// ones; but Pandoc keeps the log to itself, and passes on from it only the
-/// lines of characters missing from a font. So the preamble writes a line
-/// of that kind of its own, with the number of the language's patterns
-/// beside English's, which `without_patterns` reads.
-pub const HYPHENATION_CHECK: &str = r"\makeatletter
-\AtBeginDocument{\ifdefined\languagename\ifdefined\l@english\typeout{Missing character: glaukopis-hyphenation \languagename\space\the\language\space\the\l@english}\fi\fi}
-\makeatother
-";
-
-/// Of a line passed on from LaTeX's log: nothing where it is not the line
-/// the preamble writes of the hyphenation (`HYPHENATION_CHECK`); else the
-/// language whose words are divided as English ones for want of patterns,
-/// if any. The languages that are English, and babel's "nil" of a document
-/// with no language, have English's patterns as their own.
-pub fn without_patterns(line: &str) -> Option<Option<String>> {
-    let said = line.split("glaukopis-hyphenation").nth(1)?;
-    let mut words = said.split_whitespace();
-    let (Some(language), Some(its), Some(english)) = (words.next(), words.next(), words.next()) else {
-        return Some(None);
-    };
-    let english_by_name = ["nil", "english", "american", "usenglish", "canadian"];
-    if its != english || english_by_name.contains(&language.to_lowercase().as_str()) {
-        return Some(None);
-    }
-    Some(Some(language.to_owned()))
-}
-
-/// The class option that has babel take every language from its own locale
-/// files. Pandoc hands babel the language as a class option (`norsk`),
-/// which babel knows only from the package of TeX Live for the language;
-/// without it, LaTeX fails on "Unknown option". With this option it takes
-/// the language from its own files, the same where the package is there
-/// for Norwegian; but not for every language: German fails with it, as
-/// `ngerman`, and Greek by pdfLaTeX. So it is given only where babel has
-/// failed without it (`lacks_language`).
-pub const FROM_LOCALE_FILES: &str = "provide=*";
-
-/// Whether what LaTeX said when it failed is that babel does not know the
-/// language it was given: the package of TeX Live for it is not installed.
-pub fn lacks_language(messages: &str) -> bool {
-    messages.contains("Package babel Error: Unknown option")
-}
-
-/// Fonts that have many letters, asked for those the font of the document
-/// lacks. Only LuaLaTeX can be told of them.
-pub const FALLBACK_FONTS: [&str; 8] = [
-    "Noto Serif",
-    "Libertinus Serif",
-    "Gentium Plus",
-    "GFS Didot",
-    "DejaVu Serif",
-    "FreeSerif",
-    "Noto Sans",
-    "DejaVu Sans",
-];
-
 pub struct Settings {
     /// Pairs for `-V name=value`.
     pub variables: Vec<(String, String)>,
@@ -706,25 +622,6 @@ mod tests {
             escape("R&D: 50% of $5 #1 a_b {x} ~ ^ \\"),
             "R\\&D: 50\\% of \\$5 \\#1 a\\_b \\{x\\} \\textasciitilde{} \\textasciicircum{} \\textbackslash{}"
         );
-    }
-
-    #[test]
-    fn a_language_without_patterns_is_found_from_what_the_preamble_writes() {
-        let line = |s: &str| format!("Missing character: glaukopis-hyphenation {s}");
-        assert_eq!(without_patterns(&line("norsk 0 0")), Some(Some("norsk".into())));
-        assert_eq!(without_patterns(&line("norsk 39 0")), Some(None));
-        assert_eq!(without_patterns(&line("english 0 0")), Some(None));
-        assert_eq!(without_patterns(&line("american 0 0")), Some(None));
-        assert_eq!(without_patterns(&line("nil 0 0")), Some(None));
-        assert_eq!(without_patterns("Missing character: There is no ἄ (U+1F04) in font [lmroman10-regular]"), None);
-        assert!(HYPHENATION_CHECK.contains(r"\typeout{Missing character: glaukopis-hyphenation \languagename"));
-    }
-
-    #[test]
-    fn a_language_babel_does_not_know_is_found_from_what_latex_said() {
-        let said = "Error producing PDF.\n! Package babel Error: Unknown option 'norsk'. Either you misspelled it\n(babel)                or the language definition file norsk.ldf\n(babel)                was not found.";
-        assert!(lacks_language(said));
-        assert!(!lacks_language("! LaTeX Error: File `fontspec.sty' not found."));
     }
 
     #[test]

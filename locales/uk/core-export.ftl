@@ -10,7 +10,6 @@ core-export-astray = { $count ->
     [many] { $count } посилань у тексті вказують на те, чого в документі немає. Їх набрано як [?].
    *[other] { $count } посилання в тексті вказує на те, чого в документі немає. Його набрано як [?].
 }
-core-export-latex-font = Шрифт { $font } не встановлено. Документ набрано шрифтом Latin Modern, власним шрифтом LaTeX.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } текст документа не надіслано, і його не збережено.

@@ -14,7 +14,6 @@ core-export-astray = { $count ->
     [one] A cross-reference in the text refers to something that is not typeset. It is set as [?].
    *[other] { $count } cross-references in the text refer to what is not typeset. They are set as [?].
 }
-core-export-latex-font = { $font } is not installed. The document is set in Latin Modern, the font that LaTeX has of its own.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } texts of the document were not sent, and are not kept.
 # Shown after "not found: ".
@@ -71,10 +70,6 @@ core-export-template-bad-look = The look of the document type “{ $id }” cann
 core-export-the-template = the document type “{ $id }”
 core-export-output-not-yet = The output “{ $id }” of the document type cannot be made yet: only the document can.
 core-export-output-unknown = The document type has no output “{ $id }”.
-
-## Stage 5 of the settings in plain words: LaTeX's hyphenation.
-
-core-export-latex-no-hyphenation = LaTeX has no hyphenation patterns for { $language }: the words are divided as English ones until the language's package of TeX Live is installed (on Arch, texlive-langeuropean for most European languages).
 
 ## The data folder, more than one window, favourites: the typesetting in a child of its own.
 

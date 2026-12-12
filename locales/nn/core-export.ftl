@@ -14,7 +14,6 @@ core-export-astray = { $count ->
     [one] Ein kryssreferanse i teksten viser til noko som ikkje er i dokumentet. Han er sett som [?].
    *[other] Kryssreferansar i teksten viser, på { $count } stader, til noko som ikkje er i dokumentet. Dei er sette som [?].
 }
-core-export-latex-font = { $font } er ikkje installert. Dokumentet er sett med Latin Modern, skrifta LaTeX har sjølv.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] Éin tekst i dokumentet vart ikkje send, og er ikkje teken vare på.
@@ -69,10 +68,6 @@ core-export-template-bad-look = Utsjånaden til dokumenttypen «{ $id }» kan ik
 core-export-the-template = dokumenttypen «{ $id }»
 core-export-output-not-yet = Dokumenttypen kan ikkje lage fila «{ $id }» enno: berre dokumentet.
 core-export-output-unknown = Dokumenttypen har inga fil «{ $id }».
-
-## Stage 5 of the settings in plain words: LaTeX's hyphenation.
-
-core-export-latex-no-hyphenation = LaTeX har ingen orddelingsmønster for { $language }: orda blir delte som engelske ord til pakken av TeX Live for språket er installert (på Arch texlive-langeuropean for dei fleste europeiske språk).
 
 ## The data folder, more than one window, favourites: the typesetting in a child of its own.
 

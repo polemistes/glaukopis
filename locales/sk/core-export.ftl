@@ -9,7 +9,6 @@ core-export-astray = { $count ->
     [few] { $count } odkazy v texte smerujú na niečo, čo v dokumente nie je. Sú vysádzané ako [?].
    *[other] { $count } odkazov v texte smeruje na niečo, čo v dokumente nie je. Sú vysádzané ako [?].
 }
-core-export-latex-font = Písmo { $font } nie je nainštalované. Dokument je vysádzaný písmom Latin Modern, ktoré má LaTeX vlastné.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] { $count } text dokumentu nebol odoslaný a nie je uchovaný.

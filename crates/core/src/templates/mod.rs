@@ -116,7 +116,6 @@ pub struct Requirements {
 #[serde(rename_all = "kebab-case")]
 pub enum OutputTarget {
     Pdf,
-    PdfLatex,
     Docx,
     Odt,
     Latex,
@@ -127,9 +126,8 @@ pub enum OutputTarget {
 }
 
 impl OutputTarget {
-    pub const ALL: [OutputTarget; 9] = [
+    pub const ALL: [OutputTarget; 8] = [
         OutputTarget::Pdf,
-        OutputTarget::PdfLatex,
         OutputTarget::Docx,
         OutputTarget::Odt,
         OutputTarget::Latex,
@@ -540,18 +538,18 @@ mod tests {
         let json = r#"{"id":"x","name":"X","group":"journal","layout":"manuscript",
             "contents":[{"part":"title-page"},{"kind":"abstract"},{"part":"body"}],
             "requirements":{"words":8000,"anonymous":true},
-            "outputs":[{"id":"document","targets":["pdf","pdf-latex"]},{"id":"cover","name":"Cover","targets":["pdf"],"layout":"cover-a5","places":["cover"]}]}"#;
+            "outputs":[{"id":"document","targets":["pdf","docx"]},{"id":"cover","name":"Cover","targets":["pdf"],"layout":"cover-a5","places":["cover"]}]}"#;
         let t: Template = serde_json::from_str(json).unwrap();
         assert_eq!(t.group, Group::Journal);
         assert_eq!(t.contents[1], ContentsItem::Kind { kind: "abstract".into() });
         assert_eq!(t.contents[2], ContentsItem::Part { part: GeneratedPart::Body });
         assert_eq!(t.requirements.words, Some(8000));
         assert!(t.requirements.anonymous);
-        assert_eq!(t.outputs[0].targets, [OutputTarget::Pdf, OutputTarget::PdfLatex]);
+        assert_eq!(t.outputs[0].targets, [OutputTarget::Pdf, OutputTarget::Docx]);
         assert_eq!(t.outputs[1].places, Some(vec![Place::Cover]));
         let back: Value = serde_json::to_value(&t).unwrap();
         assert_eq!(back["contents"][1], serde_json::json!({"kind": "abstract"}));
-        assert_eq!(back["outputs"][0]["targets"][1], "pdf-latex");
+        assert_eq!(back["outputs"][0]["targets"][1], "docx");
         assert!(back.get("source").is_none() && back["outputs"][0].get("name").is_none());
         assert_eq!(back["passageKinds"], serde_json::json!([]));
         assert!(back.get("kindKeys").is_none(), "no keys, nothing said of them");

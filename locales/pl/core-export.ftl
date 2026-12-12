@@ -10,7 +10,6 @@ core-export-astray = { $count ->
     [many] { $count } odsyłaczy w tekście wskazuje to, czego nie ma w dokumencie. Są składane jako [?].
    *[other] { $count } odsyłaczy w tekście wskazuje to, czego nie ma w dokumencie. Są składane jako [?].
 }
-core-export-latex-font = Czcionka { $font } nie jest zainstalowana. Dokument składany jest w Latin Modern, własnej czcionce systemu LaTeX.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count ->
     [one] Jeden tekst dokumentu nie został przysłany i nie jest przechowywany.

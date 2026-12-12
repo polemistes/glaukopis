@@ -1,6 +1,6 @@
 //! The programs the application works with: Pandoc and Typst, Tesseract,
-//! which reads text in pictures, and LaTeX and Poppler's `pdftoppm` where they
-//! are installed. They are looked for where the settings say, then on the
+//! which reads text in pictures, and Poppler's `pdftoppm` where it is
+//! installed. They are looked for where the settings say, then on the
 //! path, then beside the application.
 
 use std::collections::BTreeMap;
@@ -63,8 +63,6 @@ impl Tool {
 #[serde(rename_all = "camelCase")]
 pub struct Tools {
     pub pandoc: Option<Tool>,
-    /// The engines of LaTeX that are installed, the preferred first.
-    pub latex: Vec<String>,
     /// The version of the document model that this Pandoc reads.
     pub pandoc_api: Vec<u32>,
     pub tesseract: Option<Tool>,
@@ -359,11 +357,6 @@ pub fn discover(configured: &Configured) -> Tools {
             .unwrap_or_else(|| vec![1, 23, 1]);
         tools.pandoc = Some(Tool::found(path, version, Some(LEAST_PANDOC)));
     }
-    for engine in ["lualatex", "xelatex", "pdflatex"] {
-        if find(engine, None, &[]).is_some() {
-            tools.latex.push(engine.to_owned());
-        }
-    }
     if let Some(path) = ocr {
         let version = version_in(&said(&path, &["--version"]));
         let mut listed = said(&path, &["--list-langs"]);
@@ -489,41 +482,7 @@ fn least_macos(program: &Path) -> Option<u32> {
     None
 }
 
-/// The names of the fonts of the system, in small letters. Nothing, where
-/// that cannot be asked.
-pub fn system_fonts() -> Option<Vec<String>> {
-    let program = find("fc-list", None, &[])?;
-    let out = run(&program, "fc-list", [":", "family"], None, None).ok()?;
-    let mut names: Vec<String> = String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .flat_map(|line| line.split(','))
-        .map(|name| name.trim().to_lowercase())
-        .filter(|name| !name.is_empty())
-        .collect();
-    names.sort();
-    names.dedup();
-    Some(names)
-}
-
-/// Whether a font is among those of the system. Where that cannot be asked,
-/// it is taken to be.
-pub fn has_font(fonts: &Option<Vec<String>>, family: &str) -> bool {
-    match fonts {
-        Some(names) => names.binary_search(&family.trim().to_lowercase()).is_ok(),
-        None => !family.trim().is_empty(),
-    }
-}
-
 impl Tools {
-    /// The program that sets LaTeX: one that knows the fonts of the system and
-    /// all of Unicode before one that does not.
-    pub fn latex_engine(&self) -> Result<&str> {
-        ["lualatex", "xelatex", "pdflatex"]
-            .into_iter()
-            .find(|e| self.latex.iter().any(|l| l == e))
-            .ok_or_else(|| Error::MissingProgram { program: "LaTeX".into() })
-    }
-
     pub fn pandoc(&self) -> Result<&Tool> {
         usable(self.pandoc.as_ref(), "Pandoc")
     }

@@ -8,7 +8,6 @@ core-export-astray = { $count ->
     [one] Μια εσωτερική παραπομπή στο κείμενο οδηγεί σε κάτι που δεν υπάρχει στο έγγραφο. Τυπώνεται ως [?].
    *[other] { $count } εσωτερικές παραπομπές στο κείμενο οδηγούν σε κάτι που δεν υπάρχει στο έγγραφο. Τυπώνονται ως [?].
 }
-core-export-latex-font = Η { $font } δεν είναι εγκατεστημένη. Το έγγραφο στοιχειοθετείται σε Latin Modern, τη γραμματοσειρά που έχει το LaTeX από μόνο του.
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } κείμενα του εγγράφου δεν στάλθηκαν, και δεν φυλάσσονται.
 # Shown after "not found: ".
