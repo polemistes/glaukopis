@@ -64,8 +64,6 @@ core-export-not-a-length = 「{ $length }」は長さではありません
 ## テンプレート。
 
 core-export-template-bad-id = 「{ $id }」は文書種別のIDにできません
-core-export-template-needs-name = 文書種別には名前が必要です。
-core-export-template-own-only = 削除できるのは独自の文書種別だけです。
 core-export-template-bad-look = 文書種別「{ $id }」の見た目を読み取れませんでした：{ $message }
 core-export-the-template = 文書種別「{ $id }」
 core-export-output-not-yet = 文書種別の出力「{ $id }」はまだ作成できません。作成できるのは文書だけです。

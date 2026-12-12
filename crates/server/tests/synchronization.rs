@@ -640,13 +640,11 @@ async fn the_images_a_project_uses_are_on_every_computer_under_their_names() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn the_writers_own_styles_templates_and_words_are_on_every_computer() {
+async fn the_writers_own_styles_and_words_are_on_every_computer() {
     with_server(|address, _| {
         let (a, b) = two(&address);
         std::fs::create_dir_all(a.data.styles()).unwrap();
         std::fs::write(a.data.styles().join("my-style.csl"), "<style>mine</style>").unwrap();
-        std::fs::create_dir_all(a.data.templates()).unwrap();
-        std::fs::write(a.data.templates().join("thesis.json"), "{\"id\":\"thesis\"}").unwrap();
         let words = |c: &Computer| glaukopis_core::spelling::own::OwnWords::new(c.data.words());
         words(&a).add("en", "menis").unwrap();
         words(&b).add("en", "aoidos").unwrap();
@@ -654,7 +652,6 @@ async fn the_writers_own_styles_templates_and_words_are_on_every_computer() {
         b.round();
         a.round();
         assert_eq!(std::fs::read_to_string(b.data.styles().join("my-style.csl")).unwrap(), "<style>mine</style>");
-        assert!(b.data.templates().join("thesis.json").is_file());
         for computer in [&a, &b] {
             let mut list = words(computer).list("en").unwrap();
             list.sort();

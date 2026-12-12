@@ -4,22 +4,21 @@
 //! kinds of elements and of passages it puts in hand, which layout and
 //! citation style it brings, what it requires, and which files it produces.
 //! It is a delta on the template it is based on, as kinds of passage are.
-//! Those that come with the application are in `resources/templates/`, the
-//! writer's own in `templates/` of the data directory. See ADR 0038.
+//! They come with the application, in `resources/templates/`: the writer makes
+//! none of their own. See ADR 0038.
 
 pub mod chain;
 pub mod kinds;
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, IoContext, Result};
 use crate::formats::{DocumentFormat, Source};
-use crate::shelf::{self, Shelf, Shelved};
 use crate::tr;
 
 pub use kinds::{PartLook, Place};
@@ -38,7 +37,8 @@ pub enum Group {
     Journal,
     Publisher,
     StyleGuide,
-    /// Made by the writer.
+    /// Made by the writer, when they could be: none is listed, and a document
+    /// may still hold one, as it was when it was chosen (record 0184).
     Own,
 }
 
@@ -306,7 +306,6 @@ pub struct TemplateSummary {
     pub name: String,
     pub group: Group,
     pub description: String,
-    pub own: bool,
     pub confidence: String,
     pub checked: String,
     /// What it was made from: the template it is based on, for offering the
@@ -351,201 +350,131 @@ impl Pages {
     }
 }
 
+/// The document types that come with the application, a file to each in one folder.
 pub struct Templates {
-    shelf: Shelf,
+    folder: PathBuf,
 }
 
-fn raw(path: &Path) -> Result<Value> {
-    let text = fs::read_to_string(path).context(|| tr!("io-reading", path = path))?;
-    serde_json::from_str(&text).map_err(|e| Error::Parse { path: path.to_owned(), message: e.to_string() })
+/// The id a file gives what it holds when that does not say: its name
+/// without `.json`.
+fn stem(path: &Path) -> String {
+    path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-fn from_value(value: Value, path: &Path) -> Result<Template> {
-    let mut template: Template =
-        serde_json::from_value(value).map_err(|e| Error::Parse { path: path.to_owned(), message: e.to_string() })?;
-    if template.id.is_empty() {
-        template.id = shelf::stem(path);
-    }
-    template.sanitise();
-    Ok(template)
+/// An id is a name of a file in one directory: letters, digits, `-` and
+/// `_`, not beginning with `-`, so that nothing reaches outside it.
+fn id_is_good(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 80
+        && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && !id.starts_with('-')
 }
 
-/// A template that comes with the application, whole: what its file does
-/// not say is as the template it is based on has it, down to the root.
-fn read_whole(shelf: &Shelf, path: &Path, depth: u8) -> Result<Template> {
-    let mut value = raw(path)?;
-    let based_on = value.get("basedOn").and_then(Value::as_str).map(str::to_owned);
-    let stem = shelf::stem(path);
-    if let Some(base) = based_on.filter(|b| *b != stem) {
-        let base = if depth < 8 { bundled_whole(shelf, &base, depth + 1) } else { None };
-        let base = serde_json::to_value(base.unwrap_or_else(Template::plain))?;
-        if let (Some(own), Some(from)) = (value.as_object_mut(), base.as_object()) {
-            for (key, v) in from {
-                if !OWN_FIELDS.contains(&key.as_str()) && !own.contains_key(key) {
-                    own.insert(key.clone(), v.clone());
-                }
-            }
-        }
-    }
-    from_value(value, path)
-}
-
-fn bundled_whole(shelf: &Shelf, id: &str, depth: u8) -> Option<Template> {
-    if Shelf::check_id::<Template>(id).is_err() {
-        return None;
-    }
-    let path = shelf.bundled_path(id);
-    if !path.is_file() {
-        return None;
-    }
-    match read_whole(shelf, &path, depth) {
-        Ok(t) => Some(t),
-        Err(e) => {
-            tracing::warn!(%e, "a template could not be read");
-            None
-        }
-    }
-}
-
-impl Shelved for Template {
-    const CALLED: &'static str = "a template";
-
-    fn read_bundled(shelf: &Shelf, path: &Path) -> Result<Self> {
-        read_whole(shelf, path, 0)
-    }
-
-    /// A template of the writer's own, which is saved whole.
-    fn read_own(path: &Path) -> Result<Self> {
-        let mut t = from_value(raw(path)?, path)?;
-        t.group = Group::Own;
-        Ok(t)
-    }
-
-    fn id(&self) -> &str {
-        &self.id
-    }
-    fn set_id(&mut self, id: String) {
-        self.id = id;
-    }
-    fn name_mut(&mut self) -> &mut String {
-        &mut self.name
-    }
-    fn based_on_mut(&mut self) -> &mut Option<String> {
-        &mut self.based_on
-    }
-    fn readied_as_own(&mut self) {
-        self.group = Group::Own;
-        self.sanitise();
-    }
-    fn rank(&self) -> u8 {
-        match self.group {
-            Group::Own => 0,
-            Group::Plain => 1,
-            Group::Article => 2,
-            Group::Book => 3,
-            Group::Fiction => 4,
-            Group::Stage => 5,
-            Group::Poetry => 6,
-            Group::Other => 7,
-            Group::Journal => 8,
-            Group::Publisher => 9,
-            Group::StyleGuide => 10,
-        }
-    }
-    fn name(&self) -> &str {
-        &self.name
-    }
-
-    fn bad_id(id: &str) -> Error {
-        Error::invalid(tr!("core-export-template-bad-id", id = id))
-    }
-    fn needs_name() -> Error {
-        Error::invalid(tr!("core-export-template-needs-name"))
-    }
-    fn own_only() -> Error {
-        Error::invalid(tr!("core-export-template-own-only"))
-    }
-    fn not_found(id: &str) -> Error {
-        Error::not_found(tr!("core-export-the-template", id = id))
+/// Where a type stands in a list, before its name.
+fn rank(group: Group) -> u8 {
+    match group {
+        Group::Own => 0,
+        Group::Plain => 1,
+        Group::Article => 2,
+        Group::Book => 3,
+        Group::Fiction => 4,
+        Group::Stage => 5,
+        Group::Poetry => 6,
+        Group::Other => 7,
+        Group::Journal => 8,
+        Group::Publisher => 9,
+        Group::StyleGuide => 10,
     }
 }
 
 impl Templates {
-    pub fn new(resources: &Path, own: &Path) -> Self {
-        Templates { shelf: Shelf::new(resources.join("templates"), own) }
+    pub fn new(resources: &Path) -> Self {
+        Templates { folder: resources.join("templates") }
     }
 
-    /// Every type there is, with whether it is the writer's own: the plain
-    /// document with the writer's changes of it, and never those changes
-    /// as a type of their own.
-    pub fn all(&self) -> Vec<(Template, bool)> {
-        let mut all: Vec<(Template, bool)> = self.shelf.all();
-        all.retain(|(t, own)| !(*own && t.id == PLAIN));
-        for (t, _) in &mut all {
-            if t.id == PLAIN {
-                self.with_plain_changes(t);
+    fn path(&self, id: &str) -> PathBuf {
+        self.folder.join(format!("{id}.json"))
+    }
+
+    /// Every type there is, whole, in the order of their groups and then of
+    /// their names. A file that cannot be read is left out and said in the log.
+    pub fn all(&self) -> Vec<Template> {
+        let mut all = Vec::new();
+        for entry in fs::read_dir(&self.folder).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.extension().is_none_or(|e| e != "json") {
+                continue;
+            }
+            match self.read_whole(&path, 0) {
+                Ok(t) => all.push(t),
+                Err(e) => tracing::warn!(%e, path = %path.display(), "a template could not be read"),
             }
         }
+        all.sort_by(|a, b| rank(a.group).cmp(&rank(b.group)).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
         all
     }
 
-    /// Where the writer's changes of the plain document are kept: among
-    /// their own types, under its id, holding only `look`.
-    fn plain_path(&self) -> std::path::PathBuf {
-        self.shelf.own.join(format!("{PLAIN}.json"))
-    }
-
-    /// The writer's changes of the plain document; nothing where there are none.
-    pub fn plain_changes(&self) -> Option<Value> {
-        let value = raw(&self.plain_path()).ok()?;
-        value.get("look").filter(|l| l.as_object().is_some_and(|o| !o.is_empty())).cloned()
-    }
-
-    /// Keeps the writer's changes of the plain document, in place of those
-    /// kept before; none at all take them away.
-    pub fn save_plain(&self, look: Value) -> Result<()> {
-        if !look.as_object().is_some_and(|o| !o.is_empty()) {
-            return self.reset_plain();
+    /// A type, whole: what its file does not say is as the template it is
+    /// based on has it, down to the root.
+    fn read_whole(&self, path: &Path, depth: u8) -> Result<Template> {
+        let text = fs::read_to_string(path).context(|| tr!("io-reading", path = path))?;
+        let bad = |e: serde_json::Error| Error::Parse { path: path.to_owned(), message: e.to_string() };
+        let mut value: Value = serde_json::from_str(&text).map_err(bad)?;
+        let based_on = value.get("basedOn").and_then(Value::as_str).map(str::to_owned);
+        if let Some(base) = based_on.filter(|b| *b != stem(path)) {
+            let base = if depth < 8 { self.base(&base, depth + 1) } else { None };
+            let base = serde_json::to_value(base.unwrap_or_else(Template::plain))?;
+            if let (Some(own), Some(from)) = (value.as_object_mut(), base.as_object()) {
+                for (key, v) in from {
+                    if !OWN_FIELDS.contains(&key.as_str()) && !own.contains_key(key) {
+                        own.insert(key.clone(), v.clone());
+                    }
+                }
+            }
         }
-        let file = serde_json::json!({ "id": PLAIN, "look": look });
-        crate::fsutil::write_atomic(&self.plain_path(), serde_json::to_string_pretty(&file)?.as_bytes())
+        let mut template: Template = serde_json::from_value(value).map_err(bad)?;
+        if template.id.is_empty() {
+            template.id = stem(path);
+        }
+        template.sanitise();
+        Ok(template)
     }
 
-    /// Takes the writer's changes of the plain document away.
-    pub fn reset_plain(&self) -> Result<()> {
-        let path = self.plain_path();
+    /// What a type is based on, whole; nothing where it cannot be read.
+    fn base(&self, id: &str, depth: u8) -> Option<Template> {
+        let path = self.path(id);
+        if !id_is_good(id) || !path.is_file() {
+            return None;
+        }
+        self.read_whole(&path, depth)
+            .inspect_err(|e| tracing::warn!(%e, path = %path.display(), "a template could not be read"))
+            .ok()
+    }
+
+    /// The template with an id, whole.
+    pub fn get(&self, id: &str) -> Result<Template> {
+        if !id_is_good(id) {
+            return Err(Error::invalid(tr!("core-export-template-bad-id", id = id)));
+        }
+        let path = self.path(id);
         if path.is_file() {
-            fs::remove_file(&path).context(|| tr!("io-removing", path = &path))?;
+            return self.read_whole(&path, 0);
         }
-        Ok(())
+        if id == PLAIN {
+            let mut t = Template::plain();
+            t.sanitise();
+            return Ok(t);
+        }
+        Err(Error::not_found(tr!("core-export-the-template", id = id)))
     }
 
-    /// The plain document with the writer's changes laid over its own look.
-    fn with_plain_changes(&self, plain: &mut Template) {
-        if let Some(changes) = self.plain_changes() {
-            let mut look = plain.look.take().unwrap_or_else(|| Value::Object(Default::default()));
-            chain::laid_over(&mut look, &changes);
-            plain.look = Some(look);
-        }
-    }
-
-    /// The type with an id, whole, as `get` gives it, where the plain
-    /// document is read from the application's file with the writer's
-    /// changes over it.
-    fn read(&self, id: &str) -> Result<Template> {
-        if id != PLAIN {
-            return self.shelf.get(id);
-        }
-        let path = self.shelf.bundled_path(PLAIN);
-        let mut plain = if path.is_file() {
-            <Template as Shelved>::read_bundled(&self.shelf, &path)?
-        } else {
+    /// The template with an id, or the plain one when it is not there.
+    pub fn get_or_default(&self, id: &str) -> Template {
+        self.get(id).or_else(|_| self.get(PLAIN)).unwrap_or_else(|_| {
             let mut t = Template::plain();
             t.sanitise();
             t
-        };
-        self.with_plain_changes(&mut plain);
-        Ok(plain)
+        })
     }
 
     /// What a type comes to: the bare look with the looks of its chain laid
@@ -553,7 +482,7 @@ impl Templates {
     /// that cannot be found is the plain document; the type itself must be
     /// there.
     pub fn comes_to(&self, id: &str) -> Result<DocumentFormat> {
-        let first = self.read(id)?;
+        let first = self.get(id)?;
         let (id, name) = (first.id.clone(), first.name.clone());
         let mut chain = Vec::new();
         let mut at = Some(first);
@@ -562,13 +491,13 @@ impl Templates {
             let base = (t.id != PLAIN).then(|| t.based_on.clone().filter(|b| *b != t.id).unwrap_or(PLAIN.into()));
             chain.push(t.look);
             at = match base {
-                Some(b) => Some(self.read(&b).or_else(|_| self.read(PLAIN))?),
+                Some(b) => Some(self.get(&b).or_else(|_| self.get(PLAIN))?),
                 None => None,
             };
         }
         if at.is_some() {
             // A chain that goes round: the plain document under it.
-            chain.push(self.read(PLAIN)?.look);
+            chain.push(self.get(PLAIN)?.look);
         }
         let mut look = serde_json::to_value(DocumentFormat::default())?;
         for over in chain.iter().rev().flatten() {
@@ -586,13 +515,12 @@ impl Templates {
     pub fn list(&self) -> Vec<TemplateSummary> {
         self.all()
             .into_iter()
-            .map(|(t, own)| TemplateSummary {
+            .map(|t| TemplateSummary {
                 pages: Pages::of(&self.comes_to(&t.id).unwrap_or_default()),
                 id: t.id,
                 name: t.name,
                 group: t.group,
                 description: t.description,
-                own,
                 confidence: t.source.as_ref().map(|s| s.confidence.clone()).unwrap_or_default(),
                 checked: t.source.as_ref().map(|s| s.checked.clone()).unwrap_or_default(),
                 based_on: t.based_on,
@@ -600,30 +528,6 @@ impl Templates {
                 requirements: t.requirements,
             })
             .collect()
-    }
-
-    /// The template with an id, whole. The writer's own is preferred to one
-    /// that comes with the application under the same id.
-    pub fn get(&self, id: &str) -> Result<Template> {
-        self.read(id)
-    }
-
-    /// The template with an id, or the plain one when it is not there.
-    pub fn get_or_default(&self, id: &str) -> Template {
-        self.read(id).or_else(|_| self.read(PLAIN)).unwrap_or_else(|_| {
-            let mut t = Template::plain();
-            t.sanitise();
-            t
-        })
-    }
-
-    /// Saves a template as the writer's own, whole. Returns it as saved.
-    pub fn save(&self, template: Template) -> Result<Template> {
-        self.shelf.save(template)
-    }
-
-    pub fn delete(&self, id: &str) -> Result<()> {
-        self.shelf.delete::<Template>(id)
     }
 }
 
@@ -700,7 +604,7 @@ mod tests {
         .unwrap();
         fs::write(resources.join("templates/lost.json"), r#"{"id":"lost","name":"Lost","basedOn":"gone"}"#).unwrap();
         fs::write(resources.join("templates/broken.json"), "{").unwrap();
-        let templates = Templates::new(&resources, &tmp.path().join("own"));
+        let templates = Templates::new(&resources);
 
         let journal = templates.get("journal").unwrap();
         assert_eq!(journal.look, Some(serde_json::json!({"font": {"size": 13}})), "its own look, not filled in");
@@ -723,48 +627,18 @@ mod tests {
         let list = templates.list();
         assert_eq!(list.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), ["lost", "plain", "article", "journal"]);
         assert_eq!(list[3].confidence, "high");
-        assert!(list.iter().all(|t| !t.own));
+        // One that is not there is the plain template, also where no file says what that is.
+        assert!(templates.get("gone").is_err() && templates.get("../templates/plain").is_err());
+        assert_eq!(templates.get_or_default("gone").id, "plain");
+        assert_eq!(Templates::new(&tmp.path().join("nowhere")).get_or_default("gone").id, "plain");
     }
 
     #[test]
-    fn own_templates() {
-        let tmp = tempfile::tempdir().unwrap();
-        let resources = tmp.path().join("resources");
-        fs::create_dir_all(resources.join("templates")).unwrap();
-        fs::write(resources.join("templates/plain.json"), serde_json::to_string(&Template::plain()).unwrap()).unwrap();
-        let templates = Templates::new(&resources, &tmp.path().join("own"));
-
-        // Changing one that comes with the application makes a new one of the writer's own.
-        let mut t = templates.get("plain").unwrap();
-        t.name = "My Journal’s Wishes".into();
-        t.contents.insert(1, ContentsItem::Kind { kind: "abstract".into() });
-        let saved = templates.save(t).unwrap();
-        assert_eq!(saved.id, "my-journal-s-wishes");
-        assert_eq!(saved.based_on.as_deref(), Some("plain"));
-        assert_eq!(saved.group, Group::Own);
-        assert_eq!(templates.get("plain").unwrap().contents.len(), 2);
-        // It is saved whole, and read whole: what it says is not filled from its base.
-        let text = fs::read_to_string(tmp.path().join("own/my-journal-s-wishes.json")).unwrap();
-        assert!(text.contains("\"outputs\"") && text.contains("\"abstract\""));
-        assert_eq!(templates.get(&saved.id).unwrap(), saved);
-
-        let mut again = saved.clone();
-        again.requirements.words = Some(5000);
-        assert_eq!(templates.save(again).unwrap().id, saved.id);
-        assert_eq!(templates.get(&saved.id).unwrap().requirements.words, Some(5000));
-        assert_eq!(templates.list().len(), 2);
-        assert_eq!(templates.list()[0].id, saved.id, "the writer's own come first");
-        assert!(templates.list()[0].own);
-
-        assert!(templates.delete("plain").is_err());
-        templates.delete(&saved.id).unwrap();
-        assert!(templates.get("../x").is_err());
-        assert!(templates.save(Template { name: " ".into(), ..Default::default() }).is_err());
-        assert_eq!(templates.get_or_default("gone").id, "plain");
-        assert_eq!(
-            Templates::new(&tmp.path().join("nowhere"), &tmp.path().join("own")).get_or_default("gone").id,
-            "plain"
-        );
+    fn ids_stay_in_their_directory() {
+        assert!(id_is_good("manuscript_2-b"));
+        for bad in ["", "-x", "../x", "a/b", "a.b", "a b", "ø", &"x".repeat(81)] {
+            assert!(!id_is_good(bad), "{bad}");
+        }
     }
 }
 
@@ -777,7 +651,7 @@ mod bundled {
     #[test]
     fn a_thesis_numbers_its_pictures_and_its_tables() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-        let templates = Templates::new(&root, &root.join("nowhere"));
+        let templates = Templates::new(&root);
         let thesis = templates.get("thesis").unwrap();
         assert_eq!(
             thesis.look,
@@ -804,7 +678,7 @@ mod bundled {
     #[test]
     fn the_templates_that_come_with_the_application() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-        let templates = Templates::new(&root, &root.join("nowhere"));
+        let templates = Templates::new(&root);
         let mut count = 0;
         for entry in fs::read_dir(root.join("templates")).unwrap().flatten() {
             let path = entry.path();

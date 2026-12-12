@@ -226,7 +226,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         .update_info(&project.id, |info| info.sources = serde_json::json!({ "tabs": [], "active": null }))
         .unwrap();
     let styles = Styles::new(&resources, &data.styles());
-    let templates = Templates::new(&resources, &data.templates());
+    let templates = Templates::new(&resources);
     let tools = ToolsInfo {
         tools: Tools {
             pandoc: Some(Tool { path: "/usr/bin/pandoc".into(), version: "3.10.2".into(), least: None, data: None }),

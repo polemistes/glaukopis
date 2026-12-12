@@ -504,9 +504,8 @@ pub struct Sync {
     /// The library: held only while something is looked up or written, never while the network is waited for.
     library: Arc<Mutex<Library>>,
     settings: PathBuf,
-    /// The folders of the writer's own reference styles, document types and words.
+    /// The folders of the writer's own reference styles and words.
     styles: PathBuf,
-    templates: PathBuf,
     words: PathBuf,
     kept: Kept,
     /// What the role that made the engine takes of a home: the application
@@ -666,7 +665,6 @@ impl Sync {
             library,
             settings: data.settings_file(),
             styles: data.styles(),
-            templates: data.templates(),
             words: data.words(),
             kept,
             takes,
@@ -1660,26 +1658,14 @@ impl Sync {
         let shared = SharedProjects { projects: &self.projects, met };
         let surfaces = SurfacesShown { surfaces: self.surfaces.kept(), met: surfaces_met };
         let settings = Settings { path: self.settings.clone() };
-        // What the writer made their own: reference styles, document types, and words.
+        // What the writer made their own: reference styles and words.
         let styles = Folder { map: "styles", dir: self.styles.clone(), ending: ".csl" };
-        let templates = Folder { map: "templates", dir: self.templates.clone(), ending: ".json" };
         let spelling = SpellingWords { own: crate::spelling::own::OwnWords::new(&self.words) };
         let interface = InterfaceWords { dir: self.words.clone() };
-        // The folders before what is put in them; the styles and the
-        // document types before the settings that name those to begin with.
-        let stores: [&dyn Store; 11] = [
-            &folders,
-            &places,
-            &favourites,
-            &facts,
-            &shared,
-            &surfaces,
-            &styles,
-            &templates,
-            &spelling,
-            &interface,
-            &settings,
-        ];
+        // The folders before what is put in them; the styles before the
+        // settings that name one to begin with.
+        let stores: [&dyn Store; 10] =
+            [&folders, &places, &favourites, &facts, &shared, &surfaces, &styles, &spelling, &interface, &settings];
         self.maps_round(home, joined, HOME, doc, docs, &stores, &Plain)?;
         Ok(())
     }

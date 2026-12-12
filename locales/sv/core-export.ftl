@@ -68,8 +68,6 @@ core-export-not-a-length = ”{ $length }” är inte en längd
 ## Templates.
 
 core-export-template-bad-id = ”{ $id }” kan inte vara id för en dokumenttyp
-core-export-template-needs-name = En dokumenttyp behöver ett namn.
-core-export-template-own-only = Bara dina egna dokumenttyper kan raderas.
 core-export-template-bad-look = Utseendet för dokumenttypen ”{ $id }” kan inte läsas: { $message }
 core-export-the-template = dokumenttypen ”{ $id }”
 core-export-output-not-yet = Filen ”{ $id }” i dokumenttypen kan inte göras än: bara dokumentet kan göras.

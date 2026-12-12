@@ -58,8 +58,6 @@ core-export-not-a-length = «{ $length }» no es una medida
 ## Templates.
 
 core-export-template-bad-id = «{ $id }» no puede ser el identificador de una plantilla
-core-export-template-needs-name = Una plantilla necesita un nombre.
-core-export-template-own-only = Solo se pueden eliminar las plantillas propias.
 core-export-the-template = la plantilla «{ $id }»
 core-export-output-not-yet = El archivo «{ $id }» de la plantilla aún no se puede hacer: por ahora, solo el documento.
 core-export-output-unknown = La plantilla no hace ningún archivo «{ $id }».

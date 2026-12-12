@@ -59,8 +59,6 @@ core-export-not-a-length = „{ $length }” nije duljina
 ## Templates.
 
 core-export-template-bad-id = „{ $id }” ne može biti oznaka predloška
-core-export-template-needs-name = Predlošku treba naziv.
-core-export-template-own-only = Izbrisati se mogu samo vlastiti predlošci.
 core-export-the-template = predložak „{ $id }”
 core-export-output-not-yet = Predložak još ne može izraditi „{ $id }”: zasad može samo dokument.
 core-export-output-unknown = Predložak ne izrađuje „{ $id }”.

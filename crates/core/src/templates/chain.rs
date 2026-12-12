@@ -1,21 +1,17 @@
 //! One chain of document types (record 0149): what a type comes to is what
 //! its base comes to with what the type has otherwise laid over it, path by
-//! path, down from the plain document. What is laid over is kept as a
-//! document's own changes are (`src/lib/look/changes.ts`): the shape of a
+//! path, down from the plain document. What is laid over has the shape of a
 //! look, each value present only where it is set, a list taken whole, and
 //! `null` under the looks of kinds and of parts taking the measure away.
 
 use serde_json::{Map, Value};
 
-/// Where a change left unsaid takes the measure away, as `laidOver` has it.
+/// Where a change left unsaid takes the measure away.
 const UNSAID_AWAY: [&str; 2] = ["kinds", "parts"];
 
 /// What is taken whole, as a list is: an arrangement of the page, so that
 /// one laid over another never mixes the two (ADR 0153).
 const WHOLE: [(&str, &str); 1] = [("page", "arrangement")];
-
-/// What names and describes a look, and is never what a type has otherwise.
-const NOT_LOOK: [&str; 6] = ["id", "name", "kind", "description", "source", "basedOn"];
 
 /// Lays changes over a look, path by path: an object into an object, a list
 /// or a value in place of what was there, `null` under the kinds and the
@@ -54,37 +50,6 @@ fn lay(at: &mut Value, changes: &Value, away: bool, parent: &str) {
     }
 }
 
-/// Every value, a list whole, where `now` differs from `was`, as changes to
-/// be laid over `was`: what `was` has and `now` lacks is `null`. What names
-/// and describes a look is passed over.
-pub fn changes_between(was: &Value, now: &Value) -> Value {
-    let mut out = Map::new();
-    walk(was, now, &mut out, 0, "");
-    Value::Object(out)
-}
-
-fn walk(was: &Value, now: &Value, out: &mut Map<String, Value>, depth: usize, parent: &str) {
-    let empty = Map::new();
-    let a = was.as_object().unwrap_or(&empty);
-    let b = now.as_object().unwrap_or(&empty);
-    let keys: std::collections::BTreeSet<&String> = a.keys().chain(b.keys()).collect();
-    for key in keys {
-        if depth == 0 && NOT_LOOK.contains(&key.as_str()) {
-            continue;
-        }
-        let (x, y) = (a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null));
-        if (x.is_object() || y.is_object()) && !(depth == 1 && whole(parent, key)) {
-            let mut inner = Map::new();
-            walk(x, y, &mut inner, depth + 1, if depth == 0 { key.as_str() } else { "-" });
-            if !inner.is_empty() {
-                out.insert(key.clone(), Value::Object(inner));
-            }
-        } else if x != y {
-            out.insert(key.clone(), y.clone());
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -93,6 +58,40 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use crate::formats::DocumentFormat;
+
+    /// What names and describes a look, and is never what a type has otherwise.
+    const NOT_LOOK: [&str; 6] = ["id", "name", "kind", "description", "source", "basedOn"];
+
+    /// Every value, a list whole, where `now` differs from `was`, as changes to
+    /// be laid over `was`: what `was` has and `now` lacks is `null`. What names
+    /// and describes a look is passed over.
+    fn changes_between(was: &Value, now: &Value) -> Value {
+        let mut out = Map::new();
+        walk(was, now, &mut out, 0, "");
+        Value::Object(out)
+    }
+
+    fn walk(was: &Value, now: &Value, out: &mut Map<String, Value>, depth: usize, parent: &str) {
+        let empty = Map::new();
+        let a = was.as_object().unwrap_or(&empty);
+        let b = now.as_object().unwrap_or(&empty);
+        let keys: std::collections::BTreeSet<&String> = a.keys().chain(b.keys()).collect();
+        for key in keys {
+            if depth == 0 && NOT_LOOK.contains(&key.as_str()) {
+                continue;
+            }
+            let (x, y) = (a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null));
+            if (x.is_object() || y.is_object()) && !(depth == 1 && whole(parent, key)) {
+                let mut inner = Map::new();
+                walk(x, y, &mut inner, depth + 1, if depth == 0 { key.as_str() } else { "-" });
+                if !inner.is_empty() {
+                    out.insert(key.clone(), Value::Object(inner));
+                }
+            } else if x != y {
+                out.insert(key.clone(), y.clone());
+            }
+        }
+    }
 
     #[test]
     fn changes_are_laid_over_path_by_path() {
@@ -161,8 +160,7 @@ mod tests {
     #[test]
     fn every_type_of_a_book_has_the_title_block_on_a_page_of_its_own() {
         let root = resources();
-        let own = tempfile::tempdir().unwrap();
-        let templates = super::super::Templates::new(&root, own.path());
+        let templates = super::super::Templates::new(&root);
         let mut books = 0;
         for t in templates.list() {
             let book = t.id == "book" || t.based_on.as_deref() == Some("book");
@@ -181,8 +179,7 @@ mod tests {
     #[test]
     fn a_presentation_is_a_type_among_the_others() {
         let root = resources();
-        let own = tempfile::tempdir().unwrap();
-        let templates = super::super::Templates::new(&root, own.path());
+        let templates = super::super::Templates::new(&root);
         let f = templates.comes_to("presentation").unwrap();
         assert_eq!(f.page.size, "screen-16-9");
         assert!(f.page.each_element && f.title_own_page());
@@ -207,12 +204,11 @@ mod tests {
     #[test]
     fn each_type_comes_to_what_it_came_to() {
         let root = resources();
-        let own = tempfile::tempdir().unwrap();
-        let templates = super::super::Templates::new(&root, own.path());
+        let templates = super::super::Templates::new(&root);
         let bare = bare();
         let kept: BTreeMap<String, Value> =
             serde_json::from_str(&std::fs::read_to_string(come_to_file()).unwrap()).unwrap();
-        let ids: Vec<String> = templates.all().into_iter().map(|(t, _)| t.id).collect();
+        let ids: Vec<String> = templates.all().into_iter().map(|t| t.id).collect();
         let mut sorted = ids.clone();
         sorted.sort();
         assert_eq!(kept.keys().cloned().collect::<Vec<_>>(), sorted);
@@ -229,80 +225,13 @@ mod tests {
         assert!(wrong.is_empty(), "types that come to something else:\n{}", wrong.join("\n"));
     }
 
-    /// The writer's changes of the plain document hold for every type that
-    /// does not say otherwise, and go again with Reset.
-    #[test]
-    fn the_plain_document_changed_holds_for_those_that_follow() {
-        let root = resources();
-        let own = tempfile::tempdir().unwrap();
-        let templates = super::super::Templates::new(&root, own.path());
-        let manuscript_font = templates.comes_to("manuscript").unwrap().font.family;
-        templates.save_plain(json!({"font": {"family": "Changed Serif"}, "style": "apa"})).unwrap();
-        assert_eq!(templates.comes_to("plain").unwrap().font.family, "Changed Serif");
-        assert_eq!(templates.comes_to("article").unwrap().font.family, "Changed Serif");
-        // The style of the plain document is its own: every type that comes with the program names one (record 0183).
-        assert_eq!(templates.comes_to("plain").unwrap().style.as_deref(), Some("apa"));
-        assert_eq!(templates.comes_to("article").unwrap().style.as_deref(), Some("chicago-notes-bibliography"));
-        assert_eq!(templates.comes_to("manuscript").unwrap().font.family, manuscript_font, "it says its own");
-        assert_eq!(templates.all().iter().filter(|(t, _)| t.id == "plain").count(), 1);
-        assert!(templates.plain_changes().is_some());
-        templates.reset_plain().unwrap();
-        assert_ne!(templates.comes_to("article").unwrap().font.family, "Changed Serif");
-        assert!(templates.plain_changes().is_none());
-    }
-
-    /// A type of the writer's own is its base and what it has otherwise;
-    /// one whose base is gone stands on the plain document.
-    #[test]
-    fn an_own_type_follows_its_base() {
-        let root = resources();
-        let own = tempfile::tempdir().unwrap();
-        let templates = super::super::Templates::new(&root, own.path());
-        let mut mine = templates.get("article").unwrap();
-        mine.id = String::new();
-        mine.name = "Mine".into();
-        mine.based_on = Some("apa-7-student".into());
-        mine.look = Some(json!({"font": {"size": 13}}));
-        let saved = templates.save(mine).unwrap();
-        let apa = templates.comes_to("apa-7-student").unwrap();
-        let now = templates.comes_to(&saved.id).unwrap();
-        assert_eq!(now.font.size, 13.0);
-        assert_eq!(now.font.family, apa.font.family);
-        assert_eq!(now.style, apa.style);
-        let mut lost = saved.clone();
-        lost.based_on = Some("gone".into());
-        templates.save(lost).unwrap();
-        let plain = templates.comes_to("plain").unwrap();
-        assert_eq!(templates.comes_to(&saved.id).unwrap().font.family, plain.font.family);
-    }
-
-    /// A type of the writer's own from when the look said whether the
-    /// document was anonymous (record 0191): it is read, and what it says of
-    /// that is passed over.
-    #[test]
-    fn a_type_that_still_says_it_is_anonymous_is_read_and_comes_to_the_same() {
-        let root = resources();
-        let own = tempfile::tempdir().unwrap();
-        let templates = super::super::Templates::new(&root, own.path());
-        let mut mine = templates.get("article").unwrap();
-        mine.id = String::new();
-        mine.name = "Mine".into();
-        mine.based_on = Some("article".into());
-        mine.look = Some(json!({"title": {"anonymous": true, "showDate": true}}));
-        let saved = templates.save(mine).unwrap();
-        let now = templates.comes_to(&saved.id).unwrap();
-        assert!(now.title.show_date);
-        assert!(serde_json::to_value(&now).unwrap()["title"].get("anonymous").is_none());
-    }
-
     /// Every look a type that comes with the application has otherwise
     /// says only what a look has, within bounds, and a reference style
     /// that comes with it.
     #[test]
     fn the_looks_of_the_types_that_come_with_the_application() {
         let root = resources();
-        let own = tempfile::tempdir().unwrap();
-        let templates = super::super::Templates::new(&root, own.path());
+        let templates = super::super::Templates::new(&root);
         let index = std::fs::read_to_string(root.join("csl/index.json")).unwrap();
         fn keys(said: &Value, read: &Value, at: &str, name: &str) {
             if let (Some(x), Some(y)) = (said.as_object(), read.as_object()) {
@@ -318,7 +247,7 @@ mod tests {
                 }
             }
         }
-        for (t, _) in templates.all() {
+        for t in templates.all() {
             let format = templates.comes_to(&t.id).unwrap();
             let read = serde_json::to_value(&format).unwrap();
             if let Some(look) = &t.look {

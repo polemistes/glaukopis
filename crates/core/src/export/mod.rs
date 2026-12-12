@@ -5114,8 +5114,8 @@ mod tests {
     #[test]
     fn every_type_that_comes_with_the_application_makes_pages() {
         let Some(s) = setup() else { return };
-        let templates = crate::templates::Templates::new(&s.resources, &s.work.join("templates"));
-        for (t, _) in templates.all() {
+        let templates = crate::templates::Templates::new(&s.resources);
+        for t in templates.all() {
             let format = templates.comes_to(&t.id).unwrap();
             let mut r = request(format.style.as_deref().unwrap_or(crate::styles::FALLBACK));
             r.key = format!("format-{}", format.id);
@@ -5131,7 +5131,7 @@ mod tests {
         use crate::document::fixtures::text;
         use crate::document::{Block, Section};
         let Some(s) = setup() else { return };
-        let templates = crate::templates::Templates::new(&s.resources, &s.work.join("templates"));
+        let templates = crate::templates::Templates::new(&s.resources);
         let screenplay = templates.comes_to("screenplay").unwrap();
         let mut r = request("chicago-notes-bibliography");
         r.format = screenplay;
@@ -5180,7 +5180,7 @@ mod tests {
     #[test]
     fn a_chapter_begins_a_new_page_where_the_format_says() {
         let Some(s) = setup() else { return };
-        let templates = crate::templates::Templates::new(&s.resources, &s.work.join("templates"));
+        let templates = crate::templates::Templates::new(&s.resources);
         let novel = templates.comes_to("novel-manuscript").unwrap();
         assert_eq!(novel.headings.levels[0].begins, crate::formats::Begins::Page);
         let mut r = request("chicago-notes-bibliography");

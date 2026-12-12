@@ -53,8 +53,6 @@ core-export-not-a-length = ‘{ $length }’ is geen lengte
 ## Templates.
 
 core-export-template-bad-id = ‘{ $id }’ kan niet het id van een sjabloon zijn
-core-export-template-needs-name = Een sjabloon heeft een naam nodig.
-core-export-template-own-only = Alleen je eigen sjablonen kunnen worden gewist.
 core-export-the-template = het sjabloon ‘{ $id }’
 core-export-output-not-yet = Het bestand ‘{ $id }’ van het sjabloon kan nog niet worden gemaakt; alleen het document kan dat al.
 core-export-output-unknown = Het sjabloon heeft geen bestand ‘{ $id }’.

@@ -3991,7 +3991,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "plain",
     "id": "plain",
     "name": "Plain document",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4043,7 +4042,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "article",
     "id": "article",
     "name": "Journal article",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4083,7 +4081,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "article",
     "id": "paper",
     "name": "Paper",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4129,7 +4126,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "article",
     "id": "report",
     "name": "Report",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4202,7 +4198,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "book",
     "id": "book",
     "name": "Academic book",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4257,7 +4252,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "book",
     "id": "thesis",
     "name": "Thesis",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4309,7 +4303,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "fiction",
     "id": "story-collection",
     "name": "Collection of stories",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4367,7 +4360,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "fiction",
     "id": "novel",
     "name": "Novel",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4401,7 +4393,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "fiction",
     "id": "novel-manuscript",
     "name": "Novel manuscript",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4435,7 +4426,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "fiction",
     "id": "short-story",
     "name": "Short story",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4475,7 +4465,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "stage",
     "id": "play",
     "name": "Play",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4509,7 +4498,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "stage",
     "id": "screenplay",
     "name": "Screenplay",
-    "own": false,
     "pages": {
       "font": "Courier New",
       "height": "297mm",
@@ -4555,7 +4543,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "poetry",
     "id": "poems",
     "name": "Poems",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4586,7 +4573,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "other",
     "id": "blog-post",
     "name": "Blog post",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4620,7 +4606,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "other",
     "id": "letter",
     "name": "Letter",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4660,7 +4645,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "other",
     "id": "manuscript",
     "name": "Manuscript",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4694,7 +4678,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "other",
     "id": "news-article",
     "name": "News article",
-    "own": false,
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
@@ -4728,7 +4711,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "other",
     "id": "presentation",
     "name": "Presentation",
-    "own": false,
     "pages": {
       "font": "Arial",
       "height": "297mm",
@@ -4780,7 +4762,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "american-anthropologist",
     "name": "American Anthropologist",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4832,7 +4813,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "american-economic-review",
     "name": "American Economic Review",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4884,7 +4864,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "american-political-science-review",
     "name": "American Political Science Review",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4933,7 +4912,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "american-sociological-review",
     "name": "American Sociological Review",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -4982,7 +4960,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "classical-philology",
     "name": "Classical Philology",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5034,7 +5011,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "history-and-theory",
     "name": "History and Theory",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5083,7 +5059,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "journal-of-biblical-literature",
     "name": "Journal of Biblical Literature",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5135,7 +5110,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "language-accepted",
     "name": "Language (accepted manuscript)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5187,7 +5161,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "language-submission",
     "name": "Language (submission for review)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5236,7 +5209,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "mind",
     "name": "Mind",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5288,7 +5260,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "nature",
     "name": "Nature",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5337,7 +5308,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "past-and-present",
     "name": "Past & Present",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5386,7 +5356,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "plos-one",
     "name": "PLOS ONE",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5438,7 +5407,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "psychological-review",
     "name": "Psychological Review",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5490,7 +5458,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "science",
     "name": "Science",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5542,7 +5509,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "american-historical-review",
     "name": "The American Historical Review",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5594,7 +5560,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "art-bulletin",
     "name": "The Art Bulletin",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5646,7 +5611,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "classical-quarterly",
     "name": "The Classical Quarterly",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5698,7 +5662,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "journal",
     "id": "journal-of-hellenic-studies",
     "name": "The Journal of Hellenic Studies",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5771,7 +5734,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "bloomsbury-academic",
     "name": "Bloomsbury Academic (books)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -5844,7 +5806,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "brill-books",
     "name": "Brill (books)",
-    "own": false,
     "pages": {
       "font": "Brill",
       "height": "297mm",
@@ -5917,7 +5878,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "cappelen-damm-kunst-og-kultur",
     "name": "Cappelen Damm Forskning: Kunst og kultur i opplæring",
-    "own": false,
     "pages": {
       "font": "Calibri",
       "height": "297mm",
@@ -5990,7 +5950,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "cappelen-damm-libelli",
     "name": "Cappelen Damm Forskning: Libelli",
-    "own": false,
     "pages": {
       "font": "Calibri",
       "height": "297mm",
@@ -6063,7 +6022,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "routledge-books",
     "name": "Routledge / Taylor & Francis (books)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6136,7 +6094,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "sage-books",
     "name": "SAGE (books)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6188,7 +6145,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "taylor-francis-journals",
     "name": "Taylor & Francis journals",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6261,7 +6217,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "universitetsforlaget-books",
     "name": "Universitetsforlaget (books, general guide)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6334,7 +6289,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "universitetsforlaget-open-access",
     "name": "Universitetsforlaget (open access research books)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6407,7 +6361,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "university-of-chicago-press-books",
     "name": "University of Chicago Press (books)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6480,7 +6433,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "publisher",
     "id": "yale-university-press",
     "name": "Yale University Press (books)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6532,7 +6484,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "style-guide",
     "id": "apa-7-professional",
     "name": "APA 7 (professional paper)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6572,7 +6523,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "style-guide",
     "id": "apa-7-student",
     "name": "APA 7 (student paper)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6612,7 +6562,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "style-guide",
     "id": "chicago-turabian-paper",
     "name": "Chicago / Turabian (paper)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6652,7 +6601,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "style-guide",
     "id": "mhra-4",
     "name": "MHRA Style Guide 4",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6692,7 +6640,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "style-guide",
     "id": "mla-9",
     "name": "MLA 9 (research paper)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",
@@ -6732,7 +6679,6 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "group": "style-guide",
     "id": "sbl-2-student",
     "name": "SBL Handbook of Style 2 (student paper)",
-    "own": false,
     "pages": {
       "font": "Times New Roman",
       "height": "297mm",

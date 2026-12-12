@@ -175,7 +175,7 @@ impl AppState {
         let resources = find_resources(installed_resources);
         tracing::info!(resources = %resources.display(), "resources");
         let styles = Styles::new(&resources, &data.styles());
-        let templates = Templates::new(&resources, &data.templates());
+        let templates = Templates::new(&resources);
         let spelling = Spelling::open(&data, &resources);
         // Copies of Zotero's databases that a run which ended without
         // closing its dialog left behind.
