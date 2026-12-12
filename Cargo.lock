@@ -2263,6 +2263,7 @@ dependencies = [
  "md-5",
  "onenote_parser",
  "pdf-text",
+ "resvg",
  "roxmltree 0.21.1",
  "rusqlite",
  "serde",

@@ -233,3 +233,71 @@ Left for the step it belongs to:
   document keeps its design).
 - What the program makes (a contents, a title page) is still set by no one (11), and has
   no box.
+
+## Step 6, pictures, shapes, and text round them (2026-12-12)
+
+Built: `shapes.rs`, `figure.rs`, `around.rs`, `margin.rs`, with `figure_tests.rs`;
+`down.rs` and `putting.rs`, which were taken out of `flow.rs`; more in `picture.rs`,
+`filling.rs`, `sheet.rs` and `drawing.rs`.
+
+- **Test pages 3 and 7 are made**, a textbook with notes, pictures and terms in a wide
+  margin and others in its text, and a poster with a turned badge, a round picture and lines
+  past its edge; and the round picture stands between two columns of the magazine (5).
+  `pictures_to_look_at` sets one document with a picture of every kind in five ways.
+- **An outline is all that the text knows of what is in its way**: what is taken of the
+  width between two heights. A circle, a cut or turned shape and what is seen of a picture
+  with nothing behind it are made the same, as points, and nothing else has a case for each.
+  What can be seen through in a drawn picture (SVG) is found with `resvg`, which came with
+  Typst before and is now named as the core's own; nothing new is fetched.
+- **Lines and their rooms depend on each other**: a line's room on its height, and that on
+  what is in the lines over it. They are chosen again until both agree, which takes one
+  round where all lines are alike.
+- **A picture that has no room is put off**, as a note goes on: the text fills the page, and
+  the picture stands first on the next, all of them in their order and before the next
+  chapter. It belongs in the state a page begins in, and so after a change nothing else
+  had to be thought of.
+- Where a picture over all columns has no room, the columns that ended for it are made again
+  as if it were not there. First they were left short, with a hole under them; no test saw
+  it, and the first look at the pages did.
+- What stands beside its line takes no room from the lines, and is placed last of all. So it
+  can have no part in what page a line comes to, and a page is made once.
+- **Two things found in what was there**: an element with nothing in its running text lost
+  the parts that its boxes were to carry, as on a poster; and a box that a design lets go
+  of came back on pages at the left where what it is based on had it otherwise there.
+- Changes by a throw of dice over nine designs now, with pictures of every width and side put
+  in and taken out: 24 300 of them at the end, and every time the same pages as made from the
+  start. They are also held to have no letter on a picture, and nothing in a margin over
+  another. `GLAUKOPIS_THROW=2.3` with `GLAUKOPIS_DICE` over two throws one turn of one design
+  alone, and says each change.
+- **The dice found two endless loops**, each in some one of ten thousand changes: a room that
+  came to have no height, and a note that goes on, a picture that waits and a heading over all
+  columns at the same place. One throw of them went through; a step that adds something is to
+  throw thirty times. To throw eight at a time, run the built test file itself with a
+  `GLAUKOPIS_THROW` for each.
+- **One error the dice could not find was found by reading**: what is in the way at the foot
+  was judged by whether the document has notes at all, so that the first note of a document
+  changed pages that never looked at it. Every document that is thrown has notes. What decides
+  a page may ask only what the page itself comes to.
+- As fast as before: in the book of 588 pages half of the changes take 6 ms, nine of ten at
+  most 17; the whole the first time 0.8 seconds.
+
+Settled here, and easily made otherwise: text goes past a thing on one side of it, the
+wider, and never on both; a picture that text goes beside has 45 parts in a hundred of the
+width where the writer said nothing; pictures beside each other are as high as each other
+where nothing was said of their widths; in a margin a picture or a part is level with the
+first line of the text that comes after it.
+
+Left for the step it belongs to:
+
+- Tables and formulas among pictures that stand beside each other, and tables in the text
+  (11). Notes called in tables (11).
+- A picture over all columns is said of all pictures by their style. That one is and another
+  is not is an adjustment (10); so are a fixed place on the page, and a picture at the head
+  or the foot of the page where it is mentioned, which a box of the page can do for one.
+- A large first letter still has a straight edge beside it. The lines could now follow its
+  shape; whether that is wanted is not asked.
+- Text within a shape, as in a circle, colours that shade into each other, and lines with
+  ends are in the lists of what can be adjusted, and not in this step.
+- A picture on a white ground, as a photograph of a thing, has that ground for its shape:
+  only what is seen through has an outline of its own.
+- A file that is not there leaves its place grey, and nothing says so yet (8).

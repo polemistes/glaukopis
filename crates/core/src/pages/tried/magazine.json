@@ -29,6 +29,10 @@
       "boxes": {
         "text": { "from": "page", "inner": 48, "width": 156, "top": 62, "foot": 48, "columns": 1 },
         "text-2": { "carries": "text", "from": "page", "outer": 48, "width": 327.5, "top": 62, "foot": 48, "columns": 2, "gap": 15.5 },
+        "round": {
+          "carries": "picture", "shape": "round", "away": 12, "order": -1,
+          "from": "page", "inner": 128, "width": 170, "top": 150, "height": 170
+        },
         "box": {
           "carries": { "part": "Box" }, "from": "page", "outer": -8.5, "width": 384, "foot": 48, "height": 120, "away": 14,
           "inset": 14, "ground": "@pale",

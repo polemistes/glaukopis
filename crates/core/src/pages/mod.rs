@@ -8,11 +8,14 @@
 //! boxes on them carry, is said in the design too ([`sheet`]); which part of
 //! the document goes into a box is settled first ([`carried`]), so that each
 //! text has its own way through the row of things ([`rows`], [`blocks`]).
-//! Each is put into its boxes ([`flow`], `filling.rs`), the notes at their
-//! foot (`feet.rs`), page after page ([`paging`]), and drawn ([`drawing`]) for
-//! the window and as a PDF, with what a page says of itself ([`running`]). A
-//! [`book`] has its pages follow what is changed.
+//! Each is put into its boxes ([`flow`], `down.rs`, `filling.rs`), round what is in its
+//! way (`around.rs`, [`shapes`]), with its pictures ([`figure`]), the notes at
+//! their foot (`feet.rs`) or beside their lines (`margin.rs`), page after page
+//! ([`paging`]), and drawn ([`drawing`]) for the window and as a PDF, with what
+//! a page says of itself ([`running`]). A [`book`] has its pages follow what
+//! is changed.
 
+mod around;
 pub mod asking;
 pub mod blocks;
 pub mod book;
@@ -22,10 +25,14 @@ pub mod carried;
 pub mod colour;
 pub mod counting;
 pub mod design;
+mod down;
 pub mod drawing;
 mod feet;
 #[cfg(test)]
 mod feet_tests;
+pub mod figure;
+#[cfg(test)]
+mod figure_tests;
 mod filling;
 pub mod flow;
 #[cfg(test)]
@@ -35,12 +42,14 @@ pub mod letters;
 pub mod lines;
 #[cfg(test)]
 mod lines_tests;
+mod margin;
 pub mod order;
 pub mod pace;
 #[cfg(test)]
 mod page_tests;
 pub mod paging;
 pub mod picture;
+mod putting;
 pub mod reading;
 #[cfg(test)]
 mod reading_tests;
@@ -48,4 +57,5 @@ pub mod ready;
 pub mod rows;
 pub mod running;
 pub mod settings;
+pub mod shapes;
 pub mod sheet;

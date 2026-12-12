@@ -227,6 +227,10 @@ pub struct Look {
     pub border_width: f64,
     /// The sides that have the border, `top bottom start end`; all where nothing is said.
     pub border_sides: String,
+    /// Where it is no whole line: how long its strokes are, and the room between them.
+    pub border_dash: Vec<f64>,
+    /// How far in its corners begin to be round.
+    pub corners: f64,
     /// Between the text and the edge of its ground.
     pub inset: f64,
 }
@@ -304,6 +308,8 @@ impl Default for Look {
             border: None,
             border_width: 0.5,
             border_sides: String::new(),
+            border_dash: Vec::new(),
+            corners: 0.0,
             inset: 0.0,
         }
     }

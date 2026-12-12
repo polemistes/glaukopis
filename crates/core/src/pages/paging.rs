@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use super::around::LEAST;
 use super::carried::Pages;
 use super::design::{Design, Notes, TEXT};
 use super::flow::{Filled, Flow, Rest, Space, State};
@@ -20,6 +21,7 @@ use super::letters;
 use super::pace::Pace;
 use super::running::Words;
 use super::settings::{Begins, Look};
+use super::shapes::Shape;
 use super::sheet::{BoxDesign, Carries, PageDesign, Rect, in_order};
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
@@ -59,6 +61,9 @@ pub struct PageBox {
     pub room: Rect,
     /// Its ground and the lines about it.
     pub look: Arc<Look>,
+    /// What that is cut to, and by how many degrees it is turned with all that is in it.
+    pub shape: Shape,
+    pub turn: f64,
     pub holds: Holds,
     /// The lines between its columns.
     pub lines: Vec<Rect>,
@@ -155,6 +160,12 @@ pub(super) struct SheetBox {
 }
 
 impl SheetBox {
+    /// The box on a page, with what it holds.
+    pub fn holding(&self, room: Rect, holds: Holds) -> PageBox {
+        let (name, look, shape) = (self.name.clone(), self.look.clone(), self.of.shape.clone());
+        PageBox { name, room, look, shape, turn: self.of.turn, holds, lines: Vec::new(), over: false }
+    }
+
     /// It carries a text that keeps pace with the running text.
     pub fn is_beside(&self) -> bool {
         is_beside(&self.of)
@@ -173,18 +184,19 @@ impl Sheet {
 }
 
 /// How lines stand: how high the letters of the first are over it, how deep
-/// those of the last go, and from one to the next.
+/// those of the last go, from one to the next, and how narrow one may be.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Measure {
     pub first: f64,
     pub deep: f64,
     pub line: f64,
+    pub least: f64,
 }
 
 impl Measure {
     pub fn of(look: &Look) -> Measure {
         let (first, deep) = letters::reach(look);
-        Measure { first, deep, line: look.line_spacing.max(1.0) }
+        Measure { first, deep, line: look.line_spacing.max(1.0), least: look.size * LEAST }
     }
 }
 
@@ -252,9 +264,10 @@ impl<'a> Maker<'a> {
         self.holds_text(state) || self.holds_more(state)
     }
 
-    /// Notes of the text, or the other of two texts in the same box.
-    fn holds_text(&self, state: &State) -> bool {
-        state.owed.is_some() || state.beside.is_some_and(|at| !self.flow.is_done(&at))
+    /// Notes of the text, pictures it has passed, or the other of two texts in the same box.
+    pub fn holds_text(&self, state: &State) -> bool {
+        let beside = state.beside.is_some_and(|at| !self.flow.is_done(&at));
+        state.owed.is_some() || !state.put_off.is_empty() || beside
     }
 
     /// What other boxes carry of the element.
@@ -439,7 +452,8 @@ impl<'a> Maker<'a> {
         let mut rest = page.from.pace.clone().filter(|_| !page.opens).unwrap_or_else(|| Rest::start(first));
         let done = |rest: &Rest| self.flow.left_of(rest).is_none();
         let reached = |rest: &Rest| {
-            let whole = rest.owed.is_none() && rest.beside.is_none_or(|at| self.flow.is_done(&at));
+            let whole =
+                rest.owed.is_none() && rest.put_off.is_empty() && rest.beside.is_none_or(|at| self.flow.is_done(&at));
             done(rest) || (whole && goal.is_some_and(|goal| (rest.at.item, rest.at.at) >= goal))
         };
         let last = !pages.later(*nth, is_beside);

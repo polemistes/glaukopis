@@ -9,6 +9,9 @@
 //!
 //! A box is placed from the edges of the page or from its margins. What is
 //! not said of its place follows from the rest, or from how much is in it.
+//! One that is said to stand by its line has no place of its own: there is
+//! one such box for each thing that it carries, at the height of the line
+//! that thing belongs to (`margin.rs`).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -18,10 +21,12 @@ use serde_json::{Value, json};
 
 use super::design::{Design, TEXT};
 use super::settings::{Align, Begins, Look, Said, read};
+use super::shapes::{Around, Shape};
 
 /// What is said of pages by a set that is not read into [`PageDesign`].
 const BASED: &str = "based";
 const LEFT: &str = "left";
+const BOXES: &str = "boxes";
 
 /// What a box carries.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -68,6 +73,18 @@ pub enum Fit {
     Whole,
 }
 
+/// What the height of a box is said by.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum By {
+    /// The page: one box, that carries all there is for it.
+    #[default]
+    Page,
+    /// The line a thing belongs to: where a note is called, where a part or
+    /// a picture was written. Everything it carries has a box of its own.
+    Line,
+}
+
 /// A box on a page. Lengths in points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -77,6 +94,7 @@ pub struct BoxDesign {
     /// page to page as far as the text has come.
     pub pace: bool,
 
+    pub by: By,
     pub from: From,
     /// How far its sides are from those: the inner at the spine.
     pub inner: Option<f64>,
@@ -105,10 +123,18 @@ pub struct BoxDesign {
     /// The running text gives room for it, and keeps so far from it; none
     /// where it takes no heed of it.
     pub away: Option<f64>,
+    /// How the text goes about it, where it does.
+    pub around: Around,
     pub ground: Option<String>,
     pub border: Option<String>,
     pub border_width: f64,
     pub border_sides: String,
+    pub border_dash: Vec<f64>,
+    pub corners: f64,
+    /// What its ground, or the picture in it, is cut to.
+    pub shape: Shape,
+    /// It is turned about its middle, by so many degrees to the right, with all that is in it.
+    pub turn: f64,
 }
 
 impl Default for BoxDesign {
@@ -116,6 +142,7 @@ impl Default for BoxDesign {
         BoxDesign {
             carries: Carries::Nothing,
             pace: false,
+            by: By::Page,
             from: From::Margins,
             inner: None,
             outer: None,
@@ -133,10 +160,15 @@ impl Default for BoxDesign {
             style: Said::new(),
             fit: Fit::Fill,
             away: None,
+            around: Around::Shape,
             ground: None,
             border: None,
             border_width: 0.5,
             border_sides: String::new(),
+            border_dash: Vec::new(),
+            corners: 0.0,
+            shape: Shape::Square,
+            turn: 0.0,
         }
     }
 }
@@ -220,16 +252,11 @@ impl Rect {
         Rect { x: x - by, y: y - by, width: (width + 2.0 * by).max(0.0), height: (height + 2.0 * by).max(0.0) }
     }
 
-    /// What is left of it over or under something that stands in its way,
-    /// the larger of the two; all of it where that does not.
-    pub fn less(&self, other: &Rect) -> Rect {
-        let beside = other.x + other.width <= self.x + 0.01 || other.x + 0.01 >= self.x + self.width;
-        if beside || other.foot() <= self.y + 0.01 || other.y + 0.01 >= self.foot() {
-            return *self;
-        }
-        let (over, under) = (other.y - self.y, self.foot() - other.foot());
-        let (y, height) = if over > under { (self.y, over) } else { (other.foot(), under) };
-        Rect { y, height: height.max(0.0), ..*self }
+    /// The least that holds this and another.
+    pub fn with(&self, other: &Rect) -> Rect {
+        let (x, y) = (self.x.min(other.x), self.y.min(other.y));
+        let right = (self.x + self.width).max(other.x + other.width);
+        Rect { x, y, width: right - x, height: self.foot().max(other.foot()) - y }
     }
 }
 
@@ -329,13 +356,19 @@ impl Design {
         let start = json!({"boxes": {TEXT: {"carries": "text"}}});
         let mut all = start.as_object().cloned().unwrap_or_default();
         for said in chain.into_iter().rev() {
+            // A box that is let go of is so on both sides, also where what it is based on has it otherwise at the left.
+            let gone = said.get(BOXES).and_then(Value::as_object).into_iter().flatten();
+            for (name, _) in gone.filter(|(_, of)| of.is_null()) {
+                let left = all.get_mut(LEFT).and_then(|left| left.get_mut(BOXES)).and_then(Value::as_object_mut);
+                left.and_then(|boxes| boxes.remove(name));
+            }
             lay(&mut all, said, false);
         }
         all.remove(BASED);
         if let Some(Value::Object(said)) = all.remove(LEFT).filter(|_| left) {
             lay(&mut all, &said, false);
         }
-        let boxes = match all.remove("boxes") {
+        let boxes = match all.remove(BOXES) {
             Some(Value::Object(boxes)) => boxes,
             _ => Said::new(),
         };
@@ -382,6 +415,8 @@ impl Design {
             border: of.border.clone(),
             border_width: of.border_width,
             border_sides: of.border_sides.clone(),
+            border_dash: of.border_dash.clone(),
+            corners: of.corners,
             ..Look::default()
         })
     }
@@ -436,6 +471,8 @@ mod tests {
         assert_eq!((opening.width, opening.top, names(&opening).as_str()), (400.0, 150.0, "number text"));
         assert_eq!((opening.boxes["text"].columns, opening.ground.as_deref()), (2, Some("#eeeeee")));
         assert_eq!(names(&d.page("picture", false)), "number");
+        // The head is let go of on both sides, and the number is otherwise at the left still.
+        assert_eq!(names(&d.page("opening", true)), "text");
         assert_eq!(d.page("gone", false), text);
         assert_eq!(d.page("round", false).width, 10.0);
         // What is let go of at one side only is there at the other.
@@ -473,16 +510,6 @@ mod tests {
         assert_eq!(at(json!({"foot": -30}), false, Some(20.0)), (40.0, 540.0, 260.0, 20.0));
         // Only a width stands at the spine.
         assert_eq!(at(json!({"width": 100}), true, Some(20.0)), (260.0, 50.0, 100.0, 20.0));
-    }
-
-    #[test]
-    fn what_is_in_the_way_leaves_the_larger_part() {
-        let all = Rect { x: 0.0, y: 0.0, width: 100.0, height: 100.0 };
-        let at = |x: f64, y: f64, width: f64, height: f64| all.less(&Rect { x, y, width, height });
-        assert_eq!(at(50.0, 0.0, 100.0, 30.0), Rect { y: 30.0, height: 70.0, ..all });
-        assert_eq!(at(0.0, 80.0, 100.0, 30.0), Rect { height: 80.0, ..all });
-        assert_eq!(at(100.0, 10.0, 50.0, 30.0), all);
-        assert_eq!(at(0.0, 100.0, 50.0, 30.0), all);
     }
 
     #[test]

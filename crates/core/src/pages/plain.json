@@ -78,6 +78,7 @@
     "note-sign": { "scale": 0.7, "raise": 0.45, "figures": "lining" },
     "note-call": { "scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400 },
 
+    "figure": { "align": "middle", "indentFirst": 0, "before": 12, "after": 12 },
     "caption": { "size": 9, "lineSpacing": 12, "align": "start", "indentFirst": 0, "signRoom": 5 },
     "caption-figure": { "sign": "@figure 1.", "numbered": true },
     "caption-table": { "sign": "@table 1.", "numbered": true },

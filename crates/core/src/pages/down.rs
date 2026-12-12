@@ -1,0 +1,791 @@
+//! A text on its way down a box: line after line until one has no room, and
+//! then the place to end at.
+//!
+//! A picture is put in as a line is, under what is over it; or at a side,
+//! with the text beside it, and then takes no room from the top down but
+//! from the width of the lines that come. One that has no room is put off,
+//! and those after it with it, so that they come in their order.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use super::around::{Round, Way};
+use super::blocks::Kind;
+use super::design::Notes;
+use super::feet::Foot;
+use super::figure::Wall;
+use super::flow::{At, Called, Filled, Flow, Of, Owed, Row, Space, State};
+use super::letters;
+use super::lines::{Carry, Line};
+use super::reading::Lane;
+use super::settings::{Align, Begins};
+use super::shapes::{Outline, free, place};
+
+/// So many empty lines it is worth that no line of a paragraph stands alone.
+const LINE_ALONE: f64 = 12.0;
+/// That a paragraph is kept whole which is to be, and a heading with its text: any number.
+const DIVIDED: f64 = 1_000.0;
+const PARTED: f64 = 2_000.0;
+/// That no word is divided at the foot.
+const DIVIDED_WORD: f64 = 3.0;
+/// That text stands beside a picture that it is to go beside.
+const NOTHING_BESIDE: f64 = 8.0;
+/// A picture is made no lower than this to have room.
+const LOW: f64 = 60.0;
+
+/// What a box would hold if it held as much as it can.
+#[derive(Debug, Default)]
+pub(super) struct Laid {
+    pub rows: Vec<Row>,
+    pub foot: Foot,
+    /// Where the next box begins, where the text came to an end before the
+    /// box did; none where a row had no room.
+    pub ended: Option<(At, Begins)>,
+    /// How many of the rows are counted.
+    count: usize,
+    /// The last thing that was looked at, of the text and of the other of two.
+    last: [Option<usize>; 2],
+    /// What is in the way of the text: of the page first, then the pictures it goes beside.
+    away: Vec<Outline>,
+    /// How far down the lowest of those pictures goes.
+    beside: f64,
+    /// The pictures that were put off, before this box and in it, and which of them are still to stand.
+    off: Vec<usize>,
+    still: (usize, usize),
+    /// The paragraphs that were begun in it.
+    set: Vec<Set>,
+}
+
+/// A paragraph as it was begun in a box: from where in it, how it came, and
+/// how many things were in its way.
+#[derive(Debug, Clone)]
+struct Set {
+    item: usize,
+    from: (usize, Carry),
+    way: Way,
+    away: usize,
+    lines: Arc<Vec<Line>>,
+}
+
+/// Where in some paragraphs of a box no word is to be divided, for the sake of its foot.
+type Chosen = HashMap<usize, Vec<usize>>;
+
+/// A text on its way down a box.
+#[derive(Debug, Default)]
+struct Cursor {
+    /// What it has of the width of the box.
+    x: f64,
+    width: f64,
+    /// Which two texts it is one of, and whether it is the other.
+    pair: Option<usize>,
+    right: bool,
+    /// The thing it is at, and where in that it begins.
+    item: Option<usize>,
+    from: (usize, Carry),
+    open: Option<Open>,
+    /// How far down the box is taken.
+    y: f64,
+    last: Option<Of>,
+    /// Nothing stands over it in the box.
+    top: bool,
+    /// Its lines that stand loose since the last on the grid, by their
+    /// number in the box; none where none stood on it yet.
+    loose: Option<Vec<usize>>,
+    ended: bool,
+    /// How far down it was, and after what, before it came to the thing it is at.
+    before: (f64, Option<Of>),
+}
+
+/// A thing whose lines are being put in.
+#[derive(Debug)]
+struct Open {
+    set: Round,
+    nth: usize,
+    top: f64,
+    /// It begins a page as it was said to.
+    begun: bool,
+}
+
+/// Two texts on their way down beside each other.
+#[derive(Debug)]
+struct Two {
+    sides: [Cursor; 2],
+    /// Where the running text goes on after them.
+    after: Option<usize>,
+    /// The last line of each.
+    rows: [Option<usize>; 2],
+}
+
+/// What comes next in a text.
+enum Next {
+    /// A line, and how far it was moved to stand on the grid, where it stands there.
+    Line(Box<Row>, Option<f64>),
+    /// Two texts that stand beside each other.
+    Two(usize),
+    End(At, Begins),
+}
+
+impl Laid {
+    /// The pictures that are put off where so many of the rows stay.
+    fn put_off(&self, count: usize, from: &State) -> Vec<usize> {
+        let (first, last) = match count.checked_sub(1) {
+            _ if count == self.rows.len() && self.ended.is_some() => self.still,
+            Some(last) => self.rows[last].off,
+            None => return from.put_off.clone(),
+        };
+        self.off[first..last].to_vec()
+    }
+}
+
+impl Flow {
+    /// The thing after another in the text that a cursor goes through.
+    fn further(&self, c: &Cursor, item: usize) -> Option<usize> {
+        self.rows.after(item).filter(|&n| c.pair.is_none() || self.read.items[n].pair == c.pair)
+    }
+
+    /// What comes next in a text on its way down a box.
+    fn come(&self, c: &mut Cursor, laid: &mut Laid, space: &Space, chosen: &Chosen) -> Next {
+        loop {
+            let ended = |item: usize, at: usize, carry: Carry| Next::End(At { item, at, carry }, Begins::Text);
+            // Two texts beside each other are put in as one, and neither ends before the other.
+            let one_of_two = c.pair.is_some();
+            let there = |item: usize, at: usize| !one_of_two && space.goal.is_some_and(|goal| (item, at) >= goal);
+            let other_band = |across: bool| !one_of_two && space.across.is_some_and(|only| only != across);
+            let Some(item) = c.item else { return Next::End(self.end(), Begins::Text) };
+            let of = Of::Item(item);
+            let block = self.block(of);
+            let look = &block.look;
+            if let Some(open) = &c.open {
+                if open.nth < open.set.lines.len().max(1) {
+                    let before = open.nth.checked_sub(1).map(|n| open.set.lines[n]);
+                    let (at, carry) = before.map_or(c.from, |line| (line.next, line.carry));
+                    if there(item, at) {
+                        return ended(item, at, carry);
+                    }
+                    return self.row(c, laid, space);
+                }
+                if let Some(initial) = self.initial(of).filter(|_| c.from.0 == 0) {
+                    c.y = c.y.max(open.top + initial.lines as f64 * look.line_spacing);
+                }
+                if !self.next(item).is_some_and(|next| self.joined(of, Of::Item(next))) {
+                    c.y += block.pad.foot;
+                }
+                (c.open, c.from) = (None, Default::default());
+                c.item = self.further(c, item);
+                continue;
+            }
+            laid.last[usize::from(c.right)] = Some(item);
+            if there(item, c.from.0) {
+                return ended(item, c.from.0, c.from.1);
+            }
+            if let Some((pair, _)) = self.two(item).filter(|_| !one_of_two) {
+                return if other_band(false) { ended(item, c.from.0, c.from.1) } else { Next::Two(pair) };
+            }
+            match block.kind {
+                _ if self.is_nothing(item) || matches!(block.kind, Kind::Nothing) => {
+                    c.item = self.further(c, item);
+                    continue;
+                }
+                Kind::Break(_) | Kind::Opening(_) => {
+                    let (at, begins) = self.settled(Some(item), Begins::Text);
+                    return Next::End(at, begins);
+                }
+                _ => {}
+            }
+            if other_band(self.is_across(item)) {
+                if space.passing && self.standing(item).is_some_and(|s| s.put_off) {
+                    laid.off.push(item);
+                    laid.still.1 += 1;
+                    c.item = self.further(c, item);
+                    continue;
+                }
+                return ended(item, c.from.0, c.from.1);
+            }
+            // What begins a page as it was said to has its room over it; at the top of any other, nothing has.
+            let begun = self.begun(&At { item, at: c.from.0, carry: c.from.1 }) && c.pair.is_none();
+            if begun && !laid.rows.is_empty() {
+                let (at, begins) = self.settled(Some(item), Begins::Text);
+                return Next::End(at, begins);
+            }
+            c.before = (c.y, c.last);
+            if self.goes_beside(item) && c.pair.is_none() {
+                let next = std::iter::successors(self.further(c, item), |&n| self.further(c, n))
+                    .find(|&n| !self.is_picture(n) && !self.is_nothing(n));
+                laid.last[usize::from(c.right)] = next.or(Some(item));
+                return Next::Line(Box::new(self.at_side(c, laid, item, next, space)), None);
+            }
+            let joined = match c.last {
+                Some(last) => {
+                    c.y += self.between(last, of);
+                    self.joined(last, of)
+                }
+                None => {
+                    c.y += if begun { look.before } else { 0.0 };
+                    false
+                }
+            };
+            if !joined {
+                c.y += block.pad.top;
+            }
+            c.last = Some(of);
+            let way = Way { x: c.x, width: c.width, y: c.y, top: c.top && !begun };
+            let whole = chosen.get(&item).map_or(&[][..], Vec::as_slice);
+            let set = self.round(of, c.from, &way, &laid.away, space, whole);
+            let (from, away, lines) = (c.from, laid.away.len(), set.lines.clone());
+            laid.set.push(Set { item, from, way, away, lines });
+            let top = c.y + set.down.first().copied().unwrap_or(0.0);
+            c.open = Some(Open { set, nth: 0, top, begun });
+        }
+    }
+
+    /// The next line of the thing a text is at, where it would stand.
+    fn row(&self, c: &Cursor, laid: &Laid, space: &Space) -> Next {
+        let (Some(item), Some(open)) = (c.item, &c.open) else { return Next::End(self.end(), Begins::Text) };
+        let of = Of::Item(item);
+        let block = self.block(of);
+        let look = &block.look;
+        if self.is_picture(item) {
+            return Next::Line(Box::new(self.pictures(c, laid, item, c.y, space)), None);
+        }
+        let line = open.set.lines.get(open.nth).copied();
+        let lower = open.set.down.get(open.nth).copied().unwrap_or(0.0);
+        let mut y = c.y + lower;
+        let (mut x, mut width) = open.set.whole.unwrap_or((c.x, c.width));
+        if let Kind::Whole { frame, number, .. } = &block.kind
+            && !laid.away.is_empty()
+        {
+            // A formula stands in the middle of what is free, where that is wide enough for it.
+            let number = number.as_ref().map_or(0.0, |n| n.width + look.sign_room);
+            let wide = frame.width().to_pt() + number + look.indent_start + look.indent_end;
+            let (up, down, _) = block.takes(None);
+            y = place(&laid.away, (c.x, c.width), y, (wide, up + down), Align::Start).1;
+            (x, width) = free(&laid.away, (c.x, c.width), y, y + up + down);
+        }
+        let base = self.base(block, line.as_ref(), y, c.top && !open.begun, space);
+        // Large letters need their lines, however few the paragraph has.
+        let initial = self.initial(of).filter(|_| c.from.0 == 0 && open.nth == 0);
+        let under = initial.map_or(0.0, |i| (i.lines - 1) as f64 * look.line_spacing);
+        let row = Row {
+            nth: open.nth,
+            count: open.set.lines.len().max(1),
+            from_start: c.from.0 == 0,
+            x,
+            width,
+            y: base.y,
+            up: base.up,
+            down: base.down,
+            bottom: base.y + under + base.deep + block.pad.foot,
+            line,
+            then: (self.after_row(c, item, line.as_ref()), None),
+            right: c.right,
+            column: (c.x, c.width),
+            shift: if open.nth == 0 { open.set.shift } else { 0.0 },
+            ..Row::of(of)
+        };
+        // What was moved for something in its way says nothing of the room over it.
+        Next::Line(Box::new(row), base.on_grid.map(|over| if lower > 0.0 { 0.0 } else { over }))
+    }
+
+    /// Where a text goes on after a line of a thing.
+    fn after_row(&self, c: &Cursor, item: usize, line: Option<&Line>) -> At {
+        match line {
+            Some(line) if !line.end_of_paragraph => At { item, at: line.next, carry: line.carry },
+            _ => self.further(c, item).map_or(self.end(), At::start),
+        }
+    }
+
+    // ---- pictures
+
+    /// The pictures a thing is, where they would stand from a height down.
+    /// The first of a box are made less where they must, when no other box
+    /// may have more room for them.
+    fn pictures(&self, c: &Cursor, laid: &Laid, item: usize, y: f64, space: &Space) -> Row {
+        let of = Of::Item(item);
+        let look = self.look(of);
+        let within = (c.x + look.indent_start, (c.width - look.indent_start - look.indent_end).max(1.0));
+        let at = |most: f64| {
+            let hung = self.hung(item, &Wall { width: c.width, most, ..Wall::default() });
+            let (x, y) = place(&laid.away, within, y, (hung.width, hung.height), look.align);
+            (x, y, hung.width, hung.height)
+        };
+        let mut most = space.height.max(space.whole);
+        let (mut x, mut top, mut width, mut height) = at(most);
+        if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 {
+            // Over what is in the way, or where it ended up.
+            let over = laid.away.iter().map(|o| o.room.y - y).filter(|room| *room > LOW).fold(f64::INFINITY, f64::min);
+            for room in [over.min(space.height - y), space.height - top] {
+                most = room.max(LOW);
+                (x, top, width, height) = at(most);
+                if top + height <= space.height + 0.01 {
+                    break;
+                }
+            }
+        }
+        Row {
+            x,
+            width,
+            y: top + height,
+            up: height,
+            bottom: top + height,
+            then: (self.after_row(c, item, None), None),
+            right: c.right,
+            column: (c.x, c.width),
+            most,
+            ..Row::of(of)
+        }
+    }
+
+    /// The same at a side, where the text that comes next goes beside it: as
+    /// high up as the letters of its first line reach.
+    fn at_side(&self, c: &Cursor, laid: &Laid, item: usize, next: Option<usize>, space: &Space) -> Row {
+        let next = next.filter(|&n| matches!(self.block(Of::Item(n)).kind, Kind::Text(_)));
+        let y = match next {
+            Some(next) => {
+                let of = Of::Item(next);
+                let block = self.block(of);
+                let y = c.y + c.last.map_or(0.0, |last| self.between(last, of)) + block.pad.top;
+                self.base(block, None, y, c.top, space).y - letters::capital(&block.look)
+            }
+            None => c.y + c.last.map_or(0.0, |last| self.between(last, Of::Item(item))),
+        };
+        Row { beside: true, ..self.pictures(c, laid, item, y, space) }
+    }
+
+    /// The pictures that wait, of those that stand where this does, first of all in a box.
+    fn late(&self, from: &State, laid: &mut Laid, c: &mut Cursor, space: &Space, notes: &Notes) {
+        while laid.still.0 < laid.still.1 {
+            let item = laid.off[laid.still.0];
+            if space.across.is_some_and(|only| only != self.is_across(item)) {
+                return;
+            }
+            let row = if self.goes_beside(item) {
+                let next = (!self.is_done(&from.at)).then_some(from.at.item);
+                self.at_side(c, laid, item, next, space)
+            } else {
+                let y = c.y + c.last.map_or(0.0, |last| self.between(last, Of::Item(item)));
+                self.pictures(c, laid, item, y, space)
+            };
+            let row = Row { late: true, then: (from.at, from.beside), ..row };
+            let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
+            let mark = laid.foot.mark();
+            if !self.has_room(laid, &row, space, notes) && !alone {
+                laid.foot.back(mark);
+                return;
+            }
+            laid.still.0 += 1;
+            self.take(laid, c, row);
+            if !row.beside {
+                c.last = Some(row.of);
+            }
+        }
+    }
+
+    // ---- rows put in
+
+    /// Which of the notes a thing calls are called in a row of it.
+    fn calls_of(&self, row: &Row) -> std::ops::Range<usize> {
+        let item = row.of.item();
+        match &row.line {
+            Some(line) => self.called(item, line, row.from_start && row.nth == 0),
+            None => 0..self.calls(item).len(),
+        }
+    }
+
+    /// There is room for a row, and for its notes at the foot, which are added there.
+    fn has_room(&self, laid: &mut Laid, row: &Row, space: &Space, notes: &Notes) -> bool {
+        let row = Row { bottom: row.bottom.max(laid.beside), ..*row };
+        let held = space.later || self.hold(&mut laid.foot, &row, self.calls_of(&row), space, notes);
+        held && row.bottom <= space.limit + 0.01
+    }
+
+    /// Puts a row in, and has the text go on under it, or beside it.
+    fn take(&self, laid: &mut Laid, c: &mut Cursor, row: Row) {
+        let row = Row { off: laid.still, ..row };
+        if row.beside {
+            laid.beside = laid.beside.max(row.bottom);
+            let hung = self.hung(row.of.item(), &Wall { width: row.column.1, most: row.most, ..Wall::default() });
+            if let Some(stands) = self.standing(row.of.item()) {
+                let at = (row.x, row.y - row.up);
+                let around = (stands.around, stands.away);
+                laid.away.extend(self.outlines(&hung.things, at, around, ((0.0, 0.0), 0.0)));
+            }
+        } else {
+            c.y = row.y + row.down;
+            c.top = false;
+        }
+        let bottom = row.bottom.max(laid.beside);
+        laid.rows.push(Row { bottom, ..row });
+    }
+
+    /// Two texts from where they begin, or from where a box before ended for them.
+    fn beside_each_other(&self, pair: usize, from: [Option<At>; 2], c: &Cursor, space: &Space) -> Option<Two> {
+        let (left, right) = self.rows.pair(pair)?;
+        let of_pair = |n: &usize| self.read.items[*n].pair == Some(pair);
+        let after = std::iter::successors(Some(left), |&n| self.rows.after(n)).find(|n| !of_pair(n));
+        // They begin as far down as the first of them says.
+        let y = c.y
+            + c.last.map_or(0.0, |last| self.between(last, Of::Item(left)).max(self.between(last, Of::Item(right))));
+        let gap = space.gap;
+        let width = ((space.width - gap) / 2.0).max(1.0);
+        let side = |n: usize, at: At| Cursor {
+            x: if n == 0 { 0.0 } else { width + gap },
+            width,
+            pair: Some(pair),
+            right: n == 1,
+            item: (!self.is_done(&at)).then_some(at.item).filter(of_pair),
+            from: (at.at, at.carry),
+            y,
+            top: c.top,
+            ..Cursor::default()
+        };
+        let begin = [left, right].map(At::start);
+        let sides = [0, 1].map(|n| side(n, from[n].unwrap_or(begin[n])));
+        Some(Two { sides, after, rows: [None, None] })
+    }
+
+    /// Puts lines into a box until one has no room.
+    fn laid(&self, from: &State, space: &Space, notes: &Notes, chosen: &Chosen) -> Laid {
+        let mut laid = Laid {
+            last: [(!self.is_done(&from.at)).then_some(from.at.item), None],
+            away: space.away.to_vec(),
+            off: from.put_off.clone(),
+            still: (0, from.put_off.len()),
+            ..Laid::default()
+        };
+        if !space.later {
+            laid.foot = self.left_over(from, space);
+        }
+        let mut text = Cursor {
+            width: space.width,
+            item: (!self.is_done(&from.at)).then_some(from.at.item),
+            from: (from.at.at, from.at.carry),
+            top: !space.under,
+            ..Cursor::default()
+        };
+        self.late(from, &mut laid, &mut text, space, notes);
+        // Two texts that a box before this had no room for the whole of.
+        let mut two = from.beside.and_then(|right| {
+            let at = if self.is_done(&right) { from.at.item } else { right.item };
+            let (pair, _) = self.read.items.get(at).and_then(|_| self.two(at))?;
+            self.beside_each_other(pair, [Some(from.at), Some(right)], &text, space)
+        });
+        // What is to begin a page leaves this to what is left from before it.
+        let wait = from.begins != Begins::Text && (from.owed.is_some() || two.is_some() || !from.put_off.is_empty());
+        if wait && two.is_none() {
+            if !laid.rows.is_empty() {
+                laid.ended = (laid.still.0 == laid.still.1).then_some((from.at, from.begins));
+            }
+            return laid;
+        }
+        loop {
+            let next = match &mut two {
+                None => {
+                    if wait {
+                        laid.ended = Some((from.at, from.begins));
+                        return laid;
+                    }
+                    match self.come(&mut text, &mut laid, space, chosen) {
+                        Next::End(at, begins) => {
+                            laid.ended = Some((at, begins));
+                            return laid;
+                        }
+                        Next::Two(pair) => {
+                            two = self.beside_each_other(pair, [None, None], &text, space);
+                            continue;
+                        }
+                        next => next,
+                    }
+                }
+                Some(both) => {
+                    // The text that has come the least far down goes on.
+                    let [left, right] = &both.sides;
+                    let side = match (left.ended, right.ended) {
+                        (true, true) => {
+                            let last = usize::from(right.y > left.y);
+                            let last = if both.sides[last].last.is_some() { last } else { 1 - last };
+                            (text.y, text.last) = (left.y.max(right.y), both.sides[last].last);
+                            text.top &= left.top && right.top;
+                            (text.item, text.from) = (both.after, Default::default());
+                            two = None;
+                            continue;
+                        }
+                        (true, false) => 1,
+                        (false, true) => 0,
+                        _ => usize::from(right.y < left.y - 0.01),
+                    };
+                    match self.come(&mut both.sides[side], &mut laid, space, chosen) {
+                        Next::Line(mut row, on_grid) => {
+                            row.other = both.rows[1 - side];
+                            let other = row.other.map_or(0.0, |n| laid.rows[n].bottom);
+                            row.bottom = row.bottom.max(other);
+                            // Where the other goes on: after its last line, or where it begins here.
+                            let there = match row.other {
+                                Some(n) => laid.rows[n].then,
+                                None => {
+                                    let c = &both.sides[1 - side];
+                                    let at = |item| At { item, at: c.from.0, carry: c.from.1 };
+                                    let at = c.item.filter(|_| !c.ended).map_or(self.end(), at);
+                                    (at, Some(at))
+                                }
+                            };
+                            let here = row.then.0;
+                            let (at, beside) =
+                                if side == 0 { (here, there.1.unwrap_or(self.end())) } else { (there.0, here) };
+                            let after = both.after.map_or(self.end(), At::start);
+                            // Past the first of them the running text goes on after both.
+                            let gone = |at: At| self.is_done(&at) || Some(at.item) == both.after;
+                            row.then = match (gone(at), self.is_done(&beside)) {
+                                (true, true) => (after, None),
+                                (true, false) => (after, Some(beside)),
+                                _ => (at, Some(beside)),
+                            };
+                            Next::Line(row, on_grid)
+                        }
+                        _ => {
+                            both.sides[side].ended = true;
+                            continue;
+                        }
+                    }
+                }
+            };
+            let Next::Line(mut row, on_grid) = next else { continue };
+            let item = row.of.item();
+            // The names of elements are not counted among the lines, nor the other of two texts.
+            let of = &self.read.items[item];
+            if row.line.is_some() && !of.opens && of.lane != Lane::Right {
+                row.number = space.lines.map(|before| before + laid.count + 1);
+            }
+            let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
+            // A picture may wait for the next box; and it does where another does that was before it.
+            let may_wait = two.is_none() && self.standing(item).is_some_and(|s| s.put_off);
+            let waits = may_wait && laid.still.0 < laid.still.1;
+            let mark = laid.foot.mark();
+            if waits || (!self.has_room(&mut laid, &row, space, notes) && !alone) {
+                if !may_wait {
+                    return laid;
+                }
+                laid.foot.back(mark);
+                laid.off.push(item);
+                laid.still.1 += 1;
+                (text.y, text.last) = text.before;
+                (text.open, text.from, text.item) = (None, Default::default(), self.further(&text, item));
+                continue;
+            }
+            let n = laid.rows.len();
+            let c = match &mut two {
+                Some(both) => {
+                    let side = usize::from(row.right);
+                    both.rows[side] = Some(n);
+                    &mut both.sides[side]
+                }
+                _ => &mut text,
+            };
+            if let Some(over) = on_grid {
+                self.shared(&mut laid, c, over);
+                c.loose = Some(Vec::new());
+            } else if let Some(loose) = c.loose.as_mut().filter(|_| !row.beside) {
+                loose.push(n);
+            }
+            laid.count += usize::from(row.number.is_some());
+            self.take(&mut laid, c, *row);
+            if row.beside {
+                // The text goes on as if it were not there.
+                (c.open, c.from, c.item) = (None, Default::default(), self.further(c, item));
+            } else if let Some(open) = &mut c.open {
+                open.nth += 1;
+            }
+        }
+    }
+
+    /// Gives what stands loose between lines of the grid the room that is
+    /// over, about it: a heading all of it over it. What has something
+    /// beside it stays where it was made to fit.
+    fn shared(&self, laid: &mut Laid, c: &Cursor, over: f64) {
+        let Some(loose) = c.loose.as_ref().filter(|l| over > 0.01 && !l.is_empty()) else { return };
+        let (first, last) = (&laid.rows[loose[0]], &laid.rows[loose[loose.len() - 1]]);
+        let (top, foot) = (first.y - first.up, last.bottom + over);
+        if laid.away.iter().any(|o| o.between(top, foot).is_some_and(|(l, r)| l < c.x + c.width && r > c.x)) {
+            return;
+        }
+        let by = if self.look(first.of).with_next { over } else { over / 2.0 };
+        for &n in loose {
+            let row = &mut laid.rows[n];
+            (row.y, row.bottom) = (row.y + by, row.bottom + by);
+        }
+    }
+
+    // ---- where it ends
+
+    /// What it costs that a box ends after a row; nought where no rule is broken.
+    fn ends_badly(&self, laid: &Laid, n: usize) -> f64 {
+        let row = &laid.rows[n];
+        // Two texts beside each other end both of them.
+        self.badly(row) + row.other.map_or(0.0, |other| self.badly(&laid.rows[other]))
+    }
+
+    fn badly(&self, row: &Row) -> f64 {
+        if row.late {
+            return 0.0;
+        }
+        let look = self.look(row.of);
+        if row.ends() {
+            let (next, begins) = self.settled(self.rows.after(row.of.item()), Begins::Text);
+            let goes_on = begins == Begins::Text && !self.is_done(&next);
+            return match () {
+                () if !goes_on => 0.0,
+                () if look.with_next => PARTED,
+                () if row.beside => NOTHING_BESIDE,
+                () => 0.0,
+            };
+        }
+        if look.together {
+            return DIVIDED;
+        }
+        // The lines beside a large letter are not parted from it.
+        let beside = self.initial(row.of).map_or(0, |i| i.lines);
+        let alone = row.from_start && row.nth + 1 < beside.max(look.orphans as usize);
+        let left = row.count - row.nth - 1 < look.widows as usize;
+        if alone || left { LINE_ALONE } else { 0.0 }
+    }
+
+    /// What it costs that so many of the rows stay: the lines that are left
+    /// empty, the rules that are broken, and what becomes of the notes.
+    fn cost(&self, laid: &Laid, count: usize, space: &Space, notes: &Notes) -> f64 {
+        let last = count.checked_sub(1);
+        let broken = last.map_or(0.0, |n| self.ends_badly(laid, n));
+        let empty = || (space.foot - last.map_or(0.0, |n| laid.rows[n].y)) / space.line;
+        broken + self.foot_cost(laid, count, space, notes).unwrap_or_else(empty)
+    }
+
+    /// How many of the rows stay in the box, and what that costs.
+    fn stay(&self, laid: &Laid, space: &Space, notes: &Notes) -> (usize, f64) {
+        let all = laid.rows.len();
+        if laid.ended.is_some() && self.holds_all(laid, space, notes) {
+            return (all, 0.0);
+        }
+        let mut best = (all, f64::INFINITY);
+        // With nothing but notes, where some are left from before; or with nothing, where another box may have it.
+        let least = usize::from(laid.foot.left == 0 && !space.pass).min(all);
+        for count in (least..=all).rev() {
+            let cost = self.cost(laid, count, space, notes);
+            if cost < best.1 {
+                best = (count, cost);
+            }
+            // Further up are only more empty lines.
+            let sound = count.checked_sub(1).is_some_and(|n| self.ends_badly(laid, n) == 0.0);
+            if laid.foot.notes.is_empty() && sound {
+                break;
+            }
+        }
+        best
+    }
+
+    /// Fills a box from the state it begins in.
+    pub fn fill(&self, from: &State, space: &Space, notes: &Notes) -> Filled {
+        let laid = self.laid(from, space, notes, &Chosen::new());
+        let mut last = laid.last;
+        let (laid, count) = self.undivided(from, laid, space, notes, &mut last);
+        let rows = &laid.rows[..count];
+        let (at, begins, beside) = match (rows.last(), laid.ended) {
+            (_, Some((at, begins))) if count == laid.rows.len() => (at, begins, None),
+            (None, _) => (from.at, from.begins, from.beside),
+            (Some(row), _) if row.late => (from.at, from.begins, from.beside),
+            (Some(row), _) => {
+                let (at, beside) = row.then;
+                let (at, begins) = match at.at {
+                    0 if !self.is_done(&at) => self.settled(Some(at.item), Begins::Text),
+                    _ => (at, Begins::Text),
+                };
+                (at, begins, beside)
+            }
+        };
+        let mut things = Vec::new();
+        self.put_all(rows, space, &mut things);
+        let (foot, rule, owed) = if space.later {
+            let before = from.owed.iter().flat_map(|o| &o.notes).copied();
+            let here = rows.iter().flat_map(|row| {
+                let (item, line) = (row.of.item(), row.number);
+                self.calls_of(row).map(move |nth| Called { item, nth, line })
+            });
+            let all: Vec<_> = before.chain(here).collect();
+            let (at, carry) = from.owed.as_ref().map_or((0, Carry::default()), |o| (o.at, o.carry));
+            (Vec::new(), None, (!all.is_empty()).then_some(Owed { notes: all, at, carry }))
+        } else {
+            self.at_foot(&laid, count, space, notes)
+        };
+        // The text goes as far down as the lowest of it: the last row, the last of the other of two, or a picture.
+        let reaches = |r: &Row| r.y + r.down.min(self.block(r.of).reach.1);
+        let text = rows.iter().map(reaches).fold(0.0, f64::max);
+        let (height, needs) = match foot.first() {
+            None => (text, text),
+            Some(first) => {
+                let foot = space.foot + space.deep;
+                let top = rule.as_ref().map_or(first.y - first.up, |rule| rule.y);
+                (foot, text + notes.before + foot - top)
+            }
+        };
+        let end = rows.iter().map(|r| r.y + r.down).fold(0.0, f64::max);
+        things.extend(rule);
+        self.put_all(&foot, space, &mut things);
+        let seen = last.into_iter().flatten().map(|n| self.set_after(n)).max();
+        let put_off = laid.put_off(count, from);
+        let next = State { at, begins, owed, beside, put_off, ..State::default() };
+        let last = rows.last().map(|r| r.of.item());
+        let lines = rows.iter().filter(|r| r.number.is_some()).count();
+        Filled { things, next, height, end, needs, seen: seen.unwrap_or(self.end().item), last, lines }
+    }
+
+    /// Ends the rows of a full box, with no word divided at its foot where
+    /// that can be had and the lines are as good without. Says what in the
+    /// row was looked at last.
+    fn undivided(
+        &self,
+        from: &State,
+        laid: Laid,
+        space: &Space,
+        notes: &Notes,
+        seen: &mut [Option<usize>; 2],
+    ) -> (Laid, usize) {
+        let (count, cost) = self.stay(&laid, space, notes);
+        let Some(last) = count.checked_sub(1).map(|n| laid.rows[n]) else { return (laid, 0) };
+        let divided = |row: &Row| row.line.is_some_and(|l| l.hyphen) && !self.look(row.of).hyphen_last;
+        let item = last.of.item();
+        let Some(set) = laid.set.iter().rev().find(|set| set.item == item).filter(|_| divided(&last)).cloned() else {
+            return (laid, count);
+        };
+        // How open the worst of the lines is.
+        let worst = |lines: &[Line]| {
+            lines.iter().map(|l| if l.too_full() { f64::INFINITY } else { l.ratio }).fold(0.0, f64::max)
+        };
+        let before = worst(&set.lines);
+        let mut whole = vec![last.line.map_or(0, |l| l.end)];
+        for _ in 0..3 {
+            let lines = self.round(last.of, set.from, &set.way, &laid.away[..set.away], space, &whole).lines;
+            if worst(&lines) > before.max(1.0) + 0.1 {
+                break;
+            }
+            let again = self.laid(from, space, notes, &Chosen::from([(item, whole.clone())]));
+            for (seen, last) in seen.iter_mut().zip(again.last) {
+                *seen = (*seen).max(last);
+            }
+            if again.rows.is_empty() || (again.ended.is_some() && laid.ended.is_none()) {
+                break;
+            }
+            let (count, now) = self.stay(&again, space, notes);
+            let end = count.checked_sub(1).map(|n| &again.rows[n]);
+            let Some(end) = end.filter(|_| now < cost + DIVIDED_WORD) else { break };
+            if !divided(end) {
+                return (again, count);
+            }
+            if end.of != last.of {
+                break;
+            }
+            whole.push(end.line.map_or(0, |l| l.end));
+        }
+        // Else the line before, where the box may end there.
+        let shorter = count.checked_sub(1).filter(|&n| {
+            n > 0 && !divided(&laid.rows[n - 1]) && self.cost(&laid, n, space, notes) < cost + DIVIDED_WORD
+        });
+        (laid, shorter.unwrap_or(count))
+    }
+}

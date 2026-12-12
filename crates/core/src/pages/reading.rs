@@ -19,12 +19,14 @@ use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, settle};
 use super::counting::{Sign, Written};
 use super::design::Design;
+use super::figure::{FIGURE, Standing};
 use super::formula;
 use super::letters::Shaped;
 use super::order::{Stretch, in_order};
 use super::picture::{self, Shown as Seen};
 use super::ready::{Ready, Thing};
-use super::settings::{Begins, Look, Said, over};
+use super::settings::{Align, Begins, Look, Said, over, read as read_said};
+use super::shapes::Around;
 use crate::document::grounds::ground_of;
 use crate::document::pandoc::safe_href;
 use crate::document::{
@@ -35,6 +37,9 @@ use crate::error::Result;
 use crate::formats::Stand;
 use crate::formats::kinds::{self, OwnKind};
 use crate::tr;
+
+/// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.
+const BESIDE_TEXT: f64 = 0.45;
 
 /// One step of the way to a text within an element.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -217,12 +222,13 @@ pub struct Picture {
     pub name: String,
     /// What it shows, for those who do not see it.
     pub alt: String,
-    /// In hundredths of the width of the text.
-    pub width: u8,
-    pub align: Option<Stand>,
-    pub wrap: Option<bool>,
+    /// How much of the width of the text it takes, where the writer said; in parts of one.
+    pub wide: Option<f64>,
+    /// What is about it, and between which sides it stands.
+    pub look: Arc<Look>,
+    pub stands: Arc<Standing>,
     pub caption: Option<Text>,
-    /// The picture itself, where it is there and is to be set.
+    /// The picture itself, where it is there.
     pub seen: Option<Seen>,
 }
 
@@ -271,6 +277,8 @@ pub struct About {
 /// in the margin, and the number of the line that a note is to.
 #[derive(Debug, Clone, Default)]
 pub struct Asides {
+    /// That of the text itself.
+    pub text: Arc<Look>,
     pub number: Arc<Look>,
     pub margin: Arc<Look>,
     pub note: Arc<Look>,
@@ -540,6 +548,7 @@ impl<'a> Reader<'a> {
         let note = self.under(Stands::of("note"));
         let lines = &self.design.lines;
         Asides {
+            text: text.look.clone(),
             number: self.named_look(&text, "line-number"),
             margin: self.named_look(&text, "line-margin"),
             note: self.sign_look(&note, "note"),
@@ -1007,21 +1016,22 @@ impl<'a> Reader<'a> {
                 let of = place.to(Step::Caption);
                 let caption = self.paragraph(&of, Stands::of("caption-figure"), caption, written.as_ref(), None, false);
                 let extension = extension.trim_start_matches('.').to_ascii_lowercase();
-                // So far a picture is set only where a box carries it.
-                let seen = matches!(self.lane, Lane::Box(_)).then_some(self.pictures).flatten();
+                // The whole width is what a picture has of which nothing was said.
+                let wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
+                let (look, stands) = self.standing(*align, *wrap);
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
-                    seen: seen.and_then(|folder| picture::load(folder, file, &extension, alt)),
+                    seen: self.pictures.and_then(|folder| picture::load(folder, file, &extension, alt)),
                     extension,
                     name: name.clone(),
                     alt: alt.clone(),
-                    width: *width,
-                    align: *align,
-                    wrap: *wrap,
+                    wide,
+                    look,
+                    stands,
                     caption,
                 };
-                ("caption-figure".into(), What::Picture(picture))
+                (FIGURE.into(), What::Picture(picture))
             }
             Block::Table(table) => {
                 let of = place.to(Step::Caption);
@@ -1051,6 +1061,36 @@ impl<'a> Reader<'a> {
                 ("caption-table".into(), What::Table(table))
             }
         })
+    }
+
+    /// How a picture stands, by its style and by what the writer said of it
+    /// alone: at which side, and whether the text goes beside it.
+    fn standing(&mut self, align: Option<Stand>, wrap: Option<bool>) -> (Arc<Look>, Arc<Standing>) {
+        let under = self.under(Stands::of(FIGURE));
+        let mut look = (*under.look).clone();
+        let mut stands: Standing = read_said(&under.said);
+        match align {
+            Some(Stand::Left) => look.align = Align::Start,
+            Some(Stand::Center) => look.align = Align::Middle,
+            Some(Stand::Right) => look.align = Align::End,
+            None => {}
+        }
+        match wrap {
+            Some(false) => stands.around = Around::None,
+            Some(true) if stands.around == Around::None => stands.around = Around::Shape,
+            _ => {}
+        }
+        // Text goes on one side of a picture: one that is said to stand in the middle has none beside it.
+        if align == Some(Stand::Center) {
+            stands.around = Around::None;
+        } else if stands.around != Around::None && align.is_none() && look.align == Align::Middle {
+            look.align = Align::End;
+        }
+        if stands.around != Around::None {
+            // There is to be room for text beside it.
+            stands.wide = stands.wide.min(BESIDE_TEXT);
+        }
+        (Arc::new(look), Arc::new(stands))
     }
 
     // ---- a paragraph
@@ -1106,6 +1146,8 @@ impl<'a> Reader<'a> {
         }
         let look = self.sign_look(under, style);
         ready.made(&sign.whole, &look, 0);
+        // “Figure 5” is on one line, however narrow the caption.
+        ready.places.whole.push(0..ready.text.len());
         if more {
             ready.places.gaps.insert(ready.text.len(), under.look.sign_room);
             // It is no space between words, and no line ends at it.

@@ -6,26 +6,37 @@
 //! way; and then what it came to on its way down. Where the box for such a
 //! thing is in the way of the text, the text is put in again with that in its
 //! place, and the box keeps what it carries though the text should now end
-//! before it.
+//! before it. What is to stand beside its line has its place last of all
+//! (`margin.rs`).
+//!
+//! Something in the way that leaves too little beside it ends a column over
+//! it, or has it begin under it; all else the text goes round (`around.rs`).
 //!
 //! Text in columns comes in bands: what goes over all of them, and what
 //! stands in them, which is brought to one height where something over all
 //! comes after it, and at its end where the design says so.
 
 use super::carried::Pages;
-use super::flow::{At, Filled, Of, Owed, Rest, Space, State};
+use super::figure::Wall;
+use super::flow::{At, Called, Filled, Of, Owed, Rest, Space, State};
 use super::paging::{Draft, Even, Holds, Lead, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
+use super::picture::Framed;
 use super::reading::{Cargo, Carried, Lane};
 use super::settings::{Align, Begins};
-use super::sheet::{BoxDesign, Carries, Rect};
+use super::shapes::{Around, Outline, Shape, free, turned};
+use super::sheet::{BoxDesign, By, Carries, Rect};
 
 /// As high as a box is thought to be where nothing is said of it.
-const ANY: f64 = 20_000.0;
+pub(super) const ANY: f64 = 20_000.0;
 /// How many lines shorter than it may be a column is made at most, to end with the others.
 const SHORTER: f64 = 2.0;
+/// A column goes on over something in its way, or under it, where there are so many lines.
+const STRIP: f64 = 2.0;
+/// What reaches into so many lines at the foot of a column is beside its notes.
+const FOOT: f64 = 4.0;
 
 /// Text that was put into a room, in one column or more.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct Poured {
     pieces: Vec<Piece>,
     next: State,
@@ -36,6 +47,16 @@ struct Poured {
     lines: Vec<Rect>,
 }
 
+/// How far the bands of a text had come before one was put in, to have it so again.
+#[derive(Debug, Clone)]
+struct Then {
+    out: Poured,
+    even: Even,
+    down: f64,
+    over: Option<usize>,
+    before: Option<(usize, State)>,
+}
+
 /// Where text is poured, and what it is to keep to.
 #[derive(Debug, Clone, Copy)]
 struct Into<'b> {
@@ -43,7 +64,9 @@ struct Into<'b> {
     of: &'b BoxDesign,
     measure: Measure,
     /// What stands in its way.
-    away: &'b [Rect],
+    away: &'b [Outline],
+    /// It is the first at the left of the page, or at the right, so that what stands beside its lines has the margin.
+    sides: [bool; 2],
     goal: Option<(usize, usize)>,
     /// What has no room in it can stand in another.
     pass: bool,
@@ -53,6 +76,19 @@ struct Into<'b> {
     later: bool,
     /// How many lines stand before it on the page, where they are counted.
     lines: Option<usize>,
+    /// How high a column is, where the room is what is left of it.
+    whole: f64,
+    /// A picture over all columns is put off when it comes.
+    passing: bool,
+}
+
+impl<'b> Into<'b> {
+    /// Where text is poured with nothing in its way, and nothing after it.
+    fn alone(room: Rect, of: &'b BoxDesign, measure: Measure) -> Into<'b> {
+        let (away, sides) = (&[][..], [false; 2]);
+        let (pass, tight, later, passing) = (false, false, false, false);
+        Into { room, of, measure, away, sides, goal: None, pass, tight, later, lines: None, whole: 0.0, passing }
+    }
 }
 
 impl Maker<'_> {
@@ -93,14 +129,13 @@ impl Maker<'_> {
         page.ground.clone_from(&sheet.page.ground);
 
         // The text as it begins here, and whether there is any for this page.
-        let (owed, beside) = (from.owed.clone(), from.beside);
-        let mut text = State { at: from.at, begins: from.begins, owed, beside, ..State::default() };
+        let mut text = State { begins: from.begins, ..from.rest().state() };
         let mut flows = true;
         if opens {
             (text.at, text.begins, flows) = self.flow.opened(from.at.item);
             self.look(from.at.item, text.at.item);
         } else if held {
-            flows = text.owed.is_some() || text.beside.is_some_and(|at| !self.flow.is_done(&at));
+            flows = self.holds_text(&text);
         }
 
         // What is known to stand here: what is left, and what this page of its element carries.
@@ -115,6 +150,7 @@ impl Maker<'_> {
         let mut claims: Vec<usize> = Vec::new();
         // The box for the notes, and how high it has come to be where the text gives room for it.
         let for_notes = sheet.boxes.iter().position(|b| b.of.carries == Carries::Notes);
+        let beside_lines = for_notes.is_some_and(|n| sheet.boxes[n].of.by == By::Line);
         let mut high = 0.0;
         let (mut boxes, mut left_over, mut next, mut came);
         let start = even.clone();
@@ -126,7 +162,8 @@ impl Maker<'_> {
             }
             *even = start.clone();
             next = self.running(&sheet, &mut boxes, &text, (flows, for_notes.is_some(), high > 0.0), even);
-            if let Some((n, owed)) = for_notes.and_then(|n| Some((n, next.owed.take()?))) {
+            let in_one = for_notes.filter(|_| !beside_lines);
+            if let Some((n, owed)) = in_one.and_then(|n| Some((n, next.owed.take()?))) {
                 (boxes[n], next.owed) = self.notes_in(&sheet, &sheet.boxes[n], &owed);
                 // The more room they take the fewer there are: as high as they came to be is enough.
                 let needs = boxes[n].room.height;
@@ -135,12 +172,16 @@ impl Maker<'_> {
                     continue;
                 }
             }
-            came = if flows && !held { self.came_to(from, &next.at) } else { Vec::new() };
+            // An element with no text of its own is passed on the page it begins on.
+            came = if (flows || opens) && !held { self.came_to(from, &next.at) } else { Vec::new() };
             came.retain(|n| !claims.contains(n) && !from.ahead.contains(n));
             // One that takes room from the text is put in its place, and the text again about it.
             let takes = |item: usize| {
                 let cargo = self.cargo(item);
-                cargo.is_some_and(|c| sheet.boxes.iter().any(|b| b.of.away.is_some() && carries(&b.of, c)))
+                cargo.is_some_and(|c| {
+                    let takes = |b: &SheetBox| b.of.away.is_some() && b.of.by == By::Page && carries(&b.of, c);
+                    sheet.boxes.iter().any(takes)
+                })
             };
             match came.iter().position(|&n| takes(n)) {
                 Some(n) => claims.push(came[n]),
@@ -156,6 +197,16 @@ impl Maker<'_> {
                 if matches!(with.holds, Holds::Text(_)) || Some(n) == for_notes {
                     *there = with;
                 }
+            }
+        }
+        // What is to stand beside its line, now that every line has its place.
+        if sheet.boxes.iter().any(|b| b.of.by == By::Line) {
+            let owed = next.owed.take_if(|_| beside_lines);
+            let (there, rest, owed) = self.beside_lines(&sheet, &boxes, left_over, owed, &pages, nth);
+            boxes.extend(there);
+            left_over = rest;
+            if beside_lines {
+                next.owed = owed;
             }
         }
         let passed = |n: &usize| *n < next.at.item;
@@ -185,7 +236,7 @@ impl Maker<'_> {
     }
 
     /// What a thing that a box carries is.
-    fn cargo(&self, item: usize) -> Option<&Cargo> {
+    pub(super) fn cargo(&self, item: usize) -> Option<&Cargo> {
         match self.flow.read.items.get(item)?.lane {
             Lane::Box(n) => Some(&self.flow.read.carried.get(n)?.cargo),
             _ => None,
@@ -211,15 +262,9 @@ impl Maker<'_> {
         let mut out = Vec::new();
         for there in &sheet.boxes {
             let of = &there.of;
-            let empty = |high: Option<f64>, holds: Holds| PageBox {
-                name: there.name.clone(),
-                room: of.place(&sheet.page, sheet.left, high),
-                look: there.look.clone(),
-                holds,
-                lines: Vec::new(),
-                over: false,
-            };
+            let empty = |high: Option<f64>, holds: Holds| there.holding(of.place(&sheet.page, sheet.left, high), holds);
             out.push(match (&of.carries, &there.words) {
+                _ if of.by == By::Line => empty(Some(0.0), Holds::Carried(Vec::new())),
                 (Carries::Text, _) => empty(None, Holds::Text(Vec::new())),
                 _ if there.is_beside() => empty(None, Holds::Beside(Vec::new())),
                 (_, Some(words)) => empty(Some(words.height() + 2.0 * of.within()), Holds::Words(words.clone())),
@@ -256,7 +301,7 @@ impl Maker<'_> {
     /// A box with what it carries. Where there is too little room, the rest
     /// goes on in a box after it; and where there will be none, it stands in
     /// this all the same, past its end, and the box says so.
-    fn carried(&self, sheet: &Sheet, there: &SheetBox, loads: &[Rest], later: bool) -> (PageBox, Vec<Rest>) {
+    pub(super) fn carried(&self, sheet: &Sheet, there: &SheetBox, loads: &[Rest], later: bool) -> (PageBox, Vec<Rest>) {
         let of = &there.of;
         let within = of.within();
         let room = of.place(&sheet.page, sheet.left, None).grown(-within);
@@ -278,7 +323,7 @@ impl Maker<'_> {
                 }
                 let poured = match self.cargo(item) {
                     Some(Cargo::Picture) => {
-                        let filled = self.flow.picture(item, left.width, of.is_high().then_some(left.height), of.fit);
+                        let filled = self.picture(item, of, &left);
                         let (next, height) = (filled.next.clone(), filled.height);
                         self.look(item, filled.seen);
                         let space = Space { width: left.width, height, ..Space::default() };
@@ -287,17 +332,7 @@ impl Maker<'_> {
                     }
                     _ => {
                         let measure = Measure::of(self.flow.look(Of::Item(item)));
-                        let into = Into {
-                            room: left,
-                            of,
-                            measure,
-                            away: &[],
-                            goal: None,
-                            pass: n > 0,
-                            tight: false,
-                            later: false,
-                            lines: None,
-                        };
+                        let into = Into { pass: n > 0, ..Into::alone(left, of, measure) };
                         let state = load.state();
                         let usual = self.poured(sheet, &into, state.clone(), &mut Even::default());
                         // Its notes stand right under it, and not at the foot of the box.
@@ -335,27 +370,44 @@ impl Maker<'_> {
         let by = whole.y + within - room.y + (whole.height - 2.0 * within - down).max(0.0) * by;
         pieces.iter_mut().for_each(|piece| piece.y += by);
         lines.iter_mut().for_each(|line| line.y += by);
-        let (name, look) = (there.name.clone(), there.look.clone());
-        (PageBox { name, room: whole, look, holds: Holds::Carried(pieces), lines, over }, rest)
+        (PageBox { lines, over, ..there.holding(whole, Holds::Carried(pieces)) }, rest)
+    }
+
+    /// A picture in a box, with the notes that are called in what is said of it under that.
+    fn picture(&self, item: usize, of: &BoxDesign, room: &Rect) -> Filled {
+        let notes = (0..self.flow.calls(item).len()).map(|nth| Called { item, nth, line: None }).collect::<Vec<_>>();
+        let notes = (!notes.is_empty()).then(|| {
+            let space = Space { width: room.width, height: ANY, ..Space::default() };
+            self.flow.notes_alone(&Owed { notes, ..Owed::default() }, &space).0
+        });
+        let under = notes.as_ref().map_or(0.0, |notes| self.notes.before + notes.height);
+        let framed = Framed { fit: of.fit, shape: of.shape.clone(), corners: of.corners, turn: 0.0 };
+        let high = of.is_high().then_some((room.height - under).max(0.0));
+        let hung = self.flow.hung(item, &Wall { width: room.width, most: ANY, boxed: Some(high), framed });
+        let (mut things, mut height) = (hung.things, hung.height);
+        if let Some(notes) = notes {
+            let y = height + self.notes.before;
+            things.extend(notes.things.into_iter().map(|put| super::flow::Put { y: put.y + y, ..put }));
+            height += under;
+        }
+        let next = State { at: self.flow.end(), ..State::default() };
+        Filled { things, next, height, end: height, needs: height, seen: item + 1, last: Some(item), lines: 0 }
     }
 
     /// The box for the notes with as many of them as have room, and the rest.
-    fn notes_in(&self, sheet: &Sheet, there: &SheetBox, owed: &Owed) -> (PageBox, Option<Owed>) {
+    pub(super) fn notes_in(&self, sheet: &Sheet, there: &SheetBox, owed: &Owed) -> (PageBox, Option<Owed>) {
         let of = &there.of;
         let within = of.within();
         let room = of.place(&sheet.page, sheet.left, None).grown(-within);
         let first = owed.notes[0];
         let measure = Measure::of(self.flow.look(Of::Note { item: first.item, nth: first.nth }));
-        let into =
-            Into { room, of, measure, away: &[], goal: None, pass: false, tight: false, later: false, lines: None };
-        let space = self.space(sheet, &room, &into);
+        let into = Into::alone(room, of, measure);
+        let space = self.space(sheet, &room, &into, &[]);
         let (filled, rest) = self.flow.notes_alone(owed, &space);
         let room = of.place(&sheet.page, sheet.left, Some(filled.height + 2.0 * within));
         let within = room.grown(-within);
         let y = within.y + part_of(of.stands) * (within.height - filled.height).max(0.0);
-        let holds = Holds::Carried(vec![Piece { x: within.x, y, space, filled }]);
-        let (name, look) = (there.name.clone(), there.look.clone());
-        (PageBox { name, room, look, holds, lines: Vec::new(), over: false }, rest)
+        (there.holding(room, Holds::Carried(vec![Piece { x: within.x, y, space, filled }])), rest)
     }
 
     /// The running text put into the boxes for it, where it goes on here:
@@ -373,12 +425,13 @@ impl Maker<'_> {
             Carries::Notes => noted,
             _ => !matches!(&b.holds, Holds::Carried(pieces) if pieces.is_empty()),
         };
-        let away: Vec<Rect> = sheet
+        let away: Vec<Outline> = sheet
             .boxes
             .iter()
             .zip(boxes.iter())
-            .filter(|(of, b)| there(of, b))
-            .filter_map(|(of, b)| Some(b.room.grown(of.of.away?)))
+            .filter(|(of, b)| of.of.by == By::Page && there(of, b))
+            .filter_map(|(of, b)| Some(self.outlines(&of.of, b, of.of.away?)))
+            .flatten()
             .collect();
         let mut state = from.clone();
         let mut first = true;
@@ -386,14 +439,15 @@ impl Maker<'_> {
         let counted = asides.notes || asides.lines.is_some();
         let mut lines_before = 0;
         for (there, with) in sheet.boxes.iter().zip(boxes) {
-            if there.of.carries != Carries::Text || !flows || (!first && self.ends(&state)) {
+            let ended = self.ends(&state) && state.put_off.is_empty();
+            if there.of.carries != Carries::Text || !flows || (!first && ended) {
                 continue;
             }
             let room = with.room.grown(-there.of.within());
             let of = &there.of;
             let lines = counted.then_some(lines_before);
             let pass = !first;
-            let into = Into { room, of, measure: self.text, away: &away, goal: None, pass, tight: false, later, lines };
+            let into = Into { away: &away, sides: [true; 2], pass, later, lines, ..Into::alone(room, of, self.text) };
             if !first {
                 // Boxes of their own are not brought to one height.
                 even.lead = None;
@@ -426,8 +480,7 @@ impl Maker<'_> {
         let room = whole.grown(-of.within());
         let measure = self.flow.left_of(rest).map_or(self.text, |item| Measure::of(self.flow.look(Of::Item(item))));
         let put = |room: Rect| {
-            let into =
-                Into { room, of, measure, away: &[], goal, pass: false, tight: false, later: false, lines: None };
+            let into = Into { goal, sides: [true; 2], ..Into::alone(room, of, measure) };
             self.poured(sheet, &into, rest.state(), &mut Even::default())
         };
         let mut poured = put(room);
@@ -435,9 +488,8 @@ impl Maker<'_> {
         if over {
             poured = put(Rect { height: ANY, ..room });
         }
-        let holds = Holds::Beside(poured.pieces);
-        let (name, look) = (there.name.clone(), there.look.clone());
-        (PageBox { name, room: whole, look, holds, lines: poured.lines, over }, poured.next.rest())
+        let filled = there.holding(whole, Holds::Beside(poured.pieces));
+        (PageBox { lines: poured.lines, over, ..filled }, poured.next.rest())
     }
 
     /// Nothing more of the text stands on the page where it has come to this.
@@ -445,9 +497,91 @@ impl Maker<'_> {
         state.begins >= Begins::Page || self.flow.is_done(&state.at)
     }
 
-    /// A room for lines, with the lines of the page's grid in it.
-    fn space(&self, sheet: &Sheet, room: &Rect, into: &Into) -> Space {
-        let Measure { first, deep, line } = into.measure;
+    /// What the text gives room for about a box, as that stands on the page.
+    fn outlines(&self, of: &BoxDesign, there: &PageBox, away: f64) -> Vec<Outline> {
+        let room = &there.room;
+        let about = ((room.x + room.width / 2.0, room.y + room.height / 2.0), of.turn);
+        if of.carries == Carries::Picture && of.ground.is_none() && of.border.is_none() {
+            // The shape of the picture itself, and not of the room it is in.
+            let pieces = there.holds.pieces().iter();
+            let of = |p: &Piece| self.flow.outlines(&p.filled.things, (p.x, p.y), (of.around, away), about);
+            return pieces.flat_map(of).collect();
+        }
+        let shape = if of.around == Around::Shape { of.shape.clone() } else { Shape::Square };
+        let whole = if shape == Shape::Square && of.turn == 0.0 {
+            Outline::square(room, away)
+        } else {
+            let mut points = shape.points(room);
+            turned(&mut points, about.0, about.1);
+            Outline::of(&points, away)
+        };
+        vec![match of.around {
+            Around::Shape => whole,
+            Around::Square => Outline::square(&whole.room, 0.0),
+            Around::None => Outline::across(&whole.room, 0.0),
+        }]
+    }
+
+    /// A column without what is at its head or its foot and leaves too little
+    /// beside it, and what else is in its way. One that is `noted` has notes
+    /// at its foot, which go along no shape and need more room there.
+    fn clear(&self, room: Rect, into: &Into, noted: bool) -> (Rect, Vec<Outline>) {
+        let least = into.measure.least.min(room.width * 0.9);
+        let strip = into.measure.line * STRIP;
+        let low = into.measure.line * if noted { FOOT } else { STRIP };
+        let mut room = room;
+        let there = |o: &&Outline, room: &Rect| {
+            let beside = o.room.x + o.room.width <= room.x + 0.01 || o.room.x + 0.01 >= room.x + room.width;
+            !beside && room.height > 0.01 && o.room.foot() > room.y + 0.01 && o.room.y + 0.01 < room.foot()
+        };
+        loop {
+            let mut ends = None;
+            for o in into.away.iter().filter(|o| there(o, &room)) {
+                let of = std::slice::from_ref(o);
+                let (over, under) = (o.room.y - room.y, room.foot() - o.room.foot());
+                let side = free(of, (room.x, room.width), o.room.y.max(room.y), o.room.foot().min(room.foot()));
+                if side.1 >= least {
+                    continue;
+                }
+                if under < low && over > under && (o.is_square() || noted) {
+                    ends = Some(Rect { height: over.max(0.0), ..room });
+                } else if over < strip && o.is_square() {
+                    ends = Some(Rect { y: o.room.foot(), height: under.max(0.0), ..room });
+                }
+            }
+            match ends {
+                Some(less) => room = less,
+                None => break,
+            }
+        }
+        let away = into.away.iter().filter(|o| there(o, &room)).cloned().collect();
+        (room, away)
+    }
+
+    /// Fills a column round what is in its way; and where notes came to its
+    /// foot that have too little room beside something there, once more with
+    /// the column ended over that.
+    fn round(
+        &self,
+        sheet: &Sheet,
+        room: Rect,
+        into: &Into,
+        mut fill: impl FnMut(Space) -> (Space, Filled),
+    ) -> (Rect, Space, Filled) {
+        let mut filled = |noted: bool| {
+            let (room, away) = self.clear(room, into, noted);
+            let (space, filled) = fill(self.space(sheet, &room, into, &away));
+            (room, space, filled)
+        };
+        let usual = filled(false);
+        let (_, space, there) = &usual;
+        let noted = there.next.owed.is_some() || there.things.iter().any(|p| matches!(p.of, Of::Note { .. }));
+        if space.narrow && noted && !space.later { filled(true) } else { usual }
+    }
+
+    /// A room for lines, with the lines of the page's grid in it, and what is in their way.
+    fn space(&self, sheet: &Sheet, room: &Rect, into: &Into, away: &[Outline]) -> Space {
+        let Measure { first, deep, line, least } = into.measure;
         let line = sheet.page.grid.unwrap_or(line).max(1.0);
         // The first line of the grid is where the first line of the text stands.
         let grid = sheet.page.grid.map(|step| {
@@ -456,7 +590,24 @@ impl Maker<'_> {
         });
         let first = grid.map_or(first, |g| g.0);
         let full = first + ((room.height - deep - first + 0.01) / line).floor().max(0.0) * line;
+        let away: Vec<Outline> = away.iter().map(|o| o.moved(-room.x, -room.y)).collect();
+        // Notes stand beside what reaches down to them, and under all else.
+        let foot = room.height - FOOT * line;
+        let (beside, over): (Vec<&Outline>, Vec<&Outline>) = away.iter().partition(|o| o.room.foot() > foot);
+        let notes = (!beside.is_empty()).then(|| {
+            let top = beside.iter().map(|o| o.room.y).fold(foot, f64::min);
+            free(&away, (0.0, room.width), top.max(room.height - 2.0 * FOOT * line), room.height)
+        });
+        let margins = [room.x, sheet.page.width - room.x - room.width];
+        let narrow = notes.is_some_and(|n| n.1 < least.min(room.width * 0.9));
         Space {
+            notes: notes.filter(|n| !narrow && n.1 < room.width - 0.01),
+            narrow,
+            notes_under: over.iter().map(|o| o.room.foot()).fold(0.0, f64::max),
+            margins: [0, 1].map(|n| if into.sides[n] { margins[n].max(0.0) } else { 0.0 }),
+            away: away.into(),
+            whole: into.whole,
+            passing: into.passing,
             width: room.width.max(1.0),
             height: room.height,
             limit: room.height,
@@ -482,6 +633,7 @@ impl Maker<'_> {
         if let Some(owed) = &from.owed {
             owed.notes.iter().for_each(|n| self.look(n.item, n.item));
         }
+        from.put_off.iter().for_each(|&item| self.look(item, item));
         filled
     }
 
@@ -496,7 +648,7 @@ impl Maker<'_> {
             height: (room - height).max(1.0),
             limit: (room - height).max(1.0),
             foot: space.foot - even.cut - foot,
-            ..*space
+            ..space.clone()
         };
         let filled = self.fill(from, &shorter);
         let goes_on = filled.next.begins == Begins::Text && !self.flow.is_done(&filled.next.at);
@@ -517,11 +669,13 @@ impl Maker<'_> {
 
     /// Puts text into a room, in as many columns as are said.
     fn poured(&self, sheet: &Sheet, into: &Into, from: State, even: &mut Even) -> Poured {
-        let room = into.away.iter().filter(|a| covers(a, &into.room)).fold(into.room, |room, a| room.less(a));
         let columns = into.of.columns.max(1);
         if columns == 1 {
-            let room = into.away.iter().fold(room, |room, away| room.less(away));
-            let (space, filled) = self.column(&from, &self.space(sheet, &room, into), even);
+            let before = even.clone();
+            let (room, space, filled) = self.round(sheet, into.room, into, |space| {
+                *even = before.clone();
+                self.column(&from, &space, even)
+            });
             let height = room.y - into.room.y + filled.height;
             let needs = room.y - into.room.y + filled.needs;
             let next = filled.next.clone();
@@ -533,6 +687,7 @@ impl Maker<'_> {
                 lines: vec![],
             };
         }
+        let (room, _) = self.clear(into.room, into, false);
         let mut out = Poured { next: from, ..Poured::default() };
         // How far down the bands go, and the last thing over the one that comes.
         let mut down = 0.0;
@@ -541,47 +696,77 @@ impl Maker<'_> {
         let mut before: Option<(usize, State)> = None;
         // The band in columns that came last, whose notes are to stand under what comes after it.
         let mut owing: Option<(usize, Rect, State, bool)> = None;
+        // What waits was found to have no room on the rest of the page.
+        let mut passed_by = false;
+        // A picture over all columns that comes is put off, and the band in columns before it, with how all was then.
+        let mut passing = false;
+        let mut last: Option<Then> = None;
         let before_all = into.lines;
         loop {
             let under = over.is_some();
             let state = out.next.clone();
             // The bands over this one are counted before it.
             let here: usize = out.pieces.iter().map(|p| p.filled.lines).sum();
-            let into = &Into { lines: before_all.map(|lines| lines + here), ..*into };
-            if (under && self.ends(&state)) || (self.flow.is_done(&state.at) && state.owed.is_none()) {
+            let into = &Into { lines: before_all.map(|lines| lines + here), whole: room.height, passing, ..*into };
+            let waits = state.put_off.first().copied();
+            let ended = waits.is_none() && self.ends(&state);
+            if (under && ended) || (waits.is_none() && self.flow.is_done(&state.at) && state.owed.is_none()) {
                 break;
             }
-            let item = (!self.flow.is_done(&state.at)).then_some(state.at.item);
+            let late = waits.filter(|_| !passed_by);
+            let item = late.or((!self.flow.is_done(&state.at)).then_some(state.at.item));
             let apart = over.zip(item).map_or(0.0, |(a, b)| self.flow.between(Of::Item(a), Of::Item(b)));
             let rest = Rect { y: room.y + down + apart, height: room.height - down - apart, ..room };
             if under && rest.height < into.measure.line {
                 break;
             }
             if item.is_some_and(|item| self.flow.is_across(item)) {
-                let usual = self.space(sheet, &rest, into);
+                let (rest, away) = self.clear(rest, into, false);
+                let usual = self.space(sheet, &rest, into, &away);
                 let space = Space { across: Some(true), under, later: true, pass: under || into.pass, ..usual };
                 let filled = self.fill(&state, &space);
                 if filled.last.is_none() {
-                    break;
+                    if filled.next.rest() == state.rest() {
+                        if late.is_none() {
+                            break;
+                        }
+                        passed_by = true;
+                        continue;
+                    }
+                    // A picture over all columns that had no room: the text goes on as if it were not there, also in
+                    // the columns over it, which ended for it.
+                    let put_off = filled.next.put_off.len() > state.put_off.len();
+                    passed_by |= put_off;
+                    match last.take().filter(|_| put_off && !passing) {
+                        Some(then) => {
+                            (out, *even, down, over, before) = (then.out, then.even, then.down, then.over, then.before);
+                            (passing, owing) = (true, None);
+                        }
+                        None => out.next = filled.next,
+                    }
+                    continue;
                 }
-                before = Some((out.pieces.len(), state));
+                (before, last) = (Some((out.pieces.len(), state)), None);
                 (over, out.next) = (filled.last, filled.next.clone());
                 down = rest.y - room.y + filled.end;
                 out.pieces.push(Piece { x: rest.x, y: rest.y, space, filled });
                 continue;
             }
+            let then = Then { out: out.clone(), even: even.clone(), down, over, before: before.clone() };
             let mut band = self.columns(sheet, into, &rest, &state, (None, under, into.later), even);
+            let across = self.comes_across(&band.next);
+            if (across || self.ends(&band.next)) && (across || into.of.even) {
+                band = self.balanced(sheet, into, &rest, &state, (under, across || into.later), band);
+            }
+            if !passed_by && waits.is_some() && band.next.rest() == state.rest() && self.comes_across(&state) {
+                // A picture that waits has no room in the columns here either: what is over them all goes on before it.
+                passed_by = true;
+                continue;
+            }
             if band.pieces.iter().all(|p| p.filled.last.is_none()) && before.is_some() {
                 break;
             }
-            before = None;
-            let next = &band.next;
-            let across =
-                !self.ends(next) && next.begins == Begins::Text && next.at.at == 0 && self.flow.is_across(next.at.item);
-            let ended = across || self.ends(next);
-            if ended && (across || into.of.even) {
-                band = self.balanced(sheet, into, &rest, &state, (under, across || into.later), band);
-            }
+            (before, last) = (None, Some(then));
             let deep = band.pieces.iter().map(|p| p.filled.end).fold(0.0, f64::max);
             over = band.pieces.iter().rev().find_map(|p| p.filled.last).or(over);
             owing = across.then_some((out.pieces.len(), rest, state, under));
@@ -618,6 +803,11 @@ impl Maker<'_> {
         out
     }
 
+    /// What comes next goes over all columns.
+    fn comes_across(&self, next: &State) -> bool {
+        !self.ends(next) && next.begins == Begins::Text && next.at.at == 0 && self.flow.is_across(next.at.item)
+    }
+
     /// Fills columns one after another, no further down than is said where
     /// something is: how far, whether text stands over them, and whether
     /// their notes are to stand in what comes after them.
@@ -636,33 +826,29 @@ impl Maker<'_> {
         let mut lines = into.lines;
         for n in 0..count {
             let room = Rect { x: rest.x + f64::from(n) * (width + into.of.gap), width, ..*rest };
-            let room = into.away.iter().fold(room, |room, away| room.less(away));
-            let usual = self.space(sheet, &room, into);
+            let into = &Into { sides: [into.sides[0] && n == 0, into.sides[1] && n + 1 == count], ..*into };
             let pass = into.pass || under || n + 1 < count;
-            let space = Space { across: Some(false), under, later, pass, lines, ..usual };
-            let (space, filled) = match limit {
-                Some(limit) => {
-                    let space = Space { limit: limit.min(space.height), ..space };
-                    (space, self.fill(&out.next, &space))
-                }
-                None => {
-                    if !into.of.even {
-                        even.lead = None;
-                    }
-                    self.column(&out.next, &space, even)
-                }
-            };
+            if limit.is_none() && !into.of.even {
+                even.lead = None;
+            }
+            let before = even.clone();
+            let (room, space, filled) = self.round(sheet, room, into, |usual| {
+                let space = Space { across: Some(false), under, later, pass, lines, ..usual };
+                let Some(limit) = limit else {
+                    *even = before.clone();
+                    return self.column(&out.next, &space, even);
+                };
+                let space = Space { limit: limit.min(space.height), ..space };
+                let filled = self.fill(&out.next, &space);
+                (space, filled)
+            });
             lines = lines.map(|before| before + filled.lines);
             out.next = filled.next.clone();
             out.height = out.height.max(room.y - rest.y + filled.height);
             out.pieces.push(Piece { x: room.x, y: room.y, space, filled });
             let next = &out.next;
-            let done = self.ends(next) && next.owed.is_none();
-            let across = !self.flow.is_done(&next.at)
-                && next.at.at == 0
-                && next.begins == Begins::Text
-                && self.flow.is_across(next.at.item);
-            if done || across {
+            let done = self.ends(next) && next.owed.is_none() && next.put_off.is_empty();
+            if done || self.comes_across(next) {
                 break;
             }
         }
@@ -694,7 +880,8 @@ impl Maker<'_> {
         while limit < rest.height {
             let tried = self.columns(sheet, into, rest, from, (Some(limit), under, later), &mut Even::default());
             let (a, b) = (&tried.next, &usual.next);
-            if (a.at, a.begins, a.beside) == (b.at, b.begins, b.beside) && (later || a.owed == b.owed) {
+            let alike = (a.at, a.begins, a.beside) == (b.at, b.begins, b.beside) && a.put_off == b.put_off;
+            if alike && (later || a.owed == b.owed) {
                 return tried;
             }
             limit += step;
@@ -717,18 +904,13 @@ fn part_of(stands: Align) -> f64 {
     }
 }
 
-/// Whether something in the way goes over the whole width of a room.
-fn covers(away: &Rect, room: &Rect) -> bool {
-    away.x <= room.x + 1.0 && away.x + away.width >= room.x + room.width - 1.0
-}
-
 /// A box that carries something of an element.
 fn is_carrier(of: &BoxDesign) -> bool {
     matches!(of.carries, Carries::Name | Carries::Picture | Carries::Part(_))
 }
 
 /// Whether a box carries this.
-fn carries(of: &BoxDesign, cargo: &Cargo) -> bool {
+pub(super) fn carries(of: &BoxDesign, cargo: &Cargo) -> bool {
     match cargo {
         Cargo::Name => of.carries == Carries::Name,
         Cargo::Picture => of.carries == Carries::Picture,

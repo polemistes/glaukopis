@@ -5,15 +5,17 @@ use typst::foundations::Smart;
 use typst::layout::{Abs, Frame, FrameItem, Point, Sides, Size};
 use typst::model::DocumentInfo;
 use typst::syntax::Span;
-use typst::visualize::Geometry;
+use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry};
 use typst_layout::PagedDocument;
 
 use super::blocks::has_side;
 use super::colour;
 use super::flow::{Flow, Put, Stands};
-use super::paging::{Holds, Page};
+use super::paging::{Holds, Page, PageBox};
+use super::picture::push_turned;
 use super::running::Running;
 use super::settings::Look;
+use super::shapes::Shape;
 use super::sheet::Rect;
 use crate::error::{Error, Result};
 
@@ -27,33 +29,55 @@ pub fn draw(flow: &Flow, page: &Page, running: &Running) -> Frame {
     // On a page with nothing of the document on it there is nothing to say.
     let empty = page.is_empty();
     for of in &page.boxes {
-        let Rect { x, y, width, height } = of.room;
-        match &of.holds {
-            Holds::Carried(pieces) | Holds::Beside(pieces) if pieces.is_empty() => continue,
-            Holds::Words(words) => {
-                let Some((set, lines)) = words.set(flow, page, running, width).filter(|_| !empty) else { continue };
-                ground(&of.look, [x, y, width, height], (true, true), &mut frame);
-                for (at, line) in lines {
-                    set.set(&line).onto(&mut frame, x + line.room.x, y + at);
-                }
-                continue;
-            }
-            _ => ground(&of.look, [x, y, width, height], (true, true), &mut frame),
+        if of.turn == 0.0 {
+            draw_box(flow, page, running, of, empty, (0.0, 0.0), &mut frame);
+            continue;
         }
-        for line in &of.lines {
-            let colour = of.look.border.as_deref().unwrap_or("#000000");
-            fill(&mut frame, [line.x, line.y, line.width, line.height], colour);
-        }
-        for piece in of.holds.pieces() {
-            // What is behind comes first.
-            let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
-                piece.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
-            for put in grounds.into_iter().chain(rest) {
-                thing(flow, put, piece.x + put.x, piece.y + put.y, &mut frame);
-            }
-        }
+        // One that is turned is drawn by itself, and put on the page as it stands there.
+        let mut alone = Frame::hard(size(of.room.width, of.room.height));
+        draw_box(flow, page, running, of, empty, (of.room.x, of.room.y), &mut alone);
+        push_turned(&mut frame, (of.room.x, of.room.y), alone, of.turn);
     }
     frame
+}
+
+/// Draws a box with what it holds, so much further to the left and up than it stands on the page.
+fn draw_box(
+    flow: &Flow,
+    page: &Page,
+    running: &Running,
+    of: &PageBox,
+    empty: bool,
+    (left, up): (f64, f64),
+    frame: &mut Frame,
+) {
+    let Rect { x, y, width, height } = of.room;
+    let (x, y) = (x - left, y - up);
+    let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
+    match &of.holds {
+        Holds::Carried(pieces) | Holds::Beside(pieces) if pieces.is_empty() => return,
+        Holds::Words(words) => {
+            let Some((set, lines)) = words.set(flow, page, running, width).filter(|_| !empty) else { return };
+            behind(frame);
+            for (at, line) in lines {
+                set.set(&line).onto(frame, x + line.room.x, y + at);
+            }
+            return;
+        }
+        _ => behind(frame),
+    }
+    for line in &of.lines {
+        let colour = of.look.border.as_deref().unwrap_or("#000000");
+        fill(frame, [line.x - left, line.y - up, line.width, line.height], colour);
+    }
+    for piece in of.holds.pieces() {
+        // What is behind comes first.
+        let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
+            piece.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
+        for put in grounds.into_iter().chain(rest) {
+            thing(flow, put, piece.x + put.x - left, piece.y + put.y - up, frame);
+        }
+    }
 }
 
 fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
@@ -78,40 +102,90 @@ fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
                 frame.push_frame(point(x, y - whole.ascent().to_pt()), whole.clone());
             }
         }
-        Stands::Picture { width, height, fit } => {
+        Stands::Picture { width, height, framed } => {
             let room = Rect { x, y, width: *width, height: *height };
             match flow.picture_of(put.of) {
-                Some(shown) => shown.onto(frame, &room, *fit),
+                Some(shown) => shown.onto(frame, &room, framed),
                 // One that is not there leaves its place to be seen.
-                None => fill(frame, [x, y, *width, *height], "#d9d9d9"),
+                None => {
+                    let mut place = Frame::hard(size(*width, *height));
+                    let shape = Geometry::Curve(framed.shape.curve(*width, *height, framed.corners));
+                    let shape = shape.filled(colour::paint("#d9d9d9"));
+                    place.push(point(0.0, 0.0), FrameItem::Shape(shape, Span::detached()));
+                    push_turned(frame, (x, y), place, framed.turn);
+                }
             }
         }
         Stands::Ground { width, height, begins, ends } => {
-            ground(flow.look(put.of), [x, y, *width, *height], (*begins, *ends), frame);
+            let whole = [x, y, *width, *height];
+            ground(flow.look(put.of), &Shape::Square, whole, (*begins, *ends), frame);
         }
-        Stands::Aside { words, what } => {
+        Stands::Aside { words, what, width: None, .. } => {
             let set = flow.aside(words, *what);
             set.set.set(&set.line).onto(frame, x, y);
+        }
+        Stands::Aside { words, what, width: Some(width), align } => {
+            let (set, lines) = flow.aside_in(words, *what, *width, *align);
+            for (n, line) in lines.iter().enumerate() {
+                set.set(line).onto(frame, x, y + n as f64 * set.ready.look.line_spacing);
+            }
         }
         Stands::Rule { width, height, colour } => fill(frame, [x, y, *width, *height], colour),
     }
 }
 
-/// A ground, and the lines at its sides, which stand within it.
-fn ground(look: &Look, [x, y, width, height]: [f64; 4], (begins, ends): (bool, bool), frame: &mut Frame) {
+/// A ground, and the lines at its sides, which stand within it. Where it is
+/// cut to a shape or has round corners, the line goes all the way about it.
+fn ground(
+    look: &Look,
+    shape: &Shape,
+    [x, y, width, height]: [f64; 4],
+    (begins, ends): (bool, bool),
+    frame: &mut Frame,
+) {
+    let whole = *shape != Shape::Square || (look.corners > 0.0 && begins && ends);
     if let Some(of) = &look.ground {
-        fill(frame, [x, y, width, height], of);
+        if whole {
+            let curve = Geometry::Curve(shape.curve(width, height, look.corners));
+            frame.push(point(x, y), FrameItem::Shape(curve.filled(colour::paint(of)), Span::detached()));
+        } else if width > 0.0 && height > 0.0 {
+            fill(frame, [x, y, width, height], of);
+        }
     }
     let Some(of) = &look.border else { return };
     let line = look.border_width;
+    let dash = (!look.border_dash.is_empty()).then(|| DashPattern {
+        array: look.border_dash.iter().map(|of| Abs::pt(of.max(0.0))).collect(),
+        phase: Abs::zero(),
+    });
+    let stroke = FixedStroke { dash, ..FixedStroke::from_pair(colour::paint(of), Abs::pt(line)) };
+    let has = |side: &str| has_side(look, side);
+    if whole && ["top", "bottom", "start", "end"].into_iter().all(has) {
+        let mut curve = shape.curve((width - line).max(0.0), (height - line).max(0.0), look.corners - line / 2.0);
+        if !matches!(curve.0.last(), Some(CurveItem::Close)) {
+            curve.close();
+        }
+        let shape = Geometry::Curve(curve).stroked(stroke);
+        frame.push(point(x + line / 2.0, y + line / 2.0), FrameItem::Shape(shape, Span::detached()));
+        return;
+    }
     let sides = [
         ("top", begins, [x, y, width, line]),
         ("bottom", ends, [x, y + height - line, width, line]),
         ("start", true, [x, y, line, height]),
         ("end", true, [x + width - line, y, line, height]),
     ];
-    for (_, _, side) in sides.iter().filter(|s| s.1 && has_side(look, s.0)) {
-        fill(frame, *side, of);
+    for (_, _, side) in sides.iter().filter(|s| s.1 && has(s.0)) {
+        if stroke.dash.is_none() {
+            fill(frame, *side, of);
+            continue;
+        }
+        // Along the middle of where a whole line would be.
+        let [x, y, width, height] = *side;
+        let (from, to) =
+            if width > height { ((x, y + line / 2.0), (width, 0.0)) } else { ((x + line / 2.0, y), (0.0, height)) };
+        let shape = Geometry::Line(point(to.0, to.1)).stroked(stroke.clone());
+        frame.push(point(from.0, from.1), FrameItem::Shape(shape, Span::detached()));
     }
 }
 

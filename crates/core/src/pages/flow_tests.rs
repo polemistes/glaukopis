@@ -18,7 +18,11 @@ use crate::document::{Block, BreakKind, Document, Inline, Numbering};
 pub(super) fn with(more: Value) -> Design {
     let mut design = serde_json::to_value(Design::plain()).unwrap();
     for (part, said) in more.as_object().unwrap() {
-        for (name, said) in said.as_object().unwrap() {
+        let Some(said) = said.as_object() else {
+            design[part] = said.clone();
+            continue;
+        };
+        for (name, said) in said {
             let of = &mut design[part][name];
             match (of.as_object_mut(), said.as_object()) {
                 (Some(of), Some(said)) => of.extend(said.clone()),
@@ -129,7 +133,7 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
     for page in pages {
         // One that is left empty for what is to begin at the other side.
         let Some(piece) = page.text().next() else { continue };
-        let space = piece.space;
+        let space = &piece.space;
         let mut y = 0.0;
         for (item, at, line) in lines_of(page) {
             let text = &flow.text(Of::Item(item)).unwrap().ready.text;

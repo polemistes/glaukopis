@@ -14,10 +14,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use typst::layout::Frame;
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::figure::Standing;
 use super::letters;
 use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
-use super::reading::{Text, What};
+use super::reading::{Item, Picture, Text, What};
 use super::ready::{Ready, THING};
 use super::settings::{Align, Begins, Look};
 use crate::document::{BreakKind, Side};
@@ -55,13 +56,23 @@ pub enum Kind {
     Break(BreakKind),
     /// The pages of an element begin here.
     Opening(Begins),
-    /// A picture that a box carries, with what is said under it.
-    Picture {
-        seen: Option<Shown>,
-        caption: Option<Arc<Block>>,
+    /// A picture, or several beside each other.
+    Pictures {
+        all: Vec<Shot>,
+        stands: Arc<Standing>,
     },
     /// Nothing that can be set yet.
     Nothing,
+}
+
+/// One picture, with what is said of it.
+#[derive(Debug)]
+pub struct Shot {
+    /// None where the file is not there.
+    pub seen: Option<Shown>,
+    pub caption: Option<Arc<Block>>,
+    /// How much of the width of the text it is to take, where the writer said.
+    pub wide: Option<f64>,
 }
 
 #[derive(Debug)]
@@ -120,10 +131,15 @@ impl Job<'_> {
             Job::What(What::Break(kind)) => (2u8, *kind == BreakKind::Page).hash(&mut h),
             Job::What(What::Opening(begins)) => (4u8, *begins as u8).hash(&mut h),
             Job::What(What::Picture(of)) => {
-                (5u8, &of.file, &of.alt, of.seen.is_some()).hash(&mut h);
+                (5u8, &of.file, &of.alt, of.seen.is_some(), of.look.key(), of.wide.map(f64::to_bits)).hash(&mut h);
+                serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
                 if let Some(of) = &of.caption {
                     text(of, &mut h);
                 }
+            }
+            Job::What(What::Row(of)) => {
+                6u8.hash(&mut h);
+                pictures(of).for_each(|of| Job::What(&What::Picture(of.clone())).key().hash(&mut h));
             }
             Job::What(_) => 3u8.hash(&mut h),
         }
@@ -136,6 +152,14 @@ impl Job<'_> {
             Job::What(what) => Block::of(what, kept),
         }
     }
+}
+
+/// The pictures among things that stand beside each other: the rest is set by no one yet.
+pub(super) fn pictures(row: &[Item]) -> impl Iterator<Item = &Picture> {
+    row.iter().filter_map(|item| match &item.what {
+        What::Picture(of) => Some(of),
+        _ => None,
+    })
 }
 
 /// Measures all of these, on all processors, but those that are known. One
@@ -183,13 +207,14 @@ pub fn measure<'a>(
 }
 
 impl Block {
+    /// It stands on a ground of its paragraph; a picture has its own with it.
     pub fn on_ground(&self) -> bool {
-        self.look.ground.is_some() || self.look.border.is_some()
+        (self.look.ground.is_some() || self.look.border.is_some()) && !matches!(self.kind, Kind::Pictures { .. })
     }
 
     /// It stands in a box.
     pub fn is_set(&self) -> bool {
-        matches!(self.kind, Kind::Text(_) | Kind::Whole { .. })
+        matches!(self.kind, Kind::Text(_) | Kind::Whole { .. } | Kind::Pictures { .. })
     }
 
     fn text(text: &Text, kept: &Kept) -> Block {
@@ -210,12 +235,23 @@ impl Block {
             }
             What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
             What::Opening(begins) => Block::with(Arc::default(), Kind::Opening(*begins)),
-            What::Picture(picture) => {
-                let caption = picture.caption.as_ref().map(|text| Arc::new(Block::text(text, kept)));
-                Block::with(Arc::default(), Kind::Picture { seen: picture.seen.clone(), caption })
+            What::Picture(picture) => Block::pictures(&[picture], kept),
+            What::Row(row) if pictures(row).next().is_some() => {
+                Block::pictures(&pictures(row).collect::<Vec<_>>(), kept)
             }
             _ => Block::with(Arc::default(), Kind::Nothing),
         }
+    }
+
+    fn pictures(of: &[&Picture], kept: &Kept) -> Block {
+        let shot = |picture: &&Picture| Shot {
+            seen: picture.seen.clone(),
+            caption: picture.caption.as_ref().map(|text| Arc::new(Block::text(text, kept))),
+            wide: picture.wide,
+        };
+        let kind = Kind::Pictures { all: of.iter().map(shot).collect(), stands: of[0].stands.clone() };
+        // The room within its ground is the picture's own.
+        Block { pad: Pad::default(), ..Block::with(of[0].look.clone(), kind) }
     }
 
     fn with(look: Arc<Look>, kind: Kind) -> Block {

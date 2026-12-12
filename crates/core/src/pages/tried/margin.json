@@ -1,0 +1,43 @@
+{
+  "colours": { "sea": "#1d5c7c", "pale": "#e8f0f2" },
+  "fonts": { "heading": "Libertinus Sans", "sans": "Libertinus Sans" },
+  "pages": {
+    "text": {
+      "width": 510, "height": 680, "top": 66, "foot": 60, "inner": 48, "outer": 162, "grid": 13, "even": true,
+      "boxes": {
+        "number": { "carries": { "words": "{page}" }, "outer": -118, "width": 30, "top": -24, "foot": null, "style": { "size": 8.5, "weight": 700, "align": "end" } },
+        "head": { "carries": { "words": "{name-1}" }, "outer": -80, "width": 300, "top": -24, "style": { "size": 8.5, "align": "end" } },
+        "notes": { "carries": "notes", "by": "line", "outer": -118, "width": 102 },
+        "margin": {
+          "carries": { "part": "Margin" }, "by": "line", "outer": -118, "width": 102,
+          "style": { "font": "@sans", "size": 8, "lineSpacing": 10.5, "align": "start", "indentFirst": 0, "grid": false, "captionRoom": 4 }
+        }
+      },
+      "left": { "boxes": {
+        "number": { "style": { "align": "start" } },
+        "head": { "carries": { "words": "{title}" }, "style": { "align": "start" } }
+      } }
+    },
+    "opening": {
+      "boxes": {
+        "head": null,
+        "terms": {
+          "carries": { "part": "Key terms" }, "outer": -118, "width": 102, "top": 0, "inset": 7, "ground": "@pale", "corners": 5,
+          "style": { "font": "@sans", "size": 8, "lineSpacing": 10.5, "align": "start", "indentFirst": 0, "before": 0, "after": 3, "grid": false }
+        }
+      }
+    }
+  },
+  "uses": { "level-1": { "page": "opening" } },
+  "styles": {
+    "text": { "size": 9.8, "lineSpacing": 13, "indentFirst": 13, "grid": true },
+    "heading": { "colour": "@sea", "weight": 700, "grid": false },
+    "heading-1": { "size": 24, "lineSpacing": 28, "before": 0, "after": 30, "begins": "page", "numbered": true, "sign": "1" },
+    "heading-2": { "size": 12, "lineSpacing": 13, "before": 15, "after": 2 },
+    "figure": { "before": 13, "after": 13, "grid": false },
+    "caption": { "font": "@sans", "size": 8.2, "lineSpacing": 10.5, "grid": false },
+    "caption-figure": { "sign": "@figure 1.1." },
+    "caption-sign": { "weight": 700, "colour": "@sea" },
+    "note": { "font": "@sans", "size": 7.6, "lineSpacing": 9.6, "align": "start", "grid": false }
+  }
+}

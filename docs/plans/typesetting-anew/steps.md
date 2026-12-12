@@ -25,7 +25,7 @@ later step can tell what it broke.
 | 3 | Pages of text | done 2026-12-12 |
 | 4 | Notes at the foot, and a book that follows a change | done 2026-12-12 |
 | 5 | Page designs, and boxes that carry a part | done 2026-12-12 |
-| 6 | Pictures, shapes, and text round them | |
+| 6 | Pictures, shapes, and text round them | done 2026-12-12 |
 | 7 | The old typesetting taken out of the window | |
 | 8 | The pages in the window | |
 | 9 | Clicking: what is under the pointer, the path, the bar | |
@@ -80,20 +80,33 @@ then says so here.
   set otherwise: **whatever a step lets a thing have that is seen on the page must go
   into its key** (`Job::key`, and `Flow::after` for what is of its place in the row),
   or a page is kept that should be made again.
-- `flow.rs`: any one of the texts put into a box. `Flow` is the document with its
-  letters measured; `fill` puts lines into one box from the state it begins in
-  (`State`) until one has no room, and then seeks backwards for the place to end at that costs
-  least: what a broken rule is worth is said in lines left empty. What it gives back
-  is things with their places in the box, the lines as `Line`, each with what it is
-  of (`Of`, a thing in the row or a note that one calls), and the state the next
-  box begins in.
+- `flow.rs`: the document with its letters measured (`Flow`), what is asked of it, and
+  what is said of a box and of what it holds: the state it begins in (`State`), its
+  room (`Space`), and the things with their places in it (`Put`), the lines as `Line`,
+  each with what it is of (`Of`: a thing in the row, one of its pictures, what is said
+  of that, or a note that it calls).
+- `down.rs`: any one of the texts on its way down a box. `fill` puts in rows until one
+  has no room, and then seeks backwards for the place to end at that costs least: what a
+  broken rule is worth is said in lines left empty. A picture with no room is put off,
+  and those after it with it. `putting.rs` then puts the rows where they stand, with
+  what belongs to each.
+- `around.rs`: the lines of a paragraph that go round what is in their way. Their rooms
+  follow from the heights they stand at and those from their rooms, so they are chosen
+  again until the two agree. What stands on a ground has one room for all of it.
+- `shapes.rs`: what a box or a picture is cut to (`Shape`), and the `Outline` of a thing:
+  what it takes of the width at every height, with the room the text keeps from it. All
+  that asks what is in the way asks an outline, and knows nothing of circles.
+- `figure.rs`: a picture, or several beside each other, with what is said of them, in a
+  room (`Flow::hung`): the same in the text and in a box.
 - `feet.rs`: the notes at the foot of a box, which claim their room as the lines
   that call them are put in.
 - `sheet.rs`: the designs of pages and of the boxes on them, laid over one another as
   styles are. `paging.rs`: pages one after another, and the two that are seen
   together. `filling.rs`: the boxes of one page filled, columns among it. `pace.rs`:
   how far one text is to have come beside another. `picture.rs`: pictures read and
-  cut to their box. `running.rs`: the number of a page and the names it stands
+  cut to their box, and the outline of one that is seen through in places.
+  `margin.rs`: what stands beside its own line, placed when the lines of the page have
+  their places. `running.rs`: the number of a page and the names it stands
   under, worked out when all pages are made, since they have no part in how the
   pages are made.
 - `drawing.rs`: a page drawn, of which the window's picture and the PDF are both made.
@@ -105,8 +118,8 @@ then says so here.
 alone (`State`): the place in the row (`At`: the thing, how far into its text, what
 the last line carried), whether what comes there is to begin a page, what is left of
 the notes called before it (`Owed`) and of each text in boxes of its own (`Rest`),
-what was carried before the text came to it (`ahead`), and how many pages of its
-element there were before it. What a later step lets go on from a box to another
+what was carried before the text came to it (`ahead`), the pictures the text has passed
+that had no room yet (`put_off`), and how many pages of its element there were before it. What a later step lets go on from a box to another
 belongs in it. A paragraph is
 divided anew from the letter where the box ended. Two pages that face each other
 are made together where the design says that they end at one height (`even`): there
@@ -153,6 +166,15 @@ twenty times as long, which found what one throw did not.
   `numbers` how its pages are numbered. An element with pages of its own begins one;
 - `single`: no page faces another.
 
+**A picture in the text** has the style `figure`: what is said of a paragraph (the room
+over and under, at which side, ground and border, `across`), and what only a picture has
+(`Standing` in `figure.rs`): how `wide` it is of the text where the writer did not say;
+whether the text goes `around` it (`none`, `square`, `shape`) and how far `away` it keeps;
+its `shape` and `turn`; where what is said of it stands (`captionAt`: `under`, `over`,
+`beside`, `on`) and how far from it; and whether it is `putOff` where it has no room. What
+the writer said of one picture, its width, its side and whether text goes beside it, holds
+over the style. Text goes past a picture on one side, the wider.
+
 **A box** has a place said as from the margins or the edges of the page (inner, outer,
 top, foot, width, height; below nought is past them; what is not said follows from the
 rest or from what is in it, and the inner and outer change sides with the page), and
@@ -160,7 +182,17 @@ what it carries: the running `text`; a `part`, by the name the writer gave it or
 kind it is of; the `name` of the element; a `picture` of it; the other of two texts
 (`beside`); the `notes`; `words` of its own with fields (`{page}`, `{name-1}`,
 `{title}`); nothing. It has columns, room within it, a ground and lines, and may say
-something of all text in it (`style`). With `away` the running text gives room for it.
+something of all text in it (`style`). With `away` the running text gives room for it, and
+goes `around` it as it does round a picture: along its `shape` (`square`, `round`, or
+`points` in parts of its width and height), or that of the picture in it. It may have round
+`corners`, its lines a `borderDash`, and be turned with all that is in it (`turn`, degrees).
+A line is a box with a line at one side, or a ground and little height. What is in front is
+said by `order`.
+
+**A box `by` its line** (`"by": "line"`) is many: everything it carries, the notes too, has
+one of its own at the height of the line it belongs to. Its place says only the margin it
+stands in and how far up and down that goes. All that share a margin are placed together,
+clear of each other and of any other box there, and what is too much goes on to the next page.
 
 **What a box takes**: where the pages that go on have a box for a part, it stands on the
 page where the text comes to it. Where only a page that comes once has one, as the one

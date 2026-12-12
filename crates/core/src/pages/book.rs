@@ -77,14 +77,15 @@ impl Moved {
             Some(at) => Some(self.at(at)?),
             None => None,
         };
-        Some(Rest { at: self.at(&rest.at)?, beside, owed })
+        let put_off = rest.put_off.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
+        Some(Rest { at: self.at(&rest.at)?, beside, owed, put_off })
     }
 
     /// The same state after the change; none where something of it is another.
     fn state(&self, state: &State) -> Option<State> {
         let mut out = state.clone();
         let text = self.rest(&state.rest())?;
-        (out.at, out.beside, out.owed) = (text.at, text.beside, text.owed);
+        (out.at, out.beside, out.owed, out.put_off) = (text.at, text.beside, text.owed, text.put_off);
         if let Some(pace) = &state.pace {
             out.pace = Some(self.rest(pace)?);
         }
@@ -116,7 +117,8 @@ impl Moved {
             for put in &mut filled.things {
                 put.of = match put.of {
                     Of::Item(item) => Of::Item(self.to(item)),
-                    Of::Caption(item) => Of::Caption(self.to(item)),
+                    Of::Picture { item, nth } => Of::Picture { item: self.to(item), nth },
+                    Of::Caption { item, nth } => Of::Caption { item: self.to(item), nth },
                     Of::Note { item, nth } => Of::Note { item: self.to(item), nth },
                 };
             }

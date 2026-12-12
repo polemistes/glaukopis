@@ -11,19 +11,20 @@ use super::reading_tests::{book, of, read_in, read_with_pictures, section};
 use super::running::{self, Running};
 use crate::document::fixtures::{kind, para, text};
 use crate::document::{Block, Document, Inline, Section};
+use crate::formats::Stand;
 
-const STYLE: &str = "chicago-author-date";
+pub(super) const STYLE: &str = "chicago-author-date";
 
 /// A part of the writer's own, so deep.
-fn part(id: &str, level: u8, called: &str, name: &str, blocks: Vec<Block>) -> Section {
+pub(super) fn part(id: &str, level: u8, called: &str, name: &str, blocks: Vec<Block>) -> Section {
     Section { called: Some(called.into()), ..section(id, level, name, blocks) }
 }
 
-fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
+pub(super) fn made(doc: &Document, design: &Design) -> (Flow, Vec<Page>) {
     made_of(read_in(doc, design, STYLE), design)
 }
 
-fn made_of(read: Read, design: &Design) -> (Flow, Vec<Page>) {
+pub(super) fn made_of(read: Read, design: &Design) -> (Flow, Vec<Page>) {
     let flow = Flow::new(read);
     let pages = pages(&flow, design);
     if std::env::var_os("GLAUKOPIS_TELL").is_some() {
@@ -55,7 +56,7 @@ pub(super) fn tell(flow: &Flow, pages: &[Page]) {
     }
 }
 
-fn pieces(page: &Page) -> impl Iterator<Item = (&PageBox, &Piece)> {
+pub(super) fn pieces(page: &Page) -> impl Iterator<Item = (&PageBox, &Piece)> {
     page.boxes.iter().flat_map(|b| b.holds.pieces().iter().map(move |p| (b, p)))
 }
 
@@ -68,14 +69,24 @@ fn said(flow: &Flow, piece: &Piece) -> Vec<String> {
     piece.filled.things.iter().filter_map(line).collect()
 }
 
-fn in_box(flow: &Flow, page: &Page, name: &str) -> String {
+pub(super) fn in_box(flow: &Flow, page: &Page, name: &str) -> String {
     let pieces = pieces(page).filter(|(b, _)| &*b.name == name);
     pieces.flat_map(|(_, piece)| said(flow, piece)).collect::<Vec<_>>().join(" ")
 }
 
-/// Holds that every letter of every text and every note stands on some page, once and in its order.
+/// Holds that every letter of every text and every note stands on some page,
+/// once and in its order, and every picture with what is said of it.
 pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     let mut come: std::collections::HashMap<Of, usize> = Default::default();
+    let put = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things);
+    let mut shown: Vec<Of> = put.filter(|put| matches!(put.what, Stands::Picture { .. })).map(|put| put.of).collect();
+    shown.sort_by_key(|of| (of.item(), format!("{of:?}")));
+    let shots = |item: usize| (0..flow.shots(item).len()).map(move |nth| Of::Picture { item, nth });
+    let all: Vec<Of> = (0..flow.read.items.len()).flat_map(shots).collect();
+    if shown != all {
+        tell(flow, pages);
+        panic!("of the pictures {all:?} there are {shown:?}");
+    }
     for page in pages {
         // The boxes of one page are filled in an order of their own, but each text has one way through them.
         for (_, piece) in pieces(page) {
@@ -95,7 +106,11 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     }
     let items = 0..flow.read.items.len();
     let notes = items.clone().flat_map(|item| (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth }));
-    for of in items.map(Of::Item).chain(notes).filter(|of| flow.text(*of).is_some()) {
+    let captions = items.clone().flat_map(|item| {
+        let said = flow.shots(item).iter().enumerate().filter(|(_, shot)| shot.caption.is_some());
+        said.map(move |(nth, _)| Of::Caption { item, nth })
+    });
+    for of in items.map(Of::Item).chain(notes).chain(captions).filter(|of| flow.text(*of).is_some()) {
         let text = &flow.text(of).unwrap().ready.text;
         let come = come.get(&of).copied().unwrap_or_default();
         if come != text.len() {
@@ -136,7 +151,7 @@ fn words_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<S
 }
 
 /// A page of 280 by 340, with a box in the outer margin for a part, and others as said.
-fn design(more: Value) -> Design {
+pub(super) fn design(more: Value) -> Design {
     let mut all = json!({
         "pages": {"text": {
             "width": 340, "height": 340, "top": 20, "foot": 20, "inner": 20, "outer": 100,
@@ -577,7 +592,7 @@ fn pages_that_face_no_other_are_all_alike() {
 /// What stands beside the lines of a piece, with the line it stands at.
 fn asides(piece: &Piece) -> Vec<(String, Aside, f64, f64)> {
     let aside = |p: &Put| match &p.what {
-        Stands::Aside { words, what } => Some((words.clone(), *what, p.x, p.y)),
+        Stands::Aside { words, what, .. } => Some((words.clone(), *what, p.x, p.y)),
         _ => None,
     };
     piece.filled.things.iter().filter_map(aside).collect()
@@ -616,7 +631,8 @@ fn notes_are_called_by_the_line_they_are_to() {
                 lines.iter().filter(|l| l.0 % 5 == 0).count()
             );
             for put in &piece.filled.things {
-                let (Of::Note { item, nth }, Stands::Aside { words, what: Aside::Note }) = (put.of, &put.what) else {
+                let (Of::Note { item, nth }, Stands::Aside { words, what: Aside::Note, .. }) = (put.of, &put.what)
+                else {
                     continue;
                 };
                 let called = flow.calls(item)[nth].at;
@@ -702,7 +718,8 @@ fn two_texts_on_facing_pages_keep_pace() {
 }
 
 /// Drawn pictures, a wide one and a tall one, in a folder as the library keeps its files.
-pub(super) fn gallery() -> (tempfile::TempDir, [(String, &'static str); 3]) {
+/// The last is round, and nothing is about it.
+pub(super) fn gallery() -> (tempfile::TempDir, [(String, &'static str); 4]) {
     use sha2::Digest;
     let folder = tempfile::tempdir().unwrap();
     let keep = |bytes: Vec<u8>, extension: &'static str| {
@@ -727,8 +744,19 @@ pub(super) fn gallery() -> (tempfile::TempDir, [(String, &'static str); 3]) {
         bytes.into_inner()
     };
     let sun = r##"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#f3ead8"/><circle cx="150" cy="150" r="110" fill="#c2543a"/></svg>"##;
-    let all = [keep(sky(1200, 800, 0.4), "png"), keep(sky(600, 900, 1.0), "png"), keep(sun.into(), "svg")];
+    let moon = r##"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><circle cx="150" cy="150" r="148" fill="#39506b"/><circle cx="105" cy="110" r="26" fill="#2f435a"/><circle cx="190" cy="180" r="38" fill="#2f435a"/></svg>"##;
+    let all = [
+        keep(sky(1200, 800, 0.4), "png"),
+        keep(sky(600, 900, 1.0), "png"),
+        keep(sun.into(), "svg"),
+        keep(moon.into(), "svg"),
+    ];
     (folder, all)
+}
+
+/// Words of another, in a paragraph.
+pub(super) fn quoted(words: &str) -> Block {
+    kind("quote", vec![text(words)])
 }
 
 pub(super) fn figure((file, extension): &(String, &str), caption: &str) -> Block {
@@ -772,7 +800,7 @@ fn a_box_carries_a_picture_to_the_edge_of_the_page() {
     for (c, page) in pages.iter().enumerate() {
         let of = |name: &str| page.boxes.iter().find(|b| &*b.name == name).unwrap();
         let put = &of("picture").holds.pieces()[0].filled.things[0];
-        assert_eq!(put.what, Stands::Picture { width: 418.0, height: 209.0, fit: super::sheet::Fit::Fill });
+        assert_eq!(put.what, Stands::Picture { width: 418.0, height: 209.0, framed: Default::default() });
         assert!(flow.picture_of(put.of).is_some());
         let small = of("small");
         assert_eq!(small.holds.pieces().is_empty(), c == 1);
@@ -859,7 +887,7 @@ mod tried {
     #[test]
     fn a_spread_of_a_magazine() {
         let (folder, all) = gallery();
-        let mut blocks = vec![figure(&all[0], "")];
+        let mut blocks = vec![figure(&all[0], ""), figure(&all[1], "")];
         blocks.extend(written("story.txt", "en", 16));
         let mut doc = of(blocks);
         doc.sections[0].heading = Some(vec![text("The Arctic Night")]);
@@ -904,6 +932,70 @@ mod tried {
         });
         let (_, pages) = show(&doc, &read("textbook.json"), "textbook", None);
         nothing_stands_over_another(&pages, &["text", "terms", "aside"]);
+    }
+
+    /// Page 3: a textbook with notes and pictures in a wide margin, and others in its text.
+    #[test]
+    fn a_textbook_with_a_wide_margin() {
+        let (folder, all) = gallery();
+        let shown = |which: usize, width: u8, wrap: bool, caption: &str| {
+            let Block::Figure { id, file, extension, name, caption, alt, .. } = figure(&all[which], caption) else {
+                panic!()
+            };
+            let (align, wrap, numbered) = (wrap.then_some(Stand::Right), wrap.then_some(true), None);
+            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, numbered }
+        };
+        let names = ["The Tides", "Waves", "Currents"];
+        let mut doc = Document { language: Some("en".into()), title: vec![text("The Sea")], ..Default::default() };
+        for (c, name) in names.into_iter().enumerate() {
+            let id = |n: usize| format!("c{c}-{n}");
+            let noted =
+                |words: usize, n: usize| super::super::feet_tests::noted(words, c + n, &[(14, 9 + n), (40, 14)]);
+            let mut blocks = vec![prose(70, c), noted(90, 2), prose(60, c + 1)];
+            blocks.push(shown(
+                0,
+                100,
+                false,
+                "The height of the water through two days: four high waters, each later.",
+            ));
+            blocks.extend([prose(80, c + 4), noted(70, 5)]);
+            doc.sections.push(section(&id(0), 1, name, blocks));
+            doc.sections.push(part(&id(1), 2, "Key terms", "Key terms", vec![prose(14, c), prose(9, c + 1)]));
+            let blocks =
+                vec![prose(60, c + 7), shown(3, 42, true, "The moon."), prose(110, c + 2), noted(90, 3), prose(40, 1)];
+            doc.sections.push(section(&id(2), 2, "Why there are two high waters", blocks));
+            let aside = vec![shown(1, 100, false, "The same place, at low water."), prose(12, c)];
+            doc.sections.push(part(&id(3), 2, "Margin", "", aside));
+            let blocks = [vec![noted(80, 8)], chapter(c + 2)[..6].to_vec()].concat();
+            doc.sections.push(section(&id(4), 2, "Reading a tide table", blocks));
+            let row = vec![
+                shown(0, 100, false, "At dawn."),
+                shown(1, 100, false, "At noon."),
+                shown(2, 100, false, "At dusk."),
+            ];
+            let blocks = vec![prose(50, c), Block::Row { items: row }, noted(80, 1), prose(60, 3)];
+            doc.sections.push(section(&id(5), 2, "Spring and neap", blocks));
+        }
+        let (_, pages) = show(&doc, &read("margin.json"), "margin", Some(folder.path()));
+        assert!(pages.len() > 8);
+    }
+
+    /// Page 7: a poster.
+    #[test]
+    fn a_poster() {
+        let (folder, all) = gallery();
+        let mut doc = of(vec![figure(&all[1], "")]);
+        doc.sections[0].heading = Some(vec![text("WAVES")]);
+        for (id, called, words) in [
+            ("a", "Choir", "Harbour Choir"),
+            ("b", "When", "Sunday 21 June"),
+            ("c", "What", "An evening of songs from the sea"),
+            ("d", "Price", "Free for all who sing"),
+        ] {
+            doc.sections.push(part(id, 2, called, "", vec![para(vec![text(words)])]));
+        }
+        let (_, pages) = show(&doc, &read("poster.json"), "poster", Some(folder.path()));
+        assert_eq!(pages.len(), 1);
     }
 
     /// An article in two columns, its name and what it is about over both.

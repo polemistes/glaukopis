@@ -241,7 +241,7 @@ fn a_ground_of_notes_stands_within_the_foot() {
     let Stands::Ground { height, begins, ends, .. } = grounds[0].what else { panic!() };
     assert!(begins && ends);
     let lines = notes_of(&pages[0]);
-    let space = column(&pages[0]).space;
+    let space = &column(&pages[0]).space;
     assert!(lines[0].1 > grounds[0].y + 4.0 && grounds[0].y + height <= space.height + 0.01);
     let signs = put(&pages[0]).iter().filter(|p| p.what == Stands::Sign && matches!(p.of, Of::Note { .. }));
     assert_eq!(signs.map(|p| flow.sign(p.of).unwrap().set.ready.text.clone()).collect::<Vec<_>>(), ["1", "2"]);

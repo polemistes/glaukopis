@@ -1,0 +1,39 @@
+{
+  "fonts": { "sans": "Libertinus Sans", "display": "Libertinus Serif Display" },
+  "colours": { "deep": "cmyk(90, 55, 55, 50)", "wave": "cmyk(75, 30, 40, 10)", "light": "cmyk(3, 6, 14, 0)", "sun": "cmyk(0, 35, 80, 0)" },
+  "single": true,
+  "pages": {
+    "poster": {
+      "width": 595, "height": 842, "top": 52, "foot": 52, "inner": 52, "outer": 52, "past": 9, "ground": "@deep",
+      "boxes": {
+        "text": null,
+        "number": null,
+        "picture": {
+          "carries": "picture", "shape": "round", "from": "page", "outer": 46, "width": 250, "height": 250, "top": 430, "order": -3
+        },
+        "choir": { "carries": { "part": "Choir" }, "top": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "start" } },
+        "when": { "carries": { "part": "When" }, "top": 0, "outer": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "end" } },
+        "name": { "carries": "name", "top": 70, "style": { "font": "@display", "size": 150, "lineSpacing": 150, "weight": 400, "colour": "@light", "align": "middle", "tracking": -0.03, "before": 0, "after": 0, "hyphenate": false } },
+        "what": { "carries": { "part": "What" }, "top": 262, "width": 360, "style": { "size": 30, "lineSpacing": 37, "italic": true, "colour": "@light", "align": "start", "hyphenate": false } },
+        "badge": {
+          "carries": { "part": "Price" }, "from": "page", "inner": 70, "width": 118, "height": 118, "top": 520, "turn": -14,
+          "shape": "round", "ground": "@sun", "inset": 14, "stands": "middle", "order": 2,
+          "style": { "font": "@sans", "size": 17, "lineSpacing": 20, "weight": 700, "colour": "@deep", "align": "middle", "hyphenate": false }
+        },
+        "wave-1": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 700, "height": 1.0, "ground": "@wave", "order": -2 },
+        "wave-2": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 710.5, "height": 2.35, "ground": "@wave", "order": -2 },
+        "wave-3": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 722.35, "height": 3.7, "ground": "@wave", "order": -2 },
+        "wave-4": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 735.55, "height": 5.05, "ground": "@wave", "order": -2 },
+        "wave-5": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 750.1, "height": 6.4, "ground": "@wave", "order": -2 },
+        "wave-6": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 766.0, "height": 7.75, "ground": "@wave", "order": -2 },
+        "wave-7": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 783.25, "height": 9.1, "ground": "@wave", "order": -2 },
+        "wave-8": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 801.85, "height": 10.45, "ground": "@wave", "order": -2 },
+        "wave-9": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 821.8, "height": 11.8, "ground": "@wave", "order": -2 },
+        "wave-10": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 843.1, "height": 13.15, "ground": "@wave", "order": -2 },
+        "wave-11": { "carries": "nothing", "from": "page", "inner": -9, "outer": -9, "top": 865.75, "height": 14.5, "ground": "@wave", "order": -2 }
+      }
+    }
+  },
+  "uses": { "level-1": { "page": "poster", "then": ["poster"] } },
+  "styles": { "text": { "indentFirst": 0 } }
+}
