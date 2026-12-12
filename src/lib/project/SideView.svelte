@@ -18,6 +18,7 @@
   import type { Looking } from '$lib/history/looking';
   import { toList } from '$lib/home/list.svelte';
   import { t } from '$lib/i18n';
+  import { readInText, readOnPage, showOnPage } from '$lib/pages/going.svelte';
   import PagesView from '$lib/pages/PagesView.svelte';
   import type { MapMode } from '$lib/state/router.svelte';
   import TimelineView from '$lib/timeline/TimelineView.svelte';
@@ -188,6 +189,20 @@
     show(holding(element), { ...options, element });
   }
 
+  /**
+   * Turns the side to another view. From the text to the pages, and from
+   * them to the text, it opens where one was reading.
+   */
+  async function turn(mode: MapMode) {
+    if (mode === spec.mode) return;
+    if (mode === 'pages' && spec.mode === 'text') readOnPage(key, text?.spotInView() ?? null);
+    else if (mode === 'text' && spec.mode === 'pages') {
+      const spot = (await pages?.spotInView().catch(() => null)) ?? null;
+      // Turned elsewhere meanwhile.
+      if (spec.mode === 'pages') readInText(key, spot);
+    } else sides.setMode(key, mode);
+  }
+
   function up() {
     const p = project;
     if (!p) return;
@@ -225,6 +240,7 @@
     show,
     holding,
     goTo,
+    turn,
     up,
     text: () => text,
     diagram: () => diagram,
@@ -306,7 +322,7 @@
       {documentAt}
       finding={spec.mode === 'text' && !!text?.searchOpen()}
       pages={spec.mode === 'pages' ? pages : undefined}
-      onview={(mode) => sides.setMode(key, mode)}
+      onview={(mode) => void turn(mode)}
       onoutline={() => sides.toggleOutline(key)}
       onpart={(id) =>
         text && project?.tree(at).depth.has(id) ? text.toNew(id) : goTo(id, { mode: 'text' })}
@@ -403,6 +419,7 @@
               onkeep={keep}
               onenter={(id) => show(id)}
               onrename={() => pathRenaming.ask(key)}
+              onpage={(spot) => showOnPage(key, spot)}
               reveal={active ? reveal : null}
               focused={active}
               folding={open.folding}

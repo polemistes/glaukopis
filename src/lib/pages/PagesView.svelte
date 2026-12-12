@@ -19,6 +19,7 @@
   import type { PagesLeft } from '$lib/project/layout';
   import type { Project } from '$lib/project/model/project.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
+  import { testHook } from '$lib/shell/testing';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
@@ -40,6 +41,7 @@
     type Zoom,
   } from './laid';
   import { Pages } from './pages.svelte';
+  import { wordsOn } from './testing';
   import { cameFrom, firstUnder, under } from './under';
 
   interface Props {
@@ -370,6 +372,17 @@
     }
     return null;
   }
+
+  // The e2e scripts find words on the pages in view: a picture does not tell them.
+  onMount(() => {
+    testHook('__glaukopisPages', {
+      word: async (n: number, start: string) => {
+        const map = await pages.map(n);
+        return map ? wordsOn(project, pages.pages[n - 1], map, start) : [];
+      },
+    });
+    return () => testHook('__glaukopisPages', undefined);
+  });
 
   // ---- for the bar ----
 

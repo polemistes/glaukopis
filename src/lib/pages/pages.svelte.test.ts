@@ -63,6 +63,7 @@ vi.mock('$lib/document/documents.svelte', () => ({
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
+vi.mock('$lib/document/designs', () => ({ designAt: () => ({ changes: {} }) }));
 
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');

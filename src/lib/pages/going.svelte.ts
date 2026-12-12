@@ -56,8 +56,17 @@ export function showOnPage(side: string, spot: Spot): void {
   const other = beside(from);
   const pages =
     other?.mode === 'pages' && spot.element && onPagesOf(other, spot.element) ? other : from;
-  if (pages.mode !== 'pages') sides.setMode(pages.key, 'pages');
   wanted = { project: pages.project, side: pages.key, spot };
+  if (pages.mode !== 'pages') sides.setMode(pages.key, 'pages');
+}
+
+/** Turns a side from its text to its pages, where it was read; where that is on none of them, to where they were left. */
+export function readOnPage(side: string, spot: Spot | null): void {
+  const text = sides.byKey(side);
+  if (!isMap(text)) return;
+  if (spot?.element && onPagesOf(text, spot.element))
+    wanted = { project: text.project, side, spot };
+  sides.setMode(side, 'pages');
 }
 
 // ---- to the text ----

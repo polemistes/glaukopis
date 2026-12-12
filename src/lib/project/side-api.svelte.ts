@@ -23,6 +23,8 @@ export interface SideApi {
   holding(element: string): string;
   /** Goes to an element: in the side as it is, where it is within view, else entering what holds it. */
   goTo(element: string, options?: { mode?: MapMode }): void;
+  /** Turns to another view; between the text and the pages, at the place that was read. */
+  turn(mode: MapMode): Promise<void>;
   /** Up from the element in view; from the project's top, into the list. */
   up(): void;
   /** The text of the side, where it shows the text. */

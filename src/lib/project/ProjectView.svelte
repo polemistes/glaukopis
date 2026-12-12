@@ -960,13 +960,13 @@
         run: () => {
           // From the pages too, the text.
           const toText = active?.mode === 'diagram' || active?.mode === 'pages';
-          if (active) sides.setMode(active.key, toText ? 'text' : 'diagram');
+          void activeApi?.turn(toText ? 'text' : 'diagram');
         },
         when: onMap,
       },
       'pages-or-text': {
         run: () => {
-          if (active) sides.setMode(active.key, active.mode === 'pages' ? 'text' : 'pages');
+          void activeApi?.turn(active?.mode === 'pages' ? 'text' : 'pages');
         },
         when: onMap,
       },

@@ -85,6 +85,7 @@ vi.mock('$lib/document/documents.svelte', () => ({
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
+vi.mock('$lib/document/designs', () => ({ designAt: () => ({ changes: {} }) }));
 const going = vi.hoisted(() => ({
   shown: [] as unknown[],
   wanted: null as unknown,
