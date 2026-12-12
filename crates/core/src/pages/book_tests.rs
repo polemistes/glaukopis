@@ -1,16 +1,21 @@
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::time::{Duration, Instant};
 
 use serde_json::json;
 
 use super::book::Book;
 use super::design::Design;
+use super::drawing::svg;
 use super::feet_tests::{gibbon, note, noted};
 use super::figure_tests::{margins_are_clear, nothing_stands_on_a_picture, shot};
 use super::flow::Flow;
 use super::flow_tests::{prose, say, small, sound};
+use super::map_tests::maps_are_right;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
 use super::reading_tests::{read_in, section};
+use super::told::{stamp_of, told};
 use crate::document::fixtures::{kind, text};
 use crate::document::{Block, BreakKind, Document, Inline, Section};
 
@@ -112,6 +117,43 @@ fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
 fn turns(first: u64) -> impl Iterator<Item = Dice> {
     let turns = std::env::var("GLAUKOPIS_DICE").ok().and_then(|n| n.parse().ok()).unwrap_or(1u64);
     (0..turns).map(move |n| Dice(first.wrapping_add(n.wrapping_mul(0x9e37_79b9_7f4a_7c15)) | 1))
+}
+
+/// What pages of a stamp came to look like, through all changes of a document.
+#[derive(Default)]
+struct Stamps {
+    seen: HashMap<u64, u64>,
+    /// So many were drawn that had a stamp seen before, and so many that came
+    /// out as another that has another stamp.
+    again: usize,
+    needless: usize,
+}
+
+impl Stamps {
+    /// Draws some of the pages, of those with a stamp that was seen before and of the others, and holds
+    /// that no two that differ have one stamp.
+    fn hold(&mut self, book: &Book, dice: &mut Dice) {
+        let stamps: Vec<u64> = told(book, &[]).pages.iter().map(|page| page.stamp).collect();
+        let (mut known, mut new): (Vec<usize>, Vec<usize>) =
+            (0..stamps.len()).partition(|&n| self.seen.contains_key(&stamps[n]));
+        for (of, most) in [(&mut known, 2), (&mut new, 3)] {
+            while of.len() > most {
+                of.swap_remove(dice.next(of.len()));
+            }
+        }
+        self.again += known.len();
+        for n in known.into_iter().chain(new) {
+            assert_eq!(stamps[n], stamp_of(book, n));
+            let mut h = DefaultHasher::new();
+            svg(&book.flow, &book.pages[n], &book.running[n]).hash(&mut h);
+            let drawn = h.finish();
+            let before = self.seen.values().any(|seen| *seen == drawn);
+            match self.seen.insert(stamps[n], drawn) {
+                Some(before) => assert_eq!(before, drawn, "page {} is another, and has the same stamp", n + 1),
+                None => self.needless += usize::from(before),
+            }
+        }
+    }
 }
 
 /// Chapters with notes, some of the things that are no paragraphs, and what is not set yet.
@@ -387,7 +429,11 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut doc = chapters(6);
         let mut book = made(&doc, &design);
         let (mut again, mut all) = (0, 0);
+        let mut stamps = Stamps::default();
+        // A throw of its own, so that the changes are those they were.
+        let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
+            stamps.hold(&book, &mut drawn);
             let what = match dice.next(6) {
                 0 | 1 => change_parts(&mut doc, &mut dice),
                 2 => change_pictures(&mut doc, &mut dice),
@@ -415,6 +461,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             }
             nothing_is_lost(&book.flow, &book.pages);
             nothing_stands_on_a_picture(&book.flow, &book.pages);
+            if n % 15 == 0 {
+                maps_are_right(&doc, &book);
+            }
             if which == 6 {
                 let names = ["notes", "pictures", "asides", "terms", "there"];
                 book.pages.iter().for_each(|page| margins_are_clear(page, &names, (0.0, 320.0)));
@@ -422,7 +471,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             again += made.len();
             all += book.pages.len();
         }
-        eprintln!("{which}: {again} of {all} pages were made");
+        let Stamps { seen, again: twice, needless } = &stamps;
+        eprintln!("{which}: {again} of {all} pages were made; of {} drawn {twice} had a stamp seen before, {needless} one they need not have had", seen.len() + twice);
+        assert!(*twice > 60, "{twice}");
         // Where two texts keep pace all of an element is made again, and that may come to be most of the document.
         let most = if [2, 4, 5].contains(&which) { 0.75 } else { 0.5 };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");

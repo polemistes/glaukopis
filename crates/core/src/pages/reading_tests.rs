@@ -17,7 +17,7 @@ use crate::document::{
 };
 use crate::export::tools::{Configured, Tools, discover};
 
-fn resources() -> PathBuf {
+pub(super) fn resources() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources")
 }
 
@@ -88,7 +88,7 @@ fn printed(read: &Read) -> Vec<String> {
 }
 
 /// What was written at a place.
-fn written_at<'a>(row: &[Stretch<'a>], place: &Place) -> &'a [Inline] {
+pub(super) fn written_at<'a>(row: &[Stretch<'a>], place: &Place) -> &'a [Inline] {
     enum At<'a> {
         Blocks(&'a [Block]),
         Block(&'a Block),

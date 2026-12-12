@@ -208,6 +208,8 @@ struct Source<'a> {
     kind: Kind,
     place: Place,
     style: &'a str,
+    /// All of it was made of the citation that stands there in the text of its place.
+    made: Option<u32>,
 }
 
 fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
@@ -215,17 +217,23 @@ fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
         Of::Item(item) => {
             let item = flow.read.items.get(item)?;
             let What::Text(text) = &item.what else { return None };
-            Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style }
+            // A formula that could not be read stands as it was written, and is one thing all the same.
+            let kind = if item.style == "equation" { Kind::Formula } else { Kind::Text };
+            Source { text, kind, place: item.place.clone(), style: &item.style, made: None }
         }
         Of::Caption { .. } => {
             let item = flow.shown(of)?;
             let What::Picture(picture) = &item.what else { return None };
             let place = item.place.to(Step::Caption);
-            Source { text: picture.caption.as_ref()?, kind: Kind::Caption, place, style: "caption-figure" }
+            let text = picture.caption.as_ref()?;
+            Source { text, kind: Kind::Caption, place, style: "caption-figure", made: None }
         }
         Of::Note { .. } => {
             let note = flow.read.notes.get(flow.note(of)?)?;
-            Source { text: note.text.as_ref()?, kind: Kind::Note, place: note.place.clone(), style: "note" }
+            let mut place = note.place.clone();
+            let called = || place.steps.pop().and_then(|step| if let Step::Note(at) = step { Some(at) } else { None });
+            let made = note.made.then(called).flatten();
+            Source { text: note.text.as_ref()?, kind: Kind::Note, place, style: "note", made }
         }
         Of::Picture { .. } => return None,
     })
@@ -242,7 +250,10 @@ fn thing<'a>(flow: &'a Flow, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'
             let standing = text(of, &source, out);
             let initial = std::mem::take(&mut standing.initial);
             let sign = standing.sign.take();
-            let told = of_line(&source.text.ready, measured, line, (x, y), initial, sign);
+            let mut told = of_line(&source.text.ready, measured, line, (x, y), initial, sign);
+            if let Some(at) = source.made {
+                told.words.iter_mut().for_each(|word| (word.2, word.3) = (at, at + 1));
+            }
             standing.takes(room.with(&Rect { x: told.x, y: room.y, width: told.width, height: room.height }));
             standing.lines.push(told);
         }
@@ -451,7 +462,8 @@ pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
     let own: Vec<usize> = (0..elements.len()).filter(is_own).collect();
     let mut found = Vec::new();
     for of in own.iter().flat_map(|n| elements[*n].items.clone()).flat_map(|item| texts_of(flow, item)) {
-        let Some(source) = source_of(flow, of).filter(|source| source.place == spot.place) else { continue };
+        let is_there = |source: &Source| source.place == spot.place && source.made.is_none();
+        let Some(source) = source_of(flow, of).filter(is_there) else { continue };
         let letter = source.text.ready.place(spot.at);
         // Its lines come in their order: the first that does not end before the letter has it.
         let there = all_put(book).find(|at| match &at.put.what {

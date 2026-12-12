@@ -44,6 +44,8 @@ pub mod lines;
 #[cfg(test)]
 mod lines_tests;
 pub mod map;
+#[cfg(test)]
+mod map_tests;
 mod margin;
 pub mod order;
 pub mod pace;

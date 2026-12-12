@@ -2,9 +2,11 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
+use super::book::Book;
 use super::design::Design;
 use super::flow::*;
 use super::flow_tests::{chapter, look_at, prose, with};
+use super::map_tests::maps_are_right;
 use super::paging::{Holds, Page, PageBox, Piece, pages};
 use super::reading::Read;
 use super::reading_tests::{book, of, read_in, read_with_pictures, section};
@@ -833,7 +835,10 @@ mod tried {
     fn show(doc: &Document, design: &Design, name: &str, pictures: Option<&Path>) -> (Flow, Vec<Page>) {
         let (flow, pages) = made_of(read_with_pictures(doc, design, STYLE, pictures.map(Path::to_owned)), design);
         look_at(&flow, &pages, design, name);
-        (flow, pages)
+        let running = running::of(&flow, &pages, design);
+        let book = Book { flow, design: design.clone(), pages, running };
+        maps_are_right(doc, &book);
+        (book.flow, book.pages)
     }
 
     /// Texts of some books that are not in git, or words that are none.
