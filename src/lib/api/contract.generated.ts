@@ -6699,6 +6699,332 @@ export const pagesDrawn: pages.PageDrawn[] = [
   }
 ];
 
+export const pageMaps: pages.PageMap[] = [
+  {
+    "boxes": [
+      {
+        "carries": "text",
+        "height": 500.0,
+        "name": "text",
+        "things": [
+          {
+            "height": 12.0,
+            "kind": "text",
+            "lines": [
+              {
+                "base": 90.0,
+                "height": 12.0,
+                "width": 35.0,
+                "words": [
+                  [
+                    72.0,
+                    20.5,
+                    0,
+                    4
+                  ],
+                  [
+                    95.0,
+                    12.0,
+                    5,
+                    6
+                  ]
+                ],
+                "x": 72.0,
+                "y": 80.5
+              }
+            ],
+            "place": {
+              "element": "e1",
+              "steps": [
+                "name",
+                {
+                  "block": 2
+                },
+                "caption",
+                {
+                  "cell": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "side": 1
+                },
+                {
+                  "of": 0
+                },
+                {
+                  "note": 7
+                }
+              ]
+            },
+            "style": "text",
+            "width": 300.0,
+            "x": 72.0,
+            "y": 80.5
+          },
+          {
+            "height": 12.0,
+            "kind": "note",
+            "lines": [
+              {
+                "base": 90.0,
+                "height": 12.0,
+                "width": 35.0,
+                "words": [
+                  [
+                    72.0,
+                    20.5,
+                    0,
+                    4
+                  ],
+                  [
+                    95.0,
+                    12.0,
+                    5,
+                    6
+                  ]
+                ],
+                "x": 72.0,
+                "y": 80.5
+              }
+            ],
+            "place": {
+              "element": "e1",
+              "steps": [
+                "name",
+                {
+                  "block": 2
+                },
+                "caption",
+                {
+                  "cell": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "side": 1
+                },
+                {
+                  "of": 0
+                },
+                {
+                  "note": 7
+                }
+              ]
+            },
+            "style": "text",
+            "width": 300.0,
+            "x": 72.0,
+            "y": 80.5
+          },
+          {
+            "height": 12.0,
+            "kind": "caption",
+            "lines": [
+              {
+                "base": 90.0,
+                "height": 12.0,
+                "width": 35.0,
+                "words": [
+                  [
+                    72.0,
+                    20.5,
+                    0,
+                    4
+                  ],
+                  [
+                    95.0,
+                    12.0,
+                    5,
+                    6
+                  ]
+                ],
+                "x": 72.0,
+                "y": 80.5
+              }
+            ],
+            "place": {
+              "element": "e1",
+              "steps": [
+                "name",
+                {
+                  "block": 2
+                },
+                "caption",
+                {
+                  "cell": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "side": 1
+                },
+                {
+                  "of": 0
+                },
+                {
+                  "note": 7
+                }
+              ]
+            },
+            "style": "text",
+            "width": 300.0,
+            "x": 72.0,
+            "y": 80.5
+          },
+          {
+            "height": 12.0,
+            "kind": "picture",
+            "place": {
+              "element": "e1",
+              "steps": [
+                "name",
+                {
+                  "block": 2
+                },
+                "caption",
+                {
+                  "cell": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "side": 1
+                },
+                {
+                  "of": 0
+                },
+                {
+                  "note": 7
+                }
+              ]
+            },
+            "style": "text",
+            "turn": 10.0,
+            "width": 300.0,
+            "x": 72.0,
+            "y": 80.5
+          },
+          {
+            "height": 12.0,
+            "kind": "formula",
+            "place": {
+              "element": "e1",
+              "steps": [
+                "name",
+                {
+                  "block": 2
+                },
+                "caption",
+                {
+                  "cell": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "side": 1
+                },
+                {
+                  "of": 0
+                },
+                {
+                  "note": 7
+                }
+              ]
+            },
+            "style": "text",
+            "width": 300.0,
+            "x": 72.0,
+            "y": 80.5
+          }
+        ],
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      },
+      {
+        "carries": "beside",
+        "height": 500.0,
+        "name": "text",
+        "things": [],
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      },
+      {
+        "carries": "part",
+        "height": 500.0,
+        "name": "text",
+        "things": [],
+        "turn": 30.0,
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      },
+      {
+        "carries": "name",
+        "height": 500.0,
+        "name": "text",
+        "things": [],
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      },
+      {
+        "carries": "picture",
+        "height": 500.0,
+        "name": "text",
+        "things": [],
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      },
+      {
+        "carries": "notes",
+        "height": 500.0,
+        "name": "text",
+        "things": [],
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      },
+      {
+        "carries": "words",
+        "height": 500.0,
+        "name": "text",
+        "things": [],
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      },
+      {
+        "carries": "nothing",
+        "height": 500.0,
+        "name": "text",
+        "things": [],
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      }
+    ],
+    "number": 1,
+    "stamp": 7
+  }
+];
+
+export const foundOnPage: pages.Found = {
+  "height": 12.0,
+  "page": 1,
+  "width": 20.5,
+  "x": 72.0,
+  "y": 80.5
+};
+
 export const exportedDocument: documents.Exported = {
   "also": [
     "/data/wrath.bib"

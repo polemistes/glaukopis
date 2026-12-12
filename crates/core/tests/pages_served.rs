@@ -10,6 +10,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard, Once, PoisonError};
 use std::time::{Duration, Instant};
 
+use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Document, Inline, Section};
 use glaukopis_core::pages::map::Spot;
 use glaukopis_core::pages::reading::{Place, Step};
@@ -219,7 +220,7 @@ fn a_long_book_follows_a_change_of_a_word() {
         "pages/text/inner": 56, "pages/text/outer": 64, "notes/again": 1});
     wanted.changes = page.as_object().cloned().unwrap();
     let mut all = Vec::new();
-    let mut told = Vec::new();
+    let (mut told, mut readied) = (Vec::new(), Vec::new());
     for n in 0..24usize {
         let sections = wanted.document.sections.len();
         let of = &mut wanted.document.sections[n * 7 % sections].blocks;
@@ -227,6 +228,11 @@ fn a_long_book_follows_a_change_of_a_word() {
         if let Block::Paragraph { content, .. } = &mut of[at] {
             content.insert(0, text("Nevertheless "));
         }
+        let begun = Instant::now();
+        // As the command has it: the document is put together, and the works it cites are put in it.
+        let mut document = wanted.document.clone();
+        bibliography::carry(&mut document, None);
+        readied.push(begun.elapsed());
         let begun = Instant::now();
         let dir = served::begin(work.path(), "side 1").unwrap();
         let (made, took) = served::make(&dir, &wanted, &NEVER).unwrap();
@@ -244,6 +250,8 @@ fn a_long_book_follows_a_change_of_a_word() {
         all.sort_unstable();
         all[all.len() / 2] as f64 / 1000.0
     };
+    readied.sort();
+    eprintln!("readied before that: half {:?}", readied[readied.len() / 2]);
     eprintln!("a word changed: half {:?}, the worst {:?}", all[all.len() / 2], all[all.len() - 1]);
     eprintln!(
         "in milliseconds: written {}, read {}, into paragraphs {}, pages {}, told {}",

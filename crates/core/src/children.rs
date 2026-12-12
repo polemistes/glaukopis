@@ -273,7 +273,9 @@ impl Children {
                 Err(e) => return Some(Err(e)),
             };
             while all.len() >= self.most {
-                let oldest = (0..all.len()).min_by_key(|&at| *lock(&all[at].last_asked)).unwrap_or(0);
+                // One that works now is the last to go.
+                let asked = |at: &usize| (all[*at].asking.load(Ordering::Relaxed) > 0, *lock(&all[*at].last_asked));
+                let oldest = (0..all.len()).min_by_key(asked).unwrap_or(0);
                 let_go.push(all.remove(oldest));
             }
             all.push(started.clone());
