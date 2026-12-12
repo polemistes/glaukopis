@@ -211,7 +211,7 @@ describe('the pages in a side', () => {
     expect(there()).toEqual([1, 2, 3]);
     expect(page(1).getAttribute('aria-label')).toBe('Page 1');
     expect(page(2).getAttribute('aria-label')).toBe('Page ii');
-    expect(page(1).querySelector('img')?.getAttribute('src')).toBe('blob:page');
+    expect(page(1).querySelector('canvas')).not.toBeNull();
     // As wide as the side, with the room at the sides.
     expect(page(1).style.width).toBe('400px');
     scroll(24 + 10 * 624);

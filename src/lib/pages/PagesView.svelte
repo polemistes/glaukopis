@@ -426,12 +426,12 @@
       <div class="sheet" style:width="{laid.width}px" style:height="{laid.height}px">
         {#each near.near as n (n)}
           {@const i = n - 1}
-          {@const left = laid.two && n % 2 === 0}
+          {@const facing = laid.two && (n % 2 === 0 ? n < count : n > 1)}
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
           <div
             class="page"
-            class:left
-            class:right={laid.two && !left}
+            class:left={facing && n % 2 === 0}
+            class:right={facing && n % 2 === 1}
             role="img"
             aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
             data-page={n}
@@ -442,7 +442,14 @@
             {onpointermove}
             ondblclick={(event) => void ondblclick(event, n)}
           >
-            <div class="picture" use:drawn={pages.picture(n)}></div>
+            <canvas
+              aria-hidden="true"
+              use:drawn={{
+                url: pages.picture(n),
+                width: laid.widths[i],
+                height: laid.heights[i],
+              }}
+            ></canvas>
             {#if lit?.page === n}
               <div
                 class="lit"
@@ -528,12 +535,9 @@
     left: 0;
     background: linear-gradient(to right, rgba(0, 0, 0, 0.04), transparent);
   }
-  .picture {
+  canvas {
     position: absolute;
     inset: 0;
-  }
-  .picture > :global(img) {
-    display: block;
     width: 100%;
     height: 100%;
     pointer-events: none;
