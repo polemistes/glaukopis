@@ -58,7 +58,7 @@ const shown = (app) =>
       count: Number(document.querySelector('.pages-view').dataset.pages),
       there: drawn.map((p) => Number(p.dataset.page)),
       seen: within.map((p) => Number(p.dataset.page)),
-      pictures: within.filter((p) => p.querySelector('img')?.naturalWidth > 0).length,
+      pictures: within.filter((p) => p.querySelector('canvas')?.dataset.drawn).length,
       top: Math.round(s.scrollTop),
       high: Math.round(s.scrollHeight),
       widths: within.map((p) => Math.round(p.getBoundingClientRect().width)),
