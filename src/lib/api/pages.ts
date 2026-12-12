@@ -51,6 +51,57 @@ export type Design = Record<string, unknown>;
  */
 export type DesignChanges = Record<string, unknown>;
 
+/**
+ * A length that was asked to be more or less, and not fixed: so much more
+ * than it would be if nothing were said here, less where it is below nought.
+ * So it follows what it is laid over, the design or what is said of more. A
+ * plain number in its place is fixed: so much, whatever else is said.
+ * Wherever a length is said, in a change of a design and in an adjustment,
+ * it may be said in either way.
+ */
+export interface More {
+  by: number;
+}
+
+/** In what surroundings something was asked for: without them it does nothing. */
+export interface AskedIn {
+  /** The words as they are printed. */
+  words: string;
+  /** How wide the room of their line was. */
+  width: number;
+  font: string;
+  size: number;
+}
+
+/**
+ * What is said of one place alone (`project/model/changing/designs.ts`), as
+ * the core is told of it. What is said, by what it is made at:
+ *
+ * - `paragraph`, also a heading, a note or a caption, from its first letter
+ *   to the place after its last: settings as a style says them, `size`.
+ * - `words`: the same, of the words from the one place to the other.
+ * - `space`, the letters between two words: its `width`.
+ * - `line`, from its first letter to the place after its last: `spaces`, as
+ *   `{ over: r }`, wider than in a line whose spaces are `r` from their best
+ *   (`MapLine.spaces`), or `{ under: r }`, closer; or `whole`, true: these
+ *   words are a line of their own, as they were. The first is always asked.
+ * - `picture`, its place: its `width`.
+ * - `page`, by the first letter of its text (`PageMap.from`), with which it
+ *   goes: `width`, `height` and the margins by their names.
+ * - `box`, the same with the name of the box: `width` and `height`.
+ */
+export interface AdjustedAt {
+  id: string;
+  element: string;
+  on: 'paragraph' | 'line' | 'words' | 'space' | 'picture' | 'box' | 'page';
+  from?: Omit<Spot, 'element'>;
+  to?: Omit<Spot, 'element'>;
+  box?: string;
+  said: Record<string, unknown>;
+  /** It was asked for in these surroundings, and does nothing in others. */
+  asked?: AskedIn;
+}
+
 export interface PagesRequest {
   /** Tells the pages from others that are shown at the same time. */
   key: string;
@@ -60,7 +111,15 @@ export interface PagesRequest {
   styleXml?: string;
   /** The design the document holds; the plain one where nothing is given. */
   design?: Design;
-  changes?: DesignChanges;
+  /**
+   * What is said otherwise than the design has it, each laid on what those
+   * before it came to: by the element that holds the design, by those
+   * between that and the document, by the document.
+   */
+  changes?: DesignChanges[];
+  /** The same by elements of the document, by their ids: it holds in each and in all that stands under it. */
+  within?: Record<string, DesignChanges>;
+  adjusted?: AdjustedAt[];
 }
 
 /** A page, as far as the window must know it before it is drawn. Lengths in points. */
@@ -91,6 +150,10 @@ export interface PagesMade {
   /** No page faces another. Else the first is at the right, and the second and the third face each other. */
   single: boolean;
   trouble: Trouble[];
+  /** What was asked for in surroundings that are no more, by its id: it does nothing now. */
+  asleep?: string[];
+  /** What elements without a name are called, by their ids: the division of the document that each is, a scene. */
+  called?: Record<string, string>;
 }
 
 /** A page drawn, as it is when it is cut. */
@@ -122,6 +185,8 @@ export interface MapLine {
    * the closest. Nothing where they are as wide as they are in the font.
    */
   spaces?: number;
+  /** How wide the room is that it was set in, where that is another than its own width. */
+  room?: number;
   words: MapWord[];
 }
 
@@ -148,6 +213,10 @@ export interface MapBox {
   carries: 'text' | 'beside' | 'part' | 'name' | 'picture' | 'notes' | 'words' | 'nothing';
   /** Which part, by its name; which words, with their fields, `{page}`, as they are written. */
   said?: string;
+  /** Where the design says it, for all pages like this: `pages/text/boxes/number`. */
+  path?: string;
+  /** There is one of it for each thing it carries, beside its line. */
+  byLine?: boolean;
   x: number;
   y: number;
   width: number;
@@ -165,6 +234,16 @@ export interface PageMap {
   left: boolean;
   /** How wide its margins are, the inner being that at the spine. None of a page that is left empty. */
   margins?: Record<Margin, number>;
+  /** Where the design says its size and its margins, each by its path: `pages/text/inner`. Those of `pages/text/` hold for all pages that say nothing else. */
+  paths?: Record<Margin | 'width' | 'height', string>;
+  /**
+   * The elements that this is a page of, by their ids, the nearest first:
+   * each begins a page, and nothing of what stands after it is on this one.
+   * What is said of the pages within one of them holds for all of its.
+   */
+  within?: string[];
+  /** The first letter of the text that stands on it, with which what is said of this page alone goes. */
+  from?: Spot;
   boxes: MapBox[];
 }
 
@@ -176,6 +255,8 @@ export interface LookAsked extends Spot {
   style: string;
   /** What is asked for is how the letter there looks, and not the text. */
   letter?: boolean;
+  /** The place after the last letter that is asked about, where the words are to be told. */
+  to?: number;
 }
 
 /**
@@ -191,6 +272,21 @@ export interface TextLook {
   lineSpacing: number;
   align: string;
   [name: string]: unknown;
+}
+
+/** How a text is set, and where the design says it. */
+export interface LookTold {
+  look: TextLook;
+  /**
+   * Where a setting is said for everything like this: what stands before its
+   * name in the path of a change, `styles/heading-1`. Nothing of a word that
+   * looks as the text it stands in.
+   */
+  path?: string;
+  /** The settings that are said elsewhere, nearer than that, each by its whole path: by the box the text stands in. */
+  paths?: Record<string, string>;
+  /** The words that were asked about, as they are printed. */
+  words?: string;
 }
 
 /** Where a letter of the text stands on the pages. */
@@ -225,7 +321,7 @@ export const pagesFind = (key: string, spot: Spot, from?: number) =>
 
 /** How a text that stands on the pages is set, or a word of it; nothing of what is no text. */
 export const pagesLook = (key: string, asked: LookAsked) =>
-  call<TextLook | null>('pages_look', { key, asked });
+  call<LookTold | null>('pages_look', { key, asked });
 
 /** Lets go of the pages of a key, which are no longer shown. */
 export const pagesStop = (key: string) => call<void>('pages_stop', { key });
