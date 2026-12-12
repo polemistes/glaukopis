@@ -75,6 +75,12 @@ typst-layout = "0.15.1"
 typst-pdf = "0.15.1"
 typst-kit = { version = "0.15.1", default-features = false, features = ["scan-fonts"] }
 comemo = "0.5"
+# The pages Glaukopis makes itself (`pages/`): where a line may end, words
+# told apart, and words divided. All three are what Typst itself uses, and
+# come with it.
+icu_segmenter = "2"
+unicode-segmentation = "1"
+hypher = "0.1"
 # Yjs, for what is synchronized between the writer's computers (record 0120): the
 # changes of a document worked with as bytes, and the documents the core makes
 # itself. The version the server has; with `sync`, a document may pass between threads.

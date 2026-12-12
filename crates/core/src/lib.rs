@@ -23,6 +23,7 @@ pub mod net;
 pub mod notebook;
 pub mod notices;
 pub mod ocr;
+pub mod pages;
 pub mod paths;
 pub mod pdf;
 pub mod projectfile;

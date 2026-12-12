@@ -38,7 +38,7 @@ use crate::error::{Error, Result};
 /// built without them and depends on the packages of the fonts instead, so
 /// that the application is the smaller and the fonts are shared and kept up
 /// by the system.
-fn fonts() -> &'static FontStore {
+pub(crate) fn fonts() -> &'static FontStore {
     static FONTS: OnceLock<FontStore> = OnceLock::new();
     FONTS.get_or_init(|| {
         let began = std::time::Instant::now();
@@ -97,7 +97,7 @@ fn has_feature(data: &[u8], index: u32, tag: &[u8; 4]) -> Option<bool> {
     Some((0..count).any(|i| data.get(features + 2 + 6 * i..features + 6 + 6 * i) == Some(&tag[..])))
 }
 
-fn library() -> &'static LazyHash<Library> {
+pub(crate) fn library() -> &'static LazyHash<Library> {
     static LIBRARY: OnceLock<LazyHash<Library>> = OnceLock::new();
     LIBRARY.get_or_init(|| LazyHash::new(Library::builder().build()))
 }

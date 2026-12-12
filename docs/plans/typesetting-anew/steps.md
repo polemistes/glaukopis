@@ -14,7 +14,7 @@ typesetting for how the new should be: that is what went wrong before.
 
 | Step | | Stands |
 | --- | --- | --- |
-| 1 | Letters and lines | in work |
+| 1 | Letters and lines | done 2026-12-12 |
 | 2 | A document read into paragraphs | |
 | 3 | Pages of text | |
 | 4 | Notes at the foot, and a book that follows a change | |

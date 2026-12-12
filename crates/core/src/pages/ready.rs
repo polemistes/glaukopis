@@ -1,0 +1,244 @@
+//! A paragraph ready to be set: its text as it is printed, the look of every
+//! stretch of it, and where in the writer's own text each letter came from.
+//!
+//! What is printed is not always what was written: small letters are made
+//! capitals, a citation is the words its style makes of it, a formula is a
+//! thing in the line. So the text here is made anew, and [`Ready::source`]
+//! leads back.
+
+use std::collections::BTreeMap;
+use std::hash::{Hash, Hasher};
+use std::ops::Range;
+use std::sync::Arc;
+
+use typst::layout::Frame;
+
+use super::settings::{Caps, Look};
+
+/// What stands for a thing in the text: a formula, a picture in the line.
+pub const THING: char = '\u{fffc}';
+
+/// A stretch of the text that is set in one look.
+#[derive(Debug, Clone)]
+pub struct Piece {
+    pub range: Range<usize>,
+    pub look: Arc<Look>,
+    pub key: u64,
+}
+
+/// Where a stretch of the text came from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Origin {
+    at: usize,
+    /// The place in the writer's text, counted as the interface counts: in
+    /// units of UTF-16, and one for each thing that is no text.
+    source: u32,
+    /// Letter by letter as written, or all of it from one place.
+    letters: bool,
+}
+
+/// A thing in a line, as wide as its frame, standing on its baseline.
+#[derive(Debug, Clone)]
+pub struct Thing {
+    pub frame: Frame,
+    pub key: u64,
+}
+
+/// What was said of places in the text by hand.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Places {
+    /// Spaces of a width of their own, by where they begin.
+    pub gaps: BTreeMap<usize, f64>,
+    /// Places where a line ends, whatever else is said.
+    pub ends: Vec<usize>,
+    /// Stretches that stand on one line.
+    pub whole: Vec<Range<usize>>,
+    /// The only places where a word may be divided, by the word's beginning.
+    pub divided: BTreeMap<usize, Vec<usize>>,
+}
+
+#[derive(Debug, Clone)]
+pub struct Ready {
+    pub look: Arc<Look>,
+    pub text: String,
+    pub pieces: Vec<Piece>,
+    origins: Vec<Origin>,
+    /// The things in the text, by where the sign for them stands.
+    pub things: BTreeMap<usize, Thing>,
+    /// The notes referred to, each with where its sign begins.
+    pub notes: Vec<(usize, usize)>,
+    pub places: Places,
+    /// Tells this paragraph from every other that would be set otherwise.
+    pub key: u64,
+}
+
+impl Ready {
+    pub fn new(look: Arc<Look>) -> Self {
+        Ready {
+            look,
+            text: String::new(),
+            pieces: Vec::new(),
+            origins: Vec::new(),
+            things: BTreeMap::new(),
+            notes: Vec::new(),
+            places: Places::default(),
+            key: 0,
+        }
+    }
+
+    fn origin(&mut self, source: u32, letters: bool) {
+        let at = self.text.len();
+        self.origins.push(Origin { at, source, letters });
+    }
+
+    fn piece(&mut self, begin: usize, look: &Arc<Look>) {
+        let end = self.text.len();
+        if begin == end {
+            return;
+        }
+        if let Some(last) = self.pieces.last_mut()
+            && last.range.end == begin
+            && Arc::ptr_eq(&last.look, look)
+        {
+            last.range.end = end;
+            return;
+        }
+        let key = look.key();
+        self.pieces.push(Piece { range: begin..end, look: look.clone(), key });
+    }
+
+    /// Puts words in, from the place `source` in the writer's text on.
+    pub fn words(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        let mut small: Option<Arc<Look>> = None;
+        let caps = match look.caps {
+            Caps::Small if !has_small_capitals(&look.font) => {
+                let mut less = (**look).clone();
+                less.size *= 0.8;
+                less.caps = Caps::None;
+                small = Some(Arc::new(less));
+                Caps::Small
+            }
+            Caps::Small => Caps::None,
+            c => c,
+        };
+        if caps == Caps::None {
+            let begin = self.text.len();
+            self.origin(source, true);
+            self.text.push_str(text);
+            self.piece(begin, look);
+            return;
+        }
+        // Letter by letter, as a capital may be more letters than one.
+        let mut at = source;
+        for c in text.chars() {
+            let begin = self.text.len();
+            self.origin(at, false);
+            self.text.extend(c.to_uppercase());
+            let look = small.as_ref().filter(|_| c.is_lowercase()).unwrap_or(look);
+            self.piece(begin, look);
+            at += c.len_utf16() as u32;
+        }
+    }
+
+    /// Puts in words that were made, and all came from one place.
+    pub fn made(&mut self, text: &str, look: &Arc<Look>, source: u32) {
+        let begin = self.text.len();
+        self.origin(source, false);
+        self.text.push_str(text);
+        self.piece(begin, look);
+    }
+
+    pub fn thing(&mut self, thing: Thing, look: &Arc<Look>, source: u32) {
+        self.things.insert(self.text.len(), thing);
+        self.made("\u{fffc}", look, source);
+    }
+
+    /// The place in the writer's text of a place in this one.
+    pub fn source(&self, at: usize) -> u32 {
+        let n = self.origins.partition_point(|o| o.at <= at);
+        let Some(o) = n.checked_sub(1).map(|n| self.origins[n]) else { return 0 };
+        let end = self.origins.get(n).map_or(self.text.len(), |next| next.at);
+        if !o.letters {
+            // Past the last of it is after what it came from.
+            return o.source + u32::from(at >= end && at > o.at);
+        }
+        o.source + self.text[o.at..at.min(end)].chars().map(|c| c.len_utf16() as u32).sum::<u32>()
+    }
+
+    /// The place in this text of a place in the writer's: the first letter
+    /// that came from there or later.
+    pub fn place(&self, source: u32) -> usize {
+        for (n, o) in self.origins.iter().enumerate() {
+            let end = self.origins.get(n + 1).map_or(self.text.len(), |next| next.at);
+            if o.letters {
+                let mut at = o.source;
+                for (i, c) in self.text[o.at..end].char_indices() {
+                    if at >= source {
+                        return o.at + i;
+                    }
+                    at += c.len_utf16() as u32;
+                }
+            } else if o.source >= source {
+                return o.at;
+            }
+        }
+        self.text.len()
+    }
+
+    /// Says that nothing more is put in.
+    pub fn done(mut self) -> Self {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        self.text.hash(&mut h);
+        self.look.key().hash(&mut h);
+        for p in &self.pieces {
+            p.range.hash(&mut h);
+            p.key.hash(&mut h);
+        }
+        for (at, t) in &self.things {
+            (at, t.key).hash(&mut h);
+        }
+        for (at, gap) in &self.places.gaps {
+            (at, gap.to_bits()).hash(&mut h);
+        }
+        self.places.ends.hash(&mut h);
+        self.places.whole.hash(&mut h);
+        self.places.divided.hash(&mut h);
+        self.key = h.finish();
+        self
+    }
+
+    /// The look of the letter at a place.
+    pub fn look_at(&self, at: usize) -> &Arc<Look> {
+        let n = self.pieces.partition_point(|p| p.range.end <= at);
+        self.pieces.get(n).or(self.pieces.last()).map_or(&self.look, |p| &p.look)
+    }
+}
+
+fn has_small_capitals(family: &str) -> bool {
+    crate::export::typeset::has_small_caps(family).unwrap_or(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_letter_leads_back_to_where_it_came_from() {
+        let look = Arc::new(Look::default());
+        let upper = Arc::new(Look { caps: Caps::Upper, ..Look::default() });
+        let mut r = Ready::new(look.clone());
+        r.words("På ", &look, 0);
+        r.words("straße", &upper, 3);
+        r.made(" (Nagy 1979)", &look, 9);
+        r.words(" 𝔸b", &look, 10);
+        let r = r.done();
+        assert_eq!(r.text, "På STRASSE (Nagy 1979) 𝔸b");
+        let source = |s: &str| r.source(r.text.find(s).unwrap());
+        assert_eq!((source("På"), source("å"), source("T"), source("E (")), (0, 1, 4, 8));
+        assert_eq!((source("Nagy"), source(" 𝔸"), source("b")), (9, 10, 13));
+        assert_eq!(r.source(r.text.len()), 14);
+        assert_eq!(&r.text[r.place(8)..][..3], "E (");
+        assert_eq!(&r.text[r.place(9)..][..3], " (N");
+        assert_eq!(&r.text[r.place(13)..], "b");
+    }
+}

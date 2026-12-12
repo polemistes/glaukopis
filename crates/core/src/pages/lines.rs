@@ -1,0 +1,814 @@
+//! Where the lines of a paragraph end, and where every letter of a line
+//! stands.
+//!
+//! The ends are chosen over the whole paragraph, so that no line is bad for
+//! the good of one before it: each way of dividing it has a cost, and the
+//! cheapest is taken. The costs are of the kind Knuth and Plass described
+//! (*Breaking Paragraphs into Lines*, 1981): how far the spaces are from
+//! their best width, whether a word is divided, whether one line is open
+//! beside one that is close. Each line may have a width of its own, which is
+//! how text runs round a shape.
+
+use std::ops::Range;
+use std::sync::{Arc, LazyLock};
+
+use icu_segmenter::options::LineBreakOptions;
+use icu_segmenter::{LineSegmenter, LineSegmenterBorrowed};
+use typst::layout::{Abs, Frame, Point, Size};
+use typst::text::TextItem;
+use typst::visualize::Paint;
+use unicode_segmentation::UnicodeSegmentation;
+
+use super::colour;
+use super::letters::{self, Cluster, Kind, Shaped};
+use super::ready::{Piece, Ready};
+use super::settings::{Align, Look, Tab};
+
+/// A place where a line may end.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct End {
+    /// Where the line ends in the text, without the spaces after it.
+    at: usize,
+    /// Where the next begins.
+    next: usize,
+    hyphen: bool,
+    /// The line must end here: as the writer said, or at the end of the paragraph.
+    must: bool,
+    /// It must, and is justified all the same, as it is no end of a thought.
+    full: bool,
+    /// What it costs to divide the word here, beside what any division costs.
+    extra: f64,
+}
+
+/// A paragraph with its letters measured, and the places where its lines may end.
+#[derive(Debug)]
+pub struct Measured {
+    pub ready: Ready,
+    pub shaped: Shaped,
+    /// The clusters in the order of the text.
+    order: Vec<u32>,
+    /// Of every cluster before the n-th in that order: the widths, how much
+    /// wider and narrower they may be, and how many spaces.
+    sums: Vec<Sum>,
+    ends: Vec<End>,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+struct Sum {
+    width: f64,
+    wider: f64,
+    closer: f64,
+    spaces: u32,
+    tabs: u32,
+}
+
+/// The room of one line: where it begins from the side of the box, and how wide it is.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Room {
+    pub x: f64,
+    pub width: f64,
+}
+
+/// What one line leaves to the next: how close it was, and how many lines
+/// on end were ended by a divided word.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Carry {
+    pub ratio: f32,
+    pub hyphens: u32,
+}
+
+/// A line as it was chosen.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Line {
+    pub start: usize,
+    /// Where its letters end, and where the next line begins.
+    pub end: usize,
+    pub next: usize,
+    pub hyphen: bool,
+    /// The last of its paragraph, or ended by the writer.
+    pub last: bool,
+    pub end_of_paragraph: bool,
+    pub room: Room,
+    /// How far the spaces are from their best: 1 the widest they may be, -1 the closest, beyond that too open.
+    pub ratio: f64,
+    pub carry: Carry,
+}
+
+impl Line {
+    /// More than its room, though its spaces are as close as they may be.
+    pub fn too_full(&self) -> bool {
+        self.ratio < -1.02
+    }
+}
+
+static SEGMENTER: LazyLock<LineSegmenterBorrowed<'static>> =
+    LazyLock::new(|| LineSegmenter::new_auto(LineBreakOptions::default()));
+
+/// What dividing a word costs. Knuth and Plass had 50; that divides too readily for a narrow column of most languages.
+const HYPHEN: f64 = 90.0;
+/// What it costs that two lines after one another are unlike.
+const UNLIKE: f64 = 6_000.0;
+
+impl Measured {
+    pub fn new(ready: Ready) -> Measured {
+        let shaped = Shaped::of(&ready, 0..ready.text.len());
+        let mut order: Vec<u32> = (0..shaped.clusters.len() as u32).collect();
+        if shaped.mixed {
+            order.sort_by_key(|&n| shaped.clusters[n as usize].start);
+        }
+        let mut sums = Vec::with_capacity(order.len() + 1);
+        let mut sum = Sum::default();
+        sums.push(sum);
+        for &n in &order {
+            let c = &shaped.clusters[n as usize];
+            let look = ready.pieces.get(c.piece as usize).map_or(&ready.look, |p| &p.look);
+            let size = look.size;
+            sum.width += c.width;
+            match c.kind {
+                Kind::Space => {
+                    let natural = (c.width - look.tracking * size) / look.space_best.max(0.01);
+                    sum.wider += natural * (look.space_max - look.space_best).max(0.0);
+                    sum.closer += natural * (look.space_best - look.space_min).max(0.0);
+                    sum.spaces += 1;
+                }
+                Kind::Letter => {
+                    sum.wider += look.letter_max.max(0.0) * size;
+                    sum.closer += look.letter_min.max(0.0) * size;
+                }
+                Kind::Tab => sum.tabs += 1,
+                _ => {}
+            }
+            sums.push(sum);
+        }
+        let ends = ends(&ready);
+        Measured { ready, shaped, order, sums, ends }
+    }
+
+    fn cluster(&self, n: usize) -> &Cluster {
+        &self.shaped.clusters[self.order[n] as usize]
+    }
+
+    /// The first cluster, in the order of the text, that begins at a place or after it.
+    fn first_at(&self, at: usize) -> usize {
+        self.order.partition_point(|&n| self.shaped.clusters[n as usize].start < at)
+    }
+
+    fn look(&self, c: &Cluster) -> &Arc<Look> {
+        self.ready.pieces.get(c.piece as usize).map_or(&self.ready.look, |p| &p.look)
+    }
+
+    /// How much of the first and the last sign of a line hangs outside it.
+    fn hanging(&self, from: usize, to: usize, hyphen: Option<f64>) -> (f64, f64) {
+        if from >= to {
+            return (0.0, 0.0);
+        }
+        let of = |n: usize, before: bool| {
+            let c = self.cluster(n);
+            let look = self.look(c);
+            let letters = self.ready.text.get(c.start..c.end).unwrap_or("");
+            let mut chars = letters.chars();
+            match (chars.next(), chars.next()) {
+                (Some(sign), None) if look.hang > 0.0 => hang(sign, before) * look.hang * c.width,
+                _ => 0.0,
+            }
+        };
+        let after = match hyphen {
+            Some(width) => hang('-', false) * self.ready.look.hang * width,
+            None => of(to - 1, false),
+        };
+        (of(from, true), after)
+    }
+
+    /// The width of the hyphen that would stand after a place.
+    fn hyphen_at(&self, at: usize) -> f64 {
+        let look = self.ready.look_at(at.saturating_sub(1));
+        let key = self.ready.pieces.iter().find(|p| Arc::ptr_eq(&p.look, look)).map_or_else(|| look.key(), |p| p.key);
+        letters::sign("-", look, key).2
+    }
+
+    /// Chooses the lines of the paragraph from a place in it on. `rooms`
+    /// are those of its lines in order, the last being that of all the rest;
+    /// `no_hyphen` is where no word may be divided though it might.
+    pub fn lines(&self, start: usize, carry: Carry, rooms: &[Room], no_hyphen: Option<usize>) -> Vec<Line> {
+        let look = &self.ready.look;
+        let ends: Vec<End> =
+            self.ends.iter().filter(|e| e.next > start && !(e.hyphen && no_hyphen == Some(e.at))).copied().collect();
+        let Some(&whole) = rooms.last() else { return Vec::new() };
+        let room = |line: usize| rooms.get(line).copied().unwrap_or(whole);
+        // Where all rooms are alike, it is of no account which line it is.
+        let counted = rooms.len() > 1;
+        struct Node {
+            at: usize,
+            line: usize,
+            cost: f64,
+            from: usize,
+            carry: Carry,
+            made: Option<Line>,
+        }
+        let first = self.first_at(start);
+        let mut nodes = vec![Node { at: start, line: 0, cost: 0.0, from: usize::MAX, carry, made: None }];
+        // The nodes a line may still begin from.
+        let mut live = vec![0usize];
+        let mut firsts = vec![first];
+        for (n, end) in ends.iter().enumerate() {
+            let to = self.first_at(end.at);
+            let hyphen = end.hyphen.then(|| self.hyphen_at(end.at));
+            // The best for each number of lines so far.
+            let mut best: Vec<(usize, f64, usize, Line)> = Vec::new();
+            let mut gone = Vec::new();
+            for (k, &from) in live.iter().enumerate() {
+                let node = &nodes[from];
+                if node.at >= end.next && !(end.must && node.at == end.at) {
+                    continue;
+                }
+                let begin = firsts[from];
+                let room = room(node.line);
+                let (a, b) = (self.sums[begin], self.sums[to.max(begin)]);
+                let hung = self.hanging(begin, to, hyphen);
+                let indent = if node.at == 0 { self.indent() } else { look.indent_hanging };
+                let width = b.width - a.width + hyphen.unwrap_or(0.0) - hung.0 - hung.1;
+                let left = room.width - indent - width;
+                let (wider, closer) = (b.wider - a.wider, b.closer - a.closer);
+                let spaces = f64::from(b.spaces - a.spaces);
+                let tabbed = b.tabs > a.tabs;
+                let justified = look.align == Align::Justified && !tabbed;
+                let closing = end.must && !end.full;
+                let ratio = if left >= 0.0 {
+                    if !justified {
+                        0.0
+                    } else if left <= wider {
+                        if wider > 0.0 { left / wider } else { 0.0 }
+                    } else {
+                        1.0 + (left - wider) / (spaces.max(0.5) * look.size * 0.5)
+                    }
+                } else if closer > 0.0 && justified {
+                    left / closer
+                } else if left > -0.01 {
+                    0.0
+                } else {
+                    -1.0 + left / look.size.max(1.0) * 4.0
+                };
+                if ratio < -1.0 - 1e-6 {
+                    // Nothing that comes after can be on this line either.
+                    gone.push(k);
+                }
+                let badness = if ratio < -1.0 - 1e-6 {
+                    // It has to be some way: the least of what is too much.
+                    1.0e7 * (1.0 - ratio)
+                } else if closing {
+                    let short = width < look.shortest_last * look.size && node.at != 0;
+                    let under = if ratio < 0.0 { 100.0 * ratio.abs().powi(3) } else { 0.0 };
+                    under + if short { 600.0 } else { 0.0 }
+                } else if justified {
+                    100.0 * ratio.abs().min(12.0).powi(3)
+                } else {
+                    100.0 * (left / (look.size * 7.0)).min(6.0).powi(2)
+                };
+                let mut penalty = 0.0;
+                let hyphens = if end.hyphen { node.carry.hyphens + 1 } else { 0 };
+                if end.hyphen {
+                    penalty += (HYPHEN + end.extra) * look.hyphen_cost;
+                    if hyphens > 1 {
+                        penalty += HYPHEN * look.hyphen_cost;
+                    }
+                    if look.hyphens_in_row > 0 && hyphens > look.hyphens_in_row {
+                        // Worse than any open line, better than one too full.
+                        penalty += 1.0e6;
+                    }
+                }
+                let mut cost = (1.0 + badness + penalty).powi(2);
+                let settled = if closing && ratio > 0.0 { 0.0 } else { ratio };
+                let apart = (class(settled) - class(f64::from(node.carry.ratio))).abs();
+                if justified && node.at != 0 && apart > 1 {
+                    cost += UNLIKE * f64::from(apart - 1);
+                }
+                let total = node.cost + cost;
+                let line = if counted { node.line + 1 } else { 0 };
+                let made = Line {
+                    start: node.at,
+                    end: end.at,
+                    next: end.next,
+                    hyphen: end.hyphen,
+                    last: closing,
+                    end_of_paragraph: end.must && end.next >= self.ready.text.len() && n + 1 == ends.len(),
+                    room: Room { x: room.x + indent, width: room.width - indent },
+                    ratio,
+                    carry: Carry { ratio: settled as f32, hyphens },
+                };
+                match best.iter_mut().find(|b| b.0 == line) {
+                    Some(b) if b.1 <= total => {}
+                    Some(b) => *b = (line, total, from, made),
+                    None => best.push((line, total, from, made)),
+                }
+            }
+            if end.must {
+                live.clear();
+            } else {
+                for k in gone.into_iter().rev() {
+                    live.remove(k);
+                }
+            }
+            for (line, cost, from, made) in best {
+                live.push(nodes.len());
+                firsts.push(self.first_at(end.next));
+                nodes.push(Node { at: end.next, line, cost, from, carry: made.carry, made: Some(made) });
+            }
+        }
+        // The last of the nodes are those of the end of the paragraph.
+        let mut at = match live.iter().copied().min_by(|&a, &b| nodes[a].cost.total_cmp(&nodes[b].cost)) {
+            Some(n) => n,
+            None => return Vec::new(),
+        };
+        let mut out = Vec::new();
+        while let Some(line) = nodes[at].made {
+            out.push(line);
+            at = nodes[at].from;
+        }
+        out.reverse();
+        out
+    }
+
+    fn indent(&self) -> f64 {
+        self.ready.look.indent_first
+    }
+
+    /// How high a line reaches over where it stands, and how deep under.
+    pub fn reach(&self, line: &Line) -> (f64, f64) {
+        let mut out = letters::reach(&self.ready.look);
+        for (at, thing) in self.ready.things.range(line.start..line.end) {
+            let look = self.ready.look_at(*at);
+            let raise = look.raise * look.size;
+            let f = &thing.frame;
+            out.0 = out.0.max(f.ascent().to_pt() + raise);
+            out.1 = out.1.max(f.descent().to_pt() - raise);
+        }
+        out
+    }
+
+    /// Sets a line: every letter in its place, from the start of its room.
+    pub fn set(&self, line: &Line) -> SetLine {
+        let clean = |at: usize| {
+            let n = self.first_at(at);
+            n == 0 || self.cluster(n - 1).end <= at
+        };
+        // A word divided within a ligature, or a text that runs both ways, has its line asked of Typst.
+        let own = (self.shaped.mixed || !clean(line.start) || !clean(line.end))
+            .then(|| Shaped::of(&self.ready, line.start..line.end));
+        let (shaped, clusters): (&Shaped, Vec<&Cluster>) = match &own {
+            Some(own) => (own, own.clusters.iter().collect()),
+            None => {
+                let (a, b) = (self.first_at(line.start), self.first_at(line.end));
+                (&self.shaped, (a..b).map(|n| self.cluster(n)).collect())
+            }
+        };
+        self.placed(line, shaped, &clusters)
+    }
+
+    fn placed(&self, line: &Line, shaped: &Shaped, clusters: &[&Cluster]) -> SetLine {
+        let look = &self.ready.look;
+        let hyphen = line.hyphen.then(|| {
+            let of = self.ready.look_at(line.end.saturating_sub(1));
+            letters::sign("-", of, of.key())
+        });
+        let (from, to) = (self.first_at(line.start), self.first_at(line.end));
+        let hung = self.hanging(from, to, hyphen.as_ref().map(|h| h.2));
+        let mut natural: f64 = clusters.iter().map(|c| c.width).sum();
+        natural += hyphen.as_ref().map_or(0.0, |h| h.2);
+        let left = line.room.width - (natural - hung.0 - hung.1);
+        let tabs = clusters.iter().any(|c| c.kind == Kind::Tab);
+        let align = if look.align == Align::Justified {
+            if line.last { look.last_line } else { Align::Justified }
+        } else {
+            look.align
+        };
+        // How much each space and each letter is made wider.
+        let spread = Spread::of(self, clusters, left, (align == Align::Justified || left < 0.0) && !tabs);
+        let mut x = match align {
+            _ if tabs => -hung.0,
+            Align::Middle => -hung.0 + left.max(0.0) / 2.0,
+            Align::End => -hung.0 + left.max(0.0),
+            _ => -hung.0,
+        };
+        let begin = x;
+        let mut out = SetLine::default();
+        for (n, c) in clusters.iter().enumerate() {
+            let piece = self.ready.pieces.get(c.piece as usize);
+            let look = piece.map_or(look, |p| &p.look);
+            let mut width = c.width
+                + match c.kind {
+                    Kind::Space => spread.space(look, c),
+                    Kind::Letter if n + 1 < clusters.len() => spread.letter * look.size,
+                    _ => 0.0,
+                };
+            if c.kind == Kind::Tab {
+                width = self.tab(x, begin + hung.0, &clusters[n + 1..], line.room.width, &mut out, look);
+            }
+            match c.kind {
+                Kind::Thing => {
+                    if let Some(t) = self.ready.things.get(&c.start) {
+                        let top = -t.frame.ascent().to_pt() - look.raise * look.size;
+                        out.bits.push(Bit::Thing { x, y: top, frame: t.frame.clone(), at: c.start });
+                    }
+                }
+                Kind::Letter | Kind::Space | Kind::Fixed => {
+                    out.letters(shaped, c, x, width, &self.ready.text[c.start..c.end], look, piece);
+                }
+                _ => {}
+            }
+            out.places.push(Placed { start: c.start, end: c.end, x, width });
+            x += width;
+        }
+        if let Some(h) = hyphen {
+            for c in &h.1.clusters {
+                out.letters(&h.1, c, x, c.width, &h.0.text[c.start..c.end], &h.0.look, h.0.pieces.first());
+                x += c.width;
+            }
+        }
+        out.start = begin;
+        out.width = x - begin;
+        out.lines_of(&self.ready);
+        out
+    }
+
+    /// How wide a tab is that begins at `x`, with what fills it.
+    fn tab(&self, x: f64, from: f64, after: &[&Cluster], room: f64, out: &mut SetLine, look: &Arc<Look>) -> f64 {
+        let none = Tab { at: ((x - from) / 36.0).floor() * 36.0 + 36.0, ..Tab::default() };
+        let tabs = &self.ready.look.tabs;
+        // A tab at nought from the start, or past the room, is at the end of the line.
+        let at = |t: &Tab| if t.at <= 0.0 || t.at > room { room } else { t.at };
+        let tab = tabs.iter().find(|t| at(t) > x - from + 0.5).unwrap_or(&none);
+        let rest: f64 = after.iter().take_while(|c| c.kind != Kind::Tab).map(|c| c.width).sum();
+        let until = match tab.align {
+            Align::End => at(tab) - rest,
+            Align::Middle => at(tab) - rest / 2.0,
+            _ => at(tab),
+        };
+        let width = (from + until - x).max(look.size * 0.25);
+        if !tab.fill.is_empty() {
+            let sign = letters::sign(&tab.fill, look, look.key());
+            let step = sign.2.max(1.0) * if tab.fill.trim() == "." { 2.0 } else { 1.0 };
+            let count = ((width - look.size * 0.5) / step).floor().max(0.0) as usize;
+            // The dots of all lines stand under each other: counted from the end.
+            for i in 1..=count {
+                let mut at = x + width - i as f64 * step;
+                for c in &sign.1.clusters {
+                    out.letters(&sign.1, c, at, c.width, &sign.0.text[c.start..c.end], look, None);
+                    at += c.width;
+                }
+            }
+        }
+        width
+    }
+}
+
+/// What each space and each letter of a line is given or loses.
+struct Spread {
+    /// In parts of what a space may be wider, or closer where it is below nought.
+    space: f64,
+    /// To every space alike, beyond what it may be.
+    beyond: f64,
+    /// In parts of the size.
+    letter: f64,
+    wider: bool,
+}
+
+impl Spread {
+    fn of(m: &Measured, clusters: &[&Cluster], left: f64, justified: bool) -> Spread {
+        let mut none = Spread { space: 0.0, beyond: 0.0, letter: 0.0, wider: left > 0.0 };
+        if !justified || left.abs() < 1e-9 {
+            return none;
+        }
+        let wider = left > 0.0;
+        let (mut by_spaces, mut by_letters, mut spaces) = (0.0, 0.0, 0usize);
+        for (n, c) in clusters.iter().enumerate() {
+            let look = m.look(c);
+            match c.kind {
+                Kind::Space => {
+                    spaces += 1;
+                    by_spaces += room_of(look, c, wider);
+                }
+                Kind::Letter if n + 1 < clusters.len() => {
+                    by_letters += if wider { look.letter_max } else { look.letter_min }.max(0.0) * look.size;
+                }
+                _ => {}
+            }
+        }
+        let all = by_spaces + by_letters;
+        let part = if all > 0.0 { (left.abs() / all).min(1.0) } else { 0.0 };
+        none.space = part;
+        let look = &m.ready.look;
+        none.letter = if wider { look.letter_max } else { -look.letter_min } * part;
+        let rest = left.abs() - all * part;
+        if wider && rest > 0.0 && spaces > 0 {
+            none.beyond = rest / spaces as f64;
+        }
+        none
+    }
+
+    fn space(&self, look: &Look, c: &Cluster) -> f64 {
+        let given = self.space * room_of(look, c, self.wider);
+        if self.wider { given + self.beyond } else { -given }
+    }
+}
+
+/// How much wider a space may be, or closer.
+fn room_of(look: &Look, c: &Cluster, wider: bool) -> f64 {
+    let natural = (c.width - look.tracking * look.size) / look.space_best.max(0.01);
+    natural * if wider { look.space_max - look.space_best } else { look.space_best - look.space_min }.max(0.0)
+}
+
+fn class(ratio: f64) -> i32 {
+    if ratio < -0.5 {
+        0
+    } else if ratio <= 0.5 {
+        1
+    } else if ratio <= 1.0 {
+        2
+    } else {
+        3
+    }
+}
+
+/// How much of a sign hangs outside the line at its side, in parts of its width.
+fn hang(sign: char, before: bool) -> f64 {
+    if before {
+        match sign {
+            '“' | '„' | '"' | '«' | '»' | '‘' | '‚' | '\'' => 0.5,
+            '(' | '[' => 0.1,
+            'A' | 'V' | 'W' | 'Y' | 'T' => 0.05,
+            _ => 0.0,
+        }
+    } else {
+        match sign {
+            '.' | ',' => 0.7,
+            '-' | '\u{2010}' => 0.6,
+            '”' | '“' | '"' | '’' | '‘' | '\'' => 0.5,
+            '»' | '«' | ';' | ':' => 0.4,
+            '–' | '—' => 0.25,
+            ')' | ']' | '!' | '?' => 0.1,
+            'A' | 'V' | 'W' | 'Y' | 'T' | 'r' => 0.05,
+            _ => 0.0,
+        }
+    }
+}
+
+/// A letter's place on its line, from the start of the line's room.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Placed {
+    pub start: usize,
+    pub end: usize,
+    pub x: f64,
+    pub width: f64,
+}
+
+/// What stands on a line.
+#[derive(Debug, Clone)]
+pub enum Bit {
+    Text {
+        x: f64,
+        y: f64,
+        item: TextItem,
+    },
+    Thing {
+        x: f64,
+        y: f64,
+        frame: Frame,
+        at: usize,
+    },
+    /// A line under or through words, or the ground behind them.
+    Rule {
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+        colour: String,
+        behind: bool,
+    },
+}
+
+/// A line that is set: what stands on it, from the start of its room and from where the letters stand.
+#[derive(Debug, Clone, Default)]
+pub struct SetLine {
+    pub bits: Vec<Bit>,
+    pub places: Vec<Placed>,
+    pub start: f64,
+    pub width: f64,
+    last: Option<(u16, usize, u64, f64)>,
+}
+
+impl SetLine {
+    #[allow(clippy::too_many_arguments)]
+    fn letters(
+        &mut self,
+        shaped: &Shaped,
+        c: &Cluster,
+        x: f64,
+        width: f64,
+        text: &str,
+        look: &Look,
+        piece: Option<&Piece>,
+    ) {
+        let face = &shaped.faces[c.face as usize];
+        let glyphs = shaped.glyphs(c);
+        let natural: f64 = glyphs.iter().map(|(g, _)| g.x_advance.get()).sum::<f64>() * face.size;
+        let lift = glyphs.first().map_or(0.0, |g| g.1) + look.raise * look.size;
+        let source = shaped as *const Shaped as usize;
+        let same = (c.face, source, piece.map_or(0, |p| p.range.start as u64), lift);
+        let at_end = matches!(self.bits.last(), Some(Bit::Text { .. }));
+        if !(at_end && self.last == Some(same)) {
+            let fill: Paint = colour::paint(&look.colour);
+            let item = TextItem {
+                font: face.font.clone(),
+                size: Abs::pt(face.size),
+                fill,
+                stroke: None,
+                lang: face.lang,
+                region: None,
+                text: Default::default(),
+                glyphs: Vec::new(),
+            };
+            self.bits.push(Bit::Text { x, y: -lift, item });
+            self.last = Some(same);
+        }
+        let Some(Bit::Text { item, .. }) = self.bits.last_mut() else { return };
+        let begin = item.text.len() as u16;
+        item.text.push_str(text);
+        let end = item.text.len() as u16;
+        let count = glyphs.len();
+        for (n, (g, _)) in glyphs.iter().enumerate() {
+            let more = if n + 1 == count { width - natural } else { 0.0 };
+            let mut g = letters::widened(g, more, face.size);
+            g.range = begin..end;
+            item.glyphs.push(g);
+        }
+    }
+
+    /// The lines under and through words, and the grounds behind them.
+    fn lines_of(&mut self, ready: &Ready) {
+        let mut add: Vec<Bit> = Vec::new();
+        for p in ready.pieces.iter().filter(|p| p.look.underline || p.look.strike || p.look.behind.is_some()) {
+            let here = |l: &&Placed| l.start >= p.range.start && l.end <= p.range.end;
+            let (mut a, mut b) = (f64::INFINITY, f64::NEG_INFINITY);
+            for l in self.places.iter().filter(here) {
+                a = a.min(l.x);
+                b = b.max(l.x + l.width);
+            }
+            if a >= b {
+                continue;
+            }
+            let (size, y) = (p.look.size, -p.look.raise * p.look.size);
+            let mut rule = |y: f64, height: f64, colour: &str, behind: bool| {
+                // What goes on from the stretch before is one with it.
+                if let Some(Bit::Rule { x, y: y0, width, height: h0, colour: c0, behind: b0 }) = add.last_mut()
+                    && (*y0, *h0, &**c0, *b0) == (y, height, colour, behind)
+                    && (*x + *width - a).abs() < 0.01
+                {
+                    *width = b - *x;
+                    return;
+                }
+                add.push(Bit::Rule { x: a, y, width: b - a, height, colour: colour.to_owned(), behind });
+            };
+            if let Some(behind) = &p.look.behind {
+                let (up, down) = letters::reach(&p.look);
+                rule(y - up, up + down, behind, true);
+            }
+            if p.look.underline {
+                rule(y + size * 0.11, size * 0.05, &p.look.colour, false);
+            }
+            if p.look.strike {
+                rule(y - size * 0.27, size * 0.05, &p.look.colour, false);
+            }
+        }
+        self.bits.extend(add);
+    }
+
+    /// Puts what stands on the line into a frame, its room beginning at `x` and its letters standing at `y`.
+    pub fn onto(&self, frame: &mut Frame, x: f64, y: f64) {
+        use typst::layout::FrameItem;
+        use typst::visualize::Geometry;
+        let at = |dx: f64, dy: f64| Point::new(Abs::pt(x + dx), Abs::pt(y + dy));
+        let rule = |frame: &mut Frame, b: &Bit| {
+            if let Bit::Rule { x, y, width, height, colour, .. } = b {
+                let shape = Geometry::Rect(Size::new(Abs::pt(*width), Abs::pt(*height))).filled(colour::paint(colour));
+                frame.push(at(*x, *y), FrameItem::Shape(shape, typst::syntax::Span::detached()));
+            }
+        };
+        for b in self.bits.iter().filter(|b| matches!(b, Bit::Rule { behind: true, .. })) {
+            rule(frame, b);
+        }
+        for b in &self.bits {
+            match b {
+                Bit::Text { x, y, item } => frame.push(at(*x, *y), FrameItem::Text(item.clone())),
+                Bit::Thing { x, y, frame: f, .. } => frame.push_frame(at(*x, *y), f.clone()),
+                Bit::Rule { behind: false, .. } => rule(frame, b),
+                Bit::Rule { .. } => {}
+            }
+        }
+    }
+}
+
+/// The places where the lines of a paragraph may end.
+fn ends(ready: &Ready) -> Vec<End> {
+    let text = &ready.text;
+    let mut out: Vec<End> = Vec::new();
+    let whole = |at: usize| ready.places.whole.iter().any(|w| w.start < at && at < w.end);
+    let plain = |at: usize, next: usize| End { at, next, hyphen: false, must: false, full: false, extra: 0.0 };
+    for next in SEGMENTER.segment_str(text) {
+        if next == 0 || next >= text.len() {
+            continue;
+        }
+        let before = text[..next].chars().next_back();
+        if before == Some('\n') {
+            out.push(End { must: true, ..plain(next - 1, next) });
+            continue;
+        }
+        if whole(next) {
+            continue;
+        }
+        if before == Some('\u{ad}') {
+            out.push(End { hyphen: true, ..plain(next - '\u{ad}'.len_utf8(), next) });
+            continue;
+        }
+        let at = text[..next].trim_end_matches([' ', '\t', '\u{200b}']).len();
+        if at > 0 {
+            out.push(plain(at, next));
+        }
+    }
+    for (begin, word) in text.split_word_bound_indices() {
+        if word.len() < 4 || whole(begin + 1) {
+            continue;
+        }
+        let here = ready.places.divided.get(&begin);
+        match here {
+            Some(places) => {
+                for &at in places.iter().filter(|&&at| at > begin && at < begin + word.len()) {
+                    out.push(End { hyphen: true, ..plain(at, at) });
+                }
+            }
+            None => divide(begin, word, ready.look_at(begin), &mut out),
+        }
+    }
+    for &at in &ready.places.ends {
+        // The line ends here, and is as wide as the others.
+        let next = at + text[at..].len() - text[at..].trim_start_matches(' ').len();
+        out.retain(|e| e.next != next && e.at != at);
+        let before = text[..at].chars().next_back();
+        let in_word = next == at && before.is_some_and(char::is_alphabetic);
+        out.push(End {
+            must: true,
+            full: true,
+            hyphen: in_word,
+            ..plain(text[..at].trim_end_matches(' ').len(), next)
+        });
+    }
+    out.sort_by_key(|e| (e.next, e.at));
+    out.dedup_by_key(|e| e.next);
+    let end = text.trim_end_matches([' ', '\n']).len();
+    out.retain(|e| e.next < text.len() && (e.must || e.at < end));
+    out.push(End { must: true, ..plain(end, text.len()) });
+    out
+}
+
+/// The places where a word may be divided, by the patterns of its language and the look's own rules.
+fn divide(begin: usize, word: &str, look: &Look, out: &mut Vec<End>) {
+    if !look.hyphenate || !word.chars().all(|c| c.is_alphabetic() || c == '\u{2019}' || c == '\'') {
+        return;
+    }
+    let count = word.chars().count();
+    if (count as u32) < look.hyphen_shortest || count as u32 > 200 {
+        return;
+    }
+    if !look.hyphen_capitals && word.chars().next().is_some_and(char::is_uppercase) {
+        return;
+    }
+    let code = look.language.as_deref().unwrap_or("en");
+    // The two written languages of Norway are divided alike.
+    let code = match code.split(['-', '_']).next().unwrap_or("en") {
+        "no" | "nn" => "nb",
+        c => c,
+    };
+    let Some(lang) = <[u8; 2]>::try_from(code.as_bytes()).ok().and_then(hypher::Lang::from_iso) else { return };
+    let (mut at, mut chars) = (begin, 0usize);
+    for part in hypher::hyphenate(word, lang) {
+        at += part.len();
+        chars += part.chars().count();
+        let after = count - chars;
+        if after == 0 {
+            break;
+        }
+        if chars >= look.hyphen_before as usize && after >= look.hyphen_after as usize {
+            // Near the ends of a word it is worse.
+            let extra = 15.0 * (4usize.saturating_sub(chars) + 4usize.saturating_sub(after)) as f64;
+            out.push(End { at, next: at, hyphen: true, must: false, full: false, extra });
+        }
+    }
+}
+
+/// The words of a stretch of a text: what a click takes after the line.
+pub fn words(text: &str, range: Range<usize>) -> Vec<Range<usize>> {
+    text[range.clone()]
+        .split_word_bound_indices()
+        .filter(|(_, w)| w.chars().any(char::is_alphanumeric))
+        .map(|(i, w)| range.start + i..range.start + i + w.len())
+        .collect()
+}

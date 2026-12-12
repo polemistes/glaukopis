@@ -1,0 +1,402 @@
+//! Typst asked for letters: the glyphs of a stretch of text in its fonts,
+//! how wide each is, and which letters of the text it stands for.
+//!
+//! The text is set on one line without end. Where the lines of a paragraph
+//! end, and what becomes of the spaces, is decided in `lines.rs`; Typst is
+//! asked again only for a word that is divided within a glyph, and for a
+//! line of a text that runs both ways.
+
+use std::collections::HashMap;
+use std::num::NonZeroU64;
+use std::ops::Range;
+use std::str::FromStr;
+use std::sync::{Arc, Mutex, OnceLock};
+
+use comemo::Track;
+use typst::diag::{FileError, FileResult};
+use typst::engine::{Engine, Route, Sink, Traced};
+use typst::foundations::{Bytes, Content, Datetime, Duration, NativeElement, Smart, StyleChain, Target, TargetElem};
+use typst::introspection::{EmptyIntrospector, Introspector, Locator};
+use typst::layout::{Abs, Axes, Em, Frame, FrameItem, Point, Ratio, Region, Size};
+use typst::syntax::{FileId, RootedPath, Source, Span, VirtualPath, VirtualRoot};
+use typst::text::{
+    Font, FontBook, FontFamily, FontFeatures, FontInstance, FontList, FontStretch, FontStyle, FontWeight, Glyph, Lang,
+    NumberType, NumberWidth, Smallcaps, TextElem, TextSize,
+};
+use typst::utils::{LazyHash, Protected};
+use typst::{Library, World};
+
+use super::ready::{Ready, THING};
+use super::settings::{Caps, Figures, Look};
+use crate::export::typeset::{fonts, library};
+
+/// What Typst sees: its fonts, and no files.
+struct Alone;
+
+impl World for Alone {
+    fn library(&self) -> &LazyHash<Library> {
+        library()
+    }
+    fn book(&self) -> &LazyHash<FontBook> {
+        fonts().book()
+    }
+    fn main(&self) -> FileId {
+        id()
+    }
+    fn source(&self, _: FileId) -> FileResult<Source> {
+        Err(FileError::AccessDenied)
+    }
+    fn file(&self, _: FileId) -> FileResult<Bytes> {
+        Err(FileError::AccessDenied)
+    }
+    fn font(&self, index: usize) -> Option<Font> {
+        fonts().font(index)
+    }
+    fn today(&self, _: Option<Duration>) -> Option<Datetime> {
+        None
+    }
+}
+
+/// The file the letters are said to come from, for the numbers they are told apart by.
+fn id() -> FileId {
+    static ID: OnceLock<FileId> = OnceLock::new();
+    *ID.get_or_init(|| {
+        let path = VirtualPath::new("pages").expect("a name is a path");
+        RootedPath::new(VirtualRoot::Project, path).intern()
+    })
+}
+
+/// The mark of the piece `n`, which Typst hands back with every glyph of it.
+fn mark(n: usize) -> Span {
+    let file = u64::from(id().into_raw().get()) << 48;
+    Span::from_raw(NonZeroU64::new(file | (n as u64 + 2)).expect("not nought"))
+}
+
+fn marked(span: Span) -> Option<usize> {
+    ((span.into_raw().get() & ((1 << 48) - 1)) as usize).checked_sub(2)
+}
+
+/// Has Typst lay content in a region: its first frame.
+pub fn lay(content: &Content, width: f64, height: f64, fill: bool) -> Result<Frame, String> {
+    let of = |v: f64| if v.is_finite() { Abs::pt(v) } else { Abs::inf() };
+    let region = Region::new(Size::new(of(width), of(height)), Axes::new(fill, false));
+    Ok(lay_in(content, region.into())?.into_iter().next().unwrap_or_default())
+}
+
+/// Has Typst lay content in regions.
+pub fn lay_in(content: &Content, regions: typst::layout::Regions) -> Result<Vec<Frame>, String> {
+    let world: &dyn World = &Alone;
+    let introspector: &dyn Introspector = &EmptyIntrospector;
+    let traced = Traced::default();
+    let mut sink = Sink::new();
+    let mut engine = Engine {
+        world: world.track(),
+        library: library(),
+        introspector: Protected::new(introspector.track()),
+        traced: traced.track(),
+        sink: sink.track_mut(),
+        route: Route::default(),
+    };
+    let base = StyleChain::new(&library().styles);
+    let target = TargetElem::target.set(Target::Paged).wrap();
+    typst_layout::layout_fragment(&mut engine, content, Locator::root(), base.chain(&target), regions)
+        .map(|f| f.into_frames())
+        .map_err(|e| e.iter().map(|d| d.message.to_string()).collect::<Vec<_>>().join("\n"))
+}
+
+/// A text in a look, for Typst, with its mark: on the text itself, not on what dresses it.
+fn dressed(text: &str, look: &Look, mark: Span) -> Content {
+    let mut c = TextElem::packed(text)
+        .spanned(mark)
+        .set(TextElem::font, FontList(vec![FontFamily::new(&look.font)]))
+        .set(TextElem::size, TextSize(Abs::pt(look.size.clamp(0.5, 2000.0)).into()))
+        .set(TextElem::weight, FontWeight::from_number(look.weight))
+        .set(TextElem::style, if look.italic { FontStyle::Italic } else { FontStyle::Normal })
+        .set(TextElem::kerning, look.kerning)
+        // Letters that are spread are not joined.
+        .set(TextElem::ligatures, look.ligatures && look.tracking.abs() < 0.02)
+        .set(TextElem::discretionary_ligatures, look.rare_ligatures)
+        .set(TextElem::historical_ligatures, look.old_ligatures)
+        .set(TextElem::hyphenate, Smart::Custom(false))
+        .set(TextElem::overhang, false);
+    if look.width != 1.0 {
+        c = c.set(TextElem::stretch, FontStretch::from_ratio(Ratio::new(look.width.clamp(0.5, 2.0))));
+    }
+    if look.caps == Caps::Small {
+        c = c.set(TextElem::smallcaps, Some(Smallcaps::Minuscules));
+    }
+    match look.figures {
+        Figures::Font => {}
+        Figures::Lining => c = c.set(TextElem::number_type, Smart::Custom(NumberType::Lining)),
+        Figures::Oldstyle => c = c.set(TextElem::number_type, Smart::Custom(NumberType::OldStyle)),
+    }
+    if look.tabular {
+        c = c.set(TextElem::number_width, Smart::Custom(NumberWidth::Tabular));
+    }
+    let forms: Vec<_> = look.forms.iter().filter_map(|f| Some((ttf_tag(f)?, 1))).collect();
+    if !forms.is_empty() {
+        c = c.set(TextElem::features, FontFeatures(forms.into_iter().collect()));
+    }
+    if let Some(l) = look.language.as_deref() {
+        let mut parts = l.split(['-', '_']);
+        if let Some(Ok(lang)) = parts.next().map(Lang::from_str) {
+            c = c.set(TextElem::lang, lang);
+        }
+        if let Some(Ok(region)) = parts.next().map(typst::text::Region::from_str) {
+            c = c.set(TextElem::region, Some(region));
+        }
+    }
+    c
+}
+
+fn ttf_tag(name: &str) -> Option<typst::text::Tag> {
+    let bytes: [u8; 4] = name.as_bytes().try_into().ok()?;
+    Some(typst::text::Tag::from_bytes(&bytes))
+}
+
+/// What a cluster of glyphs is to a line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Letter,
+    /// A space that may be wider or narrower.
+    Space,
+    /// A space of one width.
+    Fixed,
+    Tab,
+    /// A formula or a picture.
+    Thing,
+    /// The end of a line, as the writer said.
+    End,
+    /// A place where the word may be divided, which shows nothing.
+    Soft,
+}
+
+/// The least that is not divided: a letter, the letters of a ligature, a space, a thing.
+#[derive(Debug, Clone)]
+pub struct Cluster {
+    /// Where in the text it begins and ends.
+    pub start: usize,
+    pub end: usize,
+    pub kind: Kind,
+    /// Its width as it is, with the room between letters that its look asks for.
+    pub width: f64,
+    /// The font and the size, in [`Shaped::faces`].
+    pub face: u16,
+    /// Its piece of the paragraph.
+    pub piece: u16,
+    glyphs: Range<u32>,
+}
+
+/// A font in a size.
+#[derive(Debug, Clone)]
+pub struct Face {
+    pub font: FontInstance,
+    pub size: f64,
+    pub lang: Lang,
+}
+
+/// A text with its letters set, on one line without end.
+#[derive(Debug, Clone, Default)]
+pub struct Shaped {
+    /// From left to right.
+    pub clusters: Vec<Cluster>,
+    glyphs: Vec<(Glyph, f64)>,
+    pub faces: Vec<Face>,
+    /// Whether some of it runs from right to left.
+    pub mixed: bool,
+}
+
+/// The longest stretch asked of Typst at once, in bytes: places within one are numbers of 16 bits.
+const LONGEST: usize = 30_000;
+
+impl Shaped {
+    /// The glyphs of a cluster, each with how far it is lifted from the line.
+    pub fn glyphs(&self, cluster: &Cluster) -> &[(Glyph, f64)] {
+        &self.glyphs[cluster.glyphs.start as usize..cluster.glyphs.end as usize]
+    }
+
+    /// Sets the letters of a stretch of a paragraph.
+    pub fn of(ready: &Ready, range: Range<usize>) -> Shaped {
+        let mut out = Shaped::default();
+        let text = &ready.text;
+        let mut begin = range.start;
+        for (i, c) in text[range.clone()].char_indices() {
+            let at = range.start + i;
+            let kind = match c {
+                THING => Kind::Thing,
+                '\n' => Kind::End,
+                '\t' => Kind::Tab,
+                '\u{ad}' => Kind::Soft,
+                _ => {
+                    // A very long text is set by parts, divided at a space.
+                    if at - begin > LONGEST && c == ' ' {
+                        out.text(ready, begin..at);
+                        begin = at;
+                    }
+                    continue;
+                }
+            };
+            out.text(ready, begin..at);
+            begin = at + c.len_utf8();
+            let width = match kind {
+                Kind::Thing => ready.things.get(&at).map_or(0.0, |t| t.frame.width().to_pt()),
+                _ => 0.0,
+            };
+            let piece = ready.pieces.partition_point(|p| p.range.end <= at) as u16;
+            let none = out.glyphs.len() as u32;
+            out.clusters.push(Cluster { start: at, end: begin, kind, width, face: 0, piece, glyphs: none..none });
+        }
+        out.text(ready, begin..range.end);
+        out
+    }
+
+    fn text(&mut self, ready: &Ready, range: Range<usize>) {
+        if range.is_empty() {
+            return;
+        }
+        let mut parts = Vec::new();
+        let first = ready.pieces.partition_point(|p| p.range.end <= range.start);
+        for (n, p) in ready.pieces.iter().enumerate().skip(first) {
+            if p.range.start >= range.end {
+                break;
+            }
+            let here = p.range.start.max(range.start)..p.range.end.min(range.end);
+            parts.push((n, here.start, dressed(&ready.text[here], &p.look, mark(n))));
+        }
+        let starts: HashMap<usize, usize> = parts.iter().map(|(n, at, _)| (*n, *at)).collect();
+        let content = typst::model::ParElem::new(Content::sequence(parts.into_iter().map(|(_, _, c)| c))).pack();
+        let frame = match lay(&content, f64::INFINITY, f64::INFINITY, false) {
+            Ok(frame) => frame,
+            Err(e) => {
+                tracing::warn!("Typst could not set a text: {e}");
+                return;
+            }
+        };
+        let base = frame.baseline();
+        let mut items: Vec<(Point, &typst::text::TextItem)> = Vec::new();
+        collect(&frame, Point::zero(), &mut items);
+        items.sort_by_key(|i| i.0.x);
+        for (at, item) in items {
+            let face = self.face(item);
+            let size = item.size.to_pt();
+            let lift = (base - at.y).to_pt();
+            let mut i = 0;
+            while i < item.glyphs.len() {
+                let of = item.glyphs[i].range.clone();
+                let span = item.glyphs[i].span;
+                let mut j = i + 1;
+                while j < item.glyphs.len() && item.glyphs[j].range == of {
+                    j += 1;
+                }
+                let Some((piece, begin)) = marked(span.0).and_then(|n| Some((n, *starts.get(&n)?))) else {
+                    i = j;
+                    continue;
+                };
+                let start = begin + usize::from(span.1);
+                let end = start + usize::from(of.end - of.start);
+                let look = &ready.pieces[piece].look;
+                let natural: f64 = item.glyphs[i..j].iter().map(|g| g.x_advance.get()).sum::<f64>() * size;
+                let letters = ready.text.get(start..end).unwrap_or("");
+                let space = letters == " " || letters == "\u{a0}";
+                let (kind, width) = match ready.places.gaps.get(&start) {
+                    Some(gap) if space => (Kind::Fixed, *gap),
+                    _ if space => (Kind::Space, natural * look.space_best + look.tracking * size),
+                    _ if is_fixed_space(letters) => (Kind::Fixed, natural),
+                    _ => (Kind::Letter, natural + look.tracking * size * letters.chars().count().max(1) as f64),
+                };
+                let from = self.glyphs.len() as u32;
+                self.glyphs.extend(item.glyphs[i..j].iter().map(|g| (g.clone(), lift)));
+                if let Some(last) = self.clusters.last()
+                    && last.start > start
+                {
+                    self.mixed = true;
+                }
+                let glyphs = from..self.glyphs.len() as u32;
+                self.clusters.push(Cluster { start, end, kind, width, face, piece: piece as u16, glyphs });
+                i = j;
+            }
+        }
+    }
+
+    fn face(&mut self, item: &typst::text::TextItem) -> u16 {
+        let size = item.size.to_pt();
+        let same = |f: &Face| f.size == size && f.font == item.font && f.lang == item.lang;
+        // The last is the likeliest.
+        if let Some(n) = self.faces.iter().rposition(same) {
+            return n as u16;
+        }
+        self.faces.push(Face { font: item.font.clone(), size, lang: item.lang });
+        (self.faces.len() - 1) as u16
+    }
+}
+
+fn is_fixed_space(text: &str) -> bool {
+    matches!(text, "\u{2002}" | "\u{2003}" | "\u{2009}" | "\u{200a}" | "\u{202f}")
+}
+
+/// The text items of a frame and of those within it.
+fn collect<'a>(frame: &'a Frame, at: Point, out: &mut Vec<(Point, &'a typst::text::TextItem)>) {
+    for (pos, item) in frame.items() {
+        match item {
+            FrameItem::Text(t) => out.push((at + *pos, t)),
+            FrameItem::Group(g) => collect(&g.frame, at + *pos, out),
+            _ => {}
+        }
+    }
+}
+
+/// A few letters in a look, as the hyphen at the end of a line: their
+/// glyphs, and how wide they are. Remembered, as they are few.
+pub fn sign(text: &str, look: &Arc<Look>, key: u64) -> Arc<(Ready, Shaped, f64)> {
+    type Signs = Mutex<HashMap<(u64, String), Arc<(Ready, Shaped, f64)>>>;
+    static SIGNS: OnceLock<Signs> = OnceLock::new();
+    let signs = SIGNS.get_or_init(Default::default);
+    let name = (key, text.to_owned());
+    if let Some(s) = signs.lock().unwrap_or_else(|p| p.into_inner()).get(&name) {
+        return s.clone();
+    }
+    let mut ready = Ready::new(look.clone());
+    ready.made(text, look, 0);
+    let ready = ready.done();
+    let shaped = Shaped::of(&ready, 0..ready.text.len());
+    let width = shaped.clusters.iter().map(|c| c.width).sum();
+    let made = Arc::new((ready, shaped, width));
+    let mut signs = signs.lock().unwrap_or_else(|p| p.into_inner());
+    if signs.len() > 5_000 {
+        signs.clear();
+    }
+    signs.insert(name, made.clone());
+    made
+}
+
+/// How high the letters of a look reach over the line, and how deep under it.
+pub fn reach(look: &Look) -> (f64, f64) {
+    type Known = Mutex<HashMap<(String, u16, bool), (f64, f64)>>;
+    static KNOWN: OnceLock<Known> = OnceLock::new();
+    let known = KNOWN.get_or_init(Default::default);
+    let name = (look.font.clone(), look.weight, look.italic);
+    let mut known = known.lock().unwrap_or_else(|p| p.into_inner());
+    let (up, down) = *known.entry(name).or_insert_with(|| {
+        let variant = typst::text::FontVariant::new(
+            if look.italic { FontStyle::Italic } else { FontStyle::Normal },
+            FontWeight::from_number(look.weight),
+            FontStretch::NORMAL,
+        );
+        let font = fonts().book().select(&look.font.to_lowercase(), variant).and_then(|i| fonts().font(i));
+        match font {
+            Some(font) => {
+                let font = font.instantiate(variant, Abs::pt(10.0), &Default::default());
+                let m = font.metrics();
+                // Fonts say very differently what they reach; the letters themselves are alike.
+                (m.ascender.get().clamp(0.65, 0.95), (-m.descender.get()).clamp(0.18, 0.32))
+            }
+            None => (0.75, 0.25),
+        }
+    });
+    (up * look.size, down * look.size)
+}
+
+/// A glyph's advance made so much wider, in points.
+pub fn widened(glyph: &Glyph, by: f64, size: f64) -> Glyph {
+    Glyph { x_advance: glyph.x_advance + Em::new(by / size), ..glyph.clone() }
+}

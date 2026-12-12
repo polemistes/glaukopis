@@ -1,0 +1,329 @@
+//! What can be said of things on a page, and what it comes to.
+//!
+//! Everything that is adjusted is said in one way: a name and a value
+//! (`"size": 10.5`). A text style, what a box gives the text in it and an
+//! adjustment made by hand are each such a set ([`Said`]), laid over one
+//! another, the nearest last; what they come to is read into [`Look`], in
+//! which nothing is left unsaid. Lengths are in points, shares in parts of
+//! one (a space of `0.8` is four fifths of the font's own), and what belongs
+//! to letters in parts of their size.
+
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+/// What is said of a thing: names and values, only those that were said.
+pub type Said = Map<String, Value>;
+
+/// Lays what is said nearer over what is said further out. A null lets go
+/// of what was said further out.
+pub fn over(under: &mut Said, said: &Said) {
+    for (name, value) in said {
+        if value.is_null() {
+            under.remove(name);
+        } else {
+            under.insert(name.clone(), value.clone());
+        }
+    }
+}
+
+/// How letters are capitals.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Caps {
+    #[default]
+    None,
+    Small,
+    Upper,
+}
+
+/// Which figures of a font are used.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Figures {
+    /// As the font has them.
+    #[default]
+    Font,
+    Lining,
+    Oldstyle,
+}
+
+/// How lines stand between the sides.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Align {
+    #[default]
+    Start,
+    Middle,
+    End,
+    Justified,
+}
+
+/// Where a paragraph begins.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Begins {
+    #[default]
+    Text,
+    Column,
+    Page,
+    /// On a page at the right.
+    Right,
+}
+
+/// A place in a line that a tab goes to.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Tab {
+    /// From the start of the line.
+    pub at: f64,
+    /// How what follows stands to it.
+    pub align: Align,
+    /// What fills the room on the way there: a dot, for a contents.
+    pub fill: String,
+}
+
+/// The whole look of a paragraph and of the words in it, everything said.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Look {
+    // Letters.
+    /// The family of the font, or one of the document's by its part: `@heading`.
+    pub font: String,
+    pub size: f64,
+    pub weight: u16,
+    pub italic: bool,
+    /// In parts of the normal width, where the font has others.
+    pub width: f64,
+    pub caps: Caps,
+    pub figures: Figures,
+    /// Figures of one width, that stand under each other.
+    pub tabular: bool,
+    pub ligatures: bool,
+    pub rare_ligatures: bool,
+    pub old_ligatures: bool,
+    /// Other forms the font has, by their four letters: `ss01`, `swsh`.
+    pub forms: Vec<String>,
+    pub kerning: bool,
+    /// Room added between letters, in parts of the size.
+    pub tracking: f64,
+    /// Lifted from the line, in parts of the size; below nought, lowered.
+    pub raise: f64,
+    pub underline: bool,
+    pub strike: bool,
+    pub colour: String,
+    /// The colour behind the words.
+    pub behind: Option<String>,
+    pub language: Option<String>,
+
+    // Lines.
+    /// From one line to the next.
+    pub line_spacing: f64,
+    pub align: Align,
+    /// How the last line stands, where the lines are justified.
+    pub last_line: Align,
+    /// The least, the best and the widest a space between words may be.
+    pub space_min: f64,
+    pub space_best: f64,
+    pub space_max: f64,
+    /// How much nearer and further letters may come where a line is justified, in parts of the size.
+    pub letter_min: f64,
+    pub letter_max: f64,
+    /// How much of the signs that may hang past the sides does: 1 for all, 0 for none.
+    pub hang: f64,
+    /// A last line is not shorter than this, in parts of the size.
+    pub shortest_last: f64,
+
+    // Dividing words.
+    pub hyphenate: bool,
+    pub hyphen_before: u32,
+    pub hyphen_after: u32,
+    /// The shortest word that is divided.
+    pub hyphen_shortest: u32,
+    /// The most lines after one another that end with a divided word; 0 for any number.
+    pub hyphens_in_row: u32,
+    /// Words that begin with a capital too.
+    pub hyphen_capitals: bool,
+    /// The last word of a page or a column too.
+    pub hyphen_last: bool,
+    /// How readily words are divided: 1 as usual, 0 as readily as not, more for less.
+    pub hyphen_cost: f64,
+
+    // Where it stands.
+    pub indent_first: f64,
+    /// The first line is indented also after a heading or at the start.
+    pub indent_always: bool,
+    pub indent_start: f64,
+    pub indent_end: f64,
+    /// Every line but the first.
+    pub indent_hanging: f64,
+    pub before: f64,
+    pub after: f64,
+    pub tabs: Vec<Tab>,
+    /// Its lines stand on the lines of the page.
+    pub grid: bool,
+    /// Over all the columns.
+    pub across: bool,
+    /// A first letter so many lines high; 0 for none.
+    pub drop_lines: u32,
+    pub drop_letters: u32,
+    pub drop_gap: f64,
+    pub drop_font: String,
+    pub drop_colour: String,
+
+    // Where it may be divided.
+    /// The least lines of it that stand alone at the top of a page, and at the foot.
+    pub widows: u32,
+    pub orphans: u32,
+    pub together: bool,
+    pub with_next: bool,
+    pub begins: Begins,
+
+    // A sign or number before it.
+    /// The sign of an item of a list; where it is numbered, how: `1.`, `a)`, `i.`.
+    pub sign: String,
+    /// How far before the text the sign stands.
+    pub sign_room: f64,
+    /// A heading's number: shown, or not.
+    pub numbered: bool,
+
+    // What is behind and about it.
+    pub ground: Option<String>,
+    pub border: Option<String>,
+    pub border_width: f64,
+    /// The sides that have the border, `top bottom start end`; all where nothing is said.
+    pub border_sides: String,
+    /// Between the text and the edge of its ground.
+    pub inset: f64,
+}
+
+impl Default for Look {
+    fn default() -> Self {
+        Look {
+            font: "@text".into(),
+            size: 10.5,
+            weight: 400,
+            italic: false,
+            width: 1.0,
+            caps: Caps::None,
+            figures: Figures::Font,
+            tabular: false,
+            ligatures: true,
+            rare_ligatures: false,
+            old_ligatures: false,
+            forms: Vec::new(),
+            kerning: true,
+            tracking: 0.0,
+            raise: 0.0,
+            underline: false,
+            strike: false,
+            colour: "#000000".into(),
+            behind: None,
+            language: None,
+            line_spacing: 14.0,
+            align: Align::Justified,
+            last_line: Align::Start,
+            space_min: 0.75,
+            space_best: 1.0,
+            space_max: 1.45,
+            letter_min: 0.0,
+            letter_max: 0.0,
+            hang: 1.0,
+            shortest_last: 2.0,
+            hyphenate: true,
+            hyphen_before: 2,
+            hyphen_after: 3,
+            hyphen_shortest: 5,
+            hyphens_in_row: 2,
+            hyphen_capitals: true,
+            hyphen_last: false,
+            hyphen_cost: 1.0,
+            indent_first: 0.0,
+            indent_always: false,
+            indent_start: 0.0,
+            indent_end: 0.0,
+            indent_hanging: 0.0,
+            before: 0.0,
+            after: 0.0,
+            tabs: Vec::new(),
+            grid: false,
+            across: false,
+            drop_lines: 0,
+            drop_letters: 1,
+            drop_gap: 2.0,
+            drop_font: String::new(),
+            drop_colour: String::new(),
+            widows: 2,
+            orphans: 2,
+            together: false,
+            with_next: false,
+            begins: Begins::Text,
+            sign: String::new(),
+            sign_room: 6.0,
+            numbered: false,
+            ground: None,
+            border: None,
+            border_width: 0.5,
+            border_sides: String::new(),
+            inset: 0.0,
+        }
+    }
+}
+
+impl Look {
+    /// What is said, read: a name that is not known, or a value that is none
+    /// of its kind, is as if it were not said.
+    pub fn read(said: &Said) -> Look {
+        read(said)
+    }
+
+    /// A number that tells this look from every other.
+    pub fn key(&self) -> u64 {
+        let mut h = DefaultHasher::new();
+        serde_json::to_string(self).unwrap_or_default().hash(&mut h);
+        h.finish()
+    }
+}
+
+/// Reads a set of what was said into what holds all of it. Where a value
+/// cannot be read, that one is left out, and the rest stands.
+pub fn read<T: Default + for<'a> Deserialize<'a>>(said: &Said) -> T {
+    if let Ok(all) = T::deserialize(&Value::Object(said.clone())) {
+        return all;
+    }
+    let mut sound = Said::new();
+    for (name, value) in said {
+        let one = Said::from_iter([(name.clone(), value.clone())]);
+        if T::deserialize(&Value::Object(one)).is_ok() {
+            sound.insert(name.clone(), value.clone());
+        }
+    }
+    T::deserialize(&Value::Object(sound)).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn said(v: Value) -> Said {
+        v.as_object().cloned().unwrap()
+    }
+
+    #[test]
+    fn what_is_nearer_holds_and_a_null_lets_go() {
+        let mut s = said(json!({"size": 10, "italic": true}));
+        over(&mut s, &said(json!({"size": 12, "italic": null, "hang": 0})));
+        let look = Look::read(&s);
+        assert_eq!((look.size, look.italic, look.hang), (12.0, false, 0.0));
+        assert_eq!(look.line_spacing, Look::default().line_spacing);
+    }
+
+    #[test]
+    fn a_value_that_cannot_be_read_takes_nothing_else_with_it() {
+        let look = Look::read(&said(json!({"size": "large", "weight": 700, "align": "sideways"})));
+        assert_eq!((look.size, look.weight, look.align), (Look::default().size, 700, Align::Justified));
+    }
+}
