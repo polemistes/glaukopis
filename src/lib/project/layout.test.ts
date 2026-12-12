@@ -26,6 +26,7 @@ describe('what a project keeps of how it was looked at', () => {
         chat: null,
         drafts: {},
         commenting: null,
+        pages: {},
       });
     expect(leftAt(readMemory(null), elements)).toEqual({ at: PROJECT, mode: 'diagram' });
   });
@@ -41,6 +42,7 @@ describe('what a project keeps of how it was looked at', () => {
       chat: { id: 'm', created: '2026-11-13T09:00:00Z' },
       drafts: {},
       commenting: null,
+      pages: {},
     };
     const stored = toStore(memory, elements, ['a']);
     expect(stored).toEqual({
@@ -144,6 +146,19 @@ describe('what a project keeps of how it was looked at', () => {
       readMemory({ commenting: { element: 'a', passage: { from: '*', to: '*', text: 'x' } } })
         .commenting,
     ).toBeNull();
+  });
+
+  it('keeps where the pages of each document that is there were left, read with care', () => {
+    const left = { place: { page: 12, x: 0.5, y: 0.25 }, zoom: 'width' as const, two: true };
+    const stored = toStore({ ...readMemory(null), pages: { a: left, gone: left } }, elements, []);
+    expect(stored.pages).toEqual({ a: left });
+    expect(readMemory(JSON.parse(JSON.stringify(stored))).pages).toEqual({ a: left });
+    expect(toStore(readMemory(null), elements, [])).not.toHaveProperty('pages');
+    expect(
+      readMemory({
+        pages: { a: { place: { page: 3, x: 7 }, zoom: 'huge', two: 1 }, b: { place: { page: 0 } } },
+      }).pages,
+    ).toEqual({ a: { place: { page: 3, x: 0, y: 0 }, zoom: null, two: null } });
   });
 
   it('has as its document the element marked, wherever the element in view is, else the element in view', () => {

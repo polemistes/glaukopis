@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * A side of the window (ADR 0064): a project of its own, opened as the
-   * sides share it (`open-projects`), at an element, as diagram, text or
-   * timeline, with its outline and its bar. It registers itself by its key,
+   * sides share it (`open-projects`), at an element, as diagram, text,
+   * pages or timeline, with its outline and its bar. It registers itself by its key,
    * so that what is of the window acts on it (`side-api`). Where the element
    * in view goes, deleted or taken back by undo, it turns to the nearest
    * element over it; where it was left is kept with the project while it is
@@ -18,6 +18,7 @@
   import type { Looking } from '$lib/history/looking';
   import { toList } from '$lib/home/list.svelte';
   import { t } from '$lib/i18n';
+  import PagesView from '$lib/pages/PagesView.svelte';
   import type { MapMode } from '$lib/state/router.svelte';
   import TimelineView from '$lib/timeline/TimelineView.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -84,8 +85,11 @@
   let el = $state<HTMLDivElement>();
   let text = $state<ReturnType<typeof MapText>>();
   let diagram = $state<ReturnType<typeof MapDiagram>>();
+  let pages = $state<ReturnType<typeof PagesView>>();
   /** An element to show when the side turns to it by a jump. */
   let reveal = $state<string | null>(null);
+  /** Whether it was asked for in the pages: one shown in the text an hour ago is not gone to when the side turns to them. */
+  let revealInPages = $state(false);
   /** The element at the top of the text, for the outline. */
   let top = $state<string | null>(null);
 
@@ -117,13 +121,14 @@
 
   // What the project keeps of how it was looked at is saved a moment after
   // it changes: each camera (by its entry, which reading the record alone
-  // would not see), each top, the outline's width, what is folded, the
+  // would not see), each top, where its pages were left, the outline's width, what is folded, the
   // element marked as the document, the message of the chat read last,
   // what is written in each field and not yet sent, the comment being begun.
   $effect(() => {
     if (open.state !== 'open') return;
     void Object.values(open.cameras);
     void Object.values(open.tops);
+    void open.pages;
     void open.outlineWidth;
     void open.document;
     void open.chatRead;
@@ -159,6 +164,7 @@
     // Set anew, so that an element asked for again is shown again.
     reveal = null;
     reveal = options.element ?? null;
+    revealInPages = (options.mode ?? spec.mode) === 'pages';
     sides.show(key, target, options.mode);
     sides.focus(key);
   }
@@ -299,6 +305,7 @@
       timed={timed(at)}
       {documentAt}
       finding={spec.mode === 'text' && !!text?.searchOpen()}
+      pages={spec.mode === 'pages' ? pages : undefined}
       onview={(mode) => sides.setMode(key, mode)}
       onoutline={() => sides.toggleOutline(key)}
       onpart={(id) =>
@@ -348,7 +355,8 @@
         />
       {/if}
       <div class="view">
-        {#key `${at}:${spec.mode}`}
+        <!-- The pages are of the document, whatever element of it is in view. -->
+        {#key spec.mode === 'pages' ? `pages:${documentAt}` : `${at}:${spec.mode}`}
           {#if looking && looking.pane === index}
             <PastView {project} {at} {looking} onback={onlooked} />
           {:else if spec.mode === 'timeline'}
@@ -357,6 +365,18 @@
               {at}
               ongo={(element) => goTo(element, { mode: 'text' })}
               reveal={active ? reveal : null}
+            />
+          {:else if spec.mode === 'pages'}
+            <PagesView
+              bind:this={pages}
+              {project}
+              {projectId}
+              side={key}
+              at={documentAt}
+              left={open.pages[documentAt] ?? null}
+              onleft={(of, left) => (open.pages = { ...open.pages, [of]: left })}
+              reveal={active && revealInPages ? reveal : null}
+              focused={active}
             />
           {:else if spec.mode === 'diagram'}
             <MapDiagram

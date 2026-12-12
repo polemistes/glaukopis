@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * The bar of a side (ADR 0064): icons with tooltips, in this order: the
-   * outline; the views, Diagram, Text, and Timeline where the element has
-   * times; the writing tools with their three menus, undo and redo of the
+   * outline; the views, Diagram, Text, Pages, and Timeline where the element
+   * has times; the writing tools with their three menus, undo and redo of the
    * side's project and Find (record 0098) between them and spelling, and
    * Insert; Document properties, Document, and More, which
    * holds Print… and Export… (record 0171). Document properties, Print and
@@ -11,8 +11,10 @@
    * (`bar-fit.ts`), and comes back as the room does. The ×
    * that closes the side stands in the top row, in the side's cell (ADR
    * 0065). While the side shows no text, the writing tools are disabled,
-   * not hidden, so that the bar does not shift.
+   * not hidden, so that the bar does not shift; while it shows the pages,
+   * the tools of the pages stand in their place (`pages/PagesTools.svelte`).
    */
+  import BookOpen from '@lucide/svelte/icons/book-open';
   import Clock from '@lucide/svelte/icons/clock';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileCog from '@lucide/svelte/icons/file-cog';
@@ -28,6 +30,8 @@
   import { aboutDocumentUi } from '$lib/document/about-document.svelte';
   import WritingTools from '$lib/editor/WritingTools.svelte';
   import { t } from '$lib/i18n';
+  import type PagesView from '$lib/pages/PagesView.svelte';
+  import PagesTools from '$lib/pages/PagesTools.svelte';
   import { printDocument } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
   import { keysFor } from '$lib/shell/keys.svelte';
@@ -56,6 +60,8 @@
     documentAt: string;
     /** Whether the search over the text of the side is open. */
     finding: boolean;
+    /** The view of the pages, while the side shows them. */
+    pages?: ReturnType<typeof PagesView>;
     onview: (mode: MapMode) => void;
     onoutline: () => void;
     /** Opens the search over the text, turning the side to its text, or closes it. */
@@ -72,6 +78,7 @@
     timed,
     documentAt,
     finding,
+    pages,
     onview,
     onoutline,
     onfind,
@@ -81,6 +88,7 @@
   const views = $derived([
     { mode: 'diagram' as const, label: t('project-diagram'), icon: Network },
     { mode: 'text' as const, label: t('project-text'), icon: FileText },
+    { mode: 'pages' as const, label: t('pages-title'), icon: BookOpen },
     ...(timed || spec.mode === 'timeline'
       ? [{ mode: 'timeline' as const, label: t('timeline-title'), icon: Clock }]
       : []),
@@ -125,6 +133,7 @@
   let inner = $state<HTMLElement>();
   let end = $state<HTMLElement>();
   let tools = $state<WritingTools>();
+  let pageTools = $state<PagesTools>();
   /** How much of the bar is in More: see `bar-fit.ts`. */
   let level = $state(0);
   /** What each level needed when it was measured. */
@@ -133,9 +142,12 @@
 
   // The bar is measured when its room changes and when its buttons do (a kind's name, a view more
   // or less), once a frame: the level it comes to is drawn, and measured in its turn.
+  // Other tools, as the pages have, are measured from the start: what a level needed was of those before.
   $effect(() => {
+    void (spec.mode === 'pages');
     if (!outer || !inner || !end || typeof ResizeObserver === 'undefined') return;
     const [o, i, e] = [outer, inner, end];
+    needs.length = 0;
     let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
@@ -195,7 +207,7 @@
             },
           ]
         : []),
-      ...(tools?.tuckedItems() ?? []),
+      ...((spec.mode === 'pages' ? pageTools : tools)?.tuckedItems() ?? []),
     ];
     return [
       ...tucked,
@@ -297,8 +309,15 @@
             tabindex={spec.mode === view.mode ? 0 : -1}
             use:tooltip={{
               text: view.label,
-              shortcut: view.mode === 'timeline' ? undefined : keysFor('diagram-or-text'),
+              shortcut:
+                view.mode === 'timeline'
+                  ? undefined
+                  : keysFor(view.mode === 'pages' ? 'pages-or-text' : 'diagram-or-text'),
               side: 'bottom',
+            }}
+            onmousedown={(e) => {
+              // Pressed by the pointer, the button does not take the focus: the pages do, so that their keys hold.
+              if (view.mode === 'pages') e.preventDefault();
             }}
             onclick={() => onview(view.mode)}
           >
@@ -309,7 +328,15 @@
 
       <span class="rule" role="separator"></span>
 
-      {#if project}
+      {#if project && spec.mode === 'pages'}
+        <PagesTools
+          bind:this={pageTools}
+          view={pages}
+          narrow={f.narrow}
+          tuck={{ two: f.breaks, steps: f.spelling }}
+          middle={f.undo && f.find ? undefined : history}
+        />
+      {:else if project}
         <WritingTools
           bind:this={tools}
           {project}

@@ -958,7 +958,15 @@
     return shortcuts.bind({
       'diagram-or-text': {
         run: () => {
-          if (active) sides.setMode(active.key, active.mode === 'diagram' ? 'text' : 'diagram');
+          // From the pages too, the text.
+          const toText = active?.mode === 'diagram' || active?.mode === 'pages';
+          if (active) sides.setMode(active.key, toText ? 'text' : 'diagram');
+        },
+        when: onMap,
+      },
+      'pages-or-text': {
+        run: () => {
+          if (active) sides.setMode(active.key, active.mode === 'pages' ? 'text' : 'pages');
         },
         when: onMap,
       },

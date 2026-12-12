@@ -3,8 +3,8 @@
  * however many sides show it, with its own sharing, so that one that is
  * shared stays in touch; with what it keeps of how it was looked at (the
  * cameras of its diagrams, what is folded in its text, where each text was
- * read, its outline, where it was left, what is written in a field and not
- * yet sent), saved a moment after that changes and when it is let go. A side takes a project (`acquire`) and gives it
+ * read, its outline, where it was left, where its pages were, what is written
+ * in a field and not yet sent), saved a moment after that changes and when it is let go. A side takes a project (`acquire`) and gives it
  * back (`release`); the last to give it back lets it go: what was written is
  * put on disk, it is out of touch with the others, and closed.
  *
@@ -25,7 +25,15 @@ import { describeError } from '$lib/ui/toast.svelte';
 import { closedHere, openHere } from './elsewhere';
 import type { ReadMark } from '$lib/chat/reading';
 import { fieldThere, type Beginning } from '$lib/comments/unsent';
-import { leftAt, readMemory, toStore, type Beside, type Left, type Memory } from './layout';
+import {
+  leftAt,
+  readMemory,
+  toStore,
+  type Beside,
+  type Left,
+  type Memory,
+  type PagesLeft,
+} from './layout';
 import type { Camera } from '$lib/ui/camera';
 import { Drafts } from './drafts.svelte';
 import type { Project } from './model/project.svelte';
@@ -119,6 +127,8 @@ export class OpenProject {
   cameras = $state<Record<string, Camera>>({});
   /** Where the text of each element in view was read: the element at its top. */
   tops = $state<Record<string, string>>({});
+  /** Where the pages of each document were left, by the element that is the document. */
+  pages = $state.raw<Readonly<Record<string, PagesLeft>>>({});
   outlineWidth = $state(240);
   /** Where it was left: the element and the view of the side that showed it last. */
   left = $state.raw<Left | null>(null);
@@ -174,6 +184,7 @@ export class OpenProject {
       chat: this.chatRead,
       drafts: this.drafts.kept((field) => !p || fieldThere(field, p.comments)),
       commenting: this.commenting,
+      pages: this.pages,
     };
   }
 
@@ -294,6 +305,7 @@ export class OpenProjects {
       open.chatRead = memory.chat;
       open.drafts.load(memory.drafts);
       open.commenting = memory.commenting;
+      open.pages = memory.pages;
       open.info = opened.info;
       open.sharing = o.share(id, p, opened.info);
       open.project = p;

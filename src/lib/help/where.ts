@@ -13,6 +13,7 @@ export const HEADINGS = {
   start: 'A first document',
   diagram: 'The diagram',
   text: 'The text',
+  pages: 'The pages',
   timeline: 'Timelines',
   surface: 'Surfaces',
   library: 'The library',

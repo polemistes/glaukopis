@@ -12,10 +12,10 @@ describe('the zoom of the pages of a document', () => {
     expect(stepped(1.25, -1)).toBe(1.2);
   });
 
-  it('stays between half and three times the size of the page', () => {
-    expect(stepped(0.5, -1)).toBe(0.5);
+  it('stays between a fifth and three times the size of the page', () => {
+    expect(stepped(0.2, -1)).toBe(0.2);
     expect(stepped(3, 1)).toBe(3);
-    expect(clampZoom(0.1)).toBe(0.5);
+    expect(clampZoom(0.1)).toBe(0.2);
     expect(clampZoom(7)).toBe(3);
   });
 
@@ -76,6 +76,6 @@ describe('the zoom of a file in a side', () => {
   it('is kept within the wide range of a file', () => {
     expect(keptZoom(0.1, FILE)).toBe(0.1);
     expect(keptZoom(9, FILE)).toBe(8);
-    expect(keptZoom(0.1)).toBe(0.5);
+    expect(keptZoom(0.1)).toBe(0.2);
   });
 });

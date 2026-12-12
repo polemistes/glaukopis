@@ -13,8 +13,8 @@ export interface Range {
   grain: number;
 }
 
-/** The pages of a document: between half and three times the page, to a hundredth. */
-export const PAGES: Range = { least: 0.5, most: 3, grain: 100 };
+/** The pages of a document: between a fifth, as two in a narrow side, and three times the page, to a hundredth. */
+export const PAGES: Range = { least: 0.2, most: 3, grain: 100 };
 /** A file in a side: from a twentieth to eight times, to a thousandth, so that small zooms still step. */
 export const FILE: Range = { least: 0.05, most: 8, grain: 1000 };
 

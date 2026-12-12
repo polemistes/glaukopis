@@ -10,6 +10,11 @@
  * 5. the two menus of kinds show their icon and not the kind's name;
  * 6. the outline's button.
  *
+ * While the pages of the document are shown, the first two levels are of
+ * their tools, which then stand in the place of the writing tools: one page
+ * or two, and the steps of the zoom; and at the fifth the page in view is
+ * said without how many there are.
+ *
  * What a level needs is measured while the bar stands at it, and kept: the
  * bar goes back a level only where the room is at least what that level
  * needed when it was last measured, so that a level that does not fit is

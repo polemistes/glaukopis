@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import type { MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
+import { cameFrom, firstUnder, under } from './under';
+
+/** A line of words of 40 points with a space of 10 between them, from a place in the text. */
+const line = (x: number, y: number, from: number, words: number): MapLine => ({
+  x,
+  y,
+  base: y + 9,
+  width: words * 50 - 10,
+  height: 12,
+  words: Array.from({ length: words }, (_, i) => [x + i * 50, 40, from + i * 6, from + i * 6 + 5]),
+});
+const text = (block: number, y: number, lines: MapLine[], more: Partial<MapThing> = {}) =>
+  ({
+    kind: 'text',
+    place: { element: 'a', steps: [{ block }] },
+    style: 'text',
+    x: 100,
+    y,
+    width: 300,
+    height: lines.length * 14 + 10,
+    lines,
+    ...more,
+  }) satisfies MapThing;
+const box = (things: MapThing[], more: Partial<MapBox> = {}): MapBox => ({
+  name: 'text',
+  carries: 'text',
+  x: 100,
+  y: 100,
+  width: 300,
+  height: 400,
+  things,
+  ...more,
+});
+const page = (...boxes: MapBox[]): PageMap => ({ number: 1, stamp: 1, boxes });
+
+const paragraph = text(0, 100, [line(100, 100, 0, 6), line(100, 114, 36, 3)]);
+
+describe('what stands under a point of a page', () => {
+  it('is found inwards: the box, the thing, the line and the word', () => {
+    const way = under(page(box([paragraph])), 160, 105);
+    expect(way?.box.name).toBe('text');
+    expect(way?.thing).toBe(paragraph);
+    expect(way?.line).toBe(paragraph.lines[0]);
+    expect(way?.word).toEqual([150, 40, 6, 11]);
+    expect(cameFrom(way)).toEqual({
+      spot: { element: 'a', steps: [{ block: 0 }], at: 6 },
+      to: 11,
+    });
+  });
+
+  it('is the nearest word beside a word, at the height of the line', () => {
+    const map = page(box([paragraph]));
+    // Between two words, nearer to the second; and after the end of a short last line.
+    expect(under(map, 147, 105)?.word?.[2]).toBe(6);
+    expect(under(map, 390, 120)?.word?.[2]).toBe(48);
+    // Between two lines, the nearer.
+    expect(under(map, 110, 112.5)?.line).toBe(paragraph.lines[0]);
+  });
+
+  it('is no word under the last line, nor in the margin', () => {
+    const map = page(box([paragraph]));
+    const below = under(map, 110, 132);
+    expect(below?.thing).toBe(paragraph);
+    expect(below?.line).toBeUndefined();
+    expect(cameFrom(below)).toBeNull();
+    expect(cameFrom(under(map, 110, 300))).toBeNull();
+    expect(under(map, 110, 300)?.box.name).toBe('text');
+    expect(under(map, 20, 105)).toBeNull();
+  });
+
+  it('is the line at that height beside a text that is set in', () => {
+    const quote = text(1, 200, [line(140, 200, 0, 4)], { x: 140, width: 200 });
+    const way = under(page(box([paragraph, quote])), 105, 206);
+    expect(way?.thing).toBe(quote);
+    expect(way?.word?.[2]).toBe(0);
+  });
+
+  it('is the picture on a picture, also where text goes round it', () => {
+    const picture: MapThing = {
+      kind: 'picture',
+      place: { element: 'a', steps: [{ block: 1 }] },
+      style: 'figure',
+      x: 200,
+      y: 100,
+      width: 100,
+      height: 80,
+    };
+    const way = under(page(box([paragraph, picture])), 250, 105);
+    expect(way?.thing).toBe(picture);
+    expect(cameFrom(way)).toEqual({ spot: { element: 'a', steps: [{ block: 1 }], at: 0 }, to: 0 });
+  });
+
+  it('is what is in front, and through a box that has nothing there what is behind it', () => {
+    const note = text(7, 100, [line(100, 100, 0, 2)]);
+    const front = box([note], { name: 'margin', height: 100 });
+    expect(under(page(box([paragraph]), front), 110, 105)?.thing).toBe(note);
+    const ground = box([], { name: 'ground', carries: 'nothing' });
+    expect(under(page(box([paragraph]), ground), 110, 105)?.thing).toBe(paragraph);
+    // Where none has anything, the one in front.
+    expect(under(page(box([paragraph]), ground), 110, 400)?.box.name).toBe('ground');
+  });
+
+  it('is found in a box that is turned, and in a thing turned within it', () => {
+    // Turned a quarter about its middle, (250, 300): what was at the left end of the first line is at the right.
+    const turned = page(box([paragraph], { turn: 90 }));
+    const at = (x: number, y: number): [number, number] => [250 - (y - 300), 300 + (x - 250)];
+    expect(under(turned, ...at(160, 105))?.word?.[2]).toBe(6);
+    expect(under(turned, ...at(390, 120))?.word?.[2]).toBe(48);
+    // Lying down, it takes of the page what it did not, and gives what it had.
+    expect(under(turned, 60, 300)?.box).toBeDefined();
+    expect(under(turned, 110, 110)).toBeNull();
+
+    const twice = { ...paragraph, turn: 180 };
+    const within = page(box([twice]));
+    // Half round about the middle of the paragraph, (250, 119).
+    expect(under(within, 500 - 160, 238 - 105)?.word?.[2]).toBe(6);
+  });
+});
+
+describe('where one reads', () => {
+  const map = page(
+    box([text(9, 60, [line(100, 60, 0, 2)])], { name: 'head', carries: 'words', y: 60 }),
+    box([paragraph, text(1, 140, [line(100, 140, 0, 6)])]),
+  );
+  it('is the first letter of the running text at the top of what is in view', () => {
+    expect(firstUnder(map, 0)).toEqual({ element: 'a', steps: [{ block: 0 }], at: 0 });
+    expect(firstUnder(map, 113)).toEqual({ element: 'a', steps: [{ block: 0 }], at: 36 });
+    expect(firstUnder(map, 135)).toEqual({ element: 'a', steps: [{ block: 1 }], at: 0 });
+    expect(firstUnder(map, 600)).toBeNull();
+  });
+});

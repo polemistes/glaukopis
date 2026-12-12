@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest';
+import { PX_PER_PT } from '$lib/ui/zoom';
+import {
+  AROUND,
+  followed,
+  lay,
+  pageInView,
+  placeAt,
+  pointOf,
+  roomForTwo,
+  scaleOf,
+  seen,
+} from './laid';
+
+const book = { width: 400, height: 600 };
+const pages = (n: number, size = book) => Array.from({ length: n }, () => size);
+
+describe('pages laid out', () => {
+  it('stand one under another in the middle of the view', () => {
+    const laid = lay(pages(3), 1, false, 1000);
+    expect(laid.lefts).toEqual([300, 300, 300]);
+    expect(laid.tops).toEqual([24, 24 + 624, 24 + 2 * 624]);
+    expect(laid.height).toBe(3 * 600 + 2 * AROUND.between + 2 * AROUND.top);
+    expect(laid.width).toBe(1000);
+  });
+
+  it('lie open as a book: the first alone at the right, the others two and two, joined at the spine', () => {
+    const laid = lay(pages(6), 1, true, 1000);
+    expect(laid.rows.map((r) => [r.first, r.last])).toEqual([
+      [0, 0],
+      [1, 2],
+      [3, 4],
+      [5, 5],
+    ]);
+    expect(laid.lefts).toEqual([500, 100, 500, 100, 500, 100]);
+    // The last, where it has none to face, stands at the left.
+    expect(laid.tops[1]).toBe(laid.tops[2]);
+    expect(laid.tops[3]).toBe(laid.tops[2] + 624);
+  });
+
+  it('keep the spine in the middle where pages are of different sizes, and a row is as high as the higher', () => {
+    const laid = lay([book, book, { width: 600, height: 400 }], 1, true, 2000);
+    expect(laid.lefts[1] + laid.widths[1]).toBe(1000);
+    expect(laid.lefts[2]).toBe(1000);
+    expect(laid.rows[1].height).toBe(600);
+  });
+
+  it('are as wide as they are where the view is narrower, with the room at their sides', () => {
+    const laid = lay(pages(1), 2, false, 500);
+    expect(laid.width).toBe(800 + 2 * AROUND.side);
+    expect(laid.lefts[0]).toBe(AROUND.side);
+  });
+});
+
+describe('how large pages are shown', () => {
+  const room = { width: 1000, height: 700 };
+  it('is as on paper where nothing was chosen, and smaller where there is no room', () => {
+    expect(scaleOf(null, pages(2), false, room)).toBe(PX_PER_PT);
+    expect(scaleOf(null, pages(2), false, { width: 448, height: 700 })).toBe(1);
+    expect(scaleOf(null, pages(3), true, { width: 448, height: 700 })).toBe(0.5);
+  });
+  it('is as wide as the view, or whole in it, where that was chosen', () => {
+    expect(scaleOf('width', pages(1), false, { width: 848, height: 100 })).toBe(2);
+    expect(scaleOf('page', pages(1), false, { width: 848, height: 648 })).toBe(1);
+    expect(scaleOf('page', pages(1), false, { width: 248, height: 2000 })).toBe(0.5);
+    expect(scaleOf(1.5, pages(1), false, room)).toBe(1.5 * PX_PER_PT);
+  });
+  it('is one for all pages: the widest is what has to fit', () => {
+    const mixed = [book, { width: 800, height: 400 }];
+    expect(scaleOf('width', mixed, false, { width: 848, height: 700 })).toBe(1);
+  });
+  it('has room for two pages only where they can be read', () => {
+    expect(roomForTwo(pages(2), { width: 1200, height: 700 })).toBe(true);
+    expect(roomForTwo(pages(2), { width: 600, height: 700 })).toBe(false);
+  });
+});
+
+describe('the pages that are seen', () => {
+  it('are those in view, with two before and two after', () => {
+    const laid = lay(pages(20), 1, false, 500);
+    const found = seen(laid, laid.tops[9] + 10, laid.tops[10] + 10);
+    expect(found.view).toEqual([10, 11]);
+    expect(found.near).toEqual([8, 9, 10, 11, 12, 13]);
+    expect(seen(laid, 0, 100).near).toEqual([1, 2, 3]);
+    expect(seen(laid, 1e6, 1e6 + 100).view).toEqual([20]);
+    expect(seen(lay([], 1, false, 500), 0, 100)).toEqual({ view: [], near: [] });
+  });
+  it('are by two and two where they face each other', () => {
+    const laid = lay(pages(20), 1, true, 1000);
+    const found = seen(laid, laid.tops[5], laid.tops[5] + 10);
+    expect(found.view).toEqual([6, 7]);
+    expect(found.near).toEqual([4, 5, 6, 7, 8, 9]);
+  });
+});
+
+describe('a place on a page', () => {
+  it('is found again when the pages are shown larger, or two and two', () => {
+    const small = lay(pages(10), 0.5, false, 500);
+    const large = lay(pages(10), 2, true, 2000);
+    const place = placeAt(small, 250, small.tops[4] + 75);
+    expect(place).toEqual({ page: 5, x: 0.5, y: 0.25 });
+    expect(pointOf(large, place)).toEqual({
+      x: large.lefts[4] + 400,
+      y: large.tops[4] + 300,
+    });
+    expect(pointOf(small, { page: 99, x: 0, y: 1 }).y).toBe(small.tops[9] + small.heights[9]);
+  });
+  it('is on the page at that side of the spine', () => {
+    const laid = lay(pages(5), 1, true, 1000);
+    expect(placeAt(laid, 499, laid.tops[1]).page).toBe(2);
+    expect(placeAt(laid, 500, laid.tops[1]).page).toBe(3);
+    // Beside the first, where no page is, the nearest edge.
+    expect(placeAt(laid, 100, laid.tops[0])).toEqual({ page: 1, x: 0, y: 0 });
+  });
+  it('is between two pages at the foot of the one before', () => {
+    const laid = lay(pages(3), 1, false, 500);
+    expect(placeAt(laid, 250, laid.tops[1] - 3)).toEqual({ page: 1, x: 0.5, y: 1 });
+  });
+});
+
+describe('the page in view', () => {
+  const laid = lay(pages(10), 1, false, 500);
+  it('is the one in the middle, and the last at the foot', () => {
+    expect(pageInView(laid, 0, 700)).toBe(1);
+    expect(pageInView(laid, laid.tops[3] - 100, 700)).toBe(4);
+    expect(pageInView(laid, laid.height - 700, 700)).toBe(10);
+    expect(pageInView(lay([], 1, false, 500), 0, 700)).toBe(0);
+  });
+  it('is the one asked for while it is seen', () => {
+    const small = lay(pages(10), 0.2, false, 500);
+    expect(pageInView(small, small.height - 700, 700, 8)).toBe(8);
+    expect(pageInView(laid, 0, 700, 8)).toBe(1);
+  });
+  it('is the left of two that face each other', () => {
+    const two = lay(pages(10), 1, true, 1000);
+    expect(pageInView(two, two.tops[3], 600)).toBe(4);
+  });
+});
+
+describe('the page that is read, when the pages are made anew', () => {
+  const made = (...stamps: number[]) => stamps.map((stamp) => ({ stamp }));
+  it('is the one that looks the same, where pages came or went before it', () => {
+    expect(followed(made(1, 2, 3, 4), made(1, 9, 2, 3, 4), 3)).toBe(4);
+    expect(followed(made(1, 2, 3, 4), made(1, 3, 4), 4)).toBe(3);
+    expect(followed(made(1, 2, 3, 4), made(1, 2, 3, 4), 2)).toBe(2);
+  });
+  it('is the one of its number where it looks otherwise, or the last', () => {
+    expect(followed(made(1, 2, 3), made(1, 8, 3), 2)).toBe(2);
+    expect(followed(made(1, 2, 3), made(1), 3)).toBe(1);
+    expect(followed([], made(1, 2, 3), 2)).toBe(2);
+  });
+});

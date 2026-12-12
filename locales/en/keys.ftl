@@ -32,6 +32,8 @@ keys-search-everything = Search through everything
 keys-palette = What is to be done?
 keys-sheet = The keys
 keys-diagram-or-text = Diagram or text
+# The view of the document as printed pages, and from there its text.
+keys-pages-or-text = Pages or text
 keys-projects-pane = The list of documents at the left
 keys-document-settings = Document properties
 keys-what-document = Document type…
@@ -169,3 +171,14 @@ keys-viewer-zoom-in = Larger pages
 keys-viewer-zoom-in-equal = Larger pages
 keys-viewer-zoom-out = Smaller pages
 keys-viewer-zoom-fit = Pages as wide as the pane
+
+## The pages of a document in a side (the new typesetting, step 8).
+
+keys-place-pages = In the pages of a document
+keys-pages-zoom-in = Larger pages
+keys-pages-zoom-in-equal = Larger pages
+keys-pages-zoom-out = Smaller pages
+# As they are shown before another size is chosen: smaller than on paper only where the view is narrow.
+keys-pages-zoom-fit = Pages as large as on paper, where there is room
+keys-pages-first = First page
+keys-pages-last = Last page

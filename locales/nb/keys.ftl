@@ -29,6 +29,8 @@ keys-search-everything = Søk gjennom alt
 keys-palette = Hva skal gjøres?
 keys-sheet = Tastene
 keys-diagram-or-text = Diagram eller tekst
+# Dokumentet som sider slik det blir på trykk, og derfra teksten.
+keys-pages-or-text = Sider eller tekst
 keys-projects-pane = Dokumentlisten til venstre
 keys-document-settings = Dokumentegenskaper
 keys-what-document = Dokumenttype …
@@ -165,3 +167,14 @@ keys-viewer-zoom-in = Større sider
 keys-viewer-zoom-in-equal = Større sider
 keys-viewer-zoom-out = Mindre sider
 keys-viewer-zoom-fit = Sider like brede som panelet
+
+## The pages of a document in a side (the new typesetting, step 8).
+
+keys-place-pages = I sidene til et dokument
+keys-pages-zoom-in = Større sider
+keys-pages-zoom-in-equal = Større sider
+keys-pages-zoom-out = Mindre sider
+# Slik de vises før en annen størrelse er valgt: mindre enn på papir bare der visningen er smal.
+keys-pages-zoom-fit = Sidene så store som på papir, der det er plass
+keys-pages-first = Første side
+keys-pages-last = Siste side

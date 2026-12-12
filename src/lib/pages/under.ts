@@ -1,0 +1,150 @@
+/**
+ * What stands under a point of a page, by the map of the page: the way
+ * inwards, from the box to the thing in it, the line and the word. Clicking,
+ * outlining and going to the text read this and nothing else (the plan of
+ * the new typesetting, *How the parts fit together*).
+ */
+
+import type { MapBox, MapLine, MapThing, MapWord, PageMap, Spot } from '$lib/api/pages';
+
+/** The way inwards to what stands under a point, as far as there is anything. */
+export interface Under {
+  box: MapBox;
+  thing?: MapThing;
+  line?: MapLine;
+  word?: MapWord;
+}
+
+interface Turned {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  turn?: number;
+}
+
+type Point = [x: number, y: number];
+
+/** A point as it would be were a thing not turned about its middle: what is in the thing is told of so. */
+function straight(p: Point, at: Turned): Point {
+  if (!at.turn) return p;
+  const a = (-at.turn * Math.PI) / 180;
+  const [mx, my] = [at.x + at.width / 2, at.y + at.height / 2];
+  const [dx, dy] = [p[0] - mx, p[1] - my];
+  return [mx + dx * Math.cos(a) - dy * Math.sin(a), my + dx * Math.sin(a) + dy * Math.cos(a)];
+}
+
+const inside = ([x, y]: Point, at: Turned) =>
+  x >= at.x && x <= at.x + at.width && y >= at.y && y <= at.y + at.height;
+
+/** How far a number lies outside a stretch; nought within it. */
+const off = (n: number, from: number, length: number) => Math.max(0, from - n, n - (from + length));
+
+/**
+ * The line of a text at a point: the one that stands at its height, or
+ * between two the nearest; where several do, as beside each other, the one
+ * nearest to it. None over the first line and none under the last.
+ */
+function lineAt(lines: readonly MapLine[], [x, y]: Point): MapLine | undefined {
+  let found: MapLine | undefined;
+  let least = [Infinity, Infinity];
+  let [top, foot] = [Infinity, -Infinity];
+  for (const line of lines) {
+    top = Math.min(top, line.y);
+    foot = Math.max(foot, line.y + line.height);
+    const away = [off(y, line.y, line.height), off(x, line.x, line.width)];
+    if (away[0] < least[0] || (away[0] === least[0] && away[1] < least[1])) {
+      found = line;
+      least = away;
+    }
+  }
+  return y >= top && y <= foot ? found : undefined;
+}
+
+/** The word of a line under a point, or the nearest. */
+function wordAt(line: MapLine, x: number): MapWord | undefined {
+  let found: MapWord | undefined;
+  let least = Infinity;
+  for (const word of line.words) {
+    const away = off(x, word[0], word[1]);
+    if (away < least) {
+      found = word;
+      least = away;
+    }
+  }
+  return found;
+}
+
+/** The way inwards from a thing at a point, the point being told of as if the thing were not turned. */
+function inThing(box: MapBox, thing: MapThing, p: Point): Under {
+  const line = lineAt(thing.lines ?? [], p);
+  const word = line && wordAt(line, p[0]);
+  return { box, thing, ...(line ? { line } : {}), ...(word ? { word } : {}) };
+}
+
+function inBox(box: MapBox, point: Point): Under | null {
+  const p = straight(point, box);
+  if (!inside(p, box)) return null;
+  // What is in front is last.
+  for (let i = box.things.length - 1; i >= 0; i--) {
+    const thing = box.things[i];
+    const q = straight(p, thing);
+    if (inside(q, thing)) return inThing(box, thing, q);
+  }
+  // Beside a text that is narrower than its box, as a quotation that is set in: the line at that height.
+  let found: Under | null = null;
+  let least = Infinity;
+  for (const thing of box.things) {
+    if (thing.turn || !thing.lines?.length) continue;
+    const away = off(p[0], thing.x, thing.width);
+    if (p[1] < thing.y || p[1] > thing.y + thing.height || away >= least) continue;
+    const way = inThing(box, thing, p);
+    if (!way.line) continue;
+    found = way;
+    least = away;
+  }
+  return found ?? { box };
+}
+
+/**
+ * What stands under a point of a page, in points from its top left corner:
+ * in the box in front that has a thing there, or else the box in front.
+ * Nothing, in the margins.
+ */
+export function under(map: PageMap, x: number, y: number): Under | null {
+  let empty: Under | null = null;
+  for (let i = map.boxes.length - 1; i >= 0; i--) {
+    const way = inBox(map.boxes[i], [x, y]);
+    if (way?.thing) return way;
+    empty ??= way;
+  }
+  return empty;
+}
+
+/**
+ * The letters of the text that what is under a point came from: those of
+ * the word, or of what it was made of; of a thing that is no text, as a
+ * picture, the thing itself, which has no letters. Nothing where no word and
+ * no such thing is, as under the last line of a text.
+ */
+export function cameFrom(way: Under | null): { spot: Spot; to: number } | null {
+  const thing = way?.thing;
+  if (!thing) return null;
+  if (way.word) return { spot: { ...thing.place, at: way.word[2] }, to: way.word[3] };
+  return thing.lines ? null : { spot: { ...thing.place, at: 0 }, to: 0 };
+}
+
+/** The first letter that stands at or under a height of a page, in the order the page is read; nothing where none does. */
+export function firstUnder(map: PageMap, y: number): Spot | null {
+  // The running text before what stands beside it: a box that only carries something for the page is not what is read.
+  const read = (box: MapBox) => box.carries === 'text' || box.carries === 'beside';
+  for (const boxes of [map.boxes.filter(read), map.boxes.filter((b) => !read(b))])
+    for (const box of boxes)
+      for (const thing of box.things) {
+        if (thing.y + thing.height <= y) continue;
+        if (!thing.lines) return { ...thing.place, at: 0 };
+        const line = thing.lines.find((l) => l.y + l.height > y && l.words.length);
+        if (line) return { ...thing.place, at: Math.min(...line.words.map((w) => w[2])) };
+      }
+  return null;
+}

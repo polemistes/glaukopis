@@ -1,0 +1,343 @@
+/**
+ * The pages of a document as the window has them (typesetting anew, step 8):
+ * how many there are, how large, and the pictures and the maps of those that
+ * are looked at. They are made and kept by the core (`api/pages.ts`); here
+ * the document is sent when something in it has changed, a moment after the
+ * writing pauses, and what is in view is asked for.
+ *
+ * A picture is kept by the stamp of its page, so that a page that only has
+ * another number than it had is not drawn again. A map is kept only until the
+ * pages are made anew: a page may look as it did and come from another place
+ * in the text.
+ */
+
+import { SvelteMap } from 'svelte/reactivity';
+import { isBackendError } from '$lib/api/backend';
+import {
+  LACKING,
+  pagesDrawn,
+  pagesFind,
+  pagesMake,
+  pagesMaps,
+  pagesStop,
+  type Found,
+  type PageDrawn,
+  type PageMap,
+  type PageOf,
+  type Spot,
+  type Trouble,
+} from '$lib/api/pages';
+import { designAt } from '$lib/document/designs';
+import { documents, styleAsked } from '$lib/document/documents.svelte';
+import { documentMark, leanDocument } from '$lib/project/model/document';
+import type { Project } from '$lib/project/model/project.svelte';
+import { describeError } from '$lib/ui/toast.svelte';
+import { KEPT } from '$lib/viewer/pages';
+
+/** So long after the last change the pages are made anew, in milliseconds, at the least and at the most. */
+export const AFTER = { least: 350, most: 2500 };
+/** What the window itself needs to read a long document, so many times over, is how long the writing must have paused. */
+const PAUSES = 15;
+/** So many pictures are asked for at once: those in view come first, and what is asked for next is what is in view then. */
+const AT_ONCE = 4;
+/** A picture that was replaced is let go so much later, when the one in its place has been drawn. */
+const LET_GO_AFTER = 2000;
+/** Where the core has lost the pages, they are made again; but not over and over. */
+const LOST_AGAIN = 5000;
+
+export class Pages {
+  /** The pages there are, in their order, as they were made last. */
+  pages = $state.raw<readonly PageOf[]>([]);
+  /** Whether no page faces another. */
+  single = $state(false);
+  trouble = $state.raw<readonly Trouble[]>([]);
+  /** Why the pages could not be made the last time, in the words of the core; nothing where they were. */
+  failure = $state<string | null>(null);
+  /** Whether they are being made. */
+  working = $state(false);
+
+  readonly #key: string;
+  readonly #project: Project;
+  readonly #at: string;
+
+  /** The stamps of the texts that were sent, and are kept where the pages are made. */
+  #sent: ReadonlySet<string> = new Set();
+  /** What the pages that are shown were made from; nothing where they are to be made whatever the document says. */
+  #from: string | null = null;
+  /** Rises with every making. */
+  #made = 0;
+  #gone = false;
+
+  /** The making that goes on: never two at once. */
+  #running: Promise<void> | null = null;
+  #again = false;
+  #timer: ReturnType<typeof setTimeout> | undefined;
+  /** How long the window itself was at work to read the document the last time, in milliseconds. */
+  #reading = 0;
+  #lost = -LOST_AGAIN;
+
+  /** The pictures, by the stamps of their pages, each an address of its own. */
+  readonly #pictures = new SvelteMap<number, string>();
+  /** The stamp a page was shown by last: its picture stays until the new one has come. */
+  readonly #shown = new Map<number, number>();
+  /** The stamps that were asked for in vain since the pages were made, or since what is in view is another. */
+  readonly #tried = new Set<number>();
+  #view: readonly number[] = [];
+  #near: readonly number[] = [];
+  #drawing = false;
+
+  readonly #maps = new Map<number, PageMap>();
+  readonly #mapping = new Map<number, Promise<void>>();
+
+  /** The pages of the document of an element; the key tells them from others that are shown at the same time. */
+  constructor(key: string, project: Project, at: string) {
+    this.#key = key;
+    this.#project = project;
+    this.#at = at;
+  }
+
+  /** Keeps the pages to the document, while what calls it is shown: called as a component is made. */
+  follow() {
+    $effect(() => this.#project.onChange(() => this.later()));
+    // The reference style and the design may be another though nothing in the project was
+    // changed: the document type they come from has been read, or is another.
+    $effect(() => {
+      void documents.choice(this.#project, this.#at);
+      void designAt(this.#project, this.#at);
+      this.later();
+    });
+    $effect(() => () => this.stop());
+  }
+
+  // ---- making them ----
+
+  /** The document may have changed: the pages are made anew when the writing pauses; the first at once. */
+  later() {
+    if (this.#gone) return;
+    clearTimeout(this.#timer);
+    const wait = Math.min(AFTER.most, Math.max(AFTER.least, this.#reading * PAUSES));
+    this.#timer = setTimeout(() => void this.refresh(), this.#made ? wait : 0);
+  }
+
+  /**
+   * Makes the pages as the document is now, if it is another than the one
+   * they are of; whatever it is, where `anew`. Over when they are there.
+   */
+  refresh(anew = false): Promise<void> {
+    clearTimeout(this.#timer);
+    if (anew) this.#from = null;
+    this.#again = true;
+    this.#running ??= this.#run().finally(() => (this.#running = null));
+    return this.#running;
+  }
+
+  async #run() {
+    while (this.#again && !this.#gone) {
+      this.#again = false;
+      await this.#make();
+    }
+  }
+
+  async #make() {
+    const project = this.#project;
+    const at = this.#at;
+    try {
+      const { style } = await documents.choiceRead(project, at);
+      if (this.#gone) return;
+      const began = performance.now();
+      const lean = () => leanDocument(project, at, this.#sent);
+      let document = lean();
+      const asked = { key: this.#key, ...styleAsked(project, style), ...designAt(project, at) };
+      const from = `${JSON.stringify(asked)}\n${documentMark(document)}`;
+      this.#reading = performance.now() - began;
+      // Much that changes in a project changes nothing in the document.
+      if (from === this.#from) return;
+      this.working = true;
+      let made;
+      try {
+        made = await pagesMake({ ...asked, document });
+      } catch (error) {
+        if (!isBackendError(error) || error.kind !== LACKING) throw error;
+        // What was sent before is not kept: all of it is sent.
+        this.#sent = new Set();
+        document = lean();
+        made = await pagesMake({ ...asked, document });
+      }
+      if (this.#gone) return;
+      this.#sent = new Set(document.sections.map((s) => s.stamp).filter((s) => !s.startsWith('?')));
+      this.#from = from;
+      this.#made++;
+      for (const n of this.#near) {
+        const stamp = this.pages[n - 1]?.stamp;
+        if (stamp !== undefined && this.#pictures.has(stamp)) this.#shown.set(n, stamp);
+      }
+      this.#tried.clear();
+      this.#maps.clear();
+      this.#mapping.clear();
+      this.single = made.single;
+      this.trouble = made.trouble;
+      this.pages = made.pages;
+      this.failure = null;
+      void this.#draw();
+    } catch (error) {
+      if (this.#gone) return;
+      this.#from = null;
+      this.failure = describeError(error) ?? '';
+    } finally {
+      this.working = false;
+    }
+  }
+
+  /** The core has the pages no more, as where the child that kept them has ended: they are made again. */
+  #lack(error: unknown): boolean {
+    if (!isBackendError(error) || error.kind !== LACKING || this.#gone) return false;
+    const now = performance.now();
+    if (now - this.#lost < LOST_AGAIN) return false;
+    this.#lost = now;
+    this.#sent = new Set();
+    void this.refresh(true);
+    return true;
+  }
+
+  // ---- their pictures ----
+
+  /** What is looked at: the pages in view, and those beside them, which are asked for after. */
+  look(view: readonly number[], near: readonly number[]) {
+    const same = (a: readonly number[], b: readonly number[]) =>
+      a.length === b.length && a.every((n, i) => n === b[i]);
+    if (same(view, this.#view) && same(near, this.#near)) return;
+    this.#view = view;
+    this.#near = near;
+    this.#tried.clear();
+    void this.#draw();
+  }
+
+  /** The address of the picture of a page: as it is, or as it was until that has come; nothing before the first. */
+  picture(page: number): string | undefined {
+    const stamp = this.pages[page - 1]?.stamp;
+    const now = stamp === undefined ? undefined : this.#pictures.get(stamp);
+    if (now) return now;
+    const before = this.#shown.get(page);
+    return before === undefined ? undefined : this.#pictures.get(before);
+  }
+
+  /** The pages whose pictures are to be asked for now: of those in view first, and not more than come at once. */
+  #lacking(): number[] {
+    const lacks = (n: number) => {
+      const stamp = this.pages[n - 1]?.stamp;
+      return stamp !== undefined && !this.#pictures.has(stamp) && !this.#tried.has(stamp);
+    };
+    const view = this.#view.filter(lacks);
+    return (view.length ? view : this.#near.filter(lacks)).slice(0, AT_ONCE);
+  }
+
+  async #draw() {
+    if (this.#drawing) return;
+    this.#drawing = true;
+    try {
+      for (let asked = this.#lacking(); asked.length && !this.#gone; asked = this.#lacking()) {
+        for (const n of asked) this.#tried.add(this.pages[n - 1].stamp);
+        const came = await pagesDrawn(this.#key, asked);
+        if (this.#gone) return;
+        for (const page of came) this.#take(page);
+        this.#tidy();
+      }
+    } catch (error) {
+      // Those that are there stay; they are asked for again when the pages are moved.
+      if (!this.#gone && !this.#lack(error)) console.warn('pages could not be drawn', error);
+    } finally {
+      this.#drawing = false;
+    }
+  }
+
+  #take(page: PageDrawn) {
+    // Made anew meanwhile, the page may be another than was asked for: it is kept as what it is.
+    if (!this.#pictures.has(page.stamp))
+      this.#pictures.set(
+        page.stamp,
+        URL.createObjectURL(new Blob([page.svg], { type: 'image/svg+xml' })),
+      );
+    this.#shown.set(page.number, page.stamp);
+  }
+
+  /** Lets go of the pictures of pages far from what is looked at, and of pages that are no more. */
+  #tidy() {
+    const near = this.#near;
+    if (!near.length) return;
+    const use = new Set<number>();
+    for (const n of near) {
+      const before = this.#shown.get(n);
+      if (before !== undefined) use.add(before);
+    }
+    const middle = near[near.length >> 1];
+    const first = Math.max(1, Math.min(near[0], middle - (KEPT >> 1)));
+    const last = Math.min(this.pages.length, Math.max(near[near.length - 1], middle + (KEPT >> 1)));
+    for (let n = first; n <= last; n++) use.add(this.pages[n - 1].stamp);
+    const gone: string[] = [];
+    for (const [stamp, url] of this.#pictures) {
+      if (use.has(stamp)) continue;
+      gone.push(url);
+      this.#pictures.delete(stamp);
+    }
+    for (const n of this.#shown.keys()) if (n < first || n > last) this.#shown.delete(n);
+    if (gone.length)
+      setTimeout(() => gone.forEach((url) => URL.revokeObjectURL(url)), LET_GO_AFTER);
+  }
+
+  // ---- what stands where ----
+
+  /** What stands where on a page as it is now: asked for where it is not there; nothing where it cannot be had. */
+  async map(page: number): Promise<PageMap | null> {
+    // Twice, since the pages may be made anew while the map is on its way.
+    for (let i = 0; i < 2 && !this.#maps.has(page) && !this.#gone; i++) await this.maps([page]);
+    return this.#maps.get(page) ?? null;
+  }
+
+  /** The maps of pages asked for, those that are not there: over when they have come. */
+  async maps(pages: readonly number[]): Promise<void> {
+    const lacking = pages.filter(
+      (n) => n <= this.pages.length && !this.#maps.has(n) && !this.#mapping.has(n),
+    );
+    if (lacking.length) {
+      const made = this.#made;
+      const asking = pagesMaps(this.#key, lacking)
+        .then((came) => {
+          if (made === this.#made) for (const map of came) this.#maps.set(map.number, map);
+        })
+        .catch((error) => {
+          if (!this.#gone && !this.#lack(error)) console.warn('a page could not be read', error);
+        })
+        .finally(() => {
+          if (made === this.#made) for (const n of lacking) this.#mapping.delete(n);
+        });
+      for (const n of lacking) this.#mapping.set(n, asking);
+    }
+    await Promise.all(pages.map((n) => this.#mapping.get(n)));
+  }
+
+  /**
+   * Where a letter of the text stands, in the pages as the document is now:
+   * what was just written is on them first. The place at or after the page
+   * `from`, where it is printed more than once.
+   */
+  async find(spot: Spot, from: number): Promise<Found | null> {
+    await this.refresh();
+    if (this.#gone || !this.pages.length) return null;
+    try {
+      return await pagesFind(this.#key, spot, Math.max(1, from));
+    } catch (error) {
+      if (!this.#gone && !this.#lack(error)) console.warn('a place was not found', error);
+      return null;
+    }
+  }
+
+  /** They are no longer shown. */
+  stop() {
+    if (this.#gone) return;
+    this.#gone = true;
+    clearTimeout(this.#timer);
+    for (const url of this.#pictures.values()) URL.revokeObjectURL(url);
+    this.#pictures.clear();
+    void pagesStop(this.#key).catch(() => {});
+  }
+}

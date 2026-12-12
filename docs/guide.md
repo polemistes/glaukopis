@@ -1102,6 +1102,44 @@ over it, so that *so loved* is found in *so ¹⁶loved*. Where you write it is
 small and raised, and so it is printed, in the line. In Word and Writer the
 character style *Reference Mark* can be changed.
 
+## The pages
+
+**Ctrl+T**, or **Pages** in the bar of a side, after **Diagram** and **Text**,
+shows the document as its pages will be printed. They are read as a book is:
+one page under another, or two that face each other side by side, with the
+first alone at the right. Turn the wheel to go through them, or use the
+arrows, **PageUp** and **PageDown**; **Home** and **End** go to the first page
+and the last. **Ctrl+T** once more shows the text again.
+
+The pages are those of what is typeset in the side: the element in view with
+all that is under it, unless the typesetting starts at an element chosen with
+**Typeset from here**. They can also stand beside the text in a split view
+(see *One tree, entered anywhere*). They follow what you write a moment after you
+pause, and the page you are reading stays where it is meanwhile. Pages are
+only read, and nothing is written in them.
+
+While the pages are shown, the bar has
+
+- the number of the page in view, as it is printed on the page, and how many
+  pages there are. Press the number, write another and press **Enter** to go
+  there;
+- the size of the pages, a hundred per cent being as large as on paper.
+  **−** and **+** make them smaller and larger, as **Ctrl+-** and **Ctrl++** do,
+  and **Ctrl** with the wheel. The percentage opens a menu with **Fit the
+  width**, **Whole page** and some fixed sizes. Until you choose a size, the
+  pages are as large as on paper, or as wide as the side where there is no
+  room for that, and **Ctrl+0** brings them back to it;
+- **One page** and **Two pages**. Until you choose, two are shown where there
+  is room for them;
+- a triangle with a number, where there is something you should know: an image
+  whose file is gone, a box on a page with more in it than it has room for, or
+  a work cited that was not found. Press it for the list, and a line of the list
+  to go to its page.
+
+**Double-click** a word on a page to go to it in the text; double-click a
+picture to go to the picture. Where you were in the pages of a document, their
+size, and whether one page or two, are remembered with the document.
+
 ## Pictures of elements
 
 An element whose text is one picture, as a page of a scan or a photograph
@@ -4884,12 +4922,14 @@ what is to be done by its name, and does it.
 | **Ctrl+1**, **Ctrl+2**, **Ctrl+4** | The documents; the references of the library; the files of the library |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
 | **Ctrl+D** | Diagram or text |
+| **Ctrl+T** | The pages, or the text again |
 | **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a document, to its row in the list of documents |
 | **Ctrl+Shift+O** | The outline beside the text |
 | **Ctrl+Shift+L** | The list of documents at the left: hide it, or show it again; also the button after the house and the library in the row at the top |
 | **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
 | **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
-| **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In a file: larger pages, smaller pages, pages as wide as the pane |
+| **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the pages of a document: larger, smaller, as large as on paper where there is room. In a file: larger pages, smaller pages, pages as wide as the pane |
+| **Home**, **End** | In the pages of a document: the first page, the last |
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
 | **Ctrl+PageDown**, **Ctrl+PageUp** | In the tabs of files: the next tab, the one before |
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |

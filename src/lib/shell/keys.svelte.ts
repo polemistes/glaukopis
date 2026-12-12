@@ -31,6 +31,7 @@ export type Place =
   | 'writing'
   | 'library'
   | 'files'
+  | 'pages'
   | 'viewer'
   | 'surface';
 
@@ -64,6 +65,7 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
     'writing',
     'library',
     'files',
+    'pages',
     'viewer',
     'surface',
   ],
@@ -76,6 +78,7 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
     'list',
     'text',
     'writing',
+    'pages',
     'viewer',
   ],
   review: ['everywhere', 'project', 'review', 'tree', 'text', 'writing'],
@@ -86,6 +89,8 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
   writing: ['everywhere', 'project', 'review', 'tree', 'text', 'writing'],
   library: ['everywhere', 'library'],
   files: ['everywhere', 'files'],
+  // The pages of a document, while the side that shows them has the focus.
+  pages: ['everywhere', 'project', 'pages'],
   // A file in a side: its pages, and how large they are, while it has the focus or the pointer.
   viewer: ['everywhere', 'project', 'viewer'],
   // A surface is a thing of its own, shown where no document is: only what holds everywhere holds there besides.
@@ -107,6 +112,8 @@ const ENTRIES = [
 
   // In a project.
   { id: 'diagram-or-text', keys: 'Ctrl+D', place: 'project', bound: true },
+  // T for the typeset pages, as the key had it before they were a view of a side.
+  { id: 'pages-or-text', keys: 'Ctrl+T', place: 'project', bound: true },
   // L for the list of projects.
   { id: 'projects-pane', keys: 'Ctrl+Shift+L', place: 'project', bound: true },
   // P prints, as in every program (record 0075).
@@ -251,6 +258,15 @@ const ENTRIES = [
   { id: 'surface-shift', keys: 'Alt+↑↓', place: 'surface' },
   { id: 'surface-undo', keys: 'Ctrl+Z', place: 'surface' },
   { id: 'surface-redo', keys: 'Ctrl+Shift+Z', place: 'surface' },
+
+  // The pages of a document in a side: how large they are, and the first and the last; the arrows and the rest scroll them.
+  // Before those of a file, whose keys are also its own where only the pointer is over it.
+  { id: 'pages-zoom-in', keys: 'Ctrl++', place: 'pages', bound: true },
+  { id: 'pages-zoom-in-equal', keys: 'Ctrl+=', place: 'pages', bound: true },
+  { id: 'pages-zoom-out', keys: 'Ctrl+-', place: 'pages', bound: true },
+  { id: 'pages-zoom-fit', keys: 'Ctrl+0', place: 'pages', bound: true },
+  { id: 'pages-first', keys: 'Home', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-last', keys: 'End', place: 'pages', bound: true, notInFields: true },
 
   // A file shown in a side (ADR 0069): how large it is, and its pages.
   { id: 'viewer-zoom-in', keys: 'Ctrl++', place: 'viewer', bound: true },

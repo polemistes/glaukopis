@@ -5,9 +5,9 @@
  * stands, where it was left, the element and the way it was shown, and what
  * stood beside it then where that was its own: its tabs, or itself the other
  * way (ADR 0073), the element marked as the document (record 0081), the
- * message of the chat that was read last (record 0092), and what is written
+ * message of the chat that was read last (record 0092), what is written
  * in a field and not yet sent, with the comment that is being begun (record
- * 0094).
+ * 0094), and where the pages of each document were read, and how.
  * What the window shows, its sides and its panes, is the
  * window's, kept with the settings (`sides.svelte.ts`).
  */
@@ -19,8 +19,10 @@ import {
   type Beginning,
   type StoredBeginning,
 } from '$lib/comments/unsent';
+import type { Place, Zoom } from '$lib/pages/laid';
 import { modeOf, type MapMode } from '$lib/state/router.svelte';
 import type { Camera } from '$lib/ui/camera';
+import { keptZoom } from '$lib/ui/zoom';
 import { PROJECT } from './model/types';
 
 /** The elements there are, by id: `project.nodes` will do. */
@@ -40,6 +42,17 @@ export interface Left {
  * project opened again brings it, where the other side is free (ADR 0073).
  */
 export type Beside = { kind: 'tabs' } | { kind: 'map'; at: string; mode: MapMode };
+
+/**
+ * Where the pages of a document were left: the place in the middle of the
+ * view, how large they were shown, and whether two beside each other, or
+ * nothing of these where nothing was chosen.
+ */
+export interface PagesLeft {
+  place: Place;
+  zoom: Zoom;
+  two: boolean | null;
+}
 
 /** What a project keeps of how it was looked at, as it is written with it. */
 export interface StoredView {
@@ -68,6 +81,8 @@ export interface StoredView {
   drafts?: Record<string, string>;
   /** The comment that is being begun, where one is (record 0094). */
   commenting?: StoredBeginning;
+  /** Where the pages of each document were left, by the element that is the document. */
+  pages?: Record<string, PagesLeft>;
   /** As the view was kept before the sides were the window's: the first pane says where it was left. */
   panes?: { at?: string; mode?: MapMode }[];
 }
@@ -87,6 +102,8 @@ export interface Memory {
   drafts: Record<string, string>;
   /** The comment that is being begun, or none. */
   commenting: Beginning | null;
+  /** Where the pages of each document were left, by the element that is the document. */
+  pages: Record<string, PagesLeft>;
 }
 
 export const OUTLINE_WIDTH = 240;
@@ -121,7 +138,25 @@ export function readMemory(stored: unknown): Memory {
     chat: readMark(s.chat),
     drafts: readDrafts(s.drafts),
     commenting: readBeginning(s.commenting),
+    pages: readPages(s.pages),
   };
+}
+
+/** Where pages were left, read with care: a place that is none is passed over, and a zoom or a choice that is none is not chosen. */
+export function readPages(kept: unknown): Record<string, PagesLeft> {
+  const pages: Record<string, PagesLeft> = {};
+  if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return pages;
+  const part = (n: unknown) => (typeof n === 'number' && n >= 0 && n <= 1 ? n : 0);
+  for (const [id, left] of Object.entries(kept as Record<string, Partial<PagesLeft> | null>)) {
+    const place = left?.place;
+    if (!left || !place || !Number.isInteger(place.page) || place.page < 1) continue;
+    pages[id] = {
+      place: { page: place.page, x: part(place.x), y: part(place.y) },
+      zoom: left.zoom === 'width' || left.zoom === 'page' ? left.zoom : keptZoom(left.zoom),
+      two: typeof left.two === 'boolean' ? left.two : null,
+    };
+  }
+  return pages;
 }
 
 /** What was written and not sent, read with care: the fields that hold words. */
@@ -176,8 +211,9 @@ export function documentOf(marked: string | null, elements: Elements, at: string
 /**
  * What is kept: the cameras and the tops of elements that are there, the
  * folds given, the mark where its element is there, the message read last,
- * the fields in which something is written and not yet sent, and the comment
- * being begun where its element is there.
+ * the fields in which something is written and not yet sent, the comment
+ * being begun where its element is there, and where the pages of documents
+ * that are there were left.
  */
 export function toStore(memory: Memory, elements: Elements, folded: string[]): StoredView {
   const cameras: Record<string, Camera> = {};
@@ -186,6 +222,7 @@ export function toStore(memory: Memory, elements: Elements, folded: string[]): S
   for (const [at, top] of Object.entries(memory.tops))
     if (inView(elements, at) && inView(elements, top)) tops[at] = top;
   const drafts = readDrafts(memory.drafts);
+  const pages = Object.entries(memory.pages).filter(([id]) => inView(elements, id));
   return {
     cameras,
     folded,
@@ -206,6 +243,7 @@ export function toStore(memory: Memory, elements: Elements, folded: string[]): S
     ...(memory.commenting && inView(elements, memory.commenting.element)
       ? { commenting: keptBeginning(memory.commenting) }
       : {}),
+    ...(pages.length ? { pages: Object.fromEntries(pages) } : {}),
   };
 }
 

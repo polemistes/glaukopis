@@ -1,0 +1,583 @@
+<script lang="ts">
+  /**
+   * The pages of a document in a side (typesetting anew, step 8), read and
+   * scrolled as a book: one under another, or two that face each other
+   * beside each other. Nothing stands here but the pages; what is chosen of
+   * them is in the bar of the side (`PagesTools.svelte`), which reads this
+   * view (`PagesBar`).
+   *
+   * Each page has its place from its size, and only those in view and near it
+   * stand in the document, so that a book of a thousand pages is scrolled as
+   * one of ten. What is in the middle of the view is kept there while anything
+   * else changes: the zoom, the width of the side, the pages themselves while
+   * one writes in the text beside.
+   */
+  import { flushSync, onDestroy, onMount, untrack } from 'svelte';
+  import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+  import type { Found, Spot, Trouble } from '$lib/api/pages';
+  import { t } from '$lib/i18n';
+  import type { PagesLeft } from '$lib/project/layout';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import { shortcuts } from '$lib/shell/keys.svelte';
+  import Button from '$lib/ui/Button.svelte';
+  import EmptyState from '$lib/ui/EmptyState.svelte';
+  import Spinner from '$lib/ui/Spinner.svelte';
+  import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
+  import { newId } from '$lib/util/id';
+  import { drawn } from './drawn';
+  import { showInText, taken, wantedOnPages } from './going.svelte';
+  import {
+    AROUND,
+    followed,
+    lay,
+    pageInView,
+    placeAt,
+    pointOf,
+    roomForTwo,
+    scaleOf,
+    seen,
+    type Place,
+    type Zoom,
+  } from './laid';
+  import { Pages } from './pages.svelte';
+  import { cameFrom, firstUnder, under } from './under';
+
+  interface Props {
+    project: Project;
+    projectId: string;
+    /** The side the pages are in, by its key. */
+    side: string;
+    /** The document: the element whose branch it is. The view is made for it, and made anew for another. */
+    at: string;
+    /** Where its pages were left, if they were read before. */
+    left?: PagesLeft | null;
+    /** Where they stand now, told of the document the view was made for, a moment after the scrolling rests and when it goes. */
+    onleft?: (at: string, left: PagesLeft) => void;
+    /** An element to go to, when the side is asked to show one. */
+    reveal?: string | null;
+    /** Whether the side has the focus: its keys are then those of the pages. */
+    focused?: boolean;
+  }
+
+  let {
+    project,
+    projectId,
+    side,
+    at,
+    left = null,
+    onleft,
+    reveal = null,
+    focused = false,
+  }: Props = $props();
+
+  // What the view is of holds as long as it lasts: what is told as it goes is of that, and not of what comes.
+  // svelte-ignore state_referenced_locally
+  const [document_, beside, tell, before] = [at, side, onleft, left];
+  // svelte-ignore state_referenced_locally
+  const pages = new Pages(`${side}-${newId()}`, project, at);
+  pages.follow();
+
+  // ---- how they lie ----
+
+  let zoom = $state<Zoom>(before?.zoom ?? null);
+  /** Two beside each other, or one, as chosen; where neither was, two where there is room for them. */
+  let two = $state<boolean | null>(before?.two ?? null);
+  let room = $state.raw({ width: 0, height: 0 });
+  let scrolled = $state(0);
+  /** The page gone to last, which is said while it is seen. */
+  let asked = $state(0);
+
+  const count = $derived(pages.pages.length);
+  /** Whether there are two to choose: a document of which no page faces another has none. */
+  const faces = $derived(!pages.single && count > 1);
+  const paired = $derived(faces && (two ?? roomForTwo(pages.pages, room)));
+  const scale = $derived(scaleOf(zoom, pages.pages, paired, room));
+  const laid = $derived(lay(pages.pages, scale, paired, room.width));
+  const near = $derived(seen(laid, scrolled, scrolled + room.height));
+  const page = $derived(pageInView(laid, scrolled, room.height, asked));
+
+  $effect(() => {
+    const { view, near: all } = near;
+    if (room.height) untrack(() => pages.look(view, all));
+  });
+
+  // ---- the place, kept ----
+
+  let scroller = $state<HTMLDivElement>();
+  /** What is in the middle of the view, and is to stay there. */
+  let place: Place = before?.place ?? { page: 1, x: 0.5, y: 0 };
+  /** Whether the view stands at its place: it has its size, and the pages are there. Before that it is nowhere. */
+  let standing = false;
+  /** Where the view was put by `stand`: a scroll to there is not the reader's. */
+  let put = { x: -1, y: -1 };
+  /** Those who wait until the view stands at its place. */
+  let waiting: (() => void)[] = [];
+  let gone = false;
+
+  /** Puts what is to be in the middle of the view there, after what is laid out has changed and been drawn. */
+  function stand() {
+    const el = scroller;
+    if (!el || !room.width || !count) return;
+    if (!standing && !before) {
+      // Never read before: from the top.
+      place = { page: 1, x: 0.5, y: 0 };
+      el.scrollTop = 0;
+    } else {
+      const to = pointOf(laid, place);
+      scrollTo(to.x - room.width / 2, to.y - room.height / 2);
+    }
+    put = { x: el.scrollLeft, y: el.scrollTop };
+    scrolled = el.scrollTop;
+    if (!standing) {
+      standing = true;
+      if (!before) place = middle();
+      for (const told of waiting.splice(0)) told();
+    }
+  }
+
+  function scrollTo(x: number, y: number) {
+    const el = scroller!;
+    // Less than a pixel away is there: nothing is to tremble while one writes beside.
+    if (Math.abs(el.scrollLeft - x) >= 1) el.scrollLeft = x;
+    if (Math.abs(el.scrollTop - y) >= 1) el.scrollTop = y;
+  }
+
+  const middle = () =>
+    placeAt(
+      laid,
+      (scroller?.scrollLeft ?? 0) + room.width / 2,
+      (scroller?.scrollTop ?? 0) + room.height / 2,
+    );
+
+  function onscroll() {
+    const el = scroller;
+    if (!el || !standing) return;
+    scrolled = el.scrollTop;
+    if (Math.abs(el.scrollLeft - put.x) < 1 && Math.abs(el.scrollTop - put.y) < 1) return;
+    put = { x: -1, y: -1 };
+    place = middle();
+    asked = page === asked ? asked : 0;
+    toKeep();
+  }
+
+  // The side has another size: it is read once the window has one, since it is first drawn with none.
+  onMount(() => {
+    const el = scroller;
+    if (!el) return;
+    const measure = () => {
+      const [width, height] = [el.clientWidth, el.clientHeight];
+      if (!width || !height || (width === room.width && height === room.height)) return;
+      room = { width, height };
+      if (!count) return;
+      flushSync();
+      stand();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    measure();
+    return () => observer.disconnect();
+  });
+
+  // The pages were made anew: what is read stays in view, though pages came or went before it.
+  let were: typeof pages.pages = [];
+  $effect(() => {
+    const now = pages.pages;
+    untrack(() => {
+      if (standing) place = { ...place, page: followed(were, now, place.page) };
+      were = now;
+      stand();
+    });
+  });
+
+  /** Where the view stands is told a moment after it rests. */
+  let keeping: ReturnType<typeof setTimeout> | undefined;
+  function toKeep() {
+    clearTimeout(keeping);
+    keeping = setTimeout(keep, 200);
+  }
+  function keep() {
+    clearTimeout(keeping);
+    keeping = undefined;
+    const round = (n: number) => Math.round(n * 10000) / 10000;
+    tell?.(document_, {
+      place: { page: place.page, x: round(place.x), y: round(place.y) },
+      zoom,
+      two,
+    });
+  }
+  onDestroy(() => {
+    if (keeping !== undefined) keep();
+    clearTimeout(lighting);
+    gone = true;
+  });
+
+  // ---- going to a page, and larger and smaller ----
+
+  /** Goes to a page, its top at the top of the view. */
+  function toPage(n: number) {
+    if (!standing || !scroller) return;
+    const to = Math.min(count, Math.max(1, n));
+    scroller.scrollTop = laid.tops[to - 1] - AROUND.top;
+    scrolled = scroller.scrollTop;
+    asked = to;
+    put = { x: -1, y: -1 };
+    place = middle();
+    toKeep();
+  }
+
+  function zoomTo(next: Zoom) {
+    zoom = typeof next === 'number' ? clampZoom(next) : next;
+    flushSync();
+    stand();
+    toKeep();
+  }
+  /** Zooms by so many tenths, from the factor the pages are shown at. */
+  function zoomBy(steps: number) {
+    const factor = scale / PX_PER_PT;
+    const next = stepped(factor, steps);
+    // Pages that are fitted may be smaller than the least that is chosen, and less is never more.
+    if (steps > 0 ? next > factor : next < factor) zoomTo(next);
+  }
+  function setTwo(next: boolean) {
+    two = next;
+    flushSync();
+    stand();
+    toKeep();
+  }
+
+  /** Whether the keys are those of the pages: the side has the focus, with it on the pages, in its bar or nowhere. */
+  const here = () => {
+    const on = document.activeElement;
+    if (!on || on === document.body) return focused;
+    return on.closest<HTMLElement>('[data-side-key]')?.dataset.sideKey === side;
+  };
+  onMount(() =>
+    shortcuts.bind({
+      'pages-zoom-in': { run: () => zoomBy(1), when: here },
+      'pages-zoom-in-equal': { run: () => zoomBy(1), when: here },
+      'pages-zoom-out': { run: () => zoomBy(-1), when: here },
+      'pages-zoom-fit': { run: () => zoomTo(null), when: here },
+      'pages-first': { run: () => toPage(1), when: here },
+      'pages-last': { run: () => toPage(count), when: here },
+    }),
+  );
+
+  // Ctrl with the wheel: a tenth at a time, and the many small turns of a touchpad a tenth for each pause between them.
+  onMount(() => {
+    const el = scroller;
+    let last = -Infinity;
+    const onwheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || !event.deltaY) return;
+      event.preventDefault();
+      if (event.timeStamp - last < 60) return;
+      last = event.timeStamp;
+      zoomBy(event.deltaY < 0 ? 1 : -1);
+    };
+    el?.addEventListener('wheel', onwheel, { passive: false });
+    return () => el?.removeEventListener('wheel', onwheel);
+  });
+
+  // The pages have the keys where the side has the focus and nothing in the window has it, as
+  // when the text that had it has given way to them.
+  onMount(() => {
+    if (focused && (!document.activeElement || document.activeElement === document.body))
+      scroller?.focus({ preventScroll: true });
+  });
+
+  // ---- to the text, and from it ----
+
+  /** The maps of the pages in view are had ready once the pointer is over one. */
+  function onpointermove() {
+    void pages.maps(near.view);
+  }
+
+  async function ondblclick(event: MouseEvent, n: number) {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const [x, y] = [(event.clientX - box.left) / scale, (event.clientY - box.top) / scale];
+    const map = await pages.map(n);
+    const from = map && !gone ? cameFrom(under(map, x, y)) : null;
+    if (from) showInText(beside, from.spot, from.to);
+  }
+
+  /** Where a letter that was asked for stands, lit for a moment. */
+  let lit = $state.raw<Found | null>(null);
+  let lighting: ReturnType<typeof setTimeout> | undefined;
+  /** So long, in milliseconds: a little less than the style sheet has it fade. */
+  const LIT = 1550;
+  /** Rises with each place asked for: the last is the one that is shown. */
+  let asking = 0;
+
+  /** Goes to where a letter of the text stands. */
+  async function show(spot: Spot) {
+    const mine = ++asking;
+    const found = await pages.find(spot, page);
+    if (!found || gone || mine !== asking) return;
+    if (!standing) await new Promise<void>((told) => waiting.push(told));
+    if (gone || mine !== asking || !scroller) return;
+    flushSync();
+    const i = Math.min(count, Math.max(1, found.page)) - 1;
+    const top = laid.tops[i] + found.y * scale;
+    const start = laid.lefts[i] + found.x * scale;
+    const [high, wide] = [found.height * scale, found.width * scale];
+    // What is seen already stays where it is.
+    const clear = Math.min(48, room.height / 4);
+    if (top < scroller.scrollTop + clear || top + high > scroller.scrollTop + room.height - clear)
+      scroller.scrollTop = top - Math.max(clear, (room.height - high) / 3);
+    if (
+      start < scroller.scrollLeft ||
+      start + Math.min(wide, room.width) > scroller.scrollLeft + room.width
+    )
+      scroller.scrollLeft = start - Math.max(0, (room.width - wide) / 2);
+    scrolled = scroller.scrollTop;
+    asked = i + 1;
+    put = { x: -1, y: -1 };
+    place = middle();
+    toKeep();
+    clearTimeout(lighting);
+    lit = null;
+    flushSync();
+    lit = found;
+    lighting = setTimeout(() => (lit = null), LIT);
+  }
+
+  // Asked from the text of this document, it waits until it is shown.
+  $effect(() => {
+    const what = wantedOnPages(beside);
+    if (!what || what.project !== projectId) return;
+    untrack(() => {
+      void show(what.spot).finally(() => {
+        if (!gone) taken(what);
+      });
+    });
+  });
+  // An element asked for in the outline or the list: its name, or else the first of it that is printed.
+  $effect(() => {
+    if (reveal) {
+      const element = reveal;
+      untrack(() => void show({ element, steps: ['name'], at: 0 }));
+    }
+  });
+
+  /** The first letter of the text at the top of what is in view: where the text opens when the side turns to it. */
+  export async function spotInView(): Promise<Spot | null> {
+    if (!standing || !scroller) return null;
+    // Down from the page at the top: the first may be seen by its foot alone, or have no text.
+    for (const n of near.view) {
+      const map = await pages.map(n);
+      const top = (scroller.scrollTop - laid.tops[n - 1]) / scale;
+      const spot = map && firstUnder(map, top);
+      if (spot) return spot;
+    }
+    return null;
+  }
+
+  // ---- for the bar ----
+
+  /** The page in view, counted from one; nought before there are any. */
+  export const pageNow = () => page;
+  /** How many there are. */
+  export const pageCount = () => count;
+  /** The numbers of the pages as they are printed; empty for one that has none. */
+  export const labels = () => pages.pages.map((p) => p.label);
+  /** The zoom as it was chosen. */
+  export const zoomChosen = () => zoom;
+  /** The factor of their size on paper that the pages are shown at. */
+  export const factor = () => scale / PX_PER_PT;
+  /** Whether two pages are shown beside each other; nothing where no page faces another. */
+  export const twoShown = () => (faces ? paired : null);
+  /** What the writer is to know of the pages. */
+  export const trouble = (): readonly Trouble[] => pages.trouble;
+  /** Gives the pages the keys. */
+  export const focus = () => scroller?.focus({ preventScroll: true });
+  export { toPage, zoomTo, zoomBy, setTwo };
+</script>
+
+<div class="pages-view" data-pages={count}>
+  {#if !count && pages.failure !== null}
+    <EmptyState icon={TriangleAlert} title={t('pages-not-made')} text={pages.failure}>
+      <Button onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
+    </EmptyState>
+  {/if}
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div
+    class="scroller"
+    class:empty={!count}
+    bind:this={scroller}
+    {onscroll}
+    tabindex="0"
+    role="document"
+    aria-label={t('pages-title')}
+    data-pages-scroller
+  >
+    {#if count}
+      <div class="sheet" style:width="{laid.width}px" style:height="{laid.height}px">
+        {#each near.near as n (n)}
+          {@const i = n - 1}
+          {@const left = laid.two && n % 2 === 0}
+          <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+          <div
+            class="page"
+            class:left
+            class:right={laid.two && !left}
+            role="img"
+            aria-label={t('pages-page', { number: pages.pages[i].label || String(n) })}
+            data-page={n}
+            style:left="{laid.lefts[i]}px"
+            style:top="{laid.tops[i]}px"
+            style:width="{laid.widths[i]}px"
+            style:height="{laid.heights[i]}px"
+            {onpointermove}
+            ondblclick={(event) => void ondblclick(event, n)}
+          >
+            <div class="picture" use:drawn={pages.picture(n)}></div>
+            {#if lit?.page === n}
+              <div
+                class="lit"
+                data-lit
+                style:left="{lit.x * scale - 3}px"
+                style:top="{lit.y * scale - 2}px"
+                style:width="{lit.width * scale + 6}px"
+                style:height="{lit.height * scale + 4}px"
+              ></div>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    {:else if pages.failure === null}
+      <div class="coming" data-pages-coming><Spinner size={22} /></div>
+    {/if}
+  </div>
+  {#if count && pages.failure !== null}
+    <!-- The pages that were there stay, and what hinders the new is said under them. -->
+    <div class="failed" role="alert">
+      <TriangleAlert size={14} />
+      <span class="why">{t('pages-not-made')}{pages.failure ? `: ${pages.failure}` : ''}</span>
+      <Button size="sm" onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
+    </div>
+  {/if}
+</div>
+
+<style>
+  .pages-view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    background: var(--paper-sunken);
+  }
+  /* A region of its own: what is written in the text beside it changes nothing in it, and it is
+     not laid out and painted again for that. */
+  .scroller {
+    contain: strict;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overflow-anchor: none;
+    outline: none;
+  }
+  .scroller.empty {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .sheet {
+    position: relative;
+  }
+  /* White in every colour of the window: it is paper. A line and a light shadow, since a wide soft
+     one is painted anew at every step of the scrolling. */
+  .page {
+    contain: layout paint style;
+    position: absolute;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.06),
+      0 1px 3px rgba(0, 0, 0, 0.14);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* Two that face each other are joined: the paper bends a little to the spine. */
+  .page.left::after,
+  .page.right::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 18px;
+    pointer-events: none;
+  }
+  .page.left::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.07), transparent);
+  }
+  .page.right::after {
+    left: 0;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.04), transparent);
+  }
+  .picture {
+    position: absolute;
+    inset: 0;
+  }
+  .picture > :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .lit {
+    position: absolute;
+    border-radius: 3px;
+    background: var(--accent);
+    opacity: 0.3;
+    animation: lit 1600ms ease-out;
+    pointer-events: none;
+  }
+  @keyframes lit {
+    0%,
+    50% {
+      opacity: 0.3;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  /* Said a moment after: pages that come at once never blink. */
+  .coming {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    opacity: 0;
+    animation: coming 200ms ease-out 400ms forwards;
+  }
+  @keyframes coming {
+    to {
+      opacity: 1;
+    }
+  }
+  .failed {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    max-height: 40%;
+    padding: 6px 8px 6px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+  .failed :global(svg) {
+    flex: none;
+  }
+  .why {
+    flex: 1;
+    min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    user-select: text;
+  }
+</style>
