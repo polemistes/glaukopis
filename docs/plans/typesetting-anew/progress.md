@@ -356,3 +356,57 @@ For step 8:
   at the place it was read at: laid out a word to a line it was a million pixels high, the
   browser scrolled it back when it became short, and that was taken for the reader's doing
   (`readFromTop` in `MapText.svelte`, mended). The same fault is in `main`.
+
+## Step 8, the pages in the window (2026-12-12)
+
+Built: `served.rs`, `told.rs` and `map.rs` in `crates/core/src/pages/`, `children.rs` beside it,
+`commands/pages.rs`; `src/lib/pages/`, the view; `project/model/spots.ts` and
+`changing/designs.ts`, what a document keeps. Record 0194. `e2e/pages.mjs` goes through all of
+it, with a small book and, with the word `long`, one of 491 pages. The form of the calls was
+written first (`api/pages.ts`); then the core and the view were built at the same time by one
+helper each, and what a document keeps and the way to the text by a third head, against it.
+
+- **How quick it is**, in a book of 586 pages with thousands of notes, from the call to the
+  answer in the core: 30 ms for a changed word, 37 ms for another size of the headings, 0.7
+  seconds the first time; six pages drawn 21 ms, a letter found within one. On the page a change is
+  seen 0.4 seconds after the last letter, of which 0.35 are the pause that is waited for.
+  Half of the 30 is the whole document read again into paragraphs. It could be kept element by
+  element, where its text, its numbers and what it points to are the same; it is not needed now.
+- **A page shown as an image was too slow**: WebKitGTK reads every letter of it as an element,
+  some three thousand to a page, 80 to 100 ms in which the window answers to nothing. Put
+  together as one outline for each line it is half of that; drawn straight onto a canvas from
+  what Typst wrote, each outline read once (`painted.ts`), 14 ms. A first measurement said that
+  the second way was as quick as the third, and it had drawn nothing: **look at what is measured.**
+- **A stamp is made of what is drawn**, and not of which pages were made again: a page that was
+  moved, or made again and came out alike, is not fetched, and a child that was ended and begun
+  again gives the same ones.
+- A page may look as it did and come from other paragraphs, so maps are let go of at every
+  making. Found by both helpers, each on their own side.
+- **The page that is read stays where it is** while one writes before it: kept by its stamp, and
+  where that is gone, as when every number after a page has changed, by a letter from its middle.
+- **Undo held back what was said of pages** in an element where another had written since, as it
+  holds back the undoing of an element's making. So it still does with other values that an element
+  had none of before (its state, its kind): taken back, they stay where another has written in the
+  element. That is in `main` too, and is left.
+- The places of the engine count what it is given, and that leaves out an equation or a
+  reference with nothing in it, and a row that came to hold one thing alone: `spots.ts`
+  leaves out the same. **What `text.ts` leaves out is to be left out there.**
+
+For the steps that come:
+
+- (9) `under.ts` gives the way inwards from a point: box, thing, line, word. A map tells where in
+  the text a word came from, and not what it says. `GLAUKOPIS_MAPS=<folder>` draws the maps of the
+  tried pages over them, to be looked at.
+- (10) `Project.sayDesign`, `adjust` and their like are there with their tests, and nothing but
+  `designAt` reads them. What becomes of the changes of a design when another type is chosen is
+  not settled: now they stay. `Book::after` takes another design and keeps the letters that were
+  measured.
+- (11) What the program makes (a title page, a contents, a bibliography) is still not on the
+  pages, nor tables: a place in a cell leads to the nearest thing before it.
+- **What is printed and exported is still made the old way** and looks otherwise than the pages.
+- The child holds some 520 MB for the book of 586 pages, for as long as its pages are shown and
+  ten minutes after it was last asked.
+- A note put in near the beginning of a book that counts its notes through takes up to 90 ms,
+  since every number after it is another.
+- Words on the pages cannot be selected and copied, as they could in the old pane. Not asked for.
+- With a throw of the wheel through many pages at once a page may be white for a moment.

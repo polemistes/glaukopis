@@ -27,7 +27,7 @@ later step can tell what it broke.
 | 5 | Page designs, and boxes that carry a part | done 2026-12-12 |
 | 6 | Pictures, shapes, and text round them | done 2026-12-12 |
 | 7 | The old typesetting taken out of the window | done 2026-12-12 |
-| 8 | The pages in the window | |
+| 8 | The pages in the window | done 2026-12-12 |
 | 9 | Clicking: what is under the pointer, the path, the bar | |
 | 10 | Adjusting: ask, fix, where it holds, let go | |
 | 11 | Tables, contents, bibliography and the rest of a document | |
@@ -133,6 +133,14 @@ against pages made from the start, through hundreds of changes by a throw of dic
 over designs with boxes of every kind: **what a step adds to a document or to a design
 is to be among what is changed and tried there**, and `GLAUKOPIS_DICE=20` throws
 twenty times as long, which found what one throw did not.
+
+**Kept for the window** (step 8) by a child of the core, one for each side that shows pages:
+`served.rs` begins it, hands it the whole document as a file at every change, and asks it;
+`told.rs` is what the window is told of the pages, with a stamp for each, made of all that is
+drawn on it (**whatever a step lets be seen on a page must go into its stamp**, or the window
+keeps the picture it had); `map.rs` the map of a page, and where a letter stands. What it
+shares with the child that sets a document for printing is `children.rs`. The calls are
+`src/lib/api/pages.ts`, the window's side `src/lib/pages/`.
 
 **The design of a document** (step 2 the styles, step 5 the rest):
 
@@ -246,13 +254,19 @@ builds it, and step 12 gives the types theirs.
    counted by itself and left out of the numbers of what stands under it, so that
    chapters that go on counting through the parts cannot yet have a section 3.2.
 
-**In the project's document** (Yjs): the design as its type gave it, the changes
-of it each by its path (`styles/text/size`), and the adjustments each by an id,
-its place kept as a relative position, as comments keep theirs. So what two
-writers change at once does not collide, and undo is the project's own.
+**In the project's document** (Yjs, step 8: `project/model/changing/designs.ts`), as values of
+the element whose type it is: the design as its type gave it (within `heldType`), the changes
+of it each by its path (`design:styles/text/size`); and of any element, the adjustments made
+in it, each by an id (`adjust:…`), its place kept as a relative position, as comments keep
+theirs (`project/model/spots.ts`). So what two writers change at once does not collide, undo is
+the project's own, and all of it goes with the element. The changes are laid on the design by
+the core (`Design::changed`); one that cannot be read is left out and said. The adjustments are
+kept, and not yet sent; and what holds within one element can be said of that element by the
+same means, which nothing reads yet: both are for step 10.
 
-**To the window**: for a page its drawing and its *map*, the boxes, paragraphs,
-lines and words with their places and where they came from. Clicking, outlining,
+**To the window**: for a page its drawing and its *map* (`map.rs`), the boxes, paragraphs,
+lines and words with their places and where they came from; a map holds for one making of
+the pages, since a page may look as it did and come from other paragraphs. Clicking, outlining,
 the path and going to the text read the map and nothing else.
 
 ## The steps
@@ -346,7 +360,9 @@ a thesis with all of it are made.
 
 **12. To be tried.** A novel, a textbook and an article as types to choose, so
 that a real project can be opened with each, each with its own divisions named, in the
-language of the document. Every step's scripts and tests run,
+language of the document. The pages in a window of their own, which the owner asked for:
+it waits for this, since what is pressed there is to change the document in the other
+window (how the old one was made is told under step 7 in `progress.md`). Every step's scripts and tests run,
 the guide's words for the new view, what is known not to work listed for the
 owner, and a package. *Then stop*: the owner tries it, and stages 5 to 10 of the
 plan wait for their word.
