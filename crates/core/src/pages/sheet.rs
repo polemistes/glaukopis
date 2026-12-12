@@ -51,6 +51,14 @@ pub enum Carries {
     Words(String),
 }
 
+impl Carries {
+    /// Words with the number of the page among them.
+    pub fn says_the_number(&self) -> bool {
+        let Carries::Words(words) = self else { return false };
+        words.split('{').skip(1).any(|of| of.split_once('}').is_some_and(|(field, _)| field.trim() == "page"))
+    }
+}
+
 /// From where the place of a box is said.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

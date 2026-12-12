@@ -31,7 +31,7 @@ use typst::layout::Frame;
 use super::blocks::{self, Block, Initial, Job, Kind, Paragraph, Shot, Single};
 use super::lines::{Carry, Line, Measured, Room, Want};
 use super::picture::{Framed, Shown};
-use super::reading::{Lane, Read, Text, What};
+use super::reading::{Item, Lane, Read, Text, What};
 use super::rows::Rows;
 use super::settings::{Align, Begins, Look};
 use super::shapes::{Around, Outline};
@@ -475,6 +475,16 @@ impl Flow {
 
     fn shot(&self, item: usize, nth: usize) -> Option<&Shot> {
         self.shots(item).get(nth)
+    }
+
+    /// The picture that something in a box is, or is said of, as it was read.
+    pub fn shown(&self, of: Of) -> Option<&Item> {
+        let (Of::Picture { item, nth } | Of::Caption { item, nth }) = of else { return None };
+        let there = self.read.items.get(item)?;
+        match &there.what {
+            What::Row(all) => all.iter().filter(|of| matches!(of.what, What::Picture(_))).nth(nth),
+            _ => Some(there),
+        }
     }
 
     /// The number in [`Read::notes`] of a note that stands in a box.

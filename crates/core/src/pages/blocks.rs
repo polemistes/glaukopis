@@ -27,6 +27,9 @@ use crate::formats::Stand;
 /// A thing of the row or a note, with what is known of it.
 #[derive(Debug)]
 pub struct Block {
+    /// What tells it from every other that is set otherwise ([`Job::key`]);
+    /// nought for what is said of a picture, which is told apart with that.
+    pub key: u64,
     pub look: Arc<Look>,
     pub kind: Kind,
     /// How high the letters of its look reach over the line, and how deep under.
@@ -192,7 +195,7 @@ pub fn measure<'a>(
         loop {
             let n = next.fetch_add(1, Ordering::Relaxed);
             let Some((key, job)) = new.get(n) else { break done };
-            done.push((*key, Arc::new(job.measure(&kept))));
+            done.push((*key, Arc::new(Block { key: *key, ..job.measure(&kept) })));
         }
     };
     std::thread::scope(|scope| {
@@ -258,7 +261,7 @@ impl Block {
         let reach = letters::reach(&look);
         // The room between lines is half over the letters and half under.
         let up = reach.0 + (look.line_spacing - reach.0 - reach.1) / 2.0;
-        Block { kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look }
+        Block { key: 0, kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look }
     }
 
     /// What a line takes over where it stands and under that, and how deep its letters go.

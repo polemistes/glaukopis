@@ -5,6 +5,7 @@
 
 pub mod bib;
 pub mod changes;
+mod children;
 pub mod document;
 pub mod duplicates;
 pub mod error;

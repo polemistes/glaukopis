@@ -128,7 +128,13 @@ impl Moved {
 
 impl Book {
     pub fn new(read: Read, design: Design) -> Book {
-        let flow = Flow::new(read);
+        Book::after(read, design, None)
+    }
+
+    /// The same, of a document that has come to look otherwise: no page of the
+    /// book before it is kept, but its letters are, where they are as they were.
+    pub fn after(read: Read, design: Design, before: Option<&Book>) -> Book {
+        let flow = Flow::after(read, before.map(|book| &book.flow));
         let pages = pages(&flow, &design);
         let running = running::of(&flow, &pages, &design);
         Book { flow, design, pages, running }

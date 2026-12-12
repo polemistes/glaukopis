@@ -1,0 +1,445 @@
+//! The pages of a document, made and kept by a child while the window shows
+//! them.
+//!
+//! The parent writes what the pages are to be made of, the document whole
+//! with its design and what it is read with, as a file in a work folder, and
+//! the child reads it: it makes a [`Book`] of it the first time, and has that
+//! book follow the document after. The file is kept as long as the pages are
+//! shown, so that a child that was ended, as when nothing was asked of it for
+//! a while, can be begun again when pages are next asked for, and the window
+//! need not know. How a child is found, asked and let go of is in
+//! `children.rs`.
+//!
+//! The library is the parent's alone, and its works are in the document
+//! before it is handed over ([`crate::document::bibliography::carry`]).
+
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use super::asking::Means;
+use super::book::Book;
+use super::design::Design;
+use super::drawing;
+use super::letters;
+use super::reading;
+use super::settings::Said;
+use super::told::{self, PagesMade};
+use crate::children::{Child, Children, Job, serve, taken};
+use crate::document::Document;
+use crate::error::{Error, IoContext, Result};
+use crate::export::Tools;
+use crate::export::tools::STOPPED;
+use crate::isolated::Ended;
+use crate::tr;
+
+/// The name of the task of the child, as `isolated::task` knows it.
+pub const TASK: &str = "pages-serve";
+
+/// The most documents whose pages are kept at once: one for each side of a window, and some more.
+pub const MOST_OPEN: usize = 6;
+
+/// How long pages are kept with nothing asked of them.
+pub const IDLE: Duration = Duration::from_secs(600);
+
+/// How long the pages of a document may take to be made. A book of six
+/// hundred takes a second.
+const MAKING_TIME: Duration = Duration::from_secs(120);
+
+/// How long what is asked of pages that are made may take.
+const ASKING_TIME: Duration = Duration::from_secs(30);
+
+/// The folder of the work folder that the pages have theirs in.
+const FOLDER: &str = "pages";
+
+/// What the pages are to be made of, as it is written for the child.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Wanted {
+    /// The document whole, which carries the works it cites.
+    pub document: Document,
+    /// The design it holds; the plain one where it holds none.
+    pub design: Option<Value>,
+    /// What it says otherwise than its design, each by its path.
+    pub changes: Said,
+    pub tools: Tools,
+    pub resources: PathBuf,
+    /// The file of the reference style.
+    pub style: PathBuf,
+    /// The folder the files of pictures are in.
+    pub pictures: Option<PathBuf>,
+}
+
+/// A page drawn, as it is when it is cut.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PageDrawn {
+    /// Counted from 1.
+    pub number: usize,
+    pub stamp: u64,
+    pub svg: String,
+}
+
+// ---------------------------------------------------------------------------
+// What crosses between the two
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Serialize, Deserialize)]
+enum Ask {
+    /// The pages of what is written in the work folder.
+    Make,
+    /// Pages drawn, by their numbers.
+    Drawn(Vec<usize>),
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+enum Answer {
+    Made(PagesMade, Took),
+    /// A page drawn, as SVG in a file.
+    Page {
+        number: usize,
+        stamp: u64,
+        svg: PathBuf,
+    },
+    /// Everything asked for has been told.
+    Done,
+    Failed(Failure),
+}
+
+/// Why the child could not do what was asked, as it crosses.
+#[derive(Debug, Serialize, Deserialize)]
+enum Failure {
+    Missing(String),
+    Program(String, String),
+    /// It has made no pages.
+    NotMade,
+    Other(String),
+}
+
+/// How long each part of the making took, in microseconds.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+pub struct Took {
+    /// Reading the file.
+    pub file: u64,
+    /// Reading the document into paragraphs.
+    pub reading: u64,
+    /// Making the pages that are to be made.
+    pub making: u64,
+    /// What is told of them.
+    pub telling: u64,
+    /// So many pages were made, and not kept from before.
+    pub made: usize,
+}
+
+impl Failure {
+    fn of(e: Error) -> Failure {
+        match e {
+            Error::MissingProgram { program } => Failure::Missing(program),
+            Error::Program { program, message } => Failure::Program(program, message),
+            other => Failure::Other(other.to_string()),
+        }
+    }
+
+    fn error(self) -> Error {
+        match self {
+            Failure::Missing(program) => Error::MissingProgram { program },
+            Failure::Program(program, message) => Error::Program { program, message },
+            Failure::NotMade => none(),
+            Failure::Other(message) => Error::invalid(message),
+        }
+    }
+}
+
+/// The pages asked for are not there.
+fn none() -> Error {
+    Error::not_found(tr!("core-pages-the-pages"))
+}
+
+/// What the pages of a document are made of, in its work folder.
+fn file(dir: &Path) -> PathBuf {
+    dir.join("wanted.json")
+}
+
+// ---------------------------------------------------------------------------
+// The child
+// ---------------------------------------------------------------------------
+
+/// The pages the child keeps, and what another book is made for where it is another.
+struct Kept {
+    book: Book,
+    /// The language of the document and the reference style.
+    read_with: u64,
+}
+
+/// The task of the child.
+pub(crate) fn serve_task(input: &Path) -> std::result::Result<Vec<u8>, String> {
+    serve(input, answer, |why| Answer::Failed(Failure::Other(why)))
+}
+
+fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) -> Answer {
+    let numbers = match ask {
+        Ask::Make => {
+            return match make_here(&job.dir, kept) {
+                Ok((made, took)) => Answer::Made(made, took),
+                Err(e) => Answer::Failed(Failure::of(e)),
+            };
+        }
+        Ask::Drawn(numbers) => numbers,
+    };
+    let Some(Kept { book, .. }) = kept.as_ref() else { return Answer::Failed(Failure::NotMade) };
+    for number in numbers {
+        let Some(n) = number.checked_sub(1).filter(|n| *n < book.pages.len()) else { continue };
+        let svg = job.place.join(format!("page-{number}.svg"));
+        let drawn = drawing::svg(&book.flow, &book.pages[n], &book.running[n]);
+        if let Err(e) = std::fs::write(&svg, drawn) {
+            return Answer::Failed(Failure::Other(format!("{}: {e}", svg.display())));
+        }
+        tell(&Answer::Page { number, stamp: told::stamp_of(book, n), svg });
+    }
+    Answer::Done
+}
+
+/// Makes the pages of what is written in a folder, or has those that are
+/// kept follow it.
+fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
+    let mut took = Took::default();
+    let mut begun = Instant::now();
+    let mut lap = || {
+        let before = std::mem::replace(&mut begun, Instant::now());
+        (begun - before).as_micros() as u64
+    };
+    let path = file(dir);
+    let bytes = std::fs::read(&path).context(|| tr!("io-reading", path = &path))?;
+    let wanted: Wanted = serde_json::from_slice(&bytes)?;
+    drop(bytes);
+    let mut said = Vec::new();
+    let design = design_of(&wanted, &mut said);
+    let read_with = {
+        let mut h = DefaultHasher::new();
+        (&wanted.document.language, std::fs::read(&wanted.style).ok()).hash(&mut h);
+        h.finish()
+    };
+    took.file = lap();
+
+    let means = Means {
+        tools: &wanted.tools,
+        resources: &wanted.resources,
+        library: None,
+        pictures: wanted.pictures.as_deref(),
+        style: &wanted.style,
+        work: dir,
+        stop: &AtomicBool::new(false),
+    };
+    let read = reading::read(&wanted.document, &design, &means)?;
+    took.reading = lap();
+
+    match kept.as_mut() {
+        Some(kept) if kept.read_with == read_with && kept.book.design == design => {
+            took.made = kept.book.follow(read).len();
+        }
+        _ => {
+            // What was measured for the book before is of use to this.
+            let before = kept.take().map(|kept| kept.book);
+            let book = Book::after(read, design, before.as_ref());
+            took.made = book.pages.len();
+            *kept = Some(Kept { book, read_with });
+        }
+    }
+    letters::let_go();
+    took.making = lap();
+    let Some(Kept { book, .. }) = kept else { return Err(none()) };
+    let made = told::told(book, &said);
+    took.telling = lap();
+    Ok((made, took))
+}
+
+/// The design with its changes. One that cannot be read is said, and left out.
+fn design_of(wanted: &Wanted, said: &mut Vec<String>) -> Design {
+    let plain = || serde_json::to_value(Design::plain()).unwrap_or_default();
+    let design = wanted.design.clone().unwrap_or_else(plain);
+    let changed = Design::changed(design, &wanted.changes).or_else(|e| {
+        said.push(tr!("core-pages-design-unread", message = e.to_string()));
+        Design::changed(plain(), &wanted.changes)
+    });
+    let (design, left_out) = changed.unwrap_or_else(|_| (Design::plain(), Vec::new()));
+    said.extend(left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
+    design
+}
+
+// ---------------------------------------------------------------------------
+// The parent
+// ---------------------------------------------------------------------------
+
+static SERVED: Children = Children::new(TASK, MOST_OPEN, IDLE);
+
+/// The work folders whose pages were cleared of what a run before this left.
+static CLEARED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+/// The folder for the pages of a key, in the folder where work in progress is kept.
+fn folder(work: &Path, key: &str) -> PathBuf {
+    let mut h = DefaultHasher::new();
+    key.hash(&mut h);
+    let name: String = key.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(48).collect();
+    work.join(FOLDER).join(format!("{name}-{:016x}", h.finish()))
+}
+
+/// The folder for the pages of a key, made where it is not there. What a run
+/// that was killed left of any document is taken away first.
+pub fn begin(work: &Path, key: &str) -> Result<PathBuf> {
+    let dir = folder(work, key);
+    let mut cleared = CLEARED.lock().unwrap_or_else(|p| p.into_inner());
+    if !cleared.iter().any(|done| done == work) {
+        cleared.push(work.to_owned());
+        let _ = std::fs::remove_dir_all(work.join(FOLDER));
+    }
+    std::fs::create_dir_all(&dir).context(|| tr!("io-creating", path = &dir))?;
+    drop(cleared);
+    SERVED.begin(&dir);
+    Ok(dir)
+}
+
+/// Makes the pages of a document, or has those made before in the same
+/// folder follow it. Where `stop` was set before it was its turn, as when the
+/// document was sent again meanwhile, nothing is made.
+pub fn make(dir: &Path, wanted: &Wanted, stop: &AtomicBool) -> Result<PagesMade> {
+    asked(dir, |child| {
+        if stop.load(Ordering::Relaxed) {
+            return Err(stopped());
+        }
+        let begun = Instant::now();
+        // Not flushed to the disk: it is of no use to a run after this.
+        let path = file(dir);
+        let write = || {
+            let mut out = std::io::BufWriter::with_capacity(1 << 20, std::fs::File::create(&path)?);
+            serde_json::to_writer(&mut out, wanted)?;
+            std::io::Write::flush(&mut out)
+        };
+        write().context(|| tr!("io-writing", path = &path))?;
+        let written = begun.elapsed();
+        let (made, took) = make_in(child)?;
+        tracing::debug!(?written, all = ?begun.elapsed(), ?took, pages = made.pages.len(), "pages are made");
+        Ok(made)
+    })
+}
+
+/// Pages drawn, those asked for that there are.
+pub fn drawn(work: &Path, key: &str, numbers: &[usize]) -> Result<Vec<PageDrawn>> {
+    let dir = folder(work, key);
+    of_pages(&dir, |child| {
+        let mut out = Vec::new();
+        let mut read = Ok(());
+        let time = ASKING_TIME + Duration::from_millis(250).saturating_mul(numbers.len() as u32);
+        ask(child, &Ask::Drawn(numbers.to_vec()), time, &mut |answer| {
+            if let Answer::Page { number, stamp, svg } = answer {
+                match taken(&svg) {
+                    Ok(svg) => out.push(PageDrawn { number, stamp, svg }),
+                    Err(e) => read = Err(e),
+                }
+            }
+        })?;
+        read.map(|()| out)
+    })
+}
+
+/// Lets go of the pages of a key: they are no longer shown.
+pub fn stop(work: &Path, key: &str) {
+    let dir = folder(work, key);
+    SERVED.end(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Lets go of all pages: for the application's close.
+pub fn end_all() {
+    SERVED.end_all();
+    for work in CLEARED.lock().unwrap_or_else(|p| p.into_inner()).iter() {
+        let _ = std::fs::remove_dir_all(work.join(FOLDER));
+    }
+}
+
+/// Does some work with the child of a folder.
+fn asked<T>(dir: &Path, work: impl FnOnce(&Child) -> Result<T>) -> Result<T> {
+    SERVED.with(dir, work).unwrap_or_else(|| Err(Error::invalid(tr!("core-pages-not-started"))))
+}
+
+/// Asks something of pages that were made, which are made again first where
+/// their child was ended meanwhile.
+fn of_pages<T>(dir: &Path, work: impl FnOnce(&Child) -> Result<T>) -> Result<T> {
+    if !file(dir).is_file() {
+        return Err(none());
+    }
+    asked(dir, |child| {
+        if !child.holds() {
+            make_in(child)?;
+        }
+        work(child)
+    })
+}
+
+/// Has the child make the pages of what is written in its folder. Where it
+/// cannot, it keeps those it had.
+fn make_in(child: &Child) -> Result<(PagesMade, Took)> {
+    let mut made = None;
+    ask(child, &Ask::Make, MAKING_TIME, &mut |answer| {
+        if let Answer::Made(pages, took) = answer {
+            made = Some((pages, took));
+        }
+    })?;
+    let made = made.ok_or_else(|| Error::invalid(tr!("core-pages-ended", message = "no answer")))?;
+    child.now_holds(true);
+    Ok(made)
+}
+
+/// Asks the child, handing to `told` each answer that gives something.
+fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer)) -> Result<()> {
+    let mut failed = None;
+    let mut each = |answer: Answer| match answer {
+        Answer::Done => true,
+        Answer::Failed(failure) => {
+            failed = Some(failure);
+            true
+        }
+        Answer::Made(..) => {
+            told(answer);
+            true
+        }
+        Answer::Page { .. } => {
+            told(answer);
+            false
+        }
+    };
+    let ended = child.ask(asked, time, &mut each);
+    match (ended, failed) {
+        (Ok(()), None) => Ok(()),
+        (Ok(()), Some(failure)) => Err(failure.error()),
+        (Err(_), _) if child.is_let_go() => Err(stopped()),
+        (Err(ended), _) => Err(match ended {
+            Ended::Stopped => stopped(),
+            Ended::Time => Error::invalid(tr!("core-pages-time")),
+            Ended::Memory => Error::invalid(tr!("core-pages-memory")),
+            Ended::Failed(why) | Ended::NotStarted(why) => {
+                Error::invalid(tr!("core-pages-ended", message = why.as_str()))
+            }
+        }),
+    }
+}
+
+/// What was asked for is no longer wanted.
+fn stopped() -> Error {
+    Error::Refused { kind: STOPPED, message: tr!("core-pages-stopped") }
+}
+
+/// Lets go of the pages that nothing has been asked of for `idle`: for the tests.
+#[doc(hidden)]
+pub fn let_go_idle(idle: Duration) {
+    SERVED.let_go_idle(idle);
+}
+
+/// The number of the process that keeps the pages of a key, where one does: for the tests.
+#[doc(hidden)]
+pub fn serving(work: &Path, key: &str) -> Option<u32> {
+    SERVED.serving(&folder(work, key))
+}

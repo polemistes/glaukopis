@@ -11,18 +11,18 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::tr;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Tool {
     pub path: PathBuf,
     pub version: String,
     /// Where it is older than what Glaukopis needs: the least that will do.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub least: Option<String>,
     /// For Tesseract, where languages are imported: the folder of data it
     /// is given (`languages::merge_tessdata`).
@@ -59,8 +59,8 @@ impl Tool {
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct Tools {
     pub pandoc: Option<Tool>,
     /// The version of the document model that this Pandoc reads.

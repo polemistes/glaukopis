@@ -1,0 +1,15 @@
+## What the core says of the pages of a document, shown in the view Pages.
+
+# What could not be found, in error-not-found: "not found: the pages of the document".
+core-pages-the-pages = the pages of the document
+core-pages-stopped = The pages are not being made any more.
+core-pages-time = The pages took longer to make than they may, and were stopped.
+core-pages-memory = The pages took more memory than they may, and were stopped.
+# $message: why, as the system or the program said it, in English.
+core-pages-ended = The pages could not be made: { $message }
+# The pages are made by a process of their own, and the system would not start it.
+core-pages-not-started = The pages could not be made: the process that makes them could not be started.
+# The design is how the document looks: its letters, its pages. $message: what is wrong in it, in English.
+core-pages-design-unread = How the document looks could not be read, so it looks plain: { $message }
+# $path: the name of the setting, as it is kept: styles/text/size.
+core-pages-change-unread = A change of how the document looks could not be read, and is left out: { $path }

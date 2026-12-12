@@ -6,7 +6,7 @@ use crate::library::Library;
 use crate::library::entry::{Draft, Entry};
 use crate::library::keys::{sanitise_key, unique_key};
 
-use super::Document;
+use super::{CarriedReference, Document};
 
 /// The references of a document and the keys they are cited by.
 #[derive(Debug, Default)]
@@ -19,12 +19,42 @@ pub struct Bibliography {
     pub missing: Vec<String>,
 }
 
-/// Gathers the references cited in a document. The library's entry is used
-/// where there is one: it is the newest. What the project carries serves for
-/// the rest, which is how the references of a collaborator are found.
-pub fn gather(document: &Document, library: Option<&Library>) -> Bibliography {
-    let carried: HashMap<&str, &super::CarriedReference> =
-        document.references.iter().map(|r| (r.id.as_str(), r)).collect();
+/// The works cited in a document, each once, with the key it has there.
+struct Gathered {
+    entries: Vec<Entry>,
+    /// Those that they inherit from, which the document does not cite.
+    parents: Vec<Entry>,
+    /// The ids they are cited by, in their order, each with the key of its work.
+    cited: Vec<(String, String)>,
+    missing: Vec<String>,
+}
+
+/// A reference as an entry of a library, by its id.
+fn entry_of(reference: &CarriedReference, id: &str) -> Entry {
+    let draft = Draft {
+        key: reference.key.clone(),
+        entry_type: reference.entry_type.clone(),
+        fields: reference.fields.clone(),
+        names: reference.names.clone(),
+    };
+    let mut entry = draft.to_entry();
+    entry.id = id.to_owned();
+    entry
+}
+
+fn gathered(document: &Document, library: Option<&Library>) -> Gathered {
+    let carried: HashMap<&str, &CarriedReference> = document.references.iter().map(|r| (r.id.as_str(), r)).collect();
+    let mut by_key: HashMap<String, &CarriedReference> = HashMap::new();
+    for r in &document.references {
+        by_key.entry(r.key.to_lowercase()).or_insert(r);
+    }
+    // Two that are carried and are the same in all but their ids are one work, as two ids of one entry are.
+    let same = |r: &CarriedReference| {
+        let first = by_key[&r.key.to_lowercase()];
+        let alike = (&first.key, &first.entry_type, &first.fields, &first.names)
+            == (&r.key, &r.entry_type, &r.fields, &r.names);
+        if alike { first.id.clone() } else { r.id.clone() }
+    };
 
     let mut entries: Vec<(String, Entry)> = Vec::new();
     let mut missing = Vec::new();
@@ -35,35 +65,27 @@ pub fn gather(document: &Document, library: Option<&Library>) -> Bibliography {
             // here with its own id, and the keys below give them one.
             entries.push((id.clone(), entry.clone()));
         } else if let Some(r) = carried.get(id.as_str()) {
-            let draft = Draft {
-                key: r.key.clone(),
-                entry_type: r.entry_type.clone(),
-                fields: r.fields.clone(),
-                names: r.names.clone(),
-            };
-            let mut entry = draft.to_entry();
-            entry.id = id.clone();
-            entries.push((id.clone(), entry));
+            entries.push((id.clone(), entry_of(r, &same(r))));
         } else {
             missing.push(id);
         }
     }
 
     // Keys: each entry's own where it can be had, made different where two agree.
-    let mut keys: HashMap<String, String> = HashMap::new();
+    let mut cited: Vec<(String, String)> = Vec::new();
     let mut by_entry: HashMap<String, String> = HashMap::new();
     let mut taken: HashSet<String> = HashSet::new();
     let mut unique: Vec<Entry> = Vec::new();
     for (cited_as, entry) in entries {
         if let Some(key) = by_entry.get(&entry.id) {
-            keys.insert(cited_as, key.clone());
+            cited.push((cited_as, key.clone()));
             continue;
         }
         let wanted = sanitise_key(&entry.key).unwrap_or_else(|| "reference".into());
         let key = unique_key(&wanted, &taken);
         taken.insert(key.clone());
         by_entry.insert(entry.id.clone(), key.clone());
-        keys.insert(cited_as, key.clone());
+        cited.push((cited_as, key.clone()));
         let mut e = entry;
         e.key = key;
         unique.push(e);
@@ -71,44 +93,66 @@ pub fn gather(document: &Document, library: Option<&Library>) -> Bibliography {
 
     // The entries that the cited ones inherit from must be in the file, after them.
     let mut parents: Vec<Entry> = Vec::new();
-    if let Some(library) = library {
-        let mut renamed: BTreeMap<String, String> = BTreeMap::new();
-        let mut i = 0;
-        let mut all: Vec<Entry> = unique.clone();
-        while i < all.len() {
-            for field in ["crossref", "xref"] {
-                let Some(named) = all[i].get(field).map(str::to_owned) else { continue };
-                let Some(parent) = library.by_key(&named) else { continue };
-                if let Some(key) = by_entry.get(&parent.id) {
-                    renamed.insert(named, key.clone());
-                    continue;
-                }
-                let key = unique_key(&sanitise_key(&parent.key).unwrap_or_else(|| "reference".into()), &taken);
-                taken.insert(key.clone());
-                by_entry.insert(parent.id.clone(), key.clone());
+    let mut renamed: BTreeMap<String, String> = BTreeMap::new();
+    let mut i = 0;
+    let mut all: Vec<Entry> = unique.clone();
+    while i < all.len() {
+        for field in ["crossref", "xref"] {
+            let Some(named) = all[i].get(field).map(str::to_owned) else { continue };
+            let of_library = library.and_then(|l| l.by_key(&named)).cloned();
+            let of_document = || by_key.get(&named.to_lowercase()).map(|r| entry_of(r, &same(r)));
+            let Some(parent) = of_library.or_else(of_document) else { continue };
+            if let Some(key) = by_entry.get(&parent.id) {
                 renamed.insert(named, key.clone());
-                let mut p = parent.clone();
-                p.key = key;
-                parents.push(p.clone());
-                all.push(p);
+                continue;
             }
-            i += 1;
+            let key = unique_key(&sanitise_key(&parent.key).unwrap_or_else(|| "reference".into()), &taken);
+            taken.insert(key.clone());
+            by_entry.insert(parent.id.clone(), key.clone());
+            renamed.insert(named, key.clone());
+            let mut p = parent;
+            p.key = key;
+            parents.push(p.clone());
+            all.push(p);
         }
-        for e in unique.iter_mut().chain(parents.iter_mut()) {
-            for field in ["crossref", "xref"] {
-                if let Some(new) = e.get(field).and_then(|k| renamed.get(k)).cloned() {
-                    e.set(field, new);
-                }
+        i += 1;
+    }
+    for e in unique.iter_mut().chain(parents.iter_mut()) {
+        for field in ["crossref", "xref"] {
+            if let Some(new) = e.get(field).and_then(|k| renamed.get(k)).cloned() {
+                e.set(field, new);
             }
         }
     }
+    Gathered { entries: unique, parents, cited, missing }
+}
 
+/// Gathers the references cited in a document. The library's entry is used
+/// where there is one: it is the newest. What the project carries serves for
+/// the rest, which is how the references of a collaborator are found.
+pub fn gather(document: &Document, library: Option<&Library>) -> Bibliography {
+    let Gathered { entries, parents, cited, missing } = gathered(document, library);
     let mut text = String::new();
-    for e in unique.iter().chain(parents.iter()) {
+    for e in entries.iter().chain(parents.iter()) {
         text.push_str(&e.to_bib(false, false));
         text.push('\n');
     }
-    Bibliography { keys, text, missing }
+    Bibliography { keys: cited.into_iter().collect(), text, missing }
+}
+
+/// Has a document carry what it cites as it is gathered with the library,
+/// each work by the key it has in the document, with those they inherit
+/// from: so that [`gather`] comes to the same where there is no library, as in
+/// the child that makes the pages.
+pub fn carry(document: &mut Document, library: Option<&Library>) {
+    let Gathered { entries, parents, cited, .. } = gathered(document, library);
+    let by_key: HashMap<&str, &Entry> = entries.iter().map(|e| (e.key.as_str(), e)).collect();
+    let of = |id: &str, entry: &Entry| {
+        let Draft { key, entry_type, fields, names } = Draft::from_entry(entry);
+        CarriedReference { id: id.to_owned(), key, entry_type, fields, names }
+    };
+    let references = cited.iter().map(|(id, key)| of(id, by_key[key.as_str()]));
+    document.references = references.chain(parents.iter().map(|e| of(&e.id, e))).collect();
 }
 
 #[cfg(test)]
@@ -164,5 +208,46 @@ mod tests {
         let parent = b.text.find("@collection{fowler2004").unwrap();
         assert!(child < parent);
         assert!(!b.text.contains("glaukopis-"));
+    }
+
+    #[test]
+    fn what_is_carried_is_gathered_as_with_the_library() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut lib = Library::open_at(&tmp.path().join("library")).unwrap();
+        let add = |lib: &mut Library, bib: &str| lib.add(&draft_from_source(bib).unwrap()).unwrap();
+        add(
+            &mut lib,
+            "@collection{fowler2004, editor={Fowler, Robert and de la Cruz, Ana}, title={The Cambridge Companion to {Homer}}, date={2004}}",
+        );
+        let chapter = add(
+            &mut lib,
+            "@incollection{foley2004, author={Foley, John Miles}, title={Epic \\& Genre}, crossref={fowler2004}, pages={171--187}}",
+        );
+        // One that has the key of what the document carries itself.
+        let other = add(&mut lib, "@book{nagy1979, author={Nagy, Ferenc}, title={Another}, date={1979}}");
+
+        let mut doc = sample();
+        let cited = [chapter.id.as_str(), other.id.as_str(), "gone", "twin"].map(|id| cite(id, None));
+        doc.sections[1].blocks.push(para(cited.to_vec()));
+        // Two that are the same work by two ids, which the library does not have.
+        doc.references.push(CarriedReference { id: "twin".into(), ..doc.references[0].clone() });
+
+        let with = gather(&doc, Some(&lib));
+        assert_eq!(with.keys["twin"], with.keys["r1"]);
+        carry(&mut doc, Some(&lib));
+        let without = gather(&doc, None);
+        assert_eq!((&without.keys, &without.missing), (&with.keys, &with.missing));
+        assert_ne!(with.keys[&other.id], with.keys["r1"]);
+        let lines = |text: &str| {
+            let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
+            lines.sort();
+            lines
+        };
+        assert_eq!(lines(&without.text), lines(&with.text));
+        assert!(without.text.contains("@collection{fowler2004"));
+        // Carried once more, nothing is another.
+        let before = doc.references.clone();
+        carry(&mut doc, None);
+        assert_eq!(doc.references, before);
     }
 }

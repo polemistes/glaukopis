@@ -5,27 +5,21 @@
 //! what Typst held is given back whole when the child ends: a long-lived
 //! process does not always give back what it frees.
 //!
-//! The child and the parent are both here, as `ocr/server.rs` and the
-//! serving of `ocr/child.rs` are for a file shown in a view. A child serves
-//! one work folder, found by it; it is asked one thing at a time, so that
-//! each ask has its own time. It is ended when its pages are done with
-//! ([`end`]), when nothing has been asked of it for [`IDLE`], and when more
-//! than [`MOST_OPEN`] are served, the one asked of longest ago first; a
-//! document whose child ended is set again, from the file, when pages of it
-//! are next asked for. Where no child can be started, the caller sets in its
-//! own process (`export::set_for_preview`).
+//! The child and the parent are both here. How a child is found, asked and
+//! let go of is in `children.rs`. A document whose child ended is set again,
+//! from the file, when pages of it are next asked for. Where no child can be
+//! started, the caller sets in its own process (`export::set_for_preview`).
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, Once, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
 use super::PrintPage;
 use super::typeset::{self, PagedDocument};
-use crate::error::{Error, IoContext, Result};
-use crate::isolated::{self, Ended, Serving};
+use crate::children::{Child, Children, Job, serve, taken};
+use crate::error::{Error, Result};
+use crate::isolated::Ended;
 use crate::tr;
 
 /// The most documents served at once.
@@ -34,9 +28,6 @@ pub const MOST_OPEN: usize = 3;
 /// How long a document is kept with nothing asked of it: a writer reads a
 /// page, writes, and comes back to the pages (record 0087).
 pub const IDLE: Duration = Duration::from_secs(600);
-
-/// How often the documents served are looked at, to let go of those idle.
-const LOOKED_AT: Duration = Duration::from_secs(5);
 
 /// How long a setting may take: Typst set a book of 432,000 words in some
 /// fifteen seconds.
@@ -51,17 +42,6 @@ pub const TASK: &str = "typeset-serve";
 // ---------------------------------------------------------------------------
 // What crosses between the two
 // ---------------------------------------------------------------------------
-
-/// What the child is given as it starts.
-#[derive(Debug, Serialize, Deserialize)]
-struct Job {
-    /// The work folder, where `document.typ` stands.
-    dir: PathBuf,
-    /// Where it writes what it gives.
-    place: PathBuf,
-    /// The language it speaks in, as the application does.
-    language: String,
-}
 
 /// What the child is asked, a line each.
 #[derive(Debug, Serialize, Deserialize)]
@@ -80,7 +60,7 @@ enum Answer {
     /// A page drawn, as SVG.
     Page { number: u32, svg: PathBuf },
     /// Every page asked for that the document has has been told of.
-    Done { count: usize },
+    Done,
     /// It could not do what was asked.
     Failed(Failure),
 }
@@ -116,41 +96,13 @@ impl Failure {
 // The child
 // ---------------------------------------------------------------------------
 
-/// The task of the child: the job at `input`, and each ask answered as it
-/// comes, until it is asked no more, or is killed. What it set is kept in
-/// place of what it set before.
+/// The task of the child: what it set is kept in place of what it set before.
 pub(crate) fn serve_task(input: &Path) -> std::result::Result<Vec<u8>, String> {
-    let job: Job =
-        serde_json::from_slice(&std::fs::read(input).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-    crate::i18n::set_language(&job.language);
-    // The fonts are found while the parent readies the document, before it
-    // is first asked to set it.
-    typeset::families();
-    let mut document: Option<PagedDocument> = None;
-    for (number, line) in isolated::asked() {
-        let answer = match serde_json::from_str::<Ask>(&line) {
-            Ok(ask) => {
-                let work = std::panic::AssertUnwindSafe(|| answer(&job, &mut document, ask, number));
-                std::panic::catch_unwind(work).unwrap_or_else(|_| {
-                    document = None;
-                    Answer::Failed(Failure::Other("the typesetting ended in a panic".into()))
-                })
-            }
-            Err(e) => Answer::Failed(Failure::Other(e.to_string())),
-        };
-        tell(number, &answer);
-    }
-    Ok(Vec::new())
-}
-
-fn tell(number: u64, answer: &Answer) {
-    if let Ok(line) = serde_json::to_string(answer) {
-        isolated::tell_to(number, &line);
-    }
+    serve(input, answer, |why| Answer::Failed(Failure::Other(why)))
 }
 
 /// Does what was asked, telling each page as it is drawn; what is told last.
-fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, number: u64) -> Answer {
+fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, tell: &dyn Fn(&Answer)) -> Answer {
     match ask {
         Ask::Set => {
             // What was set before is let go first, so that two are never held.
@@ -172,9 +124,9 @@ fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, number: u64
                 if let Err(e) = std::fs::write(&path, svg) {
                     return Answer::Failed(Failure::Other(format!("{}: {e}", path.display())));
                 }
-                tell(number, &Answer::Page { number: page, svg: path });
+                tell(&Answer::Page { number: page, svg: path });
             }
-            Answer::Done { count }
+            Answer::Done
         }
     }
 }
@@ -183,30 +135,7 @@ fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, number: u64
 // The parent
 // ---------------------------------------------------------------------------
 
-/// A document served: the child, and the folder it writes in.
-struct Served {
-    /// The work folder.
-    dir: PathBuf,
-    serving: Serving,
-    /// Gone with the child, after it: declared after it, so dropped after it.
-    place: tempfile::TempDir,
-    last_asked: Mutex<Instant>,
-    /// How many ask of it now: one asked of is not let go as idle.
-    asking: AtomicUsize,
-    /// One ask at a time, so that the time of each is its own: a page
-    /// asked while the document is set waits for the setting, and is
-    /// drawn from what was set.
-    turn: Mutex<()>,
-    /// Whether the child holds a document it set: one just started, or
-    /// whose last setting failed, sets before it draws.
-    holds: AtomicBool,
-}
-
-static SERVED: Mutex<Vec<Arc<Served>>> = Mutex::new(Vec::new());
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
-}
+static SERVED: Children = Children::new(TASK, MOST_OPEN, IDLE);
 
 /// What the child set: how many pages, and what Typst said.
 pub struct Setting {
@@ -217,152 +146,89 @@ pub struct Setting {
 /// Starts the child of the document in `dir`, where none serves it, so that
 /// it finds its fonts while the document is readied. Nothing is asked of it.
 pub fn begin(dir: &Path) {
-    if let Some(Ok(served)) = served(dir) {
-        done_asking(&served);
-    }
+    SERVED.begin(dir);
 }
 
 /// Sets the document in `dir` in the child that serves it, started where
 /// none does. Nothing where no child can be started: the
 /// caller sets it itself.
 pub fn set(dir: &Path) -> Option<Result<Setting>> {
-    let served = match served(dir)? {
-        Ok(served) => served,
-        Err(e) => return Some(Err(e)),
-    };
-    let set = {
-        let _turn = lock(&served.turn);
-        set_in(&served)
-    };
-    done_asking(&served);
-    Some(set)
+    SERVED.with(dir, set_in)
 }
 
 /// The pages `from` to `to` of the document in `dir`, those it has, drawn by
 /// the child, which sets the document first where it holds none. Nothing
 /// where no child can be started.
 pub fn pages(dir: &Path, from: u32, to: u32) -> Option<Result<Vec<PrintPage>>> {
-    let served = match served(dir)? {
-        Ok(served) => served,
-        Err(e) => return Some(Err(e)),
-    };
-    let drawn = {
-        let _turn = lock(&served.turn);
-        held_or_set(&served).and_then(|()| {
-            let mut pages = Vec::new();
-            let mut taken = Ok(());
-            let pages_asked = to.saturating_sub(from).saturating_add(1).min(10_000);
-            // The time of the drawing of so many: a page is drawn in milliseconds.
-            let time = DRAWING_TIME + Duration::from_millis(250).saturating_mul(pages_asked);
-            ask(&served, &Ask::Pages { from, to }, time, &mut |answer| {
-                if let Answer::Page { number, svg } = answer {
-                    match taken_text(&svg) {
-                        Ok(svg) => pages.push(PrintPage { number, svg }),
-                        Err(e) => taken = Err(e),
-                    }
+    SERVED.with(dir, |child| {
+        if !child.holds() {
+            if !dir.join("document.typ").is_file() {
+                return Err(Error::NotFound(tr!("core-export-preview-document")));
+            }
+            set_in(child)?;
+        }
+        let mut pages = Vec::new();
+        let mut read = Ok(());
+        let pages_asked = to.saturating_sub(from).saturating_add(1).min(10_000);
+        // The time of the drawing of so many: a page is drawn in milliseconds.
+        let time = DRAWING_TIME + Duration::from_millis(250).saturating_mul(pages_asked);
+        ask(child, &Ask::Pages { from, to }, time, &mut |answer| {
+            if let Answer::Page { number, svg } = answer {
+                match taken(&svg) {
+                    Ok(svg) => pages.push(PrintPage { number, svg }),
+                    Err(e) => read = Err(e),
                 }
-            })?;
-            taken.map(|()| pages)
-        })
-    };
-    done_asking(&served);
-    Some(drawn)
+            }
+        })?;
+        read.map(|()| pages)
+    })
 }
 
 /// Ends the child of the document in `dir`, where one serves it: its pages are done with.
 pub fn end(dir: &Path) {
-    let gone: Vec<Arc<Served>> = {
-        let mut all = lock(&SERVED);
-        let (gone, kept) = std::mem::take(&mut *all).into_iter().partition(|served| served.dir == dir);
-        *all = kept;
-        gone
-    };
-    for served in &gone {
-        served.serving.end();
-    }
+    SERVED.end(dir);
 }
 
-/// Ends every document served: for the application's close. A child left
-/// would end with the application in any case (`isolated::end_with_parent`),
-/// but not at once on every system.
+/// Ends every document served: for the application's close.
 pub fn end_all() {
-    let gone = std::mem::take(&mut *lock(&SERVED));
-    for served in &gone {
-        served.serving.end();
-    }
+    SERVED.end_all();
 }
 
-/// Sets the document in the child, the turn held.
-fn set_in(served: &Served) -> Result<Setting> {
-    served.holds.store(false, Ordering::Relaxed);
+/// Sets the document in the child.
+fn set_in(child: &Child) -> Result<Setting> {
+    child.now_holds(false);
     let mut setting = None;
-    ask(served, &Ask::Set, SETTING_TIME, &mut |answer| {
+    ask(child, &Ask::Set, SETTING_TIME, &mut |answer| {
         if let Answer::Set { count, warnings } = answer {
             setting = Some(Setting { count, warnings });
         }
     })?;
-    let Some(setting) = setting else {
-        return Err(Error::invalid(tr!("core-export-typeset-ended", message = "no answer")));
-    };
-    served.holds.store(true, Ordering::Relaxed);
+    let setting =
+        setting.ok_or_else(|| Error::invalid(tr!("core-export-typeset-ended", message = "no answer")))?;
+    child.now_holds(true);
     Ok(setting)
 }
 
-/// Sets the document where the child holds none, the turn held.
-fn held_or_set(served: &Served) -> Result<()> {
-    if served.holds.load(Ordering::Relaxed) {
-        return Ok(());
-    }
-    if !served.dir.join("document.typ").is_file() {
-        return Err(Error::NotFound(tr!("core-export-preview-document")));
-    }
-    set_in(served).map(|_| ())
-}
-
-/// Asks the child, handing each answer to `told` but the last, which says
-/// how many pages the document has. A child that ends without its answer
-/// is let go, and why is the error.
-fn ask(served: &Served, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer)) -> Result<usize> {
-    let line = serde_json::to_string(asked).map_err(|e| Error::invalid(e.to_string()))?;
-    let mut last: Option<std::result::Result<usize, Failure>> = None;
-    let mut each = |line: &str| match serde_json::from_str::<Answer>(line) {
-        Ok(Answer::Done { count }) => {
-            last = Some(Ok(count));
+/// Asks the child, handing to `told` each answer that gives something.
+fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer)) -> Result<()> {
+    let mut failed = None;
+    let mut each = |answer: Answer| match answer {
+        Answer::Done => true,
+        Answer::Failed(failure) => {
+            failed = Some(failure);
             true
         }
-        Ok(Answer::Failed(failure)) => {
-            last = Some(Err(failure));
-            true
-        }
-        Ok(answer @ Answer::Set { .. }) => {
-            let count = if let Answer::Set { count, .. } = &answer { *count } else { 0 };
+        Answer::Set { .. } => {
             told(answer);
-            last = Some(Ok(count));
             true
         }
-        Ok(answer) => {
+        Answer::Page { .. } => {
             told(answer);
-            false
-        }
-        Err(e) => {
-            tracing::debug!(line, %e, "the typesetting process told this");
             false
         }
     };
-    // Typst cannot be stopped while it sets: the one who asked looks before
-    // and after, and the child is kept for what is asked next.
-    let asked = served.serving.ask(&line, time, &mut each, &AtomicBool::new(false));
-    if let Err(ended) = asked {
-        tracing::warn!(%ended, dir = %served.dir.display(), "the typesetting process was given up");
-        served.holds.store(false, Ordering::Relaxed);
-        lock(&SERVED).retain(|other| !std::ptr::eq(other.as_ref(), served));
-        return Err(ended_error(&ended));
-    }
-    match last {
-        Some(Ok(count)) => Ok(count),
-        Some(Err(failure)) => Err(failure.error()),
-        None => Err(Error::invalid(tr!("core-export-typeset-ended", message = "no answer"))),
-    }
+    child.ask(asked, time, &mut each).map_err(|ended| ended_error(&ended))?;
+    failed.map_or(Ok(()), |failure| Err(failure.error()))
 }
 
 /// What the one who asked is told of a child that ended without its answer.
@@ -379,165 +245,23 @@ fn ended_error(ended: &Ended) -> Error {
     }
 }
 
-/// A file the child wrote, read as text and removed.
-fn taken_text(path: &Path) -> Result<String> {
-    let text = std::fs::read_to_string(path).context(|| tr!("io-reading", path = path));
-    let _ = std::fs::remove_file(path);
-    text
-}
-
-/// Counts an ask as done, and the document as asked of now: asked of
-/// before it is no longer counted as asked of, lest it be let go as idle
-/// between.
-fn done_asking(served: &Served) {
-    *lock(&served.last_asked) = Instant::now();
-    served.asking.fetch_sub(1, Ordering::Relaxed);
-}
-
-/// The document served for `dir`, counted as asked of; or a child started
-/// for it, in the place of the one asked of longest ago where more would
-/// be served than [`MOST_OPEN`]. Nothing where no child can be started:
-/// no program is set for children, or it would not start, which is said
-/// once.
-fn served(dir: &Path) -> Option<Result<Arc<Served>>> {
-    let mut let_go = Vec::new();
-    let found = {
-        let mut all = lock(&SERVED);
-        if let Some(at) = all.iter().position(|served| served.dir == dir) {
-            // Where its place was taken from under it, it can write nothing.
-            if all[at].serving.alive() && all[at].place.path().is_dir() {
-                all[at].asking.fetch_add(1, Ordering::Relaxed);
-                return Some(Ok(all[at].clone()));
-            }
-            let_go.push(all.remove(at));
-        }
-        let started = match start(dir)? {
-            Ok(served) => served,
-            Err(e) => return Some(Err(e)),
-        };
-        while all.len() >= MOST_OPEN {
-            let oldest = (0..all.len()).min_by_key(|&at| *lock(&all[at].last_asked)).unwrap_or(0);
-            // Its child ends once no one asks of it any longer.
-            let_go.push(all.remove(oldest));
-        }
-        all.push(started.clone());
-        started
-    };
-    // Ended outside the lock, so that others are not kept waiting for it.
-    for served in &let_go {
-        served.serving.end();
-    }
-    drop(let_go);
-    looked_at_while_served();
-    Some(Ok(found))
-}
-
-/// A child started to serve the document in `dir`, counted as asked of.
-/// Nothing where none can be started.
-fn start(dir: &Path) -> Option<Result<Arc<Served>>> {
-    if !isolated::program_is_set() {
-        return None;
-    }
-    left_before(dir);
-    let place = match tempfile::Builder::new()
-        .prefix("typeset-")
-        .tempdir_in(dir)
-        .context(|| tr!("io-creating-directory-in", path = dir))
-    {
-        Ok(place) => place,
-        Err(e) => return Some(Err(e)),
-    };
-    let job = Job { dir: dir.to_owned(), place: place.path().to_owned(), language: crate::i18n::language().to_owned() };
-    let input = place.path().join("job.json");
-    let written = serde_json::to_vec(&job)
-        .map_err(|e| Error::invalid(e.to_string()))
-        .and_then(|bytes| std::fs::write(&input, bytes).context(|| tr!("io-writing", path = &input)));
-    if let Err(e) = written {
-        return Some(Err(e));
-    }
-    // Half of what the machine has free, and half a gigabyte at the least,
-    // as a file read in a child is given.
-    let memory = isolated::available_memory().map_or(4 << 30, |free| free / 2).max(512 << 20);
-    match isolated::start_serving(TASK, &input, memory)? {
-        Ok(serving) => Some(Ok(Arc::new(Served {
-            dir: dir.to_owned(),
-            serving,
-            place,
-            last_asked: Mutex::new(Instant::now()),
-            asking: AtomicUsize::new(1),
-            turn: Mutex::new(()),
-            holds: AtomicBool::new(false),
-        }))),
-        Err(ended) => {
-            static SAID: Once = Once::new();
-            SAID.call_once(|| {
-                tracing::warn!(%ended, "the typesetting process could not be started: the document is set here");
-            });
-            None
-        }
-    }
-}
-
-/// Lets go, once in the life of the application for each work folder, of
-/// the places that children of a run that was killed left there.
-fn left_before(dir: &Path) {
-    static CLEARED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
-    let mut cleared = lock(&CLEARED);
-    if cleared.iter().any(|done| done == dir) {
-        return;
-    }
-    cleared.push(dir.to_owned());
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        if entry.file_name().to_string_lossy().starts_with("typeset-") && entry.path().is_dir() {
-            let _ = std::fs::remove_dir_all(entry.path());
-        }
-    }
-}
-
-/// Starts, once, what lets go of the documents served that are idle.
-fn looked_at_while_served() {
-    static STARTED: Once = Once::new();
-    STARTED.call_once(|| {
-        let looking = std::thread::Builder::new().name("typeset-served".into()).spawn(|| {
-            loop {
-                std::thread::sleep(LOOKED_AT);
-                let_go_idle(IDLE);
-            }
-        });
-        if let Err(e) = looking {
-            tracing::warn!(%e, "the documents typeset cannot be let go when idle: they end when their pages are done with");
-        }
-    });
-}
-
 /// Lets go of the documents served that nothing has been asked of for
 /// `idle`, and of those whose child has ended. Done every few seconds; for
 /// the tests, at once.
 #[doc(hidden)]
 pub fn let_go_idle(idle: Duration) {
-    let gone: Vec<Arc<Served>> = {
-        let mut all = lock(&SERVED);
-        let (gone, kept) = std::mem::take(&mut *all).into_iter().partition(|served: &Arc<Served>| {
-            served.asking.load(Ordering::Relaxed) == 0
-                && (lock(&served.last_asked).elapsed() >= idle || !served.serving.alive())
-        });
-        *all = kept;
-        gone
-    };
-    for served in &gone {
-        served.serving.end();
-    }
+    SERVED.let_go_idle(idle);
 }
 
 /// The number of the process that serves the document in `dir`, where one
 /// does: for the tests.
 #[doc(hidden)]
 pub fn serving(dir: &Path) -> Option<u32> {
-    lock(&SERVED).iter().find(|served| served.dir == dir && served.serving.alive()).map(|served| served.serving.pid())
+    SERVED.serving(dir)
 }
 
 /// The numbers of the processes that serve documents now: for the tests.
 #[doc(hidden)]
 pub fn all_serving() -> Vec<u32> {
-    lock(&SERVED).iter().filter(|served| served.serving.alive()).map(|served| served.serving.pid()).collect()
+    SERVED.all_serving()
 }

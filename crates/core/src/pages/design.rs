@@ -128,6 +128,34 @@ impl Design {
         serde_json::from_str(include_str!("plain.json")).expect("the plain design is a design")
     }
 
+    /// A design with changes laid on it, each at its path in it:
+    /// `styles/text/size`, where `~1` in a name is a `/` and `~0` a `~`. A
+    /// null is a value like another: it lets go of a box, or of what a style
+    /// is based on says. One that cannot be read is left out, and the rest
+    /// hold. Gives back the paths of those that were left out.
+    pub fn changed(mut said: Value, changes: &Said) -> serde_json::Result<(Design, Vec<String>)> {
+        if changes.is_empty() {
+            return Ok((Design::deserialize(&said)?, Vec::new()));
+        }
+        let mut all = said.clone();
+        if changes.iter().all(|(path, value)| put_at(&mut all, path, value))
+            && let Ok(design) = Design::deserialize(&all)
+        {
+            return Ok((design, Vec::new()));
+        }
+        // Some of them cannot be read: one after another, those that can.
+        let mut design = Design::deserialize(&said)?;
+        let mut left_out = Vec::new();
+        for (path, value) in changes {
+            let mut with = said.clone();
+            match put_at(&mut with, path, value).then(|| Design::deserialize(&with)) {
+                Some(Ok(read)) => (said, design) = (with, read),
+                _ => left_out.push(path.clone()),
+            }
+        }
+        Ok((design, left_out))
+    }
+
     /// The name of the style of a kind at a depth: that of the depth, or of
     /// the nearest above it, or the kind's own. A heading one level down is
     /// `heading-1`.
@@ -281,6 +309,22 @@ fn by_name<'a, T>(of: &'a BTreeMap<String, T>, name: &str) -> Option<&'a T> {
     of.get(name).or_else(|| of.iter().find(|(n, _)| same_name(n, name)).map(|(_, said)| said))
 }
 
+/// Puts a value at a path, with what is not there yet on the way to it.
+/// Says whether it could: not where there is something else on the way.
+fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
+    let mut at = of;
+    let mut names = path.split('/').map(|name| name.replace("~1", "/").replace("~0", "~")).peekable();
+    while let Some(name) = names.next() {
+        let Value::Object(there) = at else { return false };
+        if names.peek().is_none() {
+            there.insert(name, value.clone());
+            return true;
+        }
+        at = there.entry(name).or_insert_with(|| Said::new().into());
+    }
+    false
+}
+
 /// What is said by a name is what stands under it.
 fn named(value: &mut String, of: &BTreeMap<String, String>) {
     if let Some(name) = value.strip_prefix('@') {
@@ -322,6 +366,42 @@ mod tests {
         assert_eq!(look("nothing"), look("text"));
         let round = design(json!({"styles": {"a": {"based": "b", "size": 3}, "b": {"based": "a", "weight": 300}}}));
         assert_eq!(round.look(&round.paragraph("a", 0, &[])).size, 3.0);
+    }
+
+    #[test]
+    fn changes_are_laid_on_a_design_by_their_paths() {
+        let said = json!({
+            "colours": {"a/b": "#111111"},
+            "styles": {"text": {"size": 10}, "quote": {"size": 9}},
+            "pages": {"text": {"boxes": {"number": {"carries": {"words": "{page}"}}}}}
+        });
+        let changes = |v: Value| v.as_object().cloned().unwrap();
+        let (d, left_out) = Design::changed(
+            said.clone(),
+            &changes(json!({
+                "styles/text/size": 11,
+                "styles/new one/italic": true,
+                "colours/a~1b": "#222222",
+                "colours/a~01b": "#333333",
+                "pages/text/boxes/number": null,
+                "single": true,
+            })),
+        )
+        .unwrap();
+        assert!(left_out.is_empty(), "{left_out:?}");
+        assert_eq!((&d.styles["text"]["size"], &d.styles["new one"]["italic"]), (&json!(11), &json!(true)));
+        assert_eq!((d.colours["a/b"].as_str(), d.colours["a~1b"].as_str()), ("#222222", "#333333"));
+        assert!(d.single && !d.page(TEXT, false).boxes.contains_key("number"));
+        // What cannot be read is left out, and nothing else with it.
+        let (d, left_out) = Design::changed(
+            said.clone(),
+            &changes(json!({"lines/every": "often", "notes": 3, "styles/text/size/x": 1, "": 1, "styles/quote/size": 8})),
+        )
+        .unwrap();
+        assert_eq!((&d.styles["text"]["size"], &d.styles["quote"]["size"]), (&json!(10), &json!(8)));
+        assert_eq!((d.lines.every, d.notes), (5, Notes::default()));
+        assert_eq!(left_out.len(), 3, "{left_out:?}");
+        assert!(Design::changed(json!({"styles": 3}), &Said::new()).is_err());
     }
 
     #[test]

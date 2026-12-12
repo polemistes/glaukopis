@@ -110,7 +110,7 @@ impl Words {
     }
 
     /// What they say on a page; nothing where its fields do.
-    fn said(&self, flow: &Flow, page: &Page, running: &Running) -> Option<String> {
+    pub(super) fn said(&self, flow: &Flow, page: &Page, running: &Running) -> Option<String> {
         let about = &flow.read.about;
         let element = |deep: &Option<usize>| match deep {
             None => page.on,
