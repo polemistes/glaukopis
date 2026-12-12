@@ -34,6 +34,7 @@ pages-trouble = { $count ->
 }
 # Filen til et bilde finnes ikke; plassen på siden er grå. Trykkes det på, går det til siden.
 pages-picture-gone = Side { $page }: bildet «{ $name }» finnes ikke
+pages-picture-gone-nameless = Side { $page }: filen til et bilde finnes ikke
 # En boks på en side har mer tekst enn den har plass til. Boksen kalles med navnet den har i utformingen av siden.
 pages-too-much = Side { $page }: mer enn det er plass til i «{ $box }»
 pages-works-gone = { $count ->

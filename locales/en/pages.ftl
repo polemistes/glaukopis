@@ -35,6 +35,8 @@ pages-trouble = { $count ->
 }
 # The file of a picture is not there; its place on the page is left grey. Pressed, it goes to the page.
 pages-picture-gone = Page { $page }: the image “{ $name }” is not there
+# The same, of a picture that has no name.
+pages-picture-gone-nameless = Page { $page }: the file of an image is not there
 # A box on a page has more text than it has room for. The box is called by its name in the design of the page.
 pages-too-much = Page { $page }: more than there is room for in “{ $box }”
 pages-works-gone = { $count ->

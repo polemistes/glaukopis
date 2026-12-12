@@ -116,7 +116,9 @@
         page: x.page,
         words:
           x.kind === 'picture'
-            ? t('pages-picture-gone', { page: called(x.page), name: x.name })
+            ? x.name
+              ? t('pages-picture-gone', { page: called(x.page), name: x.name })
+              : t('pages-picture-gone-nameless', { page: called(x.page) })
             : t('pages-too-much', { page: called(x.page), box: x.box }),
       })),
   );
