@@ -408,6 +408,7 @@
         const map = await pages.map(n);
         return map ? wordsOn(project, pages.pages[n - 1], map, start) : [];
       },
+      stamps: () => pages.pages.map((p) => p.stamp),
     });
     return () => testHook('__glaukopisPages', undefined);
   });

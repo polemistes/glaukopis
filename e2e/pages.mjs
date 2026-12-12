@@ -10,10 +10,10 @@
 //
 //     node e2e/pages.mjs            a small book
 //     node e2e/pages.mjs long       a book of some 500 pages, measured as well
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { App, Key, sleep } from './harness.mjs';
+import { App, Key, root, sleep } from './harness.mjs';
 
 const long = process.argv[2] === 'long';
 const checks = [];
@@ -37,12 +37,14 @@ const paragraphs = long ? 60 : 14;
 let book = '---\ntitle: A book to be read\n---\n\n';
 for (let c = 1; c <= chapters; c++) {
   book += `# Chapter ${c}\n\n`;
+  if (c === 2) book += '![The harbour at noon](Harbour.jpg)\n\n';
   for (let p = 1; p <= paragraphs; p++) {
     const words = [0, 1, 2, 3].map((n) => sentences[(c + p + n) % sentences.length]).join(' ');
     const own = `Paragraph${c}x${p} begins here. `;
     book += `${own}${words}${p % 5 === 0 ? `^[Notewords${c}x${p} say something of it.]` : ''}\n\n`;
   }
 }
+copyFileSync(join(root, 'e2e/fixtures/photograph.jpg'), join(desk, 'Harbour.jpg'));
 writeFileSync(join(desk, 'book.md'), book);
 
 const scroller = `document.querySelector('.pages-view .scroller')`;
@@ -58,7 +60,7 @@ const shown = (app) =>
       count: Number(document.querySelector('.pages-view').dataset.pages),
       there: drawn.map((p) => Number(p.dataset.page)),
       seen: within.map((p) => Number(p.dataset.page)),
-      pictures: within.filter((p) => p.querySelector('canvas')?.dataset.drawn).length,
+      pictures: within.filter((p) => p.querySelector('canvas[data-drawn]')).length,
       top: Math.round(s.scrollTop),
       high: Math.round(s.scrollHeight),
       widths: within.map((p) => Math.round(p.getBoundingClientRect().width)),
@@ -164,7 +166,7 @@ try {
   check('the left one is even', s.seen[0] % 2 === 0, `${s.seen}`);
 
   // --- to the text ---
-  const word = `Paragraph${Math.ceil(chapters / 2)}`;
+  const word = 'Paragraph';
   const place = await until('a word on the pages', () => wordAt(app, word), 8000);
   await doubleClickAt(app, place);
   await until('the text beside', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 2 && !!document.querySelector('.text-view .ProseMirror')`), 10000);
@@ -174,21 +176,25 @@ try {
   }, 10000).catch(() => selected(app));
   await sleep(500);
   await app.screenshot('pages-beside-text');
-  check('a double click selects the word in the text beside', there.words.startsWith(word) && there.writing, JSON.stringify(there));
+  check('a double click selects the word in the text beside', /^Paragraph\d+x\d+$/.test(there.words) && there.writing, JSON.stringify(there));
   s = await drawn(app);
   check('the page that was read is still in view', s.seen.includes(place.page), `${place.page} in ${s.seen}`);
 
   // --- what is written is on the pages ---
   const before = await shown(app);
-  await app.keys([Key.End]);
+  await app.keys([Key.ArrowRight]);
+  const stamp = () => app.exec(`return window.__glaukopisPages.stamps()[arguments[0] - 1]`, place.page);
   const times = [];
-  for (const letters of ['Quickly ', 'written ', 'words ']) {
-    const from = Date.now();
+  for (const letters of ['quickly ', 'written ', 'words ']) {
+    const was = await stamp();
     await app.keys(letters);
-    await until(`${letters}on the pages`, () => wordAt(app, letters.trim()), 20000);
+    // From the last letter on: the page is another, and has been drawn.
+    const from = Date.now();
+    await until(`${letters}on the pages`, async () => (await stamp()) !== was, 20000);
     times.push(Date.now() - from);
+    await sleep(100);
   }
-  check('what is written is on the pages a moment after', true, `${times} ms`);
+  check('what is written is on the pages a moment after', !!(await wordAt(app, 'written')) && !!(await wordAt(app, 'words')), `${times} ms after the last letter`);
   const after = await drawn(app);
   check('and the page read stays where it was', after.seen[0] === before.seen[0] && Math.abs(after.top - before.top) < 4, `${before.seen} at ${before.top}, ${after.seen} at ${after.top}`);
   await app.screenshot('pages-written');
@@ -214,7 +220,7 @@ try {
   await app.click(await app.exec(`return [...document.querySelectorAll('.text-view p')].find((p) => p.textContent.startsWith('Paragraph1x2'))`));
   await sleep(400);
   await app.rightClick(await app.exec(`return [...document.querySelectorAll('.text-view p')].find((p) => p.textContent.startsWith('Paragraph1x2'))`));
-  await app.clickText('.menu button', 'Show on the page');
+  await app.clickText('.menu [role="menuitem"]', 'Show on the page');
   await until('the page of the paragraph', () => wordAt(app, 'Paragraph1x2'), 10000);
   await sleep(150);
   check('the place is lit', await app.exec(`return !!document.querySelector('[data-lit]')`));
@@ -222,8 +228,69 @@ try {
   s = await drawn(app);
   check('a paragraph is shown on its page', s.seen[0] <= 3, `${s.seen}`);
 
+
+  // --- one side, turned between its text and its pages at the place read ---
+  await app.exec(`document.querySelectorAll('[data-close-side]')[1]?.click();`);
+  await until('one side', () => app.exec(`return document.querySelectorAll('[data-side-key]').length === 1`));
+  await app.exec(`const s = ${scroller}; s.scrollTop = s.scrollHeight * 0.6;`);
+  await sleep(300);
+  await drawn(app);
+  const read = await app.execAsync(
+    `const s = ${scroller}; const box = s.getBoundingClientRect();
+     for (const page of s.querySelectorAll('[data-page]')) {
+       const b = page.getBoundingClientRect();
+       if (b.bottom < box.top + 60) continue;
+       const found = (await window.__glaukopisPages.word(Number(page.dataset.page), 'Paragraph')).filter((at) => b.top + (at.y / at.page.height) * b.height > box.top);
+       if (found.length) return Number(page.dataset.page);
+     }
+     return 0;`,
+  );
+  await app.click(await app.exec(`return ${scroller}`));
+  await app.keys(['Control', 't']);
+  await app.waitFor('.text-view .section', 10000);
+  await sleep(700);
+  const atTop = await app.exec(`
+    const t = document.querySelector('.text-view');
+    const s = [...t.querySelectorAll('*')].find((e) => e.scrollHeight > e.clientHeight + 50 && getComputedStyle(e).overflowY !== 'visible') ?? t;
+    const top = s.getBoundingClientRect().top;
+    return [...t.querySelectorAll('p')].find((p) => p.getBoundingClientRect().bottom > top + 10)?.textContent.slice(0, 40) ?? null;`);
+  await app.screenshot('pages-turned-to-text');
+  await app.keys(['Control', 't']);
+  s = await drawn(app);
+  await sleep(300);
+  s = await shown(app);
+  await app.screenshot('pages-turned-back');
+  check('turned to its text and back, a side is where it was read', s.seen.some((n) => Math.abs(n - read) <= 1), `page ${read}, text at “${atTop}”, pages ${s.seen}`);
+
+  // --- sizes ---
+  const wide = (await shown(app)).widths[0];
+  await app.click(await app.exec(`return ${scroller}`));
+  await app.keys(['Control', '-']);
+  await sleep(400);
+  const less = (await shown(app)).widths[0];
+  await app.keys(['Control', '0']);
+  await sleep(400);
+  check('Ctrl and minus makes them smaller, Ctrl and 0 as they were', less < wide && Math.abs((await shown(app)).widths[0] - wide) <= 1, `${wide}, ${less}`);
+  await app.screenshot('pages-again');
+
+  // --- left and opened again, a picture's file gone meanwhile ---
+  const left = await shown(app);
+  await sleep(1500);
   console.log((await app.pageErrors()).join('\n'));
   check('nothing failed in the page', (await app.pageErrors()).length === 0);
+  await app.quit();
+  const files = readdirSync(dataDir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && /\.jpe?g$/i.test(f.name));
+  for (const f of files) rmSync(join(f.parentPath, f.name));
+  app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
+  s = await until('the pages again', () => drawn(app), 30000);
+  check('opened again, the pages are where they were left', s.seen[0] === left.seen[0], `${left.seen}, ${s.seen}`);
+  const remarks = await app.exec(`return document.querySelector('[data-pages-trouble]')?.dataset.pagesTrouble ?? null`);
+  check('a picture whose file is gone is told of', /1/.test(remarks ?? ''), `${files.length} files taken away, ${remarks}`);
+  if (remarks) {
+    await app.click('[data-pages-trouble]');
+    await sleep(400);
+    await app.screenshot('pages-trouble');
+  }
 } catch (error) {
   console.error(error);
   checks.push({ name: String(error), ok: false });
