@@ -487,6 +487,9 @@ For the steps that come:
   works well: a style that says a size of its own does not follow when the text is made larger,
   and one that says `scale` does. `__glaukopisPages.called` says of elements what part they are, for
   scripts.
+- (12) A division is to have a style of its own for its name: without one its name looks as its
+  depth does. A chapter without a name prints nothing, not its number either, though novels often
+  have only that: a question for the owner. One whose name is hidden is counted all the same.
 - (stage 5) `pages_look` tells all of a `Look` and where each is said: the three dots need no other
   call. (stage 7) `PagesMade.asleep` has what sleeps; nothing shows it yet, and nothing warns where
   what is fixed has no room.
