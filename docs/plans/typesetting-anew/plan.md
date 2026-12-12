@@ -2,7 +2,7 @@
 
 Written 2026-12-12, for whoever builds it. The owner's words are in
 `words-and-findings.md`, the lists in `what-can-be-adjusted.md`, what it looks like
-in `sketches/`. The owner has said that stages 1 to 4 are to be built; what they
+in `sketches/`, and the steps for each session in `steps.md`. The owner has said that stages 1 to 4 are to be built; what they
 answered is last.
 
 ## What it is
