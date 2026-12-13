@@ -46,10 +46,20 @@ asks for them, each a session, and the table goes on:
 | Step | | Stands |
 | --- | --- | --- |
 | 13 | What is seen is what is printed, the other files made of the design, and the fonts (stages A and C, and the fonts of D) | **next**: asked for by the owner on 2026-12-13 |
+| 14 | *From a file to the document that is printed* (of D, in `plan.md`), and the sketches of stage B: *A text and its box*, *Pages laid one by one*, *Texts that are tied* | after 13. It ends with the owner trying the one and judging the other |
+| 15 | Stage B in the engine: every text in every box alike, a box that carries one element, a text that goes on in another box of the same page and in an order said by hand, ties, and the rest of B that is the engine's | **waits for the owner's word on the sketches of 14** |
+| 16 | Stage B in the window: adding, drawing and dragging, what a box carries, designs of pages, pages laid by hand, the warnings, the list of a page, all pages | after 15 |
+| 17 | Stage D: the general types, choosing, a type of one's own | after 16 |
+| 18 | Stage E: print | after 13; it needs nothing of 14 to 17 |
+| 19 | Stage F: keep the pages | after 16 |
+| 20 | Stage G: the change-over | last; into `main` only on the owner's word |
 
-After it, not yet cut into steps and not asked for: *From a file to the document that is printed* (of D), which
-needs nothing else; the sketches of stage B, which the owner is to judge before B is built; B; the rest of D; E; F;
-G. A session does the step that is marked as next, and then stops.
+**So that the owner can ask any new session for the next step**: a session does the row that is marked **next**,
+and nothing else. When it is done it writes *done* and the date there, and marks the row after it as next, unless
+that row says that it waits for the owner: then it marks nothing, and says in its last words what is waited for.
+Rows 14 to 20 are cut by the stage and not yet by what a session holds: the session that comes to one reads its
+stage in `plan.md`, and where that is more than a session, cuts the row in two here before it begins and builds
+the first.
 
 Step 11 does not need 7 to 10, nor they it. Helpers are of use from step 5 on, at
 most three, always Opus by name; the engine itself is thought by one head. For step
