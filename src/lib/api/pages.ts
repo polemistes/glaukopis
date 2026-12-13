@@ -452,6 +452,9 @@ export type SettingsKnown = Record<
   SettingsOf
 >;
 
+/** Writes the pages of a key as a PDF at a path, as they were made last. */
+export const pagesPdf = (key: string, path: string) => call<void>('pages_pdf', { key, path });
+
 /** Lets go of the pages of a key, which are no longer shown. */
 export const pagesStop = (key: string) => call<void>('pages_stop', { key });
 

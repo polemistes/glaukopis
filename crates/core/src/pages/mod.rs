@@ -13,7 +13,7 @@
 //! Each is put into its boxes ([`flow`], `down.rs`, `filling.rs`), round what is in its
 //! way (`around.rs`, [`shapes`]), or on the line where what is before it ends (`runs.rs`), with its pictures ([`figure`]), the notes at
 //! their foot (`feet.rs`), beside their lines (`margin.rs`) or at the end (`ends.rs`), page after page
-//! ([`paging`]), and drawn ([`drawing`]) for the window and as a PDF, with what
+//! ([`paging`]), and drawn ([`drawing`]) for the window and written as a PDF ([`pdf`]), with what
 //! a page says of itself ([`running`]), with the numbers of pages that the text says, and what words lead to
 //! ([`leads`]). A [`book`] has its pages follow what
 //! is changed. What the window is told of pages is in [`told`] and [`map`], and
@@ -74,6 +74,7 @@ pub mod pace;
 #[cfg(test)]
 mod page_tests;
 pub mod paging;
+pub mod pdf;
 pub mod picture;
 #[cfg(test)]
 mod pictures_tests;

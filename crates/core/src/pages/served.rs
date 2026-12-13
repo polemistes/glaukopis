@@ -30,14 +30,16 @@ use super::drawing;
 use super::everything::{AskedOf, everything};
 use super::letters;
 use super::map::{self, Found, LookTold, PageMap, Spot};
-use super::reading;
+use super::pdf::{self, About};
+use super::reading::{self, Read};
 use super::settings::Said;
-use super::told::{self, PagesMade};
+use super::told::{self, PagesMade, Trouble};
 use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
 use crate::error::{Error, IoContext, Result};
 use crate::export::Tools;
 use crate::export::tools::STOPPED;
+use crate::fsutil::write_atomic;
 use crate::isolated::Ended;
 use crate::tr;
 
@@ -56,6 +58,9 @@ const MAKING_TIME: Duration = Duration::from_secs(120);
 
 /// How long what is asked of pages that are made may take.
 const ASKING_TIME: Duration = Duration::from_secs(30);
+
+/// How long the pages may take to be written as a PDF: a book of large pictures is read and written whole.
+const WRITING_TIME: Duration = Duration::from_secs(300);
 
 /// The folder of the work folder that the pages have theirs in.
 const FOLDER: &str = "pages";
@@ -106,6 +111,8 @@ enum Ask {
     Find(Spot, usize),
     /// How a text or a word of it is set, or anything else that is taken is.
     Look(AskedOf),
+    /// All the pages as a PDF.
+    Pdf,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -120,6 +127,8 @@ enum Answer {
     Map(PageMap),
     Found(Option<Found>),
     Look(Option<Box<LookTold>>),
+    /// The pages as a PDF, in a file.
+    Pdf(PathBuf),
     /// Everything asked for has been told.
     Done,
     Failed(Failure),
@@ -188,6 +197,8 @@ fn file(dir: &Path) -> PathBuf {
 /// The pages the child keeps, and what another book is made for where it is another.
 struct Kept {
     book: Book,
+    /// What the document says of itself.
+    about: About,
     /// The language of the document and the reference style.
     read_with: u64,
 }
@@ -204,7 +215,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
             Err(e) => Answer::Failed(Failure::of(e)),
         };
     }
-    let Some(Kept { book, .. }) = kept.as_ref() else { return Answer::Failed(Failure::NotMade) };
+    let Some(Kept { book, about, .. }) = kept.as_ref() else { return Answer::Failed(Failure::NotMade) };
     let there = |number: &usize| number.checked_sub(1).filter(|n| *n < book.pages.len());
     match ask {
         Ask::Make => {}
@@ -221,6 +232,14 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         Ask::Maps(numbers) => numbers.iter().filter_map(there).for_each(|n| tell(&Answer::Map(map::map(book, n)))),
         Ask::Find(spot, from) => return Answer::Found(map::find(book, &spot, from)),
         Ask::Look(asked) => return Answer::Look(everything(book, &asked).map(Box::new)),
+        Ask::Pdf => {
+            let path = job.place.join("pages.pdf");
+            let write = |bytes: Vec<u8>| std::fs::write(&path, bytes).context(|| tr!("io-writing", path = &path));
+            return match pdf::written(book, about).and_then(write) {
+                Ok(()) => Answer::Pdf(path),
+                Err(e) => Answer::Failed(Failure::of(e)),
+            };
+        }
     }
     Answer::Done
 }
@@ -247,28 +266,21 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     };
     took.file = lap();
 
-    let means = Means {
-        tools: &wanted.tools,
-        resources: &wanted.resources,
-        library: None,
-        pictures: wanted.pictures.as_deref(),
-        style: &wanted.style,
-        work: dir,
-        stop: &AtomicBool::new(false),
-    };
-    let read = reading::read_nearer(&wanted.document, &design, &wanted.nearer, &means)?;
+    let read = read(&wanted, &design, dir, &AtomicBool::new(false))?;
+    let about = About::of(&wanted.document);
     took.reading = lap();
 
     match kept.as_mut() {
         Some(kept) if kept.read_with == read_with && kept.book.design == design => {
             took.made = kept.book.follow(read).len();
+            kept.about = about;
         }
         _ => {
             // What was measured for the book before is of use to this.
             let before = kept.take().map(|kept| kept.book);
             let book = Book::after(read, design, before.as_ref());
             took.made = book.pages.len();
-            *kept = Some(Kept { book, read_with });
+            *kept = Some(Kept { book, about, read_with });
         }
     }
     letters::let_go();
@@ -277,6 +289,30 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     let made = told::told(book, &said);
     took.telling = lap();
     Ok((made, took))
+}
+
+/// Reads a document into what its pages are made of.
+fn read(wanted: &Wanted, design: &Design, dir: &Path, stop: &AtomicBool) -> Result<Read> {
+    let means = Means {
+        tools: &wanted.tools,
+        resources: &wanted.resources,
+        library: None,
+        pictures: wanted.pictures.as_deref(),
+        style: &wanted.style,
+        work: dir,
+        stop,
+    };
+    reading::read_nearer(&wanted.document, design, &wanted.nearer, &means)
+}
+
+/// The pages of a short document as a PDF, made here and not by a child, and
+/// kept nowhere; with what is to be said of them. `dir` is for the work.
+pub fn pdf_here(wanted: &Wanted, dir: &Path, stop: &AtomicBool) -> Result<(Vec<u8>, Vec<Trouble>)> {
+    let mut said = Vec::new();
+    let design = design_of(wanted, &mut said);
+    let book = Book::new(read(wanted, &design, dir, stop)?, design);
+    let bytes = pdf::written(&book, &About::of(&wanted.document))?;
+    Ok((bytes, told::told(&book, &said).trouble))
 }
 
 /// The design with its changes. One that cannot be read is said, and left out.
@@ -405,6 +441,21 @@ pub fn look(work: &Path, key: &str, asked: &AskedOf) -> Result<Option<LookTold>>
     })
 }
 
+/// Writes the pages of a key, as they were made last, as a PDF. It is put
+/// where it is to be once it is written whole.
+pub fn pdf(work: &Path, key: &str, path: &Path) -> Result<()> {
+    of_pages(&folder(work, key), |child| {
+        let mut read = Err(none());
+        ask(child, &Ask::Pdf, WRITING_TIME, &mut |answer| {
+            if let Answer::Pdf(made) = answer {
+                read = std::fs::read(&made).context(|| tr!("io-reading", path = &made));
+                let _ = std::fs::remove_file(&made);
+            }
+        })?;
+        write_atomic(path, &read?)
+    })
+}
+
 /// Lets go of the pages of a key: they are no longer shown.
 pub fn stop(work: &Path, key: &str) {
     let dir = folder(work, key);
@@ -462,7 +513,7 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             failed = Some(failure);
             true
         }
-        Answer::Made(..) | Answer::Found(_) | Answer::Look(_) => {
+        Answer::Made(..) | Answer::Found(_) | Answer::Look(_) | Answer::Pdf(_) => {
             told(answer);
             true
         }

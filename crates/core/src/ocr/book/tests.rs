@@ -328,9 +328,10 @@ fn text(name: &str, paragraphs: &[&str]) -> Item {
     })
 }
 
-/// What a PDF has of text on each page, in its order.
+/// What a PDF has of words on each page, in their order, however wide the spaces between them are set.
 fn words_by_page(pdf: &[u8]) -> Vec<String> {
-    pdf_text::extract_text_from_mem_by_pages(pdf).unwrap()
+    let pages = pdf_text::extract_text_from_mem_by_pages(pdf).unwrap();
+    pages.iter().map(|page| page.split_whitespace().collect::<Vec<_>>().join(" ")).collect()
 }
 
 fn near((width, height): (f32, f32), (w, h): (f32, f32)) -> bool {

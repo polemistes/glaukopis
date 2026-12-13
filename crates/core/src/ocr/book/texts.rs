@@ -4,24 +4,26 @@
 //! A text is a document of its own in the plainest look a document has: its
 //! name as the heading over it, its paragraphs as they were handed over
 //! (bold, italic, lists and the rest come through as they do in any
-//! document), set by the same Pandoc and Typst that set every document. No
-//! typesetter is made here: this only asks for one document and takes its
-//! pages. The pages are the size of the pages beside them in the book, the
-//! margins the plain look has, made smaller where the page is small.
+//! document), on pages made as those of every document are (`pages/`), in the
+//! plain design. The pages are the size of the pages beside them in the book,
+//! and their margins smaller where the page is small.
 //!
 //! The pages carry their own words, so the book is searched without
 //! Tesseract in them.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 use serde::Deserialize;
+use serde_json::json;
 
 use crate::document::{Block, Document, Inline, Section, walk};
-use crate::error::{Error, IoContext, Result};
-use crate::export::{self, Context, ExportOptions, Request, Target};
-use crate::formats::{DocumentFormat, Length, Margin};
+use crate::error::{IoContext, Result};
+use crate::export::Context;
+use crate::pages::adjusting::Nearer;
+use crate::pages::served::{self, Wanted};
+use crate::pages::settings::Said;
 use crate::tr;
 
 /// A text snippet as a book is made of it: its name and its text.
@@ -77,26 +79,27 @@ fn says_something(inline: &Inline) -> bool {
 /// image is beside it, and which margins are scaled against.
 pub const A4: (f32, f32) = (595.28, 841.89);
 
-/// The plain look of a document, on a page of this size (width and height
-/// in points): the margins the plain look has, as large as they are on A4
-/// and made smaller as the shorter side of the page is smaller than that of
-/// A4, to no less than a third; no number at the foot, since the pages of
-/// images beside it have none.
-fn plain_look(size: (f32, f32)) -> DocumentFormat {
-    let mut format = DocumentFormat::default();
-    let (width, height) = (size.0.max(72.0), size.1.max(72.0));
-    let scale = (width.min(height) / A4.0.min(A4.1)).clamp(1.0 / 3.0, 1.0);
-    let margin = |length: Length| Length::pt((length.points() * scale * 10.0).round() / 10.0);
-    let page = &mut format.page;
-    page.size = "custom".into();
-    page.width = Length::pt(width);
-    page.height = Length::pt(height);
-    page.margin_top = margin(page.margin_top);
-    page.margin_bottom = margin(page.margin_bottom);
-    page.margin_left = margin(page.margin_left);
-    page.margin_right = margin(page.margin_right);
-    format.footer = Margin::default();
-    format
+/// What the plain design has otherwise, on a page of this size (width and
+/// height in points): the margins 2.5 cm on A4 and made smaller as the shorter side
+/// of the page is smaller than that of A4, to no less than a third; no
+/// number at the foot, since the pages of images beside it have none; and
+/// the name no further down than the text of any page begins.
+fn plain_look(size: (f32, f32)) -> Said {
+    let (width, height) = (f64::from(size.0.max(72.0)), f64::from(size.1.max(72.0)));
+    let scale = (width.min(height) / f64::from(A4.0)).clamp(1.0 / 3.0, 1.0);
+    let margin = (70.87 * scale * 10.0).round() / 10.0;
+    let said = json!({
+        "single": true,
+        "pages/text/width": width,
+        "pages/text/height": height,
+        "pages/text/top": margin,
+        "pages/text/foot": margin,
+        "pages/text/inner": margin,
+        "pages/text/outer": margin,
+        "pages/text/boxes/number": null,
+        "styles/heading-1/before": 0,
+    });
+    said.as_object().cloned().unwrap_or_default()
 }
 
 /// Takes away what points out of the text, to a reference of the library or
@@ -151,27 +154,22 @@ pub fn pdf_of(
     number: usize,
     stop: &AtomicBool,
 ) -> Result<Vec<u8>> {
-    let key = format!("text-{number}");
-    let mine = Context {
-        tools: ctx.tools,
-        resources: ctx.resources,
-        styles: ctx.styles,
-        library: ctx.library,
-        work: place.to_path_buf(),
-        fonts: ctx.fonts,
-        pictures: ctx.pictures,
+    let dir = place.join(format!("text-{number}"));
+    std::fs::create_dir_all(&dir).context(|| tr!("io-creating", path = &dir))?;
+    let wanted = Wanted {
+        document: document_of(text),
+        design: None,
+        changes: vec![plain_look(size)],
+        nearer: Nearer::default(),
+        tools: ctx.tools.clone(),
+        resources: ctx.resources.to_path_buf(),
+        // It cites nothing, so that no style is ever read.
+        style: PathBuf::new(),
+        pictures: ctx.pictures.map(Path::to_path_buf),
     };
-    let mut request = Request::new(document_of(text), "", plain_look(size), key.clone());
-    request.format.readied(None);
-    let path = place.join(format!("{key}.pdf"));
-    let exported = export::export_until(&mine, &request, Target::Pdf, &path, &ExportOptions::default(), stop)?;
-    for warning in &exported.warnings {
-        tracing::info!(%warning, "a text of a book was set with a warning");
-    }
-    let bytes = std::fs::read(&path).context(|| tr!("io-reading", path = &path))?;
-    let _ = std::fs::remove_file(&path);
-    if bytes.is_empty() {
-        return Err(Error::invalid("Typst made no pages"));
+    let (bytes, trouble) = served::pdf_here(&wanted, &dir, stop)?;
+    if !trouble.is_empty() {
+        tracing::info!(?trouble, "a text of a book was set with something to say of it");
     }
     Ok(bytes)
 }

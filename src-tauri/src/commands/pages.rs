@@ -6,6 +6,8 @@
 //! threads for blocking work, and nothing of the application is held while the
 //! child works: the library only while what the document cites is looked up.
 
+use std::path::Path;
+
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager};
@@ -106,6 +108,12 @@ pub async fn pages_look(app: AppHandle, key: String, asked: AskedOf) -> CommandR
 #[tauri::command]
 pub async fn pages_font(family: String) -> CommandResult<Option<FontHas>> {
     blocking(move || Ok(fonts::has(&family))).await
+}
+
+/// Writes the pages of a key as a PDF, as they were made last.
+#[tauri::command]
+pub async fn pages_pdf(app: AppHandle, key: String, path: String) -> CommandResult<()> {
+    blocking(move || Ok(served::pdf(&app.state::<AppState>().data.work(), &key, Path::new(&path))?)).await
 }
 
 /// Lets go of the pages of a key, which are no longer shown.
