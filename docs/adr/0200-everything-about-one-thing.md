@@ -23,12 +23,15 @@ The bar at what is taken has the few things most asked of it. The engine can do 
 8. **What is told of a thing is everything about it**, also what nobody said, with the path at which the design says each, and whether it was said by the name of a colour or a font (`pages_look`).
 9. **Of the pages there are two places where there was one**: the pages that are made as this one, and all pages. What an opening has otherwise than the others could before only be changed where the design said it. What these pages say themselves is not offered for all, since it would do nothing.
 10. **Of a table, a cell, its row and its column are places**, said of the table (`row-2:ground`).
-11. **Which pages an element has may be said of it alone** (`uses/#id`), and what is not said so is as of all like it. Before, what was said of one took the place of all the rest.
-12. **Settings were added to the engine** where the lists of `what-can-be-adjusted.md` had what it could not do: a heading run into its text, notes that run on after one another, words that are not divided or parted, room over a line, what part of an image is shown and in which colours it is printed, a table or an image on its side, cells, figures lined up by their point, grounds that go from one colour to another, the room inside at each side by itself, columns of other widths than each other.
+11. **What is of all notes, and the colours and fonts, is of the whole document or of nothing.** Within an element it would do nothing, and is not offered there.
+12. **What is said on the page of an image or a table holds over what the text says of it**, its width and its side.
+13. **Which pages an element has may be said of it alone** (`uses/#id`), and what is not said so is as of all like it. Before, what was said of one took the place of all the rest.
+14. **Settings were added to the engine** where the lists of `what-can-be-adjusted.md` had what it could not do: a heading run into its text, notes that run on after one another, words that are not divided or parted, room over a line, what part of an image is shown and in which colours it is printed, a table or an image on its side, cells, figures lined up by their point, grounds that go from one colour to another, the room inside at each side by itself, columns of other widths than each other.
 
 ## What is not here
 
 - Drawing boxes and moving them, what a box carries but for its own words, and new designs of pages (stage 6); the list of what was adjusted and the warnings (stage 7); special inks and the fitting of text to its box (stage 9).
+- An image of one ink is not printed in that ink where the ink is a mixture of the press's own: it is red, green and blue (stage 9).
 - A formula is broken nowhere. Where a line ends within a formula is Typst's, and it has no way to be asked.
 - A shape of the writer's own for a box is shown and not drawn.
 

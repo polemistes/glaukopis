@@ -1,18 +1,18 @@
 # To be tried
 
-Written 2026-12-13, when the twelve steps were done. For the owner: what there is to try, how to
+Written 2026-12-13, when the twelve steps were done, and again the same day with everything about one thing. For the owner: what there is to try, how to
 try it without touching one's own documents, and what is known not to work or not to be there yet.
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-6-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
+The package is `packaging/arch/glaukopis-0.3.3-7-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-6-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-7-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
@@ -28,6 +28,8 @@ does not bring them back.
 
 ## What to try
 
+The first five were there before, and are said again for whoever begins here; the rest is new with the three dots.
+
 1. Open a real document, and choose **Novel**, **Textbook** or **Journal article** in *Document properties* ›
    *Document type*. If it has that type already, its pages are those of the type at once.
 2. **Ctrl+T**, or the third of the three buttons at the left of the bar, shows the pages.
@@ -36,9 +38,17 @@ does not bring them back.
 4. A novel or a textbook in parts: say which elements are by **Part** in their menu.
 5. **In a window of its own**, in the bar over the pages. Write in the one and see it in the other; double-click a
    word on the pages.
+6. **The three dots** in the bar, at a paragraph. Open a group, change something, let it go by the arrow at its name.
+7. Write in **Find a setting**: *widow*, *leading*, *bleed*, or a word of your own for something you look for. What it does
+   not find that it should is worth knowing.
+8. Click a note, and have all notes stand in the margin; a heading, and have its text begin on the same line; an image,
+   and print it in grey; a word, and say where it may be divided.
+9. Click in a table, go out to the cell by the path, and choose between *Only here*, *The row* and *The column*.
+10. Click beside the pages with the panel open: it is then of the whole document. Change a colour there, and see
+    all that has it follow.
 
-What is worth most to know: whether the small bar is right for what you want to do, whether *asking* does what
-you meant, and whether the three types look as such books should.
+What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
+and whether anything in the panel is in the way.
 
 ## What is not there yet
 
@@ -47,8 +57,6 @@ By the plan, for the stages after this:
 - **What you print and export is still made the old way**, and looks otherwise than the pages. (stage 10)
 - Only the three types have pages of their own. All others, with those of the journals and the publishers, have
   the plain ones. (stage 8)
-- The three dots with everything about one thing; the search. So much can be said that the bar has no button for: that a
-  picture or a table goes over both columns, where notes stand, a large first letter, colours. (stage 5)
 - Boxes cannot be drawn, nor moved, nor a page given another design. (stage 6)
 - Nothing lists what was adjusted on a page, or warns where what was fixed has no room, and *Keep the
   pages* is not there. (stage 7)
@@ -59,6 +67,8 @@ By the plan, for the stages after this:
 - Words on the pages cannot be selected and copied.
 - A chapter may end with two lines on a page of their own.
 - A formula that is too wide is made smaller, and never broken in two.
+- A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.
+- What is asked of the width of one image among several beside each other does nothing.
 - A cell much too narrow for what is in it has its text a little past its side.
 - Front matter is numbered on with the rest, and not with i, ii, iii.
 - Where the margins are adjusted in one element, that begins a new page, and so does what comes after it.

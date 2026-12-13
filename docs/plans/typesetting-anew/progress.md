@@ -598,3 +598,41 @@ For the steps that come:
 - (stage 8) A type names only fonts that come with Glaukopis everywhere, which has no sans serif but for code. One
   would have to be brought along for a textbook whose headings are to be in it.
 - (stage 8) Japanese and Chinese have the number within the word, 第1章: a sign is now the word and then the number.
+
+## Stage 5, everything about one thing (2026-12-13)
+
+Built: `everything.rs` in the core, which tells all that can be said of whatever is taken and lists every setting
+there is; `src/lib/pages/everything/` with the panel, `settings.ts` and `groups.ts`; `src/lib/pages/fields/`; the words
+`adjust-…` and `dials-…`. In the engine `runs.rs`, `quarter.rs`, `cells.rs`, `toned.rs`, `fonts.rs`, and more in `colour.rs`,
+`lines.rs`, `sheet.rs` and `filling.rs`. Record 0200; `everything.md` says what each part was to be. The main thread laid the
+ground and made the panel, and four helpers at once made the fields and three parts of the engine. `e2e/everything.mjs` goes through it in the real window.
+
+- **The names of all new settings were laid down first, doing nothing.** So the panel and the engine were built at the
+  same time and met without a word changed, and the test that all is in the panel held from the first hour.
+- **The four put together had some fifteen conflicts, all small**, and one thing that no one of them could have
+  found: the long dice (`GLAUKOPIS_DICE=20`, over an hour in a build for tests, a quarter of one in a build that is optimized) had
+  a table on its side stand out over the edge of the page, where a row was divided and the notes of the next page
+  took more of it. Throw them over the whole, once, when all is in.
+- **Looking found what no test did**: the arrow that lets go stood where + was pressed, so that a second press took
+  back the first; a heading run into its text was marked out over all of the line; an image told that it had
+  all of the width of the text, and did nothing when asked for less, where its width was said in the text; and what
+  was taken went out of view as it was adjusted.
+- **What the text says of an image held over what was said on the page**, also at which side it stands. It is the
+  other way about now, as the comment there said all the time.
+- What is of all notes is said of the whole document alone: the engine has one foot for all pages, and the panel
+  offered it within an element, where it did nothing.
+
+For the stages that come:
+
+- (stage 6) A shape of the writer's own is shown as that, and not drawn. What a box carries can be changed only where it is words.
+  `map.design` tells by which design a page is made, and `designs` of the document which there are.
+- (stage 6) Where a design is chosen for an element (*First page*, *Pages after it*), it is out of those there are.
+- (stage 7) A group in which something was said has a mark: what lists the adjustments of a page can read the same
+  (`Adjusting.stands`).
+- (stage 9) An ink said as `cmyk(…)` is made of red, green and blue in a photograph that is printed in it. Shadings are mixed as
+  inks where all their colours are.
+- A heading is not run into its text where either has a ground or a large first letter, where it goes over several columns, or
+  where the two are read in different directions.
+- What is asked of the width of one image among several beside each other does nothing.
+- The width of the letters cannot be said of a cell: that name is the column's there.
+- Two notes or a heading and its text on one line overlap in what each takes of the page only where one of them has more lines.

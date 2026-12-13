@@ -12,7 +12,9 @@ everything the engine can do is in the interface.
 | B. Pictures, tables, formulas | an agent | done |
 | C. Grounds, boxes, fonts | an agent | done |
 | D. The fields by which things are said | an agent | done |
-| E. The panel, its groups, the search, the bar, the script, the guide | the main thread | |
+| E. The panel, its groups, the search, the bar, the script, the guide | the main thread | done |
+
+Done 2026-12-13; how it went, and what is left for later, is in `progress.md`, and what was decided in record 0200.
 
 ## How it fits together
 
@@ -26,9 +28,8 @@ said, with the path at which the design says it (`paths`, else `path` and the na
 name of a colour or a font of the document (`named`). What is asked of one thing alone is in the same, since the pages
 are made with it.
 
-**The new settings have their names already** (`settings.rs`, `figure.rs`, `sheet.rs`, `design.rs`), with what they mean in
-their comments. Those that do nothing yet are the work of A, B and C. Names are not changed without saying so here, since
-the panel is written with them at the same time.
+**The new settings had their names first** (`settings.rs`, `figure.rs`, `sheet.rs`, `design.rs`), with what they mean in
+their comments, so that the panel could be written while A, B and C had them do what they say.
 
 ## A. Text
 
@@ -74,7 +75,7 @@ the panel is written with them at the same time.
 
 ## D. The fields
 
-In `src/lib/pages/fields/`, each a component that knows nothing of the pages, with its tests and the words `fields-…` in a file of their own in both
+In `src/lib/pages/fields/`, each a component that knows nothing of the pages, with its tests and the words `dials-…` in a file of their own in both
 languages. They are narrow (the panel is 340 pixels wide), reached by the keyboard, and as plain as those there are.
 
 ## E. The panel
