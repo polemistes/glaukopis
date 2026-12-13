@@ -116,6 +116,10 @@ figures-form-number = Bare tallet
 figures-form-equation = Tallet slik det står ved ligningen
 figures-form-its-number = Nummeret
 figures-form-its-name = Navnet
+# Om en figur, en tabell, en ligning og en del: nummeret på siden det står på.
+figures-form-page = Sidetallet
+# Det som vises i teksten der det nummeret skal stå, siden teksten ikke har sider. $what: «Figur 2», eller navnet på en del.
+figures-page-of = siden til { $what }
 figures-go-to = Gå til det den viser til
 figures-pointed-gone = Det denne viste til, er ikke i dokumentet
 figures-point-elsewhere = Vis til noe annet …
@@ -134,6 +138,8 @@ figures-targets-figure-unsaid = En figur uten bildetekst
 figures-targets-table-unsaid = En tabell uten tabelltekst
 figures-targets-no-match = Ingenting i dokumentet svarer til disse ordene.
 figures-targets-none = Det er ingenting å vise til ennå: ingen figur, ingen tabell, ingen nummerert ligning, ingen del med navn.
+# En boks å krysse av i: det som velges, vises det til med nummeret på siden det står på.
+figures-targets-by-page = Med sidetallet
 figures-targets-hint = Ordene følger det de viser til: nummeret, og hva dokumenttypen kaller det.
 
 ## Vist av stilarket, der siden ikke har noe element for ordene.

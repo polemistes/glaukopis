@@ -100,7 +100,10 @@ const PLAIN: Counting = {
  */
 export function countingOf(format: DocumentFormat | undefined, language?: string): Counting {
   const say = (word: string) => documentWord(language, word);
-  if (!format) return { ...PLAIN, label: say(PLAIN.label), tableLabel: say(PLAIN.tableLabel) };
+  // Never printed, and so in the language of the window.
+  const page = t('figures-page-of', { what: '{}' });
+  if (!format)
+    return { ...PLAIN, label: say(PLAIN.label), tableLabel: say(PLAIN.tableLabel), page };
   const levels = format.headings?.levels ?? [];
   return {
     numberedHeadings: !!format.headings?.numbered,
@@ -118,6 +121,7 @@ export function countingOf(format: DocumentFormat | undefined, language?: string
     tableSeparator: format.tables?.separator ?? PLAIN.tableSeparator,
     before: format.equations?.beforeNumber ?? PLAIN.before,
     after: format.equations?.afterNumber ?? PLAIN.after,
+    page,
   };
 }
 
@@ -208,25 +212,29 @@ export function pointerText(pointed: Pointed | undefined, form: RefForm, c: Coun
 
 /** The forms words can point by, for each kind, with what each is called in the interface. */
 export function formsOf(kind: PointedKind, numbered: boolean): { form: RefForm; label: string }[] {
+  const page = { form: 'page' as const, label: t('figures-form-page') };
   switch (kind) {
     case 'figure':
     case 'table':
       return [
         { form: 'full', label: t('figures-form-full') },
         { form: 'number', label: t('figures-form-number') },
+        page,
       ];
     case 'equation':
       return [
         { form: 'full', label: t('figures-form-equation') },
         { form: 'number', label: t('figures-form-number') },
+        page,
       ];
     case 'part':
       return numbered
         ? [
             { form: 'full', label: t('figures-form-its-number') },
             { form: 'name', label: t('figures-form-its-name') },
+            page,
           ]
-        : [{ form: 'full', label: t('figures-form-its-name') }];
+        : [{ form: 'full', label: t('figures-form-its-name') }, page];
   }
 }
 

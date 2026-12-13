@@ -93,4 +93,19 @@ describe('words that point', () => {
     expect(pointerText(q, 'full', { ...PLAIN_POINTER, before: '[', after: ']' })).toBe('[2]');
     expect(pointerText({ ...q, number: null }, 'full', PLAIN_POINTER)).toBe('');
   });
+
+  it('say whose page it is, where it is the number of a page that is to stand there', () => {
+    const page = (pointed: Parameters<typeof pointerText>[0]) =>
+      pointerText(pointed, 'page', { ...PLAIN_POINTER, page: 'siden til {}' });
+    expect(page(figure)).toBe('siden til Figure\u00a03');
+    expect(page({ kind: 'equation', number: '2', words: 'E = mc^2' })).toBe('siden til (2)');
+    expect(page({ kind: 'part', number: '1.1', words: 'In Homer' })).toBe('siden til In Homer');
+    // What has no number is told by what is said of it, in short.
+    const said = 'The shield of Achilles, as Flaxman drew it for the king';
+    expect(page({ ...figure, number: null, words: said })).toBe(
+      'siden til The shield of Achilles, as Flaxman drew…',
+    );
+    expect(page({ ...figure, number: null, words: '' })).toBe('siden til Figure');
+    expect(page(undefined)).toBe('');
+  });
 });

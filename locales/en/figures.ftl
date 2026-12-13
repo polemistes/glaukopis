@@ -117,6 +117,10 @@ figures-form-number = The number alone
 figures-form-equation = The number as it stands by the equation
 figures-form-its-number = Its number
 figures-form-its-name = Its name
+# Of a figure, a table, an equation and a part: the number of the page that it stands on.
+figures-form-page = Its page number
+# Seen in the text where that number is to be printed, since the text has no pages. $what: "Figure 2", or the name of a part.
+figures-page-of = page of { $what }
 figures-go-to = Go to what it refers to
 figures-pointed-gone = What this refers to is no longer in the document
 figures-point-elsewhere = Refer to something else…
@@ -135,6 +139,8 @@ figures-targets-figure-unsaid = A figure of which nothing is said
 figures-targets-table-unsaid = A table of which nothing is said
 figures-targets-no-match = Nothing in the document answers to these words.
 figures-targets-none = There is nothing to refer to yet: no figure, no table, no numbered equation, no part with a name.
+# A box to tick: what is chosen is referred to by the number of the page it stands on.
+figures-targets-by-page = By its page number
 figures-targets-hint = A cross-reference follows what it refers to: its number, and what the document type calls it.
 
 ## Shown by the stylesheet, where the page has no element for the words.

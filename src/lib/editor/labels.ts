@@ -117,6 +117,8 @@ export interface PointerWords {
   /** What stands around the number of an equation. */
   before: string;
   after: string;
+  /** What stands in the place of the number of a page, which the text does not know: the braces stand for what is on it. */
+  page: string;
 }
 
 /** The words of a document without a format of its own, in English. */
@@ -127,7 +129,16 @@ export const PLAIN_POINTER: PointerWords = {
   tableReference: '',
   before: '(',
   after: ')',
+  page: 'page of {}',
 };
+
+/** So many letters there are of what is said of something, at the most, where it is only named by that. */
+const IN_SHORT = 40;
+function inShort(words: string): string {
+  const all = words.trim().replace(/\s+/g, ' ');
+  if (all.length <= IN_SHORT) return all;
+  return `${all.slice(0, IN_SHORT).replace(/\s+\S*$/, '')}…`;
+}
 
 /** The words that point to something, as the document calls it. Nothing, when it cannot be pointed to. */
 export function pointerText(
@@ -136,6 +147,13 @@ export function pointerText(
   c: PointerWords,
 ): string {
   if (!pointed) return '';
+  if (form === 'page') {
+    // Whose page it is, so that one can tell it from the others: a part by its name, and what has no
+    // number by what is said of it.
+    const { kind, number, words } = pointed;
+    const named = kind === 'part' || number === null ? inShort(words) : '';
+    return c.page.replace('{}', () => named || pointerText(pointed, 'full', c));
+  }
   switch (pointed.kind) {
     case 'figure':
     case 'table': {

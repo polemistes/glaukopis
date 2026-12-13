@@ -220,8 +220,10 @@ describe('words that point', () => {
     expect(pointerText(to(a1), 'name', numbered)).toBe('In Homer');
     expect(pointerText(count(p, top, plain).byId.get(a), 'full', plain)).toBe('The word');
     expect(pointerText(undefined, 'full', plain)).toBe('');
-    expect(formsOf('part', false).map((f) => f.form)).toEqual(['full']);
-    expect(formsOf('part', true).map((f) => f.form)).toEqual(['full', 'name']);
+    expect(formsOf('part', false).map((f) => f.form)).toEqual(['full', 'page']);
+    expect(formsOf('part', true).map((f) => f.form)).toEqual(['full', 'name', 'page']);
+    for (const kind of ['figure', 'table', 'equation'] as const)
+      expect(formsOf(kind, true).map((f) => f.form)).toEqual(['full', 'number', 'page']);
   });
 
   it('are read from the text, and go into the document', () => {
@@ -319,6 +321,8 @@ describe('what is pointed to by', () => {
     expect(insertCrossRef('')(v.state, v.dispatch)).toBe(false);
     insertFigure({ hash: HASH('a'), extension: 'png', name: 'a.png' })(v.state, v.dispatch);
     expect(insertCrossRef('q1', 'number')(v.state, v.dispatch)).toBe(true);
+    expect(insertCrossRef('q1', 'page')(v.state, v.dispatch)).toBe(true);
+    expect(v.state.selection.$from.nodeBefore?.attrs).toEqual({ target: 'q1', form: 'page' });
     expect(v.state.selection.$from.parent.type.name).toBe('figure');
   });
 

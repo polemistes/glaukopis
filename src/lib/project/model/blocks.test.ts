@@ -71,6 +71,8 @@ const everything: Block[] = [
     { kind: 'citation', items: [{ id: 'r2' }], mode: 'intext' },
     t(' says, as in '),
     { kind: 'crossref', target: 'f1', form: 'number' },
+    t(' on '),
+    { kind: 'crossref', target: 'f1', form: 'page' },
     t('. '),
     { kind: 'refmark', label: '3:16' },
     t('For God so loved.'),

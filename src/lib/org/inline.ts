@@ -515,7 +515,9 @@ function writeNode(node: MarkNode, before: string, after: string, w: Writing): s
         ? `${target}[n]]`
         : item.form === 'name'
           ? `${target}[name]]`
-          : `${target}]`;
+          : item.form === 'page'
+            ? `${target}[page]]`
+            : `${target}]`;
     }
     case 'refmark':
       return `{#${item.label.replace(/[\\{}]/g, (c) => `\\${c}`)}}`;
@@ -1036,8 +1038,8 @@ class Reader {
     if (!this.s.startsWith(']]', this.i)) return null;
     const desc = s.slice(descFrom, this.i);
     this.i += 2;
-    if (parts && (desc === 'n' || desc === 'name'))
-      return [{ kind: 'crossref', target: parts[2], form: desc === 'n' ? 'number' : 'name' }];
+    if (parts && (desc === 'n' || desc === 'name' || desc === 'page'))
+      return [{ kind: 'crossref', target: parts[2], form: desc === 'n' ? 'number' : desc }];
     if (!kids.length) return [{ kind: 'text', text: target, marks: { link: { href: target } } }];
     return withMark(kids, 'link', { href: target });
   }

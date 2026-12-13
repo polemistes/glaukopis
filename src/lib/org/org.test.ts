@@ -410,11 +410,13 @@ describe('the Org form of a text', () => {
       { kind: 'crossref', target: 'euler', form: 'full' },
       t(' and '),
       { kind: 'crossref', target: '4KP9IEtvBUMv', form: 'name' },
+      t(' on page '),
+      { kind: 'crossref', target: 'hull', form: 'page' },
       t('.'),
     ];
     expect(written([p(content)], { references: refs, targets })).toBe(
       lines(
-        '[cite:see @nagy1979 73 for the phrase; @west2001] [cite/t:@nagy1979] [cite:-@nagy1979 ch. 3] [cite:@west2001 l. 45] [fn::So Nagy, who is not alone.][fn::@end So Nagy.][fn::@foot At the foot.] $e^{i\\pi}$ in the line {#1:1} See [[fig:hull]], figure [[fig:hull][n]], [[tab:crew][name]], [[eq:euler]] and [[id:4KP9IEtvBUMv][name]].',
+        '[cite:see @nagy1979 73 for the phrase; @west2001] [cite/t:@nagy1979] [cite:-@nagy1979 ch. 3] [cite:@west2001 l. 45] [fn::So Nagy, who is not alone.][fn::@end So Nagy.][fn::@foot At the foot.] $e^{i\\pi}$ in the line {#1:1} See [[fig:hull]], figure [[fig:hull][n]], [[tab:crew][name]], [[eq:euler]] and [[id:4KP9IEtvBUMv][name]] on page [[fig:hull][page]].',
       ),
     );
     // A locator of pages that the record writes with its word reads back as pages.

@@ -134,6 +134,7 @@ export async function labelWordsOf(
       tableReference: c.tableReference,
       before: c.before,
       after: c.after,
+      page: c.page,
     },
   };
 }

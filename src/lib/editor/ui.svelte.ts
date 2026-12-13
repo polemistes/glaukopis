@@ -7,6 +7,7 @@
 import type { EditorView } from 'prosemirror-view';
 import type { RectLike } from '$lib/ui/floating';
 import type { Pointed } from '$lib/figures/numbering.svelte';
+import type { RefForm } from '$lib/project/model/text';
 import type { EditorHooks } from './plugins';
 import type { CiteItem, CiteMode } from './schema';
 
@@ -27,7 +28,9 @@ export interface TargetRequest {
   anchor: RectLike;
   /** The element in view, whose document it is. */
   at: string;
-  onpick: (target: Pointed) => void;
+  /** How what is replaced points, where something is. */
+  form?: RefForm;
+  onpick: (target: Pointed, form: RefForm) => void;
   oncancel?: () => void;
 }
 

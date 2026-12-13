@@ -720,8 +720,8 @@ const figureNodes: Record<string, NodeSpec> = {
         getAttrs: (el) => {
           const target = (el as HTMLElement).getAttribute('data-crossref') ?? '';
           if (!target) return false;
-          const form = (el as HTMLElement).getAttribute('data-form');
-          return { target, form: form === 'number' || form === 'name' ? form : 'full' };
+          const form = (el as HTMLElement).getAttribute('data-form') ?? '';
+          return { target, form: ['number', 'name', 'page'].includes(form) ? form : 'full' };
         },
       },
     ],

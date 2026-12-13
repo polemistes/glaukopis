@@ -69,6 +69,7 @@
   import { pastedPage, pastedPaths } from '$lib/util/paste';
   import { choosePicture, CrossRefView, FigureView, FormulaView } from '$lib/figures/views.svelte';
   import { insertCrossRef, insertFigure } from './commands';
+  import { refForm } from '$lib/project/model/text';
   import { hooksOf, viewsByDom } from './ui.svelte';
   import { pressedFound } from '$lib/found/found.svelte';
   import { searchMarks } from '$lib/search/decorations';
@@ -453,15 +454,16 @@
     editorUi.pickTarget({
       anchor: rectAt(v, from),
       at: at ?? holder.topOf(element),
-      onpick: (target) => {
+      form: pos === undefined ? undefined : refForm(v.state.doc.nodeAt(pos)?.attrs.form),
+      onpick: (target, form) => {
         editorUi.closeTargets(false);
         if (v.isDestroyed) return;
         v.focus();
         const there = pos === undefined ? null : v.state.doc.nodeAt(pos);
         if (pos !== undefined && there?.type.name === 'crossref') {
-          v.dispatch(v.state.tr.setNodeMarkup(pos, undefined, { target: target.id, form: 'full' }));
+          v.dispatch(v.state.tr.setNodeMarkup(pos, undefined, { target: target.id, form }));
         } else {
-          insertCrossRef(target.id)(v.state, v.dispatch);
+          insertCrossRef(target.id, form)(v.state, v.dispatch);
         }
       },
       oncancel: () => v.focus(),

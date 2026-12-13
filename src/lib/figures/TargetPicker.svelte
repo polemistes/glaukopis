@@ -25,6 +25,8 @@
   let { project, request, onclose }: Props = $props();
 
   let query = $state('');
+  // svelte-ignore state_referenced_locally
+  let byPage = $state(request.form === 'page');
   let active = $state(0);
   let input = $state<HTMLInputElement>();
   let list = $state<HTMLDivElement>();
@@ -70,6 +72,8 @@
       ?.scrollIntoView({ block: 'nearest' });
   });
 
+  const pick = (target: Pointed) => request.onpick(target, byPage ? 'page' : 'full');
+
   function onkeydown(event: KeyboardEvent) {
     const n = rows.length;
     switch (event.key) {
@@ -80,7 +84,7 @@
         active = n ? (active - 1 + n) % n : 0;
         break;
       case 'Enter':
-        if (rows[active]) request.onpick(rows[active]);
+        if (rows[active]) pick(rows[active]);
         break;
       default:
         return;
@@ -132,7 +136,7 @@
           data-index={i}
           data-kind={row.kind}
           onpointerenter={() => (active = i)}
-          onclick={() => request.onpick(row)}
+          onclick={() => pick(row)}
         >
           <span class="mark">
             {#if shown?.url}
@@ -168,6 +172,11 @@
       {/each}
     </div>
 
+    <label class="by">
+      <input type="checkbox" bind:checked={byPage} {onkeydown} data-by-page />
+      {t('figures-targets-by-page')}
+    </label>
+
     <div class="actions">
       <span class="hint">{t('figures-targets-hint')}</span>
       <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> <kbd>{keyLabel('Enter')}</kbd></span>
@@ -191,7 +200,7 @@
     border-bottom: 1px solid var(--line);
     color: var(--ink-3);
   }
-  input {
+  .field input {
     flex: 1;
     min-width: 0;
     border: none;
@@ -200,7 +209,7 @@
     font-size: var(--text-lg);
     color: var(--ink);
   }
-  input::placeholder {
+  .field input::placeholder {
     color: var(--ink-4);
   }
   .results {
@@ -264,6 +273,16 @@
     padding: 18px 12px;
     color: var(--ink-3);
     text-align: center;
+  }
+  .by {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding: 7px 14px;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+    cursor: pointer;
   }
   .actions {
     display: flex;

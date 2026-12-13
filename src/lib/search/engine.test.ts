@@ -151,6 +151,7 @@ describe('the words a document shows, for the worker', () => {
     expect(said.pointer.label).toBe('Figur');
     expect(said.citation.locators.chapter).toBe('kap.');
     expect(said.pointer.before).toBe('(');
+    expect(said.pointer.page).toBe('page of {}');
     const english = await labelWordsOf({});
     expect(english.pointer.label).toBe('Figure');
     expect(english.citation.noDate).toBe('n.d.');

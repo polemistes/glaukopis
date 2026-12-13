@@ -58,8 +58,8 @@ export interface InlineMath {
   kind: 'math';
   tex: string;
 }
-/** How words point to what they point to. */
-export type RefForm = 'full' | 'number' | 'name';
+/** How words point to what they point to: as it is called, by its number alone, by its name, or by the number of the page it stands on. */
+export type RefForm = 'full' | 'number' | 'name' | 'page';
 /**
  * Words that point to something that stands in the document: a figure, an
  * equation, or a part of it. What they say is what the document calls it.
@@ -111,7 +111,7 @@ export type Inline =
   | InlineLineMark;
 
 export function refForm(value: unknown): RefForm {
-  return value === 'number' || value === 'name' ? value : 'full';
+  return value === 'number' || value === 'name' || value === 'page' ? value : 'full';
 }
 
 /** Where something stands, when it is not where the format has it: see `editor/schema.ts`. */
