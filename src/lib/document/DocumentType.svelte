@@ -278,7 +278,7 @@
       const name = templateName(project, id) || (all.find((s) => s.id === id)?.name ?? id);
       const message = [
         ...(goes.length ? [t('pages-type-goes'), goes.join('\n')] : []),
-        ...(idle.length ? [t('pages-type-idle', { name }), idle.join('\n')] : []),
+        ...(idle.length ? [t('pages-type-idle'), idle.join('\n')] : []),
         t(idle.length ? 'pages-type-rest-stays' : 'pages-type-stays'),
       ].join('\n\n');
       const title = t('pages-type-title', { name });

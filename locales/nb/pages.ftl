@@ -197,8 +197,8 @@ pages-type-title = Velge { $name }?
 pages-type-goes = Det du har justert for hele dokumentet, forsvinner med dokumenttypen du går fra:
 # Etter listen. Angre er Ctrl+Z.
 pages-type-stays = Det du har justert i ett element eller på ett sted, blir.
-# Foran en liste, en linje for hvert element, over det som ikke gjør noe når typen $name er valgt: det ble justert ved noe som bare den gamle typen har.
-pages-type-idle = Det du har justert i disse elementene, blir stående, men gjør ingenting i { $name }:
+# Foran en liste, en linje for hvert element, over det som ikke gjør noe når en annen type er valgt: det ble justert ved noe som bare den gamle typen har.
+pages-type-idle = Det du har justert i disse elementene, blir stående, men gjør ingenting i dokumenttypen du velger:
 # Et element og det som ble justert i det: «Tidevannet: Overskrift: Størrelse».
 pages-type-idle-in = { $name }: { $what }
 pages-type-rest-stays = Resten av det du har justert i ett element eller på ett sted, blir stående.
