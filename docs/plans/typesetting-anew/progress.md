@@ -583,7 +583,7 @@ work, is in `to-be-tried.md`.
   called *Idea* would have been no chapter. It is one still, where the design has nothing for such a part.
 - **Looking found what no test did**: *Abstract* larger than the chapters, the number and the name of a part on one line,
   a contents with twice the room it needed.
-- The three types are among what the dice throw.
+- The three types are among what the dice throw: some 370 throws more at the end, of some ninety changes each, with no fault.
 - **All 146 scripts were run.** Five failed: three expected what earlier steps took out on purpose or what types say now;
   one failed only beside a hundred others; and one was a fault, that a text made to be written in took the cursor
   from a word that was gone to from the pages (`RichText.svelte`, the same in `main`). It had passed for who built it,
