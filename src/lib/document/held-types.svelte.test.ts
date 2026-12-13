@@ -104,6 +104,24 @@ async function aDocument(id: string) {
 }
 
 describe('a document holds its type as it was when it was chosen (record 0184)', () => {
+  it('is given the design of its pages where it was held before types had any, and is else as it was', async () => {
+    fresh();
+    await changedOnTheComputer();
+    const p = await aDocument('mine');
+    const { type, format } = p.node(PROJECT)!.heldType!;
+    p.holdType(PROJECT, { type, format });
+    expect(p.node(PROJECT)!.heldType!.design).toBeUndefined();
+    // The type is another on the computer by now, and only its design is new to the document.
+    fonts.mine = { family: 'Another', size: 15 };
+    await changedOnTheComputer();
+    const stop = holdTypes(p);
+    await settled();
+    const held = p.node(PROJECT)!.heldType!;
+    expect(held.design).toEqual({ styles: { text: { size: 15 } } });
+    expect(held.format.font).toEqual({ family: 'Journal Serif', size: 13 });
+    stop();
+  });
+
   it('is given the plain document as it is when it is made, by the watcher of an open document', async () => {
     fresh();
     await changedOnTheComputer();

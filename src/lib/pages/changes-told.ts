@@ -25,12 +25,13 @@ const OF_TEXT: Record<string, string> = {
 const SIZES: Record<string, string> = { width: 'pages-width', height: 'pages-height' };
 const MARGINS: readonly string[] = ['inner', 'outer', 'top', 'foot'] satisfies Margin[];
 
-/** A name in the path of a change, as it is. */
-const plain = (step: string) => step.replace(/~1/g, '/').replace(/~0/g, '~');
+/** A name in the path of a change, as it is; and as it stands in the path. */
+export const stepOf = (step: string) => step.replace(/~1/g, '/').replace(/~0/g, '~');
+export const asStep = (name: string) => name.replace(/~/g, '~0').replace(/\//g, '~1');
 
 /** What a change is of, and what of that: nothing where the bar has no words for it. */
 function told(project: Project, path: string): [of: string, what: string] | null {
-  const [part, name, ...rest] = path.split('/').map(plain);
+  const [part, name, ...rest] = path.split('/').map(stepOf);
   const last = rest.at(-1) ?? '';
   if (part === 'styles') {
     if (rest.length !== 1 || !OF_TEXT[last]) return null;

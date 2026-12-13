@@ -31,6 +31,9 @@ document-reference-not-found = [джерело не знайдено]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Зображення відсутнє: {"{}"}]
 document-the-file = файл
+document-part = Частина
+document-chapter = Розділ
+document-section = Підрозділ
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = див.

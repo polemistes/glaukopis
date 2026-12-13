@@ -31,6 +31,9 @@ document-reference-not-found = [kaynak bulunamadı]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Resim burada yok: {"{}"}]
 document-the-file = dosya
+document-part = Kısım
+document-chapter = Bölüm
+document-section = Alt bölüm
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = bkz.

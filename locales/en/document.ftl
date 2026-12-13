@@ -31,6 +31,13 @@ document-reference-not-found = [reference not found]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [The image is not here: {"{}"}]
 document-the-file = the file
+# What a document is divided into, as it stands before a number, "Chapter 3",
+# and as an element that is one is called. A document type says which of them
+# its documents have: a part, of a book that is in parts, holds chapters, and
+# a chapter sections.
+document-part = Part
+document-chapter = Chapter
+document-section = Section
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = see

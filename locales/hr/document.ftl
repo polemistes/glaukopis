@@ -31,6 +31,9 @@ document-reference-not-found = [referenca nije pronađena]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Slika nije ovdje: {"{}"}]
 document-the-file = datoteka
+document-part = Dio
+document-chapter = Poglavlje
+document-section = Odjeljak
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = vidi

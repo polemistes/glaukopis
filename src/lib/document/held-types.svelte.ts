@@ -9,7 +9,8 @@
  * again too, in the change that chooses it; and, by the one watcher of an
  * open document (`holdTypes`), where a document lacks it: the top holds
  * none (a new document, one written before), or an element says a type and
- * holds none or another. Where this computer lacks the type said, another
+ * holds none or another. A type that is held from before types had designs of
+ * pages is given its design, and is else as it was. Where this computer lacks the type said, another
  * element of the document that holds it gives it; where none does, the
  * document is read as the plain document, and is given the type when this
  * computer has it.
@@ -61,8 +62,9 @@ async function fillIn(project: Project, holder: string, id: string): Promise<boo
   // The writer may have chosen another meanwhile, or another computer given it.
   const now = typeHolders(project).find((h) => h.holder === holder);
   if (!now || now.wants !== id) return false;
-  if (heldBy(project, now)) return true;
-  return project.holdType(holder, held);
+  const has = heldBy(project, now);
+  if (has?.design) return true;
+  return project.holdType(holder, has ? { ...has, design: held.design } : held);
 }
 
 /**
@@ -91,8 +93,11 @@ export function holdTypes(project: Project): () => void {
         }
         for (const { holder, said, wants } of typeHolders(project)) {
           // The top of a document joined that has not arrived yet is not there to hold anything.
-          if (!project.node(holder) || heldBy(project, { holder, said })) continue;
-          if (!documents.templateSummary(wants) && !project.heldType(wants)) continue;
+          if (!project.node(holder)) continue;
+          const has = heldBy(project, { holder, said });
+          const here = !!documents.templateSummary(wants);
+          if (has && (has.design || !here)) continue;
+          if (!here && !project.heldType(wants)) continue;
           const key = `${holder}\n${wants}`;
           if (asked.has(key)) continue;
           asked.add(key);
@@ -112,7 +117,10 @@ export function holdTypes(project: Project): () => void {
  * now; `null` where it says what it said, and nothing where it is to follow
  * the element over it.
  */
-function isAnother(project: Project, { at, template }: { at: string; template?: string | null }) {
+export function isAnother(
+  project: Project,
+  { at, template }: { at: string; template?: string | null },
+) {
   if (template === null) return false;
   const over = project.pathTo(at).at(-2);
   return (template ?? typeIdAt(project, over)) !== typeIdAt(project, at);

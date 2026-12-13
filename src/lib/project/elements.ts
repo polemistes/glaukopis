@@ -31,6 +31,7 @@ import { keysFor } from '$lib/shell/keys.svelte';
 import { commentsUi } from '$lib/comments/ui.svelte';
 import { aboutDocumentUi } from '$lib/document/about-document.svelte';
 import { suggestedParts } from '$lib/document/composition';
+import { divisionsOffered, makeDivision } from '$lib/document/divisions';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { goThrough } from '$lib/found/found.svelte';
 import { truncate } from '$lib/library/format';
@@ -645,15 +646,20 @@ export function elementMenu(
   const tools = pictureItems(project, ids);
   if (tools.length) items.push(...tools, { kind: 'separator' });
 
-  // What kind of element what is chosen is: a kind of the project, then
-  // every part of the catalogue in one list, those the type of the first
-  // element suggests first, in its order, whatever kinds the type lists
-  // (ADR 0038; the order is that of Insert).
+  // What kind of element what is chosen is: a kind of the project, with
+  // what the type divides the document into, a chapter, where the project
+  // has no kind of that name yet; then every part of the catalogue in one
+  // list, those the type of the first element suggests first, in its order,
+  // whatever kinds the type lists (ADR 0038; the order is that of Insert).
   const added = (id: string) => actions.select?.([id]);
   const kindSaid = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
   // The type as the document holds it (record 0184).
   const template = typeAtCached(project, first.id);
   const separator = { kind: 'separator' } as MenuItem;
+  const divisions = divisionsOffered(project, first.id).map((division): MenuItem => ({
+    label: division.word,
+    action: () => makeDivision(project, ids, division),
+  }));
   items.push({
     kind: 'submenu',
     label: t('kinds-kind'),
@@ -684,7 +690,8 @@ export function elementMenu(
               checked: kindSaid === k.id,
               action: () => project.setKind(ids, k.id),
             })),
-            ...(project.kinds.length ? [separator] : []),
+            ...divisions,
+            ...(project.kinds.length || divisions.length ? [separator] : []),
             ...partsMenu(template ? suggestedParts(template) : [], (p) => ({
               label: p.label(),
               checked: kindSaid === p.id,

@@ -1120,8 +1120,11 @@ The pages are those of what is typeset in the side: the element in view with
 all that is under it, unless the typesetting starts at an element chosen with
 **Typeset from here**. They can also stand beside the text in a split view
 (see *One tree, entered anywhere*). They follow what you write a moment after you
-pause, and the page you are reading stays where it is meanwhile. Pages are
-only read, and nothing is written in them.
+pause, and the page you are reading stays where it is meanwhile. Nothing is
+written in the pages.
+
+What you print and what you export are still made as before, and look otherwise than
+the pages shown here.
 
 While the pages are shown, the bar has
 
@@ -1212,7 +1215,9 @@ that has pages of its own, take the element by the path, from its page and out.
 Choose another document type, and what you have adjusted for the whole document
 goes, since it was changed in the design of the type you leave. You are told what
 it is first, and can let it be. What you have adjusted in one element or at one
-place stays.
+place stays. Where some of that is of something the new type does not have, such as
+the heading of a chapter in an article, it does nothing there, and you are told
+of that too.
 
 **Double-click** a word on a page to go to it in the text, where it is
 selected, so that you can go on writing there: the text opens beside the
@@ -2808,8 +2813,10 @@ printed*). An *Author's note* that is a front section is then set as one,
 whatever the document type. One that is **nothing in particular** there is a
 name and a colour, and is printed as an ordinary section.
 
-**Part** in the element's menu has the document's own parts, in their colours;
-then every part that comes with Glaukopis, such as **Abstract** or
+**Part** in the element's menu has the document's own parts, in their colours,
+and what the document type divides a document into, such as **Chapter** (see
+*What you are writing*), which becomes one of the document's own when you choose
+it; then every part that comes with Glaukopis, such as **Abstract** or
 **Appendix**, in one list: those the document type suggests first, in its
 usual order, then the others. **New part…** makes a part and gives it to the
 element, and **Parts of this document…** shows the document's own, with how
@@ -3797,7 +3804,9 @@ in their groups:
 - **Books and theses**: an **academic book**, with half-title, a title
   block on a page of its own, copyright page, dedication and epigraph, the contents, foreword,
   preface and acknowledgements, the chapters, then appendices, glossary,
-  notes, bibliography and a note on the author; and a **thesis**, with its
+  notes, bibliography and a note on the author; a **textbook**, with the same
+  parts, numbered chapters and sections, and its notes in a wide margin, each
+  beside the line it belongs to; and a **thesis**, with its
   abstract and acknowledgements, the contents with the lists of figures and
   tables, the chapters, then appendices and bibliography.
 - **Fiction**: a **novel**, as a printed book or an e-book, with its cover,
@@ -3830,6 +3839,22 @@ The one in use is marked. Choosing takes effect at once, as a step of undo; a
 double click chooses and closes. A document type chosen brings how the
 document looks in print and its reference style; a reference style you have
 chosen for the document yourself stays (see *The reference style*).
+
+A document type also says **what a document is divided into**: a novel into
+chapters, a textbook into chapters and sections, an article into sections. An
+element is one by where it stands, with nothing for you to say: in a textbook
+those at the top are chapters and those under a chapter its sections. A novel or a textbook
+may have **parts** with chapters in them, as some books do and others not, and so
+you say which elements are: choose **Part** under **Part** in the element's
+menu, and what stands under it are chapters. The names of these are in the
+language of the document, *Del*, *Kapittel* and *Avsnitt* in a Norwegian one. In
+a novel a chapter without a name has its number over it, and one with a name has
+that alone.
+
+The novel, the textbook and the journal article are made for the pages that
+**Pages** shows (see *The pages*): a novel of 125 by 195 millimetres, a textbook of
+180 by 240, an article in two columns on A4. The other document types have the
+pages of the plain document there so far.
 
 **A document keeps its document type as it was when it was chosen.** What a
 new version of Glaukopis changes in the type reaches no document that has it:

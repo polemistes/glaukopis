@@ -367,6 +367,15 @@ impl Block {
         Block { key: 0, kind, reach, band: (up, look.line_spacing - up), pad: Pad::of(&look), look }
     }
 
+    /// How high over where it stands a line reaches that is the first of a box, where no room is to be over it.
+    pub fn top(&self, line: Option<&Line>) -> f64 {
+        match (&self.kind, line) {
+            (Kind::Whole { frame, .. }, _) => frame.ascent().to_pt(),
+            (Kind::Text(paragraph), Some(line)) => paragraph.text.reach(line).0.max(self.reach.0),
+            _ => self.reach.0,
+        }
+    }
+
     /// What a line takes over where it stands and under that, and how deep its letters go.
     pub fn takes(&self, line: Option<&Line>) -> (f64, f64, f64) {
         match (&self.kind, line) {

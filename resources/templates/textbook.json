@@ -1,0 +1,239 @@
+{
+  "id": "textbook",
+  "name": "Textbook",
+  "group": "book",
+  "source": {
+    "name": "The usual parts of a textbook, as those of a book with what a reader looks things up by",
+    "url": "",
+    "checked": "2026-12-13",
+    "confidence": "medium",
+    "notes": "Publishers of textbooks have designs of their own; this is a common shape, with the notes in a wide margin and the chapters and sections numbered."
+  },
+  "basedOn": "plain",
+  "look": {
+    "footer": {
+      "center": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    },
+    "parts": { "title-page": { "ownPage": true } },
+    "figures": { "numbered": true },
+    "tables": { "numbered": true },
+    "style": "chicago-author-date"
+  },
+  "design": {
+    "colours": { "accent": "#1d5c7c", "pale": "#e8f0f2" },
+    "divisions": [{ "name": "part", "said": true }, { "name": "chapter", "through": true }, "section"],
+    "pages": {
+      "text": {
+        "width": 510.24,
+        "height": 680.31,
+        "top": 66,
+        "foot": 68.31,
+        "inner": 51,
+        "outer": 156,
+        "grid": 13,
+        "even": true,
+        "boxes": {
+          "number": {
+            "outer": -118,
+            "width": 30,
+            "top": -26,
+            "foot": null,
+            "style": { "weight": 700, "align": "end" }
+          },
+          "head": {
+            "carries": { "words": "{number-section}   {name-section}" },
+            "outer": -80,
+            "width": 300,
+            "top": -26,
+            "style": { "align": "end" }
+          },
+          "notes": { "carries": "notes", "by": "line", "outer": -118, "width": 102 }
+        },
+        "left": {
+          "boxes": {
+            "number": { "style": { "align": "start" } },
+            "head": { "carries": { "words": "{number-chapter}   {name-chapter}" }, "style": { "align": "start" } }
+          }
+        }
+      },
+      "opening": { "boxes": { "head": null } },
+      "quiet": { "outer": 51, "boxes": { "head": null, "number": null } },
+      "copyright": { "based": "quiet", "boxes": { "text": { "stands": "end" } } }
+    },
+    "uses": {
+      "part": { "page": "quiet", "then": ["text"], "begins": "right" },
+      "chapter": { "page": "opening", "then": ["text"] },
+      "title-page": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "half-title": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "own-page": { "page": "quiet", "then": ["quiet"] },
+      "copyright": { "page": "copyright", "then": ["copyright"] },
+      "contents": { "page": "opening", "then": ["text"] },
+      "list-of-figures": { "page": "opening", "then": ["text"] },
+      "list-of-tables": { "page": "opening", "then": ["text"] },
+      "front-section": { "page": "opening", "then": ["text"] },
+      "back-section": { "page": "opening", "then": ["text"] },
+      "bibliography": { "page": "opening", "then": ["text"] }
+    },
+    "styles": {
+      "text": { "size": 10, "lineSpacing": 13, "indentFirst": 13, "grid": true },
+      "heading": { "colour": "@accent", "weight": 700, "grid": false },
+      "heading-1": { "based": "heading-plain" },
+      "heading-2": { "scale": 1.2, "lineScale": 1.1538, "before": 17, "after": 4 },
+      "heading-3": { "scale": 1.05, "lineScale": 1, "before": 13, "after": 2 },
+      "heading-4": { "based": "heading-3", "italic": null, "weight": 700 },
+      "heading-chapter": {
+        "based": "heading",
+        "scale": 2.4,
+        "lineScale": 2.2308,
+        "numbered": true,
+        "sign": "1",
+        "signRoom": 12,
+        "before": 0,
+        "after": 36,
+        "begins": "page"
+      },
+      "heading-section": {
+        "based": "heading",
+        "scale": 1.3,
+        "lineScale": 1.2308,
+        "numbered": true,
+        "sign": "1.1",
+        "before": 20,
+        "after": 6
+      },
+      "heading-plain": { "based": "heading-chapter", "numbered": false },
+      "heading-appendix": { "based": "heading-chapter", "sign": "A" },
+      "heading-part": {
+        "based": "heading-chapter",
+        "align": "middle",
+        "sign": "@part I",
+        "signOver": true,
+        "before": 156
+      },
+      "heading-part-sign": { "scale": 0.6 },
+      "figure": { "before": 13, "after": 13, "grid": false },
+      "table": { "before": 13, "after": 13, "grid": false },
+      "caption": { "scale": 0.86, "lineScale": 0.8462, "grid": false },
+      "caption-figure": { "sign": "@figure 1.1." },
+      "caption-table": { "sign": "@table 1.1." },
+      "caption-sign": { "weight": 700, "colour": "@accent" },
+      "equation": { "sign": "(1.1)" },
+      "cell": { "scale": 0.88, "lineScale": 0.8846 },
+      "cell-head": { "colour": "@accent", "weight": 700 },
+      "note": { "scale": 0.8, "lineScale": 0.7692, "align": "start", "grid": false },
+      "code": { "ground": "@pale", "inset": 6 },
+      "contents-1": { "colour": "@accent" },
+      "contents-chapter": { "based": "contents-1" },
+      "contents-section": { "based": "contents", "indentStart": 14 },
+      "contents-part": {
+        "based": "contents",
+        "colour": "@accent",
+        "weight": 700,
+        "entry": "{number}. {name}",
+        "before": 16,
+        "after": 4,
+        "withNext": true
+      },
+      "title-page-title": { "colour": "@accent", "weight": 700 }
+    },
+    "parts": {
+      "part": { "heading": "heading-part" },
+      "chapter": { "heading": "heading-chapter" },
+      "section": { "heading": "heading-section" },
+      "front-section": { "heading": "heading-plain" },
+      "back-section": { "heading": "heading-plain" },
+      "contents": { "heading": "heading-plain" },
+      "list-of-figures": { "heading": "heading-plain" },
+      "list-of-tables": { "heading": "heading-plain" },
+      "bibliography": { "heading": "heading-plain" }
+    },
+    "contents": { "upto": "section" },
+    "notes": { "again": "chapter" }
+  },
+  "contents": [
+    {
+      "part": "half-title"
+    },
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "copyright"
+    },
+    {
+      "kind": "dedication"
+    },
+    {
+      "kind": "epigraph"
+    },
+    {
+      "part": "contents"
+    },
+    {
+      "kind": "foreword"
+    },
+    {
+      "kind": "preface"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "glossary"
+    },
+    {
+      "part": "bibliography"
+    },
+    {
+      "kind": "about-the-author"
+    }
+  ],
+  "kinds": [
+    "copyright",
+    "dedication",
+    "epigraph",
+    "foreword",
+    "preface",
+    "acknowledgements",
+    "appendix",
+    "glossary",
+    "afterword",
+    "about-the-author"
+  ],
+  "passageKinds": ["epigraph", "attribution", "headword", "gloss"],
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution",
+    "8": "headword",
+    "9": "gloss"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
+  "outputs": [
+    {
+      "id": "document",
+      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub", "typst"]
+    }
+  ]
+}

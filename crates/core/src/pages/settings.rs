@@ -24,9 +24,10 @@ use serde_json::{Map, Value};
 pub type Said = Map<String, Value>;
 
 /// What is said of the size of words as a part of the size they would have
-/// had: `"scale": 0.7`. It is no setting by itself, but changes `size`.
-const SCALE: &str = "scale";
-const SIZE: &str = "size";
+/// had: `"scale": 0.7`; and of how far apart lines are, `"lineScale": 0.9`. So
+/// they follow what they are laid over. Neither is a setting by itself: each
+/// changes the length it is named with here.
+const SCALES: [(&str, &str); 2] = [("size", "scale"), ("lineSpacing", "lineScale")];
 /// What is said of a length that is to be so much more than it would be.
 const BY: &str = "by";
 /// Where what is so much more than follows from something else is put as a set is read.
@@ -49,25 +50,42 @@ pub fn more(before: Option<&Value>, by: f64) -> Value {
 /// No letters are smaller, and no lines closer.
 const LEAST: f64 = 1.0;
 
+/// What a length is a part of another by, where it can be said so: a length
+/// that is fixed in the place where that stands ends it.
+pub fn scale_of(length: &str) -> Option<&'static str> {
+    SCALES.iter().find(|(name, _)| *name == length).map(|(_, scale)| *scale)
+}
+
+/// What one of the lengths that can be said as a part of another is where nothing is said.
+fn usual(length: &str) -> f64 {
+    let look = Look::default();
+    if length == SCALES[0].0 { look.size } else { look.line_spacing }
+}
+
 /// Lays what is said nearer over what is said further out. A null lets go
 /// of what was said further out. A `scale` is of what stands under it: of
 /// two, the one is a part of the other, and a size said over it ends it;
-/// one that is asked to be more is so much more than it comes to with it.
+/// one that is asked to be more is so much more than it comes to with it. So
+/// it is with the room from line to line and its `lineScale`.
 pub fn over(under: &mut Said, said: &Said) {
-    let scale = |s: &Said| s.get(SCALE).and_then(Value::as_f64);
-    let larger = said.get(SIZE).and_then(asked);
-    let whole = match (scale(under), scale(said)) {
-        (Some(a), Some(b)) if larger.is_some() || !said.contains_key(SIZE) => Some(a * b),
-        _ => None,
-    };
-    if said.contains_key(SIZE) && larger.is_none() {
-        under.remove(SCALE);
-    }
+    let part = |s: &Said, scale: &str| s.get(scale).and_then(Value::as_f64);
+    let more_of = |length: &str| said.get(length).and_then(asked);
+    let wholes = SCALES.map(|(length, scale)| {
+        let larger = more_of(length).is_some();
+        let whole = match (part(under, scale), part(said, scale)) {
+            (Some(a), Some(b)) if larger || !said.contains_key(length) => Some(a * b),
+            _ => None,
+        };
+        if said.contains_key(length) && !larger {
+            under.remove(scale);
+        }
+        whole
+    });
     for (name, value) in said {
         if value.is_null() {
             under.remove(name);
         } else if let Some(by) = asked(value) {
-            if name != SIZE {
+            if !SCALES.iter().any(|(length, _)| name == length) {
                 let more = more(under.get(name), by);
                 under.insert(name.clone(), more);
             }
@@ -75,14 +93,16 @@ pub fn over(under: &mut Said, said: &Said) {
             under.insert(name.clone(), value.clone());
         }
     }
-    if let Some(whole) = whole {
-        under.insert(SCALE.into(), whole.into());
-    }
-    if let Some(by) = larger {
-        let usual = Look::default().size;
-        let size = under.get(SIZE).map_or(Some(usual), |size| size.as_f64().or(asked(size).map(|by| usual + by)));
-        let scale = under.remove(SCALE).and_then(|scale| scale.as_f64()).unwrap_or(1.0);
-        under.insert(SIZE.into(), (size.unwrap_or(usual) * scale + by).into());
+    for ((length, scale), whole) in SCALES.into_iter().zip(wholes) {
+        if let Some(whole) = whole {
+            under.insert(scale.into(), whole.into());
+        }
+        if let Some(by) = more_of(length) {
+            let usual = usual(length);
+            let before = under.get(length).map_or(Some(usual), |of| of.as_f64().or(asked(of).map(|by| usual + by)));
+            let scale = under.remove(scale).and_then(|scale| scale.as_f64()).unwrap_or(1.0);
+            under.insert(length.into(), (before.unwrap_or(usual) * scale + by).into());
+        }
     }
 }
 
@@ -262,6 +282,8 @@ pub struct Look {
     pub sign_room: f64,
     /// The sign stands apart, before the first line, and is not the first in it.
     pub sign_apart: bool,
+    /// The sign stands on a line of its own over the text, *Part I* over its name.
+    pub sign_over: bool,
     /// The sign has a number in it, which counts. Where it has none, or is
     /// not to be shown, a heading, a figure and a table have no sign.
     pub numbered: bool,
@@ -353,6 +375,7 @@ impl Default for Look {
             sign: String::new(),
             sign_room: 6.0,
             sign_apart: false,
+            sign_over: false,
             numbered: false,
             entry: "{number} {name}\t{page}".into(),
             ground: None,
@@ -371,8 +394,11 @@ impl Look {
     /// of its kind, is as if it were not said.
     pub fn read(said: &Said) -> Look {
         let mut look: Look = read(said);
-        if let Some(scale) = said.get(SCALE).and_then(Value::as_f64) {
-            look.size *= scale;
+        for (length, (_, scale)) in [&mut look.size, &mut look.line_spacing].into_iter().zip(SCALES) {
+            if let Some(scale) = said.get(scale).and_then(Value::as_f64) {
+                // A part that was written with a few decimals is to come to the length that was meant.
+                *length = (*length * scale * 100.0).round() / 100.0;
+            }
         }
         // However much less it was asked to be, there is something left of it.
         look.size = look.size.max(LEAST);
@@ -473,6 +499,19 @@ mod tests {
         assert_eq!(Look::read(&s).size, 4.0);
         over(&mut s, &said(json!({"size": 12})));
         assert_eq!(Look::read(&s).size, 12.0);
+    }
+
+    #[test]
+    fn lines_may_be_so_much_closer_than_those_they_stand_among() {
+        let mut s = said(json!({"lineSpacing": 14}));
+        over(&mut s, &said(json!({"lineSpacing": {"by": 2}})));
+        over(&mut s, &said(json!({"lineScale": 0.75, "scale": 0.8})));
+        assert_eq!((Look::read(&s).line_spacing, Look::read(&s).size), (12.0, 0.8 * Look::default().size));
+        over(&mut s, &said(json!({"lineScale": 0.5, "lineSpacing": {"by": 1}})));
+        assert_eq!(Look::read(&s).line_spacing, 7.0);
+        over(&mut s, &said(json!({"lineScale": 0.5})));
+        over(&mut s, &said(json!({"lineSpacing": 11})));
+        assert_eq!(Look::read(&s).line_spacing, 11.0);
     }
 
     #[test]

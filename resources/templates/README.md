@@ -14,6 +14,21 @@ other; the core works it out (`Templates::comes_to`), and it is read by what
 makes the files. Where a document says another reference style, the document
 wins. The types are these alone: the writer makes none of their own.
 
+`design` is the same for the pages that Glaukopis makes itself
+(`crates/core/src/pages/`, in the form of its `Design`; what each name says is
+told under *The design of a document* in
+`docs/plans/typesetting-anew/steps.md`): what the type has otherwise than its
+base, name by name, with the plain design (`pages/plain.json`) under all. A
+null lets go of a box, or of what a style is based on says. The core lays them
+together (`Templates::design_of`). The novel, the textbook and the article have one;
+the others have the plain design until they are given theirs. What is sent to a
+journal, a publisher or a teacher has nothing of the design of the type it is
+based on: an article is printed in two columns, and the manuscript that a journal
+asks for is not. Sizes that are to follow the text are said as a part of its
+size (`scale`, `lineScale`), and only the text's own in points. Only fonts that come
+with Glaukopis everywhere are named: Libertinus Serif, and DejaVu Sans Mono for
+code. `pages/types_tests.rs` makes whole documents with each, to be looked at.
+
 `plain.json` is the root: the text and the notes, and no other part, no
 kinds, no requirements, the document output with every target, and in
 `look` everything that differs from the bare settings of the core
@@ -38,7 +53,7 @@ and 6 Numbered list; a screenplay 1 Scene heading, 2 Action, 3 Character,
 the publishers and the style guides take those of the template they are
 based on.
 
-The generic ones are written by hand: `paper`, `article`, `book`, `thesis`,
+The generic ones are written by hand: `paper`, `article`, `book`, `textbook`, `thesis`,
 `report`, `novel`, `novel-manuscript`, `short-story`, `story-collection`,
 `play`, `screenplay`, `poems`, `news-article`, `blog-post`, `letter` and
 `manuscript` (Times New Roman, double spaced, as manuscripts are sent).

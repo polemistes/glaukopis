@@ -64,7 +64,7 @@ fn seen(id: &str, rows: usize, caption: &str) -> Table {
     out
 }
 
-fn part(kind: &str, name: &str, blocks: Vec<Block>) -> Part {
+pub(super) fn part(kind: &str, name: &str, blocks: Vec<Block>) -> Part {
     let sections = if blocks.is_empty() { vec![] } else { vec![Section { blocks, ..Default::default() }] };
     Part { kind: kind.into(), element: Some(kind.into()), title: vec![text(name)], sections, ..Default::default() }
 }
@@ -92,18 +92,8 @@ fn widths(flow: &Flow, pages: &[Page], is: impl Fn(&super::reading::What) -> boo
     out
 }
 
-/// Page 4: an article in two columns, with a figure and a table over both of them, formulas, and its works by their
-/// numbers.
-#[test]
-fn an_article_in_two_columns() {
-    if !pandoc() {
-        return;
-    }
-    let (folder, all) = gallery();
-    let mut doc = of(vec![]);
-    doc.references = works();
-    doc.sections[0].heading = Some(vec![text("On the Vision of Owls in Very Little Light")]);
-    doc.sections.push(Section { kind: Some("abstract".into()), ..section("a", 2, "Abstract", vec![prose(70, 4)]) });
+/// What an article says, section by section, with pictures.
+pub(super) fn article(all: &[(String, &'static str); 4]) -> [(&'static str, Vec<Block>); 4] {
     let first = vec![
         saying(
             50,
@@ -166,11 +156,22 @@ fn an_article_in_two_columns() {
         prose(140, 14),
     ];
     let discussion = chapter(5)[..8].to_vec();
-    for (n, (name, blocks)) in
-        [("Introduction", first), ("Method", method), ("What was found", found), ("Discussion", discussion)]
-            .into_iter()
-            .enumerate()
-    {
+    [("Introduction", first), ("Method", method), ("What was found", found), ("Discussion", discussion)]
+}
+
+/// Page 4: an article in two columns, with a figure and a table over both of them, formulas, and its works by their
+/// numbers.
+#[test]
+fn an_article_in_two_columns() {
+    if !pandoc() {
+        return;
+    }
+    let (folder, all) = gallery();
+    let mut doc = of(vec![]);
+    doc.references = works();
+    doc.sections[0].heading = Some(vec![text("On the Vision of Owls in Very Little Light")]);
+    doc.sections.push(Section { kind: Some("abstract".into()), ..section("a", 2, "Abstract", vec![prose(70, 4)]) });
+    for (n, (name, blocks)) in article(&all).into_iter().enumerate() {
         doc.sections.push(section(&format!("s{n}"), 2, name, blocks));
     }
     let works = Section {
@@ -204,12 +205,7 @@ fn an_article_in_two_columns() {
 }
 
 /// A thesis with all that a document can have.
-#[test]
-fn a_thesis_with_all_of_it() {
-    if !pandoc() {
-        return;
-    }
-    let (folder, all) = gallery();
+pub(super) fn thesis(all: &[(String, &'static str); 4]) -> Document {
     let names = ["The Night", "The Eye", "The Ear", "The Field", "What Follows"];
     let mut doc = Document {
         language: Some("en".into()),
@@ -314,6 +310,16 @@ fn a_thesis_with_all_of_it() {
     let before = (0..6).map(Placed::Part);
     doc.order =
         Some(before.chain([Placed::Sections(0, doc.sections.len()), Placed::Part(6), Placed::Part(7)]).collect());
+    doc
+}
+
+#[test]
+fn a_thesis_with_all_of_it() {
+    if !pandoc() {
+        return;
+    }
+    let (folder, all) = gallery();
+    let doc = thesis(&all);
     let design = read("thesis.json");
     let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", Some(folder.path().to_owned()));
     let (flow, pages) = show_read(&doc, &design, "thesis", read);

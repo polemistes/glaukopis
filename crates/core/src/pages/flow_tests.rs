@@ -2,7 +2,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::design::Design;
+use super::design::{Design, laid_over};
 use super::drawing;
 use super::flow::*;
 use super::lines::Line;
@@ -25,6 +25,7 @@ pub(super) fn with(more: Value) -> Design {
         for (name, said) in said {
             let of = &mut design[part][name];
             match (of.as_object_mut(), said.as_object()) {
+                _ if part == "styles" => *of = laid_over(of, said),
                 (Some(of), Some(said)) => of.extend(said.clone()),
                 _ => *of = said.clone(),
             }
@@ -146,7 +147,13 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
             assert!(at > y, "{} on {}", &text[line.start..line.end], page.number);
             y = at;
             let reach = flow.text(Of::Item(item)).unwrap().reach(&line);
-            assert!(at - reach.0 > -0.01 && at + reach.1 < space.height + 0.02, "{at} of {space:?}");
+            assert!(
+                at - reach.0 > -0.01 && at + reach.1 < space.height + 0.02,
+                "{at} with {reach:?} of {space:?} on {}: {:?} in {}",
+                page.number,
+                &text[line.start..line.end],
+                flow.read.items[item].style
+            );
             assert!(line.room.x >= 0.0 && line.room.x + line.room.width < space.width + 0.01);
         }
         let lines = notes_of(page);
@@ -354,6 +361,23 @@ fn lines_stand_on_the_grid_and_the_room_over_is_before_a_heading() {
     assert!((over + under) % 14.0 < 0.01 && over > 30.0 && (under - 19.0).abs() < 0.8, "{over} {under}");
     let (over, under) = about("quote");
     assert!((over - under).abs() < 0.8, "{over} {under}");
+}
+
+#[test]
+fn larger_words_in_the_first_line_of_a_page_reach_its_top_and_no_higher() {
+    for big in [10, 11, 18] {
+        let styles = json!({"text": {"size": 10, "lineSpacing": 16}, "strong": {"size": big}});
+        let design = small(220.0, 300.0, styles);
+        let first = para(vec![marked("Larger", &["strong"]), text(" words than these are in it")]);
+        let mut doc = of(vec![first, prose(40, 2)]);
+        doc.sections[0].heading = None;
+        let (flow, pages) = set(&doc, &design);
+        let (item, at, line) = lines_of(&pages[0])[0];
+        let up = flow.text(Of::Item(item)).unwrap().reach(&line).0;
+        assert!((at - up).abs() < 0.01, "{big}: {at} and {up}");
+        // The next line is as far from it as the larger letters ask for.
+        assert!(lines_of(&pages[0])[1].1 >= at + 15.99);
+    }
 }
 
 #[test]

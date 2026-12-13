@@ -48,6 +48,7 @@ template-called-paper = Paper
 template-called-article = Journal article
 template-called-report = Report
 template-called-book = Academic book
+template-called-textbook = Textbook
 template-called-thesis = Thesis
 template-called-novel = Novel
 template-called-novel-manuscript = Novel manuscript

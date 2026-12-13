@@ -31,6 +31,9 @@ document-reference-not-found = [záznam nenájdený]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Obrázok tu nie je: {"{}"}]
 document-the-file = súbor
+document-part = Časť
+document-chapter = Kapitola
+document-section = Oddiel
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = pozri

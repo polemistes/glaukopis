@@ -80,8 +80,8 @@ impl Flow {
     pub(super) fn base(&self, block: &Block, line: Option<&Line>, y: f64, top: bool, space: &Space) -> Base {
         let (mut up, down, deep) = block.takes(line);
         if top {
-            // The letters of the first line reach the top of the box.
-            up -= (block.band.0 - block.reach.0).max(0.0);
+            // The letters of the first line reach the top of the box, and no higher where some are larger.
+            up = block.top(line);
         }
         let y = y + up;
         let look = &block.look;

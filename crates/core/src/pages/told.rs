@@ -90,7 +90,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
     };
     let pages = book.pages.iter().zip(&book.running).map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
-    let called = nameless.filter_map(|e| Some((e.id.as_deref()?.to_owned(), e.division.as_ref()?.name.to_string())));
+    let called = nameless.filter_map(|e| Some((e.id.as_deref()?.to_owned(), e.division.as_ref()?.word.to_string())));
     PagesMade {
         pages,
         single: book.design.single,

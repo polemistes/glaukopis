@@ -1,0 +1,194 @@
+// The three document types that are made for the pages (typesetting anew,
+// step 12), each chosen for a real document in the window: a novel, whose
+// chapters begin their own pages and whose unnamed chapter has its number
+// alone; a textbook, with its chapters and sections numbered and its notes in
+// the margin; and an article in two columns. An element is said to be a part
+// by the menu, which has what the type divides a document into, in the
+// language of the document. A larger text takes its quotations and headings
+// with it. And the writer is told, before another type is chosen, what she
+// adjusted in an element that does nothing there.
+//
+//     node e2e/types.mjs
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { App, sleep } from './harness.mjs';
+import { bar, broughtIn, click, drawn, letGo, maps, remade, says, until, wordAt } from './on-pages.mjs';
+
+const checks = [];
+function check(name, ok, detail = '') {
+  checks.push({ name, ok: !!ok });
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+}
+
+const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-types-'));
+const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-desk-'));
+const words =
+  'the owl of Athena looked out over a sleeping city and nothing that stirred beneath its battlements escaped those extraordinary luminous eyes for wisdom as philosophers never tired of repeating begins to fly only when day is already ending whatever morning had left unexplained was considered carefully without haste'.split(
+    ' ',
+  );
+const prose = (count, from) =>
+  Array.from({ length: count }, (_, n) => words[(from + n * n * 7 + n * 3) % words.length]).join(' ') + '.';
+
+let book = '---\ntitle: The Sea\n---\n\n';
+for (const [n, name] of ['The North', 'The tides', 'The winds', 'The South', 'The shores'].entries()) {
+  book += `# ${name}\n\n`;
+  if (name === 'The North' || name === 'The South') continue;
+  for (let p = 1; p <= 6; p++)
+    book += `Paragraph${n}x${p} begins${p === 2 ? `[^${n}]` : ''}, ${prose(90, n * 9 + p)}\n\n`;
+  book += `> Quoted${n} words, ${prose(30, n)}\n\n`;
+  book += `## Measured ${n}\n\nSection${n} begins, ${prose(120, n + 4)}\n\n[^${n}]: Noted${n} here, ${prose(12, n)}\n\n`;
+}
+writeFileSync(join(desk, 'book.md'), book);
+
+const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
+const page = () => app.exec(`const p = document.querySelector('.pages-view'); return Number(p.dataset.pages)`);
+const size = async () => {
+  const b = await app.exec(`const b = document.querySelector('[data-page="1"]').getBoundingClientRect(); return b.width / b.height`);
+  return Math.round(b * 1000) / 1000;
+};
+/** What every thing of a style says, and how large it is. */
+const texts = (style) =>
+  app.execAsync(
+    `const out = [];
+     for (let n = 1; n <= Number(document.querySelector('.pages-view').dataset.pages); n++) {
+       const map = await window.__glaukopisPages.map(n);
+       for (const box of map.boxes) for (const thing of box.things) if (thing.style === arguments[0] && thing.lines?.length) {
+         const told = await window.__glaukopisPages.told(thing);
+         out.push({ page: n, box: box.name, words: told?.words, size: told?.look.size });
+       }
+     }
+     return out;`,
+    style,
+  );
+const said = (all) => all.map((one) => one.words?.replace(/\s+/g, ' ').trim()).join(' | ');
+const choose = async (name) => {
+  await remade(app, () => app.chooseWhat(name));
+  await drawn(app);
+};
+/** What the menu of an element offers it to be, with one of them chosen where that is asked. */
+const partMenu = async (name, choice) => {
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 8000);
+  await sleep(400);
+  await app.elementMenu(name, 'Part');
+  await sleep(300);
+  const all = await app.exec(
+    `const menus = document.querySelectorAll('.menu'); return [...menus[menus.length - 1].querySelectorAll('[role="menuitem"]')].map((i) => i.textContent.trim())`,
+  );
+  await app.choosePart(choice);
+  await sleep(400);
+  return all;
+};
+
+try {
+  await app.installErrorHook();
+  await broughtIn(app, 'The Sea', join(desk, 'book.md'));
+  const plain = { pages: await page(), size: await size() };
+
+  // ==== a novel ====
+  await choose('Novel');
+  const novel = { pages: await page(), size: await size() };
+  check('a novel has small pages, and more of them', novel.size === 0.641 && novel.pages > plain.pages, JSON.stringify({ plain, novel }));
+  let chapters = await texts('heading-chapter');
+  check('all at the top are chapters, each on a page of its own', said(chapters) === 'The North | The tides | The winds | The South | The shores' && new Set(chapters.map((c) => c.page)).size === 5, JSON.stringify(chapters));
+  await app.screenshot('types-novel');
+
+  const offered = await partMenu('The North', 'Part');
+  check('the menu of an element has what a novel is divided into, first', offered[0] === 'Part' && offered[1] === 'Chapter', offered.slice(0, 4).join(' | '));
+  const second = await partMenu('The South', 'Part');
+  check('chosen, it is a part of the document, and stands there once', second.filter((name) => name === 'Part').length === 1 && second.includes('Chapter'), second.slice(0, 4).join(' | '));
+  await app.view('pages');
+  await drawn(app);
+  await until('the parts', async () => (await texts('heading-part')).length === 2);
+  const parts = await texts('heading-part');
+  check('a part has its name alone on a page at the right', said(parts) === 'The North | The South' && parts.every((p) => p.page % 2 === 1), JSON.stringify(parts));
+
+  // A larger text has its quotations with it.
+  const before = { quote: (await texts('quote'))[0].size, chapter: (await texts('heading-chapter'))[0].size };
+  await click(app, await wordAt(app, 'Paragraph1x1'));
+  if ((await bar(app)).on !== 'size') await app.click('[data-taken-bar] [data-dial="size"]');
+  for (let i = 0; i < 2; i++) await remade(app, () => app.click('[data-taken-bar] [data-more]'));
+  const larger = await bar(app);
+  await letGo(app);
+  const after = { quote: (await texts('quote'))[0].size, chapter: (await texts('heading-chapter'))[0].size };
+  check('the text asked to be larger is so, with its quotations and the names of its chapters', /11\.5/.test(larger.value) && after.quote > before.quote + 0.5 && after.chapter > before.chapter + 0.5, `${says(larger)}: ${JSON.stringify({ before, after })}`);
+  await app.screenshot('types-novel-larger');
+
+  // The name of a chapter made smaller in one of them, which an article has nothing of.
+  await click(app, await wordAt(app, 'tides'));
+  if ((await bar(app)).on !== 'size') await app.click('[data-taken-bar] [data-dial="size"]');
+  await app.click('[data-taken-bar] [data-holds]');
+  await app.waitFor('.menu [role^="menuitem"]');
+  await app.clickText('.menu [role^="menuitem"]', 'In The tides');
+  await sleep(250);
+  await remade(app, () => app.click('[data-taken-bar] [data-less]'));
+  await letGo(app);
+  chapters = await texts('heading-chapter');
+  check('the name of one chapter is smaller than the others', chapters[0].size < chapters[1].size, JSON.stringify(chapters));
+
+  // ==== a textbook ====
+  await app.openChooser();
+  const chooserEntry = app.chooserEntry('Journal article');
+  await app.click(await app.exec(`const e = ${chooserEntry}; e.scrollIntoView({ block: 'center' }); return e.querySelector('.choose');`));
+  const question = await until('the question', () =>
+    app.exec(`return [...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message'))?.textContent`),
+  );
+  await app.screenshot('types-question');
+  check(
+    'before an article is chosen the writer is told what goes, and what does nothing there',
+    /Paragraph: Size/.test(question) && /does nothing in Journal article/.test(question) && /The tides: Heading: Size/.test(question) && /The rest of what you have adjusted/.test(question),
+    question.replace(/\s+/g, ' '),
+  );
+  await app.press('Escape');
+  await sleep(400);
+  await app.closeChooser();
+
+  const confirmed = async (name) => {
+    await app.openChooser();
+    const entry = app.chooserEntry(name);
+    await app.click(await app.exec(`const e = ${entry}; e.scrollIntoView({ block: 'center' }); return e.querySelector('.choose');`));
+    await until('the question', () => app.exec(`return !!document.querySelector('dialog[open] .message')`));
+    await remade(app, () => app.exec(`[...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message')).querySelector('footer button:last-child').click()`));
+    await app.closeChooser();
+    await drawn(app);
+  };
+  await confirmed('Textbook');
+  chapters = await texts('heading-chapter');
+  const sections = await texts('heading-section');
+  check('a textbook has its chapters and its sections numbered, on through its parts', said(chapters) === '1 The tides | 2 The winds | 3 The shores' && said(sections) === '1.1 Measured 1 | 2.1 Measured 2 | 3.1 Measured 4', `${said(chapters)}; ${said(sections)}`);
+  check('and its parts with the word for them', said(await texts('heading-part')) === 'Part I The North | Part II The South', said(await texts('heading-part')));
+  const all = await maps(app);
+  const notes = all.flatMap((map) => map.boxes.filter((box) => box.name === 'notes').map((box) => ({ map, box })));
+  const beside = notes.every(({ map, box }) => {
+    const text = map.boxes.find((b) => b.name === 'text');
+    return map.left ? box.x + box.width <= text.x : box.x >= text.x + text.width;
+  });
+  check('its notes stand in the outer margin', notes.length === 3 && beside, `${notes.length}`);
+  await wordAt(app, 'Section1');
+  await app.screenshot('types-textbook');
+
+  // ==== an article ====
+  await choose('Journal article');
+  const article = { pages: await page(), size: await size(), texts: (await maps(app)).map((map) => map.boxes.filter((box) => box.name === 'text').length) };
+  check('an article is on A4, in fewer pages', article.size === 0.707 && article.pages < novel.pages, JSON.stringify(article));
+  const columns = (await maps(app))[0].boxes.flatMap((box) => (box.name === 'text' ? box.things.map((thing) => Math.round(thing.x)) : []));
+  check('its text stands in two columns', new Set(columns.map((x) => (x > 300 ? 'right' : 'left'))).size === 2, [...new Set(columns)].join(' '));
+  check('its sections are numbered', /^1 The tides|^1 The North/.test(said(await texts('heading-section'))), said(await texts('heading-section')));
+  await app.screenshot('types-article');
+
+  const errors = await app.pageErrors();
+  console.log(errors.join('\n'));
+  check('nothing failed in the page', errors.length === 0);
+} catch (error) {
+  check(`the script went through: ${error.message}`, false);
+  await app.screenshot('types-failed').catch(() => {});
+  console.log(error.stack);
+} finally {
+  await app.close();
+  rmSync(dataDir, { recursive: true, force: true });
+  rmSync(desk, { recursive: true, force: true });
+}
+const failed = checks.filter((c) => !c.ok);
+console.log(`\n${checks.length - failed.length}/${checks.length}`);
+process.exit(failed.length ? 1 : 0);

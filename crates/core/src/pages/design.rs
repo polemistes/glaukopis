@@ -26,7 +26,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::settings::{Look, Said, asked, more, over};
+use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::{Use, same_name};
 use crate::document::{NotePlace, Side};
 use crate::formats::kinds::{self, OwnKind};
@@ -464,14 +464,18 @@ pub fn step_of(name: &str) -> String {
 }
 
 /// Puts a value at a path, with what is not there yet on the way to it: what
-/// was asked to be more is so much more than what is there. Says whether it
-/// could: not where there is something else on the way.
+/// was asked to be more is so much more than what is there, and a size that is
+/// fixed is that, and no part of another. Says whether it could: not where
+/// there is something else on the way.
 fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
     let mut at = of;
     let mut names = path.split('/').map(|name| name.replace("~1", "/").replace("~0", "~")).peekable();
     while let Some(name) = names.next() {
         let Value::Object(there) = at else { return false };
         if names.peek().is_none() {
+            if let Some(scale) = scale_of(&name).filter(|_| value.is_number()) {
+                there.remove(scale);
+            }
             let value = asked(value).map_or_else(|| value.clone(), |by| more(there.get(&name), by));
             there.insert(name, value);
             return true;
@@ -479,6 +483,27 @@ fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
         at = there.entry(name).or_insert_with(|| Said::new().into());
     }
     false
+}
+
+/// What one design says otherwise laid over another, name by name, both as
+/// they are written. A null is a value like another: it lets go of a box, or
+/// of what a style is based on says. What a box carries, and what a row of
+/// things says, is one thing or another, and no mixture of them; and a size
+/// that is said is that, and no part of another.
+pub fn laid_over(under: &Value, said: &Value) -> Value {
+    let (Value::Object(under), Value::Object(said)) = (under, said) else { return said.clone() };
+    let mut out = under.clone();
+    for (name, value) in said {
+        if let Some(scale) = scale_of(name).filter(|scale| value.is_number() && !said.contains_key(*scale)) {
+            out.remove(scale);
+        }
+        let with = match out.get(name) {
+            Some(there) if name != "carries" => laid_over(there, value),
+            _ => value.clone(),
+        };
+        out.insert(name.clone(), with);
+    }
+    out.into()
 }
 
 /// What is said by a name is what stands under it.
@@ -565,6 +590,40 @@ mod tests {
     }
 
     #[test]
+    fn a_size_that_is_fixed_is_no_part_of_another() {
+        let said = json!({"styles": {
+            "text": {"size": 10, "lineSpacing": 14},
+            "quote": {"scale": 0.9, "lineScale": 0.5},
+        }});
+        let of = |changes: &[Value]| {
+            let changes: Vec<Said> = changes.iter().map(|c| c.as_object().unwrap().clone()).collect();
+            let (d, left_out) = Design::with(said.clone(), &changes).unwrap();
+            assert!(left_out.is_empty());
+            let look = d.look(&d.paragraph("quote", 0, &[]));
+            (look.size, look.line_spacing)
+        };
+        assert_eq!(of(&[]), (9.0, 7.0));
+        assert_eq!(of(&[json!({"styles/text/size": 20, "styles/text/lineSpacing": {"by": 2}})]), (18.0, 8.0));
+        assert_eq!(of(&[json!({"styles/quote/size": {"by": 0.5}, "styles/quote/lineSpacing": 12})]), (9.5, 12.0));
+        let more = json!({"styles/quote/size": {"by": 0.5}});
+        assert_eq!(of(&[json!({"styles/quote/size": 12, "styles/text/size": 20}), more]), (12.5, 7.0));
+    }
+
+    #[test]
+    fn what_a_design_says_otherwise_is_laid_over_another_name_by_name() {
+        let under = json!({"styles": {"note": {"scale": 0.8, "align": "start"}}, "divisions": ["act", "scene"]});
+        let said =
+            json!({"styles": {"note": {"size": 8, "align": null}, "quote": {"scale": 0.9}}, "divisions": ["poem"]});
+        let both =
+            json!({"styles": {"note": {"size": 8, "align": null}, "quote": {"scale": 0.9}}, "divisions": ["poem"]});
+        assert_eq!(laid_over(&under, &said), both);
+        let part = json!({"styles": {"note": {"size": 8, "scale": 0.5}}});
+        assert_eq!(laid_over(&under, &part)["styles"]["note"], json!({"size": 8, "scale": 0.5, "align": "start"}));
+        let of = |carries: Value| json!({"boxes": {"head": {"carries": carries, "top": 3}}});
+        assert_eq!(laid_over(&of(json!({"part": "x"})), &of(json!({"words": "y"}))), of(json!({"words": "y"})));
+    }
+
+    #[test]
     fn divisions_are_said_by_their_names_alone_or_with_more() {
         let said = json!({
             "divisions": [{"name": "Part", "said": true}, "Chapter", {"name": "section", "through": true}],
@@ -621,7 +680,7 @@ mod tests {
         }
         for (name, said) in &d.styles {
             for (setting, value) in said {
-                let known = known.get(setting).is_some() || ["based", "scale"].contains(&setting.as_str());
+                let known = known.get(setting).is_some() || ["based", "scale", "lineScale"].contains(&setting.as_str());
                 assert!(known, "{name}: {setting}");
                 for of in [&d.fonts, &d.colours] {
                     let at = value.as_str().and_then(|v| v.strip_prefix('@')).filter(|_| setting != "sign");

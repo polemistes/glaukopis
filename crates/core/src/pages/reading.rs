@@ -809,12 +809,21 @@ impl<'a> Reader<'a> {
     // ---- numbers
 
     /// The style of the heading of a stretch and its depth, and whether the
-    /// part it is says a style of its own for it.
+    /// part it is says a style of its own for it. That holds however deep the
+    /// element stands, but where it has styles for depths itself. Where there
+    /// is no name to print it is the one with `-nameless` after its name, if
+    /// there is such: a chapter of a novel has its name, or else its number.
     fn heading_style(&self, stretch: &Stretch) -> (String, u32, bool) {
         let depth = u32::from(stretch.level.clamp(1, 9));
         match self.design.part(stretch.names()).heading {
             // The names of one division are alike, however deep each of them stands.
-            Some(style) => (style, if stretch.division.is_some() { 0 } else { depth }, true),
+            Some(style) => {
+                let nameless = || self.design.style_named(&format!("{style}-nameless")).map(str::to_owned);
+                let style = stretch.heading.is_none().then(nameless).flatten().unwrap_or(style);
+                // What it is based on looks otherwise by depth; that is for names that nothing else is said of.
+                let by_depth = stretch.division.is_none() && self.design.at_depth(&style, depth) != style;
+                (style, if by_depth { depth } else { 0 }, true)
+            }
             None => ("heading".into(), depth, false),
         }
     }
@@ -1408,7 +1417,9 @@ impl<'a> Reader<'a> {
         ready.given(&sign.whole, &look, 0);
         // “Figure 5” is on one line, however narrow the caption.
         ready.places.whole.push(0..ready.text.len());
-        if more {
+        if more && under.look.sign_over {
+            ready.given("\n", &under.look, 0);
+        } else if more {
             ready.places.gaps.insert(ready.text.len(), under.look.sign_room);
             // It is no space between words, and no line ends at it.
             ready.given("\u{a0}", &under.look, 0);

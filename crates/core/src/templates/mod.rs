@@ -18,8 +18,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, IoContext, Result};
-use crate::formats::{DocumentFormat, Source};
-use crate::pages::design::Design;
+use crate::formats::{DocumentFormat, Length, Source};
+use crate::pages::design::{Design, TEXT, laid_over};
 use crate::tr;
 
 pub use kinds::{PartLook, Place};
@@ -184,9 +184,11 @@ pub struct Template {
     /// Nothing where it has nothing otherwise. Never filled in from the base.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub look: Option<serde_json::Value>,
-    /// How its text looks and its pages are made, whole: the JSON of a
-    /// `Design` (`pages/design.rs`). Nothing where it has none of its own, and
-    /// never filled in from its base: [`Templates::design_of`] finds it.
+    /// How its text looks and its pages are made, otherwise than its base has
+    /// it, name by name, in the form of a `Design` (`pages/design.rs`): the
+    /// plain design is under all. Nothing where it has nothing otherwise.
+    /// Never filled in from its base: [`Templates::design_of`] lays them
+    /// together.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub design: Option<serde_json::Value>,
     /// The order of the document.
@@ -333,8 +335,8 @@ pub struct TemplateSummary {
 #[serde(rename_all = "camelCase")]
 pub struct Pages {
     pub paper: String,
-    pub width: crate::formats::Length,
-    pub height: crate::formats::Length,
+    pub width: Length,
+    pub height: Length,
     pub font: String,
     pub size: f32,
     pub line_spacing: f32,
@@ -352,6 +354,37 @@ impl Pages {
             size: format.font.size,
             line_spacing: format.text.line_spacing,
             style: format.style.clone(),
+        }
+    }
+}
+
+/// The papers that have a name, in millimetres.
+const PAPERS: [(&str, f64, f64); 5] = [
+    ("a4", 210.0, 297.0),
+    ("a5", 148.0, 210.0),
+    ("b5", 176.0, 250.0),
+    ("letter", 215.9, 279.4),
+    ("legal", 215.9, 355.6),
+];
+const MM_PER_PT: f64 = 25.4 / 72.0;
+
+impl Pages {
+    /// The same of a design: of the pages its running text stands on.
+    fn of_design(design: &Design) -> Self {
+        let page = design.page(TEXT, false);
+        let look = design.look(&design.paragraph(TEXT, 0, &[]));
+        // As near as a size that was said in whole points comes to one in millimetres.
+        let mm = |points: f64| (points * MM_PER_PT * 2.0).round() / 2.0;
+        let (width, height) = (mm(page.width), mm(page.height));
+        let near = |(_, w, h): &&(&str, f64, f64)| (w - width).abs() < 0.6 && (h - height).abs() < 0.6;
+        Pages {
+            paper: PAPERS.iter().find(near).map_or("custom", |paper| paper.0).into(),
+            width: Length::mm(width as f32),
+            height: Length::mm(height as f32),
+            font: look.font,
+            size: look.size as f32,
+            line_spacing: ((look.line_spacing / look.size * 100.0).round() / 100.0) as f32,
+            style: None,
         }
     }
 }
@@ -504,21 +537,31 @@ impl Templates {
         Ok(chain)
     }
 
-    /// The design of a type: its own, or that of the nearest it is based on
-    /// that has one, or the plain one. One that cannot be read is passed over.
+    /// The design of a type, whole: the plain one, with what every type down
+    /// to it says otherwise laid over it. What cannot be read is passed over.
     pub fn design_of(&self, id: &str) -> Value {
-        let chain = self.get(id).and_then(|first| self.chain(first)).unwrap_or_default();
-        let readable = |t: Template| {
-            let design = t.design?;
-            match Design::deserialize(&design) {
-                Ok(_) => Some(design),
-                Err(e) => {
-                    tracing::warn!(%e, id = t.id, "the design of a template could not be read");
-                    None
-                }
+        let mut design = Design::plain_said();
+        for t in self.get(id).map(|first| self.designed(first)).unwrap_or_default().into_iter().rev() {
+            let Some(said) = t.design else { continue };
+            let with = laid_over(&design, &said);
+            match Design::deserialize(&with) {
+                Ok(_) => design = with,
+                Err(e) => tracing::warn!(%e, id = t.id, "the design of a template could not be read"),
             }
-        };
-        chain.into_iter().find_map(readable).unwrap_or_else(Design::plain_said)
+        }
+        design
+    }
+
+    /// A type and those it is based on that say how its pages are made, the
+    /// nearest first. One that a document is sent in by, a journal's or a
+    /// publisher's, has its parts from the type it is based on, and not its
+    /// pages: those who ask for a manuscript do not ask for the pages they
+    /// make of it.
+    fn designed(&self, first: Template) -> Vec<Template> {
+        let sent = |t: &Template| matches!(t.group, Group::Journal | Group::Publisher | Group::StyleGuide);
+        let to_be_sent = sent(&first);
+        let chain = self.chain(first).unwrap_or_default();
+        chain.into_iter().take_while(|t| !to_be_sent || sent(t)).filter(|t| t.design.is_some()).collect()
     }
 
     /// What a type comes to: the bare look with the looks of its chain laid
@@ -542,11 +585,21 @@ impl Templates {
         Ok(format)
     }
 
+    /// What a list says of the pages of a type: as its design has them, where
+    /// it has one, and else as its look has.
+    fn pages_of(&self, t: &Template) -> Pages {
+        let look = Pages::of(&self.comes_to(&t.id).unwrap_or_default());
+        match (!self.designed(t.clone()).is_empty()).then(|| Design::deserialize(&self.design_of(&t.id))) {
+            Some(Ok(design)) => Pages { style: look.style, ..Pages::of_design(&design) },
+            _ => look,
+        }
+    }
+
     pub fn list(&self) -> Vec<TemplateSummary> {
         self.all()
             .into_iter()
             .map(|t| TemplateSummary {
-                pages: Pages::of(&self.comes_to(&t.id).unwrap_or_default()),
+                pages: self.pages_of(&t),
                 id: t.id,
                 name: t.name,
                 group: t.group,
@@ -564,6 +617,7 @@ impl Templates {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pages::sheet::Carries;
 
     #[test]
     fn a_template_read_and_written() {
@@ -613,16 +667,29 @@ mod tests {
     }
 
     #[test]
-    fn a_type_has_the_design_of_the_nearest_it_is_based_on() {
+    fn the_design_of_a_type_is_what_each_down_to_it_says_otherwise() {
         let tmp = tempfile::tempdir().unwrap();
         fs::create_dir_all(tmp.path().join("templates")).unwrap();
         let write = |id: &str, said: Value| {
             fs::write(tmp.path().join(format!("templates/{id}.json")), said.to_string()).unwrap();
         };
-        let novel = serde_json::json!({"styles": {"text": {"size": 11}}, "pages": {"text": {"width": 360}}});
+        let novel = serde_json::json!({
+            "divisions": ["part", "chapter"],
+            "styles": {"text": {"size": 11}},
+            "pages": {"text": {"width": 354.33, "height": 552.76, "boxes": {
+                "head": {"carries": {"words": "{title}"}, "top": -20},
+            }}},
+        });
         write("plain", serde_json::json!({"id": "plain", "name": "Plain"}));
         write("novel", serde_json::json!({"id": "novel", "name": "Novel", "basedOn": "plain", "design": novel}));
-        write("letters", serde_json::json!({"id": "letters", "name": "Letters", "basedOn": "novel"}));
+        let letters = serde_json::json!({
+            "divisions": ["letter"],
+            "pages": {"text": {"height": 595, "boxes": {"number": null, "head": {"carries": "name"}}}},
+        });
+        write(
+            "letters",
+            serde_json::json!({"id": "letters", "name": "Letters", "basedOn": "novel", "design": letters}),
+        );
         write(
             "broken",
             serde_json::json!({"id": "broken", "name": "B", "basedOn": "letters", "design": {"styles": 3}}),
@@ -630,17 +697,49 @@ mod tests {
         write("a", serde_json::json!({"id": "a", "name": "A", "basedOn": "b"}));
         write("b", serde_json::json!({"id": "b", "name": "B", "basedOn": "a"}));
         let templates = Templates::new(tmp.path());
-        for id in ["novel", "letters", "broken"] {
-            assert_eq!(templates.design_of(id), novel, "{id}");
-        }
-        assert_eq!(templates.get("letters").unwrap().design, None, "it says only its own");
-        for id in ["plain", "a", "gone", "../x"] {
+        let of = |id: &str| Design::deserialize(&templates.design_of(id)).unwrap();
+        let (plain, novel, letters) = (Design::plain(), of("novel"), of("letters"));
+        assert_eq!(
+            (&novel.styles["quote"], novel.styles["text"]["size"].as_f64()),
+            (&plain.styles["quote"], Some(11.0))
+        );
+        assert_eq!(novel.styles["text"]["font"], plain.styles["text"]["font"]);
+        assert_eq!(novel.page("text", false).boxes.len(), 3, "the text, its number as it was, and what stands over it");
+        let boxes = letters.page("text", false).boxes;
+        assert_eq!((letters.divisions.len(), boxes.len()), (1, 2), "{boxes:?}");
+        assert_eq!((&boxes["head"].carries, boxes["head"].top), (&Carries::Name, Some(-20.0)));
+        assert_eq!((letters.page("text", false).width, letters.styles["text"]["size"].as_f64()), (354.33, Some(11.0)));
+        assert_eq!(of("broken"), letters, "what cannot be read is as if it were not said");
+        // What is sent to a journal has nothing of the pages of what it is based on, only of its own.
+        let journal = |more: Value| {
+            let mut all = serde_json::json!({"name": "J", "group": "journal"});
+            all.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            all
+        };
+        write("sent", journal(serde_json::json!({"basedOn": "novel"})));
+        let own = serde_json::json!({"basedOn": "novel", "design": {"styles": {"text": {"lineSpacing": 28}}}});
+        write("sent-so", journal(own));
+        let text = of("sent-so").styles["text"].clone();
+        assert_eq!((&text["size"], text["lineSpacing"].as_f64()), (&plain.styles["text"]["size"], Some(28.0)));
+        for id in ["plain", "a", "gone", "../x", "sent"] {
             assert_eq!(templates.design_of(id), Design::plain_said(), "{id}");
         }
-        // Every type there is has one that can be read, and the plain one whole.
+        // A list tells of the pages by the design, where there is one.
+        let listed = templates.list();
+        let pages = |id: &str| &listed.iter().find(|t| t.id == id).unwrap().pages;
+        let (p, l) = (pages("novel"), pages("letters"));
+        assert_eq!(
+            (p.paper.as_str(), p.width.to_string(), p.height.to_string()),
+            ("custom", "125mm".into(), "195mm".into())
+        );
+        assert_eq!((p.size, p.line_spacing, l.height.to_string()), (11.0, 1.27, "210mm".into()));
+        assert_eq!(pages("plain").size, DocumentFormat::default().font.size, "by its look, where it says no design");
+        // Every type there is has one that can be read.
         let there = Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"));
         for t in there.all() {
-            assert!(Design::deserialize(&there.design_of(&t.id)).is_ok(), "{}", t.id);
+            let said = t.design.clone().unwrap_or_else(|| serde_json::json!({}));
+            let whole = laid_over(&Design::plain_said(), &said);
+            assert!(Design::deserialize(&whole).is_ok(), "{}: {:?}", t.id, Design::deserialize(&whole));
         }
     }
 

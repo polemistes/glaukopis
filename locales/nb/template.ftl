@@ -47,6 +47,7 @@ template-called-paper = Oppgave
 template-called-article = Tidsskriftartikkel
 template-called-report = Rapport
 template-called-book = Fagbok
+template-called-textbook = Lærebok
 template-called-thesis = Avhandling
 template-called-novel = Roman
 template-called-novel-manuscript = Romanmanus

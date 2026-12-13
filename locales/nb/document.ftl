@@ -21,6 +21,9 @@ document-the-table = Tabellen
 document-reference-not-found = [fant ikke referansen]
 document-picture-not-here = [Bildet er ikke her: {"{}"}]
 document-the-file = filen
+document-part = Del
+document-chapter = Kapittel
+document-section = Avsnitt
 document-sample-see = se
 document-sample-argues = hevder noe annet.
 

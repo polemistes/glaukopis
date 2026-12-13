@@ -31,6 +31,9 @@ document-reference-not-found = ［文献が見つかりません］
 # 名前がないときは下の語の代わり。
 document-picture-not-here = ［画像がありません：{"{}"}］
 document-the-file = ファイル
+document-part = 部
+document-chapter = 章
+document-section = 節
 # 引用スタイルが何をするかを示す小さな文書：「（Nagy 1979, 12–14 参照）」と
 # 「Nagy (1979) は異なる見解を示している。」
 document-sample-see = 参照

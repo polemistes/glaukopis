@@ -21,6 +21,9 @@ document-the-table = Tabellen
 document-reference-not-found = [fann ikkje referansen]
 document-picture-not-here = [Biletet er ikkje her: {"{}"}]
 document-the-file = fila
+document-part = Del
+document-chapter = Kapittel
+document-section = Avsnitt
 document-sample-see = sjå
 document-sample-argues = hevdar noko anna.
 

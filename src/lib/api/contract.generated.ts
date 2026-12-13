@@ -2069,9 +2069,9 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
-      "lineSpacing": 1.25,
+      "lineSpacing": 1.2599999904632568,
       "paper": "a4",
-      "size": 11.5,
+      "size": 9.5,
       "style": "chicago-notes-bibliography",
       "width": "210mm"
     },
@@ -2241,6 +2241,75 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
+    "checked": "2026-12-13",
+    "confidence": "medium",
+    "contents": [
+      {
+        "part": "half-title"
+      },
+      {
+        "part": "title-page"
+      },
+      {
+        "kind": "copyright"
+      },
+      {
+        "kind": "dedication"
+      },
+      {
+        "kind": "epigraph"
+      },
+      {
+        "part": "contents"
+      },
+      {
+        "kind": "foreword"
+      },
+      {
+        "kind": "preface"
+      },
+      {
+        "kind": "acknowledgements"
+      },
+      {
+        "part": "body"
+      },
+      {
+        "kind": "appendix"
+      },
+      {
+        "kind": "glossary"
+      },
+      {
+        "part": "bibliography"
+      },
+      {
+        "kind": "about-the-author"
+      }
+    ],
+    "description": "",
+    "group": "book",
+    "id": "textbook",
+    "name": "Textbook",
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "240mm",
+      "lineSpacing": 1.2999999523162842,
+      "paper": "custom",
+      "size": 10.0,
+      "style": "chicago-author-date",
+      "width": "180mm"
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
     "checked": "2026-10-11",
     "confidence": "medium",
     "contents": [
@@ -2386,12 +2455,12 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "name": "Novel",
     "pages": {
       "font": "Libertinus Serif",
-      "height": "297mm",
-      "lineSpacing": 1.2999999523162842,
-      "paper": "a5",
+      "height": "195mm",
+      "lineSpacing": 1.3300000429153442,
+      "paper": "custom",
       "size": 10.5,
       "style": "chicago-notes-bibliography",
-      "width": "210mm"
+      "width": "125mm"
     },
     "requirements": {
       "abstractWords": null,
@@ -7246,6 +7315,7 @@ export const textLook: pages.TextLook = {
   "shortestLast": 2.0,
   "sign": "",
   "signApart": false,
+  "signOver": false,
   "signRoom": 6.0,
   "size": 10.5,
   "spaceBest": 1.0,
@@ -7363,6 +7433,7 @@ export const lookTold: pages.LookTold = {
     "shortestLast": 2.0,
     "sign": "",
     "signApart": false,
+    "signOver": false,
     "signRoom": 6.0,
     "size": 10.5,
     "spaceBest": 1.0,
@@ -7451,6 +7522,7 @@ export const lookLeading: pages.LookTold = {
     "shortestLast": 2.0,
     "sign": "",
     "signApart": false,
+    "signOver": false,
     "signRoom": 6.0,
     "size": 10.5,
     "spaceBest": 1.0,

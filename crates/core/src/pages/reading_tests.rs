@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use super::adjusting::Nearer;
 use super::asking::Means;
-use super::design::Design;
+use super::design::{Design, laid_over};
 use super::flow_tests::with;
 use super::letters::Shaped;
 use super::order::{Stretch, in_order};
@@ -362,16 +362,7 @@ pub(super) fn in_parts(more: Value) -> Design {
 
 /// More said over a design.
 pub(super) fn over(design: &mut Design, more: Value) {
-    let mut all = serde_json::to_value(&*design).unwrap();
-    fn lay(under: &mut Value, more: Value) {
-        match (under, more) {
-            (Value::Object(under), Value::Object(more)) => {
-                more.into_iter().for_each(|(name, said)| lay(under.entry(name).or_insert(Value::Null), said));
-            }
-            (under, more) => *under = more,
-        }
-    }
-    lay(&mut all, more);
+    let all = laid_over(&serde_json::to_value(&*design).unwrap(), &more);
     *design = serde_json::from_value(all).unwrap();
 }
 
@@ -573,6 +564,29 @@ fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not
 }
 
 #[test]
+fn a_part_with_a_style_of_its_own_for_its_name_has_that_however_deep_it_stands() {
+    let doc = tree("The rest : appendix\nWhat is said\n  The rest : appendix", |_| vec![]);
+    let looks = |more: Value| -> Vec<(f64, String)> {
+        let mut design = with(json!({
+            "parts": {"appendix": {"heading": "heading-last"}},
+            "styles": {
+                "text": {"size": 10}, "heading-1": {"scale": 2}, "heading-2": {"scale": 1.5},
+                "heading-last": {"based": "heading", "scale": 1.2, "numbered": true, "sign": "A", "signOver": true},
+            }
+        }));
+        over(&mut design, more);
+        let read = read_in(&doc, &design, "chicago-author-date");
+        let of =
+            |i: &Item| if let What::Text(t) = &i.what { (t.ready.look.size, t.ready.text.clone()) } else { panic!() };
+        read.items.iter().filter(|i| i.style.starts_with("heading-last")).map(of).collect()
+    };
+    // Its number is on a line of its own, and it has nothing of how names so deep look.
+    let of = |size: f64, letter: &str| (size, format!("{letter}\nThe rest"));
+    assert_eq!(looks(json!({})), [of(12.0, "A"), of(12.0, "B")]);
+    assert_eq!(looks(json!({"styles": {"heading-last-2": {"size": 9}}})), [of(12.0, "A"), of(9.0, "B")]);
+}
+
+#[test]
 fn elements_without_a_name_are_what_the_design_says_and_have_their_numbers() {
     let written = "
 - 
@@ -597,6 +611,12 @@ Setting out
         printed(&read).into_iter().filter(|line| !line.starts_with("Words")).collect::<Vec<_>>()
     };
     assert_eq!(names(&novel(true)), ["1", "2_Setting out", "3", "3.1_A part of it"]);
+    // A style of its own may hold for those without one: they have a number, which tells how many there have been.
+    let mut either = novel(true);
+    either.styles.get_mut("heading-chapter").unwrap().insert("numbered".into(), false.into());
+    let nameless = json!({"numbered": true, "sign": "I"});
+    either.styles.insert("heading-chapter-nameless".into(), nameless.as_object().unwrap().clone());
+    assert_eq!(names(&either), ["I", "Setting out", "III", "3.1_A part of it"]);
     // Where the design does not say it, what stands in one without a name is as if it stood beside it.
     assert_eq!(names(&novel(false)), ["1_Setting out", "2_A part of it"]);
 }

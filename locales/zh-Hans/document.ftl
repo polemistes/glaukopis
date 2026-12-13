@@ -31,6 +31,9 @@ document-reference-not-found = [未找到文献]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [缺少图片：{"{}"}]
 document-the-file = 该文件
+document-part = 部分
+document-chapter = 章
+document-section = 节
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = 见

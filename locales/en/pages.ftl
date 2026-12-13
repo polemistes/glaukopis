@@ -188,6 +188,11 @@ pages-type-title = Choose { $name }?
 pages-type-goes = What you have adjusted for the whole document goes with the document type you leave:
 # After the list. Undo is Ctrl+Z.
 pages-type-stays = What you have adjusted in one element or at one place stays.
+# Before a list, a line for each element, of what does nothing once the type $name is chosen: it was adjusted of something that only the old type has.
+pages-type-idle = What you have adjusted in these elements stays with them, but does nothing in { $name }:
+# An element and what was adjusted in it: "The tides: Heading: Size".
+pages-type-idle-in = { $name }: { $what }
+pages-type-rest-stays = The rest of what you have adjusted in one element or at one place stays.
 pages-type-choose = Choose
 # A thing and what was adjusted of it, $what a list: "Paragraph: Size, Line spacing".
 pages-changed = { $of }: { $what }

@@ -18,6 +18,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::adjusting::words_of;
 use super::book::Book;
+use super::counting::Sign;
 use super::design::step_of;
 use super::flow::{Aside, CellAt, Flow, Of, Put, Stands};
 use super::leads::{Numbers, Where, lead_of};
@@ -378,11 +379,13 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
             leads: None,
         })
     };
-    let division = element.division.as_ref().map(|division| division.name.to_string());
+    let division = element.division.as_ref().map(|division| division.word.to_string());
     let told = told.or_else(of_name)?;
     // The window may not know the style of a name that it has not seen.
     let path = of_name().and_then(|of| of.path).filter(|_| !asked.letter).or(told.path);
-    Some(LookTold { division, path, ..told })
+    // A number is told with the words in it as they are printed, `Kapittel 1` and not `@chapter 1`.
+    let sign = Sign::words(&told.look.sign, book.flow.read.about.language.as_deref());
+    Some(LookTold { division, path, look: Look { sign, ..told.look }, ..told })
 }
 
 fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {

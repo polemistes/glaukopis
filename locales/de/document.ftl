@@ -31,6 +31,9 @@ document-reference-not-found = [Quelle nicht gefunden]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Das Bild ist nicht hier: {"{}"}]
 document-the-file = die Datei
+document-part = Teil
+document-chapter = Kapitel
+document-section = Abschnitt
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = vgl.

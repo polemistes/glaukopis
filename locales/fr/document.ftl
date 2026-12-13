@@ -31,6 +31,9 @@ document-reference-not-found = [référence introuvable]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [L’image n’est pas ici : {"{}"}]
 document-the-file = le fichier
+document-part = Partie
+document-chapter = Chapitre
+document-section = Section
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = voir

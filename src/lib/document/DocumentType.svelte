@@ -37,6 +37,7 @@
   import { changesTold } from '$lib/pages/changes-told';
   import { confirm } from '$lib/ui/confirm.svelte';
   import { chooseType, goesWith } from './held-types.svelte';
+  import { idleWith } from './idle';
   import { confidenceWords, templateGroupWords, typeSaid } from './templates';
 
   interface Props {
@@ -260,15 +261,26 @@
    * has already is taken anew. Choosing what the document is without a
    * choice of the element's own, the type of the element over it, leaves the
    * element saying nothing: it is that type, and follows it. Where what was
-   * adjusted for the whole document goes with the type it had, the writer is
-   * told what that is, and asked.
+   * adjusted for the whole document goes with the type it had, or something
+   * that was adjusted in an element is of nothing that the new one has, the
+   * writer is told what that is, and asked.
    */
   async function setTemplate(id: string) {
     const said = typeSaid(id, own.template, unsaid());
     const goes = changesTold(project, goesWith(project, at, id, said));
-    if (goes.length) {
+    const idle = [...(await idleWith(project, at, id, said))].map(([element, changes]) =>
+      t('pages-type-idle-in', {
+        name: nameOf(element),
+        what: changesTold(project, changes).join('; '),
+      }),
+    );
+    if (goes.length || idle.length) {
       const name = templateName(project, id) || (all.find((s) => s.id === id)?.name ?? id);
-      const message = `${t('pages-type-goes')}\n\n${goes.join('\n')}\n\n${t('pages-type-stays')}`;
+      const message = [
+        ...(goes.length ? [t('pages-type-goes'), goes.join('\n')] : []),
+        ...(idle.length ? [t('pages-type-idle', { name }), idle.join('\n')] : []),
+        t(idle.length ? 'pages-type-rest-stays' : 'pages-type-stays'),
+      ].join('\n\n');
       const title = t('pages-type-title', { name });
       if (!(await confirm({ title, message, confirm: t('pages-type-choose') }))) return;
     }

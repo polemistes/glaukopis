@@ -99,6 +99,101 @@
       "size": 24
     }
   },
+  "design": {
+    "divisions": [{ "name": "part", "said": true }, { "name": "chapter", "through": true, "nameless": true }],
+    "pages": {
+      "text": {
+        "width": 354.33,
+        "height": 552.76,
+        "top": 51,
+        "foot": 67.76,
+        "inner": 46,
+        "outer": 49,
+        "grid": 14,
+        "even": true,
+        "boxes": { "number": { "foot": -34 } }
+      },
+      "opening": {},
+      "quiet": { "boxes": { "number": null } },
+      "copyright": { "based": "quiet", "boxes": { "text": { "stands": "end" } } }
+    },
+    "uses": {
+      "part": { "page": "quiet", "then": ["text"], "begins": "right" },
+      "chapter": { "page": "opening", "then": ["text"] },
+      "title-page": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "half-title": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "own-page": { "page": "quiet", "then": ["quiet"] },
+      "dedication": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "copyright": { "page": "copyright", "then": ["copyright"] },
+      "contents": { "page": "quiet", "then": ["quiet"] },
+      "front-section": { "page": "opening", "then": ["text"] },
+      "back-section": { "page": "opening", "then": ["text"] },
+      "bibliography": { "page": "opening", "then": ["text"] }
+    },
+    "styles": {
+      "text": { "size": 10.5, "lineSpacing": 14, "grid": true, "figures": "oldstyle" },
+      "heading": {
+        "weight": 400,
+        "align": "middle",
+        "figures": "oldstyle",
+        "grid": false,
+        "before": 28,
+        "after": 14
+      },
+      "heading-1": { "based": "heading-chapter" },
+      "heading-2": { "scale": 1.0476, "lineScale": 1, "italic": true },
+      "heading-3": { "scale": 1.0476, "lineScale": 1, "italic": true },
+      "heading-chapter": {
+        "based": "heading",
+        "scale": 1.2381,
+        "lineScale": 1.3571,
+        "caps": "small",
+        "tracking": 0.06,
+        "before": 70,
+        "after": 42,
+        "begins": "page"
+      },
+      "heading-chapter-nameless": { "scale": 1.4286, "numbered": true, "sign": "1", "caps": "none" },
+      "heading-front": { "based": "heading-chapter" },
+      "heading-part": {
+        "based": "heading-chapter",
+        "scale": 1.5238,
+        "lineScale": 1.7143,
+        "before": 140,
+        "after": 28
+      },
+      "heading-part-nameless": { "numbered": true, "sign": "I", "caps": "none" },
+      "title-page-title": { "weight": 400, "before": 112 },
+      "title-page-authors": { "before": 28 },
+      "half-title": { "weight": 400, "scale": 1.2381, "caps": "small", "tracking": 0.06 },
+      "dedication": { "before": 126 },
+      "contents": { "grid": false },
+      "contents-1": { "weight": 400, "before": 3 },
+      "contents-chapter": { "based": "contents-1" },
+      "contents-part": {
+        "based": "contents",
+        "align": "middle",
+        "caps": "small",
+        "tracking": 0.06,
+        "indentHanging": 0,
+        "indentEnd": 0,
+        "entry": "{name}",
+        "before": 14,
+        "after": 7,
+        "withNext": true
+      }
+    },
+    "parts": {
+      "part": { "heading": "heading-part" },
+      "chapter": { "heading": "heading-chapter" },
+      "front-section": { "heading": "heading-front" },
+      "back-section": { "heading": "heading-front" },
+      "contents": { "heading": "heading-front" },
+      "bibliography": { "heading": "heading-front" }
+    },
+    "contents": { "upto": "chapter" },
+    "notes": { "again": "chapter" }
+  },
   "contents": [
     {
       "kind": "cover"

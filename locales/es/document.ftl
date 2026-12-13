@@ -31,6 +31,9 @@ document-reference-not-found = [referencia no encontrada]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [La imagen no está aquí: {"{}"}]
 document-the-file = el archivo
+document-part = Parte
+document-chapter = Capítulo
+document-section = Sección
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = véase

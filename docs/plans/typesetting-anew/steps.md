@@ -176,7 +176,12 @@ shares with the child that sets a document for printing is `children.rs`. The ca
   have more said for that (`text-after-heading-1`: the large first letter of a
   chapter; `line-after-speaker`: the room between those two). The words a paragraph
   begins with may be as `lead` says (`leadWords`). `scale` is a size as a part of
-  what it would else be. A sign is said by an example: `1.`, `a)`, `Chapter I`, `1.1`,
+  what it would else be, and `lineScale` the same of how far apart the lines are: a style
+  that says these follows the text when that is made larger, and one that says `size` or
+  `lineSpacing` does not. What an element whose name is not printed has in the place of it
+  may look otherwise by `-nameless` (`heading-chapter-nameless`), and the number may stand
+  on a line of its own over the name (`signOver`). A style that a part says for its name
+  holds however deep the part stands. A sign is said by an example: `1.`, `a)`, `Chapter I`, `1.1`,
   `@figure 1.`, where `@` is the word for it in the document's language;
 - `parts`: of an element that is a part of a kind, whether its name is printed, and
   the styles of its name and its text; `lines`: how often lines are numbered, and on
@@ -203,6 +208,13 @@ shares with the child that sets a document for printing is `children.rs`. The ca
   `numbers` how its pages are numbered. An element with pages of its own begins one,
   and so does what comes after it and is not under it;
 - `single`: no page faces another.
+
+**A document type** (step 12, record 0198) says in its file only what its design has
+otherwise than that of the type it is based on, with `plain.json` under all
+(`Templates::design_of`, `laid_over`); a document holds the whole. What is sent to a journal or a
+publisher has nothing of the pages of its base. `types_tests.rs` makes a whole document with
+each, to be looked at. Everything by the style of a *division* is the type's: without one, names look
+as their depth does.
 
 **A picture in the text** has the style `figure`: what is said of a paragraph (the room
 over and under, at which side, ground and border, `across`), and what only a picture has
@@ -275,6 +287,9 @@ step 10; step 12 gives the types theirs.
    there is no word for it, **Every element at this level**. What a box carries is *the
    text of* the element, by its name, or of *every scene*, and *a part of* it. A name
    that the program gives a page design says what the page is and not of what: *Opening*.
+   The name in a design is one word in every language, `chapter`; `document-chapter` in
+   `locales/<tag>/document.ftl` is the word for it in a document's own (`word_of` in `order.rs`), by which
+   a part of the writer's is known to be one, and by which it is told of.
 3. *A document type names its divisions*, from the outermost in, as many as it has: a
    novel its chapters, a play its acts and scenes. They are the parts that an element can
    be already (**Part** in its menu, `called` in what the core is given), and no second

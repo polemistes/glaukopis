@@ -31,6 +31,9 @@ document-reference-not-found = [referencen blev ikke fundet]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Billedet er ikke her: {"{}"}]
 document-the-file = filen
+document-part = Del
+document-chapter = Kapitel
+document-section = Afsnit
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = se

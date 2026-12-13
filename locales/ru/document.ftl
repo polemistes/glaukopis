@@ -31,6 +31,9 @@ document-reference-not-found = [источник не найден]
 # stand for its name, or for the words below where it has none.
 document-picture-not-here = [Изображения здесь нет: {"{}"}]
 document-the-file = файл
+document-part = Часть
+document-chapter = Глава
+document-section = Раздел
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = см.

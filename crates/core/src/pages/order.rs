@@ -10,11 +10,18 @@
 //! without a name of which nothing is said is none, but where the design says
 //! that such are of that division too; what stands under it is else as if it
 //! stood under what is over it. Deeper than the last there is none.
+//!
+//! A division is named in the design by one word whatever the language of the
+//! document, `chapter`; the document has its own word for it, *Kapittel*, by
+//! which a part of the writer's own is known to be one, and by which the
+//! division is called wherever it is told of.
 
 use std::sync::Arc;
 
 use super::design::Design;
+use super::sheet::same_name;
 use crate::document::{Block, Document, Inline, Made, Placed, Section, plain};
+use crate::i18n;
 use crate::templates::GeneratedPart;
 use crate::templates::kinds::{self as parts, Place};
 
@@ -58,6 +65,8 @@ pub struct Division {
     pub nth: usize,
     /// What it is called there.
     pub name: Arc<str>,
+    /// What it is called in the language of the document.
+    pub word: Arc<str>,
 }
 
 impl<'a> Stretch<'a> {
@@ -134,7 +143,7 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
             (0..doc.parts.len()).filter(back).for_each(|n| part(n, &mut out));
         }
     }
-    divide(&mut out, design);
+    divide(&mut out, design, doc.language.as_deref());
     for stretch in &mut out {
         let shown = stretch.printed.or(design.part(stretch.names()).named).unwrap_or(true);
         stretch.heading = stretch.heading.filter(|_| shown);
@@ -142,13 +151,24 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
     out
 }
 
+/// The word that documents have for a division in a language, the one that
+/// stands before its number: in English where they have none in that, and the
+/// name that the design has for it where it is none of those that have words.
+pub fn word_of(division: &str, language: Option<&str>) -> String {
+    let id = format!("document-{}", division.trim().to_lowercase());
+    let known = i18n::term(language, &id).or_else(|| i18n::term(None, &id));
+    known.unwrap_or_else(|| division.to_owned())
+}
+
 /// Settles which of the divisions that the design names each element is.
-fn divide(row: &mut [Stretch], design: &Design) {
+fn divide(row: &mut [Stretch], design: &Design, language: Option<&str>) {
     let all = &design.divisions;
     if all.is_empty() {
         return;
     }
-    let names: Vec<Arc<str>> = all.iter().map(|d| d.name.as_str().into()).collect();
+    let names: Vec<[Arc<str>; 2]> =
+        all.iter().map(|d| [d.name.as_str().into(), word_of(&d.name, language).into()]).collect();
+    let by_name = |name: &str| names.iter().position(|of| of.iter().any(|of| same_name(of, name)));
     let next = |over: Option<usize>| (over.map_or(0, |n| n + 1)..all.len()).find(|&n| !all[n].said);
     // Those that the next may stand under, the nearest last: how deep each
     // stands, the nearest division there, and whether that is past a part of another kind.
@@ -158,11 +178,14 @@ fn divide(row: &mut [Stretch], design: &Design) {
             open.pop();
         }
         let (over, apart) = open.last().map_or((None, false), |&(_, over, apart)| (over, apart));
-        let said = stretch.parts().find_map(|name| design.division(name));
+        let said = stretch.parts().find_map(by_name);
         let apart = said.is_none() && (apart || stretch.parts().next().is_some());
         let by_place = || next(over).filter(|&n| !apart && (stretch.name.is_some() || all[n].nameless));
         let here = said.or_else(by_place);
-        stretch.division = here.map(|nth| Division { nth, name: names[nth].clone() });
+        stretch.division = here.map(|nth| {
+            let [name, word] = names[nth].clone();
+            Division { nth, name, word }
+        });
         stretch.apart = apart;
         open.push((stretch.depth, here.or(over), apart));
     }
@@ -314,6 +337,27 @@ Before all : preface
         let of: Vec<Option<usize>> = row.iter().map(|s| s.division.as_ref().map(|d| d.nth)).collect();
         assert_eq!(of, [Some(0), Some(1), None, Some(0)]);
         assert!(row.iter().all(|s| !s.apart));
+    }
+
+    #[test]
+    fn a_division_is_known_by_the_word_for_it_in_the_language_of_the_document() {
+        let written = "Havet : DEL\n  Bølger\nEtter alt : chapter\n  Til slutt : avsnitt\nMer : akt";
+        let mut doc = tree(written, |_| vec![]);
+        let said = json!({"divisions": [{"name": "part", "said": true}, "chapter", {"name": "section", "said": true}]});
+        let design: Design = serde_json::from_value(said).unwrap();
+        let of = |doc: &Document| -> Vec<Option<String>> {
+            let row = in_order(doc, &design);
+            row.iter().map(|s| s.division.as_ref().map(|d| format!("{} {}", d.name, d.word))).collect()
+        };
+        doc.language = Some("nb-NO".into());
+        let word = |of: &str| Some(of.to_owned());
+        let (part, chapter) = (word("part Del"), word("chapter Kapittel"));
+        assert_eq!(of(&doc), [part, chapter.clone(), chapter, word("section Avsnitt"), None]);
+        // In another language a part called so is the writer's own and no division.
+        doc.language = Some("en".into());
+        let chapter = word("chapter Chapter");
+        assert_eq!(of(&doc), [None, None, chapter, None, None]);
+        assert_eq!(word_of("Canto", Some("nb")), "Canto");
     }
 
     #[test]
