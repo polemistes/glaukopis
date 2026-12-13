@@ -1,15 +1,48 @@
 //! The pages of a document written as a PDF, as they are drawn
-//! (`drawing.rs`), so that what is printed is what was seen. There is
-//! besides what words lead to when they are pressed, and what the document
-//! says of itself.
+//! (`drawing.rs`), so that what is printed is what was seen.
+//!
+//! Besides what is seen there is in the file what words lead to when they are
+//! pressed, where a page is cut and what its number is, the elements of the
+//! document as bookmarks (`bookmarks.rs`), and what the document says of
+//! itself. What is drawn goes straight to the library that writes the file,
+//! krilla: letters, shapes and groups by `drawn.rs`, colours and shadings by
+//! `paints.rs`, pictures by `pictures.rs`. A font, a picture and a shading are
+//! in the file once, however often they are seen.
 
-use typst::foundations::{Datetime, Smart};
-use typst::model::DocumentInfo;
+mod bookmarks;
+mod drawn;
+mod paints;
+mod pictures;
+#[cfg(test)]
+pub(super) mod tests;
+
+use std::num::NonZeroU32;
+
+use krilla::SerializeSettings;
+use krilla::destination::XyzDestination;
+use krilla::geom::{Point, Rect};
+use krilla::metadata::{DateTime, Metadata};
+use krilla::page::{NumberingStyle, PageLabel, PageSettings};
+use time::OffsetDateTime;
+use typst::layout::{Abs, Transform};
+use typst::model::Destination;
 
 use super::book::Book;
 use super::drawing;
+use super::flow::Flow;
+use super::leads::Where;
+use super::paging::Page;
+use super::running::Running;
 use crate::document::Document;
-use crate::error::Result;
+use crate::error::{Error, Result};
+use crate::written::roman;
+
+/// What made the file, as it says itself.
+const MADE_BY: &str = "Glaukopis";
+/// No side of a page is less than this: some that read PDFs show nothing of such.
+const LEAST: f64 = 3.0;
+/// A reader is shown a place from so much over it.
+const OVER: f64 = 10.0;
 
 /// What a file says of itself outside its pages.
 #[derive(Debug, Clone, Default)]
@@ -36,16 +69,111 @@ impl About {
             anonymous: document.anonymous,
         }
     }
+
+    /// The same as the file has it. When it was made is said by the time of
+    /// Greenwich, so that it tells nothing of where that was.
+    fn told(&self, when: OffsetDateTime) -> Metadata {
+        let when = when.to_offset(time::UtcOffset::UTC);
+        let when = DateTime::new(when.year().try_into().unwrap_or_default())
+            .month(when.month().into())
+            .day(when.day())
+            .hour(when.hour())
+            .minute(when.minute())
+            .second(when.second())
+            .utc_offset_hour(0)
+            .utc_offset_minute(0);
+        let told = Metadata::new()
+            .title(self.title.clone())
+            .authors(self.authors.clone())
+            .keywords(self.keywords.clone())
+            .creator(MADE_BY.into())
+            .producer(MADE_BY.into())
+            .creation_date(when);
+        match &self.language {
+            Some(language) => told.language(language.replace('_', "-")),
+            None => told,
+        }
+    }
 }
 
 /// The pages of a book as a PDF, with what is told of the document in it.
 pub fn written(book: &Book, about: &About) -> Result<Vec<u8>> {
-    let info = DocumentInfo {
-        title: Some(about.title.as_str().into()).filter(|_| !about.title.is_empty()),
-        author: about.authors.iter().map(|of| of.as_str().into()).collect(),
-        keywords: about.keywords.iter().map(|of| of.as_str().into()).collect(),
-        date: Smart::Custom(None::<Datetime>),
-        ..DocumentInfo::default()
-    };
-    drawing::pdf(&book.flow, &book.pages, &book.running, info)
+    of(&book.flow, &book.pages, &book.running, about)
+}
+
+/// The same of pages that are in no book.
+pub(super) fn of(flow: &Flow, pages: &[Page], running: &[Running], about: &About) -> Result<Vec<u8>> {
+    let mut file = krilla::Document::new_with(SerializeSettings {
+        // A colour says which red it means, and not only so much red.
+        no_device_cs: true,
+        // The marks that let it be read aloud are to be made.
+        enable_tagging: false,
+        // A letter may be a drawing of its own, as an emoji is.
+        render_svg_glyph_fn: krilla_svg::render_svg_glyph,
+        ..Default::default()
+    });
+    let leads = Where::of(flow, pages);
+    let mut drawing = drawn::Drawing::new(about.anonymous);
+    // A reader numbers pages from 1 by itself.
+    let numbered = running.iter().enumerate().any(|(n, running)| running.page != (n + 1).to_string());
+    for (page, running) in pages.iter().zip(running) {
+        let mut sheet = sheet(page)?;
+        if numbered {
+            sheet = sheet.with_page_label(label(&running.page));
+        }
+        let mut sheet = file.start_page_with(sheet);
+        let frame = drawing::leading(page, running, &leads);
+        let past = Abs::pt(page.past);
+        let mut surface = sheet.surface();
+        let pressed = drawing.page(&frame, Transform::translate(past, past), &mut surface)?;
+        surface.finish();
+        pressed.into_iter().for_each(|of| sheet.add_annotation(of));
+        sheet.finish();
+    }
+    file.set_outline(bookmarks::of(&leads));
+    file.set_metadata(about.told(OffsetDateTime::now_utc()));
+    file.finish().map_err(failed)
+}
+
+fn failed(why: impl std::fmt::Display) -> Error {
+    Error::Program { program: "krilla".into(), message: why.to_string() }
+}
+
+/// A page as the file has it: as large as what is printed of it, past the
+/// edges too, and with where it is cut.
+fn sheet(page: &Page) -> Result<PageSettings> {
+    let past = page.past.max(0.0);
+    let (width, height) = (page.width + 2.0 * past, page.height + 2.0 * past);
+    let (width, height) = (width.max(LEAST) as f32, height.max(LEAST) as f32);
+    let of = |width, height| Some((PageSettings::from_wh(width, height)?, Rect::from_xywh(0.0, 0.0, width, height)?));
+    let (mut sheet, whole) = of(width, height).ok_or_else(|| failed(format!("a page of {width} by {height}")))?;
+    if past > 0.0 {
+        let cut = Rect::from_xywh(past as f32, past as f32, page.width as f32, page.height as f32);
+        sheet = sheet.with_bleed_box(Some(whole)).with_trim_box(cut);
+    }
+    Ok(sheet)
+}
+
+/// The number of a page as it is printed, for the reader to show and to find
+/// the page by: as a number in a form that a PDF knows, or else as it is.
+fn label(number: &str) -> PageLabel {
+    let is = |of: u32, form: &dyn Fn(u32) -> String| (form(of) == number).then(|| NonZeroU32::new(of)).flatten();
+    let romans: Vec<char> = number.chars().collect();
+    let counted = || number.parse().ok().and_then(|n| is(n, &|n| n.to_string()));
+    let roman = |form: &dyn Fn(u32) -> String| roman::value(&romans).and_then(|n| is(n, form));
+    let known = counted()
+        .map(|n| (NumberingStyle::Arabic, n))
+        .or_else(|| Some((NumberingStyle::LowerRoman, roman(&roman::of)?)))
+        .or_else(|| Some((NumberingStyle::UpperRoman, roman(&|n| roman::of(n).to_uppercase())?)));
+    match known {
+        Some((form, n)) => PageLabel::new(Some(form), None, Some(n)),
+        None => PageLabel::new(None, Some(number.to_owned()).filter(|of| !of.is_empty()), None),
+    }
+}
+
+/// A place on a page as the file has it; none of an address.
+fn place(to: &Destination) -> Option<XyzDestination> {
+    let Destination::Position(at) = to else { return None };
+    let point = Point::from_xy(at.point.x.to_pt() as f32, (at.point.y.to_pt() - OVER).max(0.0) as f32);
+    Some(XyzDestination::new(at.page.get() - 1, point))
 }

@@ -379,10 +379,47 @@ fn written_again(bytes: &[u8], format: ImageFormat) -> Result<Vec<u8>> {
 /// it, and under what licence), and what Inkscape keeps of its own work on
 /// it, among which the name and the place of the file it was saved as and
 /// exported to, a path that holds the user's name. What is drawn, and its
-/// `title` and `desc`, which say what it shows, are kept.
+/// `title` and `desc`, which say what it shows, are kept. A picture that is
+/// written into it says nothing of itself either.
 fn svg(bytes: &[u8]) -> Result<Vec<u8>> {
     let text = std::str::from_utf8(bytes).map_err(broken)?;
-    Ok(svg_text(text).into_bytes())
+    Ok(pictures_within(&svg_text(text))?.into_bytes())
+}
+
+/// The pictures that are written into a drawing, as `data:image/jpeg;base64,…`,
+/// each without what it says of itself. What is no picture stays as it is.
+fn pictures_within(text: &str) -> Result<String> {
+    use base64::Engine;
+    use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig, general_purpose};
+    const LIKELY: GeneralPurposeConfig =
+        GeneralPurposeConfig::new().with_decode_padding_mode(DecodePaddingMode::Indifferent);
+    const READS: GeneralPurpose = GeneralPurpose::new(&base64::alphabet::STANDARD, LIKELY);
+    const SAID: &str = ";base64,";
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(begins) = rest.find("data:") {
+        let ends = |c: char| matches!(c, '"' | '\'' | ')' | '<' | '>');
+        let end = rest[begins..].find(ends).map_or(rest.len(), |end| begins + end);
+        let address = &rest[begins..end];
+        out.push_str(&rest[..begins]);
+        rest = &rest[end..];
+        let written = address.find(SAID).map(|at| address.split_at(at + SAID.len()));
+        // It may be written over many lines.
+        let lined = |written: &str| {
+            let written = written.replace("&#10;", "").replace("&#13;", "").replace("&#xA;", "");
+            written.chars().filter(|c| !c.is_whitespace()).collect::<String>()
+        };
+        let read = written.and_then(|(_, written)| READS.decode(lined(written)).ok());
+        match (written, read.filter(|bytes| kind_of(bytes).is_some())) {
+            (Some((said, _)), Some(bytes)) => {
+                out.push_str(said);
+                out.push_str(&general_purpose::STANDARD.encode(without_details(&bytes)?));
+            }
+            _ => out.push_str(address),
+        }
+    }
+    out.push_str(rest);
+    Ok(out)
 }
 
 /// Whether an element of this name goes, with all it holds.
@@ -839,6 +876,26 @@ mod tests {
             assert!(made.contains(kept), "{kept} is gone:\n{made}");
         }
         assert!(crate::library::figures::is_svg(made.as_bytes()));
+    }
+
+    #[test]
+    fn a_photograph_in_a_drawing_says_nothing_of_itself_either() {
+        use base64::Engine;
+        let engine = base64::engine::general_purpose::STANDARD;
+        let original = engine.encode(photograph(6));
+        let (one, other) = original.split_at(100);
+        // As Inkscape writes it, over several lines, and with what is no picture beside it.
+        let drawing = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><style>@font-face {{ src: url(data:font/woff;base64,AAEC) }}</style><image width="9" href="data:image/jpeg;base64,{one}
+ {other}"/><image href='data:image/png;base64,???'/></svg>"#
+        );
+        let made = String::from_utf8(without_details(drawing.as_bytes()).unwrap()).unwrap();
+        let from = made.find("jpeg;base64,").unwrap() + 12;
+        let written = &made[from..from + made[from..].find('"').unwrap()];
+        assert_eq!(engine.decode(written).unwrap(), without_details(&photograph(6)).unwrap());
+        for kept in ["url(data:font/woff;base64,AAEC)", "href='data:image/png;base64,???'/></svg>"] {
+            assert!(made.contains(kept), "{made}");
+        }
     }
 
     #[test]

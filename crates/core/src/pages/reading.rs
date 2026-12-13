@@ -108,6 +108,9 @@ pub struct Element {
     pub printed: bool,
     /// Its number, where it has one.
     pub number: Option<String>,
+    /// What it is called where all elements are listed, in plain words: none
+    /// of one that a contents has not, however deep that goes.
+    pub listed: Option<String>,
     /// The style of its name and how that looks, though nothing is printed of
     /// it; none of one that can have neither a name nor a number there.
     pub heading: Option<(String, Arc<Look>)>,
@@ -1005,6 +1008,7 @@ impl<'a> Reader<'a> {
             name: stretch.name.map(plain).unwrap_or_default(),
             printed: stretch.heading.is_some() || stretch.name.is_none(),
             number: number.as_ref().map(|w| w.number.clone()),
+            listed: self.listed_plain(n),
             level: stretch.level,
             depth: stretch.depth,
             items: from..from,

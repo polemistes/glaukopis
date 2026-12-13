@@ -309,7 +309,7 @@ fn a_ground_shades_from_one_colour_to_another_wherever_one_is_said() {
     });
     assert!(divided);
     assert!(all.iter().all(|svg| !svg.contains("NaN")));
-    let pdf = drawing::pdf(&here.flow, &here.pages, &here.running, Default::default()).unwrap();
+    let pdf = super::pdf::of(&here.flow, &here.pages, &here.running, &Default::default()).unwrap();
     let pdf = lopdf::Document::load_mem(&pdf).unwrap();
     let has = |name: &[u8], value: i64| {
         let of = |of: &lopdf::Object| match of {

@@ -212,6 +212,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'The Typst Project Developers',
       },
       {
+        name: 'krilla',
+        what: 'credits-what-krilla',
+        licence: 'MIT OR Apache-2.0',
+        url: 'https://github.com/LaurenzV/krilla',
+        by: 'Laurenz Stampfl',
+      },
+      {
         name: 'comemo',
         what: 'credits-what-comemo',
         licence: 'MIT OR Apache-2.0',

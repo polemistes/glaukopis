@@ -95,7 +95,7 @@ pub(super) fn say(design: &mut Design, more: Value) {
 
 /// What each page says of itself, and the pages as a PDF.
 fn written(flow: &Flow, pages: &[Page], design: &Design) -> Vec<u8> {
-    drawing::pdf(flow, pages, &running::of(flow, pages, design), Default::default()).unwrap()
+    super::pdf::of(flow, pages, &running::of(flow, pages, design), &Default::default()).unwrap()
 }
 
 /// The lines of the text on a page, each with the thing it is of and where it stands.
@@ -599,8 +599,10 @@ fn a_novel_is_right() {
     }
 }
 
-/// Draws pages to be looked at: `GLAUKOPIS_PAGES=<folder>` says where they are put.
+/// Draws pages to be looked at: `GLAUKOPIS_PAGES=<folder>` says where they are put. Their PDF is held to
+/// Typst's, some pages of each, or all where they are put somewhere.
 pub(super) fn look_at(flow: &Flow, pages: &[Page], design: &Design, name: &str) {
+    super::pdf::tests::held_to_typst(flow, pages, &running::of(flow, pages, design), name);
     let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) else { return };
     let pdf = written(flow, pages, design);
     std::fs::write(Path::new(&to).join(format!("{name}.pdf")), pdf).unwrap();

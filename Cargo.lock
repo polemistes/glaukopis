@@ -2258,6 +2258,8 @@ dependencies = [
  "img-parts",
  "intl_pluralrules",
  "kamadak-exif",
+ "krilla",
+ "krilla-svg",
  "libc",
  "lopdf",
  "md-5",

@@ -159,7 +159,7 @@ fn a_grey_picture_is_grey_in_the_pdf_too() {
     let doc = of(vec![figure(&all[0], "")]);
     let spaces = |tone: &str| {
         let book = book(&doc, &plain(json!({"tone": tone})), json!([]), folder.path());
-        let pdf = super::drawing::pdf(&book.flow, &book.pages, &book.running, Default::default()).unwrap();
+        let pdf = super::pdf::written(&book, &Default::default()).unwrap();
         let pdf = lopdf::Document::load_mem(&pdf).unwrap();
         let of = |object: &lopdf::Object| {
             let dict = &object.as_stream().ok()?.dict;
@@ -194,7 +194,7 @@ fn the_words_in_a_drawing_are_in_the_pdf() {
     std::fs::write(file, svg).unwrap();
     let doc = of(vec![figure(&(hash, "svg"), "")]);
     let book = book(&doc, &plain(json!({})), json!([]), folder.path());
-    let pdf = super::drawing::pdf(&book.flow, &book.pages, &book.running, Default::default()).unwrap();
+    let pdf = super::pdf::written(&book, &Default::default()).unwrap();
     let words = lopdf::Document::load_mem(&pdf).unwrap().extract_text(&[1]).unwrap();
     // Each letter of it is put by itself.
     assert!(words.replace('\n', "").contains("Nightjar"), "{words:?}");

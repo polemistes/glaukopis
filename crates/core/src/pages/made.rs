@@ -165,9 +165,45 @@ impl<'a> Reader<'a> {
 
     // ---- a contents, and the lists
 
+    /// What a contents says of an element, by its number in the row: how that
+    /// is numbered, and its name where it is printed. None of what lists
+    /// something else, the contents itself among it; but a bibliography is in one.
+    fn listed(&self, m: usize) -> Option<(&str, &'a [Inline])> {
+        let stretch = &self.row[m];
+        let lists = matches!(
+            GeneratedPart::of_kind(stretch.part.unwrap_or_default()),
+            Some(GeneratedPart::Contents | GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables)
+        );
+        let number = self.headings[m].as_ref().map_or("", |written| written.called.as_str());
+        (!lists).then(|| (number, stretch.heading.unwrap_or_default()))
+    }
+
+    /// The same in plain words, as the bookmarks of a PDF have it. One with no
+    /// name that is printed is called by the division it is, as the window calls
+    /// it, with its number: `Chapter 3`. Of one that is none and has no number
+    /// either there is nothing to say, as in a contents.
+    pub(super) fn listed_plain(&self, m: usize) -> Option<String> {
+        let (number, name) = self.listed(m)?;
+        let mut said = String::new();
+        for inline in name {
+            match inline {
+                Inline::Text { text, .. } => said.push_str(text),
+                Inline::Math { tex } => said.push_str(tex),
+                Inline::Break => said.push(' '),
+                _ => {}
+            }
+        }
+        let word = self.row[m].division.as_ref().map(|division| &*division.word).filter(|word| {
+            // The number may have the word in it, as the design writes it.
+            said.trim().is_empty() && !number.to_lowercase().contains(&word.to_lowercase())
+        });
+        let all = [word.unwrap_or_default(), number, &said];
+        let said = all.iter().flat_map(|of| of.split_whitespace()).collect::<Vec<_>>().join(" ");
+        Some(said).filter(|said| !said.is_empty())
+    }
+
     /// The elements under the one that it stands under, as deep as the design
-    /// says, those with a name that is printed and those with a number. What
-    /// lists something else is in no contents, itself among it, but a bibliography is.
+    /// says, those with a name that is printed and those with a number.
     fn contents(&mut self, n: usize, place: &Place, items: &mut Vec<Item>) {
         let said = self.design.contents.upto.clone();
         // A division that the document does not have says nothing of how deep it is.
@@ -180,15 +216,11 @@ impl<'a> Reader<'a> {
         let about = self.about(n);
         for (m, stretch) in self.row.iter().enumerate().take(about.end) {
             let deep = deep.at(stretch, self.settled[m].over);
-            let lists = matches!(
-                GeneratedPart::of_kind(stretch.part.unwrap_or_default()),
-                Some(GeneratedPart::Contents | GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables)
-            );
-            if !deep || lists || !about.contains(&m) || Some(m) == over {
+            let Some((number, name)) = self.listed(m) else { continue };
+            if !deep || !about.contains(&m) || Some(m) == over {
                 continue;
             }
-            let number = self.headings[m].as_ref().map(|written| written.called.clone()).unwrap_or_default();
-            let name = stretch.heading.unwrap_or_default();
+            let number = number.to_owned();
             let style = self.entry_style(stretch);
             let entry = Entry { style, kind: CONTENTS, number: &number, name, to: To::Element(m) };
             self.entry(entry, place, items);

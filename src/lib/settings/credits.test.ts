@@ -101,6 +101,7 @@ const CREDITED_AS: Record<string, string> = {
   'typst-layout': 'Typst',
   'typst-pdf': 'Typst',
   'typst-kit': 'Typst',
+  'krilla-svg': 'krilla',
   icu_properties: 'ICU4X (icu_properties, icu_segmenter)',
   icu_segmenter: 'ICU4X (icu_properties, icu_segmenter)',
   sha2: 'sha2 and md-5 (RustCrypto)',

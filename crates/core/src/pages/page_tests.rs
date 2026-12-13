@@ -919,7 +919,7 @@ fn a_box_carries_a_picture_to_the_edge_of_the_page() {
             assert!(small.room.height > 66.0 && small.room.height < 80.0 && (small.room.foot() - 280.0).abs() < 0.01);
         }
     }
-    let pdf = super::drawing::pdf(&flow, &pages, &running(&flow, &pages, &d), Default::default()).unwrap();
+    let pdf = super::pdf::of(&flow, &pages, &running(&flow, &pages, &d), &Default::default()).unwrap();
     let pdf = lopdf::Document::load_mem(&pdf).unwrap();
     let first = pdf.get_pages()[&1];
     let width = |name: &[u8]| {

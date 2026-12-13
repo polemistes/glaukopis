@@ -1,17 +1,16 @@
 //! Pages drawn: the one drawing of a page that both the window and the PDF
-//! are made from, so that what is printed is what was seen. In the PDF there
-//! is besides what words lead to when they are pressed; the window asks for
-//! that by itself.
+//! are made from (`pdf.rs`), so that what is printed is what was seen. For the
+//! PDF there is besides what words lead to when they are pressed; the window
+//! asks for that by itself.
 
 use std::num::NonZeroUsize;
 
 use typst::foundations::Smart;
 use typst::introspection::PagedPosition;
 use typst::layout::{Abs, Angle, Frame, FrameItem, GroupItem, Point, Ratio, Sides, Size, Transform};
-use typst::model::{Destination, DocumentInfo, Url};
+use typst::model::{Destination, Url};
 use typst::syntax::Span;
 use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry, Paint};
-use typst_layout::PagedDocument;
 
 use super::blocks::has_side;
 use super::colour;
@@ -27,7 +26,6 @@ use super::running::Running;
 use super::settings::Look;
 use super::shapes::{Shape, turned};
 use super::sheet::Rect;
-use crate::error::{Error, Result};
 
 /// What a page is drawn with.
 #[derive(Clone, Copy)]
@@ -42,6 +40,11 @@ struct Drawn<'a> {
 /// Draws a page, with what it says of itself.
 pub fn draw(flow: &Flow, page: &Page, running: &Running) -> Frame {
     drawn(Drawn { flow, page, running, leads: None })
+}
+
+/// The same with all that its words lead to, for what can be pressed.
+pub(super) fn leading<'a>(page: &'a Page, running: &'a Running, leads: &'a Where<'a>) -> Frame {
+    drawn(Drawn { flow: leads.flow, page, running, leads: Some(leads) })
 }
 
 fn drawn(with: Drawn) -> Frame {
@@ -219,13 +222,14 @@ fn press(leads: &Where, ready: &Ready, set: &SetLine, (up, down): (f64, f64), (x
     }
 }
 
-fn destination(leads: &Where, to: &To) -> Option<Destination> {
+/// An address, or the place on a page where what is meant begins. In the PDF
+/// what is printed past the edges is of the page too.
+pub(super) fn destination(leads: &Where, to: &To) -> Option<Destination> {
     if let To::Address(address) = to {
         return Url::new(address.as_str()).ok().map(Destination::Url);
     }
     let page = leads.page(to)?;
     let (x, y) = leads.find(to).map_or((0.0, 0.0), |at| corner(leads, &at));
-    // In the PDF what is printed past the edges is of the page too. A reader is shown the page from a little over it.
     let past = leads.pages[page].past;
     let point = point((x + past).max(0.0), (y + past).max(0.0));
     Some(Destination::Position(PagedPosition { page: NonZeroUsize::new(page + 1)?, point }))
@@ -344,22 +348,14 @@ pub fn svg(flow: &Flow, page: &Page, running: &Running) -> String {
     typst_svg::svg(&sheet(Drawn { flow, page, running, leads: None }), &typst_svg::SvgOptions::default())
 }
 
-/// The pages as a PDF, with what is told of the document in it, and with all
-/// that leads somewhere.
-pub fn pdf(flow: &Flow, pages: &[Page], running: &[Running], about: DocumentInfo) -> Result<Vec<u8>> {
+/// The pages as Typst writes them as a PDF, for what we write to be held to.
+#[cfg(test)]
+pub(super) fn pdf_by_typst(flow: &Flow, pages: &[Page], running: &[Running]) -> Vec<u8> {
     let leads = Where::of(flow, pages);
     let sheet = |(page, running)| sheet(Drawn { flow, page, running, leads: Some(&leads) });
     let sheets = pages.iter().zip(running).map(sheet).collect();
-    let options = typst_pdf::PdfOptions {
-        creator: Smart::Custom(Some("Glaukopis".into())),
-        // The marks that let it be read aloud are to be made; Typst has none for pages it did not make.
-        tagged: false,
-        ..Default::default()
-    };
-    typst_pdf::pdf(&PagedDocument::new(sheets, about), &options).map_err(|errors| Error::Program {
-        program: "Typst".into(),
-        message: errors.iter().map(|e| e.message.to_string()).collect::<Vec<_>>().join("\n"),
-    })
+    let options = typst_pdf::PdfOptions { tagged: false, ..Default::default() };
+    typst_pdf::pdf(&typst_layout::PagedDocument::new(sheets, Default::default()), &options).unwrap()
 }
 
 /// What can be pressed on each page of a PDF: where, from the top left corner
@@ -383,7 +379,7 @@ pub(super) fn pressed(flow: &Flow, pages: &[Page], running: &[Running]) -> Vec<V
     let mut out = Vec::new();
     for (page, running) in pages.iter().zip(running) {
         let mut here = Vec::new();
-        go(&drawn(Drawn { flow, page, running, leads: Some(&leads) }), Point::zero(), &mut here);
+        go(&leading(page, running, &leads), Point::zero(), &mut here);
         out.push(here);
     }
     out
