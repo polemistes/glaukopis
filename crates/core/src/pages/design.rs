@@ -146,7 +146,7 @@ impl Default for LineNumbers {
 #[serde(rename_all = "camelCase", default)]
 pub struct Notes {
     /// Where they are counted from 1 again.
-    pub again: Again,
+    pub again: DownTo,
     /// At the foot of the page, or at the end. What the writer says of one
     /// note holds over it: such a one is counted by itself, and has a style of
     /// its own, `note-apart` or `endnote-apart`.
@@ -154,7 +154,7 @@ pub struct Notes {
     /// At the end of what those at the end stand: of every element so deep or
     /// less deep, or of every one that is a division or one over it; 0 for the
     /// end of the document.
-    pub ends: Again,
+    pub ends: DownTo,
     /// The words over those at the end, where `@` and a name is a word of the
     /// document's language; none where it is empty.
     pub title: String,
@@ -174,33 +174,33 @@ pub struct Notes {
     pub most: f64,
 }
 
-/// Every element that is so deep, or that is a division: where notes are
-/// counted from 1 again, and at the end of which they stand.
+/// How far down in the document something goes: where notes are counted from
+/// 1 again, at the end of what they stand, and what a contents has.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum Again {
-    /// At every one so deep or less deep; 0 where they are counted through the whole.
+pub enum DownTo {
+    /// Every element so deep or less deep; 0 for none, but the document itself.
     Depth(u8),
-    /// At every one that is this division or one over it, by its name, and at
-    /// what stands beside those and is none, as a preface.
+    /// Every one that is this division or one over it, by its name, and what
+    /// stands beside those and is none, as a preface.
     Division(String),
 }
 
-impl Default for Again {
+impl Default for DownTo {
     fn default() -> Self {
-        Again::Depth(0)
+        DownTo::Depth(0)
     }
 }
 
-impl From<u8> for Again {
+impl From<u8> for DownTo {
     fn from(depth: u8) -> Self {
-        Again::Depth(depth)
+        DownTo::Depth(depth)
     }
 }
 
-impl From<&str> for Again {
+impl From<&str> for DownTo {
     fn from(division: &str) -> Self {
-        Again::Division(division.to_owned())
+        DownTo::Division(division.to_owned())
     }
 }
 
@@ -208,24 +208,22 @@ impl From<&str> for Again {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Contents {
-    /// The elements whose names are in it: every one so deep or less deep, or
-    /// every one that is this division or one over it, with what stands
-    /// beside those and is none.
-    pub upto: Again,
+    /// The elements whose names are in it.
+    pub upto: DownTo,
 }
 
 impl Default for Contents {
     fn default() -> Self {
-        Contents { upto: Again::Depth(3) }
+        Contents { upto: DownTo::Depth(3) }
     }
 }
 
 impl Default for Notes {
     fn default() -> Self {
         Notes {
-            again: Again::default(),
+            again: DownTo::default(),
             at: NotePlace::Foot,
-            ends: Again::default(),
+            ends: DownTo::default(),
             title: "@notes".into(),
             lines: false,
             before: 7.0,

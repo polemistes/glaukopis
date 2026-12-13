@@ -24,7 +24,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::carried::Anew;
+use super::carried::AsDeep;
 use super::counting::{Sign, Written};
 use super::letters;
 use super::order::Stretch;
@@ -169,7 +169,7 @@ impl<'a> Reader<'a> {
     /// lists something else is in no contents, itself among it, but a bibliography is.
     fn contents(&mut self, n: usize, place: &Place, items: &mut Vec<Item>) {
         let upto = self.design.contents.upto.clone();
-        let mut deep = Anew::of(&upto, self.whole);
+        let mut deep = AsDeep::of(&upto, self.whole);
         let over = self.settled[n].over;
         let about = self.about(n);
         for (m, stretch) in self.row.iter().enumerate().take(about.end) {

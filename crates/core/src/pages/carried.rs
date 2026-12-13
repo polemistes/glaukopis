@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use super::design::{Again, Design};
+use super::design::{Design, DownTo};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
 use super::sheet::{BoxDesign, Carries, Use};
@@ -130,7 +130,7 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
     let mut open: Vec<usize> = Vec::new();
     // How many parts of a name were carried for each element.
     let mut carried: HashMap<(Option<usize>, String), usize> = HashMap::new();
-    let mut anew = Anew::of(&design.notes.again, design);
+    let mut deep = AsDeep::of(&design.notes.again, design);
     for (n, stretch) in row.iter().enumerate() {
         while open.last().is_some_and(|&m| row[m].depth >= stretch.depth) {
             open.pop();
@@ -139,7 +139,7 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
         open.push(n);
         let carried_with = over.and_then(|m| out[m].within);
         let division = stretch.division.as_ref().map(|_| n).or(over.and_then(|m| out[m].division));
-        let again = anew.at(stretch, over);
+        let again = deep.at(stretch, over);
         let mut here = Settled { over, division, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
         here.within = carried_with;
         if carried_with.is_some() {
@@ -189,24 +189,22 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
     (out, whole)
 }
 
-/// Which elements are so deep or less deep, or a division or one over it, as
-/// one goes through them: where notes are counted from 1 again, and what a
-/// contents has.
-pub(super) struct Anew<'a> {
-    again: &'a Again,
+/// Which elements are as deep as something goes, as one goes through them.
+pub(super) struct AsDeep<'a> {
+    to: &'a DownTo,
     /// The division that is said, where it is one.
     division: Option<usize>,
-    /// Of each element, whether what stands in it goes on with its notes.
+    /// Of each element, whether what stands in it is too deep.
     whole: Vec<bool>,
 }
 
-impl<'a> Anew<'a> {
-    pub(super) fn of(again: &'a Again, design: &Design) -> Anew<'a> {
-        let division = match again {
-            Again::Depth(_) => None,
-            Again::Division(name) => design.division(name),
+impl<'a> AsDeep<'a> {
+    pub(super) fn of(to: &'a DownTo, design: &Design) -> AsDeep<'a> {
+        let division = match to {
+            DownTo::Depth(_) => None,
+            DownTo::Division(name) => design.division(name),
         };
-        Anew { again, division, whole: Vec::new() }
+        AsDeep { to, division, whole: Vec::new() }
     }
 
     /// Whether the next element is one of them, that stands under one before
@@ -214,8 +212,8 @@ impl<'a> Anew<'a> {
     /// stands beside such, and so in none of them, nor in another thing that
     /// does.
     pub(super) fn at(&mut self, stretch: &Stretch, over: Option<usize>) -> bool {
-        let last = match (self.again, self.division) {
-            (Again::Depth(depth), _) => return (1..=*depth).contains(&stretch.level),
+        let last = match (self.to, self.division) {
+            (DownTo::Depth(depth), _) => return (1..=*depth).contains(&stretch.level),
             (_, None) => return false,
             (_, Some(last)) => last,
         };

@@ -15,7 +15,7 @@
 //!
 //! [`Notes`]: super::design::Notes
 
-use super::carried::{Anew, Settled};
+use super::carried::{AsDeep, Settled};
 use super::counting::{Sign, Written};
 use super::design::Design;
 use super::made::text_of;
@@ -54,8 +54,8 @@ pub(super) fn ends(
     design: &Design,
     calls: &dyn Fn(&Stretch) -> bool,
 ) -> Vec<End> {
-    let mut anew = Anew::of(&design.notes.ends, design);
-    let begins = |(n, stretch): (usize, &Stretch)| anew.at(stretch, settled[n].over).then_some(n);
+    let mut deep = AsDeep::of(&design.notes.ends, design);
+    let begins = |(n, stretch): (usize, &Stretch)| deep.at(stretch, settled[n].over).then_some(n);
     let mut heads: Vec<Option<usize>> = row.iter().enumerate().filter_map(begins).map(Some).collect();
     if heads.first() != Some(&Some(0)) {
         heads.insert(0, None);
