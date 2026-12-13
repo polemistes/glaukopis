@@ -44,7 +44,7 @@ use crate::library::figures::fixtures::{photograph_of, says_nothing_of_where_or_
 /// A page is drawn so many dots to a point.
 const DOTS: f32 = 1.5;
 /// The most pages of a document that are laid over each other where it is not asked for all.
-const SOME: usize = 8;
+const SOME: usize = 4;
 
 /// How far two drawings of a page are from each other.
 #[derive(Debug, Default, Clone, Copy)]

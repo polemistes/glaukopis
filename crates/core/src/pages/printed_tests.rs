@@ -7,13 +7,16 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::flow_tests::{prose, set, with};
+use super::design::Design;
+use super::flow::Of;
+use super::flow_tests::{lines_of, prose, set, with};
 use super::page_tests::{in_box, made, made_of, nothing_is_lost, pieces};
+use super::paging::Holds;
 use super::reading::What;
-use super::reading_tests::{of, pandoc, read_plain, read_whole, tree};
+use super::reading_tests::{leads_back, of, pandoc, printed, read_in, read_plain, read_whole, tree};
 use super::types_tests::of_type;
-use crate::document::fixtures::{para, text};
-use crate::document::{Block, BreakKind, Contributor, Document, Inline};
+use crate::document::fixtures::{cite, para, sample, text};
+use crate::document::{Block, BreakKind, Contributor, Document, Inline, Section};
 use crate::templates::Templates;
 
 /// A short document with a title, in which the elements of a tree have some words each.
@@ -25,7 +28,7 @@ fn titled(written: &str) -> Document {
 }
 
 /// Everything on the pages, a string for each.
-fn said(doc: &Document, design: &super::design::Design) -> Vec<String> {
+fn said(doc: &Document, design: &Design) -> Vec<String> {
     let (flow, pages) = set(doc, design);
     pages.iter().map(|page| in_box(&flow, page, "text")).collect()
 }
@@ -55,7 +58,7 @@ fn every_document_type_makes_its_pages_and_a_pdf_of_them() {
 
 #[test]
 fn the_title_is_printed_where_its_element_stands_and_nowhere_where_there_is_none() {
-    let plain = super::design::Design::plain();
+    let plain = Design::plain();
     let without = said(&titled("The night\nThe day"), &plain).join(" ");
     assert!(!without.contains("The Owl") && !without.contains("Strix"), "{without}");
     let after = said(&titled("The night\nThe day\n- : title-page"), &plain).join(" ");
@@ -89,4 +92,66 @@ fn a_reference_mark_is_small_and_raised_in_its_line() {
     let mark = ready.text.find("1a").expect("the mark is printed");
     let look = &ready.pieces.iter().find(|piece| piece.range.contains(&mark)).unwrap().look;
     assert!(look.raise > 0.0 && look.size < ready.look.size, "{look:?}");
+}
+
+#[test]
+fn a_plain_document_has_nothing_on_its_pages_that_the_writer_did_not_put_there() {
+    let plain = of_type("plain");
+    let doc = titled("The night\nThe day");
+    let (flow, pages) = set(&doc, &plain);
+    assert_eq!(pages.len(), 1, "a name begins no page");
+    assert!(pages[0].boxes.iter().all(|of| !matches!(of.holds, Holds::Words(_))), "and there is no number on it");
+    assert_eq!(in_box(&flow, &pages[0], "text"), "The night Words of element 0. The day Words of element 1.");
+    // Any other type has what its pages are made with.
+    let (_, letter) = set(&doc, &of_type("report"));
+    assert!(letter.iter().any(|page| page.boxes.iter().any(|of| matches!(of.holds, Holds::Words(_)))));
+}
+
+#[test]
+fn a_title_block_has_room_under_it_whatever_its_last_line_is() {
+    let doc = titled("- : title-page\nThe night");
+    let mut doc = Document { sections: vec![], ..doc };
+    doc.parts[0].sections[0].blocks.clear();
+    doc.sections =
+        vec![Section { blocks: vec![para(vec![text("At once.")])], element: Some("top".into()), ..Default::default() }];
+    let (flow, pages) = set(&doc, &of_type("plain"));
+    let lines = lines_of(&pages[0]);
+    let of = |said: &str| {
+        *lines
+            .iter()
+            .find(|(item, ..)| flow.text(Of::Item(*item)).unwrap().ready.text == said)
+            .map(|(_, y, _)| y)
+            .unwrap()
+    };
+    assert!(of("At once.") - of("Minerva Strix") > 35.0, "{lines:?}");
+}
+
+#[test]
+fn a_citation_stands_where_its_style_has_it_beside_punctuation() {
+    if !pandoc() {
+        return;
+    }
+    let cited = |said: [&str; 2]| para(vec![text(said[0]), cite("r1", Some("73")), text(said[1])]);
+    let two = para(vec![text("Two "), cite("r1", Some("1")), text(" "), cite("r1", Some("2")), text(". More.")]);
+    let mut doc = of(vec![
+        cited(["He “said so.” ", " Next"]),
+        cited(["It is said so.", " Next."]),
+        cited(["(as said ", "). More."]),
+        two,
+    ]);
+    doc.references = sample().references;
+    let lines = |style: &str| -> Vec<String> {
+        let read = read_in(&doc, &Design::plain(), style);
+        assert!(leads_back(&doc, &Design::plain(), &read) > 0);
+        printed(&read).into_iter().skip(1).take(4).collect()
+    };
+    let expected = [
+        "He “said so” (Nagy 1979, 73). Next",
+        "It is said so (Nagy 1979, 73). Next.",
+        "(as said (Nagy 1979, 73)). More.",
+        "Two (Nagy 1979, 1) (Nagy 1979, 2). More.",
+    ];
+    assert_eq!(lines("chicago-author-date"), expected);
+    let expected = ["He “said so.”1 Next", "It is said so.2 Next.", "(as said3). More.", "Two.45 More."];
+    assert_eq!(lines("chicago-notes-bibliography"), expected);
 }

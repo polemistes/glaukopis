@@ -564,12 +564,16 @@ impl Templates {
     /// nearest first. One that a document is sent in by, a journal's or a
     /// publisher's, has its parts from the type it is based on, and not its
     /// pages: those who ask for a manuscript do not ask for the pages they
-    /// make of it.
+    /// make of it. What the plain document says is its own alone: it is a
+    /// blank page, with nothing on it that the writer did not put there
+    /// (record 0181), and every other type is something.
     fn designed(&self, first: Template) -> Vec<Template> {
         let sent = |t: &Template| matches!(t.group, Group::Journal | Group::Publisher | Group::StyleGuide);
         let to_be_sent = sent(&first);
         let chain = self.chain(first).unwrap_or_default();
-        chain.into_iter().take_while(|t| !to_be_sent || sent(t)).filter(|t| t.design.is_some()).collect()
+        let plain = chain.first().is_some_and(|t| t.id == PLAIN);
+        let of_it = |t: &Template| plain || t.id != PLAIN;
+        chain.into_iter().take_while(|t| !to_be_sent || sent(t)).filter(|t| t.design.is_some() && of_it(t)).collect()
     }
 
     /// What a type comes to: the bare look with the looks of its chain laid
@@ -915,7 +919,7 @@ mod bundled {
         }
         assert!(count >= 1);
         assert_eq!(
-            Template { look: None, ..templates.get(PLAIN).unwrap() },
+            Template { look: None, design: None, ..templates.get(PLAIN).unwrap() },
             Template::plain(),
             "plain.json is the root template as the code has it"
         );

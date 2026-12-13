@@ -356,7 +356,7 @@ fn each_bibliography_has_the_works_cited_where_it_is() {
     let doc = cited();
     let read = read_in(&doc, &Design::plain(), NUMBERS);
     // The numbers begin anew in the chapter that has its own, and go on past it.
-    assert_eq!(says(&read, "One"), ["First[1] and [2]."]);
+    assert_eq!(says(&read, "One"), ["First [1] and [2]."]);
     assert_eq!(says(&read, "Two"), ["Second1 [2, p. 7].", "1\u{a0}So [1]."]);
     assert_eq!(says(&read, "Under"), ["Deeper [1]."]);
     assert_eq!(says(&read, "Three"), ["Third [2]."]);

@@ -137,7 +137,7 @@ pub(super) fn tree(written: &str, blocks: impl Fn(usize) -> Vec<Block>) -> Docum
 }
 
 /// What is printed, a line for each paragraph, with the sign that stands apart before it.
-fn printed(read: &Read) -> Vec<String> {
+pub(super) fn printed(read: &Read) -> Vec<String> {
     let mut out = Vec::new();
     read.each_text(&mut |_, text| {
         let sign = text.sign.as_ref().map(|s| format!("[{}] ", s.text)).unwrap_or_default();
@@ -203,7 +203,7 @@ pub(super) fn written_at<'a>(row: &[Stretch<'a>], place: &Place) -> &'a [Inline]
 /// Holds that every letter the writer wrote is printed and leads back to
 /// where it was written, and that every letter printed came from somewhere.
 /// Gives back how many letters there were.
-fn leads_back(doc: &Document, design: &Design, read: &Read) -> usize {
+pub(super) fn leads_back(doc: &Document, design: &Design, read: &Read) -> usize {
     let row = in_order(doc, design);
     let mut letters = 0;
     let mut texts = 0;
@@ -864,11 +864,11 @@ fn lines_of_verse_have_their_numbers_and_begin_where_they_should() {
     let third = beside(texts[2]);
     assert_eq!(third.len(), 2);
     assert_eq!((third[0].1.as_deref(), third[0].2.as_deref(), third[1].1.as_deref()), (None, Some("sic"), Some("4")));
-    // The third line is set in by a step, the last by as much as the line before it.
+    // The third line is set in by a step, the last by as much as the line before it and an em.
     let inset = |t: &Text| t.ready.things.get(&0).map_or(0.0, |thing| thing.frame.width().to_pt());
     assert_eq!(inset(texts[2]), texts[2].ready.look.indent_step);
     let before = Shaped::of(&texts[4].ready, 0..texts[4].ready.text.len());
-    let width: f64 = before.clusters.iter().map(|c| c.width).sum();
+    let width = before.clusters.iter().map(|c| c.width).sum::<f64>() + texts[6].ready.look.size;
     assert!(width > 20.0 && (inset(texts[6]) - width).abs() < 0.001, "{} and {width}", inset(texts[6]));
     leads_back(&doc, &Design::plain(), &read);
 }

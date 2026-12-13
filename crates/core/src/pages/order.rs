@@ -183,7 +183,9 @@ fn divide(row: &mut [Stretch], design: &Design, language: Option<&str>) {
         let said = stretch.parts().find_map(by_name);
         let another = || stretch.part.is_some() || stretch.called.is_some_and(|called| design.speaks_of(called));
         let apart = said.is_none() && (apart || another());
-        let by_place = || next(over).filter(|&n| !apart && (stretch.name.is_some() || all[n].nameless));
+        // The text that stands in the document itself, over all that is in it, is no element of it.
+        let own = stretch.depth == 0 && stretch.level == 0;
+        let by_place = || next(over).filter(|&n| !apart && !own && (stretch.name.is_some() || all[n].nameless));
         let here = said.or_else(by_place);
         stretch.division = here.map(|nth| {
             let [name, word] = names[nth].clone();
@@ -280,6 +282,16 @@ After all : Scene
                 "Nothing",
             ]
         );
+    }
+
+    #[test]
+    fn what_is_written_in_the_document_itself_is_no_division_of_it() {
+        let divisions = json!([{"name": "chapter", "nameless": true}]);
+        let design: Design = serde_json::from_value(json!({"divisions": divisions})).unwrap();
+        let mut doc = tree("-\n-\nThe sea", |_| vec![]);
+        (doc.sections[0].level, doc.sections[0].depth) = (0, 0);
+        let row = in_order(&doc, &design);
+        assert_eq!(row.iter().map(|s| s.division.is_some()).collect::<Vec<_>>(), [false, true, true]);
     }
 
     #[test]

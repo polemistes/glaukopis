@@ -2,6 +2,13 @@
   "id": "plain",
   "name": "Plain document",
   "group": "plain",
+  "design": {
+    "pages": { "text": { "boxes": { "number": null } } },
+    "styles": {
+      "heading-1": { "begins": "text", "before": 28, "after": 10 },
+      "caption-figure": { "numbered": false, "sign": "" }
+    }
+  },
   "look": {
     "bibliography": {
       "entrySpacing": "3pt",

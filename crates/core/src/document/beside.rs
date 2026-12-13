@@ -76,24 +76,84 @@ pub fn place_line(line: &mut Vec<Inline>, notes: bool) {
             place_line(content, false);
         }
     }
-    let mut i = 0;
-    while i < line.len() {
-        if matches!(line[i], Inline::Citation { mode: CiteMode::Normal, .. }) {
-            i = place_one(line, i, notes);
-        } else {
-            i += 1;
+    let Some(pieces) = placed(line, |_| notes) else { return };
+    let mut out: Vec<Inline> = Vec::with_capacity(pieces.len());
+    for piece in pieces {
+        match (piece, out.last_mut()) {
+            (Piece::Words { text, marks, .. }, Some(Inline::Text { text: last, marks: m })) if m == marks => {
+                last.push_str(text);
+            }
+            (Piece::Words { text, marks, .. }, _) => {
+                out.push(Inline::Text { text: text.to_owned(), marks: marks.clone() });
+            }
+            (Piece::Thing { inline, .. }, _) => out.push(inline.clone()),
         }
     }
+    *line = out;
 }
 
-/// The punctuation at one end of a text beside a citation, and the text
-/// without it.
-struct Edge {
-    /// The signs, blanks left out, in their order.
-    signs: String,
-    /// The text without the signs and the blanks about them.
-    rest: String,
-    marks: BTreeMap<String, serde_json::Value>,
+type Marks = BTreeMap<String, serde_json::Value>;
+
+/// A piece of a line as it is to be printed: some of its words, or a thing in it as it is.
+#[derive(Debug, Clone, Copy)]
+pub enum Piece<'a> {
+    Words {
+        text: &'a str,
+        marks: &'a Marks,
+        /// Where the first of it stands in the line as it was written, in
+        /// units of UTF-16, a thing that is no text counting one; nothing of
+        /// a blank that nobody wrote.
+        from: Option<u32>,
+    },
+    Thing {
+        inline: &'a Inline,
+        from: u32,
+    },
+}
+
+fn units(text: &str) -> u32 {
+    text.chars().map(|c| c.len_utf16() as u32).sum()
+}
+
+/// A line in the order that it is printed in, where a citation in it is the
+/// style's to place; nothing where none is, and it is printed as it is
+/// written. `notes` says whether a citation is printed as a note.
+pub fn placed(line: &[Inline], notes: impl Fn(&Inline) -> bool) -> Option<Vec<Piece<'_>>> {
+    line.iter().find(|inline| is_placed(inline))?;
+    let mut at = 0;
+    let mut pieces: Vec<Piece> = Vec::with_capacity(line.len() + 4);
+    for inline in line {
+        match inline {
+            Inline::Text { text, marks } => {
+                pieces.push(Piece::Words { text, marks, from: Some(at) });
+                at += units(text);
+            }
+            inline => {
+                pieces.push(Piece::Thing { inline, from: at });
+                at += 1;
+            }
+        }
+    }
+    let mut i = 0;
+    while i < pieces.len() {
+        i = match pieces[i] {
+            Piece::Thing { inline, .. } if is_placed(inline) => place_some(&mut pieces, i, notes(inline)),
+            _ => i + 1,
+        };
+    }
+    Some(pieces)
+}
+
+fn is_placed(inline: &Inline) -> bool {
+    matches!(inline, Inline::Citation { mode: CiteMode::Normal, .. })
+}
+
+fn cites(piece: &Piece) -> bool {
+    matches!(piece, Piece::Thing { inline, .. } if is_placed(inline))
+}
+
+fn is_blank(piece: &Piece) -> bool {
+    matches!(piece, Piece::Words { text, .. } if text.trim().is_empty())
 }
 
 fn is_stop(c: char) -> bool {
@@ -104,19 +164,36 @@ fn is_quote(c: char) -> bool {
     QUOTES.contains(&c)
 }
 
-/// The signs at the end of the text before a citation: stops, and what
-/// closes a quotation or a bracket.
-fn tail(text: &str, marks: &BTreeMap<String, serde_json::Value>) -> Edge {
-    let cut = text.trim_end_matches(|c: char| c.is_whitespace() || is_stop(c) || is_quote(c) || BRACKETS.contains(&c));
-    let signs: String = text[cut.len()..].chars().filter(|c| !c.is_whitespace()).collect();
-    Edge { signs, rest: cut.to_owned(), marks: marks.clone() }
+/// Some of the words of a piece, from one of its letters up to another.
+fn some<'a>(piece: &Piece<'a>, range: std::ops::Range<usize>) -> Piece<'a> {
+    match *piece {
+        Piece::Words { text, marks, from } => Piece::Words {
+            text: &text[range.clone()],
+            marks,
+            from: from.map(|from| from + units(&text[..range.start])),
+        },
+        thing => thing,
+    }
 }
 
-/// The signs at the beginning of the text after a citation: stops and
-/// closing quotation marks, as far as the first closing bracket, which a
+/// The signs in some of a piece, each by itself, without the blanks about them.
+fn signs<'a>(piece: &Piece<'a>, range: std::ops::Range<usize>) -> Vec<Piece<'a>> {
+    let Piece::Words { text, .. } = piece else { return Vec::new() };
+    let here = text[range.clone()].char_indices().filter(|(_, c)| !c.is_whitespace());
+    here.map(|(at, c)| some(piece, range.start + at..range.start + at + c.len_utf8())).collect()
+}
+
+/// Where what stands at the end of a text before a citation begins: stops,
+/// what closes a quotation or a bracket, and blanks.
+fn tail(text: &str) -> usize {
+    text.trim_end_matches(|c: char| c.is_whitespace() || is_stop(c) || is_quote(c) || BRACKETS.contains(&c)).len()
+}
+
+/// How far the signs at the beginning of the text after a citation go: stops
+/// and closing quotation marks, as far as the first closing bracket, which a
 /// citation written within brackets stays within. The blanks after the signs
 /// stay with the text, which goes on after the citation.
-fn head(text: &str, marks: &BTreeMap<String, serde_json::Value>) -> Edge {
+fn head(text: &str) -> usize {
     let mut last_sign = 0;
     for (at, c) in text.char_indices() {
         if is_stop(c) || is_quote(c) {
@@ -125,78 +202,103 @@ fn head(text: &str, marks: &BTreeMap<String, serde_json::Value>) -> Edge {
             break;
         }
     }
-    let signs: String = text[..last_sign].chars().filter(|c| !c.is_whitespace()).collect();
-    let rest = if last_sign > 0 { text[last_sign..].to_owned() } else { text.to_owned() };
-    Edge { signs, rest, marks: marks.clone() }
+    last_sign
 }
 
-/// Places the citation at `i` beside the punctuation it touches. Returns
-/// where to go on from.
-fn place_one(line: &mut Vec<Inline>, i: usize, notes: bool) -> usize {
-    let before = match i.checked_sub(1).map(|j| &line[j]) {
-        Some(Inline::Text { text, marks }) => Some(tail(text, marks)),
-        _ => None,
-    };
-    let after = match line.get(i + 1) {
-        Some(Inline::Text { text, marks }) => Some(head(text, marks)),
-        _ => None,
-    };
-    if before.is_none() && after.is_none() {
-        return i + 1;
+/// Places the citation at `i`, and those that stand after it with nothing
+/// but blanks between, beside the punctuation they touch. Returns where to
+/// go on from.
+fn place_some(pieces: &mut Vec<Piece>, i: usize, notes: bool) -> usize {
+    let mut last = i;
+    loop {
+        let next = last + 1 + pieces.get(last + 1).is_some_and(is_blank) as usize;
+        if !pieces.get(next).is_some_and(cites) {
+            break;
+        }
+        last = next;
     }
-    let citation = line[i].clone();
-    let has_before = before.is_some();
-    let from = if has_before { i - 1 } else { i };
-    let to = if after.is_some() { i + 2 } else { i + 1 };
-    let (lead, signs_before, marks_before) =
-        before.map_or((String::new(), String::new(), BTreeMap::new()), |e| (e.rest, e.signs, e.marks));
-    let (rest_after, signs_after, marks_after) =
-        after.map_or((String::new(), String::new(), marks_before.clone()), |e| (e.rest, e.signs, e.marks));
-    // Where the text before and after is marked alike, or there is but one of them, what is moved joins it.
-    let alike = marks_before == marks_after || !has_before;
-    let marks_lead = if has_before { &marks_before } else { &marks_after };
+    let cited: Vec<Piece> = pieces[i..=last].iter().copied().filter(cites).collect();
 
-    // The pieces, each with the marks of the text it came from; empty ones fall away.
-    let mut out: Vec<Inline> = Vec::with_capacity(5);
-    let push = |pieces: &mut Vec<Inline>, text: String, marks: &BTreeMap<String, serde_json::Value>| {
-        if text.is_empty() {
-            return;
+    // The text before may be in several pieces, where an earlier citation stood beside it.
+    let mut from = i;
+    let mut before: Vec<Piece> = Vec::new();
+    let mut lead: Option<Piece> = None;
+    while let Some(piece @ Piece::Words { text, marks, .. }) = from.checked_sub(1).map(|j| pieces[j]) {
+        if matches!(pieces.get(from), Some(Piece::Words { marks: m, .. }) if from < i && *m != marks) {
+            break;
         }
-        if let Some(Inline::Text { text: last, marks: m }) = pieces.last_mut()
-            && (*m == *marks || alike)
-        {
-            last.push_str(&text);
-            return;
+        from -= 1;
+        let cut = tail(text);
+        before.splice(0..0, signs(&piece, cut..text.len()));
+        if cut > 0 {
+            lead = Some(some(&piece, 0..cut));
+            break;
         }
-        pieces.push(Inline::Text { text, marks: marks.clone() });
+    }
+    // With nothing but a blank before it up to a thing that is no text, a note, it has that blank.
+    let alone = from > 0 && from < i && lead.is_none() && before.is_empty();
+    let after = pieces.get(last + 1).copied().filter(|piece| matches!(piece, Piece::Words { .. }));
+    if from == i && after.is_none() {
+        return last + 1;
+    }
+    let (signs_after, rest) = match &after {
+        Some(piece @ Piece::Words { text, .. }) => {
+            let cut = head(text);
+            (signs(piece, 0..cut), Some(some(piece, cut..text.len())).filter(|_| cut < text.len()))
+        }
+        _ => (Vec::new(), None),
     };
-    if notes {
+    let to = last + 1 + after.is_some() as usize;
+
+    let sign = |piece: &Piece| if let Piece::Words { text, .. } = piece { text.chars().last() } else { None };
+    let stops = |signs: &[Piece]| signs.iter().any(|piece| sign(piece).is_some_and(is_stop));
+    // With a stop at both its sides it says something by itself, *So the scholia; (West 1988).*, and passes neither.
+    let between = stops(&before) && stops(&signs_after);
+    let mut out: Vec<Piece> = Vec::with_capacity(8);
+    out.extend(lead);
+    if notes && between {
+        out.extend(before);
+        out.extend(&cited);
+        out.extend(signs_after);
+    } else if notes {
         // The mark hugs what is before it, punctuation included, and passes
         // the stops and the closing quotation marks after it; the text goes on.
-        push(&mut out, lead + &signs_before, marks_lead);
-        push(&mut out, signs_after, &marks_after);
-        out.push(citation);
-        push(&mut out, rest_after, &marks_after);
+        out.extend(before);
+        out.extend(signs_after);
+        out.extend(&cited);
     } else {
         // The stops before it go after it; what closes a quotation or a
         // bracket stays before it; one blank stands before it; the signs
         // after it stand as they do, the blanks between taken away.
-        let stops: String = signs_before.chars().filter(|c| is_stop(*c)).collect();
-        let kept: String = signs_before.chars().filter(|c| !is_stop(*c)).collect();
-        let mut lead = lead + &kept;
-        if lead.chars().last().is_some_and(|c| !c.is_whitespace() && !OPENERS.contains(&c)) {
-            lead.push(' ');
+        let (stops, kept): (Vec<Piece>, Vec<Piece>) =
+            before.into_iter().partition(|piece| !between && sign(piece).is_some_and(is_stop));
+        out.extend(kept);
+        let blank = |marks| Piece::Words { text: " ", marks, from: None };
+        if let Some(piece @ Piece::Words { marks, .. }) = out.last()
+            && sign(piece).is_some_and(|c| !c.is_whitespace() && !OPENERS.contains(&c))
+        {
+            out.push(blank(marks));
+        } else if alone {
+            out.push(blank(&NONE));
         }
-        push(&mut out, lead, marks_lead);
-        out.push(citation);
-        push(&mut out, stops, &marks_before);
-        push(&mut out, signs_after + &rest_after, &marks_after);
+        for (n, of) in cited.iter().enumerate() {
+            if n > 0 {
+                out.push(blank(&NONE));
+            }
+            out.push(*of);
+        }
+        out.extend(stops);
+        out.extend(signs_after);
     }
-    let cited = out.iter().position(|x| matches!(x, Inline::Citation { .. })).unwrap_or(0);
-    line.splice(from..to, out);
+    out.extend(rest);
+    let end = out.iter().rposition(cites).unwrap_or(0);
+    pieces.splice(from..to, out);
     // On from the text after the citation, which may hold the next one.
-    from + cited + 1
+    from + end + 1
 }
+
+/// No marks.
+static NONE: Marks = BTreeMap::new();
 
 #[cfg(test)]
 mod tests {
@@ -255,6 +357,32 @@ mod tests {
     }
 
     #[test]
+    fn citations_beside_each_other_are_placed_together() {
+        let c = || cite("nagy1979", None);
+        let two = || vec![text("said "), c(), text(" "), c(), text(". Then")];
+        assert_eq!(placed(two(), false), "said [c] [c]. Then");
+        assert_eq!(placed(two(), true), "said.[c][c] Then");
+        assert_eq!(placed(vec![text("said. "), c(), c(), text(" Then")], false), "said [c] [c]. Then");
+    }
+
+    /// Where every piece was written: what was moved, and a blank that nobody wrote.
+    #[test]
+    fn every_piece_is_known_by_its_place_in_the_line() {
+        let line = [text("As 𝛼. "), cite("a", None), text(" So")];
+        let told: Vec<(String, Option<u32>)> = super::placed(&line, |_| false)
+            .unwrap()
+            .iter()
+            .map(|piece| match piece {
+                Piece::Words { text, from, .. } => (text.to_string(), *from),
+                Piece::Thing { from, .. } => ("[c]".into(), Some(*from)),
+            })
+            .collect();
+        let expected = [("As 𝛼", Some(0)), (" ", None), ("[c]", Some(7)), (".", Some(5)), (" So", Some(8))];
+        assert_eq!(told, expected.map(|(text, from)| (text.to_owned(), from)));
+        assert!(super::placed(&line[2..], |_| true).is_none());
+    }
+
+    #[test]
     fn what_is_left_alone() {
         let c = || cite("nagy1979", None);
         // The author named in the sentence is part of it.
@@ -263,6 +391,12 @@ mod tests {
             mode: CiteMode::Intext,
         };
         assert_eq!(placed(vec![text("As "), named, text(" says.")], true), "As [c] says.");
+        // After a note.
+        let note = || Inline::Footnote { content: vec![text("So")], place: None };
+        assert_eq!(placed(vec![text("said"), note(), text(" "), c(), text(".")], false), "said^(So) [c].");
+        // A stop on both sides.
+        assert_eq!(placed(vec![text("So the scholia; "), c(), text(".")], false), "So the scholia; [c].");
+        assert_eq!(placed(vec![text("So the scholia; "), c(), text(".")], true), "So the scholia;[c].");
         // Words on both sides.
         assert_eq!(placed(vec![text("as "), c(), text(" has it, so")], false), "as [c] has it, so");
         // Two citations in a row, the second before the full stop.

@@ -9,6 +9,7 @@
 //! program makes itself, a contents, a bibliography, is `made.rs`; the notes
 //! that stand at the end are put there in `ends.rs`.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -34,6 +35,7 @@ use super::shapes::Around;
 use super::table::{Ruled, TABLE};
 use super::toned::Toned;
 use super::within::{Holds, Within};
+use crate::document::beside::{self, Piece};
 use crate::document::grounds::ground_of;
 use crate::document::pandoc::safe_href;
 use crate::document::{
@@ -1088,6 +1090,13 @@ impl<'a> Reader<'a> {
         {
             return name.to_owned();
         }
+        // What the program made of a part is as one thing to what comes after it: the lines of a title block.
+        if let [Step::Made(_)] = before.place.steps[..]
+            && let Some(part) = &self.out.elements[before.element].part
+            && let Some(name) = self.design.style_named(&format!("{style}-after-{part}"))
+        {
+            return name.to_owned();
+        }
         let name = [&before.style, &before.kind].map(|of| format!("{style}-after-{of}"));
         name.into_iter().find(|name| self.design.styles.contains_key(name)).unwrap_or_default()
     }
@@ -1514,11 +1523,40 @@ impl<'a> Reader<'a> {
     }
 
     pub(super) fn inlines(&mut self, ready: &mut Ready, under: &Under, list: &[Inline], here: &mut Here) {
-        self.begin_line(ready, under, list.first(), here);
+        // Where a citation stands beside punctuation is the style's to say (`document/beside.rs`).
+        let is_note =
+            |inline: &Inline| self.asked.citation(inline).is_some_and(|made| made.iter().any(|v| v["t"] == "Note"));
+        let moved = beside::placed(list, is_note).map(|pieces| {
+            let each = pieces.into_iter().map(|piece| match piece {
+                Piece::Words { text, marks, from } => {
+                    (Cow::Owned(Inline::Text { text: text.to_owned(), marks: marks.clone() }), from)
+                }
+                Piece::Thing { inline, from } => (Cow::Borrowed(inline), Some(from)),
+            });
+            each.collect::<Vec<_>>()
+        });
+        let get = |n: usize| match &moved {
+            Some(pieces) => pieces.get(n).map(|(inline, _)| &**inline),
+            None => list.get(n),
+        };
+        let begins = here.source;
+        self.begin_line(ready, under, get(0), here);
         // How much of the text that comes next has been printed, or is not to be.
         let mut taken = 0;
-        for (n, inline) in list.iter().enumerate() {
-            let next = list.get(n + 1);
+        for (n, inline) in (0..).map_while(|n| Some((n, get(n)?))) {
+            let next = get(n + 1);
+            if let Some(pieces) = &moved {
+                match (&pieces[n], inline) {
+                    ((_, Some(from)), _) => here.source = begins + from,
+                    // A blank that nobody wrote, before a citation.
+                    ((_, None), Inline::Text { text, marks }) => {
+                        let look = self.words_look(under, marks);
+                        self.given(ready, text, &look, here);
+                        continue;
+                    }
+                    _ => {}
+                }
+            }
             // What is no text is as a whole what is said of it by hand.
             let by_hand =
                 if matches!(inline, Inline::Text { .. }) { vec![] } else { by_hand(&here.words, here.source) };
@@ -1535,7 +1573,7 @@ impl<'a> Reader<'a> {
                     let quoted = kind == Some("mention") && !text.is_empty();
                     let (open, close) = kinds::quotes(self.language);
                     let mention = |i: Option<&Inline>| matches!(i, Some(Inline::Text { marks, .. }) if kind_of(marks) == Some("mention"));
-                    if quoted && !mention(n.checked_sub(1).and_then(|n| list.get(n))) {
+                    if quoted && !mention(n.checked_sub(1).and_then(get)) {
                         self.given(ready, open, &look, here);
                     }
                     let begin = ready.text.len();
@@ -1605,6 +1643,10 @@ impl<'a> Reader<'a> {
                 Inline::LineMark { .. } => {}
             }
             here.source += 1;
+        }
+        if moved.is_some() {
+            here.source = begins
+                + list.iter().map(|of| if let Inline::Text { text, .. } = of { utf16(text) } else { 1 }).sum::<u32>();
         }
         self.end_line(ready, here);
     }
@@ -1814,7 +1856,8 @@ impl<'a> Reader<'a> {
         if let Some(mark) = mark {
             here.inset = f64::from(mark.indent) * under.look.indent_step;
             if mark.continues {
-                here.inset += self.line_before;
+                // An em apart from the line before, as editions set it (record 0067).
+                here.inset += self.line_before + under.look.size;
             }
         }
         if here.inset > 0.0 {
