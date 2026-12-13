@@ -1076,9 +1076,14 @@ The cross-reference then says what the document calls the thing:
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
 - a **part** by its number where the headings are numbered, *2.1*, and by its
-  name where they are not, or whenever you choose the name.
+  name where they are not, or whenever you choose the name;
+- any of them by **the number of the page** it stands on, for *see page 47*:
+  tick **By its page number** as you put it in, or choose **Its page
+  number** afterwards. In the text, which has no pages, it is shown as *page of
+  Figure 2*. On the pages it is the number, and follows the figure when that
+  comes to another page.
 
-Words like *see* and *section* you write yourself. Press the cross-reference
+Words like *see*, *page* and *section* you write yourself. Press the cross-reference
 to change how it is shown, to go to what it refers to, or to have it refer
 to something else.
 
@@ -1136,17 +1141,36 @@ While the pages are shown, the bar has
   a work cited that was not found. Press it for the list, and a line of the list
   to go to its page.
 
+On the pages stands all that the document has, with what Glaukopis makes of it
+where you have put it: a title page, a contents with the pages that things stand
+on, lists of figures and of tables, a bibliography. What points to something
+leads there when it is pressed, also in the PDF: an entry in the contents, a
+cross-reference, a citation to its work in the bibliography, the number of a note
+to the note and the number before the note back to the text, an address on the
+web. Hold **Ctrl** and click it, or click to take it and press **Go to page 12**
+in the bar.
+
+A table stands whole on its page, and waits for the next where it has no room,
+while the text goes on before it. One that is higher than a page goes on from
+page to page with its heading rows again at the top of each, and is divided
+between two rows, or within one that is high. Its columns are as wide as what is
+in them needs. An equation that is wider than its column is made smaller, so that
+it has room.
+
 **Click** something on a page to take it. The first click takes the
 paragraph, the heading, the note or the image; click again to go further in, to
 the line, and then to the word, or to the space between two words. What a click
 would take is outlined under the pointer. In the empty edges of a page the
 margin is taken. A small bar stands at what is taken. At its top is the path to
 it, such as *Page 12 › Text › Paragraph › Line*: click a step to go out again,
-and from the page on to the document. **Escape**, or a click beside the pages,
+and from the page on to the document. In a table the cell and the table are on the
+way, *Table › Cell › Paragraph*; click beside the words in a cell to take the
+cell. **Escape**, or a click beside the pages,
 lets it go.
 
 Under the path is what can be adjusted of it: the font, the size and the line
-spacing of a paragraph, the spaces of a line, how wide a margin or an image is.
+spacing of a paragraph, the spaces of a line, how wide a margin, an image, a
+table or the column of a cell is.
 Where there are several, press the one you want to change.
 
 - **−** and **+** ask for a little less or a little more, such as **Smaller** and
@@ -1156,7 +1180,7 @@ Where there are several, press the one you want to change.
   quotation you asked to be larger stays larger than the text when you change
   the size of the text.
 - **Write** a size in the field and press **Enter**, or **drag** the edge of a
-  margin, an image, a box or a space, and it is **fixed**: it stays so, whatever
+  margin, an image, a table, a column, a box or a space, and it is **fixed**: it stays so, whatever
   else you change. **Fix** fixes it as it is now. Of a line, **Fix** keeps its
   words together on one line. Lengths are written with or without *mm*, *cm*,
   *pt* or *in*.
@@ -1165,7 +1189,8 @@ Where there are several, press the one you want to change.
   each element it stands in, by its own name, such as *In The tides*, and then it
   holds in that and in all under it; or **Everywhere like this**, and for a
   margin **All pages**. What you have just adjusted goes along when you choose
-  another.
+  another. What Glaukopis makes, as an entry in the contents, is adjusted in an
+  element or everywhere, and not alone.
 
 Each of these is undone with **Ctrl+Z** and done again with **Ctrl+Shift+Z**.
 

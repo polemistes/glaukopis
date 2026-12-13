@@ -19,7 +19,7 @@
   import { flushSync, onDestroy, onMount, untrack } from 'svelte';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { openPath } from '$lib/api/documents';
-  import type { DesignChanges, Found, Leads, Spot, Trouble } from '$lib/api/pages';
+  import type { DesignChanges, Found, Leads, MapThing, Spot, Trouble } from '$lib/api/pages';
   import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/project/layout';
@@ -500,6 +500,10 @@
         return wordsOn(project, pages.pages[n - 1], map, start, (asked) => pages.setting(asked));
       },
       stamps: () => pages.pages.map((p) => p.stamp),
+      labels: () => pages.pages.map((p) => p.label),
+      // What a text on a page says, also one that the program made.
+      says: async ({ place, kind, style }: MapThing) =>
+        (await pages.setting({ ...place, kind, style, at: 0, to: 2 ** 32 - 1 }))?.words ?? '',
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
