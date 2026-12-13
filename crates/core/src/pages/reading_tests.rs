@@ -12,7 +12,7 @@ use super::flow_tests::with;
 use super::letters::Shaped;
 use super::order::{Stretch, in_order};
 use super::reading::*;
-use super::ready::THING;
+use super::ready::{THING, To};
 use crate::document::fixtures::{cite, kind, lines, mark, marked, para, reference, sample, text};
 use crate::document::{
     Block, Cell as Written, Document, Inline, Numbering, Part, Placed, RefForm, Section, Side, Table as Rows,
@@ -299,9 +299,12 @@ fn headings_have_their_numbers_and_words_point_to_them() {
     assert_eq!(read.elements[2].items, 2..4);
     assert_eq!(read.said.len(), 1, "{:?}", read.said);
     let What::Text(pointing) = &read.items[3].what else { panic!() };
-    let links: Vec<(&str, &str)> =
-        pointing.ready.links.iter().map(|(r, to)| (&pointing.ready.text[r.clone()], to.as_str())).collect();
-    assert_eq!(links, [("1.2", "#e3"), ("1.2", "#e3"), ("Third", "#e3"), ("Before all", "#pre")]);
+    let links = pointing.ready.links.iter().map(|(r, to)| (&pointing.ready.text[r.clone()], to.clone()));
+    let to = |id: &str| To::Thing(id.into());
+    assert_eq!(
+        links.collect::<Vec<_>>(),
+        [("1.2", to("e3")), ("1.2", to("e3")), ("Third", to("e3")), ("Before all", to("pre"))]
+    );
     leads_back(&doc, &Design::plain(), &read);
     // Where headings have no numbers, what points to one has its name.
     assert_eq!(printed(&read_plain(&doc))[3], "See Third, Third, Third, Before all and [?].");

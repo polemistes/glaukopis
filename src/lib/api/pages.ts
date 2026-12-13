@@ -26,7 +26,13 @@ export type Step =
   /** One of several things in a row. */
   | { of: number }
   /** The note that stands at a place in a paragraph. */
-  | { note: number };
+  | { note: number }
+  /**
+   * A paragraph that the program makes there, as an entry of a contents, a
+   * work in a bibliography or a line of a title page, by its number among
+   * those. It is no text of the writer's: nothing can be said of it alone.
+   */
+  | { made: number };
 
 /** Where a text stands in the document: the element it is of, and the way to it there. */
 export interface TextPlace {
@@ -86,6 +92,8 @@ export interface AskedIn {
  *   (`MapLine.spaces`), or `{ under: r }`, closer; or `whole`, true: these
  *   words are a line of their own, as they were. The first is always asked.
  * - `picture`, its place: its `width`.
+ * - `table`, its place: what the style `table` says, its `width` among it, and
+ *   how wide its columns are: `column-1` is the first of them.
  * - `page`, by the first letter of its text (`PageMap.from`), with which it
  *   goes: `width`, `height` and the margins by their names.
  * - `box`, the same with the name of the box: `width` and `height`.
@@ -93,7 +101,7 @@ export interface AskedIn {
 export interface AdjustedAt {
   id: string;
   element: string;
-  on: 'paragraph' | 'line' | 'words' | 'space' | 'picture' | 'box' | 'page';
+  on: 'paragraph' | 'line' | 'words' | 'space' | 'picture' | 'table' | 'box' | 'page';
   from?: Omit<Spot, 'element'>;
   to?: Omit<Spot, 'element'>;
   box?: string;
@@ -190,9 +198,27 @@ export interface MapLine {
   words: MapWord[];
 }
 
-/** What stands in a box. */
+/** A cell of a table, or as much of it as stands here, with the room it has between the lines about it. */
+export interface MapCell {
+  /** Its row, and its number there, as the step `cell` of the places of what is in it. */
+  at: [row: number, cell: number];
+  /** Its column, counted from nought, and how many it goes over where that is more than one. */
+  column: number;
+  columns?: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * What stands in a box. A table comes before what is in it: the paragraphs of
+ * its cells are things of their own, each with its place, in which the steps
+ * of the table come first and then that of its cell. What is said of a table
+ * is a `caption`, as that of a picture.
+ */
 export interface MapThing {
-  kind: 'text' | 'note' | 'caption' | 'picture' | 'formula';
+  kind: 'text' | 'note' | 'caption' | 'picture' | 'formula' | 'table';
   /** The text it is, or the thing that stands in one. */
   place: TextPlace;
   /** The name of its style in the design. */
@@ -205,6 +231,8 @@ export interface MapThing {
   turn?: number;
   /** Of a text: those of its lines that stand here. */
   lines?: MapLine[];
+  /** Of a table: those of its cells that stand here, what is printed again at the head of a page among them. */
+  cells?: MapCell[];
 }
 
 export interface MapBox {
@@ -289,7 +317,17 @@ export interface LookTold {
   words?: string;
   /** Of the name of an element: which division of the document that is, by its name. */
   division?: string;
+  /** Where the letter that is asked about leads when it is pressed. */
+  leads?: Leads;
 }
+
+/**
+ * Where words lead to when they are pressed: an address elsewhere; or a place
+ * in the document, where it is written and where it stands on the pages. So
+ * does what points to a figure or to the page of one, an entry of a contents,
+ * the sign of a note, and a citation, to its work in the bibliography.
+ */
+export type Leads = { address: string } | { spot: Spot; at: Found };
 
 /** Where a letter of the text stands on the pages. */
 export interface Found {

@@ -572,6 +572,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             Step::Side(1),
             Step::Of(0),
             Step::Note(7),
+            Step::Made(3),
         ];
         Place { element: Some("e1".into()), steps }
     };
@@ -594,7 +595,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
-        use glaukopis_core::pages::map::{Kind, MapBox, MapLine, MapThing, Margins, PageMap};
+        use glaukopis_core::pages::map::{Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
         let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
         let line =
             MapLine { x: 72.0, base: 90.0, y: 80.5, width: 35.0, height: 12.0, spaces: -0.5, room: Some(300.0), words };
@@ -608,6 +609,18 @@ fn what_is_sent_is_what_the_interface_declares() {
             height: 12.0,
             turn,
             lines,
+            cells: (kind == Kind::Table).then(|| {
+                let cell = |columns: u32| MapCell {
+                    at: (0, 1),
+                    column: 1,
+                    columns,
+                    x: 72.0,
+                    y: 80.5,
+                    width: 60.0,
+                    height: 12.0,
+                };
+                vec![cell(1), cell(2)]
+            }),
         };
         let things = vec![
             thing(Kind::Text, 0.0, Some(vec![line.clone()])),
@@ -615,6 +628,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             thing(Kind::Caption, 0.0, Some(vec![line])),
             thing(Kind::Picture, 10.0, None),
             thing(Kind::Formula, 0.0, None),
+            thing(Kind::Table, 0.0, None),
         ];
         let boxes = ["text", "beside", "part", "name", "picture", "notes", "words", "nothing"].map(|carries| MapBox {
             name: "text".into(),
@@ -663,6 +677,14 @@ fn what_is_sent_is_what_the_interface_declares() {
         paths: [("size".into(), "pages/text/boxes/terms/style/size".into())].into(),
         words: Some("likely that".into()),
         division: Some("Chapter".into()),
+        leads: Some(glaukopis_core::pages::map::Leads::There {
+            spot: glaukopis_core::pages::map::Spot { place: text_place.clone(), at: 4 },
+            at: found_on_page,
+        }),
+    };
+    let look_leading = glaukopis_core::pages::map::LookTold {
+        leads: Some(glaukopis_core::pages::map::Leads::Address { address: "https://example.org".into() }),
+        ..look_told.clone()
     };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),
@@ -1300,6 +1322,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);
     put("lookTold", "pages.LookTold", &look_told);
+    put("lookLeading", "pages.LookTold", &look_leading);
     put("exportedDocument", "documents.Exported", &exported_document);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);

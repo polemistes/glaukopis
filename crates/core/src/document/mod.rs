@@ -128,6 +128,9 @@ pub enum RefForm {
     Number,
     /// A part by its name.
     Name,
+    /// By the number of the page it stands on. Where a document has no pages
+    /// of ours, as in Word, it is called as in full.
+    Page,
 }
 
 /// Where a note stands.

@@ -62,6 +62,30 @@ pub enum Kind {
     Caption,
     Picture,
     Formula,
+    Table,
+}
+
+/// A cell of a table, or as much of it as stands here: which it is, by its
+/// row and its number there, and the room it has between the lines about it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MapCell {
+    pub at: (u32, u32),
+    /// Its column, counted from nought, and how many it goes over.
+    pub column: u32,
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub columns: u32,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+fn one() -> u32 {
+    1
+}
+
+fn is_one(n: &u32) -> bool {
+    *n == 1
 }
 
 /// What stands in a box: a text, or so many of its lines as do, or a thing that stands in one.
@@ -81,6 +105,11 @@ pub struct MapThing {
     pub turn: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lines: Option<Vec<MapLine>>,
+    /// Of a table: those of its cells that stand here, what is printed again
+    /// at the head of a page among them. What is in them comes after the
+    /// table, as things of their own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cells: Option<Vec<MapCell>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -179,6 +208,19 @@ pub struct LookTold {
     /// Of the name of an element: which division of the document that is, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub division: Option<String>,
+    /// Where the letter that is asked about leads when it is pressed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leads: Option<Leads>,
+}
+
+/// Where words lead to when they are pressed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Leads {
+    /// An address elsewhere.
+    Address { address: String },
+    /// A place in the document: where it is written, and where it stands on the pages.
+    There { spot: Spot, at: Found },
 }
 
 /// A letter of a text of the writer's, as far into it as the positions of an editor count.
@@ -315,7 +357,14 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
     let of_name = || {
         let (style, look) = element.heading.as_ref()?;
         let path = Some(format!("styles/{}", step_of(style)));
-        Some(LookTold { look: (**look).clone(), path, paths: BTreeMap::new(), words: None, division: None })
+        Some(LookTold {
+            look: (**look).clone(),
+            path,
+            paths: BTreeMap::new(),
+            words: None,
+            division: None,
+            leads: None,
+        })
     };
     let division = element.division.as_ref().map(|division| division.name.to_string());
     let told = told.or_else(of_name)?;
@@ -333,7 +382,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         let path = |style: &str| Some(format!("styles/{}", step_of(style)));
         let told = |look: &Look, path| {
             let (paths, words, division) = Default::default();
-            LookTold { look: look.clone(), path, paths, words, division }
+            LookTold { look: look.clone(), path, paths, words, division, leads: None }
         };
         match (of, kind, &there.what) {
             (Of::Item(_), Kind::Formula, What::Formula(formula)) if there.place == spot.place => {
@@ -462,7 +511,7 @@ impl<'a> Standing<'a> {
         let Rect { x, y, width, height } = room?;
         let lines = matches!(kind, Kind::Text | Kind::Note | Kind::Caption).then_some(lines);
         let (x, y, width, height) = (near(x), near(y), near(width), near(height));
-        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, lines })
+        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, lines, cells: None })
     }
 }
 

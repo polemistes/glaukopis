@@ -24,7 +24,7 @@ use super::formula;
 use super::letters::Shaped;
 use super::order::{Division, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
-use super::ready::{Ready, Thing, Wish, Wished};
+use super::ready::{Came, Ready, Thing, To, Wish, Wished};
 use super::settings::{Align, Begins, Look, Said, asked as asked_by, over, read as read_said};
 use super::shapes::Around;
 use super::within::{Holds, Within};
@@ -61,6 +61,9 @@ pub enum Step {
     Of(u32),
     /// The note that stands at a place in a paragraph.
     Note(u32),
+    /// A paragraph that the program makes there, as an entry of a contents or
+    /// a line of a title page, by its number among those.
+    Made(u32),
 }
 
 /// Where a text stands in the document: the element it is of, and the way
@@ -409,6 +412,7 @@ fn read_with(
         numbers: HashMap::new(),
         targets: HashMap::new(),
         astray: 0,
+        noughts: noughts(row),
         element: 0,
         text: super::design::TEXT.into(),
         continues: false,
@@ -548,6 +552,8 @@ struct Reader<'a> {
     targets: HashMap<&'a str, Target<'a>>,
     /// How many words point to nothing that is printed.
     astray: u32,
+    /// What stands where the number of a page is to be until it is known.
+    noughts: &'static str,
     element: usize,
     /// The style that text has here.
     text: String,
@@ -1605,6 +1611,11 @@ impl<'a> Reader<'a> {
     fn pointer(&mut self, ready: &mut Ready, under: &Under, target: &str, form: RefForm, here: &mut Here) {
         let begin = ready.text.len();
         match self.targets.get(target) {
+            Some(_) if form == RefForm::Page => {
+                let of = To::Thing(target.into());
+                ready.field(self.noughts, of, &under.look, here.source, Came::Thing);
+                here.fresh = false;
+            }
             Some(Target::Thing(written)) => {
                 let words = if form == RefForm::Number { &written.number } else { &written.called };
                 let words = words.clone();
@@ -1633,7 +1644,7 @@ impl<'a> Reader<'a> {
             self.made(ready, "[?]", &look, here);
             return;
         }
-        ready.links.push((begin..ready.text.len(), format!("#{target}")));
+        ready.links.push((begin..ready.text.len(), To::Thing(target.into())));
     }
 
     /// A note: its sign here, and its text among the notes.
@@ -1787,7 +1798,7 @@ impl<'a> Reader<'a> {
                     self.printed(ready, under, array(&c[1]), marks, here);
                     let to = c[2][0].as_str().unwrap_or_default();
                     if !to.is_empty() && !to.starts_with('#') && safe_href(to) {
-                        ready.links.push((begin..ready.text.len(), to.to_owned()));
+                        ready.links.push((begin..ready.text.len(), To::Address(to.to_owned())));
                     }
                 }
                 "Quoted" => {
@@ -1800,6 +1811,26 @@ impl<'a> Reader<'a> {
                 _ => {}
             }
         }
+    }
+}
+
+/// About so many letters go on a page, at the least.
+const ON_A_PAGE: usize = 1_500;
+
+/// As many noughts as the number of a page of a document is likely to have
+/// figures: told by how long it is, and not by its pages, of which nothing is known yet.
+fn noughts(row: &[Stretch]) -> &'static str {
+    let mut letters = 0;
+    for stretch in row {
+        walk(stretch.blocks, &mut |_| {}, &mut |line| {
+            let of = |i: &Inline| if let Inline::Text { text, .. } = i { text.len() } else { 0 };
+            letters += line.iter().map(of).sum::<usize>();
+        });
+    }
+    match letters / ON_A_PAGE {
+        ..80 => "00",
+        80..800 => "000",
+        _ => "0000",
     }
 }
 
@@ -1878,7 +1909,7 @@ fn link(ready: &mut Ready, begin: usize, marks: &BTreeMap<String, Value>) {
         return;
     }
     match ready.links.last_mut() {
-        Some((last, href)) if last.end == begin && href == to => last.end = range.end,
-        _ => ready.links.push((range, to.to_owned())),
+        Some((last, To::Address(href))) if last.end == begin && href == to => last.end = range.end,
+        _ => ready.links.push((range, To::Address(to.to_owned()))),
     }
 }

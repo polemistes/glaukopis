@@ -108,6 +108,38 @@ pub struct Places {
     pub divided: BTreeMap<usize, Vec<usize>>,
 }
 
+/// What words lead to when they are pressed.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum To {
+    /// An address elsewhere.
+    Address(String),
+    /// Something of the document by its id: an element, or a figure, a table or a formula.
+    Thing(Arc<str>),
+    /// An element by its number in [`Read::elements`], as an entry of a contents leads to its own.
+    ///
+    /// [`Read::elements`]: super::reading::Read::elements
+    Element(usize),
+    /// The text of a note by its number in [`Read::notes`], and the place where it is called.
+    ///
+    /// [`Read::notes`]: super::reading::Read::notes
+    Note(usize),
+    Call(usize),
+    /// A work in a bibliography: the element that has that, by its number, and the key of the work.
+    Work(usize, Arc<str>),
+}
+
+/// A place in the text where the number of the page is to stand on which
+/// something else does. That is known only when all pages are made: so the
+/// lines are chosen with noughts in its stead, as many as a number of the
+/// document may have, and the number is put there as the line is drawn. A
+/// page that only comes to have another number changes no line of another.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Field {
+    /// Where the noughts stand.
+    pub range: Range<usize>,
+    pub of: To,
+}
+
 #[derive(Debug, Clone)]
 pub struct Ready {
     pub look: Arc<Look>,
@@ -120,9 +152,12 @@ pub struct Ready {
     pub notes: Vec<(usize, usize)>,
     /// The marks of reference in it, what each says and where it stands.
     pub marks: Vec<(String, usize)>,
-    /// What words lead to when they are pressed: an address, or `#` and the
-    /// id of something in the document.
-    pub links: Vec<(Range<usize>, String)>,
+    /// What words lead to when they are pressed. Not in the key, as all that
+    /// is printed is the same: so it is asked of the paragraph as it was read,
+    /// and never of what was measured, which others are set by too.
+    pub links: Vec<(Range<usize>, To)>,
+    /// The numbers of pages in it, in their order; what each is of is in no key either.
+    pub fields: Vec<Field>,
     /// The styles of words that have one of their own.
     pub styles: Vec<(Range<usize>, String)>,
     pub places: Places,
@@ -141,6 +176,7 @@ impl Ready {
             notes: Vec::new(),
             marks: Vec::new(),
             links: Vec::new(),
+            fields: Vec::new(),
             styles: Vec::new(),
             places: Places::default(),
             key: 0,
@@ -227,6 +263,13 @@ impl Ready {
         self.origin(source, came);
         self.text.push_str(text);
         self.piece(begin, look);
+    }
+
+    /// Puts in the place of the number of a page, which stands for one thing in the writer's text, or for nothing there.
+    pub fn field(&mut self, noughts: &str, of: To, look: &Arc<Look>, source: u32, came: Came) {
+        let begin = self.text.len();
+        self.put(noughts, look, source, came);
+        self.fields.push(Field { range: begin..self.text.len(), of });
     }
 
     pub fn thing(&mut self, thing: Thing, look: &Arc<Look>, source: u32) {
@@ -338,6 +381,9 @@ impl Ready {
         }
         for (at, t) in &self.things {
             (at, t.key).hash(&mut h);
+        }
+        for field in &self.fields {
+            field.range.hash(&mut h);
         }
         for (at, gap) in self.places.gaps.iter().chain(&self.places.wider) {
             (at, gap.to_bits()).hash(&mut h);

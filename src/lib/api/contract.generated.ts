@@ -6684,6 +6684,9 @@ export const pagesMade: pages.PagesMade = {
           },
           {
             "note": 7
+          },
+          {
+            "made": 3
           }
         ]
       }
@@ -6771,6 +6774,9 @@ export const pageMaps: pages.PageMap[] = [
                 },
                 {
                   "note": 7
+                },
+                {
+                  "made": 3
                 }
               ]
             },
@@ -6829,6 +6835,9 @@ export const pageMaps: pages.PageMap[] = [
                 },
                 {
                   "note": 7
+                },
+                {
+                  "made": 3
                 }
               ]
             },
@@ -6887,6 +6896,9 @@ export const pageMaps: pages.PageMap[] = [
                 },
                 {
                   "note": 7
+                },
+                {
+                  "made": 3
                 }
               ]
             },
@@ -6920,6 +6932,9 @@ export const pageMaps: pages.PageMap[] = [
                 },
                 {
                   "note": 7
+                },
+                {
+                  "made": 3
                 }
               ]
             },
@@ -6954,6 +6969,70 @@ export const pageMaps: pages.PageMap[] = [
                 },
                 {
                   "note": 7
+                },
+                {
+                  "made": 3
+                }
+              ]
+            },
+            "style": "text",
+            "width": 300.0,
+            "x": 72.0,
+            "y": 80.5
+          },
+          {
+            "cells": [
+              {
+                "at": [
+                  0,
+                  1
+                ],
+                "column": 1,
+                "height": 12.0,
+                "width": 60.0,
+                "x": 72.0,
+                "y": 80.5
+              },
+              {
+                "at": [
+                  0,
+                  1
+                ],
+                "column": 1,
+                "columns": 2,
+                "height": 12.0,
+                "width": 60.0,
+                "x": 72.0,
+                "y": 80.5
+              }
+            ],
+            "height": 12.0,
+            "kind": "table",
+            "place": {
+              "element": "e1",
+              "steps": [
+                "name",
+                {
+                  "block": 2
+                },
+                "caption",
+                {
+                  "cell": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "side": 1
+                },
+                {
+                  "of": 0
+                },
+                {
+                  "note": 7
+                },
+                {
+                  "made": 3
                 }
               ]
             },
@@ -7064,6 +7143,9 @@ export const pageMaps: pages.PageMap[] = [
         },
         {
           "note": 7
+        },
+        {
+          "made": 3
         }
       ]
     },
@@ -7182,6 +7264,131 @@ export const textLook: pages.TextLook = {
 
 export const lookTold: pages.LookTold = {
   "division": "Chapter",
+  "leads": {
+    "at": {
+      "height": 12.0,
+      "page": 1,
+      "width": 20.5,
+      "x": 72.0,
+      "y": 80.5
+    },
+    "spot": {
+      "at": 4,
+      "element": "e1",
+      "steps": [
+        "name",
+        {
+          "block": 2
+        },
+        "caption",
+        {
+          "cell": [
+            0,
+            1
+          ]
+        },
+        {
+          "side": 1
+        },
+        {
+          "of": 0
+        },
+        {
+          "note": 7
+        },
+        {
+          "made": 3
+        }
+      ]
+    }
+  },
+  "look": {
+    "across": false,
+    "after": 0.0,
+    "align": "justified",
+    "before": 0.0,
+    "begins": "text",
+    "behind": null,
+    "between": null,
+    "border": null,
+    "borderDash": [],
+    "borderSides": "",
+    "borderWidth": 0.5,
+    "caps": "none",
+    "colour": "#000000",
+    "corners": 0.0,
+    "dropColour": "",
+    "dropFont": "",
+    "dropGap": 2.0,
+    "dropLetters": 1,
+    "dropLines": 0,
+    "figures": "font",
+    "font": "@text",
+    "forms": [],
+    "grid": false,
+    "ground": null,
+    "hang": 1.0,
+    "hyphenAfter": 3,
+    "hyphenBefore": 2,
+    "hyphenCapitals": true,
+    "hyphenCost": 1.0,
+    "hyphenLast": false,
+    "hyphenShortest": 5,
+    "hyphenate": true,
+    "hyphensInRow": 2,
+    "indentAlways": false,
+    "indentEnd": 0.0,
+    "indentFirst": 0.0,
+    "indentHanging": 0.0,
+    "indentStart": 0.0,
+    "indentStep": 14.0,
+    "inset": 0.0,
+    "italic": false,
+    "kerning": true,
+    "language": null,
+    "lastLine": "start",
+    "leadWords": 0,
+    "letterMax": 0.0,
+    "letterMin": 0.0,
+    "ligatures": true,
+    "lineSpacing": 14.0,
+    "linesApart": false,
+    "numbered": false,
+    "oldLigatures": false,
+    "orphans": 2,
+    "raise": 0.0,
+    "rareLigatures": false,
+    "shortestLast": 2.0,
+    "sign": "",
+    "signApart": false,
+    "signRoom": 6.0,
+    "size": 10.5,
+    "spaceBest": 1.0,
+    "spaceMax": 1.45,
+    "spaceMin": 0.75,
+    "strike": false,
+    "tabs": [],
+    "tabular": false,
+    "together": false,
+    "tracking": 0.0,
+    "underline": false,
+    "weight": 400,
+    "widows": 2,
+    "width": 1.0,
+    "withNext": false
+  },
+  "path": "styles/heading-1",
+  "paths": {
+    "size": "pages/text/boxes/terms/style/size"
+  },
+  "words": "likely that"
+};
+
+export const lookLeading: pages.LookTold = {
+  "division": "Chapter",
+  "leads": {
+    "address": "https://example.org"
+  },
   "look": {
     "across": false,
     "after": 0.0,
