@@ -204,3 +204,9 @@ document had them (the owner's words are in `words-and-findings.md`):
 On 2026-12-13, when they had tried it:
 
 > I have tried. It looks good. Build the next step. Use as many agents as you would like. You do not need to think of saving tokens anymore. Be as efficient as you can.
+
+Later the same day, of stage 6, which is not begun and waits for the owner's word. Asked whether a
+picture that is added on a page is put into the document's text at that place and then placed on the
+page, and whether a box that is drawn holds for that page alone until it is said to hold elsewhere:
+
+> Yes, as you suggest, to both choices.
