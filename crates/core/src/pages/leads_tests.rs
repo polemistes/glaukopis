@@ -340,3 +340,17 @@ fn what_the_program_made_leads_by_any_of_its_words() {
     assert_eq!(super::leads::lead_of(&ready, 0, Some(0)), Some(&To::Element(3)));
     assert_eq!(super::leads::lead_of(&ready, 4, None), None);
 }
+
+#[test]
+fn a_number_is_no_large_first_letter() {
+    let styles = json!({"text-after-heading-1": {"dropLines": 2}});
+    let first = |content: Vec<Inline>| {
+        let doc = of(vec![para(content), prose(300, 1), called("owl", shot(50, None, None, "An owl."))]);
+        let book = made(&doc, &small(220.0, 300.0, styles.clone()));
+        let item = book.flow.read.items.iter().position(|item| item.place.steps == [Step::Block(0)]).unwrap();
+        (book.flow.initial(super::flow::Of::Item(item)).is_some(), whole(&book, &at("e1", &[Step::Block(0)])))
+    };
+    let (large, said) = first(vec![page_of("owl"), text(" is the page of the owl, and nothing else is on it.")]);
+    assert!(!large && said.starts_with(char::is_numeric) && !said.starts_with('0'), "{said}");
+    assert!(first(vec![text("The owl is on page "), page_of("owl"), text(".")]).0);
+}

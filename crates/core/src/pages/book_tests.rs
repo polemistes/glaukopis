@@ -11,7 +11,7 @@ use super::drawing::svg;
 use super::feet_tests::{gibbon, note, noted};
 use super::figure_tests::{margins_are_clear, nothing_stands_on_a_picture, shot};
 use super::flow::{Flow, Stands};
-use super::flow_tests::{prose, say, small, sound, with};
+use super::flow_tests::{look_at, prose, say, small, sound, with};
 use super::map;
 use super::map_tests::maps_are_right;
 use super::page_tests::nothing_is_lost;
@@ -1203,6 +1203,7 @@ fn a_long_book_follows_what_is_written() {
                 assert!(book.pages == pages(&book.flow, &design), "{n}: {what}");
             }
         }
+        look_at(&book.flow, &book.pages, &design, &format!("long-{by_chapter}-{of:?}"));
         took.sort_by_key(|t| t.1);
         let at = |part: usize| took[(took.len() - 1) * part / 100];
         eprintln!(

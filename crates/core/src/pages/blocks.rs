@@ -430,6 +430,10 @@ impl Initial {
             if letter.chars().all(|c| c.is_whitespace() || c == THING) {
                 break;
             }
+            // The number of a page is not known yet, and is put into a line.
+            if ready.fields.iter().any(|field| field.range.contains(&at)) {
+                break;
+            }
             end = at + letter.len();
             letters += u32::from(letter.chars().any(char::is_alphanumeric));
             if letters == look.drop_letters {
