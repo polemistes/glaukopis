@@ -413,20 +413,23 @@ impl<'a> Maker<'a> {
         let most = pages.iter().flat_map(Page::text).filter(|p| !p.filled.things.is_empty());
         let most = most.map(|p| p.space.height).fold(0.0, f64::max);
         if !kept && most > 0.0 {
-            // The least that the text is cut by for the other to keep up with it.
+            // The least that the text is cut by for the other to keep up with it; but not to nothing, or it would
+            // come no further.
             let line = self.text.line;
+            let comes = |pages: &[Page]| pages.last().is_some_and(|page| page.next.rest() != from.rest());
             let (mut low, mut high) = (0usize, ((most * CUT) / line) as usize);
             let mut best = None;
             while low + 1 < high {
                 let middle = low.midpoint(high);
                 let (pages, kept) = self.evened(number, from, middle as f64 * line);
-                if kept {
+                if kept && comes(&pages) {
                     (high, best) = (middle, Some(pages));
                 } else {
                     low = middle;
                 }
             }
-            pages = best.unwrap_or_else(|| self.evened(number, from, high as f64 * line).0);
+            let most = || Some(self.evened(number, from, high as f64 * line).0).filter(|pages| comes(pages));
+            pages = best.or_else(most).unwrap_or(pages);
         }
         let looked: Arc<[(usize, usize)]> = together(&self.looked.borrow()).into();
         pages.iter_mut().for_each(|page| page.looked = looked.clone());

@@ -1176,3 +1176,17 @@ fn what_goes_beside_the_pages_of_the_document_stands_beside_its_own_text_where_t
         ]
     );
 }
+
+#[test]
+fn a_text_that_begins_a_page_is_not_cut_to_nothing_for_the_other_to_keep_pace() {
+    let other = json!({"carries": "beside", "outer": -90, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
+    let boxes = json!({"other": other, "text": {"columns": 2}});
+    let styles = json!({"heading-1": {"begins": "page", "before": 60}});
+    let design = design(json!({"pages": {"text": {"boxes": boxes}}, "styles": styles}));
+    let both = Block::Parallel { left: vec![prose(9, 1)], right: vec![prose(900, 2)] };
+    let mut doc = of(vec![prose(20, 1)]);
+    doc.sections.push(section("e2", 1, "Second", vec![both]));
+    doc.sections.push(section("e3", 1, "Third", vec![prose(9, 4)]));
+    let (flow, pages) = made(&doc, &design);
+    nothing_is_lost(&flow, &pages);
+}
