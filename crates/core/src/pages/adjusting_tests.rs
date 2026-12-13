@@ -17,6 +17,7 @@ use super::table_tests::table;
 use super::told::told;
 use crate::document::fixtures::{marked, para, text};
 use crate::document::{Block, Document, Inline};
+use crate::formats::Stand;
 
 pub(super) fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
     let book = Book::new(read_whole(doc, design, nearer, "chicago-author-date", None), design.clone());
@@ -481,4 +482,36 @@ fn everything_about_a_picture_and_a_table_is_told() {
     let table = of(Kind::Table);
     assert!(["captionAt", "lines", "cellRoom", "before"].iter().all(|name| table.look.contains_key(*name)));
     assert_eq!(table.named.get("ground"), None);
+}
+
+#[test]
+fn what_is_said_on_the_page_holds_over_what_the_text_says_of_a_picture_and_a_table() {
+    let mut grid = table(2, 2, |r, c| vec![text(&format!("{r} and {c}"))]);
+    (grid.width, grid.align) = (50, Some(Stand::Left));
+    let doc = of(vec![shot(30, Some(Stand::Left), None, "A shore."), Block::Table(grid)]);
+    let design = small(280.0, 400.0, json!({}));
+    let on = |on: &str, block: u32, said: Value| {
+        let from = json!({"steps": [{"block": block}], "at": 0});
+        json!({"id": format!("{on}{block}"), "element": "e1", "on": on, "from": from, "said": said})
+    };
+    let of = |all: Value| {
+        let book = made(&doc, &design, &adjusted(all));
+        let map = map(&book, 0);
+        let thing = |kind: Kind| map.boxes.iter().flat_map(|of| &of.things).find(|t| t.kind == kind).unwrap().clone();
+        let told = |kind: Kind| {
+            let MapThing { style, place, .. } = thing(kind);
+            let asked = Asked { kind, style, spot: Spot { place, at: 0 }, letter: false, to: None, cell: None };
+            look(&book, &asked).unwrap().look["wide"].clone()
+        };
+        [Kind::Picture, Kind::Table].map(|kind| (thing(kind).x - 20.0, thing(kind).width, told(kind)))
+    };
+    // As the text says, and that is what is told of them.
+    let [picture, table] = of(json!([]));
+    assert!(picture.0.abs() < 0.1 && (picture.1 - 84.0).abs() < 0.1 && picture.2 == json!(0.3), "{picture:?}");
+    assert!(table.0.abs() < 0.1 && (table.1 - 140.0).abs() < 0.1 && table.2 == json!(0.5), "{table:?}");
+    let said = json!({"wide": 0.6, "align": "end"});
+    let [picture, table] = of(json!([on("picture", 0, said.clone()), on("table", 1, said)]));
+    for (x, width, wide) in [picture, table] {
+        assert!((x - 112.0).abs() < 0.1 && (width - 168.0).abs() < 0.1 && wide == json!(0.6), "{x} {width} {wide}");
+    }
 }

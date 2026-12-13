@@ -443,7 +443,9 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
             What::Table(table) if cell.is_some() => look_of_cell(book, of, (&there.place, style), table, (*cell)?),
             What::Table(table) => {
                 let more = vec![said_of(&*table.stands), said_of(&*table.ruled)];
-                Some(told_with(&table.look, path(style), more))
+                let mut told = told_with(&table.look, path(style), more);
+                told.look.insert("wide".into(), table.wide.into());
+                Some(told)
             }
             What::Formula(formula) => Some(told(&formula.look, path(style))),
             _ => None,
@@ -680,9 +682,28 @@ fn in_piece<'a>(flow: &'a Flow, numbers: &Numbers, piece: &Piece, which: &dyn Fn
             thing(flow, numbers, put, x, y, &mut here);
         }
     }
+    for all in [&mut sideways, &mut here] {
+        settle(all);
+    }
     sideways.iter_mut().for_each(Standing::turn);
     sideways.extend(here);
     sideways
+}
+
+/// Gives every text the room of its lines: all of it, whatever stands in
+/// them, but of a line that another text goes on in no more than its own words.
+fn settle(all: &mut [Standing]) {
+    for n in 0..all.len() {
+        let rooms = std::mem::take(&mut all[n].rooms);
+        for (line, mut room) in rooms {
+            let MapLine { x, base, width, .. } = all[n].lines[line];
+            let goes_on = |next: &MapLine| (next.base - base).abs() < 0.02 && next.x >= x + width - 0.02;
+            if all.get(n + 1).and_then(|next| next.lines.first()).is_some_and(goes_on) {
+                room.width = (x + width - room.x).max(0.0);
+            }
+            all[n].takes(room);
+        }
+    }
 }
 
 /// A thing as it is put together of all that is put on the page of it.
@@ -693,6 +714,8 @@ struct Standing<'a> {
     style: &'a str,
     /// What it takes, as far as that is known.
     room: Option<Rect>,
+    /// The rooms of its lines, each by its number among them, until they are settled ([`settle`]).
+    rooms: Vec<(usize, Rect)>,
     turn: f64,
     lines: Vec<MapLine>,
     /// What stands before its first line, and is put on the page before that.
@@ -704,7 +727,8 @@ struct Standing<'a> {
 impl<'a> Standing<'a> {
     fn new(of: Of, kind: Kind, place: Place, style: &'a str) -> Standing<'a> {
         let (lines, initial) = (Vec::new(), Vec::new());
-        Standing { of, kind, place, style, room: None, turn: 0.0, lines, sign: None, initial, cells: None }
+        let rooms = Vec::new();
+        Standing { of, kind, place, style, room: None, rooms, turn: 0.0, lines, sign: None, initial, cells: None }
     }
 
     fn takes(&mut self, room: Rect) {
@@ -837,7 +861,8 @@ fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: 
             if let Some(at) = source.made {
                 told.words.iter_mut().for_each(|word| (word.2, word.3) = (at, at + 1));
             }
-            standing.takes(room.with(&Rect { x: told.x, y: room.y, width: told.width, height: room.height }));
+            let room = room.with(&Rect { x: told.x, y: room.y, width: told.width, height: room.height });
+            standing.rooms.push((standing.lines.len(), room));
             standing.lines.push(told);
         }
         Stands::Sign => {

@@ -245,7 +245,7 @@ const HUNG = [
     none: 'adjust-as-it-is',
     steps: true,
   }),
-  share('wide', { least: 0.05, most: 1 }),
+  share('wide', { least: 0.05, most: 1, none: 'adjust-as-it-is' }),
   choice('stands', SIDES, { names: ['align'] }),
   share('showX', { most: 1 }),
   share('showY', { most: 1 }),

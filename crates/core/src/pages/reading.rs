@@ -1273,9 +1273,9 @@ impl<'a> Reader<'a> {
                 let caption = self.paragraph(&of, Stands::of("caption-figure"), caption, written.as_ref(), None, false);
                 let extension = extension.trim_start_matches('.').to_ascii_lowercase();
                 // The whole width is what a picture has of which nothing was said.
-                let wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
+                let mut wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Picture, place);
-                let (look, stands, _) = self.standing(FIGURE, (*align, *wrap, wide), &by_hand);
+                let (look, stands, _) = self.standing(FIGURE, (*align, *wrap, &mut wide), &by_hand);
                 let toned = Toned::of(&stands);
                 let picture = Picture {
                     id: id.clone(),
@@ -1295,9 +1295,11 @@ impl<'a> Reader<'a> {
                 let of = place.to(Step::Caption);
                 let caption =
                     self.paragraph(&of, Stands::of("caption-table"), &table.caption, written.as_ref(), None, false);
-                let wide = (1..=100).contains(&table.width).then(|| f64::from(table.width) / 100.0);
+                let mut wide = (1..=100).contains(&table.width).then(|| f64::from(table.width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Table, place);
-                let (look, stands, under) = self.standing(TABLE, (table.align, table.wrap, wide), &by_hand);
+                let (look, stands, under) = self.standing(TABLE, (table.align, table.wrap, &mut wide), &by_hand);
+                // Where nobody says how much of the width of the text it takes, it is as wide as it needs.
+                let wide = wide.or_else(|| under.said.get("wide").and_then(Value::as_f64));
                 let parts = Parts::read(&under.said);
                 let mut ruled = Ruled::read(&under.said, &parts);
                 self.design.name_colour(&mut ruled.line_colour);
@@ -1392,9 +1394,12 @@ impl<'a> Reader<'a> {
     fn standing(
         &mut self,
         style: &str,
-        (align, wrap, wide): (Option<Stand>, Option<bool>, Option<f64>),
+        (align, wrap, wide): (Option<Stand>, Option<bool>, &mut Option<f64>),
         by_hand: &[&Said],
     ) -> (Arc<Look>, Arc<Standing>, Rc<Under>) {
+        let says = |name: &str| by_hand.iter().any(|said| said.contains_key(name));
+        let (align, wrap) = (align.filter(|_| !says("align")), wrap.filter(|_| !says("around")));
+        *wide = wide.filter(|_| !says("wide"));
         let mut under = self.under(Stands::of(style));
         if !by_hand.is_empty() {
             under = self.laid(&under, by_hand);
@@ -1427,6 +1432,8 @@ impl<'a> Reader<'a> {
             // There is to be room for text beside it.
             stands.wide = stands.wide.min(BESIDE_TEXT);
         }
+        // And as much of the width of the text.
+        stands.wide = wide.unwrap_or(stands.wide);
         (Arc::new(look), Arc::new(stands), under)
     }
 

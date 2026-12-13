@@ -192,6 +192,12 @@ try {
   await say('notesAt', 'margin', '[data-group="notes"]');
   const [aside] = (await maps(app, [1]))[0].boxes.filter((box) => box.carries === 'notes');
   check('in the margin, each stands beside its line', aside?.byLine === true, JSON.stringify(aside && [aside.x, aside.width]));
+  const inView = () =>
+    app.exec(
+      `const v = document.querySelector('.pages-view .scroller').getBoundingClientRect();
+       return [...document.querySelectorAll('[data-taken]')].some((e) => { const b = e.getBoundingClientRect(); return b.bottom > v.top && b.top < v.bottom; });`,
+    );
+  check('and the one that was taken is still seen, where it has gone', await inView());
   await app.screenshot('everything-7-notes.png');
   await remade(app, () => app.keys(['Control', 'z']));
   await app.click(`${P} [data-group-head="notes"]`);
@@ -214,8 +220,31 @@ try {
   const together = await under();
   check('its text begins on the same line', apart[0] !== apart[1] && Math.abs(together[0] - together[1]) < 0.1, `${apart} ${together}`);
   await app.screenshot('everything-8b-run-in.png');
+  const [name, text] = await app.exec(
+    `const b = document.querySelector('[data-taken]').getBoundingClientRect(); return [b.right - b.left, document.querySelector('[data-page]').getBoundingClientRect().width * 0.6];`,
+  );
+  check('and it has no more of that line than its own words', name < text / 2, `${Math.round(name)} of ${Math.round(text)}`);
+  check('a click on the text of that line takes the paragraph', (await take('Paragraph1x1')).name === 'Paragraph');
+  check('and one on the heading the heading', (await take('winds')).name === 'Heading');
   await remade(app, () => app.keys(['Control', 'z']));
   await app.click(`${P} [data-group-head="name"]`);
+
+  // ---- a ground that shades, by a colour of the document ----
+  await take('Paragraph1x2');
+  await hold('Only here');
+  await open('ground');
+  await app.click(`${P} [data-group="ground"] [data-setting="ground"] button`);
+  await sleep(300);
+  await app.clickText('button, [role="radio"]', 'Linear');
+  await sleep(600);
+  await drawn(app);
+  const canvas = await app.exec(`return [...document.querySelectorAll('[data-page] canvas')].every((c) => c.hasAttribute('data-drawn'))`);
+  check('a ground goes from one colour to another', canvas && (await row('ground')).said);
+  await app.screenshot('everything-8d-ground.png');
+  await app.press('Escape');
+  await sleep(200);
+  await remade(app, () => app.click(`${P} [data-group="ground"] [data-setting="ground"] [data-let-go]`));
+  await app.click(`${P} [data-group-head="ground"]`);
 
   // ---- a word ----
   now = await take('Paragraph1x1', 2);
@@ -250,6 +279,8 @@ try {
   await open('sizes');
   await say('hungHeight', '20 mm', '[data-group="sizes"]');
   await app.screenshot('everything-8c-image.png');
+  const wide = (await panel()).rows.find((one) => one.id === 'wide').value;
+  check('it says how much of the width of the text it has', /^\d+ %$/.test(wide) && wide !== '100 %', wide);
   check('it is printed in grey, and cut to a height', (await row('tone')).value === 'grey' && (await row('hungHeight')).value === '20 mm');
   await remade(app, () => app.keys(['Control', 'z']));
   await remade(app, () => app.keys(['Control', 'z']));

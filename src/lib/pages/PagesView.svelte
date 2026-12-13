@@ -132,8 +132,10 @@
     return top + area.height * scale > scrolled && top < scrolled + room.height;
   };
   $effect(() => {
-    // Read again once all of it has come, as it stands then; and as it is scrolled.
-    void [taking.seen, scrolled];
+    // Read again as another thing is taken, as it is scrolled, and once all has come of pages made
+    // anew: until then the old place of it on them says nothing.
+    void [taking.taken, scrolled];
+    if (taking.seen !== pages.pages) return;
     untrack(() => {
       const there = within();
       const at = taking.taken;
@@ -145,6 +147,7 @@
       follows = there;
     });
   });
+
   // ---- how they lie ----
 
   let zoom = $state<Zoom>(before?.zoom ?? null);

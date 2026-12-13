@@ -1133,6 +1133,43 @@ describe('everything about what is taken', () => {
     expect(there()).toContain('inner');
   });
 
+  it('what is taken is followed where it moves as it is adjusted there, and not where one scrolls', async () => {
+    room.height = 120;
+    const { target, scroller, scroll, settled } = await opened();
+    core.moves = true;
+    const press_ = async () => {
+      // Pages that came out otherwise have other stamps, by which their maps are known.
+      core.stamps = core.stamps.map((stamp) => stamp + 100);
+      press(row(target, 'size').querySelectorAll<HTMLElement>('button')[1]);
+      for (let i = 0; i < 4; i++) await settled();
+    };
+    // Half a point larger, it stands a hundred points further down, past what is in view.
+    await press_();
+    expect(scroller.scrollTop).toBeGreaterThan(50);
+    scroll(900);
+    const was = scroller.scrollTop;
+    await press_();
+    expect(scroller.scrollTop).toBe(was);
+  });
+
+  it('what is taken after something else was is followed too', async () => {
+    room.height = 160;
+    const { target, page, scroller, scroll, settled } = await opened();
+    scroll(500);
+    await settled();
+    scroll(0);
+    press(panel(target)!.querySelector<HTMLElement>('[data-step="page"]'));
+    await settled();
+    click(page(1), 60, 70);
+    await settled();
+    await settled();
+    core.moves = true;
+    core.stamps = core.stamps.map((stamp) => stamp + 100);
+    press(row(target, 'size').querySelectorAll<HTMLElement>('button')[1]);
+    for (let i = 0; i < 4; i++) await settled();
+    expect(scroller.scrollTop).toBeGreaterThan(50);
+  });
+
   it('is of the document where nothing is taken; Escape lets go first, and then closes', async () => {
     const { target, settled } = await opened();
     escape();

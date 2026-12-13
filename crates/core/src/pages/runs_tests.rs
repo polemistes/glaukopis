@@ -660,3 +660,15 @@ fn a_book_with_its_notes_after_one_another_is_right() {
     eprintln!("{usual} pages, and {now} with the notes after one another");
     assert!(now < usual);
 }
+
+#[test]
+fn the_map_gives_each_text_on_a_shared_line_what_is_its_own() {
+    let design = small(280.0, 400.0, json!({"heading": {"runIn": true}, "heading-1": {"begins": "text"}}));
+    let book = Book::new(read_in(&of(vec![prose(60, 1)]), &design, "apa"), design);
+    let map = super::map::map(&book, 0);
+    let things: Vec<_> = map.boxes.iter().flat_map(|of| &of.things).collect();
+    let [name, text] = [things[0], things[1]];
+    assert_eq!(name.lines.as_ref().unwrap()[0].base, text.lines.as_ref().unwrap()[0].base);
+    assert!(name.x + name.width < text.lines.as_ref().unwrap()[0].x, "{name:?} {text:?}");
+    assert!((text.width - 280.0).abs() < 1.0, "{text:?}");
+}
