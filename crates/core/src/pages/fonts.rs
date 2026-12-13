@@ -123,8 +123,10 @@ mod tests {
         assert!(of.names.keys().all(|name| of.features.contains(name)));
         assert_eq!(has(" libertinus SERIF ").as_ref(), Some(&of));
         // One of a single weight, without small capitals or an italic of its own.
-        let math = has("New Computer Modern Math").unwrap();
-        assert!(!math.italic && !math.features.iter().any(|tag| tag == "smcp"), "{math:?}");
+        // It comes with Typst, and is not there where the fonts are those of the computer alone.
+        if let Some(math) = has("New Computer Modern Math") {
+            assert!(!math.italic && !math.features.iter().any(|tag| tag == "smcp"), "{math:?}");
+        }
         assert_eq!(has("No Such Font"), None);
     }
 
