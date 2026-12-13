@@ -9,26 +9,29 @@
 //! the rows at its head are in the first strip, and the head stands again
 //! over what goes on in another box.
 //!
+//! What is said of its columns, its rows and its cells is read in `cells.rs`.
+//!
 //! A place in a table is a [`Cut`]: so many rows stand before it, and of the
 //! next so many of the heights at which some line ends. Those are counted in
 //! the table as it would stand whole in the width that it had there; so what
 //! is left of a row keeps that width in the next box.
 
+use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
 
 use super::blocks::{Inner, Kind};
+use super::cells::{self, Number, Numbers, Own, Parts, Spread};
 use super::flow::{CellAt, Flow, Of, Put, Stands};
 use super::lines::{Carry, Line};
 use super::reading;
-use super::settings::{Align, Said};
+use super::settings::{Align, Look, Said};
+use super::sheet::Rect;
 
 /// The style of tables, as `figure` is that of pictures.
 pub const TABLE: &str = "table";
-/// What a column is called in what is said of a table, before its number.
-const COLUMN: &str = "column-";
 
 /// No column is made narrower.
 const NARROW: f64 = 6.0;
@@ -69,6 +72,11 @@ pub struct Ruled {
     pub columns: Vec<(usize, f64)>,
     #[serde(skip)]
     pub wider: Vec<(usize, f64)>,
+    /// And how high rows are at the least, and how much higher than they would be.
+    #[serde(skip)]
+    pub rows: Vec<(usize, f64)>,
+    #[serde(skip)]
+    pub higher: Vec<(usize, f64)>,
 }
 
 impl Default for Ruled {
@@ -87,18 +95,27 @@ impl Default for Ruled {
             stretch: false,
             columns: Vec::new(),
             wider: Vec::new(),
+            rows: Vec::new(),
+            higher: Vec::new(),
         }
     }
 }
 
 impl Ruled {
-    pub fn read(said: &Said) -> Ruled {
+    pub fn read(said: &Said, parts: &Parts) -> Ruled {
         let mut out: Ruled = super::settings::read(said);
-        for (name, value) in said {
-            let Some(nth) = name.strip_prefix(COLUMN).and_then(|n| n.parse().ok()).filter(|n| *n > 0) else { continue };
-            match (value.as_f64(), super::settings::asked(value)) {
-                (Some(width), _) => out.columns.push((nth, width.max(NARROW))),
-                (_, Some(by)) => out.wider.push((nth, by)),
+        let of = |value: &serde_json::Value| (value.as_f64(), super::settings::asked(value));
+        for (at, value) in parts.each("width") {
+            match (at, of(value)) {
+                (cells::At::Column(n), (Some(width), _)) => out.columns.push((n + 1, width.max(NARROW))),
+                (cells::At::Column(n), (_, Some(by))) => out.wider.push((n + 1, by)),
+                _ => {}
+            }
+        }
+        for (at, value) in parts.each("height") {
+            match (at, of(value)) {
+                (cells::At::Row(n), (Some(height), _)) => out.rows.push((n, height.max(0.0))),
+                (cells::At::Row(n), (_, Some(by))) => out.higher.push((n, by)),
                 _ => {}
             }
         }
@@ -111,7 +128,8 @@ impl Ruled {
 
     /// What is seen of all of it, for a key.
     pub fn told(&self) -> String {
-        format!("{} {:?} {:?}", serde_json::to_string(self).unwrap_or_default(), self.columns, self.wider)
+        let Ruled { columns, wider, rows, higher, .. } = self;
+        format!("{} {columns:?} {wider:?} {rows:?} {higher:?}", serde_json::to_string(self).unwrap_or_default())
     }
 }
 
@@ -134,6 +152,8 @@ pub struct Cell {
     pub columns: Range<usize>,
     /// What is in it, among what is in all cells of the thing the table is or stands in.
     pub inner: Range<usize>,
+    /// What is said of it alone, or of its row or its column.
+    pub own: Option<Arc<Own>>,
 }
 
 /// A table with its letters measured.
@@ -147,8 +167,13 @@ pub struct Grid {
     pub heads: usize,
     /// How high a cell is in which nothing is written.
     empty: f64,
-    /// How narrow each column can be, and how wide it would be with nothing broken in it.
+    /// How narrow each column can be, and how wide it would be with nothing broken in it, with the room at its sides.
     wants: Vec<(f64, f64)>,
+    /// Whether some cell at its start, or at its end, has a ground or a line there of its own.
+    closed: (bool, bool),
+    /// The numbers that are lined up, by which of what is in all cells each is, and how wide those of each column are.
+    numbers: HashMap<usize, Number>,
+    lined: Vec<Numbers>,
     /// How it was set, by how wide the room was and how wide the writer said that it is.
     known: Mutex<Vec<(Width, Arc<Set>)>>,
 }
@@ -184,6 +209,8 @@ pub struct Set {
     lines: Vec<Vec<At>>,
     /// How high each row is, with nothing of it divided.
     high: Vec<f64>,
+    /// How far down in each row what ends in it goes.
+    content: Vec<f64>,
     /// The rows that stand together, and the heights under their top at which some line of them ends.
     groups: Vec<(Range<usize>, Vec<f64>)>,
 }
@@ -242,36 +269,66 @@ impl Grid {
     pub fn of(table: &reading::Table, inner: &[Inner], from: usize) -> Grid {
         let mut cells = Vec::new();
         let mut at = from;
-        // Down to which row each column is taken by a cell over it.
-        let mut taken: Vec<usize> = Vec::new();
-        for (r, row) in table.rows.iter().enumerate() {
-            let mut column = 0;
-            for (c, cell) in row.iter().enumerate() {
-                while taken.get(column).is_some_and(|until| *until > r) {
-                    column += 1;
-                }
-                let columns = column..column + usize::from(cell.columns.max(1));
-                let rows = r..(r + usize::from(cell.rows.max(1))).min(table.rows.len());
-                if taken.len() < columns.end {
-                    taken.resize(columns.end, 0);
-                }
-                taken[columns.clone()].fill(rows.end);
+        let places = cells::spread(&table.spans());
+        let columns = places.iter().flatten().map(|of| of.columns.end).max().unwrap_or(0);
+        for (r, (row, places)) in table.rows.iter().zip(places).enumerate() {
+            for (c, (cell, Spread { rows, columns })) in row.iter().zip(places).enumerate() {
                 let count = cell.items.iter().filter(|item| super::blocks::stands_in_a_cell(item)).count();
-                column = columns.end;
-                cells.push(Cell { at: (r as u32, c as u32), rows, columns, inner: at..at + count });
+                let (inner, own) = (at..at + count, cell.own.clone());
+                cells.push(Cell { at: (r as u32, c as u32), rows, columns, inner, own });
                 at += count;
             }
         }
-        let (rows, columns) = (table.rows.len(), taken.len());
+        let rows = table.rows.len();
         let heads = table.rows.iter().take_while(|row| !row.is_empty() && row.iter().all(|c| c.head)).count();
         // A table of nothing but headings has none.
         let heads = if heads == rows { 0 } else { heads };
-        let mut wants = vec![(NARROW, NARROW); columns];
-        let mut of_cell: Vec<(&Cell, (f64, f64))> = cells
+        let (numbers, lined) = (HashMap::new(), vec![Numbers::default(); columns]);
+        let (ruled, known, wants) = (table.ruled.clone(), Mutex::default(), Vec::new());
+        let own = |cell: &Cell, side: &str| cell.own.as_ref().is_some_and(|own| own.is_closed(side));
+        let closed = (
+            cells.iter().any(|cell| cell.columns.start == 0 && own(cell, "start")),
+            cells.iter().any(|cell| cell.columns.end == columns && own(cell, "end")),
+        );
+        let empty = table.empty;
+        let mut out = Grid { ruled, cells, rows, columns, heads, empty, wants, closed, numbers, lined, known };
+        out.line_up(inner);
+        out.want(inner);
+        out
+    }
+
+    /// Finds the numbers that are lined up with those over and under them, each in one column. The head is none of them.
+    fn line_up(&mut self, inner: &[Inner]) {
+        for cell in self.cells.iter().filter(|cell| cell.columns.len() == 1 && cell.rows.start >= self.heads) {
+            let Some(sign) = cell.own.as_ref().and_then(|own| own.point()) else { continue };
+            for n in cell.inner.clone() {
+                let Kind::Text(text) = &inner[n].block.kind else { continue };
+                let Some(number) = Number::of(&text.text, sign).filter(|_| text.sign.is_none()) else { continue };
+                let column = &mut self.lined[cell.columns.start];
+                *column = column.with(number);
+                self.numbers.insert(n, number);
+            }
+        }
+    }
+
+    /// Works out how narrow each column can be, and how wide it would be.
+    fn want(&mut self, inner: &[Inner]) {
+        let usual = |n: usize| NARROW + self.sides(n).0 + self.sides(n).1;
+        let mut wants: Vec<(f64, f64)> = (0..self.columns).map(|n| (usual(n), usual(n))).collect();
+        let mut of_cell: Vec<(&Cell, (f64, f64))> = self
+            .cells
             .iter()
             .map(|cell| {
-                let all = inner[cell.inner.clone()].iter().map(|inner| inner.wants());
-                (cell, all.fold((0.0, 0.0), |a: (f64, f64), b| (a.0.max(b.0), a.1.max(b.1))))
+                let wants = |n: usize| {
+                    let (least, most) = inner[n].wants();
+                    let lined = self.numbers.contains_key(&n).then(|| self.lined[cell.columns.start].width() + 0.1);
+                    // What is lined up has no line that ends in it.
+                    lined.map_or((least, most), |lined| (least.max(lined), most.max(lined)))
+                };
+                let all = cell.inner.clone().map(wants);
+                let [_, _, start, end] = self.room(cell);
+                let (least, most) = all.fold((0.0, 0.0), |a: (f64, f64), b| (a.0.max(b.0), a.1.max(b.1)));
+                (cell, (least + start + end, most + start + end))
             })
             .collect();
         of_cell.sort_by_key(|(cell, _)| cell.columns.len());
@@ -283,35 +340,43 @@ impl Grid {
                 (want.0, want.1) = (want.0 + more.0, want.1 + more.1);
             }
         }
-        let (ruled, known) = (table.ruled.clone(), Mutex::default());
-        Grid { ruled, cells, rows, columns, heads, empty: table.empty, wants, known }
+        self.wants = wants;
     }
 
     /// The room at the side of a column: none at the sides of the table itself, where nothing is there to keep from.
     fn sides(&self, column: usize) -> (f64, f64) {
         let Ruled { cell_sides, head_ground, other_ground, .. } = &*self.ruled;
         let closed = self.ruled.has("sides") || head_ground.is_some() || other_ground.is_some();
-        let edge = if closed { *cell_sides } else { 0.0 };
-        let side = |at_edge: bool| if at_edge { edge } else { *cell_sides };
-        (side(column == 0), side(column + 1 == self.columns))
+        let side = |at_edge: bool, own: bool| if at_edge && !closed && !own { 0.0 } else { *cell_sides };
+        (side(column == 0, self.closed.0), side(column + 1 == self.columns, self.closed.1))
+    }
+
+    /// The room in a cell about what is in it: at its top, its foot, its start and its end.
+    fn room(&self, cell: &Cell) -> [f64; 4] {
+        let high = self.ruled.cell_room;
+        let usual = [high, high, self.sides(cell.columns.start).0, self.sides(cell.columns.end - 1).1];
+        cell.own.as_ref().map_or(usual, |own| own.room(usual))
+    }
+
+    /// The same of the cell that has this row and this number there.
+    pub(super) fn room_at(&self, at: (u32, u32)) -> Option<[f64; 4]> {
+        self.cells.iter().find(|cell| cell.at == at).map(|cell| self.room(cell))
     }
 
     /// How narrow it can be with no word broken.
     pub fn least(&self) -> f64 {
-        (0..self.columns).map(|n| self.wants[n].0 + self.sides(n).0 + self.sides(n).1).sum()
+        self.wants.iter().map(|want| want.0).sum()
     }
 
     /// How wide it would be with nothing broken in it.
     pub fn most(&self) -> f64 {
-        (0..self.columns).map(|n| self.wants[n].1 + self.sides(n).0 + self.sides(n).1).sum()
+        self.wants.iter().map(|want| want.1).sum()
     }
 
     /// How wide each column is, with the room at its sides.
     fn widths(&self, width: &Width) -> Vec<f64> {
         let room = width.room.max(1.0);
-        let sides: Vec<f64> = (0..self.columns).map(|n| self.sides(n).0 + self.sides(n).1).collect();
-        let least: Vec<f64> = self.wants.iter().zip(&sides).map(|(want, sides)| want.0 + sides).collect();
-        let most: Vec<f64> = self.wants.iter().zip(&sides).map(|(want, sides)| want.1 + sides).collect();
+        let (least, most): (Vec<f64>, Vec<f64>) = self.wants.iter().copied().unzip();
         let fixed = |n: usize| self.ruled.columns.iter().rev().find(|(of, _)| *of == n + 1).map(|of| of.1);
         // As wide as it needs to be, where nothing is said: so it is wider where a column is made so.
         let needs: f64 = (0..self.columns).map(|n| fixed(n).unwrap_or(most[n])).sum();
@@ -418,10 +483,21 @@ impl Flow {
         for width in &widths {
             at.push(at[at.len() - 1] + width);
         }
-        let room = grid.ruled.cell_room;
         let lines: Vec<Vec<At>> = grid.cells.iter().map(|cell| self.in_cell(item, grid, cell, &at)).collect();
-        let needs = |n: usize| lines[n].last().map_or(grid.empty, |last| last.foot) + 2.0 * room;
-        let high = heights(grid, 0..grid.rows, &needs);
+        let rooms: Vec<[f64; 4]> = grid.cells.iter().map(|cell| grid.room(cell)).collect();
+        let takes = |n: usize| lines[n].last().map_or(grid.empty, |last| last.foot);
+        let needs = |n: usize| takes(n) + rooms[n][0] + rooms[n][1];
+        let least = |row: usize| grid.ruled.rows.iter().rev().find(|of| of.0 == row).map_or(0.0, |of| of.1);
+        let mut high = heights(grid, 0..grid.rows, &needs, &least);
+        for (row, by) in grid.ruled.higher.iter().filter(|of| of.0 < grid.rows) {
+            high[*row] += by.max(0.0);
+        }
+        let mut content: Vec<f64> = vec![0.0; grid.rows];
+        for (n, cell) in grid.cells.iter().enumerate() {
+            let last = cell.rows.end - 1;
+            let before: f64 = high[cell.rows.start..last].iter().sum();
+            content[last] = content[last].max(rooms[n][0] + takes(n) - before);
+        }
         let mut groups: Vec<(Range<usize>, Vec<f64>)> = Vec::new();
         let mut row = 0;
         while row < grid.rows {
@@ -432,9 +508,10 @@ impl Flow {
                 end = further;
             }
             let mut ends: Vec<f64> = Vec::new();
-            for (cell, lines) in grid.cells.iter().zip(&lines).filter(|(c, _)| (row..end).contains(&c.rows.start)) {
-                let top: f64 = high[row..cell.rows.start].iter().sum::<f64>() + room;
-                ends.extend(lines.iter().map(|line| top + line.foot));
+            let here = |n: &usize| (row..end).contains(&grid.cells[*n].rows.start);
+            for n in (0..grid.cells.len()).filter(here) {
+                let top: f64 = high[row..grid.cells[n].rows.start].iter().sum::<f64>() + rooms[n][0];
+                ends.extend(lines[n].iter().map(|line| top + line.foot));
             }
             ends.sort_by(f64::total_cmp);
             ends.dedup_by(|b, a| *b - *a < SAME);
@@ -442,7 +519,7 @@ impl Flow {
             groups.push((row..end, ends));
             row = end;
         }
-        let set = Arc::new(Set { width: at[at.len() - 1], at, lines, high, groups });
+        let set = Arc::new(Set { width: at[at.len() - 1], at, lines, high, content, groups });
         let mut known = known();
         if known.len() >= 8 {
             known.drain(..4);
@@ -453,8 +530,8 @@ impl Flow {
 
     /// What is in a cell, line by line.
     fn in_cell(&self, item: usize, grid: &Grid, cell: &Cell, at: &[f64]) -> Vec<At> {
-        let sides = grid.sides(cell.columns.start).0 + grid.sides(cell.columns.end - 1).1;
-        let width = (at[cell.columns.end] - at[cell.columns.start] - sides).max(1.0);
+        let [_, _, start, end] = grid.room(cell);
+        let width = (at[cell.columns.end] - at[cell.columns.start] - start - end).max(1.0);
         let mut out: Vec<At> = Vec::new();
         for inner in cell.inner.clone() {
             let of = Of::Cell { item, nth: inner };
@@ -469,7 +546,15 @@ impl Flow {
                 Kind::Text(_) => self.lines(of, (0, Carry::default()), width, &[]),
                 _ => Arc::default(),
             };
-            let all = lines.iter().copied().map(Some).chain((lines.is_empty()).then_some(None));
+            let number = grid.numbers.get(&inner).filter(|_| lines.len() == 1);
+            let lined = |line: Line| match number {
+                Some(number) => {
+                    let at = grid.lined[cell.columns.start].at(line.room.width, block.look.align);
+                    number.line(line, at)
+                }
+                None => line,
+            };
+            let all = lines.iter().copied().map(lined).map(Some).chain((lines.is_empty()).then_some(None));
             for (n, line) in all.enumerate() {
                 let (up, down, _) = block.takes(line.as_ref());
                 out.push(At { inner, line, first: n == 0, top: y, base: y + up, foot: y + up + down });
@@ -559,6 +644,7 @@ impl Flow {
         }
         let mut y = 0.0;
         let (mut cells, mut texts, mut grounds, mut lines) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        let (mut own_grounds, mut own_lines) = (Vec::new(), Vec::new());
         let ruled = &*grid.ruled;
         let fill = |x: f64, y: f64, width: f64, height: f64, colour: &str| Put {
             of,
@@ -588,6 +674,19 @@ impl Flow {
                 let (x, right) = (set.at[cell.columns.start], set.at[cell.columns.end]);
                 let (top_of, high) = (y + down, foot - down);
                 cells.push(CellAt { cell: n, x, y: top_of, width: right - x, height: high });
+                if let Some(own) = cell.own.as_ref().filter(|own| own.is_seen()) {
+                    // What goes on from a box to the next is open there.
+                    let (above, under) = stack.between.unwrap_or((f64::NEG_INFINITY, f64::INFINITY));
+                    let begins = cell.rows.start >= first && above == f64::NEG_INFINITY;
+                    let ends = cell.rows.end <= last + 1 && under == f64::INFINITY;
+                    let panel = |room: Rect, look: &Arc<Look>| {
+                        let Rect { x, y, width, height } = room;
+                        Put { of, x, y, what: Stands::Panel { width, height, look: look.clone(), begins, ends } }
+                    };
+                    let room = Rect { x, y: top_of, width: right - x, height: high };
+                    own_grounds.extend(own.ground.as_ref().map(|look| panel(room, look)));
+                    own_lines.extend(own.border.as_ref().map(|look| (panel(room, look), look.border_width / 2.0)));
+                }
                 // The lines between it and those over it and at its left.
                 let at_top = cell.rows.start < first || (nth == 0 && down <= top + 0.001);
                 let under_head = cell.rows.start == grid.heads && ruled.has("head");
@@ -601,14 +700,15 @@ impl Flow {
                 let here = lines_between(grid, set, cell, all, stack);
                 let Some(begin) = all.get(here.start).filter(|_| !here.is_empty()) else { continue };
                 let takes = all[here.end - 1].foot - begin.top;
-                let over = (high - 2.0 * ruled.cell_room - takes).max(0.0);
-                let by = match ruled.cell_stands {
+                let [room_over, room_under, start, _] = grid.room(cell);
+                let over = (high - room_over - room_under - takes).max(0.0);
+                let by = match cell.own.as_ref().and_then(|own| own.stands()).unwrap_or(ruled.cell_stands) {
                     Align::Middle => over / 2.0,
                     Align::End => over,
                     Align::Start | Align::Justified => 0.0,
                 };
-                let shift = top_of + ruled.cell_room + if stack.between.is_some() { 0.0 } else { by } - begin.top;
-                let x = x + grid.sides(cell.columns.start).0;
+                let shift = top_of + room_over + if stack.between.is_some() { 0.0 } else { by } - begin.top;
+                let x = x + start;
                 for line in &all[here] {
                     texts.push((line.inner, line.line, line.first, x, line.base + shift));
                 }
@@ -632,6 +732,7 @@ impl Flow {
         }
         let begins = from == Cut::default();
         out.extend(grounds);
+        out.extend(own_grounds);
         out.push(Put {
             of,
             x: 0.0,
@@ -639,6 +740,17 @@ impl Flow {
             what: Stands::Table { width: set.width, height: y, begins, cells: cells.into() },
         });
         out.extend(joined(lines).into_iter().map(|[x, y, width, high]| fill(x, y, width, high, &ruled.line_colour)));
+        // Those about a cell are in the middle between it and the next, as those of the table are, and so two that
+        // meet are one; but within the table at its sides.
+        for (put, by) in own_lines {
+            let Stands::Panel { width, height, look, begins, ends } = put.what else { continue };
+            let (left, top) = (if put.x > 0.01 { by } else { 0.0 }, if put.y > 0.01 { by } else { 0.0 });
+            let right = if put.x + width < set.width - 0.01 { by } else { 0.0 };
+            let under = if put.y + height < y - 0.01 { by } else { 0.0 };
+            let (width, height) = (width + left + right, height + top + under);
+            let what = Stands::Panel { width, height, look, begins, ends };
+            out.push(Put { of, x: put.x - left, y: put.y - top, what });
+        }
         for (nth, line, first, x, y) in texts {
             self.put_in_cell(Of::Cell { item, nth }, line, first, (x, y), out);
         }
@@ -670,7 +782,7 @@ impl Flow {
             let is = |line: &&At| line.inner == nth && line.line.is_none_or(|l| at < l.next || l.end_of_paragraph);
             let line = all.iter().find(is)?;
             let (rows, ends) = &set.groups[set.group(cell.rows.start)];
-            let top = set.high[rows.start..cell.rows.start].iter().sum::<f64>() + grid.ruled.cell_room;
+            let top = set.high[rows.start..cell.rows.start].iter().sum::<f64>() + grid.room(cell)[0];
             let heights = ends.partition_point(|end| *end + SAME < top + line.foot);
             Some(Cut { row: rows.start, heights })
         };
@@ -686,10 +798,11 @@ impl Flow {
     }
 }
 
-/// How high some rows are, where each cell needs so much; what one that goes
-/// over several needs more than they have is the last of them's.
-fn heights(grid: &Grid, rows: Range<usize>, needs: &dyn Fn(usize) -> f64) -> Vec<f64> {
-    let mut high = vec![0.0f64; rows.len()];
+/// How high some rows are, where each cell needs so much, and each row is at
+/// least so high; what one that goes over several needs more than they have is
+/// the last of them's.
+fn heights(grid: &Grid, rows: Range<usize>, needs: &dyn Fn(usize) -> f64, least: &dyn Fn(usize) -> f64) -> Vec<f64> {
+    let mut high: Vec<f64> = rows.clone().map(least).collect();
     let within = |cell: &Cell| cell.rows.start.max(rows.start)..cell.rows.end.min(rows.end);
     let mut cells: Vec<usize> = (0..grid.cells.len()).filter(|&n| !within(&grid.cells[n]).is_empty()).collect();
     cells.sort_by_key(|&n| (within(&grid.cells[n]).len(), n));
@@ -706,7 +819,7 @@ fn heights(grid: &Grid, rows: Range<usize>, needs: &dyn Fn(usize) -> f64) -> Vec
 fn lines_between(grid: &Grid, set: &Set, cell: &Cell, all: &[At], stack: &Stack) -> Range<usize> {
     let Some((from, to)) = stack.between else { return 0..all.len() };
     let (rows, _) = &set.groups[set.group(cell.rows.start)];
-    let top = set.high[rows.start..cell.rows.start].iter().sum::<f64>() + grid.ruled.cell_room;
+    let top = set.high[rows.start..cell.rows.start].iter().sum::<f64>() + grid.room(cell)[0];
     let first = all.partition_point(|line| top + line.foot <= from + SAME);
     let last = all.partition_point(|line| top + line.foot <= to + SAME);
     first..last.max(first)
@@ -733,7 +846,7 @@ fn stack(grid: &Grid, set: &Set, n: usize, from: usize, to: usize) -> Stack {
     let mut here: Vec<usize> = Vec::new();
     for row in rows.clone() {
         let foot = top + set.high[row];
-        if foot - grid.ruled.cell_room > between.0 + SAME && top < between.1 - SAME {
+        if top + set.content[row] > between.0 + SAME && top < between.1 - SAME {
             here.push(row);
         }
         top = foot;
@@ -744,9 +857,10 @@ fn stack(grid: &Grid, set: &Set, n: usize, from: usize, to: usize) -> Stack {
         let all = &set.lines[n];
         let its = lines_between(grid, set, &grid.cells[n], all, &part);
         let high = if its.is_empty() { 0.0 } else { all[its.end - 1].foot - all[its.start].top };
-        high + 2.0 * grid.ruled.cell_room
+        let room = grid.room(&grid.cells[n]);
+        high + room[0] + room[1]
     };
-    let high = heights(grid, first..last + 1, &needs);
+    let high = heights(grid, first..last + 1, &needs, &|_| 0.0);
     (first..last + 1).zip(high).for_each(|(row, high)| add(row, high));
     out.between = Some(between);
     out

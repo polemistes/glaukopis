@@ -320,8 +320,12 @@ describe('everything about one thing', () => {
     ]);
     expect(saidAt(of, 'notesAgain', 'chapter', all)[1]).toEqual({ 'notes/again': 'chapter' });
     expect(saidAt(of, 'notesAgain', '0', all)[1]).toEqual({ 'notes/again': 0 });
-    // Alone it has a look, and nothing of what is said of all.
-    expect(saidAt(of, 'notesBefore', 9, places(of)[0])[0]).toBe('In The tides');
+    // What is of all of them holds nowhere else, whatever place is chosen.
+    for (const place of places(of))
+      expect(saidAt(of, 'notesBefore', 9, place)).toEqual([
+        'Everywhere like this',
+        { 'notes/before': 9 },
+      ]);
   });
 
   it('of a page has its size by its name, its columns, and its numbers, which are of the document', () => {

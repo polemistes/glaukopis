@@ -80,9 +80,17 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
                 {
                     let parts = of.things.iter().filter(|of| of.place.steps == thing.place.steps[..at]);
                     let Step::Cell(row, nth) = thing.place.steps[at] else { unreachable!() };
-                    let cells = parts.flat_map(|of| of.cells.iter().flatten()).filter(|cell| cell.at == (row, nth));
-                    let has =
-                        |cell: &MapCell| thing.y > cell.y - 0.1 && thing.y + thing.height < cell.y + cell.height + 0.1;
+                    let of_table = |of: &'_ MapThing| (of.x + of.width / 2.0, of.y + of.height / 2.0);
+                    let cells = parts.flat_map(|of| of.cells.iter().flatten().map(move |cell| (of, cell)));
+                    let cells = cells.filter(|(_, cell)| cell.at == (row, nth));
+                    // Where both stand sideways, each is told of as if it were turned about its own middle.
+                    let has = |(table, cell): (&MapThing, &MapCell)| {
+                        assert_eq!(table.turn, thing.turn, "{here}");
+                        let (about, own) = (of_table(table), of_table(thing));
+                        let y =
+                            if thing.turn == 0.0 { thing.y } else { about.1 + own.0 - about.0 - thing.height / 2.0 };
+                        y > cell.y - 0.1 && y + thing.height < cell.y + cell.height + 0.1
+                    };
                     assert!(cells.clone().any(has), "{here}: {thing:?} in {:?}", cells.collect::<Vec<_>>());
                 }
                 let Some(lines) = &thing.lines else { continue };
@@ -178,7 +186,7 @@ pub(super) fn look_at_maps(book: &Book, name: &str) {
                 for line in thing.lines.iter().flatten() {
                     for (n, word) in line.words.iter().enumerate() {
                         let colour = if n % 2 == 0 { "#20a040" } else { "#e0a000" };
-                        room([word.0, line.y, word.1, line.height], box_turn, colour, true);
+                        room([word.0, line.y, word.1, line.height], turn, colour, true);
                     }
                 }
             }
@@ -198,7 +206,7 @@ pub(super) fn looks_are_told(book: &Book) {
         for MapThing { kind, place, style, lines, .. } in of.things {
             let ask = |at: u32, letter: bool| {
                 let spot = Spot { place: place.clone(), at };
-                look(book, &Asked { kind, style: style.clone(), spot, letter, to: None })
+                look(book, &Asked { kind, style: style.clone(), spot, letter, to: None, cell: None })
             };
             let here = format!("{kind:?} {style} {place:?}");
             let words: Vec<u32> = lines.iter().flatten().flat_map(|line| &line.words).map(|word| word.2).collect();
@@ -477,7 +485,8 @@ fn a_text_says_how_it_is_set_and_so_does_a_word_of_it() {
     let book = book(&doc, &design);
     let size = |kind: Kind, style: &str, steps: &[Step], at_: u32, letter: bool| {
         let spot = Spot { place: at("e1", steps), at: at_ };
-        look(&book, &Asked { kind, style: style.into(), spot, letter, to: None }).map(|look| look.look().size)
+        look(&book, &Asked { kind, style: style.into(), spot, letter, to: None, cell: None })
+            .map(|look| look.look().size)
     };
     let text_size = design.look(&design.paragraph("text", 0, &[])).size;
     let first = [Step::Block(0)];

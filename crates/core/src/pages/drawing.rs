@@ -7,7 +7,7 @@ use std::num::NonZeroUsize;
 
 use typst::foundations::Smart;
 use typst::introspection::PagedPosition;
-use typst::layout::{Abs, Frame, FrameItem, Point, Ratio, Sides, Size, Transform};
+use typst::layout::{Abs, Angle, Frame, FrameItem, GroupItem, Point, Ratio, Sides, Size, Transform};
 use typst::model::{Destination, DocumentInfo, Url};
 use typst::syntax::Span;
 use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry, Paint};
@@ -21,6 +21,7 @@ use super::lines::SetLine;
 use super::map::{self, At};
 use super::paging::{Holds, Page, PageBox};
 use super::picture::push_turned;
+use super::quarter;
 use super::ready::{Ready, To};
 use super::running::Running;
 use super::settings::Look;
@@ -94,8 +95,21 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
         // What is behind comes first.
         let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
             piece.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
+        // What stands sideways is drawn upright by itself, and turned as it is put on the page.
+        let mut aside = Frame::soft(size(width, height));
         for put in grounds.into_iter().chain(rest) {
-            thing(with, put, piece.x + put.x - left, piece.y + put.y - up, frame);
+            let (x, y) = (piece.x + put.x - left, piece.y + put.y - up);
+            if piece.filled.is_turned(put) {
+                let (x, y) = quarter::upright((x, y));
+                thing(with, put, x, y, &mut aside);
+            } else {
+                thing(with, put, x, y, frame);
+            }
+        }
+        if !aside.is_empty() {
+            let mut group = GroupItem::new(aside);
+            group.transform = Transform::rotate(Angle::deg(quarter::QUARTER));
+            frame.push(point(0.0, 0.0), FrameItem::Group(group));
         }
     }
 }
@@ -159,6 +173,9 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
         Stands::Ground { width, height, begins, ends } => {
             let whole = [x, y, *width, *height];
             ground(flow.look(put.of), &Shape::Square, whole, (*begins, *ends), frame);
+        }
+        Stands::Panel { width, height, look, begins, ends } => {
+            ground(look, &Shape::Square, [x, y, *width, *height], (*begins, *ends), frame);
         }
         Stands::Aside { words, what, width: None, .. } => {
             let aside = flow.aside(words, *what);
@@ -224,7 +241,8 @@ fn corner(leads: &Where, at: &At) -> (f64, f64) {
         _ => 0.0,
     };
     let Rect { x: left, y: top, width, height } = at.of.room;
-    let mut points = [(x, y - up)];
+    let (across, up) = if at.piece.filled.is_turned(at.put) { quarter::turned((0.0, -up)) } else { (0.0, -up) };
+    let mut points = [(x + across, y + up)];
     turned(&mut points, (left + width / 2.0, top + height / 2.0), at.of.turn);
     points[0]
 }

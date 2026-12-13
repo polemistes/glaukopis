@@ -111,6 +111,17 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 *come = line.next;
                 let right = line.room.x + line.room.width + put.x - line.room.x;
                 let here = format!("{text:?} of {:?} on {}", put.of, page.number);
+                if piece.filled.is_turned(put) {
+                    // It goes up the page from where it begins.
+                    let (top, foot) = (put.y - line.room.width, put.y);
+                    assert!(
+                        top > -15.0 && foot < piece.space.height + 0.01,
+                        "{top} {foot} of {:?}: {here}",
+                        piece.space
+                    );
+                    assert!(put.x > -0.01 && put.x < piece.space.width, "{here}");
+                    continue;
+                }
                 // A cell may be narrower than its text is set in by, where a table has too little room for all it has.
                 let width = piece.space.width + if matches!(put.of, Of::Cell { .. }) { 15.0 } else { 0.02 };
                 assert!(put.x > -0.01 && right < width, "{right} of {:?}: {here}", piece.space);

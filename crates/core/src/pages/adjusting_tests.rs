@@ -62,7 +62,7 @@ pub(super) fn place(element: &str, block: u32) -> Place {
 
 pub(super) fn ask(book: &Book, place: &Place, from: u32, to: Option<u32>, letter: bool) -> LookTold {
     let spot = Spot { place: place.clone(), at: from };
-    look(book, &Asked { kind: Kind::Text, style: "text".into(), spot, letter, to }).unwrap()
+    look(book, &Asked { kind: Kind::Text, style: "text".into(), spot, letter, to, cell: None }).unwrap()
 }
 
 /// What was asked of a line, as the window asks it.
@@ -211,6 +211,7 @@ fn a_paragraph_and_some_words_are_set_as_was_said_of_them_alone() {
         spot: Spot { place: Place { element: Some("e1".into()), steps: vec![Step::Name] }, at: 0 },
         letter: false,
         to: Some(5),
+        cell: None,
     };
     let heading = look(&book, &heading).unwrap();
     assert_eq!((heading.look().size, heading.path.as_deref()), (30.0, Some("styles/heading-1")));
@@ -366,7 +367,8 @@ fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
     let name = |id: &str| Place { element: Some(id.into()), steps: vec![Step::Name] };
     let of = |book: &Book, id: &str| {
         let spot = Spot { place: name(id), at: 0 };
-        look(book, &Asked { kind: Kind::Text, style: String::new(), spot, letter: false, to: None }).unwrap()
+        look(book, &Asked { kind: Kind::Text, style: String::new(), spot, letter: false, to: None, cell: None })
+            .unwrap()
     };
     let numbers =
         |book: &Book| -> Vec<Option<String>> { book.flow.read.elements.iter().map(|e| e.number.clone()).collect() };
@@ -453,6 +455,7 @@ fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
         spot: Spot { place: Place { element: Some("e1".into()), steps: vec![Step::Name] }, at: 0 },
         letter: false,
         to: None,
+        cell: None,
     };
     let name = of(AskedOf::Thing(name));
     assert_eq!(
@@ -471,7 +474,7 @@ fn everything_about_a_picture_and_a_table_is_told() {
         let maps = maps(&book);
         let thing = things(&maps, kind).next().unwrap().2.clone();
         let (style, spot) = (thing.style, Spot { place: thing.place, at: 0 });
-        everything(&book, &AskedOf::Thing(Asked { kind, style, spot, letter: false, to: None })).unwrap()
+        everything(&book, &AskedOf::Thing(Asked { kind, style, spot, letter: false, to: None, cell: None })).unwrap()
     };
     let picture = of(Kind::Picture);
     assert!(["captionAt", "tone", "align", "showX", "notes/at"].iter().all(|name| picture.look.contains_key(*name)));

@@ -19,6 +19,7 @@ use serde_json::{Value, json};
 use super::adjusting::{Adjusted, Adjusting, AskedLine, DIVIDED, Nearer, On, Pin, line_of, said_of_words};
 use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, settle};
+use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
 use super::design::Design;
 use super::ends::Ending;
@@ -31,6 +32,7 @@ use super::ready::{Came, Ready, Thing, To, Wish, Wished};
 use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over, read as read_said};
 use super::shapes::Around;
 use super::table::{Ruled, TABLE};
+use super::toned::Toned;
 use super::within::{Holds, Within};
 use crate::document::grounds::ground_of;
 use crate::document::pandoc::safe_href;
@@ -274,6 +276,19 @@ pub struct Cell {
     pub rows: u16,
     pub head: bool,
     pub align: Option<Stand>,
+    /// How a text in it looks of which nothing else is said, and the name of its style.
+    pub look: Arc<Look>,
+    pub style: &'static str,
+    /// What is said of it alone, or of its row or its column, on the pages or by the design.
+    pub own: Option<Arc<Own>>,
+}
+
+impl Table {
+    /// How many columns and rows each of its cells goes over.
+    pub fn spans(&self) -> Vec<Vec<(usize, usize)>> {
+        let of = |cell: &Cell| (cell.columns.into(), cell.rows.into());
+        self.rows.iter().map(|row| row.iter().map(of).collect()).collect()
+    }
 }
 
 /// A note, written by hand or made by the reference style.
@@ -1261,10 +1276,11 @@ impl<'a> Reader<'a> {
                 let wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Picture, place);
                 let (look, stands, _) = self.standing(FIGURE, (*align, *wrap, wide), &by_hand);
+                let toned = Toned::of(&stands);
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
-                    seen: self.pictures.and_then(|folder| picture::load(folder, file, &extension, alt)),
+                    seen: self.pictures.and_then(|folder| picture::load(folder, file, &extension, alt, toned)),
                     extension,
                     name: name.clone(),
                     alt: alt.clone(),
@@ -1279,46 +1295,16 @@ impl<'a> Reader<'a> {
                 let of = place.to(Step::Caption);
                 let caption =
                     self.paragraph(&of, Stands::of("caption-table"), &table.caption, written.as_ref(), None, false);
-                let text = self.text.clone();
-                let mut rows = Vec::new();
-                for (r, row) in table.rows.iter().enumerate() {
-                    let mut cells = Vec::new();
-                    for (c, cell) in row.iter().enumerate() {
-                        self.text = if cell.header { "cell-head".into() } else { "cell".into() };
-                        let mut items = Vec::new();
-                        // Where the writer said how the cell stands, all that is in it does so.
-                        let before = self.box_;
-                        if let Some(align) = cell.align {
-                            let mut said = self.given[before].clone();
-                            let align = match align {
-                                Stand::Left => "start",
-                                Stand::Center => "middle",
-                                Stand::Right => "end",
-                            };
-                            said.insert("align".into(), align.into());
-                            self.give(&said);
-                        }
-                        self.blocks(&cell.content, &place.to(Step::Cell(r as u32, c as u32)), &mut items);
-                        self.box_ = before;
-                        cells.push(Cell {
-                            items,
-                            columns: cell.colspan.max(1),
-                            rows: cell.rowspan.max(1),
-                            head: cell.header,
-                            align: cell.align,
-                        });
-                    }
-                    rows.push(cells);
-                }
-                self.text = text;
                 let wide = (1..=100).contains(&table.width).then(|| f64::from(table.width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Table, place);
                 let (look, stands, under) = self.standing(TABLE, (table.align, table.wrap, wide), &by_hand);
-                let mut ruled = Ruled::read(&under.said);
+                let parts = Parts::read(&under.said);
+                let mut ruled = Ruled::read(&under.said, &parts);
                 self.design.name_colour(&mut ruled.line_colour);
                 for ground in [&mut ruled.head_ground, &mut ruled.other_ground] {
                     self.design.name_ground(ground);
                 }
+                let rows = self.cells(table, place, &parts, &by_hand);
                 let empty = self.under(Stands::of("cell")).look.line_spacing;
                 let id = table.id.clone();
                 (
@@ -1327,6 +1313,77 @@ impl<'a> Reader<'a> {
                 )
             }
         })
+    }
+
+    /// The cells of a table, with what is said of parts of it.
+    fn cells(
+        &mut self,
+        table: &crate::document::Table,
+        place: &Place,
+        parts: &Parts,
+        by_hand: &[&Said],
+    ) -> Vec<Vec<Cell>> {
+        let spans: Vec<Vec<(usize, usize)>> = table
+            .rows
+            .iter()
+            .map(|row| row.iter().map(|cell| (cell.colspan.into(), cell.rowspan.into())).collect())
+            .collect();
+        let spread = if parts.is_empty() { Vec::new() } else { cells::spread(&spans) };
+        let on_the_page: Vec<Parts> = by_hand.iter().map(|said| Parts::read(said)).collect();
+        let text = self.text.clone();
+        let mut owns: HashMap<String, Arc<Own>> = HashMap::new();
+        let mut rows = Vec::new();
+        for (r, row) in table.rows.iter().enumerate() {
+            let mut cells = Vec::new();
+            for (c, cell) in row.iter().enumerate() {
+                let style = if cell.header { "cell-head" } else { "cell" };
+                self.text = style.into();
+                let before = self.box_;
+                let at = spread.get(r).and_then(|row| row.get(c));
+                let own = at.map(|at| parts.of(at, c)).filter(|said| !said.is_empty());
+                if cell.align.is_some() || own.is_some() {
+                    let mut said = self.given[before].clone();
+                    // Where the writer said how the cell stands, all that is in it does so, unless the page says otherwise.
+                    let align = cell.align.map(|align| match align {
+                        Stand::Left => "start",
+                        Stand::Center => "middle",
+                        Stand::Right => "end",
+                    });
+                    if let Some(align) = align {
+                        said.insert("align".into(), align.into());
+                    }
+                    if let Some((own, at)) = own.as_ref().zip(at) {
+                        let is_there = |parts: &Parts| parts.says(at, c, "align").is_some();
+                        let holds = align.is_none() || on_the_page.iter().any(is_there);
+                        let of_text = own.iter().filter(|(name, _)| !cells::is_of_cell(name));
+                        let of_text = of_text.filter(|(name, _)| *name != "align" || holds);
+                        cells::lay(&mut said, &of_text.map(|(name, value)| (name.clone(), value.clone())).collect());
+                    }
+                    self.give(&said);
+                }
+                let look = self.under(Stands::of(style)).look.clone();
+                let mut items = Vec::new();
+                self.blocks(&cell.content, &place.to(Step::Cell(r as u32, c as u32)), &mut items);
+                self.box_ = before;
+                cells.push(Cell {
+                    items,
+                    columns: cell.colspan.max(1),
+                    rows: cell.rowspan.max(1),
+                    head: cell.header,
+                    align: cell.align,
+                    look,
+                    style,
+                    own: own.map(|said| {
+                        // Most of the cells of a column are said the same of.
+                        let key = serde_json::to_string(&said).unwrap_or_default();
+                        owns.entry(key).or_insert_with(|| Arc::new(Own::read(said, self.design))).clone()
+                    }),
+                });
+            }
+            rows.push(cells);
+        }
+        self.text = text;
+        rows
     }
 
     /// How a picture or a table stands, by its style and by what the writer
@@ -1344,6 +1401,7 @@ impl<'a> Reader<'a> {
         }
         let mut look = (*under.look).clone();
         let mut stands: Standing = read_said(&under.said);
+        self.design.name_colour(&mut stands.ink);
         // As wide as the writer said of it in the text, but where that is said on the page.
         if wide.is_some() && !by_hand.iter().any(|said| said.get("width").is_some_and(Value::is_number)) {
             stands.width = None;

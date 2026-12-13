@@ -34,8 +34,8 @@ export interface Setting {
   choices?: readonly (readonly [string, string])[];
   /** Of which parts of a table it can be said, where not of all. */
   at?: readonly PartOfTable[];
-  /** It can be said at one place alone, and nowhere else; or nowhere at one place alone. */
-  only?: 'here' | 'design';
+  /** It can be said at one place alone, and nowhere else; or nowhere at one place alone; or only of the whole document. */
+  only?: 'here' | 'design' | 'whole';
 }
 
 const MM = PT_PER.mm;
@@ -353,7 +353,8 @@ const COLUMNS = [
 
 // ---- what is said of the design itself ----
 
-const DESIGN = [
+/** Of the whole document or of nothing, since what they are of goes on through all of it. */
+const WHOLE = [
   choice(
     'notesAt',
     [
@@ -374,6 +375,13 @@ const DESIGN = [
   colour('notesLineColour', { names: ['notes/lineColour'] }),
   length('notesAfter', { names: ['notes/after'] }),
   share('notesMost', { names: ['notes/most'], least: 0.1, most: 1 }),
+  on('single'),
+  of('divisions', 'divisions'),
+  of('colours', 'colours'),
+  of('fonts', 'fonts'),
+] as const;
+
+const DESIGN = [
   choice('contentsUpto', [], { names: ['contents/upto'] }),
   count('linesEvery', { names: ['lines/every'], least: 1 }),
   choice(
@@ -385,10 +393,6 @@ const DESIGN = [
     { names: ['lines/side'] },
   ),
   on('linesPages', { names: ['lines/pages'] }),
-  on('single'),
-  of('divisions', 'divisions'),
-  of('colours', 'colours'),
-  of('fonts', 'fonts'),
 ] as const;
 
 /** Which pages an element has, or the document. */
@@ -422,6 +426,7 @@ const ALL: readonly Setting[] = [
   ...PAGE,
   ...BOX,
   ...COLUMNS,
+  ...WHOLE.map((one): Setting => ({ ...one, only: 'whole' })),
   ...DESIGN,
   ...USES,
   // How it is numbered or which sign it has, as the bar has it of a name.

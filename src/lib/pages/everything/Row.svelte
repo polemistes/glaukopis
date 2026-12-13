@@ -60,7 +60,9 @@
   /** Where it holds, where that is another place than the one that is shown. */
   const elsewhere = $derived(
     stands.place && adjusting.place && keyOf(stands.place) !== keyOf(adjusting.place)
-      ? stands.place.name
+      ? dial.whole
+        ? t('pages-whole-document')
+        : stands.place.name
       : null,
   );
   const look = $derived(adjusting.now ? lookOf(adjusting.now) : undefined);

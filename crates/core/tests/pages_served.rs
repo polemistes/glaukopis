@@ -118,6 +118,7 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
         spot: Spot { place: thing.place.clone(), at: 0 },
         letter: false,
         to: None,
+        cell: None,
     };
     let look = |asked: AskedOf| served::look(work, "side 1", &asked).unwrap();
     assert!(look(AskedOf::Thing(asked)).is_some_and(|told| told.look().size > 5.0));

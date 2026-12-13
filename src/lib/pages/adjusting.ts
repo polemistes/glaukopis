@@ -117,6 +117,8 @@ export interface Dial {
   own?: readonly string[];
   /** Of which parts of a table it can be said, where not of all. */
   at?: readonly PartOfTable[];
+  /** It is of the whole document or of nothing: where notes stand, and how they are counted. */
+  whole?: boolean;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
 }
@@ -635,7 +637,7 @@ export function namesAt(dial: Dial, place: Place): readonly string[] {
     const part = of.slice(0, of.indexOf('-')) as PartOfTable;
     return at && !at.includes(part) ? [] : here.map((name) => `${of}:${name}`);
   }
-  if (!paths) return [];
+  if (!paths || (dial.whole && place.at === 'within')) return [];
   if (place.at === 'within' || !paths.every((path) => path.startsWith('pages/'))) return paths;
   // Of these pages alone it can always be said; of all, only where no nearer design says it.
   if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${of}/`));

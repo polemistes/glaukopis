@@ -56,7 +56,7 @@
   const facts = $derived(
     factsOf(now.way, about, now.there).filter((fact) => ['carries', 'pages'].includes(fact.id)),
   );
-  const dots = $derived((now.told?.look.dots as number | undefined) ?? null);
+  const dots = $derived(now.told?.dots ?? null);
   const leads = $derived(taking.taken ? leadsOf(taking.taken, taking.look) : null);
 
   /** The groups that are open, whatever is taken: who works with the indents of one text does so with those of the next. */

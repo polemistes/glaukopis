@@ -1,6 +1,7 @@
-//! Pictures as they are put on a page: read from their files once, cut to
-//! what shows them, and turned. Of one that is seen through in places, what is
-//! seen of it has an outline, which text can go along.
+//! Pictures as they are put on a page: read from their files once, made grey
+//! or of one ink where that is said (`toned.rs`), cut to what shows them, and
+//! turned. Of one that is seen through in places, what is seen of it has an
+//! outline, which text can go along.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -10,10 +11,12 @@ use resvg::tiny_skia;
 use typst::foundations::{Bytes, Smart};
 use typst::layout::{Abs, Angle, Frame, FrameItem, GroupItem, Point, Size, Transform};
 use typst::syntax::Span;
-use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterImage, SvgImage};
+use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterImage};
 
+use super::letters;
 use super::shapes::{Shape, turned};
 use super::sheet::{Fit, Rect};
+use super::toned::Toned;
 
 /// The most pictures remembered.
 const REMEMBERED: usize = 400;
@@ -21,6 +24,8 @@ const REMEMBERED: usize = 400;
 const SMALL: u32 = 160;
 /// What shows less than this of itself is not seen, of 255.
 const SEEN: u8 = 24;
+/// A picture is made no larger than this, in parts of what fills its room.
+const LARGEST: f64 = 100.0;
 
 /// The points that what is seen of a picture lies within, in parts of its
 /// width and its height; none of a picture that nothing is seen through.
@@ -32,17 +37,29 @@ pub struct Shown {
     pub image: Image,
     /// Its height in parts of its width.
     pub tall: f64,
+    /// As it is in its file, whatever colours it was made: that is what it is seen to be.
+    own: Image,
     seen: Arc<OnceLock<Seen>>,
 }
 
 /// How a picture stands in its room.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Framed {
     pub fit: Fit,
     pub shape: Shape,
     pub corners: f64,
     /// Turned about its middle by so many degrees.
     pub turn: f64,
+    /// Which part of it is seen where not all is: 0 for its left side and its top, 1 for the others.
+    pub show: (f64, f64),
+    /// So much larger than it is to fill its room, or to be seen whole in it.
+    pub enlarged: f64,
+}
+
+impl Default for Framed {
+    fn default() -> Self {
+        Framed { fit: Fit::Fill, shape: Shape::Square, corners: 0.0, turn: 0.0, show: (0.5, 0.5), enlarged: 1.0 }
+    }
 }
 
 impl PartialEq for Shown {
@@ -51,37 +68,47 @@ impl PartialEq for Shown {
     }
 }
 
-/// Reads a picture from the folder it is kept in; nothing where there is no
-/// such file, or none that can be shown. A file is what its name says, and
-/// so it is read once.
-pub fn load(folder: &Path, hash: &str, extension: &str, alt: &str) -> Option<Shown> {
-    type Known = HashMap<PathBuf, Option<(ImageKind, Arc<OnceLock<Seen>>)>>;
+/// Reads a picture from the folder it is kept in, made of other colours where
+/// that is said; nothing where there is no such file, or none that can be
+/// shown. A file is what its name says, and so it is read once, and made of
+/// other colours once for each that it is to have.
+pub fn load(folder: &Path, hash: &str, extension: &str, alt: &str, toned: Option<Toned>) -> Option<Shown> {
+    type Known = HashMap<(PathBuf, Option<Toned>), Option<(ImageKind, Arc<OnceLock<Seen>>)>>;
     static READ: OnceLock<Mutex<Known>> = OnceLock::new();
     let file = crate::library::figures::file_of(folder, hash)?;
     let known = READ.get_or_init(Default::default);
-    let there = known.lock().unwrap_or_else(|e| e.into_inner()).get(&file).cloned();
-    let (kind, seen) = there.unwrap_or_else(|| {
+    let once = |key: (PathBuf, Option<Toned>), make: &dyn Fn() -> Option<(ImageKind, Arc<OnceLock<Seen>>)>| {
+        let there = known.lock().unwrap_or_else(|e| e.into_inner()).get(&key).cloned();
+        there.unwrap_or_else(|| {
+            let made = make();
+            let mut known = known.lock().unwrap_or_else(|e| e.into_inner());
+            if known.len() >= REMEMBERED {
+                known.clear();
+            }
+            known.insert(key, made.clone());
+            made
+        })
+    };
+    let (own, seen) = once((file.clone(), None), &|| {
         let read = std::fs::read(&file).map_err(|e| e.to_string()).and_then(|bytes| kind_of(bytes, extension));
         let kind = read.inspect_err(|e| tracing::warn!("a picture could not be read: {e}")).ok();
-        let kind = kind.map(|kind| (kind, Arc::default()));
-        let mut known = known.lock().unwrap_or_else(|e| e.into_inner());
-        if known.len() >= REMEMBERED {
-            known.clear();
-        }
-        known.insert(file, kind.clone());
-        kind
+        kind.map(|kind| (kind, Arc::default()))
     })?;
+    let kind = match toned {
+        Some(toned) => once((file, Some(toned)), &|| Some((toned.made(&own), seen.clone())))?.0,
+        None => own.clone(),
+    };
     let alt = Some(alt.trim()).filter(|a| !a.is_empty()).map(Into::into);
-    let image = Image::new(kind, alt, Smart::Auto);
+    let (image, own) = (Image::new(kind, alt, Smart::Auto), Image::plain(own));
     let (width, height) = (image.width(), image.height());
-    (width > 0.0 && height > 0.0).then(|| Shown { image, tall: height / width, seen })
+    (width > 0.0 && height > 0.0).then(|| Shown { image, tall: height / width, own, seen })
 }
 
 fn kind_of(bytes: Vec<u8>, extension: &str) -> Result<ImageKind, String> {
     let bytes = Bytes::new(bytes);
     match ExchangeFormat::detect(&bytes) {
         Some(format) => Ok(RasterImage::plain(bytes, format).map_err(|e| e.to_string())?.into()),
-        None if extension == "svg" => Ok(SvgImage::new(bytes).map_err(|e| format!("{e:?}"))?.into()),
+        None if extension == "svg" => Ok(letters::drawing(bytes.to_vec())?.into()),
         None => Err(format!("no picture of a kind that can be shown: {extension}")),
     }
 }
@@ -132,21 +159,35 @@ fn seen(kind: &ImageKind) -> Seen {
     (!left.is_empty()).then_some(left)
 }
 
-/// How large a picture is in its room, where it stands in the middle of it.
-fn within(tall: f64, room: &Rect, fit: Fit) -> Rect {
-    let Rect { x, y, width, height } = *room;
-    let by_width = (width * tall > height) == (fit == Fit::Fill);
-    let (w, h) = if by_width { (width, width * tall) } else { (height / tall, height) };
-    Rect { x: x + (width - w) / 2.0, y: y + (height - h) / 2.0, width: w, height: h }
-}
-
 impl Framed {
+    /// How large a picture is in its room, and where it stands there: what is
+    /// too much of it goes past the room, and what it leaves is alike at both sides.
+    fn within(&self, tall: f64, room: &Rect) -> Rect {
+        let Rect { x, y, width, height } = *room;
+        let by_width = (width * tall > height) == (self.fit == Fit::Fill);
+        let (w, h) = if by_width { (width, width * tall) } else { (height / tall, height) };
+        let by = self.larger();
+        let (w, h) = (w * by, h * by);
+        let at =
+            |room: f64, own: f64, show: f64| (room - own) * if own > room + 0.001 { show.clamp(0.0, 1.0) } else { 0.5 };
+        Rect { x: x + at(width, w, self.show.0), y: y + at(height, h, self.show.1), width: w, height: h }
+    }
+
+    fn larger(&self) -> f64 {
+        if self.enlarged.is_finite() { self.enlarged.clamp(1.0, LARGEST) } else { 1.0 }
+    }
+
+    /// Some of a picture may be too much for its room, or its room is another than square.
+    fn is_cut(&self) -> bool {
+        self.fit == Fit::Fill || self.shape != Shape::Square || self.corners > 0.0 || self.larger() > 1.0
+    }
+
     /// The points a picture goes through in a room: those of what it is cut
     /// to, or of what is seen of it.
     pub fn points(&self, shown: Option<&Shown>, room: &Rect) -> Vec<(f64, f64)> {
         let seen = shown.filter(|_| self.shape == Shape::Square).and_then(|shown| {
-            let seen = shown.seen.get_or_init(|| seen(shown.image.kind())).as_ref()?;
-            let Rect { x, y, width, height } = within(shown.tall, room, self.fit);
+            let seen = shown.seen.get_or_init(|| seen(shown.own.kind())).as_ref()?;
+            let Rect { x, y, width, height } = self.within(shown.tall, room);
             let at = |(a, b): &(f64, f64)| {
                 let (a, b) = (x + a * width, y + b * height);
                 (a.clamp(room.x, room.x + room.width), b.clamp(room.y, room.foot()))
@@ -160,12 +201,19 @@ impl Framed {
 
     /// It takes all of its room, and nothing beside it.
     pub fn is_square(&self, shown: Option<&Shown>) -> bool {
-        let seen = || shown.and_then(|shown| shown.seen.get_or_init(|| seen(shown.image.kind())).as_ref());
+        let seen = || shown.and_then(|shown| shown.seen.get_or_init(|| seen(shown.own.kind())).as_ref());
         self.shape == Shape::Square && self.turn == 0.0 && seen().is_none()
     }
 }
 
 impl Shown {
+    /// How many dots to an inch of the page it has in a room; none of a drawing, which has no dots.
+    pub fn dots(&self, room: &Rect, framed: &Framed) -> Option<f64> {
+        let ImageKind::Raster(image) = self.own.kind() else { return None };
+        let wide = framed.within(self.tall, room).width;
+        (wide > 0.0).then(|| f64::from(image.width()) * 72.0 / wide)
+    }
+
     /// Puts the picture into a room of a page.
     pub fn onto(&self, frame: &mut Frame, room: &Rect, framed: &Framed) {
         let Rect { x, y, width, height } = *room;
@@ -174,11 +222,11 @@ impl Shown {
         }
         let size = |w: f64, h: f64| Size::new(Abs::pt(w), Abs::pt(h));
         let point = |x: f64, y: f64| Point::new(Abs::pt(x), Abs::pt(y));
-        let whole = within(self.tall, &Rect { x: 0.0, y: 0.0, width, height }, framed.fit);
+        let whole = framed.within(self.tall, &Rect { x: 0.0, y: 0.0, width, height });
         let mut within = Frame::hard(size(width, height));
         let item = FrameItem::Image(self.image.clone(), size(whole.width, whole.height), Span::detached());
         within.push(point(whole.x, whole.y), item);
-        if framed.fit == Fit::Fill || framed.shape != Shape::Square || framed.corners > 0.0 {
+        if framed.is_cut() {
             within.clip(framed.shape.curve(width, height, framed.corners));
         }
         push_turned(frame, (x, y), within, framed.turn);
@@ -205,13 +253,16 @@ mod tests {
 
     const ROOM: Rect = Rect { x: 10.0, y: 20.0, width: 100.0, height: 100.0 };
 
+    fn shown(own: ImageKind, tall: f64) -> Shown {
+        Shown { image: Image::plain(own.clone()), tall, own: Image::plain(own), seen: Arc::default() }
+    }
+
     /// A round sun on nothing, or on a ground.
     fn sun(ground: &str) -> Shown {
         let svg = format!(
             r##"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">{ground}<circle cx="150" cy="150" r="90" fill="#c2543a"/></svg>"##
         );
-        let kind = kind_of(svg.into_bytes(), "svg").unwrap();
-        Shown { image: Image::new(kind, None, Smart::Auto), tall: 1.0, seen: Arc::default() }
+        shown(kind_of(svg.into_bytes(), "svg").unwrap(), 1.0)
     }
 
     #[test]
@@ -240,10 +291,40 @@ mod tests {
         }
         let mut bytes = std::io::Cursor::new(Vec::new());
         image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
-        let kind = kind_of(bytes.into_inner(), "png").unwrap();
-        let shown = Shown { image: Image::new(kind, None, Smart::Auto), tall: 0.5, seen: Arc::default() };
+        let shown = shown(kind_of(bytes.into_inner(), "png").unwrap(), 0.5);
         let room = Rect { height: 50.0, ..ROOM };
         let o = Outline::of(&Framed::default().points(Some(&shown), &room), 0.0);
         assert!((o.room.width - 25.0).abs() < 1.0 && (o.room.height - 50.0).abs() < 0.01, "{:?}", o.room);
+    }
+
+    #[test]
+    fn the_part_of_a_picture_that_is_seen_is_the_one_that_is_said() {
+        // Twice as high as it is wide, in a square.
+        let within = |show: (f64, f64), enlarged: f64, fit: Fit| {
+            let Rect { x, y, width, height } = Framed { show, enlarged, fit, ..Framed::default() }.within(2.0, &ROOM);
+            (x - ROOM.x, y - ROOM.y, width, height)
+        };
+        assert_eq!(within((0.5, 0.5), 1.0, Fit::Fill), (0.0, -50.0, 100.0, 200.0));
+        assert_eq!(within((0.0, 0.0), 1.0, Fit::Fill), (0.0, 0.0, 100.0, 200.0));
+        assert_eq!(within((0.0, 1.0), 1.0, Fit::Fill), (0.0, -100.0, 100.0, 200.0));
+        assert_eq!(within((1.0, 1.0), 1.5, Fit::Fill), (-50.0, -200.0, 150.0, 300.0));
+        // It always fills its room, however small it is said to be.
+        assert_eq!(within((1.0, 0.0), 0.2, Fit::Fill), (0.0, 0.0, 100.0, 200.0));
+        // Seen whole, what is left is alike at both sides, until it is so large that it has none.
+        assert_eq!(within((0.0, 0.0), 1.0, Fit::Whole), (25.0, 0.0, 50.0, 100.0));
+        assert_eq!(within((0.0, 1.0), 1.5, Fit::Whole), (12.5, -50.0, 75.0, 150.0));
+    }
+
+    #[test]
+    fn a_picture_has_so_many_dots_to_an_inch_as_it_is_large() {
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image::RgbImage::new(600, 300).write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+        let picture = shown(kind_of(bytes.into_inner(), "png").unwrap(), 0.5);
+        let room = Rect { width: 144.0, height: 72.0, ..ROOM };
+        let dots = |framed: Framed| picture.dots(&room, &framed).unwrap().round();
+        assert_eq!(dots(Framed::default()), 300.0);
+        assert_eq!(dots(Framed { enlarged: 2.0, ..Framed::default() }), 150.0);
+        assert_eq!(picture.dots(&Rect { width: 72.0, ..room }, &Framed::default()).unwrap().round(), 300.0);
+        assert_eq!(sun("").dots(&room, &Framed::default()), None);
     }
 }

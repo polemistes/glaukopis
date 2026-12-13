@@ -207,22 +207,28 @@ impl Flow {
             Kind::Whole { frame, align, number } => {
                 let scale = self.made_less(row.of, row.width);
                 let left = row.width - x - look.indent_end - block.pad.end - frame.width().to_pt() * scale;
-                // One in the middle keeps clear of its number.
-                let free = left - number.as_ref().map_or(0.0, |number| number.width + look.sign_room);
+                // It keeps clear of its number, at the one side or the other.
+                let takes = number.as_ref().map_or(0.0, |number| number.width + look.sign_room);
+                let (least, most) = if look.sign_first { (takes, left) } else { (0.0, left - takes) };
                 let by = match align {
-                    Align::Middle => (left / 2.0).min(free).max(0.0),
-                    Align::End => free.max(0.0),
-                    Align::Start | Align::Justified => 0.0,
+                    Align::Middle => (left / 2.0).min(most).max(least),
+                    Align::End => most.max(least),
+                    Align::Start | Align::Justified => least,
                 };
                 out.push(put(x + by, row.y, Stands::Whole { scale }));
                 if let Some(number) = number {
-                    out.push(put(row.width - look.indent_end - block.pad.end - number.width, row.y, Stands::Sign));
+                    let end = row.width - look.indent_end - block.pad.end - number.width;
+                    out.push(put(if look.sign_first { x } else { end }, row.y, Stands::Sign));
                 }
             }
             Kind::Hung { .. } => {
                 let part = row.part.map(|part| (part.from, part.to));
                 let wall = Wall { width: row.column.1, most: row.most, part, ..Wall::default() };
                 let hung = self.hung(row.of.item(), &wall);
+                if let Some(room) = &row.quarter {
+                    out.extend(self.in_its_quarter(row.of.item(), hung, room));
+                    return;
+                }
                 let top = row.y - if part.is_some() { hung.height } else { row.up };
                 out.extend(hung.things.into_iter().map(|of| Put { x: row.x + of.x, y: top + of.y, ..of }));
             }

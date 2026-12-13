@@ -80,6 +80,8 @@ pub struct Shot {
     pub caption: Option<Arc<Block>>,
     /// How much of the width of the text it is to take, where the writer said.
     pub wide: Option<f64>,
+    /// How it stands by itself: what is said of a picture alone that stands beside others.
+    pub stands: Option<Arc<Standing>>,
 }
 
 #[derive(Debug)]
@@ -90,6 +92,8 @@ pub enum Hanging {
     Formula {
         frame: Frame,
         number: Option<Box<Single>>,
+        /// Its number stands before it.
+        first: bool,
     },
     /// Nothing but what is said of it.
     Words,
@@ -190,7 +194,7 @@ impl Job<'_> {
                 for row in &of.rows {
                     row.len().hash(&mut h);
                     for cell in row {
-                        (cell.columns, cell.rows, cell.head).hash(&mut h);
+                        (cell.columns, cell.rows, cell.head, cell.own.as_ref().map(|own| own.key)).hash(&mut h);
                         for item in cell.items.iter().filter(|item| stands_in_a_cell(item)) {
                             (Job::What(&item.what).key(), &item.kind, item.opens, item.paired).hash(&mut h);
                         }
@@ -330,7 +334,8 @@ impl Block {
         let said = |text: &Option<Text>| text.as_ref().map(|text| Arc::new(Block::text(text, kept)));
         let shot = |what: &&What| match what {
             What::Picture(of) => {
-                Shot { what: Hanging::Picture(of.seen.clone()), caption: said(&of.caption), wide: of.wide }
+                let (what, stands) = (Hanging::Picture(of.seen.clone()), Some(of.stands.clone()));
+                Shot { what, caption: said(&of.caption), wide: of.wide, stands }
             }
             What::Table(of) => {
                 let from = cells.len();
@@ -338,14 +343,18 @@ impl Block {
                     cells.extend(Inner::of_cell(cell, kept));
                 }
                 let grid = Grid::of(of, &cells, from);
-                Shot { what: Hanging::Table(Box::new(grid)), caption: said(&of.caption), wide: of.wide }
+                Shot { what: Hanging::Table(Box::new(grid)), caption: said(&of.caption), wide: of.wide, stands: None }
             }
             What::Formula(of) => {
                 let (frame, number) = Block::formula(of);
-                Shot { what: Hanging::Formula { frame, number }, caption: None, wide: None }
+                let what = Hanging::Formula { frame, number, first: of.look.sign_first };
+                Shot { what, caption: None, wide: None, stands: None }
             }
-            What::Text(of) => Shot { what: Hanging::Words, caption: Some(Arc::new(Block::text(of, kept))), wide: None },
-            _ => Shot { what: Hanging::Words, caption: None, wide: None },
+            What::Text(of) => {
+                let caption = Some(Arc::new(Block::text(of, kept)));
+                Shot { what: Hanging::Words, caption, wide: None, stands: None }
+            }
+            _ => Shot { what: Hanging::Words, caption: None, wide: None, stands: None },
         };
         let all = of.iter().map(shot).collect();
         let stands = of.iter().find_map(|what| match what {

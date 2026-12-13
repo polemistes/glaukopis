@@ -31,6 +31,9 @@ mod book_tests;
 #[cfg(test)]
 mod boxes_tests;
 pub mod carried;
+pub mod cells;
+#[cfg(test)]
+mod cells_tests;
 pub mod colour;
 pub mod counting;
 pub mod design;
@@ -72,7 +75,10 @@ pub mod pace;
 mod page_tests;
 pub mod paging;
 pub mod picture;
+#[cfg(test)]
+mod pictures_tests;
 mod putting;
+pub mod quarter;
 pub mod reading;
 #[cfg(test)]
 mod reading_tests;
@@ -90,6 +96,7 @@ pub mod table;
 #[cfg(test)]
 mod table_tests;
 pub mod told;
+mod toned;
 #[cfg(test)]
 mod types_tests;
 #[cfg(test)]

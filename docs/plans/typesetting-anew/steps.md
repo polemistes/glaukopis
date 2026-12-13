@@ -129,13 +129,19 @@ then says so here.
 - `table.rs`: how wide the columns of a table are and how high its rows (`Grid`, `Set`), and one that
   no box has room for on its way down, strip by strip as a paragraph goes line by line. A place in
   one is a `Cut`: a row, and how many of the heights at which some line in that row ends.
+- `cells.rs`: what is said of a column, a row or a cell of a table. What is of the text in a cell is
+  given to that as what a box says is, when the cell is read; what is of the cell as a whole goes with it (`Own`).
+- `quarter.rs`: what stands sideways on a page by itself. It is set upright in a room as wide as the page is
+  high, and each thing of it put where it comes to stand: `Filled::is_turned` says which of a box are turned,
+  each about its own place. Whoever asks how far something put in a box reaches is to ask that too.
 - `feet.rs`: the notes at the foot of a box, which claim their room as the lines
   that call them are put in.
 - `sheet.rs`: the designs of pages and of the boxes on them, laid over one another as
   styles are. `paging.rs`: pages one after another, and the two that are seen
   together. `filling.rs`: the boxes of one page filled, columns among it. `pace.rs`:
   how far one text is to have come beside another. `picture.rs`: pictures read and
-  cut to their box, and the outline of one that is seen through in places.
+  cut to their box, and the outline of one that is seen through in places. `toned.rs`: one made grey or of one
+  ink, once, and kept as those are.
   `margin.rs`: what stands beside its own line, placed when the lines of the page have
   their places. `running.rs`: the number of a page and the names it stands
   under, worked out when all pages are made, since they have no part in how the
@@ -233,14 +239,21 @@ over and under, at which side, ground and border, `across`), and what only a pic
 (`Standing` in `figure.rs`): how `wide` it is of the text where the writer did not say;
 whether the text goes `around` it (`none`, `square`, `shape`) and how far `away` it keeps;
 its `shape` and `turn`; where what is said of it stands (`captionAt`: `under`, `over`,
-`beside`, `on`) and how far from it; and whether it is `putOff` where it has no room. What
+`beside`, `on`) and how far from it; and whether it is `putOff` where it has no room. It may be so
+high (`height`), with what is too much of it cut away, of which `showX`, `showY` and `enlarged` say what is
+seen; it may be `grey` or of one `ink` (`tone`); and it may stand `sideways` on a page by itself, in the running text
+alone, as a table may. What
 the writer said of one picture, its width, its side and whether text goes beside it, holds
 over the style. Text goes past a picture on one side, the wider.
 
 **A table** has the style `table`, with all that a picture's has, and what only a table has (`Ruled` in
 `table.rs`): which `lines` it has (`top head foot rows columns sides`), how thick, the room in its cells
 (`cellRoom`, `cellSides`) and where what is in them stands, the grounds of its head and of every other row,
-and how wide a column is (`column-2`). What is in its cells has the styles `cell` and `cell-head`. One with
+and how wide a column is (`column-2:width`). What is in its cells has the styles `cell` and `cell-head`, and of a
+column, a row or a cell alone can be said all that can be said of a text, `row-2:weight`, `cell-2-3:ground`, with what only
+cells have (`Celled` in `cells.rs`): what is said of a column is of the cells that stand in it alone, what is said of a row of those that are
+written in it. What the writer said in the text of how a cell stands holds over the design, and what is said by hand on
+the page over both. One that is kept `together` is divided only where no page that comes has room for it. One with
 `putOff` waits for the next box where it has no room, and only one that no box has room for is divided;
 without, it is divided where the page ends.
 

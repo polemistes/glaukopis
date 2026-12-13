@@ -30,6 +30,7 @@ use typst::text::{
     NumberType, NumberWidth, Smallcaps, TextElem, TextSize,
 };
 use typst::utils::{LazyHash, Protected};
+use typst::visualize::SvgImage;
 use typst::{Library, World};
 
 use super::ready::{Ready, THING};
@@ -128,6 +129,17 @@ pub fn content_of(markup: &str) -> Result<Content, String> {
     )
     .map(Value::display)
     .map_err(|e| e.iter().map(|d| d.message.to_string()).collect::<Vec<_>>().join("\n"))
+}
+
+/// Reads a drawing, with the words in it in the fonts that there are.
+pub fn drawing(written: Vec<u8>) -> Result<SvgImage, String> {
+    /// What words are set in that name no font that is there.
+    const USUAL: [&str; 1] = ["Libertinus Serif"];
+    let world: &dyn World = &Alone;
+    let written = Bytes::new(written);
+    // One that points to what is in other files is read without it.
+    let read = SvgImage::with_fonts_images(written.clone(), world.track(), &USUAL, None);
+    read.or_else(|_| SvgImage::new(written)).map_err(|e| format!("{e:?}"))
 }
 
 /// A text in a look, for Typst, with its mark: on the text itself, not on what dresses it.

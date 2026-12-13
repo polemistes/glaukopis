@@ -18,7 +18,9 @@ use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::adjusting::words_of;
+use super::blocks::is_hung;
 use super::book::Book;
+use super::cells::{self, Own, Parts};
 use super::counting::Sign;
 use super::design::{Design, step_of};
 use super::everything::{of_design, of_element, said_by_name, said_of};
@@ -26,7 +28,8 @@ use super::flow::{Aside, CellAt, Flow, Of, Put, Stands};
 use super::leads::{Numbers, Where, lead_of};
 use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
-use super::reading::{Item, Lane, Place, Read, Step, Text, What};
+use super::quarter;
+use super::reading::{Item, Lane, Place, Read, Step, Table, Text, What};
 use super::ready::{Came, Ready, THING, To};
 use super::settings::{Align, Look, OF_A_WHOLE, Said};
 use super::shapes::{Shape, turned};
@@ -199,6 +202,9 @@ pub struct Asked {
     /// The place after the last letter that is asked about, where the words are to be told.
     #[serde(default)]
     pub to: Option<u32>,
+    /// What is asked for is how a cell of a table is, by its row and its number there, and not the table.
+    #[serde(default)]
+    pub cell: Option<(u32, u32)>,
 }
 
 /// How a text is set, or how something else that is taken is, and where the design says it.
@@ -233,6 +239,10 @@ pub struct LookTold {
     /// Where the letter that is asked about leads when it is pressed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leads: Option<Leads>,
+    /// Of a picture: how many dots to an inch it has at the size it stands in;
+    /// none of a drawing, which has no dots, nor of one that stands nowhere.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dots: Option<f64>,
 }
 
 impl LookTold {
@@ -413,31 +423,27 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
 }
 
 fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
-    let Asked { kind, style, spot, letter, to } = asked;
+    let Asked { kind, style, spot, letter, to, cell } = asked;
     let flow = &book.flow;
     let items = flow.read.elements.iter().filter(|e| e.id == spot.place.element).flat_map(|e| e.items.clone());
     for of in items.flat_map(|item| texts_of(flow, item)) {
         let there = flow.read.items.get(of.item())?;
         let path = |style: &str| Some(format!("styles/{}", step_of(style)));
-        let told = |look: &Look, path: Option<String>| {
+        let told_with = |look: &Look, path: Option<String>, more: Vec<Said>| {
             let mut told = LookTold { look: said_of(look), path, ..LookTold::default() };
+            more.into_iter().for_each(|more| told.look.extend(more));
             if !letter {
                 tell_more(book, of, &mut told);
             }
             told
         };
+        let told = |look: &Look, path: Option<String>| told_with(look, path, Vec::new());
         let hung = |what: &What, style: &str| match what {
-            What::Picture(picture) => {
-                let mut told = told(&picture.look, path(style));
-                told.look.extend(said_of(&*picture.stands));
-                Some(told)
-            }
+            What::Picture(picture) => Some(told_with(&picture.look, path(style), vec![said_of(&*picture.stands)])),
+            What::Table(table) if cell.is_some() => look_of_cell(book, of, (&there.place, style), table, (*cell)?),
             What::Table(table) => {
-                let mut told = told(&table.look, path(style));
-                told.look.extend(said_of(&*table.stands));
-                told.look.extend(said_of(&*table.ruled));
-                tell_names(book, of, &mut told);
-                Some(told)
+                let more = vec![said_of(&*table.stands), said_of(&*table.ruled)];
+                Some(told_with(&table.look, path(style), more))
             }
             What::Formula(formula) => Some(told(&formula.look, path(style))),
             _ => None,
@@ -448,15 +454,17 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
                 told.paths.extend(nearer(book, of, there));
                 return Some(told);
             }
-            (Of::Item(_), Kind::Picture, What::Picture(_)) | (Of::Item(_), Kind::Table, What::Table(_))
+            (Of::Item(item), Kind::Picture, What::Picture(_)) | (Of::Item(item), Kind::Table, What::Table(_))
                 if there.place == spot.place =>
             {
-                return hung(&there.what, &there.style);
+                let told = hung(&there.what, &there.style)?;
+                return Some(LookTold { dots: dots(book, Of::Picture { item, nth: 0 }), ..told });
             }
-            (Of::Item(_), Kind::Picture | Kind::Table | Kind::Formula, What::Row(all)) => {
-                let Some(one) = all.iter().find(|one| one.place == spot.place) else { continue };
+            (Of::Item(item), Kind::Picture | Kind::Table | Kind::Formula, What::Row(all)) => {
+                let mut all = all.iter().filter(|one| is_hung(&one.what)).enumerate();
+                let Some((nth, one)) = all.find(|(_, one)| one.place == spot.place) else { continue };
                 let Some(told) = hung(&one.what, &one.style) else { continue };
-                return Some(told);
+                return Some(LookTold { dots: dots(book, Of::Picture { item, nth }), ..told });
             }
             _ => {}
         }
@@ -497,6 +505,77 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
     None
 }
 
+/// How a cell of a table is: the text in it, or a text that would stand there,
+/// with what the cell has as a whole over that.
+fn look_of_cell(
+    book: &Book,
+    of: Of,
+    (place, style): (&Place, &str),
+    table: &Table,
+    (row, nth): (u32, u32),
+) -> Option<LookTold> {
+    let cell = table.rows.get(row as usize)?.get(nth as usize)?;
+    let at = cells::spread(&table.spans()).get(row as usize)?.get(nth as usize)?.clone();
+    let text = cell.items.iter().find_map(|item| match &item.what {
+        What::Text(text) => Some((&text.ready.look, item.style.as_str())),
+        _ => None,
+    });
+    let (look, name) = text.unwrap_or((&cell.look, cell.style));
+    let path = Some(format!("styles/{}", step_of(name)));
+    let mut told = LookTold { look: said_of(&**look), path, ..LookTold::default() };
+    tell_more(book, of, &mut told);
+
+    let none = Own::default();
+    let own = cell.own.as_deref().unwrap_or(&none);
+    let (whole, celled) = (said_of(&own.look), said_of(&own.celled));
+    for setting in cells::of_cell() {
+        told.named.remove(setting);
+        let value = celled.get(setting).or_else(|| whole.get(setting)).cloned().unwrap_or_default();
+        told.look.insert(setting.to_owned(), value);
+    }
+    let stands = own.stands().unwrap_or(table.ruled.cell_stands);
+    told.look.insert("stands".into(), serde_json::to_value(stands).unwrap_or_default());
+    // The room in it as it comes to, where nobody said it too.
+    let shown = (0..book.flow.shots(of.item()).len()).map(|nth| Of::Picture { item: of.item(), nth });
+    let grid = shown.filter(|of| book.flow.shown(*of).is_some_and(|there| there.place == *place));
+    if let Some(room) = grid.filter_map(|of| book.flow.grid_of(of)).find_map(|grid| grid.room_at((row, nth))) {
+        for (side, room) in ["insetTop", "insetBottom", "insetStart", "insetEnd"].into_iter().zip(room) {
+            told.look.insert(side.into(), near(room).into());
+        }
+    }
+
+    let design = design_at(book, of);
+    let parts = Parts::read(&design.paragraph(style, 0, &[]));
+    let nth = nth as usize;
+    let path = |at: cells::At, name: &str| format!("styles/{}/{}:{}", step_of(style), at.name(), step_of(name));
+    for setting in cells::of_cell() {
+        // What the design says nothing of it would say of the column, the row or the cell, as that is said of.
+        let usual = || match setting {
+            "width" => cells::At::Column(at.columns.start),
+            "height" => cells::At::Row(at.rows.start),
+            _ => cells::At::Cell(at.rows.start, nth),
+        };
+        told.paths.insert(setting.into(), path(parts.says(&at, nth, setting).unwrap_or_else(usual), setting));
+    }
+    for (setting, _) in parts.of(&at, nth) {
+        let says = parts.says(&at, nth, &setting);
+        told.paths.extend(says.map(|at| (setting.clone(), path(at, &setting))));
+    }
+    said_by_name(&mut told, design, &|name| own.said.get(name));
+    Some(told)
+}
+
+/// How many dots to an inch of the page a picture has where it stands.
+fn dots(book: &Book, of: Of) -> Option<f64> {
+    let shown = book.flow.picture_of(of)?;
+    all_put(&book.pages).filter(|at| at.put.of == of).find_map(|at| match &at.put.what {
+        Stands::Picture { width, height, framed } => {
+            shown.dots(&Rect { x: 0.0, y: 0.0, width: *width, height: *height }, framed).map(f64::round)
+        }
+        _ => None,
+    })
+}
+
 /// The design that holds where a thing stands.
 fn design_at(book: &Book, of: Of) -> &Design {
     let page = all_put(&book.pages).find(|at| at.put.of.item() == of.item()).map(|at| &book.pages[at.page]);
@@ -514,7 +593,9 @@ fn tell_names(book: &Book, of: Of, told: &mut LookTold) {
     if let Some(style) = told.path.as_deref().and_then(|path| path.strip_prefix("styles/")) {
         let style = style.replace("~1", "/").replace("~0", "~");
         let said = design.paragraph(&style, 0, &[]);
-        said_by_name(told, design, &|name| said.get(name));
+        // The ink of a picture is that of the text where nobody said it.
+        let usual = said_of(&super::figure::Standing::default());
+        said_by_name(told, design, &|name| said.get(name).or_else(|| usual.get(name).filter(|_| name == "ink")));
     }
 }
 
@@ -567,11 +648,7 @@ fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
     let mut things = Vec::new();
     for piece in of.holds.pieces() {
         // What goes on in another column is another thing there.
-        let mut here: Vec<Standing> = Vec::new();
-        for put in &piece.filled.things {
-            thing(flow, numbers, put, piece.x + put.x, piece.y + put.y, &mut here);
-        }
-        things.extend(here.into_iter().filter_map(Standing::told));
+        things.extend(in_piece(flow, numbers, piece, &|_| true).into_iter().filter_map(Standing::told));
     }
     let Rect { x, y, width, height } = of.room;
     MapBox {
@@ -587,6 +664,25 @@ fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
         turn: of.turn,
         things,
     }
+}
+
+/// What some of all that is put in a piece comes to be. What stands sideways
+/// is put together as if it were upright, and then turned where it stands:
+/// each thing about its own middle, as any that is turned is told of.
+fn in_piece<'a>(flow: &'a Flow, numbers: &Numbers, piece: &Piece, which: &dyn Fn(&Put) -> bool) -> Vec<Standing<'a>> {
+    let (mut sideways, mut here) = (Vec::new(), Vec::new());
+    for put in piece.filled.things.iter().filter(|put| which(put)) {
+        let (x, y) = (piece.x + put.x, piece.y + put.y);
+        if piece.filled.is_turned(put) {
+            let (x, y) = quarter::upright((x, y));
+            thing(flow, numbers, put, x, y, &mut sideways);
+        } else {
+            thing(flow, numbers, put, x, y, &mut here);
+        }
+    }
+    sideways.iter_mut().for_each(Standing::turn);
+    sideways.extend(here);
+    sideways
 }
 
 /// A thing as it is put together of all that is put on the page of it.
@@ -613,6 +709,23 @@ impl<'a> Standing<'a> {
 
     fn takes(&mut self, room: Rect) {
         self.room = Some(self.room.map_or(room, |before| before.with(&room)));
+    }
+
+    /// Turns it a quarter, with all that the page has of its kind, and tells of it as if it were turned about its middle.
+    fn turn(&mut self) {
+        let Some(room) = &mut self.room else { return };
+        let middle = (room.x + room.width / 2.0, room.y + room.height / 2.0);
+        let there = quarter::turned(middle);
+        let (x, y) = (there.0 - middle.0, there.1 - middle.1);
+        (room.x, room.y) = (room.x + x, room.y + y);
+        self.turn += quarter::QUARTER;
+        for line in &mut self.lines {
+            (line.x, line.y, line.base) = (near(line.x + x), near(line.y + y), near(line.base + y));
+            line.words.iter_mut().for_each(|word| word.0 = near(word.0 + x));
+        }
+        for cell in self.cells.iter_mut().flatten() {
+            (cell.x, cell.y) = (near(cell.x + x), near(cell.y + y));
+        }
     }
 
     fn told(self) -> Option<MapThing> {
@@ -824,7 +937,7 @@ fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: 
             standing.cells = Some(cells.iter().map(told).collect());
             out.push(standing);
         }
-        Stands::Ground { .. } | Stands::Rule { .. } => {}
+        Stands::Ground { .. } | Stands::Panel { .. } | Stands::Rule { .. } => {}
     }
 }
 
@@ -1042,12 +1155,9 @@ fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At
 /// Where something stands that is put on a page: of a paragraph the word
 /// that a letter is in, or the nearest to it, or else the line.
 fn found_at(book: &Book, at: &At, letter: Option<u32>) -> Option<Found> {
-    let (Piece { x, y, filled, .. }, put) = (at.piece, at.put);
-    let mut here = Vec::new();
+    let put = at.put;
     let numbers = &book.running[at.page].numbers;
-    for put in filled.things.iter().filter(|there| there.of == put.of) {
-        thing(&book.flow, numbers, put, x + put.x, y + put.y, &mut here);
-    }
+    let here = in_piece(&book.flow, numbers, at.piece, &|there| there.of == put.of);
     let there = here.into_iter().find(|there| there.style != MARGIN)?;
     let apart = |letter: u32, word: &MapWord| match letter {
         n if n < word.2 => word.2 - n,
@@ -1059,7 +1169,12 @@ fn found_at(book: &Book, at: &At, letter: Option<u32>) -> Option<Found> {
         let words = there.lines.iter().flat_map(|line| line.words.iter().map(move |word| (line, word)));
         words.min_by_key(|(_, word)| apart(letter, word))
     });
-    let line = || there.lines.iter().find(|line| (line.base - y - put.y).abs() < 0.02);
+    // Which of its lines it is: so many of them were put there before it.
+    let line = || {
+        let before = at.piece.filled.things.iter().take_while(|there| !std::ptr::eq(*there, put));
+        let lines = before.filter(|there| there.of == put.of && matches!(there.what, Stands::Line(_)));
+        there.lines.get(lines.count())
+    };
     let room = match (word, line()) {
         (Some((line, word)), _) => Rect { x: word.0, y: line.y, width: word.1, height: line.height },
         (None, Some(line)) => Rect { x: line.x, y: line.y, width: line.width, height: line.height },

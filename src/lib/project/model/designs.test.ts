@@ -225,7 +225,7 @@ describe('what a document says of its pages', () => {
       width: 0,
     } as Block;
     p.transact(() => writeBody(p.fragment(PROJECT, 'body')!, [para('One'), table]));
-    const said = { width: { by: -20 }, 'column-2': 40 };
+    const said = { width: { by: -20 }, 'column-2:width': 40 };
     p.adjust(PROJECT, { on: 'table', from: at(1, 0), said });
     const within: Spot['steps'] = [{ block: 1 }, { cell: [0, 1] }, { block: 0 }];
     p.adjust(PROJECT, { on: 'paragraph', from: { steps: within, at: 0 }, said: {} });

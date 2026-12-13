@@ -117,6 +117,7 @@ impl Moved {
             state(&mut filled.next);
             filled.seen = self.to(filled.seen);
             filled.last = filled.last.map(|n| self.to(n));
+            filled.turned = filled.turned.map(|n| self.to(n));
             piece.space.goal = piece.space.goal.map(|(item, at)| (self.to(item), at));
             for put in &mut filled.things {
                 put.of = match put.of {

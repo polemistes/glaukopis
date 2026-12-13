@@ -154,10 +154,17 @@ enum Next {
     Line(Box<Row>, Option<f64>),
     /// Two texts that stand beside each other.
     Two(usize),
+    /// A thing that is to have a box to itself.
+    Alone(usize),
     End(At, Begins),
 }
 
 impl Laid {
+    /// Nothing stands in the box, nor over it, and none is there before it: as a page is where it begins.
+    fn is_free(&self, space: &Space) -> bool {
+        self.rows.is_empty() && !space.pass && !space.under
+    }
+
     /// The pictures that are put off where so many of the rows stay.
     fn put_off(&self, count: usize, from: &State) -> Vec<At> {
         let (first, last) = match count.checked_sub(1) {
@@ -258,8 +265,11 @@ impl Flow {
                 return Next::End(at, begins);
             }
             c.before = (c.y, c.last);
-            let in_strips = self.grid(item).is_some()
-                && (c.from.0 > 0 || c.divided == Some(item) || self.standing(item).is_some_and(|s| !s.put_off));
+            if self.is_sideways(item) {
+                return Next::Alone(item);
+            }
+            let no_wait = || self.standing(item).is_some_and(|s| !s.put_off) && !look.together;
+            let in_strips = self.grid(item).is_some() && (c.from.0 > 0 || c.divided == Some(item) || no_wait());
             if self.goes_beside(item) && c.pair.is_none() && !in_strips {
                 let next = std::iter::successors(self.further(c, item), |&n| self.further(c, n))
                     .find(|&n| !self.is_hung(n) && !self.is_nothing(n));
@@ -540,6 +550,16 @@ impl Flow {
             if space.across.is_some_and(|only| only != self.is_across(item)) {
                 return false;
             }
+            if self.is_sideways(item) {
+                if !laid.is_free(space) {
+                    return false;
+                }
+                let row = self.quarter((item, (at, carry)), from.at, (&laid.away, &mut laid.foot), space, notes);
+                let rest = (!row.ends()).then_some(row.then.0);
+                laid.still.0 += 1;
+                self.take(laid, c, Row { late: true, then: (from.at, from.beside), rest, ..row });
+                return true;
+            }
             if at > 0 {
                 if self.late_in_strips(from, laid, c, (item, (at, carry)), space, notes) {
                     return true;
@@ -557,6 +577,7 @@ impl Flow {
             let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
             let mark = laid.foot.mark();
             let has_room = self.has_room(laid, &row, space, notes);
+            let alone = alone && !self.fits_further(&row, space);
             if !has_room && self.grid(item).is_some() && (alone || !self.fits_another(&row, space)) {
                 laid.foot.back(mark);
                 if self.late_in_strips(from, laid, c, (item, Default::default()), space, notes) {
@@ -608,13 +629,20 @@ impl Flow {
 
     /// A thing that has no room here would have it in a whole column.
     fn fits_another(&self, row: &Row, space: &Space) -> bool {
-        row.up <= space.height.max(space.whole) + 0.01
+        row.up <= space.height.max(space.whole) + 0.01 || self.fits_further(row, space)
+    }
+
+    /// A table that is to be kept together has no room in any column of this
+    /// page, and would have it on one that comes after.
+    fn fits_further(&self, row: &Row, space: &Space) -> bool {
+        let here = space.height.max(space.whole) + 0.01;
+        self.look(row.of).together && row.up > here && row.up <= space.further + 0.01
     }
 
     // ---- rows put in
 
     /// Which of the notes a thing calls are called in a row of it.
-    fn calls_of(&self, row: &Row) -> Vec<usize> {
+    pub(super) fn calls_of(&self, row: &Row) -> Vec<usize> {
         let item = row.of.item();
         match (&row.line, row.part) {
             (Some(line), _) => self.called(item, line, row.from_start && row.nth == 0).collect(),
@@ -731,6 +759,23 @@ impl Flow {
                             two = self.beside_each_other(pair, [None, None], &text, space);
                             continue;
                         }
+                        Next::Alone(item) => {
+                            if laid.is_free(space) && laid.still.0 == laid.still.1 {
+                                let next = self.further(&text, item).map_or(self.end(), At::start);
+                                let there = (&laid.away[..], &mut laid.foot);
+                                let row = self.quarter((item, text.from), next, there, space, notes);
+                                self.take(&mut laid, &mut text, row);
+                                return laid;
+                            }
+                            // It waits for the next page, where it may; else the text ends before it.
+                            if text.from.0 > 0 || !self.standing(item).is_some_and(|s| s.put_off) {
+                                return laid;
+                            }
+                            laid.off.push(At::start(item));
+                            laid.still.1 += 1;
+                            text.item = self.further(&text, item);
+                            continue;
+                        }
                         next => next,
                     }
                 }
@@ -803,7 +848,9 @@ impl Flow {
             // A table that no box has room for goes down in strips from where it stands; so does one
             // that comes first in a box, and one that may not wait.
             let whole = row.part.is_none() && self.grid(item).is_some();
-            if !has_room && !waits && whole && (alone || !may_wait || !self.fits_another(&row, space)) {
+            let alone = alone && !(whole && self.fits_further(&row, space));
+            let kept = self.look(Of::Item(item)).together;
+            if !has_room && !waits && whole && (alone || !(may_wait || kept) || !self.fits_another(&row, space)) {
                 laid.foot.back(mark);
                 let c = match &mut two {
                     Some(both) => &mut both.sides[usize::from(row.right)],
@@ -919,7 +966,9 @@ impl Flow {
     /// How many of the rows stay in the box, and what that costs.
     fn stay(&self, laid: &Laid, space: &Space, notes: &Notes) -> (usize, f64) {
         let all = laid.rows.len();
-        if laid.ended.is_some() && self.holds_all(laid, space, notes) {
+        // What stands by itself stays, whatever becomes of its notes.
+        let by_itself = laid.rows.last().is_some_and(|row| row.quarter.is_some());
+        if by_itself || (laid.ended.is_some() && self.holds_all(laid, space, notes)) {
             return (all, 0.0);
         }
         let mut best = (all, f64::INFINITY);
@@ -991,7 +1040,8 @@ impl Flow {
         let next = State { at, begins, owed, beside, put_off, ..State::default() };
         let last = rows.last().map(|r| r.of.item());
         let lines = rows.iter().filter(|r| r.number.is_some() && !r.again).count();
-        Filled { things, next, height, end, needs, seen: seen.unwrap_or(self.end().item), last, lines }
+        let turned = last.filter(|_| rows.last().is_some_and(|r| r.quarter.is_some()));
+        Filled { things, next, height, end, needs, seen: seen.unwrap_or(self.end().item), last, lines, turned }
     }
 
     /// Ends the rows of a full box, with no word divided at its foot where

@@ -240,7 +240,7 @@ fn a_note_at_the_end_is_found_and_taken_and_adjusted_as_one_at_the_foot() {
     let ask = |kind, place: &Place, at: u32, to: Option<u32>| {
         let style = if kind == Kind::Note { "endnote" } else { "text" };
         let spot = Spot { place: place.clone(), at };
-        map::look(&book, &Asked { kind, style: style.into(), spot, letter: true, to }).unwrap()
+        map::look(&book, &Asked { kind, style: style.into(), spot, letter: true, to, cell: None }).unwrap()
     };
     let there = |leads: Option<Leads>| match leads {
         Some(Leads::There { spot, at }) => (spot, at.page),

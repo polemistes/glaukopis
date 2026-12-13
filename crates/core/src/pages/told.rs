@@ -225,7 +225,10 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
         for Piece { x, y, space: _, filled } in holds.pieces() {
             numbers(&[*x, *y], &mut h);
             filled.things.len().hash(&mut h);
-            filled.things.iter().for_each(|put| thing(flow, running, put, &mut h));
+            filled.things.iter().for_each(|put| {
+                filled.is_turned(put).hash(&mut h);
+                thing(flow, running, put, &mut h);
+            });
         }
     }
     h.finish() & WHOLE
@@ -273,9 +276,9 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
         Stands::Initial => 2u8.hash(h),
         Stands::Whole { scale } => (3u8, scale.to_bits()).hash(h),
         Stands::Picture { width, height, framed } => {
-            let Framed { fit, shape, corners, turn } = framed;
+            let Framed { fit, shape, corners, turn, show, enlarged } = framed;
             (4u8, *fit == Fit::Fill).hash(h);
-            numbers(&[*width, *height, *corners, *turn], h);
+            numbers(&[*width, *height, *corners, *turn, show.0, show.1, *enlarged], h);
             shape_of(shape, h);
         }
         Stands::Ground { width, height, begins, ends } => {
@@ -297,6 +300,10 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
         }
         // What is seen of it is put by itself.
         Stands::Table { .. } => 8u8.hash(h),
+        Stands::Panel { width, height, look, begins, ends } => {
+            (9u8, key_of(look), begins, ends).hash(h);
+            numbers(&[*width, *height], h);
+        }
     }
 }
 

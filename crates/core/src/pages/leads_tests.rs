@@ -208,7 +208,7 @@ fn a_page_that_comes_to_say_another_number_is_another_and_no_page_is_made_for_it
 fn leads(book: &Book, place: &Place, kind: Kind, from: u32, to: Option<u32>) -> Option<Leads> {
     let style = if kind == Kind::Note { "note" } else { "text" };
     let spot = Spot { place: place.clone(), at: from };
-    map::look(book, &map::Asked { kind, style: style.into(), spot, letter: true, to }).unwrap().leads
+    map::look(book, &map::Asked { kind, style: style.into(), spot, letter: true, to, cell: None }).unwrap().leads
 }
 
 fn there(of: Option<Leads>) -> (Spot, Found) {

@@ -6800,6 +6800,7 @@ export const pageMaps: pages.PageMap[] = [
               {
                 "base": 90.0,
                 "height": 12.0,
+                "over": 3.0,
                 "room": 300.0,
                 "spaces": -0.5,
                 "width": 35.0,
@@ -6861,6 +6862,7 @@ export const pageMaps: pages.PageMap[] = [
               {
                 "base": 90.0,
                 "height": 12.0,
+                "over": 3.0,
                 "room": 300.0,
                 "spaces": -0.5,
                 "width": 35.0,
@@ -6922,6 +6924,7 @@ export const pageMaps: pages.PageMap[] = [
               {
                 "base": 90.0,
                 "height": 12.0,
+                "over": 3.0,
                 "room": 300.0,
                 "spaces": -0.5,
                 "width": 35.0,
@@ -7345,6 +7348,7 @@ export const textLook: pages.TextLook = {
 
 export const lookTold: pages.LookTold = {
   "division": "Chapter",
+  "dots": 212.0,
   "leads": {
     "at": {
       "height": 12.0,
@@ -7481,6 +7485,7 @@ export const lookTold: pages.LookTold = {
 
 export const lookLeading: pages.LookTold = {
   "division": "Chapter",
+  "dots": 212.0,
   "leads": {
     "address": "https://example.org"
   },
@@ -8502,6 +8507,22 @@ export const pagesKnown: pages.SettingsKnown = {
       "turn": 0.0,
       "width": null,
       "widths": []
+    }
+  },
+  "cell": {
+    "options": {
+      "stands": [
+        "start",
+        "middle",
+        "end",
+        "justified"
+      ]
+    },
+    "usual": {
+      "height": null,
+      "point": "",
+      "stands": "start",
+      "width": null
     }
   },
   "contents": {

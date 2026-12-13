@@ -201,6 +201,60 @@ try {
   check('a heading has its number and its name', now.name === 'Heading' && now.groups.some(([name]) => name === 'Name'));
   await app.screenshot('everything-8-heading.png');
 
+  await hold('Only here');
+  await open('name');
+  const under = async () => {
+    const map = (await maps(app)).find((one) => one.boxes.some((box) => box.things.some((t) => t.style.startsWith('heading') && t.place.steps[0] === 'name')) && one.number > 1) ?? (await maps(app, [1]))[0];
+    const things = map.boxes.flatMap((box) => box.things);
+    const at = things.findLastIndex((t) => t.place.steps[0] === 'name');
+    return [things[at].lines.at(-1).base, things[at + 1]?.lines?.[0].base];
+  };
+  const apart = await under();
+  await say('runIn', null, '[data-group="name"]');
+  const together = await under();
+  check('its text begins on the same line', apart[0] !== apart[1] && Math.abs(together[0] - together[1]) < 0.1, `${apart} ${together}`);
+  await app.screenshot('everything-8b-run-in.png');
+  await remade(app, () => app.keys(['Control', 'z']));
+  await app.click(`${P} [data-group-head="name"]`);
+
+  // ---- a word ----
+  now = await take('Paragraph1x1', 2);
+  check('a word has its letters, and whether it is divided', now.name === 'Word' && now.groups.some(([name]) => name === 'Dividing'), now.name);
+
+  // ---- an image ----
+  const picture = await until('the image', async () => {
+    const found = await app.execAsync(
+      `for (let n = 1; n <= window.__glaukopisPages.stamps().length; n++) {
+         const map = await window.__glaukopisPages.map(n);
+         const t = map.boxes.flatMap((b) => b.things).find((one) => one.kind === 'picture');
+         if (!t) continue;
+         const s = document.querySelector('.pages-view .scroller'), page = s.querySelector('[data-page="' + n + '"]');
+         if (!page) { s.scrollTop += 400; return null; }
+         const b = page.getBoundingClientRect(), v = s.getBoundingClientRect(), k = b.width / 595.28;
+         const at = { x: b.left + (t.x + t.width / 2) * k, y: b.top + (t.y + t.height / 2) * k };
+         if (at.y < v.top + 60 || at.y > v.bottom - 60) { s.scrollTop += at.y - v.top - v.height / 2; return null; }
+         return at;
+       } return null;`,
+    );
+    if (!found) await sleep(250);
+    return found;
+  });
+  await drawn(app);
+  await click(app, picture);
+  await sleep(500);
+  now = await panel();
+  const dots = await app.exec(`return document.querySelector('${P} [data-fact="dots"]')?.textContent ?? ''`);
+  check('an image says how sharp it is', now.name === 'Image' && /^\d+ dots/.test(dots), dots);
+  await open('tones');
+  await say('tone', 'grey', '[data-group="tones"]');
+  await open('sizes');
+  await say('hungHeight', '20 mm', '[data-group="sizes"]');
+  await app.screenshot('everything-8c-image.png');
+  check('it is printed in grey, and cut to a height', (await row('tone')).value === 'grey' && (await row('hungHeight')).value === '20 mm');
+  await remade(app, () => app.keys(['Control', 'z']));
+  await remade(app, () => app.keys(['Control', 'z']));
+  for (const group of ['tones', 'sizes']) await app.click(`${P} [data-group-head="${group}"]`);
+
   // ---- a table and a cell ----
   now = await take('Shoreline');
   check('what is in a cell is a paragraph, and the path leads out', now.path.join(' > ').endsWith('Table > Cell'), now.path.join(' > '));
@@ -209,9 +263,22 @@ try {
   now = await panel();
   await app.screenshot('everything-9-cell.png');
   check('a cell is said something of alone, in its row and in its column', now.name === 'Cell' && now.rows.find((one) => one.id === 'columnWidth').holds === 'The column');
+  await hold('The row');
+  await open('letters');
+  await say('weight', '700', '[data-group="letters"]').catch(() => {});
+  await app.click(`${P} [data-group-head="letters"]`);
+  await hold('The column');
+  await open('point');
+  await say('point', '.', '[data-group="point"]');
+  await app.screenshot('everything-9b-column.png');
+  check('figures of a column are lined up by their point', (await row('point')).said);
   await app.click(`${P} [data-step="table"]`);
   await sleep(500);
+  await open('place');
+  await say('sideways', null, '[data-group="place"]');
   await app.screenshot('everything-10-table.png');
+  check('a table is turned on its side, and stays taken', (await panel()).name === 'Table' && (await row('sideways')).value === true);
+  await remade(app, () => app.keys(['Control', 'z']));
 
   // ---- nothing taken: the document ----
   await app.press('Escape');

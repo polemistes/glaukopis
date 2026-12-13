@@ -280,6 +280,11 @@ impl Flow {
         out
     }
 
+    /// How much the notes take that there are, with no more text to come, where they have no more than is theirs.
+    pub(super) fn taken_at_foot(&self, foot: &Foot, space: &Space, notes: &Notes) -> f64 {
+        self.room(foot, foot.notes.len(), notes.most * space.height, true, notes).used
+    }
+
     /// Adds the notes that a line calls, where the line reaches so far down.
     /// False where they, or those before it, then have no room to begin in.
     pub(super) fn hold(&self, foot: &mut Foot, row: &Row, called: &[usize], space: &Space, notes: &Notes) -> bool {

@@ -36,6 +36,7 @@ use super::rows::Rows;
 use super::runs::Run;
 use super::settings::{Align, Begins, Look};
 use super::shapes::{Around, Outline};
+use super::sheet::Rect;
 use super::table::{Grid, Part};
 use crate::document::BreakKind;
 
@@ -167,6 +168,8 @@ pub struct Space {
     pub lines: Option<usize>,
     /// How high a whole column is, where this is only what is left of one; nought where it is whole.
     pub whole: f64,
+    /// How high the highest is that the text comes to on the pages after this; nought where they are all alike.
+    pub further: f64,
     /// What is in the way of the text, from the top left corner.
     pub away: Arc<[Outline]>,
     /// The part of the width that its notes have where something is in the way
@@ -252,6 +255,14 @@ pub enum Stands {
         begins: bool,
         ends: bool,
     },
+    /// What is behind one cell of a table, or the lines about it, as a ground is.
+    Panel {
+        width: f64,
+        height: f64,
+        look: Arc<Look>,
+        begins: bool,
+        ends: bool,
+    },
     /// Words beside a line, on one line where nothing is said of their width, or on as many as they need.
     Aside {
         words: String,
@@ -309,6 +320,15 @@ pub struct Filled {
     pub last: Option<usize>,
     /// How many of its lines are counted.
     pub lines: usize,
+    /// The thing that stands turned a quarter here, by itself (`quarter.rs`).
+    pub turned: Option<usize>,
+}
+
+impl Filled {
+    /// Something that was put here is turned a quarter, about the place where it stands; notes at the foot never are.
+    pub fn is_turned(&self, put: &Put) -> bool {
+        self.turned == Some(put.of.item()) && !matches!(put.of, Of::Note { .. })
+    }
 }
 
 /// A note that is called in a text, and where its sign is there.
@@ -382,6 +402,8 @@ pub(super) struct Row {
     pub beside: bool,
     /// It was put off in a box before this one.
     pub late: bool,
+    /// It stands turned a quarter in this part of the box, by itself.
+    pub quarter: Option<Rect>,
     /// Which of the things put off are still to come after it.
     pub off: (usize, usize),
     /// What is left of it for what comes after its text, where that begins on it.
@@ -418,6 +440,7 @@ impl Row {
             most: f64::INFINITY,
             beside: false,
             late: false,
+            quarter: None,
             off: (0, 0),
             run: None,
             on: false,
@@ -713,12 +736,12 @@ impl Flow {
 
     /// A thing goes over all the columns of its box. A picture with text beside it stands in its own.
     pub(super) fn is_across(&self, item: usize) -> bool {
-        self.blocks[item].look.across && self.two(item).is_none() && !self.goes_beside(item)
+        self.is_sideways(item) || (self.blocks[item].look.across && self.two(item).is_none() && !self.goes_beside(item))
     }
 
     /// The text goes beside what is hung where a thing is.
     pub(super) fn goes_beside(&self, item: usize) -> bool {
-        self.standing(item).is_some_and(|s| s.around != Around::None)
+        self.standing(item).is_some_and(|s| s.around != Around::None) && !self.is_sideways(item)
     }
 
     /// Whether a thing is nothing that is seen, and nothing is seen for it.

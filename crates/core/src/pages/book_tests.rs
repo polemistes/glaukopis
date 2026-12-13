@@ -309,7 +309,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 10;
+const DESIGNS: usize = 12;
 
 /// Pages with boxes of every kind, by how the elements are used.
 fn with_boxes(which: usize) -> Design {
@@ -412,6 +412,29 @@ fn with_boxes(which: usize) -> Design {
                 ),
             );
         }
+        10 => {
+            // Tables stand sideways over both columns, with something said of their parts, and pictures are cut.
+            let table = json!({
+                "sideways": true, "column-2:width": 50, "row-2:ground": "#eeeeee", "column-3:point": ".",
+                "row-3:height": {"by": 6}
+            });
+            design.styles.entry("table".into()).or_default().extend(page(table));
+            design.styles.get_mut("figure").unwrap().extend(page(json!({"height": 60, "showY": 0, "enlarged": 1.3})));
+            say(&mut design, json!({"width": 560, "boxes": {"text": {"columns": 2}, "aside": aside, "terms": terms}}));
+            design.pages.insert("opening".into(), page(json!({"top": 60})));
+            design.notes.lines = true;
+        }
+        11 => {
+            // Pictures stand sideways round what is on every page, and tables are kept together, of which the pages
+            // that an element begins on have room for few.
+            let there = json!({"carries": "nothing", "away": 6, "outer": 0, "width": 60, "top": 0, "height": 40});
+            let figure = json!({"sideways": true, "withNext": true, "indentStart": 10});
+            design.styles.get_mut("figure").unwrap().extend(page(figure));
+            let table = json!({"together": true, "putOff": false, "cell-2-2:border": "#333333", "row-2:insetTop": 8});
+            design.styles.entry("table".into()).or_default().extend(page(table));
+            say(&mut design, json!({"boxes": {"there": there, "aside": aside}}));
+            design.pages.insert("opening".into(), page(json!({"top": 160, "boxes": {"there": null}})));
+        }
         _ => {
             // What was written side by side has a box of its own, and so have the notes, under both columns.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
@@ -428,7 +451,8 @@ fn with_boxes(which: usize) -> Design {
         3 => json!(["second", "third", "text"]),
         _ => json!([]),
     };
-    let begins = ["page", "right", "left", "left", "page", "page", "page", "right", "page", "page"][which];
+    let begins =
+        ["page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page"][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     design.uses.insert("level-1".into(), used);
     design
@@ -606,6 +630,11 @@ fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
         .collect();
     let mut cell = |long: usize| {
         let mut content = vec![prose(1 + dice.next(long), dice.next(40))];
+        // Some are numbers, with a sign in them or none.
+        if dice.next(5) == 0 {
+            let (whole, part) = (dice.next(2000), dice.next(100));
+            content = vec![para(vec![text(&if part > 30 { format!("{whole}.{part}") } else { whole.to_string() })])];
+        }
         if dice.next(9) == 0
             && let Some(Block::Paragraph { content, .. }) = content.first_mut()
         {
@@ -1015,6 +1044,30 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
     }
 }
 
+/// Something that is said of a table, or of a part of it.
+fn of_table(dice: &mut Dice) -> serde_json::Value {
+    let part = match dice.next(3) {
+        0 => format!("column-{}", 1 + dice.next(3)),
+        1 => format!("row-{}", 1 + dice.next(6)),
+        _ => format!("cell-{}-{}", 1 + dice.next(6), 1 + dice.next(3)),
+    };
+    let of_part = |name: &str, value: serde_json::Value| json!({format!("{part}:{name}"): value});
+    match dice.next(12) {
+        0 => json!({"sideways": dice.next(3) > 0}),
+        1 => json!({"together": true, "putOff": dice.next(2) == 0}),
+        2 => json!({format!("column-{}:width", 1 + dice.next(3)): 30 + dice.next(60)}),
+        3 => json!({format!("column-{}:width", 1 + dice.next(3)): {"by": dice.next(40) as f64 - 20.0}}),
+        4 => json!({format!("row-{}:height", 1 + dice.next(8)): 10 + dice.next(60)}),
+        5 => json!({format!("row-{}:height", 1 + dice.next(8)): {"by": dice.next(20)}}),
+        6 => of_part("ground", "#eeeeee".into()),
+        7 => of_part("size", json!({"by": dice.next(5) as f64 - 2.0})),
+        8 => of_part(["insetTop", "insetBottom", "insetStart", "inset"][dice.next(4)], dice.next(14).into()),
+        9 => of_part("stands", ["middle", "end"][dice.next(2)].into()),
+        10 => of_part("point", ".".into()),
+        _ => of_part("border", "#333333".into()),
+    }
+}
+
 /// Says something of a place that stands on the pages, as one does who takes
 /// it there, or within an element; or lets go of what was said. Says what was done.
 fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String {
@@ -1068,8 +1121,24 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
         nearer.adjusted.push(serde_json::from_value(one).unwrap());
         return said;
     }
+    if thing.kind == map::Kind::Table && dice.next(3) < 2 {
+        say(json!({"on": "table", "said": of_table(dice)}));
+        let said = one.to_string();
+        nearer.adjusted.push(serde_json::from_value(one).unwrap());
+        return said;
+    }
     match (dice.next(8), line) {
-        (0, _) if thing.kind == map::Kind::Picture => say(json!({"on": "picture", "said": {"width": by(dice, 40)}})),
+        (0..=5, _) if thing.kind == map::Kind::Picture => {
+            let said = match dice.next(7) {
+                0 | 1 => json!({"width": by(dice, 40)}),
+                2 => json!({"height": 30 + dice.next(120)}),
+                3 => json!({"height": by(dice, 30), "turn": dice.next(3) * 45}),
+                4 => json!({"showX": dice.next(2), "showY": 0.2, "enlarged": {"by": 0.5}}),
+                5 => json!({"tone": (["own", "grey", "ink"][dice.next(3)]), "ink": "#113355"}),
+                _ => json!({"sideways": dice.next(3) > 0}),
+            };
+            say(json!({"on": "picture", "said": said}));
+        }
         (0 | 1, Some(_)) => {
             let said = match dice.next(5) {
                 0 | 1 => json!({"runIn": true, "runRoom": by(dice, 6)}),
@@ -1082,8 +1151,14 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             let word = line.words[dice.next(line.words.len())];
             let more = if dice.next(2) == 0 { 0 } else { dice.next(30) as u32 };
             let spot = map::Spot { place: thing.place.clone(), at: word.2 };
-            let asked =
-                map::Asked { kind: thing.kind, style: thing.style.clone(), spot, letter: false, to: Some(word.3) };
+            let asked = map::Asked {
+                kind: thing.kind,
+                style: thing.style.clone(),
+                spot,
+                letter: false,
+                to: Some(word.3),
+                cell: None,
+            };
             let said = match (dice.next(6), map::look(book, &asked).and_then(|told| told.words)) {
                 (0, _) => json!({"size": by(dice, 3), "weight": 700}),
                 (1, _) => json!({"together": dice.next(4) > 0}),
@@ -1106,7 +1181,14 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
         (4 | 5, Some(line)) if line.words.len() > 3 => {
             let (Some(from), Some(to)) = reach(&line.words) else { unreachable!() };
             let spot = map::Spot { place: thing.place.clone(), at: from };
-            let asked = map::Asked { kind: thing.kind, style: thing.style.clone(), spot, letter: false, to: Some(to) };
+            let asked = map::Asked {
+                kind: thing.kind,
+                style: thing.style.clone(),
+                spot,
+                letter: false,
+                to: Some(to),
+                cell: None,
+            };
             let Some(told) = map::look(book, &asked) else { return "nothing".into() };
             let room = line.room.unwrap_or(line.width);
             let asked = json!({"words": told.words, "width": room, "font": told.look().font, "size": told.look().size});
@@ -1176,10 +1258,11 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
         let (mut again, mut all) = (0, 0);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(5) {
+            let what = match dice.next(6) {
                 0 => change(&mut doc, &mut dice).to_owned(),
                 4 => change_leads(&mut doc, &mut dice).to_owned(),
                 1 if which < 3 => change_pictures(&mut doc, &mut dice).to_owned(),
+                5 if which < 3 => change_tables(&mut doc, &mut dice).to_owned(),
                 _ => adjust(&mut nearer, &book, &mut dice, n),
             };
             if only.is_some() {
@@ -1194,6 +1277,9 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
             }
             assert_eq!(told(&book, &[]), told(&fresh, &[]), "{here}");
             nothing_is_lost(&book.flow, &book.pages);
+            if n % 15 == 14 {
+                maps_are_right(&doc, &book);
+            }
             slept += told(&book, &[]).asleep.len();
             again += made.len();
             all += book.pages.len();

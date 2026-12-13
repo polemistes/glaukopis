@@ -93,9 +93,16 @@ export interface AskedIn {
  *   (`MapLine.spaces`), or `{ under: r }`, closer; or `whole`, true: these
  *   words are a line of their own, as they were. The first is always asked.
  * - `picture`, its place: its `width`.
- * - `table`, its place: what the style `table` says, its `width` among it; and
- *   what is said of a column, a row or a cell of it, counted from one, as
- *   `column-1:width`, `row-2:ground`, `cell-2-3:align`.
+ * - `table`, its place: what the style `table` says, its `width` among it. The
+ *   same of a column, a row or a cell of it alone, counted from 1, a cell by
+ *   its row and its number there: `column-1:width`, `row-2:weight`,
+ *   `cell-2-3:align`, each laid over the one before it in that order. After
+ *   the colon stands any setting of a text, of which a ground, a border and
+ *   the room within them are of the cell as a whole; or one of those that only
+ *   cells have (`SettingsKnown.cell`): `width` of a column, the least `height`
+ *   of a row, where what is in it `stands`, and the `point` its figures are
+ *   lined up by. What is said of a column is of the cells that stand in it
+ *   alone, and what is said of a row of those that are written in it.
  * - `page`, by the first letter of its text (`PageMap.from`), with which it
  *   goes: `width`, `height` and the margins by their names.
  * - `box`, the same with the name of the box: `width` and `height`.
@@ -291,8 +298,13 @@ export interface LookAsked extends Spot {
   letter?: boolean;
   /** The place after the last letter that is asked about, where the words are to be told. */
   to?: number;
-  /** Of a table: what is asked for is how this cell of it is, by its row and its number there. */
-  cell?: MapCell['at'];
+  /**
+   * Asked of a table: which cell of it is asked about, by `MapCell.at`. What is
+   * told is then how the text in it is set, with what the cell has as a whole
+   * over that, its `ground`, its `width`; and `paths` says where the design
+   * has that of its column, its row or itself.
+   */
+  cell?: [row: number, cell: number];
 }
 
 /**
@@ -334,6 +346,11 @@ export interface AllTold {
   paths?: Record<string, string>;
   /** The settings that the design says by the name of one of its colours or fonts, `@accent`, where `look` has what that is. */
   named?: Record<string, string>;
+  /**
+   * Of a picture: how many dots to an inch it has at the size it stands in, of
+   * what is seen of it; nothing of a drawing, which has no dots.
+   */
+  dots?: number;
 }
 
 /** The same of a text, or of a thing that stands in one, a picture or a table, which has what can be said of those besides. */
@@ -423,6 +440,7 @@ export type SettingsKnown = Record<
   | 'text'
   | 'picture'
   | 'table'
+  | 'cell'
   | 'page'
   | 'box'
   | 'notes'

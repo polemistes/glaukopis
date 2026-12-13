@@ -128,20 +128,20 @@ fn a_column_is_as_wide_as_it_is_said_to_be_and_the_table_with_it() {
     let near = |a: f64, b: f64| assert!((a - b).abs() < 0.02, "{a} {b}");
     let (usual, width) = columns(json!({}));
     // Fixed, and asked to be so much more: the others are as they were.
-    let (fixed, all) = columns(json!({"column-2": usual[1] + 20.0}));
+    let (fixed, all) = columns(json!({"column-2:width": usual[1] + 20.0}));
     (0..3).for_each(|n| near(fixed[n], usual[n] + if n == 1 { 20.0 } else { 0.0 }));
     near(all, width + 20.0);
-    let (asked, all) = columns(json!({"column-2": {"by": -10.0}}));
+    let (asked, all) = columns(json!({"column-2:width": {"by": -10.0}}));
     (0..3).for_each(|n| near(asked[n], usual[n] - if n == 1 { 10.0 } else { 0.0 }));
     near(all, width - 10.0);
     // Where the width of the table is said, they give what it takes.
-    let (asked, all) = columns(json!({"width": 200, "column-1": {"by": 30.0}}));
+    let (asked, all) = columns(json!({"width": 200, "column-1:width": {"by": 30.0}}));
     let (before, _) = columns(json!({"width": 200}));
     near(asked[0], before[0] + 30.0);
     near(all, 200.0);
     assert!(asked[1] < before[1] && asked[2] < before[2]);
     // No more than there is room for.
-    near(columns(json!({"column-1": {"by": 900.0}})).1, 300.0);
+    near(columns(json!({"column-1:width": {"by": 900.0}})).1, 300.0);
 }
 
 #[test]

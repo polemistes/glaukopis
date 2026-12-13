@@ -151,7 +151,8 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   cell: [
     group('', 'columnWidth rowHeight align standsInCell ground'),
-    group('letters', `font size ${LETTERS}`),
+    // How wide it is said to be is how wide its column is, and not its letters.
+    group('letters', `font size ${LETTERS.replace(' width', '')}`),
     group('ground', SETS.ground.replace('ground ', '')),
     group('point', 'point'),
   ],
@@ -504,6 +505,7 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
     here: (ofDesign && !own) || only === 'design' ? [] : names,
     ...(own ? { own } : {}),
     paths: only === 'here' ? null : pathsOf(from, names),
+    ...(only === 'whole' || ofWhole ? { whole: true } : {}),
     ...(given ? { choices: given } : {}),
     ...(per ? { per } : {}),
     ...(none === undefined ? {} : { none: t(none) }),

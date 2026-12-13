@@ -16,7 +16,7 @@ use super::flow::{Flow, Of, Put, Row, Space, Stands};
 use super::picture::Framed;
 use super::settings::Align;
 use super::shapes::{Around, Outline, Shape, turned, turned_size};
-use super::sheet::{Fit, Rect};
+use super::sheet::Rect;
 use super::table::{Cut, Grid, Set, Width};
 
 /// The style of pictures in the text.
@@ -25,6 +25,10 @@ pub const FIGURE: &str = "figure";
 const TALL: f64 = 0.66;
 /// The least a caption is given, in parts of the size of its letters, where its picture is narrower.
 const CAPTION: f64 = 12.0;
+/// No picture is made lower than this, whatever is said of its height.
+const LEAST: f64 = 4.0;
+/// A picture that is turned keeps so much of its width at the least where its height is said, if it is not all but on its side.
+const NARROW: f64 = 0.2;
 /// The most of the column that a picture takes which its caption stands beside.
 const WITH_CAPTION: f64 = 0.6;
 
@@ -117,6 +121,27 @@ impl Default for Standing {
     }
 }
 
+impl Standing {
+    /// How wide a picture is that takes so much of the width of a page, and how
+    /// high in parts of that: by its own shape, or so high as it is said to be.
+    /// Where it is turned its height too takes some of the width, and it never
+    /// takes more of that than there is room for.
+    fn size(&self, tall: f64, share: f64, turn: f64, room: f64) -> (f64, f64) {
+        let width = share / turned_size(1.0, tall, turn).0;
+        let more = self.more.get("height").copied().unwrap_or(0.0);
+        if self.height.is_none() && more == 0.0 {
+            return (width, tall);
+        }
+        let high = (self.height.unwrap_or(width * tall) + more).max(LEAST);
+        let (across, up) = turned_size(1.0, 0.0, turn);
+        let left = (share - high * up) / across;
+        // On its side, or nearly, its width is nothing that the page decides.
+        let own = if turn != 0.0 && across > NARROW && left > width * NARROW { left } else { width };
+        let less = (room / (own * across + high * up)).min(1.0);
+        (own * less, high / own.max(0.01))
+    }
+}
+
 /// The room that pictures are given.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Wall {
@@ -125,7 +150,7 @@ pub(super) struct Wall {
     pub most: f64,
     /// They are in a box of their own, as wide as that; and this high, where it is said.
     pub boxed: Option<Option<f64>>,
-    /// How the picture stands in the box.
+    /// How a picture stands in the box; and what is round of its corners, in the text too.
     pub framed: Framed,
     /// No more than this of a table, from a place in it up to another.
     pub part: Option<(Cut, Cut)>,
@@ -174,7 +199,7 @@ impl Flow {
         let within = Wall {
             width: (wall.width - look.indent_start - look.indent_end - sides).max(1.0),
             most: (wall.most - pad.top - pad.foot).max(1.0),
-            framed: Framed { shape: stands.shape.clone(), corners: look.corners, turn: stands.turn, fit: Fit::Fill },
+            framed: Framed { corners: look.corners, ..Framed::default() },
             boxed: None,
             part: wall.part,
         };
@@ -193,19 +218,20 @@ impl Flow {
                     let part = within.part.filter(|_| alone);
                     self.one_table((item, nth), shot, grid, stands, &width, part)
                 }
-                Hanging::Formula { frame, number } => {
+                Hanging::Formula { frame, number, first } => {
                     let of = Of::Picture { item, nth };
                     // The block is that of all of them: its sides are no part of this.
                     let number_wide = number.as_ref().map_or(0.0, |n| n.width + look.sign_room);
                     let scale = ((share - number_wide) / frame.width().to_pt().max(0.01)).clamp(0.2, 1.0);
                     let (wide, up) = (frame.width().to_pt() * scale, frame.ascent().to_pt() * scale);
-                    let mut things = vec![Put { of, x: 0.0, y: up, what: Stands::Whole { scale } }];
-                    let mut width = wide;
+                    let before = if *first { number_wide } else { 0.0 };
+                    let mut things = vec![Put { of, x: before, y: up, what: Stands::Whole { scale } }];
+                    let mut width = before + wide;
                     if let Some(number) = number {
-                        // Its number stands at the side of its share, or after it where that is no wider.
-                        let x = (share - number.width).max(wide + look.sign_room);
-                        things.push(Put { of, x, y: up, what: Stands::Sign });
-                        width = x + number.width;
+                        // Its number stands at the side of its share, or after it where that is no wider; or before it.
+                        let end = (share - number.width).max(wide + look.sign_room);
+                        things.push(Put { of, x: if *first { 0.0 } else { end }, y: up, what: Stands::Sign });
+                        width = width.max(if *first { 0.0 } else { end + number.width });
                     }
                     Hung { things, width, height: frame.height().to_pt() * scale }
                 }
@@ -291,11 +317,10 @@ impl Flow {
 
     /// One picture with what is said of it: `share` is how wide it is to be, in a room that may be wider.
     fn one(&self, item: usize, nth: usize, shot: &Shot, stands: &Standing, wall: &Wall, share: f64) -> Hung {
-        let tall = tall(shot);
+        // What is seen of it, and in what it is cut to, is said of each by itself.
+        let its = shot.stands.as_deref().unwrap_or(stands);
         let high = wall.boxed.flatten();
-        let turn = if high.is_some() { 0.0 } else { wall.framed.turn };
-        // What one that is a point wide takes of the page when it is turned.
-        let (bw, bh) = turned_size(1.0, tall, turn);
+        let turn = if wall.boxed.is_some() { 0.0 } else { its.turn };
         let caption = shot.caption.as_deref();
         let said = |width: f64| caption.map_or((Vec::new(), 0.0), |c| self.said(item, nth, c, width));
         let gap = if caption.is_some() { stands.caption_room } else { 0.0 };
@@ -310,7 +335,11 @@ impl Flow {
             CaptionAt::Beside => share.min(room * WITH_CAPTION),
             _ => share,
         };
-        let mut width = share / bw;
+        let tall = tall(shot);
+        let (mut width, tall) = if high.is_some() { (share, tall) } else { its.size(tall, share, turn, room) };
+        // What one that is a point wide takes of the page when it is turned.
+        let (bw, bh) = turned_size(1.0, tall, turn);
+        let whole = width;
         let least = caption.map_or(0.0, |c| c.look.size * CAPTION).min(room);
         let beside = |width: f64| (room - width * bw - gap).max(1.0);
         let of_caption = |width: f64| match at {
@@ -328,7 +357,7 @@ impl Flow {
             if high.is_some() || width * bh <= free + 0.01 {
                 break;
             }
-            width = (free / bh).max(share / bw * 0.1);
+            width = (free / bh).max(whole * 0.1);
             rows = said(of_caption(width));
         }
         let (mut rows, said) = rows;
@@ -361,7 +390,9 @@ impl Flow {
             }
             CaptionAt::On => (gap, (down - gap - said).max(0.0), 0.0, 0.0, wide, down),
         };
-        let framed = Framed { turn, ..wall.framed.clone() };
+        let shape = if wall.boxed.is_some() { wall.framed.shape.clone() } else { its.shape.clone() };
+        let (show, enlarged) = ((its.show_x, its.show_y), its.enlarged);
+        let framed = Framed { turn, shape, show, enlarged, ..wall.framed.clone() };
         let what = Stands::Picture { width: own.0, height: own.1, framed };
         let (x, y) = (px + (wide - own.0) / 2.0, py + (down - own.1) / 2.0);
         let mut things = vec![Put { of: Of::Picture { item, nth }, x, y, what }];
@@ -466,7 +497,7 @@ fn shares(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
     let needs = |shot: &Shot| match &shot.what {
         Hanging::Picture(_) | Hanging::Words => None,
         Hanging::Table(grid) => Some(grid.most()),
-        Hanging::Formula { frame, number } => {
+        Hanging::Formula { frame, number, .. } => {
             Some(frame.width().to_pt() + number.as_ref().map_or(0.0, |n| 2.0 * (n.width + stands.apart)))
         }
     };

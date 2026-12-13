@@ -53,7 +53,9 @@ pub(super) fn nothing_stands_on_a_picture(flow: &Flow, pages: &[Page]) {
     for page in pages {
         for piece in page.text() {
             let things = &piece.filled.things;
-            for put in things.iter().filter(|p| matches!(p.what, Stands::Picture { .. })) {
+            // What stands sideways has nothing beside it.
+            for put in things.iter().filter(|p| matches!(p.what, Stands::Picture { .. }) && !piece.filled.is_turned(p))
+            {
                 let stands = flow.standing(put.of.item()).unwrap();
                 let (around, away) = match stands.around {
                     Around::None => (Around::Square, 0.0),

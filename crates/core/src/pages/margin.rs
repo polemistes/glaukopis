@@ -57,7 +57,7 @@ impl Thing {
 }
 
 fn is_ground(put: &Put) -> bool {
-    matches!(put.what, Stands::Ground { .. } | Stands::Rule { .. })
+    matches!(put.what, Stands::Ground { .. } | Stands::Panel { .. } | Stands::Rule { .. })
 }
 
 /// Where things so high stand, one under another with so much between them,

@@ -16,6 +16,7 @@ use serde_json::{Value, json};
 
 use super::book::Book;
 use super::carried::Pages;
+use super::cells::Celled;
 use super::colour;
 use super::design::{Contents, Design, DivisionSaid, LineNumbers, Notes, PartSaid, TEXT, step_of};
 use super::figure::Standing;
@@ -48,7 +49,7 @@ pub enum AskedOf {
 /// What is said of the columns of a page, of the box that its text stands in.
 const COLUMNS: [&str; 6] = ["columns", "widths", "gap", "gapLine", "even", "stands"];
 /// What is said by the name of a colour or a font of the document.
-const NAMED: [&str; 10] = [
+const NAMED: [&str; 11] = [
     "font",
     "dropFont",
     "colour",
@@ -56,9 +57,10 @@ const NAMED: [&str; 10] = [
     "behind",
     "ground",
     "border",
+    "ink",
+    "lineColour",
     "headGround",
     "otherGround",
-    "lineColour",
 ];
 
 /// A set of settings as it is said, with all that nobody said.
@@ -249,6 +251,7 @@ pub fn known() -> Value {
         "text": of!(Look),
         "picture": of!(Standing),
         "table": of!(Ruled),
+        "cell": of!(Celled),
         "page": of!(PageDesign),
         "box": of!(BoxDesign),
         "notes": of!(Notes),
@@ -284,6 +287,8 @@ mod tests {
         assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 8);
         assert_eq!(known["picture"]["options"]["tone"], json!(["own", "grey", "ink"]));
         assert!(known["text"]["options"].get("size").is_none());
+        assert_eq!(known["cell"]["usual"], json!({"width": null, "height": null, "stands": "start", "point": ""}));
+        assert_eq!(known["cell"]["options"]["stands"], json!(["start", "middle", "end", "justified"]));
         assert_eq!(known["notes"]["options"]["at"], json!(["foot", "end"]));
     }
 }
