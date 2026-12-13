@@ -13,3 +13,8 @@ core-pages-not-started = Sidene kunne ikke lages: prosessen som lager dem, kunne
 core-pages-design-unread = Utseendet til dokumentet kunne ikke leses, så det ser enkelt ut: { $message }
 # $path: navnet på innstillingen, slik det er lagret: styles/text/size.
 core-pages-change-unread = En endring i utseendet til dokumentet kunne ikke leses, og er utelatt: { $path }
+# Ord i teksten som viser til siden noe står på: «se side 47».
+core-pages-nowhere = { $count ->
+    [one] En sidehenvisning i teksten viser til noe som ikke står på noen side. Den er satt som ?.
+   *[other] Sidehenvisninger i teksten viser, på { $count } steder, til noe som ikke står på noen side. De er satt som ?.
+}

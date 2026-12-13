@@ -1,26 +1,50 @@
 //! Pages drawn: the one drawing of a page that both the window and the PDF
-//! are made from, so that what is printed is what was seen.
+//! are made from, so that what is printed is what was seen. In the PDF there
+//! is besides what words lead to when they are pressed; the window asks for
+//! that by itself.
+
+use std::num::NonZeroUsize;
 
 use typst::foundations::Smart;
+use typst::introspection::PagedPosition;
 use typst::layout::{Abs, Frame, FrameItem, Point, Ratio, Sides, Size, Transform};
-use typst::model::DocumentInfo;
+use typst::model::{Destination, DocumentInfo, Url};
 use typst::syntax::Span;
 use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry};
 use typst_layout::PagedDocument;
 
 use super::blocks::has_side;
 use super::colour;
-use super::flow::{Flow, Put, Stands};
+use super::flow::{Aside, Flow, Put, Stands};
+use super::leads::Where;
+use super::lines::SetLine;
+use super::map::{self, At};
 use super::paging::{Holds, Page, PageBox};
 use super::picture::push_turned;
+use super::ready::{Ready, To};
 use super::running::Running;
 use super::settings::Look;
-use super::shapes::Shape;
+use super::shapes::{Shape, turned};
 use super::sheet::Rect;
 use crate::error::{Error, Result};
 
+/// What a page is drawn with.
+#[derive(Clone, Copy)]
+struct Drawn<'a> {
+    flow: &'a Flow,
+    page: &'a Page,
+    running: &'a Running,
+    /// Where everything stands that its words lead to, where they are to be pressed.
+    leads: Option<&'a Where<'a>>,
+}
+
 /// Draws a page, with what it says of itself.
 pub fn draw(flow: &Flow, page: &Page, running: &Running) -> Frame {
+    drawn(Drawn { flow, page, running, leads: None })
+}
+
+fn drawn(with: Drawn) -> Frame {
+    let page = with.page;
     let mut frame = Frame::hard(size(page.width, page.height));
     if let Some(of) = &page.ground {
         let past = page.past;
@@ -30,27 +54,20 @@ pub fn draw(flow: &Flow, page: &Page, running: &Running) -> Frame {
     let empty = page.is_empty();
     for of in &page.boxes {
         if of.turn == 0.0 {
-            draw_box(flow, page, running, of, empty, (0.0, 0.0), &mut frame);
+            draw_box(with, of, empty, (0.0, 0.0), &mut frame);
             continue;
         }
         // One that is turned is drawn by itself, and put on the page as it stands there.
         let mut alone = Frame::hard(size(of.room.width, of.room.height));
-        draw_box(flow, page, running, of, empty, (of.room.x, of.room.y), &mut alone);
+        draw_box(with, of, empty, (of.room.x, of.room.y), &mut alone);
         push_turned(&mut frame, (of.room.x, of.room.y), alone, of.turn);
     }
     frame
 }
 
 /// Draws a box with what it holds, so much further to the left and up than it stands on the page.
-fn draw_box(
-    flow: &Flow,
-    page: &Page,
-    running: &Running,
-    of: &PageBox,
-    empty: bool,
-    (left, up): (f64, f64),
-    frame: &mut Frame,
-) {
+fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), frame: &mut Frame) {
+    let Drawn { flow, page, running, .. } = with;
     let Rect { x, y, width, height } = of.room;
     let (x, y) = (x - left, y - up);
     let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
@@ -75,26 +92,42 @@ fn draw_box(
         let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
             piece.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
         for put in grounds.into_iter().chain(rest) {
-            thing(flow, put, piece.x + put.x - left, piece.y + put.y - up, frame);
+            thing(with, put, piece.x + put.x - left, piece.y + put.y - up, frame);
         }
     }
 }
 
-fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
+fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
+    let Drawn { flow, running, .. } = with;
+    // What was measured is shared by all that is printed alike: what words lead to is asked of them as they were read.
+    let read = || with.leads.and_then(|leads| Some((leads, map::as_read(flow, put.of)?)));
     match &put.what {
         Stands::Line(line) => {
-            if let Some(text) = flow.text(put.of) {
-                text.set(line).onto(frame, x, y);
+            let Some(text) = flow.text(put.of) else { return };
+            let numbered = running.numbers.put_in(flow, put.of, line);
+            let (text, line) = numbered.as_ref().map_or((text, line), |(text, line)| (text, line));
+            let set = text.set(line);
+            set.onto(frame, x, y);
+            if let Some((leads, read)) = read() {
+                let ready = if numbered.is_some() { &text.ready } else { &read.ready };
+                press(leads, ready, &set, text.reach(line), (x, y), frame);
             }
         }
         Stands::Sign => {
-            if let Some(sign) = flow.sign(put.of) {
-                sign.set.set(&sign.line).onto(frame, x, y);
+            let Some(sign) = flow.sign(put.of) else { return };
+            let set = sign.set.set(&sign.line);
+            set.onto(frame, x, y);
+            if let Some((leads, ready)) = read().and_then(|(leads, read)| Some((leads, read.sign.as_ref()?))) {
+                press(leads, ready, &set, sign.set.reach(&sign.line), (x, y), frame);
             }
         }
         Stands::Initial => {
-            if let Some(initial) = flow.initial(put.of) {
-                initial.letters.set.set(&initial.letters.line).onto(frame, x, y);
+            let Some(initial) = flow.initial(put.of) else { return };
+            let letters = &initial.letters;
+            let set = letters.set.set(&letters.line);
+            set.onto(frame, x, y);
+            if let Some((leads, read)) = read() {
+                press(leads, &read.ready, &set, letters.set.reach(&letters.line), (x, y), frame);
             }
         }
         Stands::Whole { scale } => {
@@ -125,8 +158,15 @@ fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
             ground(flow.look(put.of), &Shape::Square, whole, (*begins, *ends), frame);
         }
         Stands::Aside { words, what, width: None, .. } => {
-            let set = flow.aside(words, *what);
-            set.set.set(&set.line).onto(frame, x, y);
+            let aside = flow.aside(words, *what);
+            let set = aside.set.set(&aside.line);
+            set.onto(frame, x, y);
+            // The number of the line that a note is to leads to that, as the sign of one would.
+            if let (Some(leads), Aside::Note, Some(note)) = (with.leads, what, flow.note(put.of)) {
+                let mut ready = (*aside.set.ready).clone();
+                ready.links = vec![(0..ready.text.len(), To::Call(note))];
+                press(leads, &ready, &set, aside.set.reach(&aside.line), (x, y), frame);
+            }
         }
         Stands::Aside { words, what, width: Some(width), align } => {
             let (set, lines) = flow.aside_in(words, *what, *width, *align);
@@ -138,6 +178,48 @@ fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
         // Its lines, its grounds and what is in its cells are put by themselves.
         Stands::Table { .. } => {}
     }
+}
+
+/// Lets the words of a line be pressed that lead somewhere, over all the
+/// height of the line, so that a small sign is as easily met as a word.
+fn press(leads: &Where, ready: &Ready, set: &SetLine, (up, down): (f64, f64), (x, y): (f64, f64), frame: &mut Frame) {
+    for (range, to) in &ready.links {
+        let letters = set.places.iter().filter(|of| range.start < of.end && of.start < range.end);
+        let (from, upto) =
+            letters.fold((f64::MAX, f64::MIN), |(from, upto), of| (from.min(of.x), upto.max(of.x + of.width)));
+        if from >= upto {
+            continue;
+        }
+        let Some(to) = destination(leads, to) else { continue };
+        frame.push(point(x + from, y - up), FrameItem::Link(to, size(upto - from, up + down)));
+    }
+}
+
+fn destination(leads: &Where, to: &To) -> Option<Destination> {
+    if let To::Address(address) = to {
+        return Url::new(address.as_str()).ok().map(Destination::Url);
+    }
+    let page = leads.page(to)?;
+    let (x, y) = leads.find(to).map_or((0.0, 0.0), |at| corner(leads, &at));
+    // In the PDF what is printed past the edges is of the page too. A reader is shown the page from a little over it.
+    let past = leads.pages[page].past;
+    let point = point((x + past).max(0.0), (y + past).max(0.0));
+    Some(Destination::Position(PagedPosition { page: NonZeroUsize::new(page + 1)?, point }))
+}
+
+/// The top left corner of something on its page, as it is seen.
+fn corner(leads: &Where, at: &At) -> (f64, f64) {
+    let (x, y) = (at.piece.x + at.put.x, at.piece.y + at.put.y);
+    let flow = leads.flow;
+    let up = match &at.put.what {
+        Stands::Line(line) => flow.text(at.put.of).map_or(0.0, |text| text.reach(line).0),
+        Stands::Whole { scale } => flow.whole(at.put.of).map_or(0.0, |whole| whole.ascent().to_pt() * scale),
+        _ => 0.0,
+    };
+    let Rect { x: left, y: top, width, height } = at.of.room;
+    let mut points = [(x, y - up)];
+    turned(&mut points, (left + width / 2.0, top + height / 2.0), at.of.turn);
+    points[0]
 }
 
 /// A ground, and the lines at its sides, which stand within it. Where it is
@@ -209,25 +291,28 @@ fn point(x: f64, y: f64) -> Point {
 }
 
 /// A page as Typst knows one, for what draws it.
-fn sheet(flow: &Flow, page: &Page, running: &Running) -> typst_layout::Page {
+fn sheet(with: Drawn) -> typst_layout::Page {
     typst_layout::Page {
-        frame: draw(flow, page, running),
-        bleed: Sides::splat(Abs::pt(page.past)),
+        frame: drawn(with),
+        bleed: Sides::splat(Abs::pt(with.page.past)),
         fill: Smart::Auto,
         numbering: None,
         supplement: Default::default(),
-        number: page.number as u64,
+        number: with.page.number as u64,
     }
 }
 
 /// A page as a picture for the window, as it is when it is cut.
 pub fn svg(flow: &Flow, page: &Page, running: &Running) -> String {
-    typst_svg::svg(&sheet(flow, page, running), &typst_svg::SvgOptions::default())
+    typst_svg::svg(&sheet(Drawn { flow, page, running, leads: None }), &typst_svg::SvgOptions::default())
 }
 
-/// The pages as a PDF, with what is told of the document in it.
+/// The pages as a PDF, with what is told of the document in it, and with all
+/// that leads somewhere.
 pub fn pdf(flow: &Flow, pages: &[Page], running: &[Running], about: DocumentInfo) -> Result<Vec<u8>> {
-    let sheets = pages.iter().zip(running).map(|(page, running)| sheet(flow, page, running)).collect();
+    let leads = Where::of(flow, pages);
+    let sheet = |(page, running)| sheet(Drawn { flow, page, running, leads: Some(&leads) });
+    let sheets = pages.iter().zip(running).map(sheet).collect();
     let options = typst_pdf::PdfOptions {
         creator: Smart::Custom(Some("Glaukopis".into())),
         // The marks that let it be read aloud are to be made; Typst has none for pages it did not make.
@@ -238,4 +323,31 @@ pub fn pdf(flow: &Flow, pages: &[Page], running: &[Running], about: DocumentInfo
         program: "Typst".into(),
         message: errors.iter().map(|e| e.message.to_string()).collect::<Vec<_>>().join("\n"),
     })
+}
+
+/// What can be pressed on each page of a PDF: where, from the top left corner
+/// of the page, and what it leads to.
+#[cfg(test)]
+pub(super) fn pressed(flow: &Flow, pages: &[Page], running: &[Running]) -> Vec<Vec<(Rect, Destination)>> {
+    fn go(frame: &Frame, by: Point, out: &mut Vec<(Rect, Destination)>) {
+        for (at, item) in frame.items() {
+            let at = *at + by;
+            match item {
+                FrameItem::Group(group) => go(&group.frame, at, out),
+                FrameItem::Link(to, size) => {
+                    let (x, y) = (at.x.to_pt(), at.y.to_pt());
+                    out.push((Rect { x, y, width: size.x.to_pt(), height: size.y.to_pt() }, to.clone()));
+                }
+                _ => {}
+            }
+        }
+    }
+    let leads = Where::of(flow, pages);
+    let mut out = Vec::new();
+    for (page, running) in pages.iter().zip(running) {
+        let mut here = Vec::new();
+        go(&drawn(Drawn { flow, page, running, leads: Some(&leads) }), Point::zero(), &mut here);
+        out.push(here);
+    }
+    out
 }

@@ -370,6 +370,48 @@ impl Ready {
         best.map_or(self.text.len(), |b| b.1)
     }
 
+    /// The same with the numbers of pages in a stretch of it in the place of
+    /// their noughts, and where that stretch then ends. It is for that stretch
+    /// to be set: of what was said of places there is only what has a part in
+    /// how letters are set, and it has no key.
+    pub fn with_numbers<'n>(&self, stretch: &Range<usize>, number: impl Fn(&To) -> &'n str) -> (Ready, usize) {
+        let here = |field: &&Field| stretch.start <= field.range.start && field.range.end <= stretch.end;
+        let fields: Vec<(&Range<usize>, &str)> =
+            self.fields.iter().filter(here).map(|field| (&field.range, number(&field.of))).collect();
+        // What stands after a number is moved by what that is longer than its noughts, or shorter.
+        let to = |at: usize| {
+            let before = fields.iter().take_while(|(range, _)| range.end <= at);
+            before.fold(at, |at, (range, number)| at + number.len() - range.len())
+        };
+        let moved = |range: &Range<usize>| to(range.start)..to(range.end);
+        let mut text = String::with_capacity(self.text.len() + 8);
+        let mut from = 0;
+        for (range, number) in &fields {
+            text.push_str(&self.text[from..range.start]);
+            text.push_str(number);
+            from = range.end;
+        }
+        text.push_str(&self.text[from..]);
+        let pieces = self.pieces.iter().map(|p| Piece { range: moved(&p.range), ..p.clone() });
+        let gaps = |of: &BTreeMap<usize, f64>| of.iter().map(|(at, gap)| (to(*at), *gap)).collect();
+        let Places { gaps: of_a_width, wider, .. } = &self.places;
+        let ready = Ready {
+            look: self.look.clone(),
+            text,
+            pieces: pieces.filter(|p| !p.range.is_empty()).collect(),
+            origins: self.origins.iter().map(|o| Origin { at: to(o.at), ..*o }).collect(),
+            things: self.things.iter().map(|(at, thing)| (to(*at), thing.clone())).collect(),
+            notes: self.notes.iter().map(|(note, at)| (*note, to(*at))).collect(),
+            marks: Vec::new(),
+            links: self.links.iter().map(|(range, of)| (moved(range), of.clone())).collect(),
+            fields: Vec::new(),
+            styles: Vec::new(),
+            places: Places { gaps: gaps(of_a_width), wider: gaps(wider), ..Places::default() },
+            key: 0,
+        };
+        (ready, to(stretch.end))
+    }
+
     /// Says that nothing more is put in.
     pub fn done(mut self) -> Self {
         let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -442,5 +484,31 @@ mod tests {
         assert_eq!(&r.text[r.place(9)..][..3], " (N");
         assert_eq!(&r.text[r.place(13)..], "b”");
         assert_eq!(r.place(14), r.text.len());
+    }
+
+    #[test]
+    fn a_number_stands_where_its_noughts_did_and_moves_what_is_after_it() {
+        let look = Arc::new(Look::default());
+        let of = |id: &str| To::Thing(id.into());
+        let mut r = Ready::new(look.clone());
+        r.words("On ", &look, 0);
+        r.field("000", of("a"), &look, 3, Came::Thing);
+        r.words(" and ", &look, 4);
+        r.field("000", of("b"), &look, 9, Came::Thing);
+        r.words(", see", &look, 10);
+        r.places.gaps.insert(r.text.find(" see").unwrap(), 9.0);
+        r.links.push((15..19, of("c")));
+        let r = r.done();
+        let number = |of: &To| if *of == To::Thing("a".into()) { "7" } else { "1024" };
+        let (all, end) = r.with_numbers(&(0..r.text.len()), number);
+        assert_eq!((all.text.as_str(), end), ("On 7 and 1024, see", 18));
+        let source = |s: &str| all.source(all.text.find(s).unwrap());
+        assert_eq!([source("7"), source(" and"), source("1024"), source("24"), source("see")], [3, 4, 9, 9, 12]);
+        assert_eq!((all.came(9..13), &all.text[all.links[0].0.clone()]), ((9, 10, Came::Thing), " see"));
+        assert_eq!(all.places.gaps.keys().copied().collect::<Vec<_>>(), [14]);
+        assert_eq!(all.pieces.last().unwrap().range.end, all.text.len());
+        // Only in the stretch that is asked for.
+        let (second, end) = r.with_numbers(&(7..18), number);
+        assert_eq!((second.text.as_str(), end), ("On 000 and 1024, see", 19));
     }
 }

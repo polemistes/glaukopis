@@ -27,6 +27,7 @@ use super::running::Running;
 use super::settings::key_of;
 use super::shapes::Shape;
 use super::sheet::{Fit, Rect};
+use crate::tr;
 
 /// What is known of a page before it is drawn. Lengths in points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -182,6 +183,11 @@ fn trouble(book: &Book, said: &[String]) -> Vec<Trouble> {
     let read = &book.flow.read;
     out.extend(read.missing.iter().map(|id| Trouble::Work { id: id.clone() }));
     out.extend(read.said.iter().chain(said).map(|words| Trouble::Said { words: words.clone() }));
+    // Known only when all pages are made.
+    let astray = book.running.first().map_or(0, |running| running.numbers.astray);
+    if astray > 0 {
+        out.push(Trouble::Said { words: tr!("core-pages-nowhere", count = astray) });
+    }
     out
 }
 
@@ -216,14 +222,14 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
         for Piece { x, y, space: _, filled } in holds.pieces() {
             numbers(&[*x, *y], &mut h);
             filled.things.len().hash(&mut h);
-            filled.things.iter().for_each(|put| thing(flow, put, &mut h));
+            filled.things.iter().for_each(|put| thing(flow, running, put, &mut h));
         }
     }
     h.finish() & WHOLE
 }
 
 /// A thing, by what it is and not by its number in the document.
-fn thing(flow: &Flow, put: &Put, h: &mut DefaultHasher) {
+fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
     let Put { of, x, y, what } = put;
     let (kind, nth) = match *of {
         Of::Item(_) => (0u8, 0),
@@ -245,6 +251,8 @@ fn thing(flow: &Flow, put: &Put, h: &mut DefaultHasher) {
                 line;
             (0u8, start, end, hyphen, last).hash(h);
             numbers(&[room.x, room.width, *loose, *gives], h);
+            // The numbers of pages in it, which have no part in its key.
+            running.numbers.in_line(flow, put.of, line).for_each(|number| number.hash(h));
         }
         Stands::Sign => 1u8.hash(h),
         Stands::Initial => 2u8.hash(h),

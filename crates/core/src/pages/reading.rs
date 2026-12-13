@@ -324,6 +324,9 @@ pub struct Read {
     pub pins: Vec<Pin>,
     /// The lines of which something was asked.
     pub asked: Vec<AskedLine>,
+    /// Where each work of a bibliography stands in the row: by the number of
+    /// the element that has that, and the key of the work.
+    pub works: HashMap<(usize, Arc<str>), usize>,
     /// What was said of places and came to nothing, by its id.
     pub asleep: Vec<String>,
     /// The works cited that nothing is known of.
@@ -417,7 +420,7 @@ fn read_with(
         numbers: HashMap::new(),
         targets: HashMap::new(),
         astray: 0,
-        noughts: noughts(row),
+        noughts: noughts(row, design),
         element: 0,
         text: super::design::TEXT.into(),
         continues: false,
@@ -1702,13 +1705,14 @@ impl<'a> Reader<'a> {
         } else {
             ready.notes.push((n, begin));
             self.made(ready, &written.number, &call, here);
+            ready.links.push((begin..ready.text.len(), To::Note(n)));
             // The sign is on the line of what it stands after.
             if let Some(before) = before {
                 ready.places.whole.push(begin - before.len_utf8()..ready.text.len());
             }
         }
         let sign = (of.look.numbered && !by_line).then_some(&written);
-        let text = match contents {
+        let mut text = match contents {
             Contents::Written(list) => self.paragraph(&place, Stands::of("note"), list, sign, None, false),
             Contents::Made(list) => {
                 let mut ready = Ready::new(of.look.clone());
@@ -1728,6 +1732,9 @@ impl<'a> Reader<'a> {
                 Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: Vec::new() })
             }
         };
+        if let (Some(text), Some(sign)) = (&mut text, sign) {
+            leads_back(text, sign.whole.len(), To::Call(n));
+        }
         self.out.notes[n].text = text;
     }
 
@@ -1846,8 +1853,9 @@ impl<'a> Reader<'a> {
 const ON_A_PAGE: usize = 1_500;
 
 /// As many noughts as the number of a page of a document is likely to have
-/// figures: told by how long it is, and not by its pages, of which nothing is known yet.
-fn noughts(row: &[Stretch]) -> &'static str {
+/// figures: told by how long it is and where its numbers begin, and not by its
+/// pages, of which nothing is known yet.
+fn noughts(row: &[Stretch], design: &Design) -> &'static str {
     let mut letters = 0;
     for stretch in row {
         walk(stretch.blocks, &mut |_| {}, &mut |line| {
@@ -1855,11 +1863,21 @@ fn noughts(row: &[Stretch]) -> &'static str {
             letters += line.iter().map(of).sum::<usize>();
         });
     }
-    match letters / ON_A_PAGE {
-        ..80 => "00",
-        80..800 => "000",
+    let begins = design.uses.values().filter_map(|of| of.count).max().unwrap_or(1) as usize;
+    // Somewhat before there is another figure, since pages may hold less.
+    match begins + letters / ON_A_PAGE * 5 / 4 {
+        ..100 => "00",
+        100..1000 => "000",
         _ => "0000",
     }
+}
+
+/// Has the sign before a text lead somewhere: the first letters of it, so
+/// many bytes, or all of one that stands apart.
+fn leads_back(text: &mut Text, sign: usize, to: To) {
+    let of = text.sign.as_mut().unwrap_or(&mut text.ready);
+    let ready = Arc::make_mut(of);
+    ready.links.insert(0, (0..sign, to));
 }
 
 /// The style of the words a paragraph begins with, where they have a look of their own.

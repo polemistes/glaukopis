@@ -13,7 +13,8 @@
 //! way (`around.rs`, [`shapes`]), with its pictures ([`figure`]), the notes at
 //! their foot (`feet.rs`) or beside their lines (`margin.rs`), page after page
 //! ([`paging`]), and drawn ([`drawing`]) for the window and as a PDF, with what
-//! a page says of itself ([`running`]). A [`book`] has its pages follow what
+//! a page says of itself ([`running`]), with the numbers of pages that the text says, and what words lead to
+//! ([`leads`]). A [`book`] has its pages follow what
 //! is changed. What the window is told of pages is in [`told`] and [`map`], and
 //! the child that keeps them for it is [`served`].
 
@@ -43,6 +44,9 @@ pub mod flow;
 #[cfg(test)]
 mod flow_tests;
 pub mod formula;
+pub mod leads;
+#[cfg(test)]
+mod leads_tests;
 pub mod letters;
 pub mod lines;
 #[cfg(test)]

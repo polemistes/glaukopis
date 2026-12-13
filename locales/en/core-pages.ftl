@@ -13,3 +13,8 @@ core-pages-not-started = The pages could not be made: the process that makes the
 core-pages-design-unread = How the document looks could not be read, so it looks plain: { $message }
 # $path: the name of the setting, as it is kept: styles/text/size.
 core-pages-change-unread = A change of how the document looks could not be read, and is left out: { $path }
+# Words of the text that point to the page something stands on: “see page 47”.
+core-pages-nowhere = { $count ->
+    [one] A reference to a page in the text is to something that stands on no page. It is set as ?.
+   *[other] { $count } references to pages in the text are to something that stands on no page. They are set as ?.
+}

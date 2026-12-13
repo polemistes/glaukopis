@@ -3,6 +3,7 @@
 //!
 //! It is worked out when all pages are made, and has no part in how they are
 //! made: so a page that only comes to have another number is the same page.
+//! So are the numbers of pages that its text says (`leads.rs`).
 //!
 //! In such words `{page}` is the number of the page, `{pages}` how many
 //! there are, `{title}`, `{subtitle}` and `{author}` those of the document,
@@ -19,6 +20,7 @@ use std::sync::Arc;
 use super::counting::Sign;
 use super::design::Design;
 use super::flow::Flow;
+use super::leads::Numbers;
 use super::lines::{Line, Measured, Room, Want};
 use super::paging::Page;
 use super::reading::{About, Element, Lane};
@@ -74,6 +76,8 @@ pub struct Running {
     pub under: [Option<usize>; DEEP],
     /// The same by the divisions of the document.
     pub divisions: Vec<Option<usize>>,
+    /// The numbers of pages that the text says, those of the whole document.
+    pub numbers: Arc<Numbers>,
 }
 
 impl Words {
@@ -236,8 +240,11 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
             }
         }
         let page = form.write(&[number]).whole;
-        out.push(Running { page, pages: pages.len(), under: here, divisions: here_divisions });
+        let numbers = Arc::default();
+        out.push(Running { page, pages: pages.len(), under: here, divisions: here_divisions, numbers });
         number += 1;
     }
+    let numbers = Arc::new(Numbers::of(flow, pages, |page| &out[page].page));
+    out.iter_mut().for_each(|running| running.numbers = numbers.clone());
     out
 }

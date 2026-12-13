@@ -20,10 +20,11 @@ use super::adjusting::words_of;
 use super::book::Book;
 use super::design::step_of;
 use super::flow::{Aside, CellAt, Flow, Of, Put, Stands};
+use super::leads::{Numbers, Where, lead_of};
 use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::reading::{Item, Lane, Place, Read, Step, Text, What};
-use super::ready::{Came, Ready, THING};
+use super::ready::{Came, Ready, THING, To};
 use super::settings::{Align, Look};
 use super::shapes::{Shape, turned};
 use super::sheet::{By, Carries, Rect};
@@ -260,8 +261,9 @@ pub fn map(book: &Book, n: usize) -> PageMap {
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
     let left = !book.design.single && page.number.is_multiple_of(2);
     let design = book.design_of(page);
+    let numbers = &book.running[n].numbers;
     let Some(name) = &page.design else {
-        let boxes = drawn.map(|of| of_box(&book.flow, of)).collect();
+        let boxes = drawn.map(|of| of_box(&book.flow, of, numbers)).collect();
         let (paths, within) = Default::default();
         return PageMap {
             number: page.number,
@@ -283,7 +285,7 @@ pub fn map(book: &Book, n: usize) -> PageMap {
         });
         let path = Some(design.where_said(name, left, &["boxes", &of.name]));
         let by_line = there.is_some_and(|there| there.by == By::Line);
-        MapBox { said, path, by_line, ..of_box(&book.flow, of) }
+        MapBox { said, path, by_line, ..of_box(&book.flow, of, numbers) }
     };
     let [inner, outer, top, foot] = page.margins.map(near);
     let said = ["width", "height", "inner", "outer", "top", "foot"];
@@ -416,16 +418,32 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         }
         let ready = &text.ready;
         let words = to.map(|to| words_of(ready, spot.at, to));
+        let leads = || {
+            // All of a note that was made of a citation came from that.
+            let from = if made.is_some() { 0 } else { spot.at };
+            let to = if made.is_some() { Some(u32::MAX) } else { *to };
+            leads(book, lead_of(ready, from, to)?)
+        };
+        let leads = letter.then(leads).flatten();
         if !letter || made.is_some() {
-            return Some(LookTold { paths: nearer(book, of, there), words, ..told(&ready.look, path(style)) });
+            return Some(LookTold { paths: nearer(book, of, there), words, leads, ..told(&ready.look, path(style)) });
         }
         let at = ready.place(spot.at);
         let piece = ready.pieces.iter().find(|piece| piece.range.contains(&at));
         let own = ready.styles.iter().rev().find(|(range, _)| range.contains(&at));
         let path = own.and_then(|(_, style)| path(style));
-        return Some(LookTold { words, ..told(piece.map_or(&ready.look, |piece| &piece.look), path) });
+        return Some(LookTold { words, leads, ..told(piece.map_or(&ready.look, |piece| &piece.look), path) });
     }
     None
+}
+
+/// Where words lead to, as the window is told of it; nothing where that is printed nowhere.
+fn leads(book: &Book, to: &To) -> Option<Leads> {
+    if let To::Address(address) = to {
+        return Some(Leads::Address { address: address.clone() });
+    }
+    let (spot, at, letter) = Where::of(&book.flow, &book.pages).written(to)?;
+    Some(Leads::There { spot, at: found_at(book, &at, letter)? })
 }
 
 /// The settings of a text that are said of it nearer than by its style: by
@@ -433,7 +451,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
 fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     let Of::Item(n) = of else { return out };
-    let found = || all_put(book).find(|at| at.put.of == Of::Item(n));
+    let found = || all_put(&book.pages).find(|at| at.put.of == Of::Item(n));
     let page = found().map(|at| (&book.pages[at.page], at.of));
     let design = page.map_or(&book.design, |(page, _)| book.design_of(page));
     if let Some(said) = design.styles.get(&item.after) {
@@ -463,13 +481,13 @@ fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
     }
 }
 
-fn of_box(flow: &Flow, of: &PageBox) -> MapBox {
+fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
     let mut things = Vec::new();
     for piece in of.holds.pieces() {
         // What goes on in another column is another thing there.
         let mut here: Vec<Standing> = Vec::new();
         for put in &piece.filled.things {
-            thing(flow, put, piece.x + put.x, piece.y + put.y, &mut here);
+            thing(flow, numbers, put, piece.x + put.x, piece.y + put.y, &mut here);
         }
         things.extend(here.into_iter().filter_map(Standing::told));
     }
@@ -525,46 +543,62 @@ impl<'a> Standing<'a> {
 }
 
 /// The paragraph that some lines are of, as it was read, with its place and its style.
-struct Source<'a> {
-    text: &'a Text,
-    kind: Kind,
-    place: Place,
-    style: &'a str,
+pub(super) struct Source<'a> {
+    pub text: &'a Text,
+    pub kind: Kind,
+    pub place: Place,
+    pub style: &'a str,
     /// All of it was made of the citation that stands there in the text of its place.
-    made: Option<u32>,
+    pub made: Option<u32>,
 }
 
-fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
+/// The same without its place: the paragraph itself, where something is one.
+pub(super) fn as_read(flow: &Flow, of: Of) -> Option<&Text> {
+    match of {
+        Of::Item(item) => match &flow.read.items.get(item)?.what {
+            What::Text(text) => Some(text),
+            _ => None,
+        },
+        Of::Caption { .. } => match &flow.shown(of)?.what {
+            What::Picture(picture) => picture.caption.as_ref(),
+            What::Table(table) => table.caption.as_ref(),
+            What::Text(text) => Some(text),
+            _ => None,
+        },
+        Of::Cell { .. } => match &flow.in_cell_of(of)?.what {
+            What::Text(text) => Some(text),
+            _ => None,
+        },
+        Of::Note { .. } => flow.read.notes.get(flow.note(of)?)?.text.as_ref(),
+        Of::Picture { .. } => None,
+    }
+}
+
+pub(super) fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
+    let text = as_read(flow, of)?;
     Some(match of {
         Of::Item(item) => {
             let item = flow.read.items.get(item)?;
-            let What::Text(text) = &item.what else { return None };
             // A formula that could not be read stands as it was written, and is one thing all the same.
             let kind = if item.style == "equation" { Kind::Formula } else { Kind::Text };
             Source { text, kind, place: item.place.clone(), style: &item.style, made: None }
         }
         Of::Caption { .. } => {
             let item = flow.shown(of)?;
-            let (text, style) = match &item.what {
-                What::Picture(picture) => (picture.caption.as_ref()?, "caption-figure"),
-                What::Table(table) => (table.caption.as_ref()?, "caption-table"),
+            match &item.what {
                 // A formula beside others that could not be read.
-                What::Text(text) => {
-                    return Some(Source {
-                        text,
-                        kind: Kind::Formula,
-                        place: item.place.clone(),
-                        style: &item.style,
-                        made: None,
-                    });
+                What::Text(_) => {
+                    let (place, style) = (item.place.clone(), item.style.as_str());
+                    Source { text, kind: Kind::Formula, place, style, made: None }
                 }
-                _ => return None,
-            };
-            Source { text, kind: Kind::Caption, place: item.place.to(Step::Caption), style, made: None }
+                what => {
+                    let style = if matches!(what, What::Table(_)) { "caption-table" } else { "caption-figure" };
+                    Source { text, kind: Kind::Caption, place: item.place.to(Step::Caption), style, made: None }
+                }
+            }
         }
         Of::Cell { .. } => {
             let item = flow.in_cell_of(of)?;
-            let What::Text(text) = &item.what else { return None };
             Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style, made: None }
         }
         Of::Note { .. } => {
@@ -572,7 +606,7 @@ fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
             let mut place = note.place.clone();
             let called = || place.steps.pop().and_then(|step| if let Step::Note(at) = step { Some(at) } else { None });
             let made = note.made.then(called).flatten();
-            Source { text: note.text.as_ref()?, kind: Kind::Note, place, style: "note", made }
+            Source { text, kind: Kind::Note, place, style: "note", made }
         }
         Of::Picture { .. } => return None,
     })
@@ -584,7 +618,7 @@ pub(super) fn place_of(flow: &Flow, of: Of) -> Option<Place> {
 }
 
 /// Puts into the map what is put on the page.
-fn thing<'a>(flow: &'a Flow, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'a>>) {
+fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'a>>) {
     let of = put.of;
     match &put.what {
         Stands::Line(line) => {
@@ -594,7 +628,10 @@ fn thing<'a>(flow: &'a Flow, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'
             let standing = text(of, &source, out);
             let initial = std::mem::take(&mut standing.initial);
             let sign = standing.sign.take();
-            let mut told = of_line(&source.text.ready, measured, line, (x, y), initial, sign);
+            let mut told = match numbers.put_in(flow, of, line) {
+                Some((set, line)) => of_line(&set.ready, &set, &line, (x, y), initial, sign),
+                None => of_line(&source.text.ready, measured, line, (x, y), initial, sign),
+            };
             if let Some(at) = source.made {
                 told.words.iter_mut().for_each(|word| (word.2, word.3) = (at, at + 1));
             }
@@ -810,16 +847,16 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
 /// Something that is put on a page: on which, by its place among them, in
 /// which box and which piece of what that holds, and what it is of.
 #[derive(Clone, Copy)]
-struct At<'a> {
-    page: usize,
-    of: &'a PageBox,
-    piece: &'a Piece,
-    put: &'a Put,
+pub(super) struct At<'a> {
+    pub page: usize,
+    pub of: &'a PageBox,
+    pub piece: &'a Piece,
+    pub put: &'a Put,
 }
 
 /// All that is put on the pages.
-fn all_put(book: &Book) -> impl Iterator<Item = At<'_>> {
-    book.pages.iter().enumerate().flat_map(|(page, there)| {
+pub(super) fn all_put(pages: &[Page]) -> impl Iterator<Item = At<'_>> {
+    pages.iter().enumerate().flat_map(|(page, there)| {
         let pieces = there.boxes.iter().flat_map(|of| of.holds.pieces().iter().map(move |piece| (of, piece)));
         pieces.flat_map(move |(of, piece)| piece.filled.things.iter().map(move |put| At { page, of, piece, put }))
     })
@@ -840,7 +877,7 @@ pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
         let Some(source) = source_of(flow, of).filter(is_there) else { continue };
         let letter = source.text.ready.place(spot.at);
         // Its lines come in their order: the first that does not end before the letter has it.
-        let there = all_put(book).find(|at| match &at.put.what {
+        let there = all_put(&book.pages).find(|at| match &at.put.what {
             Stands::Line(line) => at.put.of == of && (letter < line.next || line.end_of_paragraph),
             _ => false,
         });
@@ -872,7 +909,7 @@ fn first_from(mut found: Vec<Found>, from: usize) -> Option<Found> {
 }
 
 /// The texts that a thing has: its own, what is said of its pictures, and the notes called in it.
-fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
+pub(super) fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
     let captions = (0..flow.shots(item).len()).map(move |nth| Of::Caption { item, nth });
     let cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
     let notes = (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth });
@@ -887,7 +924,7 @@ fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At
     let is_seen = |what: &Stands| {
         matches!(what, Stands::Line(_) | Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole { .. })
     };
-    for at in all_put(book) {
+    for at in all_put(&book.pages) {
         let item = at.put.of.item();
         if !items.contains(&item) || !is_seen(&at.put.what) || matches!(at.put.of, Of::Note { .. }) {
             continue;
@@ -913,8 +950,9 @@ fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At
 fn found_at(book: &Book, at: &At, letter: Option<u32>) -> Option<Found> {
     let (Piece { x, y, filled, .. }, put) = (at.piece, at.put);
     let mut here = Vec::new();
+    let numbers = &book.running[at.page].numbers;
     for put in filled.things.iter().filter(|there| there.of == put.of) {
-        thing(&book.flow, put, x + put.x, y + put.y, &mut here);
+        thing(&book.flow, numbers, put, x + put.x, y + put.y, &mut here);
     }
     let there = here.into_iter().find(|there| there.style != MARGIN)?;
     let apart = |letter: u32, word: &MapWord| match letter {

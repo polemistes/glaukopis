@@ -214,10 +214,7 @@ impl Measured {
     /// The same, where some of it may have been set before.
     pub fn with(ready: Arc<Ready>, kept: &Kept) -> Measured {
         let shaped = Shaped::with(&ready, 0..ready.text.len(), &kept.stretches);
-        let mut order: Vec<u32> = (0..shaped.clusters.len() as u32).collect();
-        if shaped.mixed {
-            order.sort_by_key(|&n| shaped.clusters[n as usize].start);
-        }
+        let order = in_order(&shaped);
         let mut sums = Vec::with_capacity(order.len() + 1);
         let mut sum = Sum::default();
         sums.push(sum);
@@ -256,6 +253,21 @@ impl Measured {
             new.known = Arc::clone(known);
         }
         new
+    }
+
+    /// No more of it than a line that has been chosen, to be set.
+    pub fn of_line(ready: Ready, line: &Line) -> Measured {
+        let shaped = Shaped::of(&ready, line.start..line.end);
+        let order = in_order(&shaped);
+        Measured {
+            ready: ready.into(),
+            shaped,
+            order,
+            sums: Vec::new(),
+            ends: Vec::new(),
+            alike: 0,
+            known: Arc::default(),
+        }
     }
 
     /// A number made of all that has a part in how lines are chosen.
@@ -732,6 +744,15 @@ impl Measured {
         }
         width
     }
+}
+
+/// The clusters of a text in the order it is read in.
+fn in_order(shaped: &Shaped) -> Vec<u32> {
+    let mut order: Vec<u32> = (0..shaped.clusters.len() as u32).collect();
+    if shaped.mixed {
+        order.sort_by_key(|&n| shaped.clusters[n as usize].start);
+    }
+    order
 }
 
 /// Two rooms are as wide as each other, as the window is told of them.
