@@ -419,7 +419,9 @@ fn a_bibliography_without_signs_hangs_and_a_note_leads_to_its_work() {
         let ready = &note.text.as_ref()?.ready;
         ready.text.contains("West").then_some(ready)
     });
+    // The sign before the note leads back to where it is called.
     let links = &made.unwrap().links;
+    let links: Vec<_> = links.iter().filter(|(_, to)| !matches!(to, To::Call(_))).collect();
     assert!(links.windows(2).all(|two| two[0].0.end <= two[1].0.start), "{links:?}");
     assert!(matches!(&links[..], [(_, To::Work(..)), (_, To::Address(_)), ..]), "{links:?}");
     // Signs that do not stand apart are the first in the line.
@@ -439,7 +441,8 @@ fn a_citation_that_no_bibliography_is_over_leads_nowhere() {
     let none: Document = serde_json::from_str(&written).unwrap();
     let links = |read: &Read| {
         let mut count = 0;
-        read.each_text(&mut |_, text| count += text.ready.links.len());
+        let leads = |to: &To| matches!(to, To::Work(..) | To::Address(_));
+        read.each_text(&mut |_, text| count += text.ready.links.iter().filter(|(_, to)| leads(to)).count());
         count
     };
     let read_ = read_in(&none, &Design::plain(), NUMBERS);
