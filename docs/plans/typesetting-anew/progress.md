@@ -525,12 +525,20 @@ what is known when the pages are made were built by one helper each, while the m
 - **Things over all columns could leave a hole** under one of the columns over them, as beside a high picture.
   They wait now, where they may, as if they had no room.
 - **The dice** threw tables with rows put in and taken out, cells over two rows and notes in them, notes set to
-  the end and back, words that point to pages, a contents and a bibliography: THROWS.
+  the end and back, words that point to pages, a contents and a bibliography: some 1 200 throws of 90 changes each,
+  and the last 550 of them with no fault. Three of what they found was older than this step: what came after an
+  element with pages of its own, and is not under it, stood on that one's last page, in its margins and under its
+  name, and what boxes there had still to carry could be lost (now it begins a page of those it is on); a text
+  beside the document's own pages was printed from its beginning again where the text came back to those; and a
+  heading that begins a page, with a long text beside it, was cut to nothing so that the other could keep pace, and
+  the pages ended there. Tables were thrown two hundred times before anything of theirs failed, and nothing did.
 - **Found by looking, with all checks passing**: dots before a number were strung after one another and not under
   those of the next line; widening a column took its room from the others though the table had room to grow.
 - A test of the numbers in the window passed while nothing had moved: what is to follow a change is to be held
   to have changed.
-- SPEED
+- As fast as before: the book of 588 pages was followed through two hundred changes by the engine of step 10 and by
+  this, one after the other on the same busy machine, and the two took the same, half of the changes some 14 ms
+  there. Alone it was 6 in step 6.
 
 For the steps that come:
 
@@ -546,6 +554,9 @@ For the steps that come:
 - (stage 5) What is said of a column goes by its number: where one is put in before it, it is another's.
 - (stage 9) The PDF has no bookmarks. Typst makes them of headings that it set itself.
 - (stage 10) In other kinds of file, what points by the page is called by its name or its number.
+- **Told to the owner**: where the margins or other things of the pages are adjusted within one element, that begins a
+  page, and so now does what comes after it.
+- A cell in a table that is far too narrow for what is in it has its text some points past its side.
 - The word over the notes at the end is in no contents, and a list of figures has all that is said of a figure:
   there is no shorter form of it to give.
 - What a reference style says of a note by its number (*see note 5*) counts from 1 under each bibliography,

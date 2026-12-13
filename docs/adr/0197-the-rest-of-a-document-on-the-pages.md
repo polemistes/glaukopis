@@ -33,7 +33,8 @@ The pages that Glaukopis makes itself had the text, its notes at the foot, pictu
 12. **Notes at the end** stand where the design says, of the document or of each of its divisions, before what closes it and calls none of them, as a bibliography. Where they were counted anew in each division, its name stands over its own. Those that the writer set against what the others have are counted by themselves, with letters.
 13. **A formula that is wider than its column is made smaller** until it and its number have room. It is not broken: where one may be, the writer knows.
 14. **A picture or a table over all columns waits** where it would leave a hole under one of the columns over it.
-15. **What leads somewhere does when it is pressed**, in the PDF and on the pages: cross-references, entries, citations, the signs of notes and back, addresses. On the pages by Ctrl and a click, as a click takes it; and the bar of what is taken offers it.
+15. **What comes after an element that has pages of its own, and is not under it, begins a page** of those it stands on. It stood on the last page of that element, in its margins and under its name. So where the margins are adjusted within one section, that begins a page (0196), and so does the next.
+16. **What leads somewhere does when it is pressed**, in the PDF and on the pages: cross-references, entries, citations, the signs of notes and back, addresses. On the pages by Ctrl and a click, as a click takes it; and the bar of what is taken offers it.
 
 ## What is not here
 

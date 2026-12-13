@@ -200,7 +200,8 @@ shares with the child that sets a document for printing is `children.rs`. The ca
   name at that depth, the name of a part, `#` and the id of one element, `all` for
   the document. `page` is the design of its first page and `then` those after it,
   one for each, the last for all the rest; `begins` says the side, `count` and
-  `numbers` how its pages are numbered. An element with pages of its own begins one;
+  `numbers` how its pages are numbered. An element with pages of its own begins one,
+  and so does what comes after it and is not under it;
 - `single`: no page faces another.
 
 **A picture in the text** has the style `figure`: what is said of a paragraph (the room

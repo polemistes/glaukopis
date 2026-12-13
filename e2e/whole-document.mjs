@@ -173,7 +173,11 @@ try {
       word,
     );
   const held = async (what) => {
-    const made = await entries();
+    // The pages of the side that was turned to them last are asked, and they are made first.
+    const made = await until('the contents on the pages', async () => {
+      const all = await entries();
+      return all.some((e) => e.style.startsWith('contents')) && (await startsOn('Begun1')) ? all : null;
+    });
     const eye = made.find((e) => e.style.startsWith('contents') && e.says.trim().startsWith('The eye'));
     const begins = await startsOn('Begun1');
     check(`${what}: the contents has the page that the chapter begins on`, eye?.leads === begins, `${eye?.says}: ${eye?.leads}, and it is ${begins}`);

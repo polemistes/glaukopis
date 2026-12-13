@@ -1197,6 +1197,8 @@ Each of these is undone with **Ctrl+Z** and done again with **Ctrl+Shift+Z**.
 What you asked of a line, or of the space between two words, is remembered for
 those words: if they come to stand together like that again, it is done again,
 and if the font, its size or the width of the text is another, it does nothing.
+What you say of the pages in one element, as of its margins, gives it pages of its
+own: it begins a new page, and so does what comes after it.
 What you say of one page goes with the first letter on it, also when that comes
 to another page.
 
