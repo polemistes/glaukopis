@@ -516,4 +516,37 @@ Told that reading, and that the page number and the name at the top of a page we
 - **An element that is given to a box keeps what it had, with the switch** for its heading in the bar of the box.
 - **The switch is of that element's own name**, and not of those under it. So the setting it stands for works today.
 
-Nothing is asked of the owner now. No stage is built before they say which.
+Then the owner asked how a third case would be worked, as an example and no more: four texts in four elements, a
+text, an apparatus to it, a translation and a commentary; the text over its apparatus on every page at the left, the
+translation over the commentary at the right; the two sides about as long, but where the pages break to be set right
+again and again through the book. What the assistant answered is asked below.
+
+## Asked of the owner, and not yet answered (2026-12-13)
+
+Nothing of this is built before it is answered. No stage is built before the owner says which.
+
+**Texts that keep in step.** What is there (read in the code that day): the running text and *one* other text keep
+pace on pages that face each other, which is one of the ten pages the engine is measured by. What ties the two is
+found in them: inline numbers that both have (the marks a writer puts into a text, as *327a* in Plato) stand at
+the same place; where there are none, paragraph stands by paragraph where both have as many; and else each has come
+as great a part of its way as the other. Where the other needs more room, the first is cut short on that page.
+
+How the case is then worked, with what is settled for stage B: on two pages that face each other the box of the
+text is made lower and a box drawn under it, at both sides; each of the four boxes is given its element from the
+list; and it is said to hold for all pages. The four texts then run through the book, each in its own boxes.
+
+Proposed, for stage B, each of it for any texts:
+
+- **A text is said to keep pace with another**, in the bar of its box, for all boxes it runs through; any number
+  of texts with one that leads. They are tied as two are today.
+- **Two places are tied by hand, on the pages**: a word is taken in one text, *Tie*, and the word pressed that
+  belongs with it in the other. It is an adjustment as any other, kept with the two places, listed with what was
+  adjusted on the page, and let go as they are; since it is of the texts and not of a page, it holds when sizes,
+  margins or the words before it change. This is what is done again and again through such a book, in the place
+  of setting where pages break.
+- **Where the page of the leading text ends can be said by hand** too, at a line; the others follow by their ties.
+- **Of two boxes one under the other, the lower may be as high as what it holds**, up to so much of the page, and
+  the upper has the rest, as the notes at the foot of a page have it today.
+
+Told with it: an apparatus or a commentary that is written as notes to the words it is about stands by itself on
+the page where those words stand, with no tie; so does a Word file come in whose apparatus is its footnotes.
