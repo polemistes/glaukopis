@@ -1206,6 +1206,53 @@ own: it begins a new page, and so does what comes after it.
 What you say of one page goes with the first letter on it, also when that comes
 to another page.
 
+**The three dots**, last in the bar, open **everything** that can be said of what
+you have taken, at the right of the pages, in place of the bar. What is asked for
+most stands first. The rest is in groups, such as *Letters*, *Hyphenation* and
+*Keep together*, which say what they are set to, and open when you press them. At
+the top is the path, as in the bar, and beside the name is where what you say
+holds. Some things hold only in one way: that all notes stand in the margin is
+said of the document or of an element, and how wide a column of a table is of that
+column; then the row says where. What you have said there is marked, with **Let
+go** beside its name, and **Fix** where it was asked for. Take another thing on the
+page, and it is of that.
+
+**Find a setting** by writing a word of its name in the field at the top. The words
+of the trade find it too: *leading* finds the line spacing, *widow* the least lines
+at the top of a page, *bleed* what is printed past the edge of the page. What is
+of the page or the document, and not of what you have taken, is listed after it:
+press it to go there.
+
+- **A word** can be kept from being divided, be divided only where you say, with a
+  hyphen at each place, and be kept on one line with the next.
+- **A line** can be given more room over it.
+- **A heading** can have its text begin on the same line, and another, shorter name at
+  the top of the pages.
+- **An image** can be cut to a height or a shape, with the part of it shown that you
+  choose, and be printed in grey or in one colour. It says how many dots to the inch
+  it has at its size: for print some three hundred are wanted.
+- **A table, or an image that is too wide**, can be turned on its side on a page of its
+  own.
+- **In a table**, take a cell by the path, and what you say holds for it, or for its
+  row or its column, as you choose beside its name. Figures in a column can be lined
+  up by the point or the comma.
+- **A note** has what is said of all notes: at the foot of the page, at the end or in the
+  margin, where they are counted anew, the line over them, and whether they run on
+  after one another.
+- **A page** has its size and its margins, its columns, its ground, the grid its lines
+  stand on and how its number is written. Where its design is another than that of
+  the other pages, as of those that a chapter opens with, you choose between
+  **Every page like this** and **All pages**.
+- **An element**, taken by the path from its page and out, has the pages it begins with and
+  those after, and the side it begins on.
+- **The document** has its colours and its fonts, by names that everything on the pages
+  can be said by: change one, and all that is said by it follows. It also has what it
+  is divided into. With the panel open and nothing taken, it is of the document.
+
+A colour is chosen among those of the document, the plain ones or any other, also
+in inks, with how much shows through it; the ground of something can go from one colour to
+another. **Escape** lets go of what is taken, and pressed again it closes the panel.
+
 A heading also has its **Number**. The document type says how each element is
 numbered, also those without a name, whose number then stands alone. Choose
 **None**, or another form, shown by an example: *1.1*, *I*, *Act 1*. It holds

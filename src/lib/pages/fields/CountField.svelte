@@ -14,7 +14,7 @@
     told?: (value: number) => string;
     /** The word for nought. */
     zero?: string;
-    /** The word for nothing. Where it is given, a field that is emptied is nothing. */
+    /** The word for nothing, a dash where it is empty. Where it is given, a field that is emptied is nothing. */
     none?: string;
     /** From where less and more go, where there is nothing. */
     from?: number;
@@ -59,7 +59,7 @@
 
 <Stepped
   {label}
-  told={now === null ? (none ?? '–') : now === 0 && zero !== undefined ? zero : told(now)}
+  told={now === null ? none || '–' : now === 0 && zero !== undefined ? zero : told(now)}
   written={now === null ? '' : String(now)}
   nothing={now === null || (now === 0 && zero !== undefined)}
   {now}

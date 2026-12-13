@@ -67,6 +67,8 @@
   const whole = $derived(adjusting.now?.whole?.look);
   const colours = $derived((whole?.colours as Record<string, string>) ?? {});
   const fonts = $derived((whole?.fonts as Record<string, string>) ?? {});
+  /** The lines of a table are told of in words, and need the room of those. */
+  const under = $derived(UNDER.has(dial.of) || dial.id === 'lines');
   const fix = (value: unknown) => adjusting.fix(value, dial);
   const label = $derived(dial.name);
 
@@ -114,16 +116,40 @@
   }
 </script>
 
+<!-- By the name, and not at the field: what is pressed there again and again does not move. -->
+{#snippet done()}
+  {#if stands.said}
+    <span class="done">
+      {#if stands.canFix}
+        <IconButton
+          label={t(stands.fixed ? 'pages-fixed' : 'pages-fix')}
+          size="sm"
+          active={stands.fixed}
+          data-pin
+          onclick={() => adjusting.pin(dial)}><Pin size={12} /></IconButton
+        >
+      {/if}
+      <IconButton
+        label={t('pages-let-go')}
+        size="sm"
+        data-let-go
+        onclick={() => adjusting.letGo(dial)}><RotateCcw size={12} /></IconButton
+      >
+    </span>
+  {/if}
+{/snippet}
+
 <div
   class="row"
-  class:under={UNDER.has(dial.of)}
+  class:under
   class:said={stands.said}
   data-setting={dial.id}
   data-said={stands.said || undefined}
 >
-  {#if !alone || elsewhere}
+  {#if !alone || elsewhere || stands.said}
     <span class="name">
       {#if !alone}{label}{/if}
+      {@render done()}
       {#if elsewhere}<small>{elsewhere}</small>{/if}
     </span>
   {/if}
@@ -133,7 +159,7 @@
         {label}
         value={dial.value as number | null}
         unit={dial.unit}
-        least={dial.least}
+        least={dial.least ?? -Infinity}
         most={dial.most}
         none={dial.none}
         onask={(way) => adjusting.ask(way, dial)}
@@ -143,7 +169,7 @@
       <ShareField
         {label}
         value={dial.value as number | null}
-        least={dial.least}
+        least={dial.least ?? -Infinity}
         most={dial.most}
         step={dial.step}
         none={dial.none}
@@ -153,7 +179,7 @@
       <CountField
         {label}
         value={dial.value as number | null}
-        least={dial.least}
+        least={dial.least ?? -Infinity}
         most={dial.most}
         zero={dial.zero}
         none={dial.none}
@@ -309,25 +335,6 @@
       />
     {/if}
   </span>
-  {#if stands.said}
-    <span class="done">
-      {#if stands.canFix}
-        <IconButton
-          label={t(stands.fixed ? 'pages-fixed' : 'pages-fix')}
-          size="sm"
-          active={stands.fixed}
-          data-pin
-          onclick={() => adjusting.pin(dial)}><Pin size={12} /></IconButton
-        >
-      {/if}
-      <IconButton
-        label={t('pages-let-go')}
-        size="sm"
-        data-let-go
-        onclick={() => adjusting.letGo(dial)}><RotateCcw size={12} /></IconButton
-      >
-    </span>
-  {/if}
 </div>
 
 <style>
@@ -376,8 +383,8 @@
   }
   .done {
     display: inline-flex;
-    flex: none;
-    margin-right: -4px;
+    margin: -3px 0;
+    vertical-align: middle;
   }
   .done :global(.icon-button) {
     width: 20px;

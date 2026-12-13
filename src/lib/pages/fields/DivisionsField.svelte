@@ -37,7 +37,7 @@
   let opened = $state<string | null>(null);
   let adding = $state(false);
   let el = $state<HTMLInputElement>();
-  let list = $state<HTMLDivElement>();
+  let button = $state<HTMLButtonElement>();
 
   const told = (name: string) => names.find((of) => of.name === name)?.label ?? name;
   const SAYS: Record<DivisionSays, () => string> = {
@@ -62,8 +62,14 @@
     say(next);
   }
   function add(name: string) {
-    adding = false;
+    end();
     say([...now, divisionRead(name)]);
+  }
+  /** No name is written any more. The keys stay at the list, where they have not gone elsewhere. */
+  function end() {
+    const here = adding && document.activeElement === el;
+    adding = false;
+    if (here) void tick().then(() => button?.focus());
   }
   function choose(event: MouseEvent) {
     const own = () => {
@@ -78,6 +84,7 @@
     ]);
   }
   function onsay(written: string): boolean {
+    if (!adding) return true;
     const text = written.trim();
     const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
     if (!text || now.some((of) => same(of.name, text) || same(told(of.name), text))) return false;
@@ -87,7 +94,7 @@
   }
 </script>
 
-<div class="divisions" role="group" aria-label={label} bind:this={list}>
+<div class="divisions" role="group" aria-label={label}>
   {#each now as division, i (division.name)}
     {@const name = told(division.name)}
     {@const open = opened === division.name}
@@ -157,13 +164,13 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="new"
-      onkeydown={(event) => {
+      onkeydowncapture={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
         event.stopPropagation();
-        adding = false;
+        end();
       }}
-      onfocusout={() => (adding = false)}
+      onfocusout={end}
     >
       <Written
         bind:el
@@ -176,7 +183,7 @@
       />
     </div>
   {:else}
-    <Add label={t('dials-division-add')} onclick={choose} />
+    <Add bind:el={button} label={t('dials-division-add')} onclick={choose} />
   {/if}
 </div>
 

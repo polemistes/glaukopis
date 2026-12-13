@@ -66,12 +66,20 @@
     untrack(() => {
       known.ask();
       sought = '';
-      go(
-        Math.max(
-          0,
-          all.findIndex((row) => row.said === now),
-        ),
-      );
+    });
+  });
+  // The one there is now is in view as the list is opened, and when the computer has told its fonts.
+  $effect(() => {
+    if (!open) return;
+    void known.ofComputer;
+    untrack(() => {
+      if (!sought)
+        go(
+          Math.max(
+            0,
+            all.findIndex((row) => row.said === now),
+          ),
+        );
     });
   });
 

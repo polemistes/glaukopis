@@ -38,7 +38,7 @@ dials-white = White
 dials-colour-number = Number
 # Opens the chooser of colours of the computer.
 dials-colour-other = Another colour…
-# Before four small fields, C, M, Y and K: the colour as it is mixed of printing inks, in per cent.
+# Four small fields, C, M, Y and K: the colour as it is mixed of printing inks, in per cent. Told to those who cannot see them.
 dials-inks = Inks
 dials-ink-cyan = Cyan
 dials-ink-magenta = Magenta
@@ -104,8 +104,8 @@ dials-form-frac = Fractions
 dials-form-afrc = Upright fractions
 # The raised letters of 1st and 2nd.
 dials-form-ordn = Ordinals
-dials-form-sups = Superiors
-dials-form-subs = Subscripts
+dials-form-sups = Superscript
+dials-form-subs = Subscript
 # The lowered figures of H2O.
 dials-form-sinf = Figures of formulas
 # Hyphens, brackets and the like that are as high as capitals.
@@ -164,7 +164,7 @@ dials-tab-start = Begins at the tab
 dials-tab-middle = Centred at the tab
 dials-tab-align-end = Ends at the tab
 # Before a small field: what fills the way to the tab, as the dots in a table of contents.
-dials-tab-fill = Filled with
+dials-tab-fill = Fill
 # A box to tick: the tab takes no heed of the indent at the end of the lines, and may stand past it.
 dials-tab-past = Past the indent at the line end
 

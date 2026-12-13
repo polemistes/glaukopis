@@ -16,7 +16,7 @@
     step?: number;
     /** The word for nought. */
     zero?: string;
-    /** The word for nothing. Where it is given, a field that is emptied is nothing. */
+    /** The word for nothing, a dash where it is empty. Where it is given, a field that is emptied is nothing. */
     none?: string;
     /** From where less and more go, where there is nothing. */
     from?: number;
@@ -65,7 +65,7 @@
 
 <Stepped
   {label}
-  told={now === null ? (none ?? '–') : now === 0 && zero !== undefined ? zero : shareTold(now)}
+  told={now === null ? none || '–' : now === 0 && zero !== undefined ? zero : shareTold(now)}
   written={now === null ? '' : t('dials-percent', { percent: numberTold(now * 100, 4) })}
   nothing={now === null || (now === 0 && zero !== undefined)}
   now={now === null ? null : rounded(now * 100)}

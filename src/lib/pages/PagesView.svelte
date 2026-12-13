@@ -121,6 +121,30 @@
     });
   }
 
+  /** Whether what is taken is in view: where it moves as it is adjusted there, it is followed. */
+  let follows = false;
+  /** The pages it was last read on. */
+  let read: typeof taking.seen = [];
+  const within = () => {
+    const [at, area] = [taking.taken, adjusting.there?.area];
+    if (!at || at.over || !(at.box || at.margin) || !area || !laid.tops[at.page - 1]) return false;
+    const top = laid.tops[at.page - 1] + area.y * scale;
+    return top + area.height * scale > scrolled && top < scrolled + room.height;
+  };
+  $effect(() => {
+    // Read again once all of it has come, as it stands then; and as it is scrolled.
+    void [taking.seen, scrolled];
+    untrack(() => {
+      const there = within();
+      const at = taking.taken;
+      if (!there && follows && adjusting.whole && at && taking.seen !== read) {
+        const area = adjusting.there?.area;
+        if (area) void tick().then(() => bringIntoView(at.page, area));
+      }
+      read = taking.seen;
+      follows = there;
+    });
+  });
   // ---- how they lie ----
 
   let zoom = $state<Zoom>(before?.zoom ?? null);

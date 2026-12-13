@@ -107,9 +107,8 @@
     }
   }
   button[aria-checked='true'] {
-    background: var(--paper-raised);
-    box-shadow: var(--shadow-1);
-    color: var(--ink);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
   }
   button:focus-visible {
     outline: 2px solid var(--accent);

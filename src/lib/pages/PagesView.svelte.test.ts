@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
+  AllAsked,
+  AllTold,
   Found,
   Leads,
   LookAsked,
@@ -130,6 +132,16 @@ vi.mock('$lib/api/pages', () => ({
     const { leads } = core;
     return { look, path: `styles/${asked.style}`, ...(asked.letter && leads ? { leads } : {}) };
   },
+  pagesAll: async (_: string, asked: AllAsked): Promise<AllTold> =>
+    'document' in asked
+      ? { look: { single: false, colours: { text: '#000000' } }, paths: { single: 'single' } }
+      : {
+          look: { width: 400, height: 600, inner: comesTo(50, 'pages/text/inner'), outer: 50 },
+          paths: Object.fromEntries(
+            ['width', 'height', 'inner', 'outer'].map((name) => [name, `pages/text/${name}`]),
+          ),
+        },
+  pagesFont: async () => null,
   pagesStop: async () => {},
 }));
 vi.mock('$lib/api/documents', async (original) => ({
@@ -1036,5 +1048,99 @@ describe('adjusting by the bar', () => {
       await settled();
       expect(bar(target)!.is).toBe('thing');
     });
+  });
+});
+
+describe('everything about what is taken', () => {
+  const panel = (target: HTMLElement) => target.querySelector<HTMLElement>('[data-everything]');
+  const name = (target: HTMLElement) =>
+    panel(target)?.querySelector('[data-taken-name]')?.textContent;
+  const row = (target: HTMLElement, id: string) =>
+    panel(target)!.querySelector<HTMLElement>(`[data-setting="${id}"]`)!;
+  const press = (of: HTMLElement | null | undefined) => {
+    of!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    flushSync();
+  };
+  const escape = () => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    flushSync();
+  };
+  /** The paragraph of the first page is taken, and everything about it shown. */
+  async function opened() {
+    const all = await setUp();
+    click(all.page(1), 60, 70);
+    await all.settled();
+    press(all.target.querySelector<HTMLElement>('[data-everything-open]'));
+    await all.settled();
+    await all.settled();
+    return all;
+  }
+
+  it('is opened by the three dots of the bar, in place of that, and closed again', async () => {
+    const { target, settled } = await opened();
+    expect([name(target), bar(target)]).toEqual(['Paragraph', null]);
+    expect(
+      [...panel(target)!.querySelectorAll<HTMLElement>('[data-setting]')].map(
+        (one) => one.dataset.setting,
+      ),
+    ).toEqual(
+      ['font', 'size', 'spacing', 'align'].map((id) => (id === 'spacing' ? 'lineSpacing' : id)),
+    );
+    press(panel(target)!.querySelector<HTMLElement>('[data-everything-close]'));
+    await settled();
+    expect([panel(target), bar(target)?.is]).toEqual([null, 'thing']);
+  });
+
+  it('a setting is said there at the place that is shown, and let go of', async () => {
+    const { target, project, settled } = await opened();
+    const more = () => row(target, 'size').querySelectorAll<HTMLElement>('button')[1];
+    expect(row(target, 'size').dataset.said).toBeUndefined();
+    press(more());
+    await settled();
+    await settled();
+    expect(project.designSaid(PROJECT)).toEqual({ 'styles/text/size': { by: 0.5 } });
+    expect(row(target, 'size').dataset.said).toBe('true');
+    press(row(target, 'align').querySelector<HTMLElement>('[role="radio"]'));
+    await settled();
+    await settled();
+    expect(project.designSaid(PROJECT)).toMatchObject({ 'styles/text/align': 'start' });
+    press(row(target, 'size').querySelector<HTMLElement>('[data-let-go]'));
+    await settled();
+    expect(project.designSaid(PROJECT)).toEqual({ 'styles/text/align': 'start' });
+  });
+
+  it('a setting is found by its name; one of the page is gone to', async () => {
+    const { target, settled } = await opened();
+    const field = panel(target)!.querySelector<HTMLInputElement>('[data-find-setting]')!;
+    const write = (what: string) => {
+      field.value = what;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      flushSync();
+    };
+    write('leading');
+    const there = () =>
+      [...panel(target)!.querySelectorAll<HTMLElement>('[data-setting]')].map(
+        (one) => one.dataset.setting,
+      );
+    expect(there()).toEqual(['lineSpacing']);
+    write('inner mar');
+    const beyond = panel(target)!.querySelector<HTMLElement>('[data-beyond]')!;
+    expect([there(), beyond.textContent!.trim()]).toEqual([[], 'Inner margin']);
+    press(beyond);
+    await settled();
+    await settled(50);
+    expect([name(target), field.value]).toEqual(['Page 1', '']);
+    expect(there()).toContain('inner');
+  });
+
+  it('is of the document where nothing is taken; Escape lets go first, and then closes', async () => {
+    const { target, settled } = await opened();
+    escape();
+    await settled();
+    expect(name(target)).toBe('Wrath');
+    expect(row(target, 'colours')).not.toBeNull();
+    escape();
+    await settled();
+    expect(panel(target)).toBeNull();
   });
 });

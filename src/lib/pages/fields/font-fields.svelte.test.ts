@@ -1,0 +1,210 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { FontHas } from '$lib/api/pages';
+
+// The fields are mounted and pressed, so with the browser's Svelte: the tests
+// otherwise run with the server's, in which nothing is followed.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../../node_modules/svelte/src/index-client.js'),
+);
+
+const COMPUTER = ['Zapf', ...Array.from({ length: 900 }, (_, i) => `Font ${i + 1}`), 'Alpha'];
+vi.mock('$lib/api/documents', () => ({ fontsList: vi.fn(async () => COMPUTER) }));
+const has: Record<string, FontHas | null> = {};
+vi.mock('$lib/api/pages', () => ({
+  pagesFont: vi.fn(async (family: string) => {
+    if (family === 'Broken') throw new Error('not told');
+    return has[family] ?? null;
+  }),
+}));
+
+const { all, clear, key, named, one, open, press, settled, show, stubBrowser, write } =
+  await import('./testing');
+const { pagesFont } = await import('$lib/api/pages');
+const { fontHas } = await import('./font-has.svelte');
+const { default: FontField } = await import('./FontField.svelte');
+const { default: FontsList } = await import('./FontsList.svelte');
+const { default: FormsField } = await import('./FormsField.svelte');
+const { default: WeightField } = await import('./WeightField.svelte');
+stubBrowser();
+afterEach(() => {
+  clear();
+  fontHas.forget();
+  vi.mocked(pagesFont).mockClear();
+  for (const family of Object.keys(has)) delete has[family];
+});
+
+const font = (said: Partial<FontHas>): FontHas => ({
+  weights: [400, 700],
+  widths: [1],
+  italic: true,
+  features: [],
+  names: {},
+  ...said,
+});
+const rows = () => all('.font').map((el) => el.textContent!.replace(/\s+/g, ' ').trim());
+const sought = () => named('Find a font');
+
+describe('a font', () => {
+  const fonts = { text: 'Libertinus Serif', heading: 'Alpha' };
+
+  it('is shown in its own letters, by the family that its name comes to', () => {
+    show(FontField, { value: 'Alpha', named: '@heading', fonts });
+    const family = one('.face .family');
+    expect(family.textContent).toBe('Alpha');
+    expect(family.style.fontFamily).toContain('Alpha');
+  });
+
+  it('is chosen among the document’s and the computer’s, of which few are drawn', async () => {
+    const { told } = show(FontField, { value: 'Alpha', fonts, none: 'As the text' });
+    await open();
+    await settled();
+    expect(rows().slice(0, 4)).toEqual([
+      'As the text',
+      'Libertinus Serif Text',
+      'Alpha Headings',
+      'Alpha',
+    ]);
+    expect(rows().length).toBeLessThan(60);
+    press(all('.font')[2]);
+    expect(told).toEqual(['@heading']);
+    expect(all('.popover')).toEqual([]);
+    await open();
+    press(all('.font')[0]);
+    expect(told).toEqual(['@heading', null]);
+  });
+
+  it('is found by a part of its name, and chosen by the keyboard', async () => {
+    const { told } = show(FontField, { value: 'Alpha', fonts });
+    await open();
+    await settled();
+    expect(document.activeElement).toBe(sought());
+    write(sought(), '90 font');
+    expect(rows().slice(0, 3)).toEqual(['Font 190', 'Font 290', 'Font 390']);
+    expect(rows()).toHaveLength(10);
+    expect(key('ArrowDown')).toBe(false);
+    key('ArrowDown');
+    key('ArrowUp');
+    expect(
+      one(`#${CSS.escape(sought().getAttribute('aria-activedescendant')!)}`).textContent,
+    ).toContain('Font 290');
+    expect(told).toEqual([]);
+    key('Enter');
+    expect(told).toEqual(['Font 290']);
+    await settled();
+    expect(document.activeElement).toBe(one('.face'));
+  });
+
+  it('is found by the name the document has it by, or not at all', async () => {
+    const { told } = show(FontField, { value: 'Alpha', fonts });
+    await open();
+    await settled();
+    write(sought(), 'headings');
+    expect(rows()).toEqual(['Alpha Headings']);
+    write(sought(), 'nowhere');
+    expect(rows()).toEqual([]);
+    expect(one('.fonts p').textContent).toBe('No such font');
+    key('Enter');
+    key('Escape');
+    expect(told).toEqual([]);
+    expect(all('.popover')).toEqual([]);
+  });
+
+  it('is not told where it is the one there was', async () => {
+    const { told } = show(FontField, { value: 'Alpha', named: '@heading', fonts });
+    await open();
+    await settled();
+    key('Enter');
+    expect(told).toEqual([]);
+  });
+});
+
+describe('the fonts of a document', () => {
+  it('are added with the font of the text', async () => {
+    const said: unknown[][] = [];
+    show(FontsList, {
+      value: { text: 'Alpha', code: 'Mono' },
+      own: [],
+      onsay: (...args: unknown[]) => said.push(args),
+    });
+    press(one('[data-add]'));
+    await settled();
+    write(named('Name'), 'titles');
+    key('Enter');
+    expect(said).toEqual([['titles', 'Alpha']]);
+  });
+});
+
+describe('a weight', () => {
+  const offered = () => all<HTMLOptionElement>('option').map((of) => of.textContent);
+  const choose = (value: string) => {
+    const select = one<HTMLSelectElement>('select');
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  it('is one of those the font has, by its name or its number', async () => {
+    has.Alpha = font({ weights: [300, 400, 450, 900] });
+    const { told } = show(WeightField, { value: 400, family: 'Alpha' });
+    await settled();
+    expect(offered()).toEqual(['Light', 'Regular', '450', 'Black']);
+    choose('900');
+    expect(told).toEqual([900]);
+  });
+
+  it('is one of the usual where nothing is known, with the one there is among them', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    show(WeightField, { value: 350, family: 'Broken' });
+    await settled();
+    expect(offered()).toEqual([
+      'Light',
+      '350',
+      'Regular',
+      'Medium',
+      'Semibold',
+      'Bold',
+      'Extra bold',
+    ]);
+  });
+
+  it('asks for each font once, and for none of the document’s names', async () => {
+    has.Alpha = font({});
+    show(WeightField, { value: 400, family: 'Alpha' });
+    show(FormsField, { value: [], family: 'Alpha' });
+    show(WeightField, { value: 400, family: '@text' });
+    await settled();
+    expect(vi.mocked(pagesFont).mock.calls).toEqual([['Alpha']]);
+  });
+});
+
+describe('the other forms of a font', () => {
+  const box = (form: string) => one<HTMLInputElement>(`[data-form="${form}"]`);
+
+  it('are turned on and off by the names the font gives them', async () => {
+    has.Alpha = font({ features: ['kern', 'ss01', 'zero'], names: { ss01: 'Open figures' } });
+    const { told } = show(FormsField, { value: ['ss01'], family: 'Alpha' });
+    await settled();
+    expect(all('.forms label').map((el) => el.textContent!.trim())).toEqual([
+      'Slashed zero',
+      'Open figures',
+    ]);
+    expect([box('zero').checked, box('ss01').checked]).toEqual([false, true]);
+    press(box('zero'));
+    press(box('ss01'));
+    expect(told).toEqual([['ss01', 'zero'], ['zero']]);
+  });
+
+  it('are said not to be there, and the font not to be', async () => {
+    has.Alpha = font({ features: ['kern'] });
+    show(FormsField, { value: [], family: 'Alpha' });
+    await settled();
+    expect(one('.forms').textContent!.trim()).toBe('This font has no other forms');
+    clear();
+    show(FormsField, { value: [], family: 'Gone' });
+    expect(one('.forms').textContent!.trim()).toBe('');
+    await settled();
+    expect(one('.forms').textContent!.trim()).toBe('The font is not on this computer');
+  });
+});

@@ -34,16 +34,13 @@
   $effect(() => {
     if (!open) return;
     void tick().then(() => {
-      const first = inside?.querySelector<HTMLElement>('[data-first]') ?? reached()[0];
+      const at = (css: string) => inside?.querySelector<HTMLElement>(css);
+      // What is written in first, else what is chosen now.
+      const first = at('[data-first]') ?? at('[aria-pressed="true"]') ?? reached()[0];
       first?.focus({ preventScroll: true });
     });
+    return () => button?.focus({ preventScroll: true });
   });
-
-  function close() {
-    if (!open) return;
-    open = false;
-    button?.focus({ preventScroll: true });
-  }
 
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== 'Tab' || event.ctrlKey || event.altKey) return;
@@ -63,13 +60,13 @@
   aria-haspopup="dialog"
   aria-expanded={open}
   aria-labelledby="{uid}-label {uid}-face"
-  onclick={() => (open ? close() : (open = true))}
+  onclick={() => (open = !open)}
 >
   <span class="said" id="{uid}-label">{label}</span>
   <span class="shown" id="{uid}-face">{@render face()}</span>
   <ChevronDown size={13} aria-hidden="true" />
 </button>
-<Popover {open} anchor={button} align="end" {width} {label} onclose={close}>
+<Popover {open} anchor={button} align="end" {width} {label} onclose={() => (open = false)}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="inside" bind:this={inside} {onkeydown}>{@render children()}</div>
 </Popover>

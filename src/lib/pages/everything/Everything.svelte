@@ -121,7 +121,7 @@
         `[data-group="${group}"] [data-setting="${setting}"]`,
       );
       if (row) {
-        row.scrollIntoView({ block: 'center' });
+        row.scrollIntoView?.({ block: 'center' });
         row.querySelector<HTMLElement>('input, button, select, [tabindex="0"]')?.focus();
         return;
       }
@@ -129,7 +129,29 @@
     }
   }
 
+  /**
+   * Undo and redo are those of the pages also where a field has the cursor, as it keeps it when
+   * what was written in it is said; but while something is written there they are of that.
+   */
+  function undoes(event: KeyboardEvent): boolean {
+    const { key, ctrlKey, metaKey, altKey, shiftKey, target } = event;
+    const letter = key.toLowerCase();
+    if (!(ctrlKey || metaKey) || altKey || !['z', 'y'].includes(letter)) return false;
+    if (event.defaultPrevented) return false;
+    if (!(target as Element).matches('input, select, [contenteditable]')) return false;
+    if ((target as HTMLElement).matches('[data-being-written], [data-find-setting]')) return false;
+    const { project } = about;
+    if (letter === 'y' || shiftKey) project.redo();
+    else project.undo();
+    return true;
+  }
+
   function onkeydown(event: KeyboardEvent) {
+    if (undoes(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (event.key !== 'Escape' || event.defaultPrevented || !sought) return;
     event.preventDefault();
     event.stopPropagation();

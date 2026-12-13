@@ -34,11 +34,14 @@
     adding = true;
     void tick().then(() => el?.focus());
   }
+  /** No name is written any more. The keys stay at the list, where they have not gone elsewhere. */
   function end() {
+    const here = document.activeElement === el;
     adding = false;
-    void tick().then(() => button?.focus());
+    if (here) void tick().then(() => button?.focus());
   }
   function onsay(written: string): boolean {
+    if (!adding) return true;
     const name = nameSaid(written);
     const taken = names.some(
       (of) => of === name || nameTold(of).toLocaleLowerCase() === name?.toLocaleLowerCase(),
@@ -70,13 +73,13 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="row"
-      onkeydown={(event) => {
+      onkeydowncapture={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
         event.stopPropagation();
         end();
       }}
-      onfocusout={() => (adding = false)}
+      onfocusout={end}
     >
       <Written
         bind:el
@@ -102,8 +105,9 @@
     border-bottom: 1px solid var(--line);
   }
   .name {
-    flex: 1;
-    min-width: 72px;
+    flex: none;
+    max-width: 45%;
+    margin-right: auto;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

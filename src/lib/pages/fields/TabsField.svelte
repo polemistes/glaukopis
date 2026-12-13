@@ -7,9 +7,8 @@
   import { t } from '$lib/i18n';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
-  import { lengthTold } from '../told';
   import Add from './Add.svelte';
-  import { lengthSaid } from './numbers';
+  import { lengthSaid, lengthShown } from './numbers';
   import { added, inOrder, type Tab } from './tabs';
   import Written from './Written.svelte';
 
@@ -46,7 +45,7 @@
       <div class="row">
         <Written
           label={t('dials-tab-at')}
-          told={tab.at ? lengthTold(tab.at, unit) : t('dials-tab-end')}
+          told={tab.at ? lengthShown(tab.at, unit) : t('dials-tab-end')}
           align="start"
           onsay={(written) => atSaid(i, written)}
         />
@@ -115,6 +114,7 @@
   }
   .fill {
     margin-left: auto;
+    white-space: nowrap;
     color: var(--ink-3);
     font-size: var(--text-sm);
   }

@@ -4,8 +4,7 @@
    * which is the panel's to work out; what is written fixes it. So they are
    * told apart.
    */
-  import { lengthTold } from '../told';
-  import { lengthSaid } from './numbers';
+  import { lengthSaid, lengthShown } from './numbers';
   import Stepped from './Stepped.svelte';
 
   interface Props {
@@ -21,7 +20,7 @@
     most?: number;
     /** The word for nought. */
     zero?: string;
-    /** The word for nothing. Where it is given, a field that is emptied is nothing. */
+    /** The word for nothing, a dash where it is empty. Where it is given, a field that is emptied is nothing. */
     none?: string;
   }
 
@@ -51,11 +50,11 @@
 <Stepped
   {label}
   told={value === null
-    ? (none ?? '–')
+    ? none || '–'
     : value === 0 && zero !== undefined
       ? zero
-      : lengthTold(value, unit)}
-  written={value === null ? '' : lengthTold(value, unit)}
+      : lengthShown(value, unit)}
+  written={value === null ? '' : lengthShown(value, unit)}
   nothing={value === null || (value === 0 && zero !== undefined)}
   now={value}
   least={least === -Infinity ? undefined : least}

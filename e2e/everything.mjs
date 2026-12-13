@@ -109,41 +109,126 @@ try {
   await sleep(600);
   await drawn(app);
   await app.screenshot('everything-1-paragraph.png');
+  let now = await panel();
+  check(
+    'they open everything about the paragraph, beside the pages, in place of the bar',
+    now.name === 'Paragraph' && now.path.join(' > ') === 'Page 1 > Text' && !(await bar(app)),
+    `${now.path.join(' > ')} > ${now.name}`,
+  );
+  check(
+    'what is asked for most is open, and the rest in groups that say what they are set to',
+    now.rows.map((one) => one.name).join() === 'Font,Size,Line spacing,Alignment,First-line indent,Space before,Space after' &&
+      now.groups.some(([name, told]) => name === 'Hyphenation' && told === 'On') &&
+      now.groups.some(([name, told]) => name === 'Keep together' && told === '2 lines'),
+    now.groups.map((g) => g.join(' ')).join(', '),
+  );
+
+  // ---- said there, and seen ----
+  const sizes = async () => JSON.stringify((await maps(app, [1]))[0].boxes.map((box) => box.things.map((t) => t.height)));
+  const before = await sizes();
+  await remade(app, () => app.click(`${P} [data-setting="size"] button:last-of-type`));
+  check('asked to be larger, it is, everywhere', (await row('size')).value === '11 pt' && (await sizes()) !== before, (await row('size')).value);
+  check('what is said is marked, and can be let go of', (await row('size')).said);
+  await remade(app, () => app.click(`${P} [data-setting="size"] [data-let-go]`));
+  check('let go of, it is as it was', (await row('size')).value === '10.5 pt' && !(await row('size')).said);
+  await hold('Only here');
+  await open('initial');
+  await say('dropLines', '3', '[data-group="initial"]');
+  await app.screenshot('everything-2-initial.png');
+  now = await panel();
+  check('a large first letter, three lines high, at this paragraph alone', now.rows.find((one) => one.id === 'dropLines').said);
+  await app.click(`${P} [data-group-head="initial"]`);
+  await sleep(150);
+  now = await panel();
+  check('the group says so when it is closed', now.groups.some(([name, told]) => name === 'Drop cap' && told === '3 lines'));
+  await remade(app, () => app.keys(['Control', 'z']));
+  check('undone with the keys of the pages', (await panel()).groups.some(([name, told]) => name === 'Drop cap' && told === 'None'));
+  await hold('Everywhere like this');
+
+  // ---- two groups open ----
   await open('justification');
   await open('hyphenation');
-  await app.screenshot('everything-2-open.png');
-  await find('widow');
-  await app.screenshot('everything-3-find.png');
-  await find('margin');
-  await app.screenshot('everything-3b-find.png');
-  await find('');
-  await open('justification');
+  await app.screenshot('everything-3-open.png');
+  await say('hyphenate', null, '[data-group="hyphenation"]');
+  check('no word is divided any more', (await row('hyphenate')).value === false);
+  await remade(app, () => app.keys(['Control', 'z']));
   await app.click(`${P} [data-group-head="justification"]`);
   await app.click(`${P} [data-group-head="hyphenation"]`);
-  await open('letters');
-  await open('ground');
-  await app.screenshot('everything-4-letters.png');
-  await app.exec(`document.querySelector('${P} .body').scrollTop = 1000`);
-  await sleep(200);
-  await app.screenshot('everything-5-ground.png');
-  await app.click(`${P} [data-group-head="letters"]`);
-  await app.click(`${P} [data-group-head="ground"]`);
-  await open('tabs'); await open('initial'); await open('signs').catch(() => {});
-  await app.screenshot('everything-6-tabs.png');
-  for (const g of ['tabs', 'initial']) await app.click(`${P} [data-group-head="${g}"]`);
-  const shots = [['notewords', 'Notewords0', 0, ['notes']], ['table', 'Harbourend', 0, []], ['heading', 'winds', 0, ['name', 'signs']], ['caption', 'Measured', 0, ['signs']]];
-  for (const [name, word, further, groups] of shots) {
-    const now = await take(word, further);
-    console.log(name, now.is, now.name, now.path.join(' > '), '|', now.holds);
-    for (const g of groups) await open(g).catch((e) => console.log(String(e)));
-    await app.screenshot(`everything-7-${name}.png`);
-  }
-  // Out to the table, its cell, the page, the document.
-  await take('Shoreline');
-  const step = async (which) => { await app.click(`${P} [data-step="${which}"]`); await sleep(500); await app.screenshot(`everything-8-${which}.png`); console.log(which, (await panel()).name); };
-  await step('cell'); await step('table'); await step('box'); await step('page'); await step('document');
-  for (const g of ['fonts', 'divisions', 'numbers', 'notes']) await open(g);
-  await app.screenshot('everything-9-document.png');
+
+  // ---- found by a name ----
+  now = await find('widow');
+  await app.screenshot('everything-4-find.png');
+  check(
+    'widow leads to the lines alone at the top and the foot of a page',
+    now.rows.some((one) => one.id === 'widows') && now.rows.some((one) => one.id === 'orphans'),
+    now.rows.map((one) => one.name).join(', '),
+  );
+  now = await find('bleed');
+  check('one of the page is told of as that', !now.rows.length && now.beyond.join() === 'Printed past the edge', now.beyond.join(', '));
+  await app.click(`${P} [data-beyond]`);
+  await until('the page to be taken', async () => (await panel())?.name === 'Page 1');
+  await sleep(400);
+  check('pressed, the page is taken and the setting shown', !!(await row('past')), (await panel()).name);
+  await app.screenshot('everything-5-page.png');
+
+  // ---- the page ----
+  await say('columns', '2', '[data-group="columns"]').catch(async () => {
+    await open('columns');
+    await say('columns', '2', '[data-group="columns"]');
+  });
+  const columns = new Set((await maps(app, [2]))[0].boxes.find((box) => box.name === 'text').things.map((t) => Math.round(t.x)));
+  check('all pages have two columns', columns.size > 1, [...columns].join(', '));
+  await app.screenshot('everything-6-columns.png');
+  await remade(app, () => app.keys(['Control', 'z']));
+  await say('paper', 'A5');
+  const [small] = await app.exec(`return [document.querySelector('[data-page="1"]').getBoundingClientRect()].map((b) => b.height / b.width)`);
+  check('and are A5', (await row('paper')).value === 'A5' && Math.abs(small - 210 / 148) < 0.01);
+  await remade(app, () => app.keys(['Control', 'z']));
+
+  // ---- a note, and where notes stand ----
+  now = await take('Notewords0');
+  check('a note has what is said of all notes', now.name === 'Note' && now.groups.some(([name]) => name === 'All notes'));
+  await open('notes');
+  await say('notesAt', 'margin', '[data-group="notes"]');
+  const [aside] = (await maps(app, [1]))[0].boxes.filter((box) => box.carries === 'notes');
+  check('in the margin, each stands beside its line', aside?.byLine === true, JSON.stringify(aside && [aside.x, aside.width]));
+  await app.screenshot('everything-7-notes.png');
+  await remade(app, () => app.keys(['Control', 'z']));
+  await app.click(`${P} [data-group-head="notes"]`);
+
+  // ---- a heading ----
+  now = await take('winds');
+  check('a heading has its number and its name', now.name === 'Heading' && now.groups.some(([name]) => name === 'Name'));
+  await app.screenshot('everything-8-heading.png');
+
+  // ---- a table and a cell ----
+  now = await take('Shoreline');
+  check('what is in a cell is a paragraph, and the path leads out', now.path.join(' > ').endsWith('Table > Cell'), now.path.join(' > '));
+  await app.click(`${P} [data-step="cell"]`);
+  await sleep(500);
+  now = await panel();
+  await app.screenshot('everything-9-cell.png');
+  check('a cell is said something of alone, in its row and in its column', now.name === 'Cell' && now.rows.find((one) => one.id === 'columnWidth').holds === 'The column');
+  await app.click(`${P} [data-step="table"]`);
+  await sleep(500);
+  await app.screenshot('everything-10-table.png');
+
+  // ---- nothing taken: the document ----
+  await app.press('Escape');
+  await until('the document', async () => (await panel())?.is === 'document');
+  now = await panel();
+  check('with nothing taken it is of the document', now.name === 'The Sea' && now.holds === 'The whole document');
+  for (const group of ['fonts', 'divisions', 'numbers', 'notes']) await open(group);
+  await app.screenshot('everything-11-document.png');
+  await app.press('Escape');
+  await until('it to be closed', async () => !(await panel()));
+  check('and Escape closes it', true);
+
+  // ---- where there is no room beside the pages ----
+  await click(app, await wordAt(app, 'Paragraph0x1'));
+  await app.click('[data-taken-bar] [data-everything-open]');
+  await sleep(600);
+  await app.screenshot('everything-12-narrow.png');
 } finally {
   await app.close();
   rmSync(dataDir, { recursive: true, force: true });

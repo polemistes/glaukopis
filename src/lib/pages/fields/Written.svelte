@@ -125,6 +125,7 @@
   role={onstep ? 'spinbutton' : undefined}
   aria-label={label}
   aria-invalid={wrong}
+  data-being-written={said !== null || undefined}
   aria-valuenow={onstep ? (now ?? undefined) : undefined}
   aria-valuetext={onstep ? told : undefined}
   aria-valuemin={onstep ? least : undefined}

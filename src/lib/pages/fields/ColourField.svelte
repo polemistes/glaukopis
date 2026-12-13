@@ -101,9 +101,9 @@
     if (next === 'one') say(shading!.stops[0].colour);
     else if (shading) shade({ of: next });
     else {
-      const from = now ?? '#666666';
-      const white = colourMeant(from, colours);
-      const to = white?.of === 'screen' && white.hex === '#ffffff' ? '#000000' : '#ffffff';
+      const from = read ? colourWritten(read) : '#666666';
+      const isWhite = meant?.of === 'screen' && meant.hex === '#ffffff';
+      const to = isWhite ? '#000000' : '#ffffff';
       chosen = 0;
       say(
         shadingWritten({
@@ -153,6 +153,9 @@
     choose(colourWritten({ of: 'inks', inks: inks as unknown as Inks }));
     return true;
   }
+  /** Another colour of the screen, of which as much shows as of the one there was. */
+  const pick = (hex: string) =>
+    choose(colourWritten({ of: 'screen', hex, shows: read?.of === 'screen' ? read.shows : 1 }));
   let picker = $state<HTMLInputElement>();
 </script>
 
@@ -226,7 +229,7 @@
         />
       </div>
     {/if}
-    <div class="names">
+    <div class="names" hidden={!Object.keys(colours).length && (none === undefined || !!shading)}>
       {#if none !== undefined && !shading}
         <button type="button" aria-pressed={now === null} onclick={() => say(null)}>
           <Swatch said={null} {colours} />
@@ -250,10 +253,10 @@
         <button
           type="button"
           aria-label={plainTold(name)}
-          aria-pressed={one === hex}
+          aria-pressed={read?.of === 'screen' && read.hex === hex}
           data-colour={hex}
           use:tooltip={plainTold(name)}
-          onclick={() => choose(hex)}
+          onclick={() => pick(hex)}
         >
           <Swatch said={hex} {colours} size={20} />
         </button>
@@ -261,13 +264,16 @@
     </div>
     <div class="row">
       <span>{t('dials-colour-number')}</span>
-      <Written
-        label={t('dials-colour-number')}
-        told={read?.of === 'screen' ? one! : ''}
-        placeholder={meant?.of === 'screen' ? colourWritten(meant) : '#'}
-        align="start"
-        onsay={numberSaid}
-      />
+      <span class="number">
+        <Written
+          label={t('dials-colour-number')}
+          told={read?.of === 'screen' ? one! : ''}
+          placeholder={meant?.of === 'screen' ? colourWritten(meant) : '#'}
+          align="start"
+          wide
+          onsay={numberSaid}
+        />
+      </span>
       <span class="system">
         <IconButton label={t('dials-colour-other')} size="sm" onclick={() => picker?.click()}>
           <Palette size={14} />
@@ -278,12 +284,11 @@
           tabindex="-1"
           aria-hidden="true"
           value={meant?.of === 'screen' ? meant.hex : '#000000'}
-          onchange={(event) => choose(event.currentTarget.value.toLowerCase())}
+          onchange={(event) => pick(event.currentTarget.value.toLowerCase())}
         />
       </span>
     </div>
-    <div class="row inks">
-      <span>{t('dials-inks')}</span>
+    <div class="inks" role="group" aria-label={t('dials-inks')}>
       {#each ['cyan', 'magenta', 'yellow', 'black'] as ink, i (ink)}
         <label>
           <span aria-hidden="true">{'CMYK'[i]}</span>
@@ -326,14 +331,20 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .stops,
-  .plain {
+  .stops {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px;
   }
-  .names {
+  /* All in one row. */
+  .plain {
+    display: grid;
+    grid-template-columns: repeat(9, 26px);
+    justify-content: space-between;
+    margin: 0 -3px;
+  }
+  .names:not([hidden]) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2px 4px;
@@ -395,11 +406,18 @@
     display: inline-flex;
     color: var(--ink-3);
   }
+  .number {
+    width: 96px;
+  }
+  .inks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
   .inks label {
-    display: inline-flex;
-    flex: 0 1 50px;
+    display: flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     min-width: 0;
     color: var(--ink-3);
     font-size: var(--text-xs);

@@ -1,13 +1,14 @@
 <script lang="ts">
   /**
    * Words with fields in them (`fields-text.ts`): what is typed is the words,
-   * and the fields are small pieces among them, put in by the buttons under. What was written is told by Enter and by going
-   * from it, and a field as it is put in; Escape leaves it as it was.
+   * and the fields are small pieces among them, put in by the buttons under.
+   * What was written is told by Enter and by going from it, and a field as it
+   * is put in; Escape leaves it as it was.
    */
   import { keymap } from 'prosemirror-keymap';
   import { baseKeymap } from 'prosemirror-commands';
   import { Slice } from 'prosemirror-model';
-  import { EditorState } from 'prosemirror-state';
+  import { EditorState, Selection } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
   import { onMount, untrack } from 'svelte';
   import { fieldNode, wordsRead, wordsWritten, type FieldOf } from './fields-text';
@@ -41,8 +42,11 @@
 
   function stateOf(words: string): EditorState {
     before = [];
+    const doc = wordsRead(words, fields);
     return EditorState.create({
-      doc: wordsRead(words, fields),
+      doc,
+      // What is put in before anyone has been in it comes last.
+      selection: Selection.atEnd(doc),
       plugins: [
         keymap({
           'Mod-z': () => {

@@ -35,9 +35,9 @@ dials-remove = Fjern { $name }
 dials-white = Hvit
 # Foran et felt med nummeret til en farge, «#3f7174».
 dials-colour-number = Nummer
-# Åpner maskinens egen fargevelger.
+# Åpner datamaskinens egen fargevelger.
 dials-colour-other = En annen farge …
-# Foran fire små felter, C, M, Y og K: fargen slik den blandes av trykkfarger, i prosent.
+# Fire små felter, C, M, Y og K: fargen slik den blandes av trykkfarger, i prosent. For den som ikke kan se dem.
 dials-inks = Trykkfarger
 dials-ink-cyan = Cyan
 dials-ink-magenta = Magenta
@@ -68,7 +68,7 @@ dials-shade-place-none = Jevnt
 dials-font-find = Finn en skrift
 dials-font-not-found = Ingen slik skrift
 dials-font-add = Legg til en skrift
-dials-font-gone = Skriften finnes ikke på denne maskinen
+dials-font-gone = Skriften finnes ikke på denne datamaskinen
 
 # Hvor kraftige bokstavene i en skrift er, fra den letteste.
 dials-weight-100 = Hårfin
@@ -103,8 +103,8 @@ dials-form-frac = Brøker
 dials-form-afrc = Brøker med vannrett strek
 # De hevede bokstavene i 1st og 2nd på engelsk.
 dials-form-ordn = Ordenstall
-dials-form-sups = Hevede tegn
-dials-form-subs = Senkede tegn
+dials-form-sups = Hevet skrift
+dials-form-subs = Senket skrift
 # De senkede sifrene i H2O.
 dials-form-sinf = Sifre i kjemiske formler
 # Bindestreker, parenteser og lignende i høyde med versalene.
@@ -163,7 +163,7 @@ dials-tab-start = Begynner ved tabulatoren
 dials-tab-middle = Midtstilt på tabulatoren
 dials-tab-align-end = Slutter ved tabulatoren
 # Foran et lite felt: hva veien til tabulatoren fylles med, som prikkene i en innholdsfortegnelse.
-dials-tab-fill = Fylles med
+dials-tab-fill = Fyll
 # En rute å krysse av: tabulatoren bryr seg ikke om innrykket i slutten av linjene og kan stå utenfor det.
 dials-tab-past = Forbi innrykket ved linjeslutt
 

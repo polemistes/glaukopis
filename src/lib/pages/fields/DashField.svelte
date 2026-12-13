@@ -50,7 +50,7 @@
   {#if !id}<span class="own">{t('dials-dash-own')}</span>{/if}
 {/snippet}
 
-<Opened {label} {face} width={220}>
+<Opened {label} {face} width={244}>
   <div class="dashes">
     {#each ['whole', 'dashed', 'dotted'] as const as of (of)}
       <button

@@ -2,6 +2,7 @@
 
 import { t, languages } from '$lib/i18n';
 import { lengthRead } from '../adjusting';
+import { lengthTold } from '../told';
 
 /** What is written without the sign before it, and whether that was a minus. */
 function signed(written: string): [minus: boolean, rest: string] {
@@ -35,6 +36,16 @@ export function lengthSaid(written: string, unit: 'mm' | 'pt'): number | null {
   const points = lengthRead(rest, unit);
   return points && minus ? -points : points;
 }
+
+/**
+ * A length as the rest of the pages tells it; but one that is very small, as
+ * how thick a line is, with the decimals that make it what it is: a quarter of a
+ * point is not 0.3.
+ */
+export const lengthShown = (points: number, unit: 'mm' | 'pt') =>
+  unit === 'pt' && Math.abs(points) < 3
+    ? t('pages-pt', { length: numberTold(points) })
+    : lengthTold(points, unit);
 
 /** Not more exact than it is read again. */
 export const rounded = (n: number) => Math.round(n * 1e6) / 1e6;
