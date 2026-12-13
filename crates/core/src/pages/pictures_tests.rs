@@ -441,3 +441,29 @@ fn pictures_to_look_at() {
         look_at_maps(&book, &format!("sideways-{columns}"));
     }
 }
+
+#[test]
+fn a_row_that_is_divided_sideways_keeps_its_width_and_the_notes_have_what_it_leaves() {
+    let mut d = plain(json!({}));
+    d.styles.entry("table".into()).or_default().extend(json!({"sideways": true}).as_object().unwrap().clone());
+    let mut within = 0;
+    for long in (20..140).step_by(12) {
+        // High rows, with a note now and then that takes much of the page where the rest of a row stands.
+        let grid = table(9, 3, |r, c| {
+            let words = vec!["shore"; if c == 1 && r > 0 { 190 } else { 4 }].join(" ");
+            let mut said = vec![text(&words)];
+            if c == 1 && r % 2 == 1 {
+                said.push(note(long, r));
+            }
+            said
+        });
+        let book = book(&of(vec![Block::Table(grid), prose(60, 2)]), &d, json!([]), Path::new("/none"));
+        nothing_is_lost(&book.flow, &book.pages);
+        for (on, _, room) in sideways(&book) {
+            assert!(room.y > 19.9 && room.foot() < 420.1, "{long}: {room:?} on {on}");
+            let next = &book.pages[on].next;
+            within += usize::from([&next.at].into_iter().chain(&next.put_off).any(|at| at.carry.heights > 0));
+        }
+    }
+    assert!(within > 5, "{within} pages ended within a row");
+}

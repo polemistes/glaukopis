@@ -76,7 +76,10 @@ impl Flow {
         space: &Space,
         notes: &super::design::Notes,
     ) -> Row {
-        let mut noted = 0.0;
+        // A table that was divided within a row is as wide as it was there, and the notes have what that
+        // leaves them: what is too much goes on to the next page.
+        let wide = Cut::read(from).1.unwrap_or(0.0);
+        let mut noted: f64 = 0.0;
         for n in 0.. {
             // It ends where the text of other pages does.
             let height = if noted > 0.0 { space.foot - noted } else { (space.foot + space.deep).min(space.height) };
@@ -87,7 +90,7 @@ impl Flow {
             }
             let before = foot.mark();
             self.hold(foot, &row, &self.calls_of(&row), space, notes);
-            let takes = self.taken_at_foot(foot, space, notes);
+            let takes = self.taken_at_foot(foot, space, notes).min((space.foot - wide).max(0.0));
             if takes <= noted + 0.01 || n == AGAIN {
                 return row;
             }
@@ -101,7 +104,7 @@ impl Flow {
     fn in_quarter(&self, item: usize, from: (usize, Carry), next: At, room: &Rect, space: &Space) -> Row {
         let (cut, kept) = Cut::read(from);
         // What is left of a table is as wide as it was on the page before, where notes took less or more of the
-        // height; but as a row was divided it stays, also where there is no room for that.
+        // height; but as a row was divided it stays, also where a page has less room than that.
         let before = Some(from.1.width).filter(|width| *width > 0.0);
         let wide = kept.unwrap_or_else(|| before.unwrap_or(room.height).min(room.height));
         let whole = Row {
