@@ -12,6 +12,7 @@ use super::order::in_order;
 use super::page_tests::{STYLE, part};
 use super::reading::{Place, Step};
 use super::reading_tests::{of, pandoc, read_in, section, written_at};
+use super::ready::{Came, Ready};
 use crate::document::fixtures::{cite, kind, mark, marked, para, reference, text};
 use crate::document::{Block, Document, Inline};
 use crate::formats::Stand;
@@ -28,6 +29,20 @@ fn units(line: &[Inline]) -> Vec<u16> {
     line.iter().flat_map(of).collect()
 }
 
+/// The same of a paragraph that the program made, whose letters are its own: each stands where it says that it came from.
+fn units_of_made(ready: &Ready) -> Vec<u16> {
+    let mut out: Vec<u16> = Vec::new();
+    for (at, c) in ready.text.char_indices() {
+        let (from, to, came) = ready.came(at..at + c.len_utf8());
+        out.resize(out.len().max(to as usize), THING);
+        if came == Came::Letters {
+            let mut units = [0; 2];
+            out[from as usize..to as usize].copy_from_slice(c.encode_utf16(&mut units));
+        }
+    }
+    out
+}
+
 /// Holds of the maps of all pages that every letter of the text that is
 /// printed is in a word, once; that the place a word says gives that word back;
 /// and that all that is told of a thing stands within it.
@@ -36,7 +51,11 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
     // Of every text, as it is printed: how often each of its places is in a word.
     let mut come: HashMap<Place, (Vec<u16>, Vec<u32>)> = HashMap::new();
     let mut printed: HashMap<Place, &str> = HashMap::new();
-    book.flow.read.each_text(&mut |place, text| _ = printed.insert(place.clone(), text.ready.text.as_str()));
+    let mut made: HashMap<Place, &Ready> = HashMap::new();
+    book.flow.read.each_text(&mut |place, text| {
+        printed.insert(place.clone(), text.ready.text.as_str());
+        made.insert(place.clone(), &*text.ready);
+    });
     for n in 0..book.pages.len() {
         let map = map(book, n);
         assert_eq!(map.number, n + 1);
@@ -85,7 +104,9 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
                     continue;
                 }
                 let (written, seen) = come.entry(thing.place.clone()).or_insert_with(|| {
-                    let written = units(written_at(&row, &thing.place));
+                    let is_made = thing.place.steps.iter().any(|step| matches!(step, Step::Made(_)));
+                    let written =
+                        if is_made { units_of_made(made[&thing.place]) } else { units(written_at(&row, &thing.place)) };
                     let none = vec![0; written.len()];
                     (written, none)
                 });
