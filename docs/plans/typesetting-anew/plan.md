@@ -574,22 +574,3 @@ And of how it goes on:
 - **The next session builds step 13 of `steps.md`**, which was cut for it: what is seen is what is printed, the
   other files made of the design with the old form gone, and the fonts. At most four helpers; the session and the
   helpers on Opus. Nothing after it is built before the owner says which.
-
-Asked then how much work it is to set an article as *The Classical Quarterly* asks for it, from a general type. What
-the journal asks before a text is sent, by the note of 2026-09-27 in its type: Times New Roman, New Athena Unicode
-for Greek, twelve points and double spacing throughout, notes numbered through; at most 12,000 words, an abstract
-of 250, eight keywords, no names. From the general manuscript that is some four changes on the pages (the size
-and the spacing of the notes, the size of the headings at each depth), and the limits where the journal's own type
-is not chosen, which keeps them. One thing cannot be said at all: another font for the letters of one script.
-
-## Asked of the owner, and not yet answered (2026-12-13)
-
-Nothing of this is built before it is answered.
-
-- **A font for the letters of one script**, said where a font is chosen: Greek in one face within a text in
-  another, and so for Hebrew, Arabic, Cyrillic or any other. A style names one family today, and what that lacks
-  is set in whatever has it.
-- **The general manuscript names Times New Roman**, which is what is asked for by name and what the Word file is to
-  say, and is set in Liberation Serif where that is not on the computer, letter for letter as wide, so that the
-  pages are the same; the pages say so, as of any font that is not there. Otherwise than what holds for the other
-  types, which name only fonts that come with Glaukopis.
