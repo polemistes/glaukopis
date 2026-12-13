@@ -16,7 +16,7 @@ use super::map;
 use super::map_tests::maps_are_right;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
-use super::reading::Read;
+use super::reading::{Read, Step};
 use super::reading_tests::{in_parts, read_in, read_whole, section, tree};
 use super::told::{Trouble, stamp_of, told};
 use crate::document::fixtures::{kind, text};
@@ -756,7 +756,8 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
     if dice.next(4) == 0 {
         let named: Vec<String> = book.flow.read.elements.iter().filter_map(|e| Some(e.id.as_deref()?.into())).collect();
         let id = named[dice.next(named.len())].clone();
-        let (path, value) = match dice.next(5) {
+        let (path, value) = match dice.next(6) {
+            5 => ("styles/heading-1/numbered", (dice.next(2) == 0).into()),
             0 | 1 => ("styles/text/size", by(dice, 2)),
             2 => ("pages/text/inner", by(dice, 14)),
             3 => ("pages/text/foot", by(dice, 40)),
@@ -776,6 +777,18 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
     let mut one = json!({"id": format!("{n}"), "element": thing.place.element, "from": there(0), "to": there(0)});
     let mut say = |said: serde_json::Value| one.as_object_mut().unwrap().extend(said.as_object().unwrap().clone());
     let line = thing.lines.as_ref().filter(|l| !l.is_empty()).map(|lines| lines[dice.next(lines.len())].clone());
+    // How an element is numbered, at its name.
+    if thing.place.steps == [Step::Name] && dice.next(2) == 0 {
+        let signs = ["1", "1.1", "I.", "Chapter A"];
+        let said = match dice.next(5) {
+            n if n < 4 => json!({"numbered": true, "sign": signs[n]}),
+            _ => json!({"numbered": false}),
+        };
+        say(json!({"on": "paragraph", "said": said}));
+        let said = one.to_string();
+        nearer.adjusted.push(serde_json::from_value(one).unwrap());
+        return said;
+    }
     match (dice.next(8), line) {
         (0, _) if thing.kind == map::Kind::Picture => say(json!({"on": "picture", "said": {"width": by(dice, 40)}})),
         (0 | 1, Some(_)) => say(json!({"on": "paragraph", "said": {"size": by(dice, 2), "lineSpacing": by(dice, 2)}})),

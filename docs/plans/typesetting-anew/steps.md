@@ -274,7 +274,10 @@ step 10; step 12 gives the types theirs.
 
    `said`: an element is one only where the writer says so. One that the writer says is a part of
    another kind, as a preface, is none, and nothing under it is; one without a name of which
-   nothing is said is passed over.
+   nothing is said is passed over, but where the division is `nameless`, as the chapters of a novel.
+5. *Any element is numbered as the type says* (the owner, 2026-12-13), by the style of its name
+   (`numbered`, `sign`), whether it has a name or not: where that is not printed the number stands
+   alone. One without a number where others like it have is not counted.
 
 **In the project's document** (Yjs, step 8: `project/model/changing/designs.ts`), as values of
 the element whose type it is: the design as its type gave it (within `heldType`), the changes

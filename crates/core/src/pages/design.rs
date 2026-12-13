@@ -77,6 +77,10 @@ pub struct DivisionSaid {
     /// They are counted on through what they stand in, and do not begin again there.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub through: bool,
+    /// An element without a name is one too by where it stands, as a chapter
+    /// that has no more than its number.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub nameless: bool,
 }
 
 /// The same as it is written.
@@ -90,6 +94,8 @@ enum DivisionRead {
         said: bool,
         #[serde(default)]
         through: bool,
+        #[serde(default)]
+        nameless: bool,
     },
 }
 
@@ -97,7 +103,7 @@ impl From<DivisionRead> for DivisionSaid {
     fn from(read: DivisionRead) -> Self {
         match read {
             DivisionRead::Name(name) => DivisionSaid { name, ..DivisionSaid::default() },
-            DivisionRead::More { name, said, through } => DivisionSaid { name, said, through },
+            DivisionRead::More { name, said, through, nameless } => DivisionSaid { name, said, through, nameless },
         }
     }
 }
@@ -529,7 +535,7 @@ mod tests {
             "styles": {"text-after-heading-Chapter": {"dropLines": 3}}
         });
         let d = design(said);
-        let of = |name: &str, said, through| DivisionSaid { name: name.into(), said, through };
+        let of = |name: &str, said, through| DivisionSaid { name: name.into(), said, through, nameless: false };
         assert_eq!(d.divisions, [of("Part", true, false), of("Chapter", false, false), of("section", false, true)]);
         assert_eq!([" chapter", "SECTION", "act"].map(|name| d.division(name)), [Some(1), Some(2), None]);
         assert_eq!(d.style_named("text-after-heading-chapter"), Some("text-after-heading-Chapter"));

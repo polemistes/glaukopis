@@ -1173,9 +1173,19 @@ What you asked of a line, or of the space between two words, is remembered for
 those words: if they come to stand together like that again, it is done again,
 and if the font, its size or the width of the text is another, it does nothing.
 What you say of one page goes with the first letter on it, also when that comes
-to another page. Choose another document type, and what you changed for the whole
-document is let go, since it was changed in the design of the old type; what you
-said of one place or in one element stays.
+to another page.
+
+A heading also has its **Number**. The document type says how each element is
+numbered, also those without a name, whose number then stands alone. Choose
+**None**, or another form, shown by an example: *1.1*, *I*, *Act 1*. It holds
+where you say, like everything else in the bar. An element without a number is not
+counted among the others. Where nothing is printed of the name of an element
+that has pages of its own, take the element by the path, from its page and out.
+
+Choose another document type, and what you have adjusted for the whole document
+goes, since it was changed in the design of the type you leave. You are told what
+it is first, and can let it be. What you have adjusted in one element or at one
+place stays.
 
 **Double-click** a word on a page to go to it in the text, where it is
 selected, so that you can go on writing there: the text opens beside the

@@ -176,6 +176,9 @@ pub struct LookTold {
     /// The words that were asked about, as they are printed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub words: Option<String>,
+    /// Of the name of an element: which division of the document that is, by its name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub division: Option<String>,
 }
 
 /// A letter of a text of the writer's, as far into it as the positions of an editor count.
@@ -301,15 +304,37 @@ fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
 
 /// How a text that stands on the pages is set, or a letter of it: all that is
 /// said of it, with what nobody said, and where the design says it. Of a
-/// picture that is how it stands. Nothing of what is not there.
+/// picture that is how it stands. Nothing of what is not there, but that of
+/// the name of an element though neither that nor its number is printed.
 pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
+    let told = look_there(book, asked);
+    if asked.spot.place.steps != [Step::Name] {
+        return told;
+    }
+    let element = book.flow.read.elements.iter().find(|e| e.id == asked.spot.place.element)?;
+    let of_name = || {
+        let (style, look) = element.heading.as_ref()?;
+        let path = Some(format!("styles/{}", step_of(style)));
+        Some(LookTold { look: (**look).clone(), path, paths: BTreeMap::new(), words: None, division: None })
+    };
+    let division = element.division.as_ref().map(|division| division.name.to_string());
+    let told = told.or_else(of_name)?;
+    // The window may not know the style of a name that it has not seen.
+    let path = of_name().and_then(|of| of.path).filter(|_| !asked.letter).or(told.path);
+    Some(LookTold { division, path, ..told })
+}
+
+fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
     let Asked { kind, style, spot, letter, to } = asked;
     let flow = &book.flow;
     let items = flow.read.elements.iter().filter(|e| e.id == spot.place.element).flat_map(|e| e.items.clone());
     for of in items.flat_map(|item| texts_of(flow, item)) {
         let there = flow.read.items.get(of.item())?;
         let path = |style: &str| Some(format!("styles/{}", step_of(style)));
-        let told = |look: &Look, path| LookTold { look: look.clone(), path, paths: BTreeMap::new(), words: None };
+        let told = |look: &Look, path| {
+            let (paths, words, division) = Default::default();
+            LookTold { look: look.clone(), path, paths, words, division }
+        };
         match (of, kind, &there.what) {
             (Of::Item(_), Kind::Formula, What::Formula(formula)) if there.place == spot.place => {
                 return Some(LookTold { paths: nearer(book, of, there), ..told(&formula.look, path(&there.style)) });

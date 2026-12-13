@@ -287,6 +287,8 @@ export interface LookTold {
   paths?: Record<string, string>;
   /** The words that were asked about, as they are printed. */
   words?: string;
+  /** Of the name of an element: which division of the document that is, by its name. */
+  division?: string;
 }
 
 /** Where a letter of the text stands on the pages. */

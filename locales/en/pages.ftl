@@ -81,6 +81,10 @@ pages-font = Font
 # How large the letters, a page, a box or an image is.
 pages-size = Size
 pages-line-spacing = Line spacing
+# How an element is numbered, at its name: after it stands an example, as "1.1" or "Chapter I".
+pages-number = Number
+# It has no number.
+pages-number-none = None
 # Of a page, a box, an image, and of the space between two words.
 pages-width = Width
 # Of a page and a box.
@@ -145,3 +149,17 @@ pages-all-pages = All pages
 pages-every-page = Every page like this
 # The button of the menu, told to those who cannot see it; $place is one of those above.
 pages-holds = Where it holds: { $place }
+
+## Another document type is chosen, and what was adjusted for the whole
+## document goes. The writer is asked first, and told what it was.
+
+pages-type-title = Choose { $name }?
+# Before a list of what was adjusted, a line for each thing, as in pages-changed.
+pages-type-goes = What you have adjusted for the whole document goes with the document type you leave:
+# After the list. Undo is Ctrl+Z.
+pages-type-stays = What you have adjusted in one element or at one place stays.
+pages-type-choose = Choose
+# A thing and what was adjusted of it, $what a list: "Paragraph: Size, Line spacing".
+pages-changed = { $of }: { $what }
+# Last in such a list.
+pages-changed-others = Other changes

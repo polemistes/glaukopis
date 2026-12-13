@@ -157,7 +157,8 @@ pub(super) fn written_at<'a>(row: &[Stretch<'a>], place: &Place) -> &'a [Inline]
     let mut at = At::Blocks(stretch.blocks);
     for step in &place.steps {
         at = match (step, at) {
-            (Step::Name, _) => At::Line(stretch.heading.unwrap()),
+            // Of one whose name is not printed, or is not there, only its number stands.
+            (Step::Name, _) => At::Line(stretch.heading.unwrap_or_default()),
             (Step::Block(n), At::Blocks(list)) => At::Block(&list[*n as usize]),
             (Step::Side(n), At::Block(Block::Parallel { left, right })) => {
                 At::Blocks(if *n == 0 { left } else { right })
@@ -513,6 +514,7 @@ fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not
             "The persons",
             "Act I._The storm",
             "Scene 1._On the deck",
+            "Scene 2.",
             "Scene 3._On the shore",
             "To himself",
             "Act II._The calm",
@@ -532,28 +534,114 @@ fn the_scenes_of_a_play_begin_again_in_every_act_whether_they_have_a_name_or_not
         read.items.iter().filter(of).map(|i| i.style.clone()).collect::<Vec<_>>().join(" ")
     };
     assert_eq!(styles(&read, "Words"), "text text quote quote quote text text quote quote");
-    assert_eq!(styles(&read, "Scene"), "heading-scene heading-scene heading-scene heading-scene");
+    assert_eq!(styles(&read, "Scene"), ["heading-scene"; 5].join(" "));
     // The name of a scene at the top is as that of any other, and a look that is said by depth has no part in it.
     let looks: Vec<_> = read.items.iter().filter(|i| i.style == "heading-scene").collect();
     let look = |i: &Item| if let What::Text(t) = &i.what { t.ready.look.clone() } else { panic!() };
     assert!(looks.iter().all(|i| look(i) == look(looks[0])));
     leads_back(&doc, &play(json!({})), &read);
 
-    // Where no name of a scene is printed they are counted all the same, and what points to one says its name.
+    // Where no name of a scene is printed its number is, and what points to one says that.
     let to = Inline::CrossRef { target: "On the shore".into(), form: RefForm::Full };
     let mut doc = tree(PLAY, |_| vec![]);
     doc.parts[0].sections[0].blocks.push(para(vec![text("See "), to, text(".")]));
     let unnamed = play(json!({"parts": {"scene": {"named": false}}}));
     let read = read_in(&doc, &unnamed, "chicago-author-date");
+    let numbers = ["Scene 1.", "Scene 2.", "Scene 3."];
+    let all = [&["The persons", "See Scene 3.", "Act I._The storm"], &numbers[..], &["To himself", "Act II._The calm"]];
+    assert_eq!(printed(&read), [&all.concat()[..], &["Scene 1.", "Scene 1."]].concat());
+    // But the writer may say of one that it is.
+    doc.sections[3].printed = Some(true);
+    let read = read_in(&doc, &unnamed, "chicago-author-date");
+    assert_eq!(printed(&read)[5], "Scene 3._On the shore");
+    // Where they have no number either nothing is printed, and what points to one says its name.
+    doc.sections[3].printed = None;
+    let mut neither = unnamed;
+    neither.styles.get_mut("heading-scene").unwrap().insert("numbered".into(), false.into());
+    let read = read_in(&doc, &neither, "chicago-author-date");
     assert_eq!(
         printed(&read),
         ["The persons", "See On the shore.", "Act I._The storm", "To himself", "Act II._The calm"]
     );
-    assert_eq!(read.elements[4].number.as_deref(), Some("3"));
-    // But the writer may say of one that it is.
-    doc.sections[3].printed = Some(true);
-    let read = read_in(&doc, &unnamed, "chicago-author-date");
-    assert_eq!(printed(&read)[1..4], ["See Scene 3.", "Act I._The storm", "Scene 3._On the shore"]);
+}
+
+#[test]
+fn elements_without_a_name_are_what_the_design_says_and_have_their_numbers() {
+    let written = "
+- 
+Setting out
+  -
+- 
+  A part of it
+";
+    let doc = tree(written, |n| vec![para(vec![text(&format!("Words {n}."))])]);
+    let novel = |nameless: bool| {
+        with(json!({
+            "divisions": [{"name": "chapter", "nameless": nameless}, "section"],
+            "parts": {"chapter": {"heading": "heading-chapter"}, "section": {"heading": "heading-section"}},
+            "styles": {
+                "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1"},
+                "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"}
+            }
+        }))
+    };
+    let names = |design: &Design| {
+        let read = read_in(&doc, design, "chicago-author-date");
+        printed(&read).into_iter().filter(|line| !line.starts_with("Words")).collect::<Vec<_>>()
+    };
+    assert_eq!(names(&novel(true)), ["1", "2_Setting out", "3", "3.1_A part of it"]);
+    // Where the design does not say it, what stands in one without a name is as if it stood beside it.
+    assert_eq!(names(&novel(false)), ["1_Setting out", "2_A part of it"]);
+}
+
+#[test]
+fn what_has_no_number_where_others_like_it_have_is_not_counted() {
+    let written = "
+Introduction
+  Why
+One
+  First
+Two
+  Second
+";
+    let doc = tree(written, |_| vec![owl("An owl.")]);
+    let mut design = with(json!({
+        "divisions": ["chapter", "section"],
+        "parts": {"chapter": {"heading": "heading-chapter"}, "section": {"heading": "heading-section"}},
+        "styles": {
+            "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1."},
+            "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"},
+            "caption-figure": {"numbered": true, "sign": "@figure 1.1"}
+        }
+    }));
+    let said = json!({"adjusted": [{
+        "id": "n", "element": "Introduction", "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": {"numbered": false}
+    }]});
+    let nearer: Nearer = serde_json::from_value(said).unwrap();
+    let all =
+        |design: &Design, nearer: &Nearer| printed(&read_whole(&doc, design, nearer, "chicago-author-date", None));
+    let expected = [
+        ["Introduction", "Figure 1_An owl."],
+        ["Why", "Figure 2_An owl."],
+        ["1._One", "Figure 1.1_An owl."],
+        ["1.1_First", "Figure 1.2_An owl."],
+        ["2._Two", "Figure 2.1_An owl."],
+        ["2.1_Second", "Figure 2.2_An owl."],
+    ];
+    assert_eq!(all(&design, &nearer), expected.concat());
+    // The same by depth, where no divisions are said.
+    design.divisions.clear();
+    design.parts.clear();
+    for (style, sign) in [("heading-1", "1."), ("heading-2", "1.1")] {
+        let said = design.styles.get_mut(style).unwrap();
+        said.extend(json!({"numbered": true, "sign": sign}).as_object().unwrap().clone());
+    }
+    assert_eq!(all(&design, &nearer), expected.concat());
+    // Where none of them is numbered, what stands in them is counted in them all the same.
+    design.styles.get_mut("heading-1").unwrap().insert("numbered".into(), false.into());
+    let named: Vec<String> =
+        all(&design, &Nearer::default()).into_iter().filter(|l| !l.starts_with("Figure")).collect();
+    assert_eq!(named, ["Introduction", "1.1_Why", "One", "2.1_First", "Two", "3.1_Second"]);
 }
 
 #[test]
@@ -578,14 +666,15 @@ fn what_stands_after_a_name_may_go_by_the_division_it_is_the_name_of() {
         };
         read.items.iter().filter_map(of).collect::<Vec<_>>()
     };
-    // The persons, an act, two scenes of which one has no name to stand after, the last of them, an aside, and so on.
+    // The persons, an act, two scenes of which one has its number alone, the last of them, an aside, and so on.
     let (none, scene) = ((0, false), (3, true));
     let all = drops(&play(said.clone()));
-    assert_eq!(all, [(5, true), none, scene, none, scene, (2, true), none, scene, scene]);
+    assert_eq!(all, [(5, true), none, scene, scene, scene, (2, true), none, scene, scene]);
     // Whatever style the name has: here that of its depth.
     let mut by_depth = play(said);
     by_depth.parts.get_mut("scene").unwrap().heading = None;
-    assert_eq!(drops(&by_depth), all);
+    // The names there have no numbers, so that nothing stands before the text of the scene without one.
+    assert_eq!(drops(&by_depth), [&all[..3], &[none], &all[4..]].concat());
     // Where nothing is said of the division the depth says it.
     by_depth.styles.remove("quote-after-heading-Scene");
     assert_eq!(drops(&by_depth)[2], (4, true));

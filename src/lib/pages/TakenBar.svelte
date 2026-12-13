@@ -24,7 +24,7 @@
   import { openMenu } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { keyOf, type Dial } from './adjusting';
+  import { isChosen, keyOf, type Dial } from './adjusting';
   import type { Adjusting } from './adjusting.svelte';
   import { barPlace, type Frame } from './bar-place';
   import type { Laid } from './laid';
@@ -51,10 +51,10 @@
   const there = $derived(adjusting.there);
   const path = $derived(pathOf(taken, about.pages[taken.page - 1]?.on));
   const dials = $derived(adjusting.dials);
-  /** What is only told: of what can be adjusted, nothing but what a box has in it. */
+  /** What is only told: of what can be adjusted, nothing but what a box has in it, and which pages are an element's. */
   const facts = $derived(
     factsOf(taken, about, there, taking.look?.look).filter(
-      (fact) => !dials.length || fact.id === 'carries',
+      (fact) => !dials.length || fact.id === 'carries' || fact.id === 'pages',
     ),
   );
 
@@ -65,7 +65,9 @@
       ? lengthTold(value as number, unit)
       : of === 'spaces'
         ? t(spacesTold(value as number))
-        : String(value);
+        : of === 'number'
+          ? String(value) || t('pages-number-none')
+          : String(value);
 
   $effect(() => {
     if (dials.some((dial) => dial.of === 'font')) untrack(() => fonts.ask());
@@ -75,6 +77,14 @@
       .sort((a, b) => a.localeCompare(b))
       .map((font) => ({ value: font, label: font })),
   );
+  /** What a dial is chosen from: the fonts, or the forms of a number and none. */
+  const choices = (dial: Dial) =>
+    dial.of === 'font'
+      ? families
+      : [
+          { value: '', label: t('pages-number-none') },
+          ...(dial.options ?? []).map((form) => ({ value: form, label: form })),
+        ];
 
   function whereMenu(event: MouseEvent) {
     const now = adjusting.place;
@@ -178,15 +188,15 @@
           ondone={onkeys}
         />
       {/key}
-    {:else if dial.of === 'font'}
+    {:else if isChosen(dial)}
       <span class="font" data-dial-value>
         <Select
           value={String(dial.value)}
-          options={families}
+          options={choices(dial)}
           size="sm"
           ariaLabel={dial.name}
-          onchange={(font) => {
-            adjusting.fix(font);
+          onchange={(chosen) => {
+            adjusting.fix(chosen);
             onkeys();
           }}
         />
@@ -199,7 +209,7 @@
         )}
       </span>
     {/if}
-    {#if dial.of !== 'font'}
+    {#if !isChosen(dial)}
       <button
         type="button"
         class="tool"

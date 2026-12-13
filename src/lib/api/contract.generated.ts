@@ -7181,6 +7181,7 @@ export const textLook: pages.TextLook = {
 };
 
 export const lookTold: pages.LookTold = {
+  "division": "Chapter",
   "look": {
     "across": false,
     "after": 0.0,

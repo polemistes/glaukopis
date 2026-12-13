@@ -38,6 +38,16 @@ function two(): [Project, Project, () => void] {
 const at = (block: number, so: number) => ({ steps: [{ block }], at: so });
 
 describe('what a document says of its pages', () => {
+  it('is kept at the name of an element also where that is empty, and is there when it is given one', () => {
+    const p = project('One');
+    const child = p.addChild(PROJECT, { title: '', body: 'It rains.' })!;
+    const name = { steps: ['name' as const], at: 0 };
+    p.adjust(child, { on: 'paragraph', from: name, said: { numbered: false } });
+    expect(p.adjustmentsOf(child)).toMatchObject([{ from: name, said: { numbered: false } }]);
+    p.setTitle(child, 'The tides');
+    expect(p.adjustmentsOf(child)).toMatchObject([{ from: { steps: ['name'] } }]);
+  });
+
   it('goes from one place to another and back as one step, and forth again', () => {
     const p = project('One', 'Two');
     const said = () => ({

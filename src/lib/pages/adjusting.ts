@@ -23,17 +23,23 @@ import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { sameWay } from '$lib/project/model/spots';
 import { elementName, nameOf, type About } from './told';
-import { stepOf, type There, type Way } from './ways';
+import { stepOf, type There, type ThingOf, type Way } from './ways';
 
-export type DialId = 'font' | 'size' | 'spacing' | 'spaces' | 'width' | 'height';
+export type DialId = 'font' | 'size' | 'spacing' | 'number' | 'spaces' | 'width' | 'height';
 
 export interface Dial {
   id: DialId;
   name: string;
-  /** What is turned: a length, the font, or how open the spaces of a line are. */
-  of: 'length' | 'font' | 'spaces';
-  /** As it is now: a length in points; the spaces of a line as they are from their best. */
+  /** What is turned: a length, the font, how an element is numbered, or how open the spaces of a line are. */
+  of: 'length' | 'font' | 'number' | 'spaces';
+  /**
+   * As it is now: a length in points; the spaces of a line as they are from
+   * their best; a number by an example of it, `1.1` or `Chapter I`, and nothing
+   * where there is none.
+   */
   value: number | string;
+  /** What is chosen from, of a number. */
+  options?: readonly string[];
   /** What a length is told and read in. */
   unit: 'mm' | 'pt';
   /** How far less and more go, in points; in an element and everywhere the spaces of lines go by parts of a space. */
@@ -47,6 +53,9 @@ export interface Dial {
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
 }
+
+/** Whether a thing is the name of an element, or its number alone. */
+const isNameOf = ({ place }: ThingOf) => place.steps.length === 1 && place.steps[0] === 'name';
 
 /** What is taken, with what is known of it: the page it stands on and its map, what stands there, and how its text is set. */
 export interface Taken {
@@ -84,6 +93,20 @@ export function lengthRead(written: string, unit: 'mm' | 'pt'): number | null {
 
 /** Whether a dial can be turned to a length. */
 export const within = (dial: Dial, points: number) => points > 0 && points >= dial.least;
+
+/** Whether a dial is chosen from a list, and not turned. */
+export const isChosen = (dial: Dial) => dial.of === 'font' || dial.of === 'number';
+
+/**
+ * The forms a number is chosen from, each by an example, as a design says it: plain ones, those
+ * with the word of the document for what the element is, and that which it has or had.
+ */
+export function numberForms(division: string | undefined, sign: string): string[] {
+  const word = division && division.charAt(0).toLocaleUpperCase() + division.slice(1);
+  const plain = ['1', '1.', '1.1', 'I', 'A'];
+  const named = word ? [`${word} 1`, `${word} I`] : [];
+  return [...new Set([...(sign.trim() ? [sign] : []), ...plain, ...named])];
+}
 
 // ---- the dials ----
 
@@ -165,6 +188,21 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     };
     return which.map((id) => all[id]());
   };
+  /** How an element is numbered, whether its name is printed or not. */
+  const numbered = (): Dial[] => {
+    if (!look) return [];
+    const sign = typeof look.sign === 'string' ? look.sign : '';
+    return [
+      dial('number', t('pages-number'), SIZES, {
+        of: 'number',
+        value: look.numbered === true ? sign : '',
+        options: numberForms(told?.division, sign),
+        step: 0,
+        here: ['numbered', 'sign'],
+        paths: paths('numbered', 'sign'),
+      }),
+    ];
+  };
   /** The two sides of a page or a box. */
   const sides = (
     of: { width: number; height: number },
@@ -204,7 +242,11 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     }
     case 'thing':
       if (way.thing!.kind === 'formula') return letters(['size']);
-      if (way.thing!.kind !== 'picture') return letters(['font', 'size', 'spacing']);
+      if (way.thing!.kind !== 'picture')
+        return [
+          ...letters(['font', 'size', 'spacing']),
+          ...(isNameOf(way.thing!) ? numbered() : []),
+        ];
       return there?.thing
         ? [
             dial('width', t('pages-width'), SIZES, {
@@ -215,6 +257,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
             }),
           ]
         : [];
+    case 'element':
+      return numbered();
     case 'word':
       return letters(['font', 'size']);
     case 'line':
@@ -264,6 +308,8 @@ export type Target = Pick<Adjustment, 'on' | 'from' | 'to' | 'box'> & { element:
 /** Where an adjustment of what is taken is made; nothing where it has no place in a text of the writer's, or none of its own. */
 export function targetOf({ way, map, there }: Taken): Target | null {
   const step = stepOf(way);
+  if (step === 'element' && way.element)
+    return { on: 'paragraph', element: way.element, from: { steps: ['name'], at: 0 } };
   if (step === 'page' || step === 'margin' || step === 'box') {
     // Of a box that each line has one of, one alone is not told from the others.
     if (!map?.from?.element || (step === 'box' && (!there?.box || there.box.byLine))) return null;
@@ -321,11 +367,11 @@ function standsIn({ project, at }: About, element: string): string[] {
     .filter((id) => !hasDesignOfItsOwn(project, id));
 }
 
-/** The places where an adjustment of what is taken can hold, from here alone outwards; none of an element or the document, which are not adjusted yet. */
+/** The places where an adjustment of what is taken can hold, from here alone outwards; none of the document, which is not adjusted yet. */
 export function placesOf(taken: Taken, about: About): Place[] {
   const { way, map, there, told } = taken;
   const step = stepOf(way);
-  if (step === 'document' || step === 'element') return [];
+  if (step === 'document') return [];
   // What stands in a box of its own is as large as that, whatever is said of images.
   if (way.thing?.kind === 'picture' && there?.box?.carries === 'picture') return [];
   if (step === 'box' && (!there?.box || there.box.carries === 'text')) return [];
@@ -348,16 +394,17 @@ export function placesOf(taken: Taken, about: About): Place[] {
       : map?.paths?.[way.margin ?? 'width'];
   if (path === undefined) return out;
   const { thing } = way;
+  // An element is taken for its name.
+  const of = thing?.place.element ?? way.element;
   let elements: string[] = [];
   if (ofPage)
     elements = (map?.within ?? []).filter(
       (id) => id !== about.at && !hasDesignOfItsOwn(about.project, id),
     );
-  else if (thing?.place.element) {
-    elements = standsIn(about, thing.place.element);
+  else if (of) {
+    elements = standsIn(about, of);
     // A heading is the name of its element, and there is one: it begins with the one over that.
-    const heading = thing.place.steps.length === 1 && thing.place.steps[0] === 'name';
-    if (heading && elements[0] === thing.place.element) elements.shift();
+    if ((!thing || isNameOf(thing)) && elements[0] === of) elements.shift();
   }
   for (const id of elements)
     out.push({ at: 'within', element: id, name: t('pages-in', { name: elementName(about, id) }) });
@@ -454,6 +501,10 @@ export function asked(
 
 /** What is said of a dial at a place once it is fixed at a value; of a line, its words. */
 export function fixed(dial: Dial, place: Place, value: number | string): Saying {
+  if (dial.of === 'number') {
+    const [numbered, sign] = namesAt(dial, place);
+    return { said: value ? { [numbered]: true, [sign]: value } : { [numbered]: false } };
+  }
   if (dial.of === 'spaces') return { said: { whole: true } };
   const to = typeof value === 'number' ? rounded(value) : value;
   return { said: Object.fromEntries(namesAt(dial, place).map((name) => [name, to])) };
@@ -461,7 +512,7 @@ export function fixed(dial: Dial, place: Place, value: number | string): Saying 
 
 /** Whether a step of less can be taken: something is always left. `spaceMin` is the least that a space may be, in parts of one. */
 export function canLess(dial: Dial, place: Place, told?: LookTold | null): boolean {
-  if (dial.of === 'font') return false;
+  if (isChosen(dial)) return false;
   if (dial.of === 'length') return within(dial, rounded((dial.value as number) - dial.step));
   const least = told?.look.spaceMin;
   return place.at === 'here' || typeof least !== 'number' || least - SPACES_BY > 0.001;

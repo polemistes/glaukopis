@@ -88,6 +88,18 @@ chapter built in; and that depth alone does not say what a division is, as where
 introduction stands beside parts with chapters in them. It proposed the four things that
 are now under *Divisions* in `steps.md`, and the owner had them written into the plan.
 
+### Of numbers, and of another document type
+
+On 2026-12-13, when adjusting was made. Asked whether what was changed of a whole design is to
+go when another document type is chosen, and whether a chapter without a name is to print its
+number alone:
+
+> 1. The user should be told which parts of her work will go. 2.Chapter is just a type of elements, and any element should be numbered according to what the document type says, and it should be easy to change.
+
+Both were built the same day: the question before another type is chosen says what goes; a
+type says how each division is numbered, also those without a name; and the number is changed
+in the bar at a heading.
+
 ## What the owner wants
 
 - **Document types** that give most people a finished form needing little or
@@ -106,6 +118,10 @@ are now under *Divisions* in `steps.md`, and the owner had them written into the
   all: flexible, so that any such need can be met, and easy and intuitive.
 - **No kind of division is built in.** A document type that has chapters is built
   around them, and others around theirs, of as many levels as they have.
+- **Any element is numbered as the document type says**, whatever it is called and whether it
+  has a name, and that is easy to change.
+- **Told before it is lost**: where something chosen takes away what the writer has done, she is
+  told which parts of it.
 - **Everything on the page is adjustable**, from the margins and the room
   between boxes to the space between two words. Each can be *asked* to be bigger
   or smaller, and each can be *fixed*. What is named here and above are

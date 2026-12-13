@@ -79,6 +79,10 @@ pages-font = Skrift
 # Hvor store bokstavene, en side, en boks eller et bilde er.
 pages-size = Størrelse
 pages-line-spacing = Linjeavstand
+# Hvordan et element er nummerert, ved navnet på det: etter står et eksempel, som «1.1» eller «Kapittel I».
+pages-number = Nummer
+# Det har ikke noe nummer.
+pages-number-none = Uten
 # Om en side, en boks, et bilde, og om mellomrommet mellom to ord.
 pages-width = Bredde
 # Om en side og en boks.
@@ -143,3 +147,17 @@ pages-all-pages = Alle sider
 pages-every-page = Alle sider som denne
 # Knappen til menyen, sagt til dem som ikke kan se den; $place er en av dem over.
 pages-holds = Hvor det gjelder: { $place }
+
+## En annen dokumenttype velges, og det som er justert for hele dokumentet, går
+## tapt. Forfatteren spørres først, og får vite hva det var.
+
+pages-type-title = Velge { $name }?
+# Foran en liste over det som er justert, en linje for hver ting, som i pages-changed.
+pages-type-goes = Det du har justert for hele dokumentet, forsvinner med dokumenttypen du går fra:
+# Etter listen. Angre er Ctrl+Z.
+pages-type-stays = Det du har justert i ett element eller på ett sted, blir.
+pages-type-choose = Velg
+# En ting og det som er justert ved den, $what en liste: «Avsnitt: Størrelse, Linjeavstand».
+pages-changed = { $of }: { $what }
+# Sist i en slik liste.
+pages-changed-others = Andre endringer

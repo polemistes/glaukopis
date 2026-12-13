@@ -205,8 +205,44 @@ describe('what can be adjusted', () => {
     ]);
     // That of the running text is as large as the margins let it be.
     expect(dials(onPage({ box: { name: 'text', nth: 0 } }))).toEqual([]);
-    for (const over of ['document', 'element'] as const)
-      expect(dials(onPage({ over, element: tides }))).toEqual([]);
+    expect(dials(onPage({ over: 'document' }))).toEqual([]);
+  });
+
+  it('of a heading, and of an element taken by the path, how it is numbered', () => {
+    const look = (numbered: boolean, sign: string, division?: string): LookTold => ({
+      ...told,
+      path: 'styles/heading-act',
+      look: { ...told.look, numbered, sign },
+      ...(division ? { division } : {}),
+    });
+    const heading = textOf({ place: { element: tides, steps: ['name'] }, style: 'heading-act' });
+    const number = (way: Partial<Way>, of: LookTold) =>
+      dials(onPage(way, page(), of)).find((d) => d.id === 'number');
+    const act = number(heading, look(true, 'Act I.', 'act'))!;
+    expect([act.name, act.value]).toEqual(['Number', 'Act I.']);
+    expect(act.options).toEqual(['Act I.', '1', '1.', '1.1', 'I', 'A', 'Act 1', 'Act I']);
+    // One that has none has that which its type would have had among the first.
+    expect(number(heading, look(false, '1.1'))).toMatchObject({
+      value: '',
+      options: ['1.1', '1', '1.', 'I', 'A'],
+    });
+    expect(number(textOf(), told)).toBeUndefined();
+    const element = onPage({ over: 'element', element: tides }, page(), look(true, '1'));
+    expect(dials(element).map((d) => d.id)).toEqual(['number']);
+    expect(names(element)).toEqual(['Only here', 'In Part One', 'Everywhere like this']);
+    expect(targetOf(element)).toEqual({
+      on: 'paragraph',
+      element: tides,
+      from: { steps: ['name'], at: 0 },
+    });
+    // Chosen, it is said with its form; without one, only that there is none.
+    const [here, , all] = placesOf(element, about());
+    expect(fixed(act, here, 'I').said).toEqual({ numbered: true, sign: 'I' });
+    expect(fixed(act, here, '').said).toEqual({ numbered: false });
+    expect(fixed(act, all, 'A').said).toEqual({
+      'styles/heading-act/numbered': true,
+      'styles/heading-act/sign': 'A',
+    });
   });
 });
 

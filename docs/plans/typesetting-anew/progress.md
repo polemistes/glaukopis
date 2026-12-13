@@ -489,11 +489,15 @@ For the steps that come:
   and one that says `scale` does. `__glaukopisPages.called` says of elements what part they are, for
   scripts.
 - (12) A division is to have a style of its own for its name: without one its name looks as its
-  depth does. A chapter without a name prints nothing, not its number either, though novels often
-  have only that: a question for the owner. One whose name is hidden is counted all the same.
+  depth does. It is to say how it is numbered, and whether those without a name are of it
+  (`nameless`). And the question before another type is chosen (`changes-told.ts`, `goesWith`) tells
+  what goes of the changes of the whole; what was said in an element, or of a box on one page, of a
+  style or a design that the new type does not have, will then do nothing, and is to be told of too.
 - (stage 5) `pages_look` tells all of a `Look` and where each is said: the three dots need no other
   call. (stage 7) `PagesMade.asleep` has what sleeps; nothing shows it yet, and nothing warns where
   what is fixed has no room.
 - A box that is dragged by the side it is placed from grows at the other side.
-- The owner was asked whether the changes of a design are to go when another type is chosen, and
-  had not answered: they go, and undo brings them back.
+- What was said of the name of an element was lost when the element was given another name in the
+  list or by the path, which puts a new title in the place of the old: it is kept by the element now,
+  and not by a place in the letters.
+- The dice throw numbers too: 70 throws more with those.

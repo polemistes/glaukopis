@@ -7,8 +7,9 @@
 //! writer says so is passed over. What the writer says of an element always
 //! wins, and what stands under it goes on from there. One that is a part of
 //! another kind, as a preface is, is none, and so is all under it; and one
-//! without a name of which nothing is said is none, but what stands under it
-//! is as if it stood under what is over it. Deeper than the last there is none.
+//! without a name of which nothing is said is none, but where the design says
+//! that such are of that division too; what stands under it is else as if it
+//! stood under what is over it. Deeper than the last there is none.
 
 use std::sync::Arc;
 
@@ -63,6 +64,11 @@ impl<'a> Stretch<'a> {
     /// What the writer said it is as a part: by a name of their own, and by the kind it is of.
     pub fn parts(&self) -> impl Iterator<Item = &'a str> + use<'a> {
         self.called.into_iter().chain(self.part)
+    }
+
+    /// It may have a number: it has a name, though that is not printed, or is a division.
+    pub fn may_be_numbered(&self) -> bool {
+        (self.name.is_some() && self.level > 0) || self.division.is_some()
     }
 
     /// All that it is called as a part, with the division it is by where it stands.
@@ -154,7 +160,7 @@ fn divide(row: &mut [Stretch], design: &Design) {
         let (over, apart) = open.last().map_or((None, false), |&(_, over, apart)| (over, apart));
         let said = stretch.parts().find_map(|name| design.division(name));
         let apart = said.is_none() && (apart || stretch.parts().next().is_some());
-        let by_place = || next(over).filter(|_| !apart && stretch.name.is_some());
+        let by_place = || next(over).filter(|&n| !apart && (stretch.name.is_some() || all[n].nameless));
         let here = said.or_else(by_place);
         stretch.division = here.map(|nth| Division { nth, name: names[nth].clone() });
         stretch.apart = apart;

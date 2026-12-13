@@ -352,3 +352,40 @@ fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
     let of = all.iter().flat_map(|map| &map.boxes).find(|of| of.name == "terms").unwrap();
     assert_eq!((of.path.as_deref(), of.by_line), (Some("pages/text/boxes/terms"), false));
 }
+
+#[test]
+fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
+    let mut design = small(280.0, 400.0, json!({"heading-1": {"numbered": true, "sign": "1"}}));
+    design.divisions = serde_json::from_value(json!([{"name": "Chapter", "nameless": true}])).unwrap();
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    doc.sections = ["a", "b", "c"].map(|id| section(id, 1, "", vec![prose(20, 1)])).into();
+    let name = |id: &str| Place { element: Some(id.into()), steps: vec![Step::Name] };
+    let of = |book: &Book, id: &str| {
+        let spot = Spot { place: name(id), at: 0 };
+        look(book, &Asked { kind: Kind::Text, style: String::new(), spot, letter: false, to: None }).unwrap()
+    };
+    let numbers =
+        |book: &Book| -> Vec<Option<String>> { book.flow.read.elements.iter().map(|e| e.number.clone()).collect() };
+    let plain = made(&doc, &design, &Nearer::default());
+    assert_eq!(numbers(&plain), [1, 2, 3].map(|n| Some(n.to_string())));
+    assert_eq!(things(&maps(&plain), Kind::Text).filter(|t| t.2.place == name("b")).count(), 1, "it stands alone");
+    let told = of(&plain, "b");
+    assert_eq!((told.division.as_deref(), told.path.as_deref()), (Some("Chapter"), Some("styles/heading-1")));
+    assert_eq!((told.look.numbered, told.look.sign.as_str()), (true, "1"));
+    // Said of one alone, it has another form, or none, and then it is not counted.
+    let one = |said: Value| {
+        adjusted(
+            json!([{"id": "n", "element": "b", "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": said}]),
+        )
+    };
+    let roman = made(&doc, &design, &one(json!({"numbered": true, "sign": "Chapter I"})));
+    assert_eq!(numbers(&roman)[1].as_deref(), Some("II"));
+    let none = made(&doc, &design, &one(json!({"numbered": false})));
+    assert_eq!(numbers(&none), [Some("1".to_owned()), None, Some("2".to_owned())]);
+    // Nothing of it is printed, and it is told of all the same, so that it can be had again.
+    assert_eq!(things(&maps(&none), Kind::Text).filter(|t| t.2.place == name("b")).count(), 0);
+    assert!(!of(&none, "b").look.numbered);
+    // In an element it holds for what stands in it.
+    let within = nearer(json!([]), json!({"c": {"styles/heading-1/sign": "A"}}));
+    assert_eq!(numbers(&made(&doc, &design, &within))[2].as_deref(), Some("C"));
+}

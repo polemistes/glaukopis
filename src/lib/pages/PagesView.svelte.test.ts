@@ -567,7 +567,7 @@ describe('what is taken of a page', () => {
     expect(bar(target)!.path).toEqual(['Wrath', 'The tides', 'Page 1']);
     step(target, 'element').click();
     await settled();
-    expect(bar(target)).toMatchObject({ is: 'element', facts: ['Pages 1–20'] });
+    expect(bar(target)).toMatchObject({ is: 'element', facts: ['Pages 1–20', 'Number None'] });
   });
 
   it('an element without a name is called by the division that it is', async () => {

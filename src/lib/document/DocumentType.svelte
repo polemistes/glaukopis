@@ -34,7 +34,9 @@
     typeAtCached,
     usualType,
   } from './documents.svelte';
-  import { chooseType } from './held-types.svelte';
+  import { changesTold } from '$lib/pages/changes-told';
+  import { confirm } from '$lib/ui/confirm.svelte';
+  import { chooseType, goesWith } from './held-types.svelte';
   import { confidenceWords, templateGroupWords, typeSaid } from './templates';
 
   interface Props {
@@ -257,10 +259,19 @@
    * this computer has it now (record 0184), in one step of undo; the type it
    * has already is taken anew. Choosing what the document is without a
    * choice of the element's own, the type of the element over it, leaves the
-   * element saying nothing: it is that type, and follows it.
+   * element saying nothing: it is that type, and follows it. Where what was
+   * adjusted for the whole document goes with the type it had, the writer is
+   * told what that is, and asked.
    */
   async function setTemplate(id: string) {
     const said = typeSaid(id, own.template, unsaid());
+    const goes = changesTold(project, goesWith(project, at, id, said));
+    if (goes.length) {
+      const name = templateName(project, id) || (all.find((s) => s.id === id)?.name ?? id);
+      const message = `${t('pages-type-goes')}\n\n${goes.join('\n')}\n\n${t('pages-type-stays')}`;
+      const title = t('pages-type-title', { name });
+      if (!(await confirm({ title, message, confirm: t('pages-type-choose') }))) return;
+    }
     try {
       await chooseType(project, at, id, said);
     } catch (error) {

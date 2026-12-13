@@ -153,9 +153,18 @@ export class Taking {
     if (turn === this.#turn) this.maps = maps;
   }
 
-  /** How what is taken is set, with the words of a line or of a space, in which something is asked for; nothing of a page and what is on it. */
+  /** How what is taken is set, with the words of a line or of a space, in which something is asked for; of an element how its name is; nothing of a page and what is on it. */
   async #told(way: Way): Promise<LookTold | null> {
     const { thing, line, word, space } = way;
+    // An element is asked about by its name, though that is not printed.
+    if (way.over === 'element' && way.element)
+      return this.#pages.setting({
+        element: way.element,
+        steps: ['name'],
+        at: 0,
+        kind: 'text',
+        style: '',
+      });
     if (!thing) return null;
     const { kind, style, place, cited } = thing;
     const letters = word ?? space ?? line;

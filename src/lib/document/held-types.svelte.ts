@@ -16,6 +16,7 @@
  */
 
 import { untrack } from 'svelte';
+import type { DesignChanges } from '$lib/api/pages';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -115,6 +116,21 @@ function isAnother(project: Project, { at, template }: { at: string; template?: 
   if (template === null) return false;
   const over = project.pathTo(at).at(-2);
   return (template ?? typeIdAt(project, over)) !== typeIdAt(project, at);
+}
+
+/**
+ * What an element says otherwise than its design, where that goes when it
+ * is to say what the chooser says of its type (`typeSaid`): nothing where the
+ * type is the one it has.
+ */
+export function goesWith(
+  project: Project,
+  at: string,
+  chosen: string,
+  said: string | undefined | null,
+): DesignChanges {
+  const template = at === PROJECT ? chosen : said;
+  return isAnother(project, { at, template }) ? project.designSaid(at) : {};
 }
 
 /**

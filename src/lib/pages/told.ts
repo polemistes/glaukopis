@@ -7,7 +7,7 @@
  */
 
 import { languages, t } from '$lib/i18n';
-import type { MapBox, PageOf, TextLook } from '$lib/api/pages';
+import type { MapBox, Margin, PageOf, TextLook } from '$lib/api/pages';
 import { kindName, specOf } from '$lib/editor/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { stepOf, type There, type Way } from './ways';
@@ -37,7 +37,7 @@ export const elementName = (
  * its kind, as the writer knows that; one whose style is of the design
  * alone, as that of a dedication, is a paragraph.
  */
-function textName(project: Project, style: string): string {
+export function textName(project: Project, style: string): string {
   if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
   // Of a kind that looks otherwise at each depth, the style has the depth last.
   const kind = style.replace(/-\d+$/, '');
@@ -45,6 +45,14 @@ function textName(project: Project, style: string): string {
   const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
   const id = [style, kind].find(known);
   return id ? kindName(id, own) : t('pages-thing-paragraph');
+}
+
+/** What a margin is called. */
+export function marginName(margin: Margin, single = false): string {
+  // Where no page faces another there is no spine, and the inner is at the left.
+  if (margin === 'inner') return t(single ? 'pages-margin-left' : 'pages-margin-inner');
+  if (margin === 'outer') return t(single ? 'pages-margin-right' : 'pages-margin-outer');
+  return t(margin === 'top' ? 'pages-margin-top' : 'pages-margin-foot');
 }
 
 /** What a step of the path is called. */
@@ -58,10 +66,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'page':
       return t('pages-page', { number: pageName(pages, way.page) });
     case 'margin':
-      // Where no page faces another there is no spine, and the inner is at the left.
-      if (way.margin === 'inner') return t(single ? 'pages-margin-left' : 'pages-margin-inner');
-      if (way.margin === 'outer') return t(single ? 'pages-margin-right' : 'pages-margin-outer');
-      return t(way.margin === 'top' ? 'pages-margin-top' : 'pages-margin-foot');
+      return marginName(way.margin!, single);
     case 'box':
       return t(there?.box?.carries === 'text' ? 'pages-box-text' : 'pages-box');
     case 'thing': {

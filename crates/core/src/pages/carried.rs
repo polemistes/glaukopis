@@ -157,7 +157,7 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
         });
         if let Some(used) = holds.use_of(stretch.element, stretch.names(), level).or(own.as_ref()) {
             let pages = Pages::of(holds, by, Some(used));
-            if stretch.heading.is_some() {
+            if stretch.may_be_numbered() {
                 here.name = pages.boxes[0].iter().find(|b| b.carries == Carries::Name).map(|b| Taken {
                     on: Some(0),
                     pace: false,

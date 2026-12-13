@@ -357,6 +357,65 @@ try {
   const scenes = [await sizeOf('harbour'), await sizeOf('temple')];
   check('everywhere like it are the names of all scenes', scenes[0] === 12.5 && scenes[1] === 12.5, scenes.join(' '));
 
+  // --- how it is numbered ---
+  const headings = async () => {
+    const all = (await maps(app)).flatMap((map) => map.boxes.flatMap((box) => box.things)).filter((t) => t.style === 'heading-scene');
+    return all.length;
+  };
+  const number = async (value) =>
+    remade(app, () =>
+      app.exec(
+        `const s = document.querySelector('[data-taken-bar] [data-dial="number"] select'); s.value = arguments[0]; s.dispatchEvent(new Event('change', { bubbles: true }));`,
+        value,
+      ),
+    );
+  const numberOf = async (start) => {
+    await take(start);
+    await dial('number');
+    const now = await bar(app);
+    await app.screenshot('adjusting-number');
+    return now;
+  };
+  b = await numberOf('market');
+  const forms = await app.exec(`return [...document.querySelectorAll('[data-taken-bar] [data-dial="number"] option')].map((o) => o.textContent.trim())`);
+  check('a heading has its number, and the forms to choose from', b?.value === 'Scene 1.' && forms.join(' | ') === 'None | Scene 1. | 1 | 1. | 1.1 | I | A | Scene 1 | Scene I', `${b?.value}: ${forms.join(' | ')}`);
+  await number('I');
+  await letGo(app);
+  b = await numberOf('temple');
+  check('another form is that of all like it', b?.value === 'I' && b.holds === 'Everywhere like this', says(b));
+  await hold('Only here');
+  await number('');
+  b = await bar(app);
+  check('one alone can be without', b?.value === '' && b.holds === 'Only here' && b.said, says(b));
+  await letGo(app);
+  const many = await headings();
+  // Their names are not printed, as in a novel whose chapters have their numbers alone.
+  await design({ 'parts/scene': { heading: 'heading-scene', named: false } });
+  check('where their names are not printed their numbers are, and the one without is not there', (await headings()) === many - 1, `${many} and then ${await headings()}`);
+  await app.screenshot('adjusting-numbers-alone');
+
+  // --- another document type ---
+  await app.openChooser();
+  const entry = app.chooserEntry('Novel');
+  const choose = async () => app.click(await app.exec(`const e = ${entry}; e.scrollIntoView({ block: 'center' }); return e.querySelector('.choose');`));
+  const chosen = () => app.exec(`return ${entry}.classList.contains('chosen')`);
+  const question = () => until('the question', () => app.exec(`return [...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message'))?.textContent`));
+  await choose();
+  const asked = await question();
+  await app.screenshot('adjusting-type');
+  check('the writer is told what goes with another type, and what stays', /goes with the document type/.test(asked) && /Heading: .*Number/.test(asked) && /stays/.test(asked), asked.replace(/\s+/g, ' '));
+  await app.press('Escape');
+  await sleep(400);
+  check('and nothing goes when it is not chosen', !(await chosen()) && !(await app.exists('dialog[open] .message')));
+  await choose();
+  await question();
+  await remade(app, () =>
+    app.exec(`[...document.querySelectorAll('dialog[open]')].find((d) => d.querySelector('.message')).querySelector('footer button:last-child').click()`),
+  );
+  check('chosen, it is the type', await chosen());
+  await app.closeChooser();
+  check('chosen, what was said for the whole is gone', (await maps(app)).every((map) => map.boxes.every((box) => box.things.every((t) => t.style !== 'heading-scene'))));
+
   // ==== a book in parts ====
   await broughtIn(app, 'In parts', join(desk, 'parts.md'));
   // The writer says which are parts; what is not said of the rest follows.

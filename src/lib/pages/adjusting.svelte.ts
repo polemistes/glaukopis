@@ -22,6 +22,7 @@ import {
   dialsOf,
   firstPlace,
   fixed,
+  isChosen,
   isFixed,
   isSaid,
   keepersOf,
@@ -212,7 +213,7 @@ export class Adjusting {
   /** Whether something is said of the dial at the place shown, so that it can be let go. */
   readonly said = $derived(isSaid(this.#here));
   /** Whether it is fixed there. */
-  readonly fixed = $derived(this.dial?.of !== 'font' && isFixed(this.#here));
+  readonly fixed = $derived(!!this.dial && !isChosen(this.dial) && isFixed(this.#here));
   /** Whether it can be fixed there. */
   readonly canFix = $derived(!!this.dial && !!this.place && canFix(this.dial, this.place));
   readonly canLess = $derived(
@@ -224,7 +225,7 @@ export class Adjusting {
   /** Asks for less, or for more; of what is fixed, for another number. */
   ask(way: -1 | 1) {
     const [dial, place] = [this.dial, this.place];
-    if (!dial || !place || dial.of === 'font' || (way < 0 && !this.canLess)) return;
+    if (!dial || !place || isChosen(dial) || (way < 0 && !this.canLess)) return;
     const before = this.#here;
     const around = this.#askedIn();
     const line = this.#lineNow(around);
@@ -251,7 +252,8 @@ export class Adjusting {
     if (!dial || !place) return false;
     const to = value ?? dial.value;
     if (dial.of === 'length' && !(typeof to === 'number' && within(dial, to))) return false;
-    if (dial.of === 'font' ? typeof to !== 'string' || !to : !canFix(dial, place)) return false;
+    if (dial.of === 'font' && !to) return false;
+    if (isChosen(dial) ? typeof to !== 'string' : !canFix(dial, place)) return false;
     // The words of a line are kept where they stand, and nowhere else.
     const since = dial.of === 'spaces' ? null : { to };
     this.#say(dial, place, fixed(dial, place, to), since, dial.of === 'spaces' ? undefined : to);
@@ -311,7 +313,7 @@ export class Adjusting {
   #elsewhere(dial: Dial, to: Place, before: Saying, { by, to: value, line }: SaidSince) {
     if (!namesAt(dial, to).length) return null;
     if (value !== undefined)
-      return dial.of === 'font' || canFix(dial, to) ? fixed(dial, to, value) : null;
+      return isChosen(dial) || canFix(dial, to) ? fixed(dial, to, value) : null;
     if (!by) return null;
     if (dial.of !== 'spaces' || to.at !== 'here') return asked(dial, to, before, by);
     // Asked of the line as it was before anything was said.

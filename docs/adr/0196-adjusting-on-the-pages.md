@@ -22,16 +22,19 @@ What stands on the pages can be taken (0195), and the bar at it said how it was.
 7. **In an element means in it and in all under it.** It has the design of what is about it with its own changes on that, and where those are of its pages, pages of its own. For its pages it is offered only where it is said to begin a page.
 8. **What is said of one page goes with the first letter that stood on it**, and so with its text when that comes to another page. Where the letter has no room left on the page that is made so, the next page has the letter and nothing is said of it.
 9. **Everywhere like this is a change of the design, at the place where the design says it**, which the core tells: of a text in a box what the box says of its letters, of a margin the design of pages that says it.
-10. **Another document type lets go of the changes of the design**, since they were changes of the old; undo brings them back. What was said in an element and at one place stays. (The owner was told, and had not answered.)
+10. **Another document type lets go of the changes of the design**, since they were changes of the old; undo brings them back. What was said in an element and at one place stays. **The writer is told first what goes**, by the names the bar has for it (*Heading: Size, Number*), and may leave the type as it is (the owner's word, 2026-12-13).
 
 ### Divisions
 
 11. **The design says what the document is divided into**, from the outermost in, by the names of the parts an element can be: `"divisions": [{"name": "part", "said": true}, {"name": "chapter", "through": true}, "section"]`. Which one an element is follows from what it stands in; what the writer says of it wins; one that is `said` is taken only where the writer says so; one that goes `through` is counted on through what it stands in.
-12. **All that goes by depth can go by division**, and the division wins: the pages, the style of a name and of a text, whether a name is printed, where notes are counted anew, the names and numbers at the head of a page, what stands right after a name, and numbers: so chapters go on counting through the parts and have a section 3.2 and a figure 3.1.
-13. **An element without a name is called by its division** in the bar.
+12. **Any element is numbered as the type says** (the owner's word, 2026-12-13), whether it has a name or not and whether that is printed: the number then stands alone. An element without a name is a division by where it stands where the type says that of the division (`nameless`). One that has no number where others like it have is not counted, so that they go on without a gap; nor has what stands in it a number that asks for its.
+13. **The number is changed in the bar**, at a heading, and at an element taken by the path, which is there though nothing of its name is printed: none, or one of some forms, each shown by an example, with the document's own word among them (*Act I*). It holds where any adjustment does.
+14. **All that goes by depth can go by division**, and the division wins: the pages, the style of a name and of a text, whether a name is printed, where notes are counted anew, the names and numbers at the head of a page, what stands right after a name, and numbers: so chapters go on counting through the parts and have a section 3.2 and a figure 3.1.
+15. **An element without a name is called by its division** in the bar.
 
 ## What is not here
 
+- A form of a number that is none of those offered, written by the writer: the design can say any, and the bar offers some.
 - The three dots, with everything about one thing; the list of what was adjusted on a page, with what sleeps; warnings where what is fixed no longer fits; *Keep the pages*; drawing boxes and moving them: stages 5 to 7 of the plan.
 - What the document types call their divisions: step 12. Until then a design says none, and all goes by depth.
 - A note that the reference style makes of a citation, and words in the margin, cannot be adjusted alone: they have the place of the paragraph they belong to.

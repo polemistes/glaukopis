@@ -102,7 +102,13 @@ interface Held extends Omit<Adjustment, 'from' | 'to'> {
   to?: Uint8Array;
   /** It is made at a thing that has no letters, as a picture is, and not at what is said of that. */
   thing?: true;
+  /** It is made at the name of the element as a whole, of which there is one, whatever it is or comes to be. */
+  name?: true;
 }
+
+/** The name of an element as a whole, and not some letters of it. */
+const isOfName = ({ on, from }: Pick<Adjustment, 'on' | 'from'>) =>
+  on === 'paragraph' && from?.steps.length === 1 && from.steps[0] === 'name';
 
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -116,6 +122,7 @@ const partsOf = (p: Project, element: string) => ({
 function held(p: Project, element: string, a: Adjustment): Held | null {
   const { from, to, ...rest } = a;
   const out: Held = plain(rest);
+  if (isOfName(a)) return { ...out, name: true };
   for (const end of ['from', 'to'] as const) {
     const spot = a[end];
     if (!spot) continue;
@@ -150,7 +157,7 @@ function read(
       return null;
     }
   };
-  const from = spot(value.from);
+  const from = value.name === true ? { steps: ['name' as const], at: 0 } : spot(value.from);
   const to = spot(value.to);
   // What it was made at is gone from the text.
   if (value.from && !from) return null;

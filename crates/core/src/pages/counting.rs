@@ -27,6 +27,10 @@ const DEEP: usize = 6;
 /// are in, or from the document where they are in none. All these numbers
 /// after one another, the outermost first, are those of an element, and a
 /// sign takes as many of the last of them as it asks for.
+///
+/// One that has no number where others like it have is not counted, so that
+/// those go on after each other without a gap. It is nought in the row of
+/// what stands in it.
 pub struct Counted<'a> {
     said: &'a [DivisionSaid],
     /// The numbers of every element that is a division, each with the element
@@ -36,7 +40,21 @@ pub struct Counted<'a> {
     /// that stands at the top or is counted through the whole.
     divisions: HashMap<(Option<usize>, usize), u32>,
     /// How far what is no division is counted in an element, depth by depth.
-    depths: HashMap<Option<usize>, [u32; DEEP]>,
+    depths: HashMap<Option<usize>, Depths>,
+}
+
+/// How far each depth is counted, and at which of them the last was not.
+#[derive(Debug, Clone, Copy, Default)]
+struct Depths {
+    n: [u32; DEEP],
+    without: [bool; DEEP],
+}
+
+impl Depths {
+    /// The number at a depth; nought where the last there has none.
+    fn at(&self, depth: usize) -> u32 {
+        if self.without[depth] { 0 } else { self.n[depth] }
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -51,12 +69,13 @@ impl<'a> Counted<'a> {
         Counted { said, rows: HashMap::new(), divisions: HashMap::new(), depths: HashMap::new() }
     }
 
-    /// The numbers of an element that is a division, in the nearest over it that is one.
-    pub fn division(&mut self, element: usize, over: Option<usize>, division: usize) -> Vec<u32> {
+    /// The numbers of an element that is a division, in the nearest over it
+    /// that is one; nought for itself where it is not counted.
+    pub fn division(&mut self, element: usize, over: Option<usize>, division: usize, counts: bool) -> Vec<u32> {
         let within = over.filter(|_| !self.said[division].through);
         let n = self.divisions.entry((within, division)).or_default();
-        *n += 1;
-        let number = Number { element, division, n: *n };
+        *n += u32::from(counts);
+        let number = Number { element, division, n: if counts { *n } else { 0 } };
         let mut row = self.rows_of(over).to_vec();
         row.push(number);
         let numbers = row.iter().map(|of| of.n).collect();
@@ -66,27 +85,31 @@ impl<'a> Counted<'a> {
 
     /// Those of one that is none, so deep in the division it stands in, or in
     /// the document: 1 for what is right under it.
-    pub fn deeper(&mut self, over: Option<usize>, depth: usize) -> Vec<u32> {
+    pub fn deeper(&mut self, over: Option<usize>, depth: usize, counts: bool) -> Vec<u32> {
         let depth = depth.clamp(1, DEEP);
         let depths = self.depths.entry(over).or_default();
-        depths[depth - 1] += 1;
-        depths[depth..].fill(0);
+        depths.n[depth - 1] += u32::from(counts);
+        depths.without[depth - 1] = !counts;
+        depths.n[depth..].fill(0);
+        depths.without[depth..].fill(false);
         let depths = *depths;
-        self.rows_of(over).iter().map(|of| of.n).chain(depths[..depth].iter().copied()).collect()
+        self.rows_of(over).iter().map(|of| of.n).chain((0..depth).map(|n| depths.at(n))).collect()
     }
 
     /// The numbers that stand before that of a figure in a division, no more
     /// than so many, and the element in which such figures are counted. They
     /// are those of the first division that an element is without the writer
     /// saying so, as the chapters are in a book that may have parts, and of
-    /// what stands in that. A figure that is in none has no number but its own.
+    /// what stands in that. A figure that is in none, or in one that has no
+    /// number, has no number but its own.
     pub fn over_a_figure(&self, over: Option<usize>, most: usize) -> (Option<usize>, Vec<u32>) {
         if most == 0 {
             return (None, Vec::new());
         }
         let depths = self.depths.get(&over).copied().unwrap_or_default();
         if self.said.is_empty() {
-            return (None, depths[..most.min(DEEP)].to_vec());
+            let numbers: Vec<u32> = (0..most.min(DEEP)).map(|n| depths.at(n)).collect();
+            return (None, if depths.without[..most.min(DEEP)].contains(&true) { Vec::new() } else { numbers });
         }
         let row = self.rows_of(over);
         let first = self.said.iter().position(|d| !d.said);
@@ -97,9 +120,10 @@ impl<'a> Counted<'a> {
             },
             None => (row.len(), over),
         };
-        let counted = depths.iter().rposition(|n| *n > 0).map_or(0, |n| n + 1);
-        let numbers = row[from..].iter().map(|of| of.n).chain(depths[..counted].iter().copied());
-        (element, numbers.take(most).collect())
+        let counted = (0..DEEP).rposition(|n| depths.n[n] > 0 || depths.without[n]).map_or(0, |n| n + 1);
+        let numbers = row[from..].iter().map(|of| of.n).chain((0..counted).map(|n| depths.at(n)));
+        let numbers: Vec<u32> = numbers.take(most).collect();
+        if numbers.contains(&0) { (None, Vec::new()) } else { (element, numbers) }
     }
 
     fn rows_of(&self, element: Option<usize>) -> &[Number] {
@@ -287,30 +311,30 @@ mod tests {
 
     #[test]
     fn divisions_are_counted_by_themselves_and_what_is_deeper_from_there() {
-        let said = |name: &str, said, through| DivisionSaid { name: name.into(), said, through };
+        let said = |name: &str, said, through| DivisionSaid { name: name.into(), said, through, nameless: false };
         // A book that may have parts, through which its chapters are counted.
         let book = [said("part", true, false), said("chapter", false, true), said("section", false, false)];
         let mut of = Counted::new(&book);
-        assert_eq!(of.division(0, None, 1), [1], "an introduction beside the parts");
-        assert_eq!(of.division(1, None, 0), [1]);
+        assert_eq!(of.division(0, None, 1, true), [1], "an introduction beside the parts");
+        assert_eq!(of.division(1, None, 0, true), [1]);
         assert_eq!(of.over_a_figure(Some(1), 1), (None, vec![]), "a part is not what figures are counted in");
-        assert_eq!(of.division(2, Some(1), 1), [1, 2]);
-        assert_eq!(of.division(3, Some(2), 2), [1, 2, 1]);
-        assert_eq!((of.deeper(Some(3), 1), of.deeper(Some(3), 2)), (vec![1, 2, 1, 1], vec![1, 2, 1, 1, 1]));
-        assert_eq!(of.deeper(Some(3), 1), [1, 2, 1, 2]);
+        assert_eq!(of.division(2, Some(1), 1, true), [1, 2]);
+        assert_eq!(of.division(3, Some(2), 2, true), [1, 2, 1]);
+        assert_eq!((of.deeper(Some(3), 1, true), of.deeper(Some(3), 2, true)), (vec![1, 2, 1, 1], vec![1, 2, 1, 1, 1]));
+        assert_eq!(of.deeper(Some(3), 1, true), [1, 2, 1, 2]);
         assert_eq!(of.over_a_figure(Some(3), 1), (Some(2), vec![2]));
         assert_eq!(of.over_a_figure(Some(3), 5), (Some(2), vec![2, 1, 2]));
-        assert_eq!(of.division(4, None, 0), [2]);
-        assert_eq!(of.division(5, Some(4), 1), [2, 3]);
-        assert_eq!(of.division(6, Some(5), 2), [2, 3, 1], "and the sections are anew in each");
+        assert_eq!(of.division(4, None, 0, true), [2]);
+        assert_eq!(of.division(5, Some(4), 1, true), [2, 3]);
+        assert_eq!(of.division(6, Some(5), 2, true), [2, 3, 1], "and the sections are anew in each");
         // A play: its scenes begin again in every act.
         let play = [said("act", false, false), said("scene", false, false)];
         let mut of = Counted::new(&play);
-        assert_eq!((of.division(0, None, 0), of.division(1, Some(0), 1)), (vec![1], vec![1, 1]));
-        assert_eq!((of.division(2, None, 0), of.division(3, Some(2), 1)), (vec![2], vec![2, 1]));
+        assert_eq!((of.division(0, None, 0, true), of.division(1, Some(0), 1, true)), (vec![1], vec![1, 1]));
+        assert_eq!((of.division(2, None, 0, true), of.division(3, Some(2), 1, true)), (vec![2], vec![2, 1]));
         // Where the document says none, everything goes by its depth alone.
         let mut of = Counted::new(&[]);
-        let deep: Vec<String> = [1, 2, 2, 1, 3, 9].map(|n| format!("{:?}", of.deeper(None, n))).into();
+        let deep: Vec<String> = [1, 2, 2, 1, 3, 9].map(|n| format!("{:?}", of.deeper(None, n, true))).into();
         assert_eq!(deep, ["[1]", "[1, 1]", "[1, 2]", "[2]", "[2, 0, 1]", "[2, 0, 1, 0, 0, 1]"]);
         assert_eq!(of.over_a_figure(None, 2), (None, vec![2, 0]));
     }

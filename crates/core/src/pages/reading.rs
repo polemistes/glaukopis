@@ -94,6 +94,9 @@ pub struct Element {
     pub name: String,
     /// Its number, where it has one.
     pub number: Option<String>,
+    /// The style of its name and how that looks, though nothing is printed of
+    /// it; none of one that can have neither a name nor a number there.
+    pub heading: Option<(String, Arc<Look>)>,
     pub level: u8,
     pub depth: u8,
     /// Its own things among those of the document, without those of the elements under it.
@@ -738,6 +741,15 @@ impl<'a> Reader<'a> {
         }
     }
 
+    /// How the name of a stretch looks, with what was said of it by hand.
+    fn name_under(&mut self, stretch: &Stretch) -> Rc<Under> {
+        let (style, depth, _) = self.heading_style(stretch);
+        let under = self.under(Stands { depth, ..Stands::of(&style) });
+        let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
+        let by_hand = self.adjusting.whole(On::Paragraph, &place);
+        if by_hand.is_empty() { under } else { self.laid(&under, &by_hand) }
+    }
+
     /// Gives everything that is counted its number, and so makes known what
     /// words may point to, wherever in the document they stand.
     fn count(&mut self, row: &[Stretch<'a>]) {
@@ -746,23 +758,27 @@ impl<'a> Reader<'a> {
         let mut lettered: HashMap<String, u32> = HashMap::new();
         // Figures begin again where what they are counted in does.
         let mut figures: HashMap<(&str, Option<usize>, Vec<u32>), u32> = HashMap::new();
-        // A sign that asks for more numbers than there are has a place for each, where no division is said.
-        let write = |sign: Sign, numbers: &[u32]| match design.divisions.is_empty() {
-            true => sign.write(numbers),
-            false => sign.of_no_more(numbers.len()).write(numbers),
-        };
+        // Of a sign that asks for more numbers than there are, only those that there are.
+        let write = |sign: Sign, numbers: &[u32]| sign.of_no_more(numbers.len()).write(numbers);
         for (n, stretch) in row.iter().enumerate() {
             self.hold(n);
             let mut number = None;
             let over = self.settled[n].over.and_then(|over| self.settled[over].division);
-            // One that is a division is counted though its name is not printed.
-            if stretch.heading.is_some() || stretch.division.is_some() {
+            // One whose name is not printed, or that has none, is counted as the others, and may have its number alone.
+            if stretch.may_be_numbered() {
                 let (style, depth, own) = self.heading_style(stretch);
-                let look = self.under(Stands { depth, ..Stands::of(&style) }).look.clone();
+                let look = self.name_under(stretch).look.clone();
                 let sign = Sign::read(&look.sign, self.language);
+                // Where others like it have a number and it has none, it is not counted.
+                let usual = || self.whole.paragraph(&style, depth, self.own).get("numbered") == Some(&true.into());
+                let counts = look.numbered || !usual();
+                let shown = |numbers: &[u32]| {
+                    let asked = &numbers[numbers.len().saturating_sub(sign.numbers())..];
+                    look.numbered && !asked.contains(&0)
+                };
                 if let Some(division) = &stretch.division {
-                    let numbers = counted.division(n, over, division.nth);
-                    number = look.numbered.then(|| write(sign, &numbers));
+                    let numbers = counted.division(n, over, division.nth, counts);
+                    number = shown(&numbers).then(|| write(sign, &numbers));
                 } else if own {
                     if look.numbered {
                         let n = lettered.entry(style).or_default();
@@ -770,14 +786,12 @@ impl<'a> Reader<'a> {
                         number = Some(sign.write(&[*n]));
                     }
                 } else if let Some(depth) = self.depth_in(row, n, over) {
-                    let numbers = counted.deeper(over, depth);
-                    number = look.numbered.then(|| write(sign, &numbers));
+                    let numbers = counted.deeper(over, depth, counts);
+                    number = shown(&numbers).then(|| write(sign, &numbers));
                 }
             }
             if let (Some(id), Some(name)) = (stretch.element, stretch.name) {
-                // A number that is not printed is nothing to point to.
-                let number = number.clone().filter(|_| stretch.heading.is_some());
-                self.targets.entry(id).or_insert(Target::Element { number, name });
+                self.targets.entry(id).or_insert(Target::Element { number: number.clone(), name });
             }
             self.headings.push(number);
             walk(
@@ -861,7 +875,12 @@ impl<'a> Reader<'a> {
         let id: Option<Arc<str>> = stretch.element.map(Into::into);
         let place = Place { element: id.clone(), steps: Vec::new() };
         let number = self.headings[n].clone();
+        let heading = stretch.may_be_numbered().then(|| {
+            let (style, depth, _) = self.heading_style(stretch);
+            (self.design.at_depth(&style, depth), self.name_under(stretch).look.clone())
+        });
         self.out.elements.push(Element {
+            heading,
             id,
             part: stretch.part.map(str::to_owned),
             division: stretch.division.clone(),
@@ -887,12 +906,14 @@ impl<'a> Reader<'a> {
 
         let mut items = Vec::new();
         if let Some(pages) = &here.pages {
-            let of = stretch.heading.map(|_| self.heading_style(stretch));
+            let of = stretch.heading.or(number.as_ref().map(|_| &[][..])).map(|_| self.heading_style(stretch));
             let usual = of.map(|(style, depth, _)| self.under(Stands { depth, ..Stands::of(&style) }).look.begins);
             let begins = pages.begins.or(usual).unwrap_or_default().max(Begins::Page);
             items.push(self.item(place.clone(), "opening".into(), What::Opening(begins)));
         }
-        if let Some(heading) = stretch.heading {
+        // A name that is not there, or is not printed, leaves the number to stand alone.
+        let alone = || number.as_ref().map(|_| &[][..]);
+        if let Some(heading) = stretch.heading.or_else(alone) {
             let read = |reader: &mut Self| {
                 let (style, depth, _) = reader.heading_style(stretch);
                 let place = place.to(Step::Name);

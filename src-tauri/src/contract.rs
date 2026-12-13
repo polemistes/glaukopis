@@ -662,6 +662,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         path: Some("styles/heading-1".into()),
         paths: [("size".into(), "pages/text/boxes/terms/style/size".into())].into(),
         words: Some("likely that".into()),
+        division: Some("Chapter".into()),
     };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),
