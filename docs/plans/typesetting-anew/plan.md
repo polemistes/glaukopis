@@ -133,9 +133,9 @@ until then, and the engine writes a PDF in its tests already.)
 **B. Things added, drawn and moved.** All text is in the document (the owner,
 2026-12-13): nothing is written into a box that is not in the tree, but for
 the words a box has of its own, as the number of a page. How a text and a box
-are brought together, from the text and from the box, is drawn as sketches for
-the owner before any of it is built; what is proposed is last in this file.
-Add: a box, a picture, a line, a shape. Drawing and dragging, taking hold of
+are brought together is under *A text and its box* below; it is drawn as
+sketches for the owner before any of it is built, with the two ways of working
+that are last in this file. Add: a box, a picture, a line, a shape. Drawing and dragging, taking hold of
 the edges of what is there; what a box carries; text made smaller until it
 fits its box; another design for a page, a new design; text round a picture. A
 picture that is added is put into the document's text at that place and then
@@ -169,12 +169,12 @@ one family to name; a document carries the files of the fonts it is set in
 that do not come with Glaukopis, among its files, so that it is set the same
 on the writer's other computers and for those it is shared with, and a type
 that is saved carries them too; and where a font is not there the pages say
-so, and with which it was set instead. Which fonts come along is asked of the
-owner, last in this file. Then choosing, with one's own text set in
+so, and with which it was set instead. Which they are is under *The fonts and
+the types* below. Then choosing, with one's own text set in
 each, and the few choices that make sense for a type (sketch 1). The general
 types, each made on the pages with the means a writer has, and between them
-using all of those means; an empty one among them; which they are is asked of
-the owner. The types of journals, publishers and style guides stay in the
+using all of those means; an empty one among them: those under *The fonts and
+the types*. The types of journals, publishers and style guides stay in the
 list, on the pages of the general manuscript, each with what it requires and
 its reference style; what each asks of its own pages waits. Front matter
 numbered by itself. A type of one's own: what a document has of design, divisions, parts
@@ -237,6 +237,63 @@ angle of its own; the shapes that B lets be drawn are kept as points that may
 come to have bends between them; and what is under the pointer, and the edges
 a thing is dragged by, go by its outline and its turn, never by an upright
 rectangle alone.
+
+### A text and its box
+
+Proposed on 2026-12-13, and the owner found it good (*Your suggestions look*, the sentence ending there). For stage B.
+
+- **Everything in the tree is on the pages at once**, in the running text, in the order of the tree. Nothing waits
+  to be placed. A box takes something out of the running text and gives it a place of its own; let go, it is back
+  in the text where the tree has it.
+- **From the text**: what is taken on the pages, an element or a part of one, is dragged out of the text; where it is
+  dropped it has a box, and the text goes round it. As all else it holds only here, or for every part of that name.
+  An element is dragged from the list or from the text beside the pages onto the page, or onto a box that is there.
+- **From the box**: a box is drawn, and its bar asks what it carries: the running text, which then goes on in it; a
+  part that there is; or *New text*, which makes a part in the tree and opens the text beside the page at it.
+- **Seen**: a box that is taken names what it carries and where that is in the tree; a double click goes to the text,
+  and the text shows where it stands on the pages, both as now.
+- **A box that is full** says so, with the ways to mend it: a larger box, smaller text, or another box that it goes on
+  in, drawn then and there; where a box's text goes on is shown while the box is taken.
+- **Words of a box's own** are only what is no text of the document: the number of a page, a name at its top.
+
+### The fonts and the types
+
+The owner, 2026-12-13: *The set of fonts look good. And embed them*; and of the types, *Let us go for those types as
+a starting point*. For stage D.
+
+**The fonts** are inside Glaukopis on every system, on Linux too, where a package left them to the system's until
+now, and are found before the computer's own of the same name, so that every computer of a writer sets the same
+lines. All are free and open: under the Open Font License, and DejaVu under the licence of Bitstream Vera.
+
+- *Libertinus*: Serif with its Display, Sans and Math. It has small capitals, old-style figures, polytonic Greek and
+  Cyrillic (read in its files).
+- *Literata*, in which the writer writes on the screen: in every weight, with cuts for small and large sizes.
+- *Inter*, the face of the interface: a sans serif in every weight.
+- *Liberation Serif, Sans and Mono*, as wide letter for letter as Times New Roman, Arial and Courier New, which
+  journals, publishers and universities ask for by name.
+- *Courier Prime*, for screenplays. *DejaVu Sans Mono*, for code. *STIX Two Math*, beside the two that set formulas now.
+- *Andika*, made for those who learn to read, for the picture book.
+
+Some 24 MB as reckoned (Libertinus and Liberation, which were measured, are 8 of them). What each has is read in its
+files when they are brought in. A type that needs a face the set lacks says so when it is made, and the owner is asked.
+
+**The general types**, one for each kind of thing that is made whose pages are built otherwise, and none for a kind
+of content: a biography is made of *Non-fiction* and saved as a type of one's own.
+
+- Books: *Novel*; *Non-fiction* (chapters with names, notes at the end, pictures); *Academic book* (numbered
+  sections, notes at the foot, a bibliography, chapters by several hands); *Textbook*; *Poems*; *Play*;
+  *Picture book*.
+- Handed in or sent: *Manuscript* (a text as it is sent to a journal or a publisher: one column, lines far apart,
+  wide margins); *Paper* (what a student hands in); *Thesis* and *Report* (numbered chapters, a title page, an
+  abstract, a contents, lists, appendices); *Article* (as a journal prints it, in two columns); *Screenplay*;
+  *Letter*.
+- Periodicals: *Magazine* (a grid, its text styles, and some six designs of pages to choose between).
+- Single sheets: *Poster*, *Leaflet*, *Book cover*, *Presentation*.
+- *Empty*.
+
+*Book* is no type to choose, but what the books have in common. The short story and the novel's manuscript stand on
+*Manuscript*, the collection of stories on *Novel*, the blog post and the news article on *Empty*, each with its own
+parts.
 
 ## What is uncertain
 
@@ -342,62 +399,65 @@ Then, to the seven things that were asked:
 - **An index is made later, with an interface for making it.**
 - **The export of a Typst file goes.** (stage A)
 
+Then, of what was recommended and proposed:
+
+> These are not answering the list of questions, but commenting the list of points above, which also answers the questions, I think: 1. The set of fonts look good. And embed them. 2. Your suggestions look. Here are some workflows I want you to consider, and tell me how you think it should work: 1) I import a word document which is to be set as an academic book. It should have a title page, and abstract, a table of contents, an introduction, and it has nine chapters divided into three parts. In the end we have the conclusion and the bibliography. (In a later version we will also have the index at the end). The word file is structured with headings for everything, but nothing tells is if something is an abstract or introduction, or that the parts are parts. I am guessing that just selecting an academic book type would not make this look as it should, but I would like it not to be a lot of work. What would be the things I need to do to make it look nice? 2) I am making a magazine which is a bit artsy, so the several articles can start on the same page, in different columns. Perhaps the way to understand which box holds which article, scattered throughout several pages, is by the background colour of the text column of each article. There are images crossing column boundaries, but perhaps not always quite, so some columns are just a bit narrower where the image crosses it. Some of the images have text printed over them. Perhaps I want several of the pages to have the same division of columns and images, and other pages are different. Boxes of quotations are scattered on the pages between the articles. What is the workflow of making such a magazine? 3. thanks! 4. Let us go for those types as a starting point.
+
+- **The fonts are those recommended, and they are inside Glaukopis on every system.** (*The fonts and the types*)
+- **How a text and a box are brought together is as proposed.** (*A text and its box*)
+- **The general types are those proposed, as a starting point.** (*The fonts and the types*)
+- **Two ways of working are to be thought through**: a Word file made an academic book, and a magazine whose
+  articles share pages. What the assistant answered is below, and is not agreed to.
+
 ## Asked of the owner, and not yet answered (2026-12-13)
 
-Nothing of this is built before it is answered.
+Nothing of this is built before it is answered. Both are to be drawn as sketches with *A text and its box*.
 
-**1. Which fonts come along.** Recommended, all free and open: under the Open Font License, and DejaVu under the
-licence of Bitstream Vera, as it is now:
+**1. A document that is brought in, and a type chosen for it.** The owner's case: a Word file with a heading for
+everything, to be an academic book with a title page, an abstract, a contents, an introduction, nine chapters in
+three parts, a conclusion and a bibliography. What is there (read in the code that day): the tree is made of the
+headings; the title, the authors, pictures, tables with what is said of them, and notes are read; an abstract is
+known only where Word has it in its own style for one; a bibliography is known by its heading, in several
+languages, and brought in as text. What Glaukopis cannot know the writer says today one thing at a time: some eight
+things for this book.
 
-- *Libertinus*, as now: Serif with its Display, Sans and Math. A classic face for books; it has small capitals,
-  old-style figures, polytonic Greek and Cyrillic (read in its files).
-- *Literata*, in which the writer writes on the screen already: a sturdier face for books, in every weight, with
-  cuts for small and large sizes.
-- *Inter*, the face of the interface: a sans serif in every weight, for headings, captions, posters and
-  presentations.
-- *Liberation Serif, Sans and Mono*, as wide letter for letter as Times New Roman, Arial and Courier New, which
-  journals, publishers and universities ask for by name.
-- *Courier Prime*, made for screenplays.
-- *DejaVu Sans Mono*, as now, for code; and *STIX Two Math* beside the two that set formulas now.
-- *Andika*, made for those who learn to read, if there is a type for a picture book.
+Proposed: **where a type is chosen, one list of what is what**, each row a guess that can be changed, and nothing
+done before the writer says so (find structure, never assign a meaning the program cannot know). The guesses go by
+the names, in the language of the document, and by the shape of the tree. For this book:
 
-Some 16 MB as reckoned, 24 with Andika (Libertinus and Liberation, which were measured, are 8 of them). What each
-has is read in its files when they are brought in, and a type that needs a
-face the set lacks says so when it is made. And asked with it: whether they are inside Glaukopis on Linux too,
-found before the computer's own of the same name, so that every computer of a writer sets the same lines; today a
-package for Linux leaves them to the system's packages.
+- a title page: added, of the title and the authors that were read;
+- *Abstract*: the abstract;
+- *Contents*, written by hand with its numbers: in its place one that Glaukopis keeps;
+- the three elements that hold nothing but chapters: parts;
+- the nine: chapters, and what is written before their names (*Chapter 1:*) taken out, since the type numbers them;
+- *Introduction* and *Conclusion*: chapters without a number;
+- *Bibliography*: the bibliography as it is written, its works set as works are.
 
-**2. How a text and a box are brought together.** Proposed, and to be drawn as sketches before it is built:
+The same list is in the checklist afterwards. After it the pages are those of the type, and the pages with something
+to look at are marked (stage B).
 
-- *Everything in the tree is on the pages at once*, in the running text, in the order of the tree. Nothing waits
-  to be placed. A box takes something out of the running text and gives it a place of its own; let go, it is back
-  in the text where the tree has it.
-- *From the text*: what is taken on the pages, an element or a part of one, is dragged out of the text; where it is
-  dropped it has a box, and the text goes round it. As all else it holds only here, or for every part of that name.
-  An element is dragged from the list or from the text beside the pages onto the page, or onto a box that is there.
-- *From the box*: a box is drawn, and its bar asks what it carries: the running text, which then goes on in it; a
-  part that there is; or *New text*, which makes a part in the tree and opens the text beside the page at it.
-- *Seen*: a box that is taken names what it carries and where that is in the tree; a double click goes to the text,
-  and the text shows where it stands on the pages, both as now.
-- *A box that is full* says so, with the ways to mend it: a larger box, smaller text, or another box that it goes on
-  in, drawn then and there; where a box's text goes on is shown while the box is taken.
-- *Words of a box's own* are only what is no text of the document: the number of a page, a name at its top.
+**2. A document whose pages are laid one by one**, as a magazine. The owner's case: several articles begin on one
+page in different columns and go on in boxes scattered over the pages; pictures over the edges of columns, the
+columns narrower beside them; text printed on pictures; boxes with quotations among the articles; several pages
+with the same division, others not; which box holds which article seen by a colour.
 
-**3. Which general types.** Proposed, one for each kind of thing that is made whose pages are built otherwise,
-and none for a kind of content: a biography is made of *Non-fiction* and saved as a type of one's own.
+What the engine has (read in the code that day): a text that boxes carry goes on from box to box over the pages,
+also where pages without one are between; columns of unlike widths; text round any outline; what is in front and
+behind; designs of pages based on others; grounds. What it lacks, proposed for stage B, none of it a thing rebuilt:
 
-- Books: *Novel*; *Non-fiction* (chapters with names, notes at the end, pictures); *Academic book* (numbered
-  sections, notes at the foot, a bibliography, chapters by several hands); *Textbook*; *Poems*; *Play*;
-  *Picture book*.
-- Handed in or sent: *Manuscript* (a text as it is sent to a journal or a publisher: one column, lines far apart,
-  wide margins); *Paper* (what a student hands in); *Thesis* and *Report* (numbered chapters, a title page, an
-  abstract, a contents, lists, appendices); *Article* (as a journal prints it, in two columns); *Screenplay*;
-  *Letter*.
-- Periodicals: *Magazine* (a grid, its text styles, and some six designs of pages to choose between for each
-  article).
-- Single sheets: *Poster*, *Leaflet*, *Book cover*, *Presentation*.
-- *Empty*.
+- **a box that carries one element itself**: today a box carries a part by its name, as every chapter's *Key terms*;
+- **a text that goes on in another box on the same page**: today only on a page after;
+- **text in any box goes round what is in its way**: today the running text alone does;
+- **pages that are added, taken away and moved by hand**, in the view of all pages;
+- **a design made of a page**: its boxes without what they carry, to be chosen for other pages, where it is then
+  said what each box carries;
+- **boxes tinted by what they carry**, by the colour of the element, on the pages and in the view of all pages; not
+  printed, but where the writer makes it the ground of the box;
+- **boxes that take hold of the columns** of the page's grid as they are drawn.
 
-*Book* is then no type to choose, but what the books have in common. The short story and the novel's manuscript
-stand on *Manuscript*, the collection of stories on *Novel*, the blog post and the news article on *Empty*, each
-with its own parts. Asked with it: whether a *Newsletter* and a *CV* are to be among them.
+How it is then worked: the articles are written, each an element, its pictures and quotations in it. With the type
+chosen all of it is on the pages at once, article after article in the running text. Page by page boxes are drawn
+and an article dragged onto each from the list; an article runs through all boxes that carry it, in the order of the
+pages, and nothing is tied together by hand. What has no box yet stays in the running text after the pages that are
+laid, so that the end of the document shows what is left to place. A picture is dragged out of its article to where
+it is to stand, and a quotation likewise.
