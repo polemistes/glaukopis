@@ -332,7 +332,7 @@ fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
     all.find_map(|put| {
         let at = match (&put.what, put.of) {
             (Stands::Line(line), Of::Item(_)) => flow.text(put.of)?.ready.source(line.start),
-            (Stands::Whole, Of::Item(_)) | (Stands::Picture { .. } | Stands::Table { begins: true, .. }, _) => 0,
+            (Stands::Whole { .. }, Of::Item(_)) | (Stands::Picture { .. } | Stands::Table { begins: true, .. }, _) => 0,
             _ => return None,
         };
         // What was measured is shared by all that is printed alike, and came from elsewhere: the paragraph is asked.
@@ -619,12 +619,12 @@ fn thing<'a>(flow: &'a Flow, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'
             let standing = text(of, &source, out);
             standing.initial = letters.into_iter().map(|of| Placed { x: x + of.x, ..of }).collect();
         }
-        Stands::Whole => {
+        Stands::Whole { scale } => {
             let item = flow.shown(of).or_else(|| flow.in_cell_of(of)).or_else(|| flow.read.items.get(of.item()));
             let Some((frame, item)) = flow.whole(of).zip(item) else { return };
             let mut standing = Standing::new(of, Kind::Formula, item.place.clone(), &item.style);
-            let (width, height) = (frame.width().to_pt(), frame.height().to_pt());
-            standing.takes(Rect { x, y: y - frame.ascent().to_pt(), width, height });
+            let (width, height) = (frame.width().to_pt() * scale, frame.height().to_pt() * scale);
+            standing.takes(Rect { x, y: y - frame.ascent().to_pt() * scale, width, height });
             out.push(standing);
         }
         Stands::Picture { width, height, framed } => {
@@ -884,8 +884,9 @@ fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
 /// first.
 fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At<'a>> {
     let (mut before, mut after): (Option<At>, Option<At>) = (None, None);
-    let is_seen =
-        |what: &Stands| matches!(what, Stands::Line(_) | Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole);
+    let is_seen = |what: &Stands| {
+        matches!(what, Stands::Line(_) | Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole { .. })
+    };
     for at in all_put(book) {
         let item = at.put.of.item();
         if !items.contains(&item) || !is_seen(&at.put.what) || matches!(at.put.of, Of::Note { .. }) {

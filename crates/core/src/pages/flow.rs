@@ -38,6 +38,9 @@ use super::shapes::{Around, Outline};
 use super::table::{Grid, Part};
 use crate::document::{BreakKind, NotePlace};
 
+/// No formula is made smaller than this, in parts of its size.
+const LEAST_FORMULA: f64 = 0.2;
+
 /// A place in the row: a thing, how far into its text, and what the line
 /// before left. Past the last thing of the document is the end of any text.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -219,8 +222,10 @@ pub enum Stands {
     Sign,
     /// The first letters of a paragraph, made larger.
     Initial,
-    /// A formula.
-    Whole,
+    /// A formula, made so much smaller where it is wider than its room: 1 for one that is as it was set.
+    Whole {
+        scale: f64,
+    },
     /// A table, or a part of it: what it takes, whether it begins here, and
     /// its cells. What is seen of it is put by itself.
     Table {
@@ -641,6 +646,18 @@ impl Flow {
             (_, Kind::Whole { frame, .. }) => Some(frame),
             _ => None,
         }
+    }
+
+    /// How much smaller a formula is made that stands in a room so wide, with
+    /// the room that is to be at its sides and its number after it. Nothing
+    /// else can be done with one that is wider: where it may be broken is the
+    /// writer's to say.
+    pub(super) fn made_less(&self, of: Of, width: f64) -> f64 {
+        let Some(frame) = self.whole(of) else { return 1.0 };
+        let (look, pad) = (self.look(of), self.block(of).pad);
+        let number = self.sign(of).map_or(0.0, |number| number.width + look.sign_room);
+        let room = width - look.indent_start - look.indent_end - pad.start - pad.end - number;
+        (room / frame.width().to_pt().max(0.01)).clamp(LEAST_FORMULA, 1.0)
     }
 
     /// The picture a thing is, where it could be read.

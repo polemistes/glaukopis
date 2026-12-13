@@ -490,7 +490,7 @@ fn formulas_stand_in_the_middle_with_their_numbers_at_the_side() {
     let equation = Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i".into(), numbered: true, align: None };
     let (flow, pages) = set(&of(vec![prose(20, 1), equation, prose(20, 2)]), &small(240.0, 300.0, json!({})));
     let of = |what: Stands| put(&pages[0]).iter().find(|p| p.what == what).unwrap();
-    let (whole, number) = (of(Stands::Whole), of(Stands::Sign));
+    let (whole, number) = (of(Stands::Whole { scale: 1.0 }), of(Stands::Sign));
     let width = flow.whole(whole.of).unwrap().width().to_pt();
     assert!((whole.x + width / 2.0 - 120.0).abs() < 0.01);
     assert_eq!(whole.y, number.y);

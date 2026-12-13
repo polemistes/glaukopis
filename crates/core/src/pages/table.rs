@@ -642,7 +642,9 @@ impl Flow {
         }
         match line {
             Some(line) => out.push(Put { of, x: x + line.room.x, y, what: Stands::Line(line) }),
-            None => out.push(Put { of, x: x + look.indent_start + block.pad.start, y, what: Stands::Whole }),
+            None => {
+                out.push(Put { of, x: x + look.indent_start + block.pad.start, y, what: Stands::Whole { scale: 1.0 } })
+            }
         }
     }
 

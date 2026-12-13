@@ -11,7 +11,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use super::around::{Round, Way};
+use super::around::{Base, Round, Way};
 use super::blocks::Kind;
 use super::design::Notes;
 use super::feet::Foot;
@@ -314,7 +314,12 @@ impl Flow {
             y = place(&laid.away, (c.x, c.width), y, (wide, up + down), Align::Start).1;
             (x, width) = free(&laid.away, (c.x, c.width), y, y + up + down);
         }
-        let base = self.base(block, line.as_ref(), y, c.top && !open.begun, space);
+        let mut base = self.base(block, line.as_ref(), y, c.top && !open.begun, space);
+        let scale = self.made_less(of, width);
+        if scale < 1.0 {
+            let (up, down) = (base.up * scale, base.down * scale);
+            base = Base { y: y + up, up, down, deep: down, on_grid: None };
+        }
         // Large letters need their lines, however few the paragraph has.
         let initial = self.initial(of).filter(|_| c.from.0 == 0 && open.nth == 0);
         let under = initial.map_or(0.0, |i| (i.lines - 1) as f64 * look.line_spacing);

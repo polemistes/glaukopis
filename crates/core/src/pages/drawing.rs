@@ -2,7 +2,7 @@
 //! are made from, so that what is printed is what was seen.
 
 use typst::foundations::Smart;
-use typst::layout::{Abs, Frame, FrameItem, Point, Sides, Size};
+use typst::layout::{Abs, Frame, FrameItem, Point, Ratio, Sides, Size, Transform};
 use typst::model::DocumentInfo;
 use typst::syntax::Span;
 use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry};
@@ -97,9 +97,13 @@ fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
                 initial.letters.set.set(&initial.letters.line).onto(frame, x, y);
             }
         }
-        Stands::Whole => {
+        Stands::Whole { scale } => {
             if let Some(whole) = flow.whole(put.of) {
-                frame.push_frame(point(x, y - whole.ascent().to_pt()), whole.clone());
+                let mut drawn = whole.clone();
+                if *scale != 1.0 {
+                    drawn.transform(Transform::scale(Ratio::new(*scale), Ratio::new(*scale)));
+                }
+                frame.push_frame(point(x, y - whole.ascent().to_pt() * scale), drawn);
             }
         }
         Stands::Picture { width, height, framed } => {

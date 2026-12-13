@@ -2,12 +2,13 @@ use serde_json::{Value, json};
 
 use super::design::Design;
 use super::feet_tests::note;
+use super::figure_tests::shot;
 use super::flow::*;
 use super::flow_tests::{look_at, prose, small};
 use super::page_tests::{made, pieces};
 use super::paging::Page;
 use super::reading::Step;
-use super::reading_tests::of;
+use super::reading_tests::{of, pandoc};
 use crate::document::fixtures::{para, text};
 use crate::document::{Block, Cell, Inline, Table};
 use crate::formats::Stand;
@@ -172,6 +173,53 @@ fn cells_go_over_rows_and_columns_and_notes_in_them_stand_at_the_foot() {
             }
         }
     }
+}
+
+#[test]
+fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_number() {
+    if !pandoc() {
+        return;
+    }
+    let d = design(json!({}));
+    let formula = |count: usize| {
+        let tex = (0..count).map(|n| format!("x_{{{n}}}^2")).collect::<Vec<_>>().join(" + ");
+        Block::Equation { id: format!("f{count}"), tex, numbered: true, align: None }
+    };
+    let doc = of(vec![prose(30, 1), formula(3), prose(30, 2), formula(14), prose(30, 4), formula(30), prose(30, 3)]);
+    let (flow, pages) = made(&doc, &d);
+    let things: Vec<&Put> = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things).collect();
+    let mut scales = Vec::new();
+    for put in &things {
+        let Stands::Whole { scale } = put.what else { continue };
+        let number = things.iter().find(|of| of.of == put.of && of.what == Stands::Sign).unwrap();
+        let wide = flow.whole(put.of).unwrap().width().to_pt() * scale;
+        assert!(put.x > -0.01 && put.x + wide < number.x, "{} {wide} {}", put.x, number.x);
+        scales.push(scale);
+    }
+    assert!(scales[0] == 1.0 && scales[1] > 0.8 && scales[2] < 0.8 && scales[2] > 0.3, "{scales:?}");
+}
+
+#[test]
+fn what_stands_beside_each_other_has_each_its_room() {
+    if !pandoc() {
+        return;
+    }
+    let d = design(json!({}));
+    let equation = Block::Equation { id: "f".into(), tex: "a^2 + b^2 = c^2".into(), numbered: true, align: None };
+    let of_numbers = table(3, 3, |r, c| vec![text(&format!("{}", r * 7 + c))]);
+    let picture = shot(100, None, None, "Beside them.");
+    let row = Block::Row { items: vec![Block::Table(of_numbers), equation, picture] };
+    let (_, pages) = made(&of(vec![prose(40, 1), row, prose(60, 2)]), &d);
+    let mut rooms: Vec<(f64, f64)> = Vec::new();
+    for put in pieces(&pages[0]).flat_map(|(_, piece)| &piece.filled.things) {
+        match &put.what {
+            Stands::Table { width, .. } | Stands::Picture { width, .. } => rooms.push((put.x, put.x + width)),
+            Stands::Whole { .. } => rooms.push((put.x, put.x + 10.0)),
+            Stands::Sign if matches!(put.of, Of::Picture { .. }) => rooms.last_mut().unwrap().1 = put.x + 8.0,
+            _ => {}
+        }
+    }
+    assert!(rooms.len() == 3 && rooms.windows(2).all(|of| of[0].1 < of[1].0) && rooms[2].1 < 300.1, "{rooms:?}");
 }
 
 #[test]

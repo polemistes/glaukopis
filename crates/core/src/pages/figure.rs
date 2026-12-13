@@ -163,8 +163,11 @@ impl Flow {
                 }
                 Hanging::Formula { frame, number } => {
                     let of = Of::Picture { item, nth };
-                    let (wide, up) = (frame.width().to_pt(), frame.ascent().to_pt());
-                    let mut things = vec![Put { of, x: 0.0, y: up, what: Stands::Whole }];
+                    // The block is that of all of them: its sides are no part of this.
+                    let number_wide = number.as_ref().map_or(0.0, |n| n.width + look.sign_room);
+                    let scale = ((share - number_wide) / frame.width().to_pt().max(0.01)).clamp(0.2, 1.0);
+                    let (wide, up) = (frame.width().to_pt() * scale, frame.ascent().to_pt() * scale);
+                    let mut things = vec![Put { of, x: 0.0, y: up, what: Stands::Whole { scale } }];
                     let mut width = wide;
                     if let Some(number) = number {
                         // Its number stands at the side of its share, or after it where that is no wider.
@@ -172,7 +175,7 @@ impl Flow {
                         things.push(Put { of, x, y: up, what: Stands::Sign });
                         width = x + number.width;
                     }
-                    Hung { things, width, height: frame.height().to_pt() }
+                    Hung { things, width, height: frame.height().to_pt() * scale }
                 }
                 Hanging::Words => {
                     let mut things = Vec::new();

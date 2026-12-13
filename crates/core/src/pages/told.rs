@@ -248,7 +248,7 @@ fn thing(flow: &Flow, put: &Put, h: &mut DefaultHasher) {
         }
         Stands::Sign => 1u8.hash(h),
         Stands::Initial => 2u8.hash(h),
-        Stands::Whole => 3u8.hash(h),
+        Stands::Whole { scale } => (3u8, scale.to_bits()).hash(h),
         Stands::Picture { width, height, framed } => {
             let Framed { fit, shape, corners, turn } = framed;
             (4u8, *fit == Fit::Fill).hash(h);

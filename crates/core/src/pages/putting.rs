@@ -191,13 +191,16 @@ impl Flow {
                 }
             }
             Kind::Whole { frame, align, number } => {
-                let left = row.width - x - look.indent_end - block.pad.end - frame.width().to_pt();
+                let scale = self.made_less(row.of, row.width);
+                let left = row.width - x - look.indent_end - block.pad.end - frame.width().to_pt() * scale;
+                // One in the middle keeps clear of its number.
+                let free = left - number.as_ref().map_or(0.0, |number| number.width + look.sign_room);
                 let by = match align {
-                    Align::Middle => left.max(0.0) / 2.0,
-                    Align::End => left.max(0.0),
+                    Align::Middle => (left / 2.0).min(free).max(0.0),
+                    Align::End => free.max(0.0),
                     Align::Start | Align::Justified => 0.0,
                 };
-                out.push(put(x + by, row.y, Stands::Whole));
+                out.push(put(x + by, row.y, Stands::Whole { scale }));
                 if let Some(number) = number {
                     out.push(put(row.width - look.indent_end - block.pad.end - number.width, row.y, Stands::Sign));
                 }
