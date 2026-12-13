@@ -20,8 +20,8 @@ function check(name, ok, detail = '') {
 
 const app = await App.launch({ width: 1500, height: 920 });
 
-/** The document as Typst, its lines made one; and where the citation stands in it, for the log. */
-const typst = async () => (await app.typst()).replace(/\s+/g, ' ');
+/** What is printed, its lines made one; and where the citation stands in it, for the log. */
+const printed = () => app.printed();
 const around = (t) => {
   const at = t.indexOf('wrath');
   return at < 0 ? t.slice(0, 200) : t.slice(at, at + 160);
@@ -70,7 +70,7 @@ try {
   await app.press('Enter');
   await app.waitGone('.editor');
   await app.keys('.');
-  let set = await typst();
+  let set = await printed();
   check('a citation in a new document is set by author and date, as Harvard sets it', /Nagy, 1979, p\. 73/.test(set), around(set));
   await sleep(2500);
   const held = await onDisk(id);
@@ -82,8 +82,8 @@ try {
   // --- New style… from each shape ---
   const shapes = [
     ['author-date', 'By author', /\(Nagy 1979, 73\)/],
-    ['numeric', 'By number', /\\?\[1, p\. 73\\?\]/],
-    ['note', 'In notes', /#footnote\[Gregory Nagy, (#emph\[)?The Best of the Achaeans/],
+    ['numeric', 'By number', /\[1, p\. 73\]/],
+    ['note', 'In notes', /wrath ?\.? ?1 .*Gregory Nagy, The Best of the Achaeans/],
   ];
   for (const [shape, name, pattern] of shapes) {
     await app.openAbout('Reference style');
@@ -104,7 +104,7 @@ try {
     await app.waitGone('dialog .editor', 8000);
     const chosen = await app.styleChosen();
     await app.closeAbout();
-    set = await typst();
+    set = await printed();
     check(
       `the document takes the style made from ${shape}, and sets its citation by it`,
       chosen === name.toLowerCase().replace(/ /g, '-') && pattern.test(set),
@@ -114,24 +114,24 @@ try {
 
   // --- A style of one's own changed on disk under the same id ---
   await app.chooseStyle('by-author');
-  set = await typst();
+  set = await printed();
   check('chosen again, the style by author sets the citation', /\(Nagy 1979, 73\)/.test(set), around(set));
   const file = join(app.dataDir, 'styles', 'by-author.csl');
   const xml = readFileSync(file, 'utf8');
   const changed = xml.replace('<layout prefix="(" suffix=")" delimiter="; ">', '<layout prefix="«" suffix="»" delimiter="; ">');
   writeFileSync(file, changed);
   check('the style is changed on the computer', changed !== xml);
-  set = await typst();
+  set = await printed();
   check('the document is made with the style it holds, not the computer’s', /\(Nagy 1979, 73\)/.test(set) && !/«Nagy/.test(set), around(set));
   await app.chooseStyle('by-author');
-  set = await typst();
+  set = await printed();
   check('chosen again, the style is taken as the computer has it now', /«Nagy 1979, 73»/.test(set), around(set));
 
   // --- No style of its own ---
   const ofType = await app.chooseStyle('', { close: false });
   check('the first in the list is the style of the document type, by its name', ofType && /Harvard/.test(await app.exec(`return document.querySelector('dialog[open] select[data-style] option').textContent`)));
   await app.closeAbout();
-  set = await typst();
+  set = await printed();
   check('and chosen, the document is set by it again', /Nagy, 1979, p\. 73/.test(set), around(set));
 
   const errors = await app.pageErrors();

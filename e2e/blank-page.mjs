@@ -115,7 +115,9 @@ try {
   await app.keys('Its own words.');
   now = await lines(app);
   const at = (text) => now.findIndex((l) => l.includes(text));
-  check('an element added, its name is the first heading', /^= First part\b/m.test(await app.typst()), words(now));
+  const read = (await app.piecesOnPages()).flatMap((page) => page.pieces);
+  const sizeOf = (text) => read.find((piece) => piece.words.includes(text))?.size ?? 0;
+  check('an element added, its name is the first heading, in larger letters than its text', sizeOf('First part') > sizeOf('Its own words') * 1.2, `${sizeOf('First part')} over ${sizeOf('Its own words')}`);
   check('after the plain text, and before its own', at('Plain words') < at('First part') && at('First part') < at('Its own words'), words(now));
   check('and still no title', !now.some((l) => l.includes('A blank page')), words(now));
   await app.screenshot('blank-page-2-element');

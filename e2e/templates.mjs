@@ -17,6 +17,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
+import { shownOnPages } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -221,12 +222,9 @@ try {
   await app.screenshot('templates-4-abstract-in-text');
 
   // --- Made a file, the document has it as an abstract ---
-  const typ = await app.typst();
-  check(
-    'the abstract is set as an abstract, not as a chapter',
-    /wrath of Achilles as a word of the gods/.test(typ) && !/^=+ Abstract/m.test(typ),
-    typ.match(/.{0,120}wrath of Achilles as a word.{0,40}/s)?.[0]?.replace(/\s+/g, ' '),
-  );
+  const things = await shownOnPages(app);
+  const abstract = things.find((thing) => /wrath of Achilles as a word of the gods/.test(thing.words));
+  check('the abstract is set as an abstract, not as the text of a chapter', abstract?.style === 'abstract', JSON.stringify(things.map((thing) => [thing.style, thing.words])));
 
   // --- The checklist says the order the type has, and moves nothing ---
   await app.openAbout('Checklist');

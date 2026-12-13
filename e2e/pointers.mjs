@@ -199,9 +199,19 @@ try {
   check('where the text is only shown, the words are there as well', true);
 
   // ---- in the document ----
-  const made = await app.typst();
-  check('the document has the words, which lead to what they point to', /see #link\(<gk-to-[0-9A-Za-z]+>\)\[2\], and by #link\(<gk-to-[0-9A-Za-z]+>\)\[\\\(1\)\] in #link\(<gk-to-[0-9a-zA-Z-]+>\)\[The word\]\./.test(made), made.slice(made.indexOf('It is described'), made.indexOf('It is described') + 300));
-  check('and what is pointed to has a place there', (made.match(/<gk-to-[0-9A-Za-z-]+>/g) ?? []).length >= 6);
+  const made = await app.printed();
+  check('the document has the words', /see 2, and by \(1\) in The word\./.test(made), made.slice(made.indexOf('It is described'), made.indexOf('It is described') + 300));
+  const pages = await app.piecesOnPages();
+  const pieces = pages.flatMap((page, i) => page.pieces.map((piece) => ({ ...piece, page: i + 1 })));
+  // The page of a figure, by what is said of it; of the equation by its number; of the part by its name.
+  const pageOf = (words) => pieces.find((piece) => words.test(piece.words.trim()) && !piece.links.length)?.page;
+  const links = pieces.flatMap((piece) => piece.links);
+  const to = [/2,/, /\(1\)/, /The word/].map((words) => links.find((link) => words.test(link.words))?.to);
+  check(
+    'which lead to the pages of what they point to',
+    to.every(Boolean) && to.join() === [pageOf(/^Figure 2/), pageOf(/^\(1\)$/), pageOf(/^The word$/)].join(),
+    JSON.stringify({ to, links, pieces: pieces.map((piece) => `${piece.page}: ${piece.words}`) }),
+  );
 
   // ---- what is pointed to is taken away ----
   await mark();
@@ -215,8 +225,8 @@ try {
   await until('the words to have lost what they pointed to', async () => (await pointers())[0] === '?!');
   check('words that point to what is gone say so', true);
   check('nothing else is opened by taking the figure away', !(await app.exists('.formula-panel, .figure-panel')));
-  const without = await app.typst();
-  check('and so does the document', without.includes('see #strong[\\[?\\]], and by'), without.slice(-400));
+  const without = await app.printed();
+  check('and so does the document', without.includes('see [?], and by'), without.slice(-400));
   await app.screenshot('pointers-4-gone');
 
   // Pointed elsewhere.

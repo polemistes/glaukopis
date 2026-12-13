@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
+import { shownOnPages } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -833,37 +834,30 @@ try {
   await app.setTheme('light');
 
   // ---- in the document ----
-  const made = await app.typst();
+  const things = await shownOnPages(app);
+  const onPages = things.filter((thing) => thing.kind === 'table');
+  check('the document has the tables on its pages', onPages.length === 4, String(onPages.length));
+  const printed = await app.printed();
   check(
-    'the document has the tables',
-    (made.match(/#table\(/g) ?? []).length === 4,
-    String((made.match(/#table\(/g) ?? []).length),
+    'with what they hold',
+    /Leader Ships Share From Agamemnon 100 8,4 Mycenae Nestor 90 7,6 Pylos/.test(printed) && printed.includes('Iliad 15693 24'),
+    printed,
   );
+  // The first table, from its name to the next: its headings, and the numbers of its column, which end where its heading does.
+  const words = await app.wordsOnPages();
+  const first = words.slice(words.findIndex((w, i) => w.word === 'Ships' && words[i + 1]?.word === 'of'));
+  const column = ['Ships', '100', '90'].map((word) => first.slice(1).find((w) => w.word === word));
+  const heads = things.filter((thing) => thing.style === 'cell-head').map((thing) => thing.words);
   check(
-    'with what they hold, headings and numbers to the right',
-    /table\.header\((table\.cell\(align: left\))?\[Leader\], table\.cell\(align: right\)\[Ships\]/.test(
-      made,
-    ) &&
-      /\[Agamemnon\], table\.cell\(align: right\)\[100\]/.test(made) &&
-      made.includes('[15693]'),
-    made.slice(made.indexOf('#table('), made.indexOf('#table(') + 300).replace(/\s+/g, ' '),
+    'headings as headings, and numbers to the right',
+    heads.slice(0, 4).join(' ') === 'Leader Ships Share From' && column.every((w) => w && Math.abs(w.right - column[0].right) < 1) && column[1].left - column[0].left > 3,
+    `${heads.join(' | ')}; ${column.map((w) => w && [w.word, w.left, w.right].join(' ')).join(' | ')}`,
   );
-  check(
-    'what is said of them, with the word and the number',
-    /Table[~ ]2[\s\S]{0,80}The poems and their lines/.test(made),
-    made
-      .slice(
-        Math.max(0, made.indexOf('The poems and their lines') - 200),
-        made.indexOf('The poems and their lines') + 40,
-      )
-      .replace(/\s+/g, ' '),
-  );
-  check(
-    'and the words that point lead to the table',
-    /#link\(<gk-to-[^>]+>\)\[Table[\s~]*3\]/.test(made) &&
-      /<gk-to-/.test(made.replace(/#link\(<gk-to-[^>]+>\)/g, '')),
-    (made.match(/#link\(<gk-to-[^\]]+\]/) ?? ['no link'])[0],
-  );
+  check('what is said of them, with the word and the number', /Table 2\.? The poems and their lines/.test(printed), printed.match(/.{0,40}The poems and their lines/)?.[0]);
+  const pieces = (await app.piecesOnPages()).flatMap((page, i) => page.pieces.map((piece) => ({ ...piece, page: i + 1 })));
+  const points = pieces.flatMap((piece) => piece.links).find((link) => /Table\s3/.test(link.words));
+  const third = pieces.findLast((piece) => /^Table\s3/.test(piece.words));
+  check('and the words that point lead to the table', !!points && points.to === third?.page, JSON.stringify({ points, page: third?.page }));
   const { warnings } = await app.exportAs('pdf');
   check('and nothing is said to be lacking of them', !warnings.some((w) => /table/i.test(w)), warnings.join(' | '));
 
@@ -922,7 +916,14 @@ try {
     /beside others, in a row/.test(await app.text('.table-panel')),
   );
   await app.screenshot('tables-11-beside');
-  check('and so in the document', /#gk-row\(2, /.test(await app.typst()));
+  // Read in the file: to turn to the pages would close the panel.
+  const places = async () => {
+    const words = await app.wordsOnPages();
+    const at = (...said) => words.find((w, i) => said.every((one, n) => words[i + n]?.word === one));
+    return { one: at('Table', '1.'), two: at('Table', '2.'), work: at('Work', 'Lines'), books: at('Books'), both: words.find((w) => w.word.startsWith('Both')), after: at('After', 'the', 'table.') };
+  };
+  let on = await places();
+  check('and so on the page', on.one.page === on.two.page && Math.abs(on.one.top - on.two.top) < 1 && on.two.left > on.one.right + 60, JSON.stringify(on));
   await app.clickText('.table-panel button', 'By itself again');
   await sleep(400);
   check(
@@ -944,7 +945,12 @@ try {
     JSON.stringify(flowing),
   );
   await app.screenshot('tables-12-around');
-  check('and so in the document', /#gk-around\(/.test(await app.typst()));
+  on = await places();
+  check(
+    'and so on the page',
+    on.after.page === on.two.page && on.after.left > on.books.right && on.after.top < on.both.bottom && on.work.left < on.one.left,
+    JSON.stringify(on),
+  );
   // Where it stands is the document type's to say again: the first of the choices.
   await app.exec(`Array.from(document.querySelectorAll('.table-panel [role="radiogroup"] button')).find((b) => b.textContent.trim() === 'Left').closest('[role="radiogroup"]').querySelector('button').click()`);
   await app.clickText('.table-panel button', 'Stands apart');

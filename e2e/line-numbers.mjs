@@ -10,14 +10,15 @@
 // reference marks: one by its key, one from the Insert menu, whose label is
 // proposed from the one before, and one changed by pressing it. Search
 // finds words across a mark, and spelling passes over it. The paragraph
-// gains two lines, and the second of its three is given 9: the PDF of the
-// document has it beside that line. The PDF is made without remark, and as
-// Typst the document has the numbers, the annotations and the marks; a document made as
-// Typst by the command of export, with the layout setting the marks in the
-// margin, has them there; and a verse with a quotation among its lines,
-// counting the lines of verse only, passes over the quotation.
+// gains two lines, and the second of its three is given 9. The PDF is made
+// without remark, and its pages have beside each line the number the text
+// shows there, the annotation across from them and the marks raised; a
+// document handed to the pages as it is has a number said to be shown always,
+// counts on from a label and holds back a hidden number; and a verse with a
+// quotation among its lines, counting the lines of verse only, passes over
+// the quotation.
 
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
@@ -431,54 +432,67 @@ try {
   // --- The document made a file ---
   const { warnings } = await app.exportAs('pdf');
   check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
-  // The number given on the later line stands on the page, beside that line, not off the page.
-  const words = await app.wordsOnPages();
-  const nineOnPage = words.find((w) => w.word === '9');
-  const darkness = words.find((w, i) => w.word === 'And' && words[i + 1]?.word.startsWith('darkness'));
-  const middle = nineOnPage && (nineOnPage.top + nineOnPage.bottom) / 2;
+  /**
+   * What stands beside each line of the pages, from the top down: the number
+   * in the margin at the left, "-" where none, the first words of the line,
+   * and what stands at the right of the text.
+   */
+  const beside = async (file) => {
+    const pages = await app.piecesOnPages(file);
+    return pages.flatMap((page) => {
+      // The number of the page stands alone at its foot.
+      const pieces = page.pieces.filter((piece) => piece.top < page.height - 100);
+      const left = Math.min(...pieces.filter((piece) => /\p{L}{2}/u.test(piece.words)).map((piece) => piece.left));
+      const size = Math.max(...pieces.map((piece) => Math.min(piece.size, 10.5)));
+      const numbers = pieces.filter((piece) => piece.right < left);
+      const lines = [];
+      for (const piece of pieces.filter((piece) => piece.left >= left && piece.size > size - 1)) {
+        const line = lines.find((one) => Math.abs(one.bottom - piece.bottom) < 2);
+        if (line) line.words += piece.words;
+        else lines.push({ words: piece.words, bottom: piece.bottom, top: piece.top, left: piece.left, right: piece.right });
+      }
+      return lines
+        .sort((one, other) => one.top - other.top)
+        .map(({ words, top, bottom, left, right }) => {
+          const on = (piece) => piece.top > top - 2 && piece.bottom < bottom + 2;
+          return {
+            words: words.trim(),
+            left,
+            number: numbers.filter(on).map((piece) => piece.words.trim()).join(' ') || '-',
+            aside: pieces.filter((piece) => piece.left > right + 60 && on(piece)).map((piece) => piece.words.trim()).join(' '),
+          };
+        });
+    });
+  };
+  // In the text, what is held back stands in parentheses, and what was given by hand has its sign.
+  const inText = (await shownNumbers()).replace(/\(.*?\)/g, '-').replace(/!/g, '').split(' ');
+  const onPage = (await beside()).filter((line) => line.words !== 'The nurse');
+  const numbers = onPage.map((line) => line.number);
   check(
-    'a number given on a later line of a text paragraph stands beside that line on the page',
-    !!darkness && nineOnPage?.page === darkness.page && nineOnPage.left >= 0 && nineOnPage.left < darkness.left && middle >= darkness.top - 2 && middle <= darkness.bottom + 2,
-    JSON.stringify({ nine: nineOnPage, darkness }),
+    'the pages have beside each line the number that the text shows there',
+    onPage.length === 13 && numbers.join(' ') === inText.join(' '),
+    `in the text ${inText.join(' ')} | on the page ${onPage.map((line) => `${line.number} ${line.words.slice(0, 16)}`).join(', ')}`,
   );
-  const typst = await app.typst();
-  const at = typst.indexOf('#gk-verse[');
-  const line = (n, margin = 'none') => `#gk-line("line", 0, n: ${n}, margin: ${margin}, side: "left")[`;
+  check('the annotation beside its line', onPage.filter((line) => line.aside).map((line) => `${line.words}: ${line.aside}`).join() === 'of Pelion, nor the heroes: ia. trim.', JSON.stringify(onPage.filter((line) => line.aside)));
+  const set = (await app.piecesOnPages()).flatMap((page) => page.pieces);
+  const text = set.find((piece) => piece.words.includes('In the beginning'));
+  const marksSet = set.filter((piece) => /^1:\d/.test(piece.words.trim()));
   check(
-    'as Typst the document has the lines in one block, with the numbers the page shows and the annotation',
-    (typst.match(/#gk-verse\[/g) ?? []).length === 1 &&
-      typst.includes('#v(1em)') &&
-      !/n: "1",/.test(typst) &&
-      typst.includes(line('"1234"')) &&
-      typst.includes(line('"1235"')) &&
-      typst.includes(line('none', '"ia. trim."')) &&
-      typst.includes(line('"7a"')) &&
-      !typst.includes('n: "10"') &&
-      (typst.match(/#gk-line\(/g) ?? []).length === 10 &&
-      (typst.match(/, n: "/g) ?? []).length === 3,
-    typst.slice(at, at + 1400),
-  );
-  check(
-    'and the marks, raised',
-    typst.includes('#gk-refmark("1:1a");') &&
-      typst.includes('#gk-refmark("1:2");') &&
-      typst.includes('#let gk-refmark(label) = super('),
-    typst.slice(typst.indexOf('gk-refmark'), typst.indexOf('gk-refmark') + 200),
+    'and the marks, small and raised',
+    marksSet.map((piece) => piece.words.trim()).join(' ') === '1:1a 1:2' && marksSet.every((piece) => piece.size < text.size * 0.8 && piece.bottom < text.bottom - 2),
+    JSON.stringify(marksSet),
   );
 
-  // --- A document made as Typst by the command of export, the marks in the margin ---
+  // --- A document handed to the pages as it is: what can be said of a line, each once ---
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));
+  const file = join(out, 'genesis.pdf');
   const made = await app
     .execAsync(
       `const invoke = window.__TAURI_INTERNALS__.invoke;
-       const format = await invoke('templates_come_to', { id: 'manuscript' });
-       format.text.refmarks = 'margin';
        const t = (text) => ({ kind: 'text', text, marks: {} });
        const document = {
          title: [t('Genesis')], authors: [], keywords: [], references: [], language: 'en-US',
-         sections: [{ level: 1, heading: [t('Genesis')], element: null, blocks: [
-           { kind: 'paragraph', name: 'text', indent: 0, content: [{ kind: 'refmark', label: '1:1' }, t('In the beginning. '),
-             { kind: 'refmark', label: '1:2' }, t('And the earth.')] },
+         sections: [{ level: 1, heading: [t('Genesis')], element: null, stamp: 'one', blocks: [
            { kind: 'paragraph', name: 'line', indent: 0, numbering: 'counted', content: [
              { kind: 'linemark', number: '567', shown: true }, t('one'), { kind: 'break' },
              { kind: 'linemark', number: '567a' }, t('two'), { kind: 'break' },
@@ -490,26 +504,25 @@ try {
            ] },
          ] }],
        };
-       const request = { document, style: 'chicago-author-date', format, key: 'marks' };
-       return await invoke('document_export', { request, target: 'typst', path: arguments[0], options: {} });`,
-      join(out, 'genesis.typ'),
+       await invoke('pages_make', { request: { key: 'marks', document, style: 'chicago-author-date' } });
+       await invoke('pages_pdf', { key: 'marks', path: arguments[0] });
+       await invoke('pages_stop', { key: 'marks' });
+       return {};`,
+      file,
     )
     .catch((e) => ({ error: String(e.message ?? e) }));
-  check('a document is made as Typst', !made?.error, JSON.stringify(made).slice(0, 300));
+  check('a document is handed to the pages', !made?.error, JSON.stringify(made).slice(0, 300));
   if (!made?.error) {
-    const text = readFileSync(join(out, 'genesis.typ'), 'utf8');
+    const lines = (await beside(file)).filter((line) => line.words !== 'Genesis');
     check(
-      'the exported Typst sets the marks in the margin, shows a number said to be shown always, counts on from a label, and holds back a hidden number',
-      text.includes('here().position()') &&
-        text.includes('#gk-refmark("1:2"); And the earth') &&
-        text.includes('#gk-line("line", 0, n: "567", margin: none, side: "left")[') &&
-        text.includes('#gk-line("line", 0, n: "567a", margin: none, side: "left")[') &&
-        text.includes('#gk-line("line", 0, n: none, margin: none, side: "left")[') &&
-        text.includes('#gk-line("line", 0, n: none, margin: "lyr.", side: "left")[') &&
-        text.includes('#gk-line("line", 1, n: none, margin: none, side: "left")[') &&
-        !text.includes('n: "570"') &&
-        (text.match(/#gk-line\(/g) ?? []).length === 7,
-      text.slice(text.indexOf('#gk-refmark("1:1")'), text.indexOf('#gk-refmark("1:1")') + 600),
+      'they show a number said to be shown always, count on from a label, and hold back a hidden number',
+      lines.map((line) => `${line.number} ${line.words}`).join(', ') === '567 one, 567a two, - three, - four, - five, - six, - seven',
+      lines.map((line) => `${line.number} ${line.words}`).join(', '),
+    );
+    check(
+      'the fourth line has its annotation, and the seventh is set in',
+      lines[3]?.aside === 'lyr.' && lines[6]?.left > lines[0]?.left + 5 && lines[5]?.left === lines[0]?.left,
+      JSON.stringify(lines),
     );
   }
   rmSync(out, { recursive: true, force: true });

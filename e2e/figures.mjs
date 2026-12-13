@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { App, sleep } from './harness.mjs';
+import { shownOnPages } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -321,6 +322,19 @@ try {
   // ---- the document made a PDF ----
   const { warnings } = await app.exportAs('pdf');
   check('the document is made a PDF with its figures, none said to be lacking', !warnings.some((w) => /picture/i.test(w)), warnings.join(' | '));
+  const things = await shownOnPages(app);
+  const pictures = things.filter((thing) => thing.kind === 'picture');
+  const captions = things.filter((thing) => thing.kind === 'caption').map((thing) => thing.words);
+  const column = Math.max(...things.filter((thing) => thing.style === 'text').map((thing) => thing.width));
+  check(
+    'the three stand on the pages, the first three quarters as wide as the text',
+    pictures.length === 3 && Math.abs(pictures[0].width / column - 0.75) < 0.01,
+    pictures.map((thing) => `${Math.round(thing.width)} x ${Math.round(thing.height)}`).join(' | ') + ` of ${Math.round(column)}`,
+  );
+  check('with what is said of them', captions[0] === 'The shield of Achilles, as the poem has it' && captions[1] === 'Rings', captions.join('|'));
+  const printed = await app.printed();
+  check('and no number there either', !/Figure \d/.test(printed), printed);
+  check('and the mathematics', things.some((thing) => thing.kind === 'formula'), JSON.stringify(things.map((t) => [t.kind, t.style, t.words])));
 
   // ---- the documents that are made ----
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));
@@ -338,17 +352,18 @@ try {
        ] }],
      };
      const request = { document, style: 'chicago-author-date', format, key: arguments[0] };
-     const typst = await invoke('document_export', { request, target: 'typst', path: arguments[2] + '/wrath.typ', options: {} });
+     const latex = await invoke('document_export', { request, target: 'latex', path: arguments[2] + '/wrath.tex', options: {} });
      const docx = await invoke('document_export', { request, target: 'docx', path: arguments[2] + '/wrath.docx', options: {} });
-     return { typst, docx };`,
+     return { latex, docx };`,
     project,
     files().find((f) => f.endsWith('.png')),
     out,
   );
-  const typst = readFileSync(join(out, 'wrath.typ'), 'utf8');
-  check('a document that is made has the figure, its picture beside it', /gk-picture\("wrath-files\/[0-9a-f]{64}\.png", width: 50/.test(typst) && existsSync(join(out, 'wrath-files')), typst.slice(-600));
-  check('and the mathematics', /\$x_i (lt\.eq|<=) alpha\$/.test(typst) && /numbering: \(\.\.n\) => \[\(1\)\]/.test(typst));
-  check('nothing is said to be lacking', made.typst.warnings.every((w) => !/picture/i.test(w)) && made.docx.warnings.every((w) => !/picture/i.test(w)), JSON.stringify(made));
+  const latex = readFileSync(join(out, 'wrath.tex'), 'utf8');
+  const [, beside] = /\\includegraphics\[[^\]]*0\.5[^\]]*\]\{(wrath-files\/[0-9a-f]{64}\.png)\}/.exec(latex) ?? [];
+  check('a document that is made has the figure, its picture beside it', !!beside && existsSync(join(out, beside)), latex.slice(-900));
+  check('and the mathematics', latex.includes('x_i \\leq \\alpha') && latex.includes('a^2 + b^2 = c^2'));
+  check('nothing is said to be lacking', made.latex.warnings.every((w) => !/picture/i.test(w)) && made.docx.warnings.every((w) => !/picture/i.test(w)), JSON.stringify(made));
   rmSync(out, { recursive: true, force: true });
 
   // What was refused on purpose is written to the console, as every failure is.

@@ -169,12 +169,11 @@ try {
   await app.screenshot('todo-3-pasted');
 
   // --- Made a PDF, each point has its box ---
-  // The box is drawn, so the words of the page hold neither a sign for it
-  // nor the dot of a list.
+  // The box is the sign of the point in the design, and no dot of a list stands with it.
   const words = (await app.pages()).join(' ').replace(/\s+/g, ' ');
   check(
-    'the pages hold the points, with no dot of a list and no sign of a font before them',
-    words.includes('Buy bread') && words.includes('Read the proofs') && !/[☐☒•]/.test(words),
+    'the pages hold the points, each with its box, ticked or not, and no dot of a list',
+    words.includes('☑ Buy bread ☐ Read the proofs ☑ Buy bread ☐ Read the proofs') && !words.includes('•'),
     words.slice(0, 200),
   );
 

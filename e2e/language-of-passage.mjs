@@ -6,15 +6,16 @@
 // cursor is in. Spelling checks the German by a German dictionary, and
 // leaves the Greek alone, which has none, where the English dictionary had
 // underlined them all; the text drawn without an editor does the same. The
-// document is made a PDF without remark, and as Typst it carries the
+// document is made a PDF without remark, and as Markdown it carries the
 // languages; so does a document made as Word by the command of export, which
 // is asked here, as the dialog that asks where to save cannot be answered.
 
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, root, sleep } from './harness.mjs';
+import { shownOnPages } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -267,17 +268,20 @@ try {
   );
   await app.screenshot('language-5-drawn');
 
-  // --- The document made a file: a PDF, Typst and Word ---
+  // --- The document made a file: a PDF, Markdown and Word ---
   const { warnings } = await app.exportAs('pdf');
   check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
-  const typst = await app.typst();
+  // The language of a passage is not seen on the page: it is read in the Markdown.
+  const markdown = readFileSync((await app.exportAs('markdown')).path, 'utf8');
   check(
-    'as Typst the document has the language of each passage',
-    typst.includes('#text(lang: "de")[Weltschmerz]') &&
-      typst.includes('#text(lang: "grc")[ἀρετή]') &&
-      typst.includes('#text(lang: "de")[Ein zweiter Absatz auf Deutsch.]'),
-    typst.slice(typst.indexOf('Weltschmerz') - 300, typst.indexOf('Weltschmerz') + 500),
+    'as Markdown the document has the language of each passage',
+    /\[Weltschmerz\]\{[^}]*lang="?de/.test(markdown) &&
+      /\[ἀρετή\]\{[^}]*lang="?grc/.test(markdown) &&
+      /\[Ein zweiter Absatz auf Deutsch\.\]\{[^}]*lang="?de/.test(markdown),
+    markdown,
   );
+  const [second] = (await shownOnPages(app)).filter((thing) => thing.words.startsWith('Ein zweiter Absatz'));
+  check('and the pages know it', /^de/.test(second?.look.language ?? ''), JSON.stringify(second?.look.language));
 
   // The dialog that asks where to save cannot be answered here: Word is made by the command behind it.
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));

@@ -820,7 +820,7 @@ export class App {
     await this.waitUntil(`return ${button}?.getAttribute('aria-checked') === 'true'`, 5000, `the ${name} shown`);
   }
 
-  /** Which view the side that has the focus shows, as its bar says: "diagram", "text" or "timeline". */
+  /** Which view the side that has the focus shows, as its bar says: "diagram", "text", "pages" or "timeline". */
   async viewShown() {
     return this.exec(`return ${this.bar}?.querySelector('[role="radio"][aria-checked="true"]')?.dataset.view ?? null`);
   }
@@ -1028,32 +1028,32 @@ export class App {
 
   /**
    * Makes a file of the document of the side that has the focus, as Export…
-   * does once it has been told where: "typst", "docx", "odt", "latex", "pdf"
-   * … Gives what the making says of it: its `path`, in a folder of its own in
+   * does once it has been told where: "docx", "odt", "latex", "markdown",
+   * "pdf" … Gives what the making says of it: its `path`, in a folder of its own in
    * the folder of the data, and its `warnings`, what there is to remark.
    */
   async exportAs(target) {
     const folder = join(this.dataDir, 'exported');
     mkdirSync(folder, { recursive: true });
-    const path = join(folder, `exported.${{ typst: 'typ', latex: 'tex', markdown: 'md' }[target] ?? target}`);
+    const path = join(folder, `exported.${{ latex: 'tex', markdown: 'md' }[target] ?? target}`);
     return this.execAsync(`return await window.__glaukopisExport.to(arguments[0], arguments[1]);`, path, target);
   }
 
-  /** The document of the side that has the focus as the Typst its pages are set from. */
-  async typst() {
-    return readFileSync((await this.exportAs('typst')).path, 'utf8');
-  }
-
-  /** The words of its pages, page by page, read in its PDF with poppler's `pdftotext`. */
-  async pages() {
-    const { path } = await this.exportAs('pdf');
+  /** The words of its pages, page by page, read in its PDF with poppler's `pdftotext`; or those of another PDF, by its path, as of all that follow here. */
+  async pages(file) {
+    const path = file ?? (await this.exportAs('pdf')).path;
     const read = execFileSync('pdftotext', ['-layout', path, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
     return read.split('\f').slice(0, -1);
   }
 
+  /** All that is printed as one text: the words of its pages as they are read, with one space between them and no lines. */
+  async printed(file) {
+    return (await this.pages(file)).join(' ').replace(/\s+/g, ' ').trim();
+  }
+
   /** Every word on its pages in the order it is read, with the page it stands on, the first being 1, and its place there in points from the top left. */
-  async wordsOnPages() {
-    const { path } = await this.exportAs('pdf');
+  async wordsOnPages(file) {
+    const path = file ?? (await this.exportAs('pdf')).path;
     const read = execFileSync('pdftotext', ['-bbox', path, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
     return read.split('<page ').slice(1).flatMap((page, i) =>
       [...page.matchAll(/<word xMin="([^"]+)" yMin="([^"]+)" xMax="([^"]+)" yMax="([^"]+)">([^<]*)</g)].map(([, left, top, right, bottom, word]) => ({
@@ -1065,6 +1065,73 @@ export class App {
         bottom: Number(bottom),
       })),
     );
+  }
+
+  /**
+   * Its pages as poppler's `pdftohtml` reads them, each with its size in
+   * points and its pieces: words that stand together on a line and look
+   * alike, with their place, the size, the family and the colour of their
+   * letters, and the links among them, where each leads: to the number of a
+   * page or to an address.
+   */
+  async piecesOnPages(file) {
+    const path = file ?? (await this.exportAs('pdf')).path;
+    // As far as it goes.
+    const zoom = 3;
+    const read = execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-zoom', String(zoom), path], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    const plain = (words) =>
+      words
+        .replace(/<[^>]*>/g, '')
+        .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, '&');
+    const fonts = new Map(
+      [...read.matchAll(/<fontspec id="(\d+)" size="([^"]+)" family="([^"]+)" color="([^"]+)"/g)].map(([, id, size, family, colour]) => [
+        id,
+        { size: Number(size) / zoom, family: family.replace(/^[A-Z]{6}\+/, ''), colour },
+      ]),
+    );
+    return read.split(/<page /).slice(1).map((page) => ({
+      width: Number(/width="([^"]+)"/.exec(page)[1]) / zoom,
+      height: Number(/height="([^"]+)"/.exec(page)[1]) / zoom,
+      pieces: [...page.matchAll(/<text top="([^"]+)" left="([^"]+)" width="([^"]+)" height="([^"]+)" font="(\d+)">(.*?)<\/text>/gs)].map(
+        ([, top, left, width, height, font, words]) => ({
+          words: plain(words),
+          left: Number(left) / zoom,
+          top: Number(top) / zoom,
+          right: (Number(left) + Number(width)) / zoom,
+          bottom: (Number(top) + Number(height)) / zoom,
+          ...fonts.get(font),
+          bold: /<b>/.test(words),
+          italic: /<i>/.test(words),
+          links: [...words.matchAll(/<a href="([^"]+)">(.*?)<\/a>/gs)].map(([, to, of]) => ({
+            words: plain(of).trim(),
+            to: /#(\d+)$/.test(to) && !/^https?:/.test(to) ? Number(/#(\d+)$/.exec(to)[1]) : plain(to),
+          })),
+        }),
+      ),
+    }));
+  }
+
+  /** Its pages drawn by poppler, two dots to a point. Each gives the colour of a place on it, in points from the top left, as "#rrggbb". */
+  async coloursOnPages(file) {
+    const path = file ?? (await this.exportAs('pdf')).path;
+    const folder = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-pages-'));
+    try {
+      execFileSync('pdftoppm', ['-r', '144', path, join(folder, 'page')]);
+      return readdirSync(folder).sort().map((name) => {
+        const read = readFileSync(join(folder, name));
+        const [head, width] = /^P6\s+(\d+)\s+\d+\s+255\s/.exec(read.subarray(0, 40).toString('latin1'));
+        return (x, y) => {
+          const at = head.length + 3 * (Math.round(y * 2) * Number(width) + Math.round(x * 2));
+          return `#${read.subarray(at, at + 3).toString('hex')}`;
+        };
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   }
 
   // ---- the document pane beside the sides (record 0064) ----

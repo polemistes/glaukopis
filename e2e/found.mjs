@@ -252,10 +252,10 @@ try {
     );
 
   // ---- the document as it is made ----
-  /** The document as Typst, with its citations as a reference style writes them, chosen in Document properties. */
+  /** What is printed of the document, with its citations as a reference style writes them, chosen in Document properties. */
   const inStyle = async (id) => {
     await app.chooseStyle(id);
-    return app.typst();
+    return app.printed();
   };
 
   await invoke('import_apply', { plan: await invoke('import_bib_text', { text: LIBRARY }) });
@@ -704,27 +704,21 @@ try {
   // ---- the document as it is made ----
   await closeWindow();
   // The document is given a style of notes: the plain document's cites by author and date (record 0183).
-  let typ = await inStyle('chicago-notes-bibliography');
+  let set = await inStyle('chicago-notes-bibliography');
   const around = (t, words) => {
     const at = t.indexOf(words);
     return at < 0 ? '' : t.slice(Math.max(0, at - 200), at + 260).replace(/\s+/g, ' ');
   };
   check(
     'in a style of notes, the citation that was made of the note is set as a note, with its words before and after',
-    // Between the page and words that begin with a sign of punctuation there is room, which is
-    // for the one who writes what Pandoc is given to mend: both are taken here.
-    /Not all agree\.#footnote\[See Gregory Nagy,.*?73 ?\\?; but he says otherwise elsewhere\.?\]/.test(
-      typ.replace(/\s+/g, ' '),
-    ),
-    around(typ, 'Not all agree'),
+    /Not all agree\.1 .* 1 See Gregory Nagy,.*?73; but he says otherwise elsewhere\./.test(set),
+    around(set, 'Not all agree'),
   );
-  typ = await inStyle('chicago-author-date');
+  set = await inStyle('chicago-author-date');
   check(
     'in a style of author and year, it is set in the line before the full stop, apart from the word before it',
-    /Not all agree \\?\(See Nagy,? 1979, (p\. )?73 ?\\?; but he says otherwise elsewhere\)\./.test(
-      typ.replace(/\s+/g, ' '),
-    ),
-    around(typ, 'Not all agree'),
+    /Not all agree \(See Nagy,? 1979, (p\. )?73; but he says otherwise elsewhere\)\./.test(set),
+    around(set, 'Not all agree'),
   );
   await app.chooseStyle('chicago-notes-bibliography');
 
@@ -1103,16 +1097,13 @@ try {
   // ---- the document as it is made ----
   await closeWindow();
   // A style of notes, as the check asks: the plain document's cites by author and date (record 0183).
-  typ = (await inStyle('chicago-notes-bibliography')).replace(/\s+/g, ' ');
-  const shown = typ.slice(typ.indexOf('The wrath is that'), typ.indexOf('The wrath is that') + 900);
+  set = await inStyle('chicago-notes-bibliography');
+  const shown = set.slice(set.indexOf('The wrath is that'), set.indexOf('The wrath is that') + 900);
   check(
     'the document has the citations, as notes where the style has notes, and what was left as text as text',
-    /a hero,?#footnote\[Gregory Nagy,.*?73\.?\]/.test(typ) &&
-      /Janko#footnote\[/.test(typ) &&
-      /Not all agree\.#footnote\[See (Gregory )?Nagy,.*?but cf\. (Albert B\. )?Lord,.*?12 ?, who argues otherwise\.?\]/.test(
-        typ,
-      ) &&
-      /formulas \(Parry 1971\)/.test(typ),
+    /a hero,(\d+) .*? Janko(\d+) says.*? Not all agree\.(\d+) /.test(set) &&
+      /1 Gregory Nagy,.*?73\. 2 “The Homeric Poems.*? 3 See (Gregory )?Nagy,.*?but cf\. (Albert B\. )?Lord,.*?12, who argues otherwise\. 4 /.test(set) &&
+      /formulas \(Parry 1971\)/.test(set),
     shown,
   );
 

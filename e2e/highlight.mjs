@@ -157,8 +157,23 @@ try {
   await app.screenshot('highlight-2-any');
 
   // ---- exported ----
-  const set = await app.typst();
-  check('the document is exported with the ground of the words', /#highlight\(fill: rgb\("#ffe066"\)\)\[delta\];/.test(set) && /#highlight\(fill: rgb\("#3366cc"\)\)\[four\];/.test(set) && (set.match(/#highlight\(/g) ?? []).length === 2, (set.match(/[^\n]*four[^\n]*/) ?? [''])[0].slice(0, 200));
+  const onPages = await app.wordsOnPages();
+  const colours = await app.coloursOnPages();
+  // The colour behind each word of the two paragraphs: the one there is most of where it stands.
+  const most = (w) => {
+    const seen = new Map();
+    for (let y = w.top + 1; y < w.bottom - 1; y += 0.5)
+      for (let x = w.left; x < w.right; x += 0.5) {
+        const colour = colours[w.page - 1](x, y);
+        seen.set(colour, (seen.get(colour) ?? 0) + 1);
+      }
+    return [...seen].sort((a, b) => b[1] - a[1])[0][0];
+  };
+  const behind = onPages
+    .filter((w) => /^(alpha|beta|gamma|delta|one|two|three|four)/.test(w.word))
+    .map((w) => `${w.word} ${most(w)}`);
+  const coloured = behind.filter((one) => !one.endsWith('#ffffff'));
+  check('on the page the words have their ground, and no other words', coloured.join(' | ') === 'delta #ffe066 | four #3366cc' && behind.length === 8, behind.join(' | '));
   const { warnings } = await app.exportAs('pdf');
   check('and is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
 

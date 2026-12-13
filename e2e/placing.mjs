@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
+import { shownOnPages } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -185,12 +186,32 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await until('the figures as they stand', async () => (await figures()).join('|') === 'right+around|-+row|-+row', 8000).catch(() => {});
   check('where the text is shown, they stand as they were put', (await figures()).join('|') === 'right+around|-+row|-+row', (await figures()).join('|'));
-  const made = await app.typst();
-  check('the document has the text flowing around the figure', /#gk-around\(right, \d+\.0%, \[/.test(made), made.slice(made.indexOf('#gk-around'), made.indexOf('#gk-around') + 120));
-  check('the equation to the left', made.includes('#show math.equation: set align(left)'));
-  check('and the two beside each other', /#gk-row\(2, \(bottom, top,\), \[/.test(made), made.slice(made.indexOf('#gk-row(2'), made.indexOf('#gk-row(2') + 80));
+  const things = await shownOnPages(app);
+  const texts = things.filter((thing) => thing.style === 'text');
+  const left = Math.min(...texts.map((thing) => thing.x));
+  const right = Math.max(...texts.map((thing) => thing.x + thing.width));
+  const [around, ...row] = things.filter((thing) => thing.kind === 'picture');
+  // The lines that stand at the height of the picture end before it, and those over and under it go on past where it begins.
+  const lines = texts.filter((thing) => thing.page === around.page).flatMap((thing) => thing.lines);
+  const within = lines.filter((line) => line.y + line.height > around.y + 2 && line.y < around.y + around.height - 2);
+  check(
+    'on the page the figure stands at the right, with the text flowing around it',
+    Math.abs(around.x + around.width - right) < 1 && within.length > 2 && within.every((line) => line.x + line.width < around.x) && lines.some((line) => line.x + line.width > around.x + 20),
+    JSON.stringify({ x: around.x, width: around.width, right, within: within.map((line) => Math.round(line.x + line.width)) }),
+  );
+  const formula = things.find((thing) => thing.kind === 'formula');
+  check('the equation to the left', !!formula && Math.abs(formula.x - left) < 1, JSON.stringify({ at: formula?.x, left }));
+  check(
+    'and the two beside each other, with their words under them',
+    row.length === 2 && row[0].page === row[1].page && row[0].x + row[0].width < row[1].x && Math.abs(row[0].y + row[0].height - row[1].y - row[1].height) < 1,
+    JSON.stringify(row.map(({ page, x, y, width, height }) => ({ page, x, y, width, height }))),
+  );
+  const captions = things.filter((thing) => thing.kind === 'caption').map((thing) => thing.words);
+  check('with what is said of them', captions.join('|') === 'The shield|A vase|The shield again', captions.join('|'));
+  const printed = await app.printed();
+  check('and no number there either', !/Figure \d/.test(printed), printed.match(/Figure \d\S*/g)?.join(' '));
   const { warnings } = await app.exportAs('pdf');
-  check('which Typst sets without complaint', warnings.length === 0, warnings.join(' | '));
+  check('there is nothing to remark on it', warnings.length === 0, warnings.join(' | '));
 
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));

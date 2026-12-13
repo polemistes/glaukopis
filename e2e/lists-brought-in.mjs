@@ -1,7 +1,7 @@
 // A numbered list brought in from an ODT file, with paragraphs of text
 // between its points: only the points are numbered, the paragraphs between
 // them are set in under the point before them, and the count goes on past
-// them, in the text and in the Typst the document is exported as. Both as LibreOffice
+// them, in the text and on the pages of the document. Both as LibreOffice
 // writes such paragraphs (entries without a number, `text:list-header`)
 // and as further paragraphs of an entry.
 
@@ -137,14 +137,17 @@ try {
     );
     await app.screenshot(`lists-brought-in-${file.replace('.odt', '')}-written`);
     await app.press('Escape');
-    const typst = await app.typst();
+    const printed = await app.printed();
     check(
-      `${how}: in the document the count goes on past them, 2 and 3`,
-      /start: 2\)\s*\+ Second rule/.test(typst) &&
-        /start: 3\)\s*\+ Third rule/.test(typst) &&
-        /inset: \(left: [^)]+\)\)\[\s*Said of the first/.test(typst),
-      typst.slice(typst.indexOf('<gk-front>\n') + 11),
+      `${how}: on the pages the count goes on past them, 2 and 3`,
+      printed.includes('1. First rule. Said of the first. And more of it. 2. Second rule. Said of the second. 3. Third rule.'),
+      printed,
     );
+    const words = await app.wordsOnPages();
+    const leftOf = (first, second) => words.find((w, i) => w.word === first && words[i + 1]?.word === second)?.left;
+    const number = words.find((w) => w.word === '1.').left;
+    const lefts = [leftOf('First', 'rule.'), leftOf('Said', 'of'), leftOf('And', 'more'), leftOf('Second', 'rule.')];
+    check(`${how}: and what is said of a point is set in under it`, lefts.every((left) => left > number + 10), `${number}: ${lefts.join(' ')}`);
   }
 
   const errors = await app.pageErrors();

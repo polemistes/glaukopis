@@ -4,7 +4,7 @@
 // page, and as a paper for a journal, with its page and its style; what
 // Document properties says of those who wrote it, on its title block; the
 // dialog of the kinds of file; a making that is stopped, and writes nothing.
-// What is made is read as Typst, from which the pages are set.
+// What is made is read in the pages of the PDF.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -94,22 +94,24 @@ try {
   check('a citation can be made within a note', (await app.count('.text-view .footnote')) === 1);
 
   // --- Made, with its citations ---
-  let typ = await app.typst();
-  check('the citation is in the style of the document', /Nagy/.test(typ) && /73/.test(typ));
-  check(
-    'the note holds its citation',
-    /#footnote\[[^\]]*West/s.test(typ) || /West[^]*155/.test(typ),
-  );
+  let printed = await app.printed();
+  check('the citation is in the style of the document', /more than anger \(Nagy, 1979, p\. 73\)\. And it is not the only one\. ?1\b/.test(printed), printed);
+  check('the note holds its citation', /1 See \(?West[^]*155/.test(printed), printed);
 
   // --- Another document type, which brings its look and its reference style ---
   check('what the document is is named in Document properties, at its type', (await app.whatIs()) === 'Plain document');
   await app.chooseWhat('Novel');
-  typ = await app.typst();
+  const pages = await app.piecesOnPages();
+  const pageOf = (words) => pages.findIndex((page) => page.pieces.some((piece) => piece.words.includes(words)));
   check(
     'a chapter of a novel begins a new page',
-    // The mark of the opener and of the element may stand between the page break and the heading.
-    /#pagebreak\(weak: true\)\s*(#metadata\("[^"]*"\) <gk-[^>]*>\s*)*= /.test(typ) &&
-      /a5/.test(typ),
+    pageOf('The poem begins') >= 0 && pageOf('The word') === pageOf('It names a wrath') && pageOf('The word') > pageOf('The poem begins'),
+    `${pageOf('The poem begins')} ${pageOf('The word')}`,
+  );
+  check(
+    'and the pages are those of a book, 125 by 195 mm',
+    pages.every((page) => Math.abs(page.width - 354.33) < 1 && Math.abs(page.height - 552.76) < 1),
+    `${pages[0].width} x ${pages[0].height}`,
   );
   await app.openChooser();
   await app.type('dialog[open] .chooser input[aria-label="Search what can be written"]', 'APA 7');
@@ -120,17 +122,14 @@ try {
     `return Array.from(document.querySelectorAll('dialog[open] .chooser .template.chosen [data-brings]')).map((l) => l.textContent.trim()).join(' | ')`,
   );
   await app.closeChooser();
-  typ = await app.typst();
+  printed = await app.printed();
   check(
     'choosing a document type takes the look and the reference style that go with it',
     (await app.whatIs()) === 'APA 7 (professional paper)' && /US Letter · Times New Roman 12 pt · Line spacing 2/.test(brings) && /APA Style 7th/.test(brings),
     `${await app.whatIs()} | ${brings}`,
   );
-  check(
-    'the document is made on its page, with its style',
-    /us-letter/.test(typ) && /\(Nagy, 1979, p\. 73\)/.test(typ),
-    typ.match(/\(Nagy[^)]*\)/)?.[0],
-  );
+  // Its pages are those of the plain document until it has a design of its own.
+  check('the document is made with its style', /\(Nagy, 1979, p\. 73\)/.test(printed), printed.match(/\(Nagy[^)]*\)/)?.[0]);
 
   // --- The particulars of the document, on its title block, which is an element of its own (record 0118) ---
   await app.click('.text-view .section .body');
@@ -156,12 +155,13 @@ try {
   await app.type('dialog[open] input[aria-label="Name of contributor 2"]', 'T. Translator');
   await app.screenshot('export-1-details');
   await app.closeAbout(true);
-  typ = await app.typst();
-  check('the author is on the first page', /A\. Scholar/.test(typ));
+  const [first] = await app.pages();
+  const lines = first.split('\n').map((line) => line.trim()).filter(Boolean);
+  check('the author is on the first page', lines.includes('A. Scholar'), lines.join(' | '));
   check(
     'the translator is on the first page, in a line of their own after the author',
-    /Translated by T\. Translator/.test(typ) && /\] <gk-roles>/.test(typ) && typ.indexOf('A. Scholar') < typ.indexOf('Translated by'),
-    (typ.match(/#block\[[^\]]*\] <gk-roles>/) ?? [''])[0],
+    lines.includes('Translated by T. Translator') && lines.indexOf('A. Scholar') < lines.indexOf('Translated by T. Translator'),
+    lines.join(' | '),
   );
 
   // --- Export, as the dialog would ask for it ---

@@ -144,7 +144,11 @@ try {
     count(text, 'The shield') === 3 && count(text, 'Works on Hector') === 1 && count(text, 'Works on Achilles') === 2,
     `${count(text, 'The shield')} ${count(text, 'Works on Hector')} ${count(text, 'Works on Achilles')}`,
   );
-  check('the contents are an outline bounded by the chapter', /#outline\(title: none[^\n]*\.after\(<gk-from-\d+>\)\.before\(<gk-to-\d+>\)/.test(await app.typst()));
+  // Each line of the contents leads to the page where its section begins.
+  const pieces = (await app.piecesOnPages()).flatMap((page, i) => page.pieces.map((piece) => ({ ...piece, page: i + 1 })));
+  const led = pieces.flatMap((piece) => piece.links).find((link) => link.words.startsWith('The shield'));
+  const shield = pieces.findLast((piece) => piece.words.trim() === 'The shield');
+  check('and lead to them', !!led && led.to === shield?.page, JSON.stringify({ led, page: shield?.page }));
 
   // --- Typeset from the first chapter ---
   await app.elementMenu('Achilles', 'Typeset from here');

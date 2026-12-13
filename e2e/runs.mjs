@@ -317,15 +317,11 @@ try {
   // --- The document made a file, with its breaks ---
   const { warnings } = await app.exportAs('pdf');
   check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
-  const typst = await app.typst();
-  check(
-    'it has the page break and the column break',
-    typst.includes('#pagebreak()') && typst.includes('#colbreak()'),
-    typst.slice(typst.indexOf('#set page'), typst.indexOf('#set page') + 300),
-  );
   const pages = await app.pages();
   const pageOf = (words) => pages.findIndex((p) => p.includes(words));
   check('the page break begins a new page', pageOf('After the page break') === pageOf('Maecenas') + 1, `${pages.length} pages`);
+  // With one column on a page, the next column is that of the next page.
+  check('and so does the column break, where a page has one column', pageOf('After the column break') === pageOf('After the page break') + 1, `${pages.length} pages`);
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

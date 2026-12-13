@@ -131,6 +131,35 @@ export const maps = (app, numbers) =>
     numbers ?? null,
   );
 
+/**
+ * All that stands on the pages, page by page in the order it is read: each
+ * thing as the map has it, with the page and the box it stands in, the words
+ * it has there, how its first letter looks, and where that leads.
+ */
+export const thingsOn = (app) =>
+  app.execAsync(
+    `const out = [];
+     for (let n = 1; n <= window.__glaukopisPages.stamps().length; n++) {
+       const map = await window.__glaukopisPages.map(n);
+       for (const box of map.boxes) for (const thing of box.things) {
+         const told = thing.lines ? await window.__glaukopisPages.told(thing) : null;
+         out.push({ ...thing, page: n, box: box.name, words: (told?.words ?? '').replace(/\\s+/g, ' ').trim(), look: told?.look ?? {}, leads: told?.leads ?? null });
+       }
+     }
+     return out;`,
+  );
+
+/** The same of a document whose text or diagram is shown: its pages are turned to, read, and turned from again. */
+export async function shownOnPages(app, read = thingsOn) {
+  const was = await app.viewShown();
+  await app.view('pages');
+  await drawn(app);
+  const got = await read(app);
+  await app.view(was);
+  await sleep(300);
+  return got;
+}
+
 /** Makes a project of a file that is dropped on its diagram, and shows its pages. */
 export async function broughtIn(app, name, file) {
   await app.beginProject();

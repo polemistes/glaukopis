@@ -5,10 +5,11 @@
 // its gloss; a word underlined with Ctrl+U, one marked as a term and one as
 // a speaker from Words; a kind of the writer's own, made from "Make a
 // kind…" and given to the paragraph at once, its run named by it; and the
-// document made a PDF with them all, without remark, and as Typst with the
+// document made a PDF with them all, without remark, and on its pages the
 // speaker in small capitals.
 
 import { App, sleep } from './harness.mjs';
+import { shownOnPages } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -337,10 +338,8 @@ try {
   // --- Made a file, it has them all ---
   const { warnings } = await app.exportAs('pdf');
   check('the document is made a PDF without remark', warnings.length === 0, warnings.join(' | '));
-  // The speaker is set in small capitals: the font's own where it has them,
-  // as Libertinus Serif of the plain document does, else made of capitals.
-  const typst = await app.typst();
-  check('the word marked a speaker is set in small capitals', typst.includes('#smallcaps[Dear]'), typst.slice(typst.indexOf('Dear') - 100, typst.indexOf('Dear') + 100));
+  const dear = (await shownOnPages(app)).find((thing) => thing.words.startsWith('Dear reader'));
+  check('the word marked a speaker is set in small capitals on the page', dear?.look.caps === 'small', JSON.stringify(dear?.look));
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

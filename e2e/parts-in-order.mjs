@@ -6,8 +6,8 @@
 // after the chapter; moved first in the tree, it is printed first; a table of
 // contents is printed where it stands, headed by the name of its element; and
 // the checklist of a journal article says in what order the type has the
-// parts, and moves nothing. What is printed is read in the Typst the document
-// is exported as.
+// parts, and moves nothing. What is printed is read on the pages of the file the
+// document is exported as.
 
 import { App, sleep } from './harness.mjs';
 
@@ -38,21 +38,21 @@ try {
   await app.click('.diagram .node.root');
   await sleep(200);
 
-  /** Where the title of the document stands in the Typst, as the title page sets it, a block with its label; -1 where there is none. */
-  const titleAt = (source) => source.search(/(?<!#show )<gk-title>/);
-  const chapterAt = (source) => source.lastIndexOf('The word');
+  /** Where the title of the document stands in what is printed, as one text; -1 where it is not there. */
+  const titleAt = (printed) => printed.indexOf('Wrath and the hero');
+  const chapterAt = (printed) => printed.lastIndexOf('The word');
 
-  let source = await app.typst();
+  let source = await app.printed();
   check(
     'a new document begins with its text: no title page, though it has a name',
     titleAt(source) < 0 && chapterAt(source) >= 0,
     `title at ${titleAt(source)}, chapter at ${chapterAt(source)}`,
   );
-  check('and no table of contents', !/#outline\(/.test(source));
+  check('and no table of contents', source.split('The word').length === 2 && !/contents/i.test(source), source);
 
   // --- A title block, last under the document ---
   await app.addPart('Title block');
-  source = await app.typst();
+  source = await app.printed();
   check(
     'a title block put last under the document is printed there: after the chapter',
     titleAt(source) > chapterAt(source) && chapterAt(source) >= 0,
@@ -72,7 +72,7 @@ try {
   await sleep(200);
   await app.keys(['Alt', 'ArrowUp']);
   await sleep(400);
-  source = await app.typst();
+  source = await app.printed();
   check(
     'moved over the chapter in the tree, it is printed before it',
     titleAt(source) >= 0 && titleAt(source) < chapterAt(source),
@@ -84,13 +84,16 @@ try {
   await app.click('.diagram .node.root');
   await sleep(200);
   await app.addPart('Table of contents');
-  source = await app.typst();
-  const outline = /#outline\(title: \[([^\]]*)\]/.exec(source);
+  source = await app.printed();
   check(
     'a table of contents is printed where it stands, last, under the name of its element',
-    !!outline && outline[1] === 'Table of contents' && source.indexOf('#outline(') > chapterAt(source),
-    outline ? outline[0] : 'no outline',
+    /Wrath and the hero.* The word .*Table of contents .*The word\b/.test(source),
+    source,
   );
+  const pieces = (await app.piecesOnPages()).flatMap((page, i) => page.pieces.map((piece) => ({ ...piece, page: i + 1 })));
+  const entry = pieces.flatMap((piece) => piece.links).find((link) => link.words.includes('The word'));
+  const chapter = pieces.find((piece) => piece.words.trim() === 'The word');
+  check('and leads to the chapter it names', !!entry && entry.to === chapter?.page, JSON.stringify({ entry, page: chapter?.page }));
   await app.screenshot('parts-3-contents');
 
   // --- The checklist says the order of the type, and moves nothing ---

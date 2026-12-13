@@ -139,8 +139,8 @@ try {
     `${style}: ${await styleShown()}`,
   );
   await app.closeAbout();
-  const typst = await app.typst();
-  check('the document is made with it', /Nagy, G\./.test(typst), typst.match(/Nagy[^\n]{0,40}/)?.[0]);
+  const printed = await app.printed();
+  check('the document is made with it', /Nagy, G\./.test(printed), printed.match(/Nagy.{0,40}/)?.[0]);
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
