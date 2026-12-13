@@ -133,9 +133,10 @@ until then, and the engine writes a PDF in its tests already.)
 **B. Things added, drawn and moved.** All text is in the document (the owner,
 2026-12-13): nothing is written into a box that is not in the tree, but for
 the words a box has of its own, as the number of a page. How a text and a box
-are brought together is under *A text and its box* below, and how a document
-is worked whose pages are laid one by one under *Pages laid one by one*; both
-are drawn as sketches for the owner before any of it is built. Add: a box, a
+are brought together is under *A text and its box* below, how a document is
+worked whose pages are laid one by one under *Pages laid one by one*, and how
+texts are held to each other under *Texts that are tied*; all three are drawn
+as sketches for the owner before any of it is built. Add: a box, a
 picture, a line, a shape. Drawing and dragging, taking hold of
 the edges of what is there; what a box carries; text made smaller until it
 fits its box; another design for a page, a new design; text round a picture. A
@@ -152,7 +153,9 @@ place in the table, as all else is, and no longer by its number. *Done when*
 sketches 8 to 11 and 14 to 17; a poster is made of a document of a few
 elements, each given to a box; and two pages of a magazine that face each
 other are laid by hand, three texts beginning on them and going on elsewhere,
-a picture over the edges of their boxes and a small text between them. (6, with the warnings and the list of
+a picture over the edges of their boxes and a small text between them; and
+test page 2 is made of two elements that are tied by hand and by their inline
+numbers, with nothing tied that the design did not say. (6, with the warnings and the list of
 7, and the fitted text of 9.)
 
 **C. The other files made of the design, and the old form gone.** Word, Writer,
@@ -298,6 +301,36 @@ boxes scattered over the pages. For stage B.
   said what each box carries. What is changed in the design is changed on every page that has it; what is changed on
   one page alone stays there.
 - **Pages are added, taken away and moved by hand**, in the view of all pages.
+
+### Texts that are tied
+
+Agreed with the owner on 2026-12-13, by the case of four texts in four elements that are to keep in step through a
+book: *The ties sound good*; the other ways of tying are *optional*; and the case is an example, since *there are
+many many other occasions for texts to follow each other for various reasons, reasons we could never think of*. So
+nothing here is of an edition, or of two languages. For stage B.
+
+- **A tie is the one means.** It says of a place in one text and a place in another that they stand on the same
+  page, or on the two pages that face each other. Any two texts, and as many ties as the writer likes.
+- **A tie is made by hand, on the pages**: a word is taken in one text, *Tie*, and the word pressed that belongs
+  with it in the other. It is an adjustment as any other: kept with the two places, shown while a box of either
+  text is taken, listed with what was adjusted on the page, and let go as they are. Since it is of the texts and
+  not of a page, it holds when sizes, margins or the words before it change.
+- **Nothing else ties two texts unless the writer says so.** Between ties each text fills its boxes as it comes.
+  (Until now the engine ties the running text and one other by itself, in a fixed order: that goes.)
+- **Three ways of tying two texts all through are there to be chosen**, each by itself, for a pair of texts, in the
+  bar of a box of either: where both have the same inline number; paragraph by paragraph; and evenly between the
+  ties there are, each text having come as great a part of its way as the other. Each says what it found before it
+  is chosen, *43 inline numbers in both*, *87 paragraphs and 125*, so that the writer judges and not the program.
+- **Where the page of a text ends can be said by hand** too, at a line; what is tied to it follows.
+- **Of two boxes one under the other, the lower may be as high as what it holds**, up to so much of the page, and
+  the upper has the rest, as the notes at the foot of a page have it today.
+
+Worked out by the assistant, to be judged in the sketches: no text has to be said to lead. Where two places that
+are tied would come apart, the text that is ahead ends early on its page and waits, whichever it is; that is what
+the engine does today between the two it knows.
+
+An apparatus or a commentary that is written as notes to the words it is about stands by itself on the page where
+those words stand, with no tie; so does a Word file come in whose apparatus is its footnotes.
 
 ### From a file to the document that is printed
 
@@ -521,32 +554,12 @@ text, an apparatus to it, a translation and a commentary; the text over its appa
 translation over the commentary at the right; the two sides about as long, but where the pages break to be set right
 again and again through the book. What the assistant answered is asked below.
 
-## Asked of the owner, and not yet answered (2026-12-13)
+Told how that case would be worked, and that two places could be tied by hand:
 
-Nothing of this is built before it is answered. No stage is built before the owner says which.
+> The ties sound good. But the other three strategies, inline numbers, paragraph by paragraph and propotion, should be optional, right? The apparatus is much shorter than the text. Often the Greek text does not have any paragraphs, but the translation does. And remember, we are using this example, but there are many many other occations for texts to follow each other for various reasons, reasons we could never think of.
 
-**Texts that keep in step.** What is there (read in the code that day): the running text and *one* other text keep
-pace on pages that face each other, which is one of the ten pages the engine is measured by. What ties the two is
-found in them: inline numbers that both have (the marks a writer puts into a text, as *327a* in Plato) stand at
-the same place; where there are none, paragraph stands by paragraph where both have as many; and else each has come
-as great a part of its way as the other. Where the other needs more room, the first is cut short on that page.
+- **Texts are tied by hand**, and the three ways in which the engine ties two texts by itself are **there to be
+  chosen and not done unasked**. (*Texts that are tied*)
+- **It is made for any texts that are to follow each other**, for whatever reason, and for nothing in particular.
 
-How the case is then worked, with what is settled for stage B: on two pages that face each other the box of the
-text is made lower and a box drawn under it, at both sides; each of the four boxes is given its element from the
-list; and it is said to hold for all pages. The four texts then run through the book, each in its own boxes.
-
-Proposed, for stage B, each of it for any texts:
-
-- **A text is said to keep pace with another**, in the bar of its box, for all boxes it runs through; any number
-  of texts with one that leads. They are tied as two are today.
-- **Two places are tied by hand, on the pages**: a word is taken in one text, *Tie*, and the word pressed that
-  belongs with it in the other. It is an adjustment as any other, kept with the two places, listed with what was
-  adjusted on the page, and let go as they are; since it is of the texts and not of a page, it holds when sizes,
-  margins or the words before it change. This is what is done again and again through such a book, in the place
-  of setting where pages break.
-- **Where the page of the leading text ends can be said by hand** too, at a line; the others follow by their ties.
-- **Of two boxes one under the other, the lower may be as high as what it holds**, up to so much of the page, and
-  the upper has the rest, as the notes at the foot of a page have it today.
-
-Told with it: an apparatus or a commentary that is written as notes to the words it is about stands by itself on
-the page where those words stand, with no tie; so does a Word file come in whose apparatus is its footnotes.
+Nothing is asked of the owner now. No stage is built before they say which.
