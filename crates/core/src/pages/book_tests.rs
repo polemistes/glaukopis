@@ -10,17 +10,19 @@ use super::design::Design;
 use super::drawing::svg;
 use super::feet_tests::{gibbon, note, noted};
 use super::figure_tests::{margins_are_clear, nothing_stands_on_a_picture, shot};
-use super::flow::Flow;
+use super::flow::{Flow, Stands};
 use super::flow_tests::{prose, say, small, sound, with};
 use super::map;
 use super::map_tests::maps_are_right;
 use super::page_tests::nothing_is_lost;
 use super::paging::{Page, pages};
 use super::reading::{Read, Step};
-use super::reading_tests::{in_parts, read_in, read_whole, section, tree};
+use super::reading_tests::{in_parts, pandoc, read_in, read_whole, section, tree};
+use super::running;
 use super::told::{Trouble, stamp_of, told};
-use crate::document::fixtures::{kind, text};
-use crate::document::{Block, BreakKind, Document, Inline, NotePlace, Part, RefForm, Section};
+use super::whole_tests::works;
+use crate::document::fixtures::{cite, kind, para, text};
+use crate::document::{Block, BreakKind, Document, Inline, NotePlace, Part, Placed, RefForm, Section};
 
 /// Numbers that are the same each time.
 struct Dice(u64);
@@ -139,13 +141,22 @@ impl Stamps {
         let stamps: Vec<u64> = told(book, &[]).pages.iter().map(|page| page.stamp).collect();
         let (mut known, mut new): (Vec<usize>, Vec<usize>) =
             (0..stamps.len()).partition(|&n| self.seen.contains_key(&stamps[n]));
-        for (of, most) in [(&mut known, 2), (&mut new, 3)] {
+        // Some of those that say the number of another page among them.
+        let says = |n: &usize| {
+            let page = &book.pages[*n];
+            map::all_put(std::slice::from_ref(page)).any(|at| match &at.put.what {
+                Stands::Line(line) => book.running[*n].numbers.in_line(&book.flow, at.put.of, line).next().is_some(),
+                _ => false,
+            })
+        };
+        let mut saying: Vec<usize> = known.iter().copied().filter(says).collect();
+        for (of, most) in [(&mut known, 2), (&mut new, 3), (&mut saying, 2)] {
             while of.len() > most {
                 of.swap_remove(dice.next(of.len()));
             }
         }
         self.again += known.len();
-        for n in known.into_iter().chain(new) {
+        for n in known.into_iter().chain(new).chain(saying) {
             assert_eq!(stamps[n], stamp_of(book, n));
             let mut h = DefaultHasher::new();
             svg(&book.flow, &book.pages[n], &book.running[n]).hash(&mut h);
@@ -180,8 +191,39 @@ fn chapters(count: usize) -> Document {
     Document { language: Some("en".into()), sections: sections.collect(), ..Default::default() }
 }
 
+/// The same with a contents first and a bibliography last, and one of each in the second chapter.
+fn book_of(count: usize) -> Document {
+    let mut doc = chapters(count);
+    doc.parts = vec![made_part("contents"), made_part("bibliography")];
+    doc.order = Some(vec![Placed::Part(0), Placed::Sections(0, usize::MAX), Placed::Part(1)]);
+    doc.sections.insert(2, made_in("contents"));
+    doc.sections.insert(4, made_in("bibliography"));
+    if !pandoc() {
+        return doc;
+    }
+    doc.references = works();
+    for (n, work) in [(0, "r1"), (3, "r2"), (6, "r1")] {
+        let Some(of) = doc.sections.get_mut(n) else { continue };
+        of.blocks.insert(1, para(vec![text("It was said of old that the owl sees in the dark "), cite(work, None)]));
+    }
+    doc
+}
+
+/// A part of the document that the program makes.
+fn made_part(kind: &str) -> Part {
+    Part { kind: kind.into(), element: Some(kind.into()), title: vec![text(kind)], ..Default::default() }
+}
+
+/// The same under an element.
+fn made_in(kind: &str) -> Section {
+    let of = section(&format!("{kind}-in"), 2, "Of this alone", vec![]);
+    Section { kind: Some(kind.into()), made: Some(Default::default()), ..of }
+}
+
+const STYLE: &str = "chicago-author-date";
+
 fn made(doc: &Document, design: &Design) -> Book {
-    Book::new(read_in(doc, design, "chicago-author-date"), design.clone())
+    Book::new(read_in(doc, design, STYLE), design.clone())
 }
 
 #[test]
@@ -206,11 +248,11 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
             // Every chapter has its notes at its end.
             (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
         }
-        let mut doc = chapters(6);
+        let mut doc = book_of(6);
         let mut book = made(&doc, &design);
         for n in 0..110 {
             let what = if n % 4 == 3 { change_leads(&mut doc, &mut dice) } else { change(&mut doc, &mut dice) };
-            let read = read_in(&doc, &design, "chicago-author-date");
+            let read = read_in(&doc, &design, STYLE);
             // Now and then nothing is remembered.
             let start = if n % 10 == 0 { Some(Flow::new(read.clone())) } else { None };
             let made = book.follow(read);
@@ -429,11 +471,24 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
 }
 
 /// Words that point to the page that something stands on are put in, or that
-/// call it by its number, and taken out again; and a note is set to stand at the
-/// end, or at the foot, whatever the others do.
+/// call it by its number, and taken out again, and so are citations; and a note
+/// is set to stand at the end, or at the foot, whatever the others do.
 fn change_leads(doc: &mut Document, dice: &mut Dice) -> &'static str {
     let (section, block) = somewhere(doc, dice);
-    if dice.next(2) == 0 {
+    let what = dice.next(3);
+    if what == 0 && !doc.references.is_empty() {
+        // A work is cited, or those that are cited in a paragraph are taken out.
+        let Block::Paragraph { content, .. } = &mut doc.sections[section].blocks[block] else { unreachable!() };
+        let before = content.len();
+        content.retain(|of| !matches!(of, Inline::Citation { .. }));
+        if content.len() < before {
+            return "citations taken out";
+        }
+        let work = ["r1", "r2", "r3", "r4"][dice.next(4)];
+        content.extend([text(" As one said "), cite(work, [None, Some("12")][dice.next(2)]), text(".")]);
+        return "a work cited";
+    }
+    if what == 1 {
         let mut ids: Vec<String> = Vec::new();
         let of_parts = doc.parts.iter().filter_map(|part| part.element.clone());
         ids.extend(of_parts.chain(doc.sections.iter().filter_map(|of| of.element.clone())));
@@ -563,7 +618,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             continue;
         }
         let design = with_boxes(which);
-        let mut doc = chapters(6);
+        let mut doc = book_of(6);
         let mut book = made(&doc, &design);
         let (mut again, mut all) = (0, 0);
         let mut stamps = Stamps::default();
@@ -581,8 +636,16 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             if only.is_some() {
                 eprintln!("{n}: {what}");
             }
-            let made = book.follow(read_in(&doc, &design, "chicago-author-date"));
+            let read = read_in(&doc, &design, STYLE);
+            // Now and then nothing is remembered, and all that is told of the pages is held.
+            let start = (n % 10 == 0).then(|| Book::new(read.clone(), design.clone()));
+            let made = book.follow(read);
+            if let Some(start) = start {
+                assert_eq!(book.running, start.running, "{which}, {n}: {what}");
+                assert_eq!(told(&book, &[]), told(&start, &[]), "{which}, {n}: {what}");
+            }
             let from_start = pages(&book.flow, &design);
+            assert_eq!(running::of(&book.flow, &from_start, &design), book.running, "{which}, {n}: {what}");
             for (a, b) in book.pages.iter().zip(&from_start) {
                 let here = format!("{which}, {n}: {what}: page {} of {made:?}", a.number);
                 let facts = |p: &Page| (p.from.clone(), p.next.clone(), p.on, p.design.clone(), p.looked.clone());
@@ -706,8 +769,6 @@ fn divided(which: usize) -> (Document, Design) {
             (tree(written, blocks), design)
         }
     };
-    // Where nothing is said of the order, what stands in front comes first.
-    doc.order = None;
     let part = |kind: &str, name: &str, n: usize| Part {
         kind: kind.into(),
         element: Some(name.into()),
@@ -718,10 +779,16 @@ fn divided(which: usize) -> (Document, Design) {
         ],
         ..Default::default()
     };
-    doc.parts = vec![part("preface", "Before all", 3), part("appendix", "The tables", 5)];
-    // With a contents, which has the number of a page for every element.
-    let title = vec![text("What is in it")];
-    doc.parts.push(Part { kind: "contents".into(), element: Some("contents".into()), title, ..Default::default() });
+    doc.parts = vec![part("preface", "Before all", 3), part("appendix", "The tables", 5), made_part("contents")];
+    // Where nothing is said of the order, as of the poster, what stands in front comes first.
+    doc.order = None;
+    if which < 2 {
+        let order =
+            [Placed::Part(2), Placed::Part(0), Placed::Sections(0, usize::MAX), Placed::Part(1), Placed::Part(3)];
+        doc.parts.push(made_part("bibliography"));
+        doc.order = Some(order.into());
+    }
+    doc.references = if pandoc() { works() } else { vec![] };
     let heads = json!({
         "part": head("{number-part} {name-part}{name-act}", -20),
         "chapter": head("{number-chapter}: {name-chapter}, {name-1}", -12),
@@ -849,7 +916,7 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
             if only.is_some() {
                 eprintln!("{n}: {what}");
             }
-            let read = read_in(&doc, &design, "chicago-author-date");
+            let read = read_in(&doc, &design, STYLE);
             divisions_are_counted(&read, &design);
             // Now and then nothing is remembered.
             let start = (n % 10 == 0).then(|| Book::new(read.clone(), design.clone()));
@@ -960,7 +1027,10 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             say(json!({"on": "line", "from": there(from), "to": there(to), "said": said, "asked": asked}));
         }
         _ => {
-            let Some(from) = &page.from else { return "nothing".into() };
+            // Nothing is said of a page by a letter of what is of no element, as the words over the notes of all.
+            let Some(from) = page.from.as_ref().filter(|from| from.place.element.is_some()) else {
+                return "nothing".into();
+            };
             say(json!({"element": from.place.element, "from": {"steps": from.place.steps, "at": from.at}}));
             if dice.next(3) == 0 {
                 let of = &page.boxes[dice.next(page.boxes.len())].name;
@@ -986,18 +1056,18 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
             continue;
         }
         let (mut doc, design) = match which {
-            0 => (chapters(5), small(220.0, 300.0, json!({"text-after-heading-1": {"dropLines": 2}}))),
-            1 => (chapters(5), with_boxes(0)),
-            2 => (chapters(5), with_boxes(6)),
+            0 => (book_of(5), small(220.0, 300.0, json!({"text-after-heading-1": {"dropLines": 2}}))),
+            1 => (book_of(5), with_boxes(0)),
+            2 => (book_of(5), with_boxes(6)),
             3 => divided(0),
-            _ => (chapters(4), {
+            _ => (book_of(4), {
                 let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "right"}}));
                 say(&mut design, json!({"even": true, "grid": 14}));
                 design
             }),
         };
         let mut nearer = Nearer::default();
-        let read = |doc: &Document, nearer: &Nearer| read_whole(doc, &design, nearer, "chicago-author-date", None);
+        let read = |doc: &Document, nearer: &Nearer| read_whole(doc, &design, nearer, STYLE, None);
         let mut book = Book::new(read(&doc, &nearer), design.clone());
         let mut stamps = Stamps::default();
         let mut drawn = Dice(dice.0 ^ 0x3333);
@@ -1051,7 +1121,7 @@ fn what_an_element_comes_to_hold_is_on_its_pages_though_nothing_in_it_is_another
     // That one is moved into the second, and looks as it did.
     for (depth, there) in [(3, 1), (2, 0), (3, 1)] {
         (doc.sections[2].depth, doc.sections[3].depth) = (depth, depth + 1);
-        book.follow(read_in(&doc, &design, "chicago-author-date"));
+        book.follow(read_in(&doc, &design, STYLE));
         assert_eq!(on(&book), [Some(there)]);
         assert!(book.pages == pages(&book.flow, &design));
     }
@@ -1069,7 +1139,7 @@ fn the_first_note_of_a_document_changes_no_other_page() {
         for at in [25, 3, 4, 14] {
             let Block::Paragraph { content, .. } = &mut doc.sections[0].blocks[at] else { unreachable!() };
             content.push(note(12, at));
-            let remade = book.follow(read_in(&doc, &design, "chicago-author-date"));
+            let remade = book.follow(read_in(&doc, &design, STYLE));
             assert!(book.pages == pages(&book.flow, &design), "{shape} {at}");
             assert!(remade.len() < book.pages.len());
             nothing_is_lost(&book.flow, &book.pages);
@@ -1083,13 +1153,13 @@ fn nothing_is_made_where_nothing_is_changed_and_what_is_not_set_changes_nothing(
     let doc = chapters(3);
     let mut book = made(&doc, &design);
     let before = book.pages.clone();
-    assert!(book.follow(read_in(&doc, &design, "chicago-author-date")).is_empty());
+    assert!(book.follow(read_in(&doc, &design, STYLE)).is_empty());
     assert_eq!(book.pages, before);
     // The whole taken out, and put back.
     let none = Document { sections: Vec::new(), ..doc.clone() };
-    book.follow(read_in(&none, &design, "chicago-author-date"));
+    book.follow(read_in(&none, &design, STYLE));
     assert_eq!(book.pages.len(), 1);
-    book.follow(read_in(&doc, &design, "chicago-author-date"));
+    book.follow(read_in(&doc, &design, STYLE));
     assert_eq!(book.pages, before);
 }
 
@@ -1102,7 +1172,7 @@ fn a_long_book_follows_what_is_written() {
     for by_chapter in [1, 0] {
         let mut design = design.clone();
         design.notes.again = by_chapter.into();
-        let read = read_in(&doc, &design, "chicago-author-date");
+        let read = read_in(&doc, &design, STYLE);
         let begun = Instant::now();
         let flow = Flow::new(read);
         let measured = begun.elapsed();
@@ -1120,7 +1190,7 @@ fn a_long_book_follows_what_is_written() {
         for n in 0..times {
             let what = change(&mut doc, &mut dice);
             let begun = Instant::now();
-            let read = read_in(&doc, &design, "chicago-author-date");
+            let read = read_in(&doc, &design, STYLE);
             let reading = begun.elapsed();
             let made = book.follow(read);
             took.push((reading, begun.elapsed() - reading, made.len(), what));
@@ -1149,7 +1219,7 @@ fn a_stamp_is_another_where_what_a_page_says_of_itself_is_and_the_same_where_it_
     assert!(opens.iter().filter(|opens| **opens).count() > 1 && opens.contains(&false));
     // Another title is seen on the pages that say it, and on no other.
     doc.title = vec![text("Another title")];
-    assert!(book.follow(read_in(&doc, &design, "chicago-author-date")).is_empty());
+    assert!(book.follow(read_in(&doc, &design, STYLE)).is_empty());
     let after = stamps(&book);
     for (n, opens) in opens.iter().enumerate() {
         assert_eq!(before[n] != after[n], *opens, "{}", n + 1);
@@ -1164,7 +1234,7 @@ fn a_stamp_is_another_where_what_a_page_says_of_itself_is_and_the_same_where_it_
         let before = stamps(&book);
         let mut doc = doc.clone();
         doc.sections.insert(0, section("new", 1, "A chapter before", vec![prose(30, 1)]));
-        book.follow(read_in(&doc, &design, "chicago-author-date"));
+        book.follow(read_in(&doc, &design, STYLE));
         let after = stamps(&book);
         assert_eq!(after.len(), before.len() + 1);
         assert_eq!(after[1..].iter().zip(&before).filter(|(a, b)| a == b).count(), same);
@@ -1177,7 +1247,7 @@ fn a_book_that_comes_to_look_otherwise_is_as_if_it_were_made_so() {
     let design = small(220.0, 300.0, json!({}));
     let other = small(200.0, 320.0, json!({"quote": {"size": 8, "italic": true}}));
     let before = made(&doc, &design);
-    let read = read_in(&doc, &other, "chicago-author-date");
+    let read = read_in(&doc, &other, STYLE);
     let after = Book::after(read, other.clone(), Some(&before));
     let new = made(&doc, &other);
     assert!(after.pages == new.pages && after.running == new.running);

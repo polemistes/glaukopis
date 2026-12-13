@@ -15,7 +15,7 @@ use crate::document::fixtures::{cite, kind, marked, para, reference, text};
 use crate::document::{Block, CarriedReference, Contributor, Document, Inline, Part, Placed, RefForm, Section, Table};
 use crate::formats::Stand;
 
-fn works() -> Vec<CarriedReference> {
+pub(super) fn works() -> Vec<CarriedReference> {
     [
         ("r1", "payne1971", "@article{payne1971, author={Payne, Roger S.}, title={Acoustic Location of Prey by Barn Owls}, journal={Journal of Experimental Biology}, volume={54}, pages={535--573}, year={1971}}"),
         ("r2", "martin1982", "@book{martin1982, author={Martin, Graham R.}, title={An Owl's Eye: Schematic Optics and Visual Performance in Strix aluco}, publisher={Springer}, address={Berlin}, year={1982}}"),
