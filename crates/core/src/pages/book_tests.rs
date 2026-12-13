@@ -20,7 +20,7 @@ use super::reading::{Read, Step};
 use super::reading_tests::{in_parts, read_in, read_whole, section, tree};
 use super::told::{Trouble, stamp_of, told};
 use crate::document::fixtures::{kind, text};
-use crate::document::{Block, BreakKind, Document, Inline, Part, Section};
+use crate::document::{Block, BreakKind, Document, Inline, NotePlace, Part, RefForm, Section};
 
 /// Numbers that are the same each time.
 struct Dice(u64);
@@ -196,14 +196,20 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
     };
     let mut dice = Dice(88_172_645_463_325_252);
     let (mut changes, mut again, mut all) = (0, 0, 0);
-    for (begins, even, by_chapter) in [("page", true, 1), ("text", true, 0), ("right", false, 1), ("page", false, 0)] {
+    for (nth, (begins, even, by_chapter)) in
+        [("page", true, 1), ("text", true, 0), ("right", false, 1), ("page", false, 0)].into_iter().enumerate()
+    {
         let mut design = small(220.0, 300.0, styles(begins));
         say(&mut design, json!({"grid": 14, "even": even}));
         design.notes.again = by_chapter.into();
+        if nth == 2 {
+            // Every chapter has its notes at its end.
+            (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
+        }
         let mut doc = chapters(6);
         let mut book = made(&doc, &design);
         for n in 0..110 {
-            let what = change(&mut doc, &mut dice);
+            let what = if n % 4 == 3 { change_leads(&mut doc, &mut dice) } else { change(&mut doc, &mut dice) };
             let read = read_in(&doc, &design, "chicago-author-date");
             // Now and then nothing is remembered.
             let start = if n % 10 == 0 { Some(Flow::new(read.clone())) } else { None };
@@ -262,6 +268,8 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("opening".into(), page(first));
             design.pages.insert("second".into(), page(second));
             design.pages.insert("third".into(), page(json!({"boxes": {"terms": terms}})));
+            // The notes stand at the end of all, each chapter's under its name, on pages of the document's own.
+            (design.notes.at, design.notes.again) = (NotePlace::End, 1.into());
         }
         4 => {
             // Both texts on every page, the one that follows at the left of it.
@@ -297,6 +305,7 @@ fn with_boxes(which: usize) -> Design {
             say(&mut design, json!({"width": 560, "outer": 20, "height": 380, "grid": 14, "boxes": boxes}));
             design.styles.get_mut("text").unwrap().insert("grid".into(), true.into());
             design.pages.insert("opening".into(), page(json!({"boxes": {"round": {"around": "none"}}})));
+            (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
         }
         8 => {
             // Pictures over both columns, with the text beside those that are let be small.
@@ -391,11 +400,11 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
         let width = [100, 100, 80, 45, 30, 20][dice.next(6)];
         let caption = ["", "It is said.", "More is said of this one, so that it stands on some lines."][dice.next(3)];
         let mut of = shot(width, align, [None, Some(true), Some(false)][if wrap { dice.next(3) } else { 0 }], caption);
-        if let Block::Figure { caption, .. } = &mut of
-            && !caption.is_empty()
-            && dice.next(3) == 0
-        {
-            caption.push(note(3 + dice.next(30), width.into()));
+        if let Block::Figure { id, caption, .. } = &mut of {
+            *id = format!("f{}", dice.next(1000));
+            if !caption.is_empty() && dice.next(3) == 0 {
+                caption.push(note(3 + dice.next(30), width.into()));
+            }
         }
         of
     };
@@ -417,6 +426,57 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
             "a picture put in"
         }
     }
+}
+
+/// Words that point to the page that something stands on are put in, or that
+/// call it by its number, and taken out again; and a note is set to stand at the
+/// end, or at the foot, whatever the others do.
+fn change_leads(doc: &mut Document, dice: &mut Dice) -> &'static str {
+    let (section, block) = somewhere(doc, dice);
+    if dice.next(2) == 0 {
+        let mut ids: Vec<String> = Vec::new();
+        let of_parts = doc.parts.iter().filter_map(|part| part.element.clone());
+        ids.extend(of_parts.chain(doc.sections.iter().filter_map(|of| of.element.clone())));
+        for block in doc.sections.iter().flat_map(|of| &of.blocks) {
+            match block {
+                Block::Figure { id, .. } => ids.push(id.clone()),
+                Block::Row { items } => ids.extend(items.iter().filter_map(|of| match of {
+                    Block::Figure { id, .. } => Some(id.clone()),
+                    _ => None,
+                })),
+                Block::Table(table) => ids.push(table.id.clone()),
+                _ => {}
+            }
+        }
+        let target = if dice.next(12) == 0 { "gone".into() } else { ids[dice.next(ids.len())].clone() };
+        let form = [RefForm::Page, RefForm::Page, RefForm::Page, RefForm::Full][dice.next(4)];
+        let Block::Paragraph { content, .. } = &mut doc.sections[section].blocks[block] else { unreachable!() };
+        let pointers = |content: &[Inline]| content.iter().filter(|i| matches!(i, Inline::CrossRef { .. })).count();
+        if pointers(content) > 2 {
+            content.retain(|of| !matches!(of, Inline::CrossRef { .. }));
+            return "pointers taken out";
+        }
+        let at = content.iter().position(|i| matches!(i, Inline::Text { text, .. } if text.len() > 20)).unwrap();
+        let Inline::Text { text: words, .. } = content[at].clone() else { unreachable!() };
+        let half = words.match_indices(' ').map(|m| m.0).nth(dice.next(3)).unwrap_or(0);
+        let pointer = [text(&format!("{} (page ", &words[..half])), Inline::CrossRef { target, form }];
+        content.splice(at..=at, pointer.into_iter().chain([text(&format!("){}", &words[half..]))]));
+        return "a pointer put in";
+    }
+    let all = doc.sections.iter_mut().flat_map(|of| &mut of.blocks).filter_map(|block| match block {
+        Block::Paragraph { content, .. } => Some(content),
+        _ => None,
+    });
+    let mut notes: Vec<&mut Option<NotePlace>> = all
+        .flatten()
+        .filter_map(|of| if let Inline::Footnote { place, .. } = of { Some(place) } else { None })
+        .collect();
+    if notes.is_empty() {
+        return "nothing";
+    }
+    let n = dice.next(notes.len());
+    *notes[n] = [None, Some(NotePlace::End), Some(NotePlace::Foot)][dice.next(3)];
+    "a note set to a place"
 }
 
 /// Tables are put in, small and higher than a page, with notes in them and
@@ -511,10 +571,11 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(7) {
+            let what = match dice.next(8) {
                 0 | 1 => change_parts(&mut doc, &mut dice),
                 2 => change_pictures(&mut doc, &mut dice),
                 3 => change_tables(&mut doc, &mut dice),
+                4 => change_leads(&mut doc, &mut dice),
                 _ => change(&mut doc, &mut dice),
             };
             if only.is_some() {
@@ -624,7 +685,7 @@ fn divided(which: usize) -> (Document, Design) {
                     "heading-2": {"sign": "Scene 1."},
                     "quote-after-heading-scene": {"dropLines": 2}
                 },
-                "notes": {"again": "scene"},
+                "notes": {"again": "scene", "at": "end", "ends": "act"},
                 "pages": {"stage": {"boxes": {
                     "scenes": {"carries": {"part": "Scene"}, "outer": -88, "width": 80, "style": small}
                 }}},
@@ -658,6 +719,9 @@ fn divided(which: usize) -> (Document, Design) {
         ..Default::default()
     };
     doc.parts = vec![part("preface", "Before all", 3), part("appendix", "The tables", 5)];
+    // With a contents, which has the number of a page for every element.
+    let title = vec![text("What is in it")];
+    doc.parts.push(Part { kind: "contents".into(), element: Some("contents".into()), title, ..Default::default() });
     let heads = json!({
         "part": head("{number-part} {name-part}{name-act}", -20),
         "chapter": head("{number-chapter}: {name-chapter}, {name-1}", -12),
@@ -776,9 +840,10 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
         let (mut again, mut all) = (0, 0);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(6) {
+            let what = match dice.next(8) {
                 0..=2 => change_elements(&mut doc, &mut dice),
                 3 => change_pictures(&mut doc, &mut dice),
+                4 | 5 => change_leads(&mut doc, &mut dice),
                 _ => change(&mut doc, &mut dice),
             };
             if only.is_some() {
@@ -939,8 +1004,9 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
         let (mut again, mut all) = (0, 0);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(4) {
+            let what = match dice.next(5) {
                 0 => change(&mut doc, &mut dice).to_owned(),
+                4 => change_leads(&mut doc, &mut dice).to_owned(),
                 1 if which < 3 => change_pictures(&mut doc, &mut dice).to_owned(),
                 _ => adjust(&mut nearer, &book, &mut dice, n),
             };
