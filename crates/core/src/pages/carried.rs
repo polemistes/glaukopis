@@ -108,6 +108,11 @@ impl Pages {
         self.boxes.iter().skip((on + 1).min(self.boxes.len() - 1)).flatten().any(carries)
     }
 
+    /// Whether any of them has a box for something.
+    pub fn any(&self, carries: impl Fn(&BoxDesign) -> bool) -> bool {
+        self.boxes.iter().flatten().any(carries)
+    }
+
     /// Whether the `nth` of its pages, or one after it that comes once, has a box for something.
     pub fn once_from(&self, nth: usize, carries: impl Fn(&BoxDesign) -> bool) -> bool {
         self.boxes[..self.boxes.len() - 1].iter().skip(nth).flatten().any(carries)

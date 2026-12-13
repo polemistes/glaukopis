@@ -247,7 +247,7 @@ impl Maker<'_> {
             pace: from.pace.clone(),
             ..next
         };
-        if self.flow.is_done(&page.next.at) || self.flow.opens(&page.next.at) {
+        if self.is_past(on, &page.next.at) {
             // What was to stand on later pages of the element, which the text does not come to.
             self.add_to(&mut page.next.waits, |c| c.of == on && c.on.is_some_and(|page| page > nth));
         }

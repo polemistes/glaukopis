@@ -743,6 +743,9 @@ impl Flow {
                 }
                 _ => {
                     begins = begins.max(block.look.begins);
+                    if self.turns(n) {
+                        begins = begins.max(Begins::Page);
+                    }
                     break;
                 }
             }
@@ -844,11 +847,20 @@ impl Flow {
         self.begun(&At::start(item)) && self.blocks[item].look.begins != Begins::Column
     }
 
+    /// The text comes out of an element that has pages of its own, and goes on
+    /// with what stands on others: so that begins one of them.
+    fn turns(&self, item: usize) -> bool {
+        let opens = matches!(self.blocks[item].kind, Kind::Opening(_));
+        let is_text = self.read.items[item].lane == Lane::Text;
+        is_text && !opens && self.before(item).is_some_and(|before| self.rows.run(before) != self.rows.run(item))
+    }
+
     /// A thing begins here that was said to begin a page or a column, or the
     /// first of an element that has pages of its own.
     pub(super) fn begun(&self, at: &At) -> bool {
         at.at == 0
             && (self.blocks[at.item].look.begins != Begins::Text
+                || self.turns(at.item)
                 || self.before(at.item).is_some_and(|n| matches!(self.blocks[n].kind, Kind::Opening(_))))
     }
 

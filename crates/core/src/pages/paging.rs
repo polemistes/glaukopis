@@ -16,7 +16,7 @@ use std::sync::Arc;
 use super::around::LEAST;
 use super::carried::Pages;
 use super::design::{Design, Notes, TEXT};
-use super::flow::{Filled, Flow, Of, Put, Rest, Space, Stands, State};
+use super::flow::{At, Filled, Flow, Of, Put, Rest, Space, Stands, State};
 use super::letters;
 use super::pace::Pace;
 use super::running::Words;
@@ -270,7 +270,8 @@ pub(super) struct Maker<'a> {
     /// The lines of the running text.
     pub text: Measure,
     sheets: RefCell<HashMap<SheetKey, Rc<Sheet>>>,
-    paces: RefCell<HashMap<Option<usize>, Rc<Pace>>>,
+    /// By the stretch of the row that each is of.
+    paces: RefCell<HashMap<usize, Rc<Pace>>>,
     /// What the pages that are being made looked at.
     looked: RefCell<Vec<(usize, usize)>>,
 }
@@ -310,6 +311,17 @@ impl<'a> Maker<'a> {
         !state.waits.is_empty() || state.pace.as_ref().is_some_and(|rest| self.flow.left_of(rest).is_some())
     }
 
+    /// What stands on the pages of an element ends before a place.
+    pub fn is_past(&self, on: Option<usize>, at: &At) -> bool {
+        self.flow.is_done(at) || self.flow.opens(at) || self.of(at.item) != on
+    }
+
+    /// The element whose pages a thing is to stand on; none of one that stands on those of the document.
+    fn of(&self, item: usize) -> Option<usize> {
+        let read = &self.flow.read;
+        read.items.get(item).and_then(|item| read.elements[item.element].on)
+    }
+
     /// All of the document stands before this.
     pub fn is_done(&self, state: &State) -> bool {
         self.flow.is_done(&state.at) && !self.holds(state)
@@ -321,11 +333,22 @@ impl<'a> Maker<'a> {
     pub fn is_held(&self, state: &State) -> bool {
         let done = self.flow.is_done(&state.at);
         ((done || state.begins != Begins::Text) && self.holds_text(state))
-            || ((done || self.flow.opens(&state.at)) && self.holds_more(state))
+            || (self.holds_more(state) && self.is_past(self.left_more(state).and_then(|n| self.of(n)), &state.at))
+    }
+
+    /// The first of what boxes are still to carry.
+    fn left_more(&self, state: &State) -> Option<usize> {
+        state.pace.iter().chain(state.waits.first()).find_map(|rest| self.flow.left_of(rest))
     }
 
     /// The element on whose pages the one stands that begins so.
     pub fn on(&self, state: &State) -> Option<usize> {
+        self.of(self.begins_with(state))
+    }
+
+    /// The thing that says on whose pages the one stands that begins so: what
+    /// the text goes on with, or what is left from before it.
+    fn begins_with(&self, state: &State) -> usize {
         // What is left from before it is of the element that it was of there.
         let left = || {
             let text = Rest { at: self.flow.end(), ..state.rest() };
@@ -334,8 +357,7 @@ impl<'a> Maker<'a> {
                 .flatten()
                 .find_map(|rest| self.flow.left_of(rest))
         };
-        let item = Some(state).filter(|s| self.is_held(s)).and_then(|_| left()).unwrap_or(state.at.item);
-        self.flow.read.items.get(item).and_then(|i| self.flow.read.elements[i.element].on)
+        Some(state).filter(|s| self.is_held(s)).and_then(|_| left()).unwrap_or(state.at.item)
     }
 
     /// The pages of an element, or of the document.
@@ -483,17 +505,19 @@ impl<'a> Maker<'a> {
     fn accompanied(&self, draft: &Draft, come: Option<&State>) -> (Page, bool) {
         let Draft { page, sheet, nth } = draft;
         let mut page = page.clone();
-        let Some(first) = self.flow.rows.beside(page.on).filter(|_| page.design.is_some()) else { return (page, true) };
         let pages = self.pages_of(page.on);
+        let run = self.flow.rows.run(self.begins_with(&page.from));
+        let Some(run) = run.filter(|_| page.design.is_some() && pages.any(is_beside)) else { return (page, true) };
         let come = come.unwrap_or(&page.next);
-        // All of it, where the running text goes on to what has other pages.
-        let further = !self.flow.is_done(&come.at) && !self.flow.opens(&come.at) && {
-            let element = self.flow.read.items[come.at.item].element;
-            self.flow.read.elements[element].on == page.on
-        };
-        let goal = if further { self.pace(page.on).goal(&come.at) } else { None };
-        let mut rest = page.from.pace.clone().filter(|_| !page.opens).unwrap_or_else(|| Rest::start(first));
         let done = |rest: &Rest| self.flow.left_of(rest).is_none();
+        let mut rest = page.from.pace.clone().filter(|_| !page.opens).unwrap_or_else(|| {
+            // Whether there is any is found in all that stands on its pages from here on.
+            self.look_at(run);
+            self.flow.rows.beside(run).map_or_else(|| Rest { at: self.flow.end(), ..Rest::default() }, Rest::start)
+        });
+        // All of it, where the running text goes on to what has other pages.
+        let further = !self.flow.opens(&come.at) && self.flow.rows.run(come.at.item) == Some(run);
+        let goal = if further && !done(&rest) { self.pace(run).goal(&come.at) } else { None };
         let reached = |rest: &Rest| {
             let whole =
                 rest.owed.is_none() && rest.put_off.is_empty() && rest.beside.is_none_or(|at| self.flow.is_done(&at));
@@ -516,33 +540,42 @@ impl<'a> Maker<'a> {
         let all = done(&rest);
         page.next.pace = Some(rest);
         // Beside the pages of another element stands another text.
-        if all && self.on(&page.next) != page.on {
+        if all && self.flow.rows.run(self.begins_with(&page.next)) != Some(run) {
             page.next.pace = None;
         }
         page.next.nth = self.nth_after(page.on, *nth, &page.next);
         (page, kept)
     }
 
-    fn pace(&self, on: Option<usize>) -> Rc<Pace> {
+    fn pace(&self, run: usize) -> Rc<Pace> {
         // Which places are the same is found in all of both texts.
-        match on {
-            Some(element) => {
-                let all = self.flow.rows.under(element);
-                self.look(all.start, all.end);
-            }
-            None => self.look(0, self.flow.read.items.len()),
-        }
-        self.paces.borrow_mut().entry(on).or_insert_with(|| Rc::new(Pace::of(self.flow, on))).clone()
+        self.look_at(run);
+        let pace = || Rc::new(Pace::of(self.flow, self.flow.rows.in_run(run)));
+        self.paces.borrow_mut().entry(run).or_insert_with(pace).clone()
+    }
+
+    /// Remembers that all that stands on the pages of an element after one
+    /// another had a part in what is being made, with what is right before
+    /// and after it: more may be put in there.
+    fn look_at(&self, run: usize) {
+        let all = self.flow.rows.in_run(run);
+        self.look(all.start.saturating_sub(1), all.end);
     }
 
     /// How many pages of its element came before the one that begins so,
-    /// where the one before it was the `nth` of another.
+    /// where the one before it was the `nth` of another. Where the text comes
+    /// back to an element, all have come that come once.
     pub fn nth_after(&self, on: Option<usize>, nth: usize, next: &State) -> usize {
         if self.flow.opens(&next.at) && !self.is_held(next) {
             return 0;
         }
         let there = self.on(next);
-        if there == on { (nth + 1).min(self.pages_of(there).designs.len() - 1) } else { 1 }
+        let last = self.pages_of(there).designs.len() - 1;
+        match there == on {
+            true => (nth + 1).min(last),
+            false if self.flow.rows.comes_back(next.at.item) => last,
+            false => 0,
+        }
     }
 }
 

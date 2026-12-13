@@ -268,6 +268,12 @@ impl Numbers {
         out
     }
 
+    /// How many things there are whose pages are said.
+    #[cfg(test)]
+    pub fn count(&self) -> usize {
+        self.said.len()
+    }
+
     /// The number of the page that something is on, as that page has it.
     pub fn say(&self, to: &To) -> &str {
         self.said.get(to).map_or(NOWHERE, String::as_str)

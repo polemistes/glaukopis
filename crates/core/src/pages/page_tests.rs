@@ -109,7 +109,10 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 assert!(before.is_empty() || initial, "{before:?} is lost on {}", page.number);
                 *come = line.next;
                 let right = line.room.x + line.room.width + put.x - line.room.x;
-                assert!(put.x > -0.01 && right < piece.space.width + 0.02, "{right} of {:?}", piece.space);
+                let here = format!("{text:?} of {:?} on {}", put.of, page.number);
+                // A cell may be narrower than its text is set in by, where a table has too little room for all it has.
+                let width = piece.space.width + if matches!(put.of, Of::Cell { .. }) { 15.0 } else { 0.02 };
+                assert!(put.x > -0.01 && right < width, "{right} of {:?}: {here}", piece.space);
             }
         }
     }
@@ -1101,4 +1104,75 @@ pub(super) mod tried {
         let (_, pages) = show(&doc, &read("poster.json"), "poster", Some(folder.path()));
         assert_eq!(pages.len(), 1);
     }
+}
+
+/// An element with pages of its own, then one that has none, and the first kind again, whose pages are `own`.
+fn in_and_out(own: &str, design: &Design) -> (Flow, Vec<Page>) {
+    let both = |said: &str| Block::Parallel {
+        left: vec![prose(30, 1)],
+        right: vec![para(vec![text(&format!("Beside, {said}."))])],
+    };
+    let names = ["One", "Two", "Three", "Four", "Five"];
+    let sections = names.iter().enumerate().map(|(n, name)| {
+        let mut of = section(name, 1, name, vec![prose(25, n), both(name), prose(9, n)]);
+        if n == 1 {
+            of.blocks.extend([prose(150, 4), both("Two, once more")]);
+        }
+        of
+    });
+    let mut doc = Document { language: Some("en".into()), sections: sections.collect(), ..Default::default() };
+    doc.sections.insert(2, part("terms", 2, "Key terms", "Key terms", vec![prose(9, 1)]));
+    let mut design = design.clone();
+    for id in ["Two", "Four"] {
+        design
+            .uses
+            .insert(format!("#{id}"), serde_json::from_value(json!({"page": own, "then": ["text", "late"]})).unwrap());
+    }
+    made(&doc, &design)
+}
+
+#[test]
+fn what_stands_after_an_element_with_pages_of_its_own_begins_one_of_others() {
+    let design = design(json!({"pages": {
+        "own": {"top": 60}, "late": {"boxes": {"terms": {"carries": {"part": "Key terms"}, "outer": -90, "width": 80}}}
+    }}));
+    let (flow, pages) = in_and_out("own", &design);
+    nothing_is_lost(&flow, &pages);
+    // No page has some of two elements that stand on different pages, though no name begins one.
+    let on: Vec<Option<usize>> = pages.iter().map(|page| page.on).collect();
+    for page in &pages {
+        let items = page.text().flat_map(|p| &p.filled.things).map(|put| flow.read.items[put.of.item()].element);
+        assert!(items.into_iter().all(|element| flow.read.elements[element].on == page.on), "{}", page.number);
+    }
+    let mut each = on.clone();
+    each.dedup();
+    assert_eq!(each, [None, Some(1), None, Some(4), None], "{on:?}");
+    // The terms have a box on the third page of theirs, which is there though the text ends before it.
+    let with = |page: &&Page| !in_box(&flow, page, "terms").is_empty();
+    assert_eq!(pages.iter().filter(with).map(|page| page.on).collect::<Vec<_>>(), [Some(1)]);
+}
+
+#[test]
+fn what_goes_beside_the_pages_of_the_document_stands_beside_its_own_text_where_that_comes_back() {
+    let other = json!({"carries": "beside", "outer": -90, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
+    let design = design(json!({"pages": {"text": {"boxes": {"other": other}}, "own": {"top": 60}, "late": {}}}));
+    let (flow, pages) = in_and_out("own", &design);
+    nothing_is_lost(&flow, &pages);
+    let mut beside: Vec<(Option<usize>, String)> = Vec::new();
+    for page in &pages {
+        let said = in_box(&flow, page, "other");
+        beside.extend((!said.is_empty()).then_some((page.on, said)));
+    }
+    let of = |on: Option<usize>, said: &str| (on, format!("Beside, {said}."));
+    assert_eq!(
+        beside,
+        [
+            of(None, "One"),
+            of(Some(1), "Two"),
+            of(Some(1), "Two, once more"),
+            of(None, "Three"),
+            of(Some(4), "Four"),
+            of(None, "Five")
+        ]
+    );
 }

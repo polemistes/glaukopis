@@ -4,7 +4,7 @@
 //! keeps its place in the row whatever text it is of, so that a change is
 //! found where it was made.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
@@ -25,8 +25,15 @@ pub struct Rows {
     pairs: Vec<(Option<usize>, Option<usize>)>,
     /// Where what each box carries begins.
     carried: Vec<Option<usize>>,
-    /// Where the text that goes beside the pages of an element begins.
-    beside: HashMap<Option<usize>, usize>,
+    /// The stretches of things that stand on the pages of one element after
+    /// one another, and which of them each is in. Those of an element, and of
+    /// the document, may be several: where one that stands between has its own.
+    runs: Vec<Range<usize>>,
+    run: Vec<usize>,
+    /// Whether there was one before each on the pages of the same element.
+    again: Vec<bool>,
+    /// Where the text that goes beside the pages of each begins.
+    beside: HashMap<usize, usize>,
     /// The things of each element with all that is under it.
     under: Vec<Range<usize>>,
     /// How many elements that have pages of their own end right before each thing.
@@ -38,7 +45,7 @@ pub struct Rows {
 enum Way {
     Text,
     Right(usize),
-    Beside(Option<usize>),
+    Beside(usize),
     Box(usize),
 }
 
@@ -46,12 +53,24 @@ impl Rows {
     pub fn of(read: &Read) -> Rows {
         let mut out = Rows { carried: vec![None; read.carried.len()], ..Rows::default() };
         let mut last: HashMap<Way, usize> = HashMap::new();
+        let mut on = None;
+        let mut come: HashSet<Option<usize>> = HashSet::new();
         for (n, item) in read.items.iter().enumerate() {
-            let on = read.elements.get(item.element).and_then(|e| e.on);
+            let here = read.elements.get(item.element).and_then(|e| e.on);
+            match out.runs.last_mut().filter(|_| here == on) {
+                Some(run) => run.end = n + 1,
+                None => {
+                    out.runs.push(n..n + 1);
+                    out.again.push(!come.insert(here));
+                }
+            }
+            on = here;
+            let run = out.runs.len() - 1;
+            out.run.push(run);
             let way = match (item.lane, item.pair) {
                 (Lane::Text, _) => Way::Text,
                 (Lane::Right, pair) => Way::Right(pair.unwrap_or(usize::MAX)),
-                (Lane::Beside, _) => Way::Beside(on),
+                (Lane::Beside, _) => Way::Beside(run),
                 (Lane::Box(of), _) => Way::Box(of),
             };
             let before = last.insert(way, n);
@@ -72,7 +91,7 @@ impl Rows {
             }
             match way {
                 Way::Box(of) if before.is_none() => out.carried[of] = Some(n),
-                Way::Beside(on) if before.is_none() => _ = out.beside.insert(on, n),
+                Way::Beside(run) if before.is_none() => _ = out.beside.insert(run, n),
                 _ => {}
             }
         }
@@ -107,9 +126,23 @@ impl Rows {
         self.carried.get(of).copied().flatten()
     }
 
-    /// Where the text that goes beside the pages of an element begins.
-    pub fn beside(&self, on: Option<usize>) -> Option<usize> {
-        self.beside.get(&on).copied()
+    /// Which of the stretches a thing is in that stand on the pages of one element after one another.
+    pub fn run(&self, item: usize) -> Option<usize> {
+        self.run.get(item).copied()
+    }
+
+    /// The things of such a stretch, and where the text begins that goes beside its pages.
+    pub fn in_run(&self, run: usize) -> Range<usize> {
+        self.runs.get(run).cloned().unwrap_or_default()
+    }
+
+    /// The text comes back with a thing to the pages of an element that it has been on.
+    pub fn comes_back(&self, item: usize) -> bool {
+        self.run(item).is_some_and(|run| self.again[run])
+    }
+
+    pub fn beside(&self, run: usize) -> Option<usize> {
+        self.beside.get(&run).copied()
     }
 
     /// The things of an element with all that is under it.
@@ -119,7 +152,7 @@ impl Rows {
 
     /// What of a thing's place among the texts tells it from another: which
     /// text it is of, whether that begins with it, which pages it is on, and
-    /// whether some end before it. An element may come to hold more or less
+    /// whether some end before it or the text comes back to them. An element may come to hold more or less
     /// than it did with nothing in it being another, and a page that was made
     /// of all that it holds is then to be made again.
     pub fn mark<H: Hasher>(&self, read: &Read, item: usize, h: &mut H) {
@@ -148,6 +181,6 @@ impl Rows {
         if let Some(by) = pages.and_then(|p| read.designs.get(p.by.checked_sub(1)?)) {
             by.mark.hash(h);
         }
-        self.ended.get(&item).hash(h);
+        (self.ended.get(&item), self.comes_back(item)).hash(h);
     }
 }

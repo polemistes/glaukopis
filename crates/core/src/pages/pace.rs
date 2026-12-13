@@ -86,11 +86,10 @@ fn within(flow: &Flow, first: &[(usize, usize)], other: &[(usize, usize)], ties:
 }
 
 impl Pace {
-    /// The running text of an element and what goes beside it.
-    pub fn of(flow: &Flow, on: Option<usize>) -> Pace {
+    /// The running text in a stretch of the row and what goes beside it.
+    pub fn of(flow: &Flow, all: std::ops::Range<usize>) -> Pace {
         let mut out = Pace::default();
-        let of = |item: &usize| flow.read.elements[flow.read.items[*item].element].on == on;
-        for n in (0..flow.read.items.len()).filter(of) {
+        for n in all {
             match flow.read.items[n].lane {
                 Lane::Text => out.first.add(flow, n),
                 Lane::Beside => out.other.add(flow, n),

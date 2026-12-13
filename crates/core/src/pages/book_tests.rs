@@ -1168,10 +1168,12 @@ fn nothing_is_made_where_nothing_is_changed_and_what_is_not_set_changes_nothing(
 /// `GLAUKOPIS_CHANGES=200` for more than a few.
 #[test]
 fn a_long_book_follows_what_is_written() {
-    let Some((doc, design)) = gibbon() else { return };
-    for by_chapter in [1, 0] {
+    let Some((mut doc, design)) = gibbon() else { return };
+    // With a contents, whose numbers are put in when all pages are made.
+    doc.parts.push(made_part("contents"));
+    for (by_chapter, of) in [(1, NotePlace::Foot), (0, NotePlace::Foot), (1, NotePlace::End)] {
         let mut design = design.clone();
-        design.notes.again = by_chapter.into();
+        (design.notes.again, design.notes.at) = (by_chapter.into(), of);
         let read = read_in(&doc, &design, STYLE);
         let begun = Instant::now();
         let flow = Flow::new(read);
@@ -1181,6 +1183,9 @@ fn a_long_book_follows_what_is_written() {
         let again = Instant::now();
         let twice = pages(&flow, &design);
         eprintln!("once more {:?} {}", again.elapsed(), twice.len());
+        let begun = Instant::now();
+        let said = running::of(&flow, &twice, &design);
+        eprintln!("what pages say of themselves {:?}, {} numbers with it", begun.elapsed(), said[0].numbers.count());
         drop((flow, all));
         let mut book = made(&doc, &design);
         let mut dice = Dice(99);
@@ -1200,7 +1205,12 @@ fn a_long_book_follows_what_is_written() {
         }
         took.sort_by_key(|t| t.1);
         let at = |part: usize| took[(took.len() - 1) * part / 100];
-        eprintln!("notes counted {}: half {:?}, nine of ten {:?}, worst {:?}", by_chapter, at(50), at(90), at(100));
+        eprintln!(
+            "notes counted {by_chapter} {of:?}: half {:?}, nine of ten {:?}, worst {:?}",
+            at(50),
+            at(90),
+            at(100)
+        );
     }
 }
 
