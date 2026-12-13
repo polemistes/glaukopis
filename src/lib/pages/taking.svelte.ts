@@ -12,6 +12,7 @@
 import { untrack } from 'svelte';
 import type { Leads, LookTold, PageMap, PageOf, Spot } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
+import { isMade } from '$lib/project/model/spots';
 import { followed } from './laid';
 import { followable } from './leading';
 import type { Pages } from './pages.svelte';
@@ -24,6 +25,9 @@ export interface Point {
   x: number;
   y: number;
 }
+
+/** The place after the last letter of any text. */
+const LAST = 2 ** 32 - 1;
 
 export class Taking {
   taken = $state.raw<Way | null>(null);
@@ -120,7 +124,8 @@ export class Taking {
     const from = cameFrom(way);
     if (!from || !way?.word || !way.thing) return null;
     const { kind, style } = way.thing;
-    const told = await this.#pages.setting({ ...from.spot, kind, style, letter: true });
+    const { spot, to } = from;
+    const told = await this.#pages.setting({ ...spot, kind, style, letter: true, to });
     return followable(told?.leads);
   }
 
@@ -188,13 +193,17 @@ export class Taking {
     if (!held) return null;
     const { kind, style, place, cited } = held;
     const letters = word ?? space ?? line;
-    return this.#pages.setting({
-      ...place,
-      kind,
-      style,
+    const of = { ...place, kind, style };
+    const told = await this.#pages.setting({
+      ...of,
       at: cited ?? letters?.from ?? 0,
-      ...(word ? { letter: true } : letters && cited === undefined ? { to: letters.to } : {}),
+      ...(word ? { letter: true } : {}),
+      ...(letters && cited === undefined ? { to: letters.to } : {}),
     });
+    if (!told || letters || !isMade(place.steps)) return told;
+    // All of what the program made leads where a letter of it does, which is told of letters alone.
+    const leading = await this.#pages.setting({ ...of, at: 0, to: LAST, letter: true });
+    return { ...told, leads: leading?.leads };
   }
 
   /**

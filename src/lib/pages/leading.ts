@@ -25,8 +25,9 @@ export const followable = (leads: Leads | undefined): Leads | null =>
  * an entry does. Of a paragraph of the writer's it is only its words.
  */
 export function leadsOf(way: Way, told: LookTold | null): Leads | null {
-  const all = way.thing && isMade(way.thing.place.steps) && stepOf(way) !== 'space';
-  return stepOf(way) === 'word' || all ? followable(told?.leads) : null;
+  const step = stepOf(way);
+  const all = step === 'thing' && isMade(way.thing!.place.steps);
+  return step === 'word' || all ? followable(told?.leads) : null;
 }
 
 /** What going there is called, from the page on which what is taken stands. */

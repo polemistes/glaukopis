@@ -447,10 +447,11 @@ export class Adjusting {
     return at === null ? {} : { to: { steps: from!.steps, at } };
   }
 
-  /** What is asked in: the words, as they are printed, how wide the room of their line is, and their font and size. */
+  /** What a wish of a line or a space is asked in: the words, as they are printed, how wide the room of their line is, and their font and size. */
   #askedIn(): AskedIn | undefined {
     const { told, there } = this.#now ?? {};
-    if (told?.words === undefined || !there?.line) return undefined;
+    const on = this.#target?.on;
+    if (told?.words === undefined || !there?.line || (on !== 'line' && on !== 'space')) return;
     const { font, size } = told.look;
     return { words: told.words, width: there.line.room ?? there.line.width, font, size };
   }

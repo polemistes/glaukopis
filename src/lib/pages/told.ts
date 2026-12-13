@@ -41,6 +41,7 @@ const OF_DESIGN: Readonly<Record<string, string>> = {
   note: 'pages-thing-note',
   endnote: 'pages-thing-note',
   caption: 'pages-thing-caption',
+  'caption-table': 'pages-thing-table-caption',
   figure: 'pages-thing-picture',
   equation: 'pages-thing-formula',
   table: 'pages-thing-table',
@@ -110,7 +111,7 @@ export function nameOf(way: Way, about: About, there?: There): string {
       if (kind === 'text')
         return style === 'line-margin' ? t('pages-thing-margin') : textName(project, style);
       if (kind === 'note') return t('pages-thing-note');
-      if (kind === 'caption') return t('pages-thing-caption');
+      if (kind === 'caption') return textName(project, style);
       return t(kind === 'picture' ? 'pages-thing-picture' : 'pages-thing-formula');
     }
     case 'line':

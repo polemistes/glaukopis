@@ -414,6 +414,15 @@ describe('some words', () => {
     adjusting.fix(13);
     expect(all().here).toEqual([{ on: 'words', from: at(12), to: at(20), said: { size: 13 } }]);
   });
+
+  it('what is asked of a word holds wherever that comes to stand', async () => {
+    const { adjusting, take, second, all } = await setUp();
+    await take({ ...second, word: { from: 12, to: 17, nth: 0 } });
+    adjusting.ask(1);
+    expect(all().here).toEqual([
+      { on: 'words', from: at(12), to: at(17), said: { size: { by: 0.5 } } },
+    ]);
+  });
 });
 
 describe('a line', () => {

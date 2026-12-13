@@ -802,6 +802,7 @@ describe('what leads somewhere', () => {
     await settled();
     expect(bar(target)!.path).toEqual(['Page 1', 'Text', 'Entry in the contents']);
     expect(target.querySelector<HTMLElement>('[data-holds]')!.dataset.holds).toBe('everywhere');
+    expect(button(target)).toBeNull();
     twice(page(1), 60, 56);
     await settled();
     const made = { element: 'a', steps: [{ block: 0 }, { made: 2 }], at: 0 };
@@ -813,6 +814,11 @@ describe('what leads somewhere', () => {
       ['left', made, 5],
       ['left', spot, 4],
     ]);
+    // Taken whole it leads as its words do, and looks as it does.
+    click(page(1), 60, 56);
+    await settled();
+    expect(bar(target)!.is).toBe('thing');
+    expect(button(target)!.textContent!.trim()).toBe('Go to page 12');
   });
 
   it('a note that stands at the end is opened as one at the foot', async () => {

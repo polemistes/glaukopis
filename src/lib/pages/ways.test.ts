@@ -232,8 +232,10 @@ describe('a table', () => {
       [1, 1],
     ]);
     expect(stepOf(inwards(empty, wayAt(map, size, 200, 206)))).toBe('cell');
-    // At the line about a cell, over its words.
+    // Over the words of a cell, and at the line between two.
     expect(steps(clicks(map, [60, 196]))).toEqual(['page', 'box', 'table', 'cell']);
+    expect(steps(clicks(map, [60, 195]))).toEqual(['page', 'box', 'table']);
+    expect(steps(clicks(map, [149, 200]))).toEqual(['page', 'box', 'table']);
     const bare = tableAt(170);
     const apart = { ...bare[0], cells: bare[0].cells!.map((c) => ({ ...c, y: c.y + 2 })) };
     expect(steps(clicks(page(1, box([apart])), [60, 171]))).toEqual(['page', 'box', 'table']);

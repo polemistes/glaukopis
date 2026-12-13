@@ -64,6 +64,8 @@ pages-thing-heading = Overskrift
 pages-thing-note = Note
 # Teksten ved et bilde som sier hva det er.
 pages-thing-caption = Bildetekst
+# Det samme ved en tabell.
+pages-thing-table-caption = Tabelltekst
 pages-thing-picture = Bilde
 pages-thing-formula = Formel
 pages-thing-table = Tabell

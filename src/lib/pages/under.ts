@@ -106,6 +106,9 @@ export function spaceAt(line: MapLine, x: number): number | null {
 export const samePlace = (a: TextPlace, b: TextPlace) =>
   a.element === b.element && sameWay(a.steps, b.steps);
 
+/** So near the edge of a cell, in points, it is the line there that is pointed at, which is thinner than anyone can hit. */
+const ON_LINE = 1.5;
+
 /** Whether some words of a text stand here. */
 const hasWords = (thing: MapThing) => !!thing.lines?.some((line) => line.words.length);
 
@@ -166,7 +169,10 @@ function inBox(box: MapBox, point: Point): Under | null {
       ({ thing }) => hasWords(thing) && inTable(box, thing)?.table === table,
     );
     if (text) return inThing(box, text.thing, text.q);
-    const cell = table.cells?.findLast((one) => inside(q, one));
+    const cell = table.cells?.findLast(
+      ({ x, y, width, height }) =>
+        Math.min(q[0] - x, x + width - q[0], q[1] - y, y + height - q[1]) >= ON_LINE,
+    );
     return { box, table, ...(cell ? { cell } : {}) };
   }
   if (found) return inThing(box, found.thing, found.q);
