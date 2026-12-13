@@ -409,55 +409,75 @@ Then, of what was recommended and proposed:
 - **Two ways of working are to be thought through**: a Word file made an academic book, and a magazine whose
   articles share pages. What the assistant answered is below, and is not agreed to.
 
+Then, of the two ways of working:
+
+> About the Word file first. I do not think we should assume so much about the needs of our users as your suggestion does. It anticipates only my specific example, which is not the way we want to approach this, since we will have to build an ad hoc anticipation for all kinds of texts. What I think we should do is to streamline the way we go from, for example, and imported word file to the document we want to print. I want to know what the eight actions you mention would be, and we should think about how these could be fewer, but more importantly, how they could be made easy to understand and easy to find, and quick to execute. Now for the magazine: 1. yes. 2. yes. 3. Yes, by default the text of an alement runs through in the page order. But we need to be able to link by hand. Who knows if someone wants to mix up the order of things? 4. Yes, I think. 5. I do not think we should assign colours to texts. Perhaps selecting background colour of each box by hand is ok, but it could be an idea to have an option to set properties of boxes that are connected together. I mean, boxes that the same text run through. 6. Sounds good. 7. What is a quotation's article? For this kind of publication there will be a lot of loose texts, perhaps a sentence or two, placed on pages containing longer texts or just images. As it is now, I gess these must reside inside their own elements, and moving them imples formatting and turning off the element's heading etc. I still think all the text should be part of the main document, but I have a feeling the workflow for this kind of thing may be  a bit cumbersome, and look for ways to make it less so. 8. Sounds good. 9. Yes. Some other questions: Are columns something different than boxes? I am quite confused about the information about what lacks. Again, what do you mean about article? What is a part in this context? Do we have a part called every chapter's key terms. This is the first I hear about anything like that. Please explain. Why is the running text not in boxes? Is not the normal text fields boxes? Would that not be less complex, if all texts were in boxes. The normal text in one box on each page fitting between the margins? I don't know enough about how things are built, so this is just a question. I think these questions and remarks answer your questions.
+
+- **Nothing is guessed of what a document that is brought in is.** A list of guesses made for one kind of text is not
+  built. The way from a file to the document that is printed is made short instead: its steps fewer, and above all
+  easy to understand, easy to find and quick. What is proposed for that is asked below.
+- **A document whose pages are laid one by one** is worked as was proposed (stage B): everything is on the pages at
+  once; boxes are drawn and an element given to each; a text runs through the boxes that carry it in the order of
+  the pages, **and the writer can say another order by hand**; what has no box yet stands after the pages that are
+  laid; a picture is dragged to where it is to stand, and the text of every box it reaches goes round it; a design is
+  made of a page and chosen for others; pages are added, taken away and moved.
+- **No colour is given to a text.** The ground of a box is chosen by hand; and what is said of a box can be said of
+  **all boxes that the same text runs through**, as one of the places where something holds.
+- **Small texts that stand by themselves** on such pages, a sentence or two, are in the document as all text is, and
+  making and placing one is to be little work. What is proposed is asked below.
+
 ## Asked of the owner, and not yet answered (2026-12-13)
 
-Nothing of this is built before it is answered. Both are to be drawn as sketches with *A text and its box*.
+Nothing of this is built before it is answered. All of it is to be drawn as sketches with *A text and its box*.
 
-**1. A document that is brought in, and a type chosen for it.** The owner's case: a Word file with a heading for
-everything, to be an academic book with a title page, an abstract, a contents, an introduction, nine chapters in
-three parts, a conclusion and a bibliography. What is there (read in the code that day): the tree is made of the
-headings; the title, the authors, pictures, tables with what is said of them, and notes are read; an abstract is
-known only where Word has it in its own style for one; a bibliography is known by its heading, in several
-languages, and brought in as text. What Glaukopis cannot know the writer says today one thing at a time: some eight
-things for this book.
+**1. From a file to the document that is printed.** What the writer does today with the owner's case (a Word file
+with a heading for everything, to be an academic book with a title page, an abstract, a contents, an introduction,
+nine chapters in three parts, a conclusion and a bibliography), read in the program and its guide that day:
 
-Proposed: **where a type is chosen, one list of what is what**, each row a guess that can be changed, and nothing
-done before the writer says so (find structure, never assign a meaning the program cannot know). The guesses go by
-the names, in the language of the document, and by the shape of the tree. For this book:
+1. brings the file in, and is shown what was found;
+2. chooses the type, in *Document properties* › *Document type*;
+3. chooses the three elements and makes them parts, by **Part** in their menu; what is under them are then chapters;
+4. makes *Abstract* the abstract, by the same menu;
+5. puts in a title block, by *Insert* › *Part*;
+6. deletes the contents that came written with their numbers;
+7. puts in a table of contents, by *Insert* › *Part*, and moves it to its place;
+8. takes the number from *Introduction*, and
+9. from *Conclusion*: on the pages, at the heading, **Number** › *None*;
+10. has the works of the bibliography set as works are: on the pages, of one of them, with the indent said to hold in
+    that element.
 
-- a title page: added, of the title and the authors that were read;
-- *Abstract*: the abstract;
-- *Contents*, written by hand with its numbers: in its place one that Glaukopis keeps;
-- the three elements that hold nothing but chapters: parts;
-- the nine: chapters, and what is written before their names (*Chapter 1:*) taken out, since the type numbers them;
-- *Introduction* and *Conclusion*: chapters without a number;
-- *Bibliography*: the bibliography as it is written, its works set as works are.
+And where the numbers of the chapters were written into their names, nine names are changed by hand. (The
+assistant had said *some eight*, counting loosely.) What makes it heavy is less the count than this: the type is
+chosen in another place than where the file is brought in; nothing says that a type puts no part in by itself, or
+which it has; what an element is taken to be is seen nowhere until it is printed; and the number of a heading is
+changed in another view than the rest.
 
-The same list is in the checklist afterwards. After it the pages are those of the type, and the pages with something
-to look at are marked (stage B).
+Proposed, each of it for any type and any text:
 
-**2. A document whose pages are laid one by one**, as a magazine. The owner's case: several articles begin on one
-page in different columns and go on in boxes scattered over the pages; pictures over the edges of columns, the
-columns narrower beside them; text printed on pictures; boxes with quotations among the articles; several pages
-with the same division, others not; which box holds which article seen by a colour.
+- **The type is chosen where a file is brought in**, in the same dialog, as well as afterwards.
+- **Where the type is chosen it says what the document has of it**, as it stands: which of the type's own parts
+  are there and which are not, each of those with *Add*, which puts it where the type has it; and how many of each
+  division the document comes to, *12 chapters, no parts*. Nothing is guessed: it is what the type's own rules make
+  of the tree.
+- **What an element is, is seen where the element is, and changed there**: a quiet word at its row and over its
+  name, *Chapter*, *Part*, *Abstract*, also where it is one by its place alone; pressed, it is the menu **Part**,
+  for all rows that are chosen. Shown while the pages or *Document properties* are open, and not otherwise.
+- **The number of an element is in its menu**, beside *Name as a heading*, and not on the pages alone.
+- **Numbers written into names are left out as a file is brought in**, said and to be turned off in the dialog, as
+  *Figure 1:* is left out of what is said of a figure today.
 
-What the engine has (read in the code that day): a text that boxes carry goes on from box to box over the pages,
-also where pages without one are between; columns of unlike widths; text round any outline; what is in front and
-behind; designs of pages based on others; grounds. What it lacks, proposed for stage B, none of it a thing rebuilt:
+**2. Small texts that stand by themselves.** Proposed: *Add* › *Text*, a box is drawn and written in beside the
+page. What is made is an element without a name, so that no heading is printed and nothing has to be turned off; it
+is told in the list by its first words. How it looks is the box's to say, by a style that is chosen for the box,
+and nothing is formatted in the element. It is put last under the element whose pages those are, and may be moved
+in the list as any other. A box moved to another page takes its text with it; a box deleted leaves the text in
+the document.
 
-- **a box that carries one element itself**: today a box carries a part by its name, as every chapter's *Key terms*;
-- **a text that goes on in another box on the same page**: today only on a page after;
-- **text in any box goes round what is in its way**: today the running text alone does;
-- **pages that are added, taken away and moved by hand**, in the view of all pages;
-- **a design made of a page**: its boxes without what they carry, to be chosen for other pages, where it is then
-  said what each box carries;
-- **boxes tinted by what they carry**, by the colour of the element, on the pages and in the view of all pages; not
-  printed, but where the writer makes it the ground of the box;
-- **boxes that take hold of the columns** of the page's grid as they are drawn.
-
-How it is then worked: the articles are written, each an element, its pictures and quotations in it. With the type
-chosen all of it is on the pages at once, article after article in the running text. Page by page boxes are drawn
-and an article dragged onto each from the list; an article runs through all boxes that carry it, in the order of the
-pages, and nothing is tied together by hand. What has no box yet stays in the running text after the pages that are
-laid, so that the end of the document shows what is left to place. A picture is dragged out of its article to where
-it is to stand, and a quotation likewise.
+**3. Every text in every box alike.** The owner asked whether it would not be simpler if all text were in boxes,
+the ordinary text in one between the margins. It is so already: every page has a box between its margins that
+carries the running text, and all text is set by the same means. But the box with the running text is told what
+is in its way, and has its notes at its foot, and the others are not and have not (read in the code that day).
+Proposed for stage B: all of it holds for any box, so that the running text is no more than the text whose box is on
+every page. What a magazine needs is then nearly all there: besides it, a box that carries one element itself
+(today a box carries what is called so-and-so in the element whose pages those are), and a text that goes on in
+another box on the same page.
