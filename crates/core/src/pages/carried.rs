@@ -130,7 +130,7 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
     let mut open: Vec<usize> = Vec::new();
     // How many parts of a name were carried for each element.
     let mut carried: HashMap<(Option<usize>, String), usize> = HashMap::new();
-    let mut anew = Anew::of(design);
+    let mut anew = Anew::of(&design.notes.again, design);
     for (n, stretch) in row.iter().enumerate() {
         while open.last().is_some_and(|&m| row[m].depth >= stretch.depth) {
             open.pop();
@@ -189,8 +189,10 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
     (out, whole)
 }
 
-/// Where notes are counted from 1 again, as one goes through the elements.
-struct Anew<'a> {
+/// Which elements are so deep or less deep, or a division or one over it, as
+/// one goes through them: where notes are counted from 1 again, and what a
+/// contents has.
+pub(super) struct Anew<'a> {
     again: &'a Again,
     /// The division that is said, where it is one.
     division: Option<usize>,
@@ -199,8 +201,7 @@ struct Anew<'a> {
 }
 
 impl<'a> Anew<'a> {
-    fn of(design: &'a Design) -> Anew<'a> {
-        let again = &design.notes.again;
+    pub(super) fn of(again: &'a Again, design: &Design) -> Anew<'a> {
         let division = match again {
             Again::Depth(_) => None,
             Again::Division(name) => design.division(name),
@@ -208,11 +209,11 @@ impl<'a> Anew<'a> {
         Anew { again, division, whole: Vec::new() }
     }
 
-    /// Whether they begin again at the next element, that stands under one
-    /// before it: at one that is the division or one over it, and at
-    /// everything that stands beside such, and so in none of them, nor in
-    /// another thing that does.
-    fn at(&mut self, stretch: &Stretch, over: Option<usize>) -> bool {
+    /// Whether the next element is one of them, that stands under one before
+    /// it: one that is the division or one over it, and everything that
+    /// stands beside such, and so in none of them, nor in another thing that
+    /// does.
+    pub(super) fn at(&mut self, stretch: &Stretch, over: Option<usize>) -> bool {
         let last = match (self.again, self.division) {
             (Again::Depth(depth), _) => return (1..=*depth).contains(&stretch.level),
             (_, None) => return false,

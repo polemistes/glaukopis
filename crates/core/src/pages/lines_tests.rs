@@ -232,7 +232,7 @@ fn tabs_go_to_their_places() {
     let look = Look {
         align: Align::Start,
         hang: 0.0,
-        tabs: vec![Tab { at: 0.0, align: Align::End, fill: ".".into() }],
+        tabs: vec![Tab { at: 0.0, align: Align::End, fill: ".".into(), past: false }],
         ..look()
     };
     for text in ["The owl\t7", "A chapter with a longer name\t123"] {
@@ -244,6 +244,66 @@ fn tabs_go_to_their_places() {
         assert!((last.x + last.width - 300.0).abs() < 0.02);
         assert!(set.bits.len() > 2, "no dots");
         assert!(m.shaped.clusters.iter().any(|c| c.kind == Kind::Tab));
+    }
+}
+
+#[test]
+fn the_dots_of_all_lines_stand_under_each_other() {
+    let tab = Tab { align: Align::End, fill: ".".into(), past: true, ..Tab::default() };
+    let look = Look { align: Align::Start, hang: 0.0, indent_end: 30.0, tabs: vec![tab], ..look() };
+    let dots = |text: &str, width: f64| {
+        let m = measured(text, look.clone());
+        let lines = whole(&m, width - 30.0);
+        let set = m.set(lines.last().unwrap());
+        let dots = set.bits.iter().find_map(|bit| match bit {
+            Bit::Text { x, item, .. } if item.text.starts_with('.') => Some((*x, item.clone())),
+            _ => None,
+        });
+        let (mut x, item) = dots.expect("no dots");
+        let mut at = Vec::new();
+        for glyph in &item.glyphs {
+            at.push(x);
+            x += glyph.x_advance.get() * item.size.to_pt();
+        }
+        let number = set.places.last().unwrap();
+        assert!((number.x + number.width - width).abs() < 0.02, "the number is at the side, past the indent");
+        let begins = set.places.iter().find(|p| p.start > text.find('\t').unwrap()).unwrap().x;
+        assert!(x < begins + 0.02, "and clear of the dots");
+        at
+    };
+    let (one, other) = (dots("The owl\t7", 300.0), dots("A chapter with a longer name\t123", 300.0));
+    assert!(one.len() > other.len() && other.len() > 10);
+    assert!(other.iter().all(|x| one.iter().any(|one| (one - x).abs() < 0.02)));
+}
+
+#[test]
+fn what_stands_at_a_tab_takes_no_room_of_what_stands_before_it() {
+    let tab = Tab { align: Align::End, past: true, ..Tab::default() };
+    let first = Tab { at: 30.0, ..Tab::default() };
+    let long = "1\tThe owl of Athena looked out over a sleeping city and its battlements\t123";
+    let lines = |end: f64| {
+        let look = Look {
+            align: Align::Start,
+            indent_end: end,
+            hyphenate: false,
+            tabs: vec![first.clone(), tab.clone()],
+            ..look()
+        };
+        let m = measured(long, look);
+        let set = |line: &Line| {
+            let set = m.set(line);
+            // How far what stands before the last tab reaches, and the whole line.
+            let upto = m.ready.text[line.start..line.end].rfind('\t').filter(|at| *at > 2).map(|at| line.start + at);
+            let before = set.places.iter().filter(|p| upto.is_none_or(|at| p.start < at)).map(|p| p.x + p.width);
+            (before.fold(0.0, f64::max), set.start + set.width)
+        };
+        whole(&m, 200.0).iter().map(set).collect::<Vec<_>>()
+    };
+    for end in [0.0, 24.0] {
+        let lines = lines(end);
+        assert!(lines.len() > 1);
+        assert!(lines.iter().all(|line| line.0 < 200.5), "{lines:?}");
+        assert!((lines.last().unwrap().1 - 200.0 - end).abs() < 0.02, "{lines:?}");
     }
 }
 

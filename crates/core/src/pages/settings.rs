@@ -141,6 +141,10 @@ pub struct Tab {
     pub align: Align,
     /// What fills the room on the way there: a dot, for a contents.
     pub fill: String,
+    /// It is told from the side of what the paragraph stands in, and not from
+    /// where its lines end: so the number of a page stands at the side, and
+    /// the lines before it keep clear of it by `indent_end`.
+    pub past: bool,
 }
 
 /// The whole look of a paragraph and of the words in it, everything said.
@@ -262,6 +266,11 @@ pub struct Look {
     /// not to be shown, a heading, a figure and a table have no sign.
     pub numbered: bool,
 
+    /// What an entry of a contents, or of a list of figures, says: an example,
+    /// with `{number}`, `{name}` and `{page}` where each of those is to stand
+    /// (`made.rs`). Of no account to any other paragraph.
+    pub entry: String,
+
     // What is behind and about it.
     pub ground: Option<String>,
     pub border: Option<String>,
@@ -345,6 +354,7 @@ impl Default for Look {
             sign_room: 6.0,
             sign_apart: false,
             numbered: false,
+            entry: "{number} {name}\t{page}".into(),
             ground: None,
             border: None,
             border_width: 0.5,

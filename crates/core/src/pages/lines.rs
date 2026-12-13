@@ -398,7 +398,11 @@ impl Measured {
                 let begins = node.at == start && want.first.is_some();
                 let indent = self.indent(node.at, want);
                 let width = b.width - a.width + hyphen.unwrap_or(0.0) - hung.0 - hung.1;
-                let left = room.width - indent - width;
+                let left = if b.tabs > a.tabs {
+                    self.left_by_tabs(begin, to, room.width - indent) + hung.0 + hung.1 - hyphen.unwrap_or(0.0)
+                } else {
+                    room.width - indent - width
+                };
                 let (wider, closer, letters) = (b.wider - a.wider, b.closer - a.closer, b.letters - a.letters);
                 let spaces = f64::from(b.spaces - a.spaces);
                 let tabbed = b.tabs > a.tabs;
@@ -672,31 +676,58 @@ impl Measured {
         out
     }
 
+    /// Where a tab leads that stands so far into its line, with so much after
+    /// it up to the next: what it goes to, if that is said, where from the
+    /// start of the line that is, and how wide the tab is.
+    fn stop(&self, x: f64, rest: f64, room: f64, look: &Look) -> (Option<&Tab>, f64, f64) {
+        // A tab at nought from the start, or past the room, is at the end of the line.
+        let end = |t: &Tab| room + if t.past { self.ready.look.indent_end } else { 0.0 };
+        let at = |t: &Tab| if t.at <= 0.0 || t.at > end(t) { end(t) } else { t.at };
+        let tab = self.ready.look.tabs.iter().find(|t| at(t) > x + 0.5);
+        let at = tab.map_or_else(|| (x / 36.0).floor() * 36.0 + 36.0, at);
+        let until = match tab.map(|t| t.align) {
+            Some(Align::End) => at - rest,
+            Some(Align::Middle) => at - rest / 2.0,
+            _ => at,
+        };
+        (tab, at, (until - x).max(look.size * 0.25))
+    }
+
+    /// How much a line with tabs in it leaves of a room so wide, from one
+    /// cluster up to another: what stands at the last of them may stand past
+    /// that room, and what stands before it may not.
+    fn left_by_tabs(&self, from: usize, to: usize, room: f64) -> f64 {
+        let width = |from: usize, to: usize| self.sums[to].width - self.sums[from].width;
+        let mut tabs = (from..to).filter(|&n| self.cluster(n).kind == Kind::Tab).peekable();
+        let (mut x, mut at, mut left, mut end) = (0.0, from, f64::INFINITY, room);
+        while let Some(n) = tabs.next() {
+            x += width(at, n);
+            left = left.min(room - x);
+            let rest = width(n + 1, tabs.peek().copied().unwrap_or(to));
+            let (tab, _, wide) = self.stop(x, rest, room, self.look(self.cluster(n)));
+            end = room + if tab.is_some_and(|t| t.past) { self.ready.look.indent_end } else { 0.0 };
+            (x, at) = (x + wide, n + 1);
+        }
+        left.min(end - x - width(at, to))
+    }
+
     /// How wide a tab is that begins at `x`, with what fills it.
     fn tab(&self, x: f64, from: f64, after: &[&Cluster], room: f64, out: &mut SetLine, look: &Arc<Look>) -> f64 {
-        let none = Tab { at: ((x - from) / 36.0).floor() * 36.0 + 36.0, ..Tab::default() };
-        let tabs = &self.ready.look.tabs;
-        // A tab at nought from the start, or past the room, is at the end of the line.
-        let at = |t: &Tab| if t.at <= 0.0 || t.at > room { room } else { t.at };
-        let tab = tabs.iter().find(|t| at(t) > x - from + 0.5).unwrap_or(&none);
         let rest: f64 = after.iter().take_while(|c| c.kind != Kind::Tab).map(|c| c.width).sum();
-        let until = match tab.align {
-            Align::End => at(tab) - rest,
-            Align::Middle => at(tab) - rest / 2.0,
-            _ => at(tab),
-        };
-        let width = (from + until - x).max(look.size * 0.25);
-        if !tab.fill.is_empty() {
-            let sign = letters::sign(&tab.fill, look, key_of(look));
-            let step = sign.2.max(1.0) * if tab.fill.trim() == "." { 2.0 } else { 1.0 };
-            let count = ((width - look.size * 0.5) / step).floor().max(0.0) as usize;
-            // The dots of all lines stand under each other: counted from the end.
-            for i in 1..=count {
-                let mut at = x + width - i as f64 * step;
-                for c in &sign.1.clusters {
-                    out.letters(&sign.1, c, at, c.width, &sign.0.text[c.start..c.end], look, None);
-                    at += c.width;
-                }
+        let (tab, at, width) = self.stop(x - from, rest, room, look);
+        let Some(fill) = tab.map(|t| &t.fill).filter(|fill| !fill.is_empty()) else { return width };
+        let sign = letters::sign(fill, look, key_of(look));
+        let step = sign.2.max(1.0) * if fill.trim() == "." { 2.0 } else { 1.0 };
+        // The dots of all lines stand under each other: counted from where the tab leads, whatever stands there.
+        let nth = |x: f64| (from + at - x) / step;
+        let (first, last) = ((nth(x + look.size * 0.5)).floor(), nth(x + width).ceil() + 1.0);
+        let mut dot = from + at - first * step;
+        for _ in 0..(first - last + 1.0).max(0.0) as usize {
+            let clusters = &sign.1.clusters;
+            for (n, c) in clusters.iter().enumerate() {
+                let wide = c.width + if n + 1 == clusters.len() { step - sign.2 } else { 0.0 };
+                out.letters(&sign.1, c, dot, wide, &sign.0.text[c.start..c.end], look, None);
+                dot += wide;
             }
         }
         width

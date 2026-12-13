@@ -63,6 +63,7 @@ pub struct Design {
     /// The numbers of lines, where the text does not say.
     pub lines: LineNumbers,
     pub notes: Notes,
+    pub contents: Contents,
 }
 
 /// One of the divisions of a document, said by its name alone or with more.
@@ -187,6 +188,22 @@ impl From<u8> for Again {
 impl From<&str> for Again {
     fn from(division: &str) -> Self {
         Again::Division(division.to_owned())
+    }
+}
+
+/// What is told of in a contents.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Contents {
+    /// The elements whose names are in it: every one so deep or less deep, or
+    /// every one that is this division or one over it, with what stands
+    /// beside those and is none.
+    pub upto: Again,
+}
+
+impl Default for Contents {
+    fn default() -> Self {
+        Contents { upto: Again::Depth(3) }
     }
 }
 
