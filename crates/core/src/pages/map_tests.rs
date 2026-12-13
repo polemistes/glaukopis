@@ -156,7 +156,7 @@ fn is_made(place: &Place) -> bool {
 pub(super) fn look_at_maps(book: &Book, name: &str) {
     let Some(folder) = std::env::var_os("GLAUKOPIS_MAPS").map(std::path::PathBuf::from) else { return };
     std::fs::create_dir_all(&folder).unwrap();
-    for n in 0..book.pages.len().min(6) {
+    for n in 0..book.pages.len().min(12) {
         let mut over = String::new();
         let mut room = |of: [f64; 4], turn: (f64, f64, f64), colour: &str, fill: bool| {
             let [x, y, width, height] = of;

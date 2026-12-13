@@ -353,10 +353,21 @@ describe('on the pages the typesetting is tried on', () => {
           cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a),
         ];
       };
-      let [words, spaces] = [0, 0];
+      let [words, spaces, cells] = [0, 0, 0];
       for (const box of map.boxes)
         for (const thing of box.things) {
           const seen = (x: number, y: number) => turned(box)(turned(thing)([x, y]));
+          if (thing.cells) {
+            // A cell is taken by the room that is under its words, or over them, and its table is on its way.
+            for (const cell of thing.cells) {
+              const at = seen(cell.x + cell.width / 2, cell.y + cell.height - 1.6);
+              const way = wayAt(map, size, ...at);
+              expect(way.table?.place).toEqual(thing.place);
+              expect(way.cell).toEqual(cell.at);
+              cells++;
+            }
+            continue;
+          }
           if (!thing.lines) {
             const at = seen(thing.x + thing.width / 2, thing.y + thing.height / 2);
             const taken = clicks(map, at, at, at);
@@ -370,7 +381,15 @@ describe('on the pages the typesetting is tried on', () => {
               const y = line.y + line.height / 2;
               const at = seen(x + width / 2, y);
               const word = clicks(map, at, at, at);
-              expect(steps(word)).toEqual(['page', 'box', 'thing', 'line', 'word']);
+              const inTable = thing.place.steps.some((s) => typeof s === 'object' && 'cell' in s);
+              expect(steps(word)).toEqual([
+                'page',
+                'box',
+                ...(inTable ? ['table', 'cell'] : []),
+                'thing',
+                'line',
+                'word',
+              ]);
               expect(word.box?.name).toBe(box.name);
               expect(word.thing).toMatchObject({ kind: thing.kind, style: thing.style });
               const there = thereOn(word, map, size);
@@ -389,6 +408,8 @@ describe('on the pages the typesetting is tried on', () => {
             });
         }
       expect(words).toBeGreaterThan(8);
+      // The two pages that have a table on them.
+      expect(cells > 20).toBe(/article-1|thesis-11/.test(file));
       expect(spaces).toBeGreaterThan(3);
       // Every box that nothing stands in is taken itself, where nothing is in front of it.
       for (const [i, box] of map.boxes.entries()) {
