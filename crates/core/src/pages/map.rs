@@ -431,6 +431,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
                 let mut told = told(&table.look, path(style));
                 told.look.extend(said_of(&*table.stands));
                 told.look.extend(said_of(&*table.ruled));
+                tell_names(book, of, &mut told);
                 Some(told)
             }
             What::Formula(formula) => Some(told(&formula.look, path(style))),
@@ -493,13 +494,17 @@ fn design_at(book: &Book, of: Of) -> &Design {
 
 /// Tells what of the settings of a text is said by the name of a colour or a font, and what the design says besides of notes and the like.
 fn tell_more(book: &Book, of: Of, told: &mut LookTold) {
+    tell_names(book, of, told);
+    of_design(told, design_at(book, of));
+}
+
+fn tell_names(book: &Book, of: Of, told: &mut LookTold) {
     let design = design_at(book, of);
     if let Some(style) = told.path.as_deref().and_then(|path| path.strip_prefix("styles/")) {
         let style = style.replace("~1", "/").replace("~0", "~");
         let said = design.paragraph(&style, 0, &[]);
         said_by_name(told, design, &|name| said.get(name));
     }
-    of_design(told, design);
 }
 
 /// Where words lead to, as the window is told of it; nothing where that is printed nowhere.
@@ -540,6 +545,7 @@ fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
 /// Something is seen of a box, if only its ground.
 fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
     match &of.holds {
+        _ if of.stays => true,
         Holds::Carried(pieces) | Holds::Beside(pieces) => !pieces.is_empty(),
         Holds::Words(words) => !page.is_empty() && words.said(&book.flow, page, &book.running[n]).is_some(),
         Holds::Text(_) | Holds::Nothing => true,

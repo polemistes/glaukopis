@@ -17,7 +17,7 @@
 //! a page says of itself ([`running`]), with the numbers of pages that the text says, and what words lead to
 //! ([`leads`]). A [`book`] has its pages follow what
 //! is changed. What the window is told of pages is in [`told`] and [`map`], and
-//! the child that keeps them for it is [`served`].
+//! the child that keeps them for it is [`served`]; and what a font has that can be chosen in [`fonts`].
 
 pub mod adjusting;
 #[cfg(test)]
@@ -28,6 +28,8 @@ pub mod blocks;
 pub mod book;
 #[cfg(test)]
 mod book_tests;
+#[cfg(test)]
+mod boxes_tests;
 pub mod carried;
 pub mod colour;
 pub mod counting;
@@ -48,6 +50,7 @@ mod filling;
 pub mod flow;
 #[cfg(test)]
 mod flow_tests;
+pub mod fonts;
 pub mod formula;
 pub mod leads;
 #[cfg(test)]

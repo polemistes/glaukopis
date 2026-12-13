@@ -1315,8 +1315,8 @@ impl<'a> Reader<'a> {
                 let (look, stands, under) = self.standing(TABLE, (table.align, table.wrap, wide), &by_hand);
                 let mut ruled = Ruled::read(&under.said);
                 self.design.name_colour(&mut ruled.line_colour);
-                for colour in [&mut ruled.head_ground, &mut ruled.other_ground] {
-                    self.design.name_colours(colour);
+                for ground in [&mut ruled.head_ground, &mut ruled.other_ground] {
+                    self.design.name_ground(ground);
                 }
                 let empty = self.under(Stands::of("cell")).look.line_spacing;
                 let id = table.id.clone();

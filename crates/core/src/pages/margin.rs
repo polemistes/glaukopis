@@ -200,7 +200,7 @@ impl Maker<'_> {
         let apart = self.text.line / 2.0;
         // What else stands there. The text itself is not in a margin.
         let is_there = |b: &&PageBox| {
-            let held = !matches!(&b.holds, Holds::Carried(p) | Holds::Beside(p) if p.is_empty());
+            let held = b.stays || !matches!(&b.holds, Holds::Carried(p) | Holds::Beside(p) if p.is_empty());
             held && !matches!(b.holds, Holds::Text(_)) && side_by_side(&b.room, room)
         };
         let taken: Vec<Range<f64>> = boxes.iter().filter(is_there).map(|b| b.room.y..b.room.foot()).collect();

@@ -174,6 +174,9 @@ pub struct Space {
     pub notes_under: f64,
     /// What is in the way at its foot leaves too little beside it for notes.
     pub narrow: bool,
+    /// The most room that a table has which is divided, where what comes after this is narrower: a row that goes on
+    /// there keeps its width.
+    pub tables: Option<f64>,
     /// How much of the page there is at its left and its right for what stands
     /// beside its lines; nought where that is not known.
     pub margins: [f64; 2],

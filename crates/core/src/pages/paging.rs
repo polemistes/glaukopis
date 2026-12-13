@@ -22,7 +22,7 @@ use super::pace::Pace;
 use super::running::Words;
 use super::settings::{Begins, Look, Said};
 use super::shapes::Shape;
-use super::sheet::{BoxDesign, Carries, PageDesign, Rect, in_order};
+use super::sheet::{BoxDesign, By, Carries, PageDesign, Rect, in_order};
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
 const SHORTER: usize = 2;
@@ -73,6 +73,8 @@ pub struct PageBox {
     pub lines: Vec<Rect>,
     /// It has no room for all that it carries, and nothing after it has.
     pub over: bool,
+    /// It is there, with its ground and its lines, though nothing stands in it.
+    pub stays: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -193,7 +195,14 @@ impl SheetBox {
             holds,
             lines: Vec::new(),
             over: false,
+            stays: self.stays(),
         }
+    }
+
+    /// It is there though there is nothing for it. Of those that stand by their lines there is one for each thing, and
+    /// none for nothing.
+    pub fn stays(&self) -> bool {
+        self.of.empty && self.of.by == By::Page
     }
 
     /// It carries a text that keeps pace with the running text.

@@ -11,6 +11,7 @@ use super::paging::{Holds, Page, PageBox, Piece, pages};
 use super::reading::{Read, Step};
 use super::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, tree};
 use super::running::{self, Running};
+use super::sheet::Rect;
 use crate::document::fixtures::{kind, para, text};
 use crate::document::{Block, Document, Inline, Section};
 use crate::formats::Stand;
@@ -168,7 +169,7 @@ fn running(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
 fn words_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<String> {
     let of = page.boxes.iter().find(|b| &*b.name == name)?;
     let Holds::Words(words) = &of.holds else { return None };
-    words.set(flow, page, running, 400.0).map(|(set, _)| set.ready.text.clone())
+    words.set(flow, page, running, &Rect { width: 400.0, ..of.room }).map(|(set, _)| set.ready.text.clone())
 }
 
 /// A page of 280 by 340, with a box in the outer margin for a part, and others as said.

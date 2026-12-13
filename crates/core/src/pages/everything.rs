@@ -16,6 +16,7 @@ use serde_json::{Value, json};
 
 use super::book::Book;
 use super::carried::Pages;
+use super::colour;
 use super::design::{Contents, Design, DivisionSaid, LineNumbers, Notes, PartSaid, TEXT, step_of};
 use super::figure::Standing;
 use super::map::{Asked, LookTold, look};
@@ -47,7 +48,18 @@ pub enum AskedOf {
 /// What is said of the columns of a page, of the box that its text stands in.
 const COLUMNS: [&str; 6] = ["columns", "widths", "gap", "gapLine", "even", "stands"];
 /// What is said by the name of a colour or a font of the document.
-const NAMED: [&str; 7] = ["font", "dropFont", "colour", "dropColour", "behind", "ground", "border"];
+const NAMED: [&str; 10] = [
+    "font",
+    "dropFont",
+    "colour",
+    "dropColour",
+    "behind",
+    "ground",
+    "border",
+    "headGround",
+    "otherGround",
+    "lineColour",
+];
 
 /// A set of settings as it is said, with all that nobody said.
 pub fn said_of<T: Serialize>(of: &T) -> Said {
@@ -199,16 +211,18 @@ pub(super) fn said_by_name<'a>(told: &mut LookTold, design: &Design, said: &dyn 
     }
 }
 
-/// The same of one, where that name comes to what is there.
+/// The same of one, where that name comes to what is there. A ground may have
+/// several names in it, and is told as it was said, with all of them.
 fn name_it(told: &mut LookTold, setting: &str, said: &str, design: &Design) {
-    if !said.starts_with('@') {
-        return;
-    }
-    let is_font = setting.to_lowercase().ends_with("font");
-    let of = if is_font { &design.fonts } else { &design.colours };
-    let comes_to = said.strip_prefix('@').and_then(|name| of.get(name).or_else(|| of.get(TEXT)));
-    let there = told.look.get(setting).and_then(Value::as_str);
-    if comes_to.map(String::as_str) == there || there == Some(said) {
+    let kind = setting.to_lowercase();
+    let comes_to = if kind.ends_with("ground") {
+        Some(said).filter(|said| said.contains('@')).and_then(|said| colour::named(said, &design.colours))
+    } else {
+        let of = if kind.ends_with("font") { &design.fonts } else { &design.colours };
+        said.strip_prefix('@').and_then(|name| of.get(name).or_else(|| of.get(TEXT))).cloned()
+    };
+    let Some(there) = told.look.get(setting).and_then(Value::as_str) else { return };
+    if said.contains('@') && (comes_to.as_deref() == Some(there) || there == said) {
         told.named.insert(setting.to_owned(), said.to_owned());
     }
 }

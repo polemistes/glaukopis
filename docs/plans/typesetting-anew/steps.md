@@ -136,6 +136,8 @@ then says so here.
   in the text, which have no part in that either: the lines have noughts in their stead, and the
   number is put there as a line is drawn, its map asked for and its page stamped.
 - `drawing.rs`: a page drawn, of which the window's picture and the PDF are both made.
+- `colour.rs`: colours and inks as they are said, and the grounds that shade from one to
+  another. `fonts.rs`: what a family of fonts has that can be chosen.
 - `book.rs`: a document with its pages (`Book`). `follow` takes the document as it
   was read after a change, and makes again only the pages that must be, saying
   which.
@@ -241,13 +243,22 @@ rest or from what is in it, and the inner and outer change sides with the page),
 what it carries: the running `text`; a `part`, by the name the writer gave it or the
 kind it is of; the `name` of the element; a `picture` of it; the other of two texts
 (`beside`); the `notes`; `words` of its own with fields (`{page}`, `{name-1}`,
-`{title}`); nothing. It has columns, room within it, a ground and lines, and may say
-something of all text in it (`style`). With `away` the running text gives room for it, and
+`{title}`); nothing. It has columns, alike or as wide beside each other as its `widths` say
+(`BoxDesign::columns_in`), room at each of its sides (`BoxDesign::pad`, start and end being left and right),
+a ground and lines, and may say something of all text in it (`style`). One for which nothing is there is
+not seen, but where it is `empty`: then it is there with its ground and its lines, and the text gives
+room for it (`PageBox::stays`). With `away` the running text gives room for it, and
 goes `around` it as it does round a picture: along its `shape` (`square`, `round`, or
 `points` in parts of its width and height), or that of the picture in it. It may have round
 `corners`, its lines a `borderDash`, and be turned with all that is in it (`turn`, degrees).
 A line is a box with a line at one side, or a ground and little height. What is in front is
 said by `order`.
+
+**A ground**, of a paragraph, a box, a page, the head and the other rows of a table, is a colour or
+shades from one to another: `linear(90, @accent, #ffffff)`, `round(#fff, @accent 80%, #000)` (`colour.rs`).
+Its names are looked up as the design is read (`Design::name_ground`), and what cannot be read is let go
+of there: so whoever asks whether there is a ground need know nothing of how it was said. What shades is
+the ground as it stands on the page, each part of one that is divided by itself.
 
 **A box `by` its line** (`"by": "line"`) is many: everything it carries, the notes too, has
 one of its own at the height of the line it belongs to. Its place says only the margin it

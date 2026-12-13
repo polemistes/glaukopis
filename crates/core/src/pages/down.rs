@@ -166,6 +166,11 @@ impl Laid {
     }
 }
 
+/// How wide each of two texts is that stand beside each other, with so much between them.
+pub(super) fn half(width: f64, gap: f64) -> f64 {
+    ((width - gap) / 2.0).max(1.0)
+}
+
 impl Flow {
     /// The thing after another in the text that a cursor goes through.
     fn further(&self, c: &Cursor, item: usize) -> Option<usize> {
@@ -380,7 +385,9 @@ impl Flow {
             high = space.height - top;
         }
         // What is left of a row keeps the width that it was divided in.
-        let room = (room.0, kept.unwrap_or(room.1));
+        let most =
+            space.tables.map_or(f64::INFINITY, |most| if c.pair.is_some() { half(most, space.gap) } else { most });
+        let room = (room.0, kept.unwrap_or(room.1.min(most)));
         let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, room.1) else {
             unreachable!("only a table is divided");
         };
@@ -614,7 +621,7 @@ impl Flow {
         let y = c.y
             + c.last.map_or(0.0, |last| self.between(last, Of::Item(left)).max(self.between(last, Of::Item(right))));
         let gap = space.gap;
-        let width = ((space.width - gap) / 2.0).max(1.0);
+        let width = half(space.width, gap);
         let side = |n: usize, at: At| Cursor {
             x: if n == 0 { 0.0 } else { width + gap },
             width,

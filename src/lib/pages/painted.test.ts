@@ -6,10 +6,18 @@ beforeAll(() => {
   vi.stubGlobal(
     'Path2D',
     class {
-      constructor(readonly outline: string) {}
+      constructor(public outline = '') {}
+      addPath(path: { outline: string }, { a, b, c, d, e, f }: DOMMatrix2DInit) {
+        this.outline = `${path.outline}in ${[a, b, c, d, e, f].join(' ')}`;
+      }
     },
   );
 });
+
+/** The colours of a shading are told with it. */
+function addColorStop(this: { along: unknown[] }, offset: number, colour: string) {
+  this.along.push(offset, colour);
+}
 
 /** What is put on a canvas twice as wide as the page has points: where, what and how. */
 function put(inner: string) {
@@ -22,11 +30,14 @@ function put(inner: string) {
     },
     setLineDash() {},
     fill(path: { outline: string }, rule: string) {
-      out.push(['fill', path.outline, this.at, this.fillStyle, rule]);
+      const { along } = this.fillStyle as unknown as { along?: unknown[] };
+      out.push(['fill', path.outline, this.at, along ?? this.fillStyle, rule]);
     },
     stroke(path: { outline: string }) {
       out.push(['line', path.outline, this.at, this.strokeStyle, this.lineWidth]);
     },
+    createLinearGradient: (...along: number[]) => ({ along, addColorStop }),
+    createRadialGradient: (...along: number[]) => ({ along, addColorStop }),
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 0,
@@ -58,6 +69,33 @@ describe('a page drawn on a canvas', () => {
     ]);
   });
 
+  it('has its grounds shade as they do in the document, in the measure of the shading', () => {
+    const ground = (fill: string) =>
+      `<path fill="url(#${fill})" fill-rule="nonzero" transform="translate(10 20)" d="M 0 0h 40v 50Z "/>`;
+    const stops =
+      '<stop offset="0%" stop-color="#aa0000"/><stop offset="33.33%" stop-color="#ffffff80"/>';
+    expect(
+      put(
+        `${PAPER}${ground('r1')}${ground('r2')}<defs><linearGradient id="f1" spreadMethod="pad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient><radialGradient id="f2" spreadMethod="pad" gradientUnits="userSpaceOnUse" cx="0.5" cy="0.5" r="0.7" fx="0.5" fy="0.5" fr="0">${stops}</radialGradient></defs><defs><linearGradient gradientTransform="scale(40 50)" id="r1" href="#f1" xlink:href="#f1"/><radialGradient gradientTransform="matrix(40 0 0 50 0 5)" id="r2" href="#f2" xlink:href="#f2"/></defs>`,
+      )?.slice(1),
+    ).toEqual([
+      [
+        'fill',
+        'M 0 0h 40v 50Z in 0.025 0 0 0.02 0 0',
+        [80, 0, 0, 100, 20, 40],
+        [0, 0, 0, 1, 0, '#aa0000', 0.3333, '#ffffff80'],
+        'nonzero',
+      ],
+      [
+        'fill',
+        'M 0 0h 40v 50Z in 0.025 0 0 0.02 0 -0.1',
+        [80, 0, 0, 100, 20, 50],
+        [0.5, 0.5, 0, 0.5, 0.5, 0.7, 0, '#aa0000', 0.3333, '#ffffff80'],
+        'nonzero',
+      ],
+    ]);
+  });
+
   it('is not begun where there is anything on it that is not known', () => {
     for (const other of [
       '<image href="data:image/png;base64,AA=="/>',
@@ -65,6 +103,8 @@ describe('a page drawn on a canvas', () => {
       '<path fill="#000000" clip-path="url(#c)" d="M 0 0"/>',
       '<g transform="skewX(3)"></g>',
       '<g clip-path="url(#c)"></g>',
+      '<path fill="url(#f1)" d="M 0 0"/><defs><linearGradient id="f1" spreadMethod="reflect" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#aa0000"/></linearGradient></defs>',
+      '<path fill="url(#r1)" d="M 0 0"/><defs><linearGradient id="r1" gradientTransform="scale(2)" href="#f1" xlink:href="#f1"/></defs>',
       letter('missing', 0),
       'words',
     ])

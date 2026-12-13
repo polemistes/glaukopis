@@ -13,6 +13,7 @@ use tauri::{AppHandle, Manager};
 use glaukopis_core::document::bibliography;
 use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::everything::AskedOf;
+use glaukopis_core::pages::fonts::{self, FontHas};
 use glaukopis_core::pages::map::{Found, LookTold, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
 use glaukopis_core::pages::told::PagesMade;
@@ -98,6 +99,13 @@ pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<us
 #[tauri::command]
 pub async fn pages_look(app: AppHandle, key: String, asked: AskedOf) -> CommandResult<Option<LookTold>> {
     blocking(move || Ok(served::look(&app.state::<AppState>().data.work(), &key, &asked)?)).await
+}
+
+/// What a family of fonts has that can be chosen: its weights and widths, whether it has an italic, and the features of
+/// its letters. Nothing of one that is not there.
+#[tauri::command]
+pub async fn pages_font(family: String) -> CommandResult<Option<FontHas>> {
+    blocking(move || Ok(fonts::has(&family))).await
 }
 
 /// Lets go of the pages of a key, which are no longer shown.

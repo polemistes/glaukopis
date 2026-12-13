@@ -19,6 +19,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use super::blocks::Pad;
 use super::design::{Design, TEXT, step_of};
 use super::settings::{Align, Begins, Look, Said, asked, more, read};
 use super::shapes::{Around, Shape};
@@ -29,6 +30,8 @@ const LEFT: &str = "left";
 const BOXES: &str = "boxes";
 /// No page is less wide or high than this.
 const LEAST: f64 = 10.0;
+/// A box has no more columns than this, whatever is said.
+const MOST_COLUMNS: u32 = 100;
 
 /// What a box carries.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -133,7 +136,9 @@ pub struct BoxDesign {
     /// Boxes are filled and drawn in this order, and by their names where it is alike.
     pub order: f64,
 
-    /// The room within it, at every side; and at one, where it is another there.
+    /// The room within it, at every side; and at one, where it is another
+    /// there. Start and end are the left and the right, as those of a paragraph
+    /// in it are, at whichever side of the spine it stands.
     pub inset: f64,
     pub inset_top: Option<f64>,
     pub inset_bottom: Option<f64>,
@@ -303,6 +308,13 @@ impl Rect {
         self.y + self.height
     }
 
+    /// What is left of it within so much room at its sides.
+    pub fn less(&self, pad: &Pad) -> Rect {
+        let Rect { x, y, width, height } = *self;
+        let (width, height) = (width - pad.start - pad.end, height - pad.top - pad.foot);
+        Rect { x: x + pad.start, y: y + pad.top, width: width.max(0.0), height: height.max(0.0) }
+    }
+
     /// The same, so much larger at every side.
     pub fn grown(&self, by: f64) -> Rect {
         let Rect { x, y, width, height } = *self;
@@ -393,9 +405,37 @@ impl BoxDesign {
         self.height.is_some() || (self.top.is_some() && self.foot.is_some())
     }
 
-    /// Between its edge and what it carries.
-    pub fn within(&self) -> f64 {
-        self.inset + if self.border.is_some() { self.border_width } else { 0.0 }
+    /// Between its edges and what it carries, with the lines that stand there.
+    pub fn pad(&self) -> Pad {
+        let sides = self.border_sides.trim();
+        let line = |name: &str| {
+            let has = self.border.is_some() && (sides.is_empty() || sides.split_whitespace().any(|side| side == name));
+            if has { self.border_width } else { 0.0 }
+        };
+        let side = |name: &str, own: Option<f64>| own.unwrap_or(self.inset) + line(name);
+        Pad {
+            top: side("top", self.inset_top),
+            foot: side("bottom", self.inset_bottom),
+            start: side("start", self.inset_start),
+            end: side("end", self.inset_end),
+        }
+    }
+
+    /// Where each of its columns begins in a room so wide, and how wide it is.
+    /// One of which nothing is said, or nothing that is a width, is as wide as
+    /// one that is said to be one part.
+    pub fn columns_in(&self, width: f64) -> Vec<(f64, f64)> {
+        let count = self.columns.clamp(1, MOST_COLUMNS) as usize;
+        let part = |n: usize| self.widths.get(n).copied().filter(|of| *of > 0.0 && of.is_finite()).unwrap_or(1.0);
+        let all: f64 = (0..count).map(part).sum();
+        let free = width - self.gap * (count - 1) as f64;
+        let mut x = 0.0;
+        let column = |n: usize| {
+            let (from, wide) = (x, (free * part(n) / all).max(1.0));
+            x += wide + self.gap;
+            (from, wide)
+        };
+        (0..count).map(column).collect()
     }
 
     /// It carries a part that has one of these names.
@@ -515,9 +555,9 @@ impl Design {
         (page.width, page.height) = (page.width.max(LEAST), page.height.max(LEAST));
         let of = |said: &Value| read::<BoxDesign>(said.as_object().unwrap_or(&Said::new()));
         page.boxes = boxes.iter().map(|(name, said)| (name.clone(), of(said))).collect();
-        self.name_colours(&mut page.ground);
+        self.name_ground(&mut page.ground);
         for of in page.boxes.values_mut() {
-            self.name_colours(&mut of.ground);
+            self.name_ground(&mut of.ground);
             self.name_colours(&mut of.border);
         }
         page

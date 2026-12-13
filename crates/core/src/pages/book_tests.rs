@@ -273,7 +273,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 9;
+const DESIGNS: usize = 10;
 
 /// Pages with boxes of every kind, by how the elements are used.
 fn with_boxes(which: usize) -> Design {
@@ -356,6 +356,26 @@ fn with_boxes(which: usize) -> Design {
             say(&mut design, json!({"width": 560, "boxes": {"text": {"columns": 2}, "aside": aside, "terms": terms}}));
             design.pages.insert("opening".into(), page(json!({"top": 60})));
         }
+        9 => {
+            // Columns that are not alike, and boxes that are there though they are empty, with room at their sides.
+            let small = json!({"size": 8, "lineSpacing": 10});
+            let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "height": 60, "away": 8, "style": small,
+                "insetTop": 6, "insetStart": 30, "ground": "round(#ffffff80, @soft)", "empty": true});
+            let terms = json!({"carries": {"part": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": small,
+                "inset": 3, "insetEnd": 9, "border": "#000000", "borderSides": "top end", "empty": true});
+            let text = json!({"columns": 3, "widths": [3, 2, 4], "gapLine": 0.5, "insetBottom": 5});
+            let boxes = json!({"text": text, "aside": aside, "terms": terms});
+            say(&mut design, json!({"width": 640, "ground": "linear(90, #ffffff, @soft)", "boxes": boxes}));
+            design.colours.insert("soft".into(), "#ddeeff".into());
+            let quote = json!({"ground": "linear(0, @soft 20%, #ffffff)", "insetTop": 4, "insetBottom": 2});
+            design.styles.get_mut("quote").unwrap().extend(page(quote));
+            design.pages.insert(
+                "opening".into(),
+                page(
+                    json!({"top": 60, "boxes": {"text": {"columns": 2, "widths": [1, 3]}, "terms": {"empty": false}}}),
+                ),
+            );
+        }
         _ => {
             // What was written side by side has a box of its own, and so have the notes, under both columns.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
@@ -372,7 +392,7 @@ fn with_boxes(which: usize) -> Design {
         3 => json!(["second", "third", "text"]),
         _ => json!([]),
     };
-    let begins = ["page", "right", "left", "left", "page", "page", "page", "right", "page"][which];
+    let begins = ["page", "right", "left", "left", "page", "page", "page", "right", "page", "page"][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     design.uses.insert("level-1".into(), used);
     design
@@ -1041,7 +1061,14 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             say(json!({"element": from.place.element, "from": {"steps": from.place.steps, "at": from.at}}));
             if dice.next(3) == 0 {
                 let of = &page.boxes[dice.next(page.boxes.len())].name;
-                say(json!({"on": "box", "box": of, "said": {"width": by(dice, 20)}}));
+                let wider = by(dice, 20);
+                let said = match n % 4 {
+                    0 => json!({"columns": 2, "widths": [2, 1], "gap": 9}),
+                    1 => json!({"insetStart": wider, "insetBottom": 12, "empty": true}),
+                    2 => json!({"ground": "linear(45, #ffffff, #ddeeff80)", "width": wider}),
+                    _ => json!({"width": wider}),
+                };
+                say(json!({"on": "box", "box": of, "said": said}));
             } else {
                 say(json!({"on": "page", "said": {"top": by(dice, 60), "outer": by(dice, 20)}}));
             }

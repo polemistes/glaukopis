@@ -7189,6 +7189,7 @@ export const pageMaps: pages.PageMap[] = [
         "y": 72.0
       }
     ],
+    "design": "text",
     "from": {
       "at": 4,
       "element": "e1",
@@ -7577,6 +7578,27 @@ export const lookLeading: pages.LookTold = {
     "size": "pages/text/boxes/terms/style/size"
   },
   "words": "likely that"
+};
+
+export const fontHas: pages.FontHas = {
+  "features": [
+    "onum",
+    "smcp",
+    "ss01"
+  ],
+  "italic": true,
+  "names": {
+    "ss01": "Crossed W"
+  },
+  "weights": [
+    400,
+    600,
+    700
+  ],
+  "widths": [
+    0.75,
+    1.0
+  ]
 };
 
 export const exportedDocument: documents.Exported = {

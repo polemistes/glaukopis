@@ -10,7 +10,7 @@ use typst::introspection::PagedPosition;
 use typst::layout::{Abs, Frame, FrameItem, Point, Ratio, Sides, Size, Transform};
 use typst::model::{Destination, DocumentInfo, Url};
 use typst::syntax::Span;
-use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry};
+use typst::visualize::{CurveItem, DashPattern, FixedStroke, Geometry, Paint};
 use typst_layout::PagedDocument;
 
 use super::blocks::has_side;
@@ -48,7 +48,8 @@ fn drawn(with: Drawn) -> Frame {
     let mut frame = Frame::hard(size(page.width, page.height));
     if let Some(of) = &page.ground {
         let past = page.past;
-        fill(&mut frame, [-past, -past, page.width + 2.0 * past, page.height + 2.0 * past], of);
+        let whole = [-past, -past, page.width + 2.0 * past, page.height + 2.0 * past];
+        laid(&mut frame, whole, of);
     }
     // On a page with nothing of the document on it there is nothing to say.
     let empty = page.is_empty();
@@ -72,12 +73,14 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
     let (x, y) = (x - left, y - up);
     let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
     match &of.holds {
-        Holds::Carried(pieces) | Holds::Beside(pieces) if pieces.is_empty() => return,
+        Holds::Carried(pieces) | Holds::Beside(pieces) if pieces.is_empty() && !of.stays => return,
         Holds::Words(words) => {
-            let Some((set, lines)) = words.set(flow, page, running, width).filter(|_| !empty) else { return };
-            behind(frame);
-            for (at, line) in lines {
-                set.set(&line).onto(frame, x + line.room.x, y + at);
+            let set = words.set(flow, page, running, &Rect { x, y, width, height }).filter(|_| !empty);
+            if set.is_some() || of.stays {
+                behind(frame);
+            }
+            if let Some((set, lines)) = set {
+                lines.iter().for_each(|((x, y), line)| set.set(line).onto(frame, *x, *y));
             }
             return;
         }
@@ -174,7 +177,11 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
                 set.set(line).onto(frame, x, y + n as f64 * set.ready.look.line_spacing);
             }
         }
-        Stands::Rule { width, height, colour } => fill(frame, [x, y, *width, *height], colour),
+        // A line may be as high as a row of a table, and be its ground.
+        Stands::Rule { width, height, colour } => {
+            let paint = colour::ground(colour, &Shape::Square).unwrap_or_else(|| colour::paint(colour));
+            filled(frame, [x, y, *width, *height], paint);
+        }
         // Its lines, its grounds and what is in its cells are put by themselves.
         Stands::Table { .. } => {}
     }
@@ -233,11 +240,11 @@ fn ground(
 ) {
     let whole = *shape != Shape::Square || (look.corners > 0.0 && begins && ends);
     if let Some(of) = &look.ground {
-        if whole {
+        if !whole {
+            laid(frame, [x, y, width, height], of);
+        } else if let Some(paint) = colour::ground(of, shape) {
             let curve = Geometry::Curve(shape.curve(width, height, look.corners));
-            frame.push(point(x, y), FrameItem::Shape(curve.filled(colour::paint(of)), Span::detached()));
-        } else if width > 0.0 && height > 0.0 {
-            fill(frame, [x, y, width, height], of);
+            frame.push(point(x, y), FrameItem::Shape(curve.filled(paint), Span::detached()));
         }
     }
     let Some(of) = &look.border else { return };
@@ -277,8 +284,20 @@ fn ground(
     }
 }
 
-fn fill(frame: &mut Frame, [x, y, width, height]: [f64; 4], colour: &str) {
-    let shape = Geometry::Rect(size(width, height)).filled(colour::paint(colour));
+/// A line of a colour.
+fn fill(frame: &mut Frame, room: [f64; 4], colour: &str) {
+    filled(frame, room, colour::paint(colour));
+}
+
+/// A ground, which may shade from one colour to another; nothing where what is said is none.
+fn laid(frame: &mut Frame, room: [f64; 4], ground: &str) {
+    if let Some(paint) = colour::ground(ground, &Shape::Square).filter(|_| room[2] > 0.0 && room[3] > 0.0) {
+        filled(frame, room, paint);
+    }
+}
+
+fn filled(frame: &mut Frame, [x, y, width, height]: [f64; 4], paint: Paint) {
+    let shape = Geometry::Rect(size(width, height)).filled(paint);
     frame.push(point(x, y), FrameItem::Shape(shape, Span::detached()));
 }
 

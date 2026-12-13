@@ -689,6 +689,13 @@ fn what_is_sent_is_what_the_interface_declares() {
         leads: Some(glaukopis_core::pages::map::Leads::Address { address: "https://example.org".into() }),
         ..look_told.clone()
     };
+    let font_has = glaukopis_core::pages::fonts::FontHas {
+        weights: vec![400, 600, 700],
+        widths: vec![0.75, 1.0],
+        italic: true,
+        features: vec!["onum".into(), "smcp".into(), "ss01".into()],
+        names: [("ss01".into(), "Crossed W".into())].into(),
+    };
     let exported_document = glaukopis_core::export::Exported {
         path: "/data/wrath.pdf".into(),
         also: vec!["/data/wrath.bib".into()],
@@ -1326,6 +1333,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("textLook", "pages.TextLook", &text_look);
     put("lookTold", "pages.LookTold", &look_told);
     put("lookLeading", "pages.LookTold", &look_leading);
+    put("fontHas", "pages.FontHas", &font_has);
     put("exportedDocument", "documents.Exported", &exported_document);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);

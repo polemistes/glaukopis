@@ -16,6 +16,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 use serde::{Deserialize, Serialize};
 
+use super::blocks::Pad;
 use super::book::Book;
 use super::flow::{Aside, Flow, Of, Put, Stands};
 use super::lines::{Line, SAME_ROOM};
@@ -202,18 +203,20 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     let empty = page.is_empty();
     for of in &page.boxes {
         // What is over in a box is told of, and not seen; nor are its name and what it was to carry.
-        let PageBox { name: _, carries: _, room, look, shape, turn, holds, lines, over: _ } = of;
+        let PageBox { name: _, carries: _, room, look, shape, turn, holds, lines, over: _, stays } = of;
         room_of(room, &mut h);
         key_of(look).hash(&mut h);
         shape_of(shape, &mut h);
-        turn.to_bits().hash(&mut h);
+        (turn.to_bits(), stays).hash(&mut h);
         lines.len().hash(&mut h);
         lines.iter().for_each(|line| room_of(line, &mut h));
         match holds {
             Holds::Nothing => 0u8.hash(&mut h),
             Holds::Words(words) => {
                 let said = words.said(flow, page, running).filter(|_| !empty);
-                (1u8, key_of(&words.look), said).hash(&mut h);
+                (1u8, key_of(&words.look), said, words.stands as u8).hash(&mut h);
+                let Pad { top, foot, start, end } = words.pad;
+                numbers(&[top, foot, start, end], &mut h);
             }
             // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
             Holds::Text(pieces) => (2u8, pieces.len()).hash(&mut h),

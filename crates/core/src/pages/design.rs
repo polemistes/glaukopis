@@ -26,6 +26,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::colour;
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::{Use, same_name};
 use crate::document::{NotePlace, Side};
@@ -379,9 +380,11 @@ impl Design {
         for colour in [&mut look.colour, &mut look.drop_colour] {
             named(colour, &self.colours);
         }
-        for colour in [&mut look.behind, &mut look.ground, &mut look.border].into_iter().flatten() {
-            named(colour, &self.colours);
-        }
+        self.name_colours(&mut look.border);
+        self.name_colours(&mut look.behind);
+        // What is behind words is of one colour, as they are.
+        look.behind = look.behind.filter(|behind| colour::read(behind).is_some());
+        self.name_ground(&mut look.ground);
         look
     }
 
@@ -394,6 +397,11 @@ impl Design {
         if let Some(colour) = colour {
             named(colour, &self.colours);
         }
+    }
+
+    /// The same of a ground, which may name several and shade between them. What is none is as if nothing were said.
+    pub(super) fn name_ground(&self, ground: &mut Option<String>) {
+        *ground = ground.take().and_then(|said| colour::named(&said, &self.colours));
     }
 
     /// How the notes stand, with the name of the colour looked up.

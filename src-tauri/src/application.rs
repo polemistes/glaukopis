@@ -341,6 +341,7 @@ pub fn run() {
             commands::pages::pages_maps,
             commands::pages::pages_find,
             commands::pages::pages_look,
+            commands::pages::pages_font,
             commands::pages::pages_stop,
             commands::pages::pages_window,
             commands::documents::open_path,

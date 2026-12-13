@@ -63,6 +63,25 @@ impl Shape {
         }
     }
 
+    /// How far its outermost point is from its middle, in parts of how wide and how high it is.
+    pub fn furthest(&self) -> f64 {
+        match self {
+            Shape::Square => std::f64::consts::FRAC_1_SQRT_2,
+            Shape::Round => 0.5,
+            Shape::Points(all) => {
+                // A part of the room it is in may be all that it takes.
+                let least = |of: fn(&(f64, f64)) -> f64| all.iter().map(of).fold(f64::INFINITY, f64::min);
+                let most = |of: fn(&(f64, f64)) -> f64| all.iter().map(of).fold(f64::NEG_INFINITY, f64::max);
+                let (left, top) = (least(|p| p.0), least(|p| p.1));
+                let (wide, high) = (most(|p| p.0) - left, most(|p| p.1) - top);
+                let from_middle =
+                    |at: f64, from: f64, long: f64| if long > 0.0 { (at - from) / long - 0.5 } else { 0.0 };
+                let of = |&(x, y): &(f64, f64)| from_middle(x, left, wide).hypot(from_middle(y, top, high));
+                all.iter().map(of).fold(0.5, f64::max)
+            }
+        }
+    }
+
     /// The line about it in a room so large, from its top left corner, with
     /// corners so round where it is square.
     pub fn curve(&self, width: f64, height: f64, corners: f64) -> Curve {
@@ -322,6 +341,9 @@ mod tests {
         let (wide, high) = turned_size(80.0, 80.0, 45.0);
         assert!((o.room.width - wide).abs() < 0.01 && (wide - 113.14).abs() < 0.01 && wide == high);
         assert!(o.between(90.0, 91.0).unwrap().0 < 85.0 && o.between(34.0, 35.0).unwrap().0 > 135.0);
+        // Its points are what is furthest from its middle, however much of its room it takes.
+        let (half, small) = (0.5, Shape::Points(vec![(0.2, 0.2), (0.6, 0.2), (0.4, 0.6)]));
+        assert!((three.furthest() - half * 2f64.sqrt()).abs() < 1e-9 && three.furthest() == small.furthest());
         // A line has an outline too.
         let flat = Outline::of(&[(10.0, 5.0), (60.0, 5.0)], 4.0);
         assert_eq!(flat.between(2.0, 4.0), Some((6.0, 64.0)));
