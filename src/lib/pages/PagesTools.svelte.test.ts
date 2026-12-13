@@ -39,7 +39,11 @@ function setUp(
     two?: boolean | null;
     trouble?: Trouble[];
   } = {},
-  props: { narrow?: boolean; tuck?: { two?: boolean; steps?: boolean } } = {},
+  props: {
+    narrow?: boolean;
+    tuck?: { two?: boolean; steps?: boolean };
+    onwindow?: () => void;
+  } = {},
 ) {
   const labels = said.labels ?? Array.from({ length: 340 }, (_, i) => String(i + 1));
   const view = {
@@ -163,6 +167,21 @@ describe('the bar while the pages are shown', () => {
     if ('action' in one) one.action();
     expect(view.setTwo).toHaveBeenCalledWith(false);
     expect(setUp({}, { narrow: true }).target.querySelector('[data-pages-count]')).toBeNull();
+  });
+
+  it('takes the pages out into a window of their own, from the bar or from More, and not where they are in one', () => {
+    const onwindow = vi.fn();
+    setUp({}, { onwindow }).press('[data-pages-window]');
+    expect(onwindow).toHaveBeenCalledTimes(1);
+    done();
+    const { tools, find } = setUp({}, { onwindow, tuck: { two: true } });
+    expect(find('[data-pages-window]')).toBeNull();
+    const item = tools.tuckedItems().at(-1)!;
+    expect('label' in item && item.label).toBe('In a window of its own');
+    if ('action' in item) item.action();
+    expect(onwindow).toHaveBeenCalledTimes(2);
+    done();
+    expect(setUp().find('[data-pages-window]')).toBeNull();
   });
 
   it('tells what there is to know of the pages, in their order, and goes to the page that is pressed', () => {

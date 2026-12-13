@@ -321,6 +321,17 @@ describe('the pages in a side', () => {
     expect(view.pageNow()).toBe(7);
   });
 
+  it('are stood where they stood elsewhere, shown as they were there', async () => {
+    const { view } = await setUp();
+    const left: PagesLeft = { place: { page: 9, x: 0.5, y: 0.25 }, zoom: 1.5, two: false };
+    view.standAt(left);
+    flushSync();
+    expect([view.pageNow(), view.zoomChosen(), view.twoShown()]).toEqual([9, 1.5, false]);
+    const { place, ...shown } = view.leftNow();
+    expect([shown, place.page]).toEqual([{ zoom: 1.5, two: false }, 9]);
+    expect(place.y).toBeCloseTo(0.25, 2);
+  });
+
   it('have no two to choose where no page faces another', async () => {
     core.single = true;
     room.width = 2000;

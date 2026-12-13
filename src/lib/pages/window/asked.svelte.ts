@@ -5,7 +5,7 @@
  * as where the writer has gone to the library, or closed it, meanwhile.
  */
 
-import { onMount } from 'svelte';
+import { untrack } from 'svelte';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { inTauri } from '$lib/api/backend';
 import type { PagesLeft } from '$lib/project/layout';
@@ -49,45 +49,47 @@ export function hearPagesWindow() {
   /** What was gone to for what is asked, so that it is gone to once. */
   let opened: Asked | null = null;
 
+  /** Goes once to where the document of what is asked is shown. */
+  function openFor(what: Asked, go: (mode: 'text' | 'pages') => void) {
+    if (opened === what) return;
+    opened = what;
+    untrack(() => go(what.text ? 'text' : 'pages'));
+  }
+
+  // What is asked is done once the document is open in a side. It depends on where one is, and
+  // on the sides and what they show.
   $effect(() => {
     const what = asked;
     if (!what) return;
+    const { project, at, text, left } = what;
     const view = router.route.view;
-    if (view !== 'project' && view !== 'file') {
-      if (opened === what) return;
-      opened = what;
-      const { project, at } = what;
-      router.go({ view: 'project', project, at, mode: what.text ? 'text' : 'pages' });
-      return;
-    }
+    if (view !== 'project' && view !== 'file')
+      return openFor(what, (mode) => router.go({ view: 'project', project, at, mode }));
     const side = sideOf(what);
-    if (!side) {
-      if (opened === what) return;
-      opened = what;
-      sides.beside(what.project, what.at, what.text ? 'text' : 'pages');
+    if (!side) return openFor(what, (mode) => sides.beside(project, at, mode));
+    const api = sideApis.get(side.key);
+    if (api?.open.state === 'failed') {
+      asked = null;
       return;
     }
-    const api = sideApis.get(side.key);
-    if (api?.open.state === 'failed') asked = null;
-    if (!api?.open.project?.node(PROJECT) || !side.at) return;
-    const { text, left } = what;
-    if (text) showInTextOf(side, api.open.project, text.spot, text.to);
-    else {
-      if (side.mode === 'pages') {
-        const pages = api.pages();
-        // They are being made there.
-        if (!pages) return;
-        if (left) pages.standAt(left);
-      } else {
-        if (left) api.open.pages = { ...api.open.pages, [what.at]: left };
+    const there = api?.open.project;
+    if (!there?.node(PROJECT) || !side.at) return;
+    const pages = side.mode === 'pages' ? api!.pages() : undefined;
+    // Turned to its pages already, the side has them in a moment.
+    if (!text && side.mode === 'pages' && !pages) return;
+    asked = null;
+    untrack(() => {
+      if (text) return showInTextOf(side, there, text.spot, text.to);
+      if (pages && left) pages.standAt(left);
+      if (!pages) {
+        if (left) api!.open.pages = { ...api!.open.pages, [at]: left };
         sides.setMode(side.key, 'pages');
       }
       sides.focus(side.key);
-    }
-    asked = null;
+    });
   });
 
-  onMount(() => {
+  $effect(() => {
     const stops = [
       hear(READY, () => pagesApart.ready()),
       hear(CLOSED, () => pagesApart.gone()),
