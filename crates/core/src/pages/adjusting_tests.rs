@@ -18,7 +18,7 @@ use super::told::told;
 use crate::document::fixtures::{marked, para, text};
 use crate::document::{Block, Document, Inline};
 
-fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
+pub(super) fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
     let book = Book::new(read_whole(doc, design, nearer, "chicago-author-date", None), design.clone());
     nothing_is_lost(&book.flow, &book.pages);
     book
@@ -29,11 +29,11 @@ fn nearer(adjusted: Value, within: Value) -> Nearer {
     serde_json::from_value(json!({"adjusted": adjusted, "within": within})).unwrap()
 }
 
-fn adjusted(all: Value) -> Nearer {
+pub(super) fn adjusted(all: Value) -> Nearer {
     nearer(all, json!({}))
 }
 
-fn maps(book: &Book) -> Vec<PageMap> {
+pub(super) fn maps(book: &Book) -> Vec<PageMap> {
     (0..book.pages.len()).map(|n| map(book, n)).collect()
 }
 
@@ -43,7 +43,7 @@ fn things(maps: &[PageMap], kind: Kind) -> impl Iterator<Item = (&PageMap, &MapB
 }
 
 /// The lines of the paragraph of an element by its number, wherever they stand.
-fn lines(maps: &[PageMap], element: &str, block: u32) -> Vec<MapLine> {
+pub(super) fn lines(maps: &[PageMap], element: &str, block: u32) -> Vec<MapLine> {
     let is = |thing: &&MapThing| {
         thing.place.element.as_deref() == Some(element) && thing.place.steps == [Step::Block(block)]
     };
@@ -52,21 +52,21 @@ fn lines(maps: &[PageMap], element: &str, block: u32) -> Vec<MapLine> {
 }
 
 /// From the first letter of a line to the place after its last.
-fn reach(line: &MapLine) -> (u32, u32) {
+pub(super) fn reach(line: &MapLine) -> (u32, u32) {
     (line.words.iter().map(|w| w.2).min().unwrap(), line.words.iter().map(|w| w.3).max().unwrap())
 }
 
-fn place(element: &str, block: u32) -> Place {
+pub(super) fn place(element: &str, block: u32) -> Place {
     Place { element: Some(element.into()), steps: vec![Step::Block(block)] }
 }
 
-fn ask(book: &Book, place: &Place, from: u32, to: Option<u32>, letter: bool) -> LookTold {
+pub(super) fn ask(book: &Book, place: &Place, from: u32, to: Option<u32>, letter: bool) -> LookTold {
     let spot = Spot { place: place.clone(), at: from };
     look(book, &Asked { kind: Kind::Text, style: "text".into(), spot, letter, to }).unwrap()
 }
 
 /// What was asked of a line, as the window asks it.
-fn asked_of(book: &Book, block: u32, line: &MapLine, said: Value) -> Value {
+pub(super) fn asked_of(book: &Book, block: u32, line: &MapLine, said: Value) -> Value {
     let (from, to) = reach(line);
     let told = ask(book, &place("e1", block), from, Some(to), false);
     let asked = AskedIn {

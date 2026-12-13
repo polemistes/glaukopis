@@ -20,6 +20,7 @@ use super::flow::{At, Called, Filled, Flow, Of, Owed, Row, Space, State};
 use super::letters;
 use super::lines::{Carry, Line};
 use super::reading::Lane;
+use super::runs::{Last, Run};
 use super::settings::{Align, Begins};
 use super::shapes::{Outline, free, next_foot, place};
 use super::table::{Cut, Part, Strip};
@@ -71,7 +72,7 @@ struct Set {
 }
 
 /// Where in some paragraphs of a box no word is to be divided, for the sake of its foot.
-type Chosen = HashMap<usize, Vec<usize>>;
+pub(super) type Chosen = HashMap<usize, Vec<usize>>;
 
 /// A text on its way down a box.
 #[derive(Debug, Default)]
@@ -99,6 +100,8 @@ struct Cursor {
     before: (f64, Option<Of>),
     /// The table that has no room for all of it here nor in another box, and goes down in strips.
     divided: Option<usize>,
+    /// Its last line, by its number in the box.
+    row: Option<usize>,
 }
 
 /// A table on its way down in strips: from where in it, those there are, and
@@ -125,6 +128,8 @@ struct Open {
     /// It begins a page as it was said to.
     begun: bool,
     strips: Option<Strips>,
+    /// Where its first line stands, where that is on the line of what is before it.
+    on: Option<Run>,
 }
 
 impl Open {
@@ -207,7 +212,7 @@ impl Flow {
                     if there(item, at) {
                         return ended(item, at, carry);
                     }
-                    return self.row(c, laid, space);
+                    return self.row(c, laid, space, chosen);
                 }
                 if let Some(initial) = self.initial(of).filter(|_| c.from.0 == 0) {
                     c.y = c.y.max(open.top + initial.lines as f64 * look.line_spacing);
@@ -261,7 +266,11 @@ impl Flow {
                 laid.last[usize::from(c.right)] = next.or(Some(item));
                 return Next::Line(Box::new(self.at_side(c, laid, item, next, space)), None);
             }
+            // It begins on the line where what is before it ended.
+            let run = c.row.map(|n| laid.rows[n]).filter(|_| c.from.0 == 0 && !in_strips);
+            let run = run.filter(|row| self.runs_into(row.of.item(), space) == Some(item)).and_then(|row| row.run);
             let joined = match c.last {
+                Some(_) if run.is_some() => true,
                 Some(last) => {
                     c.y += self.between(last, of);
                     self.joined(last, of)
@@ -279,22 +288,30 @@ impl Flow {
                 let strips = self.strips_in(c, laid, item, c.from, space);
                 (c.y, c.open) = (
                     strips.top,
-                    Some(Open { set: Round::default(), nth: 0, top: strips.top, begun, strips: Some(strips) }),
+                    Some(Open {
+                        set: Round::default(),
+                        nth: 0,
+                        top: strips.top,
+                        begun,
+                        strips: Some(strips),
+                        on: None,
+                    }),
                 );
                 continue;
             }
-            let way = Way { x: c.x, width: c.width, y: c.y, top: c.top && !begun };
+            let y = run.map_or(c.y, |run| run.base.y + run.base.down);
+            let way = Way { x: c.x, width: c.width, y, top: c.top && !begun, run };
             let whole = chosen.get(&item).map_or(&[][..], Vec::as_slice);
             let set = self.round(of, c.from, &way, &laid.away, space, whole);
             let (from, away, lines) = (c.from, laid.away.len(), set.lines.clone());
             laid.set.push(Set { item, from, way, away, lines });
             let top = c.y + set.down.first().copied().unwrap_or(0.0);
-            c.open = Some(Open { set, nth: 0, top, begun, strips: None });
+            c.open = Some(Open { set, nth: 0, top, begun, strips: None, on: run });
         }
     }
 
     /// The next line of the thing a text is at, where it would stand.
-    fn row(&self, c: &Cursor, laid: &Laid, space: &Space) -> Next {
+    fn row(&self, c: &Cursor, laid: &Laid, space: &Space, chosen: &Chosen) -> Next {
         let (Some(item), Some(open)) = (c.item, &c.open) else { return Next::End(self.end(), Begins::Text) };
         let of = Of::Item(item);
         let block = self.block(of);
@@ -305,7 +322,7 @@ impl Flow {
         if self.is_hung(item) {
             return Next::Line(Box::new(self.pictures(c, laid, item, c.y, space)), None);
         }
-        let line = open.set.lines.get(open.nth).copied();
+        let mut line = open.set.lines.get(open.nth).copied();
         let lower = open.set.down.get(open.nth).copied().unwrap_or(0.0);
         let mut y = c.y + lower;
         let (mut x, mut width) = open.set.whole.unwrap_or((c.x, c.width));
@@ -319,7 +336,26 @@ impl Flow {
             y = place(&laid.away, (c.x, c.width), y, (wide, up + down), Align::Start).1;
             (x, width) = free(&laid.away, (c.x, c.width), y, y + up + down);
         }
-        let mut base = self.base(block, line.as_ref(), y, c.top && !open.begun, space);
+        let top = c.top && !open.begun;
+        let on = open.on.filter(|_| open.nth == 0);
+        if let Some((on, line)) = on.zip(line.as_mut()) {
+            *line = on.opened.after(line);
+        }
+        // What comes after it may begin on its last line, which then stands where there is room for both.
+        let run = line.as_ref().filter(|line| line.end_of_paragraph).and_then(|line| {
+            let (goes_on, on) = (open.nth > 0, on.map(|on| on.base));
+            let last = Last { line, y, top, goes_on, on, column: (c.x, c.width), away: &laid.away };
+            self.run_on(item, &last, space, chosen)
+        });
+        let mut base = match run {
+            Some(run) => run.base,
+            None => on.map_or_else(|| self.base(block, line.as_ref(), y, top, space), |on| on.base),
+        };
+        if let Some((run, line)) = run.zip(line.as_mut()) {
+            *line = self.loosened(of, line, run.opened.loose).0;
+        }
+        // That line was counted with what stands there, where that was counted.
+        let number = on.and(c.row).and_then(|n| laid.rows[n].number);
         let scale = self.made_less(of, width);
         if scale < 1.0 {
             let (up, down) = (base.up * scale, base.down * scale);
@@ -343,10 +379,15 @@ impl Flow {
             right: c.right,
             column: (c.x, c.width),
             shift: if open.nth == 0 { open.set.shift } else { 0.0 },
+            number,
+            run,
+            on: on.is_some(),
+            again: number.is_some(),
             ..Row::of(of)
         };
-        // What was moved for something in its way says nothing of the room over it.
-        Next::Line(Box::new(row), base.on_grid.map(|over| if lower > 0.0 { 0.0 } else { over }))
+        // What was moved for something in its way says nothing of the room over it, nor does what is on a line that is there.
+        let given = lower > 0.0 || on.is_some();
+        Next::Line(Box::new(row), base.on_grid.map(|over| if given { 0.0 } else { over }))
     }
 
     /// Where a text goes on after a line of a thing.
@@ -648,7 +689,7 @@ impl Flow {
             ..Laid::default()
         };
         if !space.later {
-            laid.foot = self.left_over(from, space);
+            laid.foot = self.left_over(from, space, notes);
         }
         let mut text = Cursor {
             width: space.width,
@@ -749,7 +790,7 @@ impl Flow {
             let item = row.of.item();
             // The names of elements are not counted among the lines, nor the other of two texts.
             let of = &self.read.items[item];
-            if row.line.is_some() && !of.opens && of.lane != Lane::Right {
+            if row.line.is_some() && !row.again && !of.opens && of.lane != Lane::Right {
                 row.number = space.lines.map(|before| before + laid.count + 1);
             }
             let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
@@ -793,13 +834,14 @@ impl Flow {
                 _ => &mut text,
             };
             if let Some(over) = on_grid {
-                self.shared(&mut laid, c, over);
+                self.shared(&mut laid, c, row.of, over);
                 c.loose = Some(Vec::new());
             } else if let Some(loose) = c.loose.as_mut().filter(|_| !row.beside) {
                 loose.push(n);
             }
-            laid.count += usize::from(row.number.is_some());
+            laid.count += usize::from(row.number.is_some() && !row.again);
             self.take(&mut laid, c, *row);
+            c.row = (!row.beside).then_some(n);
             if row.beside {
                 // The text goes on as if it were not there.
                 (c.open, c.from, c.item) = (None, Default::default(), self.further(c, item));
@@ -810,9 +852,10 @@ impl Flow {
     }
 
     /// Gives what stands loose between lines of the grid the room that is
-    /// over, about it: a heading all of it over it. What has something
-    /// beside it stays where it was made to fit.
-    fn shared(&self, laid: &mut Laid, c: &Cursor, over: f64) {
+    /// over, about it: a heading all of it over it, and so the lines that one
+    /// has over a line of it that is on the grid. What has something beside it
+    /// stays where it was made to fit.
+    fn shared(&self, laid: &mut Laid, c: &Cursor, of: Of, over: f64) {
         let Some(loose) = c.loose.as_ref().filter(|l| over > 0.01 && !l.is_empty()) else { return };
         let (first, last) = (&laid.rows[loose[0]], &laid.rows[loose[loose.len() - 1]]);
         let (top, foot) = (first.y - first.up, last.bottom + over);
@@ -822,6 +865,7 @@ impl Flow {
         let by = if self.look(first.of).with_next { over } else { over / 2.0 };
         for &n in loose {
             let row = &mut laid.rows[n];
+            let by = if row.of == of { over } else { by };
             (row.y, row.bottom) = (row.y + by, row.bottom + by);
         }
     }
@@ -848,7 +892,7 @@ impl Flow {
             let goes_on = begins == Begins::Text && !self.is_done(&next);
             return match () {
                 () if !goes_on => 0.0,
-                () if look.with_next => PARTED,
+                () if look.with_next || row.run.is_some() => PARTED,
                 () if row.beside => NOTHING_BESIDE,
                 () => 0.0,
             };
@@ -946,7 +990,7 @@ impl Flow {
         let put_off = laid.put_off(count, from);
         let next = State { at, begins, owed, beside, put_off, ..State::default() };
         let last = rows.last().map(|r| r.of.item());
-        let lines = rows.iter().filter(|r| r.number.is_some()).count();
+        let lines = rows.iter().filter(|r| r.number.is_some() && !r.again).count();
         Filled { things, next, height, end, needs, seen: seen.unwrap_or(self.end().item), last, lines }
     }
 

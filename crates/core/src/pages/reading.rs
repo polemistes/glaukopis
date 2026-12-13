@@ -16,7 +16,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use super::adjusting::{Adjusted, Adjusting, AskedLine, Nearer, On, Pin, line_of};
+use super::adjusting::{Adjusted, Adjusting, AskedLine, DIVIDED, Nearer, On, Pin, line_of, said_of_words};
 use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, settle};
 use super::counting::{Counted, Sign, Written};
@@ -28,7 +28,7 @@ use super::letters::Shaped;
 use super::order::{Division, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
-use super::settings::{Align, Begins, Look, Said, asked as asked_by, over, read as read_said};
+use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over, read as read_said};
 use super::shapes::Around;
 use super::table::{Ruled, TABLE};
 use super::within::{Holds, Within};
@@ -756,6 +756,7 @@ impl<'a> Reader<'a> {
             if let Some(hex) = ground_of(marks) {
                 over(said, &Said::from_iter([("behind".to_owned(), format!("#{hex}").into())]));
             }
+            OF_A_WHOLE.iter().for_each(|name| _ = said.remove(*name));
             by_hand.iter().for_each(|by_hand| over(said, by_hand));
         })
     }
@@ -1581,13 +1582,17 @@ impl<'a> Reader<'a> {
     /// The words of a text of which something was said by hand.
     fn words_at(&mut self, place: &Place) -> Vec<(u32, u32, &'a Said)> {
         let all = self.adjusting.within(On::Words, place);
-        all.iter().for_each(|of| self.adjusting.uses(of.2));
+        // Where one is divided is said of that word, which may be another now.
+        let says_more = |said: &Said| said.keys().any(|name| name != DIVIDED);
+        all.iter().filter(|of| says_more(&of.3.said)).for_each(|of| self.adjusting.uses(of.2));
         all.into_iter().map(|(from, to, _, one)| (from, to, &one.said)).collect()
     }
 
-    /// What was said of the spaces and of the lines of a paragraph that is
-    /// read. What was asked for in other surroundings does nothing.
+    /// What was said of the words, the spaces and the lines of a paragraph that
+    /// is read. What was asked for in other surroundings does nothing.
     fn adjust(&mut self, ready: &mut Ready, place: &Place) {
+        let said = self.adjusting.within(On::Words, place);
+        said_of_words(ready, &said).into_iter().for_each(|n| self.adjusting.uses(n));
         let is_there = |ready: &Ready, from: u32, to: u32, one: &Adjusted| {
             from < to && one.asked.as_ref().is_none_or(|asked| asked.is(ready, from, to))
         };
@@ -1613,17 +1618,31 @@ impl<'a> Reader<'a> {
             }
             let spaces = |name: &str| one.said.get("spaces")?.get(name)?.as_f64();
             let room = one.asked.as_ref().map(|asked| asked.width);
-            let what = match (room, spaces("over"), spaces("under")) {
-                (Some(room), Some(than), _) => Wished::Wider { than, room },
-                (Some(room), _, Some(than)) => Wished::Closer { than, room },
-                _ if one.said.get("whole") == Some(&Value::Bool(true)) => Wished::Line,
-                _ => continue,
-            };
-            if let Some(width) = room.filter(|_| what != Wished::Line) {
+            let before = one.said.get("before").and_then(|before| before.as_f64().or(asked_by(before)));
+            let mut all = Vec::new();
+            all.extend(match (room, spaces("over"), spaces("under")) {
+                (Some(room), Some(than), _) => Some(Wished::Wider { than, room }),
+                (Some(room), _, Some(than)) => Some(Wished::Closer { than, room }),
+                _ => None,
+            });
+            all.extend(before.map(|more| Wished::Over { more, room }));
+            if let Some(width) = room.filter(|_| !all.is_empty()) {
                 let middle = range.start.midpoint(range.end);
                 self.out.asked.push(AskedLine { id: one.id.clone(), place: place.clone(), middle, width });
             }
-            ready.places.wishes.push(Wish { range, what });
+            if one.said.get("whole") == Some(&Value::Bool(true)) {
+                all.push(Wished::Line);
+            }
+            if all.is_empty() {
+                continue;
+            }
+            if one.said.get("before").is_some_and(Value::is_number) {
+                // What is fixed holds over what was asked of that line before it.
+                let middle = |wish: &Wish| wish.range.start.midpoint(wish.range.end);
+                let here = |wish: &Wish| range.contains(&middle(wish)) && matches!(wish.what, Wished::Over { .. });
+                ready.places.wishes.retain(|wish| !here(wish));
+            }
+            ready.places.wishes.extend(all.into_iter().map(|what| Wish { range: range.clone(), what }));
             self.adjusting.uses(n);
         }
     }

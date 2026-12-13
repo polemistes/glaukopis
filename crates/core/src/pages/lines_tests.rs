@@ -30,7 +30,7 @@ fn wide(width: f64) -> [Room; 1] {
 }
 
 fn want(rooms: &[Room]) -> Want<'_> {
-    Want { start: 0, first: Some(0.0), carry: Carry::default(), rooms, whole: &[] }
+    Want { start: 0, first: Some(0.0), beside: (0.0, 0.0), carry: Carry::default(), rooms, whole: &[] }
 }
 
 fn whole(m: &Measured, width: f64) -> Vec<Line> {

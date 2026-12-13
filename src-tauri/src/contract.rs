@@ -597,8 +597,17 @@ fn what_is_sent_is_what_the_interface_declares() {
     let page_maps = {
         use glaukopis_core::pages::map::{Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
         let words = vec![(72.0, 20.5, 0, 4), (95.0, 12.0, 5, 6)];
-        let line =
-            MapLine { x: 72.0, base: 90.0, y: 80.5, width: 35.0, height: 12.0, spaces: -0.5, room: Some(300.0), words };
+        let line = MapLine {
+            x: 72.0,
+            base: 90.0,
+            y: 80.5,
+            width: 35.0,
+            height: 12.0,
+            spaces: -0.5,
+            room: Some(300.0),
+            over: Some(3.0),
+            words,
+        };
         let thing = |kind: Kind, turn: f64, lines: Option<Vec<MapLine>>| MapThing {
             kind,
             place: text_place.clone(),

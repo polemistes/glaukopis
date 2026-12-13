@@ -15,6 +15,7 @@
 //! that has the letter it goes with (`filling.rs`).
 
 use std::collections::{BTreeMap, HashMap};
+use std::ops::Range;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
@@ -211,6 +212,97 @@ pub struct AskedLine {
     pub width: f64,
 }
 
+/// What is said of where a word is divided.
+pub const DIVIDED: &str = "divided";
+
+/// Takes up what was said of some words that is of no letter of them:
+/// whether lines end in them and after them, and where they are divided. Of
+/// two things said of one place the last holds. Gives back those that say
+/// where a word is divided which is still there, by their numbers.
+pub fn said_of_words(ready: &mut Ready, all: &[(u32, u32, usize, &Adjusted)]) -> Vec<usize> {
+    let mut used = Vec::new();
+    let apart = |a: &Range<usize>, b: &Range<usize>| a.end <= b.start || b.end <= a.start;
+    for &(from, to, n, one) in all {
+        let there = stretch_of(ready, from, to);
+        if there.is_empty() {
+            continue;
+        }
+        let said = |name: &str| one.said.get(name).and_then(Value::as_bool);
+        if let Some(together) = said("together") {
+            ready.places.close.retain(|other| apart(other, &there));
+            ready.places.close.extend(together.then(|| there.clone()));
+        }
+        if said("withNext") == Some(true) {
+            ready.places.close.extend(to_the_next(&ready.text, there.end));
+        }
+        let divided = one.said.get(DIVIDED).and_then(Value::as_str).map(str::trim);
+        let places = match (divided, said("hyphenate")) {
+            (Some(said), _) if !said.is_empty() => match places_in(ready, from, to, said) {
+                Some(places) => Some(places),
+                None => continue,
+            },
+            (_, Some(false)) => Some(Vec::new()),
+            (None, None) => continue,
+            // As the rest of the text is.
+            _ => None,
+        };
+        ready.places.divided.retain(|(other, _)| apart(other, &there));
+        ready.places.divided.extend(places.map(|places| (there, places)));
+        used.push(n);
+    }
+    used
+}
+
+/// Where the letters stand in a text as it is printed that came from a
+/// stretch of the writer's, without the spaces about them.
+fn stretch_of(ready: &Ready, from: u32, to: u32) -> Range<usize> {
+    let (a, b) = (ready.place(from), ready.place(to));
+    let there = &ready.text[a.min(b)..a.max(b)];
+    let begin = a.min(b) + there.len() - there.trim_start().len();
+    begin..begin + there.trim().len()
+}
+
+/// From the last letter before a place up to and with the first of the next
+/// word on its line; nothing where no word comes.
+fn to_the_next(text: &str, at: usize) -> Option<Range<usize>> {
+    let last = text[..at].chars().next_back()?;
+    let line = text[at..].split('\n').next().unwrap_or_default();
+    let (next, letter) = line.char_indices().find(|(_, c)| c.is_alphanumeric() || *c == THING)?;
+    Some(at - last.len_utf8()..at + next + letter.len_utf8())
+}
+
+/// Where in a text as it is printed the words are divided that came from a
+/// stretch of the writer's, by how they were said with a hyphen at each of
+/// those places; nothing where these are other words now. The signs about
+/// them need not be said.
+fn places_in(ready: &Ready, from: u32, to: u32, said: &str) -> Option<Vec<usize>> {
+    let there = stretch_of(ready, from, to);
+    let alike = |a: char, b: char| a.to_lowercase().eq(b.to_lowercase()) || (a, b) == ('S', 'ß');
+    // Each letter of the writer's, which may have come to be more than one: the capital of ß is two.
+    let mut letters: Vec<(usize, char, u32)> = Vec::new();
+    for (at, c) in ready.text[there.clone()].char_indices() {
+        let at = there.start + at;
+        let source = ready.came(at..at + c.len_utf8()).0;
+        if c != '\u{ad}' && letters.last().is_none_or(|last| last.2 != source) {
+            letters.push((at, c, source));
+        }
+    }
+    let first = said.chars().find(|c| *c != '-')?;
+    let begin = letters.iter().position(|&(_, c, _)| alike(c, first) || c.is_alphanumeric())?;
+    let mut letters = letters[begin..].iter().copied().peekable();
+    let mut out = Vec::new();
+    for c in said.chars() {
+        match letters.peek() {
+            // So a hyphen of the word's own is none of those.
+            Some(&(_, letter, _)) if alike(letter, c) => _ = letters.next(),
+            Some(&(at, ..)) if c == '-' => out.push(at),
+            None if c == '-' => {}
+            _ => return None,
+        }
+    }
+    letters.all(|(_, c, _)| !c.is_alphanumeric()).then_some(out)
+}
+
 /// The words of a stretch of a text as they are printed, with one space
 /// between each, by the places in the writer's text that they came from. Of
 /// a stretch with nothing but the space between two words, those two with it.
@@ -233,7 +325,7 @@ pub fn words_of(ready: &Ready, from: u32, to: u32) -> String {
 /// Where the letters of a line stand in the text as it is printed: from the
 /// first, with what the program has put before that at the beginning of the
 /// paragraph, to the place after the last.
-pub fn line_of(ready: &Ready, from: u32, to: u32) -> std::ops::Range<usize> {
+pub fn line_of(ready: &Ready, from: u32, to: u32) -> Range<usize> {
     let (a, b) = (ready.place(from), ready.place(to));
     let own =
         |at: usize| ready.text[..at].char_indices().any(|(n, c)| ready.came(n..n + c.len_utf8()).2 != Came::Nothing);

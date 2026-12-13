@@ -64,7 +64,8 @@ then says so here.
   span, and Typst hands that back with each glyph and how far into the piece it
   is: so it is always known which letter a glyph is, also of a ligature.
 - `lines.rs`: where lines end, over the whole paragraph, each line with a room of
-  its own, and what was asked of one (`Wish` in `ready.rs`) a cost among the others. A page uses only the choice (`Line`); the letters are put in place
+  its own, and what was asked of one (`Wish` in `ready.rs`) a cost among the others, as it is that words said to
+  stand `together` are parted (`Places::close`). A page uses only the choice (`Line`); the letters are put in place
   (`set`) when the page is drawn or its map is asked for.
 - `reading.rs`: a document (`Document`) read into what is set (`Read`): its
   elements, the row of paragraphs and things in them, and its notes, each with its
@@ -113,6 +114,12 @@ then says so here.
 - `around.rs`: the lines of a paragraph that go round what is in their way. Their rooms
   follow from the heights they stand at and those from their rooms, so they are chosen
   again until the two agree. What stands on a ground has one room for all of it.
+- `runs.rs`: text that begins on the line where what is before it ends, after a heading that is run in
+  (`runIn`) or after another note (`notes.together`). Nothing is put together: the first line of the
+  second has for its room what the last of the first leaves (`Run`), and stands on its base line, which is
+  settled as the last line of the first is put in. So two rows of a box may stand at one height. All that
+  stands on the line gives alike (`Want::beside`, `Opened`); `Line::wide` is the room that it was chosen in, which is
+  what the writer's wishes of a line go by, and `Line::room` the one it has.
 - `shapes.rs`: what a box or a picture is cut to (`Shape`), and the `Outline` of a thing:
   what it takes of the width at every height, with the room the text keeps from it. All
   that asks what is in the way asks an outline, and knows nothing of circles.

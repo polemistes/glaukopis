@@ -11,7 +11,7 @@
 //! the document goes into a box is settled first ([`carried`]), so that each
 //! text has its own way through the row of things ([`rows`], [`blocks`]).
 //! Each is put into its boxes ([`flow`], `down.rs`, `filling.rs`), round what is in its
-//! way (`around.rs`, [`shapes`]), with its pictures ([`figure`]), the notes at
+//! way (`around.rs`, [`shapes`]), or on the line where what is before it ends (`runs.rs`), with its pictures ([`figure`]), the notes at
 //! their foot (`feet.rs`), beside their lines (`margin.rs`) or at the end (`ends.rs`), page after page
 //! ([`paging`]), and drawn ([`drawing`]) for the window and as a PDF, with what
 //! a page says of itself ([`running`]), with the numbers of pages that the text says, and what words lead to
@@ -79,6 +79,9 @@ mod reading_tests;
 pub mod ready;
 pub mod rows;
 pub mod running;
+mod runs;
+#[cfg(test)]
+mod runs_tests;
 pub mod served;
 pub mod settings;
 pub mod shapes;
@@ -92,3 +95,5 @@ mod types_tests;
 #[cfg(test)]
 mod whole_tests;
 pub mod within;
+#[cfg(test)]
+mod words_tests;

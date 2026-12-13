@@ -79,6 +79,11 @@ pub enum Wished {
         than: f64,
         room: f64,
     },
+    /// So much more room stands over it, or less; asked in a room so wide, where that is known.
+    Over {
+        more: f64,
+        room: Option<f64>,
+    },
 }
 
 impl Hash for Wish {
@@ -87,6 +92,7 @@ impl Hash for Wish {
             Wished::Line => (0u8, 0.0, 0.0),
             Wished::Wider { than, room } => (1, than, room),
             Wished::Closer { than, room } => (2, than, room),
+            Wished::Over { more, room } => (3, more, room.unwrap_or(f64::INFINITY)),
         };
         (&self.range, kind, than.to_bits(), room.to_bits()).hash(h);
     }
@@ -104,8 +110,10 @@ pub struct Places {
     pub ends: Vec<usize>,
     /// Stretches that stand on one line.
     pub whole: Vec<Range<usize>>,
-    /// The only places where a word may be divided, by the word's beginning.
-    pub divided: BTreeMap<usize, Vec<usize>>,
+    /// And those that are to, where a line has room for them.
+    pub close: Vec<Range<usize>>,
+    /// Stretches in which words may be divided at these places and nowhere else.
+    pub divided: Vec<(Range<usize>, Vec<usize>)>,
 }
 
 /// What words lead to when they are pressed.
@@ -437,6 +445,7 @@ impl Ready {
         }
         self.places.ends.hash(&mut h);
         self.places.whole.hash(&mut h);
+        self.places.close.hash(&mut h);
         self.places.divided.hash(&mut h);
         self.key = h.finish();
         self

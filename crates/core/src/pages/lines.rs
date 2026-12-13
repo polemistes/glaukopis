@@ -88,6 +88,7 @@ const REMEMBERED: usize = 48;
 struct Wanted {
     start: usize,
     first: Option<f64>,
+    beside: (f64, f64),
     carry: Carry,
     rooms: Vec<Room>,
     whole: Vec<usize>,
@@ -95,11 +96,11 @@ struct Wanted {
 
 impl Wanted {
     fn of(want: &Want) -> Wanted {
-        let Want { start, first, carry, rooms, whole } = *want;
-        Wanted { start, first, carry, rooms: rooms.to_vec(), whole: whole.to_vec() }
+        let Want { start, first, beside, carry, rooms, whole } = *want;
+        Wanted { start, first, beside, carry, rooms: rooms.to_vec(), whole: whole.to_vec() }
     }
     fn is(&self, want: &Want) -> bool {
-        (self.start, self.first, self.carry) == (want.start, want.first, want.carry)
+        (self.start, self.first, self.beside, self.carry) == (want.start, want.first, want.beside, want.carry)
             && self.rooms == want.rooms
             && self.whole == want.whole
     }
@@ -143,6 +144,9 @@ pub struct Want<'a> {
     /// How far in the line it begins with stands, where that is the first of
     /// the paragraph; none where the paragraph goes on from another box.
     pub first: Option<f64>,
+    /// How much wider and how much closer what stands before it on that line
+    /// may be, where something does: it gives as the line itself does.
+    pub beside: (f64, f64),
     pub carry: Carry,
     /// The rooms of its lines in order, the last being that of all the rest.
     pub rooms: &'a [Room],
@@ -162,6 +166,9 @@ pub struct Line {
     pub last: bool,
     pub end_of_paragraph: bool,
     pub room: Room,
+    /// How wide the room was that it was chosen in: another, where what
+    /// stands before it on its line came to be wider for it, or closer.
+    pub wide: f64,
     /// How far the spaces are from their best: 1 the widest they may be, -1 the closest, beyond that too open.
     pub ratio: f64,
     /// Its spaces are no wider than they are in the font, but that the writer
@@ -177,6 +184,20 @@ impl Line {
     /// More than its room, though its spaces are as close as they may be.
     pub fn too_full(&self) -> bool {
         self.ratio < -1.02
+    }
+
+    /// How much more room the writer asked for over it, or less; nothing
+    /// where that was not said of it. It is of the line that has the middle of
+    /// the words it was said of, in a room as wide as it was said in.
+    pub fn over(&self, ready: &Ready) -> Option<f64> {
+        let wishes = ready.places.wishes.iter();
+        let of_it = wishes.filter_map(|wish| {
+            let Wished::Over { more, room } = wish.what else { return None };
+            let middle = wish.range.start.midpoint(wish.range.end);
+            let is_it = self.start <= middle && (middle < self.next || self.end_of_paragraph);
+            (is_it && room.is_none_or(|room| (self.wide - room).abs() < SAME_ROOM)).then_some(more)
+        });
+        of_it.reduce(|a, b| a + b)
     }
 }
 
@@ -196,6 +217,8 @@ const NOT_AS_ASKED: f64 = 1_000.0;
 /// What it costs that words do not make a line of their own that the writer
 /// said are one: more than anything but that they have no room there.
 const NOT_KEPT: f64 = 1.0e6;
+/// And that a line ends between words that are to stand together: the same, and more than a word divided too much.
+const NOT_TOGETHER: f64 = 3.0e6;
 /// So much further from their best are the spaces of a line that was asked to
 /// be more open, or less, at the least; and of one that is not justified, always.
 const FURTHER: f64 = 0.05;
@@ -286,6 +309,7 @@ impl Measured {
             (e.at, e.next, e.hyphen, e.must, e.full, e.extra.to_bits(), e.width.to_bits()).hash(&mut h);
         }
         self.ready.places.wishes.iter().for_each(|wish| wish.hash(&mut h));
+        self.ready.places.close.hash(&mut h);
         h.finish()
     }
 
@@ -377,8 +401,9 @@ impl Measured {
             self.ends.iter().filter(|e| e.next > start && !(e.hyphen && want.whole.contains(&e.at))).copied().collect();
         let Some(&whole) = rooms.last() else { return Vec::new() };
         let room = |line: usize| rooms.get(line).copied().unwrap_or(whole);
-        // Where all rooms are alike, it is of no account which line it is.
-        let counted = rooms.len() > 1;
+        let close = self.close(rooms);
+        // Where all the rooms that come are alike, it is of no account which line it is.
+        let last = rooms.len() - 1;
         struct Node {
             at: usize,
             line: usize,
@@ -415,7 +440,10 @@ impl Measured {
                 } else {
                     room.width - indent - width
                 };
-                let (wider, closer, letters) = (b.wider - a.wider, b.closer - a.closer, b.letters - a.letters);
+                let (mut wider, mut closer, letters) = (b.wider - a.wider, b.closer - a.closer, b.letters - a.letters);
+                if begins {
+                    (wider, closer) = (wider + want.beside.0, closer + want.beside.1);
+                }
                 let spaces = f64::from(b.spaces - a.spaces);
                 let tabbed = b.tabs > a.tabs;
                 let justified = look.align == Align::Justified && !tabbed;
@@ -477,6 +505,9 @@ impl Measured {
                     loose => loose.max(-1.0),
                 };
                 let mut penalty = if asked.divided { NOT_KEPT } else { 0.0 };
+                if !end.must && close.iter().any(|stretch| stretch.start < end.next && end.next < stretch.end) {
+                    penalty += NOT_TOGETHER;
+                }
                 let hyphens = if end.hyphen { node.carry.hyphens + 1 } else { 0 };
                 if end.hyphen {
                     penalty += (HYPHEN + end.extra) * look.hyphen_cost;
@@ -498,7 +529,7 @@ impl Measured {
                     cost += if spaces > 0.0 { LAST_DIVIDED } else { LAST_A_PART };
                 }
                 let total = node.cost + cost;
-                let line = if counted { node.line + 1 } else { 0 };
+                let line = (node.line + 1).min(last);
                 let made = Line {
                     start: node.at,
                     end: end.at,
@@ -507,6 +538,7 @@ impl Measured {
                     last: closing,
                     end_of_paragraph: end.must && end.next >= self.ready.text.len() && n + 1 == ends.len(),
                     room: Room { x: room.x + indent, width: wide },
+                    wide,
                     ratio,
                     loose,
                     gives,
@@ -543,6 +575,28 @@ impl Measured {
         }
         out.reverse();
         out
+    }
+
+    /// The stretches that are to stand on one line, but for those that none of these rooms is wide enough for.
+    fn close(&self, rooms: &[Room]) -> Vec<&Range<usize>> {
+        let close = &self.ready.places.close;
+        let widest = rooms.iter().map(|room| room.width).fold(0.0, f64::max);
+        let has_room = |stretch: &&Range<usize>| {
+            let [from, to] = [stretch.start, stretch.end].map(|at| self.sums[self.first_at(at)]);
+            to.width - from.width - (to.closer - from.closer) <= widest
+        };
+        close.iter().filter(has_room).collect()
+    }
+
+    /// How much wider the spaces of a line may be than they are best, and how
+    /// much closer: what it gives to another that stands beside it.
+    pub fn gives(&self, line: &Line) -> (f64, f64) {
+        let there = self.first_at(line.start)..self.first_at(line.end);
+        let spaces = there.map(|n| self.cluster(n)).filter(|c| c.kind == Kind::Space);
+        spaces.fold((0.0, 0.0), |(wider, closer), c| {
+            let look = self.look(c);
+            (wider + room_of(look, c, true), closer + room_of(look, c, false))
+        })
     }
 
     /// What the writer asked of the lines comes to for one that goes from a
@@ -1078,18 +1132,15 @@ fn ends(ready: &Ready) -> Vec<End> {
         // The sign of a note is no part of the word it stands after.
         let sign = ready.notes.iter().find(|n| begin < n.1 && n.1 < begin + word.len());
         let word = sign.map_or(word, |n| &word[..n.1 - begin]);
-        if word.len() < 4 || whole(begin + 1) {
-            continue;
+        if word.len() >= 4 && !whole(begin + 1) {
+            divide(begin, word, ready.look_at(begin), &mut out);
         }
-        let here = ready.places.divided.get(&begin);
-        match here {
-            Some(places) => {
-                for &at in places.iter().filter(|&&at| at > begin && at < begin + word.len()) {
-                    out.push(End { hyphen: true, ..plain(at, at) });
-                }
-            }
-            None => divide(begin, word, ready.look_at(begin), &mut out),
-        }
+    }
+    // Where it was said of some words how they are divided, that holds, whatever their language has.
+    for (there, places) in &ready.places.divided {
+        out.retain(|e| !e.hyphen || e.next <= there.start || there.end <= e.next);
+        let within = places.iter().filter(|&&at| there.start < at && at < there.end && !whole(at));
+        out.extend(within.map(|&at| End { hyphen: true, ..plain(at, at) }));
     }
     for &at in &ready.places.ends {
         // The line ends here, and is as wide as the others.

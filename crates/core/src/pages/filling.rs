@@ -416,7 +416,7 @@ impl Maker<'_> {
         let notes = (0..self.flow.calls(item).len()).map(|nth| Called { item, nth, line: None }).collect::<Vec<_>>();
         let notes = (!notes.is_empty()).then(|| {
             let space = Space { width: room.width, height: ANY, ..Space::default() };
-            self.flow.notes_alone(&Owed { notes, ..Owed::default() }, &space).0
+            self.flow.notes_alone(&Owed { notes, ..Owed::default() }, &space, &self.notes).0
         });
         let under = notes.as_ref().map_or(0.0, |notes| self.notes.before + notes.height);
         let framed = Framed { fit: of.fit, shape: of.shape.clone(), corners: of.corners, turn: 0.0 };
@@ -441,7 +441,7 @@ impl Maker<'_> {
         let measure = Measure::of(self.flow.look(Of::Note { item: first.item, nth: first.nth }));
         let into = Into::alone(room, of, measure);
         let space = self.space(sheet, &room, &into, &[]);
-        let (filled, rest) = self.flow.notes_alone(owed, &space);
+        let (filled, rest) = self.flow.notes_alone(owed, &space, &self.notes);
         let room = of.place(&sheet.page, sheet.left, Some(filled.height + pad.top + pad.foot));
         let within = room.less(&pad);
         let y = within.y + part_of(of.stands) * (within.height - filled.height).max(0.0);

@@ -8,6 +8,10 @@
 //! the notes, and one that does is given all the room there is, up to so much
 //! of the page as the design says. What is left goes on in the next box,
 //! before its own notes.
+//!
+//! Where they stand after one another each begins on the line where the one
+//! before it ends (`runs.rs`), so far from that as its style says of
+//! what comes after it (`runRoom`), also after what is left of one from before.
 
 use std::ops::Range;
 
@@ -15,6 +19,7 @@ use super::design::Notes;
 use super::down::Laid;
 use super::flow::{Aside, Called, Filled, Flow, Of, Owed, Put, Row, Space, Stands, State};
 use super::lines::{Carry, Line};
+use super::runs::Opened;
 
 /// So many empty lines it is worth that a note does not go on in the next box.
 const GOES_ON: f64 = 3.0;
@@ -51,6 +56,13 @@ pub(super) struct Noted {
     rows: Vec<Row>,
     /// How far down it goes with all that belongs to it, but not its ground.
     end: f64,
+    /// How much further down the line it begins on stands than where it was
+    /// put in for the note before it; nought where it begins one of its own.
+    lower: f64,
+    /// How far from their best the spaces are of those that stand there before it.
+    loose: f64,
+    /// Notes stand after one another.
+    together: bool,
 }
 
 /// How a foot stands before a line is tried, to have it so again.
@@ -99,12 +111,42 @@ fn head(notes: &Notes) -> f64 {
     notes.before + line + notes.after
 }
 
+/// Rows stand on one line.
+fn on_one(a: &Row, b: &Row) -> bool {
+    (a.y - b.y).abs() < 0.001
+}
+
 /// The lines of notes that have room, and what is left for another box.
-fn standing(notes: &[Noted], room: &Room) -> (Vec<Row>, Option<Owed>) {
-    let mut rows: Vec<Row> = notes[..room.whole].iter().flat_map(|note| &note.rows).copied().collect();
+fn standing(flow: &Flow, notes: &[Noted], room: &Room) -> (Vec<Row>, Option<Owed>) {
+    let mut rows: Vec<Row> = Vec::new();
+    let mut put = |note: &Noted, lines: usize| {
+        let Some((first, rest)) = note.rows[..lines].split_first() else { return };
+        let mut first = *first;
+        if first.on && (note.lower, note.loose) != (0.0, 0.0) {
+            // All that stands on that line gives for it, and goes as far down.
+            let before = Row { y: first.y - note.lower, ..first };
+            let there = rows.iter().rposition(|row| !on_one(row, &before)).map_or(0, |n| n + 1);
+            let mut opened = Opened::default();
+            let all = &mut rows[there..];
+            for n in 0..all.len() {
+                let next = all.get(n + 1).map_or(first.of, |row| row.of);
+                let row = &mut all[n];
+                (row.y, row.up, row.bottom) = (row.y + note.lower, row.up + note.lower, row.bottom + note.lower);
+                if let Some(line) = &mut row.line {
+                    let (now, by) = flow.loosened(row.of, &opened.after(line), note.loose);
+                    *line = now;
+                    opened = Opened { by: opened.by + by, backwards: flow.is_backwards(row.of, next), ..opened };
+                }
+            }
+            first.line = first.line.map(|line| opened.after(&line));
+        }
+        rows.push(first);
+        rows.extend(rest);
+    };
+    notes[..room.whole].iter().for_each(|note| put(note, note.rows.len()));
     let owed = notes.get(room.whole).map(|note| {
+        put(note, room.lines);
         let there = &note.rows[..room.lines];
-        rows.extend(there);
         let last = there.last().and_then(|row| row.line);
         let (at, carry) = last.map_or(note.from, |line| (line.next, line.carry));
         Owed { notes: notes[room.whole..].iter().map(|n| n.called).collect(), at, carry }
@@ -114,12 +156,12 @@ fn standing(notes: &[Noted], room: &Room) -> (Vec<Row>, Option<Owed>) {
 
 impl Flow {
     /// The notes of the things that were called before a box and still are to stand in one.
-    pub(super) fn left_over(&self, from: &State, space: &Space) -> Foot {
+    pub(super) fn left_over(&self, from: &State, space: &Space, notes: &Notes) -> Foot {
         let mut foot = Foot::default();
         if let Some(owed) = &from.owed {
             for (n, &note) in owed.notes.iter().enumerate() {
                 let at = if n == 0 { (owed.at, owed.carry) } else { Default::default() };
-                self.add(&mut foot, note, at, space);
+                self.add(&mut foot, note, at, space, notes);
             }
         }
         foot.left = foot.notes.len();
@@ -134,18 +176,29 @@ impl Flow {
         from..calls.partition_point(|c| c.at < line.next)
     }
 
-    /// Puts a note under those there are.
-    fn add(&self, foot: &mut Foot, called: Called, from: (usize, Carry), space: &Space) {
+    /// Puts a note under those there are, or on the line where the last of them ends.
+    fn add(&self, foot: &mut Foot, called: Called, from: (usize, Carry), space: &Space, notes: &Notes) {
         let of = Of::Note { item: called.item, nth: called.nth };
         let block = self.block(of);
         // Where notes are called by the line they are to, its number stands before the first of their own.
         let number = called.line.filter(|_| self.read.asides.notes && from.0 == 0);
         let before = number.map_or(0.0, |n| self.aside(&n.to_string(), Aside::Note).width + block.look.sign_room);
         let (x, width) = space.notes.unwrap_or((0.0, space.width));
-        let lines = self.lines_in(of, from, &[(0.0, width)], &[], before);
+        // On a line of another a sign that stands apart has its room there too.
+        let sign = self.sign(of).map_or(0.0, |sign| sign.width + block.look.sign_room);
+        let all = foot.notes.iter().rev().flat_map(|note| note.rows.iter().rev());
+        let last = all.clone().next().filter(|_| notes.together && from.0 == 0);
+        let on = last.and_then(|last| {
+            let there: Vec<&Row> = all.take_while(|row| on_one(row, last)).collect();
+            Some((*last, self.note_beside(&there, of, before + sign)?))
+        });
+        let rooms: Vec<(f64, f64)> = on.iter().map(|(_, on)| on.room).chain([(0.0, width)]).collect();
+        let usual = (self.first_indent(of) + before, (0.0, 0.0));
+        let first = on.as_ref().map_or(usual, |(_, on)| (before + sign, on.beside));
+        let lines = self.lines_in(of, from, &rooms, &[], first);
         let mut y = 0.0;
         let mut joined = false;
-        if let Some(last) = foot.notes.last() {
+        if let Some(last) = foot.notes.last().filter(|_| on.is_none()) {
             joined = self.joined(last.of(), of);
             let ground = if joined { 0.0 } else { self.block(last.of()).pad.foot };
             y = last.end + ground + self.between(last.of(), of);
@@ -155,10 +208,15 @@ impl Flow {
         }
         let mut rows = Vec::with_capacity(lines.len());
         for (nth, line) in lines.iter().enumerate() {
-            let (mut up, down, deep) = block.takes(Some(line));
+            let (mut up, mut down, deep) = block.takes(Some(line));
             if nth == 0 && foot.notes.is_empty() {
                 // The line over the notes is as far as is said from the letters of the first.
                 up -= (block.band.0 - block.reach.0).max(0.0);
+            }
+            let on = on.as_ref().filter(|_| nth == 0);
+            if let Some((last, on)) = on {
+                (up, down) = (last.up + on.lower, down.max(last.down));
+                y = last.y - last.up;
             }
             rows.push(Row {
                 nth,
@@ -173,11 +231,13 @@ impl Flow {
                 line: Some(*line),
                 number: number.filter(|_| nth == 0),
                 column: (x, width),
+                on: on.is_some(),
                 ..Row::of(of)
             });
             y += up + down;
         }
-        foot.notes.push(Noted { called, from, rows, end: y });
+        let (lower, loose) = on.map_or((0.0, 0.0), |(_, on)| (on.lower, on.loose));
+        foot.notes.push(Noted { called, from, rows, end: y, lower, loose, together: notes.together });
     }
 
     /// How many lines of a note are to stand in a box where so many would
@@ -188,7 +248,9 @@ impl Flow {
         if room >= count {
             return (count, false);
         }
-        let (least, left) = (look.orphans.max(1) as usize, look.widows.max(1) as usize);
+        // Where they stand after one another none of its lines stands alone.
+        let alone = |lines: u32| if note.together { 1 } else { lines.max(1) as usize };
+        let (least, left) = (alone(look.orphans), alone(look.widows));
         let most = room.min(count.saturating_sub(left));
         if look.together || most < least {
             return (room, room > 0);
@@ -223,7 +285,7 @@ impl Flow {
     pub(super) fn hold(&self, foot: &mut Foot, row: &Row, called: &[usize], space: &Space, notes: &Notes) -> bool {
         for &nth in called {
             let called = Called { item: row.of.item(), nth, line: row.number };
-            self.add(foot, called, Default::default(), space);
+            self.add(foot, called, Default::default(), space, notes);
         }
         let count = foot.notes.len();
         foot.upto.push(count);
@@ -304,11 +366,11 @@ impl Flow {
     }
 
     /// Notes in a box that has nothing else in it, from its top down, and what is left of them.
-    pub(super) fn notes_alone(&self, owed: &Owed, space: &Space) -> (Filled, Option<Owed>) {
-        let none = Notes { before: 0.0, line: 0.0, line_width: 0.0, after: 0.0, ..Notes::default() };
-        let foot = self.left_over(&State { owed: Some(owed.clone()), ..State::default() }, space);
+    pub(super) fn notes_alone(&self, owed: &Owed, space: &Space, notes: &Notes) -> (Filled, Option<Owed>) {
+        let none = Notes { before: 0.0, line: 0.0, line_width: 0.0, after: 0.0, ..notes.clone() };
+        let foot = self.left_over(&State { owed: Some(owed.clone()), ..State::default() }, space, &none);
         let room = self.room(&foot, foot.notes.len(), space.height - space.deep, true, &none);
-        let (rows, owed) = standing(&foot.notes, &room);
+        let (rows, owed) = standing(self, &foot.notes, &room);
         let height = rows.last().map_or(0.0, |r: &Row| r.y + r.down.min(self.block(r.of).reach.1));
         let mut things = Vec::new();
         self.put_all(&rows, space, &mut things);
@@ -328,7 +390,7 @@ impl Flow {
         let (_, called) = self.with(laid, count, space);
         let foot = &laid.foot.notes[..called];
         let (room, _) = self.given(laid, count, space, notes);
-        let (mut rows, owed) = standing(foot, &room);
+        let (mut rows, owed) = standing(self, foot, &room);
         let Some((first, last)) = rows.first().copied().zip(rows.last().copied()) else { return (rows, None, owed) };
         // The last of the lines stands where the last line of the text would.
         let by = space.foot - self.block(last.of).pad.foot - last.y;

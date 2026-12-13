@@ -12,6 +12,7 @@
 
 use std::collections::BTreeMap;
 use std::ops::Range;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
@@ -27,7 +28,7 @@ use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::reading::{Item, Lane, Place, Read, Step, Text, What};
 use super::ready::{Came, Ready, THING, To};
-use super::settings::{Align, Look, Said};
+use super::settings::{Align, Look, OF_A_WHOLE, Said};
 use super::shapes::{Shape, turned};
 use super::sheet::{By, Carries, Rect};
 use super::told;
@@ -53,6 +54,10 @@ pub struct MapLine {
     /// How wide the room is that it was set in, where that is another than its own width.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub room: Option<f64>,
+    /// How much more room was asked for over it than it would have, or less,
+    /// where that was said of it; at the top of a page there is none over it all the same.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub over: Option<f64>,
     /// From left to right.
     pub words: Vec<MapWord>,
 }
@@ -481,7 +486,13 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         let piece = ready.pieces.iter().find(|piece| piece.range.contains(&at));
         let own = ready.styles.iter().rev().find(|(range, _)| range.contains(&at));
         let path = own.and_then(|(_, style)| path(style));
-        return Some(LookTold { words, leads, ..told(piece.map_or(&ready.look, |piece| &piece.look), path) });
+        let look = piece.map_or(&ready.look, |piece| &piece.look);
+        let mut told = told(look, path);
+        if Arc::ptr_eq(look, &ready.look) {
+            let nothing = said_of(&Look::default());
+            told.look.extend(OF_A_WHOLE.map(|name| (name.to_owned(), nothing[name].clone())));
+        }
+        return Some(LookTold { words, leads, ..told });
     }
     None
 }
@@ -709,6 +720,7 @@ fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: 
                 Some((set, line)) => of_line(&set.ready, &set, &line, (x, y), initial, sign),
                 None => of_line(&source.text.ready, measured, line, (x, y), initial, sign),
             };
+            told.over = line.over(&source.text.ready);
             if let Some(at) = source.made {
                 told.words.iter_mut().for_each(|word| (word.2, word.3) = (at, at + 1));
             }
@@ -855,8 +867,9 @@ fn of_line(
         (word.0, word.1) = (near(word.0), near(word.1));
     }
     let (y, width, height) = (near(base - up), near(to - from), near(up + down));
-    let (spaces, room) = (spaces(&ready.look, line), near(line.room.width));
-    MapLine { x: near(from), base: near(base), y, width, height, spaces, room: (room != width).then_some(room), words }
+    let (spaces, room) = (spaces(&ready.look, line), near(line.wide));
+    let room = (room != width).then_some(room);
+    MapLine { x: near(from), base: near(base), y, width, height, spaces, room, over: None, words }
 }
 
 /// How far the spaces of a line are from their best, where they were made wider or closer at all.

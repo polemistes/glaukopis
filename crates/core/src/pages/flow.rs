@@ -33,6 +33,7 @@ use super::lines::{Carry, Line, Measured, Room, Want};
 use super::picture::{Framed, Shown};
 use super::reading::{Item, Lane, Read, Text, What};
 use super::rows::Rows;
+use super::runs::Run;
 use super::settings::{Align, Begins, Look};
 use super::shapes::{Around, Outline};
 use super::table::{Grid, Part};
@@ -383,6 +384,12 @@ pub(super) struct Row {
     pub late: bool,
     /// Which of the things put off are still to come after it.
     pub off: (usize, usize),
+    /// What is left of it for what comes after its text, where that begins on it.
+    pub run: Option<Run>,
+    /// It is on the line where what was before its text ended.
+    pub on: bool,
+    /// And that line was counted with what stands there.
+    pub again: bool,
 }
 
 impl Row {
@@ -412,6 +419,9 @@ impl Row {
             beside: false,
             late: false,
             off: (0, 0),
+            run: None,
+            on: false,
+            again: false,
         }
     }
 
@@ -869,7 +879,7 @@ impl Flow {
 
     /// How far in the first line of a paragraph stands: where it does not
     /// follow another, its beginning is seen without that.
-    fn first_indent(&self, of: Of) -> f64 {
+    pub(super) fn first_indent(&self, of: Of) -> f64 {
         let look = self.look(of);
         let follows = match of {
             // Two texts begin beside each other alike: after two others, or not.
@@ -892,19 +902,19 @@ impl Flow {
 
     /// The lines of a paragraph or a note from a place in it on, as wide as the box lets them be.
     pub(super) fn lines(&self, of: Of, from: (usize, Carry), width: f64, whole: &[usize]) -> Arc<Vec<Line>> {
-        self.lines_in(of, from, &[(0.0, width)], whole, 0.0)
+        self.lines_in(of, from, &[(0.0, width)], whole, (self.first_indent(of), (0.0, 0.0)))
     }
 
     /// The same, each in a room of its own, the last being that of all the
-    /// rest; and the first beginning so much further in, after something
-    /// that stands before it.
+    /// rest; and the first of all beginning so far in, with so much to give
+    /// and to take of what stands before it on its line.
     pub(super) fn lines_in(
         &self,
         of: Of,
         (at, carry): (usize, Carry),
         rooms: &[(f64, f64)],
         whole: &[usize],
-        further: f64,
+        (first, beside): (f64, (f64, f64)),
     ) -> Arc<Vec<Line>> {
         let block = self.block(of);
         let Kind::Text(paragraph) = &block.kind else { return Arc::default() };
@@ -916,7 +926,7 @@ impl Flow {
             width: (width - indent - look.indent_end - pad.end).max(1.0),
         };
         let mut rooms: Vec<Room> = rooms.iter().map(room).collect();
-        let (mut start, mut first) = (at, (at == 0).then(|| self.first_indent(of) + further));
+        let (mut start, mut first) = (at, (at == 0).then_some(first));
         if let Some(initial) = initial.as_ref().filter(|_| at == 0) {
             (start, first) = (initial.rest, Some(0.0));
             let last = *rooms.last().expect("a paragraph has a room");
@@ -927,13 +937,14 @@ impl Flow {
                 (room.x, room.width) = (room.x + initial.width, (room.width - initial.width).max(1.0));
             }
         }
-        let lines = text.lines(&Want { start, first, carry, rooms: &rooms, whole });
+        let lines = text.lines(&Want { start, first, beside, carry, rooms: &rooms, whole });
         if lines.is_empty() {
             // Nothing is written in it, or no more than its first letter: what is before its lines stands alone.
             let end = text.ready.text.len();
             return Arc::new(vec![Line {
                 start,
                 room: rooms[0],
+                wide: rooms[0].width,
                 last: true,
                 end_of_paragraph: true,
                 next: end,

@@ -106,7 +106,14 @@ impl Flow {
         ready.words(words, &look, 0);
         let set = Measured::new(ready.done());
         let rooms = [Room { x: 0.0, width }];
-        let want = Want { start: 0, first: Some(0.0), carry: Default::default(), rooms: &rooms, whole: &[] };
+        let want = Want {
+            start: 0,
+            first: Some(0.0),
+            beside: (0.0, 0.0),
+            carry: Default::default(),
+            rooms: &rooms,
+            whole: &[],
+        };
         let lines = set.lines(&want).to_vec();
         (set, lines)
     }
@@ -139,7 +146,7 @@ impl Flow {
         match row.of {
             Of::Item(item) => {
                 let first = row.from_start && row.nth == 0;
-                let numbered = self.read.asides.lines.zip(row.number);
+                let numbered = self.read.asides.lines.zip(row.number.filter(|_| !row.again));
                 if let Some(((_, side), number)) = numbered.filter(|((every, _), n)| n % *every as usize == 0) {
                     beside(number.to_string(), Aside::Number, side);
                 }
@@ -158,8 +165,13 @@ impl Flow {
             }
             Of::Note { .. } => {
                 if let Some(number) = row.number {
-                    let x = row.x + self.look(row.of).indent_start + self.block(row.of).pad.start;
                     let (words, what) = (number.to_string(), Aside::Note);
+                    let look = self.look(row.of);
+                    let x = if row.on {
+                        row.x + line.room.x - self.aside(&words, what).width - look.sign_room
+                    } else {
+                        row.x + look.indent_start + self.block(row.of).pad.start
+                    };
                     let what = Stands::Aside { words, what, width: None, align: Align::Start };
                     out.push(Put { of: row.of, x, y: row.y, what });
                 }
@@ -173,7 +185,9 @@ impl Flow {
         let block = self.block(row.of);
         let look = &block.look;
         let put = |x: f64, y: f64, what: Stands| Put { of: row.of, x: row.x + x, y, what };
-        let x = look.indent_start + block.pad.start + row.shift;
+        let begins = look.indent_start + block.pad.start + row.shift;
+        // What begins on the line of another has its sign there.
+        let x = row.line.filter(|_| row.on).map_or(begins, |line| line.room.x);
         let first = row.from_start && row.nth == 0;
         match &block.kind {
             Kind::Text(paragraph) => {

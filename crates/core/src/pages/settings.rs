@@ -106,6 +106,11 @@ pub fn over(under: &mut Said, said: &Said) {
     }
 }
 
+/// What is said of a paragraph as a whole by these names is another thing
+/// than what is said of some words by them, or is of no words at all: so a
+/// word has it only where it is said of that.
+pub const OF_A_WHOLE: [&str; 3] = ["together", "withNext", "divided"];
+
 /// How letters are capitals.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

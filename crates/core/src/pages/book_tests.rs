@@ -10,7 +10,7 @@ use super::design::Design;
 use super::drawing::svg;
 use super::feet_tests::{gibbon, note, noted};
 use super::figure_tests::{margins_are_clear, nothing_stands_on_a_picture, shot};
-use super::flow::{Flow, Stands};
+use super::flow::{Flow, Of, Put, Stands};
 use super::flow_tests::{look_at, prose, say, small, sound, with};
 use super::map;
 use super::map_tests::maps_are_right;
@@ -220,6 +220,41 @@ fn made_in(kind: &str) -> Section {
     Section { kind: Some(kind.into()), made: Some(Default::default()), ..of }
 }
 
+/// Says of some designs, by turns, that text begins on the line where what is
+/// before it ends: after the names of elements and after some paragraphs, and the notes one after another.
+fn on_one_line(design: &mut Design, nth: usize) {
+    let mut say = |style: &str, said: serde_json::Value| {
+        design.styles.entry(style.into()).or_default().extend(said.as_object().cloned().unwrap());
+    };
+    if nth.is_multiple_of(2) {
+        say("heading-1", json!({"runIn": true, "size": 12, "lineSpacing": 15, "before": 12}));
+        say("heading-2", json!({"runIn": true, "italic": true, "size": 9, "lineSpacing": 12}));
+    }
+    if nth % 4 > 1 {
+        say("quote", json!({"runIn": true, "runRoom": 5}));
+        say("item", json!({"runIn": true}));
+    }
+    design.notes.together = nth % 3 == 1;
+}
+
+/// How many texts begin on the line where another ends, and how many of them are notes.
+fn begun_on_lines(book: &Book) -> (usize, usize) {
+    let pieces = book.pages.iter().flat_map(|page| &page.boxes).flat_map(|of| of.holds.pieces());
+    let (mut all, mut notes) = (0, 0);
+    for piece in pieces {
+        let is_line =
+            |put: &&Put| matches!(put.what, Stands::Line(_)) && book.flow.read.items[put.of.item()].pair.is_none();
+        let lines: Vec<&Put> = piece.filled.things.iter().filter(is_line).collect();
+        for two in lines.windows(2).filter(|two| two[0].of != two[1].of && (two[0].y - two[1].y).abs() < 0.001) {
+            let is_note = matches!(two[1].of, Of::Note { .. });
+            if !matches!(two[1].of, Of::Cell { .. } | Of::Caption { .. }) {
+                (all, notes) = (all + 1, notes + usize::from(is_note));
+            }
+        }
+    }
+    (all, notes)
+}
+
 const STYLE: &str = "chicago-author-date";
 
 fn made(doc: &Document, design: &Design) -> Book {
@@ -248,6 +283,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
             // Every chapter has its notes at its end.
             (design.notes.at, design.notes.ends) = (NotePlace::End, 1.into());
         }
+        on_one_line(&mut design, nth + 1);
         let mut doc = book_of(6);
         let mut book = made(&doc, &design);
         for n in 0..110 {
@@ -637,10 +673,11 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
             continue;
         }
-        let design = with_boxes(which);
+        let mut design = with_boxes(which);
+        on_one_line(&mut design, which + turn);
         let mut doc = book_of(6);
         let mut book = made(&doc, &design);
-        let (mut again, mut all) = (0, 0);
+        let (mut again, mut all, mut begun) = (0, 0, (0, 0));
         let mut stamps = Stamps::default();
         // A throw of its own, so that the changes are those they were.
         let mut drawn = Dice(dice.0 ^ 0x5555);
@@ -683,6 +720,8 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             }
             nothing_is_lost(&book.flow, &book.pages);
             nothing_stands_on_a_picture(&book.flow, &book.pages);
+            let now = begun_on_lines(&book);
+            begun = (begun.0 + now.0, begun.1 + now.1);
             if n % 15 == 0 {
                 maps_are_right(&doc, &book);
             }
@@ -698,6 +737,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             "{which}: {again} of {all} pages were made; of {} drawn {twice} had a stamp seen before, {needless} one they need not have had",
             seen.len() + twice
         );
+        eprintln!("{which}: {} texts and {} notes began on the line of another", begun.0 - begun.1, begun.1);
+        // The fifth has so narrow a text that there is no room after a name.
+        assert!(which == 4 || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
         assert!(*twice > 60, "{twice}");
         // Where two texts keep pace all of an element is made again, and that may come to be most of the document.
         let most = if [2, 4, 5].contains(&which) { 0.75 } else { 0.5 };
@@ -924,7 +966,8 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
         if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
             continue;
         }
-        let (mut doc, design) = divided(which);
+        let (mut doc, mut design) = divided(which);
+        on_one_line(&mut design, which + turn);
         let mut book = made(&doc, &design);
         let mut drawn = Dice(dice.0 ^ 0x5555);
         let mut stamps = Stamps::default();
@@ -990,8 +1033,10 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
     if dice.next(4) == 0 {
         let named: Vec<String> = book.flow.read.elements.iter().filter_map(|e| Some(e.id.as_deref()?.into())).collect();
         let id = named[dice.next(named.len())].clone();
-        let (path, value) = match dice.next(6) {
+        let (path, value) = match dice.next(8) {
             5 => ("styles/heading-1/numbered", (dice.next(2) == 0).into()),
+            6 => ("styles/heading-1/runIn", (dice.next(3) > 0).into()),
+            7 => ("styles/note/runRoom", by(dice, 8)),
             0 | 1 => ("styles/text/size", by(dice, 2)),
             2 => ("pages/text/inner", by(dice, 14)),
             3 => ("pages/text/foot", by(dice, 40)),
@@ -1025,13 +1070,32 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
     }
     match (dice.next(8), line) {
         (0, _) if thing.kind == map::Kind::Picture => say(json!({"on": "picture", "said": {"width": by(dice, 40)}})),
-        (0 | 1, Some(_)) => say(json!({"on": "paragraph", "said": {"size": by(dice, 2), "lineSpacing": by(dice, 2)}})),
-        (2, Some(line)) if !line.words.is_empty() => {
+        (0 | 1, Some(_)) => {
+            let said = match dice.next(5) {
+                0 | 1 => json!({"runIn": true, "runRoom": by(dice, 6)}),
+                2 if thing.place.steps == [Step::Name] => json!({"short": "In short"}),
+                _ => json!({"size": by(dice, 2), "lineSpacing": by(dice, 2)}),
+            };
+            say(json!({"on": "paragraph", "said": said}));
+        }
+        (2 | 6, Some(line)) if !line.words.is_empty() => {
             let word = line.words[dice.next(line.words.len())];
-            let said = json!({"size": by(dice, 3), "weight": 700});
-            say(
-                json!({"on": "words", "from": there(word.2), "to": there(word.3 + dice.next(30) as u32), "said": said}),
-            );
+            let more = if dice.next(2) == 0 { 0 } else { dice.next(30) as u32 };
+            let spot = map::Spot { place: thing.place.clone(), at: word.2 };
+            let asked =
+                map::Asked { kind: thing.kind, style: thing.style.clone(), spot, letter: false, to: Some(word.3) };
+            let said = match (dice.next(6), map::look(book, &asked).and_then(|told| told.words)) {
+                (0, _) => json!({"size": by(dice, 3), "weight": 700}),
+                (1, _) => json!({"together": dice.next(4) > 0}),
+                (2, _) => json!({"withNext": true, "hyphenate": dice.next(3) == 0}),
+                (3, _) => json!({"hyphenate": false}),
+                (_, Some(word)) => {
+                    let hyphen = |c: char| if dice.next(3) == 0 { vec![c, '-'] } else { vec![c] };
+                    json!({"divided": word.chars().flat_map(hyphen).collect::<String>()})
+                }
+                _ => return "nothing".into(),
+            };
+            say(json!({"on": "words", "from": there(word.2), "to": there(word.3 + more), "said": said}));
         }
         (3, Some(line)) if line.words.len() > 2 => {
             let n = dice.next(line.words.len() - 1);
@@ -1046,9 +1110,12 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             let Some(told) = map::look(book, &asked) else { return "nothing".into() };
             let room = line.room.unwrap_or(line.width);
             let asked = json!({"words": told.words, "width": room, "font": told.look().font, "size": told.look().size});
-            let said = match dice.next(3) {
+            let said = match dice.next(6) {
                 0 => json!({"spaces": {"over": line.spaces}}),
                 1 => json!({"spaces": {"under": line.spaces}}),
+                2 => json!({"before": dice.next(20)}),
+                3 => json!({"before": by(dice, 12)}),
+                4 => json!({"before": by(dice, 12), "whole": true}),
                 _ => json!({"whole": true}),
             };
             say(json!({"on": "line", "from": there(from), "to": there(to), "said": said, "asked": asked}));
@@ -1089,7 +1156,7 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
         if only.as_ref().is_some_and(|only| *only != format!("{turn}.{which}")) {
             continue;
         }
-        let (mut doc, design) = match which {
+        let (mut doc, mut design) = match which {
             0 => (book_of(5), small(220.0, 300.0, json!({"text-after-heading-1": {"dropLines": 2}}))),
             1 => (book_of(5), with_boxes(0)),
             2 => (book_of(5), with_boxes(6)),
@@ -1100,6 +1167,7 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
                 design
             }),
         };
+        on_one_line(&mut design, which + turn);
         let mut nearer = Nearer::default();
         let read = |doc: &Document, nearer: &Nearer| read_whole(doc, &design, nearer, STYLE, None);
         let mut book = Book::new(read(&doc, &nearer), design.clone());

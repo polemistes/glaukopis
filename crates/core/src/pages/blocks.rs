@@ -376,7 +376,8 @@ impl Block {
         }
     }
 
-    /// What a line takes over where it stands and under that, and how deep its letters go.
+    /// What a line takes over where it stands and under that, and how deep its
+    /// letters go; with the room over it that was asked for of that line alone.
     pub fn takes(&self, line: Option<&Line>) -> (f64, f64, f64) {
         match (&self.kind, line) {
             (Kind::Whole { frame, .. }, _) => {
@@ -388,7 +389,8 @@ impl Block {
                 let (up, down) = paragraph.text.reach(line);
                 let more = |by: f64| if by > 0.01 { by } else { 0.0 };
                 let (over, under) = (more(up - self.reach.0), more(down - self.reach.1));
-                (self.band.0.max(up + over.min(1.0)), self.band.1.max(down + under.min(1.0)), down)
+                let band = self.band.0.max(up + over.min(1.0)) + line.over(&paragraph.text.ready).unwrap_or(0.0);
+                (band.max(0.0), self.band.1.max(down + under.min(1.0)), down)
             }
             _ => (self.band.0, self.band.1, self.reach.1),
         }

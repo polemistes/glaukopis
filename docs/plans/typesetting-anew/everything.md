@@ -8,10 +8,10 @@ everything the engine can do is in the interface.
 | Part | Who | Stands |
 | --- | --- | --- |
 | Ground: the settings named, all of them told, the list of them in the contract | the main thread | done |
-| A. Text | an agent | |
+| A. Text | an agent | done |
 | B. Pictures, tables, formulas | an agent | |
 | C. Grounds, boxes, fonts | an agent | done |
-| D. The fields by which things are said | an agent | |
+| D. The fields by which things are said | an agent | done |
 | E. The panel, its groups, the search, the bar, the script, the guide | the main thread | |
 
 ## How it fits together

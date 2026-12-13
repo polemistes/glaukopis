@@ -170,7 +170,8 @@ pub struct Notes {
     pub line_colour: String,
     /// Between that line and the first of them.
     pub after: f64,
-    /// Those at the foot stand after one another, each on the line where the one before it ends.
+    /// Those at the foot stand after one another, each on the line where the one before it ends,
+    /// so far from that as the style of notes says of what comes after one (`runRoom`).
     pub together: bool,
     /// The most of the height of the page that notes are given which can be
     /// divided, where there is text to stand over them; in parts of one.

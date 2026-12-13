@@ -451,7 +451,7 @@ impl Shaped {
 const NARROWEST: f64 = 0.2;
 
 /// Whether a letter runs from right to left, or a sign says that what follows does.
-fn runs_backwards(c: char) -> bool {
+pub(super) fn runs_backwards(c: char) -> bool {
     matches!(c, '\u{590}'..='\u{8ff}' | '\u{200f}' | '\u{202b}' | '\u{202e}' | '\u{2067}' | '\u{fb1d}'..='\u{fdff}'
         | '\u{fe70}'..='\u{fefc}' | '\u{10800}'..='\u{10fff}' | '\u{1e800}'..='\u{1efff}')
 }

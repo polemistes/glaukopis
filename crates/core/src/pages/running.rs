@@ -183,7 +183,14 @@ impl Words {
         let set = Measured::new(ready.done());
         let room = room.less(&self.pad);
         let rooms = [Room { x: 0.0, width: room.width }];
-        let want = Want { start: 0, first: Some(0.0), carry: Default::default(), rooms: &rooms, whole: &[] };
+        let want = Want {
+            start: 0,
+            first: Some(0.0),
+            beside: (0.0, 0.0),
+            carry: Default::default(),
+            rooms: &rooms,
+            whole: &[],
+        };
         let lines = set.lines(&want);
         let (up, down) = letters::reach(&self.look);
         let high = up + down + lines.len().saturating_sub(1) as f64 * self.look.line_spacing;

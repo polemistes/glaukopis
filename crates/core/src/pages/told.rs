@@ -119,7 +119,7 @@ fn asleep(book: &Book) -> Vec<String> {
             let has = line.start <= asked.middle && (asked.middle < line.next || line.end_of_paragraph);
             if !*awake && has && asked.place.element == *element {
                 let is = map::place_of(&book.flow, put.of).is_some_and(|place| place == asked.place);
-                *awake = is && (line.room.width - asked.width).abs() < SAME_ROOM;
+                *awake = is && (line.wide - asked.width).abs() < SAME_ROOM;
             }
         }
     }
@@ -250,8 +250,20 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
     match what {
         Stands::Line(line) => {
             // How its spaces are is worked out of its room again as it is drawn.
-            let Line { start, end, next: _, hyphen, last, end_of_paragraph: _, room, ratio: _, loose, gives, carry: _ } =
-                line;
+            let Line {
+                start,
+                end,
+                next: _,
+                hyphen,
+                last,
+                end_of_paragraph: _,
+                room,
+                wide: _,
+                ratio: _,
+                loose,
+                gives,
+                carry: _,
+            } = line;
             (0u8, start, end, hyphen, last).hash(h);
             numbers(&[room.x, room.width, *loose, *gives], h);
             // The numbers of pages in it, which have no part in its key.

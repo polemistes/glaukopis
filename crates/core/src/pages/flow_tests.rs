@@ -122,10 +122,28 @@ pub(super) fn words(flow: &Flow, page: &Page) -> Vec<String> {
         .collect()
 }
 
+/// From where a line has letters up to where they end.
+pub(super) fn reach_of(flow: &Flow, of: Of, line: &Line) -> (f64, f64) {
+    let set = flow.text(of).unwrap().set(line);
+    (line.room.x + set.start, line.room.x + set.start + set.width)
+}
+
+/// A line stands after another on the same line, as far from it as that says.
+fn after_on_its_line(flow: &Flow, (a, over): (Of, Line), (b, under): (Of, Line)) -> bool {
+    let (before, begins) = (reach_of(flow, a, &over), reach_of(flow, b, &under));
+    let sign = flow.sign(b).filter(|_| under.start == 0).map_or(0.0, |sign| sign.width + flow.look(b).sign_room);
+    let apart = if flow.is_backwards(a, b) { before.0 - begins.1 } else { begins.0 - sign - before.1 };
+    // The number of the line that a note is to stands before it.
+    let number = if flow.read.asides.notes { 20.0 } else { 0.0 };
+    let more = apart - flow.look(a).run_room;
+    over.end_of_paragraph && under.start == 0 && more > -3.0 && more < 3.0 + number
+}
+
 /// Holds what is to hold of all pages: every letter is on one of them and no
 /// other, in its order, and nothing stands outside its box or over another.
 /// The notes come in their order, none before the page it is called on, and
-/// stand under the line that is over them.
+/// stand under the line that is over them. What begins on the line of another
+/// stands after it there.
 pub(super) fn sound(flow: &Flow, pages: &[Page]) {
     // How far each text has come.
     let mut come = vec![0usize; flow.read.items.len()];
@@ -136,6 +154,7 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
         let Some(piece) = page.text().next() else { continue };
         let space = &piece.space;
         let mut y = 0.0;
+        let mut over: Option<(Of, Line)> = None;
         for (item, at, line) in lines_of(page) {
             let text = &flow.text(Of::Item(item)).unwrap().ready.text;
             assert!(item >= last, "{item} after {last} on {}", page.number);
@@ -144,7 +163,9 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
             let initial = flow.initial(Of::Item(item)).is_some() && come[item] == 0;
             assert!(before.is_empty() || initial, "{before:?} is lost on {}", page.number);
             come[item] = line.next;
-            assert!(at > y, "{} on {}", &text[line.start..line.end], page.number);
+            let beside = over.replace((Of::Item(item), line)).filter(|_| at == y);
+            let beside = beside.is_some_and(|over| after_on_its_line(flow, over, (Of::Item(item), line)));
+            assert!(at > y || beside, "{} on {}", &text[line.start..line.end], page.number);
             y = at;
             let reach = flow.text(Of::Item(item)).unwrap().reach(&line);
             assert!(
@@ -167,6 +188,7 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
             let foot = space.foot - flow.block(last.0).pad.foot;
             assert!((last.1 - foot).abs() < 0.01, "{}", page.number);
         }
+        let mut over: Option<(Of, Line)> = None;
         for (of, at, line) in lines {
             let n = flow.note(of).unwrap();
             let set = flow.text(of).unwrap();
@@ -175,7 +197,9 @@ pub(super) fn sound(flow: &Flow, pages: &[Page]) {
             let before = set.ready.text[come_notes[n]..line.start].trim();
             assert!(before.is_empty(), "{before:?} of a note is lost on {}", page.number);
             come_notes[n] = line.next;
-            assert!(at - set.reach(&line).0 > y, "{at} under {y} on {}", page.number);
+            let beside = over.replace((of, line)).filter(|_| (at - y).abs() < 0.001);
+            let beside = beside.is_some_and(|over| after_on_its_line(flow, over, (of, line)));
+            assert!(at - set.reach(&line).0 > y || beside, "{at} under {y} on {}", page.number);
             y = at;
             // It has been called: here, or on a page before.
             let called = flow.calls(of.item()).iter().find(|c| c.note == n).unwrap().at;

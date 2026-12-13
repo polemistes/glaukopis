@@ -15,6 +15,8 @@ use std::sync::Arc;
 use super::blocks::{Block, Kind};
 use super::flow::{Flow, Of, Space};
 use super::lines::{Carry, Line};
+use super::runs::Run;
+use super::settings::Look;
 use super::shapes::{Outline, free, next_foot};
 
 /// The least a line is given beside something, in parts of the size of its letters.
@@ -30,6 +32,8 @@ pub(super) struct Way {
     pub width: f64,
     pub y: f64,
     pub top: bool,
+    /// It begins on the line where what is before it ends: what comes under that is so far down.
+    pub run: Option<Run>,
 }
 
 /// The lines of a paragraph as they go round what is in their way.
@@ -45,7 +49,7 @@ pub(super) struct Round {
 }
 
 /// Where a line stands, when what is over it ends at some height.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct Base {
     /// Where its letters stand.
     pub y: f64,
@@ -83,8 +87,12 @@ impl Flow {
             // The letters of the first line reach the top of the box, and no higher where some are larger.
             up = block.top(line);
         }
+        self.on_grid(&block.look, y, (up, down, deep), space)
+    }
+
+    /// The same of a line that takes so much, and stands as some look says.
+    pub(super) fn on_grid(&self, look: &Look, y: f64, (up, down, deep): (f64, f64, f64), space: &Space) -> Base {
         let y = y + up;
-        let look = &block.look;
         match space.grid.filter(|g| look.grid && on_lines_of(look.line_spacing, g.1)) {
             Some((first, step)) => {
                 let on = first + ((y - first) / step - 0.01).ceil().max(0.0) * step;
@@ -108,8 +116,11 @@ impl Flow {
         let in_the_way =
             |o: &Outline| o.room.foot() > way.y && o.room.x < way.x + way.width && o.room.x + o.room.width > way.x;
         let block = self.block(of);
+        let first = way.run.map_or_else(|| (self.first_indent(of), (0.0, 0.0)), |run| (0.0, run.beside));
         if !away.iter().any(in_the_way) || !matches!(block.kind, Kind::Text(_)) {
-            return Round { lines: self.lines(of, from, way.width, whole), ..Round::default() };
+            let on = way.run.map(|run| (run.x - way.x, run.width));
+            let rooms: Vec<(f64, f64)> = on.into_iter().chain([(0.0, way.width)]).collect();
+            return Round { lines: self.lines_in(of, from, &rooms, whole, first), ..Round::default() };
         }
         let least = (block.look.size * LEAST).min((way.width - sides(block)) * 0.9) + sides(block);
         if block.on_ground() {
@@ -119,7 +130,8 @@ impl Flow {
         // The lines beside a large first letter stand as far in as each other.
         let beside = self.initial(of).filter(|_| from.0 == 0).map_or(1, |i| i.lines.max(1));
         let slots = |lines: &[Line]| {
-            let mut out: Vec<Slot> = Vec::new();
+            let on = way.run.map(|run| Slot { down: 0.0, room: (run.x, run.width) });
+            let mut out: Vec<Slot> = on.into_iter().collect();
             let mut y = way.y;
             while out.len() < 10_000 {
                 let nth = out.len();
@@ -143,7 +155,7 @@ impl Flow {
         for _ in 0..AGAIN {
             let rooms: Vec<(f64, f64)> =
                 there.iter().map(|s| s.room).chain([usual]).map(|(x, width)| (x - way.x, width)).collect();
-            lines = self.lines_in(of, from, &rooms, whole, 0.0);
+            lines = self.lines_in(of, from, &rooms, whole, first);
             let now = slots(&lines);
             let at = |slots: &[Slot], n: usize| slots.get(n).map_or(usual, |s| s.room);
             let alike = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01;
@@ -153,7 +165,7 @@ impl Flow {
                 break;
             }
         }
-        let shift = there.first().map_or(0.0, |s| s.room.0 - way.x);
+        let shift = there.first().filter(|_| way.run.is_none()).map_or(0.0, |s| s.room.0 - way.x);
         Round { down: there.iter().map(|s| s.down).collect(), lines, shift, whole: None }
     }
 
@@ -204,7 +216,7 @@ impl Flow {
             let mut room = (way.x, way.width);
             let mut lines: Arc<Vec<Line>>;
             for _ in 0..AGAIN {
-                lines = self.lines_in(of, from, &[(0.0, room.1)], whole, 0.0);
+                lines = self.lines(of, from, room.1, whole);
                 let high: f64 = lines.iter().map(|l| block.takes(Some(l))).map(|(up, down, _)| up + down).sum();
                 let top = way.y + down - pad.top;
                 let foot = (top + high + pad.top + pad.foot).min(space.height);
@@ -220,7 +232,7 @@ impl Flow {
             match next.filter(|_| room.1 < least && way.y + down < space.height) {
                 Some(foot) => down = foot + pad.top - way.y,
                 None => {
-                    lines = self.lines_in(of, from, &[(0.0, room.1)], whole, 0.0);
+                    lines = self.lines(of, from, room.1, whole);
                     return Round { lines, down: vec![down], shift: 0.0, whole: Some(room) };
                 }
             }
