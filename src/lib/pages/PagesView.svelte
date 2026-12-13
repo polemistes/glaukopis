@@ -501,9 +501,9 @@
       },
       stamps: () => pages.pages.map((p) => p.stamp),
       labels: () => pages.pages.map((p) => p.label),
-      // What a text on a page says, also one that the program made.
-      says: async ({ place, kind, style }: MapThing) =>
-        (await pages.setting({ ...place, kind, style, at: 0, to: 2 ** 32 - 1 }))?.words ?? '',
+      // What a text on a page says, also one that the program made, and where it leads.
+      told: ({ place, kind, style }: MapThing) =>
+        pages.setting({ ...place, kind, style, at: 0, to: 2 ** 32 - 1, letter: true }),
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),

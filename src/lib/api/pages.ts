@@ -313,7 +313,12 @@ export interface LookTold {
   path?: string;
   /** The settings that are said elsewhere, nearer than that, each by its whole path: by the box the text stands in. */
   paths?: Record<string, string>;
-  /** The words that were asked about, as they are printed. */
+  /**
+   * The words that were asked about, as they are printed, by which the
+   * surroundings of a line are known again: so where the number of a page
+   * stands they have the noughts that the line was chosen with, which are the
+   * same whatever page that comes to be.
+   */
   words?: string;
   /** Of the name of an element: which division of the document that is, by its name. */
   division?: string;

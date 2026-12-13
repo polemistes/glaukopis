@@ -203,7 +203,11 @@ pub struct LookTold {
     /// The settings that are said elsewhere, nearer than that, each by its whole path.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub paths: BTreeMap<String, String>,
-    /// The words that were asked about, as they are printed.
+    /// The words that were asked about, as they are printed, but for the
+    /// numbers of pages: they have their noughts, so that what was asked of a
+    /// line is known again whatever page that comes to be ([`AskedIn`]).
+    ///
+    /// [`AskedIn`]: super::adjusting::AskedIn
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub words: Option<String>,
     /// Of the name of an element: which division of the document that is, by its name.

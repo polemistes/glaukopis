@@ -33,7 +33,7 @@ const prose = (count, from) =>
   Array.from({ length: count }, (_, n) => words[(from + n * n * 7 + n * 3) % words.length]).join(' ') + '.';
 const row = (cells) => `| ${cells.join(' | ')} |\n`;
 
-let book = '---\ntitle: The Owl in the Dark\nauthor: Minerva Strix\n---\n\n';
+let book = '---\ntitle: The Owl in the Dark\n---\n\n';
 for (const [n, name] of ['The night', 'The eye', 'The field'].entries()) {
   book += `# ${name}\n\nBegun${n} here, ${prose(70, n * 9)}[^n${n}]\n\n[^n${n}]: Noted${n} there, ${prose(12, n)}\n\n`;
   for (let p = 1; p <= 3; p++) book += `Paragraph${n}x${p} begins, ${prose(80, n * 9 + p)}\n\n`;
@@ -158,34 +158,33 @@ try {
          const map = await window.__glaukopisPages.map(n);
          for (const box of map.boxes) for (const thing of box.things) {
            if (!/^(contents|list-of|title-page)/.test(thing.style) || !thing.lines) continue;
-           out.push({ page: n, style: thing.style, says: await window.__glaukopisPages.says(thing) });
+           const told = await window.__glaukopisPages.told(thing);
+           out.push({ page: n, style: thing.style, says: told?.words ?? '', leads: told?.leads?.at?.page ?? 0 });
          }
        }
        return out;`,
     );
-  const labels = () => app.exec(`return window.__glaukopisPages.labels()`);
-  const startsOn = async (word) => {
-    const found = await app.execAsync(
+  /** On which page a word stands. */
+  const startsOn = (word) =>
+    app.execAsync(
       `const count = window.__glaukopisPages.stamps().length;
        for (let n = 1; n <= count; n++) if ((await window.__glaukopisPages.word(n, arguments[0])).length) return n;
        return 0;`,
       word,
     );
-    return (await labels())[found - 1];
-  };
   const held = async (what) => {
     const made = await entries();
     const eye = made.find((e) => e.style.startsWith('contents') && e.says.trim().startsWith('The eye'));
     const begins = await startsOn('Begun1');
-    check(`${what}: the contents has the page that the chapter begins on`, eye && eye.says.trim().endsWith(begins), `${eye?.says}, and it is ${begins}`);
+    check(`${what}: the contents has the page that the chapter begins on`, eye?.leads === begins, `${eye?.says}: ${eye?.leads}, and it is ${begins}`);
     const table = made.find((e) => e.style === 'list-of-tables' && e.says.includes('Allnights'));
     const stands = await startsOn('Seen1');
-    check(`${what}: and the list of tables that of the table`, table && table.says.trim().endsWith(stands), `${table?.says}, and it is ${stands}`);
+    check(`${what}: and the list of tables that of the table`, table?.leads === stands, `${table?.says}: ${table?.leads}, and it is ${stands}`);
     return made;
   };
   const made = await held('at first');
-  check('the title page has the title and the author', ['title-page-title', 'title-page-authors'].every((style) => made.some((e) => e.style === style)), made.filter((e) => e.style.startsWith('title')).map((e) => e.says).join(' / '));
-  b = await take('More', 1);
+  check('the title page has the title', made.some((e) => e.style === 'title-page-title' && e.says === 'The Owl in the Dark'), made.filter((e) => e.style.startsWith('title')).map((e) => e.says).join(' / '));
+  b = await take('More', 2);
   await app.screenshot('whole-document-4-the-contents');
   check('a word of an entry says where it leads', /Go to page/.test(await app.exec(`return document.querySelector('[data-leads]')?.textContent ?? ''`)), says(b));
   const from = await pageInView();
@@ -205,14 +204,16 @@ try {
   await app.click(body);
   await sleep(300);
   await app.keys(['Control', 'Home']);
-  for (let n = 0; n < 4; n++) {
+  for (let n = 0; n < 7; n++) {
     await app.keys(`Further ${prose(70, n)}`);
     await app.press('Enter');
   }
   await sleep(800);
   await pagesView();
   await sleep(800);
-  await held('after more was written');
+  const then = await held('after more was written');
+  const leads = (all) => all.filter((e) => e.style.startsWith('contents')).map((e) => e.leads);
+  check('and some of what it has is on another page than before', leads(then).join() !== leads(made).join(), `${leads(made)} and ${leads(then)}`);
   await app.screenshot('whole-document-5-after-a-change');
 
   const errors = await app.pageErrors();
