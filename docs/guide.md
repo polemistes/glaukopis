@@ -1123,8 +1123,8 @@ all that is under it, unless the typesetting starts at an element chosen with
 pause, and the page you are reading stays where it is meanwhile. Nothing is
 written in the pages.
 
-What you print and what you export are still made as before, and look otherwise than
-the pages shown here.
+What you print, and the PDF you export, are these pages (see *Printing and
+exporting*).
 
 While the pages are shown, the bar has
 
@@ -4113,10 +4113,11 @@ bar of a side, or **Ctrl+P** and **Ctrl+E** anywhere in a document. Both take
 what is typeset there: the element in view with all that is under it, so that
 a chapter that is entered is printed alone, unless the typesetting starts at
 an element chosen with **Typeset from here** (see *One tree, entered
-anywhere*). How the pages look, their paper and margins, the type, the
-headings, the numbers of the pages, is as the document type has it; what
-stands on them, and in what order, is as the tree has it (see *What is
-printed*).
+anywhere*). What is printed, and the PDF, are the pages that **Pages** shows, page
+for page, with all that you have adjusted on them (see *The pages*). In the other
+kinds of file the text runs on in one column, and looks as the document type
+has it. What stands in them all, and in what order, is as the tree has it (see
+*What is printed*).
 
 ### Exporting
 
@@ -4132,9 +4133,14 @@ their own beside it. **Stop**, while a large file is made, ends the making,
 and nothing is then written.
 
 When the file is made, the window says so, with **Open** and **Show in
-folder**, and with what there is to remark about it: a font the document type
-asks for and the computer does not have, a work that is cited and is not in
-the library, a cross-reference to something that is not printed.
+folder**, and with what there is to remark about it: an image whose file is
+gone, a work that is cited and is not in the library, a cross-reference to
+something that is not printed.
+
+A PDF has bookmarks beside its pages, in a reader that shows them: the elements of the
+document by their numbers and names, those under an element under it, each
+leading to where it begins. What points to something on the pages leads there in
+the PDF too.
 
 Every kind of file holds the same, in the same order: the half title, the
 title block, the abstract, the keywords and the contents stand where their
@@ -4171,10 +4177,10 @@ Word, which numbers lines only by the section: they stand at the head of their
 lines, small, and the annotation of a line at its other end. Reference marks
 are raised in the line everywhere.
 
-The PDF is set by Typst, which is part of Glaukopis. Pandoc is asked for two
+The PDF is made by Glaukopis itself, of its own pages. Pandoc is asked for two
 things on the way: every citation and the bibliography, in the reference
-style, and the formulas. A text that neither cites nor has a formula is set
-without it. Every other kind of file is made by Pandoc.
+style, and the formulas. Pages of a text that neither cites nor has a formula
+are made without it. Every other kind of file is made by Pandoc.
 
 ### Printing
 
@@ -4183,13 +4189,12 @@ its printers, the number of copies, the pages, printing on both sides and the
 rest. On Linux that is the dialog of GTK, which lists the printers your system
 knows through CUPS and *Print to File*, which makes a PDF or a PostScript
 file; on a Mac the print sheet; on Windows the print dialog of Edge, with a
-preview. The pages print as they are set, each on a sheet of its size with
+preview. The pages print as they are shown, each on a sheet of its size with
 nothing added, and the dialog comes up with the paper of the pages: A4 pages
 on A4.
 
-A message says that the pages are being set, which takes a few seconds for a
-long book, and the dialog opens when they are. What is printed is the document
-as it is set, the same pages as in its PDF: the diagram, and the text as it
+A message says that the pages are being made, which takes a few seconds for a
+long book, and the dialog opens when they are. The diagram, and the text as it
 stands where you write, are not printed.
 
 ## Working together

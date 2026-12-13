@@ -54,13 +54,12 @@ and whether anything in the panel is in the way.
 
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- **What you print and export is still made the old way**, and looks otherwise than the pages. (A for the PDF and
-  printing, C for the other files)
+- Word, Writer, LaTeX, web pages and e-books are still made the old way, and look otherwise than the pages. (C)
 - Boxes cannot be drawn, nor moved, nor a page given another design; nothing lists what was adjusted on a page, or
   warns where what was fixed has no room. (B)
 - Only the three types have pages of their own. All others, with those of the journals and the publishers, have
   the plain ones; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
-- The PDF has no bookmarks (A), and colours are those of a screen (E).
+- Colours in the PDF are those of a screen. (E)
 - *Keep the pages* is not there. (F)
 
 ## What is known not to be right
