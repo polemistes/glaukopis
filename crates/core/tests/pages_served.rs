@@ -11,7 +11,7 @@ use std::sync::{Mutex, MutexGuard, Once, PoisonError};
 use std::time::{Duration, Instant};
 
 use glaukopis_core::document::bibliography;
-use glaukopis_core::document::{Block, CiteItem, CiteMode, Document, Inline, Section};
+use glaukopis_core::document::{Block, CiteItem, CiteMode, Contributor, Document, Inline, Part, Placed, Section};
 use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::map::{Asked, Spot};
@@ -358,4 +358,28 @@ fn the_pages_of_no_more_than_the_most_are_kept_and_those_idle_are_let_go() {
     served::let_go_idle(Duration::ZERO);
     assert!(kept().is_empty());
     others.into_iter().for_each(gone_soon);
+}
+
+#[test]
+fn an_anonymized_document_names_nobody_on_its_pages_nor_in_its_pdf() {
+    let _turn = one_at_a_time();
+    let tmp = tempfile::tempdir().unwrap();
+    let said = |anonymous: bool| {
+        let mut document = written(2);
+        document.title = vec![text("A book")];
+        document.contributors = vec![Contributor { name: "Minerva Strix".into(), ..Default::default() }];
+        document.anonymous = anonymous;
+        let title = Section { element: Some("t".into()), ..Default::default() };
+        document.parts = vec![Part { kind: "title-page".into(), sections: vec![title], ..Default::default() }];
+        document.order = Some(vec![Placed::Part(0), Placed::Sections(0, 1)]);
+        make(tmp.path(), &wanted(document)).unwrap();
+        let path = tmp.path().join("out.pdf");
+        served::pdf(tmp.path(), "side 1", &path).unwrap();
+        let pdf = lopdf::Document::load(&path).unwrap();
+        let info = pdf.trailer.get(b"Info").and_then(|of| pdf.dereference(of)).unwrap().1.as_dict().unwrap().clone();
+        let pages = pdf_text::extract_text_from_mem_by_pages(&std::fs::read(&path).unwrap()).unwrap().join(" ");
+        (info.has(b"Author"), pages.contains("Strix"), pages.contains("A book"))
+    };
+    assert_eq!(said(false), (true, true, true));
+    assert_eq!(said(true), (false, false, true));
 }

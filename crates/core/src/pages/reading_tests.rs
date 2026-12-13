@@ -77,7 +77,7 @@ fn numbered_headings() -> Design {
     design
 }
 
-fn read_plain(doc: &Document) -> Read {
+pub(super) fn read_plain(doc: &Document) -> Read {
     read_in(doc, &Design::plain(), "chicago-author-date")
 }
 

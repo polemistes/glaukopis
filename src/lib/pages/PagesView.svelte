@@ -105,6 +105,7 @@
   const [document_, beside, tell, before] = [at, side, onleft, left];
   // svelte-ignore state_referenced_locally
   const key = `${side}-${newId()}`;
+  // svelte-ignore state_referenced_locally
   const pages = new Pages(key, project, at);
   pages.follow();
   // svelte-ignore state_referenced_locally

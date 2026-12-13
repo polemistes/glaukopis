@@ -78,6 +78,8 @@ pub mod pdf;
 pub mod picture;
 #[cfg(test)]
 mod pictures_tests;
+#[cfg(test)]
+mod printed_tests;
 mod putting;
 pub mod quarter;
 pub mod reading;

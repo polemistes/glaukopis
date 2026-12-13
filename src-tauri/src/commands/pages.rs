@@ -59,9 +59,6 @@ pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<
         let (mut document, stop) = SENT.whole(&key, document)?;
         // The child finds its fonts while the document is readied for it.
         let dir = served::begin(&state.data.work(), &key)?;
-        if document.anonymous {
-            document = document.for_readers().into_owned();
-        }
         bibliography::carry(&mut document, Some(&state.library()));
         let wanted = Wanted {
             document,

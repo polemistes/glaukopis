@@ -267,7 +267,7 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     took.file = lap();
 
     let read = read(&wanted, &design, dir, &AtomicBool::new(false))?;
-    let about = About::of(&wanted.document);
+    let about = About::of(&wanted.document.for_readers());
     took.reading = lap();
 
     match kept.as_mut() {
@@ -292,6 +292,9 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
 }
 
 /// Reads a document into what its pages are made of.
+///
+/// Here an anonymized document becomes as it is for readers, so that none of
+/// its pages can name a contributor, whatever asks for them.
 fn read(wanted: &Wanted, design: &Design, dir: &Path, stop: &AtomicBool) -> Result<Read> {
     let means = Means {
         tools: &wanted.tools,
@@ -302,7 +305,7 @@ fn read(wanted: &Wanted, design: &Design, dir: &Path, stop: &AtomicBool) -> Resu
         work: dir,
         stop,
     };
-    reading::read_nearer(&wanted.document, design, &wanted.nearer, &means)
+    reading::read_nearer(&wanted.document.for_readers(), design, &wanted.nearer, &means)
 }
 
 /// The pages of a short document as a PDF, made here and not by a child, and
@@ -311,7 +314,7 @@ pub fn pdf_here(wanted: &Wanted, dir: &Path, stop: &AtomicBool) -> Result<(Vec<u
     let mut said = Vec::new();
     let design = design_of(wanted, &mut said);
     let book = Book::new(read(wanted, &design, dir, stop)?, design);
-    let bytes = pdf::written(&book, &About::of(&wanted.document))?;
+    let bytes = pdf::written(&book, &About::of(&wanted.document.for_readers()))?;
     Ok((bytes, told::told(&book, &said).trouble))
 }
 
