@@ -31,7 +31,7 @@ later step can tell what it broke.
 | 9 | Clicking: what is under the pointer, the path, the bar | done 2026-12-12 |
 | 10 | Adjusting: ask, fix, where it holds, let go | done 2026-12-13 |
 | 11 | Tables, contents, bibliography and the rest of a document | done 2026-12-13 |
-| 12 | Three types to try with, everything gone through, a package | |
+| 12 | Three types to try with, everything gone through, a package | done 2026-12-13; now the owner tries it (`to-be-tried.md`) |
 
 Step 11 does not need 7 to 10, nor they it. Helpers are of use from step 5 on, at
 most three, always Opus by name; the engine itself is thought by one head.

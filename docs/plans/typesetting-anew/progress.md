@@ -584,6 +584,10 @@ work, is in `to-be-tried.md`.
 - **Looking found what no test did**: *Abstract* larger than the chapters, the number and the name of a part on one line,
   a contents with twice the room it needed.
 - The three types are among what the dice throw.
+- **All 146 scripts were run.** Five failed: three expected what earlier steps took out on purpose or what types say now;
+  one failed only beside a hundred others; and one was a fault, that a text made to be written in took the cursor
+  from a word that was gone to from the pages (`RichText.svelte`, the same in `main`). It had passed for who built it,
+  on a machine that was then slower.
 - What is in a folder that two worktrees share by a link is changed by both: `pnpm check` in a worktree installed by
   itself through it. Run the tools in `node_modules/.bin` there.
 

@@ -5,14 +5,14 @@ try it without touching one's own documents, and what is known not to work or no
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-5-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
+The package is `packaging/arch/glaukopis-0.3.3-6-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-5-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-6-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
