@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Found, LookAsked, PageMap, PagesMade, PagesRequest, Spot } from '$lib/api/pages';
+import type {
+  Found,
+  Leads,
+  LookAsked,
+  MapThing,
+  PageMap,
+  PagesMade,
+  PagesRequest,
+  Spot,
+} from '$lib/api/pages';
 import type { PagesLeft } from '$lib/project/layout';
 
 // The view is mounted, pressed and scrolled, so with the browser's Svelte:
@@ -32,6 +41,12 @@ const core = {
   request: null as PagesRequest | null,
   /** Whether the map says of its page where the design has it. */
   designed: false,
+  /** What stands on every page, where it is not the paragraph. */
+  things: null as MapThing[] | null,
+  /** Where the letters that are asked about lead. */
+  leads: null as Leads | null,
+  /** The addresses that the system was asked to open. */
+  opened: [] as string[],
   /** Whether the text stands further down on its page the larger it is. */
   moves: false,
 };
@@ -65,7 +80,7 @@ const map = (number: number): PageMap => ({
       y: 50,
       width: 300,
       height: 500,
-      things: [
+      things: core.things ?? [
         {
           kind: 'text',
           place: { element: core.element, steps: [{ block: number }] },
@@ -112,13 +127,15 @@ vi.mock('$lib/api/pages', () => ({
     core.asked.push(asked);
     const size = comesTo(10.5, 'styles/text/size');
     const look = { font: 'Libertinus Serif', size, lineSpacing: 14, align: 'justified' };
-    return { look, path: 'styles/text' };
+    const { leads } = core;
+    return { look, path: `styles/${asked.style}`, ...(asked.letter && leads ? { leads } : {}) };
   },
   pagesStop: async () => {},
 }));
 vi.mock('$lib/api/documents', async (original) => ({
   ...(await original<object>()),
   fontsList: async () => ['Libertinus Serif', 'Gentium Plus'],
+  openPath: async (path: string) => void core.opened.push(path),
 }));
 vi.mock('$lib/document/documents.svelte', async (original) => ({
   ...(await original<object>()),
@@ -164,6 +181,7 @@ const { fillBody } = await import('$lib/project/model/text');
 const { PROJECT } = await import('$lib/project/model/types');
 const { shortcuts } = await import('$lib/shell/keys.svelte');
 const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
+const { lineOf, tableAt } = await import('./fixtures');
 const { default: PagesView } = await import('./PagesView.svelte');
 
 let done = () => {};
@@ -247,6 +265,9 @@ beforeEach(() => {
     request: null,
     designed: false,
     moves: false,
+    things: null,
+    leads: null,
+    opened: [],
   });
   Object.assign(going, { shown: [], wanted: null, taken: [] });
 });
@@ -474,8 +495,12 @@ describe('from the pages to the text, and back', () => {
 // ---- the bar at what is taken ----
 
 /** A click at a point of a page; `detail` 2 for the second of two that follow at once. */
-const click = (page: HTMLElement, x: number, y: number, detail = 1) =>
-  page.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, detail }));
+const click = (page: HTMLElement, x: number, y: number, detail = 1, ctrlKey = false) =>
+  page.dispatchEvent(
+    new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, detail, ctrlKey }),
+  );
+const twice = (page: HTMLElement, x: number, y: number) =>
+  page.dispatchEvent(new MouseEvent('dblclick', { clientX: x, clientY: y, bubbles: true }));
 const over = (page: HTMLElement, x: number, y: number) =>
   page.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
 /** The bar as it is read: what is taken, the path, and what is said of it. */
@@ -651,6 +676,155 @@ describe('what is taken of a page', () => {
     core.stamps = core.stamps.map((s) => s + 100);
     await settled(3000);
     expect(bar(target)).toBeNull();
+  });
+});
+
+describe('a table on a page', () => {
+  it('is taken by its cells, and the path leads out to it; it is asked how wide it is', async () => {
+    core.things = tableAt(50);
+    const { target, page, settled } = await setUp();
+    click(page(1), 60, 80);
+    await settled();
+    expect(bar(target)!.path).toEqual(['Page 1', 'Text', 'Table', 'Cell', 'Paragraph']);
+    step(target, 'cell').click();
+    await settled();
+    expect(bar(target)).toEqual({
+      is: 'cell',
+      path: ['Page 1', 'Text', 'Table', 'Cell'],
+      facts: ['Column width 35.3 mm'],
+    });
+    // The table stands in dots about it.
+    expect(target.querySelector<HTMLElement>('.within')?.style.width).toBe('308px');
+    step(target, 'table').click();
+    await settled();
+    expect(bar(target)).toEqual({
+      is: 'table',
+      path: ['Page 1', 'Text', 'Table'],
+      facts: ['Width 105.8 mm'],
+    });
+    expect(core.asked.at(-1)).toEqual({
+      element: 'a',
+      steps: [{ block: 2 }],
+      at: 0,
+      kind: 'table',
+      style: 'table',
+    });
+    // A cell that nothing is written in is taken by a click.
+    click(page(1), 200, 80);
+    await settled();
+    expect(bar(target)!.is).toBe('cell');
+  });
+
+  it('opens the text in a cell by a double click, also where that is empty', async () => {
+    core.things = tableAt(50);
+    const { page, settled } = await setUp();
+    twice(page(1), 60, 85);
+    twice(page(1), 200, 85);
+    await settled();
+    const cell = (n: number) => [{ block: 2 }, { cell: [1, n] }, { block: 0 }];
+    expect(going.shown).toEqual([
+      ['left', { element: 'a', steps: cell(0), at: 0 }, 5],
+      ['left', { element: 'a', steps: cell(1), at: 0 }, 0],
+    ]);
+  });
+});
+
+describe('what leads somewhere', () => {
+  const spot: Spot = { element: 'b', steps: [{ block: 3 }], at: 4 };
+  const at: Found = { page: 12, x: 60, y: 300, width: 30, height: 12 };
+  const entry = (): MapThing => ({
+    kind: 'text',
+    place: { element: 'a', steps: [{ block: 0 }, { made: 2 }] },
+    style: 'contents-1',
+    x: 50,
+    y: 50,
+    width: 300,
+    height: 14,
+    lines: [lineOf(50, 50, 0, 3)],
+  });
+  const button = (target: HTMLElement) => target.querySelector<HTMLElement>('[data-leads]');
+
+  it('has a button in the bar at a word, which goes there, lights it and lets go', async () => {
+    core.leads = { spot, at };
+    core.labels = (n) => String(n - 2);
+    const { target, view, page, settled } = await setUp();
+    click(page(1), 60, 70);
+    await settled();
+    expect(button(target)).toBeNull();
+    click(page(1), 60, 70);
+    await settled();
+    click(page(1), 60, 70);
+    await settled();
+    expect(button(target)!.textContent!.trim()).toBe('Go to page 10');
+    button(target)!.click();
+    await settled();
+    expect(view.pageNow()).toBe(12);
+    expect(target.querySelector('[data-page="12"] [data-lit]')).not.toBeNull();
+    expect(bar(target)).toBeNull();
+    // It was told where that stands, and is not sought again.
+    expect(core.sought).toEqual([]);
+  });
+
+  it('an address is shown as it is, and opened by the system; one that could run something is not', async () => {
+    core.leads = { address: 'https://example.org/sea' };
+    const { target, page, settled } = await setUp();
+    for (let i = 0; i < 3; i++) {
+      click(page(1), 60, 70);
+      await settled();
+    }
+    expect(button(target)!.textContent!.trim()).toBe('https://example.org/sea');
+    button(target)!.click();
+    await settled();
+    expect(core.opened).toEqual(['https://example.org/sea']);
+    expect(bar(target)!.is).toBe('word');
+    core.leads = { address: 'javascript:alert(1)' };
+    click(page(1), 60, 70, 1, true);
+    await settled();
+    expect([core.opened.length, button(target)]).toEqual([1, null]);
+  });
+
+  it('is gone to at once by Ctrl and a click, which is a click as any where nothing leads', async () => {
+    const { target, view, page, settled } = await setUp();
+    click(page(1), 60, 70, 1, true);
+    await settled();
+    expect([bar(target)!.is, view.pageNow()]).toEqual(['thing', 1]);
+    core.leads = { spot, at };
+    click(page(1), 60, 70, 1, true);
+    await settled();
+    expect([bar(target), view.pageNow()]).toEqual([null, 12]);
+    expect(core.asked.at(-1)).toMatchObject({ at: 6, letter: true });
+  });
+
+  it('what the program made is opened by a double click where it leads, or else at its element', async () => {
+    core.things = [entry()];
+    const { target, page, settled } = await setUp();
+    click(page(1), 60, 56);
+    await settled();
+    expect(bar(target)!.path).toEqual(['Page 1', 'Text', 'Entry in the contents']);
+    expect(target.querySelector<HTMLElement>('[data-holds]')!.dataset.holds).toBe('everywhere');
+    twice(page(1), 60, 56);
+    await settled();
+    const made = { element: 'a', steps: [{ block: 0 }, { made: 2 }], at: 0 };
+    core.leads = { spot, at };
+    twice(page(1), 60, 56);
+    await settled();
+    // `showInText` opens what was made at the name of its element.
+    expect(going.shown).toEqual([
+      ['left', made, 5],
+      ['left', spot, 4],
+    ]);
+  });
+
+  it('a note that stands at the end is opened as one at the foot', async () => {
+    const steps = [{ block: 0 }, { note: 9 }];
+    core.things = [{ ...entry(), kind: 'note', style: 'endnote', place: { element: 'a', steps } }];
+    const { target, page, settled } = await setUp();
+    click(page(1), 60, 56);
+    await settled();
+    expect(bar(target)!.path.at(-1)).toBe('Note');
+    twice(page(1), 110, 56);
+    await settled();
+    expect(going.shown).toEqual([['left', { element: 'a', steps, at: 6 }, 11]]);
   });
 });
 

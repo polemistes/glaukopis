@@ -34,8 +34,7 @@ function told(project: Project, path: string): [of: string, what: string] | null
   const last = rest.at(-1) ?? '';
   if (part === 'styles') {
     if (rest.length !== 1 || !OF_TEXT[last]) return null;
-    const of = name === 'figure' ? t('pages-thing-picture') : textName(project, name);
-    return [of, t(OF_TEXT[last])];
+    return [textName(project, name), t(OF_TEXT[last])];
   }
   if (part !== 'pages') return null;
   const of = name === 'text' ? t('pages-all-pages') : t('pages-title');

@@ -21,7 +21,7 @@ import type { AskedIn, LookTold, MapLine, PageMap, PageOf, Spot, Step } from '$l
 import { hasDesignOfItsOwn } from '$lib/document/designs';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
-import { sameWay } from '$lib/project/model/spots';
+import { isMade, sameWay } from '$lib/project/model/spots';
 import { elementName, nameOf, type About } from './told';
 import { heldBy, stepOf, type There, type ThingOf, type Way } from './ways';
 
@@ -336,8 +336,10 @@ export function targetOf({ way, map, there }: Taken): Target | null {
   if (step === 'element' && way.element)
     return { on: 'paragraph', element: way.element, from: { steps: ['name'], at: 0 } };
   if (step === 'page' || step === 'margin' || step === 'box') {
-    // Of a box that each line has one of, one alone is not told from the others.
-    if (!map?.from?.element || (step === 'box' && (!there?.box || there.box.byLine))) return null;
+    // Of a box that each line has one of, one alone is not told from the others. And what is said
+    // of a page goes with a letter of the writer's.
+    if (!map?.from?.element || isMade(map.from.steps)) return null;
+    if (step === 'box' && (!there?.box || there.box.byLine)) return null;
     const { element, steps, at } = map.from;
     return {
       element,
@@ -351,9 +353,11 @@ export function targetOf({ way, map, there }: Taken): Target | null {
   }
   const { thing } = way;
   const element = thing?.place.element;
-  // A note that a citation made has no text of its own, nor have words in a margin, which stand in the paragraph.
+  // A note that a citation made has no text of its own, nor have words in a margin, which stand in
+  // the paragraph, nor what the program makes.
   if (!thing || !element || thing.cited !== undefined || thing.style === 'line-margin') return null;
   const { steps } = thing.place;
+  if (isMade(steps)) return null;
   const stretch = (on: Adjustment['on'], of: { from: number; to: number } | null): Target | null =>
     of && of.to > of.from
       ? { on, element, from: { steps, at: of.from }, to: { steps, at: of.to } }

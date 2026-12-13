@@ -140,6 +140,13 @@ export function* name<N>(r: Reading<N>, parent: N): Generator<Standing<N>> {
 export const sameWay = (a: readonly Step[], b: readonly Step[]): boolean =>
   a.length === b.length && a.every((step, n) => JSON.stringify(step) === JSON.stringify(b[n]));
 
+/**
+ * Whether a place is of what the program makes there, as an entry of a contents: it is no text of
+ * the writer's, and nothing here finds it.
+ */
+export const isMade = (steps: readonly Step[]): boolean =>
+  steps.some((step) => typeof step === 'object' && 'made' in step);
+
 /** What stands at the end of a way; nothing where there is none. */
 export function at<N>(r: Reading<N>, parent: N, steps: readonly Step[]): Standing<N> | null {
   const all = steps[0] === 'name' ? name(r, parent) : texts(r, parent);

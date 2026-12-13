@@ -10,6 +10,7 @@ import { documentOf } from '$lib/project/layout';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sideApis } from '$lib/project/side-api.svelte';
 import { isMap, sides, type MapSide } from '$lib/project/sides.svelte';
+import { isMade } from '$lib/project/model/spots';
 
 // ---- to the pages ----
 
@@ -80,6 +81,10 @@ export interface WantedInText {
 
 let inText = $state.raw<WantedInText | null>(null);
 
+/** What to show in the text of what stands at a spot: what the program makes there is in no text, and is shown by the name of its element. */
+export const inWriting = (spot: Spot): Spot =>
+  isMade(spot.steps) ? { element: spot.element, steps: ['name'], at: 0 } : spot;
+
 /** What waits for the text of an element in view, if something does; it is taken. Reactive, also where there is nothing. */
 export function takeForText(project: Project, at: string): WantedInText | null {
   const what = inText;
@@ -99,7 +104,8 @@ export function showInText(side: string, spot: Spot, to: number): void {
   const pages = sides.byKey(side);
   const project = sideApis.get(side)?.open.project;
   if (!isMap(pages) || !project || !spot.element) return;
-  inText = { project, spot, to };
+  const what = inWriting(spot);
+  inText = { project, spot: what, to: what === spot ? to : what.at };
   const there = beside(pages);
   if (!there && sides.sides.length < 2) {
     // Beside the pages, at the same element, so that the whole of the document is there to write in.
@@ -118,7 +124,7 @@ export function readInText(side: string, spot: Spot | null): void {
   const project = sideApis.get(side)?.open.project;
   if (!isMap(pages)) return;
   if (spot?.element && project) {
-    inText = { project, spot, to: null };
+    inText = { project, spot: inWriting(spot), to: null };
     const holds = sideApis.get(side)?.holding(spot.element);
     if (holds) return sides.show(side, holds, 'text');
   }

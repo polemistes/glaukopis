@@ -71,6 +71,22 @@ pages-thing-table = Tabell
 pages-cell = Celle
 # Noen få ord forfatteren har skrevet, som står i margen ved siden av en linje.
 pages-thing-margin = Ord i margen
+# Det programmet lager, slik det heter på veien dit: en linje i innholdsfortegnelsen, med et navn og sidetallet;
+pages-made-contents = Oppføring i innholdet
+# en i figurlisten, og i tabellisten;
+pages-made-figure = Figur i listen
+pages-made-table = Tabell i listen
+# en bok eller en artikkel slik den står i litteraturlisten;
+pages-made-work = Verk i litteraturlisten
+# og linjene på tittelsiden, og det andre som lages av opplysningene om dokumentet.
+pages-made-title = Tittel
+pages-made-subtitle = Undertittel
+pages-made-authors = Forfattere
+pages-made-affiliation = Tilknytning
+pages-made-roles = Redaktører og oversettere
+pages-made-date = Dato
+pages-made-half-title = Smusstittel
+pages-made-keywords = Nøkkelord
 # En linje i et avsnitt.
 pages-line = Linje
 pages-word = Ord
@@ -137,6 +153,13 @@ pages-fixed = Festet
 # En liten knapp med en pil tilbake: tar bort det som ble sagt her for hånd, så
 # det igjen er slik dokumentet har det.
 pages-let-go = Slipp
+
+## En knapp ved ord som leder et sted, som «Figur 2» eller en linje i innholdet.
+## Der de leder til en adresse på nettet, sier knappen den.
+
+pages-go-to-page = Gå til side { $number }
+# Det samme, der det er på siden en er på.
+pages-go-there = Gå dit
 
 ## Hvor en justering gjelder: en meny etter en strek, vist med navnet på det som er valgt.
 

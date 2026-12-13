@@ -483,6 +483,31 @@ describe('what an adjustment is made at', () => {
     expect(targetOf(onPage(textOf({ style: 'line-margin' })))).toBeNull();
   });
 
+  it('is nothing of what the program made, which is adjusted in an element and everywhere', () => {
+    const place: TextPlace = { element: tides, steps: [{ block: 1 }, { made: 3 }] };
+    const entry = thing({ place, style: 'contents-2' });
+    const map = page({ boxes: [box([entry])], from: { ...place, at: 0 } });
+    const taken = onPage(textOf(entry), map, { ...told, path: 'styles/contents-2' });
+    expect(targetOf(taken)).toBeNull();
+    expect(names(taken)).toEqual(['In The tides', 'In Part One', 'Everywhere like this']);
+    expect(dials(taken).map((d) => d.paths)).toEqual([
+      ['styles/contents-2/font'],
+      ['styles/contents-2/size'],
+      ['styles/contents-2/lineSpacing'],
+    ]);
+    expect(nameOf(taken.way, about(), taken.there)).toBe('Entry in the contents');
+    const line = { ...textOf(entry), line: { from: 12, to: 23, nth: 0 } };
+    expect(names(onPage(line, map))).not.toContain('Only here');
+    const space = { ...line, space: { from: 17, to: 18, nth: 0 } };
+    expect(dials(onPage(space, map))).toEqual([]);
+    // A page that begins with it has no letter that what is said of it alone could go with.
+    expect(names(onPage({ margin: 'top' }, map))).toEqual([
+      'In The tides',
+      'In Part One',
+      'All pages',
+    ]);
+  });
+
   const one = (more: Partial<Adjusted>): Adjusted => ({
     id: 'a',
     element: tides,

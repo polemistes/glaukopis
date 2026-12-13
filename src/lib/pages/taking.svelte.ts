@@ -10,10 +10,12 @@
  */
 
 import { untrack } from 'svelte';
-import type { LookTold, PageMap, PageOf } from '$lib/api/pages';
+import type { Leads, LookTold, PageMap, PageOf, Spot } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { followed } from './laid';
+import { followable } from './leading';
 import type { Pages } from './pages.svelte';
+import { cameFrom, under } from './under';
 import { heldBy, inwards, renewed, same, stepOf, wayAt, type Way } from './ways';
 
 /** A point of a page, in points from its top left corner. */
@@ -103,6 +105,23 @@ export class Taking {
     if (!to) return;
     this.point = point;
     this.take(inwards(this.taken, to));
+  }
+
+  /** The letters of the text that what is under a point came from; nothing where none are. */
+  async letters({ page, x, y }: Point): Promise<{ spot: Spot; to: number } | null> {
+    const map = await this.#pages.map(page);
+    return map && cameFrom(under(map, x, y));
+  }
+
+  /** Where the words under a point lead when they are followed. */
+  async leads({ page, x, y }: Point): Promise<Leads | null> {
+    const map = await this.#pages.map(page);
+    const way = map && under(map, x, y);
+    const from = cameFrom(way);
+    if (!from || !way?.word || !way.thing) return null;
+    const { kind, style } = way.thing;
+    const told = await this.#pages.setting({ ...from.spot, kind, style, letter: true });
+    return followable(told?.leads);
   }
 
   // ---- what is taken ----

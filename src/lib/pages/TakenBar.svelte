@@ -6,19 +6,23 @@
    * dial is there by its name and how it is now, and the one that is chosen
    * has what turns it: a field to write in, less and more, the pin, and what
    * lets go of what was said. Last is where it holds. What can be adjusted is
-   * in `adjusting.ts`; what is not is only told.
+   * in `adjusting.ts`; what is not is only told. Words that lead somewhere
+   * have a button that goes there (`leading.ts`).
    *
    * It stands where `bar-place.ts` says, in what is scrolled, and goes with
    * it. While the pointer is on it and presses, it stays where it is, though
    * what is taken grows or moves: so one can press again and again.
    */
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import ExternalLink from '@lucide/svelte/icons/external-link';
   import Minus from '@lucide/svelte/icons/minus';
   import Pin from '@lucide/svelte/icons/pin';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import { untrack } from 'svelte';
+  import type { Leads } from '$lib/api/pages';
   import { fonts } from '$lib/editor/fonts.svelte';
   import { t } from '$lib/i18n';
   import { openMenu } from '$lib/ui/menu.svelte';
@@ -28,6 +32,7 @@
   import type { Adjusting } from './adjusting.svelte';
   import { barPlace, type Frame } from './bar-place';
   import type { Laid } from './laid';
+  import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
   import type { Taking } from './taking.svelte';
   import { factsOf, lengthTold, nameOf, SPACES_TOLD, spacesTold } from './told';
@@ -42,9 +47,11 @@
     view: Frame;
     /** Gives the pages the keys, when something in the bar is done with them. */
     onkeys: () => void;
+    /** Goes where words lead. */
+    onfollow: (leads: Leads) => void;
   }
 
-  let { taking, adjusting, laid, scale, view, onkeys }: Props = $props();
+  let { taking, adjusting, laid, scale, view, onkeys, onfollow }: Props = $props();
 
   const taken = $derived(taking.taken!);
   const about = $derived(adjusting.about);
@@ -57,6 +64,8 @@
       (fact) => !dials.length || fact.id === 'carries' || fact.id === 'pages',
     ),
   );
+
+  const leads = $derived(leadsOf(taken, taking.look));
 
   // ---- turning a dial ----
 
@@ -334,6 +343,13 @@
         {/if}
       </div>
     {/if}
+    {#if leads}
+      {@const where = leadTold(leads, about.pages, taken.page)}
+      <button type="button" class="tool leads" data-leads onclick={() => onfollow(leads)}>
+        {#if 'address' in leads}<ExternalLink size={13} />{:else}<ArrowRight size={13} />{/if}
+        <span class="place">{where}</span>
+      </button>
+    {/if}
     {#if place.side}
       <span class="point {place.side}" style:left="{place.point}px" aria-hidden="true"></span>
     {/if}
@@ -492,6 +508,14 @@
     margin: 0 -6px;
     color: var(--ink);
     font-weight: 500;
+  }
+  .leads {
+    max-width: calc(100% + 12px);
+    margin: 2px -6px 0;
+  }
+  .leads .place {
+    min-width: 0;
+    max-width: 44ch;
   }
   .place {
     max-width: 26ch;

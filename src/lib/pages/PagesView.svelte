@@ -6,7 +6,8 @@
    * them is clicked: then that is marked out (`Marked.svelte`), with a small
    * bar at it, by which it is adjusted (`TakenBar.svelte`; what can be taken,
    * and what a click takes, is in `ways.ts`, what can be adjusted in
-   * `adjusting.ts`). How the pages are shown is chosen in the bar of the side
+   * `adjusting.ts`), and by which one goes where words lead (`leading.ts`), as
+   * Ctrl and a click does at once. How the pages are shown is chosen in the bar of the side
    * (`PagesTools.svelte`), which reads this view (`PagesBar`).
    *
    * Each page has its place from its size, and only those in view and near it
@@ -17,16 +18,19 @@
    */
   import { flushSync, onDestroy, onMount, untrack } from 'svelte';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-  import type { DesignChanges, Found, Spot, Trouble } from '$lib/api/pages';
+  import { openPath } from '$lib/api/documents';
+  import type { DesignChanges, Found, Leads, Spot, Trouble } from '$lib/api/pages';
   import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/project/layout';
+  import { isMade } from '$lib/project/model/spots';
   import type { Project } from '$lib/project/model/project.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { testHook } from '$lib/shell/testing';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
+  import { notifyError } from '$lib/ui/toast.svelte';
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
   import { Adjusting } from './adjusting.svelte';
@@ -51,7 +55,7 @@
   import TakenBar from './TakenBar.svelte';
   import { Taking, type Point } from './taking.svelte';
   import { wordsOn } from './testing';
-  import { cameFrom, firstUnder, under } from './under';
+  import { firstUnder } from './under';
 
   interface Props {
     project: Project;
@@ -352,16 +356,41 @@
 
   function onclick(event: MouseEvent, n: number) {
     // The second of two that follow at once is of a double click, which goes to the text.
-    if (event.detail < 2) void taking.press(pointAt(event, n));
+    if (event.detail >= 2) return;
+    const point = pointAt(event, n);
+    if (event.ctrlKey || event.metaKey) void followAt(point);
+    else void taking.press(point);
   }
 
   async function ondblclick(event: MouseEvent, n: number) {
-    const { x, y } = pointAt(event, n);
-    const map = await pages.map(n);
-    const from = map && !gone ? cameFrom(under(map, x, y)) : null;
-    if (!from) return;
+    if (event.ctrlKey || event.metaKey) return;
+    const point = pointAt(event, n);
+    const from = await taking.letters(point);
+    if (!from || gone) return;
+    // What the program made is no text to write in: that of what it leads to is.
+    const leads = isMade(from.spot.steps) ? await taking.leads(point) : null;
+    if (gone) return;
     taking.letGo();
-    showInText(beside, from.spot, from.to);
+    if (leads && 'spot' in leads) showInText(beside, leads.spot, leads.spot.at);
+    else showInText(beside, from.spot, from.to);
+  }
+
+  /** Goes where words lead: to the place on the pages, where what was taken is let go of; or an address is opened by the system. */
+  function follow(leads: Leads) {
+    if ('address' in leads) {
+      openPath(leads.address).catch((e) => notifyError(t('common-link-open-failed'), e));
+      return;
+    }
+    taking.letGo();
+    scroller?.focus({ preventScroll: true });
+    void showAt(leads.at, ++asking);
+  }
+  /** Follows what is under a point; where that leads nowhere it is a click as any. */
+  async function followAt(point: Point) {
+    const leads = await taking.leads(point);
+    if (gone) return;
+    if (leads) follow(leads);
+    else void taking.press(point);
   }
 
   /** A click beside the pages lets go of what is taken. */
@@ -394,7 +423,12 @@
   async function show(spot: Spot) {
     const mine = ++asking;
     const found = await pages.find(spot, page);
-    if (!found || gone || mine !== asking) return;
+    if (found) await showAt(found, mine);
+  }
+
+  /** Brings a place on the pages into view, and lights it; `mine` tells it from those that were asked for after it. */
+  async function showAt(found: Found, mine: number) {
+    if (gone || mine !== asking) return;
     if (!standing) await new Promise<void>((told) => waiting.push(told));
     if (gone || mine !== asking || !scroller) return;
     flushSync();
@@ -462,7 +496,8 @@
     testHook('__glaukopisPages', {
       word: async (n: number, start: string) => {
         const map = await pages.map(n);
-        return map ? wordsOn(project, pages.pages[n - 1], map, start) : [];
+        if (!map) return [];
+        return wordsOn(project, pages.pages[n - 1], map, start, (asked) => pages.setting(asked));
       },
       stamps: () => pages.pages.map((p) => p.stamp),
       // No document type has a design of its own yet: what is tried is said here.
@@ -583,6 +618,7 @@
             {scale}
             view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
             onkeys={() => scroller?.focus({ preventScroll: true })}
+            onfollow={follow}
           />
         {/if}
       </div>

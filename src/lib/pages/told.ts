@@ -24,7 +24,7 @@ export interface About {
 }
 
 /** A page by its number as it is printed, or its count where it has none. */
-const pageName = (pages: readonly PageOf[], n: number) => pages[n - 1]?.label || String(n);
+export const pageName = (pages: readonly PageOf[], n: number) => pages[n - 1]?.label || String(n);
 
 /** What an element is called: by its own name, or else by the division of the document that it is. */
 export const elementName = (
@@ -33,9 +33,38 @@ export const elementName = (
 ): string => project.node(id)?.title.trim() || called[id] || t('project-untitled');
 
 /**
+ * What is called otherwise than by a kind of the writer's, by the styles that
+ * the design has for it, and for what is nearer said of it (`contents-2`):
+ * things that stand in a text, and what the program makes.
+ */
+const OF_DESIGN: Readonly<Record<string, string>> = {
+  note: 'pages-thing-note',
+  endnote: 'pages-thing-note',
+  caption: 'pages-thing-caption',
+  figure: 'pages-thing-picture',
+  equation: 'pages-thing-formula',
+  table: 'pages-thing-table',
+  contents: 'pages-made-contents',
+  'list-of-figures': 'pages-made-figure',
+  'list-of-tables': 'pages-made-table',
+  reference: 'pages-made-work',
+  'title-page-title': 'pages-made-title',
+  'title-page-subtitle': 'pages-made-subtitle',
+  'title-page-authors': 'pages-made-authors',
+  'title-page-affiliation': 'pages-made-affiliation',
+  'title-page-roles': 'pages-made-roles',
+  'title-page-date': 'pages-made-date',
+  'half-title': 'pages-made-half-title',
+  keywords: 'pages-made-keywords',
+  'notes-title': 'pages-thing-heading',
+  'notes-name': 'pages-thing-heading',
+};
+
+/**
  * What a text is, by the name of its style in the design: a paragraph by
- * its kind, as the writer knows that; one whose style is of the design
- * alone, as that of a dedication, is a paragraph.
+ * its kind, as the writer knows that; what the program makes by what it is;
+ * one whose style is of the design alone, as that of a dedication, is a
+ * paragraph.
  */
 export function textName(project: Project, style: string): string {
   if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
@@ -44,7 +73,10 @@ export function textName(project: Project, style: string): string {
   const own = project.passageKinds;
   const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
   const id = [style, kind].find(known);
-  return id ? kindName(id, own) : t('pages-thing-paragraph');
+  if (id) return kindName(id, own);
+  for (let name = style; name; name = name.slice(0, Math.max(0, name.lastIndexOf('-'))))
+    if (OF_DESIGN[name]) return t(OF_DESIGN[name]);
+  return t('pages-thing-paragraph');
 }
 
 /** What a margin is called. */

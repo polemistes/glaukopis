@@ -73,6 +73,22 @@ pages-thing-table = Table
 pages-cell = Cell
 # A few words of the writer's that stand in the margin beside a line.
 pages-thing-margin = Words in the margin
+# What the program makes, as it is called on the path: a line of the table of contents, with a name and the number of its page;
+pages-made-contents = Entry in the contents
+# one of the list of figures, and of that of tables;
+pages-made-figure = Figure in the list
+pages-made-table = Table in the list
+# a book or an article as it stands in the bibliography;
+pages-made-work = Work in the bibliography
+# and the lines of the title page, and what else is made of the details of the document.
+pages-made-title = Title
+pages-made-subtitle = Subtitle
+pages-made-authors = Authors
+pages-made-affiliation = Affiliation
+pages-made-roles = Editors and translators
+pages-made-date = Date
+pages-made-half-title = Half title
+pages-made-keywords = Keywords
 # A line of a paragraph.
 pages-line = Line
 pages-word = Word
@@ -139,6 +155,13 @@ pages-fixed = Fixed
 # A small button with an arrow back: takes away what was said here by hand, so
 # that it is again as the document has it.
 pages-let-go = Let go
+
+## A button at words that lead somewhere, as "Figure 2" or a line of the
+## contents. Where they lead to an address of the web, the button says that.
+
+pages-go-to-page = Go to page { $number }
+# The same, where it is on the page one is at.
+pages-go-there = Go there
 
 ## Where an adjustment holds: a menu after a line, shown by the name of what is chosen.
 
