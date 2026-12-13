@@ -36,7 +36,7 @@ use super::rows::Rows;
 use super::settings::{Align, Begins, Look};
 use super::shapes::{Around, Outline};
 use super::table::{Grid, Part};
-use crate::document::{BreakKind, NotePlace};
+use crate::document::BreakKind;
 
 /// No formula is made smaller than this, in parts of its size.
 const LEAST_FORMULA: f64 = 0.2;
@@ -326,6 +326,8 @@ pub struct Flow {
     blocks: Vec<Arc<Block>>,
     /// Of every thing in the row, the notes it calls that stand at the foot.
     calls: Vec<Vec<Call>>,
+    /// And those that stand at the end, by where they are in the row.
+    ended: Vec<Vec<usize>>,
     /// Of every thing in the row, what tells it from every other that would
     /// come to something else on a page, its notes with it.
     pub(super) keys: Vec<u64>,
@@ -452,11 +454,8 @@ impl Flow {
     /// before is not measured again.
     pub fn after(read: Read, before: Option<&Flow>) -> Flow {
         let of_items: Vec<u64> = read.items.iter().map(|item| Job::What(&item.what).key()).collect();
-        // Notes at the end of the text are to come with what else stands there.
-        let at_foot = |n: usize| {
-            let note = read.notes.get(n)?;
-            note.text.as_ref().filter(|_| note.stands != Some(NotePlace::End))
-        };
+        // Those at the end have their text in the row.
+        let at_foot = |n: usize| read.notes.get(n)?.text.as_ref();
         let of_notes: Vec<Option<u64>> = (0..read.notes.len()).map(|n| Some(Job::Note(at_foot(n)?).key())).collect();
         let items = of_items.iter().copied().zip(read.items.iter().map(|item| Job::What(&item.what)));
         let notes = (0..read.notes.len()).filter_map(|n| Some((of_notes[n]?, Job::Note(at_foot(n)?))));
@@ -464,9 +463,10 @@ impl Flow {
         let known = blocks::measure(items.chain(notes), before.map_or(&none, |b| &b.known));
         let rows = Rows::of(&read);
         let mut calls: Vec<Vec<Call>> = Vec::with_capacity(read.items.len());
+        let mut ended: Vec<Vec<usize>> = Vec::with_capacity(read.items.len());
         let mut keys = Vec::with_capacity(read.items.len());
         for (n, (item, key)) in read.items.iter().zip(&of_items).enumerate() {
-            let mut called = Vec::new();
+            let (mut called, mut at_end) = (Vec::new(), Vec::new());
             for (of, text) in texts_of(n, &item.what) {
                 for &(note, at) in &text.ready.notes {
                     // One that stands within another comes right after it.
@@ -475,7 +475,13 @@ impl Flow {
                         if let Some(key) = of_notes.get(note).copied().flatten() {
                             called.push(Call { of, at, note, block: known[&key].clone() });
                         }
-                        let within = read.notes.get(note).and_then(|n| n.text.as_ref());
+                        let within = match read.notes.get(note).and_then(|n| n.at_end) {
+                            Some(item) => {
+                                at_end.push(item);
+                                None
+                            }
+                            None => at_foot(note),
+                        };
                         open.extend(within.iter().flat_map(|t| t.ready.notes.iter().rev().map(|n| n.0)));
                     }
                 }
@@ -488,6 +494,7 @@ impl Flow {
             }
             keys.push(h.finish());
             calls.push(called);
+            ended.push(at_end);
         }
         // The page that has the letter which something is said of a page by is made anew where that is another.
         for pin in &read.pins {
@@ -496,7 +503,7 @@ impl Flow {
             keys[pin.item] = h.finish();
         }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();
-        Flow { read, rows, blocks, calls, keys, known }
+        Flow { read, rows, blocks, calls, ended, keys, known }
     }
 
     /// The state the first page begins in.
@@ -607,6 +614,11 @@ impl Flow {
     /// The notes a thing calls.
     pub(super) fn calls(&self, item: usize) -> &[Call] {
         self.calls.get(item).map_or(&[], Vec::as_slice)
+    }
+
+    /// The notes it calls that stand at the end, by where they are in the row.
+    pub(super) fn ended(&self, item: usize) -> &[usize] {
+        self.ended.get(item).map_or(&[], Vec::as_slice)
     }
 
     pub(super) fn paragraph(&self, of: Of) -> Option<&Paragraph> {

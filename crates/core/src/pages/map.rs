@@ -323,7 +323,9 @@ fn within(book: &Book, n: usize) -> Vec<String> {
         all.contains(&last) && all.find(|&item| book.flow.is_set(item)).is_some_and(|item| book.flow.begins_page(item))
     };
     let over = std::iter::successors(Some(items[first].element), |&e| elements[e].over);
-    over.filter(|&e| begins(e)).filter_map(|e| Some(elements[e].id.as_deref()?.to_owned())).collect()
+    over.filter(|&e| !elements[e].notes && begins(e))
+        .filter_map(|e| Some(elements[e].id.as_deref()?.to_owned()))
+        .collect()
 }
 
 /// The first letter of the running text that stands on a page, or of what
@@ -333,6 +335,10 @@ fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
     let mut all = page.text().chain(others).flat_map(|piece| &piece.filled.things);
     all.find_map(|put| {
         let at = match (&put.what, put.of) {
+            // What a citation came to at the end is written in the text, where that is.
+            (_, Of::Item(item)) if flow.read.items[item].note.is_some_and(|note| flow.read.notes[note].made) => {
+                return None;
+            }
             (Stands::Line(line), Of::Item(_)) => flow.text(put.of)?.ready.source(line.start),
             (Stands::Whole { .. }, Of::Item(_)) | (Stands::Picture { .. } | Stands::Table { begins: true, .. }, _) => 0,
             _ => return None,
@@ -579,6 +585,9 @@ pub(super) fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
     Some(match of {
         Of::Item(item) => {
             let item = flow.read.items.get(item)?;
+            if let Some(note) = item.note {
+                return Some(source_of_note(flow, note, text));
+            }
             // A formula that could not be read stands as it was written, and is one thing all the same.
             let kind = if item.style == "equation" { Kind::Formula } else { Kind::Text };
             Source { text, kind, place: item.place.clone(), style: &item.style, made: None }
@@ -601,15 +610,18 @@ pub(super) fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
             let item = flow.in_cell_of(of)?;
             Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style, made: None }
         }
-        Of::Note { .. } => {
-            let note = flow.read.notes.get(flow.note(of)?)?;
-            let mut place = note.place.clone();
-            let called = || place.steps.pop().and_then(|step| if let Step::Note(at) = step { Some(at) } else { None });
-            let made = note.made.then(called).flatten();
-            Source { text, kind: Kind::Note, place, style: "note", made }
-        }
+        Of::Note { .. } => source_of_note(flow, flow.note(of)?, text),
         Of::Picture { .. } => return None,
     })
+}
+
+/// The same of a note, wherever it stands.
+fn source_of_note<'a>(flow: &'a Flow, note: usize, text: &'a Text) -> Source<'a> {
+    let note = &flow.read.notes[note];
+    let mut place = note.place.clone();
+    let called = || place.steps.pop().and_then(|step| if let Step::Note(at) = step { Some(at) } else { None });
+    let made = note.made.then(called).flatten();
+    Source { text, kind: Kind::Note, place, style: note.style, made }
 }
 
 /// The place of the text that some lines are of.
@@ -891,8 +903,10 @@ pub fn find(book: &Book, spot: &Spot, from: usize) -> Option<Found> {
     if let Some(Step::Note(at)) = place.steps.pop() {
         return find(book, &Spot { place, at }, from);
     }
+    // What is written in an element is not near its notes, which are of other places.
+    let of_document = |n: &&usize| !elements[**n].notes;
     let near = |n: &usize| nearest(book, &elements[*n].items, &spot.place);
-    let mut near: Vec<At> = own.iter().filter_map(near).collect();
+    let mut near: Vec<At> = own.iter().filter(of_document).filter_map(near).collect();
     if near.is_empty() {
         // An element with nothing printed of itself is where what is under it begins.
         let is_under = |n: usize| std::iter::successors(Some(n), |&n| elements[n].over).any(|n| own.contains(&n));
@@ -908,12 +922,14 @@ fn first_from(mut found: Vec<Found>, from: usize) -> Option<Found> {
     found.first().copied()
 }
 
-/// The texts that a thing has: its own, what is said of its pictures, and the notes called in it.
+/// The texts that a thing has: its own, what is said of its pictures, and the
+/// notes called in it, also those that stand at the end.
 pub(super) fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
     let captions = (0..flow.shots(item).len()).map(move |nth| Of::Caption { item, nth });
     let cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
     let notes = (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth });
-    std::iter::once(Of::Item(item)).chain(captions).chain(cells).chain(notes)
+    let at_end = flow.ended(item).iter().map(|&note| Of::Item(note));
+    std::iter::once(Of::Item(item)).chain(captions).chain(cells).chain(notes).chain(at_end)
 }
 
 /// Of some things of the document that are printed, the one that a place is

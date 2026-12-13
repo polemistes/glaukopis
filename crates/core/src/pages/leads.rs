@@ -80,7 +80,10 @@ impl<'a> Where<'a> {
                 Named::Item(item, nth) => self.item(item, nth),
             },
             To::Element(n) => self.element(*n),
-            To::Note(n) => *self.notes.get(*n)?,
+            To::Note(n) => match self.flow.read.notes.get(*n)?.at_end {
+                Some(item) => self.item(item, None),
+                None => self.notes[*n],
+            },
             To::Call(n) => self.calls().get(n)?.line,
             To::Work(element, key) => self.item(*self.flow.read.works.get(&(*element, key.clone()))?, None),
         }
@@ -186,7 +189,11 @@ impl<'a> Where<'a> {
                     continue;
                 };
                 for &(note, at) in &text.ready.notes {
-                    out.entry(note).or_insert(Called { by: of, letter: at, line: None });
+                    // Those of a note at the end are come to where that is called, and where it stands.
+                    if out.contains_key(&note) {
+                        continue;
+                    }
+                    out.insert(note, Called { by: of, letter: at, line: None });
                     callers.entry(of).or_default().push((note, at));
                 }
             }

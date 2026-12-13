@@ -276,7 +276,7 @@ impl<'a> Reader<'a> {
 
     /// The name of something as it is printed again: with its marks, its
     /// formulas and what its citations say, and without its notes.
-    fn name(&mut self, ready: &mut Ready, under: &Under, name: &[Inline], here: &mut Here) {
+    pub(super) fn name(&mut self, ready: &mut Ready, under: &Under, name: &[Inline], here: &mut Here) {
         // What points to nothing was told of where the name stands.
         let astray = self.astray;
         self.inlines(ready, under, name, here);
@@ -400,7 +400,7 @@ impl<'a> Reader<'a> {
     }
 }
 
-fn text_of(ready: Ready) -> Text {
+pub(super) fn text_of(ready: Ready) -> Text {
     Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new() }
 }
 

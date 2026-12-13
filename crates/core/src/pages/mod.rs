@@ -12,7 +12,7 @@
 //! text has its own way through the row of things ([`rows`], [`blocks`]).
 //! Each is put into its boxes ([`flow`], `down.rs`, `filling.rs`), round what is in its
 //! way (`around.rs`, [`shapes`]), with its pictures ([`figure`]), the notes at
-//! their foot (`feet.rs`) or beside their lines (`margin.rs`), page after page
+//! their foot (`feet.rs`), beside their lines (`margin.rs`) or at the end (`ends.rs`), page after page
 //! ([`paging`]), and drawn ([`drawing`]) for the window and as a PDF, with what
 //! a page says of itself ([`running`]), with the numbers of pages that the text says, and what words lead to
 //! ([`leads`]). A [`book`] has its pages follow what
@@ -34,6 +34,9 @@ pub mod counting;
 pub mod design;
 mod down;
 pub mod drawing;
+mod ends;
+#[cfg(test)]
+mod ends_tests;
 mod feet;
 #[cfg(test)]
 mod feet_tests;

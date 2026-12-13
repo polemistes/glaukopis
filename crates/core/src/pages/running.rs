@@ -185,13 +185,16 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let mut number = all.and_then(|u| u.count).unwrap_or(1);
     // The elements with a name that stand in the running text, and those that are a division, by where they begin.
     let named = |e: &Element| e.level > 0 && !e.name.is_empty();
-    let mut coming = read
+    let mut coming: Vec<(usize, &Element)> = read
         .elements
         .iter()
         .enumerate()
         .filter(|(_, e)| named(e) || e.division.is_some())
         .filter(|(_, e)| read.items.get(e.items.start).is_none_or(|i| i.lane == Lane::Text || e.pages.is_some()))
-        .peekable();
+        .collect();
+    // Notes at the end are elements too, which come last whatever they stand before.
+    coming.sort_by_key(|(_, e)| e.items.start);
+    let mut coming = coming.into_iter().peekable();
     let mut under = [None; DEEP];
     let mut divisions = vec![None; design.divisions.len()];
     let mut out = Vec::with_capacity(pages.len());

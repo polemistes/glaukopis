@@ -28,7 +28,7 @@ use serde_json::Value;
 
 use super::settings::{Look, Said, asked, more, over};
 use super::sheet::{Use, same_name};
-use crate::document::Side;
+use crate::document::{NotePlace, Side};
 use crate::formats::kinds::{self, OwnKind};
 use crate::templates::kinds as parts;
 
@@ -139,15 +139,27 @@ impl Default for LineNumbers {
     }
 }
 
-/// How the notes are counted, and how they stand at the foot of a page: what
-/// a note looks like itself is said by its style. Lengths in points.
+/// How the notes are counted, where they stand, and how they do at the foot of
+/// a page: what a note looks like itself is said by its style, `note` at the
+/// foot and `endnote` at the end. Lengths in points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Notes {
     /// Where they are counted from 1 again.
     pub again: Again,
-    /// A note has no sign in the text, and is called by the number of the
-    /// line it is to, as the lines of the page are counted.
+    /// At the foot of the page, or at the end. What the writer says of one
+    /// note holds over it: such a one is counted by itself, and has a style of
+    /// its own, `note-apart` or `endnote-apart`.
+    pub at: NotePlace,
+    /// At the end of what those at the end stand: of every element so deep or
+    /// less deep, or of every one that is a division or one over it; 0 for the
+    /// end of the document.
+    pub ends: Again,
+    /// The words over those at the end, where `@` and a name is a word of the
+    /// document's language; none where it is empty.
+    pub title: String,
+    /// A note at the foot has no sign in the text, and is called by the number
+    /// of the line it is to, as the lines of the page are counted.
     pub lines: bool,
     /// The least room between the text and the line over the notes.
     pub before: f64,
@@ -162,7 +174,8 @@ pub struct Notes {
     pub most: f64,
 }
 
-/// At which elements notes are counted from 1 again.
+/// Every element that is so deep, or that is a division: where notes are
+/// counted from 1 again, and at the end of which they stand.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Again {
@@ -211,6 +224,9 @@ impl Default for Notes {
     fn default() -> Self {
         Notes {
             again: Again::default(),
+            at: NotePlace::Foot,
+            ends: Again::default(),
+            title: "@notes".into(),
             lines: false,
             before: 7.0,
             line: 56.0,

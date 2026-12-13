@@ -100,7 +100,8 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
                         before = x + width;
                     }
                 }
-                if thing.style == "line-margin" {
+                // What the program made is no text of the writer's.
+                if thing.style == "line-margin" || is_made(&thing.place) {
                     continue;
                 }
                 let (written, seen) = come.entry(thing.place.clone()).or_insert_with(|| {
@@ -128,7 +129,7 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
     let mut letters = 0;
     // The head of a table stands again on every page that the table goes on to.
     let stands_again = |place: &Place| place.steps.iter().any(|step| matches!(step, Step::Cell(0, _)));
-    for (place, text) in printed {
+    for (place, text) in printed.into_iter().filter(|(place, _)| !is_made(place)) {
         // What no box is made for yet is in no map.
         let Some((written, seen)) = come.get(&place) else {
             let made = book.flow.read.notes.iter().any(|note| note.made && note.place == place);
@@ -144,6 +145,11 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
         }
     }
     assert!(letters > 0 || doc.sections.is_empty());
+}
+
+/// It is a text that the program makes, as the words over the notes at the end.
+fn is_made(place: &Place) -> bool {
+    matches!(place.steps.last(), Some(Step::Made(_)))
 }
 
 /// The pages with what their maps say drawn over them, to be looked at: `GLAUKOPIS_MAPS=<folder>` says where they are put.

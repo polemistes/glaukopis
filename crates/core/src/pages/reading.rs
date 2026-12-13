@@ -6,7 +6,8 @@
 //! order is `order.rs`; what each thing looks like is said by the design;
 //! what is asked of other programs is `asking.rs`; what a box on a page is to
 //! carry, and so is no part of the running text, is `carried.rs`; what the
-//! program makes itself, a contents, a bibliography, is `made.rs`.
+//! program makes itself, a contents, a bibliography, is `made.rs`; the notes
+//! that stand at the end are put there in `ends.rs`.
 
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
@@ -20,6 +21,7 @@ use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, settle};
 use super::counting::{Counted, Sign, Written};
 use super::design::Design;
+use super::ends::Ending;
 use super::figure::{FIGURE, Standing};
 use super::formula;
 use super::letters::Shaped;
@@ -112,6 +114,10 @@ pub struct Element {
     pub on: Option<usize>,
     /// Its own pages, where it has some.
     pub pages: Option<Arc<Pages>>,
+    /// It is none of the document's, but the notes that stand at the end of
+    /// the one over it, or of the document (`ends.rs`). Such come last of all
+    /// elements, wherever their things are in the row.
+    pub notes: bool,
 }
 
 /// Which text a thing is of. All things of a document stand in one row, and
@@ -192,6 +198,8 @@ pub struct Item {
     /// Of two texts that stand beside each other, which two: those of one
     /// number begin at one height.
     pub pair: Option<usize>,
+    /// The note that it is, by its number in [`Read::notes`], where it is one that stands at the end.
+    pub note: Option<usize>,
     pub what: What,
 }
 
@@ -269,10 +277,14 @@ pub struct Note {
     /// Where its text stands; of a note that a style made, where the citation does.
     pub place: Place,
     pub number: u32,
-    /// Where it is printed, where the writer said.
-    pub stands: Option<NotePlace>,
+    /// The name of its style: `note`, or `endnote` where it stands at the end;
+    /// and with `-apart` where the writer set it against what the others have.
+    pub style: &'static str,
     pub made: bool,
+    /// Its text, where it stands at the foot. That of one at the end is in the row.
     pub text: Option<Text>,
+    /// Where in the row it is, where it stands at the end.
+    pub at_end: Option<usize>,
 }
 
 /// What is told of a document where its pages say what it is.
@@ -422,15 +434,29 @@ fn read_with(
         text: super::design::TEXT.into(),
         continues: false,
         line_before: 0.0,
-        noted: 0,
+        noted: [0; 2],
+        counted: None,
+        ending: Vec::new(),
+        ends_boxed: false,
         out: Read { pages: Arc::new(pages), about: about(doc), ..Read::default() },
     };
     reader.count(row);
+    let ends = reader.ends();
+    let mut ends = ends.iter().peekable();
+    let mut notes = Vec::new();
     for (n, stretch) in row.iter().enumerate() {
+        while let Some(end) = ends.next_if(|end| end.at <= n) {
+            notes.extend(reader.end(end, row.len() + notes.len()));
+        }
+        reader.ends_boxed = ends.peek().is_some_and(|end| reader.ends_in_box(end.of, n));
         reader.hold(n);
         reader.stretch(n, stretch);
     }
-    (reader.design, reader.by) = (design, 0);
+    for end in ends {
+        notes.extend(reader.end(end, row.len() + notes.len()));
+    }
+    reader.out.elements.extend(notes);
+    reader.hold_whole();
     reader.out.asides = reader.asides();
     reader.pin();
     let asleep = reader.adjusting.asleep().collect();
@@ -529,7 +555,7 @@ impl Here<'_> {
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct Stands<'a> {
     style: &'a str,
-    depth: u32,
+    pub(super) depth: u32,
     steps: u32,
     /// The name of a style; empty where nothing is said.
     after: &'a str,
@@ -567,9 +593,9 @@ pub(super) struct Reader<'a> {
     pub(super) settled: Vec<Settled>,
     /// What boxes say of the text in them, and which of these holds here: the first is nothing.
     given: Vec<Said>,
-    box_: usize,
+    pub(super) box_: usize,
     /// The text that what is read is of.
-    lane: Lane,
+    pub(super) lane: Lane,
     /// How many times two texts stand beside each other.
     pairs: usize,
     /// How many pictures were carried on the pages of an element.
@@ -589,15 +615,21 @@ pub(super) struct Reader<'a> {
     pub(super) noughts: &'static str,
     /// The bibliography that has the works of what is printed now, by the number of its element.
     listed: Option<usize>,
-    element: usize,
+    pub(super) element: usize,
     /// The style that text has here.
     text: String,
     /// Some line of the element begins where the one before it ended.
     continues: bool,
     /// Where the last line of verse ended.
     line_before: f64,
-    /// How many notes there are since they were last counted from 1.
-    noted: u32,
+    /// How many notes there are since they were last counted from 1, and of
+    /// those that the writer set against what the others have.
+    noted: [u32; 2],
+    /// The element that they were counted from 1 at.
+    counted: Option<usize>,
+    /// The notes that are to stand at the next end, and whether that is in the box that what is read now is in.
+    pub(super) ending: Vec<Ending>,
+    ends_boxed: bool,
     pub(super) out: Read,
 }
 
@@ -644,9 +676,14 @@ impl<'a> Reader<'a> {
     }
 
     /// From here on that design holds which does in an element.
-    fn hold(&mut self, n: usize) {
+    pub(super) fn hold(&mut self, n: usize) {
         self.by = self.within.nth(n);
         self.design = self.within.design(self.by).unwrap_or(self.whole);
+    }
+
+    /// From here on that of the document holds.
+    pub(super) fn hold_whole(&mut self) {
+        (self.design, self.by) = (self.whole, 0);
     }
 
     /// How what stands beside the lines looks.
@@ -933,9 +970,10 @@ impl<'a> Reader<'a> {
             over: here.over,
             on: here.on,
             pages: here.pages.clone().map(Arc::new),
+            notes: false,
         });
         if here.again {
-            self.noted = 0;
+            (self.noted, self.counted) = ([0; 2], Some(n));
         }
         // No line of it begins where one of another element ended.
         self.line_before = 0.0;
@@ -978,8 +1016,8 @@ impl<'a> Reader<'a> {
 
     pub(super) fn item(&self, place: Place, style: String, what: What) -> Item {
         let (element, lane) = (self.element, self.lane);
-        let (opens, paired, after, pair) = (false, false, String::new(), None);
-        Item { place, element, kind: style.clone(), style, opens, paired, after, lane, pair, what }
+        let (opens, paired, after, pair, note) = (false, false, String::new(), None, None);
+        Item { place, element, kind: style.clone(), style, opens, paired, after, lane, pair, note, what }
     }
 
     /// A thing is the name of an element, though a box carries it: the text after it begins as after one.
@@ -1311,7 +1349,7 @@ impl<'a> Reader<'a> {
     // ---- a paragraph
 
     /// A paragraph ready for its lines; nothing for one with nothing in it.
-    fn paragraph(
+    pub(super) fn paragraph(
         &mut self,
         place: &Place,
         stands: Stands,
@@ -1570,7 +1608,10 @@ impl<'a> Reader<'a> {
             let (Some(from), Some(said)) = (&one.from, Pin::said(one)) else { continue };
             let is_own = |e: &&Element| e.id.as_deref() == Some(&*one.element);
             let mut items = self.out.elements.iter().filter(is_own).flat_map(|e| e.items.clone());
-            let Some(item) = items.find(|&item| self.out.items[item].place.steps == from.steps) else { continue };
+            let own = items.find(|&item| self.out.items[item].place.steps == from.steps);
+            // A note of the element may stand at the end of what that is in.
+            let is = |item: &Item| item.place.steps == from.steps && item.place.element.as_ref() == Some(&one.element);
+            let Some(item) = own.or_else(|| self.out.items.iter().position(is)) else { continue };
             let at = match &self.out.items[item].what {
                 What::Text(text) => text.ready.place(from.at),
                 _ => 0,
@@ -1727,17 +1768,37 @@ impl<'a> Reader<'a> {
         here: &mut Here,
     ) {
         let n = self.out.notes.len();
-        self.noted += 1;
-        let number = self.noted;
+        let usual = self.whole.notes.at;
+        let at_end = stands.unwrap_or(usual) == NotePlace::End;
+        // Those that the writer set against what the others have are counted by themselves.
+        let apart = stands.is_some_and(|stands| stands != usual);
+        let style = match (at_end, apart) {
+            (false, false) => "note",
+            (false, true) => "note-apart",
+            (true, false) => "endnote",
+            (true, true) => "endnote-apart",
+        };
+        let number = &mut self.noted[usize::from(apart)];
+        *number += 1;
+        let number = *number;
         let place = here.place.to(Step::Note(here.source));
         let made = matches!(contents, Contents::Made(_));
-        self.out.notes.push(Note { place: place.clone(), number, stands, made, text: None });
-        let of = self.under(Stands::of("note"));
+        self.out.notes.push(Note { place: place.clone(), number, style, made, text: None, at_end: None });
+        // What a box says of its letters is not said of a note that stands at the end of the text.
+        let given = std::mem::take(&mut self.box_);
+        self.box_ = if at_end && !self.ends_boxed { 0 } else { given };
+        let box_ = self.box_;
+        if at_end {
+            self.ending.push(Ending { note: n, counted: self.counted });
+        }
+        let of = self.under(Stands::of(style));
+        self.box_ = given;
         let written = Sign::read(&of.look.sign, self.language).write(&[number]);
         let call = self.named_look(under, "note-call");
         let begin = ready.text.len();
         let before = ready.text[..begin].chars().next_back().filter(|c| !c.is_whitespace());
-        let by_line = self.design.notes.lines;
+        // One that stands at the end has its sign, also where others are called by the lines they are to.
+        let by_line = self.design.notes.lines && !at_end;
         if by_line {
             // It is of the word before it, and of the line that word is on.
             ready.notes.push((n, begin - before.map_or(0, char::len_utf8)));
@@ -1751,11 +1812,12 @@ impl<'a> Reader<'a> {
             }
         }
         let sign = (of.look.numbered && !by_line).then_some(&written);
+        self.box_ = box_;
         let mut text = match contents {
-            Contents::Written(list) => self.paragraph(&place, Stands::of("note"), list, sign, None, false),
+            Contents::Written(list) => self.paragraph(&place, Stands::of(style), list, sign, None, false),
             Contents::Made(list) => {
                 let mut ready = Ready::new(of.look.clone());
-                let apart = sign.and_then(|sign| self.signed(&mut ready, &of, "note", sign, true));
+                let apart = sign.and_then(|sign| self.signed(&mut ready, &of, style, sign, true));
                 let mut within = Here {
                     place,
                     source: 0,
@@ -1771,6 +1833,7 @@ impl<'a> Reader<'a> {
                 Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: Vec::new() })
             }
         };
+        self.box_ = given;
         if let (Some(text), Some(sign)) = (&mut text, sign) {
             leads_back(text, sign.whole.len(), To::Call(n));
         }
