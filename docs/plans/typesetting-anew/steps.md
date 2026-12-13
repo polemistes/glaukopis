@@ -69,8 +69,9 @@ size for one session to build before a new one is begun). A session holds all th
 of a fixed size; when that is full the oldest of it is made a summary and details are lost, and it is slower and
 makes more of the mistakes that come of not remembering what was settled. Helpers spare it, since what they read and
 write is in a memory of their own and only what came of it comes back. So a step is what the main thread can lay the
-ground of, hand out, take in, run and look at: one subject, three helpers as a rule and **never more than four** (the
-owner's word), **the session and every helper on Opus**, and one thing for the main thread to make itself.
+ground of, hand out, take in, run and look at: one subject, and one thing for the main thread to make itself.
+**Helpers are used where they are of use, up to four at the most** (the owner's word), and a step may be built with
+fewer or with none; **the session and every helper are on Opus**.
 
 **So that the owner can ask any new session for the next step**: a session does the row that is marked **next**,
 and nothing else. When it is done it writes *done* and the date there, and marks the row after it as next, unless
@@ -533,7 +534,9 @@ owner, and a package. *Then stop*: the owner tries it, and stages 5 to 10 of the
 plan wait for their word.
 
 **The steps from 13 on** are each said shortly: what it is, what there is to begin from where that was read in
-the code (on 2026-12-13), how it could be cut between the main thread and helpers, and when it is done. What is to
+the code (on 2026-12-13), how it could be cut between the main thread and helpers, and when it is done. Where a
+step says *a helper*, that is a part that can be handed to one, and no more than that: the session judges whether
+it is of use to. What is to
 be built is in `plan.md`, under the stage and the headings that a step names, and a session reads those and not the
 whole of it. The session may cut its step otherwise; it writes what all parts share first, in one commit, with a page
 for the helpers in `.claude/briefs/`, as the steps before did. Every step ends as those before: its tests, its pages
