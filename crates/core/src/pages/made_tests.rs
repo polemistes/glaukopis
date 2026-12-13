@@ -139,6 +139,8 @@ Calm
     assert_eq!(names(&divided("Section")), ["Wind", "Rain"]);
     assert_eq!(names(&divided("part of one")), ["Wind", "Breeze", "Rain"]);
     assert_eq!(names(&divided("chapter")), [""; 0]);
+    // One that the document does not have says nothing.
+    assert_eq!(names(&divided("act")), ["Wind", "Breeze", "Rain"]);
 }
 
 #[test]

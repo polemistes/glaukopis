@@ -26,6 +26,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::carried::AsDeep;
 use super::counting::{Sign, Written};
+use super::design::{Contents, DownTo};
 use super::letters;
 use super::order::Stretch;
 use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What};
@@ -168,7 +169,12 @@ impl<'a> Reader<'a> {
     /// says, those with a name that is printed and those with a number. What
     /// lists something else is in no contents, itself among it, but a bibliography is.
     fn contents(&mut self, n: usize, place: &Place, items: &mut Vec<Item>) {
-        let upto = self.design.contents.upto.clone();
+        let said = self.design.contents.upto.clone();
+        // A division that the document does not have says nothing of how deep it is.
+        let upto = match &said {
+            DownTo::Division(name) if self.whole.division(name).is_none() => Contents::default().upto,
+            _ => said,
+        };
         let mut deep = AsDeep::of(&upto, self.whole);
         let over = self.settled[n].over;
         let about = self.about(n);
