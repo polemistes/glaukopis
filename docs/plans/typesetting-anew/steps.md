@@ -1,7 +1,8 @@
 # The steps, one for each session
 
-Stages 1 to 4 of `plan.md`, cut into steps of about one session each. After the
-last the owner tries it. Each step ends with its tests passing, its pages looked
+The stages of `plan.md`, cut into steps of about one session each: 1 to 12 are
+stages 1 to 4, after which the owner tried it; stage 5 was built by
+`everything.md`; step 13 is the first of what remains. Each step ends with its tests passing, its pages looked
 at, a commit pushed to the branch `typesetting`, and the table below and
 `progress.md` brought up to date.
 
@@ -10,7 +11,9 @@ stands on the branch `typesetting` while this is built. Read `CLAUDE.md`, this f
 whole, and the last part of `plan.md` (what the owner answered); then what the
 step names. Do one step. Do not read Look (`src/lib/look/`,
 `crates/core/src/formats/`) or the records about typesetting for how the new
-should be: that is what went wrong before.
+should be: that is what went wrong before. (Step 13 takes the old form out: it
+is read there for what is to go and for what it says that is not of looks, and
+for nothing else.)
 
 **The program need not work on the way** (the owner's word, 2026-12-12): the branch
 is finished or thrown away. So the old is taken out when that is most convenient,
@@ -37,21 +40,20 @@ later step can tell what it broke.
 everything about one thing, in `everything.md`, which says what is built by whom and how far it is.
 
 **What remains** was planned anew the same day, as stages A to G of `plan.md` (*What remains*), which says what
-each has of the stages 6 to 10 that the notes here and in `progress.md` name. A session does the next of them that
-the owner has asked for, and none before that; what is asked of the owner and not answered is last in `plan.md`.
+each has of the stages 6 to 10 that the notes here and in `progress.md` name. They are cut into steps as the owner
+asks for them, each a session, and the table goes on:
 
-| Stage | | Stands |
+| Step | | Stands |
 | --- | --- | --- |
-| A | What is seen is what is printed | waits for the owner's word |
-| B | Things added, drawn and moved | waits |
-| C | The other files made of the design, and the old form gone | waits |
-| D | The document types, and one's own | waits |
-| E | Print | waits |
-| F | Keep the pages | waits |
-| G | The change-over | waits |
+| 13 | What is seen is what is printed, the other files made of the design, and the fonts (stages A and C, and the fonts of D) | **next**: asked for by the owner on 2026-12-13 |
+
+After it, not yet cut into steps and not asked for: *From a file to the document that is printed* (of D), which
+needs nothing else; the sketches of stage B, which the owner is to judge before B is built; B; the rest of D; E; F;
+G. A session does the step that is marked as next, and then stops.
 
 Step 11 does not need 7 to 10, nor they it. Helpers are of use from step 5 on, at
-most three, always Opus by name; the engine itself is thought by one head.
+most three, always Opus by name; the engine itself is thought by one head. For step
+13 the owner has said at most four, and that the session itself is on Opus too.
 
 ## How the parts fit together
 
@@ -502,3 +504,111 @@ window (how the old one was made is told under step 7 in `progress.md`). Every s
 the guide's words for the new view, what is known not to work listed for the
 owner, and a package. *Then stop*: the owner tries it, and stages 5 to 10 of the
 plan wait for their word.
+
+**13. What is seen is what is printed, the other files made of the design, and the fonts.** Stages A and C of
+`plan.md`, and the fonts of stage D. The owner, 2026-12-13: *I would like to continue the plan in another session
+that builds a suitable large part of the plan for it to be time to change to a new session. It will build it with
+maximum 4 agents, and it will be using Opus.* So: one session, on Opus; at most four helpers, each on Opus by name,
+never another model; and when the step is done the session stops, and what comes next is the owner's to say.
+
+*Read*: in `plan.md`, *What remains* (A, C, and the beginning of D), *Kept open*, *The fonts and the types*, *What
+is uncertain*; in `progress.md`, what the steps left for what was then stage 9 and stage 10; `to-be-tried.md`.
+Nothing of `plan.md` that is for B, E, F or G is built here.
+
+*What there is to begin from*, read in the code on 2026-12-13:
+
+- **The engine writes a PDF of its pages already**, in its tests (`pages/drawing.rs`, `pdf`): by Typst's own step
+  (`typst_pdf`) from the frames it draws, with what words lead to (`pressed`). It has no bookmarks, since that step
+  makes them only of headings that Typst set itself.
+- **What is exported and printed goes another way.** `export::export_until` has `document.typ` written
+  (`document/typst.rs`, `formats/typst.rs`) and set by Typst (`export/typeset.rs`); printing has a child of its own
+  that keeps what Typst set (`export/served.rs`; `preview_ready`, `preview_made`, `preview_print_pages` in
+  `export/mod.rs`; the commands `document_preview`, `document_print_pages`, `document_export`; the window's side
+  `src/lib/print/`). `export/both_ways.rs` and `export/measured.rs` are tests of that way.
+- **The pages' child** (`pages/served.rs`) is handed the document whole, with its design and what was adjusted, by
+  the window (`src/lib/api/pages.ts`, `src/lib/document/designs.ts`), and gives pages as SVG. What is printed is to
+  be asked of it with the same, or it is not what is seen. An anonymized document goes through
+  `Document::for_readers` at the doors of `export/mod.rs`: so it must here.
+- **The other files read the old form**, `DocumentFormat` (`crates/core/src/formats/`), which every type's file says
+  in `look`; some forty files name it, in the core and in the window (`grep -rl DocumentFormat crates src-tauri src`).
+  Only the novel, the textbook and the article have a `design` beside it.
+- **Not all that `look` says is of how a document looks.** A type's reference style is in it (`style`), and so are
+  things as whether lines are numbered and what a bibliography is called. Sort it before anything goes: what is of
+  the pages goes to the design, what is of the document stays with the type, by another name than `look`.
+- **The fonts** are those of the computer, and where they are compiled in those that come with Typst
+  (`export::typeset::fonts`, asked by `pages/letters.rs` and `pages/fonts.rs`); a package for Linux leaves them to
+  the system (`packaging/arch/PKGBUILD`, the feature `embedded-fonts`). `resources/` comes whole with the program
+  on a computer (`src-tauri/tauri.conf.json`).
+- **The library under Typst's step** (krilla 0.8.2, in `Cargo.lock`; the core does not name it yet) has bookmarks,
+  what a document says of itself, the boxes of a page for where it is cut and how far past it is printed, inks and
+  special inks. It has neither PDF/X nor printing over: those are stage E.
+
+*The parts*, as they could be cut; the session may cut them otherwise, and writes what all share first, in one
+commit, as the steps before did (the form of the calls, the names, a page for the helpers in `.claude/briefs/`):
+
+- **The ground**, the main thread. The call by which the pages of a side are written as a PDF and drawn for the
+  system's printing, through the pages' child. What the other files read of a design, in one place: for every kind
+  of paragraph and of words its font, size, line spacing, weight, alignment, indents, room and colour, as `Look`
+  has them when the design is read; of the page its size and margins; and how things are numbered. Where the
+  fonts are found, moved out of what goes.
+- **1. The PDF written by Glaukopis itself.** From the pages as they are drawn, straight to the library, in the
+  place of Typst's step: letters, of which each may have a place and an angle of its own (*Kept open*); shapes,
+  grounds and shadings; pictures; what words lead to; bookmarks by the document's divisions, named as its contents
+  names them; what the document says of itself; the box of a page where it is cut, with what is printed `past` it.
+  Held to Typst's step on the documents that are tried, both drawn to pixels and laid over each other. The library
+  is named as the core's own, as others that came with Typst were in steps 1 and 6: nothing new is fetched, and it
+  is in the credits.
+- **2. Word and Writer.** One column in the order of the tree: a style for every kind of paragraph and of words,
+  with the design's fonts, sizes and spacing; real headings; notes; a contents and lists that the program fills;
+  page numbers; the size of the page, its margins and the line spacing exactly as the design says. No box is
+  imitated.
+- **3. Web pages, e-books, the LaTeX file and Markdown.** One column; the fonts, sizes and colours of the design;
+  the LaTeX file as plain as Word.
+- **4. The fonts.** The files of *The fonts and the types* in `resources/fonts/`, each with its licence, where it
+  was taken from and which version; found before the computer's own of the same name, on every system, so that the
+  package for Linux no longer depends on a package of fonts. A document carries the files of the fonts it is set in
+  that do not come with Glaukopis, among its files as its pictures are, so that they are synchronized and shared
+  with it and the child is given them. Where a font is not there the pages say so, and with which it was set
+  (`Trouble` in `pages/told.rs`); where a font is chosen it is told whether it is Glaukopis's, the computer's or the
+  document's. The credits. They do not go into the app for Android.
+- **Last, the main thread: the old form out.** A design for the general *Manuscript*, which has none and is what the
+  types of journals, publishers and style guides stand on from here (`Templates::designed`): one column, a face as
+  wide as Times New Roman, twelve points, lines far apart, wide margins, a number on every page. Then `formats/`,
+  `look` in every type's file, the text written for Typst, the export of a Typst file, the child that set for
+  printing, their tests and scripts. What the journals' types said of their pages goes with it and is not lost:
+  write down in `progress.md` the last commit that has it, for when those types are made.
+
+If it proves more than a session holds, it is built in this order and stopped where a part is whole: the ground
+and part 1, so that what is printed is what is seen; parts 2 and 3 and the old form out; part 4. What was not
+reached is said in `progress.md` and in the table above.
+
+*Known, and as it is to be*: until the types are made (stage D), a document whose type is none of the novel, the
+textbook, the article and the manuscript has the plain pages in every kind of file, where the old form gave it a
+look of its own. The fonts add some 24 MB to the repository and to what is installed.
+
+*Done when*: a document exported to PDF, and one printed, is page for page what the window shows, also where
+something was adjusted by hand, and the PDF has its bookmarks; no Typst file is exported and none is written to
+print; nothing reads the old form; a manuscript in Word has the margins and the line spacing of its pages; on a
+computer with none of the fonts installed the pages are as on any other, a document set in a font of the writer's
+own is set the same where that font is not installed, and a font that is nowhere is said; the dice are thrown long,
+once, over all of it; the scripts of export, of printing and of the pages pass, and all of them once before the
+package; the guide says it; `to-be-tried.md` says what the owner is to try and what is known not to work; a package.
+*Then stop.*
+
+*How the steps with helpers went*, which no session on another computer remembers:
+
+- A helper has a worktree of its own, made by hand from `typesetting` (`git worktree add`), and commits every part
+  on its branch; its commits are taken in as they come, by cherry-pick or by `git merge --squash`, and the worktree
+  is removed when it is done. Never `cd` into one from the main thread: `git -C` and whole paths.
+- Each builds Rust in a `target` of its own, or they wait for each other: some 26 GB each for the whole program,
+  less for the core alone. Read `MemAvailable` and what the disk has first; two compilations of the core at once
+  under 8 GB stand still, so few jobs (`CARGO_BUILD_JOBS`), and what is heavy as a capped unit (`./capped.sh`).
+- A worktree whose `node_modules` is a link to the main folder's never runs `pnpm`, which installs through the
+  link: the tools are in `node_modules/.bin`.
+- Tell helpers never to wait by `pgrep -f`, which finds its own command, and to leave the long dice: those are
+  thrown once over everything put together, from a copy of the optimized test program (`cargo test --release
+  --no-run`, then the copy run from `crates/core` with `GLAUKOPIS_DICE=20`).
+- `cargo test` builds the program without its window's files: `pnpm e2e:build` again before any script.
+- Look at the pages and at the scripts' pictures, also where every check passes: in each step so far something was
+  found only so. A new dependency that the core names is in the credits (`src/lib/settings/credits.ts`), or
+  `pnpm test` fails.

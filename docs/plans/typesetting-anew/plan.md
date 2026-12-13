@@ -418,7 +418,10 @@ parts.
 ## How the rest is built
 
 The owner, 2026-12-13: usage need not be saved, and as many helpers as are of
-use, each on Opus by name. B is the largest, and its drawing, dragging and
+use, each on Opus by name. Later that day, of the session that goes on from
+here: it builds as large a part as a session holds, with at most four helpers,
+and is on Opus itself. That part is step 13 of `steps.md`: stages A and C, and
+the fonts of D. B is the largest, and its drawing, dragging and
 warnings are thought by one head; C and E touch nothing of it and go to
 helpers beside it. As before, what the parts share is written first, and every
 stage ends with its tests, its pages looked at, and what the owner is to try.
@@ -562,4 +565,12 @@ Told how that case would be worked, and that two places could be tied by hand:
   chosen and not done unasked**. (*Texts that are tied*)
 - **It is made for any texts that are to follow each other**, for whatever reason, and for nothing in particular.
 
-Nothing is asked of the owner now. No stage is built before they say which.
+Nothing is asked of the owner now.
+
+And of how it goes on:
+
+> I would like to continue the plan in another session that builds a suitable large part of the plan for it to be time to change to a new session. It will build it with maximum 4 agents, and it will be using Opus.
+
+- **The next session builds step 13 of `steps.md`**, which was cut for it: what is seen is what is printed, the
+  other files made of the design with the old form gone, and the fonts. At most four helpers; the session and the
+  helpers on Opus. Nothing after it is built before the owner says which.
