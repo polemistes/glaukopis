@@ -25,6 +25,8 @@ class PagesApart {
   #of = $state.raw<{ key: string; place: number } | null>(null);
   /** The place it is to go to once it can be told. */
   #place: PlaceAsked | null = null;
+  /** Whether it is being made, or brought to the front: the button pressed twice asks once. */
+  #taking = false;
   /** Whether it is on its way out, its pages put back; and those who wait until it is gone. */
   #leaving = false;
   #waiting: (() => void)[] = [];
@@ -45,6 +47,16 @@ class PagesApart {
    * it is there, and follows that side from now on. Whether it could be.
    */
   async take(key: string, shown: Shown): Promise<boolean> {
+    if (this.#taking) return false;
+    this.#taking = true;
+    try {
+      return await this.#take(key, shown);
+    } finally {
+      this.#taking = false;
+    }
+  }
+
+  async #take(key: string, shown: Shown): Promise<boolean> {
     if (this.#leaving) await new Promise<void>((gone) => this.#waiting.push(gone));
     const before = [this.shown, this.#of] as const;
     this.shown = shown;

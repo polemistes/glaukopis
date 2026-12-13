@@ -1139,6 +1139,7 @@ While the pages are shown, the bar has
   room for that, and **Ctrl+0** brings them back to it;
 - **One page** and **Two pages**. Until you choose, two are shown where there
   is room for them;
+- **In a window of its own**, which takes the pages out of the side (below);
 - a triangle with a number, where there is something you should know: an image
   whose file is gone, a box on a page with more in it than it has room for, or
   a work cited that was not found. Press it for the list, and a line of the list
@@ -1227,6 +1228,18 @@ page** in the menu of a paragraph in the text goes to the page it stands on,
 where the place is lit for a moment. **Ctrl+T** opens the pages where you were
 reading in the text, and the text where you were reading in the pages. Their
 size, and whether one page or two, are remembered with the document.
+
+**In a window of its own**, in the bar over the pages, opens them in a second
+window, where you were reading, and the side turns to its text. So the text can
+have the whole of one screen and the pages another. That window has the pages
+and nothing else: what you write in the first is on them a moment after, and
+you adjust them there as in a side, also with **Ctrl+Z**. It shows the document
+of the side it came from, and follows when you go to another element or open
+another document there. Double-click a word to go to it in the text in the first
+window, and **Show on the page** goes to the pages in the second, unless they
+stand beside the text. **Put back into the window**, last in its row, closes it
+and shows the pages in the side again, where you were reading. It also closes
+with the window it belongs to, and the next time it opens as large as it was.
 
 ## Pictures of elements
 

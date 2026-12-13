@@ -68,6 +68,9 @@
   untrack(() => {
     if (shown.left) stands(shown, shown.left);
   });
+  /** Keeps where the pages of a document of one project were left, which they say as they go, when another may be shown. */
+  const keeping = (project: string) => (at: string, left: PagesLeft) =>
+    stands({ project, at }, left);
 
   // The project, opened here as long as it is shown.
   const projectId = $derived(shown.project);
@@ -231,7 +234,7 @@
           side={HERE}
           at={shown.at}
           left={lefts[nameOf(shown)] ?? open?.pages[shown.at] ?? null}
-          onleft={(at, left) => stands({ project: projectId, at }, left)}
+          onleft={keeping(projectId)}
           ontext={(spot, to) => tell(of, TEXT, { project: projectId, spot, to })}
           focused
         />

@@ -234,10 +234,11 @@ describe('what the window of the pages asks', () => {
     expect([sides.maps[0].mode, p.pages]).toEqual(['pages', { [PROJECT]: left }]);
     // Asked for again before it is gone, another is made when it is.
     const again = take(key, { project: 'p', at: PROJECT });
+    expect(await take(key, { project: 'p', at: PROJECT })).toBe(false);
     await Promise.resolve();
     expect(shell.shown).toBe(1);
     said(CLOSED);
-    await again;
+    expect(await again).toBe(true);
     expect(shell.shown).toBe(2);
     // A side that shows its pages already has them moved.
     expect(stood.left).toBeNull();
