@@ -19,7 +19,14 @@
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { openPath } from '$lib/api/documents';
-  import type { DesignChanges, Found, Leads, MapThing, Spot } from '$lib/api/pages';
+  import {
+    pagesDrawn,
+    type DesignChanges,
+    type Found,
+    type Leads,
+    type MapThing,
+    type Spot,
+  } from '$lib/api/pages';
   import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/project/layout';
@@ -97,7 +104,8 @@
   // svelte-ignore state_referenced_locally
   const [document_, beside, tell, before] = [at, side, onleft, left];
   // svelte-ignore state_referenced_locally
-  const pages = new Pages(`${side}-${newId()}`, project, at);
+  const key = `${side}-${newId()}`;
+  const pages = new Pages(key, project, at);
   pages.follow();
   // svelte-ignore state_referenced_locally
   const taking = new Taking(pages, project);
@@ -582,6 +590,8 @@
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
+      // A page as it is drawn, to be laid over the same page of a file.
+      svg: async (n: number) => (await pagesDrawn(key, [n]))[0]?.svg,
       // What the writer says that the elements of a name are in the document, by a name of their own.
       called: (names: string[], part: string) => {
         const ids = [...project.nodes].flatMap(([id, n]) => (names.includes(n.title) ? [id] : []));
