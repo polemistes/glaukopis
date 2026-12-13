@@ -8,6 +8,7 @@ use super::flow_tests::{look_at, prose, small};
 use super::page_tests::{made, pieces};
 use super::paging::Page;
 use super::reading::Step;
+use super::reading_tests::of as of_blocks;
 use super::reading_tests::{of, pandoc};
 use crate::document::fixtures::{para, text};
 use crate::document::{Block, Cell, Inline, Table};
@@ -108,6 +109,39 @@ fn say_page(flow: &Flow, page: &Page) -> Vec<String> {
         }
     }
     out
+}
+
+#[test]
+fn a_column_is_as_wide_as_it_is_said_to_be_and_the_table_with_it() {
+    let columns = |said: Value| {
+        let of = table(3, 3, |r, c| vec![text(&words(2 + (r + c) % 3, r + c))]);
+        let (flow, pages) = made(&of_blocks(vec![Block::Table(of)]), &design(said));
+        let things = pieces(&pages[0]).flat_map(|(_, piece)| &piece.filled.things).collect::<Vec<_>>();
+        let cells = things.iter().find_map(|put| match &put.what {
+            Stands::Table { cells, width, .. } => Some((cells.clone(), *width)),
+            _ => None,
+        });
+        let (cells, width) = cells.unwrap();
+        assert!(flow.grid(1).is_some());
+        (cells[..3].iter().map(|cell| cell.width).collect::<Vec<_>>(), width)
+    };
+    let near = |a: f64, b: f64| assert!((a - b).abs() < 0.02, "{a} {b}");
+    let (usual, width) = columns(json!({}));
+    // Fixed, and asked to be so much more: the others are as they were.
+    let (fixed, all) = columns(json!({"column-2": usual[1] + 20.0}));
+    (0..3).for_each(|n| near(fixed[n], usual[n] + if n == 1 { 20.0 } else { 0.0 }));
+    near(all, width + 20.0);
+    let (asked, all) = columns(json!({"column-2": {"by": -10.0}}));
+    (0..3).for_each(|n| near(asked[n], usual[n] - if n == 1 { 10.0 } else { 0.0 }));
+    near(all, width - 10.0);
+    // Where the width of the table is said, they give what it takes.
+    let (asked, all) = columns(json!({"width": 200, "column-1": {"by": 30.0}}));
+    let (before, _) = columns(json!({"width": 200}));
+    near(asked[0], before[0] + 30.0);
+    near(all, 200.0);
+    assert!(asked[1] < before[1] && asked[2] < before[2]);
+    // No more than there is room for.
+    near(columns(json!({"column-1": {"by": 900.0}})).1, 300.0);
 }
 
 #[test]

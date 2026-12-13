@@ -312,23 +312,36 @@ impl Grid {
         let sides: Vec<f64> = (0..self.columns).map(|n| self.sides(n).0 + self.sides(n).1).collect();
         let least: Vec<f64> = self.wants.iter().zip(&sides).map(|(want, sides)| want.0 + sides).collect();
         let most: Vec<f64> = self.wants.iter().zip(&sides).map(|(want, sides)| want.1 + sides).collect();
-        let whole = match width.said {
-            Some(said) => said,
-            None if self.ruled.stretch => room,
-            None => most.iter().sum::<f64>().min(room),
-        };
-        let whole = (whole + width.more).clamp(NARROW * self.columns as f64, room.max(NARROW * self.columns as f64));
         let fixed = |n: usize| self.ruled.columns.iter().rev().find(|(of, _)| *of == n + 1).map(|of| of.1);
-        let mut out = shared(whole, &least, &most, &fixed);
-        for &(n, by) in self.ruled.wider.iter().filter(|(n, _)| *n <= self.columns) {
-            // The others give it what it takes, or take what it gives.
-            let rest = whole - out[n - 1];
-            let now = (out[n - 1] + by).clamp(NARROW, (whole - NARROW * (self.columns - 1) as f64).max(NARROW));
-            let part = if rest > 0.0 { (whole - now) / rest } else { 1.0 };
-            let others = out.iter_mut().enumerate().filter(|(m, _)| m + 1 != n);
-            others.for_each(|(_, width)| *width *= part);
-            out[n - 1] = now;
+        // As wide as it needs to be, where nothing is said: so it is wider where a column is made so.
+        let needs: f64 = (0..self.columns).map(|n| fixed(n).unwrap_or(most[n])).sum();
+        let said = width.said.or(self.ruled.stretch.then_some(room));
+        let least_of_all = NARROW * self.columns as f64;
+        let bounded = |whole: f64| whole.clamp(least_of_all, room.max(least_of_all));
+        let whole = bounded(said.unwrap_or(needs.min(room)) + width.more);
+        // The others keep what their longest words need, where that can be had.
+        let kept = |is_one: &dyn Fn(usize) -> bool| {
+            let others: f64 = (0..self.columns).filter(|&n| !is_one(n)).map(|n| least[n]).sum();
+            others.min(whole * 0.8)
+        };
+        let of_fixed: f64 = (0..self.columns).filter_map(fixed).sum();
+        let part = ((whole - kept(&|n| fixed(n).is_some())) / of_fixed.max(1.0)).clamp(0.0, 1.0);
+        let mut out = shared(whole, &least, &most, &|n| fixed(n).map(|width| width * part));
+        let mut wider: Vec<(usize, f64)> = self.ruled.wider.clone();
+        wider.retain(|(n, _)| *n <= self.columns);
+        if wider.is_empty() {
+            return out;
         }
+        let more: f64 = wider.iter().map(|of| of.1).sum();
+        let whole = if said.is_some() { whole } else { bounded(whole + more) };
+        let is_one = |n: usize| wider.iter().any(|of| of.0 == n + 1);
+        wider.iter().for_each(|(n, by)| out[n - 1] = (out[n - 1] + by).max(NARROW));
+        // Where there is no room for more, the others give it what it takes, or take what it gives.
+        let of = |ones: bool| (0..out.len()).filter(|&n| is_one(n) == ones).map(|n| out[n]).sum::<f64>();
+        let (ones, rest) = (of(true), of(false));
+        let ones_have = ones.min((whole - kept(&is_one)).max(NARROW));
+        let (by_ones, by_rest) = (ones_have / ones, if rest > 0.0 { (whole - ones_have) / rest } else { 1.0 });
+        out.iter_mut().enumerate().for_each(|(n, width)| *width *= if is_one(n) { by_ones } else { by_rest });
         out
     }
 }

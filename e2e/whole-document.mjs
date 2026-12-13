@@ -119,7 +119,7 @@ try {
   check('the cell has the width of its column', b?.is === 'cell' && b.facts.some((f) => f.startsWith('Column width')), says(b));
   await remade(app, () => press('[data-more]'));
   const wider = (await tables())[0];
-  check('a column is made wider, and the table with it or the others narrower', wider.widths[1] > small.widths[1] + 1, `${small.widths} ${wider.widths}`);
+  check('a column is made wider, and the table with it', wider.widths[1] > small.widths[1] + 1 && near(wider.widths[0], small.widths[0]) && wider.width > small.width + 1, `${small.widths} ${wider.widths}`);
   await undo();
   check('and that is undone', near((await tables())[0].widths[1], small.widths[1]));
   b = await step('Table');
@@ -146,14 +146,8 @@ try {
   await app.view('text');
   await sleep(500);
   await app.addPart('Table of contents');
-  await app.click(await app.exec(`return ${app.path}.querySelector('[data-crumb="project"]')`));
-  await sleep(400);
   await app.addPart('List of tables');
-  await app.click(await app.exec(`return ${app.path}.querySelector('[data-crumb="project"]')`));
-  await sleep(400);
   await app.addPart('Title block');
-  await app.click(await app.exec(`return ${app.path}.querySelector('[data-crumb="project"]')`));
-  await sleep(400);
   await pagesView();
   /** Of every entry the program made on the pages: what it says. */
   const entries = () =>
@@ -181,7 +175,7 @@ try {
   };
   const held = async (what) => {
     const made = await entries();
-    const eye = made.find((e) => e.style === 'contents-1' && e.says.includes('The eye'));
+    const eye = made.find((e) => e.style.startsWith('contents') && e.says.trim().startsWith('The eye'));
     const begins = await startsOn('Begun1');
     check(`${what}: the contents has the page that the chapter begins on`, eye && eye.says.trim().endsWith(begins), `${eye?.says}, and it is ${begins}`);
     const table = made.find((e) => e.style === 'list-of-tables' && e.says.includes('Allnights'));
