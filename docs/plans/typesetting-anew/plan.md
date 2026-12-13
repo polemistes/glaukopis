@@ -133,9 +133,10 @@ until then, and the engine writes a PDF in its tests already.)
 **B. Things added, drawn and moved.** All text is in the document (the owner,
 2026-12-13): nothing is written into a box that is not in the tree, but for
 the words a box has of its own, as the number of a page. How a text and a box
-are brought together is under *A text and its box* below; it is drawn as
-sketches for the owner before any of it is built, with the two ways of working
-that are last in this file. Add: a box, a picture, a line, a shape. Drawing and dragging, taking hold of
+are brought together is under *A text and its box* below, and how a document
+is worked whose pages are laid one by one under *Pages laid one by one*; both
+are drawn as sketches for the owner before any of it is built. Add: a box, a
+picture, a line, a shape. Drawing and dragging, taking hold of
 the edges of what is there; what a box carries; text made smaller until it
 fits its box; another design for a page, a new design; text round a picture. A
 picture that is added is put into the document's text at that place and then
@@ -148,8 +149,10 @@ ways to mend it; the list of what was adjusted on a page, what sleeps listed
 apart; and all pages of a long book, those adjusted and those to look at
 marked. What is said of a column, a row or a cell of a table is kept by its
 place in the table, as all else is, and no longer by its number. *Done when*
-sketches 8 to 11 and 14 to 17, and a poster is made of an empty document
-without leaving the pages but to write. (6, with the warnings and the list of
+sketches 8 to 11 and 14 to 17; a poster is made of an empty document without
+leaving the pages but to write; and two pages of a magazine that face each
+other are laid by hand, three texts beginning on them and going on elsewhere,
+a picture over the edges of their boxes and a small text between them. (6, with the warnings and the list of
 7, and the fitted text of 9.)
 
 **C. The other files made of the design, and the old form gone.** Word, Writer,
@@ -176,7 +179,9 @@ types, each made on the pages with the means a writer has, and between them
 using all of those means; an empty one among them: those under *The fonts and
 the types*. The types of journals, publishers and style guides stay in the
 list, on the pages of the general manuscript, each with what it requires and
-its reference style; what each asks of its own pages waits. Front matter
+its reference style; what each asks of its own pages waits. The way from a
+file that is brought in to the document that is printed is made short, as
+*From a file to the document that is printed* below says. Front matter
 numbered by itself. A type of one's own: what a document has of design, divisions, parts
 and requirements saved as a type, by a name; given to others as a file and
 taken in from one; the same on the writer's computers. *Done when* sketch 1;
@@ -240,21 +245,84 @@ rectangle alone.
 
 ### A text and its box
 
-Proposed on 2026-12-13, and the owner found it good (*Your suggestions look*, the sentence ending there). For stage B.
+Agreed with the owner on 2026-12-13, in several turns. For stage B.
 
+- **All text comes from the tree.** Nothing is written into a design of pages. A box has words of its own only for
+  what the document says of itself there: the number of a page, a name at its top.
 - **Everything in the tree is on the pages at once**, in the running text, in the order of the tree. Nothing waits
   to be placed. A box takes something out of the running text and gives it a place of its own; let go, it is back
   in the text where the tree has it.
+- **Every text in every box is set alike.** The running text is the text whose box is on every page, between the
+  margins, and no more than that: what holds for it holds for a text in any box. It goes round what is in its way,
+  has its notes, has columns, and goes on in the next box that carries it, on the same page or a later one. (Until
+  now the box of the running text alone is told what is in its way, and a text goes on only on a later page.)
+- **A box carries a part by its name**, the part so called in the element whose pages those are, which suits pages
+  that come again, as the first of every chapter; **or one element itself**, which suits a page that is laid once.
 - **From the text**: what is taken on the pages, an element or a part of one, is dragged out of the text; where it is
   dropped it has a box, and the text goes round it. As all else it holds only here, or for every part of that name.
   An element is dragged from the list or from the text beside the pages onto the page, or onto a box that is there.
 - **From the box**: a box is drawn, and its bar asks what it carries: the running text, which then goes on in it; a
-  part that there is; or *New text*, which makes a part in the tree and opens the text beside the page at it.
+  part that there is; or *New text*, which makes an element in the tree and opens the text beside the page at it.
+- **The heading is turned off where the text is given its box.** The bar of a box that carries an element has
+  **Heading**, on or off: it is what the element's own menu has as *Name as a heading*, so it holds in every kind
+  of file, and an element may have a name to be found by in the list that is printed nowhere. A text that is made by
+  drawing a box begins with it off; an element that is given to a box keeps what it had.
+- **A small text that stands by itself** is made so: *Add* › *Text*, a box drawn, and written in beside the page. It
+  is an element as any other, put last under the element whose pages those are, to be moved in the list as the writer
+  likes; where it has no name the list tells it by its first words. How it looks the box says, by a style that is
+  chosen for the box, and nothing is formatted in the element. A box that is moved to another page takes its text
+  with it; a box that is deleted leaves the text in the document.
+- **Through several boxes** a text runs in the order of the pages, and on a page in the order of the boxes there;
+  the writer may say another order by hand. While a box is taken, the others that its text runs through are outlined
+  and numbered in that order. No colour is given to a text.
+- **Where something holds** has one place more for a box: *all boxes that this text runs through*.
+- **A box that is full** says so, with the ways to mend it: a larger box, smaller text, or another box that it goes on
+  in, drawn then and there.
 - **Seen**: a box that is taken names what it carries and where that is in the tree; a double click goes to the text,
   and the text shows where it stands on the pages, both as now.
-- **A box that is full** says so, with the ways to mend it: a larger box, smaller text, or another box that it goes on
-  in, drawn then and there; where a box's text goes on is shown while the box is taken.
-- **Words of a box's own** are only what is no text of the document: the number of a page, a name at its top.
+
+### Pages laid one by one
+
+Agreed with the owner on 2026-12-13, by the case of a magazine in which several texts begin on one page and go on in
+boxes scattered over the pages. For stage B.
+
+- With the type chosen all of the document is on the pages at once, one element after another in the running text.
+- Page by page boxes are drawn, which take hold of the columns of the page as they are drawn, and an element is given
+  to each from the list.
+- **What has no box yet stands in the running text after the pages that are laid**, so that the end of the document
+  shows what is left to place.
+- A picture is dragged out of its text to where it is to stand, over the edges of boxes as the writer likes; the
+  text of every box that it reaches goes round it. Put behind, the text is printed on it.
+- **A design is made of a page**: its boxes without what they carry. It is chosen for other pages, where it is then
+  said what each box carries. What is changed in the design is changed on every page that has it; what is changed on
+  one page alone stays there.
+- **Pages are added, taken away and moved by hand**, in the view of all pages.
+
+### From a file to the document that is printed
+
+The owner, 2026-12-13: nothing is guessed of what a document that is brought in is, and no list of guesses is made
+for one kind of text. The way is made short instead, its steps fewer and above all easy to understand, easy to
+find and quick; of what follows, *Let us try it*. For stage D; it needs nothing of B.
+
+What it is measured by: a Word file with a heading for everything, to be an academic book with a title page, an
+abstract, a contents, an introduction, nine chapters in three parts, a conclusion and a bibliography. Today that is
+ten steps, in four places: the file brought in; the type chosen in *Document properties*; three elements made parts
+and one the abstract, by **Part** in their menu; a title block and a table of contents put in by *Insert* ›
+*Part*, the second moved to its place; the contents that came written deleted; the number taken from two headings,
+on the pages; the works of the bibliography given their indent, on the pages. And nine names changed by hand where
+the numbers of the chapters were written into them.
+
+- **The type is chosen where a file is brought in**, in the same dialog, as well as afterwards.
+- **Where the type is chosen it says what the document has of it**, as it stands: which of the type's own parts
+  are there and which are not, each of those with *Add*, which puts it where the type has it; and how many of each
+  division the document comes to, *12 chapters, no parts*. It is what the type's own rules make of the tree, and no
+  guess.
+- **What an element is, is seen where the element is, and changed there**: a quiet word at its row and over its
+  name, *Chapter*, *Part*, *Abstract*, also where it is one by its place alone; pressed, it is the menu **Part**,
+  for all rows that are chosen. Shown while the pages or *Document properties* are open, and not otherwise.
+- **The number of an element is in its menu**, beside *Name as a heading*, and not on the pages alone.
+- **Numbers written into names are left out as a file is brought in**, said in the dialog and to be turned off
+  there, as *Figure 1:* is left out of what is said of a figure today.
 
 ### The fonts and the types
 
@@ -407,7 +475,7 @@ Then, of what was recommended and proposed:
 - **How a text and a box are brought together is as proposed.** (*A text and its box*)
 - **The general types are those proposed, as a starting point.** (*The fonts and the types*)
 - **Two ways of working are to be thought through**: a Word file made an academic book, and a magazine whose
-  articles share pages. What the assistant answered is below, and is not agreed to.
+  articles share pages. What came of it is in the two answers that follow.
 
 Then, of the two ways of working:
 
@@ -426,58 +494,16 @@ Then, of the two ways of working:
 - **Small texts that stand by themselves** on such pages, a sentence or two, are in the document as all text is, and
   making and placing one is to be little work. What is proposed is asked below.
 
-## Asked of the owner, and not yet answered (2026-12-13)
+And last that day:
 
-Nothing of this is built before it is answered. All of it is to be drawn as sketches with *A text and its box*.
+> 1. Let us try it. 2. The need to add small texts here and there is a place where the structure idea of Glaukopis does not fit the wanted use very well. Still, I think we should make it work, somehow. So far, it seems to fit well for almost all things. We should keep to the principle of text coming from the document tree. So no writing in the page design. But it should be easy to turn off the heading at the time of adding text to a box. What do you think? 3. Yes.
 
-**1. From a file to the document that is printed.** What the writer does today with the owner's case (a Word file
-with a heading for everything, to be an academic book with a title page, an abstract, a contents, an introduction,
-nine chapters in three parts, a conclusion and a bibliography), read in the program and its guide that day:
+- **The way from a file to the printed document is made short as proposed**, to be tried. (*From a file to the
+  document that is printed*)
+- **All text comes from the tree, and nothing is written in a design of pages**; small texts are made to work within
+  that, and the heading is easy to turn off where a text is given its box. The assistant's answer, which is what
+  *A text and its box* now says: the bar of the box has **Heading**, which is the element's own *Name as a heading*,
+  off from the start for a text that is made by drawing a box.
+- **Every text in every box is set alike.** (*A text and its box*)
 
-1. brings the file in, and is shown what was found;
-2. chooses the type, in *Document properties* › *Document type*;
-3. chooses the three elements and makes them parts, by **Part** in their menu; what is under them are then chapters;
-4. makes *Abstract* the abstract, by the same menu;
-5. puts in a title block, by *Insert* › *Part*;
-6. deletes the contents that came written with their numbers;
-7. puts in a table of contents, by *Insert* › *Part*, and moves it to its place;
-8. takes the number from *Introduction*, and
-9. from *Conclusion*: on the pages, at the heading, **Number** › *None*;
-10. has the works of the bibliography set as works are: on the pages, of one of them, with the indent said to hold in
-    that element.
-
-And where the numbers of the chapters were written into their names, nine names are changed by hand. (The
-assistant had said *some eight*, counting loosely.) What makes it heavy is less the count than this: the type is
-chosen in another place than where the file is brought in; nothing says that a type puts no part in by itself, or
-which it has; what an element is taken to be is seen nowhere until it is printed; and the number of a heading is
-changed in another view than the rest.
-
-Proposed, each of it for any type and any text:
-
-- **The type is chosen where a file is brought in**, in the same dialog, as well as afterwards.
-- **Where the type is chosen it says what the document has of it**, as it stands: which of the type's own parts
-  are there and which are not, each of those with *Add*, which puts it where the type has it; and how many of each
-  division the document comes to, *12 chapters, no parts*. Nothing is guessed: it is what the type's own rules make
-  of the tree.
-- **What an element is, is seen where the element is, and changed there**: a quiet word at its row and over its
-  name, *Chapter*, *Part*, *Abstract*, also where it is one by its place alone; pressed, it is the menu **Part**,
-  for all rows that are chosen. Shown while the pages or *Document properties* are open, and not otherwise.
-- **The number of an element is in its menu**, beside *Name as a heading*, and not on the pages alone.
-- **Numbers written into names are left out as a file is brought in**, said and to be turned off in the dialog, as
-  *Figure 1:* is left out of what is said of a figure today.
-
-**2. Small texts that stand by themselves.** Proposed: *Add* › *Text*, a box is drawn and written in beside the
-page. What is made is an element without a name, so that no heading is printed and nothing has to be turned off; it
-is told in the list by its first words. How it looks is the box's to say, by a style that is chosen for the box,
-and nothing is formatted in the element. It is put last under the element whose pages those are, and may be moved
-in the list as any other. A box moved to another page takes its text with it; a box deleted leaves the text in
-the document.
-
-**3. Every text in every box alike.** The owner asked whether it would not be simpler if all text were in boxes,
-the ordinary text in one between the margins. It is so already: every page has a box between its margins that
-carries the running text, and all text is set by the same means. But the box with the running text is told what
-is in its way, and has its notes at its foot, and the others are not and have not (read in the code that day).
-Proposed for stage B: all of it holds for any box, so that the running text is no more than the text whose box is on
-every page. What a magazine needs is then nearly all there: besides it, a box that carries one element itself
-(today a box carries what is called so-and-so in the element whose pages those are), and a text that goes on in
-another box on the same page.
+Nothing is asked of the owner now. No stage is built before they say which.
