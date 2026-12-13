@@ -19,14 +19,15 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::adjusting::words_of;
 use super::book::Book;
 use super::counting::Sign;
-use super::design::step_of;
+use super::design::{Design, step_of};
+use super::everything::{of_design, of_element, said_by_name, said_of};
 use super::flow::{Aside, CellAt, Flow, Of, Put, Stands};
 use super::leads::{Numbers, Where, lead_of};
 use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::reading::{Item, Lane, Place, Read, Step, Text, What};
 use super::ready::{Came, Ready, THING, To};
-use super::settings::{Align, Look};
+use super::settings::{Align, Look, Said};
 use super::shapes::{Shape, turned};
 use super::sheet::{By, Carries, Rect};
 use super::told;
@@ -192,10 +193,13 @@ pub struct Asked {
     pub to: Option<u32>,
 }
 
-/// How a text is set, and where the design says it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// How a text is set, or how something else that is taken is, and where the design says it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct LookTold {
-    pub look: Look,
+    /// Every setting by its name, also what nobody said: of a text a [`Look`],
+    /// of a picture and a table with what only those have, and of either what
+    /// the design says of notes and the like (`everything.rs`).
+    pub look: Said,
     /// Where a setting is said for everything like this: what stands before
     /// its name in the path of a change. None of a word that looks as the
     /// text it stands in.
@@ -204,6 +208,10 @@ pub struct LookTold {
     /// The settings that are said elsewhere, nearer than that, each by its whole path.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub paths: BTreeMap<String, String>,
+    /// The settings that the design says by the name of one of its colours or
+    /// its fonts, which `look` has as what that is: `@accent`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub named: BTreeMap<String, String>,
     /// The words that were asked about, as they are printed, but for the
     /// numbers of pages: they have their noughts, so that what was asked of a
     /// line is known again whatever page that comes to be ([`AskedIn`]).
@@ -217,6 +225,13 @@ pub struct LookTold {
     /// Where the letter that is asked about leads when it is pressed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leads: Option<Leads>,
+}
+
+impl LookTold {
+    /// The look of a text that it tells.
+    pub fn look(&self) -> Look {
+        Look::read(&self.look)
+    }
 }
 
 /// Where words lead to when they are pressed.
@@ -264,7 +279,7 @@ fn near(n: f64) -> f64 {
 pub fn map(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
-    let left = !book.design.single && page.number.is_multiple_of(2);
+    let left = book.at_left(page);
     let design = book.design_of(page);
     let numbers = &book.running[n].numbers;
     let Some(name) = &page.design else {
@@ -366,26 +381,25 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
     if asked.spot.place.steps != [Step::Name] {
         return told;
     }
-    let element = book.flow.read.elements.iter().find(|e| e.id == asked.spot.place.element)?;
+    let element = book.flow.read.elements.iter().find(|e| e.id == asked.spot.place.element && !e.notes)?;
     let of_name = || {
         let (style, look) = element.heading.as_ref()?;
         let path = Some(format!("styles/{}", step_of(style)));
-        Some(LookTold {
-            look: (**look).clone(),
-            path,
-            paths: BTreeMap::new(),
-            words: None,
-            division: None,
-            leads: None,
-        })
+        Some(LookTold { look: said_of(&**look), path, ..LookTold::default() })
     };
     let division = element.division.as_ref().map(|division| division.word.to_string());
     let told = told.or_else(of_name)?;
     // The window may not know the style of a name that it has not seen.
     let path = of_name().and_then(|of| of.path).filter(|_| !asked.letter).or(told.path);
     // A number is told with the words in it as they are printed, `Kapittel 1` and not `@chapter 1`.
-    let sign = Sign::words(&told.look.sign, book.flow.read.about.language.as_deref());
-    Some(LookTold { division, path, look: Look { sign, ..told.look }, ..told })
+    let sign = told.look.get("sign").and_then(serde_json::Value::as_str).unwrap_or_default();
+    let sign = Sign::words(sign, book.flow.read.about.language.as_deref());
+    let mut told = LookTold { division, path, ..told };
+    told.look.insert("sign".into(), sign.into());
+    if !asked.letter {
+        of_element(&mut told, element);
+    }
+    Some(told)
 }
 
 fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
@@ -395,29 +409,43 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
     for of in items.flat_map(|item| texts_of(flow, item)) {
         let there = flow.read.items.get(of.item())?;
         let path = |style: &str| Some(format!("styles/{}", step_of(style)));
-        let told = |look: &Look, path| {
-            let (paths, words, division) = Default::default();
-            LookTold { look: look.clone(), path, paths, words, division, leads: None }
+        let told = |look: &Look, path: Option<String>| {
+            let mut told = LookTold { look: said_of(look), path, ..LookTold::default() };
+            if !letter {
+                tell_more(book, of, &mut told);
+            }
+            told
+        };
+        let hung = |what: &What, style: &str| match what {
+            What::Picture(picture) => {
+                let mut told = told(&picture.look, path(style));
+                told.look.extend(said_of(&*picture.stands));
+                Some(told)
+            }
+            What::Table(table) => {
+                let mut told = told(&table.look, path(style));
+                told.look.extend(said_of(&*table.stands));
+                told.look.extend(said_of(&*table.ruled));
+                Some(told)
+            }
+            What::Formula(formula) => Some(told(&formula.look, path(style))),
+            _ => None,
         };
         match (of, kind, &there.what) {
-            (Of::Item(_), Kind::Formula, What::Formula(formula)) if there.place == spot.place => {
-                return Some(LookTold { paths: nearer(book, of, there), ..told(&formula.look, path(&there.style)) });
+            (Of::Item(_), Kind::Formula, What::Formula(_)) if there.place == spot.place => {
+                let mut told = hung(&there.what, &there.style)?;
+                told.paths.extend(nearer(book, of, there));
+                return Some(told);
             }
-            (Of::Item(_), Kind::Picture, What::Picture(picture)) if there.place == spot.place => {
-                return Some(told(&picture.look, path(&there.style)));
-            }
-            (Of::Item(_), Kind::Table, What::Table(table)) if there.place == spot.place => {
-                return Some(told(&table.look, path(&there.style)));
+            (Of::Item(_), Kind::Picture, What::Picture(_)) | (Of::Item(_), Kind::Table, What::Table(_))
+                if there.place == spot.place =>
+            {
+                return hung(&there.what, &there.style);
             }
             (Of::Item(_), Kind::Picture | Kind::Table | Kind::Formula, What::Row(all)) => {
                 let Some(one) = all.iter().find(|one| one.place == spot.place) else { continue };
-                let look = match &one.what {
-                    What::Picture(picture) => &picture.look,
-                    What::Table(table) => &table.look,
-                    What::Formula(formula) => &formula.look,
-                    _ => continue,
-                };
-                return Some(told(look, path(&one.style)));
+                let Some(told) = hung(&one.what, &one.style) else { continue };
+                return Some(told);
             }
             _ => {}
         }
@@ -439,7 +467,9 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         };
         let leads = letter.then(leads).flatten();
         if !letter || made.is_some() {
-            return Some(LookTold { paths: nearer(book, of, there), words, leads, ..told(&ready.look, path(style)) });
+            let mut told = told(&ready.look, path(style));
+            told.paths.extend(nearer(book, of, there));
+            return Some(LookTold { words, leads, ..told });
         }
         let at = ready.place(spot.at);
         let piece = ready.pieces.iter().find(|piece| piece.range.contains(&at));
@@ -448,6 +478,23 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         return Some(LookTold { words, leads, ..told(piece.map_or(&ready.look, |piece| &piece.look), path) });
     }
     None
+}
+
+/// The design that holds where a thing stands.
+fn design_at(book: &Book, of: Of) -> &Design {
+    let page = all_put(&book.pages).find(|at| at.put.of.item() == of.item()).map(|at| &book.pages[at.page]);
+    page.map_or(&book.design, |page| book.design_of(page))
+}
+
+/// Tells what of the settings of a text is said by the name of a colour or a font, and what the design says besides of notes and the like.
+fn tell_more(book: &Book, of: Of, told: &mut LookTold) {
+    let design = design_at(book, of);
+    if let Some(style) = told.path.as_deref().and_then(|path| path.strip_prefix("styles/")) {
+        let style = style.replace("~1", "/").replace("~0", "~");
+        let said = design.paragraph(&style, 0, &[]);
+        said_by_name(told, design, &|name| said.get(name));
+    }
+    of_design(told, design);
 }
 
 /// Where words lead to, as the window is told of it; nothing where that is printed nowhere.
@@ -475,7 +522,7 @@ fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
         && let Some((page, of)) = page
         && let Some(name) = &page.design
     {
-        let left = !book.design.single && page.number.is_multiple_of(2);
+        let left = book.at_left(page);
         if let Some(there) = design.page(name, left).boxes.get(&*of.name) {
             let path = design.where_said(name, left, &["boxes", &of.name]);
             let path = |name: &String| format!("{path}/style/{}", step_of(name));

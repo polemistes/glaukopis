@@ -200,3 +200,7 @@ document had them (the owner's words are in `words-and-findings.md`):
 - A document type names its divisions, as many as it has, and they are the parts that
   elements can be already.
 - All that goes by how deep an element stands can go by its division too.
+
+On 2026-12-13, when they had tried it:
+
+> I have tried. It looks good. Build the next step. Use as many agents as you would like. You do not need to think of saving tokens anymore. Be as efficient as you can.

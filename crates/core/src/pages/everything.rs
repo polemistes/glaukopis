@@ -1,0 +1,269 @@
+//! All that can be said of what is taken on the pages, each setting by its
+//! name with what it comes to there, and where the design says it for
+//! everything like it. The window shows it when everything about one thing is
+//! asked for (`src/lib/pages/everything/`), and knows from [`known`] what there
+//! is: so that nothing the engine can do is left out there.
+//!
+//! What is said of the design itself has its place there as its name,
+//! `notes/before`; of which pages an element has and whether its name is
+//! printed, `uses/page` and `parts/named`, where the path has what the element
+//! is like: `uses/chapter/page`.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use super::book::Book;
+use super::carried::Pages;
+use super::design::{Contents, Design, DivisionSaid, LineNumbers, Notes, PartSaid, TEXT, step_of};
+use super::figure::Standing;
+use super::map::{Asked, LookTold, look};
+use super::reading::Element;
+use super::settings::{Look, Said};
+use super::sheet::{ALL, BoxDesign, PageDesign, Use};
+use super::table::Ruled;
+
+/// What all that can be said is asked of.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum AskedOf {
+    /// A text, a word of it, or a thing that stands in one.
+    Thing(Asked),
+    /// A box on a page, by its name in the design; and a page itself, counted from 1.
+    Box {
+        page: usize,
+        #[serde(rename = "box")]
+        name: String,
+    },
+    Page {
+        page: usize,
+    },
+    Document {
+        document: bool,
+    },
+}
+
+/// What is said of the columns of a page, of the box that its text stands in.
+const COLUMNS: [&str; 6] = ["columns", "widths", "gap", "gapLine", "even", "stands"];
+/// What is said by the name of a colour or a font of the document.
+const NAMED: [&str; 7] = ["font", "dropFont", "colour", "dropColour", "behind", "ground", "border"];
+
+/// A set of settings as it is said, with all that nobody said.
+pub fn said_of<T: Serialize>(of: &T) -> Said {
+    match serde_json::to_value(of) {
+        Ok(Value::Object(said)) => said,
+        _ => Said::new(),
+    }
+}
+
+/// What can be said of the thing that is asked about, and what it comes to.
+pub fn everything(book: &Book, asked: &AskedOf) -> Option<LookTold> {
+    match asked {
+        AskedOf::Thing(asked) => look(book, asked),
+        AskedOf::Page { page } => of_page(book, *page),
+        AskedOf::Box { page, name } => of_box(book, *page, name),
+        AskedOf::Document { .. } => Some(of_document(book)),
+    }
+}
+
+/// Tells what is said of one part of the design itself.
+struct Part<'a> {
+    told: &'a mut LookTold,
+    /// What its settings are called, and where the design has them.
+    name: &'a str,
+    path: String,
+}
+
+impl Part<'_> {
+    fn tell(&mut self, name: &str, value: Value) {
+        let (named, path) = (format!("{}/{name}", self.name), format!("{}/{}", self.path, step_of(name)));
+        self.told.look.insert(named.clone(), value);
+        self.told.paths.insert(named, path);
+    }
+
+    fn tell_all(&mut self, said: Said) {
+        said.into_iter().for_each(|(name, value)| self.tell(&name, value));
+    }
+}
+
+/// What the design says of notes, of a contents and of the numbers of lines, which is of no one of them alone.
+pub(super) fn of_design(told: &mut LookTold, design: &Design) {
+    let all =
+        [("notes", said_of(&design.notes)), ("contents", said_of(&design.contents)), ("lines", said_of(&design.lines))];
+    for (name, said) in all {
+        Part { told, name, path: name.to_owned() }.tell_all(said);
+    }
+    name_it(told, "notes/lineColour", &design.notes.line_colour, design);
+}
+
+/// Which pages an element has, and whether its name is printed.
+pub(super) fn of_element(told: &mut LookTold, element: &Element) {
+    used(told, element.pages.as_deref(), &element.like);
+    let path = format!("parts/{}", step_of(&element.like));
+    Part { told, name: "parts", path }.tell("named", element.printed.into());
+}
+
+fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str) {
+    let used = pages.map(|pages| Use {
+        page: pages.designs.first().cloned().unwrap_or_default(),
+        then: pages.designs[1..].to_vec(),
+        begins: pages.begins,
+        count: pages.count,
+        numbers: pages.numbers.clone(),
+    });
+    let path = format!("uses/{}", step_of(like));
+    Part { told, name: "uses", path }.tell_all(said_of(&used.unwrap_or_default()));
+}
+
+fn of_document(book: &Book) -> LookTold {
+    let design = &book.design;
+    let mut told = LookTold::default();
+    of_design(&mut told, design);
+    used(&mut told, None, ALL);
+    if let Some(all) = design.uses.get(ALL) {
+        for (name, value) in said_of(all) {
+            told.look.insert(format!("uses/{name}"), value);
+        }
+    }
+    let mut designs: Vec<&str> = design.pages.keys().map(String::as_str).filter(|name| *name != TEXT).collect();
+    designs.insert(0, TEXT);
+    let more = [
+        ("single", json!(design.single)),
+        ("divisions", json!(design.divisions)),
+        ("colours", json!(design.colours)),
+        ("fonts", json!(design.fonts)),
+        // Those of pages that there are to choose from.
+        ("designs", json!(designs)),
+    ];
+    for (name, value) in more {
+        told.look.insert(name.to_owned(), value);
+        told.paths.insert(name.to_owned(), name.to_owned());
+    }
+    told
+}
+
+fn of_page(book: &Book, number: usize) -> Option<LookTold> {
+    let page = book.pages.get(number.checked_sub(1)?)?;
+    let name = page.design.as_deref()?;
+    let design = book.design_of(page);
+    let left = book.at_left(page);
+    let all = design.page_with(name, left, book.alone(page).as_ref());
+    let mut told = LookTold::default();
+    let mut said = said_of(&all);
+    said.remove("boxes");
+    for (name_, value) in said {
+        told.paths.insert(name_.clone(), design.where_said(name, left, &[&name_]));
+        told.look.insert(name_, value);
+    }
+    if let Some(text) = all.boxes.get(TEXT) {
+        let said = said_of(text);
+        for of in COLUMNS {
+            let name_ = format!("boxes/{TEXT}/{of}");
+            told.paths.insert(name_.clone(), design.where_said(name, left, &["boxes", TEXT, of]));
+            told.look.insert(name_, said.get(of).cloned().unwrap_or_default());
+        }
+    }
+    said_by_name(&mut told, design, &|of| design.said_of_page(name, left, &[of]));
+    Some(told)
+}
+
+fn of_box(book: &Book, number: usize, of: &str) -> Option<LookTold> {
+    let page = book.pages.get(number.checked_sub(1)?)?;
+    let name = page.design.as_deref()?;
+    let design = book.design_of(page);
+    let left = book.at_left(page);
+    let there = design.page_with(name, left, book.alone(page).as_ref()).boxes.remove(of)?;
+    let mut told = LookTold { path: Some(design.where_said(name, left, &["boxes", of])), ..LookTold::default() };
+    for (setting, value) in said_of(&there) {
+        told.paths.insert(setting.clone(), design.where_of_box(name, left, of, &setting));
+        told.look.insert(setting, value);
+    }
+    said_by_name(&mut told, design, &|setting| design.said_of_page(name, left, &["boxes", of, setting]));
+    Some(told)
+}
+
+/// Tells which of the settings are said by the name of a colour or of a font,
+/// where `said` is how the design has them.
+pub(super) fn said_by_name<'a>(told: &mut LookTold, design: &Design, said: &dyn Fn(&str) -> Option<&'a Value>) {
+    for name in NAMED {
+        if let Some(of) = said(name).and_then(Value::as_str) {
+            name_it(told, name, of, design);
+        }
+    }
+}
+
+/// The same of one, where that name comes to what is there.
+fn name_it(told: &mut LookTold, setting: &str, said: &str, design: &Design) {
+    if !said.starts_with('@') {
+        return;
+    }
+    let is_font = setting.to_lowercase().ends_with("font");
+    let of = if is_font { &design.fonts } else { &design.colours };
+    let comes_to = said.strip_prefix('@').and_then(|name| of.get(name).or_else(|| of.get(TEXT)));
+    let there = told.look.get(setting).and_then(Value::as_str);
+    if comes_to.map(String::as_str) == there || there == Some(said) {
+        told.named.insert(setting.to_owned(), said.to_owned());
+    }
+}
+
+/// All settings that there are, by what they are said of, each with what it
+/// is where nobody says it; and of those that are one of some things, which those are.
+pub fn known() -> Value {
+    let options = |of: &dyn Fn(&str) -> Vec<String>, all: &Said| {
+        all.keys().map(|name| (name.clone(), of(name))).filter(|(_, all)| !all.is_empty()).collect::<BTreeMap<_, _>>()
+    };
+    macro_rules! of {
+        ($kind:ty) => {{
+            let all = said_of(&<$kind>::default());
+            let options = options(&one_of::<$kind>, &all);
+            json!({ "usual": all, "options": options })
+        }};
+    }
+    // What is left out where it is nothing is there all the same.
+    let mut parts = of!(PartSaid);
+    parts["usual"] = json!({"named": true, "heading": "", "text": ""});
+    let mut divisions = of!(DivisionSaid);
+    divisions["usual"] = json!({"name": "", "said": false, "through": false, "nameless": false});
+    json!({
+        "text": of!(Look),
+        "picture": of!(Standing),
+        "table": of!(Ruled),
+        "page": of!(PageDesign),
+        "box": of!(BoxDesign),
+        "notes": of!(Notes),
+        "contents": of!(Contents),
+        "lines": of!(LineNumbers),
+        "uses": of!(Use),
+        "parts": parts,
+        "divisions": divisions,
+    })
+}
+
+/// What a setting can be, where it is one of some words: told by what is said where it is none of them.
+fn one_of<T: for<'a> Deserialize<'a>>(setting: &str) -> Vec<String> {
+    let said = Said::from_iter([(setting.to_owned(), Value::from("?"))]);
+    let Err(error) = serde_json::from_value::<T>(Value::Object(said)) else { return Vec::new() };
+    let error = error.to_string();
+    let Some((_, all)) = error.split_once("expected ") else { return Vec::new() };
+    if !error.starts_with("unknown variant") {
+        return Vec::new();
+    }
+    all.split('`').skip(1).step_by(2).map(str::to_owned).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_that_can_be_said_is_known_with_what_it_can_be() {
+        let known = known();
+        assert_eq!(known["text"]["usual"]["size"], 10.5);
+        assert_eq!(known["text"]["options"]["caps"], json!(["none", "small", "upper"]));
+        assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 8);
+        assert_eq!(known["picture"]["options"]["tone"], json!(["own", "grey", "ink"]));
+        assert!(known["text"]["options"].get("size").is_none());
+        assert_eq!(known["notes"]["options"]["at"], json!(["foot", "end"]));
+    }
+}

@@ -6,15 +6,17 @@ use serde_json::{Value, json};
 use super::adjusting::{AskedIn, Nearer};
 use super::book::Book;
 use super::design::Design;
+use super::everything::{AskedOf, everything};
 use super::figure_tests::shot;
 use super::flow_tests::{prose, say, small, with};
 use super::map::{Asked, Kind, LookTold, MapBox, MapLine, MapThing, PageMap, Spot, look, map};
 use super::page_tests::nothing_is_lost;
 use super::reading::{Place, Step};
 use super::reading_tests::{of, read_whole, section};
+use super::table_tests::table;
 use super::told::told;
 use crate::document::fixtures::{marked, para, text};
-use crate::document::{Document, Inline};
+use crate::document::{Block, Document, Inline};
 
 fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
     let book = Book::new(read_whole(doc, design, nearer, "chicago-author-date", None), design.clone());
@@ -68,10 +70,10 @@ fn asked_of(book: &Book, block: u32, line: &MapLine, said: Value) -> Value {
     let (from, to) = reach(line);
     let told = ask(book, &place("e1", block), from, Some(to), false);
     let asked = AskedIn {
-        words: told.words.unwrap(),
+        words: told.words.clone().unwrap(),
         width: line.room.unwrap_or(line.width),
-        font: told.look.font.clone(),
-        size: told.look.size,
+        font: told.look().font,
+        size: told.look().size,
     };
     let at = |at: u32| json!({"steps": [{"block": block}], "at": at});
     json!({"id": "a", "element": "e1", "on": "line", "from": at(from), "to": at(to), "said": said, "asked": asked})
@@ -170,7 +172,7 @@ fn a_space_is_as_wide_as_it_was_fixed_and_the_others_give_way() {
     // Asked, it is of the words that stood there, in letters of that size.
     let told_ = ask(&book, &place("e1", 4), from, Some(to), false);
     assert_eq!(told_.words.as_deref().unwrap().split(' ').count(), 2, "{:?}", told_.words);
-    let asked = json!({"words": told_.words, "width": 0, "font": told_.look.font, "size": told_.look.size});
+    let asked = json!({"words": told_.words, "width": 0, "font": told_.look().font, "size": told_.look().size});
     let wider = space(json!({"width": {"by": 2}}), asked.clone());
     assert!(width(&made(&doc, &design, &wider)) > width(&book) + 1.0);
     let mut other = asked;
@@ -196,7 +198,7 @@ fn a_paragraph_and_some_words_are_set_as_was_said_of_them_alone() {
         ])),
     );
     let plain = made(&doc, &design, &Nearer::default());
-    let size = |book: &Book, block: u32, at: u32| ask(book, &place("e1", block), at, None, true).look;
+    let size = |book: &Book, block: u32, at: u32| ask(book, &place("e1", block), at, None, true).look();
     let usual = size(&plain, 2, 0).size;
     assert_eq!((size(&book, 0, 3).size, size(&book, 2, 3).size), (usual + 2.0, usual));
     // Of some words: from the middle of a stretch into the next, each with its own marks besides.
@@ -211,7 +213,7 @@ fn a_paragraph_and_some_words_are_set_as_was_said_of_them_alone() {
         to: Some(5),
     };
     let heading = look(&book, &heading).unwrap();
-    assert_eq!((heading.look.size, heading.path.as_deref()), (30.0, Some("styles/heading-1")));
+    assert_eq!((heading.look().size, heading.path.as_deref()), (30.0, Some("styles/heading-1")));
     assert_eq!(heading.words.as_deref(), Some("First"));
     // Where everything like it is said: of words that look otherwise, by their own style; of others nowhere.
     let path = |at: u32| ask(&plain, &place("e1", 1), at, None, true).path;
@@ -235,7 +237,7 @@ fn what_is_said_within_an_element_holds_there_and_in_all_under_it() {
     });
     let book = made(&doc, &design, &nearer(json!([]), within));
     let usual = design.look(&design.paragraph("text", 0, &[])).size;
-    let sizes = ["a", "b", "c", "d"].map(|id| ask(&book, &place(id, 0), 0, None, false).look.size - usual);
+    let sizes = ["a", "b", "c", "d"].map(|id| ask(&book, &place(id, 0), 0, None, false).look().size - usual);
     assert_eq!(sizes, [0.0, 1.0, 2.0, 0.0]);
     // Its pages are wider at the spine, from where it begins to where the next does.
     let all = maps(&book);
@@ -345,9 +347,11 @@ fn it_is_told_where_the_design_says_what_a_text_in_a_box_looks_like() {
     let book = made(&doc, &design, &Nearer::default());
     let told = |element: &str, block: u32| ask(&book, &place(element, block), 0, None, false);
     let (first, second, boxed) = (told("e1", 0), told("e1", 1), told("t", 1));
-    assert_eq!((first.look.size, first.paths["size"].as_str()), (12.0, "styles/text-after-heading-1/size"));
-    assert_eq!((second.path.as_deref(), second.paths.len()), (Some("styles/text"), 0));
-    assert_eq!((boxed.look.size, boxed.paths["size"].as_str()), (8.0, "pages/text/boxes/terms/style/size"));
+    assert_eq!((first.look().size, first.paths["size"].as_str()), (12.0, "styles/text-after-heading-1/size"));
+    // What else is told is of the design itself.
+    let own = second.paths.keys().filter(|name| !name.contains('/')).count();
+    assert_eq!((second.path.as_deref(), own), (Some("styles/text"), 0));
+    assert_eq!((boxed.look().size, boxed.paths["size"].as_str()), (8.0, "pages/text/boxes/terms/style/size"));
     let all = maps(&book);
     let of = all.iter().flat_map(|map| &map.boxes).find(|of| of.name == "terms").unwrap();
     assert_eq!((of.path.as_deref(), of.by_line), (Some("pages/text/boxes/terms"), false));
@@ -371,7 +375,7 @@ fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
     assert_eq!(things(&maps(&plain), Kind::Text).filter(|t| t.2.place == name("b")).count(), 1, "it stands alone");
     let told = of(&plain, "b");
     assert_eq!((told.division.as_deref(), told.path.as_deref()), (Some("Chapter"), Some("styles/heading-1")));
-    assert_eq!((told.look.numbered, told.look.sign.as_str()), (true, "1"));
+    assert_eq!((told.look().numbered, told.look().sign.as_str()), (true, "1"));
     // Said of one alone, it has another form, or none, and then it is not counted.
     let one = |said: Value| {
         adjusted(
@@ -384,8 +388,94 @@ fn the_number_of_an_element_is_told_of_and_changed_though_it_has_no_name() {
     assert_eq!(numbers(&none), [Some("1".to_owned()), None, Some("2".to_owned())]);
     // Nothing of it is printed, and it is told of all the same, so that it can be had again.
     assert_eq!(things(&maps(&none), Kind::Text).filter(|t| t.2.place == name("b")).count(), 0);
-    assert!(!of(&none, "b").look.numbered);
+    assert!(!of(&none, "b").look().numbered);
     // In an element it holds for what stands in it.
     let within = nearer(json!([]), json!({"c": {"styles/heading-1/sign": "A"}}));
     assert_eq!(numbers(&made(&doc, &design, &within))[2].as_deref(), Some("C"));
+}
+
+#[test]
+fn everything_about_a_page_and_a_box_is_told_with_where_the_design_says_it() {
+    let design = with(json!({
+        "colours": {"pale": "#eeeeee"},
+        "pages": {
+            "text": {
+                "width": 280, "height": 400, "ground": "@pale",
+                "boxes": {"number": {"carries": {"words": "{page}"}, "foot": -30, "inset": 2}},
+                "left": {"boxes": {"number": {"inset": 4}}},
+            },
+            "opening": {"inner": 50, "boxes": {"number": {"width": 60}}},
+        },
+        "uses": {"level-1": {"page": "opening", "then": ["text"]}},
+        "notes": {"before": 9},
+    }));
+    let doc = of(vec![prose(400, 3), prose(400, 5), prose(400, 7)]);
+    let from = maps(&Book::new(read_whole(&doc, &design, &Nearer::default(), "apa", None), design.clone()));
+    let spot = from[2].from.clone().unwrap();
+    let said = json!({"top": {"by": 6}, "boxes/text/columns": 2});
+    let alone = json!([{"id": "p", "element": "e1", "on": "page",
+                        "from": {"steps": spot.place.steps, "at": spot.at}, "said": said}]);
+    let book = made(&doc, &design, &adjusted(alone));
+    let of = |asked: AskedOf| everything(&book, &asked).unwrap();
+    let page = |page: usize| of(AskedOf::Page { page });
+    let first = page(1);
+    assert_eq!((&first.look["inner"], first.paths["inner"].as_str()), (&json!(50.0), "pages/opening/inner"));
+    assert_eq!((first.paths["ground"].as_str(), first.named["ground"].as_str()), ("pages/text/ground", "@pale"));
+    assert_eq!(first.look["ground"], "#eeeeee");
+    assert_eq!((&first.look["boxes/text/columns"], first.paths.get("boxes")), (&json!(1), None));
+    assert_eq!(first.paths["boxes/text/columns"], "pages/text/boxes/text/columns");
+    // What is said of one page alone is told of that.
+    assert_eq!((&page(3).look["boxes/text/columns"], &page(4).look["boxes/text/columns"]), (&json!(2), &json!(1)));
+    let more = |n: usize| page(n).look["top"].as_f64().unwrap();
+    assert_eq!(more(3) - more(4), 6.0);
+    // Of a box each of its settings is said where the design has it, and not at one side where it is no other there.
+    let number = |page: usize| of(AskedOf::Box { page, name: "number".into() });
+    assert_eq!(number(1).paths["width"], "pages/opening/boxes/number/width");
+    assert_eq!(number(1).paths["foot"], "pages/text/boxes/number/foot");
+    assert_eq!(
+        (&number(2).look["inset"], number(2).paths["inset"].as_str()),
+        (&json!(4.0), "pages/text/left/boxes/number/inset")
+    );
+    assert_eq!(number(2).paths["ground"], "pages/text/boxes/number/ground");
+    assert_eq!(number(1).look["carries"], json!({"words": "{page}"}));
+    assert!(everything(&book, &AskedOf::Box { page: 1, name: "gone".into() }).is_none());
+    assert!(everything(&book, &AskedOf::Page { page: 99 }).is_none());
+    // And what is said of no page: of the document, where a heading has it of what is like it.
+    let document = of(AskedOf::Document { document: true });
+    assert_eq!(
+        (&document.look["notes/before"], document.paths["notes/before"].as_str()),
+        (&json!(9.0), "notes/before")
+    );
+    assert_eq!(document.look["designs"], json!(["text", "opening"]));
+    let name = Asked {
+        kind: Kind::Text,
+        style: String::new(),
+        spot: Spot { place: Place { element: Some("e1".into()), steps: vec![Step::Name] }, at: 0 },
+        letter: false,
+        to: None,
+    };
+    let name = of(AskedOf::Thing(name));
+    assert_eq!(
+        (&name.look["uses/page"], name.paths["uses/begins"].as_str()),
+        (&json!("opening"), "uses/level-1/begins")
+    );
+    assert_eq!((&name.look["parts/named"], name.paths["parts/named"].as_str()), (&json!(true), "parts/level-1/named"));
+}
+
+#[test]
+fn everything_about_a_picture_and_a_table_is_told() {
+    let grid = table(2, 2, |r, c| vec![text(&format!("{r} and {c}"))]);
+    let doc = of(vec![shot(100, None, None, "a"), Block::Table(grid)]);
+    let book = made(&doc, &small(280.0, 400.0, json!({})), &Nearer::default());
+    let of = |kind: Kind| {
+        let maps = maps(&book);
+        let thing = things(&maps, kind).next().unwrap().2.clone();
+        let (style, spot) = (thing.style, Spot { place: thing.place, at: 0 });
+        everything(&book, &AskedOf::Thing(Asked { kind, style, spot, letter: false, to: None })).unwrap()
+    };
+    let picture = of(Kind::Picture);
+    assert!(["captionAt", "tone", "align", "showX", "notes/at"].iter().all(|name| picture.look.contains_key(*name)));
+    let table = of(Kind::Table);
+    assert!(["captionAt", "lines", "cellRoom", "before"].iter().all(|name| table.look.contains_key(*name)));
+    assert_eq!(table.named.get("ground"), None);
 }

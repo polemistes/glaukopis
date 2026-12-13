@@ -303,9 +303,20 @@ export interface TextLook {
   [name: string]: unknown;
 }
 
-/** How a text is set, and where the design says it. */
-export interface LookTold {
-  look: TextLook;
+/** What all is asked of that is no text and stands in none: a page, counted from 1, or a box on it by its name; or the document. */
+export type AllAsked = { page: number; box?: string } | { document: true };
+
+/**
+ * All that can be said of what is taken, each setting by its name as it
+ * comes to there, also what nobody said, and where the design says it. What
+ * is said of the design itself has its place there as its name,
+ * `notes/before`; of an element, which pages it has and whether its name is
+ * printed, `uses/page` and `parts/named`; of a page, the columns of its text,
+ * `boxes/text/columns`; of the document, besides, its `colours`, its `fonts`
+ * and the names of the `designs` of pages that there are.
+ */
+export interface AllTold {
+  look: Record<string, unknown>;
   /**
    * Where a setting is said for everything like this: what stands before its
    * name in the path of a change, `styles/heading-1`. Nothing of a word that
@@ -314,6 +325,13 @@ export interface LookTold {
   path?: string;
   /** The settings that are said elsewhere, nearer than that, each by its whole path: by the box the text stands in. */
   paths?: Record<string, string>;
+  /** The settings that the design says by the name of one of its colours or fonts, `@accent`, where `look` has what that is. */
+  named?: Record<string, string>;
+}
+
+/** The same of a text, or of a thing that stands in one, a picture or a table, which has what can be said of those besides. */
+export interface LookTold extends AllTold {
+  look: TextLook;
   /**
    * The words that were asked about, as they are printed, by which the
    * surroundings of a line are known again: so where the number of a page
@@ -365,9 +383,49 @@ export const pagesMaps = (key: string, numbers: number[]) =>
 export const pagesFind = (key: string, spot: Spot, from?: number) =>
   call<Found | null>('pages_find', { key, spot, from });
 
-/** How a text that stands on the pages is set, or a word of it; nothing of what is no text. */
+/** How a text that stands on the pages is set, or a word of it, or a thing in it. */
 export const pagesLook = (key: string, asked: LookAsked) =>
   call<LookTold | null>('pages_look', { key, asked });
+
+/** The same of what is no text: a page, a box on it, the document. */
+export const pagesAll = (key: string, asked: AllAsked) =>
+  call<AllTold | null>('pages_look', { key, asked });
+
+/** What a font has that can be chosen; nothing of one that is not there. */
+export interface FontHas {
+  /** The weights it comes in, 400 the usual one, and its widths, in parts of the normal. */
+  weights: number[];
+  widths: number[];
+  italic: boolean;
+  /** Its features, each by the four letters of it: `smcp`, `onum`, `ss01`. */
+  features: string[];
+  /** What the font itself calls some of them. */
+  names: Record<string, string>;
+}
+
+export const pagesFont = (family: string) => call<FontHas | null>('pages_font', { family });
+
+/** A set of settings: what each is where nobody says it, and of those that are one of some words, which. */
+export interface SettingsOf {
+  usual: Record<string, unknown>;
+  options: Record<string, string[]>;
+}
+
+/** All settings that the core knows, by what they are said of. */
+export type SettingsKnown = Record<
+  | 'text'
+  | 'picture'
+  | 'table'
+  | 'page'
+  | 'box'
+  | 'notes'
+  | 'contents'
+  | 'lines'
+  | 'uses'
+  | 'parts'
+  | 'divisions',
+  SettingsOf
+>;
 
 /** Lets go of the pages of a key, which are no longer shown. */
 export const pagesStop = (key: string) => call<void>('pages_stop', { key });

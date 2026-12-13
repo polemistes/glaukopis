@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Document, Inline, Section};
 use glaukopis_core::pages::adjusting::Nearer;
+use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::map::{Asked, Spot};
 use glaukopis_core::pages::reading::{Place, Step};
 use glaukopis_core::pages::served::{self, Took, Wanted};
@@ -118,7 +119,11 @@ fn pages_are_made_and_drawn_and_follow_what_is_written() {
         letter: false,
         to: None,
     };
-    assert!(served::look(work, "side 1", &asked).unwrap().is_some_and(|look| look.look.size > 5.0));
+    let look = |asked: AskedOf| served::look(work, "side 1", &asked).unwrap();
+    assert!(look(AskedOf::Thing(asked)).is_some_and(|told| told.look().size > 5.0));
+    // What is asked of crosses to the child as what it is.
+    assert_eq!(look(AskedOf::Page { page: 1 }).unwrap().paths["inner"], "pages/text/inner");
+    assert!(look(AskedOf::Document { document: true }).unwrap().look.contains_key("divisions"));
     let nowhere = Place { element: Some("gone".into()), steps: Vec::new() };
     assert_eq!(served::find(work, "side 1", &Spot { place: nowhere, at: 0 }, 1).unwrap(), None);
 

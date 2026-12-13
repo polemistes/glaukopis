@@ -672,9 +672,10 @@ fn what_is_sent_is_what_the_interface_declares() {
     let found_on_page = glaukopis_core::pages::map::Found { page: 1, x: 72.0, y: 80.5, width: 20.5, height: 12.0 };
     let text_look = glaukopis_core::pages::settings::Look::default();
     let look_told = glaukopis_core::pages::map::LookTold {
-        look: text_look.clone(),
+        look: glaukopis_core::pages::everything::said_of(&text_look),
         path: Some("styles/heading-1".into()),
         paths: [("size".into(), "pages/text/boxes/terms/style/size".into())].into(),
+        named: [("colour".into(), "@accent".into())].into(),
         words: Some("likely that".into()),
         division: Some("Chapter".into()),
         leads: Some(glaukopis_core::pages::map::Leads::There {
@@ -1351,6 +1352,9 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pdfHoldsMany", "files.FileEach<files.PdfHolds>[]", &holds_each);
     put("copiedWithoutMany", "files.FileEach<files.CopiedWithout>[]", &copied_each);
     // The events that tell of work that goes on (`commands/work.rs`).
+    // Every setting of the pages that there is, with what it is where nobody says it: what is
+    // offered there is held to them (`src/lib/pages/everything/`).
+    put("pagesKnown", "pages.SettingsKnown", &glaukopis_core::pages::everything::known());
     put("filesProgress", "backend.Told<files.FilesProgress>", &files_told);
     put("pdfsProgress", "backend.Told<sources.PdfsProgress>", &pdfs_told);
     put("ocrProgress", "backend.Told<ocr.Progress>", &ocr_told);

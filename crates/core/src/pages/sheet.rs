@@ -133,16 +133,25 @@ pub struct BoxDesign {
     /// Boxes are filled and drawn in this order, and by their names where it is alike.
     pub order: f64,
 
-    /// The room within it, at every side.
+    /// The room within it, at every side; and at one, where it is another there.
     pub inset: f64,
+    pub inset_top: Option<f64>,
+    pub inset_bottom: Option<f64>,
+    pub inset_start: Option<f64>,
+    pub inset_end: Option<f64>,
     /// Where what it carries stands in it, when there is room over.
     pub stands: Align,
     pub columns: u32,
+    /// How wide each of them is, as a part of the others: `[2, 1]` is one
+    /// twice as wide as the other; alike where nothing is said.
+    pub widths: Vec<f64>,
     /// The room between its columns, and how thick a line stands in that.
     pub gap: f64,
     pub gap_line: f64,
     /// Its columns end at one height.
     pub even: bool,
+    /// It is there, with its ground and its lines, though there is nothing for it.
+    pub empty: bool,
     /// What is said of all text in it, over its styles.
     pub style: Said,
     pub fit: Fit,
@@ -180,11 +189,17 @@ impl Default for BoxDesign {
             more: BTreeMap::new(),
             order: 0.0,
             inset: 0.0,
+            inset_top: None,
+            inset_bottom: None,
+            inset_start: None,
+            inset_end: None,
             stands: Align::Start,
             columns: 1,
+            widths: Vec::new(),
             gap: 14.0,
             gap_line: 0.0,
             even: true,
+            empty: false,
             style: Said::new(),
             fit: Fit::Fill,
             away: None,
@@ -258,6 +273,20 @@ pub struct Use {
     pub count: Option<u32>,
     /// How its pages are numbered, by an example: `1`, `i`.
     pub numbers: Option<String>,
+}
+
+impl Use {
+    /// What is said here, and where nothing is, what is said there.
+    pub fn over(&self, there: &Use) -> Use {
+        let not = |name: &str| name.trim().is_empty();
+        Use {
+            page: if not(&self.page) { there.page.clone() } else { self.page.clone() },
+            then: if self.then.is_empty() { there.then.clone() } else { self.then.clone() },
+            begins: self.begins.or(there.begins),
+            count: self.count.or(there.count),
+            numbers: self.numbers.clone().or_else(|| there.numbers.clone()),
+        }
+    }
 }
 
 /// A part of a page: from its top left corner, and how large.
@@ -423,6 +452,31 @@ impl Design {
             }
         }
         path(&mut ["pages", TEXT].into_iter().chain(of.iter().copied()))
+    }
+
+    /// What the design says of a page, or of a box on it, at that side: that
+    /// of the nearest of those it is based on that says something.
+    pub fn said_of_page<'a>(&'a self, name: &'a str, left: bool, of: &[&str]) -> Option<&'a Value> {
+        let (first, rest) = of.split_first()?;
+        let within = |said: &'a Value, of: &[&str]| {
+            of.iter().try_fold(said, |at, name| at.get(*name)).filter(|value| !value.is_null())
+        };
+        self.based(name).into_iter().filter_map(|name| self.pages.get(name)).find_map(|said| {
+            let at_left = || within(said.get(LEFT)?, of);
+            let at_both = || within(said.get(*first)?, rest);
+            if left { at_left().or_else(at_both) } else { at_both() }
+        })
+    }
+
+    /// Where something is said of a box on all pages like one, as the path of
+    /// a change: where the design says that of it already; else with what else
+    /// it says of the box, at both sides.
+    pub fn where_of_box(&self, page: &str, left: bool, name: &str, setting: &str) -> String {
+        let of = ["boxes", name, setting];
+        if self.said_of_page(page, left, &of).is_some() {
+            return self.where_said(page, left, &of);
+        }
+        format!("{}/{}", self.where_said(page, false, &of[..2]), step_of(setting))
     }
 
     /// The same as [`Design::page`], with what was said of one page alone.

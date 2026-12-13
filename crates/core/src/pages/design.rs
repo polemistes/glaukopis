@@ -169,6 +169,8 @@ pub struct Notes {
     pub line_colour: String,
     /// Between that line and the first of them.
     pub after: f64,
+    /// Those at the foot stand after one another, each on the line where the one before it ends.
+    pub together: bool,
     /// The most of the height of the page that notes are given which can be
     /// divided, where there is text to stand over them; in parts of one.
     pub most: f64,
@@ -231,6 +233,7 @@ impl Default for Notes {
             line_width: 0.4,
             line_colour: "@text".into(),
             after: 5.0,
+            together: false,
             most: 0.75,
         }
     }
@@ -443,17 +446,22 @@ impl Design {
         out
     }
 
-    /// Which pages an element has, where something is said of that: of it
-    /// alone, of the part or the division it is, or of those whose names are so deep.
+    /// Which pages an element has, where something is said of that: of the
+    /// part or the division it is, or of those whose names are so deep; with
+    /// what is said of it alone over that.
     pub fn use_of<'a>(
         &self,
         id: Option<&str>,
         names: impl IntoIterator<Item = &'a str>,
         level: Option<u8>,
-    ) -> Option<&Use> {
+    ) -> Option<Use> {
         let one = id.and_then(|id| self.uses.get(&format!("#{id}")));
-        let part = || with_bases(names).into_iter().find_map(|name| by_name(&self.uses, name));
-        one.or_else(part).or_else(|| self.uses.get(&format!("level-{}", level?)))
+        let part = with_bases(names).into_iter().find_map(|name| by_name(&self.uses, name));
+        let all = part.or_else(|| self.uses.get(&format!("level-{}", level?)));
+        match (one, all) {
+            (Some(one), Some(all)) => Some(one.over(all)),
+            (one, all) => one.or(all).cloned(),
+        }
     }
 }
 

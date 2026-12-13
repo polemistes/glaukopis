@@ -37,6 +37,7 @@ pub mod drawing;
 mod ends;
 #[cfg(test)]
 mod ends_tests;
+pub mod everything;
 mod feet;
 #[cfg(test)]
 mod feet_tests;

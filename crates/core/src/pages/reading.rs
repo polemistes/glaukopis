@@ -96,9 +96,14 @@ pub struct Element {
     pub part: Option<String>,
     /// Which of the divisions of the document it is, where it is one.
     pub division: Option<Division>,
+    /// The name by which the design says what holds for all elements like it
+    /// (`uses`, `parts`): that of its part or of its division, or its depth, `level-2`.
+    pub like: String,
     /// Its name in plain words, whether it is printed over it or not, as far
     /// as the document tells it.
     pub name: String,
+    /// Whether its name is printed, where it has one.
+    pub printed: bool,
     /// Its number, where it has one.
     pub number: Option<String>,
     /// The style of its name and how that looks, though nothing is printed of
@@ -956,6 +961,15 @@ impl<'a> Reader<'a> {
         }
     }
 
+    /// What an element is called by what the design says of all like it: that
+    /// of its names of which it says something; or else its division, the part it is, or its depth.
+    fn like(&self, stretch: &Stretch) -> String {
+        let said = || stretch.names().find(|name| self.design.speaks_of(name));
+        let division = || stretch.division.as_ref().map(|division| &*division.name);
+        let name = said().or_else(division).or_else(|| stretch.names().next());
+        name.map_or_else(|| format!("level-{}", stretch.level), str::to_owned)
+    }
+
     fn own_things(&mut self, n: usize, stretch: &Stretch<'a>, here: &Settled) {
         let from = self.out.items.len();
         self.element = self.out.elements.len();
@@ -971,7 +985,9 @@ impl<'a> Reader<'a> {
             id,
             part: stretch.part.map(str::to_owned),
             division: stretch.division.clone(),
+            like: self.like(stretch),
             name: stretch.name.map(plain).unwrap_or_default(),
+            printed: stretch.heading.is_some() || stretch.name.is_none(),
             number: number.as_ref().map(|w| w.number.clone()),
             level: stretch.level,
             depth: stretch.depth,

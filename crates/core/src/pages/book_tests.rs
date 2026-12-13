@@ -1025,7 +1025,7 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             let asked = map::Asked { kind: thing.kind, style: thing.style.clone(), spot, letter: false, to: Some(to) };
             let Some(told) = map::look(book, &asked) else { return "nothing".into() };
             let room = line.room.unwrap_or(line.width);
-            let asked = json!({"words": told.words, "width": room, "font": told.look.font, "size": told.look.size});
+            let asked = json!({"words": told.words, "width": room, "font": told.look().font, "size": told.look().size});
             let said = match dice.next(3) {
                 0 => json!({"spaces": {"over": line.spaces}}),
                 1 => json!({"spaces": {"under": line.spaces}}),

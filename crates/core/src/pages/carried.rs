@@ -160,8 +160,13 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
             let last = about.designs.last().cloned().unwrap_or_default();
             Use { page: last.clone(), then: vec![last], ..Use::default() }
         });
-        if let Some(used) = holds.use_of(stretch.element, stretch.names(), level).or(own.as_ref()) {
-            let pages = Pages::of(holds, by, Some(used));
+        let used = match (holds.use_of(stretch.element, stretch.names(), level), own) {
+            // What nobody says of them is as where it stands.
+            (Some(used), Some(own)) if used.page.trim().is_empty() => Some(used.over(&own)),
+            (used, own) => used.or(own),
+        };
+        if let Some(used) = used {
+            let pages = Pages::of(holds, by, Some(&used));
             if stretch.may_be_numbered() {
                 here.name = pages.boxes[0].iter().find(|b| b.carries == Carries::Name).map(|b| Taken {
                     on: Some(0),

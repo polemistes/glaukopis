@@ -23,6 +23,7 @@ use serde_json::Value;
 use super::reading::{Place, Step};
 use super::ready::{Came, Ready, THING};
 use super::settings::{Look, Said};
+use super::sheet::lay_alone;
 
 /// What is said of less than the whole document.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -175,7 +176,7 @@ impl Pin {
     /// What an adjustment of a page, or of a box on it, says of that page.
     pub fn said(one: &Adjusted) -> Option<Said> {
         match (one.on, &one.of) {
-            (On::Page, _) => Some(one.said.clone()),
+            (On::Page, _) => Some(opened(&one.said)),
             (On::Box, Some(name)) => {
                 let boxes = Said::from_iter([(name.clone(), Value::from(one.said.clone()))]);
                 Some(Said::from_iter([("boxes".to_owned(), boxes.into())]))
@@ -183,6 +184,21 @@ impl Pin {
             _ => None,
         }
     }
+}
+
+/// What is said of a page with what it says of its boxes, `boxes/text/columns`,
+/// in the place that the design of a page has that in.
+fn opened(said: &Said) -> Said {
+    let mut out = Said::new();
+    for (name, value) in said {
+        let mut names = name.split('/').rev();
+        let last = names.next().unwrap_or_default();
+        let of = names.fold(Said::from_iter([(last.to_owned(), value.clone())]), |of, name| {
+            Said::from_iter([(name.to_owned(), of.into())])
+        });
+        lay_alone(&mut out, &of);
+    }
+    out
 }
 
 /// A line of which something was asked in a room of some width, by the place

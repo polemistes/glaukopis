@@ -12,7 +12,8 @@ use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
 use glaukopis_core::pages::adjusting::Nearer;
-use glaukopis_core::pages::map::{Asked, Found, LookTold, PageMap, Spot};
+use glaukopis_core::pages::everything::AskedOf;
+use glaukopis_core::pages::map::{Found, LookTold, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
 use glaukopis_core::pages::told::PagesMade;
 
@@ -93,9 +94,9 @@ pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<us
     blocking(move || Ok(served::find(&app.state::<AppState>().data.work(), &key, &spot, from.unwrap_or(1))?)).await
 }
 
-/// How a text that stands on the pages is set, or a word of it, and where the design says it.
+/// How a text that stands on the pages is set, or a word of it, or how anything else is that can be taken, and where the design says it.
 #[tauri::command]
-pub async fn pages_look(app: AppHandle, key: String, asked: Asked) -> CommandResult<Option<LookTold>> {
+pub async fn pages_look(app: AppHandle, key: String, asked: AskedOf) -> CommandResult<Option<LookTold>> {
     blocking(move || Ok(served::look(&app.state::<AppState>().data.work(), &key, &asked)?)).await
 }
 

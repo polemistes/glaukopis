@@ -7,11 +7,14 @@
 //! as if all were made from the start, which `book_tests.rs` holds through
 //! hundreds of changes.
 
+use super::adjusting::Pin;
 use super::design::Design;
 use super::flow::{At, Called, Flow, Of, Owed, Rest, State};
 use super::paging::{Maker, Page, PageBox, pages};
 use super::reading::Read;
 use super::running::{self, Running};
+use super::settings::Said;
+use super::sheet::lay_alone;
 
 /// A document, how it looks, and its pages.
 #[derive(Debug)]
@@ -135,6 +138,23 @@ impl Book {
         let read = &self.flow.read;
         let pages = page.on.and_then(|n| read.elements[n].pages.as_ref());
         pages.and_then(|pages| read.design(pages)).unwrap_or(&self.design)
+    }
+
+    /// A page stands at the left of the spine.
+    pub fn at_left(&self, page: &Page) -> bool {
+        !self.design.single && page.number.is_multiple_of(2)
+    }
+
+    /// What is said of a page alone, with which it was made (`filling.rs`).
+    pub fn alone(&self, page: &Page) -> Option<Said> {
+        let is = |pin: &&Pin| {
+            let letter = (pin.item, pin.at);
+            let stands = page.has(pin.item, pin.at) || page.next.pinned.contains(&letter);
+            stands && !page.from.pinned.contains(&letter)
+        };
+        let mut alone = Said::new();
+        self.flow.read.pins.iter().filter(is).rev().for_each(|pin| lay_alone(&mut alone, &pin.said));
+        (!alone.is_empty()).then_some(alone)
     }
 
     pub fn new(read: Read, design: Design) -> Book {

@@ -7270,6 +7270,7 @@ export const textLook: pages.TextLook = {
   "caps": "none",
   "colour": "#000000",
   "corners": 0.0,
+  "divided": "",
   "dropColour": "",
   "dropFont": "",
   "dropGap": 2.0,
@@ -7297,6 +7298,10 @@ export const textLook: pages.TextLook = {
   "indentStart": 0.0,
   "indentStep": 14.0,
   "inset": 0.0,
+  "insetBottom": null,
+  "insetEnd": null,
+  "insetStart": null,
+  "insetTop": null,
   "italic": false,
   "kerning": true,
   "language": null,
@@ -7312,9 +7317,13 @@ export const textLook: pages.TextLook = {
   "orphans": 2,
   "raise": 0.0,
   "rareLigatures": false,
+  "runIn": false,
+  "runRoom": 8.0,
+  "short": "",
   "shortestLast": 2.0,
   "sign": "",
   "signApart": false,
+  "signFirst": false,
   "signOver": false,
   "signRoom": 6.0,
   "size": 10.5,
@@ -7388,6 +7397,7 @@ export const lookTold: pages.LookTold = {
     "caps": "none",
     "colour": "#000000",
     "corners": 0.0,
+    "divided": "",
     "dropColour": "",
     "dropFont": "",
     "dropGap": 2.0,
@@ -7415,6 +7425,10 @@ export const lookTold: pages.LookTold = {
     "indentStart": 0.0,
     "indentStep": 14.0,
     "inset": 0.0,
+    "insetBottom": null,
+    "insetEnd": null,
+    "insetStart": null,
+    "insetTop": null,
     "italic": false,
     "kerning": true,
     "language": null,
@@ -7430,9 +7444,13 @@ export const lookTold: pages.LookTold = {
     "orphans": 2,
     "raise": 0.0,
     "rareLigatures": false,
+    "runIn": false,
+    "runRoom": 8.0,
+    "short": "",
     "shortestLast": 2.0,
     "sign": "",
     "signApart": false,
+    "signFirst": false,
     "signOver": false,
     "signRoom": 6.0,
     "size": 10.5,
@@ -7449,6 +7467,9 @@ export const lookTold: pages.LookTold = {
     "widows": 2,
     "width": 1.0,
     "withNext": false
+  },
+  "named": {
+    "colour": "@accent"
   },
   "path": "styles/heading-1",
   "paths": {
@@ -7477,6 +7498,7 @@ export const lookLeading: pages.LookTold = {
     "caps": "none",
     "colour": "#000000",
     "corners": 0.0,
+    "divided": "",
     "dropColour": "",
     "dropFont": "",
     "dropGap": 2.0,
@@ -7504,6 +7526,10 @@ export const lookLeading: pages.LookTold = {
     "indentStart": 0.0,
     "indentStep": 14.0,
     "inset": 0.0,
+    "insetBottom": null,
+    "insetEnd": null,
+    "insetStart": null,
+    "insetTop": null,
     "italic": false,
     "kerning": true,
     "language": null,
@@ -7519,9 +7545,13 @@ export const lookLeading: pages.LookTold = {
     "orphans": 2,
     "raise": 0.0,
     "rareLigatures": false,
+    "runIn": false,
+    "runRoom": 8.0,
+    "short": "",
     "shortestLast": 2.0,
     "sign": "",
     "signApart": false,
+    "signFirst": false,
     "signOver": false,
     "signRoom": 6.0,
     "size": 10.5,
@@ -7538,6 +7568,9 @@ export const lookLeading: pages.LookTold = {
     "widows": 2,
     "width": 1.0,
     "withNext": false
+  },
+  "named": {
+    "colour": "@accent"
   },
   "path": "styles/heading-1",
   "paths": {
@@ -8367,6 +8400,368 @@ export const copiedWithoutMany: files.FileEach<files.CopiedWithout>[] = [
     "value": null
   }
 ];
+
+export const pagesKnown: pages.SettingsKnown = {
+  "box": {
+    "options": {
+      "around": [
+        "none",
+        "square",
+        "shape"
+      ],
+      "by": [
+        "page",
+        "line"
+      ],
+      "carries": [
+        "nothing",
+        "text",
+        "beside",
+        "notes",
+        "name",
+        "picture",
+        "part",
+        "words"
+      ],
+      "fit": [
+        "fill",
+        "whole"
+      ],
+      "from": [
+        "margins",
+        "page"
+      ],
+      "shape": [
+        "square",
+        "round",
+        "points"
+      ],
+      "stands": [
+        "start",
+        "middle",
+        "end",
+        "justified"
+      ]
+    },
+    "usual": {
+      "around": "shape",
+      "away": null,
+      "border": null,
+      "borderDash": [],
+      "borderSides": "",
+      "borderWidth": 0.5,
+      "by": "page",
+      "carries": "nothing",
+      "columns": 1,
+      "corners": 0.0,
+      "empty": false,
+      "even": true,
+      "fit": "fill",
+      "foot": null,
+      "from": "margins",
+      "gap": 14.0,
+      "gapLine": 0.0,
+      "ground": null,
+      "height": null,
+      "inner": null,
+      "inset": 0.0,
+      "insetBottom": null,
+      "insetEnd": null,
+      "insetStart": null,
+      "insetTop": null,
+      "more": {},
+      "order": 0.0,
+      "outer": null,
+      "pace": false,
+      "shape": "square",
+      "stands": "start",
+      "style": {},
+      "top": null,
+      "turn": 0.0,
+      "width": null,
+      "widths": []
+    }
+  },
+  "contents": {
+    "options": {},
+    "usual": {
+      "upto": 3
+    }
+  },
+  "divisions": {
+    "options": {},
+    "usual": {
+      "name": "",
+      "nameless": false,
+      "said": false,
+      "through": false
+    }
+  },
+  "lines": {
+    "options": {
+      "side": [
+        "left",
+        "right"
+      ]
+    },
+    "usual": {
+      "every": 5,
+      "pages": false,
+      "side": "left"
+    }
+  },
+  "notes": {
+    "options": {
+      "at": [
+        "foot",
+        "end"
+      ]
+    },
+    "usual": {
+      "after": 5.0,
+      "again": 0,
+      "at": "foot",
+      "before": 7.0,
+      "ends": 0,
+      "line": 56.0,
+      "lineColour": "@text",
+      "lineWidth": 0.4,
+      "lines": false,
+      "most": 0.75,
+      "title": "@notes",
+      "together": false
+    }
+  },
+  "page": {
+    "options": {},
+    "usual": {
+      "boxes": {},
+      "even": false,
+      "foot": 99.0,
+      "grid": null,
+      "ground": null,
+      "height": 841.89,
+      "inner": 113.0,
+      "outer": 113.0,
+      "past": 0.0,
+      "top": 85.0,
+      "width": 595.28
+    }
+  },
+  "parts": {
+    "options": {},
+    "usual": {
+      "heading": "",
+      "named": true,
+      "text": ""
+    }
+  },
+  "picture": {
+    "options": {
+      "around": [
+        "none",
+        "square",
+        "shape"
+      ],
+      "captionAt": [
+        "under",
+        "over",
+        "beside",
+        "on"
+      ],
+      "shape": [
+        "square",
+        "round",
+        "points"
+      ],
+      "tone": [
+        "own",
+        "grey",
+        "ink"
+      ]
+    },
+    "usual": {
+      "apart": 12.0,
+      "around": "none",
+      "away": 12.0,
+      "captionAt": "under",
+      "captionRoom": 6.0,
+      "enlarged": 1.0,
+      "height": null,
+      "ink": "@text",
+      "more": {},
+      "putOff": true,
+      "shape": "square",
+      "showX": 0.5,
+      "showY": 0.5,
+      "sideways": false,
+      "tone": "own",
+      "turn": 0.0,
+      "wide": 1.0,
+      "width": null
+    }
+  },
+  "table": {
+    "options": {
+      "cellStands": [
+        "start",
+        "middle",
+        "end",
+        "justified"
+      ]
+    },
+    "usual": {
+      "cellRoom": 3.0,
+      "cellSides": 6.0,
+      "cellStands": "start",
+      "headAgain": true,
+      "headGround": null,
+      "lineColour": "#000000",
+      "lineWidth": 0.5,
+      "lines": "top head foot",
+      "otherGround": null,
+      "outerWidth": 0.5,
+      "stretch": false
+    }
+  },
+  "text": {
+    "options": {
+      "align": [
+        "start",
+        "middle",
+        "end",
+        "justified"
+      ],
+      "begins": [
+        "text",
+        "column",
+        "page",
+        "right",
+        "left"
+      ],
+      "caps": [
+        "none",
+        "small",
+        "upper"
+      ],
+      "figures": [
+        "font",
+        "lining",
+        "oldstyle"
+      ],
+      "lastLine": [
+        "start",
+        "middle",
+        "end",
+        "justified"
+      ]
+    },
+    "usual": {
+      "across": false,
+      "after": 0.0,
+      "align": "justified",
+      "before": 0.0,
+      "begins": "text",
+      "behind": null,
+      "between": null,
+      "border": null,
+      "borderDash": [],
+      "borderSides": "",
+      "borderWidth": 0.5,
+      "caps": "none",
+      "colour": "#000000",
+      "corners": 0.0,
+      "divided": "",
+      "dropColour": "",
+      "dropFont": "",
+      "dropGap": 2.0,
+      "dropLetters": 1,
+      "dropLines": 0,
+      "entry": "{number} {name}\t{page}",
+      "figures": "font",
+      "font": "@text",
+      "forms": [],
+      "grid": false,
+      "ground": null,
+      "hang": 1.0,
+      "hyphenAfter": 3,
+      "hyphenBefore": 2,
+      "hyphenCapitals": true,
+      "hyphenCost": 1.0,
+      "hyphenLast": false,
+      "hyphenShortest": 5,
+      "hyphenate": true,
+      "hyphensInRow": 2,
+      "indentAlways": false,
+      "indentEnd": 0.0,
+      "indentFirst": 0.0,
+      "indentHanging": 0.0,
+      "indentStart": 0.0,
+      "indentStep": 14.0,
+      "inset": 0.0,
+      "insetBottom": null,
+      "insetEnd": null,
+      "insetStart": null,
+      "insetTop": null,
+      "italic": false,
+      "kerning": true,
+      "language": null,
+      "lastLine": "start",
+      "leadWords": 0,
+      "letterMax": 0.0,
+      "letterMin": 0.0,
+      "ligatures": true,
+      "lineSpacing": 14.0,
+      "linesApart": false,
+      "numbered": false,
+      "oldLigatures": false,
+      "orphans": 2,
+      "raise": 0.0,
+      "rareLigatures": false,
+      "runIn": false,
+      "runRoom": 8.0,
+      "short": "",
+      "shortestLast": 2.0,
+      "sign": "",
+      "signApart": false,
+      "signFirst": false,
+      "signOver": false,
+      "signRoom": 6.0,
+      "size": 10.5,
+      "spaceBest": 1.0,
+      "spaceMax": 1.45,
+      "spaceMin": 0.75,
+      "strike": false,
+      "tabs": [],
+      "tabular": false,
+      "together": false,
+      "tracking": 0.0,
+      "underline": false,
+      "weight": 400,
+      "widows": 2,
+      "width": 1.0,
+      "withNext": false
+    }
+  },
+  "uses": {
+    "options": {
+      "begins": [
+        "text",
+        "column",
+        "page",
+        "right",
+        "left"
+      ]
+    },
+    "usual": {
+      "begins": null,
+      "count": null,
+      "numbers": null,
+      "page": "",
+      "then": []
+    }
+  }
+};
 
 export const filesProgress: backend.Told<files.FilesProgress> = {
   "done": 1,

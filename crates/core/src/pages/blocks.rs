@@ -487,12 +487,17 @@ impl Initial {
 impl Pad {
     /// A side has room within it where it has a ground or a line.
     pub fn of(look: &Look) -> Pad {
-        let side = |name: &str| {
-            let line = look.border.is_some() && (look.border_sides.trim().is_empty() || has_side(look, name));
+        let side = |name: &str, own: Option<f64>| {
+            let line = look.border.is_some() && has_side(look, name);
             let width = if line { look.border_width } else { 0.0 };
-            if line || look.ground.is_some() { look.inset + width } else { 0.0 }
+            if line || look.ground.is_some() { own.unwrap_or(look.inset) + width } else { 0.0 }
         };
-        Pad { top: side("top"), foot: side("bottom"), start: side("start"), end: side("end") }
+        Pad {
+            top: side("top", look.inset_top),
+            foot: side("bottom", look.inset_bottom),
+            start: side("start", look.inset_start),
+            end: side("end", look.inset_end),
+        }
     }
 }
 

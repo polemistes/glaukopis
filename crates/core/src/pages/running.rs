@@ -151,7 +151,11 @@ impl Words {
                 Part::Title => about.title.clone(),
                 Part::Subtitle => about.subtitle.clone(),
                 Part::Author => about.authors.clone(),
-                Part::Name(whose) => element(whose).map(|e| e.name.clone()).unwrap_or_default(),
+                // What stands for a name there, where that is said of it.
+                Part::Name(whose) => element(whose).map_or_else(String::new, |e| {
+                    let short = e.heading.as_ref().map(|(_, look)| look.short.trim()).filter(|short| !short.is_empty());
+                    short.unwrap_or(&e.name).to_owned()
+                }),
                 Part::Number(whose) => element(whose).and_then(|e| e.number.clone()).unwrap_or_default(),
             };
             fields = true;

@@ -265,14 +265,26 @@ pub struct Look {
     pub drop_colour: String,
     /// So many words at its beginning are as the style `lead` says.
     pub lead_words: u32,
+    /// What comes after it begins on its last line, so far from where that ends: a
+    /// heading that is run into its text.
+    pub run_in: bool,
+    pub run_room: f64,
+    /// Of the name of an element: what stands for it at the top of the pages, where that is
+    /// another than the name.
+    pub short: String,
 
     // Where it may be divided.
     /// The least lines of it that stand alone at the top of a page, and at the foot.
     pub widows: u32,
     pub orphans: u32,
+    /// It is not parted; said of some words, no line ends between them.
     pub together: bool,
+    /// It stands with what comes after it; said of some words, no line ends after them.
     pub with_next: bool,
     pub begins: Begins,
+    /// Said of a word: where it may be divided, with a hyphen at each of those
+    /// places, `hy-phen-ation`, and nowhere else.
+    pub divided: String,
 
     // A sign or number before it.
     /// The sign of an item of a list; where it is numbered, how: `1.`, `a)`,
@@ -284,6 +296,8 @@ pub struct Look {
     pub sign_apart: bool,
     /// The sign stands on a line of its own over the text, *Part I* over its name.
     pub sign_over: bool,
+    /// Of a formula: its number stands where the line begins, and not where it ends.
+    pub sign_first: bool,
     /// The sign has a number in it, which counts. Where it has none, or is
     /// not to be shown, a heading, a figure and a table have no sign.
     pub numbered: bool,
@@ -305,6 +319,11 @@ pub struct Look {
     pub corners: f64,
     /// Between the text and the edge of its ground.
     pub inset: f64,
+    /// The same at one side, where it is another there.
+    pub inset_top: Option<f64>,
+    pub inset_bottom: Option<f64>,
+    pub inset_start: Option<f64>,
+    pub inset_end: Option<f64>,
 }
 
 impl Default for Look {
@@ -367,15 +386,20 @@ impl Default for Look {
             drop_font: String::new(),
             drop_colour: String::new(),
             lead_words: 0,
+            run_in: false,
+            run_room: 8.0,
+            short: String::new(),
             widows: 2,
             orphans: 2,
             together: false,
             with_next: false,
             begins: Begins::Text,
+            divided: String::new(),
             sign: String::new(),
             sign_room: 6.0,
             sign_apart: false,
             sign_over: false,
+            sign_first: false,
             numbered: false,
             entry: "{number} {name}\t{page}".into(),
             ground: None,
@@ -385,6 +409,10 @@ impl Default for Look {
             border_dash: Vec::new(),
             corners: 0.0,
             inset: 0.0,
+            inset_top: None,
+            inset_bottom: None,
+            inset_start: None,
+            inset_end: None,
         }
     }
 }

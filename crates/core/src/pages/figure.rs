@@ -40,6 +40,18 @@ pub enum CaptionAt {
     On,
 }
 
+/// In which colours a picture is printed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Tone {
+    /// Its own.
+    #[default]
+    Own,
+    Grey,
+    /// One, from that to the paper: `ink`.
+    Ink,
+}
+
 /// How a picture stands in the text, beside what is said of a paragraph.
 /// Lengths in points.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -49,7 +61,20 @@ pub struct Standing {
     pub wide: f64,
     /// So wide, however wide the text is; and how much more than it would be, by the same name.
     pub width: Option<f64>,
+    /// So high, whatever its own shape is: what is too much of it is cut away.
+    pub height: Option<f64>,
     pub more: BTreeMap<String, f64>,
+    /// Which part of it is seen where not all is: 0 for its left side and its top, 1 for its right
+    /// side and its foot; and how much larger it is than it must be to fill its room.
+    pub show_x: f64,
+    pub show_y: f64,
+    pub enlarged: f64,
+    pub tone: Tone,
+    /// The colour it is printed in, where that is one.
+    pub ink: String,
+    /// It is turned a quarter, and stands by itself on a page: a table or a picture that is wider
+    /// than the text is.
+    pub sideways: bool,
     /// The text goes beside it, and how.
     pub around: Around,
     /// How far from it the text then keeps.
@@ -72,7 +97,14 @@ impl Default for Standing {
         Standing {
             wide: 1.0,
             width: None,
+            height: None,
             more: BTreeMap::new(),
+            show_x: 0.5,
+            show_y: 0.5,
+            enlarged: 1.0,
+            tone: Tone::Own,
+            ink: "@text".into(),
+            sideways: false,
             around: Around::None,
             away: 12.0,
             shape: Shape::Square,

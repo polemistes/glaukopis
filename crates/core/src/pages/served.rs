@@ -27,8 +27,9 @@ use super::asking::Means;
 use super::book::Book;
 use super::design::Design;
 use super::drawing;
+use super::everything::{AskedOf, everything};
 use super::letters;
-use super::map::{self, Asked, Found, LookTold, PageMap, Spot};
+use super::map::{self, Found, LookTold, PageMap, Spot};
 use super::reading;
 use super::settings::Said;
 use super::told::{self, PagesMade};
@@ -103,8 +104,8 @@ enum Ask {
     Maps(Vec<usize>),
     /// Where a letter stands, at a page or after it.
     Find(Spot, usize),
-    /// How a text or a word of it is set.
-    Look(Asked),
+    /// How a text or a word of it is set, or anything else that is taken is.
+    Look(AskedOf),
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -219,7 +220,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         }
         Ask::Maps(numbers) => numbers.iter().filter_map(there).for_each(|n| tell(&Answer::Map(map::map(book, n)))),
         Ask::Find(spot, from) => return Answer::Found(map::find(book, &spot, from)),
-        Ask::Look(asked) => return Answer::Look(map::look(book, &asked).map(Box::new)),
+        Ask::Look(asked) => return Answer::Look(everything(book, &asked).map(Box::new)),
     }
     Answer::Done
 }
@@ -391,8 +392,8 @@ pub fn find(work: &Path, key: &str, spot: &Spot, from: usize) -> Result<Option<F
     })
 }
 
-/// How a text that stands on the pages is set, or a word of it; nothing of what is no text.
-pub fn look(work: &Path, key: &str, asked: &Asked) -> Result<Option<LookTold>> {
+/// How a text that stands on the pages is set, or a word of it, or how anything else is that can be taken.
+pub fn look(work: &Path, key: &str, asked: &AskedOf) -> Result<Option<LookTold>> {
     of_pages(&folder(work, key), |child| {
         let mut out = None;
         ask(child, &Ask::Look(asked.clone()), ASKING_TIME, &mut |answer| {
