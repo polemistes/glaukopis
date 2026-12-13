@@ -7,13 +7,15 @@ at, a commit pushed to the branch `typesetting`, and the table below and
 `progress.md` brought up to date.
 
 **A session begins so**: in the project's own folder, `~/koding/glaukopis`, which
-stands on the branch `typesetting` while this is built. Read `CLAUDE.md`, this file
-whole, and the last part of `plan.md` (what the owner answered); then what the
-step names. Do one step. Do not read Look (`src/lib/look/`,
+stands on the branch `typesetting` while this is built. Read `CLAUDE.md`; of this
+file its beginning down to the table of steps and what stands under it, the step
+that is marked next, and *How the steps with helpers went* at its end (and *How the
+parts fit together* where the step is of the engine); then what the step names.
+Do one step. Do not read Look (`src/lib/look/`,
 `crates/core/src/formats/`) or the records about typesetting for how the new
-should be: that is what went wrong before. (Step 13 takes the old form out: it
-is read there for what is to go and for what it says that is not of looks, and
-for nothing else.)
+should be: that is what went wrong before. (Steps 14 and 15 take the old form
+out: it is read there for what is to go and for what it says that is not of
+looks, and for nothing else.)
 
 **The program need not work on the way** (the owner's word, 2026-12-12): the branch
 is finished or thrown away. So the old is taken out when that is most convenient,
@@ -40,30 +42,45 @@ later step can tell what it broke.
 everything about one thing, in `everything.md`, which says what is built by whom and how far it is.
 
 **What remains** was planned anew the same day, as stages A to G of `plan.md` (*What remains*), which says what
-each has of the stages 6 to 10 that the notes here and in `progress.md` name. They are cut into steps as the owner
-asks for them, each a session, and the table goes on:
+each has of the stages 6 to 10 that the notes here and in `progress.md` name. They are cut into steps, each a
+session, and the table goes on:
 
 | Step | | Stands |
 | --- | --- | --- |
-| 13 | What is seen is what is printed, the other files made of the design, and the fonts (stages A and C, and the fonts of D) | **next**: asked for by the owner on 2026-12-13 |
-| 14 | *From a file to the document that is printed* (of D, in `plan.md`), and the sketches of stage B: *A text and its box*, *Pages laid one by one*, *Texts that are tied* | after 13. It ends with the owner trying the one and judging the other |
-| 15 | Stage B in the engine: every text in every box alike, a box that carries one element, a text that goes on in another box of the same page and in an order said by hand, ties, and the rest of B that is the engine's | **waits for the owner's word on the sketches of 14** |
-| 16 | Stage B in the window: adding, drawing and dragging, what a box carries, designs of pages, pages laid by hand, the warnings, the list of a page, all pages | after 15 |
-| 17 | Stage D: the general types, choosing, a type of one's own | after 16 |
-| 18 | Stage E: print | after 13; it needs nothing of 14 to 17 |
-| 19 | Stage F: keep the pages | after 16 |
-| 20 | Stage G: the change-over | last; into `main` only on the owner's word |
+| 13 | What is seen is what is printed (stage A) | **next** |
+| 14 | The other files made of the design (stage C, its first half) | after 13 |
+| 15 | The old form out (stage C, its second half) | after 14 |
+| 16 | The fonts (of stage D) | after 15 |
+| 17 | From a file to the document that is printed (of D), and the sketches of stage B | after 16. It ends with the owner judging the sketches |
+| 18 | Every text in every box alike (stage B, the engine) | after 17; it does not wait for the sketches |
+| 19 | Things added, drawn and moved (stage B, the window) | **waits for the owner's word on the sketches of 17** |
+| 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | after 19 |
+| 21 | Texts that are tied (stage B) | after 20 |
+| 22 | Choosing a type, and a type of one's own (stage D) | after 21 |
+| 23 | The types of books and of what is handed in (stage D) | after 22 |
+| 24 | The types that are laid page by page (stage D) | after 23 |
+| 25 | Print: inks (stage E) | after 24; it needs only 13, and may be asked for earlier |
+| 26 | Print: the standard, the marks, and where it is asked for (stage E) | after 25. A printer or someone with Acrobat checks a file |
+| 27 | Keep the pages (stage F) | after 26; it needs only 21 |
+| 28 | The change-over (stage G) | last; into `main` only on the owner's word |
+
+**Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
+size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
+of a fixed size; when that is full the oldest of it is made a summary and details are lost, and it is slower and
+makes more of the mistakes that come of not remembering what was settled. Helpers spare it, since what they read and
+write is in a memory of their own and only what came of it comes back. So a step is what the main thread can lay the
+ground of, hand out, take in, run and look at: one subject, three helpers as a rule and **never more than four** (the
+owner's word), **the session and every helper on Opus**, and one thing for the main thread to make itself.
 
 **So that the owner can ask any new session for the next step**: a session does the row that is marked **next**,
 and nothing else. When it is done it writes *done* and the date there, and marks the row after it as next, unless
 that row says that it waits for the owner: then it marks nothing, and says in its last words what is waited for.
-Rows 14 to 20 are cut by the stage and not yet by what a session holds: the session that comes to one reads its
-stage in `plan.md`, and where that is more than a session, cuts the row in two here before it begins and builds
-the first.
+A session that finds its step to be more than it holds cuts the row in two here before it goes on, builds the first,
+and says so.
 
 Step 11 does not need 7 to 10, nor they it. Helpers are of use from step 5 on, at
-most three, always Opus by name; the engine itself is thought by one head. For step
-13 the owner has said at most four, and that the session itself is on Opus too.
+most three, always Opus by name; the engine itself is thought by one head. From step
+13 on the owner has said at most four, and that the session itself is on Opus too.
 
 ## How the parts fit together
 
@@ -515,95 +532,227 @@ the guide's words for the new view, what is known not to work listed for the
 owner, and a package. *Then stop*: the owner tries it, and stages 5 to 10 of the
 plan wait for their word.
 
-**13. What is seen is what is printed, the other files made of the design, and the fonts.** Stages A and C of
-`plan.md`, and the fonts of stage D. The owner, 2026-12-13: *I would like to continue the plan in another session
-that builds a suitable large part of the plan for it to be time to change to a new session. It will build it with
-maximum 4 agents, and it will be using Opus.* So: one session, on Opus; at most four helpers, each on Opus by name,
-never another model; and when the step is done the session stops, and what comes next is the owner's to say.
+**The steps from 13 on** are each said shortly: what it is, what there is to begin from where that was read in
+the code (on 2026-12-13), how it could be cut between the main thread and helpers, and when it is done. What is to
+be built is in `plan.md`, under the stage and the headings that a step names, and a session reads those and not the
+whole of it. The session may cut its step otherwise; it writes what all parts share first, in one commit, with a page
+for the helpers in `.claude/briefs/`, as the steps before did. Every step ends as those before: its tests, its pages
+and the scripts' pictures looked at, the dice thrown long once where the engine was changed, the guide, `progress.md`,
+`to-be-tried.md` with what the owner is to try, and a package where something is otherwise for the writer.
 
-*Read*: in `plan.md`, *What remains* (A, C, and the beginning of D), *Kept open*, *The fonts and the types*, *What
-is uncertain*; in `progress.md`, what the steps left for what was then stage 9 and stage 10; `to-be-tried.md`.
-Nothing of `plan.md` that is for B, E, F or G is built here.
+**13. What is seen is what is printed.** Stage A. *Read*: `plan.md`, *What remains* A, *Kept open*; `progress.md`,
+what was left for the stage then called 9 or 10 of the PDF.
 
-*What there is to begin from*, read in the code on 2026-12-13:
+- *To begin from*: the engine writes a PDF of its pages in its tests (`pages/drawing.rs`, `pdf`), by Typst's own step
+  (`typst_pdf`) from the frames it draws, with what words lead to (`pressed`) and no bookmarks, since that step makes
+  them only of headings Typst set. What is exported and printed goes another way: `export::export_until` has
+  `document.typ` written (`document/typst.rs`, `formats/typst.rs`) and set (`export/typeset.rs`), and printing has a
+  child of its own (`export/served.rs`; `preview_ready`, `preview_made`, `preview_print_pages`; the commands
+  `document_preview`, `document_print_pages`, `document_export`; the window's `src/lib/print/`). The pages' child
+  (`pages/served.rs`) is handed the document whole with its design and what was adjusted (`src/lib/api/pages.ts`,
+  `src/lib/document/designs.ts`): what is printed is asked of it with the same. An anonymized document goes through
+  `Document::for_readers` at the doors of `export/mod.rs`, and must here. The library under Typst's step (krilla
+  0.8.2, in `Cargo.lock`; the core does not name it yet) has bookmarks, what a document says of itself, and the
+  boxes of a page for where it is cut and how far past it is printed.
+- *The main thread*: the call by which the pages of a side are written as a PDF and drawn for the system's printing,
+  through the pages' child. Last, the old way out: the text written for Typst, the export of a Typst file, the child
+  that set for printing, `export/both_ways.rs` and `export/measured.rs`; what of `export/typeset.rs` the engine
+  still asks (the fonts, Typst's library) is moved to the engine.
+- *A helper*: the PDF written by Glaukopis itself, from the pages as they are drawn straight to the library: letters,
+  each with a place and an angle of its own (*Kept open*); shapes, grounds and shadings; pictures; what words lead to;
+  bookmarks by the document's divisions, named as its contents names them; what the document says of itself; the box
+  of a page where it is cut, with what is printed `past` it. Held to Typst's step on the documents that are tried,
+  both drawn to pixels and laid over each other. The library is named as the core's own, as others that came with
+  Typst were in steps 1 and 6: nothing new is fetched, and it is in the credits.
+- *A helper*: the window. Export to PDF and printing by the new call; the scripts `export`, `print` and those that
+  make a PDF.
+- *Done when* a document exported to PDF, and one printed, is page for page what the window shows, also where
+  something was adjusted by hand; the PDF has its bookmarks; no Typst file is exported and none is written to print.
 
-- **The engine writes a PDF of its pages already**, in its tests (`pages/drawing.rs`, `pdf`): by Typst's own step
-  (`typst_pdf`) from the frames it draws, with what words lead to (`pressed`). It has no bookmarks, since that step
-  makes them only of headings that Typst set itself.
-- **What is exported and printed goes another way.** `export::export_until` has `document.typ` written
-  (`document/typst.rs`, `formats/typst.rs`) and set by Typst (`export/typeset.rs`); printing has a child of its own
-  that keeps what Typst set (`export/served.rs`; `preview_ready`, `preview_made`, `preview_print_pages` in
-  `export/mod.rs`; the commands `document_preview`, `document_print_pages`, `document_export`; the window's side
-  `src/lib/print/`). `export/both_ways.rs` and `export/measured.rs` are tests of that way.
-- **The pages' child** (`pages/served.rs`) is handed the document whole, with its design and what was adjusted, by
-  the window (`src/lib/api/pages.ts`, `src/lib/document/designs.ts`), and gives pages as SVG. What is printed is to
-  be asked of it with the same, or it is not what is seen. An anonymized document goes through
-  `Document::for_readers` at the doors of `export/mod.rs`: so it must here.
-- **The other files read the old form**, `DocumentFormat` (`crates/core/src/formats/`), which every type's file says
-  in `look`; some forty files name it, in the core and in the window (`grep -rl DocumentFormat crates src-tauri src`).
-  Only the novel, the textbook and the article have a `design` beside it.
-- **Not all that `look` says is of how a document looks.** A type's reference style is in it (`style`), and so are
-  things as whether lines are numbered and what a bibliography is called. Sort it before anything goes: what is of
-  the pages goes to the design, what is of the document stays with the type, by another name than `look`.
-- **The fonts** are those of the computer, and where they are compiled in those that come with Typst
-  (`export::typeset::fonts`, asked by `pages/letters.rs` and `pages/fonts.rs`); a package for Linux leaves them to
-  the system (`packaging/arch/PKGBUILD`, the feature `embedded-fonts`). `resources/` comes whole with the program
+**14. The other files made of the design.** Stage C, its first half. *Read*: `plan.md`, *What remains* C, and of
+*The fonts and the types* what is said of the manuscript and of the types that stand on it.
+
+- *To begin from*: Word, Writer, web pages, e-books, LaTeX and Markdown read the old form, `DocumentFormat`
+  (`crates/core/src/formats/`), which every type's file says in `look`. **Not all that `look` says is of how a
+  document looks**: a type's reference style is in it (`style`), and so are things as whether lines are numbered and
+  what a bibliography is called. Only the novel, the textbook and the article have a `design`.
+- *The main thread*: first, on one page, what of `look` is of the pages and what is of the document; the second
+  stays with the type under names of its own. Then what the other files read of a design, in one place: for every
+  kind of paragraph and of words its font, size, line spacing, weight, alignment, indents, room and colour, as `Look`
+  has them when the design is read; of the page its size and margins; how things are numbered. And a design for the
+  general *Manuscript*, by looking: one column, Liberation Serif at twelve points, lines far apart, wide margins, a
+  number on every page; the types of journals, publishers and style guides stand on it from here
+  (`Templates::designed`).
+- *A helper*: Word and Writer. One column in the order of the tree; a style for every kind of paragraph and of
+  words; real headings; notes; a contents and lists that the program fills; page numbers; the size of the page, its
+  margins and the line spacing exactly as the design says. No box is imitated.
+- *A helper*: web pages and e-books, with the fonts, sizes and colours of the design.
+- *A helper*: the LaTeX file and Markdown, as plain as Word.
+- *Done when* every kind of file is made without asking the old form how anything looks, and a manuscript in Word
+  has the margins and the line spacing of its pages.
+
+**15. The old form out.** Stage C, its second half.
+
+- *To begin from*: some forty files name `DocumentFormat`, in the core and in the window
+  (`grep -rl DocumentFormat crates src-tauri src`): among them the checklist's count of lines, the look of tables in
+  the editor, the room between lines there, the numbering of figures, the search, and what the chooser says a type
+  brings.
+- *The main thread*: `formats/` and `look` out of every type's file, with what checks the types
+  (`scripts/check-templates.mjs`, `resources/templates/README.md`) and the contract. Before it goes, the last commit
+  that has what the journals' types said of their pages is written into `progress.md`, for when those types are made.
+- *Two helpers*: what the window read of the old form, each a half of those files, asking the design or what the
+  type keeps instead.
+- *A helper*: the tests and the scripts of the old looks, deleted or made anew; the guide (*What you are writing*,
+  *Printing and exporting*).
+- *Known, and as it is to be*: until the types are made, a document whose type is none of the novel, the textbook,
+  the article and the manuscript has the plain pages in every kind of file, where the old form gave it a look.
+- *Done when* nothing reads the old form, and every script has been run once.
+
+**16. The fonts.** Of stage D. *Read*: `plan.md`, *The fonts and the types*; the beginning of D.
+
+- *To begin from*: the fonts are those of the computer, and where they are compiled in those that come with Typst
+  (the feature `embedded-fonts`; a package for Linux leaves them to the system, `packaging/arch/PKGBUILD`). A style
+  names one family, and what that lacks is set in whatever has it, unsaid. `resources/` comes whole with the program
   on a computer (`src-tauri/tauri.conf.json`).
-- **The library under Typst's step** (krilla 0.8.2, in `Cargo.lock`; the core does not name it yet) has bookmarks,
-  what a document says of itself, the boxes of a page for where it is cut and how far past it is printed, inks and
-  special inks. It has neither PDF/X nor printing over: those are stage E.
+- *A helper*: the files in `resources/fonts/`, each with its licence, where it was taken from and which version;
+  found before the computer's own of the same name, on every system; the packages no longer depend on packages of
+  fonts; the credits. They do not go into the app for Android. Some 24 MB.
+- *A helper*: a document carries the files of the fonts it is set in that do not come with Glaukopis, among its files
+  as its pictures are, so that they are synchronized and shared with it and the pages' child is given them.
+- *A helper*: where a font is not there the pages say so, and with which it was set (`Trouble` in `pages/told.rs`);
+  where a font is chosen it is told whether it is Glaukopis's, the computer's or the document's.
+- *The main thread*: how a font is found, by all three; a script with no font installed.
+- *Done when* on a computer with none of the fonts installed the pages are as on any other; a document set in a font
+  of the writer's own is set the same where that font is not installed; and a font that is nowhere is said.
 
-*The parts*, as they could be cut; the session may cut them otherwise, and writes what all share first, in one
-commit, as the steps before did (the form of the calls, the names, a page for the helpers in `.claude/briefs/`):
+**17. From a file to the document that is printed, and the sketches of stage B.** *Read*: `plan.md`, *From a file to
+the document that is printed*, *A text and its box*, *Pages laid one by one*, *Texts that are tied*;
+`sketches/src/` for how the sketches before were made.
 
-- **The ground**, the main thread. The call by which the pages of a side are written as a PDF and drawn for the
-  system's printing, through the pages' child. What the other files read of a design, in one place: for every kind
-  of paragraph and of words its font, size, line spacing, weight, alignment, indents, room and colour, as `Look`
-  has them when the design is read; of the page its size and margins; and how things are numbered. Where the
-  fonts are found, moved out of what goes.
-- **1. The PDF written by Glaukopis itself.** From the pages as they are drawn, straight to the library, in the
-  place of Typst's step: letters, of which each may have a place and an angle of its own (*Kept open*); shapes,
-  grounds and shadings; pictures; what words lead to; bookmarks by the document's divisions, named as its contents
-  names them; what the document says of itself; the box of a page where it is cut, with what is printed `past` it.
-  Held to Typst's step on the documents that are tried, both drawn to pixels and laid over each other. The library
-  is named as the core's own, as others that came with Typst were in steps 1 and 6: nothing new is fetched, and it
-  is in the credits.
-- **2. Word and Writer.** One column in the order of the tree: a style for every kind of paragraph and of words,
-  with the design's fonts, sizes and spacing; real headings; notes; a contents and lists that the program fills;
-  page numbers; the size of the page, its margins and the line spacing exactly as the design says. No box is
-  imitated.
-- **3. Web pages, e-books, the LaTeX file and Markdown.** One column; the fonts, sizes and colours of the design;
-  the LaTeX file as plain as Word.
-- **4. The fonts.** The files of *The fonts and the types* in `resources/fonts/`, each with its licence, where it
-  was taken from and which version; found before the computer's own of the same name, on every system, so that the
-  package for Linux no longer depends on a package of fonts. A document carries the files of the fonts it is set in
-  that do not come with Glaukopis, among its files as its pictures are, so that they are synchronized and shared
-  with it and the child is given them. Where a font is not there the pages say so, and with which it was set
-  (`Trouble` in `pages/told.rs`); where a font is chosen it is told whether it is Glaukopis's, the computer's or the
-  document's. The credits. They do not go into the app for Android.
-- **Last, the main thread: the old form out.** A design for the general *Manuscript*, which has none and is what the
-  types of journals, publishers and style guides stand on from here (`Templates::designed`): one column, a face as
-  wide as Times New Roman, twelve points, lines far apart, wide margins, a number on every page. Then `formats/`,
-  `look` in every type's file, the text written for Typst, the export of a Typst file, the child that set for
-  printing, their tests and scripts. What the journals' types said of their pages goes with it and is not lost:
-  write down in `progress.md` the last commit that has it, for when those types are made.
+- *A helper*: the type chosen where a file is brought in; numbers written into names left out there, said and to be
+  turned off (`crates/core/src/import/document/`, `src/lib/documents/DocumentDialog.svelte`).
+- *A helper*: where the type is chosen it says what the document has of it, with *Add*, and how many of each division
+  the document comes to.
+- *A helper*: what an element is, seen at its row and over its name and changed there, for all rows that are chosen;
+  the number of an element in its menu.
+- *The main thread*: the sketches, numbered on from 18, of all that the three headings say: a text dragged out of
+  the running text; a box given an element, with **Heading**; an element dragged from the list; a text through
+  several boxes, numbered, its order said by hand, and what holds for all of them; a page laid by hand, with what has
+  no box after it; a design made of a page; a tie made, and the three ways with what each found.
+- *Done when* the case the plan measures by is done in the steps it names, with a type that has divisions today; and
+  the sketches are there for the owner. *Then it waits*: step 19 is built on the owner's word of them.
 
-If it proves more than a session holds, it is built in this order and stopped where a part is whole: the ground
-and part 1, so that what is printed is what is seen; parts 2 and 3 and the old form out; part 4. What was not
-reached is said in `progress.md` and in the table above.
+**18. Every text in every box alike.** Stage B, the engine. *Read*: `plan.md`, *What remains* B, *A text and its
+box*; here, *How the parts fit together*; `progress.md`, steps 5, 6 and 11.
 
-*Known, and as it is to be*: until the types are made (stage D), a document whose type is none of the novel, the
-textbook, the article and the manuscript has the plain pages in every kind of file, where the old form gave it a
-look of its own. The fonts add some 24 MB to the repository and to what is installed.
+- *To begin from*: all text is set by one means (`poured` in `filling.rs`), but the box of the running text alone is told
+  what is in its way; what another box carries is set with nothing in its way (`Into::alone` in `filling.rs`), goes on
+  only on a later page (`boxes` there), and is carried by the name of a part (`Carries::Part`, `carries`).
+- *The main thread*, since the engine is thought by one head: what holds for the running text holds for a text in any
+  box, what is in its way, its notes, its columns; a box carries one element itself; a text goes on in the next box
+  that carries it, on the same page or a later one, in an order that can be said; what has no box stands in the
+  running text. The dice, with boxes that carry elements among what is thrown.
+- *Helpers*, each a thing of its own: text made smaller until it fits its box, and of two boxes one under the other
+  the lower as high as what it holds; pictures that a design holds of its own; what is said of a column, a row or a
+  cell of a table kept by its place.
+- *Done when* the pages of the magazine among the tried designs are made by boxes that each carry an element, a
+  picture over the edges of two of them with the text of both round it; and all that was right is as it was, as
+  quick as before.
 
-*Done when*: a document exported to PDF, and one printed, is page for page what the window shows, also where
-something was adjusted by hand, and the PDF has its bookmarks; no Typst file is exported and none is written to
-print; nothing reads the old form; a manuscript in Word has the margins and the line spacing of its pages; on a
-computer with none of the fonts installed the pages are as on any other, a document set in a font of the writer's
-own is set the same where that font is not installed, and a font that is nowhere is said; the dice are thrown long,
-once, over all of it; the scripts of export, of printing and of the pages pass, and all of them once before the
-package; the guide says it; `to-be-tried.md` says what the owner is to try and what is known not to work; a package.
-*Then stop.*
+**19. Things added, drawn and moved.** Stage B, the window. On the owner's word of the sketches. *Read*: `plan.md`,
+*A text and its box*; sketches 8, 9, 14, 14a, 16 and those of step 17.
+
+- *The main thread*: the form of the calls (`src/lib/api/pages.ts`), and how a box that is drawn is kept, for its
+  page alone until it is said to hold elsewhere.
+- *A helper*: *Add*, a box, a line, a shape; drawing, taking hold of the edges of what is there and of the columns
+  of the page; a picture that is added, put into the text at that place and then placed.
+- *A helper*: what is there, dragged: a thing placed fixed, a box moved and made larger, how near text may come to a
+  picture.
+- *A helper*: what a box carries, in its bar, with **Heading**; an element dragged onto the page or a box from the
+  list and from the text beside the pages; a text dragged out of the running text; the boxes of a text numbered
+  while one is taken, their order said by hand, and what holds for all of them.
+- *Done when* those sketches can be done in the program, and a poster is made of a document of a few elements, each
+  given to a box.
+
+**20. Pages laid one by one, designs of pages, and what is told of a page.** Stage B. *Read*: `plan.md`, *Pages laid
+one by one*; sketches 9, 11, 15, 17 and those of step 17.
+
+- *The main thread*: in the engine, pages that are added, taken away and moved by hand, and a design made of a page.
+- *A helper*: another design chosen for a page, and a new one (sketch 15).
+- *A helper*: all pages of a long book, those adjusted and those to look at marked (sketch 17).
+- *A helper*: the warning beside what no longer fits and at a box that is full, with ways to mend it (sketch 9); the
+  list of what was adjusted on a page, what sleeps apart (sketch 11).
+- *Done when* those sketches, and two pages of a magazine that face each other are laid by hand: three texts
+  beginning on them and going on elsewhere, a picture over the edges of their boxes and a small text between them.
+
+**21. Texts that are tied.** Stage B. *Read*: `plan.md`, *Texts that are tied*; `pages/pace.rs`.
+
+- *To begin from*: the engine ties the running text and one other by itself, in a fixed order (`pace.rs`): that goes.
+- *The main thread*: the tie in the engine, between any two texts, of which the one that is ahead waits; where a page
+  ends said by hand at a line; the dice with ties.
+- *A helper*: the three ways of tying two texts all through, each chosen by itself, with what each found told first.
+- *A helper*: the window. A tie made on the pages, shown while a box of either text is taken, listed and let go.
+- *Done when* test page 2 is made of two elements that are tied by hand and by their inline numbers, with nothing
+  tied that was not said; and four texts in four elements, two over each other on each of two facing pages, are held
+  in step through a book by ties. With it stage B is done.
+
+**22. Choosing a type, and a type of one's own.** Stage D. *Read*: `plan.md`, *What remains* D; sketch 1.
+
+- *A helper*: choosing, with one's own text set in each type, and the few choices that a type names for itself.
+- *A helper*: a type of one's own, what a document has of design, divisions, parts and requirements saved by a name,
+  with the fonts it carries and the pictures of its design.
+- *A helper*: a type given to others as a file and taken in from one, and the same on the writer's computers.
+- *Done when* sketch 1, and a type as a journal asks for it is made of the general manuscript in the window alone,
+  nothing written by hand in a file.
+
+**23. The types of books and of what is handed in.** Stage D. *Read*: `plan.md`, *The fonts and the types*;
+`progress.md`, step 12.
+
+- *The main thread*: front matter numbered by itself, in the engine; and every type looked at, in two languages.
+- *Helpers*, each a family, made on the pages by looking: *Non-fiction* and *Academic book*; *Poems*, *Play* and
+  *Screenplay*; *Paper*, *Thesis*, *Report* and *Letter*. The novel, the textbook, the article and the manuscript
+  are looked at again beside them, and those that stand on another are given their parts.
+- *Done when* a whole document is made with each and looked at, and they are among what the dice throw.
+
+**24. The types that are laid page by page.** Stage D.
+
+- *The main thread*: the folds of a leaflet and the spine of a cover, in the engine.
+- *Helpers*: *Picture book* and *Magazine*; *Poster* and *Leaflet*; *Book cover* and *Presentation*.
+- *Done when* test pages 8, 9 and 10 are made, and each type with a document of its kind. With it stage D is done.
+
+**25. Print: inks.** Stage E. *Read*: `plan.md`, *What remains* E, *What is uncertain*; `words-and-findings.md`,
+*Print* and *Smaller trials*. Which profiles of presses come with Glaukopis, and under what licence, is asked of the
+owner before it begins.
+
+- *The main thread*: how an ink is said all the way to the file, in the PDF that step 13 writes.
+- *Helpers*: pictures and shadings in inks by the profile of the press (`moxcms`, which the program has); special
+  inks and black as black ink alone; printed over or cut out, in a changed copy of the library, with what was
+  changed written down.
+- *Done when* a page with pictures, shadings and a special ink has nothing in it but inks, read in the file.
+
+**26. Print: the standard, the marks, and where it is asked for.** Stage E.
+
+- *Helpers*: PDF/X, in the changed copy of the library or in the file it wrote, and the PDF for archives; marks for
+  cutting and folding, and what is printed past the edge; where a document is exported, what is asked of a file for
+  print, and what the document lacks for it, as a picture not sharp enough.
+- *Done when* a printer or someone with Acrobat has checked a file: the owner's to have done. With it stage E is done.
+
+**27. Keep the pages.** Stage F. *Read*: `plan.md`, *What remains* F; sketches 12, 13; `words-and-findings.md`,
+*Changes after the typesetting is finished* and the trial's *Changes to the finished book*.
+
+- *The main thread*: in the engine, a paragraph set a line shorter or longer, and the pages kept by doing so nearby
+  once that is turned on; the trial's measuring made a test.
+- *A helper*: the window, with what it says it did.
+- *Done when* sketches 12 and 13, and a division no longer ends with two lines on a page of their own where a
+  paragraph before it can give.
+
+**28. The change-over.** Stage G.
+
+- *Helpers*: documents written before, converted; the guide whole and the words in both languages; designs and types
+  of one's own between two computers and with someone a document is shared with, by scripts with a server.
+- *The main thread*: every script; what is known not to work, for the owner; the installers for Windows and macOS
+  only when the owner asks, and tried by them.
+- *Done when* the owner says so. Nothing goes into `main` before.
 
 *How the steps with helpers went*, which no session on another computer remembers:
 

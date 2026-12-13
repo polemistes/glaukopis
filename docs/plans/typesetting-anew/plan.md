@@ -419,9 +419,9 @@ parts.
 
 The owner, 2026-12-13: usage need not be saved, and as many helpers as are of
 use, each on Opus by name. Later that day, of the session that goes on from
-here: it builds as large a part as a session holds, with at most four helpers,
-and is on Opus itself. That part is step 13 of `steps.md`: stages A and C, and
-the fonts of D. B is the largest, and its drawing, dragging and
+here: each session builds as much as a session holds, with at most four
+helpers, and is on Opus itself. `steps.md` has all that remains cut so, as
+steps 13 to 28. B is the largest, and its drawing, dragging and
 warnings are thought by one head; C and E touch nothing of it and go to
 helpers beside it. As before, what the parts share is written first, and every
 stage ends with its tests, its pages looked at, and what the owner is to try.
@@ -571,6 +571,13 @@ And of how it goes on:
 
 > I would like to continue the plan in another session that builds a suitable large part of the plan for it to be time to change to a new session. It will build it with maximum 4 agents, and it will be using Opus.
 
-- **The next session builds step 13 of `steps.md`**, which was cut for it: what is seen is what is printed, the
-  other files made of the design with the old form gone, and the fonts. At most four helpers; the session and the
-  helpers on Opus. Nothing after it is built before the owner says which.
+Told that one step had been cut for it, and that the five changes of the way from a file to print could be built
+soon since the owner had said *Let us try it*:
+
+> About the five point, when I said "let us try it" I meant I agree to make them part of the plan. What I asked you for now, is to distribute the tasks in steps that each is of a perferable size for one session to build before changing to a new session. As I understand, a session becomes heavy after doing a lot of work, is that not right?
+
+- **All that remains is cut into steps that are each what one session builds**: steps 13 to 28 of `steps.md`. At
+  most four helpers in any of them; the session and the helpers on Opus. The owner asks a new session for the next
+  step, and it does that one and stops.
+- **The five changes of the way from a file to print are of the plan**, in their place in it (step 17), and nothing
+  to be hurried.
