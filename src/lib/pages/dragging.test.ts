@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
 import { PT_PER, type Dial, type DialId, type Taken } from './adjusting';
 import { draggedTo, edgeAt, edgesOf } from './dragging';
+import { tableAt } from './fixtures';
 import { thereOn, type Way } from './ways';
 
 const size = { stamp: 1, width: 400, height: 600, label: '1' };
@@ -96,6 +97,25 @@ describe('the edges that something is dragged by', () => {
     // In the first of two columns, at its right side.
     const columns = [thing({ width: 140 }), thing({ x: 210, width: 140 })];
     expect(at(90, 100, columns)).toEqual([['left', 90, -1]]);
+  });
+
+  it('of a table is the side that stands free, and of a cell the end of its column', () => {
+    const things = tableAt(60);
+    const at = (way: Partial<Way>, wide: Partial<MapThing> = {}, dials?: Dial[]) => {
+      const [table, ...texts] = things;
+      const whole = { ...table, ...wide };
+      const { kind, place, style } = whole;
+      const of = { box: { name: 'text', nth: 0 }, table: { kind, place, style }, ...way };
+      return edges(of, page({ boxes: [box([whole, ...texts])] }), dials);
+    };
+    expect(at({}, { width: 200 })).toEqual([['right', 250, 1]]);
+    // As wide as the text, whose cells are no columns that it stands in.
+    expect(at({})).toEqual([
+      ['left', 50, -2],
+      ['right', 350, 2],
+    ]);
+    expect(at({ cell: [1, 1] })).toEqual([['right', 250, 1]]);
+    expect(at({ cell: [2, 0] }, {}, [])).toEqual([]);
   });
 
   it('of a space is its end, which is at the left where one reads from the right', () => {

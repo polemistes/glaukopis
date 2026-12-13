@@ -19,7 +19,8 @@ import {
   type Taken,
   type Target,
 } from './adjusting';
-import type { About } from './told';
+import { tableAt } from './fixtures';
+import { factsOf, nameOf, type About } from './told';
 import { thereOn, type Way } from './ways';
 
 // ---- a page, and what is known of it ----
@@ -246,6 +247,70 @@ describe('what can be adjusted', () => {
   });
 });
 
+describe('of a table', () => {
+  const place: TextPlace = { element: tides, steps: [{ block: 2 }] };
+  const things = tableAt(60).map((one) => ({ ...one, place: { ...one.place, element: tides } }));
+  const map = page({ boxes: [box(things)] });
+  const table = { box: { name: 'text', nth: 0 }, table: { kind: 'table', place, style: 'table' } };
+  const look = { ...told, path: 'styles/table' };
+  const whole = onPage(table as Partial<Way>, map, look);
+  const cell = (row: number, n: number) =>
+    onPage({ ...table, cell: [row, n] } as Partial<Way>, map, null);
+
+  it('is adjusted how wide it is, where anything can hold', () => {
+    const [width, ...none] = dials(whole);
+    expect([width.name, width.value, width.less, width.more, width.paths, none]).toEqual([
+      'Width',
+      300,
+      'Narrower',
+      'Wider',
+      ['styles/table/width'],
+      [],
+    ]);
+    expect(names(whole)).toEqual([
+      'Only here',
+      'In The tides',
+      'In Part One',
+      'Everywhere like this',
+    ]);
+    const places = placesOf(whole, about());
+    expect(firstPlace(whole, places, () => false)?.name).toBe('Only here');
+    const target = { on: 'table', element: tides, from: { steps: place.steps, at: 0 } };
+    expect(targetOf(whole)).toEqual(target);
+    expect(nameOf(whole.way, about(), whole.there)).toBe('Table');
+  });
+
+  it('is adjusted at a cell how wide its column is, which is said of the table and only here', () => {
+    const [width, ...none] = dials(cell(1, 2));
+    expect([width.name, width.value, width.here, width.paths, none]).toEqual([
+      'Column width',
+      100,
+      ['column-3'],
+      null,
+      [],
+    ]);
+    expect(names(cell(1, 2))).toEqual(['Only here']);
+    expect(targetOf(cell(1, 2))).toEqual(targetOf(whole));
+    expect(nameOf(cell(1, 2).way, about())).toBe('Cell');
+    // The second cell of the last row stands in the third column, since the first goes over two.
+    expect(dials(cell(2, 1))[0].here).toEqual(['column-3']);
+    const over = cell(2, 0);
+    expect(dials(over)).toEqual([]);
+    expect(factsOf(over.way, about(), over.there)).toMatchObject([{ id: 'width' }]);
+  });
+
+  it('has the look of a paragraph in a cell adjusted as that of any', () => {
+    const { kind, place, style } = things[4];
+    const text = onPage({ ...table, cell: [1, 0], thing: { kind, place, style } } as Way, map);
+    expect(dials(text).map((d) => d.id)).toEqual(['font', 'size', 'spacing']);
+    expect(names(text)).toHaveLength(4);
+    expect(targetOf(text)).toMatchObject({
+      on: 'paragraph',
+      from: { steps: [{ block: 2 }, { cell: [1, 0] }, { block: 0 }] },
+    });
+  });
+});
+
 describe('where it can hold', () => {
   it('is here, in each element it stands in, the nearest first, and everywhere', () => {
     const taken = onPage(textOf());
@@ -427,6 +492,14 @@ describe('what an adjustment is made at', () => {
   });
   const at = (so: number) => ({ steps: [{ block: 0 }], at: so });
   const ids = (target: Target, ...all: Adjusted[]) => madeOf(target, all, page()).map((a) => a.id);
+
+  it('is found again: what was said of a table at that and at any of its cells', () => {
+    const target: Target = { on: 'table', element: tides, from: at(0) };
+    const said = { 'column-2': 40 };
+    const its = one({ on: 'table', id: 'its', from: at(0), said });
+    const other = one({ on: 'table', id: 'other', from: { steps: [{ block: 1 }], at: 0 }, said });
+    expect(ids(target, its, other, { ...its, on: 'paragraph' })).toEqual(['its']);
+  });
 
   it('is found again: a line by the middle of its words, a word by any of its letters', () => {
     const l = targetOf(onPage(inLine))!;

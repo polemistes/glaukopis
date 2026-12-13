@@ -68,6 +68,9 @@ pages-thing-note = Note
 pages-thing-caption = Caption
 pages-thing-picture = Image
 pages-thing-formula = Formula
+pages-thing-table = Table
+# One of the fields of a table, with what is in it.
+pages-cell = Cell
 # A few words of the writer's that stand in the margin beside a line.
 pages-thing-margin = Words in the margin
 # A line of a paragraph.
@@ -85,8 +88,10 @@ pages-line-spacing = Line spacing
 pages-number = Number
 # It has no number.
 pages-number-none = None
-# Of a page, a box, an image, and of the space between two words.
+# Of a page, a box, an image, a table, and of the space between two words.
 pages-width = Width
+# Of the column of a table that a cell stands in.
+pages-column-width = Column width
 # Of a page and a box.
 pages-height = Height
 # The spaces between the words of a line, against what is best: one of the three after it.
@@ -117,7 +122,7 @@ pages-mm-both = { $width } × { $height } mm
 # Of letters, of an image, and of the space between two words.
 pages-smaller-it = Smaller
 pages-larger-it = Larger
-# Of a margin, a page and a box, across.
+# Of a margin, a page, a box, a table and a column of it, across.
 pages-narrower = Narrower
 pages-wider = Wider
 # Of a page and a box, from top to foot.
@@ -137,12 +142,12 @@ pages-let-go = Let go
 
 ## Where an adjustment holds: a menu after a line, shown by the name of what is chosen.
 
-# At this paragraph, line, word, space or image and no other.
+# At this paragraph, line, word, space, image, table or column and no other.
 pages-only-here = Only here
 pages-only-this-page = Only this page
 # In an element and all that stands in it, $name: "In The tides".
 pages-in = In { $name }
-# Of a paragraph, a heading, a line, a word or an image: for all of the same kind in the document.
+# Of a paragraph, a heading, a line, a word, an image or a table: for all of the same kind in the document.
 pages-everywhere = Everywhere like this
 pages-all-pages = All pages
 # Where the document has pages of several designs: all of the same design as this one.

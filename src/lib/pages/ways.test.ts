@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
+import { tableAt } from './fixtures';
 import { inwards, pathOf, renewed, same, stepOf, thereOn, wayAt, type Way } from './ways';
 
 const size = { width: 400, height: 600 };
@@ -179,6 +180,109 @@ describe('where it stands', () => {
     expect(thereOn(word, map, size)[0].area).toMatchObject({ x: 100, width: 40 });
     const space = clicks(map, [145, 426], [145, 426], [145, 426]);
     expect(thereOn(space, map, size)[0].area).toMatchObject({ x: 140, width: 10 });
+  });
+});
+
+describe('a table', () => {
+  const caption = text(2, 150, [line(50, 150, 0, 3)], {
+    kind: 'caption',
+    place: { element: 'a', steps: [{ block: 2 }, 'caption'] },
+  });
+  const map = page(1, box([first, ...tableAt(170), caption, second]));
+  const cell = (row: number, n: number) => ({ cell: [row, n] as [number, number] });
+
+  it('gives what is in it the table and the cell on its way, and the first click takes the paragraph', () => {
+    const at: [number, number] = [60, 200];
+    const taken = clicks(map, at);
+    expect(steps(taken)).toEqual(['page', 'box', 'table', 'cell', 'thing']);
+    expect([taken.table?.kind, taken.cell]).toEqual(['table', [1, 0]]);
+    expect(steps(clicks(map, at, at, at))).toEqual([
+      'page',
+      'box',
+      'table',
+      'cell',
+      'thing',
+      'line',
+      'word',
+    ]);
+    // The words stand at the left of their cell: beside them it is their paragraph all the same.
+    expect(clicks(map, [130, 204]).thing?.place.steps.at(-1)).toEqual({ block: 0 });
+    expect(steps(clicks(map, [60, 155]))).toEqual(['page', 'box', 'thing']);
+  });
+
+  it('is left by the steps between, and come into again by a click', () => {
+    const at: [number, number] = [60, 200];
+    const [, , table, its] = pathOf(clicks(map, at, at));
+    expect([stepOf(table), stepOf(its)]).toEqual(['table', 'cell']);
+    expect(thereOn(table, map, size)[0].area).toMatchObject({ x: 50, y: 170, width: 300 });
+    const [there] = thereOn(its, map, size);
+    expect(there.area).toEqual({ x: 50, y: 194, width: 100, height: 24 });
+    expect([there.thing?.kind, there.cell?.column]).toEqual(['table', 0]);
+    for (const taken of [table, its])
+      expect(stepOf(inwards(taken, wayAt(map, size, ...at)))).toBe('thing');
+    // From a word in one cell to another cell of the table, its paragraph.
+    const other = inwards(clicks(map, at, at, at), wayAt(map, size, 260, 204));
+    expect([stepOf(other), other.cell]).toEqual(['thing', [1, 2]]);
+  });
+
+  it('is taken by a cell where that has no words there, and itself where no cell is', () => {
+    const empty = clicks(map, [200, 206]);
+    expect([steps(empty), empty.cell]).toEqual([
+      ['page', 'box', 'table', 'cell'],
+      [1, 1],
+    ]);
+    expect(stepOf(inwards(empty, wayAt(map, size, 200, 206)))).toBe('cell');
+    // At the line about a cell, over its words.
+    expect(steps(clicks(map, [60, 196]))).toEqual(['page', 'box', 'table', 'cell']);
+    const bare = tableAt(170);
+    const apart = { ...bare[0], cells: bare[0].cells!.map((c) => ({ ...c, y: c.y + 2 })) };
+    expect(steps(clicks(page(1, box([apart])), [60, 171]))).toEqual(['page', 'box', 'table']);
+    const narrow = { ...bare[0], x: 120, width: 150 };
+    expect(steps(clicks(page(1, box([narrow])), [60, 200]))).toEqual(['page', 'box', 'table']);
+  });
+
+  it('has one cell in two places where its head is printed again, and marks it in both', () => {
+    const both = page(
+      1,
+      box(tableAt(400, [0, 1])),
+      box(tableAt(60, [0, 2]), { name: 'text-2', y: 20 }),
+    );
+    const next = page(2, box(tableAt(60, [0, 2])));
+    const at: [number, number] = [60, 410];
+    const word = clicks(both, at, at, at);
+    const its = pathOf(word)[3];
+    expect(stepOf(its)).toBe('cell');
+    expect(thereOn(its, both, size).map((there) => there.area.y)).toEqual([400, 60]);
+    expect(thereOn(word, next, size)).toHaveLength(1);
+    expect(same(its, pathOf(clicks(next, [60, 70]))[3])).toBe(true);
+    expect(same(its, pathOf(clicks(next, [260, 70]))[3])).toBe(false);
+    // Of two pieces of it in one box, what is in one is of the cell there.
+    const columns = page(
+      1,
+      box([...tableAt(60, [0, 1]), ...tableAt(300, [0, 2])], { height: 500 }),
+    );
+    expect(clicks(columns, [60, 310]).cell).toEqual([0, 0]);
+  });
+
+  it('is found again in pages made anew, and a cell that has come to another page is not there', () => {
+    const at: [number, number] = [60, 200];
+    const its = pathOf(clicks(map, at))[3];
+    const anew = page(3, box(tableAt(60, [0, 1])));
+    expect(renewed(its, anew, size)).toMatchObject({ page: 3, cell: [1, 0] });
+    expect(renewed(its, page(3, box(tableAt(60, [0, 2]))), size)).toBeNull();
+    expect(renewed(clicks(map, at), anew, size)?.cell).toEqual([1, 0]);
+  });
+
+  it('has no part in a note that is called in it', () => {
+    const steps = [{ block: 2 }, cell(1, 0), { block: 0 }, { note: 5 }];
+    const note: MapThing = {
+      ...text(0, 420, [line(50, 420, 0, 4)]),
+      kind: 'note',
+      place: { element: 'a', steps },
+    };
+    const taken = clicks(page(1, box([...tableAt(170), note])), [60, 426]);
+    expect(pathOf(taken).map(stepOf)).toEqual(['page', 'box', 'thing']);
+    expect(taken.thing).toMatchObject({ kind: 'note' });
   });
 });
 

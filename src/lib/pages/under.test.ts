@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
-import { cameFrom, firstUnder, under } from './under';
+import { tableAt } from './fixtures';
+import { cameFrom, firstUnder, inTable, under } from './under';
 
 /** A line of words of 40 points with a space of 10 between them, from a place in the text. */
 const line = (x: number, y: number, from: number, words: number): MapLine => ({
@@ -156,6 +157,49 @@ describe('what stands under a point of a page', () => {
     const within = page(box([twice]));
     // Half round about the middle of the paragraph, (250, 119).
     expect(under(within, 500 - 160, 238 - 105)?.word?.[2]).toBe(6);
+  });
+});
+
+describe('a table', () => {
+  const things = tableAt(200);
+  const caption = text(2, 180, [line(50, 180, 0, 2)], {
+    kind: 'caption',
+    place: { element: 'a', steps: [{ block: 2 }, 'caption'] },
+  });
+  const map = page(box([caption, ...things], { x: 50 }));
+
+  it('has its text and its cells under the pointer, each with the cell it is in', () => {
+    const way = under(map, 160, 212);
+    expect([way?.table, way?.cell?.at, way?.thing]).toEqual([things[0], [0, 1], things[2]]);
+    expect(way?.word).toEqual([155, 40, 0, 5]);
+    expect(under(map, 60, 186)).toMatchObject({ thing: { kind: 'caption' } });
+    expect(under(map, 60, 186)?.table).toBeUndefined();
+    const empty = under(map, 200, 236);
+    expect([empty?.thing, empty?.cell?.at]).toEqual([undefined, [1, 1]]);
+    expect(inTable(map.boxes[0], caption)).toBeNull();
+  });
+
+  it('leads back to the text in a cell, to the beginning of an empty one, and to itself', () => {
+    const cell = (row: number, n: number) => [{ block: 2 }, { cell: [row, n] }, { block: 0 }];
+    expect(cameFrom(under(map, 60, 236))).toEqual({
+      spot: { element: 'a', steps: cell(1, 0), at: 0 },
+      to: 5,
+    });
+    expect(cameFrom(under(map, 200, 236))).toEqual({
+      spot: { element: 'a', steps: cell(1, 1), at: 0 },
+      to: 0,
+    });
+    const bare = { ...things[0], cells: [] };
+    expect(cameFrom(under(page(box([bare], { x: 50 })), 60, 206))).toEqual({
+      spot: { element: 'a', steps: [{ block: 2 }], at: 0 },
+      to: 0,
+    });
+  });
+
+  it('is read by what is in its cells', () => {
+    expect(firstUnder(page(box(things)), 0)).toMatchObject({
+      steps: [{ block: 2 }, { cell: [0, 0] }, { block: 0 }],
+    });
   });
 });
 

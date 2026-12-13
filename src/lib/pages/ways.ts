@@ -1,7 +1,8 @@
 /**
  * What is taken of a page, and the way to it from outside in (the plan of
  * the new typesetting, step 9): the page, a box on it, a paragraph or
- * another thing in that, a line of it, a word or the space between two. The
+ * another thing in that, a line of it, a word or the space between two. What
+ * stands in a table has the table and the cell before it on its way. The
  * first click takes the thing, the next goes a step further in, and the path
  * over the bar leads out again. Plain functions over the map of a page
  * (`under.ts`), tested on their own; what is taken now is in
@@ -15,13 +16,14 @@
 import type {
   Margin,
   MapBox,
+  MapCell,
   MapLine,
   MapThing,
   MapWord,
   PageMap,
   TextPlace,
 } from '$lib/api/pages';
-import { spaceAt, under } from './under';
+import { samePlace, spaceAt, under } from './under';
 
 /** The letters of a text that a line or a word came from; of several that came from the same, as all the words of a citation, the `nth`. */
 export interface Letters {
@@ -56,6 +58,9 @@ export interface Way {
   page: number;
   margin?: Margin;
   box?: BoxOf;
+  table?: ThingOf;
+  /** A cell of the table, by its row and its number there: the same wherever the table has it printed. */
+  cell?: MapCell['at'];
   thing?: ThingOf;
   line?: Letters;
   word?: Letters;
@@ -63,26 +68,40 @@ export interface Way {
 }
 
 export type Step =
-  'document' | 'element' | 'page' | 'margin' | 'box' | 'thing' | 'line' | 'word' | 'space';
+  | 'document'
+  | 'element'
+  | 'page'
+  | 'margin'
+  | 'box'
+  | 'table'
+  | 'cell'
+  | 'thing'
+  | 'line'
+  | 'word'
+  | 'space';
 
 /** What of a way is taken: the innermost there is. */
 export function stepOf(way: Way): Step {
   if (way.over) return way.over;
-  for (const step of ['space', 'word', 'line', 'thing', 'box', 'margin'] as const)
-    if (way[step]) return step;
-  return 'page';
+  const inwards = ['space', 'word', 'line', 'thing', 'cell', 'table', 'box', 'margin'] as const;
+  return inwards.find((step) => way[step]) ?? 'page';
 }
 
 /** A way and all that it leads through, from the page inwards. */
 function through(way: Way): Way[] {
-  const { page, margin, box, thing, line, word, space } = way;
+  const { page, margin, box, table, cell, thing, line, word, space } = way;
   const out: Way[] = [{ page }];
   if (margin) out.push({ page, margin });
-  if (box) out.push({ page, box });
-  if (box && thing) out.push({ page, box, thing });
-  if (box && thing && line) out.push({ page, box, thing, line });
-  if (box && thing && line && word) out.push({ page, box, thing, line, word });
-  if (box && thing && line && space) out.push({ page, box, thing, line, space });
+  if (!box) return out;
+  let last: Way = { page, box };
+  out.push(last);
+  const further = (step: Partial<Way>) => out.push((last = { ...last, ...step }));
+  if (table) further({ table });
+  if (table && cell) further({ cell });
+  if (thing) further({ thing });
+  if (thing && line) further({ line });
+  if (thing && line && word) further({ word });
+  if (thing && line && space) further({ space });
   return out;
 }
 
@@ -102,14 +121,17 @@ export function pathOf(way: Way, element?: string): Way[] {
   return inner.length === 1 ? [...over, ...inner] : inner;
 }
 
-const samePlace = (a: TextPlace, b: TextPlace) =>
-  a.element === b.element && JSON.stringify(a.steps) === JSON.stringify(b.steps);
+/** The table or the thing that is taken, or that what is taken is in: what stands in the writer's text. */
+export const heldBy = ({ thing, table }: Way): ThingOf | undefined => thing ?? table;
+
 const sameThing = (a: ThingOf, b: ThingOf) =>
   a.kind === b.kind && a.style === b.style && a.cited === b.cited && samePlace(a.place, b.place);
+const sameCell = (a?: MapCell['at'], b?: MapCell['at']) =>
+  a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
 const sameLetters = (a?: Letters, b?: Letters) =>
   a === b || (!!a && !!b && a.from === b.from && a.to === b.to && a.nth === b.nth);
 
-/** Whether two ways lead to the same. A thing is the same on every page it stands on, with its lines and its words. */
+/** Whether two ways lead to the same. A thing is the same on every page it stands on, with its lines and its words, and a table with its cells. */
 export function same(a: Way | null, b: Way | null): boolean {
   if (!a || !b) return a === b;
   if (stepOf(a) !== stepOf(b)) return false;
@@ -121,6 +143,7 @@ export function same(a: Way | null, b: Way | null): boolean {
       sameLetters(a.word, b.word) &&
       sameLetters(a.space, b.space)
     );
+  if (a.table && b.table) return sameThing(a.table, b.table) && sameCell(a.cell, b.cell);
   return (
     a.page === b.page &&
     a.margin === b.margin &&
@@ -253,8 +276,10 @@ export function wayAt(map: PageMap, page: PageSize, x: number, y: number): Way {
     const margin = marginAt(map, page, x, y);
     return { page: map.number, ...(margin ? { margin } : {}) };
   }
-  const { box, thing, line, word } = found;
+  const { box, table, cell, thing, line, word } = found;
   const way: Way = { page: map.number, box: boxOf(map, box) };
+  if (table) way.table = thingOf(table);
+  if (cell) way.cell = cell.at;
   if (!thing) return way;
   way.thing = thingOf(thing);
   if (!line || !word) return way;
@@ -269,7 +294,9 @@ export function wayAt(map: PageMap, page: PageSize, x: number, y: number): Way {
 export interface There {
   area: Area;
   box?: MapBox;
+  /** Of a table and of a cell, the table. */
   thing?: MapThing;
+  cell?: MapCell;
   line?: MapLine;
 }
 
@@ -295,7 +322,8 @@ export function thereOn(way: Way, map: PageMap, page: PageSize): There[] {
     return area ? [{ area }] : [];
   }
   if (!way.box) return way.page === map.number ? [{ area: whole }] : [];
-  if (!way.thing) {
+  const held = heldBy(way);
+  if (!held) {
     if (way.page !== map.number) return [];
     const box = map.boxes.filter((b) => b.name === way.box!.name)[way.box.nth];
     return box ? [{ area: { ...plain(box), ...turnsOf(box) }, box }] : [];
@@ -303,8 +331,13 @@ export function thereOn(way: Way, map: PageMap, page: PageSize): There[] {
   const out: There[] = [];
   for (const box of map.boxes)
     for (const thing of box.things) {
-      if (!sameThing(thingOf(thing), way.thing)) continue;
+      if (!sameThing(thingOf(thing), held)) continue;
       const turns = turnsOf(box, thing);
+      if (way.cell && !way.thing) {
+        const cell = thing.cells?.find(({ at }) => sameCell(at, way.cell));
+        if (cell) out.push({ area: { ...plain(cell), ...turns }, box, thing, cell });
+        continue;
+      }
       if (!way.line) {
         out.push({ area: { ...plain(thing), ...turns }, box, thing });
         continue;

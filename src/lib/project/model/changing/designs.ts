@@ -47,6 +47,7 @@ export const ADJUSTABLE = [
   'words',
   'space',
   'picture',
+  'table',
   'box',
   'page',
 ] as const;
@@ -100,7 +101,7 @@ const saidOf = (design: DesignChanges, adjusted: Adjustment[]): PagesSaid | null
 interface Held extends Omit<Adjustment, 'from' | 'to'> {
   from?: Uint8Array;
   to?: Uint8Array;
-  /** It is made at a thing that has no letters, as a picture is, and not at what is said of that. */
+  /** It is made at a thing that has no letters, as a picture or a table is, and not at what is said of that. */
   thing?: true;
   /** It is made at the name of the element as a whole, of which there is one, whatever it is or comes to be. */
   name?: true;

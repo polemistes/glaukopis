@@ -66,6 +66,9 @@ pages-thing-note = Note
 pages-thing-caption = Bildetekst
 pages-thing-picture = Bilde
 pages-thing-formula = Formel
+pages-thing-table = Tabell
+# Ett av feltene i en tabell, med det som står i det.
+pages-cell = Celle
 # Noen få ord forfatteren har skrevet, som står i margen ved siden av en linje.
 pages-thing-margin = Ord i margen
 # En linje i et avsnitt.
@@ -83,8 +86,10 @@ pages-line-spacing = Linjeavstand
 pages-number = Nummer
 # Det har ikke noe nummer.
 pages-number-none = Uten
-# Om en side, en boks, et bilde, og om mellomrommet mellom to ord.
+# Om en side, en boks, et bilde, en tabell, og om mellomrommet mellom to ord.
 pages-width = Bredde
+# Om kolonnen i en tabell som en celle står i.
+pages-column-width = Kolonnebredde
 # Om en side og en boks.
 pages-height = Høyde
 # Mellomrommene mellom ordene på en linje, mot det som er best: ett av de tre etter.
@@ -115,7 +120,7 @@ pages-mm-both = { $width } × { $height } mm
 # Om bokstaver, om et bilde, og om mellomrommet mellom to ord.
 pages-smaller-it = Mindre
 pages-larger-it = Større
-# Om en marg, en side og en boks, på tvers.
+# Om en marg, en side, en boks, en tabell og en kolonne i den, på tvers.
 pages-narrower = Smalere
 pages-wider = Bredere
 # Om en side og en boks, fra topp til bunn.
@@ -135,12 +140,12 @@ pages-let-go = Slipp
 
 ## Hvor en justering gjelder: en meny etter en strek, vist med navnet på det som er valgt.
 
-# Ved dette avsnittet, denne linjen, dette ordet, mellomrommet eller bildet, og ikke noe annet sted.
+# Ved dette avsnittet, denne linjen, dette ordet, mellomrommet, bildet, tabellen eller kolonnen, og ikke noe annet sted.
 pages-only-here = Bare her
 pages-only-this-page = Bare denne siden
 # I et element og alt som står i det, $name: «I Tidevannet».
 pages-in = I { $name }
-# Om et avsnitt, en overskrift, en linje, et ord eller et bilde: for alle av samme slag i dokumentet.
+# Om et avsnitt, en overskrift, en linje, et ord, et bilde eller en tabell: for alle av samme slag i dokumentet.
 pages-everywhere = Alle steder som dette
 pages-all-pages = Alle sider
 # Der dokumentet har sider av flere utforminger: alle med samme utforming som denne.

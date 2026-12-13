@@ -4,6 +4,7 @@ import type {
   LookAsked,
   LookTold,
   MapLine,
+  MapThing,
   PageMap,
   PagesMade,
   PagesRequest,
@@ -35,6 +36,8 @@ const core = {
   /** Where the second line begins. */
   divided: 12,
   asleep: [] as string[],
+  /** What stands on the page, where it is not the paragraph. */
+  things: null as MapThing[] | null,
   /** Those who wait for the pages, while they are held back. */
   waits: null as (() => void)[] | null,
 };
@@ -90,7 +93,7 @@ const map = (): PageMap => ({
       y: 50,
       width: 300,
       height: 500,
-      things: [
+      things: core.things ?? [
         {
           kind: 'text',
           place: { element: core.element, steps },
@@ -132,7 +135,7 @@ vi.mock('$lib/api/pages', () => ({
         lineSpacing: of('lineSpacing', 14),
         align: 'justified',
       },
-      path: 'styles/text',
+      path: `styles/${asked.style}`,
       ...(asked.to ? { words: `${asked.at} to ${asked.to}` } : {}),
     };
   },
@@ -150,6 +153,8 @@ vi.mock('$lib/document/documents.svelte', async (original) => ({
 const { flushSync } = await import('svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
+const { writeBody } = await import('$lib/project/model/blocks');
+const { tableAt } = await import('./fixtures');
 const { Adjusting } = await import('./adjusting.svelte');
 const { Pages } = await import('./pages.svelte');
 const { Taking } = await import('./taking.svelte');
@@ -226,6 +231,7 @@ beforeEach(() => {
     divided: 12,
     asleep: [],
     waits: null,
+    things: null,
   });
 });
 afterEach(() => {
@@ -337,6 +343,64 @@ describe('asking, fixing and letting go', () => {
     adjusting.letGo();
     await settled();
     expect(all().here).toEqual([{ on: 'page', from: at(0), said: { width: 420 } }]);
+  });
+});
+
+describe('a table', () => {
+  it('has its width and those of its columns in one adjustment, whichever of its cells was taken', async () => {
+    const { project, tides, adjusting, taking, take, to, settled, all } = await setUp();
+    const para = (text: string) => ({
+      kind: 'paragraph' as const,
+      name: 'text',
+      indent: 0,
+      content: [{ kind: 'text' as const, text, marks: {} }],
+    });
+    const cell = (text: string) => ({
+      content: [para(text)],
+      colspan: 1,
+      rowspan: 1,
+      header: false,
+    });
+    const rows = [0, 1, 2].map(() => [cell('three'), cell('cells'), cell('here')]);
+    const table = { kind: 'table' as const, id: 't', caption: [], rows, numbered: null, width: 0 };
+    project.transact(() =>
+      writeBody(project.fragment(tides, 'body')!, [para('One'), para('Two'), table]),
+    );
+    const [whole, ...texts] = tableAt(50).map((one) => ({
+      ...one,
+      place: { ...one.place, element: tides },
+    }));
+    core.things = [whole, ...texts];
+    await settled();
+    await vi.advanceTimersByTimeAsync(3000);
+    await settled();
+    const { kind, place, style } = whole;
+    const of = { box: { name: 'text', nth: 0 }, table: { kind, place, style } };
+    await take({ ...of, cell: [1, 1] });
+    expect([adjusting.dial?.name, adjusting.place?.name]).toEqual(['Column width', 'Only here']);
+    adjusting.ask(1);
+    await settled();
+    expect(taking.taken?.cell).toEqual([1, 1]);
+    await take({ ...of, cell: [2, 1] });
+    expect(adjusting.said).toBe(false);
+    adjusting.fix(80);
+    await take(of);
+    expect([adjusting.dial?.name, adjusting.dial?.value]).toEqual(['Width', 300]);
+    adjusting.ask(-1);
+    const from = { steps: place.steps, at: 0 };
+    const by = Math.round(PT_PER.mm * 1e4) / 1e4;
+    const width = { by: -Math.round(5 * PT_PER.mm * 1e4) / 1e4 };
+    const columns = { 'column-2': { by }, 'column-3': 80 };
+    expect(all()).toEqual({ here: [{ on: 'table', from, said: { ...columns, width } }] });
+    // For all tables it is a change of the design, and the columns stay what they are here.
+    to('Everywhere like this');
+    expect(all()).toEqual({
+      everywhere: { 'styles/table/width': width },
+      here: [{ on: 'table', from, said: columns }],
+    });
+    await settled();
+    await take({ ...of, cell: [0, 1] });
+    expect(adjusting.said).toBe(true);
   });
 });
 

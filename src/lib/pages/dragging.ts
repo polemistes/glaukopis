@@ -2,14 +2,15 @@
  * What is taken of a page, taken hold of by an edge and dragged (the plan of
  * the new typesetting, step 10): which edges there are, and what a dial comes
  * to where an edge is moved. A margin is dragged by its edge, a box by its
- * four, an image by the side that stands free, and the space between two words
- * by its end. What is turned is not dragged. In points of the page, as its map
+ * four, an image and a table by the side that stands free, a column of a table
+ * by its end, and the space between two words by its end. What is turned is not dragged. In points of the page, as its map
  * is; tested on its own.
  */
 
 import type { MapBox, MapLine, MapThing } from '$lib/api/pages';
 import { PT_PER, rounded, type Dial, type DialId, type Taken } from './adjusting';
 import { stepOf } from './ways';
+import { inTable } from './under';
 
 export interface Edge {
   /** The dial that is turned by it. */
@@ -36,6 +37,7 @@ function columnOf(box: MapBox, thing: MapThing): { x: number; width: number } {
   const round = box.things.filter(
     (one) =>
       one.kind === 'text' &&
+      !inTable(box, one) &&
       one.x <= thing.x + NEAR &&
       one.x + one.width >= thing.x + thing.width - NEAR,
   );
@@ -85,8 +87,24 @@ export function edgesOf({ way, page, map, there }: Taken, dials: readonly Dial[]
         { ...high, side: 'foot', at: y + height, by: 1 } as const,
       ].filter((edge) => has(edge.dial));
     }
+    case 'cell':
+      // However many rows it goes over, the column is as wide.
+      return has('width')
+        ? [
+            {
+              dial: 'width',
+              side: 'right',
+              at: x + width,
+              ...upright,
+              by: 1,
+              most: there.box!.width,
+            },
+          ]
+        : [];
+    case 'table':
     case 'thing': {
-      if (way.thing!.kind !== 'picture' || !has('width')) return [];
+      if (way.thing && way.thing.kind !== 'picture') return [];
+      if (!has('width')) return [];
       const column = columnOf(there.box!, there.thing!);
       const before = x - column.x;
       const after = column.x + column.width - (x + width);

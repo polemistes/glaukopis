@@ -14,7 +14,7 @@ import type { LookTold, PageMap, PageOf } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { followed } from './laid';
 import type { Pages } from './pages.svelte';
-import { inwards, renewed, same, stepOf, wayAt, type Way } from './ways';
+import { heldBy, inwards, renewed, same, stepOf, wayAt, type Way } from './ways';
 
 /** A point of a page, in points from its top left corner. */
 export interface Point {
@@ -111,7 +111,7 @@ export class Taking {
     const turn = ++this.#turn;
     const pages = this.#pages.pages;
     this.next = null;
-    if (!way.thing || !same(way, this.taken)) this.look = null;
+    if (!heldBy(way) || !same(way, this.taken)) this.look = null;
     this.takes++;
     this.#hold(way, pages);
     const told = this.#told(way).then((look) => {
@@ -123,7 +123,7 @@ export class Taking {
   }
 
   #hold(way: Way, pages: readonly PageOf[]) {
-    const element = way.thing?.place.element;
+    const element = heldBy(way)?.place.element;
     this.#text = element ? this.#project.stampOf(element) : null;
     this.#were = pages;
     this.taken = way;
@@ -153,9 +153,9 @@ export class Taking {
     if (turn === this.#turn) this.maps = maps;
   }
 
-  /** How what is taken is set, with the words of a line or of a space, in which something is asked for; of an element how its name is; nothing of a page and what is on it. */
+  /** How what is taken is set, with the words of a line or of a space, in which something is asked for; of an element how its name is; nothing of a page and what is on it, nor of a cell, which has only its table's. */
   async #told(way: Way): Promise<LookTold | null> {
-    const { thing, line, word, space } = way;
+    const { line, word, space } = way;
     // An element is asked about by its name, though that is not printed.
     if (way.over === 'element' && way.element)
       return this.#pages.setting({
@@ -165,8 +165,9 @@ export class Taking {
         kind: 'text',
         style: '',
       });
-    if (!thing) return null;
-    const { kind, style, place, cited } = thing;
+    const held = stepOf(way) === 'cell' ? undefined : heldBy(way);
+    if (!held) return null;
+    const { kind, style, place, cited } = held;
     const letters = word ?? space ?? line;
     return this.#pages.setting({
       ...place,
@@ -206,8 +207,8 @@ export class Taking {
       const [map, size] = [await this.#pages.map(n), now[n - 1]];
       return map && size ? renewed(way, map, size) : null;
     };
-    const { thing } = way;
-    const element = thing?.place.element;
+    const held = heldBy(way);
+    const element = held?.place.element;
     if (element && this.#project.stampOf(element) !== this.#text) return null;
     const still = followed(were, now, way.page);
     if (way.over === 'element') {
@@ -217,10 +218,13 @@ export class Taking {
       return page ? { ...way, page } : null;
     }
     const here = await on(still);
-    if (here || !thing) return here;
-    // It has come to another page: to that of its line, or its first letter.
-    const at = way.word?.from ?? way.line?.from ?? thing.cited ?? 0;
-    const found = await this.#pages.find({ ...thing.place, at }, way.page - 1);
+    if (here || !held) return here;
+    // It has come to another page: to that of its line, or its first letter; a cell to that of what is in it.
+    const at = way.word?.from ?? way.line?.from ?? held.cited ?? 0;
+    const { element: of, steps } = held.place;
+    const into = way.cell && !way.thing ? [{ cell: way.cell }, { block: 0 }] : [];
+    const spot = { element: of, steps: [...steps, ...into], at };
+    const found = await this.#pages.find(spot, way.page - 1);
     return found && on(found.page);
   }
 }

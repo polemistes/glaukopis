@@ -208,6 +208,48 @@ describe('what a document says of its pages', () => {
     ]);
   });
 
+  it('is kept at a table itself, whatever comes before it and is said of it', () => {
+    const p = project('One');
+    const cell = (text: string) => ({
+      content: [para(text)],
+      colspan: 1,
+      rowspan: 1,
+      header: false,
+    });
+    const table = {
+      kind: 'table',
+      id: 't',
+      caption: [],
+      rows: [[cell('a'), cell('b')]],
+      numbered: null,
+      width: 0,
+    } as Block;
+    p.transact(() => writeBody(p.fragment(PROJECT, 'body')!, [para('One'), table]));
+    const said = { width: { by: -20 }, 'column-2': 40 };
+    p.adjust(PROJECT, { on: 'table', from: at(1, 0), said });
+    const within: Spot['steps'] = [{ block: 1 }, { cell: [0, 1] }, { block: 0 }];
+    p.adjust(PROJECT, { on: 'paragraph', from: { steps: within, at: 0 }, said: {} });
+    const now = () => p.adjustedIn(PROJECT).find((a) => a.on === 'table');
+    expect(now()).toMatchObject({ from: at(1, 0), said });
+    p.transact(() => {
+      const body = p.fragment(PROJECT, 'body')!;
+      const before = new Y.XmlElement('paragraph');
+      before.insert(0, [new Y.XmlText('New')]);
+      body.insert(0, [before]);
+      const caption = (body.get(2) as Y.XmlElement).get(0) as Y.XmlElement;
+      caption.insert(0, [new Y.XmlText('Said of it')]);
+    });
+    expect(now()?.from).toEqual(at(2, 0));
+    const q = project('Other');
+    const [whole] = makePortable(q, portableWhole(p), { under: PROJECT });
+    expect(q.adjustedIn(whole).find((a) => a.on === 'table')).toMatchObject({
+      from: at(2, 0),
+      said,
+    });
+    p.transact(() => p.fragment(PROJECT, 'body')!.delete(2, 1));
+    expect(now()).toBeUndefined();
+  });
+
   it('tells that it was changed, and a text written does not', () => {
     const p = project('One');
     const now = () => p.pagesChanged;

@@ -5,11 +5,25 @@
  * the new typesetting, *How the parts fit together*).
  */
 
-import type { MapBox, MapLine, MapThing, MapWord, PageMap, Spot } from '$lib/api/pages';
+import type {
+  MapBox,
+  MapCell,
+  MapLine,
+  MapThing,
+  MapWord,
+  PageMap,
+  Spot,
+  TextPlace,
+} from '$lib/api/pages';
+import { sameWay } from '$lib/project/model/spots';
 
 /** The way inwards to what stands under a point, as far as there is anything. */
 export interface Under {
   box: MapBox;
+  /** The table that it is in, and the cell of that. */
+  table?: MapThing;
+  cell?: MapCell;
+  /** The text or the other thing: none where a table has no words there. */
   thing?: MapThing;
   line?: MapLine;
   word?: MapWord;
@@ -89,11 +103,48 @@ export function spaceAt(line: MapLine, x: number): number | null {
   return null;
 }
 
+export const samePlace = (a: TextPlace, b: TextPlace) =>
+  a.element === b.element && sameWay(a.steps, b.steps);
+
+/** Whether some words of a text stand here. */
+const hasWords = (thing: MapThing) => !!thing.lines?.some((line) => line.words.length);
+
+/**
+ * The table that a thing of a box stands in, and the cell of that, told by the
+ * steps of its place; nothing where it is in none. A note that is called in a
+ * cell has the steps of that, and stands elsewhere.
+ */
+export function inTable(box: MapBox, thing: MapThing): { table: MapThing; cell: MapCell } | null {
+  if (thing.kind === 'note') return null;
+  const { element, steps } = thing.place;
+  const n = steps.findIndex((step) => typeof step === 'object' && 'cell' in step);
+  const step = steps[n];
+  if (typeof step !== 'object' || !('cell' in step)) return null;
+  const of = { element, steps: steps.slice(0, n) };
+  const [row, number] = step.cell;
+  // In two columns of a box there are two pieces of the table: it is in the one that it stands in.
+  const [x, y] = [thing.x + thing.width / 2, thing.y + thing.height / 2];
+  let found: { table: MapThing; cell: MapCell } | null = null;
+  for (const table of box.things) {
+    if (table.kind !== 'table' || !samePlace(table.place, of)) continue;
+    const cell = table.cells?.find(({ at }) => at[0] === row && at[1] === number);
+    if (cell && (!found || inside([x, y], cell))) found = { table, cell };
+  }
+  return found;
+}
+
 /** The way inwards from a thing at a point, the point being told of as if the thing were not turned. */
 function inThing(box: MapBox, thing: MapThing, p: Point): Under {
   const line = lineAt(thing.lines ?? [], p);
   const word = line && wordAt(line, p[0]);
-  return { box, thing, x: p[0], ...(line ? { line } : {}), ...(word ? { word } : {}) };
+  return {
+    box,
+    ...inTable(box, thing),
+    thing,
+    x: p[0],
+    ...(line ? { line } : {}),
+    ...(word ? { word } : {}),
+  };
 }
 
 function inBox(box: MapBox, point: Point): Under | null {
@@ -108,16 +159,28 @@ function inBox(box: MapBox, point: Point): Under | null {
   const isThere = ({ thing, q }: (typeof here)[number]) =>
     !thing.lines || thing.lines.some((line) => inside(q, line));
   const found = here.findLast(isThere) ?? here.at(-1);
+  if (found?.thing.kind === 'table') {
+    const { thing: table, q } = found;
+    // A text in it, also beside its words, as anywhere; else the cell; and on the lines of it the table.
+    const text = here.findLast(
+      ({ thing }) => hasWords(thing) && inTable(box, thing)?.table === table,
+    );
+    if (text) return inThing(box, text.thing, text.q);
+    const cell = table.cells?.findLast((one) => inside(q, one));
+    return { box, table, ...(cell ? { cell } : {}) };
+  }
   if (found) return inThing(box, found.thing, found.q);
   // Beside a text that is narrower than its box, as a quotation that is set in: the line at that height.
   let nearest: Under | null = null;
   let least = Infinity;
   for (const thing of box.things) {
-    if (thing.turn || !thing.lines?.length) continue;
+    const table = thing.kind === 'table';
+    // Beside a table that is the table, and not what is in it.
+    if (thing.turn || !(table || thing.lines?.length) || inTable(box, thing)) continue;
     const away = off(p[0], thing.x, thing.width);
     if (p[1] < thing.y || p[1] > thing.y + thing.height || away >= least) continue;
-    const way = inThing(box, thing, p);
-    if (!way.line) continue;
+    const way: Under = table ? { box, table: thing } : inThing(box, thing, p);
+    if (!table && !way.line) continue;
     nearest = way;
     least = away;
   }
@@ -133,7 +196,7 @@ export function under(map: PageMap, x: number, y: number): Under | null {
   let empty: Under | null = null;
   for (let i = map.boxes.length - 1; i >= 0; i--) {
     const way = inBox(map.boxes[i], [x, y]);
-    if (way?.thing) return way;
+    if (way?.thing || way?.table) return way;
     empty ??= way;
   }
   return empty;
@@ -142,10 +205,16 @@ export function under(map: PageMap, x: number, y: number): Under | null {
 /**
  * The letters of the text that what is under a point came from: those of
  * the word, or of what it was made of; of a thing that is no text, as a
- * picture, the thing itself, which has no letters. Nothing where no word and
- * no such thing is, as under the last line of a text.
+ * picture, the thing itself, which has no letters; of a cell with no words
+ * in it the beginning of that. Nothing where no word and no such thing is, as
+ * under the last line of a text.
  */
 export function cameFrom(way: Under | null): { spot: Spot; to: number } | null {
+  if (way?.table && !way.thing) {
+    const { element, steps } = way.table.place;
+    const into = way.cell ? [{ cell: way.cell.at }, { block: 0 }] : [];
+    return { spot: { element, steps: [...steps, ...into], at: 0 }, to: 0 };
+  }
   const thing = way?.thing;
   if (!thing) return null;
   if (way.word) return { spot: { ...thing.place, at: way.word[2] }, to: way.word[3] };
@@ -159,7 +228,8 @@ export function firstUnder(map: PageMap, y: number): Spot | null {
   for (const boxes of [map.boxes.filter(read), map.boxes.filter((b) => !read(b))])
     for (const box of boxes)
       for (const thing of box.things) {
-        if (thing.y + thing.height <= y) continue;
+        // What is read of a table is what is in it.
+        if (thing.y + thing.height <= y || thing.kind === 'table') continue;
         if (!thing.lines) return { ...thing.place, at: 0 };
         const line = thing.lines.find((l) => l.y + l.height > y && l.words.length);
         if (line) return { ...thing.place, at: Math.min(...line.words.map((w) => w[2])) };

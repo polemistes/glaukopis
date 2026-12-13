@@ -2,10 +2,10 @@
   /**
    * What is taken of a page and what a click would take, marked out over
    * its picture. A line or a word that is taken has its paragraph about it
-   * in dots, so that one sees what it is of.
+   * in dots, and a cell its table, so that one sees what it is of.
    */
   import type { PageMap } from '$lib/api/pages';
-  import { thereOn, type Area, type PageSize, type Way } from './ways';
+  import { stepOf, thereOn, type Area, type PageSize, type Step, type Way } from './ways';
 
   interface Props {
     map: PageMap;
@@ -21,12 +21,16 @@
   const areas = (way: Way | null) =>
     way ? thereOn(way, map, size).map((there) => there.area) : [];
   const within = $derived(
-    taken?.line ? { ...taken, line: undefined, word: undefined, space: undefined } : null,
+    taken?.line
+      ? { ...taken, line: undefined, word: undefined, space: undefined }
+      : taken?.cell && !taken.thing
+        ? { ...taken, cell: undefined }
+        : null,
   );
 
-  /** A little room about words and what else stands free; what is as large as the page has none. */
-  const room = (way: Way | null) =>
-    way?.word || way?.space ? 1 : way?.line ? 2 : way?.thing ? 4 : 0;
+  /** A little room about words and what else stands free; what is as large as the page, or a cell between its lines, has none. */
+  const ROOM: Partial<Record<Step, number>> = { word: 1, space: 1, line: 2, thing: 4, table: 4 };
+  const room = (way: Way | null) => (way && ROOM[stepOf(way)]) ?? 0;
 
   function style(area: Area, about: number): string {
     const [x, y] = [area.x * scale - about, area.y * scale - about];

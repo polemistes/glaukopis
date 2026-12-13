@@ -69,6 +69,10 @@ export function nameOf(way: Way, about: About, there?: There): string {
       return marginName(way.margin!, single);
     case 'box':
       return t(there?.box?.carries === 'text' ? 'pages-box-text' : 'pages-box');
+    case 'table':
+      return t('pages-thing-table');
+    case 'cell':
+      return t('pages-cell');
     case 'thing': {
       const { kind, style } = way.thing!;
       if (kind === 'text')
@@ -177,6 +181,9 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
             size(there.box.width, there.box.height),
           ]
         : [];
+    case 'table':
+    case 'cell':
+      return there ? [fact('width', t('pages-width'), mm(there.area.width))] : [];
     case 'thing':
       if (way.thing?.kind === 'picture')
         return there ? [size(there.area.width, there.area.height)] : [];

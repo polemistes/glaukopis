@@ -23,7 +23,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { sameWay } from '$lib/project/model/spots';
 import { elementName, nameOf, type About } from './told';
-import { stepOf, type There, type ThingOf, type Way } from './ways';
+import { heldBy, stepOf, type There, type ThingOf, type Way } from './ways';
 
 export type DialId = 'font' | 'size' | 'spacing' | 'number' | 'spaces' | 'width' | 'height';
 
@@ -257,6 +257,31 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
             }),
           ]
         : [];
+    case 'table':
+      return there?.thing
+        ? [
+            dial('width', t('pages-width'), ACROSS, {
+              value: there.thing.width,
+              step: 5 * PT_PER.mm,
+              here: ['width'],
+              paths: paths('width'),
+            }),
+          ]
+        : [];
+    case 'cell': {
+      // That of its column, which is said of the table. One that goes over several has none of its own.
+      const cell = there?.cell;
+      return cell && (cell.columns ?? 1) === 1
+        ? [
+            dial('width', t('pages-column-width'), ACROSS, {
+              value: cell.width,
+              step: PT_PER.mm,
+              here: [`column-${cell.column + 1}`],
+              paths: null,
+            }),
+          ]
+        : [];
+    }
     case 'element':
       return numbered();
     case 'word':
@@ -319,6 +344,10 @@ export function targetOf({ way, map, there }: Taken): Target | null {
       from: { steps, at },
       ...(step === 'box' ? { on: 'box', box: way.box!.name } : { on: 'page' }),
     };
+  }
+  if (step === 'table' || step === 'cell') {
+    const { element, steps } = way.table!.place;
+    return element ? { on: 'table', element, from: { steps, at: 0 } } : null;
   }
   const { thing } = way;
   const element = thing?.place.element;
@@ -386,7 +415,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
     });
 
   const path = !ofPage
-    ? step === 'space'
+    ? step === 'space' || step === 'cell'
       ? undefined
       : told?.path
     : step === 'box'
@@ -395,7 +424,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
   if (path === undefined) return out;
   const { thing } = way;
   // An element is taken for its name.
-  const of = thing?.place.element ?? way.element;
+  const of = heldBy(way)?.place.element ?? way.element;
   let elements: string[] = [];
   if (ofPage)
     elements = (map?.within ?? []).filter(
@@ -404,7 +433,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
   else if (of) {
     elements = standsIn(about, of);
     // A heading is the name of its element, and there is one: it begins with the one over that.
-    if ((!thing || isNameOf(thing)) && elements[0] === of) elements.shift();
+    if ((way.over || (thing && isNameOf(thing))) && elements[0] === of) elements.shift();
   }
   for (const id of elements)
     out.push({ at: 'within', element: id, name: t('pages-in', { name: elementName(about, id) }) });
@@ -424,9 +453,9 @@ export function firstPlace(
   isSaid: (place: Place) => boolean,
 ): Place | undefined {
   const step = stepOf(way);
-  const one =
-    step === 'line' || step === 'word' || step === 'space' || way.thing?.kind === 'picture';
-  return places.find(isSaid) ?? (one ? places[0] : places.at(-1));
+  const one = ['line', 'word', 'space', 'table', 'cell'].includes(step);
+  const first = one || way.thing?.kind === 'picture';
+  return places.find(isSaid) ?? (first ? places[0] : places.at(-1));
 }
 
 // ---- what is said ----
@@ -584,7 +613,7 @@ export function madeOf(
     if (one.on === 'paragraph')
       return Number(isAmong(target.from!.steps, one.from.steps, (one.to ?? one.from).steps));
     if (!sameWay(one.from.steps, target.from!.steps)) return 0;
-    if (one.on === 'picture') return 1;
+    if (one.on === 'picture' || one.on === 'table') return 1;
     if (one.on === 'line') {
       const middle = Math.floor((one.from.at + (one.to?.at ?? one.from.at)) / 2);
       if (middle < target.from!.at || middle >= target.to!.at) return 0;
