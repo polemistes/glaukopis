@@ -6,7 +6,7 @@ use std::path::Path;
 
 use glaukopis_core::export::{reference, tools};
 use glaukopis_core::formats::DocumentFormat;
-use glaukopis_core::formats::typst::Particulars;
+use glaukopis_core::formats::particulars::Particulars;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);

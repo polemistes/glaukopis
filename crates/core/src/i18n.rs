@@ -1019,7 +1019,10 @@ mod tests {
         assert!(norwegian.starts_with("Tesseract er ikke installert"), "{norwegian}");
         assert_eq!(message_in("xx", "program-missing", Some(&args)), english);
         assert_eq!(message("no-such-message", None), "no-such-message");
-        assert_eq!(crate::tr!("program-missing", program = "Typst"), "Typst is not installed or could not be found");
+        assert_eq!(
+            crate::tr!("program-missing", program = "Tesseract"),
+            "Tesseract is not installed or could not be found"
+        );
     }
 
     /// The uses of the value of the first message of a text.

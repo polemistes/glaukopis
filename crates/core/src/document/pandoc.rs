@@ -2,10 +2,8 @@
 //! reads without any guessing.
 //!
 //! Markdown would have to be escaped; this cannot be misread. Pandoc makes
-//! every kind of document from it but the pages and the PDF: for those the
-//! tree is made with what is Typst's own in it, and the core writes it as
-//! Typst itself (`typst.rs`, record 0152), Pandoc making only the citations
-//! in it and turning its formulas.
+//! every kind of file from it but the PDF of the document's own pages
+//! (`pages/`), for which only citations are written so.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -13,7 +11,7 @@ use std::fmt::Write as _;
 
 use serde_json::{Value, json};
 
-use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, Numbering, RefForm, Section};
+use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section};
 use crate::formats::kinds::{self, KindInfo, Resolved};
 use crate::formats::{Case, Equations, Figures, Length, RefMarks, Tables, Verse};
 use crate::templates::kinds::PartInfo;
@@ -86,7 +84,6 @@ pub struct RunIn {
 /// of numbering an equation.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Flavour {
-    Typst,
     Latex,
     /// For Word. What is set is named by styles, here and in the next.
     Docx,
@@ -144,8 +141,6 @@ pub struct Extras {
     /// The colours behind words, as the document is written for Word or
     /// Writer: a style is made for each (`highlight_style`).
     pub highlights: RefCell<std::collections::BTreeSet<String>>,
-    /// Whether what is written stands within a block, in which Typst allows no break.
-    pub(crate) contained: Cell<bool>,
     /// The section about to be written begins a page by *Each element on a
     /// new page* (ADR 0153), where it prints anything.
     pub opens: Cell<bool>,
@@ -243,21 +238,6 @@ pub struct Pointed {
 fn anchor_of(id: &str) -> String {
     let safe: String = id.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).take(80).collect();
     format!("gk-to-{safe}")
-}
-
-/// Text as Typst takes it within square brackets: every character that
-/// markup gives a meaning is escaped, among them `/` (`//` and `/*` begin a
-/// comment), `~` (a no-break space) and `-` (`--` is a dash, `-?` a soft
-/// hyphen).
-pub(crate) fn typst_text(text: &str) -> String {
-    let mut out = String::with_capacity(text.len() + 4);
-    for c in text.chars() {
-        if matches!(c, '\\' | '#' | '[' | ']' | '$' | '*' | '_' | '`' | '<' | '>' | '@' | '/' | '~' | '-') {
-            out.push('\\');
-        }
-        out.push(c);
-    }
-    out
 }
 
 /// Where headings begin a page, and what a target writes to begin one (ADR 0057).
@@ -624,18 +604,6 @@ impl Converter<'_> {
         let mut words = Vec::new();
         tokens(label, &mut words);
         match self.extras.flavour {
-            Flavour::Typst => {
-                // The semicolon ends the call, whatever follows it.
-                let call = json!({"t": "RawInline", "c": ["typst", format!("#gk-refmark({});", crate::formats::typst::string(label))]});
-                // In the margin it takes no room in the line: a space before it goes after it, so that one is left.
-                if margin && matches!(out.last(), Some(v) if v["t"] == "Space") {
-                    out.pop();
-                    out.push(call);
-                    out.push(json!({"t": "Space"}));
-                } else {
-                    out.push(call);
-                }
-            }
             Flavour::Latex if margin => {
                 out.push(json!({"t": "RawInline", "c": ["latex", "\\marginpar{\\footnotesize "]}));
                 out.extend(words);
@@ -687,42 +655,10 @@ impl Converter<'_> {
                 Block::Break { what } => self.break_block(*what, out),
                 Block::Parallel { left, right } => self.parallel(left, right, out),
                 Block::Equation { .. } | Block::Figure { .. } | Block::Table(_) | Block::Row { .. } => {
-                    // Where the text that flows around something must be
-                    // given to it, it is the paragraphs of text that follow.
-                    let mut around = Vec::new();
-                    if self.takes_text(block) {
-                        while let Some(Block::Paragraph { name, content, numbering: Numbering::None, .. }) =
-                            list.get(at)
-                            && name == "text"
-                        {
-                            let inner = self.inlines(content);
-                            if !inner.is_empty() {
-                                around.push(json!({"t": "Para", "c": inner}));
-                            }
-                            at += 1;
-                            set_off = false;
-                        }
-                    }
-                    self.set_off(block, around, out);
+                    self.set_off(block, out);
                 }
             }
         }
-    }
-
-    /// The mark of the element a section was made from, in Typst: metadata,
-    /// of which nothing is set, with a label by which the place of the
-    /// section on the pages can be asked for afterwards, as the tests do
-    /// (`export::measured::places`). Nothing for the other formats, and
-    /// nothing for a section that was made from no element.
-    pub(crate) fn mark(&self, section: &Section) -> Option<Value> {
-        if self.extras.flavour != Flavour::Typst {
-            return None;
-        }
-        let id = label(section.element.as_deref()?);
-        if id.is_empty() {
-            return None;
-        }
-        Some(json!({"t": "RawBlock", "c": ["typst", format!("#metadata(\"{id}\") <{ELEMENT_LABEL}{id}>")]}))
     }
 
     /// What begins the page of a section of the level, where one is begun:
@@ -750,7 +686,6 @@ impl Converter<'_> {
     pub(crate) fn own_page_ends(&self, blank: bool, out: &mut Vec<Value>) {
         if blank {
             let nothing = match self.extras.flavour {
-                Flavour::Typst => Some(("typst", crate::formats::typst::NOTHING)),
                 Flavour::Latex => Some(("latex", "\\null")),
                 Flavour::Docx => Some(("openxml", "<w:p/>")),
                 Flavour::Odt => Some(("opendocument", "<text:p text:style-name=\"Standard\"/>")),
@@ -765,7 +700,6 @@ impl Converter<'_> {
     /// and a reader of books have theirs: a class the style sheet breaks at.
     fn page_of_its_own(&self, class: &str, breaks: Vec<Value>, out: &mut Vec<Value>) {
         match self.extras.flavour {
-            Flavour::Typst if self.extras.contained.get() => {}
             Flavour::Plain if !self.extras.classes => {}
             _ => out.push(json!({"t": "Div", "c": [["", [class], []], breaks]})),
         }
@@ -787,7 +721,6 @@ impl Converter<'_> {
                 if own_page {
                     self.own_page_begins(&mut own);
                 }
-                own.extend(self.mark(section));
                 let before = own.len();
                 own.extend(self.extras.made.borrow().get(&n).cloned().unwrap_or_default());
                 self.blocks(&section.blocks, &mut own);
@@ -819,9 +752,6 @@ impl Converter<'_> {
         let mut body = Vec::new();
         self.blocks(&section.blocks, &mut body);
 
-        // The mark stands before the heading, and after the break of the
-        // page before it, so that it is found on the page the section begins.
-        let mut mark = self.mark(section);
         let run_in = self.run_in.iter().find(|r| r.level == level).copied();
         match (heading, run_in) {
             (Some(mut h), Some(form)) if section.level > 0 => {
@@ -869,7 +799,6 @@ impl Converter<'_> {
                     h.splice(0..0, [span, json!({"t": "Space"})]);
                 }
                 out.extend(self.begin(level));
-                out.extend(mark.take());
                 let place = section.element.as_deref().and_then(|id| self.extras.anchor(id));
                 let named = match place.as_ref().and_then(|p| p["c"][0][0].as_str()) {
                     Some(name) => json!([name, [], []]),
@@ -885,7 +814,6 @@ impl Converter<'_> {
             }
             _ => {}
         }
-        out.extend(mark);
         out.extend(body);
     }
 
@@ -893,9 +821,8 @@ impl Converter<'_> {
     /// 0038), set by the kind's look at the level it stands at: its heading,
     /// where the look prints one, unnumbered; a page of its own, or a new
     /// page, where the look says so; its text in a block of the kind, which
-    /// in Typst is a show rule on `<gk-part-ID>`, in LaTeX a group around
-    /// it, in Word and Writer a paragraph style of the kind's name, and on
-    /// the web and in the e-book a class `gk-part-ID`.
+    /// in LaTeX is a group around it, in Word and Writer a paragraph style of
+    /// the kind's name, and on the web and in the e-book a class `gk-part-ID`.
     fn part_section(&self, section: &Section, kind: &str, info: &PartInfo, out: &mut Vec<Value>) {
         let look = &info.look;
         let level = section.level.clamp(1, self.deepest.max(1));
@@ -910,7 +837,6 @@ impl Converter<'_> {
         } else if look.look.new_page {
             out.extend(self.begins.opener.iter().cloned());
         }
-        out.extend(self.mark(section));
         let mut blank = heading.is_none();
         if let Some(h) = heading {
             let place = section.element.as_deref().and_then(|id| self.extras.anchor(id));
@@ -918,15 +844,11 @@ impl Converter<'_> {
             out.push(json!({"t": "Header", "c": [level, [id, ["unnumbered"], []], h]}));
         }
         let mut body = Vec::new();
-        // In Typst the text of a part stands in a block, and in LaTeX in a group.
-        let contained = self.extras.contained.replace(matches!(self.extras.flavour, Flavour::Typst | Flavour::Latex));
         self.blocks(&section.blocks, &mut body);
-        self.extras.contained.set(contained);
         blank &= body.is_empty();
         if !body.is_empty() {
             let class = format!("gk-part-{}", label(kind));
             match self.extras.flavour {
-                Flavour::Typst => out.push(json!({"t": "Div", "c": [[class, [], []], body]})),
                 Flavour::Latex => {
                     let text = self.extras.kinds.get("text").map(|t| &t.look);
                     let (open, close) = crate::export::latex::around_part(
@@ -990,8 +912,8 @@ pub(crate) const OWN_PAGE: &str = "gk-own-page";
 /// converter left marked: one break where one such page ends and the next
 /// begins, or a heading begins its page (`openers`), and none at the head
 /// of the document or at its end, where Word and Writer would set an empty
-/// page. Typst and LaTeX see to that themselves, and have every break: the
-/// first of them says what the page is.
+/// page. LaTeX sees to that itself, and has every break: the first of them
+/// says what the page is.
 pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour, openers: &PageBegins) {
     fn which(v: &Value) -> Option<bool> {
         match v["c"][0][1][0].as_str().filter(|_| v["t"] == "Div")? {
@@ -1003,7 +925,6 @@ pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour, openers: &
     if !blocks.iter().any(|b| which(b).is_some()) {
         return;
     }
-    let themselves = matches!(flavour, Flavour::Typst | Flavour::Latex);
     let opens = |v: &Value| {
         which(v) == Some(true)
             || openers.opener.first() == Some(v)
@@ -1018,7 +939,7 @@ pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour, openers: &
             blocks.push(block.clone());
             continue;
         };
-        let needed = themselves
+        let needed = flavour == Flavour::Latex
             || match begins {
                 true => blocks.iter().any(|b| !silent(b)),
                 false => all[i + 1..].iter().find(|b| !silent(b)).is_some_and(|next| !opens(next)),
@@ -1045,13 +966,8 @@ pub(crate) fn safe_href(href: &str) -> bool {
     !is_scheme || matches!(scheme.to_ascii_lowercase().as_str(), "http" | "https" | "mailto" | "ftp" | "doi")
 }
 
-/// What the label of the mark of an element begins with, in Typst:
-/// `#metadata("ID") <gk-el-ID>` stands before each section that was made
-/// from an element, and is found again by `export::measured::places`.
-pub const ELEMENT_LABEL: &str = "gk-el-";
-
-/// The name of a kind, or the id of an element, as a label of Typst or a
-/// class takes it: letters, digits, `-` and `_`, and nothing else.
+/// The name of a kind as a class takes it: letters, digits, `-` and `_`, and
+/// nothing else.
 pub fn label(kind: &str) -> String {
     kind.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_')).take(80).collect()
 }
@@ -1102,19 +1018,6 @@ struct Letters {
 }
 
 impl Letters {
-    /// As Typst's `text` takes it: `font: ("EB Garamond",), fill: rgb("#a02020")`.
-    /// One font is named: where it is not there, Typst sets the words in the document's.
-    fn typst(&self) -> String {
-        let mut said = Vec::new();
-        if let Some(font) = &self.font {
-            said.push(format!("font: ({},)", crate::formats::typst::string(font)));
-        }
-        if let Some(hex) = &self.colour {
-            said.push(format!("fill: rgb(\"#{hex}\")"));
-        }
-        said.join(", ")
-    }
-
     /// What opens a group of LaTeX in which the words are so set. The font
     /// only where LaTeX can take the fonts of the computer (LuaLaTeX and
     /// XeLaTeX) and has this one: else the words are in the document's
@@ -1185,8 +1088,8 @@ impl Converter<'_> {
                 "underline" => json!({"t": "Underline", "c": current}),
                 // Code holds its letters as they stand, without marks within.
                 "code" => json!({"t": "Code", "c": [attr(), plain_of(&current)]}),
-                // The language of a passage, and nothing more: Word's w:lang, Typst's
-                // text(lang:), LaTeX's \foreignlanguage, HTML's lang.
+                // The language of a passage, and nothing more: Word's w:lang, LaTeX's
+                // \foreignlanguage, HTML's lang.
                 "lang" => {
                     let Some(l) = language else { continue };
                     json!({"t": "Span", "c": [["", [], [["lang", l]]], current]})
@@ -1266,12 +1169,11 @@ impl Converter<'_> {
         self.grounded(current, marks)
     }
 
-    /// Words in a font or a colour of their own, as their kind says: in
-    /// Typst and LaTeX about the words; a page of the web and a book for
-    /// e-readers have it by the kind's class, Word and Writer by its style.
+    /// Words in a font or a colour of their own, as their kind says: in LaTeX
+    /// about the words; a page of the web and a book for e-readers have it by
+    /// the kind's class, Word and Writer by its style.
     fn letters_of(&self, current: Vec<Value>, said: &Letters) -> Vec<Value> {
         match self.extras.flavour {
-            Flavour::Typst => within("typst", format!("#text({})[", said.typst()), current, "];"),
             Flavour::Latex => within("latex", said.latex(), current, "}"),
             _ => current,
         }
@@ -1285,8 +1187,6 @@ impl Converter<'_> {
         let Some(hex) = super::grounds::ground_of(marks).filter(|_| !current.is_empty()) else { return current };
         let x = &self.extras;
         match x.flavour {
-            // Ended, so that what follows is not read as more of it.
-            Flavour::Typst => within("typst", format!("#highlight(fill: rgb(\"#{hex}\"))["), current, "];"),
             // By a command of the document's own (`export/latex.rs`), which breaks with the line where LaTeX can.
             Flavour::Latex => within("latex", format!("\\gkground{{{}}}{{", hex.to_ascii_uppercase()), current, "}"),
             Flavour::Plain if x.classes => {
@@ -1338,13 +1238,6 @@ pub fn meta_list(items: Vec<Value>) -> Value {
 mod tests {
     use super::super::fixtures::*;
     use super::*;
-
-    #[test]
-    fn text_for_typst_is_inert() {
-        assert_eq!(typst_text("Figures // Plates"), "Figures \\/\\/ Plates");
-        assert_eq!(typst_text("Tables ~ 1--2 /* x"), "Tables \\~ 1\\-\\-2 \\/\\* x");
-        assert_eq!(typst_text("#[a]"), "\\#\\[a\\]");
-    }
 
     fn converter(keys: &HashMap<String, String>) -> Converter<'_> {
         Converter {
@@ -1446,15 +1339,9 @@ mod tests {
         // In Word and Writer, by a character style of its own.
         c.extras.flavour = Flavour::Docx;
         assert_eq!(c.inlines(&line)[2]["c"][0][2], json!([["custom-style", "Reference Mark"]]));
-        // In Typst by the opening of the document; in the margin it takes the space before it after it.
-        c.extras.flavour = Flavour::Typst;
-        assert_eq!(c.inlines(&line)[2], json!({"t":"RawInline","c":["typst","#gk-refmark(\"2\");"]}));
-        c.extras.refmarks = RefMarks::Margin;
-        let out = c.inlines(&line);
-        assert_eq!(out[1], json!({"t":"RawInline","c":["typst","#gk-refmark(\"2\");"]}));
-        assert_eq!(out[2], json!({"t":"Space"}));
         // In LaTeX in the margin, or raised.
         c.extras.flavour = Flavour::Latex;
+        c.extras.refmarks = RefMarks::Margin;
         let out = c.inlines(&line);
         assert_eq!(out[2], json!({"t":"RawInline","c":["latex","\\marginpar{\\footnotesize "]}));
         c.extras.refmarks = RefMarks::Raised;
@@ -1636,9 +1523,9 @@ mod tests {
             ],
             ..Default::default()
         };
-        let page_break = json!({"t": "RawBlock", "c": ["typst", "#pagebreak(weak: true)"]});
+        let page_break = json!({"t": "RawBlock", "c": ["latex", "\\clearpage"]});
         let mut c = converter(&keys);
-        c.extras.flavour = Flavour::Typst;
+        c.extras.flavour = Flavour::Latex;
         c.begins = PageBegins {
             levels: vec![(1, crate::formats::Begins::Page)],
             opener: vec![page_break.clone()],
@@ -1648,90 +1535,5 @@ mod tests {
         let breaks = out["blocks"].as_array().unwrap().iter().filter(|b| **b == page_break).count();
         assert_eq!(breaks, 2, "the empty element begins no page: {out:#}");
         assert!(!out.to_string().contains("Header"), "{out:#}");
-    }
-
-    #[test]
-    fn a_section_made_from_an_element_is_marked_for_typst_alone() {
-        let keys = HashMap::new();
-        let doc = Document {
-            sections: vec![
-                Section {
-                    level: 1,
-                    heading: Some(vec![text("One")]),
-                    blocks: vec![para(vec![text("Text.")])],
-                    element: Some("e1".into()),
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
-                Section {
-                    level: 2,
-                    heading: Some(vec![text("Run")]),
-                    blocks: vec![para(vec![text("In.")])],
-                    element: Some("e2 <x>".into()),
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
-                Section {
-                    level: 0,
-                    heading: None,
-                    blocks: vec![para(vec![text("Bare.")])],
-                    element: Some("e3".into()),
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
-                Section {
-                    level: 1,
-                    heading: Some(vec![text("None")]),
-                    blocks: vec![],
-                    element: None,
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
-            ],
-            ..Default::default()
-        };
-        let mark = |id: &str| json!({"t": "RawBlock", "c": ["typst", format!("#metadata(\"{id}\") <gk-el-{id}>")]});
-        let page_break = json!({"t": "RawBlock", "c": ["typst", "#pagebreak(weak: true)"]});
-
-        let mut c = converter(&keys);
-        c.extras.flavour = Flavour::Typst;
-        c.run_in = vec![RunIn { level: 2, bold: true, italic: false }];
-        c.begins = PageBegins {
-            levels: vec![(1, crate::formats::Begins::Page)],
-            opener: vec![page_break.clone()],
-            right: vec![],
-        };
-        let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
-        let blocks = out["blocks"].as_array().unwrap();
-        // After the break of the page, before the heading.
-        assert_eq!(blocks[0], page_break);
-        assert_eq!(blocks[1], mark("e1"));
-        assert_eq!(blocks[2]["t"], "Header");
-        assert_eq!(blocks[3]["t"], "Para");
-        // Before the paragraph a run-in heading begins; the id made safe.
-        assert_eq!(blocks[4], mark("e2x"));
-        assert_eq!(blocks[5]["c"][0]["t"], "Span");
-        // Before the first block of a section without a heading.
-        assert_eq!(blocks[6], mark("e3"));
-        assert_eq!(blocks[7]["c"][0], json!({"t":"Str","c":"Bare."}));
-        // None for a section made from no element.
-        assert_eq!(blocks[8], page_break);
-        assert_eq!(blocks[9]["t"], "Header");
-        assert_eq!(blocks.len(), 10);
-
-        for flavour in [Flavour::Latex, Flavour::Docx, Flavour::Odt, Flavour::Plain] {
-            let mut c = converter(&keys);
-            c.extras.flavour = flavour;
-            let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
-            assert!(!out["blocks"].as_array().unwrap().iter().any(|b| b["t"] == "RawBlock"), "{flavour:?}");
-        }
     }
 }

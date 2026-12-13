@@ -459,7 +459,7 @@ impl Ready {
 }
 
 fn has_small_capitals(family: &str) -> bool {
-    crate::export::typeset::has_small_caps(family).unwrap_or(true)
+    super::fonts::has_small_caps(family).unwrap_or(true)
 }
 
 #[cfg(test)]

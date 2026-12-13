@@ -82,7 +82,6 @@ credits-what-getrandom = Gör nycklarna och inbjudningskoderna för servern som 
 credits-what-libc = Håller läsningen av en PDF, i en egen process, inom gränser för tid och minne, på Linux och macOS.
 credits-what-windows-sys = Håller läsningen av en PDF, i en egen process, inom gränser för tid och minne, och läser skärmen för en del av den som klipps ut, på Windows.
 credits-what-pdf-extract = Läser texten i PDF-filer. Har tagits in i Glaukopis som pdf-text och ändrats, så att den ger namnen på glyferna.
-credits-what-wrap-it = Låter text flyta runt det som står bredvid den, på de sidor Typst sätter. Följer med Glaukopis, förkortad.
 credits-what-literata = Typsnittet för texter i gränssnittet.
 credits-what-inter = Gränssnittets typsnitt.
 credits-what-stix = Typsnittet för matematik i gränssnittet.

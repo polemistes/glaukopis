@@ -72,7 +72,6 @@ credits-what-futures = Lucrează cu ce i se trimite serverului și cu ce trimite
 credits-what-clap = Citește cu ce este pornit serverul care vine cu Glaukopis.
 credits-what-getrandom = Face jetoanele și codurile de invitație ale serverului care vine cu Glaukopis.
 credits-what-pdf-extract = Citește textul fișierelor PDF. Preluat în Glaukopis ca pdf-text și schimbat, ca să dea numele glifelor.
-credits-what-wrap-it = Lasă textul să curgă în jurul a ceea ce stă alături de el, în paginile pe care le așază Typst. Vine cu Glaukopis, scurtat.
 credits-what-literata = Fontul textelor din interfață.
 credits-what-inter = Fontul interfeței.
 credits-what-stix = Fontul matematicii din interfață.

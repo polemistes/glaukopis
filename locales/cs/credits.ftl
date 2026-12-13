@@ -72,7 +72,6 @@ credits-what-futures = Zpracovává, co server přijímá a odesílá, průběž
 credits-what-clap = Čte, s čím se spouští server dodávaný s Glaukopis.
 credits-what-getrandom = Vytváří tokeny a kódy pozvánek serveru dodávaného s Glaukopis.
 credits-what-pdf-extract = Čte text souborů PDF. Převzat do Glaukopis jako pdf-text a upraven tak, aby udával názvy glyfů.
-credits-what-wrap-it = Nechává text obtékat to, co stojí vedle něj, na stránkách, které sází Typst. Dodává se s Glaukopis, zkrácený.
 credits-what-literata = Písmo textů v rozhraní.
 credits-what-inter = Písmo rozhraní.
 credits-what-stix = Písmo matematiky v rozhraní.

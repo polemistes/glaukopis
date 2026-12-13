@@ -82,7 +82,6 @@ credits-what-getrandom = Erzeugt die Tokens und die Einladungscodes des Servers,
 credits-what-libc = Hält das Lesen eines PDF, in einem eigenen Prozess, in Grenzen von Zeit und Speicher, unter Linux und macOS.
 credits-what-windows-sys = Hält das Lesen eines PDF, in einem eigenen Prozess, in Grenzen von Zeit und Speicher und liest unter Windows den Bildschirm, um einen Teil davon auszuschneiden.
 credits-what-pdf-extract = Liest den Text von PDF-Dateien. In Glaukopis als pdf-text übernommen und geändert, so dass es die Namen der Glyphen angibt.
-credits-what-wrap-it = Lässt Text um das fließen, was daneben steht, in den Seiten, die Typst setzt. Liegt Glaukopis gekürzt bei.
 credits-what-literata = Die Schrift der Texte in der Oberfläche.
 credits-what-inter = Die Schrift der Oberfläche.
 credits-what-stix = Die Schrift für Mathematik in der Oberfläche.

@@ -82,7 +82,6 @@ credits-what-getrandom = Fa i token e i codici d'invito del server fornito con G
 credits-what-libc = Tiene la lettura di un PDF, in un processo a sé, entro limiti di tempo e di memoria, su Linux e macOS.
 credits-what-windows-sys = Tiene la lettura di un PDF, in un processo a sé, entro limiti di tempo e di memoria, e legge lo schermo per ritagliarne una parte, su Windows.
 credits-what-pdf-extract = Legge il testo dei file PDF. Incorporato in Glaukopis come pdf-text e modificato, perché dia i nomi dei glifi.
-credits-what-wrap-it = Fa scorrere il testo intorno a ciò che gli sta accanto, nelle pagine che Typst compone. Fornito con Glaukopis, accorciato.
 credits-what-literata = Il font dei testi nell'interfaccia.
 credits-what-inter = Il font dell'interfaccia.
 credits-what-stix = Il font della matematica nell'interfaccia.

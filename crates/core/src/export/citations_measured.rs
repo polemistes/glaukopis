@@ -20,7 +20,7 @@ use std::process::Command;
 use typst::layout::{Frame, FrameItem, Point, Transform};
 use typst::text::FontStyle;
 
-use super::typeset;
+use crate::testing::by_typst;
 
 /// The references, as BibLaTeX, which both engines read.
 const BIB: &str = r#"
@@ -353,11 +353,11 @@ fn typst(dir: &Path, style: &Path) -> Made {
     }
     src.push_str("#pagebreak()\n#bibliography(\"refs.bib\", style: \"style.csl\", title: none)\n");
     fs::write(dir.join("main.typ"), src).unwrap();
-    let set = match typeset::set(dir, "main.typ") {
+    let (document, warnings) = match by_typst::set(dir, "main.typ") {
         Ok(set) => set,
-        Err(e) => return Made { failed: Some(e.to_string()), ..Default::default() },
+        Err(e) => return Made { failed: Some(e), ..Default::default() },
     };
-    let pages = set.document.pages();
+    let pages = document.pages();
     let mut made = Made::default();
     for (i, page) in pages.iter().enumerate() {
         let lines = lines(&page.frame);
@@ -381,8 +381,8 @@ fn typst(dir: &Path, style: &Path) -> Made {
             made.bibliography.extend(lines.into_iter().map(|l| plain(&l)).filter(|l| !l.is_empty()));
         }
     }
-    if !set.warnings.is_empty() {
-        made.failed = Some(format!("warnings: {}", set.warnings.join(" | ")));
+    if !warnings.is_empty() {
+        made.failed = Some(format!("warnings: {}", warnings.join(" | ")));
     }
     made
 }

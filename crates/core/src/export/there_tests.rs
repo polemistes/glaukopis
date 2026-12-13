@@ -4,7 +4,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::measured::preview;
 use super::*;
 use crate::document::fixtures::{para, text};
 use crate::document::{About, ElementLook, Made, Placed};
@@ -31,6 +30,18 @@ pub(super) fn setup() -> Option<Setup> {
     Some(Setup { _tmp: tmp, tools, resources, styles, work })
 }
 
+/// The words of each page that a page of the web is broken into where it is
+/// printed: which page a thing stands on, as the parts and the elements have
+/// it, is the same in every kind of file.
+pub(super) fn pages_of(html: &str) -> Vec<String> {
+    let body = &html[at(html, "<body")..];
+    let words = |page: &str| {
+        let within = page.split('<').skip(1).filter_map(|piece| Some(piece.split_once('>')?.1));
+        within.collect::<String>().split_whitespace().collect::<Vec<_>>().join(" ")
+    };
+    body.split("<div class=\"gk-new-page\"").map(|page| words(&format!("<{page}"))).collect()
+}
+
 impl Setup {
     pub(super) fn ctx(&self) -> Context<'_> {
         Context {
@@ -39,20 +50,14 @@ impl Setup {
             styles: &self.styles,
             library: None,
             work: self.work.clone(),
-            fonts: &[],
             pictures: None,
         }
     }
 
-    /// The words of each page, as the preview sets them.
+    /// The words of each page, as a page of the web has them.
     fn pages(&self, r: &mut Request, key: &str) -> Vec<String> {
         r.key = key.into();
-        let p = preview(&self.ctx(), r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        p.pages
-            .iter()
-            .map(|page| page.texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
-            .collect()
+        pages_of(&self.file(r, Target::Html, &format!("{key}.html")))
     }
 
     /// What a file made of it says: of Word and Writer their document, of the e-book all its pages and styles.

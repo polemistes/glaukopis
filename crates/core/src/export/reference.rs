@@ -11,10 +11,10 @@ use std::io::{Cursor, Read, Write};
 use crate::document::pandoc::highlight_style;
 use crate::error::{Error, Result};
 use crate::formats::kinds::{self, Family, OwnKind, Resolved};
-use crate::formats::typst::Particulars;
+use crate::formats::particulars::Particulars;
 use crate::formats::{
     Align, CaptionPosition, Case, DocumentFormat, HeadingLevel, Item, Length, Margin, NoteKind, NumberStyle, Rules,
-    Sides, fallbacks,
+    Sides,
 };
 use crate::tr;
 
@@ -479,7 +479,7 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
             &none(),
         ));
     }
-    // The lines under the authors, a little smaller, as the preview sets them.
+    // The lines under the authors, a little smaller, as their format sets them.
     s.push_str(&paragraph_style(
         "Affiliation",
         "Affiliation",
@@ -1308,7 +1308,13 @@ fn replace_style(styles: &mut String, name: &str, new: &str) {
 
 /// Writer's pattern of numbers for a style of numbers.
 fn odt_numbers(style: NumberStyle) -> &'static str {
-    crate::formats::typst::number_pattern(style)
+    match style {
+        NumberStyle::Arabic => "1",
+        NumberStyle::Roman => "I",
+        NumberStyle::RomanLower => "i",
+        NumberStyle::Letters => "A",
+        NumberStyle::LettersLower => "a",
+    }
 }
 
 /// A header or footer of Writer (ADR 0057): the three places in one
@@ -1559,7 +1565,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
             text: String::new(),
         });
     }
-    // The lines under the authors, a little smaller, as the preview sets them.
+    // The lines under the authors, a little smaller, as their format sets them.
     put(OdtStyle {
         name: "Affiliation",
         display: None,
@@ -2070,16 +2076,6 @@ pub fn endnotes(f: &DocumentFormat) -> bool {
     f.notes.kind == NoteKind::Endnotes
 }
 
-/// Fonts that may be used when the one the format names is missing, for
-/// telling the user which was used.
-pub fn substitute(f: &DocumentFormat, installed: &[String]) -> Option<String> {
-    let has = |name: &str| installed.iter().any(|i| i.eq_ignore_ascii_case(name));
-    if installed.is_empty() || has(&f.font.family) {
-        return None;
-    }
-    fallbacks(&f.font.family).into_iter().find(|c| has(c)).map(str::to_owned)
-}
-
 /// The styles of Word for words with a colour behind them, one for each
 /// colour (ADR 0116): any colour, which Word's own highlight has not.
 fn docx_highlights(colours: &BTreeSet<String>) -> String {
@@ -2520,14 +2516,5 @@ mod tests {
              <style:style style:name=\"Quotations\" new=\"1\"/>\
              <style:style style:name=\"Bibliography\" new=\"3\"/></office:styles>"
         );
-    }
-
-    #[test]
-    fn a_font_that_is_missing() {
-        let f = format();
-        let installed = vec!["Liberation Serif".to_owned(), "DejaVu Sans".to_owned()];
-        assert_eq!(substitute(&f, &installed).as_deref(), Some("Liberation Serif"));
-        assert_eq!(substitute(&f, &["times new roman".to_owned()]), None);
-        assert_eq!(substitute(&f, &[]), None);
     }
 }

@@ -1,4 +1,5 @@
-//! A document as the interface hands it over for preview and export.
+//! A document as the interface hands it over, for its pages and for every
+//! kind of file made of it.
 //!
 //! The interface walks the map: it follows the hierarchy, leaves out what is
 //! excluded or loose, puts included maps in their place, and works out the
@@ -8,14 +9,12 @@
 pub mod beside;
 pub mod bibliography;
 pub mod grounds;
-pub mod notes;
 mod numbers;
 pub mod pandoc;
 mod passages;
 pub(crate) mod placing;
 pub mod printed;
 pub mod there;
-pub mod typst;
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;

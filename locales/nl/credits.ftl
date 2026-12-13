@@ -72,7 +72,6 @@ credits-what-futures = Werkt met wat de server wordt gestuurd en zelf stuurt, na
 credits-what-clap = Leest waarmee de server die met Glaukopis meekomt, wordt gestart.
 credits-what-getrandom = Maakt de tokens en de uitnodigingscodes van de server die met Glaukopis meekomt.
 credits-what-pdf-extract = Leest de tekst van PDF-bestanden. Als pdf-text in Glaukopis overgenomen en gewijzigd, zodat het de namen van de glyfen geeft.
-credits-what-wrap-it = Laat tekst om wat ernaast staat heen lopen, op de pagina's die Typst zet. Komt met Glaukopis mee, ingekort.
 credits-what-literata = Het lettertype van teksten in de interface.
 credits-what-inter = Het lettertype van de interface.
 credits-what-stix = Het lettertype van wiskunde in de interface.

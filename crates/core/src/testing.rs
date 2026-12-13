@@ -10,3 +10,84 @@ pub fn passed_over(why: &str) {
     }
     eprintln!("{why}; the test is passed over");
 }
+
+/// Little documents written for Typst and set by it, where a test needs a
+/// PDF or a page of something, in no way of Glaukopis' own. Nothing of the
+/// application is set so: its pages are made in `pages/`.
+pub mod by_typst {
+    use std::path::Path;
+
+    use typst::diag::{FileError, FileResult, Warned};
+    use typst::foundations::{Bytes, Datetime, Duration};
+    use typst::syntax::{FileId, RootedPath, Source, VirtualPath, VirtualRoot};
+    use typst::text::{Font, FontBook};
+    use typst::utils::LazyHash;
+    use typst::{Library, World};
+    use typst_kit::files::{FileLoader, FileStore, FsRoot};
+    use typst_layout::PagedDocument;
+
+    use crate::pages::fonts::fonts;
+    use crate::pages::letters::library;
+
+    /// The files of the folder a document is in, and no packages.
+    struct Files(FsRoot);
+
+    impl FileLoader for Files {
+        fn load(&self, id: FileId) -> FileResult<Bytes> {
+            match id.root() {
+                VirtualRoot::Project => self.0.load(id.vpath()),
+                VirtualRoot::Package(_) => Err(FileError::AccessDenied),
+            }
+        }
+    }
+
+    struct Setting {
+        main: FileId,
+        files: FileStore<Files>,
+    }
+
+    impl World for Setting {
+        fn library(&self) -> &LazyHash<Library> {
+            library()
+        }
+        fn book(&self) -> &LazyHash<FontBook> {
+            fonts().book()
+        }
+        fn main(&self) -> FileId {
+            self.main
+        }
+        fn source(&self, id: FileId) -> FileResult<Source> {
+            self.files.source(id)
+        }
+        fn file(&self, id: FileId) -> FileResult<Bytes> {
+            self.files.file(id)
+        }
+        fn font(&self, index: usize) -> Option<Font> {
+            fonts().font(index)
+        }
+        fn today(&self, _: Option<Duration>) -> Option<Datetime> {
+            None
+        }
+    }
+
+    /// The document that begins with the file `main` of a folder, set, and
+    /// what was said of it on the way; or what kept it from being set.
+    pub fn set(dir: &Path, main: &str) -> Result<(PagedDocument, Vec<String>), String> {
+        let path = VirtualPath::new(main).map_err(|e| e.to_string())?;
+        let setting = Setting {
+            main: RootedPath::new(VirtualRoot::Project, path).intern(),
+            files: FileStore::new(Files(FsRoot::new(dir.to_path_buf()))),
+        };
+        let Warned { output, warnings } = typst::compile::<PagedDocument>(&setting);
+        let document =
+            output.map_err(|errors| errors.iter().map(|e| e.message.to_string()).collect::<Vec<_>>().join("\n"))?;
+        Ok((document, warnings.iter().map(|w| w.message.to_string()).collect()))
+    }
+
+    /// A text written for Typst as a PDF, in a folder that has the files it names.
+    pub fn pdf(dir: &Path, source: &str) -> Vec<u8> {
+        std::fs::write(dir.join("main.typ"), source).unwrap();
+        let (document, _) = set(dir, "main.typ").unwrap();
+        typst_pdf::pdf(&document, &Default::default()).unwrap()
+    }
+}

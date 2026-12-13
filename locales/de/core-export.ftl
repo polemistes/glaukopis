@@ -17,8 +17,6 @@ core-export-astray = { $count ->
 }
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } Texte des Dokuments wurden nicht gesendet und sind nicht aufbewahrt.
-# Shown after "not found: ".
-core-export-preview-document = das Dokument der Vorschau
 core-export-reading-made = Lesen des erzeugten Dokuments
 
 ## The pattern document, from which Word and OpenDocument take their styles.
@@ -65,9 +63,3 @@ core-export-template-bad-look = Das Aussehen des Dokumenttyps „{ $id }“ kann
 core-export-the-template = der Dokumenttyp „{ $id }“
 core-export-output-not-yet = Die Ausgabe „{ $id }“ des Dokumenttyps kann noch nicht erzeugt werden, nur das Dokument.
 core-export-output-unknown = Der Dokumenttyp hat keine Ausgabe „{ $id }“.
-
-## The data folder, more than one window, favourites: the typesetting in a child of its own.
-
-core-export-typeset-time = Typst brauchte länger, um das Dokument zu setzen, als es darf, und wurde abgebrochen.
-core-export-typeset-memory = Typst brauchte mehr Speicher, um das Dokument zu setzen, als es darf, und wurde abgebrochen.
-core-export-typeset-ended = Typst endete, bevor das Dokument gesetzt war: { $message }

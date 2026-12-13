@@ -999,7 +999,7 @@ for Old Norse, and offers some that scholars often quote; **The text's own
 language** takes it away. Spelling checks the words by the dictionary of
 their language, and leaves them alone where there is none, and every file
 that is made carries the language, for Word's dictionaries, for the
-hyphenation of Typst and LaTeX. Where foreign words say one language and
+hyphenation of the pages and of LaTeX. Where foreign words say one language and
 the words around them another, the latter holds: foreign words are a kind, and
 italic, while words in another language are only that.
 
@@ -5155,7 +5155,7 @@ what is to be done by its name, and does it.
 
 On Windows and macOS, Pandoc and Tesseract come with Glaukopis, Tesseract
 with the data for reading English that it has of its own, and so do the
-fonts that come with Typst. On Linux these come from the packages of the
+fonts that the pages are set in. On Linux these come from the packages of the
 system instead: on Arch, Pandoc and the font Libertinus are installed with
 Glaukopis, and the rest is optional, said by the package. The packages for
 Debian, Ubuntu and Fedora stand between: Pandoc and the fonts come with
@@ -5213,9 +5213,9 @@ Pandoc makes the citations and reads the formulas of what is printed and of
 the PDF, and makes every other kind of file: Pandoc 3.1.10 or newer. One that
 is older is said to be so under *Settings*. It is installed with Glaukopis
 when Glaukopis is installed as a package, and where it is found is shown under
-*Settings*. Typst, which sets the pages that are printed and those of the PDF,
-is part of Glaukopis; it sets with the fonts of the computer, and on Windows
-and macOS with those it brings itself as well. On Arch the same fonts are
+*Settings*. The pages that are shown, printed and written as a PDF are made by
+Glaukopis itself, with the fonts of the computer, and on Windows
+and macOS with those it brings along as well. On Arch the same fonts are
 packages: `otf-libertinus`, the serif it falls back on and the font
 mathematics is set in, is installed with Glaukopis, and `ttf-dejavu`, for
 code, is optional.

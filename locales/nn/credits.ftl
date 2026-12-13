@@ -82,7 +82,6 @@ credits-what-getrandom = Lagar tilgangsnøklane og invitasjonskodane til tenaren
 credits-what-libc = Held lesinga av ein PDF, i ein eigen prosess, innanfor grenser for tid og minne, på Linux og macOS.
 credits-what-windows-sys = Held lesinga av ein PDF, i ein eigen prosess, innanfor grenser for tid og minne, og les skjermen for å klippe ut ein del av han, på Windows.
 credits-what-pdf-extract = Les teksten i PDF-filer. Teken inn i Glaukopis som pdf-text og endra, slik at den gir namna på glyfane.
-credits-what-wrap-it = Lèt tekst flyte rundt det som står ved sida av, på sidene Typst set. Kjem med Glaukopis, forkorta.
 credits-what-literata = Skrifta for tekstar i grensesnittet.
 credits-what-inter = Skrifta i grensesnittet.
 credits-what-stix = Skrifta for matematikk i grensesnittet.

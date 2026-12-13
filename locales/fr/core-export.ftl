@@ -23,8 +23,6 @@ core-export-lacking = { $count ->
     [many] { $count } textes du document n’ont pas été envoyés, et ne sont pas conservés.
    *[other] { $count } textes du document n’ont pas été envoyés, et ne sont pas conservés.
 }
-# Shown after "not found: ".
-core-export-preview-document = le document de l’aperçu
 core-export-reading-made = lecture du document qui a été produit
 
 ## The pattern document, from which Word and OpenDocument take their styles.
@@ -71,9 +69,3 @@ core-export-template-bad-look = L’aspect du type de document « { $id } »
 core-export-the-template = le type de document « { $id } »
 core-export-output-not-yet = Le fichier « { $id } » du type de document ne peut pas encore être produit : seul le document peut l’être.
 core-export-output-unknown = Le type de document n’a pas de fichier « { $id } ».
-
-## The data folder, more than one window, favourites: the typesetting in a child of its own.
-
-core-export-typeset-time = Typst a mis plus de temps à composer le document qu’il n’en a le droit, et a été arrêté.
-core-export-typeset-memory = Typst a pris plus de mémoire pour composer le document qu’il n’en a le droit, et a été arrêté.
-core-export-typeset-ended = Typst s’est arrêté avant que le document soit composé : { $message }

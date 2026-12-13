@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::measured::{Measured, preview};
+use super::there_tests::pages_of;
 use super::*;
 use crate::document::fixtures::{cite, para, reference, text};
 use crate::document::{About, Made, Placed};
@@ -40,7 +40,6 @@ impl Setup {
             styles: &self.styles,
             library: None,
             work: self.work.clone(),
-            fonts: &[],
             pictures: None,
         }
     }
@@ -109,11 +108,12 @@ fn book(style: &str) -> Request {
     Request::new(document, style, DocumentFormat { name: "Test".into(), ..Default::default() }, "made")
 }
 
-fn page_words(p: &Measured) -> String {
-    (0..p.count)
-        .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
-        .collect::<Vec<_>>()
-        .join(" ")
+/// The words of the document, as a page of the web has them, of which nothing is said beside.
+fn words(s: &Setup, r: &Request) -> String {
+    let html = s.work.join("words.html");
+    let e = export(&s.ctx(), r, Target::Html, &html, &ExportOptions::default()).unwrap();
+    assert!(e.warnings.is_empty(), "{:?}", e.warnings);
+    pages_of(&fs::read_to_string(&html).unwrap()).join(" ")
 }
 
 fn count(text: &str, words: &str) -> usize {
@@ -121,17 +121,11 @@ fn count(text: &str, words: &str) -> usize {
 }
 
 #[test]
-fn the_contents_under_a_chapter_are_the_chapters_in_the_pages() {
+fn the_contents_under_a_chapter_are_the_chapters() {
     let Some(s) = setup() else { return };
     let mut r = book("chicago-author-date");
     r.key = "made-contents".into();
-    let p = preview(&s.ctx(), &r).unwrap();
-    let words = page_words(&p);
-    let t = fs::read_to_string(s.work.join("made-contents/preview/document.typ")).unwrap();
-    assert!(
-        t.contains("#outline(title: none, indent: auto, target: selector(heading.where(outlined: true)).after(<gk-from-1>).before(<gk-to-1>))"),
-        "{t}"
-    );
+    let words = words(&s, &r);
     // The sections of the first chapter in its contents and as headings; the second chapter only as its heading.
     assert_eq!(count(&words, "Alpha"), 3, "the heading, the contents, the words: {words}");
     assert_eq!(count(&words, "Beta"), 3, "{words}");
@@ -155,7 +149,7 @@ fn a_title_page_under_an_element_prints_its_details() {
     r.document.sections[7].made.as_mut().unwrap().of = (5, 8);
     r.document.order = Some(vec![Placed::Sections(0, n)]);
     r.key = "made-title".into();
-    let words = page_words(&preview(&s.ctx(), &r).unwrap());
+    let words = words(&s, &r);
     assert!(at(&words, "Zephyr") < at(&words, "The second book"), "{words}");
     assert!(words.contains("Of the sea") && words.contains("B. Writer"), "{words}");
     // Nothing of the document's own title: no element places a title page for it.
@@ -166,7 +160,7 @@ fn at(text: &str, words: &str) -> usize {
     text.find(words).unwrap_or_else(|| panic!("“{words}” is not in the document:\n{text}"))
 }
 
-/// The words of the pages from where some words first stand up to where others do, or to the end.
+/// The words from where some words first stand up to where others do, or to the end.
 fn between<'a>(text: &'a str, from: &str, to: Option<&str>) -> &'a str {
     let start = at(text, from);
     let end = to.map_or(text.len(), |to| start + at(&text[start..], to));
@@ -178,9 +172,7 @@ fn each_chapter_numbers_its_citations_anew_and_lists_its_own_works() {
     let Some(s) = setup() else { return };
     let mut r = book("ieee");
     r.key = "made-numbers".into();
-    let p = preview(&s.ctx(), &r).unwrap();
-    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-    let words = page_words(&p);
+    let words = words(&s, &r);
     // The first chapter cites Nagy first, the second West: each is [1] in its own chapter.
     assert!(between(&words, "The first chapter cites", Some("And")).contains("[1, p. 12]"), "{words}");
     assert!(between(&words, "The second chapter cites", Some("and")).contains("[1]"), "{words}");
@@ -207,9 +199,7 @@ fn notes_begin_anew_in_each_chapter_and_a_bibliography_of_the_book_lists_all() {
     let n = r.document.sections.len();
     r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0)]);
     r.key = "made-notes".into();
-    let p = preview(&s.ctx(), &r).unwrap();
-    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-    let words = page_words(&p);
+    let words = words(&s, &r);
     // Nagy in full in the first note of each chapter, the second time in the first chapter short, and in each
     // of the three lists: the second chapter's note is the first of its own.
     assert_eq!(count(&words, "Nagy, 14."), 1, "{words}");
@@ -236,13 +226,15 @@ fn kept_book(word: &str) -> Request {
     r
 }
 
-/// How many runs the ranges of a document ask of citeproc, as the pages are made.
+/// How many runs the ranges of a document ask of citeproc, as a file is made of it.
 fn asked_for(s: &Setup, r: &Request) -> usize {
     let ctx = s.ctx();
-    let dir = work_dir(&ctx, &r.key, "preview").unwrap();
-    let placed = place_files(&ctx, r, &dir, "files", true);
-    let mut prepared = prepare(&ctx, r, Target::Typst, false, placed).unwrap();
-    let args = citing(&ctx, r, &prepared, &dir).unwrap().unwrap();
+    let dir = work_dir(&ctx, &r.key, "export").unwrap();
+    let placed = place_files(&ctx, r, &dir, "files");
+    let mut prepared = prepare(&ctx, r, Target::Html, false, placed).unwrap();
+    let bib = dir.join("references.bib");
+    fs::write(&bib, prepared.bibliography.text.as_bytes()).unwrap();
+    let args = asked::citation_arguments(&r.style_file(ctx.styles, &dir).unwrap(), &bib);
     let stop = std::sync::atomic::AtomicBool::new(false);
     let worked = ranged::citations(ctx.tools, &args, &mut prepared.json, &prepared.heres, &dir, &stop).unwrap();
     worked.asked
@@ -316,16 +308,14 @@ fn unzip(path: &Path, name: &str) -> String {
 }
 
 #[test]
-fn the_pages_list_the_tables_of_the_chapter_alone() {
+fn the_tables_of_the_chapter_alone_are_listed_under_it() {
     let Some(s) = setup() else { return };
     let mut r = book_with_all("ieee");
     r.key = "made-tables".into();
-    let p = preview(&s.ctx(), &r).unwrap();
-    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-    let words = page_words(&p);
-    // The list names the table of the chapter as Typst names a table, and not that of the second chapter.
+    let words = words(&s, &r);
+    // The list names the table of the chapter, and not that of the second chapter.
     let list = between(&words, "Tables of the chapter", Some("Alpha"));
-    assert_eq!(count(&list["Tables of the chapter".len()..], "Table"), 1, "{words}");
+    assert!(count(list, "Zztablezz") == 1 && !list.contains("Qqtableqq"), "{words}");
     let book = between(&words, "Works of the book", None);
     assert!(book.contains("Nagy") && book.contains("West"), "{book}");
 }
@@ -402,85 +392,4 @@ fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     assert_eq!(count(&t, "\\printbibliography[heading=none]"), 2, "{t}");
     assert!(at(&t, "\\end{refsection}") < at(&t, "Zephyr"), "{t}");
     assert!(t.contains("\\nocite{nagy1979,west1988}"), "{t}");
-}
-
-/// A book of thirty chapters, each of ten paragraphs that cite two of forty
-/// works, each chapter with its bibliography where `each`, else one
-/// bibliography of the book at its end; `word` makes its words its own.
-fn thirty_chapters(each: bool, word: &str) -> Request {
-    let references: Vec<_> = (0..40)
-        .map(|i| {
-            reference(
-                &format!("w{i}"),
-                &format!("author{i}"),
-                &format!(
-                    "@book{{author{i}, author={{Writer{i}, Anne}}, title={{A Book of the Number {i}}}, publisher={{Press}}, location={{Bergen}}, date={{{}}}}}",
-                    1900 + i
-                ),
-            )
-        })
-        .collect();
-    let mut sections = Vec::new();
-    for c in 0..30 {
-        let from = sections.len();
-        let paragraphs = (0..10)
-            .map(|p| {
-                para(vec![
-                    text(&format!("{word} chapter {c}, paragraph {p}, cites ")),
-                    cite(&format!("w{}", (c + p) % 40), Some(&format!("{}", p + 1))),
-                    text(" and "),
-                    cite(&format!("w{}", (c * 3 + p) % 40), None),
-                    text("."),
-                ])
-            })
-            .collect();
-        sections.push(section(1, &format!("Chapter {c}"), paragraphs));
-        if each {
-            sections.push(made(2, &format!("Works of chapter {c}"), "bibliography", (from, from + 2), None));
-        }
-    }
-    let n = sections.len();
-    let document = Document {
-        title: vec![text("Thirty")],
-        language: Some("en-GB".into()),
-        order: Some(vec![Placed::Sections(0, n), Placed::Part(0)]),
-        parts: if each {
-            Vec::new()
-        } else {
-            vec![Part { kind: "bibliography".into(), title: vec![text("Works")], ..Default::default() }]
-        },
-        sections,
-        references,
-        ..Default::default()
-    };
-    let mut r =
-        Request::new(document, "chicago-author-date", DocumentFormat { name: "Test".into(), ..Default::default() }, "");
-    r.key = format!("thirty-{each}-{word}");
-    r
-}
-
-/// The time the pages of a book of thirty chapters take, with a bibliography
-/// for each chapter and with one for the book; and again after a change in
-/// one chapter. For the record (0182): run with `cargo test -p
-/// glaukopis-core --lib thirty_chapters_measured -- --ignored --nocapture`.
-#[test]
-#[ignore]
-fn thirty_chapters_measured() {
-    let Some(s) = setup() else { return };
-    let word = format!("M{}", std::process::id());
-    for each in [false, true] {
-        let mut r = thirty_chapters(each, &word);
-        let began = std::time::Instant::now();
-        let p = preview(&s.ctx(), &r).unwrap();
-        let first = began.elapsed();
-        first_words(&mut r, if each { 20 } else { 10 }).push(text(" Changed."));
-        let began = std::time::Instant::now();
-        preview(&s.ctx(), &r).unwrap();
-        let again = began.elapsed();
-        println!(
-            "{}: {} pages, the first time {first:?}, after a change in one chapter {again:?}",
-            if each { "a bibliography for each chapter" } else { "one bibliography for the book" },
-            p.count
-        );
-    }
 }

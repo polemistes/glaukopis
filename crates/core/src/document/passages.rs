@@ -11,22 +11,19 @@
 //! - **Lines**: the lines of verse as one block. A paragraph of verse is a
 //!   stanza, and its lines are the lines of the block; between two stanzas
 //!   stands an empty line. Speakers and directions among the lines stand in
-//!   the block as lines of their kind. In Typst the lines are blocks with
-//!   labels, which the opening of the document (`formats/typst.rs`) sets,
-//!   with the number each shows beside it; in LaTeX each line is a
-//!   paragraph of its own, with the number hanging in the margin. Elsewhere
-//!   a line block, which every writer of Pandoc keeps as lines, with the
-//!   number at the head of its line or at its end, small, and the speakers
-//!   and directions in character styles of their own.
+//!   the block as lines of their kind. In LaTeX each line is a paragraph of
+//!   its own, with the number hanging in the margin. Elsewhere a line block,
+//!   which every writer of Pandoc keeps as lines, with the number at the head
+//!   of its line or at its end, small, and the speakers and directions in
+//!   character styles of their own.
 //! - **Quote**: a block quote of the quoted paragraphs.
 //! - **List**: a bullet or numbered list, nested by indent.
 //! - **Code**: a code block, the lines of its paragraphs its lines.
 //! - **Glossary**: a description list, each headword a term and the glosses
 //!   after it its definitions.
-//! - Everything else, paragraph by paragraph, as its kind looks: in Typst by
-//!   the opening of the document, in LaTeX by what is written around it, in
-//!   Word and Writer by a paragraph style named after the kind, and
-//!   elsewhere as plainly as the look can be shown.
+//! - Everything else, paragraph by paragraph, as its kind looks: in LaTeX by
+//!   what is written around it, in Word and Writer by a paragraph style named
+//!   after the kind, and elsewhere as plainly as the look can be shown.
 //!
 //! The numbers of a numbered stretch are counted over the whole stretch
 //! (`document/numbers.rs`), across stanzas, speakers and runs, and each
@@ -34,9 +31,8 @@
 //! has line breaks.
 //!
 //! **Breaks** of the page and of the column, as each kind of document has
-//! them. **Parallel**: an original and its translation side by side. A grid
-//! in Typst, two minipages in LaTeX, and a table without lines in Word and
-//! Writer.
+//! them. **Parallel**: an original and its translation side by side: two
+//! minipages in LaTeX, and a table without lines elsewhere.
 
 use std::fmt::Write as _;
 
@@ -46,7 +42,6 @@ use super::numbers::{Shown, lines_of, stretch_numbers, stretches};
 use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
 use super::{Block, BreakKind, Inline, Numbering, Side};
 use crate::formats::Case;
-use crate::formats::typst::string;
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
     json!({"t": "RawBlock", "c": [format, text.into()]})
@@ -416,19 +411,13 @@ impl Converter<'_> {
 
     /// The room of the line before, for a line that begins where it ended
     /// and stands `base` steps in from the edge of the text: the line
-    /// before's own steps, what set it in, its words, and an em. In Typst
-    /// and LaTeX the words are measured and not set; in a page of the web
-    /// they are set and not seen; in Word and Writer, which measure nothing,
-    /// they are two spaces that do not break for each of their characters,
-    /// as their typesetters want it.
+    /// before's own steps, what set it in, its words, and an em. In LaTeX the
+    /// words are measured and not set; in a page of the web they are set and
+    /// not seen; in Word and Writer, which measure nothing, they are two
+    /// spaces that do not break for each of their characters, as their
+    /// typesetters want it.
     fn after(&self, before: &Before, base: u32) -> Vec<Value> {
         match self.extras.flavour {
-            Flavour::Typst => {
-                let mut out = vec![raw_inline("typst", "#gk-after[")];
-                out.extend(self.measured(before, base));
-                out.push(raw_inline("typst", "];"));
-                out
-            }
             Flavour::Latex => {
                 let mut out = vec![raw_inline("latex", "\\settowidth{\\gkafter}{")];
                 out.extend(self.measured(before, base));
@@ -448,7 +437,6 @@ impl Converter<'_> {
         let from = i64::from(before.steps) - i64::from(base);
         if from != 0 {
             match self.extras.flavour {
-                Flavour::Typst => out.push(raw_inline("typst", format!("#h({});", self.steps(from)))),
                 Flavour::Latex => out.push(raw_inline("latex", format!("\\hspace*{{{}}}", self.steps(from)))),
                 _ => out.push(json!({"t": "Span", "c": [["", [], [["style", format!("margin-left: {}", self.steps(from))]]], []]})),
             }
@@ -469,16 +457,13 @@ impl Converter<'_> {
 
     /// A break of the page or of the column, as each kind of document has
     /// it. Every kind of document has one column, in which a break of the
-    /// column is one of the page, as Typst and Word make it; a page of the
+    /// column is one of the page, as Word makes it; a page of the
     /// web and an e-book are told by their style, and Markdown has a break of
     /// the page as TeX writes it, and none of the column.
     pub(crate) fn break_block(&self, what: BreakKind, out: &mut Vec<Value>) {
         let column = what == BreakKind::Column;
         let x = &self.extras;
         match x.flavour {
-            // Typst allows no break within a block; there it is left out.
-            Flavour::Typst if x.contained.get() => {}
-            Flavour::Typst => out.push(raw("typst", if column { "#colbreak()" } else { "#pagebreak()" })),
             Flavour::Latex => out.push(raw("latex", "\\newpage")),
             Flavour::Docx => out.push(raw(
                 "openxml",
@@ -497,8 +482,8 @@ impl Converter<'_> {
         }
     }
 
-    /// Lines of verse: a line block, or the blocks of Typst and the
-    /// paragraphs of LaTeX that stand for one. Each paragraph of verse is a
+    /// Lines of verse: a line block, or the paragraphs of LaTeX that stand
+    /// for one. Each paragraph of verse is a
     /// stanza, with room between it and the next; a speaker or a direction
     /// among them a line of its kind.
     fn lines(&self, run: &[Para], side: Side, out: &mut Vec<Value>) {
@@ -556,33 +541,6 @@ impl Converter<'_> {
         let x = &self.extras;
         let line_look = x.kinds.get("line").map(|info| &info.look);
         match x.flavour {
-            Flavour::Typst => {
-                // The numbers are counted here, and each line is given what it shows.
-                out.push(raw("typst", "#gk-verse["));
-                for item in &items {
-                    let VerseItem::Line { base, content, indent, margin, shown, before, .. } = item else {
-                        out.push(raw("typst", "#v(1em)"));
-                        continue;
-                    };
-                    let n = shown.map_or("none".to_owned(), |s| string(&s.label));
-                    let margin = margin.map_or("none".to_owned(), string);
-                    let rest = format!(", n: {n}, margin: {margin}, side: \"{}\")[", side.name());
-                    match before {
-                        None => out.push(raw("typst", format!("#gk-line(\"{base}\", {indent}{rest}"))),
-                        // The line before, measured as it stands from the edge of the verse.
-                        Some(before) => {
-                            let mut head =
-                                vec![raw_inline("typst", format!("#gk-line(\"{base}\", {indent}, after: ["))];
-                            head.extend(self.measured(before, 0));
-                            head.push(raw_inline("typst", format!("]{rest}")));
-                            out.push(json!({"t": "Plain", "c": head}));
-                        }
-                    }
-                    out.push(json!({"t": "Plain", "c": self.inlines(content)}));
-                    out.push(raw("typst", "]"));
-                }
-                out.push(raw("typst", "]"));
-            }
             Flavour::Latex => {
                 // Each line a paragraph of its own, in a group that moves the
                 // lines in as far as the look of a line says; the number hangs
@@ -690,8 +648,8 @@ impl Converter<'_> {
 
     /// Puts what stands beside a line into it: the number on its side, the
     /// words in the margin on the side the layout says, across from the
-    /// numbers unless it says otherwise. In Typst and LaTeX they are placed
-    /// in the margin, each at the layout's length from the text, the
+    /// numbers unless it says otherwise. In LaTeX they are placed in the
+    /// margin, each at the layout's length from the text, the
     /// annotations outside the numbers where both stand on one side, by the
     /// length the layout gives them there (ADR 0076); in Word, Writer and the formats made from a
     /// line block they stand at the head of the line or at its end. What
@@ -724,22 +682,6 @@ impl Converter<'_> {
         let annotations_gap = self.extras.verse.annotations_gap(beside.side);
         let gap = |margin: bool| if margin { annotations_gap } else { numbers_gap };
         match self.extras.flavour {
-            Flavour::Typst => {
-                // Placed from where the paragraph begins, taking no room in the line.
-                let call = |side: &str, text: &str, margin: bool| {
-                    let body = if margin {
-                        format!("gk-margin({})", string(text))
-                    } else {
-                        format!("gk-number({})", string(text))
-                    };
-                    raw_inline("typst", format!("#gk-beside(\"{side}\", {}, {body});", gap(margin)))
-                };
-                let calls: Vec<Value> = (left.iter().map(|(t, m)| call("left", t, *m)))
-                    .chain(right.iter().map(|(t, m)| call("right", t, *m)))
-                    .chain(beside.inset.iter().cloned())
-                    .collect();
-                inner.splice(0..0, calls);
-            }
             Flavour::Latex => {
                 let shape = |margin: bool| if margin { "\\footnotesize\\itshape " } else { "\\footnotesize " };
                 if !right.is_empty() {
@@ -872,17 +814,16 @@ impl Converter<'_> {
         }
     }
 
-    /// A paragraph of a kind, set as the kind's look says: in Typst by the
-    /// opening of the document, in LaTeX by what is written around it, in
-    /// Word and Writer by a paragraph style named after the kind, and
-    /// elsewhere as plainly as the look can be shown. A paragraph of text or
+    /// A paragraph of a kind, set as the kind's look says: in LaTeX by what is
+    /// written around it, in Word and Writer by a paragraph style named after
+    /// the kind, and elsewhere as plainly as the look can be shown. A paragraph of text or
     /// of a quotation is a plain paragraph, which what calls this puts where
     /// it belongs; one of code a code block; a break the sign of its look.
     /// What stands beside its lines, where they are numbered, goes in. A
     /// paragraph set in with Tab is set in by so many steps (ADR 0067): in
-    /// Typst within a block, in LaTeX by its left skip, on a page of the web
-    /// within a division, and in Word and Writer by spaces at the head of
-    /// each line; Markdown has nothing to set it in by.
+    /// LaTeX by its left skip, on a page of the web within a division, and in
+    /// Word and Writer by spaces at the head of each line; Markdown has
+    /// nothing to set it in by.
     pub(super) fn kind_paragraph(
         &self,
         name: &str,
@@ -899,11 +840,6 @@ impl Converter<'_> {
         }
         let x = &self.extras;
         match x.flavour {
-            Flavour::Typst => {
-                out.push(raw("typst", format!("#block(inset: (left: {}))[", self.steps(i64::from(steps)))));
-                out.extend(own);
-                out.push(raw("typst", "]"));
-            }
             Flavour::Plain if x.classes => out.push(json!({"t": "Div", "c": [
                 ["", [], [["style", format!("padding-left: {}", self.steps(i64::from(steps)))]]],
                 own,
@@ -979,9 +915,6 @@ impl Converter<'_> {
         }
         let class = format!("gk-kind-{}", label(name));
         match x.flavour {
-            Flavour::Typst => {
-                out.push(json!({"t": "Div", "c": [[class, [], []], [{"t": "Plain", "c": inner}]]}));
-            }
             Flavour::Latex => {
                 if look.case == Case::Upper {
                     upper(&mut inner);
@@ -1017,7 +950,6 @@ impl Converter<'_> {
         let unbroken = |side: &[Block]| -> Vec<Block> {
             side.iter().filter(|b| !matches!(b, Block::Break { .. })).cloned().collect()
         };
-        let contained = self.extras.contained.replace(true);
         // Each side begins where it begins: no line stands before its first.
         self.extras.line_before.borrow_mut().take();
         let mut l = Vec::new();
@@ -1025,15 +957,7 @@ impl Converter<'_> {
         self.extras.line_before.borrow_mut().take();
         let mut r = Vec::new();
         self.blocks(&unbroken(right), &mut r);
-        self.extras.contained.set(contained);
         match self.extras.flavour {
-            Flavour::Typst => {
-                out.push(raw("typst", "#gk-parallel(["));
-                out.extend(l);
-                out.push(raw("typst", "], ["));
-                out.extend(r);
-                out.push(raw("typst", "])"));
-            }
             Flavour::Latex => {
                 out.push(raw("latex", "\\noindent\\begin{minipage}[t]{0.48\\textwidth}"));
                 out.extend(l);
@@ -1090,7 +1014,7 @@ mod tests {
         out
     }
 
-    /// The raw lines of Typst or LaTeX among what is written.
+    /// The raw lines of LaTeX among what is written.
     fn raws(out: &[Value]) -> Vec<&str> {
         out.iter().filter_map(|v| v["c"][1].as_str()).collect()
     }
@@ -1156,16 +1080,9 @@ mod tests {
     }
 
     #[test]
-    fn a_verse_in_typst_and_latex() {
+    fn a_verse_in_latex() {
         let keys = HashMap::new();
         let verse = nurse(None);
-        let c = converter(&keys, Flavour::Typst);
-        let out = written(&c, &verse);
-        assert_eq!(out[0]["c"][1], "#gk-verse[");
-        assert_eq!(out[1]["c"][1], "#gk-line(\"speaker\", 0, n: none, margin: none, side: \"left\")[");
-        assert_eq!(out[4]["c"][1], "#gk-line(\"line\", 0, n: none, margin: none, side: \"left\")[");
-        assert_eq!(out[7]["c"][1], "#gk-line(\"line\", 1, n: \"2\", margin: none, side: \"left\")[");
-        assert_eq!(out[10]["c"][1], "#gk-line(\"line\", 0, n: none, margin: \"ia.\", side: \"left\")[");
         let c = converter(&keys, Flavour::Latex);
         let out = written(&c, &verse);
         assert_eq!(
@@ -1230,13 +1147,7 @@ mod tests {
             c.extras.classes = classes;
             flat(&Value::Array(written(&c, blocks)))
         };
-        // Typst: the line before measured, the speaker passed over.
-        let typst = said(Flavour::Typst, false, &shared());
-        assert!(
-            typst.contains(r#"#gk-line("line", 0, after: [Is it you,], n: none, margin: none, side: "left")["#),
-            "{typst}"
-        );
-        // LaTeX: measured into a length, and set in by it and an em.
+        // LaTeX: the line before measured into a length, the speaker passed over, and set in by it and an em.
         let latex = said(Flavour::Latex, false, &shared());
         assert!(
             latex
@@ -1256,8 +1167,8 @@ mod tests {
             Block::paragraph(vec![text("Speak, then.")]),
             Block::paragraph(vec![mark().continues().done(), text("I will.")]),
         ];
-        let typst = said(Flavour::Typst, false, &prose);
-        assert!(typst.contains("#gk-after[Speak, then.];I will."), "{typst}");
+        let html = said(Flavour::Plain, true, &prose);
+        assert!(html.contains("[gk-after:Speak, then.]I will."), "{html}");
         // A third part of the line: the second measured with what set it in.
         let three = vec![lines(
             "line",
@@ -1267,11 +1178,11 @@ mod tests {
                 (Some(mark().indent(1).continues().done()), "three"),
             ],
         )];
-        let typst = said(Flavour::Typst, false, &three);
-        assert!(typst.contains(r#"#gk-line("line", 1, after: [#gk-after[One];two], n: none"#), "{typst}");
+        let html = said(Flavour::Plain, true, &three);
+        assert!(html.contains("[gk-after:[gk-after:One]two]three"), "{html}");
         // The first line of a section has none before it.
         let alone = vec![lines("line", vec![(Some(mark().continues().done()), "Alone")])];
-        assert!(!said(Flavour::Typst, false, &alone).contains("after:"));
+        assert!(!said(Flavour::Plain, true, &alone).contains("after:"));
     }
 
     #[test]
@@ -1286,9 +1197,6 @@ mod tests {
             c.extras.classes = classes;
             written(&c, &blocks)
         };
-        let typst = flat(&Value::Array(said(Flavour::Typst, false)));
-        assert!(typst.contains("#block(inset: (left: 1.2cm))[\nSet in.\n]\n"), "{typst}");
-        assert!(typst.contains("#block(inset: (left: 0.6cm))["), "{typst}");
         let latex = flat(&Value::Array(said(Flavour::Latex, false)));
         assert!(latex.contains("{\\par\\advance\\leftskip by 1.2cm\\relax\nSet in.\n\\par}"), "{latex}");
         assert!(
@@ -1313,15 +1221,6 @@ mod tests {
                 lines("line", vec![(None, "Two a"), (None, "Two b")]),
             ],
         );
-        let c = converter(&keys, Flavour::Typst);
-        let out = written(&c, &verse);
-        let typst = raws(&out);
-        assert_eq!(typst.iter().filter(|l| **l == "#gk-verse[").count(), 1, "one block of lines: {typst:?}");
-        assert_eq!(typst.iter().filter(|l| **l == "#v(1em)").count(), 1, "{typst:?}");
-        // Counted every two, across the stanzas: the second line of each shows its number.
-        assert!(typst.contains(&"#gk-line(\"line\", 0, n: \"2\", margin: none, side: \"left\")["), "{typst:?}");
-        assert!(typst.contains(&"#gk-line(\"line\", 0, n: \"4\", margin: none, side: \"left\")["), "{typst:?}");
-        assert!(!typst.iter().any(|l| l.contains("n: \"3\"")), "{typst:?}");
         let c = converter(&keys, Flavour::Latex);
         let out = written(&c, &verse);
         assert_eq!(raws(&out).iter().filter(|l| **l == "\\vspace{\\baselineskip}").count(), 1);
@@ -1332,6 +1231,13 @@ mod tests {
         let block = out[0]["c"].as_array().unwrap();
         assert_eq!(block.len(), 5);
         assert_eq!(block[2], json!([]));
+        // Counted every two, across the stanzas: beside the number that was given, the second line of each shows its.
+        let said: Vec<String> = block.iter().map(flat).collect();
+        let number = |n: u32| format!("[verse-number:{n}\u{a0}\u{a0}]");
+        assert_eq!(
+            said,
+            [number(1) + "One a", number(2) + "One b", String::new(), "Two a".into(), number(4) + "Two b"]
+        );
         // Two lines parted by an empty one within a stanza are parted as two stanzas are.
         let one = vec![lines("line", vec![(None, "a"), (None, ""), (None, "b")])];
         let out = written(&c, &one);
@@ -1341,7 +1247,7 @@ mod tests {
     #[test]
     fn a_line_marked_hidden_is_counted_and_shows_nothing() {
         let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Typst);
+        let c = converter(&keys, Flavour::Plain);
         let verse = numbered(
             2,
             None,
@@ -1355,17 +1261,15 @@ mod tests {
                 ],
             )],
         );
-        let out = written(&c, &verse);
-        let typst = raws(&out);
         // Every two: the second holds its 2 back, and the fourth shows 4.
-        assert!(!typst.iter().any(|l| l.contains("n: \"2\"")), "{typst:?}");
-        assert!(typst.iter().any(|l| l.contains("n: \"4\"")), "{typst:?}");
+        let said = flat(&Value::Array(written(&c, &verse)));
+        assert_eq!(said, "[verse-number:1\u{a0}\u{a0}]one\ntwo\nthree\n[verse-number:4\u{a0}\u{a0}]four\n");
     }
 
     #[test]
     fn the_count_runs_on_through_a_speaker_and_a_direction() {
         let keys = HashMap::new();
-        let c = converter(&keys, Flavour::Typst);
+        let c = converter(&keys, Flavour::Docx);
         let verse = numbered(
             1,
             None,
@@ -1377,14 +1281,18 @@ mod tests {
             ],
         );
         let out = written(&c, &verse);
-        let typst = raws(&out);
-        assert_eq!(typst.iter().filter(|l| **l == "#gk-verse[").count(), 1, "{typst:?}");
-        assert!(typst.contains(&"#gk-line(\"speaker\", 0, n: none, margin: none, side: \"left\")["), "{typst:?}");
-        assert!(typst.contains(&"#gk-line(\"direction\", 0, n: none, margin: none, side: \"left\")["), "{typst:?}");
-        assert!(typst.contains(&"#gk-line(\"line\", 0, n: \"3\", margin: none, side: \"left\")["), "{typst:?}");
-        assert!(typst.contains(&"#gk-line(\"line\", 0, n: \"4\", margin: none, side: \"left\")["), "{typst:?}");
+        assert_eq!(out.len(), 1, "one block of lines: {out:?}");
         // A speaker parts the stanzas: no room is added between them.
-        assert!(!typst.contains(&"#v(1em)"), "{typst:?}");
+        let number = |n: u32| format!("[verse-number:{n}\u{a0}\u{a0}]");
+        let lines = [
+            number(1) + "a",
+            number(2) + "b",
+            "[gk-kind-speaker:Chorus]".into(),
+            "[gk-kind-direction:They dance.]".into(),
+            number(3) + "c",
+            number(4) + "d",
+        ];
+        assert_eq!(flat(&out[0]), lines.map(|l| l + "\n").concat());
     }
 
     #[test]
@@ -1407,11 +1315,11 @@ mod tests {
         assert_eq!(first[2]["t"], "LineBreak");
         assert_eq!(first[3]["c"][1][0]["c"], "2\u{a0}\u{a0}", "a number at each line where it breaks");
         assert_eq!(out[1]["c"][0]["c"][1][0]["c"], "3\u{a0}\u{a0}");
-        // In Typst beside each line, in the margin.
-        let c = converter(&keys, Flavour::Typst);
-        let said = serde_json::to_string(&written(&c, &prose)).unwrap();
+        // In LaTeX beside each line, in the margin.
+        let c = converter(&keys, Flavour::Latex);
+        let said = flat(&Value::Array(written(&c, &prose)));
         for n in ["1", "2", "3"] {
-            assert!(said.contains(&format!("#gk-beside(\\\"left\\\", 0.25cm, gk-number(\\\"{n}\\\"));")), "{said}");
+            assert!(said.contains(&format!("\\llap{{{{\\footnotesize {n}}}\\hspace{{0.25cm}}}}")), "{said}");
         }
     }
 
@@ -1427,13 +1335,6 @@ mod tests {
                 Block::paragraph(vec![mark().margin("ib.").done(), text("Goddess.")]),
             ],
         );
-        let mut c = converter(&keys, Flavour::Typst);
-        c.extras.verse.annotations = Some(Side::Left);
-        let said = serde_json::to_string(&written(&c, &prose)).unwrap();
-        for words in ["ia.", "ib."] {
-            let call = format!(r#"#gk-beside(\"left\", 1.5cm, gk-margin(\"{words}\"));"#);
-            assert!(said.contains(&call), "{call} in {said}");
-        }
         let mut c = converter(&keys, Flavour::Latex);
         c.extras.verse.annotations = Some(Side::Left);
         let said = serde_json::to_string(&written(&c, &prose)).unwrap();
@@ -1446,30 +1347,24 @@ mod tests {
         let marked = || mark().number("1").margin("ia.").done();
         let prose = numbered(1, None, vec![Block::paragraph(vec![marked(), text("Sing.")])]);
         let verse = numbered(1, None, vec![lines("line", vec![(Some(marked()), "Sing")])]);
-        let typst = |c: &Converter| serde_json::to_string(&written(c, &prose)).unwrap();
+        let latex = |c: &Converter| flat(&Value::Array(written(c, &prose)));
+        let number = |gap: &str| format!("\\llap{{{{\\footnotesize 1}}\\hspace{{{gap}}}}}");
+        let annotation = |gap: &str| format!("\\llap{{{{\\footnotesize\\itshape ia.}}\\hspace{{{gap}}}}}");
         // Across from the numbers, as the layouts that ship have it, as far from the text as they.
-        let c = converter(&keys, Flavour::Typst);
-        let said = typst(&c);
-        assert!(said.contains(r#"#gk-beside(\"left\", 0.25cm, gk-number(\"1\"));"#), "{said}");
-        assert!(said.contains(r#"#gk-beside(\"right\", 0.25cm, gk-margin(\"ia.\"));"#), "{said}");
+        let said = latex(&converter(&keys, Flavour::Latex));
+        assert!(said.contains(&number("0.25cm")), "{said}");
+        assert!(said.contains("\\rlap{\\hspace{0.25cm}\\footnotesize\\itshape ia.}"), "{said}");
         // On the numbers' side, outside them.
-        let mut c = converter(&keys, Flavour::Typst);
+        let mut c = converter(&keys, Flavour::Latex);
         c.extras.verse.annotations = Some(Side::Left);
-        let said = typst(&c);
-        assert!(said.contains(r#"#gk-beside(\"left\", 0.25cm, gk-number(\"1\"));"#), "{said}");
-        assert!(said.contains(r#"#gk-beside(\"left\", 1.5cm, gk-margin(\"ia.\"));"#), "{said}");
+        let said = latex(&c);
+        assert!(said.contains(&number("0.25cm")) && said.contains(&annotation("1.5cm")), "{said}");
+        assert!(!said.contains("rlap"), "{said}");
         // At the lengths the layout gives.
         c.extras.verse.numbers_gap = Some(Length::mm(5.0));
         c.extras.verse.annotations_gap = Some(Length::cm(2.0));
-        let said = typst(&c);
-        assert!(said.contains(r#"#gk-beside(\"left\", 5mm, gk-number(\"1\"));"#), "{said}");
-        assert!(said.contains(r#"#gk-beside(\"left\", 2cm, gk-margin(\"ia.\"));"#), "{said}");
-        // LaTeX: both hang in the left margin, the annotation further out.
-        let mut c = converter(&keys, Flavour::Latex);
-        c.extras.verse.annotations = Some(Side::Left);
-        let said = serde_json::to_string(&written(&c, &prose)).unwrap();
-        assert!(said.contains(r#"}\\hspace{0.25cm}}"#) && said.contains(r#"}\\hspace{1.5cm}}"#), "{said}");
-        assert!(!said.contains("rlap"), "{said}");
+        let said = latex(&c);
+        assert!(said.contains(&number("5mm")) && said.contains(&annotation("2cm")), "{said}");
         // Word: at the head of the line, the annotation first, then the number.
         let mut c = converter(&keys, Flavour::Docx);
         c.extras.verse.annotations = Some(Side::Left);
@@ -1584,7 +1479,7 @@ mod tests {
     #[test]
     fn a_list_to_tick_is_a_bullet_list_whose_points_begin_with_a_box() {
         let keys = HashMap::new();
-        for flavour in [Flavour::Plain, Flavour::Typst, Flavour::Latex, Flavour::Docx] {
+        for flavour in [Flavour::Plain, Flavour::Latex, Flavour::Docx] {
             let c = converter(&keys, flavour);
             let list = vec![
                 kind("todo", vec![text("Buy bread")]),
@@ -1683,8 +1578,7 @@ mod tests {
         let pair = |format: &str, page: &str, column: &str| {
             vec![(format.to_owned(), page.to_owned()), (format.to_owned(), column.to_owned())]
         };
-        assert_eq!(said(Flavour::Typst, false), pair("typst", "#pagebreak()", "#colbreak()"));
-        // Without columns a break of the column begins a new page, as in Typst and Word.
+        // Without columns a break of the column begins a new page, as in Word.
         assert_eq!(said(Flavour::Latex, false), pair("latex", "\\newpage", "\\newpage"));
         assert_eq!(
             said(Flavour::Docx, false),
@@ -1709,8 +1603,8 @@ mod tests {
         // Markdown has a break of the page as TeX writes it, and none of the column.
         assert_eq!(said(Flavour::Plain, false), vec![("latex".to_owned(), "\\newpage".to_owned())]);
         // Within texts side by side no break is written.
-        let c = converter(&keys, Flavour::Typst);
+        let c = converter(&keys, Flavour::Latex);
         let out = written(&c, &[Block::Parallel { left: breaks.to_vec(), right: vec![] }]);
-        assert!(!raws(&out).iter().any(|l| l.contains("break")), "{out:?}");
+        assert!(!raws(&out).iter().any(|l| l.contains("newpage")), "{out:?}");
     }
 }

@@ -334,11 +334,6 @@ impl AppState {
         self.tools.read().unwrap_or_else(|p| p.into_inner()).clone()
     }
 
-    /// The families of the fonts Typst sets with: found once; it takes a moment.
-    pub fn fonts(&self) -> Vec<String> {
-        glaukopis_core::export::typeset::families()
-    }
-
     /// A client for the network. It names the program, never the user.
     pub fn client(&self) -> Client {
         Client::new()

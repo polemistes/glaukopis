@@ -1,9 +1,9 @@
-//! Makes a document from a request, as the application does.
+//! Makes a file of a document from a request, as the application does, in the kinds that are not its own pages.
 //!
 //!     cargo run -p glaukopis-core --example export -- <request.json> <target> <output> [work directory]
 //!
 //! The request is what the interface sends: `{ "document": …, "style": …, "format": …, "key": … }`.
-//! The target is one of pdf, docx, odt, latex, markdown, html, typst.
+//! The target is one of docx, odt, latex, markdown, html, epub.
 
 use std::path::{Path, PathBuf};
 
@@ -33,7 +33,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         styles: &styles,
         library: None,
         work: work.clone(),
-        fonts: &[],
         pictures: pictures.as_deref(),
     };
     let done = export::export(&ctx, &request, target, Path::new(&args[2]), &ExportOptions::default())?;

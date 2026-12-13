@@ -82,7 +82,6 @@ credits-what-getrandom = Glaukopisに付属するサーバーのトークンと�
 credits-what-libc = LinuxとmacOSで、別プロセスで行うPDFの読み取りを、時間とメモリーの上限の中に収めます。
 credits-what-windows-sys = Windowsで、別プロセスで行うPDFの読み取りを、時間とメモリーの上限の中に収めます。また、画面の一部を切り取るために画面を読み取ります。
 credits-what-pdf-extract = PDFファイルのテキストを読み取ります。pdf-textとしてGlaukopisに取り入れ、グリフの名前がわかるように変更しました。
-credits-what-wrap-it = Typstが組むページで、テキストを隣にあるものの周りに回り込ませます。短くしてGlaukopisに付属。
 credits-what-literata = インターフェース内のテキストのフォント。
 credits-what-inter = インターフェースのフォント。
 credits-what-stix = インターフェース内の数式のフォント。

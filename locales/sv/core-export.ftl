@@ -20,8 +20,6 @@ core-export-lacking = { $count ->
     [one] { $count } text i dokumentet skickades inte, och finns inte kvar.
    *[other] { $count } texter i dokumentet skickades inte, och finns inte kvar.
 }
-# Shown after "not found: ".
-core-export-preview-document = förhandsvisningens dokument
 core-export-reading-made = läsningen av dokumentet som gjordes
 
 ## The pattern document, from which Word and OpenDocument take their styles.
@@ -68,9 +66,3 @@ core-export-template-bad-look = Utseendet för dokumenttypen ”{ $id }” kan i
 core-export-the-template = dokumenttypen ”{ $id }”
 core-export-output-not-yet = Filen ”{ $id }” i dokumenttypen kan inte göras än: bara dokumentet kan göras.
 core-export-output-unknown = Dokumenttypen har ingen fil ”{ $id }”.
-
-## The data folder, more than one window, favourites: the typesetting in a child of its own.
-
-core-export-typeset-time = Typst tog längre tid på sig att sätta dokumentet än det får, och stoppades.
-core-export-typeset-memory = Typst tog mer minne för att sätta dokumentet än det får, och stoppades.
-core-export-typeset-ended = Typst slutade innan dokumentet var satt: { $message }

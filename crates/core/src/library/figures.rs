@@ -423,25 +423,6 @@ fn jpeg_unless_larger(picture: &DynamicImage, quality: u8, png: Vec<u8>) -> Resu
     Ok(if jpeg.len() < png.len() { (jpeg, "jpg") } else { (png, "png") })
 }
 
-/// A picture made smaller, for where it is only looked at: no wider than
-/// `widest` points. Nothing, when it is small already, is a drawing, or
-/// cannot be read.
-pub fn lighter(bytes: &[u8], extension: &str, widest: u32) -> Option<Vec<u8>> {
-    let format = match extension {
-        "png" => ImageFormat::Png,
-        "jpg" | "jpeg" => ImageFormat::Jpeg,
-        _ => return None,
-    };
-    let (width, _) = dimensions(bytes, format)?;
-    if width <= widest {
-        return None;
-    }
-    let (picture, _) = decode(bytes, format).ok()?;
-    let height = (u64::from(picture.height()) * u64::from(widest) / u64::from(picture.width())).max(1) as u32;
-    let small = picture.resize_exact(widest, height, image::imageops::FilterType::Triangle);
-    encode(&small, format).ok()
-}
-
 /// The name as it is shown: without what leads to the file, and with the
 /// ending of what is kept.
 pub fn shown_name(name: &str, extension: &str) -> String {
@@ -984,23 +965,6 @@ mod tests {
         assert!(prepared(b"not a picture at all").is_err());
         assert!(prepared(b"<html><body><svg/></body></html>").is_err());
         assert!(prepared(b"").is_err());
-    }
-
-    #[test]
-    fn a_large_picture_is_made_lighter_for_looking_at() {
-        let picture = DynamicImage::ImageRgb8(image::RgbImage::from_fn(900, 600, |x, y| {
-            image::Rgb([(x % 256) as u8, (y % 256) as u8, ((x + y) % 256) as u8])
-        }));
-        for (format, extension) in [(ImageFormat::Png, "png"), (ImageFormat::Jpeg, "jpg")] {
-            let mut bytes = Cursor::new(Vec::new());
-            picture.write_to(&mut bytes, format).unwrap();
-            let small = lighter(bytes.get_ref(), extension, 300).unwrap();
-            assert_eq!(dimensions(&small, format), Some((300, 200)), "{extension}");
-            assert!(small.len() < bytes.get_ref().len());
-            assert_eq!(lighter(bytes.get_ref(), extension, 900), None, "it is small enough as it is");
-        }
-        assert_eq!(lighter(SVG.as_bytes(), "svg", 10), None);
-        assert_eq!(lighter(b"nothing", "png", 10), None);
     }
 
     #[test]

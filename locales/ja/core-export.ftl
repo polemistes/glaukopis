@@ -17,7 +17,6 @@ core-export-astray = { $count ->
 # インターフェースが送り直さず、保持もされなかったプレビューのテキスト：インターフェースはそれをすべて送る。
 core-export-lacking = 文書のテキスト{ $count }件が送られておらず、保持もされていません。
 # 「見つかりません：」の後に示す。
-core-export-preview-document = プレビューの文書
 core-export-reading-made = 作成した文書の読み込み
 
 ## ひな形文書。WordとOpenDocumentはこれからスタイルを取る。
@@ -64,9 +63,3 @@ core-export-template-bad-look = 文書種別「{ $id }」の見た目を読み�
 core-export-the-template = 文書種別「{ $id }」
 core-export-output-not-yet = 文書種別の出力「{ $id }」はまだ作成できません。作成できるのは文書だけです。
 core-export-output-unknown = 文書種別に出力「{ $id }」はありません。
-
-## The data folder, more than one window, favourites: the typesetting in a child of its own.
-
-core-export-typeset-time = Typstによる文書の組版が許される時間を超えたため、中止しました。
-core-export-typeset-memory = Typstによる文書の組版が許されるメモリを超えたため、中止しました。
-core-export-typeset-ended = 文書の組版が終わる前にTypstが終了しました：{ $message }

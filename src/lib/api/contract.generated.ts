@@ -1969,7 +1969,6 @@ export const template: templates.Template = {
         "docx",
         "odt",
         "latex",
-        "typst",
         "markdown",
         "html",
         "epub"

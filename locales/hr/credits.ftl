@@ -72,7 +72,6 @@ credits-what-futures = Radi s onim što poslužitelj prima i šalje, kako pristi
 credits-what-clap = Čita ono s čime se pokreće poslužitelj koji dolazi s Glaukopisom.
 credits-what-getrandom = Izrađuje tokene i kodove pozivnica poslužitelja koji dolazi s Glaukopisom.
 credits-what-pdf-extract = Čita tekst PDF datoteka. Preuzet je u Glaukopis kao pdf-text i izmijenjen, tako da daje nazive glifova.
-credits-what-wrap-it = Omogućuje da tekst optječe ono što stoji pokraj njega, na stranicama koje slaže Typst. Dolazi s Glaukopisom, skraćen.
 credits-what-literata = Font tekstova u sučelju.
 credits-what-inter = Font sučelja.
 credits-what-stix = Font matematike u sučelju.

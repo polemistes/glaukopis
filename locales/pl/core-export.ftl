@@ -17,8 +17,6 @@ core-export-lacking = { $count ->
     [many] { $count } tekstów dokumentu nie zostało przysłanych i nie jest przechowywanych.
    *[other] { $count } tekstów dokumentu nie zostało przysłanych i nie jest przechowywanych.
 }
-# Shown after "not found: ".
-core-export-preview-document = dokument podglądu
 core-export-reading-made = odczyt utworzonego dokumentu
 
 ## The pattern document, from which Word and OpenDocument take their styles.

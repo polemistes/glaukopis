@@ -1,6 +1,6 @@
 //! Text read from PDFs and pictures (ADR 0018).
 //!
-//! Tesseract reads the text: an installed program, as Pandoc and Typst are.
+//! Tesseract reads the text: an installed program, as Pandoc is.
 //! A PDF is looked at first ([`look`]): how many pages it has, and which of
 //! them have text already (`layer.rs`), which is taken as it is. The other
 //! pages are drawn as pictures (`drawing.rs`) and read by Tesseract

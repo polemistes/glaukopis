@@ -2097,11 +2097,8 @@ mod tests {
 
     /// Makes a PDF of Typst source, with the Typst of the application.
     fn typeset(dir: &Path, name: &str, source: &str) -> Option<std::path::PathBuf> {
-        let input = format!("{name}.typ");
         let output = dir.join(format!("{name}.pdf"));
-        std::fs::write(dir.join(&input), source).unwrap();
-        let (made, _) = crate::export::typeset::pdf_of(dir, &input).unwrap();
-        std::fs::write(&output, made).unwrap();
+        std::fs::write(&output, crate::testing::by_typst::pdf(dir, source)).unwrap();
         Some(output)
     }
 

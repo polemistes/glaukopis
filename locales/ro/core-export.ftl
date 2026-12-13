@@ -15,8 +15,6 @@ core-export-lacking = { $count ->
     [few] { $count } texte ale documentului nu au fost trimise și nu sunt păstrate.
    *[other] { $count } de texte ale documentului nu au fost trimise și nu sunt păstrate.
 }
-# Shown after "not found: ".
-core-export-preview-document = documentul previzualizării
 core-export-reading-made = la citirea documentului făcut
 
 ## The pattern document, from which Word and OpenDocument take their styles.

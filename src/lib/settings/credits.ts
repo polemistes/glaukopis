@@ -535,13 +535,6 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         url: 'https://github.com/jrmuizel/pdf-extract',
         by: 'Jeff Muizelaar',
       },
-      {
-        name: 'wrap-it',
-        what: 'credits-what-wrap-it',
-        licence: 'Unlicense',
-        url: 'https://github.com/ntjess/wrap-it',
-        by: 'Nathan Jessurun',
-      },
     ],
   },
   {

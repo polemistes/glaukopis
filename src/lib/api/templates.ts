@@ -44,8 +44,7 @@ export interface Requirements {
   note: string;
 }
 
-export type OutputTarget =
-  'pdf' | 'docx' | 'odt' | 'latex' | 'typst' | 'markdown' | 'html' | 'epub';
+export type OutputTarget = 'pdf' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub';
 
 /** A file the template makes: the document itself, or a cover (a later piece). */
 export interface Output {

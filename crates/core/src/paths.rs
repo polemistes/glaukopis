@@ -139,7 +139,7 @@ impl DataDir {
         self.root.join("surfaces")
     }
 
-    /// For what can be made again: documents on their way to preview and export.
+    /// For what can be made again: documents on their way to a file, and their pages.
     pub fn work(&self) -> PathBuf {
         self.root.join("work")
     }
@@ -634,8 +634,8 @@ mod tests {
         fs::write(dir.library_file(), "@book{a, title={A}}\n").unwrap();
         fs::create_dir_all(dir.project("p1")).unwrap();
         fs::write(dir.project("p1").join("info.json"), "{}").unwrap();
-        fs::create_dir_all(dir.work().join("preview")).unwrap();
-        fs::write(dir.work().join("preview").join("document.typ"), "made again").unwrap();
+        fs::create_dir_all(dir.work().join("export")).unwrap();
+        fs::write(dir.work().join("export").join("document.html"), "made again").unwrap();
         fs::write(root.join(".in-use"), "").unwrap();
     }
 

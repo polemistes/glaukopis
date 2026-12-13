@@ -30,7 +30,7 @@ pub fn tools_info(state: State<'_, AppState>, again: Option<bool>) -> CommandRes
 /// application's state: the window of a note alone lists them too.
 #[tauri::command(async)]
 pub fn fonts_list() -> CommandResult<Vec<String>> {
-    Ok(glaukopis_core::export::typeset::families())
+    Ok(glaukopis_core::pages::fonts::families())
 }
 
 // ---- reference styles ----
@@ -99,7 +99,6 @@ fn with_context<T>(
     let copy = matches!(library, Of::Copy).then(|| state.library().clone());
     let _one_at_a_time = lane.lock().unwrap_or_else(|p| p.into_inner());
     let tools = state.tools();
-    let fonts = state.fonts();
     let guard = matches!(library, Of::Held).then(|| state.library());
     let pictures = state.data.library();
     let ctx = Context {
@@ -108,7 +107,6 @@ fn with_context<T>(
         styles: &state.styles,
         library: guard.as_deref().or(copy.as_ref()),
         work: state.data.work(),
-        fonts: &fonts,
         pictures: Some(&pictures),
     };
     Ok(work(&ctx)?)

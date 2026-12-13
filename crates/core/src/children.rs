@@ -1,9 +1,8 @@
 //! Children that are each kept for one work folder and asked of it again
-//! and again: the one that keeps a document set by Typst to be printed
-//! (`export/served.rs`), and the one that keeps the pages of a document for
-//! the window (`pages/served.rs`). What such a child holds in memory is
-//! given back whole when it ends, which a long-lived process does not
-//! always do with what it frees.
+//! and again, as the one that keeps the pages of a document is
+//! (`pages/served.rs`). What such a child holds in memory is given back whole
+//! when it ends, which a long-lived process does not always do with what it
+//! frees.
 //!
 //! A child is found by its work folder, and asked one thing at a time, so
 //! that each ask has its own time. It is ended when what it keeps is done
@@ -57,7 +56,7 @@ pub(crate) fn serve<Keeps, Asked: DeserializeOwned, Answer: Serialize>(
     crate::i18n::set_language(&job.language);
     let mut keeps: Option<Keeps> = None;
     // The fonts are found while the parent readies what it is to ask.
-    crate::export::typeset::families();
+    crate::pages::fonts::families();
     for (number, line) in isolated::asked() {
         let tell = |answer: &Answer| {
             if let Ok(line) = serde_json::to_string(answer) {
@@ -245,11 +244,6 @@ impl Children {
     pub fn serving(&self, dir: &Path) -> Option<u32> {
         let all = lock(&self.all);
         all.iter().find(|child| child.dir == dir && child.serving.alive()).map(|child| child.serving.pid())
-    }
-
-    /// The numbers of the processes that are kept: for the tests.
-    pub fn all_serving(&self) -> Vec<u32> {
-        lock(&self.all).iter().filter(|child| child.serving.alive()).map(|child| child.serving.pid()).collect()
     }
 
     /// The child of a work folder, counted as asked of; or one started for

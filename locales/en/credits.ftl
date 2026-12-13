@@ -88,7 +88,6 @@ credits-what-getrandom = Makes the tokens and the codes of invitation of the ser
 credits-what-libc = Keeps the reading of a PDF, in a process of its own, within bounds of time and memory, on Linux and macOS.
 credits-what-windows-sys = Keeps the reading of a PDF, in a process of its own, within bounds of time and memory, and reads the screen for a part of it cut, on Windows.
 credits-what-pdf-extract = Reads the text of PDF files. Taken into Glaukopis as pdf-text and changed, so that it gives the names of the glyphs.
-credits-what-wrap-it = Lets text flow around what stands beside it, in the pages Typst sets. Comes with Glaukopis, shortened.
 credits-what-literata = The font of texts in the interface.
 credits-what-inter = The font of the interface.
 credits-what-stix = The font of mathematics in the interface.

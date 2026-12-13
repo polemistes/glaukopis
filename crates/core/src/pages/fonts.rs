@@ -1,15 +1,43 @@
-//! What a family of fonts has that can be chosen, so that the window offers
-//! what there is and nothing else: its weights and its widths, whether it has
-//! an italic, and the features of its letters, with what the font itself calls
-//! those that mean another thing in every font.
+//! The fonts that pages are set with, and what a family of them has that can
+//! be chosen, so that the window offers what there is and nothing else: its
+//! weights and its widths, whether it has an italic, and the features of its
+//! letters, with what the font itself calls those that mean another thing in
+//! every font.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+use std::sync::{Mutex, OnceLock, PoisonError};
 
 use serde::{Deserialize, Serialize};
 use typst::layout::Abs;
 use typst::text::{AxisValue, FontInfo, FontStretch, FontStyle, FontVariant, FontWeight, StandardAxes, Tag};
+use typst_kit::fonts::FontStore;
 
-use crate::export::typeset::fonts;
+/// The fonts there are: those of the computer, and those that come with
+/// Typst, in that order. The fonts of Typst are compiled in only with the
+/// feature `embedded-fonts`: on Windows and macOS, where nothing else would
+/// install them; a package of Linux is built without them and depends on the
+/// packages of the fonts instead, so that the application is the smaller and
+/// the fonts are shared and kept up by the system. They are found once.
+pub(crate) fn fonts() -> &'static FontStore {
+    static FONTS: OnceLock<FontStore> = OnceLock::new();
+    FONTS.get_or_init(|| {
+        let began = std::time::Instant::now();
+        let mut store = FontStore::new();
+        store.extend(typst_kit::fonts::system());
+        #[cfg(feature = "embedded-fonts")]
+        store.extend(typst_kit::fonts::embedded());
+        tracing::info!(took = ?began.elapsed(), "the fonts that pages are set with are found");
+        store
+    })
+}
+
+/// The families of the fonts there are, in order, each once.
+pub fn families() -> Vec<String> {
+    let mut out: Vec<String> = fonts().book().families().map(|(name, _)| name.to_owned()).collect();
+    out.sort_by_key(|name| name.to_lowercase());
+    out.dedup();
+    out
+}
 
 /// What can be chosen of a family of fonts.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -57,6 +85,16 @@ pub fn has(family: &str) -> Option<FontHas> {
     out.features.sort();
     out.features.dedup();
     Some(out)
+}
+
+/// Whether a family sets small capitals of its own, by the feature `smcp` of
+/// its upright letters. None where there is no font of the family. Found out
+/// once for each.
+pub fn has_small_caps(family: &str) -> Option<bool> {
+    static KNOWN: OnceLock<Mutex<HashMap<String, Option<bool>>>> = OnceLock::new();
+    let family = family.trim().to_lowercase();
+    let mut known = KNOWN.get_or_init(Default::default).lock().unwrap_or_else(PoisonError::into_inner);
+    *known.entry(family).or_insert_with_key(|family| has(family).map(|of| of.features.iter().any(|tag| tag == "smcp")))
 }
 
 /// The weights, the widths and the italic that some faces have together.
@@ -111,6 +149,26 @@ mod tests {
     use typst::text::FontAxis;
 
     use super::*;
+
+    #[test]
+    fn the_families_there_are_are_told_each_once() {
+        let families = families();
+        // Those that come with Typst are there wherever they are compiled in;
+        // without them, the fonts are the computer's alone, whatever it has.
+        #[cfg(feature = "embedded-fonts")]
+        assert!(families.iter().any(|f| f == "Libertinus Serif"), "{families:?}");
+        let mut lowered: Vec<String> = families.iter().map(|f| f.to_lowercase()).collect();
+        lowered.dedup();
+        assert_eq!(lowered.len(), families.len(), "each family once");
+    }
+
+    #[test]
+    #[cfg(feature = "embedded-fonts")]
+    fn a_family_has_small_capitals_of_its_own_or_has_none() {
+        assert_eq!(has_small_caps("DejaVu Sans Mono"), Some(false));
+        assert_eq!(has_small_caps(" Libertinus Serif"), Some(true));
+        assert_eq!(has_small_caps("No Such Font"), None);
+    }
 
     #[test]
     fn what_a_font_has_is_told_with_what_it_calls_its_forms() {

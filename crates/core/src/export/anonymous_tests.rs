@@ -5,7 +5,6 @@ use std::fs;
 use std::io::Read;
 use std::path::Path;
 
-use super::measured::preview;
 use super::there_tests::setup;
 use super::*;
 use crate::document::fixtures::text;
@@ -81,7 +80,7 @@ fn document(photo: &str) -> Request {
     Request::new(document, "chicago-author-date", format, "anonymous")
 }
 
-/// Everything a file holds, unpacked; and, of a PDF, what it says of itself.
+/// Everything a file holds, unpacked.
 fn all_of(path: &Path) -> String {
     let bytes = fs::read(path).unwrap();
     let mut all = String::from_utf8_lossy(&bytes).into_owned();
@@ -91,24 +90,6 @@ fn all_of(path: &Path) -> String {
             let mut inner = Vec::new();
             archive.by_index(i).unwrap().read_to_end(&mut inner).unwrap();
             all.push_str(&String::from_utf8_lossy(&inner));
-        }
-    } else if bytes.starts_with(b"%PDF") {
-        let pdf = lopdf::Document::load_mem(&bytes).unwrap();
-        for object in pdf.objects.values() {
-            match object {
-                lopdf::Object::Stream(stream) => {
-                    let content = stream.decompressed_content().unwrap_or_else(|_| stream.content.clone());
-                    all.push_str(&String::from_utf8_lossy(&content));
-                }
-                lopdf::Object::Dictionary(said) => {
-                    for (_, value) in said.iter() {
-                        if let Ok(words) = lopdf::decode_text_string(value) {
-                            all.push_str(&words);
-                        }
-                    }
-                }
-                _ => {}
-            }
         }
     }
     all
@@ -125,27 +106,13 @@ fn an_anonymized_document_names_no_contributor_in_any_kind_of_file() {
     let mut anonymous = named.clone();
     anonymous.document.anonymous = true;
 
-    for target in [
-        Target::Pdf,
-        Target::Typst,
-        Target::Docx,
-        Target::Odt,
-        Target::Latex,
-        Target::Html,
-        Target::Epub,
-        Target::Markdown,
-    ] {
+    for target in [Target::Docx, Target::Odt, Target::Latex, Target::Html, Target::Epub, Target::Markdown] {
         let made = |r: &Request, folder: &str| {
             let out = s.work.join(folder);
             fs::create_dir_all(&out).unwrap();
             let path = out.join(format!("made.{}", target.extension()));
             export(&ctx, r, target, &path, &ExportOptions::default()).unwrap();
             let mut all = all_of(&path);
-            // The words of the pages are no letters in a PDF: they are read where the pages are set from.
-            if target == Target::Pdf {
-                let set = s.work.join(safe_key(&r.key)).join("export").join("document.typ");
-                all.push_str(&fs::read_to_string(set).unwrap());
-            }
             // The pictures put beside it, where they are.
             for beside in fs::read_dir(out.join("made-files")).into_iter().flatten() {
                 all.push_str(&String::from_utf8_lossy(&fs::read(beside.unwrap().path()).unwrap()));
@@ -165,16 +132,6 @@ fn an_anonymized_document_names_no_contributor_in_any_kind_of_file() {
         for said in ["The House of", "@example.org", "0000-0002-1825-0097"] {
             assert!(!all.contains(said), "{target:?} says {said}");
         }
-    }
-
-    // The pages of the preview.
-    let words = |r: &Request| {
-        let pages = preview(&ctx, r).unwrap().pages;
-        pages.iter().flat_map(|p| p.texts.iter().map(|t| t.text.clone())).collect::<Vec<_>>().join(" ")
-    };
-    let (with, without) = (words(&named), words(&anonymous));
-    for name in &NAMES[..4] {
-        assert!(with.contains(name) && !without.contains(name), "{name}: {without}");
     }
 }
 

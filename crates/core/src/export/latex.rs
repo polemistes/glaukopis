@@ -4,7 +4,7 @@
 use std::fmt::Write;
 
 use crate::formats::kinds::Resolved;
-use crate::formats::typst::Particulars;
+use crate::formats::particulars::Particulars;
 use crate::formats::{Align, Case, DocumentFormat, Item, Margin, NoteKind, NumberStyle, Sides};
 
 /// Text as LaTeX, with the characters that mean something to it made harmless.
@@ -397,15 +397,30 @@ fn text_commands(f: &DocumentFormat) -> String {
     out
 }
 
+/// Whether two layouts set the pages otherwise: their size and margins,
+/// their header and footer. Where they do, the stretch of one begins on a
+/// new page (ADR 0059).
+fn pages_differ(a: &DocumentFormat, b: &DocumentFormat) -> bool {
+    let of = |f: &DocumentFormat| {
+        let mut page = serde_json::to_value(&f.page).unwrap_or_default();
+        // Whether the count begins anew is said where a stretch begins, not of the page.
+        if let Some(o) = page.as_object_mut() {
+            o.remove("restart");
+        }
+        (page, serde_json::to_value(&f.header).ok(), serde_json::to_value(&f.footer).ok())
+    };
+    of(a) != of(b)
+}
+
 /// What LaTeX is told where the stretch of an element with a look of its
-/// own begins or ends (ADR 0059), as Typst is (`typst::switch`): where the
-/// pages differ, or the count begins anew, a new page, with the size, the
+/// own begins or ends (ADR 0059): where the pages differ, or the count
+/// begins anew, a new page, with the size, the
 /// margins, the header and the footer and the numbering of the look it
 /// comes to; then the size of its type and its paragraphs. `entering` says
 /// it is the stretch's beginning, where the count may begin anew.
 pub fn switch(from: &DocumentFormat, to: &DocumentFormat, entering: bool) -> String {
     let mut out = String::new();
-    let pages = crate::formats::typst::pages_differ(from, to);
+    let pages = pages_differ(from, to);
     let restart = entering && to.page.restart;
     if pages || restart {
         out.push_str("\\clearpage\n");

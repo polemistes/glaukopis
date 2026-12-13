@@ -10,8 +10,6 @@ core-export-astray = { $count ->
 }
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = Belgenin { $count } metni gönderilmedi ve saklanmıyor.
-# Shown after "not found: ".
-core-export-preview-document = önizlemenin belgesi
 core-export-reading-made = oluşturulan belge okunurken
 
 ## The pattern document, from which Word and OpenDocument take their styles.

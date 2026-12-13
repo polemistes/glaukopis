@@ -12,18 +12,17 @@
 //! sections where what it is about begins and ends are marked with it
 //! (`Section::bounds`, `number`). The converter writes a mark there, an empty
 //! block of its own, and in the section's place what is made of it here
-//! (`render`): the contents as an outline between the marks in Typst, the
-//! partial contents of `titletoc` in LaTeX, a field of Word bounded by a
-//! bookmark, and a list of what is there written out for Writer, the web,
-//! the e-book and Markdown (`finish`). The citations under a bibliography
-//! are worked out by themselves (`export/ranged.rs`) before the marks are
-//! made what the kind of document reads (`finish`).
+//! (`render`): the partial contents of `titletoc` in LaTeX, a field of Word
+//! bounded by a bookmark, and a list of what is there written out for
+//! Writer, the web, the e-book and Markdown (`finish`). The citations under
+//! a bibliography are worked out by themselves (`export/ranged.rs`) before
+//! the marks are made what the kind of document reads (`finish`).
 
 use std::collections::{BTreeSet, HashMap};
 
 use serde_json::{Value, json};
 
-use super::{Target, affiliation_lines, div, names_of, para_text, raw, role_lines, title_page, titled};
+use super::{Target, affiliation_lines, raw, role_lines, title_page, titled};
 use crate::document::pandoc::{Converter, meta_text};
 use crate::document::there::There;
 use crate::document::{About, Contributor, Document, Inline, Role, Section};
@@ -284,7 +283,6 @@ fn list_place(n: u32, of: &str) -> Value {
 /// What is made of a part deeper down, for its place; and what is to be
 /// said of it, where the kind of document cannot do what is asked.
 pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
-    let typst = matches!(m.target, Target::Pdf | Target::Typst);
     let latex = m.target == Target::Latex;
     // What is made is made as the look has it that holds where it stands.
     let f = here.there.format(m.doc, m.f);
@@ -294,19 +292,12 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
     match here.part {
         GeneratedPart::Contents | GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables => {
             out.extend(heading(here, m, true));
-            let (typst_target, list, caption) = match here.part {
-                GeneratedPart::Contents => ("selector(heading.where(outlined: true))", "toc", ""),
-                GeneratedPart::ListOfFigures => ("figure.where(kind: image)", "lof", "Figure Caption"),
-                _ => ("figure.where(kind: table)", "lot", "Table Caption"),
+            let (list, caption) = match here.part {
+                GeneratedPart::Contents => ("toc", ""),
+                GeneratedPart::ListOfFigures => ("lof", "Figure Caption"),
+                _ => ("lot", "Table Caption"),
             };
-            if typst {
-                out.push(raw(
-                    "typst",
-                    format!(
-                        "#outline(title: none, indent: auto, target: {typst_target}.after(<gk-from-{n}>).before(<gk-to-{n}>))"
-                    ),
-                ));
-            } else if latex {
+            if latex {
                 let name = mark_name(n);
                 out.push(raw(
                     "latex",
@@ -372,46 +363,14 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
             };
             let affiliations = if f.title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
             let date = d.date.map(str::trim).filter(|d| !d.is_empty() && f.title.show_date);
-            if typst {
-                let mut parts: Vec<Value> = Vec::new();
-                if !title.is_empty() {
-                    parts.push(div("gk-title", vec![json!({"t": "Para", "c": title})]));
-                }
-                if let Some(s) = subtitle {
-                    parts.push(div("gk-subtitle", vec![para_text(s)]));
-                }
-                if !authors.is_empty() {
-                    parts.push(div("gk-authors", vec![para_text(&names_of(&authors))]));
-                    if !affiliations.is_empty() {
-                        parts.push(div("gk-affiliations", affiliations.iter().map(|l| para_text(l)).collect()));
-                    }
-                }
-                if !roles.is_empty() {
-                    parts.push(div("gk-roles", roles.iter().map(|l| para_text(l)).collect()));
-                }
-                if let Some(d) = date {
-                    parts.push(div("gk-date", vec![para_text(d)]));
-                }
-                if !parts.is_empty() {
-                    if here.there.part.as_ref().is_some_and(|p| p.own_page) {
-                        out.push(raw("typst", crate::formats::typst::TITLE_DOWN));
-                    }
-                    out.push(div("gk-front", parts));
-                }
-            } else {
-                let made = title_page(m.target, &title, subtitle, (&authors, &affiliations, &roles), date);
-                out.extend(titled(m.target, made, &here.there, f, m.f));
-            }
+            let made = title_page(m.target, &title, subtitle, (&authors, &affiliations, &roles), date);
+            out.extend(titled(m.target, made, &here.there, f, m.f));
         }
         GeneratedPart::HalfTitle => {
             let title = m.converter.inlines(details(here, m.doc).title);
             if !title.is_empty() {
                 let para = json!({"t": "Para", "c": title});
-                if typst {
-                    out.push(div("gk-half-title", vec![para]));
-                } else {
-                    out.push(json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Title"]]], [para]]}));
-                }
+                out.push(json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Title"]]], [para]]}));
             }
         }
         GeneratedPart::Keywords => {
@@ -422,12 +381,7 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     vec![json!({"t": "Strong", "c": meta_text(&format!("{}:", f.title.keywords_label))["c"]})];
                 inlines.push(json!({"t": "Space"}));
                 inlines.extend(meta_text(&keywords.join(", "))["c"].as_array().cloned().unwrap_or_default());
-                let para = json!({"t": "Para", "c": inlines});
-                if typst {
-                    out.push(div("gk-front", vec![div("gk-keywords", vec![para])]));
-                } else {
-                    out.push(para);
-                }
+                out.push(json!({"t": "Para", "c": inlines}));
             }
         }
         GeneratedPart::Body | GeneratedPart::Notes => {}
@@ -484,12 +438,11 @@ pub(super) fn latex_preamble(heres: &[Here], keys: &HashMap<String, String>, bib
 }
 
 /// What the marks are made in each kind of document, after the citations
-/// have been worked out: metadata with a label in Typst, which the outlines
-/// are bounded by; the beginnings and ends of the partial contents and
-/// lists of `titletoc` and of the sections of BibLaTeX in LaTeX; a bookmark
-/// in Word; nothing elsewhere, where the lists are written out here: those
-/// of Writer, the web, the e-book and Markdown, with what stands between
-/// their marks. A list whose marks are not found lists nothing.
+/// have been worked out: the beginnings and ends of the partial contents
+/// and lists of `titletoc` and of the sections of BibLaTeX in LaTeX; a
+/// bookmark in Word; nothing elsewhere, where the lists are written out
+/// here: those of Writer, the web, the e-book and Markdown, with what stands
+/// between their marks. A list whose marks are not found lists nothing.
 pub(super) fn finish(blocks: &mut Vec<Value>, target: Target, heres: &[Here], biblatex: bool) {
     if heres.is_empty() {
         return;
@@ -505,9 +458,7 @@ pub(super) fn finish(blocks: &mut Vec<Value>, target: Target, heres: &[Here], bi
             continue;
         };
         let Some(here) = by_n.get(&n) else { continue };
-        let side = if opens { "from" } else { "to" };
         match target {
-            Target::Pdf | Target::Typst => out.push(raw("typst", format!("#metadata(none) <gk-{side}-{n}>"))),
             Target::Latex => {
                 let name = mark_name(n);
                 let tex = match (here.part, opens) {
@@ -670,6 +621,7 @@ fn put_list(blocks: &mut [Value], place: &str, list: Option<Value>) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::super::para_text;
     use super::*;
     use crate::document::Made;
 

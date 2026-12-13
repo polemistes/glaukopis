@@ -14,8 +14,7 @@
 //! pages are laid over when it is made searchable (`searchable::lay_over`).
 //! Where Tesseract is not installed, the PDF is made without words.
 //!
-//! A text is set into one page or more by Typst, as any document is, with
-//! its name as the heading over it (`texts.rs`), in the size of the image
+//! A text is set into one page or more, as any document is, with its name as the heading over it (`texts.rs`), in the size of the image
 //! page before it, else of the one after it, else A4; its pages are taken
 //! into the book as they are. They carry their own words, so only the pages
 //! of images are read by Tesseract.
@@ -77,7 +76,7 @@ pub struct Book {
 pub enum Item {
     /// An image, by where its file is: one page of its own size.
     Image(PathBuf),
-    /// A text snippet: its name and its words, set into pages by Typst.
+    /// A text snippet: its name and its words, set into pages.
     Text(Text),
 }
 
@@ -131,7 +130,7 @@ fn sizes_for_texts(items: &[Item], pages: &[Option<Page>]) -> Vec<(f32, f32)> {
 /// Makes a PDF of the images and texts in `items`, in their order: a page
 /// for each image, with the words read by Tesseract laid unseen under it
 /// where it is installed, in the languages `asked` says; a page or more for
-/// each text that has words, set by Typst, as a document is, under its name.
+/// each text that has words, set as a document is, under its name.
 /// `title` is what the PDF says it is called. Tells how far the reading of
 /// the images has come; stopped by `stop`. The texts are set with `ctx`;
 /// `ctx.work` is where what is made on the way is kept.

@@ -1,11 +1,11 @@
-//! What is asked of Pandoc on the way to the pages (record 0152).
-//!
-//! The core writes a document as Typst itself (`document/typst.rs`). Two
-//! things it does not make: the citations and the bibliography, which
-//! Pandoc's citeproc makes as the reference style says (record 0141), and
-//! the formulas, which are written in the notation of TeX and which Pandoc
-//! turns into Typst's. A document that neither cites nor has a formula asks
-//! for no program.
+//! What is asked of Pandoc for the pages (record 0152), which are made here
+//! and not by it: the citations and the bibliography, which its citeproc
+//! makes as the reference style says (record 0141), and the formulas, which
+//! are written in the notation of TeX and which it turns into Typst's, whose
+//! letters they are set with (`pages/asking.rs`, `pages/formula.rs`). A
+//! document that neither cites nor has a formula asks for no program. The
+//! citations under a bibliography deeper down are asked for so in every kind
+//! of file (`ranged.rs`).
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -27,53 +27,11 @@ pub(crate) type Turned = (String, Option<String>);
 const REMEMBERED: usize = 20_000;
 
 /// The formulas turned before, by whether each stands on a line of its own
-/// and what was written: a formula is turned once, and a document that is
-/// set again after every change asks for the new ones alone.
+/// and what was written: a formula is turned once, and a document whose
+/// pages are made again after every change asks for the new ones alone.
 fn remembered() -> &'static Mutex<HashMap<(bool, String), Turned>> {
     static TURNED: OnceLock<Mutex<HashMap<(bool, String), Turned>>> = OnceLock::new();
     TURNED.get_or_init(Default::default)
-}
-
-fn key_of(math: &Value) -> (bool, String) {
-    (math["c"][0]["t"] == "DisplayMath", math["c"][1].as_str().unwrap_or("").to_owned())
-}
-
-fn formulas_in(value: &Value, found: &mut Vec<(bool, String)>) {
-    match value {
-        Value::Array(items) => items.iter().for_each(|v| formulas_in(v, found)),
-        Value::Object(map) if map.get("t").is_some_and(|t| t == "Math") => {
-            let key = key_of(value);
-            if !found.contains(&key) {
-                found.push(key);
-            }
-        }
-        Value::Object(map) => map.values().for_each(|v| formulas_in(v, found)),
-        _ => {}
-    }
-}
-
-fn turn_in(value: &mut Value, turned: &HashMap<(bool, String), Turned>) {
-    match value {
-        Value::Array(items) => items.iter_mut().for_each(|v| turn_in(v, turned)),
-        Value::Object(map) if map.get("t").is_some_and(|t| t == "Math") => {
-            if let Some((typst, _)) = turned.get(&key_of(value)) {
-                *value = json!({"t": "RawInline", "c": ["typst", typst]});
-            }
-        }
-        Value::Object(map) => map.values_mut().for_each(|v| turn_in(v, turned)),
-        _ => {}
-    }
-}
-
-/// Turns the formulas of a document into Typst's, in the tree it is written
-/// from. What is said of those that could not be read is returned; they
-/// stand in the document as they were written.
-pub(super) fn formulas(tools: &Tools, resources: &Path, tree: &mut Value, stop: &AtomicBool) -> Result<Vec<String>> {
-    let mut wanted = Vec::new();
-    formulas_in(&tree["blocks"], &mut wanted);
-    let turned = turned(tools, resources, &wanted, stop)?;
-    turn_in(&mut tree["blocks"], &turned);
-    Ok(unread(&wanted, &turned))
 }
 
 /// Formulas as Typst's, each by whether it stands on a line of its own and
@@ -203,30 +161,23 @@ mod tests {
             crate::testing::passed_over("Pandoc is not installed");
             return;
         }
-        let math = |kind: &str, tex: &str| json!({"t": "Math", "c": [{"t": kind}, tex]});
-        let mut tree = json!({"blocks": [
-            {"t": "Para", "c": [math("InlineMath", "x_i \\leq \\alpha"), {"t": "Space"}, math("InlineMath", "\\frac{1}{")]},
-            {"t": "BlockQuote", "c": [{"t": "Para", "c": [math("DisplayMath", "a^2 + b^2 = c^2")]}]},
-            {"t": "Para", "c": [math("InlineMath", "x_i \\leq \\alpha")]},
-        ]});
+        let wanted = [(false, "x_i \\leq \\alpha"), (false, "\\frac{1}{"), (true, "a^2 + b^2 = c^2")]
+            .map(|(display, tex)| (display, tex.to_owned()));
         let stop = AtomicBool::new(false);
-        let said = formulas(&tools, &resources(), &mut tree, &stop).unwrap();
-        let blocks = &tree["blocks"];
-        assert_eq!(blocks[0]["c"][0], json!({"t": "RawInline", "c": ["typst", "$x_i lt.eq alpha$"]}));
-        assert_eq!(blocks[1]["c"][0]["c"][0]["c"][1], "$ a^2 + b^2 = c^2 $");
-        assert_eq!(blocks[2]["c"][0], blocks[0]["c"][0]);
+        let made = turned(&tools, &resources(), &wanted, &stop).unwrap();
+        assert_eq!(made[&wanted[0]], ("$x_i lt.eq alpha$".to_owned(), None));
+        assert_eq!(made[&wanted[2]], ("$ a^2 + b^2 = c^2 $".to_owned(), None));
         // The one that could not be read: its text, and what is said of it.
-        assert_eq!(blocks[0]["c"][2]["c"][1], "\\$\\\\frac{1}{\\$");
-        assert_eq!(said, ["“\\frac{1}{” is set as it was written. The formula ends before it is complete."]);
+        assert_eq!(made[&wanted[1]].0, "\\$\\\\frac{1}{\\$");
+        let said = ["“\\frac{1}{” is set as it was written. The formula ends before it is complete."];
+        assert_eq!(unread(&wanted, &made), said);
 
         // Turned once: asked again, nothing is asked of Pandoc, which need not be there.
-        let mut again = json!({"blocks": [{"t": "Para", "c": [math("DisplayMath", "a^2 + b^2 = c^2"), math("InlineMath", "\\frac{1}{")]}]});
         let none = Tools::default();
-        let said = formulas(&none, &resources(), &mut again, &stop).unwrap();
-        assert_eq!(again["blocks"][0]["c"][0]["c"][1], "$ a^2 + b^2 = c^2 $");
-        assert_eq!(said.len(), 1);
-        // A document without formulas asks for nothing.
-        let mut plain = json!({"blocks": [{"t": "Para", "c": [{"t": "Str", "c": "x"}]}]});
-        assert!(formulas(&none, &resources(), &mut plain, &stop).unwrap().is_empty());
+        let again = turned(&none, &resources(), &wanted[1..], &stop).unwrap();
+        assert_eq!(again[&wanted[2]].0, "$ a^2 + b^2 = c^2 $");
+        assert_eq!(unread(&wanted[1..], &again), said);
+        // Where there are no formulas, nothing is asked for.
+        assert!(turned(&none, &resources(), &[], &stop).unwrap().is_empty());
     }
 }

@@ -82,7 +82,6 @@ credits-what-getrandom = Fait les jetons et les codes d’invitation du serveur 
 credits-what-libc = Tient la lecture d’un PDF, dans un processus à part, dans des limites de temps et de mémoire, sous Linux et macOS.
 credits-what-windows-sys = Tient la lecture d’un PDF, dans un processus à part, dans des limites de temps et de mémoire, et lit l’écran pour en découper une partie, sous Windows.
 credits-what-pdf-extract = Lit le texte des fichiers PDF. Repris dans Glaukopis sous le nom de pdf-text et modifié, pour qu’il donne les noms des glyphes.
-credits-what-wrap-it = Fait couler le texte autour de ce qui se tient à côté, dans les pages que compose Typst. Fourni avec Glaukopis, abrégé.
 credits-what-literata = La police des textes dans l’interface.
 credits-what-inter = La police de l’interface.
 credits-what-stix = La police des mathématiques dans l’interface.

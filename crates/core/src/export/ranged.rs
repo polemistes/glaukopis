@@ -18,7 +18,7 @@
 //!
 //! What each run gave is kept by what it was given, the blocks, the style,
 //! the works and the language, as the formulas are (`asked.rs`): a document
-//! set again after a change in one chapter asks for that chapter and the
+//! made again after a change in one chapter asks for that chapter and the
 //! ranges around it.
 
 use std::collections::{BTreeSet, HashMap};
@@ -302,19 +302,6 @@ pub(super) fn citations(
     Ok(worked)
 }
 
-/// The lists of the ranges, named by their numbers as they were worked out,
-/// named as every bibliography is where the core writes Typst: so that each
-/// is set as the format sets a bibliography.
-pub(super) fn lists_named(blocks: &mut [Value]) {
-    for b in blocks.iter_mut() {
-        each(b, &mut |v| {
-            if v["t"] == "Div" && v["c"][0][0].as_str().is_some_and(|id| id.starts_with("gk-refs-")) {
-                v["c"][0][0] = Value::String("refs".into());
-            }
-        });
-    }
-}
-
 /// The lists of the ranges, as Pandoc writes a document of Word, where
 /// `word`: in the style Word has for the bibliography, which Pandoc gives
 /// the list it knows by its name. Writer's are given it by
@@ -334,16 +321,6 @@ pub(super) fn lists_styled(blocks: &mut [Value], word: bool) {
             }
         });
     }
-}
-
-/// Whether anything in the tree is still to be worked out by the run of the whole document.
-pub(super) fn left(blocks: &[Value]) -> bool {
-    let mut left = false;
-    let mut blocks = blocks.to_vec();
-    for b in &mut blocks {
-        each(b, &mut |v| left |= v["t"] == "Cite" || (v["t"] == "Div" && v["c"][0][0] == "refs"));
-    }
-    left
 }
 
 /// The works the run of the whole document is told of, cited under the ranges, so that its list has them.
@@ -380,8 +357,5 @@ mod tests {
         keys_in(&mut blocks, &mut cited, &mut within);
         assert!(cited.is_empty());
         assert_eq!(within.into_iter().collect::<Vec<_>>(), ["nagy"]);
-        assert!(!left(&blocks));
-        lists_named(&mut blocks);
-        assert!(left(&blocks), "the list is named as every bibliography is");
     }
 }

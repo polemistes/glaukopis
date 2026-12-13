@@ -154,7 +154,7 @@ mod tests {
         let f = templates.comes_to("presentation").unwrap();
         assert_eq!(f.page.size, "screen-16-9");
         assert!(f.page.each_element && f.title_own_page());
-        assert!(crate::formats::fallbacks(&f.font.family).contains(&"DejaVu Sans"), "{}", f.font.family);
+        assert_eq!(f.font.family, "Arial");
         assert!(f.font.size >= 20.0 && f.quote.size >= 18.0 && f.notes.look.size >= Some(12.0));
         assert!(!f.figures.numbered && !f.tables.numbered);
         let t = templates.get("presentation").unwrap();

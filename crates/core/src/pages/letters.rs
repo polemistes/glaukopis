@@ -31,11 +31,17 @@ use typst::text::{
 };
 use typst::utils::{LazyHash, Protected};
 use typst::visualize::SvgImage;
-use typst::{Library, World};
+use typst::{Library, LibraryExt, World};
 
+use super::fonts::fonts;
 use super::ready::{Ready, THING};
 use super::settings::{Caps, Figures, Look};
-use crate::export::typeset::{fonts, library};
+
+/// What Typst itself knows: its functions and how it sets letters where nothing is said.
+pub(crate) fn library() -> &'static LazyHash<Library> {
+    static LIBRARY: OnceLock<LazyHash<Library>> = OnceLock::new();
+    LIBRARY.get_or_init(|| LazyHash::new(Library::builder().build()))
+}
 
 /// What Typst sees: its fonts, and no files.
 struct Alone;

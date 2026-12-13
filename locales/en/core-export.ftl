@@ -16,8 +16,6 @@ core-export-astray = { $count ->
 }
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } texts of the document were not sent, and are not kept.
-# Shown after "not found: ".
-core-export-preview-document = the document of the preview
 core-export-reading-made = reading the file that was made
 
 # What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
@@ -72,9 +70,3 @@ core-export-template-bad-look = The look of the document type “{ $id }” cann
 core-export-the-template = the document type “{ $id }”
 core-export-output-not-yet = The output “{ $id }” of the document type cannot be made yet: only the document can.
 core-export-output-unknown = The document type has no output “{ $id }”.
-
-## The data folder, more than one window, favourites: the typesetting in a child of its own.
-
-core-export-typeset-time = Typst took longer to set the document than it may, and was stopped.
-core-export-typeset-memory = Typst took more memory to set the document than it may, and was stopped.
-core-export-typeset-ended = Typst ended before the document was set: { $message }

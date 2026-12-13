@@ -1,16 +1,16 @@
-//! Preview and export.
+//! The kinds of file that a document is made beside its own pages: for Word
+//! and Writer, for LaTeX, for the web and for readers of e-books, and as
+//! Markdown.
 //!
-//! A document is made one tree, in the shape of Pandoc's JSON. For its pages
-//! and its PDF the core writes the tree as Typst, which Typst makes into
-//! pages, and asks Pandoc only for the citations and the formulas (record
-//! 0152); every other kind of file is written by Pandoc. See ADR 0005.
+//! The document is made one tree, in the shape of Pandoc's JSON, which Pandoc
+//! writes as the kind of file that is asked for. See ADR 0005. Its pages, and
+//! the PDF of them, are made elsewhere (`pages/`), where of all this only the
+//! citations and the formulas are asked for (`asked`).
 
 pub mod after;
 #[cfg(test)]
 mod anonymous_tests;
 pub(crate) mod asked;
-#[cfg(test)]
-mod both_ways;
 #[cfg(test)]
 mod citations_measured;
 pub mod latex;
@@ -18,22 +18,17 @@ pub(crate) mod made;
 #[cfg(test)]
 mod made_tests;
 pub mod math;
-#[cfg(test)]
-pub(crate) mod measured;
 mod ranged;
 pub mod reference;
-pub mod served;
 #[cfg(test)]
 mod there_tests;
 pub mod tools;
-pub mod typeset;
 
 use std::borrow::Cow;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::AtomicBool;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -44,7 +39,7 @@ use crate::document::pandoc::{
 };
 use crate::document::{Block, Contributor, Document, Inline, NotePlace, OwnKind, Part, Role, Section};
 use crate::error::{Error, IoContext, Result};
-use crate::formats::typst::{self, Particulars, preamble};
+use crate::formats::particulars::Particulars;
 use crate::formats::{DocumentFormat, NoteKind};
 use crate::fsutil::write_atomic;
 use crate::library::Library;
@@ -58,8 +53,6 @@ pub use tools::{Tool, Tools};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Target {
-    /// Pages set by Typst.
-    Pdf,
     Docx,
     Odt,
     Latex,
@@ -67,26 +60,22 @@ pub enum Target {
     Html,
     /// A book for readers of e-books.
     Epub,
-    Typst,
 }
 
 impl Target {
     pub fn extension(self) -> &'static str {
         match self {
-            Target::Pdf => "pdf",
             Target::Docx => "docx",
             Target::Odt => "odt",
             Target::Latex => "tex",
             Target::Markdown => "md",
             Target::Html => "html",
             Target::Epub => "epub",
-            Target::Typst => "typ",
         }
     }
 
     fn pandoc(self) -> &'static str {
         match self {
-            Target::Pdf | Target::Typst => "typst",
             Target::Docx => "docx",
             Target::Odt => "odt",
             Target::Latex => "latex",
@@ -100,7 +89,6 @@ impl Target {
     fn page_break(self) -> Option<Value> {
         let raw = |format: &str, text: &str| json!({"t": "RawBlock", "c": [format, text]});
         match self {
-            Target::Pdf | Target::Typst => Some(raw("typst", "#pagebreak(weak: true)")),
             Target::Docx => Some(raw("openxml", "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>")),
             Target::Odt => Some(raw("opendocument", "<text:p text:style-name=\"Pagebreak\"/>")),
             Target::Latex => Some(raw("latex", "\\clearpage")),
@@ -109,11 +97,10 @@ impl Target {
     }
 
     /// Where headings begin a page, and how a target begins one where
-    /// something was told to (ADR 0057): Typst marks the opener and finds the
-    /// blank left page by its marks; Word begins a section, whose first page
-    /// takes the opener's header and footer, where the layout leaves either
-    /// off the openers or a heading begins on a right-hand page; LaTeX gives
-    /// the opener its own style of page; Writer begins a plain new page.
+    /// something was told to (ADR 0057): Word begins a section, whose first
+    /// page takes the opener's header and footer, where the layout leaves
+    /// either off the openers or a heading begins on a right-hand page; LaTeX
+    /// gives the opener its own style of page; Writer begins a plain new page.
     fn page_begins(self, f: &DocumentFormat) -> PageBegins {
         let raw = |format: &str, text: &str| json!({"t": "RawBlock", "c": [format, text]});
         let levels = f
@@ -129,13 +116,6 @@ impl Target {
             raw("openxml", &format!("<w:p><w:pPr><w:sectPr><w:type w:val=\"{kind}\"/></w:sectPr></w:pPr></w:p>"))
         };
         let (opener, right) = match self {
-            Target::Pdf | Target::Typst => (
-                vec![raw("typst", &format!("#pagebreak(weak: true)\n{}", typst::OPENER))],
-                vec![raw(
-                    "typst",
-                    &format!("{}\n#pagebreak(weak: true, to: \"odd\")\n{}", typst::BEFORE_RIGHT, typst::OPENER),
-                )],
-            ),
             Target::Docx => (
                 vec![if off_openers { section("nextPage") } else { self.page_break().expect("Word has pages") }],
                 vec![section("oddPage")],
@@ -240,23 +220,6 @@ impl Request {
     }
 }
 
-/// What is told of a document whose pages are made. The pages are fetched
-/// afterwards ([`preview_print_pages`]).
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Preview {
-    /// How many pages the document has.
-    pub count: usize,
-    /// The size of a page in points.
-    pub width: f32,
-    pub height: f32,
-    pub warnings: Vec<String>,
-    /// Ids of works cited that are in neither the library nor the project.
-    pub missing: Vec<String>,
-    /// The font used in place of the one the format asks for, when that is not installed.
-    pub substitute: Option<String>,
-}
-
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct ExportOptions {
@@ -282,8 +245,6 @@ pub struct Context<'a> {
     pub library: Option<&'a Library>,
     /// Where work in progress is kept.
     pub work: PathBuf,
-    /// The fonts Typst finds, if they have been asked for.
-    pub fonts: &'a [String],
     /// The library's directory, where the files of the figures are kept by
     /// their hashes (ADR 0070).
     pub pictures: Option<&'a Path>,
@@ -318,33 +279,21 @@ impl Placed {
     }
 }
 
-/// The widest a picture is on the pages that are fetched one by one, in
-/// points of the picture: each is sent with its pictures in it.
-const WIDEST_SHOWN: u32 = 1400;
-
 /// Puts the files of the figures into a directory beside what is made.
-///
-/// With `light`, large pictures are put there smaller than they are
-/// ([`WIDEST_SHOWN`]): for the pages that are fetched, not for a file.
 ///
 /// Where the document is anonymized, every picture is put there without
 /// what it says of itself (the plan of Snippets, stage 7): a photograph
 /// would otherwise say where it was taken and with what, and a drawing who
-/// made it. The store is not touched. A lighter picture is made anew and
-/// says nothing either. The preview, which goes by a file being there, keeps
-/// those in a folder of their own, so that a picture as it is and one
-/// without its details are never taken for each other when the setting is
-/// changed.
-fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, light: bool) -> Placed {
+/// made it. The store is not touched.
+fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str) -> Placed {
     let plain = request.document.anonymous;
-    let name = if plain && light { format!("{name}-without-details") } else { name.to_owned() };
-    let mut placed = Placed { name: name.clone(), ..Default::default() };
+    let mut placed = Placed { name: name.to_owned(), ..Default::default() };
     let wanted = request.document.figure_files();
     let Some(pictures) = ctx.pictures else { return placed };
     if wanted.is_empty() {
         return placed;
     }
-    let to = into.join(&name);
+    let to = into.join(name);
     if let Err(e) = fs::create_dir_all(&to) {
         placed.failed(wanted.len(), Error::io(tr!("io-creating", path = &to), e).to_string());
         return placed;
@@ -355,30 +304,10 @@ fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, light:
         let target = to.join(&file);
         let size = |path: &Path| path.metadata().ok().filter(|m| m.is_file()).map(|m| m.len());
         let Some(whole) = size(&source) else { continue };
-        // A file is what its name says: one that is there need not be made
-        // again. A lighter one is known by being there at all; one without
-        // its details, given away, is made each time.
-        let there = match size(&target) {
-            Some(n) if light => n > 0,
-            Some(_) if plain => false,
-            Some(n) => n == whole,
-            None => false,
-        };
-        // A lighter one that cannot be made is not a failure: the whole one is copied.
-        let lighter = || {
-            (light && whole > 200_000)
-                .then(|| fs::read(&source).ok())
-                .flatten()
-                .and_then(|bytes| crate::library::figures::lighter(&bytes, &extension, WIDEST_SHOWN))
-        };
-        let made = if there {
-            Ok(())
-        } else if let Some(small) = lighter() {
-            write_atomic(&target, &small)
-        } else {
-            copy_picture(&source, &target, plain)
-        };
-        match made {
+        // A file is what its name says: one that is there whole need not be put there
+        // again. One without its details is made each time.
+        let there = !plain && size(&target) == Some(whole);
+        match if there { Ok(()) } else { copy_picture(&source, &target, plain) } {
             Ok(()) => {
                 placed.present.insert(file);
             }
@@ -456,7 +385,7 @@ fn styled(style: &str, blocks: Vec<Value>) -> Value {
     json!({"t": "Div", "c": [["", [], [["custom-style", style]]], blocks]})
 }
 
-/// The names of the authors on the title page, in one line, as the preview sets them.
+/// The names of the authors on the title page, in one line.
 fn names_of(authors: &[&Contributor]) -> String {
     authors.iter().map(|a| a.name.trim()).collect::<Vec<_>>().join(", ")
 }
@@ -524,13 +453,12 @@ pub(crate) fn role_lines(editors: &[String], translators: &[String], language: O
 /// affiliations, and the lines of the editors and the translators.
 type Persons<'a> = (&'a [&'a Contributor], &'a [String], &'a [String]);
 
-/// The title page of a document that is not set by Typst, as the core
-/// writes it where the template puts it (ADR 0055): the title, the
-/// subtitle, the authors in one line, the lines of their affiliations, the
-/// lines of the editors and the translators, which stand in the authors'
-/// place where there are none, and the date, as the preview sets them;
-/// nothing where there is nothing to say. For Word and Writer, paragraphs
-/// in the styles of the reference document.
+/// The title page, as the core writes it where the template puts it (ADR
+/// 0055): the title, the subtitle, the authors in one line, the lines of
+/// their affiliations, the lines of the editors and the translators, which
+/// stand in the authors' place where there are none, and the date; nothing
+/// where there is nothing to say. For Word and Writer, paragraphs in the
+/// styles of the reference document.
 fn title_page(
     target: Target,
     title: &[Value],
@@ -924,10 +852,9 @@ impl<'a> Stretches<'a> {
 }
 
 /// What a target writes where the look changes between two stretches (ADR
-/// 0059): in Typst, the rules of the look it comes to, and a new page where
-/// the pages differ; in LaTeX, its page, type and paragraphs; in Word and
-/// Writer, a new section or master page where their pages differ. The web
-/// page and the e-book have no pages, and follow nothing of it.
+/// 0059): in LaTeX, its page, type and paragraphs; in Word and Writer, a new
+/// section or master page where their pages differ. The web page and the
+/// e-book have no pages, and follow nothing of it.
 fn look_switch(
     target: Target,
     from: &DocumentFormat,
@@ -936,7 +863,6 @@ fn look_switch(
     p: &Particulars,
 ) -> Vec<Value> {
     match target {
-        Target::Pdf | Target::Typst => vec![raw("typst", typst::switch(from, to, p, entering))],
         // LaTeX: the page, the type and the paragraphs of the look it comes to.
         Target::Latex => vec![raw("latex", latex::switch(from, to, entering))],
         // Word and Writer follow the pages, where what they can say of them
@@ -1052,13 +978,6 @@ fn titled(
     made
 }
 
-/// An outline of Typst: the contents, or the figures or the tables.
-fn outline(title: &str, target: Option<&str>) -> Value {
-    let title = crate::document::pandoc::typst_text(title.trim());
-    let target = target.map(|t| format!(", target: {t}")).unwrap_or_default();
-    json!({"t": "RawBlock", "c": ["typst", format!("#outline(title: [{title}], indent: auto{target})")]})
-}
-
 /// The metadata that Pandoc reads from the identifiers of a document, by
 /// their names: `isbn`, `doi`, `publisher`, `edition`, `place`, and the
 /// like. For a book of EPUB, an ISBN or a DOI is also the identifier of the
@@ -1160,7 +1079,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         deepest: f.headings.levels.len().clamp(1, 6) as u8,
         extras: Extras::new(
             match target {
-                Target::Pdf | Target::Typst => Flavour::Typst,
                 Target::Latex => Flavour::Latex,
                 Target::Docx => Flavour::Docx,
                 Target::Odt => Flavour::Odt,
@@ -1177,12 +1095,11 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     converter.extras.flows = particulars(doc, f).flows;
     converter.extras.text_width =
         f64::from(f.page.dimensions().0 - f.page.margin_left.points() - f.page.margin_right.points()).max(72.0);
-    // The numbers of the headings: the core writes them where the levels are
-    // numbered otherwise than 1, 1.1, 1.1.1, which Typst does itself and
-    // the others are asked to (ADR 0058).
+    // The numbers of the headings: the core writes them where the levels are numbered
+    // otherwise than 1, 1.1, 1.1.1, which the program that sets the file does itself (ADR 0058).
     converter.extras.numbering = f.headings.resolved_numbering();
     converter.extras.through = f.headings.through();
-    converter.extras.written_numbers = !matches!(target, Target::Pdf | Target::Typst) && !f.headings.plain_numbering();
+    converter.extras.written_numbers = !f.headings.plain_numbering();
     converter.extras.targets = converter.targets(doc, &converter.extras.numbering, &converter.extras.through);
     converter.extras.format = Some(Box::new(f.clone()));
     converter.extras.kinds = crate::formats::kinds::table(f, &doc.kinds);
@@ -1246,26 +1163,10 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             out
         })
         .filter(|b| !b.is_empty());
-    let typst = matches!(target, Target::Pdf | Target::Typst);
     let latex = target == Target::Latex;
     let words = |id: &str| crate::document::term(doc.language.as_deref(), id);
 
-    // The title block of Typst: blocks with labels, gathered in one block
-    // that the preamble sets. The abstract and the keywords go into it where
-    // they follow a title block that has no page of its own, as they did
-    // before the parts were the writer's.
-    let mut front: Vec<Value> = Vec::new();
     let mut blocks: Vec<Value> = Vec::new();
-    // In every other document what stands with the title page is gathered so too.
-    let flush = |front: &mut Vec<Value>, blocks: &mut Vec<Value>| {
-        if !front.is_empty() {
-            if typst {
-                blocks.push(div("gk-front", std::mem::take(front)));
-            } else {
-                blocks.append(front);
-            }
-        }
-    };
     let (mut toc, mut lof, mut lot) = (false, false, false);
     // The looks of the elements that have their own, and what their rules are made with.
     let mut stretches = Stretches::new(doc, f);
@@ -1348,90 +1249,46 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             && let Some(element) = item.part().and_then(|p| p.element.as_deref())
             && let Some((from, to)) = stretches.enter(element)
         {
-            flush(&mut front, &mut blocks);
             let before = blocks.len();
             blocks.extend(look_switch(target, from, to, true, &looked));
             entered = Some((before, blocks.len()));
         }
         if alone {
-            flush(&mut front, &mut blocks);
             converter.own_page_begins(&mut blocks);
         }
         let begun = blocks.len();
         'item: {
             match item {
                 Item::Made(GeneratedPart::HalfTitle, _) => {
-                    flush(&mut front, &mut blocks);
                     if !title.is_empty() {
                         let para = json!({"t": "Para", "c": title.clone()});
-                        if typst {
-                            blocks.push(div("gk-half-title", vec![para]));
-                        } else {
-                            blocks.push(
+                        blocks.push(
                             json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Title"]]], [para]]}),
                         );
-                        }
                     }
                 }
                 Item::Made(GeneratedPart::TitlePage, by) => {
                     let subtitle = doc.subtitle.as_deref().map(str::trim).filter(|s| !s.is_empty());
                     let affiliations =
                         if of_title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
-                    if !typst {
-                        // The title page where the template puts it, and nowhere where it puts none, as the
-                        // preview has it: Pandoc is given no title to set a block of its own from (ADR 0055).
-                        let made = title_page(target, &title, subtitle, (&authors, &affiliations, &roles), date);
-                        front.extend(match by {
-                            Some(part) => titled(target, made, &part.there, here, f),
-                            None => made,
-                        });
-                        break 'item;
-                    }
-                    let mut parts: Vec<Value> = Vec::new();
-                    if !title.is_empty() {
-                        parts.push(div("gk-title", vec![json!({"t": "Para", "c": title.clone()})]));
-                    }
-                    if let Some(s) = subtitle {
-                        parts.push(div("gk-subtitle", vec![para_text(s)]));
-                    }
-                    if !authors.is_empty() {
-                        parts.push(div("gk-authors", vec![para_text(&names_of(&authors))]));
-                        if !affiliations.is_empty() {
-                            parts.push(div("gk-affiliations", affiliations.iter().map(|l| para_text(l)).collect()));
-                        }
-                    }
-                    if !roles.is_empty() {
-                        parts.push(div("gk-roles", roles.iter().map(|l| para_text(l)).collect()));
-                    }
-                    if let Some(d) = date {
-                        parts.push(div("gk-date", vec![para_text(d)]));
-                    }
-                    if own_page && !parts.is_empty() {
-                        blocks.push(raw("typst", typst::TITLE_DOWN));
-                    }
-                    front.extend(parts);
+                    // The title page where the template puts it, and nowhere where it puts none:
+                    // Pandoc is given no title to set a block of its own from (ADR 0055).
+                    let made = title_page(target, &title, subtitle, (&authors, &affiliations, &roles), date);
+                    blocks.extend(match by {
+                        Some(part) => titled(target, made, &part.there, here, f),
+                        None => made,
+                    });
                 }
                 Item::Made(GeneratedPart::Keywords, _) => {
-                    let Some(k) = &keywords_para else { break 'item };
-                    if typst {
-                        front.push(div("gk-keywords", vec![k.clone()]));
-                    } else {
-                        front.push(k.clone());
-                    }
+                    blocks.extend(keywords_para.clone());
                 }
-                // The lists: in Typst outlines where they are listed; elsewhere
-                // Pandoc makes them, and places them where its pattern has them,
-                // after the title block, whatever the template's order says.
-                // Elsewhere where the template places them too (ADR 0055): LaTeX is
-                // given its commands there; Pandoc makes them for Word, Writer and the
-                // web at the head, whence they are moved to the mark left here
-                // (`after::placed_lists`).
+                // The lists, where the template places them (ADR 0055): LaTeX is given
+                // its commands there; Pandoc makes them for Word, Writer and the web at
+                // the head, whatever the template's order says, whence they are moved to
+                // the mark left here (`after::placed_lists`).
                 Item::Made(GeneratedPart::Contents, by) => {
-                    flush(&mut front, &mut blocks);
                     let named = headed(by, &words("document-contents"));
-                    if typst {
-                        blocks.push(outline(&named, None));
-                    } else if latex {
+                    if latex {
                         blocks.push(raw(
                             "latex",
                             format!(
@@ -1446,11 +1303,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Made(GeneratedPart::ListOfFigures, by) => {
-                    flush(&mut front, &mut blocks);
                     let named = headed(by, &f.figures.end_title);
-                    if typst {
-                        blocks.push(outline(&named, Some("figure.where(kind: image)")));
-                    } else if latex {
+                    if latex {
                         blocks.push(raw(
                             "latex",
                             format!("\\renewcommand*\\listfigurename{{{}}}\\listoffigures", latex::escape(&named)),
@@ -1461,11 +1315,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Made(GeneratedPart::ListOfTables, by) => {
-                    flush(&mut front, &mut blocks);
                     let named = headed(by, &f.tables.end_title);
-                    if typst {
-                        blocks.push(outline(&named, Some("figure.where(kind: table)")));
-                    } else if latex {
+                    if latex {
                         blocks.push(raw(
                             "latex",
                             format!("\\renewcommand*\\listtablename{{{}}}\\listoftables", latex::escape(&named)),
@@ -1476,16 +1327,14 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Body(sections) => {
-                    flush(&mut front, &mut blocks);
                     write_sections(&converter, sections, &mut stretches, target, &looked, &mut blocks);
                 }
                 // The notes are placed by the filter (`resources/pandoc/notes.lua`),
                 // before the bibliography or at the end, as before: the item
                 // has no place of its own in this piece.
                 // The text has its runs (`Item::Body`): as a part the core makes it is not in the order.
-                Item::Made(GeneratedPart::Notes | GeneratedPart::Body, _) => flush(&mut front, &mut blocks),
+                Item::Made(GeneratedPart::Notes | GeneratedPart::Body, _) => {}
                 Item::Made(GeneratedPart::Bibliography, by) => {
-                    flush(&mut front, &mut blocks);
                     if wants_bibliography {
                         bibliography_blocks(&mut blocks, &headed(by, &f.bibliography.title), here);
                     }
@@ -1493,37 +1342,33 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 }
                 Item::Part(p) if p.kind == "abstract" => {
                     let Some(a) = &abstract_blocks else { break 'item };
-                    if typst {
-                        front.push(div("gk-abstract-title", vec![para_text(abstract_label)]));
-                        front.push(div("gk-abstract", a.clone()));
-                    } else if matches!(target, Target::Docx | Target::Odt) {
+                    if matches!(target, Target::Docx | Target::Odt) {
                         // In its place, as paragraphs with the styles the reference document defines, where
                         // the template puts it: not as metadata, which Pandoc sets at the head (ADR 0055).
-                        front.push(styled("AbstractTitle", vec![para_text(abstract_label)]));
-                        front.push(styled("Abstract", a.clone()));
+                        blocks.push(styled("AbstractTitle", vec![para_text(abstract_label)]));
+                        blocks.push(styled("Abstract", a.clone()));
                     } else if latex {
                         // The environment of the class, under the layout's label.
-                        front.push(raw(
+                        blocks.push(raw(
                             "latex",
                             format!(
                                 "\\renewcommand*\\abstractname{{{}}}\\begin{{abstract}}",
                                 latex::escape(abstract_label)
                             ),
                         ));
-                        front.extend(a.iter().cloned());
-                        front.push(raw("latex", "\\end{abstract}"));
+                        blocks.extend(a.iter().cloned());
+                        blocks.push(raw("latex", "\\end{abstract}"));
                     } else if matches!(target, Target::Html | Target::Epub) {
                         let mut inner =
                             vec![json!({"t": "Div", "c": [["", ["abstract-title"], []], [para_text(abstract_label)]]})];
                         inner.extend(a.iter().cloned());
-                        front.push(json!({"t": "Div", "c": [["", ["abstract"], []], inner]}));
+                        blocks.push(json!({"t": "Div", "c": [["", ["abstract"], []], inner]}));
                     } else {
                         meta.insert("abstract".into(), json!({"t": "MetaBlocks", "c": a}));
                         meta.insert("abstract-title".into(), meta_text(abstract_label));
                     }
                 }
                 Item::Part(p) => {
-                    flush(&mut front, &mut blocks);
                     let sections = part_sections(p, &mut letters);
                     write_sections(&converter, &sections, &mut stretches, target, &looked, &mut blocks);
                 }
@@ -1532,14 +1377,12 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         // The text an element that places what the core makes has of its own, after what is made, and what stands under it.
         let mut sections = placing.map_or(&[][..], |part| &part.sections);
         if alone {
-            flush(&mut front, &mut blocks);
             let own = sections.iter().take_while(|s| s.level == 0).count();
             write_run(&converter, &sections[..own], &mut stretches, target, &looked, &mut blocks);
             sections = &sections[own..];
             converter.own_page_ends(blocks.len() == begun, &mut blocks);
         }
         if entered.is_some() || sections.iter().any(|s| !s.blocks.is_empty() || s.heading.is_some()) {
-            flush(&mut front, &mut blocks);
             write_run(&converter, sections, &mut stretches, target, &looked, &mut blocks);
             match entered {
                 // Nothing was made and nothing written: nothing is said of a look either.
@@ -1551,7 +1394,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             }
         }
     }
-    flush(&mut front, &mut blocks);
     if wants_bibliography && !bibliography_placed {
         if of_tree {
             // A document of a tree has a bibliography where an element of that kind stands, and none
@@ -1647,14 +1489,10 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             }
         }
     }
-    if !typst {
-        if !keywords.is_empty() {
-            meta.insert("keywords".into(), meta_list(keywords.iter().map(|k| meta_text(k)).collect()));
-        }
-        // The identifiers, for the formats that carry metadata. Typst's
-        // `#set document` has no field for them.
-        identifier_meta(&mut meta, doc, target);
+    if !keywords.is_empty() {
+        meta.insert("keywords".into(), meta_list(keywords.iter().map(|k| meta_text(k)).collect()));
     }
+    identifier_meta(&mut meta, doc, target);
 
     crate::document::pandoc::settle_pages(&mut blocks, converter.extras.flavour, &converter.begins);
     let mut json = json!({ "pandoc-api-version": ctx.tools.pandoc_api, "meta": meta, "blocks": blocks });
@@ -1735,23 +1573,19 @@ fn arguments(
         args.push("--lua-filter".into());
         args.push(filters.join("tables.lua").display().to_string());
     }
-    if request.format.headings.plain_numbering() && !matches!(target, Target::Pdf | Target::Typst | Target::Latex) {
+    if request.format.headings.plain_numbering() && target != Target::Latex {
         args.push("--number-sections".into());
     }
-    // The lists, where Pandoc makes them: not in Typst, where they are
-    // written as outlines. The lists of figures and tables came with
-    // Pandoc 3.1.11.
-    if !matches!(target, Target::Pdf | Target::Typst) {
-        if prepared.toc {
-            args.push("--toc".into());
-        }
-        let has_lists = ctx.tools.pandoc.as_ref().is_some_and(|p| !tools::older(&p.version, "3.1.11"));
-        if prepared.lof && has_lists {
-            args.push("--list-of-figures".into());
-        }
-        if prepared.lot && has_lists {
-            args.push("--list-of-tables".into());
-        }
+    // The lists, where Pandoc makes them. Those of figures and tables came with Pandoc 3.1.11.
+    if prepared.toc {
+        args.push("--toc".into());
+    }
+    let has_lists = ctx.tools.pandoc.as_ref().is_some_and(|p| !tools::older(&p.version, "3.1.11"));
+    if prepared.lof && has_lists {
+        args.push("--list-of-figures".into());
+    }
+    if prepared.lot && has_lists {
+        args.push("--list-of-tables".into());
     }
     Ok(args)
 }
@@ -1762,8 +1596,6 @@ fn warnings_of(messages: &str) -> Vec<String> {
         .map(str::trim)
         .filter(|l| !l.is_empty())
         .map(|l| l.trim_start_matches("[WARNING]").trim().to_owned())
-        // What is said of fonts is told in another way.
-        .filter(|l| !l.to_lowercase().contains("unknown font family"))
         .collect()
 }
 
@@ -1778,7 +1610,7 @@ fn work_dir(ctx: &Context, key: &str, what: &str) -> Result<PathBuf> {
 /// beside one that is given away as it is written.
 fn files_name(target: Target, path: Option<&Path>) -> String {
     match (target, path) {
-        (Target::Typst | Target::Latex | Target::Markdown, Some(path)) => {
+        (Target::Latex | Target::Markdown, Some(path)) => {
             let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
             let stem: String =
                 stem.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
@@ -1791,60 +1623,11 @@ fn files_name(target: Target, path: Option<&Path>) -> String {
 /// The files of the figures, put beside a document that names them.
 fn files_beside(ctx: &Context, request: &Request, path: &Path, name: &str, exported: &mut Exported) {
     let Some(parent) = path.parent() else { return };
-    let placed = place_files(ctx, request, parent, name, false);
+    let placed = place_files(ctx, request, parent, name);
     if !placed.present.is_empty() {
         exported.also.push(parent.join(name).display().to_string());
     }
     exported.warnings.extend(placed.remark());
-}
-
-/// What Pandoc is told to make the citations of a document, where it has
-/// any: the works are written where Pandoc reads them, and the style is
-/// looked up. Nothing for a document that cites nothing, which asks for no
-/// program.
-fn citing(ctx: &Context, request: &Request, prepared: &Prepared, dir: &Path) -> Result<Option<Vec<String>>> {
-    if !prepared.has_citations {
-        return Ok(None);
-    }
-    ctx.tools.pandoc()?;
-    let bib = dir.join("references.bib");
-    write_atomic(&bib, prepared.bibliography.text.as_bytes())?;
-    let style = request.style_file(ctx.styles, dir)?;
-    Ok(Some(asked::citation_arguments(&style, &bib)))
-}
-
-/// What is done to the tree of a document for the pages before it is
-/// written (record 0182): the citations under each bibliography made deeper
-/// down are worked out by themselves, and the document's after them, where
-/// there are any (`ranged`), so that nothing is left for `typst_body` to
-/// ask; and the marks of what the parts made deeper down are about are
-/// made Typst's. What was said on the way is returned.
-fn ahead(
-    ctx: &Context,
-    prepared: &mut Prepared,
-    citing: &mut Option<Vec<String>>,
-    dir: &Path,
-    stop: &AtomicBool,
-) -> Result<Vec<String>> {
-    let mut said = Vec::new();
-    let ranges = prepared.heres.iter().any(|h| h.part == GeneratedPart::Bibliography);
-    if let Some(args) = citing.as_deref().filter(|_| ranges) {
-        let worked = ranged::citations(ctx.tools, args, &mut prepared.json, &prepared.heres, dir, stop)?;
-        said.extend(worked.said);
-        // The run of the whole document, where anything is left for it, told of what the ranges cite.
-        if prepared.json["blocks"].as_array().is_some_and(|b| ranged::left(b)) {
-            ranged::tell(&mut prepared.json["meta"], &worked.keys);
-            said.extend(warnings_of(&asked::citations(ctx.tools, args, &mut prepared.json, dir, stop)?));
-        }
-        if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
-            ranged::lists_named(blocks);
-        }
-        *citing = None;
-    }
-    if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
-        made::finish(blocks, Target::Typst, &prepared.heres, false);
-    }
-    Ok(said)
 }
 
 /// What is done to the tree of a document that Pandoc writes, for the parts
@@ -1904,242 +1687,6 @@ fn beneath(
     Ok(())
 }
 
-/// The text of a document as Typst, from the tree that was prepared of it
-/// (record 0152): its formulas turned and its citations made by Pandoc,
-/// where it has any (`asked`); its notes put where they stand
-/// (`document/notes.rs`); and the whole written by the core
-/// (`document/typst.rs`). What was said on the way comes with it. The tree
-/// is used up.
-fn typst_body(
-    ctx: &Context,
-    request: &Request,
-    tree: &mut Value,
-    citing: Option<&[String]>,
-    dir: &Path,
-    stop: &AtomicBool,
-) -> Result<(String, Vec<String>)> {
-    let mut said = asked::formulas(ctx.tools, ctx.resources, tree, stop)?;
-    if let Some(args) = citing {
-        said.extend(warnings_of(&asked::citations(ctx.tools, args, tree, dir, stop)?));
-    }
-    let mut blocks = match tree["blocks"].take() {
-        Value::Array(blocks) => blocks,
-        _ => Vec::new(),
-    };
-    let f = &request.format;
-    if notes_are_placed(&request.document, f) {
-        crate::document::notes::place(&mut blocks, &f.notes.title, f.notes.kind == NoteKind::Endnotes);
-    }
-    Ok((crate::document::typst::written(&blocks), said))
-}
-
-/// The document as Typst, whole.
-fn typst_source(
-    ctx: &Context,
-    request: &Request,
-    dir: &Path,
-    files: &str,
-    light: bool,
-    stop: &AtomicBool,
-) -> Result<(String, Prepared, Vec<String>)> {
-    let began = std::time::Instant::now();
-    let placed = place_files(ctx, request, dir, files, light);
-    let mut prepared = prepare(ctx, request, Target::Typst, false, placed)?;
-    let mut citing = citing(ctx, request, &prepared, dir)?;
-    let readied = began.elapsed();
-    let ahead = ahead(ctx, &mut prepared, &mut citing, dir, stop)?;
-    #[cfg(test)]
-    let tree = prepared.json.clone();
-    let (body, mut said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), dir, stop)?;
-    said.splice(0..0, ahead);
-    tracing::debug!(readied = ?readied, written = ?(began.elapsed() - readied), "the document as Typst");
-    let mut source = preamble(&request.format, &particulars(&request.document, &request.format));
-    source.push_str(&body);
-    #[cfg(test)]
-    both_ways::held(ctx, request, &tree, &prepared, citing.is_some(), &source, dir);
-    let mut warnings = prepared.remarks.clone();
-    warnings.extend(said);
-    Ok((source, prepared, warnings))
-}
-
-/// What the making of the pages needs of the library and of the pictures,
-/// gathered at once, so that the library need not be held while the pages
-/// are made, which takes long of a long document.
-pub struct Readied {
-    dir: PathBuf,
-    prepared: Prepared,
-    /// What Pandoc is told to make the citations, where the document has any.
-    citing: Option<Vec<String>>,
-}
-
-/// The first part of making the pages: what is cited is looked up, the
-/// pictures are put where they are found, and the tree the document is
-/// written from is made.
-pub fn preview_ready(ctx: &Context, request: &Request) -> Result<Readied> {
-    let request = &*request.for_readers();
-    let began = std::time::Instant::now();
-    let dir = work_dir(ctx, &request.key, "preview")?;
-    // The child that sets the pages finds its fonts while the document is readied.
-    served::begin(&dir);
-    let placed = place_files(ctx, request, &dir, "files", true);
-    let prepared = prepare(ctx, request, Target::Typst, false, placed)?;
-    let citing = citing(ctx, request, &prepared, &dir)?;
-    tracing::debug!(took = ?began.elapsed(), "the document is readied for the preview");
-    Ok(Readied { dir, prepared, citing })
-}
-
-/// The second part: the document is written as Typst, its citations and its
-/// formulas made by Pandoc where it has any, and Typst sets the pages, which
-/// are then fetched ([`preview_print_pages`]). The library is not needed for
-/// it. It ends when `stop` is set, with an error of the kind
-/// [`tools::STOPPED`].
-pub fn preview_made(ctx: &Context, request: &Request, readied: Readied, stop: &AtomicBool) -> Result<Preview> {
-    let request = &*request.for_readers();
-    let Readied { dir, mut prepared, mut citing } = readied;
-    let began = std::time::Instant::now();
-    let ahead = ahead(ctx, &mut prepared, &mut citing, &dir, stop)?;
-    #[cfg(test)]
-    let tree = prepared.json.clone();
-    let (body, mut said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), &dir, stop)?;
-    said.splice(0..0, ahead);
-    let written = began.elapsed();
-    let mut source = preamble(&request.format, &particulars(&request.document, &request.format));
-    source.push_str(&body);
-    #[cfg(test)]
-    both_ways::held(ctx, request, &tree, &prepared, citing.is_some(), &source, &dir);
-    let mut warnings = prepared.remarks.clone();
-    warnings.extend(said);
-    write_atomic(&dir.join("document.typ"), source.as_bytes())?;
-
-    let served::Setting { count, warnings: said } = set_for_preview(&dir, stop)?;
-    warnings.extend(said);
-    tracing::debug!(written = ?written, typst = ?(began.elapsed() - written), count, "the pages of the preview are made");
-    let (width, height) = request.format.page.dimensions();
-    Ok(Preview {
-        count,
-        width,
-        height,
-        warnings,
-        missing: prepared.bibliography.missing,
-        substitute: reference::substitute(&request.format, ctx.fonts),
-    })
-}
-
-/// A page to be printed (record 0075), drawn as SVG.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PrintPage {
-    /// Which page it is, the first being 1.
-    pub number: u32,
-    pub svg: String,
-}
-
-/// The pages `from` to `to` of the document last set for a key, for
-/// printing; those the document has not are passed over. They are drawn from
-/// the document as it was set, by the child that keeps it (record 0087),
-/// which sets it again from what was written for it where it was ended
-/// meanwhile.
-pub fn preview_print_pages(ctx: &Context, key: &str, from: u32, to: u32, _stop: &AtomicBool) -> Result<Vec<PrintPage>> {
-    let dir = work_dir(ctx, key, "preview")?;
-    let document = match held(&dir) {
-        Some(document) => document,
-        None => {
-            if !dir.join("document.typ").is_file() {
-                return Err(Error::NotFound(tr!("core-export-preview-document")));
-            }
-            if let Some(printed) = served::pages(&dir, from, to) {
-                return printed;
-            }
-            set_here(&dir)?.0
-        }
-    };
-    let count = document.pages().len() as u32;
-    Ok((from.max(1)..=to.min(count))
-        .filter_map(|number| Some(PrintPage { number, svg: typeset::svg(&document, number as usize)? }))
-        .collect())
-}
-
-/// The pages of a key are done with: the child that keeps its document is
-/// ended, and what Typst held of it is given back (record 0087). `work` is
-/// where work in progress is kept, as the context has it.
-pub fn preview_stop(work: &Path, key: &str) {
-    let dir = work.join(safe_key(key)).join("preview");
-    served::end(&dir);
-    {
-        let mut held = HELD.lock().unwrap_or_else(|p| p.into_inner());
-        if held.as_ref().is_some_and(|(d, _)| *d == dir) {
-            *held = None;
-        }
-    }
-    given_back();
-}
-
-/// Gives back to the system what this process has freed and the allocator
-/// keeps: the readying of a long document for its pages leaves tens of
-/// megabytes free in the heaps of the threads that did it, which glibc
-/// does not give back by itself (record 0087).
-fn given_back() {
-    #[cfg(all(target_os = "linux", target_env = "gnu"))]
-    {
-        let began = std::time::Instant::now();
-        // SAFETY: malloc_trim has no preconditions; it only gives back pages that are free.
-        unsafe { libc::malloc_trim(0) };
-        tracing::debug!(took = ?began.elapsed(), "what was freed is given back");
-    }
-}
-
-/// The one document held here, where the child that keeps the documents
-/// could not be started: by the place it was made in. One at most, let go
-/// when its pages are done with.
-static HELD: Mutex<Option<(PathBuf, Arc<typeset::PagedDocument>)>> = Mutex::new(None);
-
-fn held(dir: &Path) -> Option<Arc<typeset::PagedDocument>> {
-    let held = HELD.lock().unwrap_or_else(|p| p.into_inner());
-    held.as_ref().filter(|(d, _)| d == dir).map(|(_, document)| document.clone())
-}
-
-/// Sets the document that stands in a place of the preview, by the child
-/// that keeps it, or here where none can be started. Typst cannot be
-/// stopped while it sets, which takes a second or so of a long book: it is
-/// asked whether to stop before, and after.
-fn set_for_preview(dir: &Path, stop: &AtomicBool) -> Result<served::Setting> {
-    let stopped = || Error::Refused { kind: tools::STOPPED, message: tr!("program-stopped", program = "Typst") };
-    if stop.load(Ordering::Relaxed) {
-        return Err(stopped());
-    }
-    let set = match served::set(dir) {
-        Some(set) => {
-            let set = set?;
-            // A document held here before the child could be started is of no use now.
-            let mut held = HELD.lock().unwrap_or_else(|p| p.into_inner());
-            if held.as_ref().is_some_and(|(d, _)| d == dir) {
-                *held = None;
-            }
-            set
-        }
-        None => {
-            let (document, warnings) = set_here(dir)?;
-            served::Setting { count: document.pages().len(), warnings }
-        }
-    };
-    // What was set is kept all the same, for the pages that are asked for next.
-    if stop.load(Ordering::Relaxed) {
-        return Err(stopped());
-    }
-    Ok(set)
-}
-
-/// Sets the document in `dir` here, where no child can be started, and
-/// holds it in place of the one held before.
-fn set_here(dir: &Path) -> Result<(Arc<typeset::PagedDocument>, Vec<String>)> {
-    // The one held before is let go first, so that two are never held.
-    *HELD.lock().unwrap_or_else(|p| p.into_inner()) = None;
-    let set = typeset::set(dir, "document.typ")?;
-    let document = Arc::new(set.document);
-    *HELD.lock().unwrap_or_else(|p| p.into_inner()) = Some((dir.to_path_buf(), document.clone()));
-    Ok((document, set.warnings))
-}
-
 pub fn export(
     ctx: &Context,
     request: &Request,
@@ -2166,34 +1713,10 @@ pub fn export_until(
     let mut exported = Exported { path: path.display().to_string(), ..Default::default() };
     let p = particulars(&request.document, &request.format);
 
-    if matches!(target, Target::Pdf | Target::Typst) {
-        let files = files_name(target, Some(path));
-        let (source, prepared, warnings) = typst_source(ctx, request, &dir, &files, false, stop)?;
-        exported.warnings = warnings;
-        exported.missing = prepared.bibliography.missing;
-        if target == Target::Typst {
-            write_atomic(path, source.as_bytes())?;
-            files_beside(ctx, request, path, &files, &mut exported);
-            return Ok(exported);
-        }
-        write_atomic(&dir.join("document.typ"), source.as_bytes())?;
-        if stop.load(Ordering::Relaxed) {
-            return Err(Error::Refused { kind: tools::STOPPED, message: tr!("program-stopped", program = "Typst") });
-        }
-        let made = typeset::set(&dir, "document.typ").and_then(|set| Ok((typeset::pdf(&set.document)?, set.warnings)));
-        // Nothing Typst remembers of a file it set once is kept (record 0087).
-        comemo::evict(0);
-        let (bytes, said) = made?;
-        exported.warnings.extend(said);
-        write_atomic(path, &bytes)?;
-        return Ok(exported);
-    }
-
-    // Every other kind of document is written by Pandoc.
     let pandoc = ctx.tools.pandoc()?;
     let keep_citations = target == Target::Latex && options.biblatex || target == Target::Markdown;
     let files = files_name(target, Some(path));
-    let placed = place_files(ctx, request, &dir, &files, false);
+    let placed = place_files(ctx, request, &dir, &files);
     let mut prepared = prepare(ctx, request, target, keep_citations, placed)?;
     exported.warnings.extend(prepared.remarks.iter().cloned());
     let bib = dir.join("references.bib");
@@ -2319,7 +1842,6 @@ pub fn export_until(
                 }
             }
         }
-        Target::Pdf | Target::Typst => unreachable!(),
     }
 
     let made = dir.join(format!("document.{}", target.extension()));
@@ -2346,7 +1868,7 @@ pub fn export_until(
 }
 
 /// How the title page stands on a page of the web and in a book for
-/// e-readers, as the layout's look of the title sets it in the preview:
+/// e-readers, as the layout's look of the title has it:
 /// its size against the text's, its weight, its slant, its letters, and
 /// where it stands (ADR 0055). `base` is the document's look, whose text
 /// it is told against; `within` the class of the title blocks meant, where
@@ -2995,7 +2517,7 @@ pub fn count_words(document: &Document, with_notes: bool) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::measured::{Measured, preview};
+    use super::there_tests::pages_of;
     use super::*;
     use crate::document::fixtures::sample;
 
@@ -3014,7 +2536,7 @@ mod tests {
     }
 
     /// Nothing, when Pandoc is not installed: the tests that need it are
-    /// then passed over. Typst is part of the application.
+    /// then passed over.
     fn setup() -> Option<Setup> {
         let tools = tools::discover(&tools::Configured::default());
         if tools.pandoc.is_none() {
@@ -3037,7 +2559,6 @@ mod tests {
                 styles: &self.styles,
                 library: None,
                 work: self.work.clone(),
-                fonts: &[],
                 pictures: Some(&self.pictures),
             }
         }
@@ -3278,37 +2799,6 @@ mod tests {
         fs::create_dir_all(&out).unwrap();
         let r = with_parts();
 
-        // Typst: the abstract under the format's label, the dedication on a
-        // page of its own before the body, the appendix lettered after it,
-        // then the acknowledgements, and the second abstract nowhere.
-        let typ = out.join("parts.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("<gk-abstract>"), "{t}");
-        assert!(!t.contains("Zzsecondzz"), "the second abstract is passed over:\n{t}");
-        assert!(t.contains("#show <gk-part-dedication>") && t.contains("<gk-part-dedication>"), "{t}");
-        assert!(t.contains("#show <gk-part-appendix>"), "{t}");
-        assert!(t.contains("#outline(title: [Contents], indent: auto)"), "{t}");
-        assert!(t.contains("#metadata(\"p-app\") <gk-el-p-app>"), "the parts are marked for the preview: {t}");
-        let abstract_at = at(&t, "What the wrath of Achilles is.");
-        let dedication = at(&t, "For the goddess.");
-        let body = at(&t, "Before the first section.");
-        let appendix = at(&t, "A The scholia");
-        let acknowledgements = at(&t, "Thanks are due to the Muses.");
-        let refs = at(&t, "] <refs>");
-        assert!(abstract_at < dedication && dedication < body, "{t}");
-        assert!(body < appendix && appendix < acknowledgements && acknowledgements < refs, "{t}");
-        let before_dedication = &t[..dedication];
-        assert!(
-            before_dedication.trim_end().ends_with("#pagebreak(weak: true)\n#block[")
-                || before_dedication.contains("#pagebreak(weak: true)"),
-            "{t}"
-        );
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        assert!(p.count >= 3, "the dedication has a page of its own: {} pages", p.count);
-        assert!(p.places.iter().any(|pl| pl.element == "p-ded"), "{:?}", p.places);
-
         // Word: each part in a style of its name, which the pattern defines;
         // the abstract as Word's; the second abstract nowhere.
         let docx = out.join("parts.docx");
@@ -3323,7 +2813,11 @@ mod tests {
         assert!(styles.contains("w:styleId=\"Dedication\"") && styles.contains("w:styleId=\"Appendix\""), "{styles}");
         assert!(styles.contains("w:styleId=\"EpigraphPage\"") && styles.contains("w:styleId=\"Epigraph\""), "{styles}");
         let body_xml = at(&xml, "Before the first section.");
+        assert!(at(&xml, "What the wrath of Achilles is.") < at(&xml, "For the goddess."), "{xml}");
         assert!(at(&xml, "For the goddess.") < body_xml && body_xml < at(&xml, "A The scholia"), "{xml}");
+        // The appendix lettered after the text, then the acknowledgements, then the works.
+        assert!(at(&xml, "A The scholia") < at(&xml, "Thanks are due to the Muses."), "{xml}");
+        assert!(at(&xml, "Thanks are due to the Muses.") < at(&xml, "Johns Hopkins"), "{xml}");
 
         // Writer: the styles, as in Word.
         let odt = out.join("parts.odt");
@@ -3410,23 +2904,24 @@ mod tests {
         // The plain template lists no kind: the dedication goes before the
         // body, the appendix and the acknowledgements after the bibliography.
         r.template = with_title_page();
-        let typ = out.join("unlisted.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
+        let written = |r: &Request, name: &str| {
+            let html = out.join(name);
+            export(&s.ctx(), r, Target::Html, &html, &ExportOptions::default()).unwrap();
+            fs::read_to_string(&html).unwrap()
+        };
+        let t = written(&r, "unlisted.html");
         let dedication = at(&t, "For the goddess.");
         let body = at(&t, "Before the first section.");
-        let refs = at(&t, "] <refs>");
+        let refs = at(&t, "id=\"refs\"");
         let appendix = at(&t, "A The scholia");
         let acknowledgements = at(&t, "Thanks are due to the Muses.");
         assert!(dedication < body && body < refs && refs < appendix && appendix < acknowledgements, "{t}");
         assert!(t.contains("What the wrath of Achilles is."), "the abstract is set as the abstract all the same: {t}");
-        assert!(!t.contains("#outline("), "{t}");
+        assert!(!t.contains("id=\"TOC\""), "{t}");
         // A kind of the cover is printed by no document; one that is not known is a section of the front matter.
         r.document.parts.push(part("blurb", "Blurb", "p-blurb", "Zzblurbzz: a book to read."));
         r.document.parts.push(part("authors-note", "A note", "p-note", "Zznotezz: a word before."));
-        let typ = out.join("unlisted-2.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
+        let t = written(&r, "unlisted-2.html");
         assert!(!t.contains("Zzblurbzz"), "{t}");
         assert!(at(&t, "Zznotezz") < at(&t, "Before the first section."), "{t}");
         assert!(t.contains("A note"), "{t}");
@@ -3444,130 +2939,15 @@ mod tests {
             depth: 0,
             ..Default::default()
         });
-        let typ = out.join("unlisted-3.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        let heading = at(&t, "#heading(level: 2, numbering: none)[Summary]");
-        let block = at(&t, "] <gk-part-abstract>");
+        let t = written(&r, "unlisted-3.html");
+        let heading = at(&t, "Summary</h2>");
+        let block = at(&t, "class=\"gk-part-abstract\"");
         assert!(at(&t, "Before the first section.") < heading && heading < block, "{t}");
-        assert!(t[heading..block].contains("Zzsummaryzz"), "{t}");
+        assert!(t[..heading].ends_with("class=\"unnumbered\">") && t[block..].contains("Zzsummaryzz"), "{t}");
         let docx = out.join("unlisted.docx");
         export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         let xml = unzip(&docx, "word/document.xml");
         assert!(xml.contains("Summary") && xml.contains("Zzsummaryzz"), "{xml}");
-    }
-
-    #[test]
-    fn a_preview_in_pages() {
-        let Some(s) = setup() else { return };
-        let p = preview(&s.ctx(), &request("chicago-author-date")).unwrap();
-        assert!(!p.pages.is_empty());
-        assert!(p.pages[0].svg.starts_with("<svg"));
-        assert_eq!(p.count, p.pages.len());
-        assert_eq!(p.pages[0].number, 1);
-        assert!(p.missing.is_empty());
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        assert_eq!((p.width, p.height), (595.28, 841.89));
-
-        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
-        assert!(source.contains("<gk-title>"));
-        assert!(source.contains("Nagy 1979, 73"), "{source}");
-        assert!(source.contains("<refs>"));
-        assert!(source.contains("#footnote["));
-    }
-
-    #[test]
-    fn the_pages_of_a_document_are_given_for_printing_as_many_as_are_asked() {
-        use crate::document::fixtures::text;
-        use crate::document::{Block, Section};
-        let Some(s) = setup() else { return };
-        let mut r = request("chicago-author-date");
-        r.key = "printing".into();
-        r.document.sections.push(Section {
-            level: 1,
-            heading: Some(vec![text("Long")]),
-            blocks: (0..400).map(|_| Block::paragraph(vec![text(&"Many words follow. ".repeat(20))])).collect(),
-            element: Some("e2".into()),
-            kind: None,
-            printed: None,
-            depth: 0,
-            ..Default::default()
-        });
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.count > 12, "{}", p.count);
-        let stop = AtomicBool::new(false);
-        let print = |from: u32, to: u32| preview_print_pages(&s.ctx(), &r.key, from, to, &stop).unwrap();
-        // Those past the last are passed over.
-        let all = print(1, p.count as u32 + 5);
-        assert_eq!(all.iter().map(|page| page.number).collect::<Vec<_>>(), (1..=p.count as u32).collect::<Vec<_>>());
-        assert!(
-            all.iter().zip(&p.pages).all(|(printed, page)| printed.svg == page.svg && page.svg.starts_with("<svg"))
-        );
-        let some = print(2, 3);
-        assert_eq!(some.iter().map(|page| page.number).collect::<Vec<_>>(), [2, 3]);
-        assert_eq!(some[0].svg, all[1].svg);
-        assert!(print(0, 0).is_empty() && print(3, 2).is_empty());
-
-        // Of a document that was never made there are no pages.
-        assert!(preview_print_pages(&s.ctx(), "never", 1, 1, &stop).is_err());
-    }
-
-    #[test]
-    fn the_elements_are_marked_where_they_begin_on_the_pages_and_in_no_other_kind_of_file() {
-        use crate::document::fixtures::text;
-        use crate::document::{Block, Section};
-        let Some(s) = setup() else { return };
-        let mut r = request("chicago-author-date");
-        // Two sections made from elements: the sample's, and one more of many
-        // paragraphs, so that it may reach a page of its own.
-        assert_eq!(r.document.sections[1].element.as_deref(), Some("e1"));
-        let para = |w: &str| Block::paragraph(vec![text(&w.repeat(40))]);
-        r.document.sections.push(Section {
-            level: 1,
-            heading: Some(vec![text("Afterwards")]),
-            blocks: (0..30).map(|_| para("Many words follow. ")).collect(),
-            element: Some("e2".into()),
-            kind: None,
-            printed: None,
-            depth: 0,
-            ..Default::default()
-        });
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-
-        let places: Vec<(&str, u32)> = p.places.iter().map(|pl| (pl.element.as_str(), pl.page)).collect();
-        assert_eq!(places, [("e1", 1), ("e2", 1)], "{:?}", p.places);
-        let (first, second) = (&p.places[0], &p.places[1]);
-        assert!(second.page >= first.page);
-        assert!(second.page > first.page || second.y > first.y, "{first:?} {second:?}");
-        assert!(first.y >= 0.0 && first.y <= p.height, "{first:?}");
-
-        let runs = &p.pages[0].texts;
-        assert!(!runs.is_empty());
-        let word = runs.iter().find(|r| r.text.contains("belongs")).unwrap_or_else(|| panic!("{runs:?}"));
-        assert!(word.size > 0.0 && word.width > 0.0, "{word:?}");
-        for run in runs {
-            assert!(run.x >= 0.0 && run.x <= p.width, "{run:?}");
-            assert!(run.baseline >= 0.0 && run.baseline <= p.height, "{run:?}");
-        }
-        // The heading of the first section stands at the top of its words, near its place.
-        let heading = runs.iter().find(|r| r.text.starts_with("The word")).unwrap_or_else(|| panic!("{runs:?}"));
-        assert!(heading.baseline > first.y && heading.baseline - first.y < 60.0, "{heading:?} {first:?}");
-        assert!(word.baseline > heading.baseline);
-
-        // The marks are no part of what the other formats are given.
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        let docx = out.join("marked.docx");
-        let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
-        assert!(!unzip(&docx, "word/document.xml").contains("gk-el-"));
-        let tex = out.join("marked.tex");
-        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-        assert!(!fs::read_to_string(&tex).unwrap().contains("gk-el-"));
-        let typ = out.join("marked.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        assert!(fs::read_to_string(&typ).unwrap().contains("#metadata(\"e1\") <gk-el-e1>"));
     }
 
     #[test]
@@ -3596,22 +2976,23 @@ mod tests {
             section(3, None, Some("Under held.")),
         ];
         r.format.page.each_element = true;
-        r.key = "each".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        let words = |n: usize| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" ");
-        let pages: Vec<String> = (0..p.count).map(words).collect();
+        let tex = s.work.join("each.tex");
+        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let t = fs::read_to_string(&tex).unwrap();
+        let pages: Vec<&str> = t[at(&t, "\\begin{document}")..].split("\\clearpage").collect();
         // The title, then each page.
-        assert_eq!(p.count, 4, "{pages:?}");
+        assert_eq!(pages.len(), 4, "{pages:?}");
         assert!(!pages[0].contains("Rome"), "{pages:?}");
         assert!(pages[1].contains("Rome") && pages[1].contains("Another picture."), "{pages:?}");
         assert!(pages[2].contains("Alone") && !pages[2].contains("Held"), "{pages:?}");
         assert!(pages[3].contains("Held") && pages[3].contains("Under held."), "{pages:?}");
     }
 
-    fn page_words(p: &Measured) -> Vec<String> {
-        (0..p.count)
-            .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
-            .collect()
+    /// The words of each page, as a page of the web breaks them.
+    fn pages_in(s: &Setup, r: &Request) -> Vec<String> {
+        let html = s.work.join("pages.html");
+        export(&s.ctx(), r, Target::Html, &html, &ExportOptions::default()).unwrap();
+        pages_of(&fs::read_to_string(&html).unwrap())
     }
 
     /// A document of a tree of one part and what follows it, the part on a page of its own.
@@ -3656,15 +3037,13 @@ mod tests {
             ("contents", "Where things are.", None, vec!["Its name", "Where things are."]),
             ("abstract", "What it is.", None, vec!["What it is."]),
         ] {
-            let p = preview(&s.ctx(), &alone(kind, words, next)).unwrap();
-            let pages = page_words(&p);
+            let pages = pages_in(&s, &alone(kind, words, next));
             let told = format!("{kind}, {words:?}, then {next:?}: {pages:?}");
-            assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-            assert_eq!(p.count, if next == Some("dedication") { 3 } else { 2 }, "{told}");
+            assert_eq!(pages.len(), if next == Some("dedication") { 3 } else { 2 }, "{told}");
             assert!(first.iter().all(|w| pages[0].contains(w)), "{told}");
             assert!(!pages[0].contains("Next words.") && !pages[0].contains("Keywords"), "{told}");
             assert!(!pages[0].contains("Abstract") || kind == "abstract", "{told}");
-            assert!(!pages[0].contains(body) && pages[p.count - 1].contains(body), "{told}");
+            assert!(!pages[0].contains(body) && pages[pages.len() - 1].contains(body), "{told}");
             if next.is_some() {
                 assert!(pages[1].contains("Next words."), "{told}");
             }
@@ -3675,7 +3054,7 @@ mod tests {
         let mut r = alone("title-page", "For the defence.", Some("acknowledgements"));
         let n = r.document.sections.len();
         r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0), Placed::Part(1)]);
-        let pages = page_words(&preview(&s.ctx(), &r).unwrap());
+        let pages = pages_in(&s, &r);
         assert_eq!(pages.len(), 3, "{pages:?}");
         assert!(pages[1].contains("Wrath and the hero") && pages[1].contains("For the defence."), "{pages:?}");
         assert!(!pages[1].contains(body) && pages[2].contains("Next words."), "{pages:?}");
@@ -3686,7 +3065,7 @@ mod tests {
         own.page.size = "a5".into();
         own.page.restart = true;
         r.document.looks = vec![crate::document::ElementLook { element: "alone".into(), format: own }];
-        let pages = page_words(&preview(&s.ctx(), &r).unwrap());
+        let pages = pages_in(&s, &r);
         assert_eq!(pages.len(), 2, "{pages:?}");
         assert!(pages[0].contains("Wrath and the hero") && pages[0].contains("For the defence."), "{pages:?}");
 
@@ -3707,7 +3086,7 @@ mod tests {
         r.document.sections.push(deep("After", None, "After it."));
         r.document.order = Some(vec![Placed::Sections(0, n + 2)]);
         r.key = "alone-deeper".into();
-        let pages = page_words(&preview(&s.ctx(), &r).unwrap());
+        let pages = pages_in(&s, &r);
         assert_eq!(pages.len(), 3, "{pages:?}");
         assert!(pages[1].contains("Wrath and the hero") && pages[1].contains("For the defence."), "{pages:?}");
         assert!(!pages[1].contains("After it.") && pages[2].contains("After it."), "{pages:?}");
@@ -3777,67 +3156,12 @@ mod tests {
         r.document.parts = vec![part("title-page", "Title page", "tp", "")];
         r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0)]);
         r.key = "title-after".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        let words = page_words(&p).join(" ");
+        let words = pages_in(&s, &r).join(" ");
         assert!(at(&words, "Before the first section.") < at(&words, &title), "{words}");
         r.document.order = Some(vec![Placed::Sections(0, n)]);
         r.key = "title-none".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(!page_words(&p).join(" ").contains(&title), "{:?}", page_words(&p));
-    }
-
-    #[test]
-    fn an_element_with_a_look_of_its_own_has_it_in_the_document() {
-        use crate::document::fixtures::text;
-        use crate::document::{Block, ElementLook, Section};
-        let Some(s) = setup() else { return };
-        let mut r = request("chicago-author-date");
-        let section = |level: u8, heading: &str| Section {
-            level,
-            heading: Some(vec![text(heading)]),
-            blocks: vec![Block::paragraph(vec![text(&format!("Words of {heading}."))])],
-            element: Some(heading.to_lowercase()),
-            kind: None,
-            printed: None,
-            depth: 0,
-            ..Default::default()
-        };
-        r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
-        // Two in larger type, without its footer, its pages counted anew.
-        let mut two = r.format.clone();
-        two.font.size = 14.0;
-        two.footer.shown = false;
-        two.page.restart = true;
-        r.document.looks = vec![ElementLook { element: "two".into(), format: two }];
-        r.key = "looks".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let t = fs::read_to_string(s.work.join("looks/preview/document.typ")).unwrap();
-        let at = |w: &str| t.find(w).unwrap_or_else(|| panic!("{w} in {t}"));
-        let switch = at("#pagebreak(weak: true)\n#set page(");
-        assert!(at("= One") < switch && switch < at("= Two"), "{t}");
-        let into = &t[switch..at("= Two")];
-        assert!(into.contains("footer: none,") && into.contains("#counter(page).update(1)"), "{into}");
-        assert!(into.contains("size: 14pt"), "{into}");
-        // Back to the document's look after Within, which is Two's.
-        let back = &t[at("= Within")..at("= Three")];
-        assert!(back.contains("#set page(") && back.contains("size: 12pt") && !back.contains("update(1)"), "{back}");
-        assert_eq!(t.matches("#set page(").count(), 3, "no look elsewhere: {t}");
-
-        // The pages: One, Two on a page of its own without its footer, numbered anew, Three on the next.
-        let words = |n: usize| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>();
-        assert_eq!(p.count, 3, "{:?}", (0..p.count).map(words).collect::<Vec<_>>());
-        assert!(words(0).contains(&"One".to_owned()) && words(0).contains(&"1".to_owned()), "{:?}", words(0));
-        assert!(words(1).contains(&"Two".to_owned()) && !words(1).contains(&"2".to_owned()), "{:?}", words(1));
-        assert!(words(1).contains(&"Within".to_owned()));
-        assert!(
-            words(2).contains(&"Three".to_owned()) && words(2).contains(&"2".to_owned()),
-            "counted on from Two's one: {:?}",
-            words(2)
-        );
-        // The places of the elements are still found.
-        let places: Vec<(&str, u32)> = p.places.iter().map(|pl| (pl.element.as_str(), pl.page)).collect();
-        assert_eq!(places, [("one", 1), ("two", 2), ("within", 2), ("three", 3)], "{:?}", p.places);
+        let words = pages_in(&s, &r).join(" ");
+        assert!(!words.contains(&title), "{words}");
     }
 
     const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -4033,18 +3357,6 @@ mod tests {
         r.format.headings.levels[0].numbering = LevelNumbering::Roman;
         r.format.headings.levels[1].numbering = LevelNumbering::None;
         r.key = "numbered-levels".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let source = fs::read_to_string(s.work.join("numbered-levels/preview/document.typ")).unwrap();
-        assert!(
-            source.contains("#set heading(numbering: (..nums) => {\n  let styles = (\"I\", none, none,)"),
-            "{source}"
-        );
-        let words: Vec<&str> = p.pages.iter().flat_map(|p| p.texts.iter().map(|t| t.text.trim())).collect();
-        let place = |w: &str| words.iter().position(|x| *x == w).unwrap_or_else(|| panic!("{w} in {words:?}"));
-        assert!(place("I") < place("One") && place("One") < place("Inner") && place("II") < place("Two"), "{words:?}");
-        assert_eq!(words[place("Inner") - 1], "Words.", "the second level is not numbered: {words:?}");
-
         // Word and LaTeX: the numbers written into the headings by the core.
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
@@ -4056,15 +3368,15 @@ mod tests {
         let tex = out.join("numbered.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
-        assert!(l.contains("II Two"), "{l}");
+        assert!(l.contains("I One") && l.contains("II Two"), "{l}");
+        assert!(l.contains("\\subsection{Inner}"), "the second level is not numbered: {l}");
         assert!(!l.contains("\\thesection"), "LaTeX numbers nothing itself: {l}");
     }
 
     #[test]
     fn chapters_counted_through_the_parts_in_every_document() {
         // Three parts in roman, their chapters 1 to 6 counted on through the
-        // document, the sections under them 4.1 (ADR 0078): on the pages
-        // Typst sets, and written into the headings for Word.
+        // document, the sections under them 4.1 (ADR 0078): written into the headings.
         use crate::document::fixtures::text;
         use crate::document::{Block, Section};
         use crate::formats::{Counted, LevelNumbering};
@@ -4098,26 +3410,26 @@ mod tests {
         r.format.headings.levels[1].numbering = LevelNumbering::Arabic;
         r.format.headings.levels[1].counted = Counted::Through;
         r.key = "counted-through".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let source = fs::read_to_string(s.work.join("counted-through/preview/document.typ")).unwrap();
-        assert!(source.contains("#let gk-through-2 = counter(\"gk-through-2\")"), "{source}");
-        let words: Vec<&str> = p.pages.iter().flat_map(|p| p.texts.iter().map(|t| t.text.trim())).collect();
-        // The number of each heading is the word before its name.
-        let before = |name: &str| {
-            let i = words.iter().position(|w| *w == name).unwrap_or_else(|| panic!("{name} in {words:?}"));
-            words[i - 1]
-        };
-        let numbers: Vec<&str> =
-            ["One", "Alpha", "Deep", "Beta", "Two", "Gamma", "Deeper", "Delta", "Three", "Epsilon", "Zeta"]
-                .iter()
-                .map(|n| before(n))
-                .collect();
-        assert_eq!(numbers, ["I", "1", "1.1", "2", "II", "3", "3.1", "4", "III", "5", "6"], "{words:?}");
-
-        // Word: the numbers written into the headings by the core.
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
+        let tex = out.join("counted-through.tex");
+        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let l = fs::read_to_string(&tex).unwrap();
+        for heading in [
+            "I One",
+            "1 Alpha",
+            "1.1 Deep",
+            "2 Beta",
+            "II Two",
+            "3 Gamma",
+            "3.1 Deeper",
+            "4 Delta",
+            "III Three",
+            "5 Epsilon",
+            "6 Zeta",
+        ] {
+            assert!(l.contains(&format!("{{{heading}}}")), "{heading}: {l}");
+        }
         let docx = out.join("counted-through.docx");
         export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         let document = unzip(&docx, "word/document.xml");
@@ -4162,35 +3474,6 @@ mod tests {
             ..Default::default()
         };
         r.key = "right-hand".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let source = fs::read_to_string(s.work.join("right-hand/preview/document.typ")).unwrap();
-        assert_eq!(
-            source.matches("#pagebreak(weak: true, to: \"odd\")\n#metadata(\"opener\") <gk-opener>").count(),
-            3,
-            "{source}"
-        );
-
-        let (mut blank, mut plain) = (0, 0);
-        for page in &p.pages {
-            let words: Vec<&str> = page.texts.iter().map(|t| t.text.trim()).collect();
-            let number = page.number.to_string();
-            if words.iter().any(|w| w.starts_with("Chapter")) {
-                assert!(page.number % 2 == 1, "a chapter on a left page: {} {words:?}", page.number);
-                assert!(
-                    !words.contains(&"Running") && !words.contains(&number.as_str()),
-                    "an opener is bare: {words:?}"
-                );
-            } else if words.is_empty() {
-                assert!(page.number % 2 == 0, "a blank page on the right: {}", page.number);
-                blank += 1;
-            } else {
-                assert!(words.contains(&"Running") && words.contains(&number.as_str()), "{} {words:?}", page.number);
-                plain += 1;
-            }
-        }
-        assert!(blank >= 1 && plain >= 1, "{blank} blank, {plain} plain, of {}", p.count);
-
         // Word: the chapters begin sections on odd pages, whose first page has the openers' header.
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
@@ -4216,7 +3499,7 @@ mod tests {
     }
 
     #[test]
-    fn every_type_that_comes_with_the_application_makes_pages() {
+    fn every_type_that_comes_with_the_application_makes_a_document_for_word() {
         let Some(s) = setup() else { return };
         let templates = crate::templates::Templates::new(&s.resources);
         for t in templates.all() {
@@ -4224,9 +3507,14 @@ mod tests {
             let mut r = request(format.style.as_deref().unwrap_or(crate::styles::FALLBACK));
             r.key = format!("format-{}", format.id);
             r.format = format.clone();
-            let p = preview(&s.ctx(), &r).unwrap_or_else(|e| panic!("{}: {e}", format.id));
-            assert!(!p.pages.is_empty(), "{}", format.id);
-            assert!(p.warnings.is_empty(), "{}: {:?}", format.id, p.warnings);
+            let docx = s.work.join(format!("{}.docx", format.id));
+            let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default())
+                .unwrap_or_else(|e| panic!("{}: {e}", format.id));
+            assert!(e.warnings.is_empty(), "{}: {:?}", format.id, e.warnings);
+            for part in ["word/document.xml", "word/styles.xml"] {
+                roxmltree::Document::parse(&unzip(&docx, part))
+                    .unwrap_or_else(|e| panic!("{}, {part}: {e}", format.id));
+            }
         }
     }
 
@@ -4259,17 +3547,6 @@ mod tests {
         });
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
-        let typ = out.join("script.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        // The parts are blocks with labels; the capitals are set by the rules of the opening.
-        assert!(t.contains("<gk-kind-scene>") && t.contains("<gk-kind-dialogue>"), "{t}");
-        assert!(t.contains("Int. Palace") && t.contains("Nurse") && t.contains("Cut to:"), "{t}");
-        let scene = t.find("#show <gk-kind-scene>").expect("a rule for scene headings");
-        assert!(t[scene..].lines().take(6).any(|l| l.contains("upper(it.body)")), "{t}");
-        assert_eq!(t.matches("(quietly)").count(), 1, "the parentheses are put in once: {t}");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
         let tex = out.join("script.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
@@ -4291,17 +3568,6 @@ mod tests {
         r.format = novel;
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
-        let typ = out.join("novel.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        let heading = t.find("= The word").expect("a heading of the first level");
-        // The break of the page and the mark of the opener, then the mark of the element, then the heading.
-        let before = t[..heading].trim_end().trim_end_matches("#metadata(\"e1\") <gk-el-e1>").trim_end();
-        assert!(
-            before.ends_with("#pagebreak(weak: true)\n#metadata(\"opener\") <gk-opener>"),
-            "{}",
-            &t[heading.saturating_sub(80)..heading]
-        );
         let tex = out.join("novel.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
@@ -4314,14 +3580,15 @@ mod tests {
         let mut r = request("chicago-notes-bibliography");
         r.format.notes.kind = NoteKind::Endnotes;
         r.format.notes.title = "Endnotes".into();
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
-        assert!(!source.contains("#footnote["));
-        assert!(source.contains("Endnotes"));
-        assert!(source.contains("<gk-notes>"));
-        // The note made by the citation and the note written by hand are both there.
-        assert!(source.contains("#super[1]") && source.contains("#super[2]"), "{source}");
+        let html = s.work.join("endnotes.html");
+        let e = export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
+        let h = fs::read_to_string(&html).unwrap();
+        assert!(!h.contains("class=\"footnote-ref\""), "{h}");
+        // The note made by the citation and the note written by hand are both there, before the works.
+        assert!(h.contains("<sup>1</sup>") && h.contains("<sup>2</sup>"), "{h}");
+        let title = at(&h, "Endnotes</h1>");
+        assert!(title < title + at(&h[title..], "So the scholia") && title < at(&h, "id=\"refs\""), "{h}");
     }
 
     /// The first note written by hand in the sample, set to a place.
@@ -4345,31 +3612,31 @@ mod tests {
     fn a_note_set_against_the_format() {
         let Some(s) = setup() else { return };
 
-        // The format has its notes at the foot; one is set to stand at the end.
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let on_the_web = |r: &Request| {
+            let html = out.join("mixed.html");
+            let e = export(&s.ctx(), r, Target::Html, &html, &ExportOptions::default()).unwrap();
+            assert!(e.warnings.is_empty(), "{:?}", e.warnings);
+            fs::read_to_string(&html).unwrap()
+        };
+
+        // The format has its notes at the foot; one is set to stand at the end, lettered.
         let mut r = request("chicago-author-date");
         place_first_note(&mut r, NotePlace::End);
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
-        assert!(source.contains("<gk-notes>") && source.contains("#super[a]"), "{source}");
-        assert!(source.contains("a. So the scholia") || source.contains("a. "), "{source}");
-        assert!(!source.contains("numbering: \"a\""), "the notes at the foot, if any, keep their numbers");
+        let h = on_the_web(&r);
+        let sign = at(&h, "<sup>a</sup>");
+        assert!(h[sign..].contains("So the scholia"), "{h}");
 
         // The format has its notes at the end; one is set to stand at the foot.
         let mut r = request("chicago-notes-bibliography");
         r.format.notes.kind = NoteKind::Endnotes;
         place_first_note(&mut r, NotePlace::Foot);
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
-        assert!(source.contains("#footnote["), "{source}");
-        assert!(source.contains("#set footnote(numbering: \"a\")"));
-        assert!(source.contains("#super[1]"), "the notes of the reference style are at the end, numbered");
-        assert_eq!(source.matches("#footnote[").count(), 1);
+        let h = on_the_web(&r);
+        assert_eq!(h.matches("class=\"footnote-ref\"").count(), 1, "{h}");
+        assert!(h.contains("<sup>1</sup>"), "the notes of the reference style are at the end, numbered: {h}");
 
-        // In the documents that are exported the notes at the foot are lettered as well.
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
+        // The notes at the foot are lettered as well, where the kind of file numbers its own.
         let docx = out.join("mixed.docx");
         export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         assert!(unzip(&docx, "word/document.xml").contains("w:numFmt w:val=\"lowerLetter\""));
@@ -4392,10 +3659,8 @@ mod tests {
         // A note set to where the format has its notes anyway changes nothing.
         let mut r = request("chicago-author-date");
         place_first_note(&mut r, NotePlace::Foot);
-        preview(&s.ctx(), &r).unwrap();
-        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
-        assert!(source.contains("#footnote["));
-        assert!(!source.contains("#super[a]") && !source.contains("numbering: \"a\""), "{source}");
+        let h = on_the_web(&r);
+        assert!(h.contains("class=\"footnote-ref\"") && !h.contains("<sup>a</sup>"), "{h}");
     }
 
     #[test]
@@ -4403,67 +3668,10 @@ mod tests {
         let Some(s) = setup() else { return };
         let mut r = request("chicago-author-date");
         r.document.references.remove(0);
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert_eq!(p.missing, vec!["r1"]);
-        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
-        assert!(source.contains("reference not found"));
-    }
-
-    #[test]
-    fn a_document_that_neither_cites_nor_has_a_formula_asks_for_no_program() {
-        use crate::document::fixtures::{marked, para, text};
-        // No Pandoc on this computer, for all the core knows.
-        let tmp = tempfile::tempdir().unwrap();
-        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-        let styles = Styles::new(&resources, &tmp.path().join("styles"));
-        let s = Setup {
-            tools: Tools::default(),
-            resources,
-            styles,
-            work: tmp.path().join("work"),
-            pictures: tmp.path().join("library"),
-            _tmp: tmp,
-        };
-        let out = s._tmp.path().join("out");
-        fs::create_dir_all(&out).unwrap();
-        let mut r = request("chicago-author-date");
-        r.document.references.clear();
-        r.document.sections = vec![Section {
-            level: 1,
-            heading: Some(vec![text("The word "), marked("mênis", &["em"])]),
-            blocks: vec![
-                para(vec![
-                    text("A wrath that is *more* than anger."),
-                    Inline::Footnote { content: vec![text("So the scholia.")], place: None },
-                ]),
-                crate::document::fixtures::kind("quote", vec![text("Sing, goddess, the wrath.")]),
-            ],
-            element: Some("e1".into()),
-            kind: None,
-            printed: None,
-            depth: 0,
-            ..Default::default()
-        }];
-        // The pages are made, and the PDF.
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert_eq!(p.count, 1);
-        assert_eq!(p.places.len(), 1);
-        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
-        assert!(source.contains("= The word #emph[mênis]"), "{source}");
-        assert!(source.contains("A wrath that is \\*more\\* than anger.#footnote[So the scholia.]"), "{source}");
-        let pdf = out.join("plain.pdf");
-        export(&s.ctx(), &r, Target::Pdf, &pdf, &ExportOptions::default()).unwrap();
-        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
-
-        // A formula is Pandoc's to turn (one that is asked for nowhere else, so that it was not
-        // turned before), a citation Pandoc's to make, and every other kind of document Pandoc's to write.
-        let missing = |e: Error| matches!(e, Error::MissingProgram { ref program } if program == "Pandoc");
-        let mut with_formula = r.clone();
-        with_formula.document.sections[0].blocks.push(para(vec![Inline::Math { tex: "n_{o} + p_{rogram}".into() }]));
-        assert!(missing(preview(&s.ctx(), &with_formula).unwrap_err()));
-        assert!(missing(preview(&s.ctx(), &request("chicago-author-date")).unwrap_err()));
-        let docx = out.join("plain.docx");
-        assert!(missing(export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap_err()));
+        let html = s.work.join("nowhere.html");
+        let e = export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+        assert_eq!(e.missing, vec!["r1"]);
+        assert!(fs::read_to_string(&html).unwrap().contains("reference not found"));
     }
 
     fn unzip(path: &Path, name: &str) -> String {
@@ -4489,18 +3697,6 @@ mod tests {
         blocks.push(Block::paragraph(vec![text("At the top of a column.")]));
         blocks.push(Block::Break { what: BreakKind::Page });
         blocks.push(Block::paragraph(vec![text("At the top of a page.")]));
-
-        // Typst: a break of the column is one of the page, as there is one column.
-        let typ = out.join("breaks.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#colbreak()") && t.contains("#pagebreak()"), "{t}");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let pages = page_words(&p);
-        let on = |w: &str| pages.iter().position(|page| page.contains(w)).unwrap_or_else(|| panic!("{w}: {pages:?}"));
-        assert_eq!(on("At the top of a column."), on("At the foot of a column.") + 1, "{pages:?}");
-        assert_eq!(on("At the top of a page."), on("At the top of a column.") + 1, "{pages:?}");
 
         // LaTeX: both begin a page.
         let tex = out.join("breaks.tex");
@@ -4565,16 +3761,6 @@ mod tests {
         .unwrap();
         r.document.sections[1].blocks.extend(marked);
 
-        // Typst: a highlight of that colour about the words, whatever else is said of them.
-        let typ = out.join("ground.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#highlight(fill: rgb(\"#ffe066\"))[this stands on yellow];"), "{t}");
-        assert!(t.contains("#highlight(fill: rgb(\"#b7eb8f\"))[#strong[this bold on green]];"), "{t}");
-        assert!(t.contains("#highlight(fill: rgb(\"#a5d8ff\"))[Marked in the text];"), "{t}");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(!p.pages.is_empty(), "{:?}", p.warnings);
-
         // LaTeX: by the document's own command, which the header has only where it is needed.
         let tex = out.join("ground.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
@@ -4638,7 +3824,7 @@ mod tests {
         r.format.title.show_date = true;
 
         // A book's order: the half title, a page, then the title page with all that stands on
-        // it, then the text; as the preview has it, not the title block at the head.
+        // it, then the text; and not the title block at the head.
         r.template = Template {
             contents: vec![made(HalfTitle), made(TitlePage), made(Body), made(Bibliography)],
             ..Template::plain()
@@ -4775,18 +3961,13 @@ mod tests {
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
         assert!(l.contains(&format!("\\author{{A. Scholar\\\\{edited}\\\\{translated}}}")), "{l}");
-        // A page of the web, and Typst.
+        // A page of the web.
         let html = out.join("roles.html");
         export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
         let h = fs::read_to_string(&html).unwrap();
         assert!(at(&h, "class=\"gk-authors\"") < at(&h, "class=\"gk-roles\""), "{h}");
         assert!(at(&h, translated) < at(&h, "class=\"gk-date\""), "{h}");
         assert!(h.contains(".gk-roles p {"), "{h}");
-        let typ = out.join("roles.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(at(&t, "] <gk-authors>") < at(&t, translated) && at(&t, translated) < at(&t, "] <gk-roles>"), "{t}");
-        assert!(at(&t, "] <gk-roles>") < at(&t, "] <gk-date>") && t.contains("#show <gk-roles>"), "{t}");
         // Markdown at its head, the e-book in its package with their roles.
         let md = out.join("roles.md");
         export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
@@ -4802,9 +3983,9 @@ mod tests {
         let mut headed = r.clone();
         headed.format.header.shown = true;
         headed.format.header.places.left = vec![crate::formats::Item::Translator];
-        let typ = out.join("headed.typ");
-        export(&s.ctx(), &headed, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        assert!(fs::read_to_string(&typ).unwrap().contains("text(\"C. One, D. Other\")"));
+        let docx = out.join("headed.docx");
+        export(&s.ctx(), &headed, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+        assert!(unzip(&docx, "word/header1.xml").contains("C. One, D. Other"));
 
         // No author: the translator's line stands where the authors would.
         r.document.contributors = vec![person(Role::Translator, "C. One")];
@@ -5018,11 +4199,6 @@ mod tests {
             export(&s.ctx(), &r, target, &path, &ExportOptions::default()).unwrap();
             path
         };
-        // The PDF by Typst: its properties, and nothing of the title on its pages.
-        let typ = fs::read_to_string(file(Target::Typst, "plain.typ")).unwrap();
-        assert!(typ.contains(&format!("#set document(title: \"{title}\"")), "{typ}");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(page_words(&p)[0].starts_with("Before the first section."), "{:?}", page_words(&p));
         // LaTeX: the PDF's properties, and no title of the class's own.
         let l = fs::read_to_string(file(Target::Latex, "plain.tex")).unwrap();
         assert!(l.contains(&format!("pdftitle={{{title}}}")), "{l}");
@@ -5128,16 +4304,15 @@ mod tests {
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
         let r = request("chicago-author-date");
-        for (target, name) in [(Target::Docx, "stopped.docx"), (Target::Pdf, "stopped.pdf")] {
-            let path = out.join(name);
-            let stopped = export_until(&s.ctx(), &r, target, &path, &ExportOptions::default(), &AtomicBool::new(true));
-            assert!(matches!(stopped, Err(Error::Refused { kind, .. }) if kind == tools::STOPPED), "{stopped:?}");
-            assert!(!path.exists());
-        }
+        let path = out.join("stopped.docx");
+        let stop = AtomicBool::new(true);
+        let stopped = export_until(&s.ctx(), &r, Target::Docx, &path, &ExportOptions::default(), &stop);
+        assert!(matches!(stopped, Err(Error::Refused { kind, .. }) if kind == tools::STOPPED), "{stopped:?}");
+        assert!(!path.exists());
     }
 
     #[test]
-    fn latex_markdown_and_pdf() {
+    fn latex_and_markdown() {
         let Some(s) = setup() else { return };
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
@@ -5168,10 +4343,6 @@ mod tests {
         assert!(text.contains("# The word *mênis*"));
         assert!(text.contains("@nagy1979"));
         assert!(text.contains("\\*more\\*"), "what looks like markup in the text is text");
-
-        let pdf = out.join("wrath.pdf");
-        export(&s.ctx(), &r, Target::Pdf, &pdf, &ExportOptions::default()).unwrap();
-        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
     }
 
     /// The sample, with a drawing, a photograph that is not there, and mathematics.
@@ -5257,9 +4428,9 @@ mod tests {
         fs::create_dir_all(&out).unwrap();
         let mut r = with_figures(&s);
         r.format.figures.numbered = false;
-        let typ = out.join("unnumbered.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let text = fs::read_to_string(&typ).unwrap();
+        let tex = out.join("unnumbered.tex");
+        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let text = fs::read_to_string(&tex).unwrap();
         assert!(!text.contains("Figure~"), "{text}");
         assert!(text.contains("The shield, as"), "what is said under it stays: {text}");
     }
@@ -5274,18 +4445,18 @@ mod tests {
         let blocks = &mut r.document.sections[1].blocks;
         blocks.push(Block::Table(crate::document::Table { numbered: None, ..poems("t-a", "As the document says") }));
         blocks.push(Block::Table(crate::document::Table { numbered: Some(true), ..poems("t-b", "Numbered") }));
-        let typst = |r: &Request, name: &str| {
-            let typ = out.join(name);
-            export(&s.ctx(), r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-            fs::read_to_string(&typ).unwrap()
+        let latex = |r: &Request, name: &str| {
+            let tex = out.join(name);
+            export(&s.ctx(), r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+            fs::read_to_string(&tex).unwrap()
         };
         r.format.tables.numbered = false;
-        let text = typst(&r, "tables-unnumbered.typ");
+        let text = latex(&r, "tables-unnumbered.tex");
         assert!(!text.contains("Table~1. As the document says"), "{text}");
         assert!(text.contains("As the document says"), "what is said of it stays: {text}");
         assert!(text.contains("Table~1. Numbered"), "one that says so is counted alone: {text}");
         r.format.tables.numbered = true;
-        let text = typst(&r, "tables-numbered.typ");
+        let text = latex(&r, "tables-numbered.tex");
         assert!(text.contains("Table~1. As the document says"), "{text}");
         assert!(text.contains("Table~2. Numbered"), "{text}");
     }
@@ -5299,39 +4470,23 @@ mod tests {
         let drawing = r.document.figure_files()[0].0.clone();
         assert_eq!(r.document.figure_files().len(), 3);
 
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(!p.pages.is_empty());
-        assert_eq!(p.warnings.iter().filter(|w| w.contains("lost.jpg")).count(), 1, "{:?}", p.warnings);
-        assert_eq!(p.warnings.len(), 1, "{:?}", p.warnings);
-        assert!(p.missing.is_empty());
-
-        // The document as Typst, with its pictures beside it.
-        let typ = out.join("with figures.typ");
-        let e = export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let text = fs::read_to_string(&typ).unwrap();
-        assert!(text.contains(&format!("gk-picture(\"with-figures-files/{drawing}.svg\", width: 40")), "{text}");
-        assert!(text.contains("alt: \"A circle\""));
-        assert!(text.contains("] <gk-figure-center>") && text.contains("] <gk-figure-caption>"));
-        assert!(text.contains("Figure~1. The shield, as \\(West 1988) has it"), "{text}");
-        assert!(text.contains("Figure~2. A vase"));
-        assert!(text.contains("#[#set math.equation(numbering: (..n) => [(1)])"));
-        assert!(text.contains("(..n) => [(2)]"));
-        assert!(text.contains("$x_i lt.eq alpha$") || text.contains("$x_i <= alpha$"), "{text}");
-        assert!(text.contains("The image is not here: lost.jpg"));
+        // For LaTeX, with its pictures beside it.
+        let tex = out.join("with figures.tex");
+        let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        assert_eq!(e.warnings.iter().filter(|w| w.contains("lost.jpg")).count(), 1, "{:?}", e.warnings);
+        assert!(e.missing.is_empty());
         assert!(out.join("with-figures-files").join(format!("{drawing}.svg")).is_file());
         assert_eq!(e.also, vec![out.join("with-figures-files").display().to_string()]);
-
-        // For LaTeX.
-        let tex = out.join("figures.tex");
-        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let text = fs::read_to_string(&tex).unwrap();
         assert!(text.contains("\\usepackage{float}"));
         assert!(text.contains("\\begin{figure}[H]"));
-        assert!(text.contains(&format!("figures-files/{drawing}.svg")), "{text}");
+        assert!(text.contains(&format!("with-figures-files/{drawing}.svg")), "{text}");
+        assert!(text.contains("Figure~1. The shield, as (West 1988) has it"), "{text}");
+        assert!(text.contains("Figure~2. A vase"), "{text}");
+        assert!(text.contains("The image is not here: lost.jpg"), "{text}");
         assert!(text.contains("\\begin{equation*}\na^2 + b^2 = c^2\n\\tag*{(1)}"), "{text}");
         assert!(text.contains("\\[e^{i\\pi} = -1\\]"));
         assert!(text.contains("\\(x_i \\leq \\alpha\\)"));
-        assert!(out.join("figures-files").is_dir());
         // What is said of a figure in a colour of its own, and in italics.
         let mut coloured = with_figures(&s);
         coloured.format.figures.caption.colour = Some("#2f7a3e".into());
@@ -5363,10 +4518,6 @@ mod tests {
         let text = fs::read_to_string(&html).unwrap();
         assert!(text.contains("class=\"gk-figure gk-center\""), "{text}");
         assert!(text.contains("data:image/png;base64,") || text.contains("<svg"), "the pictures are in the document");
-
-        let pdf = out.join("figures.pdf");
-        export(&s.ctx(), &r, Target::Pdf, &pdf, &ExportOptions::default()).unwrap();
-        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
     }
 
     /// A table of poems.
@@ -5443,33 +4594,17 @@ mod tests {
             blocks.push(para("After."));
         }
 
-        // As Typst.
-        let typ = out.join("stands.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("] <gk-figure-left>") && t.contains("] <gk-figure-caption-left>"), "{t}");
-        assert!(t.contains("#gk-around(right, 40.0%, ["), "{t}");
-        assert!(t.contains("] <gk-figure-within>"));
-        assert!(t.contains("#let gk-around(side, width, fixed, body)"), "what makes the text flow is in the opening");
-        assert!(t.contains("#show math.equation: set align(left)"));
-        assert!(
-            t.contains("Table~1. The poems")
-                && t.contains("Table~2. The poems again")
-                && t.contains("Table~3. In a row")
-        );
-        assert!(t.contains("See #link(<gk-to-t-poems>)[Table~1]."), "{t}");
-        assert!(t.contains("] <gk-table-center>") && t.contains("#gk-around(left, 45.0%, ["));
-        // What is said of the table over it, the table and the equation on their feet.
-        assert!(t.contains("#gk-row(2, (bottom, bottom,), ["), "{t}");
-        assert!(t.contains("table.header(table.cell(align: left)[Poem], table.cell(align: right)[Lines],)"), "{t}");
-        assert!(t.contains("align: (left,left,)"));
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.iter().all(|w| w.contains("lost.jpg")), "{:?}", p.warnings);
-
         // For LaTeX.
         let tex = out.join("stands.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let t = fs::read_to_string(&tex).unwrap();
+        assert!(
+            t.contains("Table~1. The poems")
+                && t.contains("Table~2. The poems again")
+                && t.contains("Table~3. In a row"),
+            "{t}"
+        );
+        assert!(t.contains("See \\hyperref[gk-to-t-poems]{Table~1}."), "{t}");
         assert!(t.contains("\\usepackage{wrapfig}") && t.contains("\\usepackage{longtable,booktabs,array}"));
         assert!(t.contains("\\begin{figure}[H]\n\\raggedright"), "{t}");
         assert!(t.contains("\\needspace{9\\baselineskip}\n\\begin{wrapfigure}{r}{0.400\\linewidth}"), "{t}");
@@ -5533,14 +4668,13 @@ mod tests {
         f.format.equations.align = Stand::Left;
         f.document.sections[1].blocks.push(Block::Table(poems("t", "Poems")));
         f.document.sections[1].blocks.push(para(&long));
-        let typ = out.join("format.typ");
-        export(&s.ctx(), &f, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#gk-around(right, 40.0%, ["), "{t}");
-        assert!(t.contains("#set table(stroke: 0.5pt"));
-        assert!(t.contains("Tab.~1. Poems"));
-        assert_eq!(t.matches("#show math.equation: set align(left)").count(), 3);
-        assert!(!preview(&s.ctx(), &f).unwrap().pages.is_empty());
+        let tex = out.join("format.tex");
+        export(&s.ctx(), &f, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let t = fs::read_to_string(&tex).unwrap();
+        assert!(t.contains("\\begin{wrapfigure}{r}{0.400\\linewidth}"), "{t}");
+        assert!(t.contains("\\hline"), "{t}");
+        assert!(t.contains("Tab.~1. Poems"), "{t}");
+        assert_eq!(t.matches("\\begin{flalign*}").count(), 3, "{t}");
     }
 
     #[test]
@@ -5596,51 +4730,6 @@ mod tests {
             depth: 0,
             ..Default::default()
         });
-
-        // Typst: the lines are blocks the opening sets, numbered; the pages are made.
-        let typ = out.join("verse.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#gk-verse["), "{t}");
-        assert!(t.contains("#gk-line(\"speaker\", 0, n: none, margin: none, side: \"left\")["), "{t}");
-        // A count from 1 where every fifth is shown begins on no page; it goes on from it.
-        assert!(!t.contains("n: \"1\","), "{t}");
-        assert!(t.contains("#gk-line(\"line\", 1, n: none, margin: none, side: \"left\")["), "{t}");
-        assert!(t.contains("#gk-line(\"line\", 0, n: \"5\", margin: none, side: \"left\")["), "{t}");
-        assert!(t.contains("#gk-line(\"line\", 0, n: \"1094a1\", margin: none, side: \"left\")["), "{t}");
-        assert!(t.contains("#gk-line(\"line\", 2, n: none, margin: none, side: \"left\")["), "{t}");
-        assert!(t.contains("#gk-line(\"line\", 0, n: none, margin: \"ia. trim.\", side: \"left\")["), "{t}");
-        // One verse, the direction a line of it, and room between two stanzas that follow each other.
-        assert_eq!(t.matches("#gk-verse[").count(), 2, "the verse, and the one beside its translation: {t}");
-        assert!(t.contains("#gk-line(\"direction\", 0, n: none, margin: none, side: \"left\")["), "{t}");
-        assert_eq!(t.matches("#v(1em)").count(), 1, "{t}");
-        assert!(t.contains("#gk-parallel(["), "{t}");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let svg: String = p.pages.iter().map(|page| page.svg.as_str()).collect();
-        assert!(!svg.is_empty());
-
-        // Reference marks, raised and in the margin: the pages are made either way.
-        {
-            let mut marked = r.clone();
-            marked.document.sections[0].blocks.push(Block::paragraph(vec![
-                text("In the beginning. "),
-                Inline::RefMark { label: "2".into() },
-                text("And the earth was without form."),
-            ]));
-            for margin in [false, true] {
-                if margin {
-                    marked.format.text.refmarks = crate::formats::RefMarks::Margin;
-                }
-                let typ = out.join("marks.typ");
-                export(&s.ctx(), &marked, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-                let t = fs::read_to_string(&typ).unwrap();
-                assert!(t.contains("#gk-refmark(\"2\");"), "{t}");
-                assert_eq!(t.contains("gk-refmark(label) = { box[]; context"), margin, "{t}");
-                let p = preview(&s.ctx(), &marked).unwrap();
-                assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-            }
-        }
 
         // LaTeX: each line a paragraph, the speaker in small capitals, the numbers in the margin.
         let tex = out.join("verse.tex");
@@ -5742,11 +4831,6 @@ mod tests {
         export(&s.ctx(), &right, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         let xml = unzip(&docx, "word/document.xml");
         assert!(xml.contains(">\u{a0}\u{a0}5<"), "the numbers stand at the end of their lines: {xml}");
-        export(&s.ctx(), &right, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#gk-line(\"line\", 0, n: \"5\", margin: none, side: \"right\")["), "{t}");
-        let p = preview(&s.ctx(), &right).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
 
         // A numbered passage of prose: the numbers beside the paragraphs, in every kind of document.
         let mut prose = r.clone();
@@ -5757,44 +4841,6 @@ mod tests {
         .into_iter()
         .map(|b| b.numbered(Numbering::Counted, Some(1), None))
         .collect();
-        export(&s.ctx(), &prose, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("#gk-beside(\"left\", 0.25cm, gk-number(\"327a\"));"), "{t}");
-        assert!(
-            t.contains("#gk-beside(\"left\", 0.25cm, gk-number(\"328\"));"),
-            "the count goes on from the digits: {t}"
-        );
-        assert!(t.contains("#quote(block: true)"), "{t}");
-        let p = preview(&s.ctx(), &prose).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        // On the page, in the margin, at the length of the numbers from the edge the paragraphs share,
-        // and an annotation on their side outside them, at its own length, on a line with a number and on one without.
-        // (Without a full stop at their end, which Typst lets hang past the edge of its box.)
-        let mut beside = prose.clone();
-        beside.format.verse.annotations = Some(crate::document::Side::Left);
-        beside.document.sections[0].blocks = vec![
-            lines(
-                "quote",
-                vec![(Some(mark().number("327a").margin("ia").done()), "I went down yesterday to the Piraeus.")],
-            ),
-            lines("quote", vec![(Some(mark().margin("ib").done()), "Polemarchus saw us from a distance.")]),
-        ]
-        .into_iter()
-        .map(|b| b.numbered(Numbering::Counted, Some(2), None))
-        .collect();
-        let p = preview(&s.ctx(), &beside).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let runs = &p.pages[0].texts;
-        let run = |words: &str| {
-            runs.iter().find(|r| r.text.trim() == words).cloned().unwrap_or_else(|| panic!("{words}: {runs:?}"))
-        };
-        let edge = beside.format.page.margin_left.points();
-        let cm = |n: f32| n / 2.54 * 72.0;
-        let number = run("327a");
-        assert!((edge - (number.x + number.width) - cm(0.25)).abs() < 1.0, "{number:?}, the text from {edge}");
-        let (first, second) = (run("ia"), run("ib"));
-        assert!((edge - (first.x + first.width) - cm(1.5)).abs() < 1.0, "{first:?}, the text from {edge}");
-        assert!((first.x + first.width - second.x - second.width).abs() < 0.5, "a column: {first:?} {second:?}");
         export(&s.ctx(), &prose, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
         assert!(l.contains("\\llap{{\\footnotesize 327a}\\hspace{0.25cm}}I went down"), "{l}");
@@ -5822,17 +4868,11 @@ mod tests {
             )
             .numbered(Numbering::Counted, Some(5), None),
         ];
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let runs: Vec<&measured::TextRun> = p.pages.iter().flat_map(|page| page.texts.iter()).collect();
-        let line = |w: &str| *runs.iter().find(|r| r.text.contains(w)).unwrap_or_else(|| panic!("“{w}”: {runs:?}"));
-        let (first, second) = (line("Ismene"), line("what evil"));
-        let seven = runs.iter().find(|r| r.text.trim() == "7").unwrap_or_else(|| panic!("no 7 on the page: {runs:?}"));
-        assert!(seven.x >= 0.0 && seven.x < second.x, "the number stands left of the text: {seven:?} {second:?}");
-        assert!(
-            (seven.baseline - second.baseline).abs() < (second.baseline - first.baseline) / 2.0,
-            "the number stands at the second line's height: {seven:?} {first:?} {second:?}"
-        );
+        let tex = s.work.join("later.tex");
+        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let l = fs::read_to_string(&tex).unwrap();
+        assert!(l.contains("\\llap{{\\footnotesize 7}\\hspace{0.25cm}}what evil is there of all"), "{l}");
+        assert_eq!(l.matches("\\llap{").count(), 1, "{l}");
     }
 
     #[test]
@@ -5846,16 +4886,16 @@ mod tests {
         r.document.sections[1]
             .blocks
             .push(Block::Row { items: vec![Block::Table(poems("a", "One")), Block::Table(poems("b", "Another"))] });
-        let typ = out.join("tables-end.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        let here = t.find("Table~1 about here").expect("a line says where the table belongs");
-        assert!(t.contains("Table~2 about here"));
-        let heading = t.find("[Tables]").expect("the tables have a heading at the end");
-        let table = t.find("#table(").unwrap();
+        let tex = out.join("tables-end.tex");
+        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let t = fs::read_to_string(&tex).unwrap();
+        let here = at(&t, "Table~1 about here");
+        assert!(t.contains("Table~2 about here"), "{t}");
+        let heading = at(&t, "{Tables}");
+        let table = at(&t, "\\begin{longtable}");
         assert!(here < heading && heading < table, "{t}");
-        assert!(!t.contains("#gk-row("), "what stands at the end stands by itself");
-        assert_eq!(t.matches("#table(").count(), 2);
+        assert!(!t.contains("\\begin{minipage}"), "what stands at the end stands by itself: {t}");
+        assert_eq!(t.matches("\\begin{longtable}").count(), 2, "{t}");
     }
 
     #[test]
@@ -5897,28 +4937,21 @@ mod tests {
             ..Default::default()
         });
 
-        let typ = out.join("points.typ");
-        let e = export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("See #link(<gk-to-fig-vase>)[Figure~2], and #link(<gk-to-fig-shield>)[1]\\;"), "{t}");
-        assert!(t.contains("by #link(<gk-to-eq-series>)[\\(2)] and #link(<gk-to-eq-sum>)[1]\\;"), "{t}");
-        assert!(t.contains("in #link(<gk-to-e1>)[1], that is “#link(<gk-to-e1>)[The word #emph[mênis]]”"), "{t}");
-        assert!(t.contains("and here in #link(<gk-to-e2>)[1.1]\\; and #strong[\\[?\\]]."), "{t}");
-        // What is pointed to has a place; what is not has none.
-        for place in [
-            "\u{200b}<gk-to-fig-vase>",
-            "\u{200b}<gk-to-fig-shield>",
-            "\n<gk-to-eq-series>\n",
-            "\n<gk-to-eq-sum>\n",
-            "\n<gk-to-e1>\n",
-        ] {
-            assert_eq!(t.matches(place).count(), 1, "{place}\n{t}");
+        let tex = out.join("points-numbered.tex");
+        let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let t = fs::read_to_string(&tex).unwrap();
+        assert!(t.contains("See \\hyperref[gk-to-fig-vase]{Figure~2}, and \\hyperref[gk-to-fig-shield]{1}; by"), "{t}");
+        assert!(t.contains("by \\hyperref[gk-to-eq-series]{(2)} and \\hyperref[gk-to-eq-sum]{1}; in"), "{t}");
+        assert!(
+            t.contains("in \\hyperref[gk-to-e1]{1}, that is ``\\hyperref[gk-to-e1]{The word \\emph{mênis}}''"),
+            "{t}"
+        );
+        assert!(t.contains("and here in \\hyperref[gk-to-e2]{1.1}; and \\textbf{{[}?{]}}."), "{t}");
+        // What is pointed to has a place, and one.
+        for place in ["fig-vase", "fig-shield", "eq-series", "eq-sum", "e1", "e2"] {
+            assert_eq!(t.matches(&format!("\\label{{gk-to-{place}}}")).count(), 1, "{place}: {t}");
         }
-        assert!(t.contains("$ a^2 + b^2 = c^2 $\n\n<gk-to-eq-sum>"), "{t}");
         assert_eq!(e.warnings.iter().filter(|w| w.contains("refers to something that is not typeset")).count(), 1);
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.iter().all(|w| !w.contains("label")), "{:?}", p.warnings);
-        assert!(!p.pages.is_empty());
 
         // The format says what a figure is called where it is pointed to.
         r.format.figures.reference = "fig.".into();
@@ -5946,60 +4979,6 @@ mod tests {
     }
 
     #[test]
-    fn the_preview_has_large_pictures_lighter() {
-        let Some(s) = setup() else { return };
-        let mut r = request("chicago-author-date");
-        r.key = "p2".into();
-        let large = image::DynamicImage::ImageRgb8(image::RgbImage::from_fn(2400, 1600, |x, y| {
-            image::Rgb([(x / 10) as u8, (y / 7) as u8, ((x * y) % 251) as u8])
-        }));
-        let mut bytes = std::io::Cursor::new(Vec::new());
-        large.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
-        let kept = add_picture(&s.pictures, "large.png", bytes.get_ref());
-        assert!(kept.size > 200_000);
-        r.document.sections[1].blocks.push(crate::document::Block::Figure {
-            id: String::new(),
-            align: None,
-            wrap: None,
-            file: kept.hash.clone(),
-            extension: "png".into(),
-            name: kept.name.clone(),
-            caption: vec![],
-            alt: String::new(),
-            width: 100,
-            numbered: Some(true),
-        });
-        let file = format!("{}.png", kept.hash);
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-        let shown = s.work.join("p2").join("preview").join("files").join(&file);
-        let small = fs::metadata(&shown).unwrap().len();
-        assert!(small < kept.size / 2, "{small} of {}", kept.size);
-        // Made once, and not again.
-        let made = fs::metadata(&shown).unwrap().modified().unwrap();
-        preview(&s.ctx(), &r).unwrap();
-        assert_eq!(fs::metadata(&shown).unwrap().modified().unwrap(), made);
-
-        // What is given away has the picture as it is.
-        let out = s.work.join("out");
-        fs::create_dir_all(&out).unwrap();
-        export(&s.ctx(), &r, Target::Pdf, &out.join("large.pdf"), &ExportOptions::default()).unwrap();
-        let whole = s.work.join("p2").join("export").join("files").join(&file);
-        assert_eq!(fs::metadata(&whole).unwrap().len(), kept.size);
-    }
-
-    #[test]
-    fn what_is_stopped_ends_and_says_so() {
-        let Some(s) = setup() else { return };
-        let r = with_figures(&s);
-        let ctx = s.ctx();
-        let readied = preview_ready(&ctx, &r).unwrap();
-        let stop = AtomicBool::new(true);
-        let e = preview_made(&ctx, &r, readied, &stop).unwrap_err();
-        assert_eq!(e.kind(), tools::STOPPED, "{e}");
-    }
-
-    #[test]
     fn figures_at_the_end() {
         let Some(s) = setup() else { return };
         let out = s.work.join("out");
@@ -6010,16 +4989,15 @@ mod tests {
         r.format.figures.label = "Fig.".into();
         r.format.figures.separator = ": ".into();
         r.format.figures.label_bold = true;
-        let typ = out.join("end.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let text = fs::read_to_string(&typ).unwrap();
-        let place = text.find("about here").expect("a line says where the figure belongs");
-        let refs = text.find("] <refs>").unwrap();
-        let picture = text.find("#gk-picture(").unwrap();
-        let caption = text.find("#strong[Fig.~1]: The shield").expect("the caption");
-        assert!(place < refs && refs < caption && caption < picture, "{text}");
-        assert!(text.contains("[Figures]"), "{text}");
-        assert!(preview(&s.ctx(), &r).unwrap().pages.len() >= 2);
+        let tex = out.join("end.tex");
+        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let text = fs::read_to_string(&tex).unwrap();
+        let place = at(&text, "about here");
+        let refs = at(&text, "\\phantomsection\\label{refs}");
+        let picture = at(&text, "\\begin{figure}");
+        let caption = at(&text, "\\textbf{Fig.~1}: The shield");
+        assert!(place < refs && refs < picture && picture < caption, "{text}");
+        assert!(caption < caption + at(&text[caption..], "includegraphics") && text.contains("{Figures}"), "{text}");
     }
 
     #[test]
@@ -6425,30 +5403,11 @@ mod tests {
     }
 
     #[test]
-    fn kinds_of_passage_and_of_words_in_typst_and_latex() {
+    fn kinds_of_passage_and_of_words_in_latex() {
         let Some(s) = setup() else { return };
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
         let r = with_kinds("en-GB");
-        let typ = out.join("kinds.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("<gk-kind-epigraph>") && t.contains("<gk-kind-k1>"), "{t}");
-        assert!(
-            t.contains("#show <gk-kind-k1>: it => {\n  set text(size: 12pt, weight: \"regular\", style: \"italic\")"),
-            "{t}"
-        );
-        assert!(t.contains("#underline[underlined]"), "{t}");
-        assert!(t.contains("```\nlet x = 1;\nlet y = 2;\n```"), "{t}");
-        assert!(t.contains("#text(lang: \"el\")["), "{t}");
-        assert!(t.contains("#text(lang: \"de\")[Weltschmerz]"), "{t}");
-        assert!(t.contains("#text(lang: \"grc\")[ἄειδε]"), "{t}");
-        assert!(t.contains("#text(lang: \"la\")[Arma virumque cano.]"), "{t}");
-        assert!(t.contains("“wrath”"), "{t}");
-        assert!(!t.contains("Zzdraftzz"));
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
-
         let tex = out.join("kinds.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
@@ -6473,15 +5432,6 @@ mod tests {
         blocks.push(Block::of_kind("todo", vec![text("Zzopenzz")]));
         blocks.push(Block::of_kind("todo", vec![text("Zzticked")]).ticked(true));
         blocks.push(Block::of_kind("todo", vec![text("Zzwithinzz")]).indented(1));
-
-        let typ = out.join("todo.typ");
-        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
-        let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("☐ Zzopenzz") && t.contains("☒ Zzticked") && t.contains("☐ Zzwithinzz"), "{t}");
-        // The box is drawn where the list's dot would stand: the rule that draws it is said before the text.
-        assert!(t.contains("#let glaukopis-tick(done)") && t.contains("#show list:"), "{t}");
-        let p = preview(&s.ctx(), &r).unwrap();
-        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
 
         let tex = out.join("todo.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
@@ -6587,7 +5537,6 @@ mod tests {
             styles: &styles,
             library: None,
             work: tmp.path().join("w"),
-            fonts: &[],
             pictures: Some(&store),
         };
         let mut request = request("apa");
@@ -6605,13 +5554,13 @@ mod tests {
         });
         let into = tmp.path().join("made");
         fs::create_dir_all(&into).unwrap();
-        let placed = place_files(&ctx, &request, &into, "files", false);
+        let placed = place_files(&ctx, &request, &into, "files");
         assert_eq!(placed.present.len(), 1);
         assert!(placed.remark().is_none());
 
         // Where the folder of the files cannot be made, that is said, and why.
         fs::write(into.join("blocked"), "a file where the folder would be").unwrap();
-        let placed = place_files(&ctx, &request, &into, "blocked", false);
+        let placed = place_files(&ctx, &request, &into, "blocked");
         assert!(placed.present.is_empty());
         let remark = placed.remark().unwrap();
         assert!(remark.starts_with("The file of an image could not be put where the document is made"), "{remark}");
@@ -6633,8 +5582,7 @@ mod tests {
         }
     }
 
-    /// A photograph large enough to be made lighter in the preview, with
-    /// all that `fixtures::photograph` says of itself.
+    /// A large photograph, with all that `fixtures::photograph` says of itself.
     fn large_photograph() -> Vec<u8> {
         let mut plain = std::io::Cursor::new(Vec::new());
         let picture = crate::library::figures::fixtures::grainy(1800, 1200, |_, _| 255).to_rgb8();
@@ -6666,7 +5614,6 @@ mod tests {
             styles: &styles,
             library: None,
             work: tmp.path().join("w"),
-            fonts: &[],
             pictures: Some(&store),
         };
         let mut request = request("apa");
@@ -6698,28 +5645,15 @@ mod tests {
         // What is given away: without, then as they are, then without again,
         // in the same folder, as a document is exported again and again.
         request.document.anonymous = true;
-        let placed = place_files(&ctx, &request, &into, "files", false);
+        let placed = place_files(&ctx, &request, &into, "files");
         assert_eq!((placed.present.len(), placed.name.as_str()), (3, "files"));
         says_nothing("files");
         request.document.anonymous = false;
-        place_files(&ctx, &request, &into, "files", false);
+        place_files(&ctx, &request, &into, "files");
         as_stored("files");
         request.document.anonymous = true;
-        place_files(&ctx, &request, &into, "files", false);
+        place_files(&ctx, &request, &into, "files");
         says_nothing("files");
-
-        // The preview: the large photograph made lighter, and every picture
-        // without its details, in a folder apart from those as they are.
-        let placed = place_files(&ctx, &request, &into, "shown", true);
-        assert_eq!((placed.present.len(), placed.name.as_str()), (3, "shown-without-details"));
-        says_nothing("shown-without-details");
-        let lighter = placed_file("shown-without-details", &large, "jpg");
-        assert!(lighter.len() < stored(&large).len() / 2, "{} of {}", lighter.len(), stored(&large).len());
-        request.document.anonymous = false;
-        let placed = place_files(&ctx, &request, &into, "shown", true);
-        assert_eq!(placed.name, "shown");
-        assert_eq!(placed_file("shown", &photo, "jpg"), stored(&photo));
-        assert!(exif_tags(&placed_file("shown", &large, "jpg")).is_none(), "a lighter picture says nothing either");
     }
 
     /// The pictures in an archive (a document for Word, a book for
@@ -6783,21 +5717,6 @@ mod tests {
                 }
             }
         }
-
-        // The PDF of Typst is made of the pictures put in its work folder.
-        r.document.anonymous = true;
-        export(&s.ctx(), &r, Target::Pdf, &out.join("anonymous.pdf"), &ExportOptions::default()).unwrap();
-        let placed = s.work.join(safe_key(&r.key)).join("export").join("files").join(format!("{}.jpg", photo.hash));
-        says_nothing_of_where_or_with_what(&fs::read(placed).unwrap());
-        // And the preview of its pages.
-        preview(&s.ctx(), &r).unwrap();
-        let shown = s
-            .work
-            .join(safe_key(&r.key))
-            .join("preview")
-            .join("files-without-details")
-            .join(format!("{}.jpg", photo.hash));
-        says_nothing_of_where_or_with_what(&fs::read(shown).unwrap());
     }
 
     #[test]
@@ -6812,10 +5731,10 @@ mod tests {
             styles: &styles,
             library: None,
             work: tmp.path().join("w"),
-            fonts: &[],
             pictures: None,
         };
-        let e = preview(&ctx, &request("apa")).unwrap_err();
+        let to = tmp.path().join("missing.docx");
+        let e = export(&ctx, &request("apa"), Target::Docx, &to, &ExportOptions::default()).unwrap_err();
         assert_eq!(e.kind(), "missing-program");
         assert_eq!(e.to_string(), "Pandoc is not installed or could not be found");
     }

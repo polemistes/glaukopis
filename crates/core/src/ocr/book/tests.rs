@@ -44,7 +44,6 @@ impl Kit {
             styles: &self.styles,
             library: None,
             work: self.work.clone(),
-            fonts: &[],
             pictures: Some(&self.pictures),
         }
     }

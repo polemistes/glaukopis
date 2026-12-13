@@ -10,8 +10,6 @@ core-export-astray = { $count ->
 }
 # Texts of a preview that the interface did not send again, and that were not kept: it sends them all.
 core-export-lacking = { $count } κείμενα του εγγράφου δεν στάλθηκαν, και δεν φυλάσσονται.
-# Shown after "not found: ".
-core-export-preview-document = το έγγραφο της προεπισκόπησης
 core-export-reading-made = ανάγνωση του εγγράφου που φτιάχτηκε
 
 ## The pattern document, from which Word and OpenDocument take their styles.

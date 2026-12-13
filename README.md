@@ -27,8 +27,8 @@ is one of the kinds of writing it is made for, and was the first.
   can read. References are looked up by DOI, ISBN or title, made from PDF
   files, and imported from `.bib` files and from Zotero.
 - **The manuscript as the publisher wants it.** Document types and reference
-  styles can be chosen, and styles changed; export to PDF, set by Typst,
-  and to Word, OpenDocument, LaTeX, Markdown and HTML.
+  styles can be chosen, and styles changed; export to PDF, and to Word,
+  OpenDocument, LaTeX, Markdown and HTML.
 - **Working together**, through a small server of one's own.
 - **In your language.** The interface speaks some forty languages, from
   Norwegian to Japanese, and a document prints its own words in each.
@@ -61,9 +61,11 @@ view of the system and brings no browser of its own; Svelte 5 and TypeScript
 for the interface; ProseMirror for the text; Yjs for the document, which is
 what lets several write in it at once. Pandoc makes the citations and every
 kind of document but the PDF, and Tesseract reads the text of scans; they are
-used as they are installed. Typst, which sets the pages that are printed and of
-a PDF from what the core writes for it, is part of the application (ADR 0023). The pages of PDFs are drawn for Tesseract by hayro, in Rust. The
-reasons are in `PLAN.md` and `docs/adr/0001-tauri-rust-svelte.md`.
+used as they are installed. The pages of a document, as they are seen, printed
+and written as a PDF, are made by Glaukopis itself, which asks Typst, a part of
+the application, for letters and formulas. The pages of PDFs are drawn for
+Tesseract by hayro, in Rust. The reasons are in `PLAN.md` and
+`docs/adr/0001-tauri-rust-svelte.md`.
 
 ## Building
 

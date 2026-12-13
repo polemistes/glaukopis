@@ -317,3 +317,45 @@ fn the_pages_are_written_as_a_pdf_that_says_what_the_document_is() {
     assert!(path.is_file());
     assert!(served::pdf(tmp.path(), "side 2", &path).is_err());
 }
+
+/// Whether the process of this number lives, and is not only left to be
+/// waited for: told by `ps`, on Linux and macOS. Elsewhere it is taken to be
+/// gone.
+fn lives(pid: u32) -> bool {
+    if !cfg!(unix) {
+        return false;
+    }
+    let state = std::process::Command::new("ps").args(["-o", "stat=", "-p", &pid.to_string()]).output().unwrap();
+    let state = String::from_utf8_lossy(&state.stdout).trim().to_owned();
+    !state.is_empty() && !state.starts_with('Z')
+}
+
+fn gone_soon(pid: u32) {
+    let began = Instant::now();
+    while lives(pid) {
+        assert!(began.elapsed() < Duration::from_secs(5), "the process {pid} lives on");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn the_pages_of_no_more_than_the_most_are_kept_and_those_idle_are_let_go() {
+    let _turn = one_at_a_time();
+    let work = tempfile::tempdir().unwrap();
+    let key = |n: usize| format!("side {n}");
+    let kept = || (0..=served::MOST_OPEN).filter_map(|n| served::serving(work.path(), &key(n))).collect::<Vec<_>>();
+    let wanted = wanted(written(1));
+    let mut first = None;
+    for n in 0..=served::MOST_OPEN {
+        served::make(&served::begin(work.path(), &key(n)).unwrap(), &wanted, &NEVER).unwrap();
+        first = first.or_else(|| served::serving(work.path(), &key(0)));
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(served::serving(work.path(), &key(0)), None, "the one asked of longest ago is let go");
+    gone_soon(first.unwrap());
+    let others = kept();
+    assert_eq!(others.len(), served::MOST_OPEN);
+    served::let_go_idle(Duration::ZERO);
+    assert!(kept().is_empty());
+    others.into_iter().for_each(gone_soon);
+}

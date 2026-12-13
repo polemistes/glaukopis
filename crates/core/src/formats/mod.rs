@@ -1,13 +1,14 @@
 //! How a document looks: every setting of its pages and its text, as what a
 //! document type comes to (`templates::Templates::comes_to`, record 0149)
-//! with the document's own changes over it. From it are made a Typst
-//! preamble (for preview and PDF), settings for LaTeX, and reference
-//! documents for DOCX and ODT.
+//! with the document's own changes over it. From it are made the settings
+//! for LaTeX, the style sheets of the web and of e-books, and reference
+//! documents for DOCX and ODT. The pages that Glaukopis makes itself look as
+//! their design says (`pages/`), and not by this.
 
 pub mod kinds;
 pub mod length;
 pub mod looks;
-pub mod typst;
+pub mod particulars;
 
 use std::collections::BTreeMap;
 
@@ -432,7 +433,7 @@ pub fn styled_number(n: u32, style: NumberStyle) -> String {
         }
         out
     }
-    // A, …, Z, AA, AB, … as Typst letters them.
+    // A, …, Z, AA, AB, ….
     fn letters(mut n: u32) -> String {
         let mut out = Vec::new();
         while n > 0 {
@@ -1230,8 +1231,7 @@ impl DocumentFormat {
         }
     }
 
-    /// The format as a document is made with it, for the preview and the
-    /// export alike: within bounds first, and then in the language of the
+    /// The format as a document is made with it: within bounds first, and then in the language of the
     /// document, so that a word put back to its default is given in that
     /// language too.
     pub fn readied(&mut self, language: Option<&str>) {
@@ -1335,53 +1335,6 @@ impl DocumentFormat {
     }
 }
 
-/// Fonts that may stand in for one that is asked for and not installed. The
-/// first that is installed is used.
-pub fn fallbacks(family: &str) -> Vec<&'static str> {
-    let serif = ["Libertinus Serif", "DejaVu Serif", "Noto Serif"];
-    let sans = ["DejaVu Sans", "Noto Sans"];
-    let mut out: Vec<&'static str> = match family.trim().to_ascii_lowercase().as_str() {
-        "times new roman" | "times" => {
-            vec!["Liberation Serif", "TeX Gyre Termes", "Tinos", "Nimbus Roman", "FreeSerif"]
-        }
-        "arial" | "helvetica" => vec!["Liberation Sans", "Arimo", "TeX Gyre Heros", "Nimbus Sans"],
-        "calibri" | "aptos" => vec!["Carlito", "Liberation Sans"],
-        "brill" => vec!["Gentium Plus", "Liberation Serif", "TeX Gyre Termes"],
-        "cambria" => vec!["Caladea", "Liberation Serif"],
-        "georgia" => vec!["Gelasio", "DejaVu Serif"],
-        "garamond" | "adobe garamond pro" => vec!["EB Garamond", "Cormorant Garamond", "Libertinus Serif"],
-        "palatino" | "palatino linotype" | "book antiqua" => vec!["TeX Gyre Pagella", "Palladio", "P052"],
-        "courier new" | "courier" => vec!["Liberation Mono", "Cousine", "TeX Gyre Cursor", "DejaVu Sans Mono"],
-        "new athena unicode" => vec!["Gentium Plus", "GFS Didot", "Libertinus Serif"],
-        "computer modern" | "latin modern" | "latin modern roman" => vec!["New Computer Modern", "Latin Modern Roman"],
-        _ => vec![],
-    };
-    let is_sans = matches!(
-        family.trim().to_ascii_lowercase().as_str(),
-        "arial" | "helvetica" | "calibri" | "aptos" | "verdana" | "tahoma" | "lucida sans unicode"
-    );
-    out.extend(if is_sans { sans.iter() } else { serif.iter() });
-    out
-}
-
-/// Fonts that mathematics may be set in, the first that is installed used.
-/// Mathematics needs a font made for it, which says how its parts are put
-/// together; a font of text will not do, and Typst sets no equation without
-/// one. First the font Typst sets it in by itself, which comes with Typst
-/// where its fonts are compiled in (Windows, macOS); then that of Libertinus,
-/// which the package of Linux depends on; then those that are common.
-pub const MATH_FONTS: [&str; 9] = [
-    "New Computer Modern Math",
-    "Libertinus Math",
-    "Latin Modern Math",
-    "STIX Two Math",
-    "TeX Gyre Termes Math",
-    "TeX Gyre Pagella Math",
-    "Cambria Math",
-    "DejaVu Math TeX Gyre",
-    "Noto Sans Math",
-];
-
 pub fn slug(name: &str) -> String {
     let mut out = String::new();
     for c in crate::bib::latex::fold(name).chars() {
@@ -1481,7 +1434,7 @@ mod tests {
         // The first level is never counted through: nothing above begins it anew.
         h.levels[0].counted = Counted::Through;
         assert_eq!(h.through(), [false, true, false]);
-        // Arabic throughout but counted through: not what Pandoc or Typst do of themselves.
+        // Arabic throughout but counted through: not what Pandoc does of itself.
         h.levels[0].numbering = LevelNumbering::AsAbove;
         h.levels[1].numbering = LevelNumbering::AsAbove;
         assert!(!h.plain_numbering());
@@ -1530,18 +1483,17 @@ mod tests {
         assert!(!off.footer.shown && off.footer.places.is_empty() && off.numbered_margin().is_none());
     }
 
-    /// What a format sets of paragraphs in Typst and in Word: the line of
-    /// `set par`, and the first line and the space after of the text's style.
+    /// What a format sets of paragraphs in LaTeX and in Word: their lengths,
+    /// and the first line and the space after of the text's style.
     fn paragraphs_set(f: &DocumentFormat) -> (String, String) {
-        let typst = typst::rules(f, &typst::Particulars::default());
-        let par = typst.lines().find(|l| l.starts_with("#set par(leading:")).unwrap().to_owned();
+        let latex = crate::export::latex::paragraph_lengths(f);
         let styles = crate::export::reference::docx_styles(f, None, &[]);
         let at = styles.find("w:styleId=\"BodyText\"").unwrap();
         let body = &styles[at..at + styles[at..].find("</w:style>").unwrap()];
         let ind = body.find("<w:ind").map(|i| &body[i..i + body[i..].find("/>").unwrap()]).unwrap_or("");
         let spacing = &body[body.find("<w:spacing").unwrap()..];
         let spacing = &spacing[..spacing.find("/>").unwrap()];
-        (par, format!("{ind} {spacing}"))
+        (latex, format!("{ind} {spacing}"))
     }
 
     #[test]
@@ -1553,9 +1505,9 @@ mod tests {
         .unwrap();
         indented.sanitise();
         assert_eq!((indented.text.indent, indented.text.space_between), (Length::cm(1.0), Length::pt(0.0)));
-        let (par, word) = paragraphs_set(&indented);
-        assert!(par.contains("first-line-indent: (amount: 1cm, all: false)"), "{par}");
-        assert!(par.contains("+ 0pt,"), "{par}");
+        let (latex, word) = paragraphs_set(&indented);
+        assert!(latex.contains("\\setlength{\\parindent}{1cm}"), "{latex}");
+        assert!(latex.contains("\\setlength{\\parskip}{0pt}"), "{latex}");
         assert!(word.contains("w:firstLine=\"567\""), "{word}");
         assert!(word.contains("w:after=\"0\""), "{word}");
 
@@ -1565,9 +1517,9 @@ mod tests {
                 .unwrap();
         spaced.sanitise();
         assert_eq!((spaced.text.indent, spaced.text.space_between), (Length::pt(0.0), Length::pt(6.0)));
-        let (par, word) = paragraphs_set(&spaced);
-        assert!(par.contains("first-line-indent: (amount: 0pt,"), "{par}");
-        assert!(par.contains("+ 6pt,"), "{par}");
+        let (latex, word) = paragraphs_set(&spaced);
+        assert!(latex.contains("\\setlength{\\parindent}{0pt}"), "{latex}");
+        assert!(latex.contains("\\setlength{\\parskip}{6pt}"), "{latex}");
         assert!(!word.contains("w:firstLine=\"7"), "{word}");
         assert!(word.contains("w:after=\"120\""), "{word}");
         // A spaced file that said no space had the old default's.
@@ -1589,12 +1541,9 @@ mod tests {
         let mut both: DocumentFormat =
             serde_json::from_str(r#"{"text": {"indent": "0.5cm", "spaceBetween": "4pt"}}"#).unwrap();
         both.sanitise();
-        let (par, word) = paragraphs_set(&both);
-        assert!(par.contains("first-line-indent: (amount: 0.5cm,"), "{par}");
-        assert!(par.contains("+ 4pt,"), "{par}");
+        let (latex, word) = paragraphs_set(&both);
         assert!(word.contains("w:firstLine=\"283\""), "{word}");
         assert!(word.contains("w:after=\"80\""), "{word}");
-        let latex = crate::export::latex::paragraph_lengths(&both);
         assert_eq!(latex, "\\setlength{\\parindent}{0.5cm}\n\\setlength{\\parskip}{4pt}");
         // A layout that says nothing indents, with no space between.
         let mut plain: DocumentFormat = serde_json::from_str("{}").unwrap();

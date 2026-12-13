@@ -338,7 +338,6 @@ pub async fn ocr_book(
             (made_of, missing)
         };
         let tools = state.tools();
-        let fonts = state.fonts();
         let pictures = state.data.library();
         let ctx = Context {
             tools: &tools,
@@ -346,7 +345,6 @@ pub async fn ocr_book(
             styles: &state.styles,
             library: None,
             work: state.data.work(),
-            fonts: &fonts,
             pictures: Some(&pictures),
         };
         let book = ocr::book::make_book(&made_of, &name, &ctx, &asked, &mut teller(&making, &app), &making.stop)?;

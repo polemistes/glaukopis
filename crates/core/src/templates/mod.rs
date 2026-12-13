@@ -120,23 +120,30 @@ pub enum OutputTarget {
     Docx,
     Odt,
     Latex,
-    Typst,
     Markdown,
     Html,
     Epub,
 }
 
 impl OutputTarget {
-    pub const ALL: [OutputTarget; 8] = [
+    pub const ALL: [OutputTarget; 7] = [
         OutputTarget::Pdf,
         OutputTarget::Docx,
         OutputTarget::Odt,
         OutputTarget::Latex,
-        OutputTarget::Typst,
         OutputTarget::Markdown,
         OutputTarget::Html,
         OutputTarget::Epub,
     ];
+}
+
+/// The files a template names, as it was written. One a document holds from
+/// before may name a text for Typst, of which none is made any more: it is
+/// read, and that one is passed over.
+fn targets_there_are<'de, D: serde::Deserializer<'de>>(read: D) -> std::result::Result<Vec<OutputTarget>, D::Error> {
+    let named = Vec::<Value>::deserialize(read)?;
+    let there_are = named.into_iter().filter(|target| target != "typst");
+    there_are.map(|target| serde_json::from_value(target).map_err(serde::de::Error::custom)).collect()
 }
 
 /// A file the template makes: the document itself, or a cover, which is a
@@ -148,6 +155,7 @@ pub struct Output {
     /// Nothing for the document itself, which is named by the interface.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[serde(deserialize_with = "targets_there_are")]
     pub targets: Vec<OutputTarget>,
     /// The places it prints: nothing for front, body and back.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -618,6 +626,18 @@ impl Templates {
 mod tests {
     use super::*;
     use crate::pages::sheet::Carries;
+
+    /// One that a document held when its type still named it.
+    #[test]
+    fn a_template_that_names_a_text_for_typst_is_read_without_it() {
+        let read = |targets: &str| {
+            let json = format!(r#"{{"id":"x","name":"X","outputs":[{{"id":"document","targets":{targets}}}]}}"#);
+            serde_json::from_str::<Template>(&json)
+        };
+        let t = read(r#"["pdf","latex","typst","epub"]"#).unwrap();
+        assert_eq!(t.outputs[0].targets, [OutputTarget::Pdf, OutputTarget::Latex, OutputTarget::Epub]);
+        assert!(read(r#"["pdf","tpyst"]"#).is_err(), "what was never a kind of file is an error as before");
+    }
 
     #[test]
     fn a_template_read_and_written() {

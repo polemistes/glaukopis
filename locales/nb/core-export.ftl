@@ -17,7 +17,6 @@ core-export-lacking = { $count ->
     [one] Én tekst i dokumentet ble ikke sendt, og er ikke tatt vare på.
    *[other] { $count } tekster i dokumentet ble ikke sendt, og er ikke tatt vare på.
 }
-core-export-preview-document = dokumentet til forhåndsvisningen
 core-export-reading-made = kunne ikke lese filen som ble laget
 
 # What Glaukopis makes deeper down than the parts, about the element it stands under; the name is the element's.
@@ -68,9 +67,3 @@ core-export-template-bad-look = Utseendet til dokumenttypen «{ $id }» kan ikke
 core-export-the-template = dokumenttypen «{ $id }»
 core-export-output-not-yet = Utdataen «{ $id }» i dokumenttypen kan ikke lages ennå: bare dokumentet kan.
 core-export-output-unknown = Dokumenttypen har ingen utdata «{ $id }».
-
-## The data folder, more than one window, favourites: the typesetting in a child of its own.
-
-core-export-typeset-time = Typst brukte lengre tid på å sette dokumentet enn det kan, og ble stoppet.
-core-export-typeset-memory = Typst brukte mer minne på å sette dokumentet enn det kan, og ble stoppet.
-core-export-typeset-ended = Typst sluttet før dokumentet var satt: { $message }

@@ -886,15 +886,10 @@ mod tests {
             return;
         };
         let tmp = tempfile::tempdir().unwrap();
-        let source = tmp.path().join("page.typ");
         let pdf = tmp.path().join("page.pdf");
-        std::fs::write(
-            &source,
-            "#set page(width: 100mm, height: 150mm, margin: 10mm)\n#rect(width: 100%, height: 30%, fill: black)\n",
-        )
-        .unwrap();
-        let (made, _) = crate::export::typeset::pdf_of(tmp.path(), "page.typ").unwrap();
-        std::fs::write(&pdf, made).unwrap();
+        let source =
+            "#set page(width: 100mm, height: 150mm, margin: 10mm)\n#rect(width: 100%, height: 30%, fill: black)\n";
+        std::fs::write(&pdf, crate::testing::by_typst::pdf(tmp.path(), source)).unwrap();
         // Shown turned a quarter.
         let mut doc = lopdf::Document::load(&pdf).unwrap();
         let id = doc.get_pages()[&1];
@@ -950,13 +945,9 @@ mod tests {
     /// quarter, so that the band stands at the right: set by Typst, in `dir`.
     fn turned_page(dir: &Path) -> PathBuf {
         let pdf = dir.join("turned.pdf");
-        std::fs::write(
-            dir.join("turned.typ"),
-            "#set page(width: 100mm, height: 150mm, margin: 10mm)\n#rect(width: 100%, height: 30%, fill: black)\n",
-        )
-        .unwrap();
-        let (made, _) = crate::export::typeset::pdf_of(dir, "turned.typ").unwrap();
-        std::fs::write(&pdf, made).unwrap();
+        let source =
+            "#set page(width: 100mm, height: 150mm, margin: 10mm)\n#rect(width: 100%, height: 30%, fill: black)\n";
+        std::fs::write(&pdf, crate::testing::by_typst::pdf(dir, source)).unwrap();
         let mut doc = lopdf::Document::load(&pdf).unwrap();
         let id = doc.get_pages()[&1];
         doc.get_dictionary_mut(id).unwrap().set("Rotate", 90);

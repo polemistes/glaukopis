@@ -7,8 +7,6 @@
 //! the same in all of them, and are what the format says. Each kind of
 //! document has its own means of placing, which is what most of this is.
 //!
-//! - **Typst**: blocks with names, which the opening of the document
-//!   (`formats/typst.rs`) says how to set; `gk-around` and `gk-row` from there.
 //! - **LaTeX**: `wrapfigure` and `minipage`; tables are written by Pandoc and
 //!   made what they must be by `resources/pandoc/tables.lua`.
 //! - **Word**: tables without lines that hold what stands together, floating
@@ -18,7 +16,7 @@
 
 use serde_json::{Value, json};
 
-use super::pandoc::{Converter, Flavour, attr, tokens, typst_text};
+use super::pandoc::{Converter, Flavour, attr, tokens};
 use super::{Block, Inline, Table};
 use crate::formats::{Align, CaptionPosition, Captioned, FigurePlacement, Rules, Stand};
 
@@ -91,10 +89,6 @@ fn raw(format: &str, text: impl Into<String>) -> Value {
 
 fn styled(style: &str, blocks: Vec<Value>) -> Value {
     json!({"t": "Div", "c": [["", [], [["custom-style", style]]], blocks]})
-}
-
-fn named(id: &str, blocks: Vec<Value>) -> Value {
-    json!({"t": "Div", "c": [[id, [], []], blocks]})
 }
 
 fn classed(classes: &[&str], blocks: Vec<Value>) -> Value {
@@ -191,8 +185,8 @@ impl Converter<'_> {
         let c = self.captioned(kind);
         let x = &self.extras;
         let side = match place.stand {
-            Stand::Left if !place.around && !place.beside => Some((Align::Left, "left", " Left")),
-            Stand::Right if !place.around && !place.beside => Some((Align::Right, "right", " Right")),
+            Stand::Left if !place.around && !place.beside => Some((Align::Left, " Left")),
+            Stand::Right if !place.around && !place.beside => Some((Align::Right, " Right")),
             _ => None,
         };
         let mut words: Vec<Value> = anchor.into_iter().collect();
@@ -226,9 +220,7 @@ impl Converter<'_> {
             return Vec::new();
         }
         let line = json!({"t": "Para", "c": words});
-        let at = side.map(|s| format!("-{}", s.1)).unwrap_or_default();
         match x.flavour {
-            Flavour::Typst => vec![named(&format!("gk-{}-caption{at}", kind.name()), vec![line])],
             Flavour::Latex => {
                 let mut size = match c.caption.size {
                     Some(pt) => format!("\\fontsize{{{}}}{{{}}}\\selectfont", pt, (pt * 12.0).round() / 10.0),
@@ -255,7 +247,7 @@ impl Converter<'_> {
                 ]
             }
             Flavour::Docx | Flavour::Odt => {
-                let style = format!("{}{}", kind.caption_style(), side.map(|s| s.2).unwrap_or_default());
+                let style = format!("{}{}", kind.caption_style(), side.map(|s| s.1).unwrap_or_default());
                 vec![styled(&style, vec![line])]
             }
             Flavour::Plain => vec![classed(&[&format!("gk-{}-caption", kind.name())], vec![line])],
@@ -387,7 +379,7 @@ impl Converter<'_> {
                     body.push(raw("opendocument", "<text:p text:style-name=\"GkAfterTable\"/>"));
                 }
             }
-            Flavour::Typst | Flavour::Plain => body.push(inner),
+            Flavour::Plain => body.push(inner),
         }
         // Its place, for what points to it, is in what is said of it; where
         // nothing is said, in a line before it.
@@ -482,10 +474,8 @@ impl Converter<'_> {
             return out;
         }
         let x = &self.extras;
-        // Its place, for what points to it. In Typst the equation itself is
-        // given the name, after it; elsewhere the place is in the paragraph
-        // the equation stands in, since a paragraph of its own would be a
-        // line of its own.
+        // Its place, for what points to it, is in the paragraph the equation stands in, since a
+        // paragraph of its own would be a line of its own.
         let anchor = x.anchor(id);
         let name = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).map(str::to_owned);
         let number = numbered.then(|| {
@@ -505,31 +495,6 @@ impl Converter<'_> {
             None => tex.to_owned(),
         };
         match x.flavour {
-            Flavour::Typst => {
-                // The number and the place are given to this equation alone:
-                // what is set between the brackets holds for what is between them.
-                let mut open = String::from("#[");
-                if let Some(n) = &number {
-                    open.push_str(&format!("#set math.equation(numbering: (..n) => [{}])\n", typst_text(n)));
-                }
-                if stand != Stand::Center {
-                    open.push_str(&format!("#show math.equation: set align({})\n", word(stand)));
-                    if stand == Stand::Left {
-                        open.push_str("#show math.equation: it => pad(left: 2em, it)\n");
-                    }
-                }
-                let plain = open == "#[";
-                if !plain {
-                    out.push(raw("typst", open.trim_end()));
-                }
-                out.push(math(tex, None));
-                if let Some(n) = &name {
-                    out.push(raw("typst", format!("<{n}>")));
-                }
-                if !plain {
-                    out.push(raw("typst", "]"));
-                }
-            }
             Flavour::Latex => {
                 let label =
                     name.as_ref().map(|n| format!("\\protect\\phantomsection\\label{{{n}}}%\n")).unwrap_or_default();
@@ -570,9 +535,8 @@ impl Converter<'_> {
         out
     }
 
-    /// What stands by itself, where it stands. `after` is the text that
-    /// flows around it, where the kind of document must be given it.
-    pub(super) fn stand(&self, kind: Kind, parts: Parts, place: Place, after: Vec<Value>) -> Vec<Value> {
+    /// What stands by itself, where it stands.
+    fn stand(&self, kind: Kind, parts: Parts, place: Place) -> Vec<Value> {
         let x = &self.extras;
         let name = kind.name();
         if place.beside {
@@ -581,17 +545,6 @@ impl Converter<'_> {
         }
         let share = place.share;
         match x.flavour {
-            Flavour::Typst if place.around => {
-                // What is given to it is given within its brackets, where
-                // it does not matter that the blocks are parted by empty lines.
-                let mut out = vec![raw("typst", format!("#gk-around({}, {:.1}%, [", word(place.stand), share * 100.0))];
-                out.push(named(&format!("gk-{name}-within"), parts.all()));
-                out.push(raw("typst", "], ["));
-                out.extend(after);
-                out.push(raw("typst", "])"));
-                out
-            }
-            Flavour::Typst => vec![named(&format!("gk-{name}-{}", word(place.stand)), parts.all())],
             Flavour::Latex if place.around => {
                 let side = if place.stand == Stand::Left { "l" } else { "r" };
                 // What the text flows around does not move to where there is room,
@@ -604,7 +557,6 @@ impl Converter<'_> {
                 )];
                 out.extend(parts.all());
                 out.push(raw("latex", "\\end{wrapfigure}"));
-                out.extend(after);
                 out
             }
             Flavour::Latex => {
@@ -649,7 +601,6 @@ impl Converter<'_> {
                 out.extend(parts.all());
                 // A cell ends with a paragraph, which is given no room.
                 out.push(raw("openxml", format!("{END_OF_CELL}</w:tc></w:tr></w:tbl>")));
-                out.extend(after);
                 out
             }
             Flavour::Odt if place.around => {
@@ -666,7 +617,6 @@ impl Converter<'_> {
                 )];
                 out.extend(parts.all());
                 out.push(raw("opendocument", "</draw:text-box></draw:frame></text:p>"));
-                out.extend(after);
                 out
             }
             Flavour::Docx | Flavour::Odt => parts.all(),
@@ -677,12 +627,10 @@ impl Converter<'_> {
                     classes.push("gk-around".into());
                 }
                 let classes: Vec<&str> = classes.iter().map(String::as_str).collect();
-                let mut all = vec![json!({"t": "Div", "c": [
+                vec![json!({"t": "Div", "c": [
                     ["", classes, [["style", format!("--gk-share: {:.0}%", share * 100.0)]]],
                     parts.all(),
-                ]})];
-                all.extend(after);
-                all
+                ]})]
             }
         }
     }
@@ -707,20 +655,6 @@ impl Converter<'_> {
         let used: Vec<usize> = (0..3).filter(|&i| lines[i].iter().any(|c| !c.is_empty())).collect();
         let mut out = Vec::new();
         match x.flavour {
-            Flavour::Typst => {
-                let aligns: Vec<&str> = used.iter().map(|&i| if i == 2 { "top" } else { "bottom" }).collect();
-                out.push(raw("typst", format!("#gk-row({n}, ({},), [", aligns.join(", "))));
-                let mut first = true;
-                for &i in &used {
-                    for cell in &lines[i] {
-                        if !std::mem::take(&mut first) {
-                            out.push(raw("typst", "], ["));
-                        }
-                        out.push(named("gk-within", (*cell).clone()));
-                    }
-                }
-                out.push(raw("typst", "])"));
-            }
             Flavour::Latex => {
                 // Pandoc parts the blocks it writes by empty lines, and an
                 // empty line between two of these would end the line they
@@ -844,7 +778,6 @@ impl Converter<'_> {
         tokens(after, &mut line);
         let line = json!({"t": "Para", "c": line});
         match self.extras.flavour {
-            Flavour::Typst => vec![named(&format!("gk-{}-caption", kind.name()), vec![line])],
             Flavour::Latex => vec![raw("latex", "\\begin{center}"), line, raw("latex", "\\end{center}")],
             Flavour::Docx | Flavour::Odt => vec![styled(kind.caption_style(), vec![line])],
             Flavour::Plain => vec![classed(&[&format!("gk-{}-caption", kind.name())], vec![line])],
@@ -896,25 +829,8 @@ impl Converter<'_> {
         kind.is_some_and(|k| self.captioned(k).placement == FigurePlacement::AtEnd)
     }
 
-    /// Whether the text that follows must be given to what it flows around.
-    pub(super) fn takes_text(&self, block: &Block) -> bool {
-        if self.extras.flavour != Flavour::Typst {
-            return false;
-        }
-        match block {
-            Block::Figure { align, wrap, .. } if !self.at_end(Some(Kind::Figure)) => {
-                self.place(Some(Kind::Figure), *align, *wrap, 1.0).around
-            }
-            Block::Table(t) if !self.at_end(Some(Kind::Table)) => {
-                self.place(Some(Kind::Table), t.align, t.wrap, 1.0).around
-            }
-            _ => false,
-        }
-    }
-
     /// A figure, a table or an equation in the text, or a row of them.
-    /// `after` is the text that flows around it, where that is given.
-    pub(super) fn set_off(&self, block: &Block, after: Vec<Value>, out: &mut Vec<Value>) {
+    pub(super) fn set_off(&self, block: &Block, out: &mut Vec<Value>) {
         let x = &self.extras;
         if let Block::Row { items } = block {
             let of_row: Vec<&Block> = items
@@ -929,39 +845,30 @@ impl Converter<'_> {
             // Where some of them stand at the end of the document, each is by itself.
             if apart || of_row.len() < 2 {
                 for b in of_row {
-                    self.set_off(b, Vec::new(), out);
+                    self.set_off(b, out);
                 }
-                out.extend(after);
                 return;
             }
             let share = share_beside(of_row.len());
             let parts: Vec<Parts> =
                 of_row.iter().filter_map(|b| self.item(b, Some(share))).map(|(_, parts, ..)| parts).collect();
             out.extend(self.row(parts));
-            out.extend(after);
             return;
         }
-        let Some((kind, parts, place, label, which)) = self.item(block, None) else {
-            out.extend(after);
-            return;
-        };
+        let Some((kind, parts, place, label, which)) = self.item(block, None) else { return };
         match kind {
             Some(kind) if self.at_end(Some(kind)) => {
                 out.extend(self.belongs_here(kind, label, &which));
-                out.extend(after);
                 // At the end they stand one under the other, where the format has them.
                 let alone = Place { around: false, ..place };
-                let whole = self.stand(kind, parts, alone, Vec::new());
+                let whole = self.stand(kind, parts, alone);
                 match kind {
                     Kind::Figure => x.held.borrow_mut().extend(whole),
                     Kind::Table => x.held_tables.borrow_mut().extend(whole),
                 }
             }
-            Some(kind) => out.extend(self.stand(kind, parts, place, after)),
-            None => {
-                out.extend(parts.all());
-                out.extend(after);
-            }
+            Some(kind) => out.extend(self.stand(kind, parts, place)),
+            None => out.extend(parts.all()),
         }
     }
 }

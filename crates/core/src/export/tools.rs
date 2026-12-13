@@ -1,5 +1,5 @@
-//! The programs the application works with: Pandoc and Typst, Tesseract,
-//! which reads text in pictures, and Poppler's `pdftoppm` where it is
+//! The programs the application works with: Pandoc, Tesseract, which reads
+//! text in pictures, and Poppler's `pdftoppm` where it is
 //! installed. They are looked for where the settings say, then on the
 //! path, then beside the application.
 
@@ -30,12 +30,9 @@ pub struct Tool {
     pub data: Option<PathBuf>,
 }
 
-/// The least Pandoc that will do. It was the first to write citations as
-/// the Typst that is compiled in read them (Pandoc 3.1.10, 2023-11), which
-/// is no longer asked of it: the core writes Typst itself (record 0152), and
-/// Pandoc makes the citations, turns the formulas and writes the other kinds
-/// of document. An older one may do for that (Ubuntu 24.04 ships 3.1.3); none
-/// has been tried.
+/// The least Pandoc that will do (2023-11). It makes the citations, turns
+/// the formulas and writes every kind of file but the PDF. An older one may
+/// do for that (Ubuntu 24.04 ships 3.1.3); none has been tried.
 pub const LEAST_PANDOC: &str = "3.1.10";
 
 /// A version as numbers: `3.1.2` as 3, 1, 2. What is not a number ends it.
