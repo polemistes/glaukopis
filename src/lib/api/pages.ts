@@ -10,6 +10,7 @@
 
 import { call } from './backend';
 import type { LeanDocument } from './documents';
+import type { Shown } from '$lib/pages/window/between';
 
 /** One step of the way to a text within an element: see `Step` in `crates/core/src/pages/reading.rs`. */
 export type Step =
@@ -370,3 +371,10 @@ export const pagesLook = (key: string, asked: LookAsked) =>
 
 /** Lets go of the pages of a key, which are no longer shown. */
 export const pagesStop = (key: string) => call<void>('pages_stop', { key });
+
+/**
+ * Shows pages in a window of their own, which belongs to this one
+ * (`pages/window/`): made, and told what to show, or brought to the front
+ * where it is there already.
+ */
+export const pagesWindow = (shown: Shown) => call<void>('pages_window', { shown });

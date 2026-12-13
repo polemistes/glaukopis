@@ -18,8 +18,9 @@
   import type { Looking } from '$lib/history/looking';
   import { toList } from '$lib/home/list.svelte';
   import { t } from '$lib/i18n';
-  import { readInText, readOnPage, showOnPage } from '$lib/pages/going.svelte';
+  import { readInText, readOnPage, showInText, showOnPage } from '$lib/pages/going.svelte';
   import PagesView from '$lib/pages/PagesView.svelte';
+  import { pagesApart } from '$lib/pages/window/apart.svelte';
   import type { MapMode } from '$lib/state/router.svelte';
   import TimelineView from '$lib/timeline/TimelineView.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -203,6 +204,15 @@
     } else sides.setMode(key, mode);
   }
 
+  /** Shows the pages of the side in a window of their own, where they were read; the side turns to its text. */
+  async function pagesOut() {
+    const view = pages;
+    if (!view) return;
+    const spot = await view.spotInView().catch(() => null);
+    const shown = { project: projectId, at: documentAt, left: view.leftNow() };
+    if ((await pagesApart.take(key, shown)) && spec.mode === 'pages') readInText(key, spot);
+  }
+
   function up() {
     const p = project;
     if (!p) return;
@@ -244,6 +254,7 @@
     up,
     text: () => text,
     diagram: () => diagram,
+    pages: () => (spec.mode === 'pages' ? pages : undefined),
     find,
     documentsIn,
   };
@@ -322,6 +333,7 @@
       {documentAt}
       finding={spec.mode === 'text' && !!text?.searchOpen()}
       pages={spec.mode === 'pages' ? pages : undefined}
+      onwindow={() => void pagesOut()}
       onview={(mode) => void turn(mode)}
       onoutline={() => sides.toggleOutline(key)}
       onpart={(id) =>
@@ -393,6 +405,7 @@
               onleft={(of, left) => (open.pages = { ...open.pages, [of]: left })}
               reveal={active && revealInPages ? reveal : null}
               onreveal={() => (revealInPages = false)}
+              ontext={(spot, to) => showInText(key, spot, to)}
               focused={active}
             />
           {:else if spec.mode === 'diagram'}

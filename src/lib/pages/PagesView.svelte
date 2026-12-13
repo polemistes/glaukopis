@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * The pages of a document in a side (typesetting anew, step 8), read and
-   * scrolled as a book: one under another, or two that face each other
+   * The pages of a document in a side (typesetting anew, step 8), or in a window
+   * of their own (`window/PagesWindow.svelte`), read and scrolled as a book: one under another, or two that face each other
    * beside each other. Nothing stands here but the pages, until something on
    * them is clicked: then that is marked out (`Marked.svelte`), with a small
    * bar at it, by which it is adjusted (`TakenBar.svelte`; what can be taken,
@@ -36,7 +36,7 @@
   import { Adjusting } from './adjusting.svelte';
   import { drawn } from './drawn';
   import Edges from './Edges.svelte';
-  import { showInText, taken, wantedOnPages } from './going.svelte';
+  import { taken, wantedOnPages } from './going.svelte';
   import {
     AROUND,
     followed,
@@ -60,7 +60,7 @@
   interface Props {
     project: Project;
     projectId: string;
-    /** The side the pages are in, by its key. */
+    /** What the pages are in, a side or a window of their own, by its key. */
     side: string;
     /** The document: the element whose branch it is. The view is made for it, and made anew for another. */
     at: string;
@@ -72,6 +72,8 @@
     reveal?: string | null;
     /** The element is being gone to: it is not to be gone to again when the side comes back to its pages. */
     onreveal?: () => void;
+    /** Shows in the text what stands on a page: the letters of a word, from the spot up to `to`. */
+    ontext: (spot: Spot, to: number) => void;
     /** Whether the side has the focus: its keys are then those of the pages. */
     focused?: boolean;
   }
@@ -85,6 +87,7 @@
     onleft,
     reveal = null,
     onreveal,
+    ontext,
     focused = false,
   }: Props = $props();
 
@@ -132,6 +135,8 @@
   // ---- the place, kept ----
 
   let scroller = $state<HTMLDivElement>();
+  /** Whether the pages are to stand where they were left: from the top, where they never were. */
+  let placed = !!before;
   /** What is in the middle of the view, and is to stay there. */
   let place: Place = before?.place ?? { page: 1, x: 0.5, y: 0 };
   /** Whether the view stands at its place: it has its size, and the pages are there. Before that it is nowhere. */
@@ -146,7 +151,7 @@
   function stand() {
     const el = scroller;
     if (!el || !room.width || !count) return;
-    if (!standing && !before) {
+    if (!standing && !placed) {
       // Never read before: from the top.
       place = { page: 1, x: 0.5, y: 0 };
       el.scrollTop = 0;
@@ -159,7 +164,7 @@
     scrolledLeft = el.scrollLeft;
     if (!standing) {
       standing = true;
-      if (!before) place = middle();
+      if (!placed) place = middle();
       for (const told of waiting.splice(0)) told();
     }
   }
@@ -248,12 +253,21 @@
     clearTimeout(keeping);
     keeping = undefined;
     if (!gone) void hold();
+    tell?.(document_, leftNow());
+  }
+  /** Where the pages stand, and how they are shown. */
+  export function leftNow(): PagesLeft {
     const round = (n: number) => Math.round(n * 10000) / 10000;
-    tell?.(document_, {
-      place: { page: place.page, x: round(place.x), y: round(place.y) },
-      zoom,
-      two,
-    });
+    return { place: { page: place.page, x: round(place.x), y: round(place.y) }, zoom, two };
+  }
+  /** Stands the pages where they stood elsewhere, shown as they were there. */
+  export function standAt(left: PagesLeft) {
+    ({ place, zoom, two } = left);
+    placed = true;
+    asked = 0;
+    flushSync();
+    stand();
+    toKeep();
   }
   onDestroy(() => {
     gone = true;
@@ -371,8 +385,8 @@
     const leads = isMade(from.spot.steps) ? await taking.leads(point) : null;
     if (gone) return;
     taking.letGo();
-    if (leads && 'spot' in leads) showInText(beside, leads.spot, leads.spot.at);
-    else showInText(beside, from.spot, from.to);
+    if (leads && 'spot' in leads) ontext(leads.spot, leads.spot.at);
+    else ontext(from.spot, from.to);
   }
 
   /** Goes where words lead: to the place on the pages, where what was taken is let go of; or an address is opened by the system. */

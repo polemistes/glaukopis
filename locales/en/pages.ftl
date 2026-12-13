@@ -27,6 +27,17 @@ pages-whole = Whole page
 pages-one = One page
 pages-two = Two pages
 
+## The pages in a window of their own, on a second screen say. It belongs to the
+## window it was opened from, and shows the document that stands there.
+
+# A button over the pages: they are shown in a window of their own, and no longer here.
+pages-window = In a window of its own
+# A button in that window: it closes, and the pages are again where they were taken out, in the window it belongs to.
+pages-window-back = Put back into the window
+# The title of that window, $name the name of the document.
+pages-window-title = Pages · { $name }
+pages-window-failed = The pages could not be shown in a window of their own
+
 ## What there is to know of the pages: a sign in the bar, with a list.
 
 pages-trouble = { $count ->

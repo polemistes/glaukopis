@@ -9,7 +9,7 @@ use std::sync::atomic::Ordering;
 
 use glaukopis_core::i18n::tr;
 use glaukopis_core::paths::{self, default_root};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 use crate::{commands, log, starting, state};
@@ -342,6 +342,7 @@ pub fn run() {
             commands::pages::pages_find,
             commands::pages::pages_look,
             commands::pages::pages_stop,
+            commands::pages::pages_window,
             commands::documents::open_path,
             commands::printing::print_pages,
             commands::printing::print_paper,
@@ -401,6 +402,19 @@ pub fn run() {
         }
         tauri::RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } => {
             tracing::info!(window = label, "the window is destroyed");
+            // The window of the pages is gone, however it was closed: the one it belongs to is told.
+            if let Some(of) = label.strip_prefix(PAGES_WINDOW)
+                && let Err(error) = app.emit_to(of, "pages-closed", ())
+            {
+                tracing::warn!(%error, "the window of the pages closed, and its window was not told");
+            }
+            // And it goes with the one it belongs to, asked to close as any window is: what was
+            // adjusted in it is saved by its page first.
+            if let Some(pages) = app.get_webview_window(&pages_label(&label))
+                && let Err(error) = pages.close()
+            {
+                tracing::warn!(%error, "the window of the pages was not closed with its window");
+            }
         }
         tauri::RunEvent::ExitRequested { code, .. } => {
             tracing::info!(?code, "the application is asked to end");
@@ -589,6 +603,73 @@ pub(crate) fn make_window(
     starting::watch(&window);
     starting::show_late(&window);
     Ok(window)
+}
+
+/// What the label of a window of pages begins with: the label of the window it belongs to comes after.
+const PAGES_WINDOW: &str = "pages-";
+
+/// The label of the window that the pages of the window `of` are shown in: one for each window.
+fn pages_label(of: &str) -> String {
+    format!("{PAGES_WINDOW}{of}")
+}
+
+/// Makes the window that shows the pages of a document of the window `of`,
+/// or brings it to the front where it is there already. Its page is told
+/// what to show (`made`) by a script run before it, as that of a new window
+/// is; the window is made hidden, and shown by its page once it is drawn
+/// where it was last. On Linux its page goes in the web process of the
+/// window it belongs to, as a new window's does.
+pub(crate) fn make_pages_window(
+    app: &AppHandle,
+    of: &tauri::WebviewWindow,
+    made: &serde_json::Value,
+) -> tauri::Result<()> {
+    let label = pages_label(of.label());
+    if let Some(window) = app.get_webview_window(&label) {
+        window.show()?;
+        return window.set_focus();
+    }
+    let script = format!("window.__glaukopisPagesWindow = {made};");
+    #[cfg(target_os = "linux")]
+    let window = if SHARED_WEB_PROCESS {
+        // The view of the window it belongs to is had on the main thread, and cannot be sent from
+        // it: the new window is built there.
+        let (sent, received) = std::sync::mpsc::channel();
+        let (app, label, script) = (app.clone(), label.clone(), script.clone());
+        of.with_webview(move |platform| {
+            let built = pages_builder(&app, &label, &script).with_related_view(platform.inner()).build();
+            let _ = sent.send(built);
+        })?;
+        received.recv().map_err(|_| tauri::Error::WindowNotFound)??
+    } else {
+        pages_builder(app, &label, &script).build()?
+    };
+    #[cfg(not(target_os = "linux"))]
+    let window = pages_builder(app, &label, &script).build()?;
+    tracing::info!(window = window.label(), "the pages in a window of their own");
+    starting::watch(&window);
+    starting::show_late(&window);
+    Ok(())
+}
+
+/// The window of the pages as it is built: hidden, with room for a page and
+/// more where it was never placed, and told by `script` what to show.
+fn pages_builder<'a>(
+    app: &'a AppHandle,
+    label: &str,
+    script: &str,
+) -> tauri::WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    let mut builder = tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::default())
+        .title("Glaukopis")
+        .inner_size(1000.0, 900.0)
+        .min_inner_size(480.0, 400.0)
+        .resizable(true)
+        .visible(false)
+        .initialization_script(script);
+    if starting::testing() {
+        builder = builder.initialization_script("window.__glaukopisTesting = true;");
+    }
+    builder
 }
 
 /// Glaukopis was started again while it runs: a new window of this one,

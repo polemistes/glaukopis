@@ -62,6 +62,8 @@
     finding: boolean;
     /** The view of the pages, while the side shows them. */
     pages?: ReturnType<typeof PagesView>;
+    /** Shows the pages of the side in a window of their own. */
+    onwindow: () => void;
     onview: (mode: MapMode) => void;
     onoutline: () => void;
     /** Opens the search over the text, turning the side to its text, or closes it. */
@@ -79,6 +81,7 @@
     documentAt,
     finding,
     pages,
+    onwindow,
     onview,
     onoutline,
     onfind,
@@ -334,6 +337,7 @@
           view={pages}
           narrow={f.narrow}
           tuck={{ two: f.breaks, steps: f.spelling }}
+          {onwindow}
           middle={f.undo && f.find ? undefined : history}
         />
       {:else if project}

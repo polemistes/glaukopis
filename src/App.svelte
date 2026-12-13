@@ -61,6 +61,7 @@
   import HelpView from '$lib/help/HelpView.svelte';
   import { HELP_OFFERED, helpUi } from '$lib/help/help-ui.svelte';
   import { toggleHelp } from '$lib/help/open';
+  import { hearPagesWindow } from '$lib/pages/window/asked.svelte';
   // The ways a file is shown in a side, with the hook of the e2e scripts.
   import '$lib/viewer/show';
 
@@ -306,6 +307,9 @@
     const stop = followChanges();
     return () => void stop.then((f) => f());
   });
+
+  // The pages of a document in a window of their own, which belongs to this one.
+  hearPagesWindow();
 
   // Its size and place are kept as it closes, and written with the other settings.
   onMount(() =>

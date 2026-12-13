@@ -11,13 +11,14 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { sideApis } from '$lib/project/side-api.svelte';
 import { isMap, sides, type MapSide } from '$lib/project/sides.svelte';
 import { isMade } from '$lib/project/model/spots';
+import { pagesApart } from './window/apart.svelte';
 
 // ---- to the pages ----
 
 /** Where the pages of a document are to go: to the page a letter stands on, which is marked there for a moment. */
 export interface Wanted {
   project: string;
-  /** The side whose pages are meant. */
+  /** The side whose pages are meant, or their own window. */
   side: string;
   spot: Spot;
 }
@@ -27,6 +28,11 @@ let wanted = $state.raw<Wanted | null>(null);
 /** What the pages of a side are to show, if something waits for them. Read where it is to be followed; it is taken with `taken`. */
 export function wantedOnPages(side: string): Wanted | null {
   return wanted?.side === side ? wanted : null;
+}
+
+/** Asks the pages of a side to show a place. */
+export function wantOnPages(what: Wanted) {
+  wanted = what;
 }
 
 /** It is shown, and waits no more. */
@@ -49,14 +55,16 @@ function onPagesOf(side: MapSide, element: string): boolean {
 
 /**
  * Shows on its page a letter of the text of a side: in the pages beside it, where
- * they are shown; else the side turns to its pages.
+ * they are shown; else in the window of the pages, where that has them; else the
+ * side turns to its pages.
  */
 export function showOnPage(side: string, spot: Spot): void {
   const from = sides.byKey(side);
   if (!isMap(from)) return;
   const other = beside(from);
-  const pages =
-    other?.mode === 'pages' && spot.element && onPagesOf(other, spot.element) ? other : from;
+  const shown = other?.mode === 'pages' && spot.element && onPagesOf(other, spot.element);
+  if (!shown && pagesApart.goTo(from.project, spot)) return;
+  const pages = shown ? other : from;
   wanted = { project: pages.project, side: pages.key, spot };
   if (pages.mode !== 'pages') sides.setMode(pages.key, 'pages');
 }
@@ -104,18 +112,28 @@ export function showInText(side: string, spot: Spot, to: number): void {
   const pages = sides.byKey(side);
   const project = sideApis.get(side)?.open.project;
   if (!isMap(pages) || !project || !spot.element) return;
-  const what = inWriting(spot);
-  inText = { project, spot: what, to: what === spot ? to : what.at };
   const there = beside(pages);
   if (!there && sides.sides.length < 2) {
+    ask(project, spot, to);
     // Beside the pages, at the same element, so that the whole of the document is there to write in.
     sides.textBeside(pages.key);
     return;
   }
-  const text = there ?? pages;
-  const holds = sideApis.get(text.key)?.holding(spot.element) ?? text.at;
-  if (holds) sides.show(text.key, holds, 'text');
-  sides.focus(text.key);
+  showInTextOf(there ?? pages, project, spot, to);
+}
+
+function ask(project: Project, spot: Spot, to: number) {
+  const what = inWriting(spot);
+  inText = { project, spot: what, to: what === spot ? to : what.at };
+}
+
+/** Shows the same letters in the text of one side, which turns to it and has the focus. */
+export function showInTextOf(side: MapSide, project: Project, spot: Spot, to: number): void {
+  if (!spot.element) return;
+  ask(project, spot, to);
+  const holds = sideApis.get(side.key)?.holding(spot.element) ?? side.at;
+  if (holds) sides.show(side.key, holds, 'text');
+  sides.focus(side.key);
 }
 
 /** Turns a side from its pages to its text, where it was read: no word is selected. */

@@ -151,7 +151,6 @@ const going = vi.hoisted(() => ({
   taken: [] as unknown[],
 }));
 vi.mock('./going.svelte', () => ({
-  showInText: (...what: unknown[]) => going.shown.push(what),
   wantedOnPages: () => going.wanted,
   taken: (what: unknown) => going.taken.push(what),
 }));
@@ -199,7 +198,16 @@ async function setUp(
   const onleft = vi.fn();
   const view = mount(PagesView, {
     target,
-    props: { project, projectId: 'p', side: 'left', at: PROJECT, onleft, focused: true, ...props },
+    props: {
+      project,
+      projectId: 'p',
+      side: 'left',
+      at: PROJECT,
+      onleft,
+      ontext: (...what: unknown[]) => void going.shown.push(what),
+      focused: true,
+      ...props,
+    },
   });
   flushSync();
   done = () => {
@@ -440,7 +448,7 @@ describe('from the pages to the text, and back', () => {
     const { page, settled } = await setUp();
     press(page(2), 60, 70);
     await settled();
-    expect(going.shown).toEqual([['left', { element: 'a', steps: [{ block: 2 }], at: 6 }, 11]]);
+    expect(going.shown).toEqual([[{ element: 'a', steps: [{ block: 2 }], at: 6 }, 11]]);
     press(page(2), 60, 400);
     await settled();
     expect(going.shown).toHaveLength(1);
@@ -723,8 +731,8 @@ describe('a table on a page', () => {
     await settled();
     const cell = (n: number) => [{ block: 2 }, { cell: [1, n] }, { block: 0 }];
     expect(going.shown).toEqual([
-      ['left', { element: 'a', steps: cell(0), at: 0 }, 5],
-      ['left', { element: 'a', steps: cell(1), at: 0 }, 0],
+      [{ element: 'a', steps: cell(0), at: 0 }, 5],
+      [{ element: 'a', steps: cell(1), at: 0 }, 0],
     ]);
   });
 });
@@ -809,10 +817,10 @@ describe('what leads somewhere', () => {
     core.leads = { spot, at };
     twice(page(1), 60, 56);
     await settled();
-    // `showInText` opens what was made at the name of its element.
+    // What was made is opened at the name of its element (`inWriting`).
     expect(going.shown).toEqual([
-      ['left', made, 5],
-      ['left', spot, 4],
+      [made, 5],
+      [spot, 4],
     ]);
     // Taken whole it leads as its words do, and looks as it does.
     click(page(1), 60, 56);
@@ -830,7 +838,7 @@ describe('what leads somewhere', () => {
     expect(bar(target)!.path.at(-1)).toBe('Note');
     twice(page(1), 110, 56);
     await settled();
-    expect(going.shown).toEqual([['left', { element: 'a', steps, at: 6 }, 11]]);
+    expect(going.shown).toEqual([[{ element: 'a', steps, at: 6 }, 11]]);
   });
 });
 

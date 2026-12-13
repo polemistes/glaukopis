@@ -203,6 +203,8 @@ export interface Settings {
   lastPlace: string | null;
   /** The window's size and place as it was closed; none until it has been closed once. */
   window: WindowPlace | null;
+  /** The same of the window that shows the pages of a document (`pages/window/`). */
+  pagesWindow: WindowPlace | null;
   /** The sides of the window and its panes, as they were left (ADR 0064): see `project/sides.svelte.ts`. */
   arrangement: Partial<Arrangement> | null;
   /** How wide it is, in pixels. */
@@ -249,6 +251,7 @@ export const defaultSettings: Settings = {
   recentProjects: [],
   lastPlace: null,
   window: null,
+  pagesWindow: null,
   arrangement: null,
   projectsPaneWidth: 240,
   librarySideWidth: 224,

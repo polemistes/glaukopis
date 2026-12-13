@@ -26,6 +26,17 @@ pages-whole = Hele siden
 pages-one = Én side
 pages-two = To sider
 
+## Sidene i et eget vindu, på en skjerm nummer to for eksempel. Det hører til
+## vinduet det ble åpnet fra, og viser dokumentet som står der.
+
+# En knapp over sidene: de vises i et eget vindu, og ikke lenger her.
+pages-window = I et eget vindu
+# En knapp i det vinduet: det lukkes, og sidene er igjen der de ble tatt ut, i vinduet det hører til.
+pages-window-back = Sett tilbake i vinduet
+# Tittelen på det vinduet, $name navnet på dokumentet.
+pages-window-title = Sider · { $name }
+pages-window-failed = Sidene kunne ikke vises i et eget vindu
+
 ## Det er å merke seg ved sidene: et tegn i linja, med en liste.
 
 pages-trouble = { $count ->

@@ -779,12 +779,13 @@ pub fn look_at_the_inbox(app: AppHandle) {
     }
 }
 
-/// Tells the window labelled `main`, else the first there is, that
-/// something lies in the inbox.
+/// Tells the window labelled `main`, else the first of the others of the
+/// application there is, that something lies in the inbox.
 fn tell_one_window(app: &AppHandle) {
     let windows = app.webview_windows();
     let Some(label) = windows.get("main").map(|w| w.label().to_owned()).or_else(|| {
-        let mut labels: Vec<&String> = windows.keys().collect();
+        // A window that shows pages or marks a part of the screen takes nothing in.
+        let mut labels: Vec<&String> = windows.keys().filter(|l| l.starts_with("window-")).collect();
         labels.sort();
         labels.first().map(|l| (*l).clone())
     }) else {

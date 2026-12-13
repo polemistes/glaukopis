@@ -2,15 +2,18 @@
   /**
    * What the bar of a side has while its pages are shown, in the place of
    * the writing tools: the page in view, which can be written in to go to
-   * another; how large the pages are; one page or two beside each other; and
+   * another; how large the pages are; one page or two beside each other; the
+   * pages taken out into a window of their own; and
    * what there is to know of the pages, where there is anything. It reads the
    * view of the pages and acts on it. What the bar has no room for goes into
-   * its menu More (`tuckedItems`, `project/bar-fit.ts`).
+   * its menu More (`tuckedItems`, `project/bar-fit.ts`). The window of the pages
+   * has the same in its row (`window/PagesWindow.svelte`).
    */
   import type { Snippet } from 'svelte';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Columns2 from '@lucide/svelte/icons/columns-2';
   import Minus from '@lucide/svelte/icons/minus';
+  import PictureInPicture2 from '@lucide/svelte/icons/picture-in-picture-2';
   import Plus from '@lucide/svelte/icons/plus';
   import RectangleVertical from '@lucide/svelte/icons/rectangle-vertical';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -29,13 +32,15 @@
     view: ReturnType<typeof PagesView> | undefined;
     /** Whether how many pages there are is left out. */
     narrow?: boolean;
-    /** What of it is in More: the choice of one page or two, and the steps of the zoom. */
+    /** What of it is in More: the choice of one page or two with the window, and the steps of the zoom. */
     tuck?: { two?: boolean; steps?: boolean };
+    /** Shows the pages in a window of their own; not there where they are in one. */
+    onwindow?: () => void;
     /** What the bar has between these and the sign of what there is to know: undo, redo and Find. */
     middle?: Snippet;
   }
 
-  let { view, narrow = false, tuck = {}, middle }: Props = $props();
+  let { view, narrow = false, tuck = {}, onwindow, middle }: Props = $props();
 
   const count = $derived(view?.pageCount() ?? 0);
   const page = $derived(view?.pageNow() ?? 0);
@@ -173,6 +178,9 @@
             },
           ]
         : []),
+      ...(tuck.two && onwindow
+        ? [{ label: t('pages-window'), icon: PictureInPicture2, action: onwindow }]
+        : []),
     ];
   }
 </script>
@@ -269,6 +277,13 @@
       onclick={() => view?.setTwo(true)}
     >
       <Columns2 size={15} />
+    </IconButton>
+  {/if}
+
+  {#if !tuck.two && onwindow}
+    <span class="rule" role="separator"></span>
+    <IconButton label={t('pages-window')} size="sm" data-pages-window onclick={onwindow}>
+      <PictureInPicture2 size={15} />
     </IconButton>
   {/if}
 

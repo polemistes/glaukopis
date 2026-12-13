@@ -109,3 +109,17 @@ pub async fn pages_stop(app: AppHandle, key: String) -> CommandResult<()> {
     })
     .await
 }
+
+/// Shows the pages of a document of the window that asks in a window of
+/// their own, told what it is to show (`src/lib/pages/window/between.ts`);
+/// where that window is there already, it comes to the front.
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn pages_window(app: AppHandle, window: tauri::WebviewWindow, shown: Value) -> CommandResult<()> {
+    blocking(move || {
+        let made = serde_json::json!({ "of": window.label(), "shown": shown });
+        crate::application::make_pages_window(&app, &window, &made)
+            .map_err(|error| glaukopis_core::Error::invalid(error.to_string()).into())
+    })
+    .await
+}

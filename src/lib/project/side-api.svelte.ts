@@ -6,6 +6,7 @@
  */
 
 import { SvelteMap } from 'svelte/reactivity';
+import type PagesView from '$lib/pages/PagesView.svelte';
 import type { MapMode } from '$lib/state/router.svelte';
 import type MapDiagram from './diagram/MapDiagram.svelte';
 import type MapText from './text/MapText.svelte';
@@ -31,6 +32,8 @@ export interface SideApi {
   text(): ReturnType<typeof MapText> | undefined;
   /** The diagram of the side, where it shows the diagram. */
   diagram(): ReturnType<typeof MapDiagram> | undefined;
+  /** The pages of the side, where it shows them. */
+  pages(): ReturnType<typeof PagesView> | undefined;
   /** The text of the element in view is searched; from the diagram, the text is turned to first. */
   find(replacing: boolean): void;
   /** Documents brought in, each a branch under the element in view. */
