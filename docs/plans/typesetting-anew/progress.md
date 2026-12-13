@@ -501,3 +501,53 @@ For the steps that come:
   list or by the path, which puts a new title in the place of the old: it is kept by the element now,
   and not by a place in the letters.
 - The dice throw numbers too: 70 throws more with those.
+
+## Step 11, the rest of what stands in a document (2026-12-13)
+
+Built: `table.rs`, `made.rs`, `ends.rs` and `leads.rs` in `crates/core/src/pages/`, with their tests; more in
+`down.rs`, `blocks.rs`, `figure.rs`, `asking.rs`, `lines.rs`, `ready.rs` and `map.rs`; `leading.ts` in
+`src/lib/pages/`, and tables in what is taken and adjusted there. Record 0197. The ground was laid first in one
+commit, the types that all parts share and the form of the calls; then what the program makes, the window, and
+what is known when the pages are made were built by one helper each, while the main thread made the tables.
+
+- **Test page 4 and a thesis are made** (`whole_tests.rs`): an article in two columns with a table and a figure over
+  both, formulas, and its works by their numbers; and 37 pages with a title page, an abstract, a contents and two
+  lists, chapters with all that a text can have, a table of sixty rows, an appendix with code and the works cited.
+- **A number of a page has no part in how the pages are made.** It was first thought to need the pages made
+  again until the numbers are right. With noughts in its stead while the lines are chosen, and the spaces of the
+  line or the dots before it taking up the difference, everything that followed a change before still does, and
+  no page is made twice.
+- **A table is a picture until no page has room for it.** So it is put off, stands beside text, over all columns
+  and in boxes by what was there already, and only the few tables that are higher than a page are divided. What
+  was put off is a place now and not a thing, since such a table may go on.
+- **A place within a row of a table** is told by how many of the heights at which some line ends are before it.
+  That is the same only in one width, so what is left of a row keeps the width it had.
+- **Things over all columns could leave a hole** under one of the columns over them, as beside a high picture.
+  They wait now, where they may, as if they had no room.
+- **The dice** threw tables with rows put in and taken out, cells over two rows and notes in them, notes set to
+  the end and back, words that point to pages, a contents and a bibliography: THROWS.
+- **Found by looking, with all checks passing**: dots before a number were strung after one another and not under
+  those of the next line; widening a column took its room from the others though the table had room to grow.
+- A test of the numbers in the window passed while nothing had moved: what is to follow a change is to be held
+  to have changed.
+- SPEED
+
+For the steps that come:
+
+- (12) A document type that has its notes at the end says so (`notes/at`, `ends`, `title`); one with a contents
+  has its styles by its divisions (`contents-chapter`). `title-page` is to say `"based": "text"`, or its name
+  has it based on the style of words that are a title. The bar does not offer where notes stand.
+- (12) The window's `words` of a text have noughts for the numbers of pages, by which what was asked of a line is
+  known again; what a page really says is drawn and in the PDF.
+- (12) No document type has numbered headings yet, and until one does a contents has none.
+- (stage 5) The engine has more of a table than the bar: lines between rows and columns, grounds, where what is in
+  a cell stands. A column lined up by the decimal point, a table on its side and *continued* over what goes on
+  are in none of them.
+- (stage 5) What is said of a column goes by its number: where one is put in before it, it is another's.
+- (stage 9) The PDF has no bookmarks. Typst makes them of headings that it set itself.
+- (stage 10) In other kinds of file, what points by the page is called by its name or its number.
+- The word over the notes at the end is in no contents, and a list of figures has all that is said of a figure:
+  there is no shorter form of it to give.
+- What a reference style says of a note by its number (*see note 5*) counts from 1 under each bibliography,
+  whatever the design says.
+- A formula is broken nowhere. One that is wider than its column is made smaller, to a fifth of its size at the least.

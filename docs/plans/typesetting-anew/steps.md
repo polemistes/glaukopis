@@ -30,7 +30,7 @@ later step can tell what it broke.
 | 8 | The pages in the window | done 2026-12-12 |
 | 9 | Clicking: what is under the pointer, the path, the bar | done 2026-12-12 |
 | 10 | Adjusting: ask, fix, where it holds, let go | done 2026-12-13 |
-| 11 | Tables, contents, bibliography and the rest of a document | |
+| 11 | Tables, contents, bibliography and the rest of a document | done 2026-12-13 |
 | 12 | Three types to try with, everything gone through, a package | |
 
 Step 11 does not need 7 to 10, nor they it. Helpers are of use from step 5 on, at
@@ -53,6 +53,10 @@ then says so here.
   and for every letter its place in the writer's own text. A place is *the
   element, the number of the paragraph in it, and the offset in units of UTF-16*,
   a citation, a formula, a note and any other thing that is no text counting one.
+  What the program makes there has a place too (`Step::Made`), which is in no text of the
+  writer's. It has besides what words lead to when they are pressed (`To`), and where the
+  number of a page is to stand (`Field`): both are asked of the paragraph as it was read, never of
+  what was measured, which all that print alike share.
 - `letters.rs`: Typst asked for glyphs. Each piece has a number of its own as its
   span, and Typst hands that back with each glyph and how far into the piece it
   is: so it is always known which letter a glyph is, also of a ligature.
@@ -80,10 +84,14 @@ then says so here.
 - `within.rs`: what is said within an element: a design of its own for each that says
   something, made of that which holds about it. `Read::designs` has them, `Pages::by`
   says which an element's pages are made by, `Book::design_of` which a page is.
+- `made.rs`: what the program makes of a document, a contents, a list, a title page, a
+  bibliography: paragraphs in the row as any other, each in a style of the design. `ends.rs`: the
+  notes that stand at the end, of the document or of each of its divisions, put into the row there.
 - `order.rs`: the elements in the order they are printed, with what has a name, how
-  deep it is, and which division of the document it is (*Divisions*, below). `asking.rs`: the citations and formulas, asked of Pandoc in one
-  round each. `formula.rs`: a formula set by Typst as one whole thing, as tables
-  are later to be. `counting.rs`: numbers as they are written, said by an example.
+  deep it is, and which division of the document it is (*Divisions*, below). `asking.rs`: the
+  formulas, asked of Pandoc in one round, and the citations, in one for each bibliography, with its
+  list. `formula.rs`: a formula set by Typst as one whole thing. `counting.rs`: numbers as they are
+  written, said by an example.
 - `blocks.rs`: what is known of each thing whatever box it stands in, its letters
   measured above all. A thing has a key that tells it from every other that would be
   set otherwise: **whatever a step lets a thing have that is seen on the page must go
@@ -105,8 +113,12 @@ then says so here.
 - `shapes.rs`: what a box or a picture is cut to (`Shape`), and the `Outline` of a thing:
   what it takes of the width at every height, with the room the text keeps from it. All
   that asks what is in the way asks an outline, and knows nothing of circles.
-- `figure.rs`: a picture, or several beside each other, with what is said of them, in a
-  room (`Flow::hung`): the same in the text and in a box.
+- `figure.rs`: what is hung, a picture or a table, or several such beside each other and
+  formulas among them, with what is said of them, in a room (`Flow::hung`): the same in the text
+  and in a box.
+- `table.rs`: how wide the columns of a table are and how high its rows (`Grid`, `Set`), and one that
+  no box has room for on its way down, strip by strip as a paragraph goes line by line. A place in
+  one is a `Cut`: a row, and how many of the heights at which some line in that row ends.
 - `feet.rs`: the notes at the foot of a box, which claim their room as the lines
   that call them are put in.
 - `sheet.rs`: the designs of pages and of the boxes on them, laid over one another as
@@ -117,7 +129,9 @@ then says so here.
   `margin.rs`: what stands beside its own line, placed when the lines of the page have
   their places. `running.rs`: the number of a page and the names it stands
   under, worked out when all pages are made, since they have no part in how the
-  pages are made.
+  pages are made. `leads.rs`: where everything stands that words lead to, and the numbers of pages
+  in the text, which have no part in that either: the lines have noughts in their stead, and the
+  number is put there as a line is drawn, its map asked for and its page stamped.
 - `drawing.rs`: a page drawn, of which the window's picture and the PDF are both made.
 - `book.rs`: a document with its pages (`Book`). `follow` takes the document as it
   was read after a change, and makes again only the pages that must be, saying
@@ -128,7 +142,7 @@ alone (`State`): the place in the row (`At`: the thing, how far into its text, w
 the last line carried), whether what comes there is to begin a page, what is left of
 the notes called before it (`Owed`) and of each text in boxes of its own (`Rest`),
 what was carried before the text came to it (`ahead`), the pictures the text has passed
-that had no room yet (`put_off`), and how many pages of its element there were before it. What a later step lets go on from a box to another
+that had no room yet, with where one goes on that was begun (`put_off`), and how many pages of its element there were before it. What a later step lets go on from a box to another
 belongs in it. A paragraph is
 divided anew from the letter where the box ended. Two pages that face each other
 are made together where the design says that they end at one height (`even`): there
@@ -176,6 +190,12 @@ shares with the child that sets a document for printing is `children.rs`. The ca
   for none), whether they are called by the `lines` they are to, the line over them
   and the room about it, and the most of a page they are given. How a note itself
   looks is its style, and what stands over them in a box of their own is the box's;
+  `at` says whether they stand at the `foot` or at the `end`, `ends` of what: the document, or each of
+  its divisions, as `again` says it; `title` is what stands over them there;
+- `contents`: how deep a contents goes (`upto`), by a depth or the name of a division. What an entry says
+  is a setting of its style, by an example: `"entry": "{number} {name}\t{page}"`. Its style is `contents-`
+  and its division or its depth; those of the lists are `list-of-figures` and `list-of-tables`, of a work in
+  a bibliography `reference`, of a title page `title-page-title` and so on;
 - `uses`: which pages an element has, by what it is: `level-1` for one that has its
   name at that depth, the name of a part, `#` and the id of one element, `all` for
   the document. `page` is the design of its first page and `then` those after it,
@@ -191,6 +211,13 @@ its `shape` and `turn`; where what is said of it stands (`captionAt`: `under`, `
 `beside`, `on`) and how far from it; and whether it is `putOff` where it has no room. What
 the writer said of one picture, its width, its side and whether text goes beside it, holds
 over the style. Text goes past a picture on one side, the wider.
+
+**A table** has the style `table`, with all that a picture's has, and what only a table has (`Ruled` in
+`table.rs`): which `lines` it has (`top head foot rows columns sides`), how thick, the room in its cells
+(`cellRoom`, `cellSides`) and where what is in them stands, the grounds of its head and of every other row,
+and how wide a column is (`column-2`). What is in its cells has the styles `cell` and `cell-head`. One with
+`putOff` waits for the next box where it has no room, and only one that no box has room for is divided;
+without, it is divided where the page ends.
 
 **A box** has a place said as from the margins or the edges of the page (inner, outer,
 top, foot, width, height; below nought is past them; what is not said follows from the
@@ -307,6 +334,11 @@ best, and `PageOf::on` whose pages they are; how a text or a word is set is aske
 it is now and what it is said by, and the places where that can hold; `Adjusting`
 (`adjusting.svelte.ts`) asks, fixes and lets go, each as one step of undo; `dragging.ts` has the
 edges that are dragged. What a later step lets be adjusted is a dial there.
+
+**What leads somewhere** (step 11, record 0197) is told with how a letter is set (`LookTold.leads`): an
+address, or a place in the document and where it stands on the pages. `leading.ts` goes there. What the
+program made can be taken and adjusted, but not alone, as it has no place in a text of the writer's
+(`isMade` in `spots.ts`); it is called by its style (`OF_DESIGN` in `told.ts`).
 
 ## The steps
 
