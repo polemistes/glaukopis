@@ -235,6 +235,12 @@ fn tabs_go_to_their_places() {
         tabs: vec![Tab { at: 0.0, align: Align::End, fill: ".".into(), past: false }],
         ..look()
     };
+    let plain = Look { tabs: vec![Tab { align: Align::End, ..Tab::default() }], ..look.clone() };
+    let m = measured("The owl\t7", plain);
+    let set = m.set(&whole(&m, 300.0)[0]);
+    let begins = |bit: &Bit| if let Bit::Text { x, item, .. } = bit { Some((*x, item.text.to_string())) } else { None };
+    let words: Vec<(f64, String)> = set.bits.iter().filter_map(begins).collect();
+    assert!(words.len() == 2 && words[1].1 == "7" && words[1].0 > 290.0, "{words:?}");
     for text in ["The owl\t7", "A chapter with a longer name\t123"] {
         let m = measured(text, look.clone());
         let lines = whole(&m, 300.0);

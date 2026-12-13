@@ -5,7 +5,8 @@
 //! Nothing here knows of pages. What is printed of the document and in what
 //! order is `order.rs`; what each thing looks like is said by the design;
 //! what is asked of other programs is `asking.rs`; what a box on a page is to
-//! carry, and so is no part of the running text, is `carried.rs`.
+//! carry, and so is no part of the running text, is `carried.rs`; what the
+//! program makes itself, a contents, a bibliography, is `made.rs`.
 
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
@@ -32,7 +33,7 @@ use super::within::{Holds, Within};
 use crate::document::grounds::ground_of;
 use crate::document::pandoc::safe_href;
 use crate::document::{
-    Block, BreakKind, Document, Inline, Made, Mark, NotePlace, Numbering, RefForm, Shown, Side, plain, stretch_numbers,
+    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, plain, stretch_numbers,
     stretches, term, walk,
 };
 use crate::error::Result;
@@ -207,13 +208,6 @@ pub enum What {
     Opening(Begins),
     /// Nothing, in the stead of a text that has none.
     Empty,
-    /// What the program makes: a title page, a contents, a bibliography, by
-    /// the name of the part; and what of the document it is about, where that
-    /// is not all of it.
-    Made {
-        part: String,
-        about: Option<Made>,
-    },
 }
 
 /// A formula on a line of its own.
@@ -360,7 +354,7 @@ impl Read {
                         t.rows.iter().flatten().for_each(|cell| go(&cell.items, show));
                     }
                     What::Row(items) => go(items, show),
-                    What::Formula(_) | What::Break(_) | What::Made { .. } | What::Opening(_) | What::Empty => {}
+                    What::Formula(_) | What::Break(_) | What::Opening(_) | What::Empty => {}
                 }
             }
         }
@@ -397,6 +391,8 @@ fn read_with(
     let within = Within::of(row, design, &nearer.within);
     let (settled, pages) = settle(row, design, &within);
     let mut reader = Reader {
+        doc,
+        row,
         whole: design,
         within: &within,
         design,
@@ -421,6 +417,7 @@ fn read_with(
         targets: HashMap::new(),
         astray: 0,
         noughts: noughts(row, design),
+        listed: None,
         element: 0,
         text: super::design::TEXT.into(),
         continues: false,
@@ -460,9 +457,9 @@ fn about(doc: &Document) -> About {
 }
 
 /// What some words stand in: all that is said of it, and what that comes to.
-struct Under {
+pub(super) struct Under {
     said: Said,
-    look: Arc<Look>,
+    pub(super) look: Arc<Look>,
     /// In how many steps it is set.
     steps: u32,
     /// Told apart by this from every other.
@@ -476,14 +473,14 @@ enum Target<'a> {
 }
 
 /// How far one has come in a paragraph.
-struct Here<'a> {
+pub(super) struct Here<'a> {
     place: Place,
     /// The place reached in the writer's text.
-    source: u32,
+    pub(super) source: u32,
     /// Spaces stand as they were written.
     spaces: bool,
     /// Nothing is in the line yet.
-    fresh: bool,
+    pub(super) fresh: bool,
     /// The numbers its lines show, line by line.
     shown: &'a [Option<Shown>],
     side: Side,
@@ -499,12 +496,38 @@ struct Here<'a> {
     lead: u32,
     /// The words of it of which something is said: from a letter up to another, and what.
     words: Vec<(u32, u32, &'a Said)>,
+    /// The program makes it, and all that is printed counts as its text, letter
+    /// by letter. The name of an element that is printed here again is without
+    /// its notes, its marks of reference and the ends of its lines.
+    made: bool,
+}
+
+impl Here<'_> {
+    /// Where a paragraph begins that the program makes.
+    pub(super) fn made(place: &Place) -> Self {
+        Here {
+            place: place.clone(),
+            source: 0,
+            spaces: false,
+            fresh: true,
+            shown: &[],
+            side: Side::default(),
+            line: 0,
+            beside: Vec::new(),
+            begin: 0,
+            inset: 0.0,
+            verse: false,
+            lead: 0,
+            words: Vec::new(),
+            made: true,
+        }
+    }
 }
 
 /// What a paragraph is, and where it stands: its style, how deep it is and
 /// in how many steps it is set, and what is said of it for what it stands after.
 #[derive(Debug, Clone, Copy, Default)]
-struct Stands<'a> {
+pub(super) struct Stands<'a> {
     style: &'a str,
     depth: u32,
     steps: u32,
@@ -513,7 +536,7 @@ struct Stands<'a> {
 }
 
 impl<'a> Stands<'a> {
-    fn of(style: &'a str) -> Stands<'a> {
+    pub(super) fn of(style: &'a str) -> Stands<'a> {
         Stands { style, ..Default::default() }
     }
 }
@@ -522,24 +545,26 @@ impl<'a> Stands<'a> {
 /// deep it is and in how many steps, what it stands after, and its box.
 type UnderKey = (usize, String, u32, u32, String, usize);
 
-struct Reader<'a> {
+pub(super) struct Reader<'a> {
+    pub(super) doc: &'a Document,
+    pub(super) row: &'a [Stretch<'a>],
     /// The design of the document, and those that hold within elements of it.
-    whole: &'a Design,
+    pub(super) whole: &'a Design,
     within: &'a Within,
     /// The one that holds where it reads now, and its number among them.
-    design: &'a Design,
+    pub(super) design: &'a Design,
     by: usize,
     /// What is said of single places.
     adjusting: Adjusting<'a>,
     /// How many looks of whole paragraphs there are, by which they are told apart.
     marks: usize,
     own: &'a [OwnKind],
-    language: Option<&'a str>,
-    asked: Asked,
+    pub(super) language: Option<&'a str>,
+    pub(super) asked: Asked,
     /// Where the files of pictures are.
     pictures: Option<&'a std::path::Path>,
     /// What became of each element.
-    settled: Vec<Settled>,
+    pub(super) settled: Vec<Settled>,
     /// What boxes say of the text in them, and which of these holds here: the first is nothing.
     given: Vec<Said>,
     box_: usize,
@@ -554,14 +579,16 @@ struct Reader<'a> {
     adjusted: HashMap<(usize, String), Rc<Under>>,
     looks: HashMap<(usize, String), Arc<Look>>,
     /// The number of each heading, by its stretch.
-    headings: Vec<Option<Written>>,
+    pub(super) headings: Vec<Option<Written>>,
     /// The numbers of figures, tables and formulas, by where they stand in memory.
-    numbers: HashMap<*const Block, Written>,
+    pub(super) numbers: HashMap<*const Block, Written>,
     targets: HashMap<&'a str, Target<'a>>,
     /// How many words point to nothing that is printed.
-    astray: u32,
+    pub(super) astray: u32,
     /// What stands where the number of a page is to be until it is known.
-    noughts: &'static str,
+    pub(super) noughts: &'static str,
+    /// The bibliography that has the works of what is printed now, by the number of its element.
+    listed: Option<usize>,
     element: usize,
     /// The style that text has here.
     text: String,
@@ -571,14 +598,14 @@ struct Reader<'a> {
     line_before: f64,
     /// How many notes there are since they were last counted from 1.
     noted: u32,
-    out: Read,
+    pub(super) out: Read,
 }
 
 impl<'a> Reader<'a> {
     // ---- looks
 
     /// All that is said of a paragraph that stands so.
-    fn under(&mut self, stands: Stands) -> Rc<Under> {
+    pub(super) fn under(&mut self, stands: Stands) -> Rc<Under> {
         let Stands { style, depth, steps, after } = stands;
         let key = (self.by, style.to_owned(), depth, steps, after.to_owned(), self.box_);
         if let Some(under) = self.unders.get(&key) {
@@ -604,7 +631,7 @@ impl<'a> Reader<'a> {
     }
 
     /// The same with what was said of it by hand laid over the rest.
-    fn laid(&mut self, under: &Under, said: &[&Said]) -> Rc<Under> {
+    pub(super) fn laid(&mut self, under: &Under, said: &[&Said]) -> Rc<Under> {
         let key = (under.id, serde_json::to_string(said).unwrap_or_default());
         if let Some(under) = self.adjusted.get(&key) {
             return under.clone();
@@ -696,7 +723,7 @@ impl<'a> Reader<'a> {
         self.look_over(under, format!("@{style}"), |said, reader| reader.design.lay(said, style))
     }
 
-    fn sign_look(&mut self, under: &Under, style: &str) -> Arc<Look> {
+    pub(super) fn sign_look(&mut self, under: &Under, style: &str) -> Arc<Look> {
         self.look_over(under, format!("@sign {style}"), |said, reader| reader.design.sign(said, style, reader.own))
     }
 
@@ -942,15 +969,14 @@ impl<'a> Reader<'a> {
             });
         }
         if stretch.makes {
-            let part = stretch.part.unwrap_or_default().to_owned();
-            items.push(self.item(place.clone(), part.clone(), What::Made { part, about: stretch.made.cloned() }));
+            self.makes(n, &place, &mut items);
         }
         self.blocks(stretch.blocks, &place, &mut items);
         self.out.items.extend(items);
         self.out.elements[self.element].items = from..self.out.items.len();
     }
 
-    fn item(&self, place: Place, style: String, what: What) -> Item {
+    pub(super) fn item(&self, place: Place, style: String, what: What) -> Item {
         let (element, lane) = (self.element, self.lane);
         let (opens, paired, after, pair) = (false, false, String::new(), None);
         Item { place, element, kind: style.clone(), style, opens, paired, after, lane, pair, what }
@@ -1317,6 +1343,7 @@ impl<'a> Reader<'a> {
             verse,
             lead: under.look.lead_words,
             words: self.words_at(place),
+            made: false,
         };
         self.inlines(&mut ready, &under, content, &mut here);
         // A list keeps an item that nothing is written in, as the writer sees it stand there.
@@ -1328,7 +1355,7 @@ impl<'a> Reader<'a> {
     }
 
     /// Puts the sign of a paragraph first in it, or gives it back where it stands apart.
-    fn signed(
+    pub(super) fn signed(
         &mut self,
         ready: &mut Ready,
         under: &Under,
@@ -1351,7 +1378,7 @@ impl<'a> Reader<'a> {
         None
     }
 
-    fn inlines(&mut self, ready: &mut Ready, under: &Under, list: &[Inline], here: &mut Here) {
+    pub(super) fn inlines(&mut self, ready: &mut Ready, under: &Under, list: &[Inline], here: &mut Here) {
         self.begin_line(ready, under, list.first(), here);
         // How much of the text that comes next has been printed, or is not to be.
         let mut taken = 0;
@@ -1394,7 +1421,12 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 Inline::Citation { .. } => match self.asked.citation(inline).map(<[Value]>::to_vec) {
-                    Some(made) => taken = self.cited(ready, under, &made, next, here),
+                    Some(made) => {
+                        self.listed = self.asked.listed(inline);
+                        taken = self.cited(ready, under, &made, next, here);
+                        self.listed = None;
+                    }
+                    None if here.made => {}
                     None => {
                         let look = self.words_look(under, &mark("strong"));
                         self.made(ready, &term(self.language, "document-reference-not-found"), &look, here);
@@ -1411,6 +1443,7 @@ impl<'a> Reader<'a> {
                     }
                 }
                 Inline::CrossRef { target, form } => self.pointer(ready, under, target, *form, here),
+                Inline::Footnote { .. } | Inline::RefMark { .. } if here.made => continue,
                 Inline::Footnote { content, place } => {
                     if !content.is_empty() {
                         self.note(ready, under, Contents::Written(content), *place, here);
@@ -1420,6 +1453,10 @@ impl<'a> Reader<'a> {
                     let look = self.named_look(under, "refmark");
                     ready.marks.push((label.trim().to_owned(), ready.text.len()));
                     self.made(ready, label.trim(), &look, here);
+                }
+                Inline::Break if here.made => {
+                    self.words(ready, " ", &under.look, here);
+                    continue;
                 }
                 Inline::Break => {
                     self.end_line(ready, here);
@@ -1548,7 +1585,7 @@ impl<'a> Reader<'a> {
     /// Puts words in as they are to be printed: where several spaces stand
     /// together one is, and none where a line begins, but in code, where all
     /// stand as they were written.
-    fn words(&mut self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
+    pub(super) fn words(&mut self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
         let mut run = String::new();
         let mut from = here.source;
         for c in text.chars() {
@@ -1592,8 +1629,10 @@ impl<'a> Reader<'a> {
     }
 
     /// Puts in words that were made of what stands here.
-    fn made(&self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
-        if !text.is_empty() {
+    fn made(&mut self, ready: &mut Ready, text: &str, look: &Arc<Look>, here: &mut Here) {
+        if here.made {
+            self.words(ready, text, look, here);
+        } else if !text.is_empty() {
             ready.made(text, look, here.source);
             here.fresh = false;
         }
@@ -1759,6 +1798,11 @@ impl<'a> Reader<'a> {
         let words = &made[..note.unwrap_or(made.len())];
         let words = if note.is_some() { trimmed(words) } else { words };
         self.printed(ready, under, words, &BTreeMap::new(), here);
+        // A name that is printed again has its notes where it stands.
+        if here.made && note.is_some() {
+            ready.close_up();
+            return 0;
+        }
         let Some(note) = note else {
             let twice = ready.text.ends_with('.') && following.is_some_and(|(text, _)| text.starts_with('.'));
             return usize::from(twice);
@@ -1789,7 +1833,7 @@ impl<'a> Reader<'a> {
     }
 
     /// Puts in what Pandoc made, all of it from one place, with the marks it says.
-    fn printed(
+    pub(super) fn printed(
         &mut self,
         ready: &mut Ready,
         under: &Under,
@@ -1831,9 +1875,15 @@ impl<'a> Reader<'a> {
                 "Link" => {
                     let begin = ready.text.len();
                     self.printed(ready, under, array(&c[1]), marks, here);
-                    let to = c[2][0].as_str().unwrap_or_default();
-                    if !to.is_empty() && !to.starts_with('#') && safe_href(to) {
-                        ready.links.push((begin..ready.text.len(), To::Address(to.to_owned())));
+                    let to = match c[2][0].as_str().unwrap_or_default() {
+                        to if to.starts_with("#ref-") => {
+                            self.listed.map(|list| To::Work(list, to.trim_start_matches("#ref-").into()))
+                        }
+                        to if to.is_empty() || to.starts_with('#') || !safe_href(to) => None,
+                        to => Some(To::Address(to.to_owned())),
+                    };
+                    if let Some(to) = to {
+                        leads(ready, begin, to);
                     }
                 }
                 "Quoted" => {
@@ -1946,6 +1996,22 @@ fn kind_of(marks: &BTreeMap<String, Value>) -> Option<&str> {
 fn language_of(marks: &BTreeMap<String, Value>) -> Option<&str> {
     let said = |mark: &str, name: &str| marks.get(mark)?.get(name)?.as_str().map(str::trim).filter(|l| !l.is_empty());
     said("lang", "tag").or_else(|| said("kind", "lang"))
+}
+
+/// The words from a place on lead somewhere, but for those that do already:
+/// an address in what a citation says leads there, and the rest to the work.
+fn leads(ready: &mut Ready, begin: usize, to: To) {
+    let within = ready.links.iter().filter(|link| link.0.start >= begin).map(|link| link.0.clone());
+    let mut from = begin;
+    let mut new = Vec::new();
+    for taken in within.chain(std::iter::once(ready.text.len()..ready.text.len())) {
+        if from < taken.start {
+            new.push((from..taken.start, to.clone()));
+        }
+        from = taken.end;
+    }
+    ready.links.extend(new);
+    ready.links.sort_by_key(|link| link.0.start);
 }
 
 fn link(ready: &mut Ready, begin: usize, marks: &BTreeMap<String, Value>) {

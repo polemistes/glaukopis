@@ -3,7 +3,8 @@
 //! The plan is `docs/plans/typesetting-anew/plan.md`, and how far it has come
 //! `progress.md` beside it. A document is read ([`reading`]) into paragraphs
 //! that are ready for their lines ([`ready`]), each in the look that the
-//! design ([`design`]) says, with what is said within one element of it
+//! design ([`design`]) says, and with what the program makes of it, a contents
+//! or a bibliography (`made.rs`), with what is said within one element of it
 //! ([`within`]) and of one place alone ([`adjusting`]). Typst is asked for letters ([`letters`]); where
 //! the lines end is chosen here ([`lines`]). How pages are made, and what the
 //! boxes on them carry, is said in the design too ([`sheet`]); which part of
@@ -51,6 +52,9 @@ pub mod letters;
 pub mod lines;
 #[cfg(test)]
 mod lines_tests;
+mod made;
+#[cfg(test)]
+mod made_tests;
 pub mod map;
 #[cfg(test)]
 mod map_tests;

@@ -464,7 +464,7 @@ fn names_of(authors: &[&Contributor]) -> String {
 /// The lines under the authors on the title page: each author's
 /// affiliation, e-mail and ORCID, in one line, and a line that two authors
 /// share once.
-fn affiliation_lines(authors: &[&Contributor]) -> Vec<String> {
+pub(crate) fn affiliation_lines(authors: &[&Contributor]) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for a in authors {
         let line = [a.affiliation.as_deref(), a.email.as_deref()]
@@ -489,7 +489,7 @@ fn affiliation_lines(authors: &[&Contributor]) -> Vec<String> {
 /// Names in a line, in the language of the document: *A*, *A and B*, *A, B
 /// and C*; what stands between them and before the last is the language's,
 /// spaces and all, as Japanese has *A・B・C* with none.
-fn joined(names: &[String], language: Option<&str>) -> String {
+pub(crate) fn joined(names: &[String], language: Option<&str>) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
@@ -505,7 +505,7 @@ fn joined(names: &[String], language: Option<&str>) -> String {
 /// language of the document: *Edited by …*, then *Translated by …*; or
 /// one, *Edited and translated by …*, where they are the same persons in
 /// the same order. Nothing where there are neither.
-fn role_lines(editors: &[String], translators: &[String], language: Option<&str>) -> Vec<String> {
+pub(crate) fn role_lines(editors: &[String], translators: &[String], language: Option<&str>) -> Vec<String> {
     let line = |id: &str, names: &[String]| crate::document::term(language, id).replace("{}", &joined(names, language));
     if !editors.is_empty() && editors == translators {
         return vec![line("document-edited-and-translated-by", editors)];

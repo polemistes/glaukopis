@@ -1,0 +1,625 @@
+use serde_json::{Value, json};
+
+use super::asking::{Means, ask};
+use super::design::Design;
+use super::flow_tests::{look_at, prose, small, with};
+use super::order::in_order;
+use super::page_tests::made_of;
+use super::reading::*;
+use super::reading_tests::{IN_PARTS, in_parts, pandoc, read_in, resources, tree};
+use super::ready::{Ready, To};
+use crate::document::fixtures::{cite, marked, para, reference, text};
+use crate::document::{About, Block, Cell as Written, Contributor, Document, Inline, Made, Role, Table as Rows};
+
+const STYLE: &str = "chicago-author-date";
+const NUMBERS: &str = "ieee";
+
+fn read(doc: &Document, design: &Design) -> Read {
+    read_in(doc, design, STYLE)
+}
+
+/// What the program made of an element, by its name in the tree.
+fn made<'a>(read: &'a Read, element: &str) -> Vec<&'a Item> {
+    let is = |i: &&Item| i.place.element.as_deref() == Some(element) && matches!(i.place.steps[..], [Step::Made(_)]);
+    let items: Vec<&Item> = read.items.iter().filter(is).collect();
+    // They are counted from the first, and stand after one another.
+    for (n, item) in items.iter().enumerate() {
+        assert_eq!(item.place.steps, [Step::Made(n as u32)]);
+    }
+    items
+}
+
+fn ready(item: &Item) -> &Ready {
+    let What::Text(text) = &item.what else { panic!() };
+    &text.ready
+}
+
+/// The same a line for each, with its style, and the sign that stands apart; a tab is `>`, and every space one.
+fn lines(read: &Read, element: &str) -> Vec<String> {
+    let line = |item: &&Item| {
+        let What::Text(of) = &item.what else { panic!() };
+        let sign = of.sign.as_ref().map(|s| format!("[{}] ", s.text)).unwrap_or_default();
+        format!(
+            "{}| {sign}{}",
+            item.style,
+            of.ready.text.replace('\t', ">").replace('\u{a0}', "_").replace('\u{2002}', " ")
+        )
+    };
+    made(read, element).iter().map(line).collect()
+}
+
+fn note(content: Vec<Inline>) -> Inline {
+    Inline::Footnote { content, place: None }
+}
+
+/// Where the words of what is made lead to.
+fn leads(read: &Read, item: &Item) -> Vec<(String, String)> {
+    let ready = ready(item);
+    let to = |to: &To| match to {
+        To::Element(n) => read.elements[*n].id.as_deref().unwrap_or("-").to_owned(),
+        To::Thing(id) => format!("#{id}"),
+        To::Address(to) => to.clone(),
+        to => format!("{to:?}"),
+    };
+    ready.links.iter().map(|(range, of)| (ready.text[range.clone()].to_owned(), to(of))).collect()
+}
+
+#[test]
+fn a_contents_has_the_elements_with_their_numbers_and_leads_to_them() {
+    let doc = tree(&format!("The contents : contents{IN_PARTS}All that is cited : bibliography"), |_| vec![]);
+    let contents = json!({"styles": {"contents-part": {"weight": 700}, "contents-chapter": {}}});
+    let mut design = in_parts(json!({}));
+    super::reading_tests::over(&mut design, contents);
+    let read = read(&doc, &design);
+    assert_eq!(
+        lines(&read, "The contents"),
+        [
+            // What has no number begins at the side.
+            "contents-1| Before all>00",
+            "contents-2| Who helped>00",
+            "contents-chapter| 1 Introduction>00",
+            "contents-2| 1.1 Why>00",
+            "contents-part| Part I The sea>00",
+            "contents-chapter| 2 Waves>00",
+            "contents-chapter| 3 Tides>00",
+            "contents-3| 3.1 Of the moon>00",
+            "contents-3| 3.2 Of the wind>00",
+            "contents-part| Part II The land>00",
+            "contents-chapter| 4 Shores>00",
+            "contents-3| 4.1 Sand>00",
+            "contents-2| What to know>00",
+            "contents-3| Dunes>00",
+            "contents-chapter| 5 Hills>00",
+            "contents-chapter| 6 In the end>00",
+            "contents-1| A The tables>00",
+            "contents-2| More of them>00",
+            "contents-1| All that is cited>00",
+        ]
+    );
+    for item in made(&read, "The contents") {
+        let ready = ready(item);
+        assert_eq!(item.kind, "contents");
+        let [(whole, to)] = &leads(&read, item)[..] else { panic!() };
+        assert!(*whole == ready.text && ready.text.contains(to), "{whole}: {to}");
+        // The number of the page is that of the same, and is on the line of the last word.
+        let [field] = &ready.fields[..] else { panic!() };
+        assert_eq!((&field.of, field.range.end), (&ready.links[0].1, ready.text.len()));
+        let last = ready.text.split(char::is_whitespace).rev().nth(1).unwrap();
+        assert_eq!(&ready.text[ready.places.whole[0].clone()], format!("{last}\t00"));
+    }
+}
+
+#[test]
+fn a_contents_goes_as_deep_as_the_design_says_and_is_about_what_it_stands_under() {
+    let written = "
+Storm
+  In this chapter : contents
+  Wind
+    Breeze
+      Gale
+        Squall
+  Rain
+Calm
+  Sun
+";
+    let mut doc = tree(written, |_| vec![]);
+    // One that the program makes in its place among the sections says so.
+    doc.sections[1].made = Some(Made::default());
+    let names = |design: &Design| -> Vec<String> {
+        lines(&read(&doc, design), "In this chapter")
+            .iter()
+            .map(|line| line.split("| ").nth(1).unwrap().replace(">00", ""))
+            .collect()
+    };
+    assert_eq!(names(&Design::plain()), ["Wind", "Breeze", "Rain"]);
+    assert_eq!(names(&with(json!({"contents": {"upto": 9}}))), ["Wind", "Breeze", "Gale", "Squall", "Rain"]);
+    assert_eq!(names(&with(json!({"contents": {"upto": 2}}))), ["Wind", "Rain"]);
+    let divided =
+        |upto: &str| with(json!({"divisions": ["chapter", "section", "part of one"], "contents": {"upto": upto}}));
+    assert_eq!(names(&divided("Section")), ["Wind", "Rain"]);
+    assert_eq!(names(&divided("part of one")), ["Wind", "Breeze", "Rain"]);
+    assert_eq!(names(&divided("chapter")), [""; 0]);
+}
+
+#[test]
+fn a_name_in_a_contents_has_its_marks_and_no_notes() {
+    let mut doc = tree("Contents : contents\nOne\nTwo\n-", |_| vec![]);
+    let name = |doc: &mut Document, n: usize, name: Vec<Inline>| doc.sections[n].heading = Some(name);
+    name(
+        &mut doc,
+        0,
+        vec![
+            text("On the "),
+            marked("Iliad", &["em"]),
+            note(vec![text("Not here.")]),
+            Inline::RefMark { label: "a".into() },
+            text(","),
+            Inline::Break,
+            text("and after"),
+        ],
+    );
+    name(&mut doc, 1, vec![text("Where "), Inline::Math { tex: "x".into() }]);
+    let shown = |entry: Value, more: Value| {
+        let mut design = with(json!({"styles": {"heading-1": {"sign": "Chapter 1:", "numbered": true}}}));
+        super::reading_tests::over(&mut design, json!({"styles": {"contents": {"entry": entry}}, "parts": more}));
+        read(&doc, &design)
+    };
+    let usual = shown(json!("{number}\t{name}\t{page}"), json!({}));
+    let said = lines(&usual, "Contents");
+    assert_eq!(said[0], "contents-1| Chapter 1>On the Iliad, and after>00");
+    let first = ready(made(&usual, "Contents")[0]);
+    let italic = first.pieces.iter().filter(|piece| piece.look.italic).map(|piece| &first.text[piece.range.clone()]);
+    assert_eq!(italic.collect::<Vec<_>>(), ["Iliad"]);
+    assert!(first.notes.is_empty() && first.marks.is_empty());
+    // Every letter counts as its own, so that each word of it can be told from the others.
+    assert_eq!(first.source(first.text.find("after").unwrap()), 28);
+    // The notes of the name are printed once.
+    assert_eq!(usual.notes.len(), 1);
+    if pandoc() {
+        assert_eq!(said[1], "contents-1| Chapter 2>Where \u{fffc}>00");
+        assert_eq!(ready(made(&usual, "Contents")[1]).things.len(), 1);
+    }
+    // Without the page, and in other words.
+    let other = shown(json!("{name} ({number})"), json!({}));
+    assert_eq!(lines(&other, "Contents")[0], "contents-1| On the Iliad, and after (Chapter 1)");
+    assert!(ready(made(&other, "Contents")[0]).fields.is_empty());
+}
+
+#[test]
+fn what_has_a_number_and_no_name_is_in_the_contents_by_its_number() {
+    let doc = tree("Contents : contents\n-\n  Within\n-", |_| vec![para(vec![text("It was so.")])]);
+    let design = with(json!({
+        "divisions": [{"name": "chapter", "nameless": true}],
+        "parts": {"chapter": {"heading": "heading-chapter"}},
+        "styles": {"heading-chapter": {"based": "heading-1", "numbered": true, "sign": "@figure I"}}
+    }));
+    let read = read(&doc, &design);
+    assert_eq!(
+        lines(&read, "Contents"),
+        // What stands in it has its name as deep as if it stood beside it, here as where it is printed.
+        ["contents-1| Figure I>00", "contents-1| Within>00", "contents-1| Figure II>00"]
+    );
+}
+
+#[test]
+fn the_figures_and_the_tables_are_listed_where_they_are_numbered_or_told_of() {
+    let figure = |id: &str, caption: &str, numbered: Option<bool>| Block::Figure {
+        id: id.into(),
+        file: "00".into(),
+        extension: "png".into(),
+        name: "owl.png".into(),
+        caption: if caption.is_empty() { vec![] } else { vec![text(caption), note(vec![text("Seen.")])] },
+        alt: String::new(),
+        width: 80,
+        numbered,
+        align: None,
+        wrap: None,
+    };
+    let table = |id: &str, caption: &str| {
+        Block::Table(Rows {
+            id: id.into(),
+            caption: vec![text(caption)],
+            rows: vec![vec![Written { content: vec![figure("in", "In a cell.", None)], ..Default::default() }]],
+            ..Default::default()
+        })
+    };
+    let blocks = |n: usize| match n {
+        2 => vec![figure("a", "An owl.", None), table("t", "What it ate."), figure("b", "", None)],
+        3 => vec![Block::Row { items: vec![figure("c", "No number.", Some(false)), figure("d", "", Some(false))] }],
+        _ => vec![],
+    };
+    let mut doc =
+        tree("Figures : list-of-figures\nTables : list-of-tables\nOne\n  Two\n  Here : list-of-figures", blocks);
+    doc.sections[2].made = Some(Made::default());
+    let read = read(&doc, &Design::plain());
+    assert_eq!(
+        lines(&read, "Figures"),
+        [
+            "list-of-figures| Figure 1 An owl.>00",
+            "list-of-figures| Figure 2 In a cell.>00",
+            // One with a number and nothing said of it.
+            "list-of-figures| Figure 3>00",
+            "list-of-figures| No number.>00",
+        ]
+    );
+    assert_eq!(lines(&read, "Here"), lines(&read, "Figures"));
+    assert_eq!(lines(&read, "Tables"), ["list-of-tables| Table 1 What it ate.>00"]);
+    let to: Vec<_> = made(&read, "Figures").iter().map(|item| leads(&read, item)[0].1.clone()).collect();
+    assert_eq!(to, ["#a", "#in", "#b", "#c"]);
+}
+
+/// A document with all that is told of it.
+fn told() -> Document {
+    let person = |name: &str, role: Role, affiliation: &str| Contributor {
+        name: name.into(),
+        role,
+        affiliation: Some(affiliation.into()).filter(|a: &String| !a.is_empty()),
+        ..Default::default()
+    };
+    let mut doc = tree("Half : half-title\nTitle : title-page\nWords : keywords\nOne\n  Of one : title-page", |n| {
+        if n == 1 { vec![para(vec![text("Printed in Bergen.")])] } else { vec![] }
+    });
+    doc.title = vec![text("On the "), marked("Iliad", &["em"])];
+    doc.subtitle = Some("A study".into());
+    doc.contributors = vec![
+        person("Ann Owl", Role::Author, "Bergen"),
+        person("Bo Wren", Role::Author, "Bergen"),
+        person("Cy Rook", Role::Author, "Oslo"),
+        person("Di Jay", Role::Translator, ""),
+    ];
+    doc.date = Some("1979".into());
+    doc.keywords = vec!["wrath".into(), " ".into(), "heroes".into()];
+    let about = About { title: vec![text("One")], date: Some("1980".into()), ..Default::default() };
+    doc.sections[1].made = Some(Made { of: (0, 2), about: Some(about) });
+    doc
+}
+
+#[test]
+fn a_title_page_tells_what_the_details_have_each_in_its_style() {
+    let doc = told();
+    let read = read(&doc, &Design::plain());
+    assert_eq!(
+        lines(&read, "Title"),
+        [
+            "title-page-title| On the Iliad",
+            "title-page-subtitle| A study",
+            "title-page-authors| Ann Owl, Bo Wren and Cy Rook",
+            "title-page-affiliation| Bergen",
+            "title-page-affiliation| Oslo",
+            "title-page-roles| Translated by Di Jay",
+            "title-page-date| 1979",
+        ]
+    );
+    assert_eq!(lines(&read, "Half"), ["half-title| On the Iliad"]);
+    assert_eq!(lines(&read, "Words"), ["keywords| Keywords:_wrath, heroes"]);
+    // Under an element it is about that.
+    assert_eq!(lines(&read, "Of one"), ["title-page-title| One", "title-page-date| 1980"]);
+    // The writer's own text there comes after what is made, at its own place.
+    let last = read.elements[1].items.end - 1;
+    assert_eq!(read.items[last].place.steps, [Step::Block(0)]);
+    // In the language of the document, and nothing where there is nothing to tell.
+    let doc = Document { language: Some("nb".into()), subtitle: None, date: None, ..doc };
+    let read = read_in(&doc, &Design::plain(), STYLE);
+    assert_eq!(lines(&read, "Title")[1], "title-page-authors| Ann Owl, Bo Wren og Cy Rook");
+    let doc = Document { title: vec![], keywords: vec![], ..doc };
+    let read = read_in(&doc, &Design::plain(), STYLE);
+    assert!(lines(&read, "Half").is_empty() && lines(&read, "Words").is_empty());
+}
+
+/// A book whose second chapter has a bibliography of its own.
+fn cited() -> Document {
+    let cites = |n: usize| match n {
+        0 => vec![para(vec![text("First"), cite("r1", None), text(" and "), cite("r2", None), text(".")])],
+        1 => vec![para(vec![
+            text("Second"),
+            note(vec![text("So "), cite("r3", None), text(".")]),
+            text(" "),
+            cite("r2", Some("7")),
+            text("."),
+        ])],
+        2 => vec![para(vec![text("Deeper "), cite("r3", None), text(".")])],
+        4 => vec![para(vec![text("Third "), cite("r2", None), text(".")])],
+        _ => vec![],
+    };
+    let mut doc = tree("One\nTwo\n  Under\n  Of two : bibliography\nThree\nOf all : bibliography", cites);
+    doc.sections[3].made = Some(Made { of: (1, 4), about: None });
+    doc.references = vec![
+        reference("r1", "nagy", "@book{nagy, author={Nagy, Gregory}, title={The Best of the Achaeans}, date={1979}}"),
+        reference(
+            "r2",
+            "west",
+            "@article{west, author={West, M. L.}, title={The Rise}, date={1988}, journaltitle={JHS}, doi={10.2307/632637}}",
+        ),
+        reference("r3", "dodds", "@book{dodds, author={Dodds, E. R.}, title={Greeks}, date={1951}}"),
+    ];
+    doc
+}
+
+/// What the text of an element says, and the notes in it.
+fn says(read: &Read, element: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    read.each_text(&mut |place, text| {
+        if place.element.as_deref() == Some(element) && place.steps != [Step::Name] {
+            out.push(text.ready.text.clone());
+        }
+    });
+    out
+}
+
+#[test]
+fn each_bibliography_has_the_works_cited_where_it_is() {
+    if !pandoc() {
+        return;
+    }
+    let doc = cited();
+    let read = read_in(&doc, &Design::plain(), NUMBERS);
+    // The numbers begin anew in the chapter that has its own, and go on past it.
+    assert_eq!(says(&read, "One"), ["First[1] and [2]."]);
+    assert_eq!(says(&read, "Two"), ["Second1 [2, p. 7].", "1\u{a0}So [1]."]);
+    assert_eq!(says(&read, "Under"), ["Deeper [1]."]);
+    assert_eq!(says(&read, "Three"), ["Third [2]."]);
+    let works = |of: &str| -> Vec<String> {
+        let line = |line: &String| line.split(['“', ',']).next().unwrap().replace("reference| ", "");
+        lines(&read, of).iter().map(line).collect()
+    };
+    assert_eq!(works("Of two"), ["[[1]] E. R. Dodds", "[[2]] M. L. West"]);
+    // That of the whole lists what is cited only in the chapter too.
+    assert_eq!(works("Of all"), ["[[1]] G. Nagy", "[[2]] M. L. West", "[[3]] E. R. Dodds"]);
+    // All begin as far in as the signs need, which stand apart, and none hangs.
+    let all = made(&read, "Of all");
+    let look = &ready(all[0]).look;
+    assert!(look.indent_start > look.sign_room + 8.0 && look.indent_hanging == 0.0, "{}", look.indent_start);
+
+    // A citation leads to its work in the bibliography it belongs to, each of several to its own.
+    let element = |name: &str| read.elements.iter().position(|e| e.id.as_deref() == Some(name)).unwrap();
+    let mut to = Vec::new();
+    read.each_text(&mut |place, text| {
+        for (range, to_) in &text.ready.links {
+            if let To::Work(list, key) = to_ {
+                let place = place.element.as_deref().unwrap();
+                let list = if *list == element("Of all") { "all" } else { "two" };
+                to.push(format!("{place}: {} {list} {key}", &text.ready.text[range.clone()]));
+            }
+        }
+    });
+    assert_eq!(
+        to,
+        [
+            "One: [1] all nagy",
+            "One: [2] all west",
+            "Two: [2, p. 7] two west",
+            "Under: [1] two dodds",
+            "Three: [2] all west",
+            "Two: [1] two dodds",
+        ]
+    );
+    for ((list, key), item) in &read.works {
+        let (item, name) = (&read.items[*item], if **key == *"nagy" { "Nagy" } else { "" });
+        assert!(item.element == *list && ready(item).text.contains(name));
+    }
+    assert_eq!(read.works.len(), 5);
+    // An address in a work leads there.
+    assert_eq!(leads(&read, all[1]), [("10.2307/632637".to_owned(), "https://doi.org/10.2307/632637".to_owned())]);
+}
+
+#[test]
+fn a_bibliography_without_signs_hangs_and_a_note_leads_to_its_work() {
+    if !pandoc() {
+        return;
+    }
+    let doc = cited();
+    let read = read_in(&doc, &Design::plain(), "chicago-notes-bibliography");
+    let all = made(&read, "Of all");
+    assert!(lines(&read, "Of all")[0].starts_with("reference| Dodds, E. R. Greeks."), "{:?}", lines(&read, "Of all"));
+    let look = &ready(all[0]).look;
+    assert_eq!((look.indent_start, look.indent_hanging), (0.0, 14.0));
+    assert!(ready(all[0]).pieces.iter().any(|piece| piece.look.italic));
+    // What a note says leads to the work, and the address in it there: none is in two.
+    let made = read.notes.iter().filter(|note| note.made).find_map(|note| {
+        let ready = &note.text.as_ref()?.ready;
+        ready.text.contains("West").then_some(ready)
+    });
+    let links = &made.unwrap().links;
+    assert!(links.windows(2).all(|two| two[0].0.end <= two[1].0.start), "{links:?}");
+    assert!(matches!(&links[..], [(_, To::Work(..)), (_, To::Address(_)), ..]), "{links:?}");
+    // Signs that do not stand apart are the first in the line.
+    let design = with(json!({"styles": {"reference": {"signApart": false}}}));
+    let read = read_in(&doc, &design, NUMBERS);
+    assert!(lines(&read, "Of all")[0].starts_with("reference| [1]_G. Nagy"), "{:?}", lines(&read, "Of all"));
+}
+
+#[test]
+fn a_citation_that_no_bibliography_is_over_leads_nowhere() {
+    if !pandoc() {
+        return;
+    }
+    let mut doc = cited();
+    doc.parts.clear();
+    let written = serde_json::to_value(&doc).unwrap().to_string().replace("bibliography", "acknowledgements");
+    let none: Document = serde_json::from_str(&written).unwrap();
+    let links = |read: &Read| {
+        let mut count = 0;
+        read.each_text(&mut |_, text| count += text.ready.links.len());
+        count
+    };
+    let read_ = read_in(&none, &Design::plain(), NUMBERS);
+    assert_eq!((links(&read_), read_.works.len()), (0, 0));
+    assert_eq!(says(&read_, "Three"), ["Third [2]."]);
+    // Where only a chapter has one, only what is cited there leads to it.
+    let read_ = read_in(&doc, &Design::plain(), NUMBERS);
+    assert_eq!(read_.works.len(), 2);
+    assert_eq!(says(&read_, "Three"), ["Third [2]."]);
+}
+
+#[test]
+fn only_the_bibliographies_that_have_changed_are_asked_for_again() {
+    if !pandoc() {
+        return;
+    }
+    let work = tempfile::tempdir().unwrap();
+    let style = resources().join("csl/styles/nature.csl");
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    let tools = crate::export::tools::discover(&Default::default());
+    let resources = resources();
+    let asked = |doc: &Document| {
+        let means = Means {
+            tools: &tools,
+            resources: &resources,
+            library: None,
+            pictures: None,
+            style: &style,
+            work: work.path(),
+            stop: &stop,
+        };
+        ask(doc, &in_order(doc, &Design::plain()), &means).unwrap().asked
+    };
+    let mut doc = cited();
+    assert_eq!((asked(&doc), asked(&doc)), (2, 0));
+    // What is cited in the last chapter is of that of the whole alone, though a new work is.
+    doc.references.push(reference("r4", "new", "@book{new, author={New, N.}, title={New}, date={2001}}"));
+    doc.sections.last_mut().unwrap().blocks.push(para(vec![cite("r4", None)]));
+    assert_eq!((asked(&doc), asked(&doc)), (1, 0));
+    // What the chapter cites besides is in the list of the whole too.
+    doc.sections[2].blocks.push(para(vec![cite("r4", None)]));
+    assert_eq!(asked(&doc), 1, "the whole has that work already");
+    doc.sections[2].blocks.push(para(vec![cite("r1", None)]));
+    assert_eq!(asked(&doc), 1);
+    doc.sections[2].blocks.push(para(vec![cite("r4", Some("3"))]));
+    assert_eq!(asked(&doc), 1);
+    doc.sections[0].blocks.clear();
+    assert_eq!(asked(&doc), 1);
+}
+
+/// A document of some pages with all that the program makes, to be looked at.
+fn with_all_of_it() -> Document {
+    let written = "
+Half : half-title
+Title : title-page
+Contents : contents
+Figures : list-of-figures
+Preface : preface
+The storm and what came of it
+  In this chapter : contents
+  Of the wind
+    From the north, which is the coldest, and blows in all the months of the winter and some of the summer
+    From the south
+  Of the rain
+  Works cited in this chapter : bibliography
+The calm that nobody who was there has forgotten, or so they say who tell of it
+  Sun
+  Sea
+Who was there : appendix
+Bibliography : bibliography
+";
+    let told = told();
+    let gone = |id: &str, caption: &str| Block::Figure {
+        id: id.into(),
+        file: "00".into(),
+        extension: "png".into(),
+        name: "owl.png".into(),
+        caption: vec![text(caption)],
+        alt: String::new(),
+        width: 40,
+        numbered: None,
+        align: None,
+        wrap: None,
+    };
+    let works = [
+        (
+            "nagy",
+            "@book{nagy, author={Nagy, Gregory}, title={The Best of the Achaeans: Concepts of the Hero in Archaic Greek Poetry}, date={1979}, publisher={Johns Hopkins University Press}, location={Baltimore}}",
+        ),
+        (
+            "west",
+            "@article{west, author={West, M. L.}, title={The Rise of the Greek Epic}, date={1988}, journaltitle={The Journal of Hellenic Studies}, volume={108}, pages={151--172}, doi={10.2307/632637}}",
+        ),
+        (
+            "dodds",
+            "@book{dodds, author={Dodds, E. R.}, title={The Greeks and the Irrational}, date={1951}, publisher={University of California Press}, location={Berkeley}}",
+        ),
+        (
+            "parry",
+            "@article{parry, author={Parry, Milman}, title={Studies in the Epic Technique of Oral Verse-Making}, date={1930}, journaltitle={Harvard Studies in Classical Philology}, volume={41}, pages={73--147}, doi={10.2307/310626}}",
+        ),
+    ];
+    let blocks = |n: usize| match n {
+        // What the program makes has no text of the writer's here.
+        0..=3 | 6 | 11 | 16 => vec![],
+        4 => vec![prose(60, 4)],
+        n => {
+            let cites = para(vec![
+                text("It is said "),
+                cite(&format!("r{}", n % 4), Some("73")),
+                text(", and by others "),
+                cite(&format!("r{}", (n + 1) % 4), None),
+                text(", that this is so."),
+                note(vec![text("So "), cite(&format!("r{}", (n + 2) % 4), None), text(".")]),
+            ]);
+            let mut out = vec![prose(90, n), cites, prose(120, n + 7)];
+            if n % 3 == 0 {
+                out.push(gone(&format!("f{n}"), ["An owl.", "The city as it was seen from the sea on the day before the storm, by one who was there and who lived to tell of it."][n % 2]));
+            }
+            out.push(prose(70, n + 3));
+            out
+        }
+    };
+    let mut doc = tree(written, blocks);
+    for section in doc.sections.iter_mut().filter(|s| s.kind.is_some()) {
+        section.made = Some(Made::default());
+    }
+    doc.references =
+        works.iter().enumerate().map(|(n, (key, written))| reference(&format!("r{n}"), key, written)).collect();
+    let Document { title, subtitle, contributors, date, .. } = told;
+    Document { title, subtitle, contributors, date, ..doc }
+}
+
+#[test]
+fn a_document_with_all_that_is_made_to_look_at() {
+    if !pandoc() {
+        return;
+    }
+    let doc = with_all_of_it();
+    let tabs = |at: f64, fill: &str| json!([{"at": at}, {"align": "end", "fill": fill, "past": true}]);
+    let numbered = json!({
+        "heading": {"numbered": true},
+        "contents": {"entry": "{number}\t{name}\t{page}"},
+        "contents-1": {"indentHanging": 18, "tabs": tabs(18.0, "")},
+        "contents-2": {"indentStart": 18, "indentHanging": 22, "tabs": tabs(22.0, ".")},
+        "contents-3": {"indentStart": 40, "indentHanging": 30, "tabs": tabs(30.0, ".")},
+    });
+    for (name, style, styles) in [
+        ("plain", STYLE, json!({})),
+        ("numbered", NUMBERS, numbered),
+        ("notes", "chicago-notes-bibliography", json!({})),
+    ] {
+        let design = small(330.0, 500.0, styles);
+        let (flow, pages) = made_of(read_in(&doc, &design, style), &design);
+        look_at(&flow, &pages, &design, &format!("made-{name}"));
+        assert!(pages.len() > 12);
+    }
+}
+
+#[test]
+fn a_work_that_the_style_sets_in_lines_of_its_own_is_in_lines() {
+    if !pandoc() {
+        return;
+    }
+    let mut doc = cited();
+    let several = |id: &str| crate::document::CiteItem { id: id.into(), ..Default::default() };
+    let items = vec![several("r1"), several("r3")];
+    doc.sections[4].blocks = vec![para(vec![Inline::Citation { items, mode: Default::default() }])];
+    let read = read_in(&doc, &Design::plain(), "american-anthropological-association");
+    let works = lines(&read, "Of all");
+    assert_eq!(works[0], "reference| Dodds, E. R.\n1951 Greeks.");
+    // Each of several works that are cited together leads to its own.
+    let three = read.items.iter().find(|item| {
+        item.place.element.as_deref() == Some("Three") && matches!(item.place.steps[..], [Step::Block(_)])
+    });
+    let ready = ready(three.unwrap());
+    let to: Vec<_> = ready.links.iter().map(|(range, to)| (&ready.text[range.clone()], to)).collect();
+    assert_eq!(ready.text, "(Nagy 1979; Dodds 1951)");
+    assert!(
+        matches!(&to[..], [("Nagy 1979", To::Work(_, a)), ("Dodds 1951", To::Work(_, b))] if **a == *"nagy" && **b == *"dodds"),
+        "{to:?}"
+    );
+}

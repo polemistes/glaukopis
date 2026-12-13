@@ -99,6 +99,38 @@
     "copyright": { "size": 8.5, "lineSpacing": 11, "align": "start", "indentFirst": 0, "between": 5.5 },
     "standfirst": { "italic": true, "indentFirst": 0, "after": 14 },
 
+    "title-page": { "based": "text", "align": "middle", "indentFirst": 0, "hyphenate": false },
+    "title-page-title": {
+      "font": "@heading", "size": 24, "lineSpacing": 30, "weight": 600, "before": 126, "after": 14, "begins": "page",
+      "withNext": true
+    },
+    "title-page-subtitle": { "font": "@heading", "size": 14, "lineSpacing": 19 },
+    "title-page-authors": { "size": 13, "lineSpacing": 18, "before": 42 },
+    "title-page-affiliation": { "size": 9.5, "lineSpacing": 13, "before": 4 },
+    "title-page-roles": { "before": 14 },
+    "title-page-date": { "before": 42 },
+    "half-title": {
+      "font": "@heading", "size": 15, "lineSpacing": 20, "align": "middle", "indentFirst": 0, "hyphenate": false,
+      "before": 126, "after": 28, "begins": "page"
+    },
+    "keywords": { "based": "abstract", "indentFirst": 0, "sign": "@keywords:", "signRoom": 5, "before": 7, "after": 14 },
+    "keywords-sign": { "weight": 600 },
+
+    "contents": {
+      "align": "start", "hyphenate": false, "indentFirst": 0, "indentHanging": 14, "indentEnd": 28,
+      "entry": "{number}\u2002{name}\t{page}",
+      "tabs": [{ "align": "end", "fill": ".", "past": true }]
+    },
+    "contents-1": { "weight": 600, "before": 7, "tabs": [{ "align": "end", "past": true }] },
+    "contents-2": { "indentStart": 14 },
+    "contents-3": { "indentStart": 28 },
+    "list-of-figures": { "based": "contents", "entry": "{number}\u2002{name}\t{page}" },
+    "list-of-tables": { "based": "list-of-figures" },
+
+    "reference": {
+      "size": 9.5, "lineSpacing": 13, "indentFirst": 0, "indentHanging": 14, "signApart": true, "signRoom": 6, "between": 3
+    },
+
     "lead": { "caps": "small" },
     "em": { "italic": true },
     "strong": { "weight": 700 },
@@ -133,5 +165,6 @@
     "keywords": { "named": false }
   },
   "lines": { "every": 5, "side": "left" },
+  "contents": { "upto": 3 },
   "notes": { "again": 0, "before": 7, "line": 56, "after": 5, "most": 0.75 }
 }

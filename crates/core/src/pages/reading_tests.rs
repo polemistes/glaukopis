@@ -208,6 +208,10 @@ fn leads_back(doc: &Document, design: &Design, read: &Read) -> usize {
     let mut letters = 0;
     let mut texts = 0;
     read.each_text(&mut |place, set| {
+        // What the program makes is no text of the writer's.
+        if matches!(place.steps[..], [Step::Made(_)]) {
+            return;
+        }
         texts += 1;
         let ready = &set.ready;
         let line = written_at(&row, place);
@@ -357,7 +361,7 @@ pub(super) fn in_parts(more: Value) -> Design {
 }
 
 /// More said over a design.
-fn over(design: &mut Design, more: Value) {
+pub(super) fn over(design: &mut Design, more: Value) {
     let mut all = serde_json::to_value(&*design).unwrap();
     fn lay(under: &mut Value, more: Value) {
         match (under, more) {

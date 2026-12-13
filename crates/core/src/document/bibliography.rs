@@ -15,8 +15,36 @@ pub struct Bibliography {
     pub keys: HashMap<String, String>,
     /// The file.
     pub text: String,
+    /// The same work by work.
+    works: Vec<Work>,
     /// Ids cited for which no reference was found.
     pub missing: Vec<String>,
+}
+
+/// What the file has of one work.
+#[derive(Debug)]
+struct Work {
+    key: String,
+    /// The keys of those it inherits from.
+    from: Vec<String>,
+    text: String,
+}
+
+impl Bibliography {
+    /// What the file has of some works, by their keys, and of those they
+    /// inherit from: what is made of these is another only where one of them is.
+    pub fn of<'a>(&'a self, keys: impl IntoIterator<Item = &'a str>) -> String {
+        let mut wanted: HashSet<&str> = HashSet::new();
+        let mut next: Vec<&str> = keys.into_iter().collect();
+        while let Some(key) = next.pop() {
+            if wanted.insert(key)
+                && let Some(work) = self.works.iter().find(|w| w.key == key)
+            {
+                next.extend(work.from.iter().map(String::as_str));
+            }
+        }
+        self.works.iter().filter(|w| wanted.contains(w.key.as_str())).map(|w| w.text.as_str()).collect()
+    }
 }
 
 /// The works cited in a document, each once, with the key it has there.
@@ -132,12 +160,21 @@ fn gathered(document: &Document, library: Option<&Library>) -> Gathered {
 /// the rest, which is how the references of a collaborator are found.
 pub fn gather(document: &Document, library: Option<&Library>) -> Bibliography {
     let Gathered { entries, parents, cited, missing } = gathered(document, library);
-    let mut text = String::new();
-    for e in entries.iter().chain(parents.iter()) {
-        text.push_str(&e.to_bib(false, false));
-        text.push('\n');
-    }
-    Bibliography { keys: cited.into_iter().collect(), text, missing }
+    let of = |e: &Entry| Work {
+        key: e.key.clone(),
+        from: ["crossref", "xref"].into_iter().filter_map(|field| e.get(field)).map(str::to_owned).collect(),
+        text: e.to_bib(false, false) + "\n",
+    };
+    let sorted = |entries: &[Entry]| {
+        let mut works: Vec<Work> = entries.iter().map(of).collect();
+        // Not as they are cited, or what is made of some of them would be another where others are cited before them.
+        works.sort_by(|a, b| a.key.cmp(&b.key));
+        works
+    };
+    let mut works = sorted(&entries);
+    works.extend(sorted(&parents));
+    let text = entries.iter().chain(&parents).map(|e| e.to_bib(false, false) + "\n").collect();
+    Bibliography { keys: cited.into_iter().collect(), text, works, missing }
 }
 
 /// Has a document carry what it cites as it is gathered with the library,

@@ -659,6 +659,8 @@ impl Measured {
                     _ => 0.0,
                 };
             if c.kind == Kind::Tab {
+                // What comes after it stands by itself, and not right after the letters before it.
+                out.last = None;
                 width = self.tab(x, begin + hung.0, &clusters[n + 1..], line.room.width, &mut out, look);
             }
             match c.kind {
