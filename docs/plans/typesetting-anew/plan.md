@@ -2,8 +2,9 @@
 
 Written 2026-12-12, for whoever builds it. The owner's words are in
 `words-and-findings.md`, the lists in `what-can-be-adjusted.md`, what it looks like
-in `sketches/`, and the steps for each session in `steps.md`. The owner has said that stages 1 to 4 are to be built; what they
-answered is last.
+in `sketches/`, and the steps for each session in `steps.md`. Stages 1 to 5 are built. What remains was
+planned anew on 2026-12-13, when the owner asked for the rest to be looked at again: stages A to G below.
+What the owner answered is last, and after it what is asked of them and not yet answered.
 
 ## What it is
 
@@ -65,9 +66,10 @@ seen.
 | What each publisher asks for, and the checklist | What makes Word and Writer look like the PDF |
 | Export of a LaTeX file, plain | |
 
-It is built beside the old, which works until the last stage. No bridge is made
-between them, and the old is not read for how the new should be. Then the old is
-taken out in one go.
+No bridge is made between the old and the new, and the old is not read for how the
+new should be. The old is gone from the window (step 7). What is left of it is what
+prints and exports, and the form in which a type says how those look: they go in
+stages A and C.
 
 **What documents written before lose**: how they were made to look, and the
 writer's own document types. They get the new type nearest to theirs. No text,
@@ -107,60 +109,113 @@ with the groups that many share made once; the search, which knows the trade's
 words too. *Done when* sketches 7 to 7b, and a test holds that everything the
 engine can do is in the interface.
 
-**6. Boxes drawn and things moved.** Add; drawing and dragging, taking hold of
-edges; what a box carries; another design for a page, a new design; text round a
-picture; all pages of a long book. *Done when* sketches 8 to 10 and 14 to 17.
+Stages 1 to 5 are built; `progress.md` says what each found.
 
-**7. What is remembered.** Contexts, warnings beside what they are about, the
-list of a page, *Keep the pages*. The trial's measuring is made a test. *Done
-when* sketches 9 and 11 to 13.
+### What remains
 
-**8. The document types.** Choosing, with one's own text in each. First the
-general ones, about fifteen; then those of publishers and journals, each a
-general one with its requirements; these may come after the change-over. Saving
-one's own. *Done when* sketch 1.
+In this order. Until 2026-12-13 it was cut otherwise, as stages 6 to 10, and
+`progress.md` names them so: 6 boxes drawn and things moved, 7 what is
+remembered, 8 the document types, 9 print and PDF, 10 Word, Writer and the
+change-over. Each stage below says what it has of those.
 
-**9. Print and PDF.** Pictures and gradients in inks, the profile of the press,
-special inks, black as black ink alone, past the edge, marks for cutting, PDF/X;
-PDFs that can be read aloud, and for archives; folds, the spine of a cover,
-presentations with the text fitted. *Done when* pages 8, 9 and 10, and a printer
-or Acrobat has checked a file.
+**A. What is seen is what is printed.** Export to PDF and printing are made of
+the engine's pages, and no longer of a text written for Typst: page for page
+what the window shows, with what words lead to, bookmarks by the document's
+divisions, and what the document says of itself. Then what nobody asks for any
+more goes, the text written for Typst and its tests among it. Bookmarks need
+the step of Typst that writes the PDF replaced or changed, as stage E does; it
+is done here or there, once. *Done when* a document exported and a document
+printed are the pages of the window, and the scripts of export and printing
+pass. (Of 10 and 9. It is first because nothing made on the pages can be used
+until then, and the engine writes a PDF in its tests already.)
 
-**10. Word, Writer and the rest, made simple; and the change-over.** One column
-in the order of the tree, with proper styles, notes and contents, margins and
-line spacing exactly as asked. The old taken out; documents converted; the
-guide, the words in both languages, the scripts (about sixty touch the old), the
-synchronization and sharing of designs.
+**B. Things added, drawn and moved.** Add: a box, a picture, a line, a shape.
+Drawing and dragging, taking hold of the edges of what is there; what a box
+carries; text made smaller until it fits its box; another design for a page, a
+new design; text round a picture. A picture that is added is put into the
+document's text at that place and then placed on the page; a box that is drawn
+holds for its page alone until it is said to hold elsewhere. With it, since
+what is fixed needs them at once: the warning beside what no longer fits, with
+ways to mend it; the list of what was adjusted on a page, what sleeps listed
+apart; and all pages of a long book, those adjusted and those to look at
+marked. What is said of a column, a row or a cell of a table is kept by its
+place in the table, as all else is, and no longer by its number. *Done when*
+sketches 8 to 11 and 14 to 17, and a poster is made of an empty document
+without leaving the pages but to write. (6, with the warnings and the list of
+7, and the fitted text of 9.)
+
+**C. The other files made of the design, and the old form gone.** Word, Writer,
+web pages, e-books and the LaTeX file: one column in the order of the tree, with
+proper styles, real headings, notes and a contents; fonts, sizes and colours
+from the design's text styles; margins and line spacing exactly as the design
+says. Then the old form of how a document looks goes whole, with what the types
+say in it, so that a type says how it looks once. It touches nothing of B and
+may be built beside it. *Done when* nothing reads the old form, and a manuscript
+in Word has the margins and the line spacing of its pages. (The first half of
+10. It is before the types so that none is made twice.)
+
+**D. The document types, and one's own.** Choosing, with one's own text set in
+each, and the few choices that make sense for a type (sketch 1). The general
+types, each made on the pages with the means a writer has, and between them
+using all of those means; an empty one among them. Front matter numbered by
+itself. A type of one's own: what a document has of design, divisions, parts
+and requirements saved as a type, by a name; given to others as a file and
+taken in from one; the same on the writer's computers. *Done when* sketch 1;
+test pages 8, 9 and 10 are made, the folds of a leaflet and the spine of a
+cover among it; and a type as a journal asks for it is made of the general
+article in the window alone, nothing written by hand in a file. (8, without
+the types of publishers and journals, which wait; with the folds and the spine
+of 9.)
+
+**E. Print.** Pictures and gradients in inks by the profile of the press,
+special inks, black as black ink alone, printed over or cut out, past the edge,
+marks for cutting and folding, PDF/X; and a PDF for archives of the kind that
+needs no marks for reading. Asked for where a document is exported, and nowhere
+before. It touches nothing of B, C or D and may be built beside them. *Done
+when* a printer or Acrobat has checked a file. (9, without the PDFs that can be
+read aloud, which wait.)
+
+**F. Keep the pages.** A paragraph set a line shorter or longer, asked for by
+hand as anything else is; *Keep the pages*, which does the same by itself
+nearby once it is turned on, and says what it did. Then what can be mended in
+no other way: a division that ends with two lines on a page of their own, a page
+with nothing but notes. The trial's measuring is made a test. *Done when*
+sketches 12 and 13. (The rest of 7.)
+
+**G. The change-over.** Documents written before converted; the guide whole;
+the words in both languages; every script; the program tried on Windows and
+macOS; designs and types of one's own tried between two computers and with
+someone a document is shared with. Into `main` on the owner's word. (The rest
+of 10.)
+
+**Later, on the owner's word** (2026-12-13): the types of publishers and
+journals; PDFs that can be read aloud, and those for archives that need the
+same marks.
 
 ## What is uncertain
 
 - **Typst may change.** The way lines are got from it is open to use but not
   promised. Each new version is tried before it is taken, and the small part used
   can be kept as our own.
-- **Tables divided between boxes of different widths** were not tried. Typst sets
-  a table for one width.
-- **Reading aloud** was turned off in the trial, and its marks are ours to make.
-- **PDF/X** rests on work in another project whose description only was read.
-- **Asking** is easy for a line, and harder for a box or a page: what *smaller*
-  does there must be found by trying.
+- **PDF/X and printing over** are not in the library that writes the PDF (krilla
+  0.8.2, read in its source on 2026-12-13; it has inks, special inks and the
+  PDF for archives). They are ours to add, in a changed copy of it or to the
+  file it has written. The work in another project that was said to have them
+  was read only by its description.
+- **A printer or someone with Acrobat** must check a file before PDF/X is
+  promised: no free program was found that does.
+- **Fonts**: the engine sets with those of the computer, and on Windows and
+  macOS those that come with Typst. A document set in a font that another
+  computer lacks is set there in another, and nothing says so. Asked of the
+  owner, below.
 
-## What it costs
+## How the rest is built
 
-By what earlier builds took. It is the largest so far: ten stages, most of them
-the size of one of the sixteen stages of the plan for a general writing program,
-and stages 1, 2, 4 and 8 about twice that.
-
-- **One stage at a time, no helpers**: some twelve to sixteen long sessions.
-  Nobody has to wait for anything, since the old works all the while.
-- **With many helpers at once**: quicker by the clock, and more than the run of
-  the Inbox and the surfaces, which spent the whole quota. Not advised: the
-  engine and the bar must be thought by one head.
-- **The smaller way**: stages 1, 2 and 4 alone, some five or six sessions, give a
-  novel and a page with boxes that can be adjusted. Judge it there. If it is
-  wrong, nothing of the program has been touched.
-
-The estimate is uncertain by half either way, and is made anew after stage 1.
-About 25,000 lines go, and probably as many come.
+The owner, 2026-12-13: usage need not be saved, and as many helpers as are of
+use, each on Opus by name. B is the largest, and its drawing, dragging and
+warnings are thought by one head; C and E touch nothing of it and go to
+helpers beside it. As before, what the parts share is written first, and every
+stage ends with its tests, its pages looked at, and what the owner is to try.
 
 ## What the owner answered (2026-12-12)
 
@@ -205,8 +260,39 @@ On 2026-12-13, when they had tried it:
 
 > I have tried. It looks good. Build the next step. Use as many agents as you would like. You do not need to think of saving tokens anymore. Be as efficient as you can.
 
-Later the same day, of stage 6, which is not begun and waits for the owner's word. Asked whether a
+Later the same day, of what was then stage 6 and is now B, which is not begun and waits for the owner's word. Asked whether a
 picture that is added on a page is put into the document's text at that place and then placed on the
 page, and whether a box that is drawn holds for that page alone until it is said to hold elsewhere:
 
 > Yes, as you suggest, to both choices.
+
+Later the same day, when stage 5 was built and the owner had the rest of the plan looked at again. What the
+typesetting is for, in their words:
+
+> Alongside the Glaukopis way of writing documents, I want a typesetting feature that can create any type of publication. There should be some clearly defined document types that typeset a document without the user needing to do very much at all to make it look good, but it should also be possible to adjust these and change any thing, add anythig and in short, there should not be anything you can put in print that is not possible to make with our typesetting system. This should be made in a way that the tools are there when the user needs them, but they do not come in the way when not needed. It should be intuitive and easy to use. Two things that are in the plan now can wait until later. First, the document types for different publishers and journals. Instead of making types for all of these, consider how easy it would be for a user to make this document type themselves in the typesetting interface, based on the stock book, article or "empty" docuemnt type. Second, we can wait with the pdfs that can be read aloud.
+
+- **The types of publishers and journals wait.** What is built instead is that a writer makes such a type herself, on
+  the pages, of a general one or of an empty document: stage D is done when that can be done.
+- **PDFs that can be read aloud wait.**
+- The plan might be changed where the improvement was plain, and so what remains was put in another order, stages A
+  to G: what is printed is made of the new pages first; the warnings come with what can be fixed; the old form of
+  how a document looks goes before the types are made; folds, a spine and fitted text are of the designs and not
+  of printing.
+
+## Asked of the owner, and not yet answered (2026-12-13)
+
+Nothing of this is built before it is answered.
+
+1. **Fonts.** May a few free fonts come with Glaukopis everywhere, a sans serif among them, so that the general types
+   have more than one family to name? May a document carry the files of the fonts it is set in, so that it looks the
+   same on the writer's other computers and for those it is shared with? And is it to be said on the pages where a
+   font is not there?
+2. **Text for a box that is drawn**, as a headline on a poster: is it made a part of the element in the tree as the
+   box is drawn, and written in the text beside the page, which opens at it; or written in a small editor at the box?
+3. **What a design has that is in no text**, as a publisher's mark, a letterhead or a picture behind every page: may
+   a design hold pictures of its own, which go with the document and into a type that is saved?
+4. **Which general types** are there at the change-over.
+5. **The types of journals, publishers and style guides that are in the list now**: out of the list until they are
+   made, or left in it on the pages of the general manuscript, with what each requires and its reference style.
+6. **An index** of a book, which is in no stage: planned now, or later.
+7. **The export of a Typst file**: kept, as plain as the LaTeX file, or gone, now that the pages are not made of one.

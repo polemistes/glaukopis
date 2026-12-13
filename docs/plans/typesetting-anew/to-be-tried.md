@@ -52,15 +52,16 @@ and whether anything in the panel is in the way.
 
 ## What is not there yet
 
-By the plan, for the stages after this:
+By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- **What you print and export is still made the old way**, and looks otherwise than the pages. (stage 10)
+- **What you print and export is still made the old way**, and looks otherwise than the pages. (A for the PDF and
+  printing, C for the other files)
+- Boxes cannot be drawn, nor moved, nor a page given another design; nothing lists what was adjusted on a page, or
+  warns where what was fixed has no room. (B)
 - Only the three types have pages of their own. All others, with those of the journals and the publishers, have
-  the plain ones. (stage 8)
-- Boxes cannot be drawn, nor moved, nor a page given another design. (stage 6)
-- Nothing lists what was adjusted on a page, or warns where what was fixed has no room, and *Keep the
-  pages* is not there. (stage 7)
-- The PDF has no bookmarks, and colours are those of a screen. (stage 9)
+  the plain ones; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
+- The PDF has no bookmarks (A), and colours are those of a screen (E).
+- *Keep the pages* is not there. (F)
 
 ## What is known not to be right
 

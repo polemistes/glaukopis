@@ -36,6 +36,20 @@ later step can tell what it broke.
 **After the trial** (the owner, 2026-12-13: *It looks good. Build the next step*): stage 5 of the plan,
 everything about one thing, in `everything.md`, which says what is built by whom and how far it is.
 
+**What remains** was planned anew the same day, as stages A to G of `plan.md` (*What remains*), which says what
+each has of the stages 6 to 10 that the notes here and in `progress.md` name. A session does the next of them that
+the owner has asked for, and none before that; what is asked of the owner and not answered is last in `plan.md`.
+
+| Stage | | Stands |
+| --- | --- | --- |
+| A | What is seen is what is printed | waits for the owner's word |
+| B | Things added, drawn and moved | waits |
+| C | The other files made of the design, and the old form gone | waits |
+| D | The document types, and one's own | waits |
+| E | Print | waits |
+| F | Keep the pages | waits |
+| G | The change-over | waits |
+
 Step 11 does not need 7 to 10, nor they it. Helpers are of use from step 5 on, at
 most three, always Opus by name; the engine itself is thought by one head.
 
@@ -448,7 +462,7 @@ with their tests and scripts; and in the core what then has no one who asks for
 it (the frames, LaTeX's PDF). What the new will use is kept: the child process,
 the drawing and zooming of pages, printing, the reference styles, what publishers
 ask for. Exports to other kinds of file stay as they are, looking as they happen to,
-until stage 10 of the plan. *Read*: `background.md`. *Done when* it builds, its
+until stage C of the plan. *Read*: `background.md`. *Done when* it builds, its
 tests pass, and nothing in the window speaks of Look.
 
 **8. The pages in the window.** The engine in a child process, as what is printed is

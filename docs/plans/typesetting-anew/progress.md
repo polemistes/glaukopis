@@ -7,6 +7,12 @@ what the owner answered), then this.
 What is to be done in each session, and how the parts fit together, is in
 `steps.md`. Here is what each step found, the newest last.
 
+Where a note below is for *(stage 6)* to *(stage 10)*, those are the stages as they
+were until 2026-12-13. What remains is now A to G of `plan.md`: what was for 6 is B's;
+for 7, B's where it is of warnings and the list of a page, and F's where it is of
+keeping the pages; for 8, D's; for 9, E's, and A's where it is of bookmarks; for 10,
+A's where it is of the PDF and printing, C's where it is of other files, G's for the rest.
+
 ## Step 1, letters and lines (2026-12-12)
 
 Built: `settings.rs`, `ready.rs`, `letters.rs`, `lines.rs`, `colour.rs` in
