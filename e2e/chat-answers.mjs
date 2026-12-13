@@ -442,13 +442,13 @@ try {
   await sleep(300);
   await guest.documentPane('references');
   check('another tab is shown', !(await guest.exists('[data-chat]')));
-  // Eight tabs, and a long name chosen among them: every tab stays within the pane.
+  // Seven tabs, and a long name chosen among them: every tab stays within the pane.
   const within = await guest.exec(
     `const pane = document.querySelector('[data-document-pane]').getBoundingClientRect();
      const tabs = Array.from(document.querySelectorAll('[data-document-pane] .side-tabs [role="tab"]'));
      return { count: tabs.length, inside: tabs.every((t) => t.getBoundingClientRect().right <= pane.right - 20 && t.getBoundingClientRect().width > 0) };`,
   );
-  check('every tab of the document pane stands within it, the chat among them', within.count === 8 && within.inside, JSON.stringify(within));
+  check('every tab of the document pane stands within it, the chat among them', within.count === 7 && within.inside, JSON.stringify(within));
   await guest.screenshot('chat-answers-5b-tabs');
   await showChat(guest);
   const kept = await guest.exec(

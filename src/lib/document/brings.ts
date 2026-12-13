@@ -28,6 +28,14 @@ export function partsBrought(contents: readonly ContentsItem[]): string {
     .join(BETWEEN);
 }
 
+/** The two sides of a page that has no name: in millimetres as the bar over the pages says it, else as they are written. */
+function sizeSaid(width: string, height: string): string {
+  const [w, h] = [width, height].map((side) => /^([\d.]+)mm$/.exec(side)?.[1]);
+  return w && h
+    ? t('pages-mm-both', { width: number(Number(w)), height: number(Number(h)) })
+    : `${width} × ${height}`;
+}
+
 /**
  * How the pages of a type are set, as far as a glance takes in: the
  * paper, the font with its size, and the line spacing; and after them the
@@ -40,7 +48,7 @@ export function pagesBrought(layout: TemplatePages | undefined, style = ''): str
       layout.paper === 'screen-16-9' || layout.paper === 'screen-4-3'
         ? t(`format-page-${layout.paper}`)
         : undefined;
-    out.push(paperName(layout.paper) ?? screen ?? `${layout.width} × ${layout.height}`);
+    out.push(paperName(layout.paper) ?? screen ?? sizeSaid(layout.width, layout.height));
     out.push(`${layout.font} ${t('format-level-size', { size: layout.size })}`);
     out.push(`${t('format-line-spacing')} ${number(layout.lineSpacing)}`);
   }

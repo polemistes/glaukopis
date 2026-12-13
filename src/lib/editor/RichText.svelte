@@ -718,12 +718,17 @@
     const how = untrack(() => autofocus);
     if (how) {
       // The content arrives from the document a moment after the editor is made.
+      const before = document.activeElement;
       setTimeout(() => {
         if (view !== created) return;
+        // The cursor may have been put into another text meanwhile, as at a
+        // word gone to from the pages: it is left there.
+        const now = document.activeElement;
+        const elsewhere = now !== before && !!now?.closest('.ProseMirror') && now !== created.dom;
         // Made by the press that opened a menu, the text's right-click menu,
         // it takes the cursor there but leaves the focus to the menu, so that
         // the menu's keys and Escape reach it.
-        focus(how, !!menuState.current);
+        if (!elsewhere) focus(how, !!menuState.current);
         untrack(() => onready)?.(created);
       }, 20);
     }

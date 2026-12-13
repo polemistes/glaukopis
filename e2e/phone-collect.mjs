@@ -182,7 +182,7 @@ try {
   await phone.click('[data-phone-tools] [data-more]');
   await phone.waitFor('.menu', 3000).catch(() => {});
   const more = await phone.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.trim())`);
-  check('More holds Words kind, Marks, Highlight colour and Insert, and the text keeps the cursor', more.join(' | ') === 'Words kind | Marks | Highlight colour | Insert' && (await inText()), more.join(' | '));
+  check('More holds Words kind, Marks and Highlight colour, and the text keeps the cursor', more.join(' | ') === 'Words kind | Marks | Highlight colour' && (await inText()), more.join(' | '));
   await phone.clickText('.menu [role="menuitem"]', 'Highlight colour');
   await until('the colours of the highlight', async () => (await phone.exec(`return document.querySelectorAll('.menu').length`)) === 2, 3000).catch(() => {});
   check('a press opens its submenu', (await phone.exec(`return document.querySelectorAll('.menu').length`)) === 2);

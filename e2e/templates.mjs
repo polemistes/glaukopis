@@ -105,7 +105,7 @@ try {
   const ofNovel = await saidOf('Novel');
   check(
     'a novel is not explained: its parts and its pages are listed',
-    ofNovel?.length === 2 && /^Cover · Half title · Title block · /.test(ofNovel[0]) && /^A5 · Libertinus Serif 10\.5 pt · Line spacing 1\.3 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofNovel[1]),
+    ofNovel?.length === 2 && /^Cover · Half title · Title block · /.test(ofNovel[0]) && /^125 × 195 mm · Libertinus Serif 10\.5 pt · Line spacing 1\.33 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofNovel[1]),
     JSON.stringify(ofNovel),
   );
   check(
@@ -276,8 +276,9 @@ try {
      return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim())`,
   );
   check(
-    "the kind menu offers every part in one list, the type's first in its order, with no More…",
-    JSON.stringify(offered.slice(0, 6)) ===
+    "the kind menu offers what the type divides a document into, then every part in one list, the type's first in its order, with no More…",
+    offered[0] === 'Section' &&
+      JSON.stringify(offered.slice(1, 7)) ===
       JSON.stringify(['Title block', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
       offered.includes('Table of contents') &&
       !offered.includes('More…'),

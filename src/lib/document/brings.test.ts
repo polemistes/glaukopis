@@ -47,6 +47,9 @@ describe('what a document type brings', () => {
     expect(pagesBrought(layout({ paper: 'custom', width: '12.9cm', height: '19.8cm' }))).toMatch(
       /^12\.9cm × 19\.8cm · /,
     );
+    expect(pagesBrought(layout({ paper: 'custom', width: '125mm', height: '195.5mm' }))).toMatch(
+      /^125 × 195\.5 mm · /,
+    );
   });
 
   it('says the reference style after the pages, where one is named', () => {
