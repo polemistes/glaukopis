@@ -192,15 +192,7 @@ try {
 
   // --- the side is followed ---
   await app.switchTo(first);
-  const enter = await app.exec(
-    `return (${app.path}?.querySelector('[data-crumb="project"]') && [...document.querySelectorAll('[data-projects-pane] .row')].find((r) => r.textContent.trim().startsWith('The winds'))) ?? null`,
-  );
-  if (enter) await app.click(enter);
-  else {
-    await app.view('diagram');
-    await app.waitFor('.diagram .node', 8000);
-    await app.doubleClick(await app.findByText('.diagram .node', 'The winds'));
-  }
+  await app.openMap('The winds');
   await app.switchTo(second);
   now = await until('the element of the side', async () => {
     const r = await row(app);
