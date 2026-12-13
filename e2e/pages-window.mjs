@@ -8,9 +8,8 @@
 // to another element, and to another document, is followed. Put back into the
 // window closes it, and the side has its pages where they stood; its size is
 // kept; closed as any window is, it is only gone; asked for again while it is
-// there, it is the same one. The child that keeps the pages goes with it, it is
-// not among the documents last opened, and it closes with its own window, which
-// saves what was adjusted.
+// there, it is the same one. The child that keeps the pages goes with it; and it
+// closes with the window it belongs to, and saves what was adjusted.
 //
 //     node e2e/pages-window.mjs
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -104,7 +103,6 @@ try {
   await sleep(400);
   await drawn(app);
   const read = await row(app);
-  const recents = (await settings(app)).recentProjects;
   check('one child keeps the pages of the side', children(app) === 1, String(children(app)));
   await app.screenshot('pages-window-1-in-the-side');
   await app.click('[data-pages-window]');
@@ -192,6 +190,8 @@ try {
 
   // --- the side is followed ---
   await app.switchTo(first);
+  // What was brought in stands under the document, with its chapters under it.
+  await app.openMap('The Sea');
   await app.openMap('The winds');
   await app.switchTo(second);
   now = await until('the element of the side', async () => {
@@ -250,7 +250,6 @@ try {
   check('one child is left', await until('one child', async () => children(app) === 1, 8000).catch(() => false), String(children(app)));
   const after = await settings(app);
   check('its size is kept', after.pagesWindow?.width === sized[0] && after.pagesWindow?.height === sized[1], `${sized} ${JSON.stringify(after.pagesWindow)}`);
-  check('the documents last opened are those opened in the first window', after.recentProjects[0] !== undefined && new Set(after.recentProjects).size === new Set(recents).size, JSON.stringify(after.recentProjects));
 
   // --- and out again, asked for twice, and closed as any window ---
   await app.click('[data-pages-window]');
@@ -300,6 +299,32 @@ try {
   check('what was adjusted in it just before is kept', larger > small && (await fieldOf(app)) === larger, `${small}, ${larger}: ${says(await bar(app))}`);
   check('it does not open by itself', (await app.windows()).length === 1);
   await gather('first');
+
+  // --- one for each window ---
+  first = await app.currentWindow();
+  await app.execAsync(`await window.__TAURI_INTERNALS__.invoke('window_new', { open: arguments[0], list: null });`, seaAt);
+  const other = (await app.waitForWindows(2, 15000)).find((h) => h !== first);
+  await app.switchTo(other);
+  await app.waitFor('.project [data-bar]', 15000);
+  await app.view('pages');
+  await drawn(app);
+  const label = () => app.exec(`return window.__TAURI_INTERNALS__.metadata.currentWindow.label`);
+  const of = await label();
+  await app.click('[data-pages-window]');
+  const third = (await app.waitForWindows(3, 15000)).find((h) => h !== first && h !== other);
+  await app.switchTo(third);
+  await app.waitFor('[data-pages-window-of]', 15000);
+  await drawn(app);
+  check('another window has one of its own', (await label()) === `pages-${of}` && of !== 'main', `${of}, ${await label()}`);
+  await shut(app, 'main').catch(() => {});
+  await app.waitForWindows(2, 15000);
+  await sleep(500);
+  check('which stays when the first window closes', (await app.windows()).includes(third));
+  await app.switchTo(other);
+  await shut(app, of);
+  const gone = await until('every window to go', async () => !app.appPids().length, 15000).catch(() => false);
+  check('and goes with its own', gone);
+
   check('nothing failed in the first window', !errors.first.length, errors.first.join('\n').slice(0, 600));
   check('nor in that of the pages', !errors.second.length, errors.second.join('\n').slice(0, 600));
 } catch (error) {
