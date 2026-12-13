@@ -122,19 +122,27 @@ change-over. Each stage below says what it has of those.
 the engine's pages, and no longer of a text written for Typst: page for page
 what the window shows, with what words lead to, bookmarks by the document's
 divisions, and what the document says of itself. Then what nobody asks for any
-more goes, the text written for Typst and its tests among it. Bookmarks need
-the step of Typst that writes the PDF replaced or changed, as stage E does; it
-is done here or there, once. *Done when* a document exported and a document
+more goes, the text written for Typst and its tests among it, and with it the
+export of a Typst file (the owner, 2026-12-13). Bookmarks need the step of
+Typst that writes the PDF replaced or changed, as stage E does; it is done here
+or there, once, and as *Kept open* below says. *Done when* a document exported and a document
 printed are the pages of the window, and the scripts of export and printing
 pass. (Of 10 and 9. It is first because nothing made on the pages can be used
 until then, and the engine writes a PDF in its tests already.)
 
-**B. Things added, drawn and moved.** Add: a box, a picture, a line, a shape.
-Drawing and dragging, taking hold of the edges of what is there; what a box
-carries; text made smaller until it fits its box; another design for a page, a
-new design; text round a picture. A picture that is added is put into the
-document's text at that place and then placed on the page; a box that is drawn
-holds for its page alone until it is said to hold elsewhere. With it, since
+**B. Things added, drawn and moved.** All text is in the document (the owner,
+2026-12-13): nothing is written into a box that is not in the tree, but for
+the words a box has of its own, as the number of a page. How a text and a box
+are brought together, from the text and from the box, is drawn as sketches for
+the owner before any of it is built; what is proposed is last in this file.
+Add: a box, a picture, a line, a shape. Drawing and dragging, taking hold of
+the edges of what is there; what a box carries; text made smaller until it
+fits its box; another design for a page, a new design; text round a picture. A
+picture that is added is put into the document's text at that place and then
+placed on the page; a box that is drawn holds for its page alone until it is
+said to hold elsewhere. A design may hold pictures of its own, as a
+publisher's mark, a letterhead or what lies behind every page: they go with
+the document, and into a type that is saved of it. With it, since
 what is fixed needs them at once: the warning beside what no longer fits, with
 ways to mend it; the list of what was adjusted on a page, what sleeps listed
 apart; and all pages of a long book, those adjusted and those to look at
@@ -154,11 +162,22 @@ may be built beside it. *Done when* nothing reads the old form, and a manuscript
 in Word has the margins and the line spacing of its pages. (The first half of
 10. It is before the types so that none is made twice.)
 
-**D. The document types, and one's own.** Choosing, with one's own text set in
+**D. The document types, and one's own.** First the fonts (the owner,
+2026-12-13), which touch nothing of B and may be built beside it: a set of
+free fonts comes with Glaukopis on every system, so that a type has more than
+one family to name; a document carries the files of the fonts it is set in
+that do not come with Glaukopis, among its files, so that it is set the same
+on the writer's other computers and for those it is shared with, and a type
+that is saved carries them too; and where a font is not there the pages say
+so, and with which it was set instead. Which fonts come along is asked of the
+owner, last in this file. Then choosing, with one's own text set in
 each, and the few choices that make sense for a type (sketch 1). The general
 types, each made on the pages with the means a writer has, and between them
-using all of those means; an empty one among them. Front matter numbered by
-itself. A type of one's own: what a document has of design, divisions, parts
+using all of those means; an empty one among them; which they are is asked of
+the owner. The types of journals, publishers and style guides stay in the
+list, on the pages of the general manuscript, each with what it requires and
+its reference style; what each asks of its own pages waits. Front matter
+numbered by itself. A type of one's own: what a document has of design, divisions, parts
 and requirements saved as a type, by a name; given to others as a file and
 taken in from one; the same on the writer's computers. *Done when* sketch 1;
 test pages 8, 9 and 10 are made, the folds of a leaflet and the spine of a
@@ -188,9 +207,36 @@ macOS; designs and types of one's own tried between two computers and with
 someone a document is shared with. Into `main` on the owner's word. (The rest
 of 10.)
 
-**Later, on the owner's word** (2026-12-13): the types of publishers and
-journals; PDFs that can be read aloud, and those for archives that need the
-same marks.
+**Later, on the owner's word** (2026-12-13): the pages that each publisher
+and journal asks for; PDFs that can be read aloud, and those for archives that
+need the same marks; an index, with an interface for making it; text along a
+curve, and text set from top to bottom.
+
+### Kept open
+
+The owner, 2026-12-13: text along a curve, text set from top to bottom and text
+at an angle are to be possible, if not in this plan, and nothing built now is
+to make them hard. How it stands, read in the code that day:
+
+- **At an angle** is there: a box is turned by any angle with all that is in
+  it, and what is in it is taken by clicking as before.
+- **From top to bottom**, as Japanese is set. Typst 0.15.1 does not shape it
+  (its `shaping.rs` says so), so the letters will be asked of the shaper under
+  it. The engine sets what stands on its side upright in a room turned a
+  quarter, and puts each piece where it comes to stand (`quarter.rs`); a box
+  whose lines run downwards is to go the same way. Which way its lines run is
+  then one setting of a box.
+- **Along a curve**: a line whose letters stand along a path, each at an angle
+  of its own. Today a line that is set has one base line, the map tells a line
+  as an upright rectangle, and a shape is a square, a round, or points joined
+  by straight lines.
+
+So, in what is built now: where the step that writes the PDF is made
+Glaukopis's own, and in what the window draws, a letter has a place and an
+angle of its own; the shapes that B lets be drawn are kept as points that may
+come to have bends between them; and what is under the pointer, and the edges
+a thing is dragged by, go by its outline and its turn, never by an upright
+rectangle alone.
 
 ## What is uncertain
 
@@ -206,8 +252,9 @@ same marks.
   promised: no free program was found that does.
 - **Fonts**: the engine sets with those of the computer, and on Windows and
   macOS those that come with Typst. A document set in a font that another
-  computer lacks is set there in another, and nothing says so. Asked of the
-  owner, below.
+  computer lacks is set there in another, and nothing says so. Stage D mends
+  it: fonts come along, a document carries its own, and what is not there is
+  said.
 
 ## How the rest is built
 
@@ -279,20 +326,78 @@ typesetting is for, in their words:
   how a document looks goes before the types are made; folds, a spine and fitted text are of the designs and not
   of printing.
 
+Then, to the seven things that were asked:
+
+> 1. Yes, Glaukopis should come with a set of fonts. Which ones do you recommend? And yes, a document should carry its fonts. And yes, say when a font is missing. 2. It is not easy for me to see from the plan if it makes it easy to connect text to boxes and vice versa. I agree that all text should be in the document somewhere. How this ends up on the page is something we should consider carefully in this new typesetting system. I think text along curves and vertical (and and angle) text should be possible. Perhaps not in this plan, but the plan should make sure it will not be too hard to implement later. 3. Yes, I think so. I am not sure what "a design" is here. Is it a document type, or just what is held about the pages? 4. Yes, I agree. But I am unsure what you mean by Thesis and Manuscript. And Novel is kind of a type of Book, so what is Book? We should perhaps already at the general type level distinguish between an academic book and a biography, for example? I don't mean these should be general types, but only that we should think carefully about which general types we offer. What about magazines or children's books with pictures? What do you think? 5. Ok, list them. 6. We should have an interface for making indices, but we will make it later, as you say. 7. Drop it.
+
+- **Fonts come with Glaukopis, a document carries its fonts, and a font that is not there is said.** (stage D)
+- **All text is in the document.** How it comes onto the page is to be considered with care. (stage B)
+- **Text along a curve, set from top to bottom and at an angle is to be possible**, if not in this plan. (*Kept open*)
+- **A design may hold pictures of its own.** A *design* is what a document holds of how its pages look, and no
+  document type: a type gives a document its design when it is chosen, and has besides what a document of its kind
+  consists of and requires.
+- **The general types are to be thought through**: about a dozen, each made well, was agreed to; which they are is
+  asked below.
+- **The types of journals, publishers and style guides stay in the list**, on the general manuscript's pages. (stage D)
+- **An index is made later, with an interface for making it.**
+- **The export of a Typst file goes.** (stage A)
+
 ## Asked of the owner, and not yet answered (2026-12-13)
 
 Nothing of this is built before it is answered.
 
-1. **Fonts.** May a few free fonts come with Glaukopis everywhere, a sans serif among them, so that the general types
-   have more than one family to name? May a document carry the files of the fonts it is set in, so that it looks the
-   same on the writer's other computers and for those it is shared with? And is it to be said on the pages where a
-   font is not there?
-2. **Text for a box that is drawn**, as a headline on a poster: is it made a part of the element in the tree as the
-   box is drawn, and written in the text beside the page, which opens at it; or written in a small editor at the box?
-3. **What a design has that is in no text**, as a publisher's mark, a letterhead or a picture behind every page: may
-   a design hold pictures of its own, which go with the document and into a type that is saved?
-4. **Which general types** are there at the change-over.
-5. **The types of journals, publishers and style guides that are in the list now**: out of the list until they are
-   made, or left in it on the pages of the general manuscript, with what each requires and its reference style.
-6. **An index** of a book, which is in no stage: planned now, or later.
-7. **The export of a Typst file**: kept, as plain as the LaTeX file, or gone, now that the pages are not made of one.
+**1. Which fonts come along.** Recommended, all free and open: under the Open Font License, and DejaVu under the
+licence of Bitstream Vera, as it is now:
+
+- *Libertinus*, as now: Serif with its Display, Sans and Math. A classic face for books; it has small capitals,
+  old-style figures, polytonic Greek and Cyrillic (read in its files).
+- *Literata*, in which the writer writes on the screen already: a sturdier face for books, in every weight, with
+  cuts for small and large sizes.
+- *Inter*, the face of the interface: a sans serif in every weight, for headings, captions, posters and
+  presentations.
+- *Liberation Serif, Sans and Mono*, as wide letter for letter as Times New Roman, Arial and Courier New, which
+  journals, publishers and universities ask for by name.
+- *Courier Prime*, made for screenplays.
+- *DejaVu Sans Mono*, as now, for code; and *STIX Two Math* beside the two that set formulas now.
+- *Andika*, made for those who learn to read, if there is a type for a picture book.
+
+Some 16 MB as reckoned, 24 with Andika (Libertinus and Liberation, which were measured, are 8 of them). What each
+has is read in its files when they are brought in, and a type that needs a
+face the set lacks says so when it is made. And asked with it: whether they are inside Glaukopis on Linux too,
+found before the computer's own of the same name, so that every computer of a writer sets the same lines; today a
+package for Linux leaves them to the system's packages.
+
+**2. How a text and a box are brought together.** Proposed, and to be drawn as sketches before it is built:
+
+- *Everything in the tree is on the pages at once*, in the running text, in the order of the tree. Nothing waits
+  to be placed. A box takes something out of the running text and gives it a place of its own; let go, it is back
+  in the text where the tree has it.
+- *From the text*: what is taken on the pages, an element or a part of one, is dragged out of the text; where it is
+  dropped it has a box, and the text goes round it. As all else it holds only here, or for every part of that name.
+  An element is dragged from the list or from the text beside the pages onto the page, or onto a box that is there.
+- *From the box*: a box is drawn, and its bar asks what it carries: the running text, which then goes on in it; a
+  part that there is; or *New text*, which makes a part in the tree and opens the text beside the page at it.
+- *Seen*: a box that is taken names what it carries and where that is in the tree; a double click goes to the text,
+  and the text shows where it stands on the pages, both as now.
+- *A box that is full* says so, with the ways to mend it: a larger box, smaller text, or another box that it goes on
+  in, drawn then and there; where a box's text goes on is shown while the box is taken.
+- *Words of a box's own* are only what is no text of the document: the number of a page, a name at its top.
+
+**3. Which general types.** Proposed, one for each kind of thing that is made whose pages are built otherwise,
+and none for a kind of content: a biography is made of *Non-fiction* and saved as a type of one's own.
+
+- Books: *Novel*; *Non-fiction* (chapters with names, notes at the end, pictures); *Academic book* (numbered
+  sections, notes at the foot, a bibliography, chapters by several hands); *Textbook*; *Poems*; *Play*;
+  *Picture book*.
+- Handed in or sent: *Manuscript* (a text as it is sent to a journal or a publisher: one column, lines far apart,
+  wide margins); *Paper* (what a student hands in); *Thesis* and *Report* (numbered chapters, a title page, an
+  abstract, a contents, lists, appendices); *Article* (as a journal prints it, in two columns); *Screenplay*;
+  *Letter*.
+- Periodicals: *Magazine* (a grid, its text styles, and some six designs of pages to choose between for each
+  article).
+- Single sheets: *Poster*, *Leaflet*, *Book cover*, *Presentation*.
+- *Empty*.
+
+*Book* is then no type to choose, but what the books have in common. The short story and the novel's manuscript
+stand on *Manuscript*, the collection of stories on *Novel*, the blog post and the news article on *Empty*, each
+with its own parts. Asked with it: whether a *Newsletter* and a *CV* are to be among them.
