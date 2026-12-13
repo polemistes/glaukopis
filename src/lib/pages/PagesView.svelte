@@ -108,7 +108,7 @@
 
   /** So wide is what is shown of it, beside the pages where there is room for both, and else over them. */
   const PANEL = 340;
-  const BOTH = 780;
+  const BOTH = 700;
   let wide = $state(0);
   const beside_ = $derived(adjusting.whole && wide >= BOTH);
   function everything(shown: boolean) {
@@ -242,17 +242,17 @@
   }
 
   // The side has another size: it is read once the window has one, since it is first drawn with none.
+  function measure() {
+    const [width, height] = [scroller?.clientWidth, scroller?.clientHeight];
+    if (!width || !height || (width === room.width && height === room.height)) return;
+    room = { width, height };
+    if (!count) return;
+    flushSync();
+    stand();
+  }
   onMount(() => {
     const el = scroller;
     if (!el) return;
-    const measure = () => {
-      const [width, height] = [el.clientWidth, el.clientHeight];
-      if (!width || !height || (width === room.width && height === room.height)) return;
-      room = { width, height };
-      if (!count) return;
-      flushSync();
-      stand();
-    };
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     measure();
@@ -315,6 +315,13 @@
     gone = true;
     clearTimeout(lighting);
     if (keeping !== undefined) keep();
+  });
+
+  // Where the panel takes of the room or gives it back, the pages are laid out anew at once, before
+  // the browser finds that they have another.
+  $effect(() => {
+    void beside_;
+    untrack(measure);
   });
 
   // ---- going to a page, and larger and smaller ----

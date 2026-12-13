@@ -139,6 +139,7 @@ vi.mock('$lib/api/pages', () => ({
       ...(asked.to ? { words: `${asked.at} to ${asked.to}` } : {}),
     };
   },
+  pagesAll: async () => ({ look: { colours: { text: '#000000' } } }),
   pagesStop: async () => {},
 }));
 vi.mock('$lib/document/documents.svelte', async (original) => ({
@@ -594,5 +595,70 @@ describe('where it holds', () => {
     expect([adjusting.said, adjusting.fixed, adjusting.canFix]).toEqual([true, false, false]);
     adjusting.letGo();
     expect(all()).toEqual({});
+  });
+});
+
+describe('everything about what is taken', () => {
+  const dial = (adjusting: InstanceType<typeof Adjusting>, id: string) =>
+    adjusting.groups.flatMap((group) => group.dials).find((one) => one.id === id)!;
+
+  it('is said at the place that is shown, and goes along with what the bar said to another', async () => {
+    const { adjusting, take, paragraph, to, settled, all } = await setUp();
+    await take(paragraph);
+    to('Only here');
+    adjusting.fix('start', dial(adjusting, 'align'));
+    await settled();
+    adjusting.ask(1);
+    await settled();
+    expect(all().here).toMatchObject([{ said: { align: 'start', size: { by: 0.5 } } }]);
+    expect(adjusting.stands(dial(adjusting, 'align'))).toMatchObject({
+      said: true,
+      canFix: false,
+    });
+    to('In The tides');
+    await settled();
+    expect(all()).toEqual({
+      tides: { ...text('align', 'start'), ...text('size', { by: 0.5 }) },
+    });
+    // The place stays, whatever else is said.
+    adjusting.letGo(dial(adjusting, 'align'));
+    await settled();
+    expect([all(), adjusting.place?.name]).toEqual([
+      { tides: text('size', { by: 0.5 }) },
+      'In The tides',
+    ]);
+  });
+
+  it('a dial of the bar is the same one there', async () => {
+    const { adjusting, take, paragraph, settled } = await setUp();
+    await take(paragraph);
+    expect(adjusting.fix(12, dial(adjusting, 'size'))).toBe(true);
+    await settled();
+    expect([adjusting.dial?.value, adjusting.fixed]).toEqual([12, true]);
+    adjusting.pin(dial(adjusting, 'size'));
+    await settled();
+    expect(adjusting.said).toBe(false);
+    // What cannot be so is refused.
+    expect(adjusting.fix(null, dial(adjusting, 'size'))).toBe(false);
+  });
+
+  it('is of the document where nothing is taken, whose colours are said by their names', async () => {
+    const { project, adjusting, taking, settled } = await setUp();
+    expect(adjusting.groups).toEqual([]);
+    adjusting.whole = true;
+    await taking.whole(true);
+    await settled();
+    expect(adjusting.now?.way.over).toBe('document');
+    expect(adjusting.places.map((place) => place.name)).toEqual(['The whole document']);
+    adjusting.sayNamed('colours', 'accent', '#aa0000');
+    adjusting.sayNamed('colours', 'text', '#222222');
+    expect(project.designSaid(PROJECT)).toEqual({
+      'colours/accent': '#aa0000',
+      'colours/text': '#222222',
+    });
+    expect(adjusting.namedBy('colours')).toEqual({ own: ['accent'], changed: ['text'] });
+    project.undo();
+    adjusting.sayNamed('colours', 'accent', null);
+    expect(project.designSaid(PROJECT)).toEqual({});
   });
 });

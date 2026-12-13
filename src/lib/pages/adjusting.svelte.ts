@@ -82,6 +82,9 @@ interface Since {
 /** The way to the document, where nothing is taken. */
 const DOCUMENT: Way = { over: 'document', page: 1 };
 
+/** The colours and the fonts that every document has (`plain.json` in the core). */
+const ALWAYS = { colours: ['text'], fonts: ['text', 'heading', 'code'] } as const;
+
 /** A dial and what is to be said of it at a place. */
 type Say = { dial: Dial; saying: Saying };
 
@@ -392,14 +395,17 @@ export class Adjusting {
     return (all.find((dial) => dial.id === 'columns')?.value as number | undefined) ?? 1;
   }
 
-  /** Those of the colours or the fonts of the document that the writer has put there, by their names. */
-  ownOf(kind: 'colours' | 'fonts'): string[] {
-    const typed = heldAt(this.#project, this.#at)?.design?.[kind];
-    const held = (typed ?? {}) as Record<string, unknown>;
-    return Object.keys(this.#project.designSaid(this.#at)).flatMap((path) => {
-      const name = path.startsWith(`${kind}/`) ? fromStep(path.slice(kind.length + 1)) : null;
-      return name === null || name in held ? [] : [name];
-    });
+  /** Those of the colours or the fonts of the document that the writer has put there, by their names, and those that were changed. */
+  namedBy(kind: 'colours' | 'fonts'): { own: string[]; changed: string[] } {
+    const typed = heldAt(this.#project, this.#at)?.design?.[kind] as object | undefined;
+    const held = new Set([...ALWAYS[kind], ...Object.keys(typed ?? {})]);
+    const said = Object.keys(this.#project.designSaid(this.#at)).flatMap((path) =>
+      path.startsWith(`${kind}/`) ? [fromStep(path.slice(kind.length + 1))] : [],
+    );
+    return {
+      own: said.filter((name) => !held.has(name)),
+      changed: said.filter((name) => held.has(name)),
+    };
   }
 
   /** Says what a colour or a font of the document is, by its name; or takes it away. */

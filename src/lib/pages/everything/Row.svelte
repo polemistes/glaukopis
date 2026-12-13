@@ -323,14 +323,16 @@
       <ColoursList
         {label}
         value={dial.value as Record<string, string>}
-        own={adjusting.ownOf('colours')}
+        own={adjusting.namedBy('colours').own}
+        changed={adjusting.namedBy('colours').changed}
         onsay={(name, value) => adjusting.sayNamed('colours', name, value)}
       />
     {:else if dial.of === 'fonts'}
       <FontsList
         {label}
         value={dial.value as Record<string, string>}
-        own={adjusting.ownOf('fonts')}
+        own={adjusting.namedBy('fonts').own}
+        changed={adjusting.namedBy('fonts').changed}
         onsay={(name, value) => adjusting.sayNamed('fonts', name, value)}
       />
     {/if}

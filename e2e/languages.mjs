@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, helpOffered, root, sleep } from './harness.mjs';
+import { click, drawn } from './on-pages.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -79,6 +80,24 @@ async function english(where, on = app) {
   if (found.length) leftovers.push(`${where}: ${found.join(' | ')}`);
 }
 const leftovers = [];
+
+/** Takes the first paragraph on the first page, or a thing there by the way to it; whether there is one. */
+async function takeThing(steps) {
+  const at = await app.execAsync(
+    `const map = await window.__glaukopisPages.map(1);
+     const is = (t) => t.kind === 'text' && (arguments[0] ? JSON.stringify(t.place.steps) === JSON.stringify(arguments[0]) : typeof t.place.steps[0] === 'object');
+     const thing = map.boxes.filter((b) => b.carries === 'text').flatMap((b) => b.things).find(is);
+     if (!thing) return null;
+     const b = document.querySelector('[data-page="1"]').getBoundingClientRect();
+     // A plain document stands on A4.
+     const k = b.width / 595.28;
+     return { x: b.left + (thing.x + 6) * k, y: b.top + (thing.y + 6) * k };`,
+    steps,
+  );
+  if (!at) return false;
+  await click(app, at);
+  return true;
+}
 
 /** Turns to a part of the open document settings, by the words of this language. */
 async function settingsSection(name) {
@@ -176,6 +195,34 @@ try {
   await app.waitFor('.note-panel');
   await sleep(200);
   await english('a note');
+
+  // ---- the pages, with everything about what is taken of them ----
+  await app.view('pages');
+  await drawn(app);
+  const paper = await app.exec(
+    `const b = document.querySelector('[data-page="1"]').getBoundingClientRect(); return { x: Math.round(b.left + 8), y: Math.round(b.top + 200) };`,
+  );
+  await click(app, paper);
+  await english('the bar at what is taken of a page');
+  await app.click('[data-taken-bar] [data-everything-open]');
+  await app.waitFor('[data-everything]');
+  const everything = async (what) => {
+    await sleep(500);
+    await app.exec(
+      `for (const one of document.querySelectorAll('[data-everything] [data-group-head][aria-expanded="false"]')) one.click();`,
+    );
+    await sleep(300);
+    await english(`everything about ${what}`);
+  };
+  await everything('a page');
+  await app.screenshot('languages-3b-everything');
+  for (const what of ['title', 'text'])
+    if (await takeThing(what === 'title' ? ['name'] : null)) await everything(what === 'title' ? 'a heading' : 'a paragraph');
+  await app.press('Escape');
+  await everything('the document');
+  await app.press('Escape');
+  await app.view('text');
+  await sleep(400);
   await app.press('Escape');
   await sleep(200);
   // The menu of the element in view, by its name in the path, which the text does not show (record 0181).

@@ -4,6 +4,7 @@
    * row for each, with its name and the field it is said in. One is added with
    * a name of the writer's, and those that are the writer's are taken away.
    */
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import X from '@lucide/svelte/icons/x';
   import { tick, type Snippet } from 'svelte';
   import { t } from '$lib/i18n';
@@ -17,6 +18,8 @@
     names: readonly string[];
     /** Those of them that can be taken away. */
     own: readonly string[];
+    /** Those that the writer has said otherwise than the document has them, which can be let go of. */
+    changed?: readonly string[];
     add: string;
     onadd: (name: string) => void;
     onremove: (name: string) => void;
@@ -24,7 +27,7 @@
     field: Snippet<[name: string, told: string]>;
   }
 
-  let { label, names, own, add, onadd, onremove, field }: Props = $props();
+  let { label, names, own, changed = [], add, onadd, onremove, field }: Props = $props();
 
   let adding = $state(false);
   let el = $state<HTMLInputElement>();
@@ -56,8 +59,20 @@
 <div class="named" role="group" aria-label={label}>
   {#each names as name (name)}
     <div class="row" data-name={name}>
-      <span class="name">{nameTold(name)}</span>
-      {@render field(name, nameTold(name))}
+      <span class="name" class:changed={changed.includes(name)}>{nameTold(name)}</span>
+      {#if changed.includes(name)}
+        <span>
+          <IconButton
+            label={t('pages-let-go')}
+            size="sm"
+            data-let-go
+            onclick={() => onremove(name)}
+          >
+            <RotateCcw size={12} />
+          </IconButton>
+        </span>
+      {/if}
+      <span class="field">{@render field(name, nameTold(name))}</span>
       {#if own.includes(name)}
         <IconButton
           label={t('dials-remove', { name: nameTold(name) })}
@@ -104,10 +119,18 @@
     min-height: 34px;
     border-bottom: 1px solid var(--line);
   }
+  .field {
+    display: inline-flex;
+    min-width: 0;
+    margin-left: auto;
+  }
+  .changed {
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
   .name {
     flex: none;
     max-width: 45%;
-    margin-right: auto;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -9,17 +9,20 @@
     value: Readonly<Record<string, string>>;
     /** The names that can be taken away: those the writer gave. */
     own: readonly string[];
+    /** Those that are said otherwise than the document has them, which nothing lets go of. */
+    changed?: readonly string[];
     /** A font is said, added where there is none of that name, or taken away by nothing. */
     onsay: (name: string, value: string | null) => void;
   }
 
-  let { label, value, own, onsay }: Props = $props();
+  let { label, value, own, changed, onsay }: Props = $props();
 </script>
 
 <Named
   {label}
   names={Object.keys(value)}
   {own}
+  {changed}
   add={t('dials-font-add')}
   onadd={(name) => onsay(name, value.text ?? Object.values(value)[0] ?? '')}
   onremove={(name) => onsay(name, null)}
