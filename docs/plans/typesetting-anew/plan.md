@@ -149,8 +149,8 @@ ways to mend it; the list of what was adjusted on a page, what sleeps listed
 apart; and all pages of a long book, those adjusted and those to look at
 marked. What is said of a column, a row or a cell of a table is kept by its
 place in the table, as all else is, and no longer by its number. *Done when*
-sketches 8 to 11 and 14 to 17; a poster is made of an empty document without
-leaving the pages but to write; and two pages of a magazine that face each
+sketches 8 to 11 and 14 to 17; a poster is made of a document of a few
+elements, each given to a box; and two pages of a magazine that face each
 other are laid by hand, three texts beginning on them and going on elsewhere,
 a picture over the edges of their boxes and a small text between them. (6, with the warnings and the list of
 7, and the fitted text of 9.)
@@ -247,8 +247,10 @@ rectangle alone.
 
 Agreed with the owner on 2026-12-13, in several turns. For stage B.
 
-- **All text comes from the tree.** Nothing is written into a design of pages. A box has words of its own only for
-  what the document says of itself there: the number of a page, a name at its top.
+- **All text comes from the tree, and none is written for a box.** A box is given an element that is there (the
+  owner: *we only have elements we give to a box*). No element is made by drawing a box, and nothing is written
+  into a design of pages. A box has words of its own only for what the document says of itself there: the number of
+  a page, a name at its top.
 - **Everything in the tree is on the pages at once**, in the running text, in the order of the tree. Nothing waits
   to be placed. A box takes something out of the running text and gives it a place of its own; let go, it is back
   in the text where the tree has it.
@@ -262,16 +264,15 @@ Agreed with the owner on 2026-12-13, in several turns. For stage B.
   dropped it has a box, and the text goes round it. As all else it holds only here, or for every part of that name.
   An element is dragged from the list or from the text beside the pages onto the page, or onto a box that is there.
 - **From the box**: a box is drawn, and its bar asks what it carries: the running text, which then goes on in it; a
-  part that there is; or *New text*, which makes an element in the tree and opens the text beside the page at it.
-- **The heading is turned off where the text is given its box.** The bar of a box that carries an element has
-  **Heading**, on or off: it is what the element's own menu has as *Name as a heading*, so it holds in every kind
-  of file, and an element may have a name to be found by in the list that is printed nowhere. A text that is made by
-  drawing a box begins with it off; an element that is given to a box keeps what it had.
-- **A small text that stands by itself** is made so: *Add* › *Text*, a box drawn, and written in beside the page. It
-  is an element as any other, put last under the element whose pages those are, to be moved in the list as the writer
-  likes; where it has no name the list tells it by its first words. How it looks the box says, by a style that is
-  chosen for the box, and nothing is formatted in the element. A box that is moved to another page takes its text
-  with it; a box that is deleted leaves the text in the document.
+  part that there is; or an element that there is, chosen there or dragged onto the box from the list.
+- **The heading is turned off where the element is given its box.** An element that is given to a box keeps what it
+  had, and the bar of the box has **Heading**, on or off: it is what the element's own menu has as *Name as a
+  heading*, so it holds in every kind of file, and an element may have a name to be found by in the list that is
+  printed nowhere. It is of the name of that element alone: those under it keep theirs, as that setting has it today.
+- **A small text that stands by itself** is an element as any other: written in the tree, where the writer likes,
+  given to a box, and its heading turned off there. How it looks the box says, by a style that is chosen for the
+  box, and nothing is formatted in the element. A box that is moved to another page takes its text with it; a box
+  that is deleted leaves the text in the document.
 - **Through several boxes** a text runs in the order of the pages, and on a page in the order of the boxes there;
   the writer may say another order by hand. While a box is taken, the others that its text runs through are outlined
   and numbered in that order. No colour is given to a text.
@@ -505,5 +506,14 @@ And last that day:
   *A text and its box* now says: the bar of the box has **Heading**, which is the element's own *Name as a heading*,
   off from the start for a text that is made by drawing a box.
 - **Every text in every box is set alike.** (*A text and its box*)
+
+Told that reading, and that the page number and the name at the top of a page were taken to stay:
+
+> What I meant with "no writing in the page design", is that the user should not write text for a text box, it should be fetched from the tree. We let go of that idea. So, we only have elements we give to a box. They keep what they had, but with a switch. The switch is for its own top element's heading, not for its sub-elements, I guess.
+
+- **No text is written for a box.** *New text* at a box and *Add* › *Text* are not built: a box is given an element
+  that is in the tree.
+- **An element that is given to a box keeps what it had, with the switch** for its heading in the bar of the box.
+- **The switch is of that element's own name**, and not of those under it. So the setting it stands for works today.
 
 Nothing is asked of the owner now. No stage is built before they say which.
