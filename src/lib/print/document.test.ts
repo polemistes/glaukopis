@@ -1,100 +1,107 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PageOf } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 
 const api = vi.hoisted(() => ({
   log: [] as string[],
-  whole: vi.fn(),
+  make: vi.fn(),
   stop: vi.fn(),
-  pages: vi.fn(),
+  drawn: vi.fn(),
+  pdf: vi.fn(),
+  exported: vi.fn(),
+  exportStop: vi.fn(),
   printPages: vi.fn(),
+  pagesRequest: vi.fn(),
   request: vi.fn(),
   choiceRead: vi.fn(),
 }));
 
+vi.mock('$lib/api/pages', () => ({
+  pagesMake: api.make,
+  pagesStop: api.stop,
+  pagesDrawn: api.drawn,
+  pagesPdf: api.pdf,
+}));
 vi.mock('$lib/api/documents', () => ({
-  documentPreviewWhole: api.whole,
-  documentPreviewStop: api.stop,
-  documentPrintPages: api.pages,
+  documentExport: api.exported,
+  documentExportStop: api.exportStop,
 }));
 vi.mock('$lib/document/documents.svelte', () => ({
   documentRequest: api.request,
   documents: { choiceRead: api.choiceRead },
 }));
+vi.mock('$lib/pages/request', () => ({ pagesRequest: api.pagesRequest }));
 vi.mock('./pages', async (original) => ({
   ...(await original<typeof import('./pages')>()),
   printPages: api.printPages,
 }));
 
-const { PRINT_BATCH, printDocument, printKey, printSetPages, requestOf } =
+const { PRINT_BATCH, exportDocument, printDocument, printKey, printMadePages, requestOf } =
   await import('./document');
 
-/** A page as Typst draws it: an SVG whose viewBox is its size in points. */
-const svg = (width: number, height: number) =>
-  `<svg class="typst-doc" viewBox="0 0 ${width} ${height}" width="${width}pt" height="${height}pt"></svg>`;
+const project = { node: () => ({ title: 'Iliad' }) } as unknown as Project;
 
-const project = {
-  documentOf: () => ({ settings: {} }),
-  node: () => ({ title: 'Iliad' }),
-} as unknown as Project;
+/** So many pages as they were made, each of this size in points. */
+const pagesOf = (count: number, width = 300, height = 400): PageOf[] =>
+  Array.from({ length: count }, (_, i) => ({ stamp: i, width, height, label: String(i + 1) }));
+const made = (pages: PageOf[]) => ({ pages, single: false, trouble: [] });
+const numbers = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-let made = 0;
+let urls = 0;
 let revoked: string[] = [];
 
 beforeEach(() => {
   api.log = [];
-  made = 0;
+  urls = 0;
   revoked = [];
-  URL.createObjectURL = () => `blob:page-${++made}`;
+  URL.createObjectURL = () => `blob:page-${++urls}`;
   URL.revokeObjectURL = (url: string) => void revoked.push(url);
   for (const toast of [...toasts.list]) toasts.dismiss(toast.id);
-  api.request.mockReset().mockImplementation(async (_p: Project, id: string) => ({
-    document: {},
-    style: 'chicago',
-    format: {},
-    output: 'document',
-    key: id,
-  }));
   api.choiceRead.mockReset().mockResolvedValue({});
-  api.whole.mockReset().mockImplementation(async () => {
-    api.log.push('set');
-    return { count: 3, width: 595.28, height: 841.89 };
+  api.request.mockReset().mockResolvedValue({ document: {}, key: 'p1' });
+  api.pagesRequest.mockReset().mockImplementation(async (key: string) => ({ key }));
+  api.make.mockReset().mockImplementation(async () => {
+    api.log.push('make');
+    return made(pagesOf(3));
   });
   api.stop.mockReset().mockImplementation(async (key: string) => void api.log.push(`stop ${key}`));
-  api.pages
+  api.drawn
     .mockReset()
-    .mockImplementation(async (_key: string, from: number, to: number) =>
-      Array.from({ length: to - from + 1 }, (_, i) => ({ number: from + i, svg: svg(300, 400) })),
+    .mockImplementation(async (_key: string, asked: number[]) =>
+      asked.map((number) => ({ number, stamp: 1, svg: '<svg></svg>' })),
     );
+  api.pdf.mockReset().mockImplementation(async () => void api.log.push('pdf'));
+  api.exported
+    .mockReset()
+    .mockResolvedValue({ path: '/out.docx', also: [], warnings: [], missing: [] });
+  api.exportStop.mockReset().mockResolvedValue(undefined);
   api.printPages.mockReset().mockImplementation(async () => void api.log.push('print'));
 });
 
-describe('the pages of a set document printed', () => {
+describe('the pages that were made, printed', () => {
   it('are fetched a batch at a time and handed to the page together', async () => {
-    const printed = await printSetPages('k', 50, { width: 1, height: 2 }, 'Iliad');
-    expect(api.pages.mock.calls).toEqual([
-      ['k', 1, PRINT_BATCH],
-      ['k', PRINT_BATCH + 1, 2 * PRINT_BATCH],
-      ['k', 2 * PRINT_BATCH + 1, 50],
+    const printed = await printMadePages('k', pagesOf(50), 'Iliad');
+    expect(api.drawn.mock.calls).toEqual([
+      ['k', numbers(1, PRINT_BATCH)],
+      ['k', numbers(PRINT_BATCH + 1, 2 * PRINT_BATCH)],
+      ['k', numbers(2 * PRINT_BATCH + 1, 50)],
     ]);
     expect(api.printPages).toHaveBeenCalledTimes(1);
     const [pages, name, options] = api.printPages.mock.calls[0];
     expect(pages).toHaveLength(50);
     expect(name).toBe('Iliad');
     expect(options).toEqual({ toFile: undefined });
-    // Each page has the size its SVG says; the page takes the pictures over.
+    // Each has the size it was made with; the page takes the pictures over.
     expect(pages[0]).toEqual({ url: 'blob:page-1', width: 300, height: 400 });
     expect(revoked).toEqual([]);
     expect(printed).toEqual({ count: 50, width: 300, height: 400 });
   });
 
-  it('take the size asked where a page says none, and go to a file where one is named', async () => {
-    api.pages.mockResolvedValueOnce([{ number: 1, svg: '<svg></svg>' }]);
-    const printed = await printSetPages('k', 1, { width: 595, height: 842 }, 'Iliad', {
-      toFile: '/tmp/out.pdf',
-    });
-    expect(printed).toEqual({ count: 1, width: 595, height: 842 });
+  it('go to a file where one is named', async () => {
+    await printMadePages('k', pagesOf(1), 'Iliad', { toFile: '/tmp/out.pdf' });
     expect(api.printPages.mock.calls[0][2]).toEqual({ toFile: '/tmp/out.pdf' });
   });
 
@@ -102,114 +109,161 @@ describe('the pages of a set document printed', () => {
     let during = -1;
     api.printPages.mockImplementationOnce(async () => void (during = toasts.list.length));
     let fetching = -1;
-    api.pages.mockImplementationOnce(async () => {
+    api.drawn.mockImplementationOnce(async () => {
       fetching = toasts.list.length;
-      return [{ number: 1, svg: svg(10, 10) }];
+      return [{ number: 1, stamp: 1, svg: '<svg></svg>' }];
     });
-    await printSetPages('k', 1, { width: 1, height: 1 }, 'Iliad');
+    await printMadePages('k', pagesOf(1), 'Iliad');
     expect(fetching).toBe(1);
     expect(during).toBe(0);
     expect(toasts.list).toHaveLength(0);
   });
 
-  it('say what failed when a batch cannot be fetched, and let go of what was fetched', async () => {
-    api.pages.mockImplementationOnce(async () => [{ number: 1, svg: svg(10, 10) }]);
-    api.pages.mockRejectedValueOnce(new Error('no more'));
-    await expect(printSetPages('k', 50, { width: 1, height: 2 }, 'Iliad')).rejects.toThrow(
-      'no more',
-    );
-    expect(revoked).toEqual(['blob:page-1']);
+  it('are not printed with some of them missing, and what was fetched is let go of', async () => {
+    api.drawn.mockImplementationOnce(async () => [{ number: 1, stamp: 1, svg: '<svg></svg>' }]);
+    await expect(printMadePages('k', pagesOf(2), 'Iliad')).rejects.toThrow();
+    api.drawn.mockRejectedValueOnce(new Error('no more'));
+    await expect(printMadePages('k', pagesOf(2), 'Iliad')).rejects.toThrow('no more');
+    expect(api.printPages).not.toHaveBeenCalled();
     expect(toasts.list).toHaveLength(0);
   });
 });
 
 describe('a document printed', () => {
-  it('is set under a key of its own, printed, and let go of', async () => {
+  it('is made under a key of its own, printed, and let go of', async () => {
     const printed = await printDocument(project, 'p1', 'e1');
     expect(printKey('p1')).toBe('p1-print');
-    expect(api.whole).toHaveBeenCalledTimes(1);
-    expect(api.whole.mock.calls[0][0].key).toBe('p1-print');
-    expect(api.pages.mock.calls).toEqual([['p1-print', 1, 3]]);
+    expect(api.pagesRequest.mock.calls).toEqual([['p1-print', project, 'e1']]);
+    expect(api.make.mock.calls).toEqual([[{ key: 'p1-print' }]]);
     expect(api.printPages.mock.calls[0][1]).toBe('Iliad');
     expect(printed).toEqual({ count: 3, width: 300, height: 400 });
-    expect(api.stop.mock.calls).toEqual([['p1-print']]);
     // The core is let go of before the dialog may open and stay open.
-    expect(api.log).toEqual(['set', 'stop p1-print', 'print']);
+    expect(api.log).toEqual(['make', 'stop p1-print', 'print']);
     expect(toasts.list).toHaveLength(0);
   });
 
-  it('says at once that the pages are being set', async () => {
+  it('says at once that the pages are being made', async () => {
     let said = '';
-    api.whole.mockImplementationOnce(async () => {
+    api.make.mockImplementationOnce(async () => {
       said = toasts.list.map((toast) => toast.message).join('|');
-      return { count: 1, width: 10, height: 10 };
+      return made(pagesOf(1));
     });
     await printDocument(project, 'p1', 'e1');
     expect(said).toBe(t('project-print-setting'));
   });
 
-  it('is made from what its template, layout and styles are once they are read', async () => {
-    const order: string[] = [];
-    api.choiceRead.mockImplementationOnce(async () => void order.push('read'));
-    api.request.mockImplementationOnce(async () => {
-      order.push('request');
-      return { document: {}, key: 'p1' };
-    });
-    await requestOf(project, 'p1', 'e1');
-    expect(order).toEqual(['read', 'request']);
-  });
-
-  it('is let go of, and says why, where it cannot be set; and nothing is printed', async () => {
-    api.whole.mockRejectedValueOnce({ kind: 'failed', message: 'Typst could not set it' });
-    const printed = await printDocument(project, 'p1', 'e1');
-    expect(printed).toBeNull();
+  it('is let go of, and says why, where its pages cannot be made; and nothing is printed', async () => {
+    api.make.mockRejectedValueOnce({ kind: 'failed', message: 'it could not be made' });
+    expect(await printDocument(project, 'p1', 'e1')).toBeNull();
     expect(api.printPages).not.toHaveBeenCalled();
     expect(api.stop.mock.calls).toEqual([['p1-print']]);
-    const [told] = toasts.list;
-    expect(told.kind).toBe('error');
-    expect(told.message).toBe(t('export-print-failed'));
-    // The notice of the setting is gone.
-    expect(toasts.list).toHaveLength(1);
+    // The notice of the making is gone.
+    expect(toasts.list.map((toast) => [toast.kind, toast.message])).toEqual([
+      ['error', t('export-print-failed')],
+    ]);
   });
 
   it('is let go of once only, where the printing fails after its pages were fetched', async () => {
     api.printPages.mockRejectedValueOnce(new Error('the dialog could not open'));
-    const printed = await printDocument(project, 'p1', 'e1');
-    expect(printed).toBeNull();
+    expect(await printDocument(project, 'p1', 'e1')).toBeNull();
     expect(api.stop.mock.calls).toEqual([['p1-print']]);
     expect(toasts.list.map((toast) => toast.kind)).toEqual(['error']);
   });
 
   it('asks the core for nothing where its request cannot be made, and has nothing to let go of', async () => {
-    api.request.mockRejectedValueOnce(new Error('no template'));
+    api.pagesRequest.mockRejectedValueOnce(new Error('no type'));
     expect(await printDocument(project, 'p1', 'e1')).toBeNull();
-    expect(api.whole).not.toHaveBeenCalled();
+    expect(api.make).not.toHaveBeenCalled();
     expect(api.stop).not.toHaveBeenCalled();
     expect(toasts.list.map((toast) => toast.kind)).toEqual(['error']);
   });
 
   it('is never printed twice at once, and again when the first is over', async () => {
     let release: () => void = () => {};
-    api.whole.mockImplementationOnce(
-      () =>
-        new Promise((done) => {
-          release = () => done({ count: 1, width: 10, height: 10 });
-        }),
+    api.make.mockImplementationOnce(
+      () => new Promise((done) => (release = () => done(made(pagesOf(1))))),
     );
     const first = printDocument(project, 'p1', 'e1');
-    await vi.waitFor(() => expect(api.whole).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(api.make).toHaveBeenCalledTimes(1));
     expect(await printDocument(project, 'p1', 'e1')).toBeNull();
-    expect(api.whole).toHaveBeenCalledTimes(1);
+    expect(api.make).toHaveBeenCalledTimes(1);
     release();
     expect(await first).not.toBeNull();
     expect(await printDocument(project, 'p1', 'e1')).not.toBeNull();
-    expect(api.whole).toHaveBeenCalledTimes(2);
+    expect(api.make).toHaveBeenCalledTimes(2);
   });
 
   it('prints nothing of a document that has no pages', async () => {
-    api.whole.mockResolvedValueOnce({ count: 0, width: 10, height: 10 });
+    api.make.mockResolvedValueOnce(made([]));
     expect(await printDocument(project, 'p1', 'e1')).toBeNull();
-    expect(api.pages).not.toHaveBeenCalled();
+    expect(api.drawn).not.toHaveBeenCalled();
     expect(api.stop.mock.calls).toEqual([['p1-print']]);
+  });
+});
+
+describe('a document exported', () => {
+  it('as a PDF is its pages written, with what there is to know of them, and they are let go of', async () => {
+    api.make.mockImplementationOnce(async () => {
+      api.log.push('make');
+      const trouble = [
+        { kind: 'work', id: 'gone' },
+        { kind: 'picture', page: 2, name: 'A map', place: { element: null, steps: [] } },
+      ];
+      return { ...made(pagesOf(2)), trouble };
+    });
+    const done = await exportDocument(project, 'p1', 'e1', 'pdf', '/out.pdf');
+    const key = api.pagesRequest.mock.calls[0][0];
+    expect(key).not.toBe('p1-print');
+    expect(api.pdf.mock.calls).toEqual([[key, '/out.pdf']]);
+    expect(api.log).toEqual(['make', 'pdf', `stop ${key}`]);
+    expect(done).toEqual({
+      path: '/out.pdf',
+      also: [],
+      warnings: [
+        t('pages-picture-gone', { page: '2', name: 'A map' }),
+        t('pages-works-gone', { count: 1 }),
+      ],
+      missing: [],
+    });
+    expect(api.exported).not.toHaveBeenCalled();
+  });
+
+  it('as a PDF writes nothing once it was stopped', async () => {
+    const stop = new AbortController();
+    api.make.mockImplementationOnce(async () => {
+      stop.abort();
+      return made(pagesOf(1));
+    });
+    await expect(
+      exportDocument(project, 'p1', 'e1', 'pdf', '/out.pdf', { signal: stop.signal }),
+    ).rejects.toThrow();
+    expect(api.stop).toHaveBeenCalled();
+    expect(api.pdf).not.toHaveBeenCalled();
+  });
+
+  it('as another kind of file is made of the document, and stopped by its ticket', async () => {
+    const stop = new AbortController();
+    api.exported.mockImplementationOnce(async () => {
+      stop.abort();
+      throw { kind: 'stopped', message: '' };
+    });
+    await expect(
+      exportDocument(project, 'p1', 'e1', 'latex', '/out.tex', {
+        biblatex: true,
+        signal: stop.signal,
+      }),
+    ).rejects.toEqual({ kind: 'stopped', message: '' });
+    const [, target, path, options, ticket] = api.exported.mock.calls[0];
+    expect([target, path, options]).toEqual(['latex', '/out.tex', { biblatex: true }]);
+    expect(api.exportStop.mock.calls).toEqual([[ticket]]);
+    expect(api.make).not.toHaveBeenCalled();
+  });
+
+  it('is made from what its type and its styles are once they are read', async () => {
+    const order: string[] = [];
+    api.choiceRead.mockImplementationOnce(async () => void order.push('read'));
+    api.request.mockImplementationOnce(async () => void order.push('request'));
+    await requestOf(project, 'p1', 'e1');
+    expect(order).toEqual(['read', 'request']);
   });
 });

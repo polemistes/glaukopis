@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Trouble } from '$lib/api/pages';
 import type { Zoom } from './laid';
+import { remarksOf } from './remarks';
 
 // The tools are mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -53,7 +54,11 @@ function setUp(
     zoomChosen: () => said.zoom ?? null,
     factor: () => said.factor ?? 1,
     twoShown: () => (said.two === undefined ? false : said.two),
-    trouble: () => said.trouble ?? [],
+    remarks: () =>
+      remarksOf(
+        labels.map((label) => ({ stamp: 1, width: 1, height: 1, label })),
+        said.trouble ?? [],
+      ),
     toPage: vi.fn(),
     zoomTo: vi.fn(),
     zoomBy: vi.fn(),

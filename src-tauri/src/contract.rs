@@ -21,7 +21,6 @@ use std::path::Path;
 use serde::Serialize;
 use serde_json::Value;
 
-use glaukopis_core::export::Preview;
 use glaukopis_core::export::tools::{Tool, Tools};
 use glaukopis_core::import::{self, bibfile};
 use glaukopis_core::library::{Library, attachments, draft_from_source};
@@ -234,14 +233,6 @@ fn what_is_sent_is_what_the_interface_declares() {
             ..Default::default()
         },
         resources: resources.display().to_string(),
-    };
-    let preview = Preview {
-        count: 2,
-        width: 595.0,
-        height: 842.0,
-        warnings: vec!["A remark.".into()],
-        missing: vec!["gone".into()],
-        substitute: Some("Libertinus Serif".into()),
     };
 
     // What the rest of the commands send: built as they build it, or as
@@ -560,7 +551,6 @@ fn what_is_sent_is_what_the_interface_declares() {
         code: Some("ABCD-EFGH-JKMN".into()),
     };
     let ticket = crate::commands::sharing::Ticket { url: "wss://example.org/rooms/r1/socket?ticket=t".into() };
-    let print_pages = vec![glaukopis_core::export::PrintPage { number: 1, svg: "<svg/>".into() }];
     let paper = crate::commands::printing::Paper { width: 595.28, height: 841.89 };
     let text_place = {
         use glaukopis_core::pages::reading::{Place, Step};
@@ -1274,7 +1264,6 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("tools", "documents.ToolsInfo", &tools);
     put("format", "documents.DocumentFormat", &templates.comes_to("manuscript").unwrap());
     put("styles", "documents.StyleSummary[]", &styles.list());
-    put("preview", "documents.Preview", &preview);
     put("kinds", "documents.KindEntry[]", &glaukopis_core::formats::kinds::catalogue());
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
@@ -1334,7 +1323,6 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("syncCode", "sync.SyncCode", &sync_code);
     put("apart", "sync.Apart", &apart);
     put("projectApart", "sync.ProjectApart", &project_apart);
-    put("printPages", "documents.PrintPage[]", &print_pages);
     put("paper", "printing.Paper", &paper);
     put("pagesMade", "pages.PagesMade", &pages_made);
     put("pagesDrawn", "pages.PageDrawn[]", &pages_drawn);

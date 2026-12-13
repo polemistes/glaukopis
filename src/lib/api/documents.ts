@@ -457,27 +457,7 @@ export interface LeanDocument extends Omit<ExportDocument, 'sections'> {
   sections: LeanSection[];
 }
 
-export interface PreviewRequest {
-  document: LeanDocument;
-  style: string;
-  styleXml?: string;
-  format: DocumentFormat;
-  template?: Template;
-  output?: string;
-  key: string;
-}
-
-/** A document that was set: how many pages it has, how large the first is, in points, and what was found on the way. */
-export interface Preview {
-  count: number;
-  width: number;
-  height: number;
-  warnings: string[];
-  missing: string[];
-  substitute: string | null;
-}
-
-export type Target = 'pdf' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub' | 'typst';
+export type Target = 'pdf' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub';
 
 export interface Exported {
   path: string;
@@ -549,41 +529,10 @@ export interface StyleEntries {
 export const styleEntries = (style: string, references: ExportReference[], language?: string) =>
   call<StyleEntries>('style_entries', { style, references, language: language ?? null });
 
-/**
- * Sets a document for its key, in a child that keeps it until it is let go
- * of, or another is set in its place. It fails with the kind `lacking` where
- * texts were not sent and are not kept: the document is then to be sent
- * whole. With the kind `stopped` it was stopped.
- */
-export const documentPreview = (request: PreviewRequest) =>
-  call<Preview>('document_preview', { request });
-
-/** The same of a document that is sent whole. */
-export const documentPreviewWhole = (request: DocumentRequest) =>
-  documentPreview({
-    ...request,
-    document: {
-      ...request.document,
-      sections: request.document.sections.map((s, i) => ({ ...s, stamp: `?.${i}` })),
-    },
-  });
-
-/** Stops what is being made for a key, and lets go of what was set for it. */
-export const documentPreviewStop = (key: string) => call<void>('document_preview_stop', { key });
-
-/** A page to be printed (record 0075): as SVG, without the runs of its text. */
-export interface PrintPage {
-  /** Which page it is, the first being 1. */
-  number: number;
-  svg: string;
-}
-
-/** The pages `from` to `to` of the document last set for a key, for printing: as many as are asked. */
-export const documentPrintPages = (key: string, from: number, to: number) =>
-  call<PrintPage[]>('document_print_pages', { key, from, to });
+/** Makes a document a file of any kind but a PDF, which is its pages as they are shown (`print/document.ts`). */
 export const documentExport = (
   request: DocumentRequest,
-  target: Target,
+  target: Exclude<Target, 'pdf'>,
   path: string,
   options: { biblatex?: boolean } = {},
   ticket?: string,

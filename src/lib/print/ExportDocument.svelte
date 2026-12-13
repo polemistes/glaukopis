@@ -10,7 +10,7 @@
   import { t } from '$lib/i18n';
   import { documents, templateUsed } from '$lib/document/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { requestOf } from './document';
+  import { exportDocument } from './document';
   import ExportDialog from './ExportDialog.svelte';
 
   interface Props {
@@ -45,7 +45,7 @@
 
 {#if ready}
   <ExportDialog
-    request={() => requestOf(project, projectId, at)}
+    make={(target, path, asked) => exportDocument(project, projectId, at, target, path, asked)}
     {targets}
     name={project.node(at)?.title || t('export-file-name')}
     {onclose}

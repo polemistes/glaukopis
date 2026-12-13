@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pageElements, paperOf, printStyle, PRINT_PAGES_ID, svgSize } from './pages';
+import { pageElements, paperOf, printStyle, PRINT_PAGES_ID } from './pages';
 
 describe('the pages laid into the page for printing', () => {
   it("print on the first page's paper, with no margins, and are never shown on the screen", () => {
@@ -43,20 +43,5 @@ describe('the pages laid into the page for printing', () => {
     const turned = third.querySelector('img')!;
     expect(turned.style.width).toBe('595.28pt');
     expect(turned.style.height).toBe('420.91pt');
-  });
-});
-
-describe('the size of a page drawn as SVG', () => {
-  it('is read from the viewBox, in points', () => {
-    expect(
-      svgSize(
-        '<svg class="typst-doc" viewBox="0 0 595.2755905511812 841.8897637795276" width="595.27pt" height="841.89pt">',
-      ),
-    ).toEqual([595.2755905511812, 841.8897637795276]);
-  });
-
-  it('is nothing where there is no viewBox, or an empty one', () => {
-    expect(svgSize('<svg width="10pt">')).toBeNull();
-    expect(svgSize('<svg viewBox="0 0 0 10">')).toBeNull();
   });
 });

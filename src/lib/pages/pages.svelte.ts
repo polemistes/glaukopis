@@ -35,12 +35,12 @@ import {
   type Spot,
   type Trouble,
 } from '$lib/api/pages';
-import { designAt } from '$lib/document/designs';
-import { documents, styleAsked } from '$lib/document/documents.svelte';
-import { documentMark, leanDocument } from '$lib/project/model/document';
+import { documents } from '$lib/document/documents.svelte';
+import { documentMark } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { KEPT } from '$lib/viewer/pages';
+import { pagesAsked } from './request';
 
 /** So long after the last change the pages are made anew, in milliseconds, at the least and at the most. */
 export const AFTER = { least: 350, most: 2500 };
@@ -178,14 +178,10 @@ export class Pages {
       if (this.#gone) return;
       const began = performance.now();
       const madeWith = project.pagesChanged;
-      const lean = () => leanDocument(project, at, this.#sent);
-      let document = lean();
-      const asked = {
-        key: this.#key,
-        ...styleAsked(project, style),
-        ...designAt(project, at, document),
-      };
-      const from = `${JSON.stringify(asked)}\n${documentMark(document)}`;
+      const ask = () => pagesAsked(this.#key, project, at, style, this.#sent);
+      let asked = ask();
+      const { document, ...said } = asked;
+      const from = `${JSON.stringify(said)}\n${documentMark(document)}`;
       this.#reading = performance.now() - began;
       // Much that changes in a project changes nothing in the document.
       if (from === this.#from) {
@@ -195,17 +191,19 @@ export class Pages {
       this.working = true;
       let made;
       try {
-        made = await pagesMake({ ...asked, document });
+        made = await pagesMake(asked);
       } catch (error) {
         if (!isBackendError(error) || error.kind !== LACKING) throw error;
         // What was sent before is not kept: all of it is sent.
         this.#sent = new Set();
-        document = lean();
-        made = await pagesMake({ ...asked, document });
+        asked = ask();
+        made = await pagesMake(asked);
       }
       const readOn = await this.#seek(made.pages);
       if (this.#gone) return;
-      this.#sent = new Set(document.sections.map((s) => s.stamp).filter((s) => !s.startsWith('?')));
+      this.#sent = new Set(
+        asked.document.sections.map((s) => s.stamp).filter((s) => !s.startsWith('?')),
+      );
       this.#from = from;
       this.#made++;
       for (const n of this.#near) {

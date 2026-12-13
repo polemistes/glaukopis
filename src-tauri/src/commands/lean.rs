@@ -1,7 +1,6 @@
-//! Documents as the window sends them for their pages, lean: the texts that
-//! were sent before are only named, and are put back here. Both what is
-//! printed (`documents.rs`) and the pages that are shown (`pages.rs`) are
-//! asked for so, each with what was sent for it ([`Sent`]).
+//! Documents as the window sends them for their pages (`pages.rs`), lean: the
+//! texts that were sent before are only named, and are put back here
+//! ([`Sent`]).
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};

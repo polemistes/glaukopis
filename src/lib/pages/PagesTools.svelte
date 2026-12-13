@@ -111,26 +111,8 @@
   // ---- what there is to know ----
 
   let telling = $state<HTMLElement | null>(null);
-  const trouble = $derived(view?.trouble() ?? []);
-  /** Said of a page, and in its order. */
-  const ofPages = $derived(
-    trouble
-      .filter((x) => x.kind === 'picture' || x.kind === 'over')
-      .sort((a, b) => a.page - b.page)
-      .map((x) => ({
-        page: x.page,
-        words:
-          x.kind === 'picture'
-            ? x.name
-              ? t('pages-picture-gone', { page: called(x.page), name: x.name })
-              : t('pages-picture-gone-nameless', { page: called(x.page) })
-            : t('pages-too-much', { page: called(x.page), box: x.box }),
-      })),
-  );
-  const works = $derived(trouble.filter((x) => x.kind === 'work').length);
-  const saidOf = $derived(trouble.flatMap((x) => (x.kind === 'said' ? [x.words] : [])));
-  /** How many lines of it there are to read: the works that are not known are one. */
-  const lines = $derived(ofPages.length + (works ? 1 : 0) + saidOf.length);
+  const remarks = $derived(view?.remarks() ?? []);
+  const lines = $derived(remarks.length);
   $effect(() => {
     if (!lines) telling = null;
   });
@@ -317,11 +299,10 @@
   onclose={() => (telling = null)}
 >
   <div class="told" data-pages-told>
-    {#each ofPages as one}
-      <button type="button" onclick={() => toPage(one.page)}>{one.words}</button>
+    {#each remarks as { page, words }}
+      {#if page}<button type="button" onclick={() => toPage(page)}>{words}</button>
+      {:else}<p>{words}</p>{/if}
     {/each}
-    {#if works}<p>{t('pages-works-gone', { count: works })}</p>{/if}
-    {#each saidOf as words}<p>{words}</p>{/each}
   </div>
 </Popover>
 

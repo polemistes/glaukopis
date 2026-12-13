@@ -113,8 +113,8 @@
   import FileSide from '$lib/viewer/FileSide.svelte';
   import FilePath from '$lib/viewer/FilePath.svelte';
   import PanelRight from '@lucide/svelte/icons/panel-right';
-  import { documentExport, type Target } from '$lib/api/documents';
-  import { printDocument, requestOf } from '$lib/print/document';
+  import type { Target } from '$lib/api/documents';
+  import { exportDocument, printDocument } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
   import { aboutDocumentUi } from '$lib/document/about-document.svelte';
   import { historyOf } from '$lib/history/history.svelte';
@@ -475,7 +475,7 @@
     testHook('__glaukopisExport', {
       to: async (path: string, target: Target) =>
         active && project
-          ? documentExport(await requestOf(project, active.project, activeDocument), target, path)
+          ? exportDocument(project, active.project, activeDocument, target, path)
           : null,
     });
     return () => {

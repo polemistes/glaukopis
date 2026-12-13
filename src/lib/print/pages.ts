@@ -146,16 +146,3 @@ export async function printPages(
     window.addEventListener('afterprint', () => held === mine && letGo(), { once: true });
   }
 }
-
-/**
- * The size of a page drawn as SVG, in points, from its `viewBox`, which Typst
- * writes in points; nothing where it has none.
- */
-export function svgSize(svg: string): [number, number] | null {
-  const head = svg.slice(0, 600);
-  const box = /viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(head);
-  if (!box) return null;
-  const width = Number(box[1]);
-  const height = Number(box[2]);
-  return width > 0 && height > 0 ? [width, height] : null;
-}

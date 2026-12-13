@@ -1605,19 +1605,6 @@ export const styles: documents.StyleSummary[] = [
   }
 ];
 
-export const preview: documents.Preview = {
-  "count": 2,
-  "height": 842.0,
-  "missing": [
-    "gone"
-  ],
-  "substitute": "Libertinus Serif",
-  "warnings": [
-    "A remark."
-  ],
-  "width": 595.0
-};
-
 export const kinds: documents.KindEntry[] = [
   {
     "basedOn": null,
@@ -6690,13 +6677,6 @@ export const projectApart: sync.ProjectApart = {
   "id": "p1",
   "name": "The Iliad"
 };
-
-export const printPages: documents.PrintPage[] = [
-  {
-    "number": 1,
-    "svg": "<svg/>"
-  }
-];
 
 export const paper: printing.Paper = {
   "height": 841.89,

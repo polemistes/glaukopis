@@ -1,19 +1,13 @@
-//! Commands for preview and export, reference styles and document formats.
+//! Commands for export, and for reference styles.
 
 use std::path::Path;
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
 
-use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, State};
+use serde::Serialize;
+use tauri::State;
 
-use glaukopis_core::export::{self, Context, ExportOptions, Exported, Preview, Request, Target, Tools};
-use glaukopis_core::formats::DocumentFormat;
+use glaukopis_core::export::{self, Context, ExportOptions, Exported, Request, Target, Tools};
 use glaukopis_core::styles::{Found, StyleSummary};
-use glaukopis_core::templates::{Output, Template};
 
-use super::lean::{LeanDocument, Sent};
-use super::viewer::blocking;
 use super::work::{self, Work};
 use crate::error::CommandResult;
 use crate::state::AppState;
@@ -86,8 +80,6 @@ pub fn styles_delete(state: State<'_, AppState>, id: String) -> CommandResult<()
 
 /// What the making of a document has of the library.
 enum Of {
-    /// Nothing.
-    Nothing,
     /// The library itself, held while the work is done: for short work.
     Held,
     /// A copy of it as it is now, so that the library is free while the
@@ -96,7 +88,7 @@ enum Of {
 }
 
 /// Runs `work` with everything the making of a document needs. One at a
-/// time in each lane: the preview and the samples of styles in one, the
+/// time in each lane: the samples of styles in one, the
 /// making of files in another, since they work in places of their own.
 fn with_context<T>(
     state: &AppState,
@@ -122,91 +114,8 @@ fn with_context<T>(
     Ok(work(&ctx)?)
 }
 
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LeanRequest {
-    pub document: LeanDocument,
-    pub style: String,
-    /// The reference style as the document holds it (record 0183).
-    #[serde(default)]
-    pub style_xml: Option<String>,
-    pub format: DocumentFormat,
-    /// The template whole; the plain one where nothing is given.
-    #[serde(default = "Template::plain")]
-    pub template: Template,
-    /// Which of the template's outputs: the document where nothing is given.
-    #[serde(default = "document_output")]
-    pub output: String,
-    #[serde(default)]
-    pub key: String,
-}
-
-fn document_output() -> String {
-    Output::DOCUMENT.into()
-}
-
-/// What was sent of the documents whose pages are to be printed.
-static PREVIEWS: Sent = Sent::new();
-
-/// The document whole, as it is to be made, and what stops the making of it.
-fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
-    let (mut document, stop) = PREVIEWS.whole(&request.key, request.document)?;
-    document.ready_looks();
-    let mut format = request.format;
-    format.readied(document.language.as_deref());
-    let LeanRequest { style, style_xml, template, output, key, .. } = request;
-    Ok((Request { document, style, style_xml, format, template, output, key }, stop))
-}
-
-/// Sets a document into pages, and tells how many there are and what was
-/// said of it; the pages are then fetched (`document_print_pages`). The
-/// library is held while what is cited is looked up, and not while the pages
-/// are made.
-#[tauri::command(async)]
-pub fn document_preview(state: State<'_, AppState>, request: LeanRequest) -> CommandResult<Preview> {
-    let (request, stop) = whole(request)?;
-    let readied = with_context(&state, Of::Held, &state.making, |ctx| export::preview_ready(ctx, &request))?;
-    with_context(&state, Of::Nothing, &state.making, |ctx| export::preview_made(ctx, &request, readied, &stop))
-}
-
-/// The pages `from` to `to` of the document last set for a key, for printing
-/// (record 0075): as SVG, as many as are asked. They may wait for the
-/// document to be set by the child that keeps it (record 0087), and so are
-/// drawn on the threads for blocking work.
-#[tauri::command]
-pub async fn document_print_pages(
-    app: AppHandle,
-    key: String,
-    from: u32,
-    to: u32,
-) -> CommandResult<Vec<glaukopis_core::export::PrintPage>> {
-    blocking(move || {
-        let state = app.state::<AppState>();
-        let tools = state.tools();
-        let fonts = state.fonts();
-        let ctx = Context {
-            tools: &tools,
-            resources: &state.resources,
-            styles: &state.styles,
-            library: None,
-            work: state.data.work(),
-            fonts: &fonts,
-            pictures: None,
-        };
-        Ok(export::preview_print_pages(&ctx, &key, from, to, &AtomicBool::new(false))?)
-    })
-    .await
-}
-
-/// Stops what is being made for a key, and lets go of what is kept for it:
-/// its pages are done with. The child that keeps its document is ended.
-#[tauri::command(async)]
-pub fn document_preview_stop(state: State<'_, AppState>, key: String) {
-    PREVIEWS.done(&key);
-    export::preview_stop(&state.data.work(), &key);
-}
-
-/// Makes a document into a file. With a ticket, the making can be stopped
+/// Makes a document into a file of any kind but a PDF, which is its pages as
+/// they are shown (`pages.rs`). With a ticket, the making can be stopped
 /// while it goes on.
 #[tauri::command(async)]
 pub fn document_export(

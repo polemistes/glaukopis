@@ -1,15 +1,7 @@
 <script lang="ts">
   import { save } from '@tauri-apps/plugin-dialog';
   import CircleCheck from '@lucide/svelte/icons/circle-check';
-  import { isBackendError } from '$lib/api/backend';
-  import {
-    documentExport,
-    documentExportStop,
-    openPath,
-    type DocumentRequest,
-    type Exported,
-    type Target,
-  } from '$lib/api/documents';
+  import { openPath, type Exported, type Target } from '$lib/api/documents';
   import type { OutputTarget } from '$lib/api/templates';
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
@@ -17,11 +9,11 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { safeFileName } from '$lib/util/file-name';
-  import { newId } from '$lib/util/id';
+  import type { ExportAsked } from './document';
 
   interface Props {
-    /** Makes the request anew, from the project as it is now. */
-    request: () => Promise<DocumentRequest>;
+    /** Makes the file, from the project as it is now. */
+    make: (target: Target, path: string, asked: ExportAsked) => Promise<Exported>;
     /** A name for the file, without extension. */
     name: string;
     /** The kinds of file the template makes the document as (ADR 0038); every kind where nothing is said. */
@@ -29,10 +21,10 @@
     onclose: () => void;
   }
 
-  let { request, name, targets, onclose }: Props = $props();
+  let { make, name, targets, onclose }: Props = $props();
 
   /** The kinds of file the template makes; nothing for every kind. */
-  const allowed = $derived(targets?.length ? new Set<Target>(targets) : null);
+  const allowed = $derived(targets?.length ? new Set<string>(targets) : null);
 
   interface Kind {
     target: Target;
@@ -103,8 +95,8 @@
   let done = $state<Exported | null>(null);
   /** Whether the last making was stopped. */
   let stopped = $state(false);
-  /** What the making that goes on is asked for with, so that it can be stopped. */
-  let ticket = '';
+  /** What stops the making that goes on. */
+  let making: AbortController | null = null;
 
   const kind = $derived(kinds.find((k) => k.target === chosen)!);
 
@@ -119,11 +111,12 @@
     });
     if (!path) return;
     working = true;
-    ticket = newId();
+    making = new AbortController();
+    const { signal } = making;
     try {
-      done = await documentExport(await request(), chosen, path, { biblatex }, ticket);
+      done = await make(chosen, path, { biblatex, signal });
     } catch (e) {
-      if (isBackendError(e) && e.kind === 'stopped') stopped = true;
+      if (signal.aborted) stopped = true;
       else error = describeError(e) ?? t('export-failed');
     } finally {
       working = false;
@@ -201,9 +194,7 @@
     {:else}
       {#if working}<div class="left working"><Spinner /> {t('export-working')}</div>{/if}
       {#if working}
-        <Button variant="ghost" onclick={() => void documentExportStop(ticket).catch(() => {})}
-          >{t('export-stop')}</Button
-        >
+        <Button variant="ghost" onclick={() => making?.abort()}>{t('export-stop')}</Button>
       {:else}
         <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>
       {/if}

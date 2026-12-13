@@ -19,7 +19,7 @@
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { openPath } from '$lib/api/documents';
-  import type { DesignChanges, Found, Leads, MapThing, Spot, Trouble } from '$lib/api/pages';
+  import type { DesignChanges, Found, Leads, MapThing, Spot } from '$lib/api/pages';
   import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import type { PagesLeft } from '$lib/project/layout';
@@ -53,6 +53,7 @@
   } from './laid';
   import Marked from './Marked.svelte';
   import { Pages } from './pages.svelte';
+  import { remarksOf, type Remark } from './remarks';
   import TakenBar from './TakenBar.svelte';
   import { Taking, type Point } from './taking.svelte';
   import { wordsOn } from './testing';
@@ -608,7 +609,7 @@
   /** Whether two pages are shown beside each other; nothing where no page faces another. */
   export const twoShown = () => (faces ? paired : null);
   /** What the writer is to know of the pages. */
-  export const trouble = (): readonly Trouble[] => pages.trouble;
+  export const remarks = (): Remark[] => remarksOf(pages.pages, pages.trouble);
   /** Gives the pages the keys. */
   export const focus = () => scroller?.focus({ preventScroll: true });
   export { toPage, zoomTo, zoomBy, setTwo };
