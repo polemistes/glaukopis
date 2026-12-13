@@ -351,6 +351,10 @@ impl Design {
         look
     }
 
+    pub(super) fn name_colour(&self, colour: &mut String) {
+        named(colour, &self.colours);
+    }
+
     /// A colour that is said by its name, looked up.
     pub(super) fn name_colours(&self, colour: &mut Option<String>) {
         if let Some(colour) = colour {
@@ -456,7 +460,9 @@ fn named(value: &mut String, of: &BTreeMap<String, String>) {
 #[cfg(test)]
 mod tests {
     use super::super::counting::Sign;
+    use super::super::figure::Standing;
     use super::super::sheet::BoxDesign;
+    use super::super::table::Ruled;
     use super::*;
     use serde_json::json;
 
@@ -577,7 +583,11 @@ mod tests {
     #[test]
     fn every_name_and_every_setting_of_the_plain_design_is_one() {
         let d = Design::plain();
-        let known = serde_json::to_value(Look { between: Some(0.0), ..Look::default() }).unwrap();
+        let mut known = serde_json::to_value(Look { between: Some(0.0), ..Look::default() }).unwrap();
+        // What only a picture and a table have.
+        for more in [serde_json::to_value(Standing::default()), serde_json::to_value(Ruled::default())] {
+            known.as_object_mut().unwrap().extend(more.unwrap().as_object().unwrap().clone());
+        }
         for (name, said) in &d.styles {
             for (setting, value) in said {
                 let known = known.get(setting).is_some() || ["based", "scale"].contains(&setting.as_str());

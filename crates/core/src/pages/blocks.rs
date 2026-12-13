@@ -18,9 +18,10 @@ use super::figure::Standing;
 use super::letters;
 use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
-use super::reading::{Item, Picture, Text, What};
+use super::reading::{self, Formula, Item, Text, What};
 use super::ready::{Ready, THING};
 use super::settings::{Align, Begins, Look, key_of};
+use super::table::Grid;
 use crate::document::{BreakKind, Side};
 use crate::formats::Stand;
 
@@ -59,23 +60,62 @@ pub enum Kind {
     Break(BreakKind),
     /// The pages of an element begin here.
     Opening(Begins),
-    /// A picture, or several beside each other.
-    Pictures {
+    /// What is hung in the text: a picture or a table, or several such
+    /// beside each other, and formulas among them.
+    Hung {
         all: Vec<Shot>,
         stands: Arc<Standing>,
+        /// What is in the cells of those that are tables, one after another.
+        cells: Vec<Inner>,
     },
     /// Nothing that can be set yet.
     Nothing,
 }
 
-/// One picture, with what is said of it.
+/// One of the things that are hung, with what is said of it.
 #[derive(Debug)]
 pub struct Shot {
-    /// None where the file is not there.
-    pub seen: Option<Shown>,
+    pub what: Hanging,
+    /// What is said of it; of a formula that could not be read, how it was written.
     pub caption: Option<Arc<Block>>,
     /// How much of the width of the text it is to take, where the writer said.
     pub wide: Option<f64>,
+}
+
+#[derive(Debug)]
+pub enum Hanging {
+    /// None where the file is not there.
+    Picture(Option<Shown>),
+    Table(Box<Grid>),
+    Formula {
+        frame: Frame,
+        number: Option<Box<Single>>,
+    },
+    /// Nothing but what is said of it.
+    Words,
+}
+
+/// Something in a cell.
+#[derive(Debug)]
+pub struct Inner {
+    pub block: Arc<Block>,
+    /// It is the first in its cell, or comes after something that text begins anew after.
+    pub first: bool,
+}
+
+impl Inner {
+    /// How narrow it can be, and how wide it would be with nothing broken in it.
+    pub fn wants(&self) -> (f64, f64) {
+        let Block { look, pad, kind, .. } = &*self.block;
+        let sides = look.indent_start + look.indent_end + pad.start + pad.end;
+        let (least, most) = match kind {
+            Kind::Text(paragraph) => paragraph.text.wants(),
+            Kind::Whole { frame, .. } => (frame.width().to_pt(), frame.width().to_pt()),
+            _ => (0.0, 0.0),
+        };
+        // A hair more, or a line that just has room has none.
+        (least + sides + 0.1, most + sides + look.indent_first.max(0.0) + 0.1)
+    }
 }
 
 #[derive(Debug)]
@@ -140,9 +180,27 @@ impl Job<'_> {
                     text(of, &mut h);
                 }
             }
+            Job::What(What::Table(of)) => {
+                (7u8, key_of(&of.look), of.wide.map(f64::to_bits), of.ruled.told(), of.empty.to_bits()).hash(&mut h);
+                serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
+                of.caption.is_some().hash(&mut h);
+                if let Some(of) = &of.caption {
+                    text(of, &mut h);
+                }
+                for row in &of.rows {
+                    row.len().hash(&mut h);
+                    for cell in row {
+                        (cell.columns, cell.rows, cell.head).hash(&mut h);
+                        for item in cell.items.iter().filter(|item| stands_in_a_cell(item)) {
+                            (Job::What(&item.what).key(), &item.kind, item.opens, item.paired).hash(&mut h);
+                        }
+                        u8::MAX.hash(&mut h);
+                    }
+                }
+            }
             Job::What(What::Row(of)) => {
                 6u8.hash(&mut h);
-                pictures(of).for_each(|of| Job::What(&What::Picture(of.clone())).key().hash(&mut h));
+                of.iter().filter(|of| is_hung(&of.what)).for_each(|of| Job::What(&of.what).key().hash(&mut h));
             }
             Job::What(_) => 3u8.hash(&mut h),
         }
@@ -157,12 +215,30 @@ impl Job<'_> {
     }
 }
 
-/// The pictures among things that stand beside each other: the rest is set by no one yet.
-pub(super) fn pictures(row: &[Item]) -> impl Iterator<Item = &Picture> {
-    row.iter().filter_map(|item| match &item.what {
-        What::Picture(of) => Some(of),
-        _ => None,
-    })
+/// What may stand beside others in a row.
+pub(super) fn is_hung(what: &What) -> bool {
+    matches!(what, What::Picture(_) | What::Table(_) | What::Formula(_) | What::Text(_))
+}
+
+/// Of a thing in the row that is hung, all those that it is.
+pub(super) fn hung_in(what: &What) -> Vec<&What> {
+    match what {
+        What::Picture(_) | What::Table(_) => vec![what],
+        What::Row(row) => row.iter().map(|item| &item.what).filter(|what| is_hung(what)).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// What is set of all that may be read in a cell.
+pub(super) fn stands_in_a_cell(item: &Item) -> bool {
+    matches!(item.what, What::Text(_) | What::Formula(_))
+}
+
+/// What is in the cells of a thing that is a table or has some, in the order of its rows.
+pub(super) fn in_cells(what: &What) -> impl Iterator<Item = &Item> {
+    let tables =
+        hung_in(what).into_iter().filter_map(|what| if let What::Table(table) = what { Some(table) } else { None });
+    tables.flat_map(|table| &table.rows).flatten().flat_map(|cell| &cell.items).filter(|item| stands_in_a_cell(item))
 }
 
 /// Measures all of these, on all processors, but those that are known. One
@@ -210,14 +286,14 @@ pub fn measure<'a>(
 }
 
 impl Block {
-    /// It stands on a ground of its paragraph; a picture has its own with it.
+    /// It stands on a ground of its paragraph; what is hung has its own with it.
     pub fn on_ground(&self) -> bool {
-        (self.look.ground.is_some() || self.look.border.is_some()) && !matches!(self.kind, Kind::Pictures { .. })
+        (self.look.ground.is_some() || self.look.border.is_some()) && !matches!(self.kind, Kind::Hung { .. })
     }
 
     /// It stands in a box.
     pub fn is_set(&self) -> bool {
-        matches!(self.kind, Kind::Text(_) | Kind::Whole { .. } | Kind::Pictures { .. })
+        matches!(self.kind, Kind::Text(_) | Kind::Whole { .. } | Kind::Hung { .. })
     }
 
     fn text(text: &Text, kept: &Kept) -> Block {
@@ -231,30 +307,57 @@ impl Block {
         match what {
             What::Text(text) => Block::text(text, kept),
             What::Formula(formula) => {
+                let (frame, number) = Block::formula(formula);
                 let align = formula_stands(formula.align, &formula.look);
-                let number = formula.number.clone().map(|number| Box::new(Single::of(number)));
-                let frame = formula.formula.frame.clone();
                 Block::with(formula.look.clone(), Kind::Whole { frame, align, number })
             }
             What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
             What::Opening(begins) => Block::with(Arc::default(), Kind::Opening(*begins)),
-            What::Picture(picture) => Block::pictures(&[picture], kept),
-            What::Row(row) if pictures(row).next().is_some() => {
-                Block::pictures(&pictures(row).collect::<Vec<_>>(), kept)
+            What::Picture(_) | What::Table(_) | What::Row(_) if !hung_in(what).is_empty() => {
+                Block::hung(&hung_in(what), kept)
             }
             _ => Block::with(Arc::default(), Kind::Nothing),
         }
     }
 
-    fn pictures(of: &[&Picture], kept: &Kept) -> Block {
-        let shot = |picture: &&Picture| Shot {
-            seen: picture.seen.clone(),
-            caption: picture.caption.as_ref().map(|text| Arc::new(Block::text(text, kept))),
-            wide: picture.wide,
+    fn formula(of: &Formula) -> (Frame, Option<Box<Single>>) {
+        (of.formula.frame.clone(), of.number.clone().map(|number| Box::new(Single::of(number))))
+    }
+
+    /// What is hung, with the look and the standing of the first that has one.
+    fn hung(of: &[&What], kept: &Kept) -> Block {
+        let mut cells: Vec<Inner> = Vec::new();
+        let said = |text: &Option<Text>| text.as_ref().map(|text| Arc::new(Block::text(text, kept)));
+        let shot = |what: &&What| match what {
+            What::Picture(of) => {
+                Shot { what: Hanging::Picture(of.seen.clone()), caption: said(&of.caption), wide: of.wide }
+            }
+            What::Table(of) => {
+                let from = cells.len();
+                for cell in of.rows.iter().flatten() {
+                    cells.extend(Inner::of_cell(cell, kept));
+                }
+                let grid = Grid::of(of, &cells, from);
+                Shot { what: Hanging::Table(Box::new(grid)), caption: said(&of.caption), wide: of.wide }
+            }
+            What::Formula(of) => {
+                let (frame, number) = Block::formula(of);
+                Shot { what: Hanging::Formula { frame, number }, caption: None, wide: None }
+            }
+            What::Text(of) => Shot { what: Hanging::Words, caption: Some(Arc::new(Block::text(of, kept))), wide: None },
+            _ => Shot { what: Hanging::Words, caption: None, wide: None },
         };
-        let kind = Kind::Pictures { all: of.iter().map(shot).collect(), stands: of[0].stands.clone() };
-        // The room within its ground is the picture's own.
-        Block { pad: Pad::default(), ..Block::with(of[0].look.clone(), kind) }
+        let all = of.iter().map(shot).collect();
+        let stands = of.iter().find_map(|what| match what {
+            What::Picture(of) => Some((of.look.clone(), of.stands.clone())),
+            What::Table(of) => Some((of.look.clone(), of.stands.clone())),
+            _ => None,
+        });
+        let usual =
+            || of.iter().find_map(|what| if let What::Formula(of) = what { Some(of.look.clone()) } else { None });
+        let (look, stands) = stands.unwrap_or_else(|| (usual().unwrap_or_default(), Arc::default()));
+        // The room within its ground is its own.
+        Block { pad: Pad::default(), ..Block::with(look, Kind::Hung { all, stands, cells }) }
     }
 
     fn with(look: Arc<Look>, kind: Kind) -> Block {
@@ -290,6 +393,18 @@ fn formula_stands(said: Option<Stand>, look: &Look) -> Align {
         Some(Stand::Right) => Align::End,
         Some(Stand::Center) => Align::Middle,
         None => look.align,
+    }
+}
+
+impl Inner {
+    fn of_cell(cell: &reading::Cell, kept: &Kept) -> Vec<Inner> {
+        let mut first = true;
+        let items = cell.items.iter().filter(|item| stands_in_a_cell(item));
+        let of = items.map(|item| {
+            let here = std::mem::replace(&mut first, item.opens || !matches!(item.what, What::Text(_)));
+            Inner { block: Arc::new(Block::of(&item.what, kept)), first: here }
+        });
+        of.collect()
     }
 }
 

@@ -77,7 +77,7 @@ impl Moved {
             Some(at) => Some(self.at(at)?),
             None => None,
         };
-        let put_off = rest.put_off.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
+        let put_off = rest.put_off.iter().map(|at| self.at(at)).collect::<Option<_>>()?;
         Some(Rest { at: self.at(&rest.at)?, beside, owed, put_off })
     }
 
@@ -120,6 +120,7 @@ impl Moved {
                     Of::Item(item) => Of::Item(self.to(item)),
                     Of::Picture { item, nth } => Of::Picture { item: self.to(item), nth },
                     Of::Caption { item, nth } => Of::Caption { item: self.to(item), nth },
+                    Of::Cell { item, nth } => Of::Cell { item: self.to(item), nth },
                     Of::Note { item, nth } => Of::Note { item: self.to(item), nth },
                 };
             }

@@ -411,7 +411,7 @@ impl Maker<'_> {
         let under = notes.as_ref().map_or(0.0, |notes| self.notes.before + notes.height);
         let framed = Framed { fit: of.fit, shape: of.shape.clone(), corners: of.corners, turn: 0.0 };
         let high = of.is_high().then_some((room.height - under).max(0.0));
-        let hung = self.flow.hung(item, &Wall { width: room.width, most: ANY, boxed: Some(high), framed });
+        let hung = self.flow.hung(item, &Wall { width: room.width, most: ANY, boxed: Some(high), framed, part: None });
         let (mut things, mut height) = (hung.things, hung.height);
         if let Some(notes) = notes {
             let y = height + self.notes.before;
@@ -661,7 +661,7 @@ impl Maker<'_> {
         if let Some(owed) = &from.owed {
             owed.notes.iter().for_each(|n| self.look(n.item, n.item));
         }
-        from.put_off.iter().for_each(|&item| self.look(item, item));
+        from.put_off.iter().for_each(|at| self.look(at.item, at.item));
         filled
     }
 
@@ -736,7 +736,7 @@ impl Maker<'_> {
             // The bands over this one are counted before it.
             let here: usize = out.pieces.iter().map(|p| p.filled.lines).sum();
             let into = &Into { lines: before_all.map(|lines| lines + here), whole: room.height, passing, ..*into };
-            let waits = state.put_off.first().copied();
+            let waits = state.put_off.first().map(|at| at.item);
             let ended = waits.is_none() && self.ends(&state);
             if (under && ended) || (waits.is_none() && self.flow.is_done(&state.at) && state.owed.is_none()) {
                 break;
@@ -755,7 +755,8 @@ impl Maker<'_> {
                 let filled = self.fill(&state, &space);
                 if filled.last.is_none() {
                     if filled.next.rest() == state.rest() {
-                        if late.is_none() {
+                        // Under a part of a table that goes on in the next box stands nothing.
+                        if late.is_none() || state.put_off.first().is_some_and(|at| at.at > 0) {
                             break;
                         }
                         passed_by = true;

@@ -8,7 +8,7 @@ use super::flow::*;
 use super::flow_tests::{chapter, look_at, prose, with};
 use super::map_tests::{look_at_maps, looks_are_told, maps_are_right};
 use super::paging::{Holds, Page, PageBox, Piece, pages};
-use super::reading::Read;
+use super::reading::{Read, Step};
 use super::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pictures, section, tree};
 use super::running::{self, Running};
 use crate::document::fixtures::{kind, para, text};
@@ -83,7 +83,11 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     let put = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things);
     let mut shown: Vec<Of> = put.filter(|put| matches!(put.what, Stands::Picture { .. })).map(|put| put.of).collect();
     shown.sort_by_key(|of| (of.item(), format!("{of:?}")));
-    let shots = |item: usize| (0..flow.shots(item).len()).map(move |nth| Of::Picture { item, nth });
+    let is_picture = |shot: &super::blocks::Shot| matches!(shot.what, super::blocks::Hanging::Picture(_));
+    let shots = |item: usize| {
+        let all = flow.shots(item).iter().enumerate().filter(|(_, shot)| is_picture(shot));
+        all.map(move |(nth, _)| Of::Picture { item, nth }).collect::<Vec<_>>()
+    };
     let all: Vec<Of> = (0..flow.read.items.len()).flat_map(shots).collect();
     if shown != all {
         tell(flow, pages);
@@ -96,6 +100,9 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 let Stands::Line(line) = put.what else { continue };
                 let text = &flow.text(put.of).unwrap().ready.text;
                 let come = come.entry(put.of).or_default();
+                if *come == text.len() && line.start == 0 && stands_again(flow, put.of) {
+                    *come = 0;
+                }
                 let before = text[(*come).min(line.start)..line.start].trim();
                 let initial = flow.initial(put.of).is_some() && *come == 0;
                 assert!(line.start >= *come, "{:?} twice on {}", &text[line.start..line.end], page.number);
@@ -112,7 +119,8 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
         let said = flow.shots(item).iter().enumerate().filter(|(_, shot)| shot.caption.is_some());
         said.map(move |(nth, _)| Of::Caption { item, nth })
     });
-    for of in items.map(Of::Item).chain(notes).chain(captions).filter(|of| flow.text(*of).is_some()) {
+    let cells = items.clone().flat_map(|item| (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth }));
+    for of in items.map(Of::Item).chain(notes).chain(captions).chain(cells).filter(|of| flow.text(*of).is_some()) {
         let text = &flow.text(of).unwrap().ready.text;
         let come = come.get(&of).copied().unwrap_or_default();
         if come != text.len() {
@@ -123,6 +131,14 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
             panic!("{come} of {of:?}, {:?} of {:?}: {text}", item.lane, item.pair);
         }
     }
+}
+
+/// Something is in the head of a table, which may stand again on the next page.
+fn stands_again(flow: &Flow, of: Of) -> bool {
+    let Some(item) = flow.in_cell_of(of) else { return false };
+    let row =
+        item.place.steps.iter().rev().find_map(|step| if let Step::Cell(row, _) = step { Some(*row) } else { None });
+    flow.grid(of.item()).zip(row).is_some_and(|(grid, row)| (row as usize) < grid.heads)
 }
 
 /// Nothing stands past the end of its box, or over another that takes room.

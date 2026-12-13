@@ -29,7 +29,11 @@ impl Flow {
             out.extend(self.grounds(&rows, space));
         }
         let mut beneath = [f64::NEG_INFINITY; 2];
-        for row in rows {
+        for (n, row) in rows.iter().enumerate() {
+            // The strips of a table are put as one, with the last of them.
+            if row.part.is_some() && rows[n + 1..].iter().any(|further| further.of == row.of) {
+                continue;
+            }
             self.put(row, space, &mut beneath, out);
         }
     }
@@ -160,7 +164,7 @@ impl Flow {
                     out.push(Put { of: row.of, x, y: row.y, what });
                 }
             }
-            Of::Picture { .. } | Of::Caption { .. } => {}
+            Of::Picture { .. } | Of::Caption { .. } | Of::Cell { .. } => {}
         }
     }
 
@@ -198,10 +202,12 @@ impl Flow {
                     out.push(put(row.width - look.indent_end - block.pad.end - number.width, row.y, Stands::Sign));
                 }
             }
-            Kind::Pictures { .. } => {
-                let wall = Wall { width: row.column.1, most: row.most, ..Wall::default() };
+            Kind::Hung { .. } => {
+                let part = row.part.map(|part| (part.from, part.to));
+                let wall = Wall { width: row.column.1, most: row.most, part, ..Wall::default() };
                 let hung = self.hung(row.of.item(), &wall);
-                out.extend(hung.things.into_iter().map(|of| Put { x: row.x + of.x, y: row.y - row.up + of.y, ..of }));
+                let top = row.y - if part.is_some() { hung.height } else { row.up };
+                out.extend(hung.things.into_iter().map(|of| Put { x: row.x + of.x, y: top + of.y, ..of }));
             }
             Kind::Break(_) | Kind::Opening(_) | Kind::Nothing => {}
         }

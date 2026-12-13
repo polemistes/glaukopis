@@ -131,6 +131,8 @@ fn thing(flow: &Flow, put: &Put, x: f64, y: f64, frame: &mut Frame) {
             }
         }
         Stands::Rule { width, height, colour } => fill(frame, [x, y, *width, *height], colour),
+        // Its lines, its grounds and what is in its cells are put by themselves.
+        Stands::Table { .. } => {}
     }
 }
 

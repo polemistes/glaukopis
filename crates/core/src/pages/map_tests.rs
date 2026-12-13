@@ -45,7 +45,27 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
             for thing in &of.things {
                 let here = format!("{:?} in {} on {}", thing.place, of.name, map.number);
                 assert!(thing.width > 0.0 && thing.height > 0.0, "{here}: {thing:?}");
-                assert_eq!(thing.lines.is_some(), !matches!(thing.kind, Kind::Picture | Kind::Formula), "{here}");
+                let is_text = !matches!(thing.kind, Kind::Picture | Kind::Formula | Kind::Table);
+                assert_eq!(thing.lines.is_some(), is_text, "{here}");
+                assert_eq!(thing.cells.is_some(), thing.kind == Kind::Table, "{here}");
+                for cell in thing.cells.iter().flatten() {
+                    let within = |at: f64, long: f64, from: f64, all: f64| {
+                        at > from - 0.03 && long > 0.0 && at + long < from + all + 0.03
+                    };
+                    assert!(within(cell.x, cell.width, thing.x, thing.width), "{here}: {cell:?} of {thing:?}");
+                    assert!(within(cell.y, cell.height, thing.y, thing.height), "{here}: {cell:?} of {thing:?}");
+                }
+                // What is in a cell comes after its table, and stands in that cell.
+                if let Some(at) = thing.place.steps.iter().rposition(|step| matches!(step, Step::Cell(..)))
+                    && thing.kind == Kind::Text
+                {
+                    let parts = of.things.iter().filter(|of| of.place.steps == thing.place.steps[..at]);
+                    let Step::Cell(row, nth) = thing.place.steps[at] else { unreachable!() };
+                    let cells = parts.flat_map(|of| of.cells.iter().flatten()).filter(|cell| cell.at == (row, nth));
+                    let has =
+                        |cell: &MapCell| thing.y > cell.y - 0.1 && thing.y + thing.height < cell.y + cell.height + 0.1;
+                    assert!(cells.clone().any(has), "{here}: {thing:?} in {:?}", cells.collect::<Vec<_>>());
+                }
                 let Some(lines) = &thing.lines else { continue };
                 assert!(!lines.is_empty(), "{here}");
                 for line in lines {
@@ -85,22 +105,20 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
         }
     }
     let mut letters = 0;
+    // The head of a table stands again on every page that the table goes on to.
+    let stands_again = |place: &Place| place.steps.iter().any(|step| matches!(step, Step::Cell(0, _)));
     for (place, text) in printed {
         // What no box is made for yet is in no map.
         let Some((written, seen)) = come.get(&place) else {
-            let is_set = |step: &Step| !matches!(step, Step::Cell(..));
             let made = book.flow.read.notes.iter().any(|note| note.made && note.place == place);
-            assert!(
-                made || !place.steps.iter().all(is_set) || is_of_table(doc, &place, &row),
-                "{place:?} is in no map"
-            );
+            assert!(made, "{place:?} is in no map");
             continue;
         };
         for (at, unit) in written.iter().enumerate() {
             let is_space = char::from_u32(u32::from(*unit)).is_some_and(|c| c.is_whitespace() || c == '\u{ad}');
             if !is_space && *unit != THING {
                 letters += 1;
-                assert_eq!(seen[at], 1, "{at} of {place:?}: {text}");
+                assert!(seen[at] == 1 || (seen[at] > 1 && stands_again(&place)), "{at} of {place:?}: {text}");
             }
         }
     }
@@ -168,13 +186,6 @@ pub(super) fn looks_are_told(book: &Book) {
             }
         }
     }
-}
-
-/// What is said of a table, which is not set yet.
-fn is_of_table(_: &Document, place: &Place, row: &[super::order::Stretch]) -> bool {
-    let Some((Step::Caption, steps)) = place.steps.split_last() else { return false };
-    let Some(stretch) = row.iter().find(|s| s.element == place.element.as_deref()) else { return false };
-    matches!(steps, [Step::Block(n)] if matches!(stretch.blocks.get(*n as usize), Some(Block::Table(_))))
 }
 
 fn book(doc: &Document, design: &Design) -> Book {
@@ -394,9 +405,10 @@ fn a_letter_is_found_where_it_stands() {
     // The second of two spaces, of which one is printed, is where the next word begins; and past the end is the last.
     assert_eq!(paragraph(20, 15), paragraph(20, 16));
     assert_eq!(paragraph(20, 999), paragraph(20, 18));
-    // A table is not set yet: the paragraph before it is the nearest.
+    // A letter in a cell, and the table itself.
     let cell = found("e1", &[Step::Block(21), Step::Cell(0, 0), Step::Block(0)], 3).unwrap();
-    assert_eq!((cell.page, cell.y), (paragraph(20, 18).page, paragraph(20, 18).y));
+    let table = found("e1", &[Step::Block(21)], 0).unwrap();
+    assert!(table.page == cell.page && table.y <= cell.y && cell.y + cell.height <= table.y + table.height);
     // A picture, what is said of it, and the note that is not there.
     let picture = found("e2", &[Step::Block(0)], 0).unwrap();
     assert!((picture.width - 132.0).abs() < 0.1, "{picture:?}");

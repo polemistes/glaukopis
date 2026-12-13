@@ -220,8 +220,8 @@ impl Flow {
 
     /// Adds the notes that a line calls, where the line reaches so far down.
     /// False where they, or those before it, then have no room to begin in.
-    pub(super) fn hold(&self, foot: &mut Foot, row: &Row, called: Range<usize>, space: &Space, notes: &Notes) -> bool {
-        for nth in called {
+    pub(super) fn hold(&self, foot: &mut Foot, row: &Row, called: &[usize], space: &Space, notes: &Notes) -> bool {
+        for &nth in called {
             let called = Called { item: row.of.item(), nth, line: row.number };
             self.add(foot, called, Default::default(), space);
         }

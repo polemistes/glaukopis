@@ -42,6 +42,7 @@ pub enum On {
     Words,
     Space,
     Picture,
+    Table,
     Box,
     Page,
 }

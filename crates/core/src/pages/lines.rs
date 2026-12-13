@@ -129,6 +129,11 @@ pub struct Room {
 pub struct Carry {
     pub ratio: f32,
     pub hyphens: u32,
+    /// Of a row of a table that is divided: how many of the heights at which
+    /// its lines end are before this, and how wide the room of the table was
+    /// there (`table.rs`).
+    pub heights: u32,
+    pub width: f64,
 }
 
 /// From where a paragraph is divided into lines, and what they are to keep to.
@@ -320,6 +325,22 @@ impl Measured {
         }
     }
 
+    /// How narrow it can be with no word divided, and how wide it is with nothing broken that the writer did not break.
+    pub fn wants(&self) -> (f64, f64) {
+        let (mut least, mut most): (f64, f64) = (0.0, 0.0);
+        let (mut word, mut line) = (0, 0);
+        for end in self.ends.iter().filter(|end| !end.hyphen) {
+            let to = self.first_at(end.at);
+            let wide = |from: usize| self.sums[to.max(from)].width - self.sums[from].width;
+            (least, most) = (least.max(wide(word)), most.max(wide(line)));
+            word = self.first_at(end.next);
+            if end.must {
+                line = word;
+            }
+        }
+        (least, most)
+    }
+
     /// The lines of the paragraph from a place in it on. They are remembered:
     /// the same is asked for again and again as pages are made.
     pub fn lines(&self, want: &Want) -> Arc<Vec<Line>> {
@@ -473,7 +494,7 @@ impl Measured {
                     ratio,
                     loose,
                     gives,
-                    carry: Carry { ratio: settled as f32, hyphens },
+                    carry: Carry { ratio: settled as f32, hyphens, ..Carry::default() },
                 };
                 match best.iter_mut().find(|b| b.0 == line) {
                     Some(b) if b.1 <= total => {}

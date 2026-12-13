@@ -68,5 +68,8 @@ pub mod served;
 pub mod settings;
 pub mod shapes;
 pub mod sheet;
+pub mod table;
+#[cfg(test)]
+mod table_tests;
 pub mod told;
 pub mod within;

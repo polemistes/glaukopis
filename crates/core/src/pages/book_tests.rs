@@ -419,6 +419,80 @@ fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
     }
 }
 
+/// Tables are put in, small and higher than a page, with notes in them and
+/// cells that go over others; something is written in one, a row is put in or
+/// taken out; and they are taken out again.
+fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
+    use crate::document::{Cell, Table};
+    use crate::formats::Stand;
+    let there: Vec<(usize, usize)> = doc
+        .sections
+        .iter()
+        .enumerate()
+        .flat_map(|(s, of)| {
+            of.blocks.iter().enumerate().filter(|(_, b)| matches!(b, Block::Table(_))).map(move |(b, _)| (s, b))
+        })
+        .collect();
+    let mut cell = |long: usize| {
+        let mut content = vec![prose(1 + dice.next(long), dice.next(40))];
+        if dice.next(9) == 0
+            && let Some(Block::Paragraph { content, .. }) = content.first_mut()
+        {
+            content.push(note(3 + dice.next(20), 5));
+        }
+        if dice.next(12) == 0 {
+            content.push(kind("item", vec![text("An item that stands in a cell.")]));
+        }
+        Cell { content, align: [None, Some(Stand::Right)][dice.next(2)], ..Cell::default() }
+    };
+    let mut table = |rows: usize, columns: usize, long: usize| {
+        let rows = (0..rows).map(|r| (0..columns).map(|_| Cell { header: r == 0, ..cell(long) }).collect()).collect();
+        Table { id: "t".into(), rows, ..Table::default() }
+    };
+    let (small, large, row) = (table(4, 3, 6), table(25, 3, 12), table(1, 3, 40));
+    if !there.is_empty() && (there.len() > 8 || dice.next(5) < 3) {
+        let (section, block) = there[dice.next(there.len())];
+        let what = dice.next(6);
+        let Block::Table(of) = &mut doc.sections[section].blocks[block] else { unreachable!() };
+        let at = dice.next(of.rows.len());
+        match what {
+            0 => {
+                doc.sections[section].blocks.remove(block);
+                return "a table taken out";
+            }
+            1 | 2 => {
+                let row = row.rows[0].iter().cloned().map(|cell| Cell { header: false, ..cell }).collect();
+                of.rows.insert(at + 1, row);
+                return "a high row put in";
+            }
+            3 if of.rows.len() > 3 => {
+                // A cell that went over the next row goes over what is there now.
+                of.rows.remove(at);
+                return "a row taken out";
+            }
+            4 if at > 0 && at + 1 < of.rows.len() && of.rows[at].len() == 3 && of.rows[at + 1].len() == 3 => {
+                of.rows[at][0].rowspan = 2;
+                of.rows[at + 1].remove(0);
+                return "a cell over two rows";
+            }
+            _ => {
+                of.width = [0, 60, 100][dice.next(3)];
+                of.align = [None, Some(Stand::Left), Some(Stand::Right)][dice.next(3)];
+                of.wrap = [None, Some(true)][dice.next(2)];
+                return "a table of another width";
+            }
+        }
+    }
+    let (section, block) = somewhere(doc, dice);
+    let of = match dice.next(5) {
+        0 => Block::Row { items: vec![Block::Table(small), shot(40, None, None, "Beside it.")] },
+        1 | 2 => Block::Table(Table { caption: vec![text("What is said of it, "), note(6, 3)], ..small }),
+        _ => Block::Table(Table { caption: vec![text("What is said of it.")], ..large }),
+    };
+    doc.sections[section].blocks.insert(block, of);
+    "a table put in"
+}
+
 #[test]
 fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
     // `GLAUKOPIS_THROW=2.3` throws the third turn of the fourth design alone, and says every change.
@@ -437,9 +511,10 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(6) {
+            let what = match dice.next(7) {
                 0 | 1 => change_parts(&mut doc, &mut dice),
                 2 => change_pictures(&mut doc, &mut dice),
+                3 => change_tables(&mut doc, &mut dice),
                 _ => change(&mut doc, &mut dice),
             };
             if only.is_some() {

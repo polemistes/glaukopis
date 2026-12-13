@@ -4,7 +4,9 @@
 //! A picture is put in as a line is, under what is over it; or at a side,
 //! with the text beside it, and then takes no room from the top down but
 //! from the width of the lines that come. One that has no room is put off,
-//! and those after it with it, so that they come in their order.
+//! and those after it with it, so that they come in their order. A table is as
+//! a picture is, but where no box would have room for all of it: then it goes
+//! down in strips (`table.rs`), and the box ends after one of them.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -19,7 +21,8 @@ use super::letters;
 use super::lines::{Carry, Line};
 use super::reading::Lane;
 use super::settings::{Align, Begins};
-use super::shapes::{Outline, free, place};
+use super::shapes::{Outline, free, next_foot, place};
+use super::table::{Cut, Part, Strip};
 
 /// So many empty lines it is worth that no line of a paragraph stands alone.
 const LINE_ALONE: f64 = 12.0;
@@ -50,7 +53,7 @@ pub(super) struct Laid {
     /// How far down the lowest of those pictures goes.
     beside: f64,
     /// The pictures that were put off, before this box and in it, and which of them are still to stand.
-    off: Vec<usize>,
+    off: Vec<At>,
     still: (usize, usize),
     /// The paragraphs that were begun in it.
     set: Vec<Set>,
@@ -94,6 +97,23 @@ struct Cursor {
     ended: bool,
     /// How far down it was, and after what, before it came to the thing it is at.
     before: (f64, Option<Of>),
+    /// The table that has no room for all of it here nor in another box, and goes down in strips.
+    divided: Option<usize>,
+}
+
+/// A table on its way down in strips: from where in it, those there are, and
+/// where it stands: how far down its top is, and between which sides, with
+/// what it is to stand in.
+#[derive(Debug, Clone)]
+struct Strips {
+    from: Cut,
+    all: Vec<Strip>,
+    top: f64,
+    x: f64,
+    width: f64,
+    /// Where its room begins, and how wide that is.
+    column: (f64, f64),
+    end: Cut,
 }
 
 /// A thing whose lines are being put in.
@@ -104,6 +124,13 @@ struct Open {
     top: f64,
     /// It begins a page as it was said to.
     begun: bool,
+    strips: Option<Strips>,
+}
+
+impl Open {
+    fn count(&self) -> usize {
+        self.strips.as_ref().map_or(self.set.lines.len(), |strips| strips.all.len()).max(1)
+    }
 }
 
 /// Two texts on their way down beside each other.
@@ -127,13 +154,15 @@ enum Next {
 
 impl Laid {
     /// The pictures that are put off where so many of the rows stay.
-    fn put_off(&self, count: usize, from: &State) -> Vec<usize> {
+    fn put_off(&self, count: usize, from: &State) -> Vec<At> {
         let (first, last) = match count.checked_sub(1) {
             _ if count == self.rows.len() && self.ended.is_some() => self.still,
             Some(last) => self.rows[last].off,
             None => return from.put_off.clone(),
         };
-        self.off[first..last].to_vec()
+        // What is left of one that was begun here comes before the others.
+        let rest = count.checked_sub(1).and_then(|last| self.rows[last].rest);
+        rest.into_iter().chain(self.off[first..last].iter().copied()).collect()
     }
 }
 
@@ -156,9 +185,20 @@ impl Flow {
             let block = self.block(of);
             let look = &block.look;
             if let Some(open) = &c.open {
-                if open.nth < open.set.lines.len().max(1) {
-                    let before = open.nth.checked_sub(1).map(|n| open.set.lines[n]);
-                    let (at, carry) = before.map_or(c.from, |line| (line.next, line.carry));
+                if let Some(strips) = open.strips.as_ref().filter(|strips| open.nth >= strips.all.len()) {
+                    // There was no room for more of it than what was put in all the same.
+                    let to = strips.all.last().map_or(strips.end, |strip| strip.to);
+                    if to != strips.end {
+                        let (at, carry) = to.written(strips.column.1);
+                        return ended(item, at, carry);
+                    }
+                }
+                if open.nth < open.count() {
+                    let (at, carry) = match (&open.strips, open.nth.checked_sub(1)) {
+                        (_, None) => c.from,
+                        (Some(strips), Some(n)) => strips.all[n].to.written(strips.column.1),
+                        (None, Some(n)) => (open.set.lines[n].next, open.set.lines[n].carry),
+                    };
                     if there(item, at) {
                         return ended(item, at, carry);
                     }
@@ -193,8 +233,8 @@ impl Flow {
                 _ => {}
             }
             if other_band(self.is_across(item)) {
-                if space.passing && self.standing(item).is_some_and(|s| s.put_off) {
-                    laid.off.push(item);
+                if space.passing && c.from.0 == 0 && self.standing(item).is_some_and(|s| s.put_off) {
+                    laid.off.push(At::start(item));
                     laid.still.1 += 1;
                     c.item = self.further(c, item);
                     continue;
@@ -208,9 +248,11 @@ impl Flow {
                 return Next::End(at, begins);
             }
             c.before = (c.y, c.last);
-            if self.goes_beside(item) && c.pair.is_none() {
+            let in_strips = self.grid(item).is_some()
+                && (c.from.0 > 0 || c.divided == Some(item) || self.standing(item).is_some_and(|s| !s.put_off));
+            if self.goes_beside(item) && c.pair.is_none() && !in_strips {
                 let next = std::iter::successors(self.further(c, item), |&n| self.further(c, n))
-                    .find(|&n| !self.is_picture(n) && !self.is_nothing(n));
+                    .find(|&n| !self.is_hung(n) && !self.is_nothing(n));
                 laid.last[usize::from(c.right)] = next.or(Some(item));
                 return Next::Line(Box::new(self.at_side(c, laid, item, next, space)), None);
             }
@@ -228,13 +270,21 @@ impl Flow {
                 c.y += block.pad.top;
             }
             c.last = Some(of);
+            if in_strips {
+                let strips = self.strips_in(c, laid, item, c.from, space);
+                (c.y, c.open) = (
+                    strips.top,
+                    Some(Open { set: Round::default(), nth: 0, top: strips.top, begun, strips: Some(strips) }),
+                );
+                continue;
+            }
             let way = Way { x: c.x, width: c.width, y: c.y, top: c.top && !begun };
             let whole = chosen.get(&item).map_or(&[][..], Vec::as_slice);
             let set = self.round(of, c.from, &way, &laid.away, space, whole);
             let (from, away, lines) = (c.from, laid.away.len(), set.lines.clone());
             laid.set.push(Set { item, from, way, away, lines });
             let top = c.y + set.down.first().copied().unwrap_or(0.0);
-            c.open = Some(Open { set, nth: 0, top, begun });
+            c.open = Some(Open { set, nth: 0, top, begun, strips: None });
         }
     }
 
@@ -244,7 +294,10 @@ impl Flow {
         let of = Of::Item(item);
         let block = self.block(of);
         let look = &block.look;
-        if self.is_picture(item) {
+        if let Some(strips) = &open.strips {
+            return Next::Line(Box::new(self.strip(c, item, strips, open.nth)), None);
+        }
+        if self.is_hung(item) {
             return Next::Line(Box::new(self.pictures(c, laid, item, c.y, space)), None);
         }
         let line = open.set.lines.get(open.nth).copied();
@@ -294,6 +347,80 @@ impl Flow {
         }
     }
 
+    // ---- tables that are divided
+
+    /// A table from a place in it on, where it would stand under what is over
+    /// it: clear of what is in its way, beside that where it can be so narrow,
+    /// or else under it.
+    fn strips_in(&self, c: &Cursor, laid: &Laid, item: usize, from: (usize, Carry), space: &Space) -> Strips {
+        let look = self.look(Of::Item(item));
+        let sides = look.indent_start + look.indent_end;
+        let (from, kept) = Cut::read(from);
+        let column = (c.x, c.width);
+        let mut top = c.y;
+        let mut room = column;
+        let least = self.grid(item).map_or(0.0, |grid| grid.least()).min(column.1 * 0.9);
+        let mut high = space.height - top;
+        // A narrower one is higher, and may meet more that is in the way.
+        for _ in 0..40 {
+            let there = free(&laid.away, column, top, (top + high).min(space.height).max(top + 1.0));
+            if there.1 + 0.01 >= least + sides {
+                room = there;
+                break;
+            }
+            match next_foot(&laid.away, top).filter(|foot| *foot < space.height) {
+                Some(foot) => top = foot,
+                None => break,
+            }
+            high = space.height - top;
+        }
+        // What is left of a row keeps the width that it was divided in.
+        let room = (room.0, kept.unwrap_or(room.1));
+        let Some((grid, set, [over, under, pad_top, pad_foot])) = self.divided_in(item, room.1) else {
+            unreachable!("only a table is divided");
+        };
+        let over = pad_top + if from == Cut::default() { over } else { 0.0 };
+        let left = space.height - top - pad_foot;
+        let mut all = self.strips(grid, &set, from, (over, under, left));
+        all.iter_mut().for_each(|strip| strip.high += pad_foot);
+        let end = set.end();
+        let to = all.last().map_or(end, |strip| strip.to);
+        let wall = Wall { width: room.1, part: Some((from, to)), ..Wall::default() };
+        let width = self.hung(item, &wall).width;
+        let free = (room.1 - sides - width).max(0.0);
+        let by = match look.align {
+            Align::Middle => free / 2.0,
+            Align::End => free,
+            Align::Start | Align::Justified => 0.0,
+        };
+        Strips { from, all, top, x: room.0 + look.indent_start + by, width, column: room, end }
+    }
+
+    /// One strip of a table that is divided.
+    fn strip(&self, c: &Cursor, item: usize, strips: &Strips, nth: usize) -> Row {
+        let Strips { from, all, top, x, width, column, end } = strips;
+        let before = nth.checked_sub(1).map(|n| all[n]);
+        let Strip { to, high, cost } = all[nth];
+        let last = to == *end;
+        let (at, carry) = to.written(column.1);
+        let then = if last { self.further(c, item).map_or(self.end(), At::start) } else { At { item, at, carry } };
+        Row {
+            nth,
+            count: nth + if last { 1 } else { 2 },
+            from_start: *from == Cut::default(),
+            x: *x,
+            width: *width,
+            y: top + high,
+            up: high - before.map_or(0.0, |strip| strip.high),
+            bottom: top + high,
+            then: (then, None),
+            right: c.right,
+            column: *column,
+            part: Some(Part { from: *from, after: before.map_or(*from, |strip| strip.to), to, cost }),
+            ..Row::of(Of::Item(item))
+        }
+    }
+
     // ---- pictures
 
     /// The pictures a thing is, where they would stand from a height down.
@@ -310,7 +437,7 @@ impl Flow {
         };
         let mut most = space.height.max(space.whole);
         let (mut x, mut top, mut width, mut height) = at(most);
-        if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 {
+        if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 && self.grid(item).is_none() {
             // Over what is in the way, or where it ended up.
             let over = laid.away.iter().map(|o| o.room.y - y).filter(|room| *room > LOW).fold(f64::INFINITY, f64::min);
             for room in [over.min(space.height - y), space.height - top] {
@@ -351,12 +478,20 @@ impl Flow {
         Row { beside: true, ..self.pictures(c, laid, item, y, space) }
     }
 
-    /// The pictures that wait, of those that stand where this does, first of all in a box.
-    fn late(&self, from: &State, laid: &mut Laid, c: &mut Cursor, space: &Space, notes: &Notes) {
+    /// The pictures and tables that wait, of those that stand where this does,
+    /// first of all in a box. Says whether nothing more can stand in it, as
+    /// where one of them goes on in the next.
+    fn late(&self, from: &State, laid: &mut Laid, c: &mut Cursor, space: &Space, notes: &Notes) -> bool {
         while laid.still.0 < laid.still.1 {
-            let item = laid.off[laid.still.0];
+            let At { item, at, carry } = laid.off[laid.still.0];
             if space.across.is_some_and(|only| only != self.is_across(item)) {
-                return;
+                return false;
+            }
+            if at > 0 {
+                if self.late_in_strips(from, laid, c, (item, (at, carry)), space, notes) {
+                    return true;
+                }
+                continue;
             }
             let row = if self.goes_beside(item) {
                 let next = (!self.is_done(&from.at)).then_some(from.at.item);
@@ -368,9 +503,17 @@ impl Flow {
             let row = Row { late: true, then: (from.at, from.beside), ..row };
             let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
             let mark = laid.foot.mark();
-            if !self.has_room(laid, &row, space, notes) && !alone {
+            let has_room = self.has_room(laid, &row, space, notes);
+            if !has_room && self.grid(item).is_some() && (alone || !self.fits_another(&row, space)) {
                 laid.foot.back(mark);
-                return;
+                if self.late_in_strips(from, laid, c, (item, Default::default()), space, notes) {
+                    return true;
+                }
+                continue;
+            }
+            if !has_room && !alone {
+                laid.foot.back(mark);
+                return false;
             }
             laid.still.0 += 1;
             self.take(laid, c, row);
@@ -378,23 +521,63 @@ impl Flow {
                 c.last = Some(row.of);
             }
         }
+        false
+    }
+
+    /// A table that waited and is higher than a box, as far down this one as
+    /// it goes. Says whether it goes on in the next.
+    fn late_in_strips(
+        &self,
+        from: &State,
+        laid: &mut Laid,
+        c: &mut Cursor,
+        (item, at): (usize, (usize, Carry)),
+        space: &Space,
+        notes: &Notes,
+    ) -> bool {
+        c.y += c.last.map_or(0.0, |last| self.between(last, Of::Item(item)));
+        let strips = self.strips_in(c, laid, item, at, space);
+        for nth in 0..strips.all.len() {
+            let row = self.strip(c, item, &strips, nth);
+            let rest = (!row.ends()).then_some(row.then.0);
+            let row = Row { late: true, then: (from.at, from.beside), rest, ..row };
+            let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
+            if !self.has_room(laid, &row, space, notes) && !alone {
+                return true;
+            }
+            // From here on it waits no more: what is left of it is with its rows.
+            laid.still.0 += usize::from(nth == 0);
+            self.take(laid, c, row);
+            c.last = Some(row.of);
+        }
+        strips.all.last().is_some_and(|strip| strip.to != strips.end)
+    }
+
+    /// A thing that has no room here would have it in a whole column.
+    fn fits_another(&self, row: &Row, space: &Space) -> bool {
+        row.up <= space.height.max(space.whole) + 0.01
     }
 
     // ---- rows put in
 
     /// Which of the notes a thing calls are called in a row of it.
-    fn calls_of(&self, row: &Row) -> std::ops::Range<usize> {
+    fn calls_of(&self, row: &Row) -> Vec<usize> {
         let item = row.of.item();
-        match &row.line {
-            Some(line) => self.called(item, line, row.from_start && row.nth == 0),
-            None => 0..self.calls(item).len(),
+        match (&row.line, row.part) {
+            (Some(line), _) => self.called(item, line, row.from_start && row.nth == 0).collect(),
+            (None, Some(part)) if !self.calls(item).is_empty() => {
+                let Some((grid, set, _)) = self.divided_in(item, row.column.1) else { return Vec::new() };
+                self.called_between(item, grid, &set, (part.after, part.to))
+            }
+            (None, Some(_)) => Vec::new(),
+            (None, None) => (0..self.calls(item).len()).collect(),
         }
     }
 
     /// There is room for a row, and for its notes at the foot, which are added there.
     fn has_room(&self, laid: &mut Laid, row: &Row, space: &Space, notes: &Notes) -> bool {
         let row = Row { bottom: row.bottom.max(laid.beside), ..*row };
-        let held = space.later || self.hold(&mut laid.foot, &row, self.calls_of(&row), space, notes);
+        let held = space.later || self.hold(&mut laid.foot, &row, &self.calls_of(&row), space, notes);
         held && row.bottom <= space.limit + 0.01
     }
 
@@ -462,7 +645,9 @@ impl Flow {
             top: !space.under,
             ..Cursor::default()
         };
-        self.late(from, &mut laid, &mut text, space, notes);
+        if self.late(from, &mut laid, &mut text, space, notes) {
+            return laid;
+        }
         // Two texts that a box before this had no room for the whole of.
         let mut two = from.beside.and_then(|right| {
             let at = if self.is_done(&right) { from.at.item } else { right.item };
@@ -557,15 +742,30 @@ impl Flow {
             }
             let alone = laid.rows.is_empty() && from.owed.is_none() && !space.pass;
             // A picture may wait for the next box; and it does where another does that was before it.
-            let may_wait = two.is_none() && self.standing(item).is_some_and(|s| s.put_off);
+            let begins = row.part.is_none_or(|part| part.from == Cut::default() && row.nth == 0);
+            let may_wait = two.is_none() && begins && self.standing(item).is_some_and(|s| s.put_off);
             let waits = may_wait && laid.still.0 < laid.still.1;
             let mark = laid.foot.mark();
-            if waits || (!self.has_room(&mut laid, &row, space, notes) && !alone) {
-                if !may_wait {
+            let has_room = !waits && self.has_room(&mut laid, &row, space, notes);
+            // A table that no box has room for goes down in strips from where it stands; so does one
+            // that comes first in a box, and one that may not wait.
+            let whole = row.part.is_none() && self.grid(item).is_some();
+            if !has_room && !waits && whole && (alone || !may_wait || !self.fits_another(&row, space)) {
+                laid.foot.back(mark);
+                let c = match &mut two {
+                    Some(both) => &mut both.sides[usize::from(row.right)],
+                    None => &mut text,
+                };
+                (c.y, c.last) = c.before;
+                (c.open, c.from, c.item, c.divided) = (None, Default::default(), Some(item), Some(item));
+                continue;
+            }
+            if waits || (!has_room && !alone) {
+                if !may_wait || (row.part.is_some() && !waits) {
                     return laid;
                 }
                 laid.foot.back(mark);
-                laid.off.push(item);
+                laid.off.push(At::start(item));
                 laid.still.1 += 1;
                 (text.y, text.last) = text.before;
                 (text.open, text.from, text.item) = (None, Default::default(), self.further(&text, item));
@@ -624,6 +824,9 @@ impl Flow {
     }
 
     fn badly(&self, row: &Row) -> f64 {
+        if let Some(part) = row.part.filter(|_| !row.ends()) {
+            return part.cost;
+        }
         if row.late {
             return 0.0;
         }
@@ -705,7 +908,7 @@ impl Flow {
             let before = from.owed.iter().flat_map(|o| &o.notes).copied();
             let here = rows.iter().flat_map(|row| {
                 let (item, line) = (row.of.item(), row.number);
-                self.calls_of(row).map(move |nth| Called { item, nth, line })
+                self.calls_of(row).into_iter().map(move |nth| Called { item, nth, line })
             });
             let all: Vec<_> = before.chain(here).collect();
             let (at, carry) = from.owed.as_ref().map_or((0, Carry::default()), |o| (o.at, o.carry));

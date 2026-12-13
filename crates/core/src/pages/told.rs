@@ -230,9 +230,10 @@ fn thing(flow: &Flow, put: &Put, h: &mut DefaultHasher) {
         Of::Picture { nth, .. } => (1, nth),
         Of::Caption { nth, .. } => (2, nth),
         Of::Note { .. } => (3, 0),
+        Of::Cell { nth, .. } => (4, nth),
     };
     let key = match of {
-        Of::Caption { item, .. } => flow.block(Of::Item(*item)).key,
+        Of::Caption { item, .. } | Of::Cell { item, .. } => flow.block(Of::Item(*item)).key,
         of => flow.block(*of).key,
     };
     (kind, nth, key).hash(h);
@@ -271,6 +272,8 @@ fn thing(flow: &Flow, put: &Put, h: &mut DefaultHasher) {
             (7u8, colour).hash(h);
             numbers(&[*width, *height], h);
         }
+        // What is seen of it is put by itself.
+        Stands::Table { .. } => 8u8.hash(h),
     }
 }
 

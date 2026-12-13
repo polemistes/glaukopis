@@ -27,6 +27,7 @@ use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
 use super::settings::{Align, Begins, Look, Said, asked as asked_by, over, read as read_said};
 use super::shapes::Around;
+use super::table::{Ruled, TABLE};
 use super::within::{Holds, Within};
 use crate::document::grounds::ground_of;
 use crate::document::pandoc::safe_href;
@@ -249,10 +250,14 @@ pub struct Table {
     pub id: String,
     pub caption: Option<Text>,
     pub rows: Vec<Vec<Cell>>,
-    /// In hundredths of the width of the text; nought for as wide as it needs to be.
-    pub width: u8,
-    pub align: Option<Stand>,
-    pub wrap: Option<bool>,
+    /// How much of the width of the text it takes, where the writer said; in parts of one.
+    pub wide: Option<f64>,
+    /// What is about it, and between which sides it stands.
+    pub look: Arc<Look>,
+    pub stands: Arc<Standing>,
+    pub ruled: Arc<Ruled>,
+    /// How high a line is in a cell in which nothing is written.
+    pub empty: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -1162,7 +1167,7 @@ impl<'a> Reader<'a> {
                 // The whole width is what a picture has of which nothing was said.
                 let wide = (1..100).contains(width).then(|| f64::from(*width) / 100.0);
                 let by_hand = self.adjusting.whole(On::Picture, place);
-                let (look, stands) = self.standing(*align, *wrap, wide, &by_hand);
+                let (look, stands, _) = self.standing(FIGURE, (*align, *wrap, wide), &by_hand);
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
@@ -1188,7 +1193,20 @@ impl<'a> Reader<'a> {
                     for (c, cell) in row.iter().enumerate() {
                         self.text = if cell.header { "cell-head".into() } else { "cell".into() };
                         let mut items = Vec::new();
+                        // Where the writer said how the cell stands, all that is in it does so.
+                        let before = self.box_;
+                        if let Some(align) = cell.align {
+                            let mut said = self.given[before].clone();
+                            let align = match align {
+                                Stand::Left => "start",
+                                Stand::Center => "middle",
+                                Stand::Right => "end",
+                            };
+                            said.insert("align".into(), align.into());
+                            self.give(&said);
+                        }
                         self.blocks(&cell.content, &place.to(Step::Cell(r as u32, c as u32)), &mut items);
+                        self.box_ = before;
                         cells.push(Cell {
                             items,
                             columns: cell.colspan.max(1),
@@ -1200,24 +1218,34 @@ impl<'a> Reader<'a> {
                     rows.push(cells);
                 }
                 self.text = text;
-                let (align, wrap) = (table.align, table.wrap);
-                let table = Table { id: table.id.clone(), caption, rows, width: table.width, align, wrap };
-                ("caption-table".into(), What::Table(table))
+                let wide = (1..=100).contains(&table.width).then(|| f64::from(table.width) / 100.0);
+                let by_hand = self.adjusting.whole(On::Table, place);
+                let (look, stands, under) = self.standing(TABLE, (table.align, table.wrap, wide), &by_hand);
+                let mut ruled = Ruled::read(&under.said);
+                self.design.name_colour(&mut ruled.line_colour);
+                for colour in [&mut ruled.head_ground, &mut ruled.other_ground] {
+                    self.design.name_colours(colour);
+                }
+                let empty = self.under(Stands::of("cell")).look.line_spacing;
+                let id = table.id.clone();
+                (
+                    TABLE.into(),
+                    What::Table(Table { id, caption, rows, wide, look, stands, ruled: Arc::new(ruled), empty }),
+                )
             }
         })
     }
 
-    /// How a picture stands, by its style and by what the writer said of it
-    /// alone: at which side, and whether the text goes beside it.
-    /// What was said by hand on the page holds over both.
+    /// How a picture or a table stands, by its style and by what the writer
+    /// said of it alone: at which side, whether the text goes beside it, and
+    /// how wide it is. What was said by hand on the page holds over both.
     fn standing(
         &mut self,
-        align: Option<Stand>,
-        wrap: Option<bool>,
-        wide: Option<f64>,
+        style: &str,
+        (align, wrap, wide): (Option<Stand>, Option<bool>, Option<f64>),
         by_hand: &[&Said],
-    ) -> (Arc<Look>, Arc<Standing>) {
-        let mut under = self.under(Stands::of(FIGURE));
+    ) -> (Arc<Look>, Arc<Standing>, Rc<Under>) {
+        let mut under = self.under(Stands::of(style));
         if !by_hand.is_empty() {
             under = self.laid(&under, by_hand);
         }
@@ -1248,7 +1276,7 @@ impl<'a> Reader<'a> {
             // There is to be room for text beside it.
             stands.wide = stands.wide.min(BESIDE_TEXT);
         }
-        (Arc::new(look), Arc::new(stands))
+        (Arc::new(look), Arc::new(stands), under)
     }
 
     // ---- a paragraph

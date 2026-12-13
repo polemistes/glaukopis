@@ -79,12 +79,18 @@
     "note-call": { "scale": 0.65, "raise": 0.5, "figures": "lining", "italic": false, "weight": 400 },
 
     "figure": { "align": "middle", "indentFirst": 0, "before": 12, "after": 12 },
+    "table": {
+      "align": "middle", "indentFirst": 0, "before": 12, "after": 12, "captionAt": "over", "captionRoom": 5,
+      "lines": "top head foot", "lineWidth": 0.4, "outerWidth": 0.8, "lineColour": "@text", "cellRoom": 2.5, "cellSides": 6
+    },
     "caption": { "size": 9, "lineSpacing": 12, "align": "start", "indentFirst": 0, "signRoom": 5 },
     "caption-figure": { "sign": "@figure 1.", "numbered": true },
     "caption-table": { "sign": "@table 1.", "numbered": true },
     "caption-sign": { "weight": 600 },
     "equation": { "align": "middle", "indentFirst": 0, "sign": "(1)", "numbered": true, "before": 7, "after": 7 },
-    "cell": { "size": 9, "lineSpacing": 12, "align": "start", "indentFirst": 0 },
+    "cell": {
+      "size": 9, "lineSpacing": 12, "align": "start", "indentFirst": 0, "figures": "lining", "tabular": true, "between": 3
+    },
     "cell-head": { "weight": 600 },
 
     "abstract": { "size": 9.5, "lineSpacing": 13, "indentStart": 14, "indentEnd": 14 },

@@ -19,7 +19,7 @@ use unicode_segmentation::UnicodeSegmentation;
 use super::adjusting::words_of;
 use super::book::Book;
 use super::design::step_of;
-use super::flow::{Aside, Flow, Of, Put, Stands};
+use super::flow::{Aside, CellAt, Flow, Of, Put, Stands};
 use super::lines::{Line, Measured, Placed};
 use super::paging::{Holds, Page, PageBox, Piece};
 use super::reading::{Item, Lane, Place, Read, Step, Text, What};
@@ -332,7 +332,7 @@ fn first_on(flow: &Flow, page: &Page) -> Option<Spot> {
     all.find_map(|put| {
         let at = match (&put.what, put.of) {
             (Stands::Line(line), Of::Item(_)) => flow.text(put.of)?.ready.source(line.start),
-            (Stands::Whole, Of::Item(_)) | (Stands::Picture { .. }, _) => 0,
+            (Stands::Whole, Of::Item(_)) | (Stands::Picture { .. } | Stands::Table { begins: true, .. }, _) => 0,
             _ => return None,
         };
         // What was measured is shared by all that is printed alike, and came from elsewhere: the paragraph is asked.
@@ -391,10 +391,18 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
             (Of::Item(_), Kind::Picture, What::Picture(picture)) if there.place == spot.place => {
                 return Some(told(&picture.look, path(&there.style)));
             }
-            (Of::Item(_), Kind::Picture, What::Row(all)) => {
+            (Of::Item(_), Kind::Table, What::Table(table)) if there.place == spot.place => {
+                return Some(told(&table.look, path(&there.style)));
+            }
+            (Of::Item(_), Kind::Picture | Kind::Table | Kind::Formula, What::Row(all)) => {
                 let Some(one) = all.iter().find(|one| one.place == spot.place) else { continue };
-                let What::Picture(picture) = &one.what else { continue };
-                return Some(told(&picture.look, path(&one.style)));
+                let look = match &one.what {
+                    What::Picture(picture) => &picture.look,
+                    What::Table(table) => &table.look,
+                    What::Formula(formula) => &formula.look,
+                    _ => continue,
+                };
+                return Some(told(look, path(&one.style)));
             }
             _ => {}
         }
@@ -494,12 +502,13 @@ struct Standing<'a> {
     /// What stands before its first line, and is put on the page before that.
     sign: Option<MapWord>,
     initial: Vec<Placed>,
+    cells: Option<Vec<MapCell>>,
 }
 
 impl<'a> Standing<'a> {
     fn new(of: Of, kind: Kind, place: Place, style: &'a str) -> Standing<'a> {
         let (lines, initial) = (Vec::new(), Vec::new());
-        Standing { of, kind, place, style, room: None, turn: 0.0, lines, sign: None, initial }
+        Standing { of, kind, place, style, room: None, turn: 0.0, lines, sign: None, initial, cells: None }
     }
 
     fn takes(&mut self, room: Rect) {
@@ -507,11 +516,11 @@ impl<'a> Standing<'a> {
     }
 
     fn told(self) -> Option<MapThing> {
-        let Standing { kind, place, style, room, turn, lines, .. } = self;
+        let Standing { kind, place, style, room, turn, lines, cells, .. } = self;
         let Rect { x, y, width, height } = room?;
         let lines = matches!(kind, Kind::Text | Kind::Note | Kind::Caption).then_some(lines);
         let (x, y, width, height) = (near(x), near(y), near(width), near(height));
-        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, lines, cells: None })
+        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, lines, cells })
     }
 }
 
@@ -536,10 +545,27 @@ fn source_of(flow: &Flow, of: Of) -> Option<Source<'_>> {
         }
         Of::Caption { .. } => {
             let item = flow.shown(of)?;
-            let What::Picture(picture) = &item.what else { return None };
-            let place = item.place.to(Step::Caption);
-            let text = picture.caption.as_ref()?;
-            Source { text, kind: Kind::Caption, place, style: "caption-figure", made: None }
+            let (text, style) = match &item.what {
+                What::Picture(picture) => (picture.caption.as_ref()?, "caption-figure"),
+                What::Table(table) => (table.caption.as_ref()?, "caption-table"),
+                // A formula beside others that could not be read.
+                What::Text(text) => {
+                    return Some(Source {
+                        text,
+                        kind: Kind::Formula,
+                        place: item.place.clone(),
+                        style: &item.style,
+                        made: None,
+                    });
+                }
+                _ => return None,
+            };
+            Source { text, kind: Kind::Caption, place: item.place.to(Step::Caption), style, made: None }
+        }
+        Of::Cell { .. } => {
+            let item = flow.in_cell_of(of)?;
+            let What::Text(text) = &item.what else { return None };
+            Source { text, kind: Kind::Text, place: item.place.clone(), style: &item.style, made: None }
         }
         Of::Note { .. } => {
             let note = flow.read.notes.get(flow.note(of)?)?;
@@ -594,7 +620,8 @@ fn thing<'a>(flow: &'a Flow, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'
             standing.initial = letters.into_iter().map(|of| Placed { x: x + of.x, ..of }).collect();
         }
         Stands::Whole => {
-            let Some((frame, item)) = flow.whole(of).zip(flow.read.items.get(of.item())) else { return };
+            let item = flow.shown(of).or_else(|| flow.in_cell_of(of)).or_else(|| flow.read.items.get(of.item()));
+            let Some((frame, item)) = flow.whole(of).zip(item) else { return };
             let mut standing = Standing::new(of, Kind::Formula, item.place.clone(), &item.style);
             let (width, height) = (frame.width().to_pt(), frame.height().to_pt());
             standing.takes(Rect { x, y: y - frame.ascent().to_pt(), width, height });
@@ -651,6 +678,25 @@ fn thing<'a>(flow: &'a Flow, put: &Put, x: f64, y: f64, out: &mut Vec<Standing<'
                     out.insert(0, standing);
                 }
             }
+        }
+        Stands::Table { width, height, cells, .. } => {
+            let Some((Item { place, style, .. }, grid)) = flow.shown(of).zip(flow.grid_of(of)) else { return };
+            let mut standing = Standing::new(of, Kind::Table, place.clone(), style);
+            standing.takes(Rect { x, y, width: *width, height: *height });
+            let told = |at: &CellAt| {
+                let cell = &grid.cells[at.cell];
+                MapCell {
+                    at: cell.at,
+                    column: cell.columns.start as u32,
+                    columns: cell.columns.len() as u32,
+                    x: near(x + at.x),
+                    y: near(y + at.y),
+                    width: near(at.width),
+                    height: near(at.height),
+                }
+            };
+            standing.cells = Some(cells.iter().map(told).collect());
+            out.push(standing);
         }
         Stands::Ground { .. } | Stands::Rule { .. } => {}
     }
@@ -828,8 +874,9 @@ fn first_from(mut found: Vec<Found>, from: usize) -> Option<Found> {
 /// The texts that a thing has: its own, what is said of its pictures, and the notes called in it.
 fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
     let captions = (0..flow.shots(item).len()).map(move |nth| Of::Caption { item, nth });
+    let cells = (0..flow.cells(item)).map(move |nth| Of::Cell { item, nth });
     let notes = (0..flow.calls(item).len()).map(move |nth| Of::Note { item, nth });
-    std::iter::once(Of::Item(item)).chain(captions).chain(notes)
+    std::iter::once(Of::Item(item)).chain(captions).chain(cells).chain(notes)
 }
 
 /// Of some things of the document that are printed, the one that a place is
@@ -837,7 +884,8 @@ fn texts_of(flow: &Flow, item: usize) -> impl Iterator<Item = Of> {
 /// first.
 fn nearest<'a>(book: &'a Book, items: &Range<usize>, place: &Place) -> Option<At<'a>> {
     let (mut before, mut after): (Option<At>, Option<At>) = (None, None);
-    let is_seen = |what: &Stands| matches!(what, Stands::Line(_) | Stands::Picture { .. } | Stands::Whole);
+    let is_seen =
+        |what: &Stands| matches!(what, Stands::Line(_) | Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole);
     for at in all_put(book) {
         let item = at.put.of.item();
         if !items.contains(&item) || !is_seen(&at.put.what) || matches!(at.put.of, Of::Note { .. }) {

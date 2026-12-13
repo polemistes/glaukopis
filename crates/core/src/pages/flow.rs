@@ -28,13 +28,14 @@ use std::sync::Arc;
 
 use typst::layout::Frame;
 
-use super::blocks::{self, Block, Initial, Job, Kind, Paragraph, Shot, Single};
+use super::blocks::{self, Block, Hanging, Initial, Inner, Job, Kind, Paragraph, Shot, Single, hung_in};
 use super::lines::{Carry, Line, Measured, Room, Want};
 use super::picture::{Framed, Shown};
 use super::reading::{Item, Lane, Read, Text, What};
 use super::rows::Rows;
 use super::settings::{Align, Begins, Look};
 use super::shapes::{Around, Outline};
+use super::table::{Grid, Part};
 use crate::document::{BreakKind, NotePlace};
 
 /// A place in the row: a thing, how far into its text, and what the line
@@ -87,8 +88,9 @@ pub struct State {
     pub waits: Vec<Rest>,
     /// What was carried before the text had come to where it stands, by its first thing.
     pub ahead: Vec<usize>,
-    /// The pictures that the text has passed, and that had no room yet.
-    pub put_off: Vec<usize>,
+    /// The pictures and the tables that the text has passed, and that had no
+    /// room yet: of one that was begun, where it goes on.
+    pub put_off: Vec<At>,
     /// How many pages came before it of the element whose pages these are.
     pub nth: usize,
     /// The letters still to come by which something was said of one page
@@ -106,7 +108,7 @@ pub struct Rest {
     pub at: At,
     pub beside: Option<At>,
     pub owed: Option<Owed>,
-    pub put_off: Vec<usize>,
+    pub put_off: Vec<At>,
 }
 
 impl Rest {
@@ -175,13 +177,15 @@ pub struct Space {
 }
 
 /// What a thing in a box is of: one of the row, by its number in
-/// [`Read::items`]; the `nth` picture of those that one is, and what is said
-/// of it; or the `nth` of the notes that one calls.
+/// [`Read::items`]; the `nth` of the pictures and other things that one is,
+/// and what is said of it; the `nth` of what is in the cells of those that are
+/// tables; or the `nth` of the notes that one calls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Of {
     Item(usize),
     Picture { item: usize, nth: usize },
     Caption { item: usize, nth: usize },
+    Cell { item: usize, nth: usize },
     Note { item: usize, nth: usize },
 }
 
@@ -189,7 +193,11 @@ impl Of {
     /// The thing of the row it belongs to.
     pub fn item(&self) -> usize {
         match *self {
-            Of::Item(item) | Of::Picture { item, .. } | Of::Caption { item, .. } | Of::Note { item, .. } => item,
+            Of::Item(item)
+            | Of::Picture { item, .. }
+            | Of::Caption { item, .. }
+            | Of::Cell { item, .. }
+            | Of::Note { item, .. } => item,
         }
     }
 }
@@ -213,6 +221,14 @@ pub enum Stands {
     Initial,
     /// A formula.
     Whole,
+    /// A table, or a part of it: what it takes, whether it begins here, and
+    /// its cells. What is seen of it is put by itself.
+    Table {
+        width: f64,
+        height: f64,
+        begins: bool,
+        cells: Arc<[CellAt]>,
+    },
     /// A picture, in a room so large.
     Picture {
         width: f64,
@@ -234,12 +250,24 @@ pub enum Stands {
         width: Option<f64>,
         align: Align,
     },
-    /// The line over the notes.
+    /// The line over the notes, and the lines of a table and what is behind its rows.
     Rule {
         width: f64,
         height: f64,
         colour: String,
     },
+}
+
+/// A cell of a table, or as much of it as stands in a part of that, from the
+/// top left corner of the part.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CellAt {
+    /// Which of its cells it is, in the order they are written.
+    pub cell: usize,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
 }
 
 /// What some words beside a line are.
@@ -277,6 +305,8 @@ pub struct Filled {
 /// A note that is called in a text, and where its sign is there.
 #[derive(Debug)]
 pub(super) struct Call {
+    /// Which text of the thing calls it, and where in that.
+    pub of: Of,
     pub at: usize,
     /// Its number in [`Read::notes`].
     pub note: usize,
@@ -331,6 +361,10 @@ pub(super) struct Row {
     pub shift: f64,
     /// What its text has of the width of the box.
     pub column: (f64, f64),
+    /// Of a table that is divided, the part of it that ends with this; it is set in what its text has of the width.
+    pub part: Option<Part>,
+    /// Where one goes on that was put off before and has no room for all of it here.
+    pub rest: Option<At>,
     /// The most that pictures may be high.
     pub most: f64,
     /// Text goes beside it.
@@ -362,6 +396,8 @@ impl Row {
             right: false,
             shift: 0.0,
             column: (0.0, 0.0),
+            part: None,
+            rest: None,
             most: f64::INFINITY,
             beside: false,
             late: false,
@@ -370,18 +406,35 @@ impl Row {
     }
 
     pub fn ends(&self) -> bool {
-        self.line.is_none_or(|l| l.end_of_paragraph)
+        self.line.map_or(self.nth + 1 == self.count, |l| l.end_of_paragraph)
     }
 }
 
-/// The texts of a thing that may call notes: its own, or what is said of its pictures.
-fn texts_of(what: &What) -> Vec<&Text> {
-    match what {
-        What::Text(text) => vec![text],
-        What::Picture(of) => of.caption.iter().collect(),
-        What::Row(of) => blocks::pictures(of).filter_map(|of| of.caption.as_ref()).collect(),
-        _ => Vec::new(),
+/// The texts of a thing that may call notes, in the order they are read in:
+/// its own, or what is said of what is hung there, and what is in the cells
+/// of those that are tables.
+fn texts_of(item: usize, what: &What) -> Vec<(Of, &Text)> {
+    if let What::Text(text) = what {
+        return vec![(Of::Item(item), text)];
     }
+    let mut out = Vec::new();
+    let mut cells = 0;
+    for (nth, hung) in hung_in(what).into_iter().enumerate() {
+        let said = match hung {
+            What::Picture(of) => of.caption.as_ref(),
+            What::Table(of) => of.caption.as_ref(),
+            What::Text(of) => Some(of),
+            _ => None,
+        };
+        out.extend(said.map(|text| (Of::Caption { item, nth }, text)));
+        for inner in blocks::in_cells(hung) {
+            if let What::Text(text) = &inner.what {
+                out.push((Of::Cell { item, nth: cells }, text));
+            }
+            cells += 1;
+        }
+    }
+    out
 }
 
 impl Flow {
@@ -409,13 +462,13 @@ impl Flow {
         let mut keys = Vec::with_capacity(read.items.len());
         for (n, (item, key)) in read.items.iter().zip(&of_items).enumerate() {
             let mut called = Vec::new();
-            for text in texts_of(&item.what) {
+            for (of, text) in texts_of(n, &item.what) {
                 for &(note, at) in &text.ready.notes {
                     // One that stands within another comes right after it.
                     let mut open = vec![note];
                     while let Some(note) = open.pop() {
                         if let Some(key) = of_notes.get(note).copied().flatten() {
-                            called.push(Call { at, note, block: known[&key].clone() });
+                            called.push(Call { of, at, note, block: known[&key].clone() });
                         }
                         let within = read.notes.get(note).and_then(|n| n.text.as_ref());
                         open.extend(within.iter().flat_map(|t| t.ready.notes.iter().rev().map(|n| n.0)));
@@ -456,7 +509,7 @@ impl Flow {
     /// The first thing that something is left of; none where nothing is.
     pub(super) fn left_of(&self, rest: &Rest) -> Option<usize> {
         let at = [Some(rest.at), rest.beside].into_iter().flatten().find(|at| !self.is_done(at));
-        let put_off = || rest.put_off.first().copied();
+        let put_off = || rest.put_off.first().map(|at| at.item);
         at.map(|at| at.item).or_else(put_off).or_else(|| Some(rest.owed.as_ref()?.notes.first()?.item))
     }
 
@@ -472,15 +525,49 @@ impl Flow {
                 let caption = self.shot(item, nth).and_then(|shot| shot.caption.as_ref());
                 caption.unwrap_or(&self.blocks[item])
             }
+            Of::Cell { item, nth } => self.inner(item, nth).map_or(&self.blocks[item], |inner| &inner.block),
             Of::Note { item, nth } => &self.calls[item][nth].block,
         }
     }
 
-    /// The pictures a thing is; none of any other thing.
+    /// The pictures and other things that are hung where a thing is; none of any other thing.
     pub(super) fn shots(&self, item: usize) -> &[Shot] {
         match self.blocks.get(item).map(|block| &block.kind) {
-            Some(Kind::Pictures { all, .. }) => all,
+            Some(Kind::Hung { all, .. }) => all,
             _ => &[],
+        }
+    }
+
+    /// What is in the cells of the tables that a thing is.
+    pub(super) fn inner(&self, item: usize, nth: usize) -> Option<&Inner> {
+        match &self.blocks.get(item)?.kind {
+            Kind::Hung { cells, .. } => cells.get(nth),
+            _ => None,
+        }
+    }
+
+    /// How many paragraphs there are in those.
+    pub(super) fn cells(&self, item: usize) -> usize {
+        match self.blocks.get(item).map(|block| &block.kind) {
+            Some(Kind::Hung { cells, .. }) => cells.len(),
+            _ => 0,
+        }
+    }
+
+    /// The table that something in a box is.
+    pub(super) fn grid_of(&self, of: Of) -> Option<&Grid> {
+        let Of::Picture { item, nth } = of else { return None };
+        match &self.shot(item, nth)?.what {
+            Hanging::Table(grid) => Some(grid),
+            _ => None,
+        }
+    }
+
+    /// The table that a thing is, where it is one and stands beside no other.
+    pub(super) fn grid(&self, item: usize) -> Option<&Grid> {
+        match self.shots(item) {
+            [Shot { what: Hanging::Table(grid), .. }] if grid.rows > 0 => Some(grid),
+            _ => None,
         }
     }
 
@@ -488,14 +575,20 @@ impl Flow {
         self.shots(item).get(nth)
     }
 
-    /// The picture that something in a box is, or is said of, as it was read.
+    /// The picture, the table or what else is hung that something in a box is, or is said of, as it was read.
     pub fn shown(&self, of: Of) -> Option<&Item> {
         let (Of::Picture { item, nth } | Of::Caption { item, nth }) = of else { return None };
         let there = self.read.items.get(item)?;
         match &there.what {
-            What::Row(all) => all.iter().filter(|of| matches!(of.what, What::Picture(_))).nth(nth),
+            What::Row(all) => all.iter().filter(|of| blocks::is_hung(&of.what)).nth(nth),
             _ => Some(there),
         }
+    }
+
+    /// What is in a cell, as it was read.
+    pub fn in_cell_of(&self, of: Of) -> Option<&Item> {
+        let Of::Cell { item, nth } = of else { return None };
+        blocks::in_cells(&self.read.items.get(item)?.what).nth(nth)
     }
 
     /// The number in [`Read::notes`] of a note that stands in a box.
@@ -524,9 +617,13 @@ impl Flow {
     }
 
     pub fn sign(&self, of: Of) -> Option<&Single> {
-        match &self.block(of).kind {
-            Kind::Text(p) => p.sign.as_ref(),
-            Kind::Whole { number, .. } => number.as_deref(),
+        match (of, &self.block(of).kind) {
+            (Of::Picture { item, nth }, _) => match &self.shot(item, nth)?.what {
+                Hanging::Formula { number, .. } => number.as_deref(),
+                _ => None,
+            },
+            (_, Kind::Text(p)) => p.sign.as_ref(),
+            (_, Kind::Whole { number, .. }) => number.as_deref(),
             _ => None,
         }
     }
@@ -536,8 +633,12 @@ impl Flow {
     }
 
     pub fn whole(&self, of: Of) -> Option<&Frame> {
-        match &self.block(of).kind {
-            Kind::Whole { frame, .. } => Some(frame),
+        match (of, &self.block(of).kind) {
+            (Of::Picture { item, nth }, _) => match &self.shot(item, nth)?.what {
+                Hanging::Formula { frame, .. } => Some(frame),
+                _ => None,
+            },
+            (_, Kind::Whole { frame, .. }) => Some(frame),
             _ => None,
         }
     }
@@ -545,7 +646,10 @@ impl Flow {
     /// The picture a thing is, where it could be read.
     pub fn picture_of(&self, of: Of) -> Option<&Shown> {
         match of {
-            Of::Picture { item, nth } => self.shot(item, nth)?.seen.as_ref(),
+            Of::Picture { item, nth } => match &self.shot(item, nth)?.what {
+                Hanging::Picture(seen) => seen.as_ref(),
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -570,7 +674,7 @@ impl Flow {
         self.blocks[item].look.across && self.two(item).is_none() && !self.goes_beside(item)
     }
 
-    /// The text goes beside the pictures that a thing is.
+    /// The text goes beside what is hung where a thing is.
     pub(super) fn goes_beside(&self, item: usize) -> bool {
         self.standing(item).is_some_and(|s| s.around != Around::None)
     }
@@ -650,13 +754,14 @@ impl Flow {
         after.into_iter().find(|&n| self.blocks[n].is_set()).unwrap_or(last)
     }
 
-    pub(super) fn is_picture(&self, item: usize) -> bool {
-        matches!(self.blocks[item].kind, Kind::Pictures { .. })
+    /// Something is hung where a thing is, which may stand elsewhere than where it was written.
+    pub(super) fn is_hung(&self, item: usize) -> bool {
+        matches!(self.blocks[item].kind, Kind::Hung { .. })
     }
 
-    /// The last thing before another that is no picture: those may stand elsewhere than where they were written.
+    /// The last thing before another that is not hung: those may stand elsewhere than where they were written.
     fn before_pictures(&self, item: usize) -> Option<usize> {
-        std::iter::successors(self.before(item), |&n| self.before(n)).find(|&n| !self.is_picture(n))
+        std::iter::successors(self.before(item), |&n| self.before(n)).find(|&n| !self.is_hung(n))
     }
 
     /// The thing that decides how one begins: the one before it in its text, or itself.
@@ -671,6 +776,7 @@ impl Flow {
         match of {
             Of::Item(item) | Of::Picture { item, .. } => &self.read.items[item].kind,
             Of::Caption { .. } => "caption",
+            Of::Cell { .. } => self.in_cell_of(of).map_or("cell", |item| &item.kind),
             Of::Note { .. } => "note",
         }
     }
@@ -678,7 +784,11 @@ impl Flow {
     /// The room between two things after one another.
     pub(super) fn between(&self, a: Of, b: Of) -> f64 {
         let (over, under) = (self.look(a), self.look(b));
-        let paired = matches!(b, Of::Item(item) if self.read.items[item].paired);
+        let paired = match b {
+            Of::Item(item) => self.read.items[item].paired,
+            Of::Cell { .. } => self.in_cell_of(b).is_some_and(|item| item.paired),
+            _ => false,
+        };
         match under.between {
             Some(between) if paired || self.kind(a) == self.kind(b) => between,
             _ => over.after.max(under.before),
@@ -730,6 +840,7 @@ impl Flow {
                     })
             }
             Of::Picture { .. } | Of::Caption { .. } => false,
+            Of::Cell { item, nth } => self.inner(item, nth).is_some_and(|inner| !inner.first),
             Of::Note { .. } => true,
         };
         if follows || look.indent_always || look.indent_first < 0.0 { look.indent_first } else { 0.0 }
