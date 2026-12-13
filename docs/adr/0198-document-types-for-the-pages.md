@@ -20,13 +20,14 @@ The pages were made by one plain design for every document. A document type coul
 5. **A novel has parts and chapters, a textbook parts, chapters and sections, an article sections.** Which elements are parts the writer says, as only some books have them; the rest follows from the tree.
 6. **The type names a division by one word in every language, and the document has its own word for it**: *Kapittel* in a Norwegian document, in numbers (*Del I*), in the bar, and in the menus. A part of the writer's own by that word is the division.
 7. **The menu *Part* offers what the type divides a document into.** Chosen, it is a part of the document's own, as any the writer makes: no second kind of part beside those.
-8. **What has no name to print may have a style of its own**, `-nameless`: a chapter of a novel has its name, or else its number. The chapters with names are counted too, so the fourth is 4.
-9. **A number may stand on a line of its own** over the name (`signOver`): *Part I* over *The Senses*.
+8. **A part of the writer's own is a name and a colour**, and the element is the division it would be without it, as it is printed as an ordinary section; but where the design says something of that part, or a box carries it, it is a part of another kind, as a preface is. (Otherwise than in 0196, where any part was.)
+9. **What has no name to print may have a style of its own**, `-nameless`: a chapter of a novel has its name, or else its number. The chapters with names are counted too, so the fourth is 4.
+10. **A number may stand on a line of its own** over the name (`signOver`): *Part I* over *The Senses*.
 
 ### Another type chosen
 
-10. **The writer is also told what will do nothing**: what was adjusted in an element of something that the new type does not have, as the name of a chapter in an article. It is kept, and holds again under a type that has it.
-11. **A type held from before there were designs is given its design**, and nothing else of it is changed: a document that was a novel is shown on the pages of a novel.
+11. **The writer is also told what will do nothing**: what was adjusted in an element of something that the new type does not have, as the name of a chapter in an article. It is kept, and holds again under a type that has it.
+12. **A type held from before there were designs is given its design**, and nothing else of it is changed: a document that was a novel is shown on the pages of a novel.
 
 ## What is not here
 

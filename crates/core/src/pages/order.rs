@@ -6,7 +6,9 @@
 //! next, and where there is none over it the first. One that is only where the
 //! writer says so is passed over. What the writer says of an element always
 //! wins, and what stands under it goes on from there. One that is a part of
-//! another kind, as a preface is, is none, and so is all under it; and one
+//! another kind, as a preface is, is none, and so is all under it; but a part
+//! of the writer's own that the design has nothing for is a name and a colour,
+//! and the element is what it would be without it. And one
 //! without a name of which nothing is said is none, but where the design says
 //! that such are of that division too; what stands under it is else as if it
 //! stood under what is over it. Deeper than the last there is none.
@@ -179,7 +181,8 @@ fn divide(row: &mut [Stretch], design: &Design, language: Option<&str>) {
         }
         let (over, apart) = open.last().map_or((None, false), |&(_, over, apart)| (over, apart));
         let said = stretch.parts().find_map(by_name);
-        let apart = said.is_none() && (apart || stretch.parts().next().is_some());
+        let another = || stretch.part.is_some() || stretch.called.is_some_and(|called| design.speaks_of(called));
+        let apart = said.is_none() && (apart || another());
         let by_place = || next(over).filter(|&n| !apart && (stretch.name.is_some() || all[n].nameless));
         let here = said.or_else(by_place);
         stretch.division = here.map(|nth| {
@@ -297,8 +300,9 @@ After all : Scene
             "-",
             "Shores: chapter",
             "Sand: section",
-            "What to know",
-            "Dunes",
+            // A part of the writer's own that this design has nothing for.
+            "What to know: chapter",
+            "Dunes: section",
             "Hills: chapter",
             // Beside the parts and under none, as the introduction is, though nothing is said of it.
             "In the end: chapter",
@@ -328,6 +332,27 @@ Before all : preface
     }
 
     #[test]
+    fn a_part_of_the_writers_own_is_one_of_another_kind_where_the_design_has_something_for_it() {
+        let written = "Waves\n  Of the wind : Idea\n    Deeper\n  Words : Key terms\n    Dunes\nTides : idea";
+        let doc = tree(written, |_| vec![]);
+        let of = |more: Value| -> String {
+            let mut said = json!({"divisions": ["chapter", "section"]});
+            said.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            let design: Design = serde_json::from_value(said).unwrap();
+            let one = |s: &Stretch| s.division.as_ref().map_or('-', |d| d.name.chars().next().unwrap());
+            in_order(&doc, &design).iter().map(one).collect()
+        };
+        // As it is printed: an ordinary section, with a name and a colour for the writer.
+        assert_eq!(of(json!({})), "cs-s-c");
+        let boxes = json!({"terms": {"carries": {"part": "key Terms"}}});
+        for pages in [json!({"opening": {"boxes": boxes}}), json!({"text": {"left": {"boxes": boxes}}})] {
+            assert_eq!(of(json!({"pages": pages})), "cs---c", "a box carries it, with what is under it");
+        }
+        assert_eq!(of(json!({"parts": {"Idea": {"named": false}}})), "c--s--");
+        assert_eq!(of(json!({"uses": {"idea": {"page": "text"}}})), "c--s--");
+    }
+
+    #[test]
     fn a_part_of_the_document_that_the_writer_calls_a_division_is_one() {
         // A part of the writer's own that is based on one that comes with the program.
         let mut doc = tree("Before all : preface\n  Who\n    Why\nThen", |_| vec![]);
@@ -352,11 +377,11 @@ Before all : preface
         doc.language = Some("nb-NO".into());
         let word = |of: &str| Some(of.to_owned());
         let (part, chapter) = (word("part Del"), word("chapter Kapittel"));
-        assert_eq!(of(&doc), [part, chapter.clone(), chapter, word("section Avsnitt"), None]);
-        // In another language a part called so is the writer's own and no division.
+        assert_eq!(of(&doc), [part, chapter.clone(), chapter.clone(), word("section Avsnitt"), chapter]);
+        // In another language a part called so is a name of the writer's own, and the element what it is by its place.
         doc.language = Some("en".into());
         let chapter = word("chapter Chapter");
-        assert_eq!(of(&doc), [None, None, chapter, None, None]);
+        assert_eq!(of(&doc), [chapter.clone(), None, chapter.clone(), None, chapter]);
         assert_eq!(word_of("Canto", Some("nb")), "Canto");
     }
 

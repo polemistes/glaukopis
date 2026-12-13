@@ -405,6 +405,22 @@ impl Design {
         self.divisions.iter().position(|d| same_name(&d.name, name))
     }
 
+    /// Whether something is said of a part by its name: how its name or its
+    /// text looks, its pages, or that a box carries it.
+    pub fn speaks_of(&self, part: &str) -> bool {
+        let boxes = |of: Option<&Value>| {
+            of.and_then(Value::as_object).is_some_and(|all| {
+                let carried = all.values().filter_map(|of| of.get("carries")?.get("part")?.as_str());
+                carried.into_iter().any(|name| same_name(name, part))
+            })
+        };
+        self.parts.keys().chain(self.uses.keys()).any(|name| same_name(name, part))
+            || self
+                .pages
+                .values()
+                .any(|page| boxes(page.get("boxes")) || boxes(page.get("left").and_then(|left| left.get("boxes"))))
+    }
+
     /// The name of a style as the design has it, however it is written here;
     /// none where nothing is said of it.
     pub fn style_named(&self, name: &str) -> Option<&str> {

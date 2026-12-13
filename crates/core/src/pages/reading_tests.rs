@@ -346,7 +346,9 @@ pub(super) fn in_parts(more: Value) -> Design {
         "parts": {
             "part": {"heading": "heading-part"},
             "chapter": {"heading": "heading-chapter"},
-            "section": {"heading": "heading-section"}
+            "section": {"heading": "heading-section"},
+            // Something is said of it, so that it is no section.
+            "Key terms": {}
         },
         "styles": {
             "heading-part": {"based": "heading-1", "numbered": true, "sign": "Part I:"},
@@ -454,7 +456,7 @@ Two
     At last
 ";
     let sign = json!({"numbered": true, "sign": "1.1.1.1"});
-    let said = json!({"divisions": ["book", "title"], "styles": {"heading": sign, "heading-1": {"sign": "1"}, "heading-2": {"sign": "1.1"}, "heading-3": {"sign": "1.1.1"}, "heading-4": {"sign": "1.1.1.1"}}});
+    let said = json!({"divisions": ["book", "title"], "parts": {"Aside": {}}, "styles": {"heading": sign, "heading-1": {"sign": "1"}, "heading-2": {"sign": "1.1"}, "heading-3": {"sign": "1.1.1"}, "heading-4": {"sign": "1.1.1.1"}}});
     let read = read_in(&tree(written, |_| vec![]), &with(said), "chicago-author-date");
     assert_eq!(
         printed(&read),

@@ -686,12 +686,16 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many documents there are that are divided each in its own way.
-const DIVIDED: usize = 3;
+const DIVIDED: usize = 6;
 
 /// A document with its design: a book in parts with an introduction beside
 /// them, whose pages, names, notes and heads all go by its divisions; a play,
 /// whose scenes stand in boxes or have no name; and a poster, which has none.
+/// Then the first of them by each of the types that have pages of their own.
 fn divided(which: usize) -> (Document, Design) {
+    if let Some(id) = which.checked_sub(3).map(|n| ["novel", "textbook", "article"][n]) {
+        return (divided(0).0, super::types_tests::of_type(id));
+    }
     let head =
         |said: &str, top: i32| json!({"carries": {"words": said}, "top": top, "style": {"size": 7, "lineSpacing": 8}});
     let small = json!({"size": 8, "lineSpacing": 10});
@@ -917,7 +921,10 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
                 eprintln!("{n}: {what}");
             }
             let read = read_in(&doc, &design, STYLE);
-            divisions_are_counted(&read, &design);
+            // Not every type numbers all of them.
+            if which < 3 {
+                divisions_are_counted(&read, &design);
+            }
             // Now and then nothing is remembered.
             let start = (n % 10 == 0).then(|| Book::new(read.clone(), design.clone()));
             let made = book.follow(read);

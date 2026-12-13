@@ -1,0 +1,68 @@
+# To be tried
+
+Written 2026-12-13, when the twelve steps were done. For the owner: what there is to try, how to
+try it without touching one's own documents, and what is known not to work or not to be there yet.
+
+## How
+
+The package is `packaging/arch/glaukopis-0.3.3-5-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
+
+**Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
+is whole:
+
+```
+mkdir -p ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-5-x86_64.pkg.tar.zst -C ~/glaukopis-try
+rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
+GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
+```
+
+Nothing is installed, and the last line alone starts it again. The copy is not synchronized with your
+other computers, as what is needed for that is left out. **Do not open a document there that you share
+with others**: that would go to them.
+
+**In place of the one you have**, with `sudo pacman -U` and the file. Then copy
+`~/.local/share/glaukopis` somewhere first: looks and document types of your own are let go of as a
+document is opened, and what was written on a sheet of rich text becomes ordinary text. An earlier Glaukopis
+does not bring them back.
+
+## What to try
+
+1. Open a real document, and choose **Novel**, **Textbook** or **Journal article** in *Document properties* ›
+   *Document type*. If it has that type already, its pages are those of the type at once.
+2. **Ctrl+T**, or the third of the three buttons at the left of the bar, shows the pages.
+3. Click something, and again to go further in. Ask for more and less; drag a margin; change where it holds;
+   let go; undo.
+4. A novel or a textbook in parts: say which elements are by **Part** in their menu.
+5. **In a window of its own**, in the bar over the pages. Write in the one and see it in the other; double-click a
+   word on the pages.
+
+What is worth most to know: whether the small bar is right for what you want to do, whether *asking* does what
+you meant, and whether the three types look as such books should.
+
+## What is not there yet
+
+By the plan, for the stages after this:
+
+- **What you print and export is still made the old way**, and looks otherwise than the pages. (stage 10)
+- Only the three types have pages of their own. All others, with those of the journals and the publishers, have
+  the plain ones. (stage 8)
+- The three dots with everything about one thing; the search. So much can be said that the bar has no button for: that a
+  picture or a table goes over both columns, where notes stand, a large first letter, colours. (stage 5)
+- Boxes cannot be drawn, nor moved, nor a page given another design. (stage 6)
+- Nothing lists what was adjusted on a page, or warns where what was fixed has no room, and *Keep the
+  pages* is not there. (stage 7)
+- The PDF has no bookmarks, and colours are those of a screen. (stage 9)
+
+## What is known not to be right
+
+- Words on the pages cannot be selected and copied.
+- A chapter may end with two lines on a page of their own.
+- A formula that is too wide is made smaller, and never broken in two.
+- A cell much too narrow for what is in it has its text a little past its side.
+- Front matter is numbered on with the rest, and not with i, ii, iii.
+- Where the margins are adjusted in one element, that begins a new page, and so does what comes after it.
+- With a throw of the wheel through many pages at once a page may be white for a moment.
+- The pages of a long book take some 500 MB of memory while they are shown.
+- That the window of the pages comes to the front when it is asked for, and where it stands on the screen, has not
+  been tried: the scripts have no desktop. Nor has anything been tried on Windows or macOS.

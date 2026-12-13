@@ -3860,7 +3860,10 @@ those at the top are chapters and those under a chapter its sections. A novel or
 may have **parts** with chapters in them, as some books do and others not, and so
 you say which elements are: choose **Part** under **Part** in the element's
 menu, and what stands under it are chapters. The names of these are in the
-language of the document, *Del*, *Kapittel* and *Avsnitt* in a Norwegian one. In
+language of the document, *Del*, *Kapittel* and *Avsnitt* in a Norwegian one. An
+element that is a part of your own, such as *Idea*, is a chapter or a section all
+the same; one that is a preface, or another part that comes with Glaukopis, is
+that and no chapter. In
 a novel a chapter without a name has its number over it, and one with a name has
 that alone.
 

@@ -348,7 +348,8 @@ mod tests {
         let doc = tree(IN_PARTS, |_| vec![]);
         let again = |at: Value| {
             let divisions = json!([{"name": "part", "said": true}, "chapter", "section"]);
-            let design = serde_json::from_value(json!({"divisions": divisions, "notes": {"again": at}})).unwrap();
+            let said = json!({"divisions": divisions, "parts": {"Key terms": {}}, "notes": {"again": at}});
+            let design = serde_json::from_value(said).unwrap();
             let row = in_order(&doc, &design);
             let (settled, _) = settle(&row, &design, &Within::default());
             let at = row.iter().zip(&settled).filter(|(_, s)| s.again);

@@ -562,3 +562,35 @@ For the steps that come:
 - What a reference style says of a note by its number (*see note 5*) counts from 1 under each bibliography,
   whatever the design says.
 - A formula is broken nowhere. One that is wider than its column is made smaller, to a fifth of its size at the least.
+
+## Step 12, to be tried (2026-12-13)
+
+Built: designs for the novel, the textbook (a new type) and the journal article in `resources/templates/`, with
+`Templates::design_of` and `laid_over` that lay them together; `types_tests.rs`; `divisions.ts` and `idle.ts` in
+`src/lib/document/`; `src/lib/pages/window/` and `make_pages_window` in the shell. Records 0198 and 0199. The window
+was built by one helper, the types by the main thread, since they are judged by looking. `e2e/types.mjs` and
+`e2e/pages-window.mjs` go through them in the real window. What the owner is to try, and what is known not to
+work, is in `to-be-tried.md`.
+
+- **Sizes had to be said in another way for asking to work.** With every style in points, a larger text stood among
+  quotations, notes and headings as they were. Now they are parts of the text's (`scale`, and the new `lineScale`), the
+  plain design too. That uncovered three faults: a size that was fixed on such a style came out as that part of
+  what was asked; a heading with a style of its own was multiplied by what headings so deep have too; and a sign that
+  let go of a scale let go of its paragraph's.
+- **A larger word in the first line of a page stood a little over its top**: older than this step, and found because
+  a test happened to come to it when the sizes changed. Now the letters that are highest reach the top.
+- **A part of the writer's own took an element out of the divisions**, whatever it was: a chapter that someone had
+  called *Idea* would have been no chapter. It is one still, where the design has nothing for such a part.
+- **Looking found what no test did**: *Abstract* larger than the chapters, the number and the name of a part on one line,
+  a contents with twice the room it needed.
+- The three types are among what the dice throw.
+- What is in a folder that two worktrees share by a link is changed by both: `pnpm check` in a worktree installed by
+  itself through it. Run the tools in `node_modules/.bin` there.
+
+For the steps that come:
+
+- (stage 8) The types for all else. What is sent to a journal or a publisher has the plain design until it has one of its
+  own (`Templates::designed`). Front matter with numbers of its own needs a way to say *the first chapter*.
+- (stage 8) A type names only fonts that come with Glaukopis everywhere, which has no sans serif but for code. One
+  would have to be brought along for a textbook whose headings are to be in it.
+- (stage 8) Japanese and Chinese have the number within the word, 第1章: a sign is now the word and then the number.
