@@ -76,4 +76,6 @@ pub mod table;
 #[cfg(test)]
 mod table_tests;
 pub mod told;
+#[cfg(test)]
+mod whole_tests;
 pub mod within;

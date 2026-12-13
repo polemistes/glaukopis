@@ -915,17 +915,22 @@ fn a_box_carries_a_picture_to_the_edge_of_the_page() {
 }
 
 /// The pages the typesetting is tried on that have boxes: `GLAUKOPIS_PAGES=<folder>` says where they are put.
-mod tried {
+pub(super) mod tried {
     use super::*;
 
-    fn read(name: &str) -> Design {
+    pub fn read(name: &str) -> Design {
         let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/pages/tried").join(name);
         let said: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
         with(said)
     }
 
     fn show(doc: &Document, design: &Design, name: &str, pictures: Option<&Path>) -> (Flow, Vec<Page>) {
-        let (flow, pages) = made_of(read_with_pictures(doc, design, STYLE, pictures.map(Path::to_owned)), design);
+        show_read(doc, design, name, read_with_pictures(doc, design, STYLE, pictures.map(Path::to_owned)))
+    }
+
+    /// The same of a document that was read otherwise than as it stands.
+    pub fn show_read(doc: &Document, design: &Design, name: &str, read: Read) -> (Flow, Vec<Page>) {
+        let (flow, pages) = made_of(read, design);
         look_at(&flow, &pages, design, name);
         let running = running::of(&flow, &pages, design);
         let book = Book { flow, design: design.clone(), pages, running };
@@ -1095,31 +1100,5 @@ mod tried {
         }
         let (_, pages) = show(&doc, &read("poster.json"), "poster", Some(folder.path()));
         assert_eq!(pages.len(), 1);
-    }
-
-    /// An article in two columns, its name and what it is about over both.
-    #[test]
-    fn an_article_in_two_columns() {
-        let mut doc = of(vec![]);
-        doc.sections[0].heading = Some(vec![text("On the Vision of Owls in Very Little Light")]);
-        let about = Section { kind: Some("abstract".into()), ..section("a", 2, "Abstract", vec![prose(70, 4)]) };
-        doc.sections.push(about);
-        for n in 0..4 {
-            let mut blocks = chapter(n + 2)[..9].to_vec();
-            blocks[1] = super::super::feet_tests::noted(60, n, &[(9, 20), (30, 8)]);
-            blocks.insert(
-                4,
-                kind("quote", vec![text("Words of another, set in a little from both sides of the column.")]),
-            );
-            doc.sections.push(section(
-                &format!("s{n}"),
-                2,
-                ["Introduction", "Method", "What was found", "Discussion"][n],
-                blocks,
-            ));
-        }
-        let (_, pages) = show(&doc, &read("article.json"), "article", None);
-        assert!(pages.len() > 2);
-        nothing_stands_over_another(&pages, &["text", "name", "abstract"]);
     }
 }

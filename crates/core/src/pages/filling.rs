@@ -31,6 +31,8 @@ use super::sheet::{BoxDesign, By, Carries, Rect, lay_alone};
 pub(super) const ANY: f64 = 20_000.0;
 /// How many lines shorter than it may be a column is made at most, to end with the others.
 const SHORTER: f64 = 2.0;
+/// So many empty lines under one column, and not under another, are a hole.
+const HOLE: f64 = 6.0;
 /// A column goes on over something in its way, or under it, where there are so many lines.
 const STRIP: f64 = 2.0;
 /// What reaches into so many lines at the foot of a column is beside its notes.
@@ -787,6 +789,13 @@ impl Maker<'_> {
             if (across || self.ends(&band.next)) && (across || into.of.even) {
                 band = self.balanced(sheet, into, &rest, &state, (under, across || into.later), band);
             }
+            if across && !passing && self.leaves_a_hole(into, &band) {
+                // What comes over all columns would leave one of them all but empty over it: it waits,
+                // and the text goes on before it.
+                *even = then.even;
+                passing = true;
+                continue;
+            }
             if !passed_by && waits.is_some() && band.next.rest() == state.rest() && self.comes_across(&state) {
                 // A picture that waits has no room in the columns here either: what is over them all goes on before it.
                 passed_by = true;
@@ -830,6 +839,23 @@ impl Maker<'_> {
         out.height = out.pieces.iter().map(|p| p.y - room.y + p.filled.height).fold(0.0, f64::max);
         out.needs = out.height;
         out
+    }
+
+    /// Columns that end for something over all of them, which may wait, are
+    /// so unlike each other that there is a hole over it, as beside a high
+    /// picture; and there is text after it that could stand there.
+    fn leaves_a_hole(&self, into: &Into, band: &Poured) -> bool {
+        let item = band.next.at.item;
+        let flow = self.flow;
+        let may_wait = flow.standing(item).is_some_and(|s| s.put_off);
+        let goes_on = |n: usize| !flow.is_hung(n) && flow.is_set(n) && !flow.begins_page(n);
+        if !may_wait || !flow.next(item).is_some_and(goes_on) {
+            return false;
+        }
+        let ends = band.pieces.iter().map(|piece| piece.y - into.room.y + piece.filled.end);
+        let (least, most) = ends.fold((f64::INFINITY, 0.0), |a: (f64, f64), end| (a.0.min(end), a.1.max(end)));
+        let least = if band.pieces.len() < into.of.columns as usize { 0.0 } else { least };
+        most - least > into.measure.line * HOLE
     }
 
     /// What comes next goes over all columns.

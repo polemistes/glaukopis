@@ -1,0 +1,47 @@
+{
+  "fonts": { "heading": "Libertinus Sans" },
+  "pages": {
+    "text": {
+      "width": 482, "height": 680, "top": 66, "foot": 72, "inner": 64, "outer": 54, "even": true,
+      "boxes": {
+        "number": { "carries": { "words": "{page}" }, "foot": -34, "style": { "align": "middle" } },
+        "head": {
+          "carries": { "words": "{number-1}   {name-1}" }, "top": -28,
+          "style": { "size": 8.5, "align": "end" }
+        }
+      },
+      "left": { "boxes": { "head": { "carries": { "words": "{title}" }, "style": { "size": 8.5, "italic": true, "align": "start" } } } }
+    },
+    "opening": { "top": 96, "boxes": { "head": null } },
+    "title": { "boxes": { "head": null, "number": null, "text": { "stands": "middle" } } }
+  },
+  "uses": {
+    "all": { "page": "text", "numbers": "1" },
+    "title-page": { "page": "title", "then": ["title"], "numbers": "i" },
+    "abstract": { "page": "opening", "begins": "right" },
+    "contents": { "page": "opening", "begins": "right" },
+    "list-of-figures": { "page": "opening", "begins": "right" },
+    "#c0": { "page": "opening", "begins": "right", "count": 1, "numbers": "1" },
+    "level-1": { "page": "opening", "begins": "right" },
+    "appendix": { "page": "opening", "begins": "right" },
+    "bibliography": { "page": "opening", "begins": "right" }
+  },
+  "styles": {
+    "heading": { "numbered": true },
+    "heading-1": { "size": 20, "lineSpacing": 25, "before": 0, "after": 26 },
+    "heading-plain": { "based": "heading-1", "numbered": false },
+    "caption-figure": { "sign": "@figure 1.1." },
+    "caption-table": { "sign": "@table 1.1." },
+    "equation": { "sign": "(1.1)" },
+    "code": { "ground": "#f3f1ec", "inset": 6 }
+  },
+  "parts": {
+    "abstract": { "heading": "heading-plain" },
+    "contents": { "heading": "heading-plain" },
+    "list-of-figures": { "heading": "heading-plain" },
+    "list-of-tables": { "heading": "heading-plain" },
+    "bibliography": { "heading": "heading-plain" }
+  },
+  "contents": { "upto": 2 },
+  "notes": { "again": 1 }
+}

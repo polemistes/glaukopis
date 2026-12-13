@@ -14,11 +14,19 @@
   "uses": { "level-1": { "page": "opening" } },
   "styles": {
     "text": { "size": 9.5, "lineSpacing": 12, "indentFirst": 10 },
-    "heading-1": { "across": true, "align": "middle", "size": 20, "lineSpacing": 25, "before": 20, "after": 18, "weight": 400, "begins": "page" },
-    "heading-2": { "size": 10.5, "lineSpacing": 13, "before": 14, "after": 5, "weight": 700 },
+    "heading": { "numbered": true },
+    "heading-1": { "across": true, "align": "middle", "size": 20, "lineSpacing": 25, "before": 20, "after": 18, "weight": 400, "begins": "page", "numbered": false },
+    "heading-2": { "size": 10.5, "lineSpacing": 13, "before": 14, "after": 5, "weight": 700, "sign": "1" },
     "heading-abstract": { "based": "heading", "across": true, "size": 9, "lineSpacing": 12, "align": "middle", "before": 0, "after": 3, "numbered": false },
     "abstract": { "across": true, "size": 9, "lineSpacing": 11.5, "indentStart": 50, "indentEnd": 50, "indentFirst": 0, "after": 22 },
-    "note": { "size": 7.8, "lineSpacing": 9.6 }
+    "note": { "size": 7.8, "lineSpacing": 9.6 },
+    "cell": { "size": 8, "lineSpacing": 10.5 },
+    "caption": { "size": 8, "lineSpacing": 10 },
+    "reference": { "size": 8, "lineSpacing": 10 },
+    "heading-unnumbered": { "based": "heading-2", "numbered": false }
   },
-  "parts": { "abstract": { "heading": "heading-abstract", "text": "abstract" } }
+  "parts": {
+    "abstract": { "heading": "heading-abstract", "text": "abstract" },
+    "bibliography": { "heading": "heading-unnumbered" }
+  }
 }
