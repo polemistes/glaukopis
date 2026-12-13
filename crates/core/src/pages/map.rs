@@ -159,6 +159,9 @@ pub struct PageMap {
     pub stamp: u64,
     /// It stands at the left of the spine.
     pub left: bool,
+    /// The name of its design; none of a page that is left empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub design: Option<String>,
     /// None of a page that is left empty, which has no design.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub margins: Option<Margins>,
@@ -289,6 +292,7 @@ pub fn map(book: &Book, n: usize) -> PageMap {
             number: page.number,
             stamp: told::stamp_of(book, n),
             left,
+            design: None,
             margins: None,
             paths,
             within,
@@ -313,6 +317,7 @@ pub fn map(book: &Book, n: usize) -> PageMap {
         number: page.number,
         stamp: told::stamp_of(book, n),
         left,
+        design: Some(name.to_string()),
         margins: Some(Margins { inner, outer, top, foot }),
         paths: said.map(|of| (of.to_owned(), design.where_said(name, left, &[of]))).into(),
         within: within(book, n),

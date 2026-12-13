@@ -21,7 +21,7 @@ use super::figure::Standing;
 use super::map::{Asked, LookTold, look};
 use super::reading::Element;
 use super::settings::{Look, Said};
-use super::sheet::{ALL, BoxDesign, PageDesign, Use};
+use super::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
 use super::table::Ruled;
 
 /// What all that can be said is asked of.
@@ -95,6 +95,12 @@ pub(super) fn of_design(told: &mut LookTold, design: &Design) {
         Part { told, name, path: name.to_owned() }.tell_all(said);
     }
     name_it(told, "notes/lineColour", &design.notes.line_colour, design);
+    // Where they stand is said of the pages too, by a box that has them: beside their lines, say.
+    let page = design.page(TEXT, false);
+    let notes = page.boxes.iter().find(|(_, of)| of.carries == Carries::Notes).map(|(name, _)| name.as_str());
+    let path = design.where_said(TEXT, false, &["boxes", notes.unwrap_or("notes")]);
+    told.look.insert("boxes/notes".into(), notes.into());
+    told.paths.insert("boxes/notes".into(), path);
 }
 
 /// Which pages an element has, and whether its name is printed.

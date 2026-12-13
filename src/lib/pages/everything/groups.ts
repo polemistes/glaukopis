@@ -1,0 +1,732 @@
+/**
+ * Everything that can be said of what is taken of the pages, in groups: what
+ * is asked for most stands first, open; the rest in groups that each say in
+ * a word or two what they are set to, and stay closed until they are wanted.
+ * Which settings there are is in `settings.ts`; here is what has which, and what
+ * each comes to as a dial (`adjusting.ts`), by which it is said as anything is.
+ */
+
+import type { AllTold, MapBox } from '$lib/api/pages';
+import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
+import {
+  dialsOf,
+  LEAST,
+  lookOf,
+  numberForms,
+  numberSaid,
+  pathsOf,
+  PT_PER,
+  rounded,
+  type Choice,
+  type Dial,
+  type Taken,
+} from '../adjusting';
+import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
+import { stepOf, type Step } from '../ways';
+import { kebab, namesOf, SETTINGS, type Setting } from './settings';
+
+export interface Group {
+  /** What it is told from the others by; nothing of the first, which has no name and is always open. */
+  id: string;
+  name: string;
+  dials: Dial[];
+  /** What it is set to, in a word or two. */
+  told: string;
+}
+
+/** What something is, as far as what can be said of it goes. */
+export type Kind =
+  | 'paragraph'
+  | 'heading'
+  | 'entry'
+  | 'note'
+  | 'word'
+  | 'line'
+  | 'space'
+  | 'picture'
+  | 'boxed-picture'
+  | 'table'
+  | 'cell'
+  | 'formula'
+  | 'text-box'
+  | 'words-box'
+  | 'picture-box'
+  | 'box'
+  | 'page'
+  | 'element'
+  | 'document';
+
+/** A group and what is in it; the first of a thing has no name. */
+type In = readonly [group: string, ...settings: string[]];
+
+const LETTERS =
+  'weight italic width colour behind caps figures tabular ligatures rareLigatures oldLigatures kerning forms tracking raise underline strike';
+const SETS = {
+  letters: LETTERS,
+  justification: 'align lastLine wordSpacing letterSpacing shortestLast hang',
+  hyphenation:
+    'hyphenate hyphenShortest hyphenBefore hyphenAfter hyphensInRow hyphenCapitals hyphenLast hyphenCost',
+  indents: 'indentFirst indentAlways indentStart indentEnd indentHanging indentStep linesApart',
+  room: 'before after between',
+  keep: 'widows orphans together withNext begins',
+  place: 'across grid',
+  initial: 'dropLines dropLetters dropGap dropFont dropColour leadWords',
+  ground:
+    'ground border borderWidth borderSides borderDash corners inset insetTop insetBottom insetStart insetEnd',
+  signs: 'number signRoom signApart signOver',
+  tabs: 'tabs',
+  language: 'language',
+  notes:
+    'notesAt notesEnds notesAgain notesTitle notesLines notesTogether notesBefore notesLine notesLineWidth notesLineColour notesAfter notesMost',
+  contents: 'contentsUpto',
+  lines: 'linesEvery linesSide linesPages',
+  columns: 'columns widths gap gapLine even',
+  round: 'around away',
+  caption: 'captionAt captionRoom',
+} as const;
+
+const set = (group: keyof typeof SETS, name: string = group): In => [
+  name,
+  ...SETS[group].split(' '),
+];
+const group = (name: string, settings: string): In => [name, ...settings.split(' ')];
+
+/** What a paragraph has, of whatever kind, after what it has first. */
+const TEXT: readonly In[] = [
+  set('letters'),
+  set('justification'),
+  set('hyphenation'),
+  set('indents'),
+  set('room'),
+  set('keep'),
+  set('place'),
+  set('initial'),
+  set('ground'),
+  set('signs'),
+  set('tabs'),
+  set('language'),
+];
+const FIRST = 'font size lineSpacing align';
+
+export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
+  paragraph: [group('', `${FIRST} indentFirst before after`), ...TEXT, set('lines')],
+  heading: [
+    group('', `${FIRST} before after number`),
+    group('name', 'named short runIn runRoom'),
+    ...TEXT,
+  ],
+  entry: [group('', `${FIRST} before after`), group('entry', 'entry contentsUpto'), ...TEXT],
+  note: [group('', `${FIRST} before after`), set('notes'), ...TEXT],
+  word: [
+    group('', 'font size weight italic colour'),
+    set('letters'),
+    group('whole', 'hyphenate divided together withNext'),
+    set('language'),
+  ],
+  line: [group('', 'spaces over')],
+  space: [group('', 'space')],
+  picture: [
+    group('', 'hungWidth stands around captionAt'),
+    group('sizes', 'hungWidth wide hungHeight'),
+    group('shown', 'showX showY enlarged shape corners turn'),
+    group('tones', 'tone ink'),
+    set('round'),
+    set('caption'),
+    group('room', 'before after apart'),
+    group('place', 'across putOff sideways'),
+    group('ground', SETS.ground.replace(' corners', '')),
+  ],
+  'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink')],
+  table: [
+    group('', 'hungWidth stands lines'),
+    group('sizes', 'hungWidth wide stretch'),
+    group('ruled', 'lines lineWidth outerWidth lineColour'),
+    group('cells', 'cellRoom cellSides cellStands headGround otherGround'),
+    group('keep', 'together headAgain putOff'),
+    set('round'),
+    set('caption'),
+    group('room', 'before after apart'),
+    group('place', 'across sideways'),
+    set('ground'),
+  ],
+  cell: [
+    group('', 'columnWidth rowHeight align standsInCell ground'),
+    group('letters', `font size ${LETTERS}`),
+    group('ground', SETS.ground.replace('ground ', '')),
+    group('point', 'point'),
+  ],
+  formula: [
+    group('', 'size stands number'),
+    group('signs', 'number signRoom signFirst'),
+    group('letters', 'colour'),
+    group('room', 'before after'),
+    group('place', 'across grid'),
+  ],
+  'text-box': [
+    group('', 'columns standsInBox'),
+    set('columns'),
+    group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
+    set('ground'),
+  ],
+  'words-box': [
+    group('', 'says boxWidth boxHeight'),
+    group('places', 'from fromInner fromOuter fromTop fromFoot order turn'),
+    group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
+    group('round', 'boxAway around'),
+    group('shapes', 'shape corners'),
+    group('ground', SETS.ground.replace(' corners', '')),
+  ],
+  'picture-box': [
+    group('', 'boxWidth boxHeight fit'),
+    group('places', 'from fromInner fromOuter fromTop fromFoot order turn'),
+    group('round', 'boxAway around'),
+    group('shapes', 'shape corners'),
+    group('ground', SETS.ground.replace(' corners', '')),
+  ],
+  box: [
+    group('', 'boxWidth boxHeight standsInBox'),
+    group('places', 'from fromInner fromOuter fromTop fromFoot order turn by pace'),
+    group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
+    set('columns'),
+    group('round', 'boxAway around'),
+    group('shapes', 'shape corners'),
+    group('ground', SETS.ground.replace(' corners', '')),
+  ],
+  page: [
+    group('', 'paper lying inner outer top foot'),
+    group('sizes', 'pageWidth pageHeight past'),
+    set('columns'),
+    group('grid', 'lineOfGrid facingEven'),
+    group('ground', 'ground'),
+    group('numbers', 'usesNumbers usesCount single'),
+  ],
+  element: [
+    group('', 'number named'),
+    group('pages', 'usesPage usesThen usesBegins usesCount usesNumbers'),
+  ],
+  document: [
+    group('', 'colours'),
+    group('fonts', 'fonts'),
+    group('divisions', 'divisions'),
+    group('numbers', 'usesNumbers usesCount single'),
+    set('notes'),
+    set('contents'),
+    set('lines'),
+  ],
+};
+
+/** What the program makes that is an entry with the number of a page. */
+const ENTRIES = /^(contents|list-of-figures|list-of-tables)(-|$)/;
+
+/** What is taken, as far as what can be said of it goes. */
+export function kindOf({ way, there }: Taken): Kind {
+  const step = stepOf(way);
+  const kinds: Partial<Record<Step, Kind>> = { margin: 'page' };
+  if (step === 'box') return boxKind(there?.box);
+  if (step !== 'thing') return kinds[step] ?? (step as Kind);
+  const { kind, style, place } = way.thing!;
+  if (kind === 'picture') return there?.box?.carries === 'picture' ? 'boxed-picture' : 'picture';
+  if (kind === 'formula' || kind === 'note') return kind;
+  if (place.steps.length === 1 && place.steps[0] === 'name') return 'heading';
+  return ENTRIES.test(style) ? 'entry' : 'paragraph';
+}
+const boxKind = (box: MapBox | undefined): Kind =>
+  box?.carries === 'text' || box?.carries === 'beside'
+    ? 'text-box'
+    : box?.carries === 'words'
+      ? 'words-box'
+      : box?.carries === 'picture'
+        ? 'picture-box'
+        : 'box';
+
+// ---- a setting as a dial ----
+
+/** The message with the name of a setting: that which it has of a thing of some kind, or else of any. */
+function messageOf(id: string, kind?: Kind): string {
+  const own = `adjust-${kind}-${kebab(id)}`;
+  return kind && has(own) ? own : `adjust-${kebab(id)}`;
+}
+/** What a setting is called. */
+export const settingName = (id: string, kind?: Kind) => t(messageOf(id, kind));
+
+/** Where the settings of the columns of a page are, which are those of the box of its text. */
+const OF_COLUMNS = 'boxes/text/';
+/** What is said of the whole document though a page is taken. */
+const OF_WHOLE = ['usesNumbers', 'usesCount', 'single'];
+const IN_COLUMNS = new Set(SETS.columns.split(' '));
+
+/** The usual sizes of pages, in millimetres. */
+const PAPERS: readonly (readonly [string, number, number])[] = [
+  ['A3', 297, 420],
+  ['A4', 210, 297],
+  ['A5', 148, 210],
+  ['A6', 105, 148],
+  ['B5', 176, 250],
+  ['Letter', 215.9, 279.4],
+  ['Legal', 215.9, 355.6],
+  ['6 × 9 in', 152.4, 228.6],
+  ['5.5 × 8.5 in', 139.7, 215.9],
+  ['5 × 8 in', 127, 203.2],
+];
+const NEAR = 0.5;
+const paperOf = (width: number, height: number): string =>
+  PAPERS.find(
+    ([, w, h]) =>
+      Math.abs(w * PT_PER.mm - Math.min(width, height)) < NEAR &&
+      Math.abs(h * PT_PER.mm - Math.max(width, height)) < NEAR,
+  )?.[0] ?? '';
+
+/** Words in which `@` and a name is the word that the document has for that. */
+function wordOf(words: string, { project, at }: About): string {
+  const { language } = project.documentOf(at).settings;
+  return words.replace(/@([\p{L}-]+)/gu, (all, name) => term(language, `document-${name}`) ?? all);
+}
+/** The names after an `@` in some words, each with what it comes to in the document. */
+export const namesIn = (words: string, about: About): Record<string, string> =>
+  Object.fromEntries(
+    [...words.matchAll(/@([\p{L}-]+)/gu)].map(([said, name]) => [name, wordOf(said, about)]),
+  );
+
+/** Which divisions of the document there are, by the words it has for them. */
+export function divisionsOf({ project, at }: About, whole: AllTold | null | undefined): Choice[] {
+  const said = Array.isArray(whole?.look.divisions) ? whole.look.divisions : [];
+  const { language } = project.documentOf(at).settings;
+  return said.flatMap((one: { name?: unknown }) => {
+    if (typeof one?.name !== 'string') return [];
+    const id = `document-${one.name.trim().toLowerCase()}`;
+    return [{ value: one.name, label: term(language, id) ?? term('en', id) ?? one.name }];
+  });
+}
+
+/** What a design of pages is called: those that come with the types by what they are, the writer's by their names. */
+export function designName(name: string): string {
+  const id = `adjust-design-${kebab(name)}`;
+  return has(id) ? t(id) : name;
+}
+
+/** How far down something goes: the divisions of the document, or else so deep as elements stand. */
+function depths(about: About, whole: AllTold | null | undefined, none: string): Choice[] {
+  const divisions = divisionsOf(about, whole);
+  const each = divisions.length
+    ? divisions
+    : [1, 2, 3].map((n) => ({ value: String(n), label: t('adjust-each-level', { level: n }) }));
+  return [{ value: '0', label: none }, ...each];
+}
+const asDepth = (value: unknown): readonly unknown[] => [
+  /^\d+$/.test(String(value)) ? Number(value) : value,
+];
+
+/** What can be chosen of those settings whose choices are the document's. */
+function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined {
+  const { whole, told } = taken;
+  switch (id) {
+    case 'notesEnds':
+      return depths(about, whole, t('adjust-ends-document'));
+    case 'notesAgain':
+      return depths(about, whole, t('adjust-again-never'));
+    case 'contentsUpto':
+      return depths(about, whole, '').slice(1);
+    case 'usesPage':
+      return designsOf(whole);
+    case 'paper': {
+      const { width, height } = (told?.look ?? {}) as Record<string, number>;
+      const own = paperOf(width, height) ? [] : [{ value: '', label: t('adjust-paper-own') }];
+      return [...own, ...PAPERS.map(([name]) => ({ value: name, label: name }))];
+    }
+    case 'language':
+      return TEXT_LANGUAGES.map((tag) => ({ value: tag, label: languageName(tag) }));
+    default:
+      return undefined;
+  }
+}
+/** The designs of pages that there are, with what they are called. */
+export const designsOf = (whole: AllTold | null | undefined): Choice[] =>
+  (Array.isArray(whole?.look.designs) ? (whole.look.designs as string[]) : []).map((name) => ({
+    value: name,
+    label: designName(name),
+  }));
+
+/** The room between notes that are put into the margin and the text, and the edge of the page. */
+const BESIDE = 4 * PT_PER.mm;
+
+/** What some settings come to that say several things with one choice, or are said otherwise than they are shown. */
+function special(
+  id: string,
+  taken: Taken,
+  about: About,
+  look: Record<string, unknown>,
+): Partial<Dial> {
+  switch (id) {
+    case 'number': {
+      const sign = typeof look.sign === 'string' ? look.sign : '';
+      const told = taken.told as { division?: string } | undefined;
+      return {
+        value: look.numbered === true || !numbersIt(taken) ? sign : '',
+        options: numberForms(told?.division, sign),
+        spread: numbersIt(taken) ? numberSaid : (form) => [undefined, form],
+      };
+    }
+    case 'paper': {
+      const { width, height } = look as Record<string, number>;
+      const sides = (name: unknown) => {
+        const [, w, h] = PAPERS.find(([paper]) => paper === name) ?? [];
+        if (w === undefined || h === undefined) return [width, height];
+        const [short, long] = [rounded(w * PT_PER.mm), rounded(h * PT_PER.mm)];
+        return width > height ? [long, short] : [short, long];
+      };
+      return { value: paperOf(width, height), spread: sides };
+    }
+    case 'lying': {
+      const { width, height } = look as Record<string, number>;
+      const sides = [Math.min(width, height), Math.max(width, height)];
+      return { value: width > height, spread: (lies) => (lies ? [sides[1], sides[0]] : sides) };
+    }
+    case 'notesAt': {
+      const there = typeof look['boxes/notes'] === 'string';
+      const outer = taken.map?.margins?.outer ?? 40 * PT_PER.mm;
+      const width = rounded(Math.max(outer - 2 * BESIDE, 15 * PT_PER.mm));
+      const beside = { carries: 'notes', by: 'line', outer: rounded(-width - BESIDE), width };
+      return {
+        value: there ? 'margin' : look['notes/at'],
+        spread: (at) =>
+          at === 'margin' ? ['foot', there ? undefined : beside] : [at, there ? null : undefined],
+      };
+    }
+    case 'notesEnds':
+    case 'notesAgain':
+    case 'contentsUpto':
+      return { value: String(look[SETTINGS[id].names![0]]), spread: asDepth };
+    case 'wordSpacing':
+      return {
+        value: ['spaceMin', 'spaceBest', 'spaceMax'].map((name) => look[name]),
+        spread: all,
+      };
+    case 'letterSpacing':
+      // Said as how much nearer, and shown as less than nought.
+      return {
+        value: [rounded(-(look.letterMin as number)), look.letterMax],
+        spread: (value) => {
+          const [least, most] = value as number[];
+          return [Math.max(0, rounded(-least)), Math.max(0, most)];
+        },
+      };
+    // What comes to stand so wide though nobody said how wide it is to be.
+    case 'hungWidth':
+      return { value: look.width ?? taken.there?.thing?.width ?? null };
+    case 'boxWidth':
+    case 'boxHeight': {
+      const side = id === 'boxWidth' ? 'width' : 'height';
+      return { value: look[side] ?? taken.there?.box?.[side] ?? null };
+    }
+    case 'columnWidth':
+      return { value: look.width ?? taken.there?.cell?.width ?? null };
+    case 'notesTitle': {
+      const title = String(look['notes/title'] ?? '');
+      const own = wordOf(title, about);
+      // Said by its name, it is the word of whatever language the document is in.
+      return { value: own, spread: (words) => [words === own ? title : words] };
+    }
+    case 'says': {
+      const { carries } = look as { carries?: { words?: string } };
+      return { value: carries?.words ?? '', spread: (words) => [{ words }] };
+    }
+    default:
+      return {};
+  }
+}
+
+const all = (value: unknown) => value as readonly unknown[];
+
+/** Whether the sign of something is its number, which it may be without: of a name, a caption, a formula; not of an item, which has its sign. */
+function numbersIt({ way }: Taken): boolean {
+  if (way.over) return true;
+  const { kind, style, place } = way.thing ?? {};
+  return (
+    kind === 'formula' || kind === 'caption' || place?.steps.at(-1) === 'name' || style === 'table'
+  );
+}
+
+/**
+ * Whether a setting is anything to what is taken: only what has a sign can have
+ * another, and only lines of verse have numbers of their own.
+ */
+function applies(id: string, taken: Taken): boolean {
+  const { way, told } = taken;
+  if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
+    return numbersIt(taken) || !!told?.look.sign;
+  if (id.startsWith('lines') && way.thing) return /^line(-|$)/.test(way.thing.style);
+  return true;
+}
+
+/** A setting as a dial of what is taken; nothing where what is told of it has none such. */
+function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
+  const { id, names: _names, choices, bySize, none, zero, only, ...rest } = setting;
+  const { way, told, whole } = taken;
+  const step = stepOf(way);
+  const ofPage = step === 'page' || step === 'margin';
+  // What a page has of its columns is said of the box of its text, and what it has of its number of the whole.
+  const ofWhole = ofPage && OF_WHOLE.includes(id);
+  const from = ofWhole ? whole : told;
+  const names = namesOf(setting).map((name) =>
+    ofPage && IN_COLUMNS.has(id) ? OF_COLUMNS + name : name,
+  );
+  const look = (from?.look ?? {}) as Record<string, unknown>;
+  if (!names.some((name) => name in look) || !applies(id, taken)) return null;
+  const per = bySize ? (lookOf(taken)?.size ?? 10) : undefined;
+  const value = look[names[0]];
+  // What is said of the design is said of one thing alone only where that is an element.
+  const ofDesign = names.some((name) => name.includes('/') && !name.startsWith(OF_COLUMNS));
+  const own =
+    step === 'element' && way.element && names[0].startsWith('uses/')
+      ? names.map((name) => name.replace('uses/', `uses/#${way.element}/`))
+      : undefined;
+  // Of the document itself there is nothing further out to follow.
+  const ofAll = step === 'document' || ofWhole;
+  const last: Partial<Dial> = !ofAll
+    ? {}
+    : id === 'usesNumbers'
+      ? { value: value ?? '1', none: undefined }
+      : id === 'usesCount'
+        ? { value: value ?? 1, none: undefined }
+        : {};
+  const given =
+    choicesOf(id, taken, about) ??
+    choices?.map(([value, label]) => ({ value, label: label && t(label) }));
+  return {
+    id,
+    name: settingName(id, kindOf(taken)),
+    value: per && typeof value === 'number' ? rounded(value * per) : (value ?? null),
+    named: from?.named?.[names[0]],
+    unit: 'mm',
+    step: 1,
+    less: t('adjust-less'),
+    more: t('adjust-more'),
+    here: (ofDesign && !own) || only === 'design' ? [] : names,
+    ...(own ? { own } : {}),
+    paths: only === 'here' ? null : pathsOf(from, names),
+    ...(given ? { choices: given } : {}),
+    ...(per ? { per } : {}),
+    ...(none === undefined ? {} : { none: t(none) }),
+    ...(zero === undefined ? {} : { zero: t(zero) }),
+    ...rest,
+    ...special(id, taken, about, look),
+    ...last,
+  };
+}
+
+// ---- what a group is set to ----
+
+/** What a share is told as. */
+export const shareTold = (value: number) =>
+  t('adjust-percent', { percent: hundredths(value * 100) });
+
+/** What a dial comes to, in words. */
+export function dialTold(dial: Dial): string {
+  const { of, value, none, zero } = dial;
+  if (value === null || value === undefined) return none ?? '';
+  if (zero !== undefined && value === 0) return zero;
+  switch (of) {
+    case 'length':
+      return lengthTold(value as number, dial.unit);
+    case 'share':
+      return shareTold(value as number);
+    case 'degrees':
+      return t('adjust-degrees', { degrees: value as number });
+    case 'switch':
+      return t(value ? 'adjust-on' : 'adjust-off');
+    case 'choice':
+    case 'language':
+      return dial.choices?.find((one) => one.value === value)?.label ?? String(value);
+    default:
+      return Array.isArray(value) || typeof value === 'object' ? '' : String(value);
+  }
+}
+
+const WEIGHTS: Record<number, string> = {
+  100: 'thin',
+  200: 'extralight',
+  300: 'light',
+  400: 'regular',
+  500: 'medium',
+  600: 'semibold',
+  700: 'bold',
+  800: 'extrabold',
+  900: 'black',
+};
+/** What a weight is called, or else its number. */
+export const weightName = (weight: unknown): string =>
+  WEIGHTS[weight as number] ? t(`adjust-weight-${WEIGHTS[weight as number]}`) : String(weight);
+
+/** What a group is set to: what is most worth knowing of it without opening it. */
+function groupTold(id: string, dials: readonly Dial[]): string {
+  const dial = (of: string) => dials.find((one) => one.id === of);
+  const value = (of: string) => dial(of)?.value;
+  const told = (of: string) => {
+    const one = dial(of);
+    return one ? dialTold(one) : '';
+  };
+  const list = (...parts: (string | false | undefined)[]) =>
+    parts.filter((part) => part).join(', ') || t('adjust-none');
+  const is = (of: string) => value(of) === true;
+  switch (id) {
+    case 'letters':
+      return list(
+        dial('weight') && weightName(value('weight')),
+        is('italic') && dial('italic')!.name.toLocaleLowerCase(),
+        value('caps') !== 'none' && told('caps').toLocaleLowerCase(),
+      );
+    case 'justification':
+      return told('align');
+    case 'hyphenation':
+      return told('hyphenate');
+    case 'indents': {
+      const first = value('indentFirst') as number;
+      return first > LEAST
+        ? t('adjust-first-line-told', { length: told('indentFirst') })
+        : list(told('indentStart'));
+    }
+    case 'room':
+      return value('before') || value('after')
+        ? `${told('before')}, ${told('after')}`
+        : t('adjust-none');
+    case 'keep':
+      return dial('widows')
+        ? t('adjust-lines-told', { count: value('widows') as number })
+        : list(is('together') && dial('together')!.name);
+    case 'initial':
+      return value('dropLines')
+        ? t('adjust-lines-told', { count: value('dropLines') as number })
+        : t('adjust-none');
+    case 'ground':
+      return list(
+        value('ground') !== null && dial('ground')?.name,
+        !!value('border') && dial('border')?.name,
+      );
+    case 'signs':
+    case 'entry':
+      return String(value('number') || '') || (id === 'signs' ? t('adjust-none') : '');
+    case 'tabs': {
+      const count = (value('tabs') as unknown[] | undefined)?.length ?? 0;
+      return count ? String(count) : t('adjust-none');
+    }
+    case 'language':
+      return told('language');
+    case 'notes':
+      return told('notesAt');
+    case 'contents':
+      return told('contentsUpto');
+    case 'lines':
+      return told('linesEvery');
+    case 'columns':
+      return told('columns');
+    case 'grid':
+      return told('lineOfGrid');
+    case 'round':
+      return dial('around') && value('boxAway') !== null ? told('around') : t('adjust-none');
+    case 'caption':
+      return told('captionAt');
+    case 'tones':
+      return told('tone');
+    case 'sizes':
+      return dial('pageWidth')
+        ? mmBoth(value('pageWidth') as number, value('pageHeight') as number)
+        : told('hungWidth');
+    case 'numbers':
+      return told('usesNumbers') || told('usesCount');
+    case 'pages':
+      return told('usesPage');
+    case 'fonts':
+      return Object.values((value('fonts') as Record<string, string>) ?? {})[0] ?? '';
+    case 'divisions': {
+      const all = (value('divisions') as { name: string }[] | undefined) ?? [];
+      return all.length ? String(all.length) : t('adjust-none');
+    }
+    case 'place':
+      return ['across', 'grid', 'sideways']
+        .filter(is)
+        .map((of) => dial(of)!.name)
+        .join(', ');
+    case 'inside':
+      return told('inset');
+    case 'point':
+      return told('point');
+    default:
+      return '';
+  }
+}
+
+/** Everything that can be said of what is taken; nothing before it is known. */
+export function groupsOf(taken: Taken, about: About): Group[] {
+  const { told } = taken;
+  if (!told) return [];
+  const bar = dialsOf(taken, about);
+  const of = (id: string): Dial | null => {
+    // The spaces of a line and of two words are as the bar has them.
+    if (id === 'spaces') return bar.find((dial) => dial.id === 'spaces') ?? null;
+    if (id === 'space') return bar.find((dial) => dial.id === 'width') ?? null;
+    if (id === 'over') return lineOver(taken);
+    return dialFrom(SETTINGS[id], taken, about);
+  };
+  return GROUPS[kindOf(taken)].flatMap(([id, ...settings]) => {
+    const dials = settings.map(of).filter((dial): dial is Dial => dial !== null);
+    if (!dials.length) return [];
+    const name = id && t(`adjust-group-${id}`);
+    return [{ id, name, dials, told: id && groupTold(id, dials) }];
+  });
+}
+
+/** So much more room over a line than it has: nothing is said of it before. */
+function lineOver({ there }: Taken): Dial | null {
+  if (!there?.line) return null;
+  const { of, unit, step, least } = SETTINGS.over;
+  return {
+    id: 'over',
+    name: settingName('over'),
+    of,
+    unit: unit!,
+    step: step!,
+    least,
+    value: there.line.over ?? 0,
+    less: t('adjust-less'),
+    more: t('adjust-more'),
+    here: ['before'],
+    paths: null,
+  };
+}
+
+// ---- finding one by its name ----
+
+/** Something that is found by what was written: a setting of what is taken, or of what that stands in. */
+export interface Found {
+  kind: Kind;
+  group: string;
+  setting: string;
+}
+
+const plain = (words: string) => words.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+const wordsOf = (words: string) =>
+  plain(words)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+/** The settings of a thing whose names begin with each of the words that were written, by their own names, those of the trade, or that of their group; each once. */
+export function found(kind: Kind, written: string): Found[] {
+  const sought = wordsOf(written);
+  if (!sought.length) return [];
+  const seen = new Set<string>();
+  const out: Found[] = [];
+  for (const [group, ...settings] of [...GROUPS[kind]].sort(([a], [b]) => Number(!a) - Number(!b)))
+    for (const setting of settings) {
+      const id = messageOf(setting, kind);
+      const also = has(`${id}.also`) ? t(`${id}.also`) : '';
+      const words = wordsOf(`${t(id)} ${also} ${group && t(`adjust-group-${group}`)}`);
+      if (seen.has(setting) || !sought.every((one) => words.some((word) => word.startsWith(one))))
+        continue;
+      seen.add(setting);
+      out.push({ kind, group, setting });
+    }
+  return out;
+}
+
+/** What is taken, as it is called in the head of what is shown of it. */
+export const takenName = (taken: Taken, about: About) => nameOf(taken.way, about, taken.there);

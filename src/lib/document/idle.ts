@@ -29,11 +29,19 @@ export function idleUnder(
     return of !== undefined && of !== null;
   };
   const designs = Object.keys((design.pages as object | undefined) ?? {});
+  const divisions = new Set(
+    (Array.isArray(design.divisions) ? design.divisions : []).map((one) =>
+      typeof one === 'string' ? one : (one as { name?: string })?.name,
+    ),
+  );
   /** A box is there where any of the designs of pages has it. */
   const hasBox = (name: string) => designs.some((of) => has('pages', of, 'boxes', name));
   const there = (path: string) => {
     const [part, name, ...rest] = path.split('/').map(stepOf);
     if (part === 'styles') return has('styles', name);
+    // What is said of all that is of a division does nothing where there is none such.
+    if (part === 'uses' || part === 'parts')
+      return /^(#|all$|level-)/.test(name) || divisions.has(name) || has(part, name);
     if (part !== 'pages') return true;
     const within = rest[0] === 'left' ? rest.slice(1) : rest;
     const box = within[0] === 'boxes' ? within[1] : null;

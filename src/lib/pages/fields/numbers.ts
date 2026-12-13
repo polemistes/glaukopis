@@ -1,0 +1,48 @@
+/** Numbers and lengths as someone writes them in a field, and as the field shows them. */
+
+import { t, languages } from '$lib/i18n';
+import { lengthRead } from '../adjusting';
+
+/** What is written without the sign before it, and whether that was a minus. */
+function signed(written: string): [minus: boolean, rest: string] {
+  const found = /^([-−–+])\s*(.*)$/s.exec(written.trim());
+  return found ? [found[1] !== '+', found[2]] : [false, written.trim()];
+}
+
+/** A number, with a comma or a point, and what may stand after it: a word or a sign of its unit. Nothing where it is none. */
+export function numberRead(written: string): number | null {
+  const [minus, rest] = signed(written);
+  const found = /^(\d+(?:[.,]\d*)?|[.,]\d+)\s*[^\d\s][^\d]*$|^(\d+(?:[.,]\d*)?|[.,]\d+)$/u.exec(
+    rest,
+  );
+  if (!found) return null;
+  const number = Number((found[1] ?? found[2]).replace(',', '.'));
+  return minus && number ? -number : number;
+}
+
+/** Several numbers with a space or a semicolon between them; nothing where one of them is none, or is less than nought. */
+export function numbersRead(written: string): number[] | null {
+  const read = written
+    .split(/[\s;]+/)
+    .filter((part) => part !== '')
+    .map((part) => (/^(\d+([.,]\d*)?|[.,]\d+)$/.test(part) ? Number(part.replace(',', '.')) : NaN));
+  return read.some((number) => !Number.isFinite(number)) ? null : read;
+}
+
+/** A length in points, as `lengthRead` reads it, which may be less than nought here. */
+export function lengthSaid(written: string, unit: 'mm' | 'pt'): number | null {
+  const [minus, rest] = signed(written);
+  const points = lengthRead(rest, unit);
+  return points && minus ? -points : points;
+}
+
+/** Not more exact than it is read again. */
+export const rounded = (n: number) => Math.round(n * 1e6) / 1e6;
+
+/** A number as the language of the window writes it. */
+export const numberTold = (n: number, decimals = 2) =>
+  n.toLocaleString(languages.current, { maximumFractionDigits: decimals, useGrouping: false });
+
+/** A share of one, in per cent. */
+export const shareTold = (share: number) =>
+  t('dials-percent', { percent: numberTold(share * 100) });

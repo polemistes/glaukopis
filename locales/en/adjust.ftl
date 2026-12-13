@@ -1,0 +1,538 @@
+# Everything that can be said of what is taken on the pages: the panel that the three dots at the
+# small bar open, with a setting in each row, in groups. A name is as short as it can be, two or
+# three words, and beside it stands what it is now. What stands after ".also" is never shown:
+# other names that a setting is found by, those of the trade above all, with a comma between.
+
+## The panel itself.
+
+# The button with three dots at the small bar, and the only name it has.
+adjust-everything = Everything about this
+adjust-find = Find a setting
+adjust-find-clear = Clear
+adjust-find-none = Nothing is called that
+# A dot at the name of a group in which the writer has said something.
+adjust-said-here = Changed here
+adjust-less = Less
+adjust-more = More
+adjust-on = On
+adjust-off = Off
+adjust-none = None
+adjust-percent = { $percent } %
+adjust-degrees = { $degrees }°
+# How sharp an image is at the size it stands in.
+adjust-dots = { $count } dots to the inch
+# Of a group, what it is set to: how far in the first line begins; and of how many lines something
+# is.
+adjust-first-line-told = First line { $length }
+adjust-lines-told = { $count ->
+    [one] { $count } line
+   *[other] { $count } lines
+}
+adjust-least = Least
+adjust-best = Best
+adjust-most = Most
+# What something is called that nothing is said of, and that follows from something else.
+adjust-as-the-rest = As the rest
+adjust-as-the-text = As the text
+adjust-as-the-document = As the document
+adjust-as-it-is = As it comes
+adjust-as-its-name = As its name says
+adjust-goes-on = Goes on
+adjust-any-number = Any number
+
+## The groups.
+
+adjust-group-letters = Letters
+adjust-group-justification = Justification
+adjust-group-hyphenation = Hyphenation
+adjust-group-indents = Indents
+adjust-group-room = Space
+adjust-group-keep = Keep together
+adjust-group-place = On the page
+adjust-group-initial = Drop cap
+adjust-group-ground = Ground and border
+adjust-group-signs = Bullets and numbers
+adjust-group-tabs = Tabs
+adjust-group-language = Language
+adjust-group-notes = All notes
+adjust-group-contents = Contents
+adjust-group-entry = The entry
+adjust-group-lines = Line numbers
+adjust-group-name = Name
+adjust-group-whole = Dividing
+adjust-group-sizes = Size
+adjust-group-shown = What is shown
+adjust-group-tones = Colours
+adjust-group-round = Text around it
+adjust-group-caption = Caption
+adjust-group-ruled = Lines
+adjust-group-cells = Cells
+adjust-group-point = Figures in line
+adjust-group-inside = Room inside
+adjust-group-columns = Columns
+adjust-group-places = Place
+adjust-group-shapes = Shape
+adjust-group-grid = Grid
+adjust-group-numbers = Page numbers
+adjust-group-pages = Pages
+adjust-group-fonts = Fonts
+adjust-group-divisions = Divisions
+
+## Letters.
+
+adjust-font = Font
+    .also = typeface, family
+adjust-size = Size
+    .also = point size, body
+adjust-weight = Weight
+    .also = bold, light, semibold
+adjust-weight-thin = Thin
+adjust-weight-extralight = Extra light
+adjust-weight-light = Light
+adjust-weight-regular = Regular
+adjust-weight-medium = Medium
+adjust-weight-semibold = Semibold
+adjust-weight-bold = Bold
+adjust-weight-extrabold = Extra bold
+adjust-weight-black = Black
+adjust-italic = Italic
+    .also = slanted, oblique
+# How wide the letters are, of a font that has them narrower and wider.
+adjust-width = Width of the letters
+    .also = condensed, extended, stretch
+adjust-colour = Colour
+    .also = color
+adjust-behind = Colour behind
+    .also = highlight, marker
+adjust-caps = Capitals
+    .also = small caps, uppercase, all caps
+adjust-caps-none = As written
+adjust-caps-small = Small capitals
+adjust-caps-upper = All capitals
+adjust-figures = Figures
+    .also = old-style, lining, numerals, digits
+adjust-figures-font = As the font has them
+adjust-figures-lining = Lining
+adjust-figures-oldstyle = Old-style
+adjust-tabular = Figures of one width
+    .also = tabular, monospaced
+adjust-ligatures = Ligatures
+    .also = fi, fl
+adjust-rare-ligatures = Rare ligatures
+    .also = discretionary, ct, st
+adjust-old-ligatures = Historical ligatures
+    .also = long s
+adjust-kerning = Kerning
+    .also = pair spacing
+adjust-forms = Other forms
+    .also = stylistic sets, alternates, swashes, opentype
+adjust-tracking = Space between letters
+    .also = letterspacing, tracking
+adjust-raise = Raised
+    .also = superscript, subscript, baseline shift, lowered
+adjust-underline = Underlined
+    .also = underline
+adjust-strike = Struck out
+    .also = strikethrough
+adjust-language = Language
+    .also = hyphenation
+
+## A paragraph.
+
+adjust-line-spacing = Line spacing
+    .also = leading
+adjust-align = Alignment
+    .also = ragged, flush, centred, justified
+adjust-last-line = Last line
+    .also = justified
+adjust-start = Left
+adjust-middle = Centred
+adjust-end = Right
+adjust-justified = Justified
+adjust-at-top = At the top
+adjust-at-foot = At the foot
+adjust-left = Left
+adjust-right = Right
+adjust-word-spacing = Word spacing
+    .also = justification, spaces
+adjust-letter-spacing = Letter spacing
+    .also = justification, tracking
+# The shortest that the last line of a paragraph may be.
+adjust-shortest-last = Shortest last line
+    .also = runt, widow
+adjust-hang = Punctuation outside the edge
+    .also = hanging punctuation, optical margin
+adjust-hyphenate = Hyphenate
+    .also = hyphenation, divide words
+adjust-hyphen-shortest = Shortest word
+adjust-hyphen-before = Letters before the hyphen
+adjust-hyphen-after = Letters after it
+adjust-hyphens-in-row = Hyphens in a row
+    .also = ladder
+adjust-hyphen-capitals = Words with a capital letter
+    .also = proper names
+adjust-hyphen-last = The last word of a page
+# How much it is worth to have no divided word: 100 % as usual, nought as readily as not.
+adjust-hyphen-cost = Avoided
+adjust-indent-first = First-line indent
+    .also = paragraph indent
+adjust-indent-always = Also after a heading
+adjust-indent-start = From the left
+    .also = left indent
+adjust-indent-end = From the right
+    .also = right indent
+adjust-indent-hanging = Other lines
+    .also = hanging indent
+adjust-indent-step = For each step in
+    .also = tab, levels
+adjust-lines-apart = Each line by itself
+    .also = verse, poetry
+adjust-before = Space before
+    .also = above, over
+adjust-after = Space after
+    .also = below, under
+# The space between two paragraphs of the same kind.
+adjust-between = Between two alike
+adjust-widows = Least lines at the top of a page
+    .also = widow, orphan
+adjust-orphans = Least lines at the foot of a page
+    .also = orphan, widow, club line
+adjust-together = All of it on one page
+    .also = keep, do not break, do not divide
+adjust-with-next = On the same page as the next
+    .also = keep with next
+adjust-begins = Begins
+    .also = page break, new page, recto
+adjust-begins-text = Where the text has come to
+adjust-begins-column = On a new column
+adjust-begins-page = On a new page
+adjust-begins-right = On a right page
+adjust-begins-left = On a left page
+adjust-across = Over all columns
+    .also = span, full width
+adjust-grid = On the lines of the grid
+    .also = baseline grid, register
+adjust-drop-lines = Lines high
+    .also = drop cap, initial
+adjust-drop-letters = Letters
+    .also = drop cap, initial
+adjust-drop-gap = Room after it
+adjust-drop-font = Font
+    .also = drop cap
+adjust-drop-colour = Colour
+    .also = drop cap
+# So many of the words at the beginning of the paragraph look otherwise, in small capitals as a
+# rule.
+adjust-lead-words = First words in small capitals
+    .also = lead-in
+adjust-number = Sign or number
+    .also = bullet, numbering, counter
+# The same of what has a number or none: of a heading, an element, a formula.
+adjust-heading-number = Number
+    .also = numbering, counter
+adjust-element-number = Number
+    .also = numbering, counter
+adjust-formula-number = Number
+    .also = equation number
+adjust-sign-room = Room after it
+    .also = bullet
+adjust-sign-apart = Outside the text
+    .also = hanging number
+adjust-sign-over = On a line of its own
+    .also = above
+adjust-sign-first = Number at the left
+    .also = equation number
+adjust-tabs = Tabs
+    .also = leader, dots
+
+## A heading, and the name of an element.
+
+adjust-named = Name printed
+    .also = title, show heading
+adjust-short = At the top of the pages
+    .also = running head, short title
+adjust-run-in = Text on the same line
+    .also = run-in, side heading
+adjust-run-room = Room before that text
+
+## The entry of a contents, and what a page says of itself: words with fields in them.
+
+adjust-entry = What it says
+    .also = leader, dots, table of contents
+adjust-says = What it says
+    .also = running head, header, footer, folio
+adjust-field-number = Number
+adjust-field-name = Name
+adjust-field-page = Page number
+adjust-field-pages = Number of pages
+adjust-field-title = Title
+adjust-field-author = Author
+# The name and the number of the division of the document that the page is in: "Name of the
+# Chapter".
+adjust-field-name-of = { $name }: name
+adjust-field-number-of = { $name }: number
+
+## A word.
+
+adjust-word-hyphenate = May be divided
+    .also = hyphenate, no hyphen
+# Where the writer says that a word may be divided, written with a hyphen at each place.
+adjust-divided = Divided so
+    .also = hyphenation, exception
+adjust-word-together = Not parted
+    .also = no break, nonbreaking
+adjust-word-with-next = Not parted from the next
+    .also = no break, nonbreaking space
+
+## A line, and the space between two words.
+
+adjust-spaces = Spaces
+    .also = tight, loose, justification
+adjust-over = Room over it
+    .also = leading
+adjust-space = Space
+    .also = kerning
+
+## The ground and the border, of a paragraph, a box, a cell.
+
+adjust-ground = Ground
+    .also = background, fill, gradient, tint
+adjust-border = Border
+    .also = rule, line, stroke, frame
+adjust-border-width = Thickness
+    .also = border, rule
+adjust-border-sides = Sides
+    .also = border, rule
+adjust-border-dash = Line
+    .also = dashed, dotted
+adjust-corners = Round corners
+    .also = radius
+adjust-inset = Room inside
+    .also = padding, inset
+adjust-inset-top = At the top
+    .also = padding
+adjust-inset-bottom = At the foot
+    .also = padding
+adjust-inset-start = At the left
+    .also = padding
+adjust-inset-end = At the right
+    .also = padding
+
+## An image and a table.
+
+adjust-hung-width = Width
+adjust-hung-height = Height
+    .also = crop
+# How much of the width of the text it takes.
+adjust-wide = Of the text’s width
+    .also = full width
+adjust-stands = Place across
+    .also = align, left, right, centre
+adjust-around = Text beside it
+    .also = wrap, runaround
+adjust-around-none = None
+adjust-around-square = Along a square
+adjust-around-shape = Along its shape
+adjust-away = Distance
+    .also = offset, standoff
+adjust-shape = Shape
+    .also = circle, mask, crop
+adjust-turn = Turned
+    .also = rotate, angle
+adjust-show-x = Shown from the left
+    .also = crop, pan
+adjust-show-y = Shown from the top
+    .also = crop, pan
+adjust-enlarged = Enlarged
+    .also = crop, zoom, scale
+adjust-tone = Printed in
+    .also = greyscale, black and white, duotone, monochrome
+adjust-tone-own = Its own colours
+adjust-tone-grey = Grey
+adjust-tone-ink = One colour
+adjust-ink = The colour
+    .also = spot, duotone
+adjust-caption-at = Caption
+    .also = legend
+adjust-caption-under = Under it
+adjust-caption-over = Over it
+adjust-caption-beside = Beside it
+adjust-caption-on = On it
+adjust-caption-room = Room to the caption
+# The room between several that stand beside each other.
+adjust-apart = Between several
+adjust-put-off = Waits for room
+    .also = float, next page
+adjust-sideways = Turned on its side
+    .also = landscape, rotate
+adjust-stretch = As wide as there is room for
+    .also = full width
+adjust-lines = Lines
+    .also = rules, borders
+adjust-line-width = Thickness
+    .also = rule
+adjust-outer-width = At the top and the foot
+    .also = heavy rule
+adjust-line-colour = Colour of the lines
+    .also = rule
+adjust-cell-room = Room over and under
+    .also = cell padding
+adjust-cell-sides = Room at the sides
+    .also = cell padding
+adjust-cell-stands = Text in a cell
+    .also = vertical alignment
+adjust-head-ground = Ground of the head
+    .also = header, background
+adjust-other-ground = Ground of every other row
+    .also = striped, banded, zebra
+adjust-head-again = Head on every page
+    .also = repeat header
+adjust-table-together = Never divided
+    .also = keep, page break
+adjust-column-width = Column width
+adjust-row-height = Row height
+adjust-stands-in-cell = Text in it
+    .also = vertical alignment
+adjust-point = Lined up by
+    .also = decimal, align
+adjust-point-point = Point
+adjust-point-comma = Comma
+
+## A page.
+
+adjust-paper = Size
+    .also = format, paper, trim size, A4, A5, Letter
+adjust-paper-own = Its own
+adjust-page-width = Width
+    .also = trim size
+adjust-page-height = Height
+    .also = trim size
+adjust-lying = Lying
+    .also = landscape, portrait, orientation
+adjust-inner = Inner margin
+    .also = gutter, spine, binding
+adjust-outer = Outer margin
+    .also = fore-edge
+adjust-top = Top margin
+    .also = head
+adjust-foot = Bottom margin
+    .also = tail
+adjust-past = Printed past the edge
+    .also = bleed
+adjust-line-of-grid = From line to line
+    .also = baseline grid, register
+adjust-facing-even = Facing pages end alike
+    .also = vertical justification, balance
+adjust-single = Single pages
+    .also = spread, facing pages
+
+## A box on a page, and its columns.
+
+adjust-box-width = Width
+adjust-box-height = Height
+adjust-from = Placed from
+    .also = position
+adjust-from-margins = The margins
+adjust-from-page = The edges of the page
+adjust-from-inner = From the inner side
+    .also = position, left
+adjust-from-outer = From the outer side
+    .also = position, right
+adjust-from-top = From the top
+    .also = position
+adjust-from-foot = From the foot
+    .also = position
+adjust-order = In front of others
+    .also = layer, stacking, behind
+adjust-by = Stands by
+adjust-by-page = The page
+adjust-by-line = The line it belongs to
+adjust-pace = Keeps pace with the text
+    .also = parallel, synchronise
+adjust-fit = The image
+    .also = crop, fill
+adjust-fit-fill = Fills the box
+adjust-fit-whole = All of it is seen
+adjust-stands-in-box = Text in it
+    .also = vertical alignment
+adjust-empty = There though empty
+adjust-box-away = Text keeps away
+    .also = wrap, runaround, offset
+adjust-away-none = Over the text
+adjust-columns = Columns
+    .also = newspaper
+adjust-widths = Widths
+    .also = columns
+adjust-gap = Room between
+    .also = gutter, column gap
+adjust-gap-line = Line between
+    .also = column rule
+adjust-even = End alike
+    .also = balance columns
+
+## All notes, a contents, the numbers of lines.
+
+adjust-notes-at = Where they stand
+    .also = footnotes, endnotes, sidenotes
+adjust-notes-foot = At the foot of the page
+adjust-notes-margin = In the margin
+adjust-notes-end = At the end
+adjust-notes-ends = At the end of
+    .also = endnotes
+adjust-ends-document = The document
+adjust-notes-again = Counted anew in
+    .also = restart, numbering
+adjust-again-never = Never
+# So many levels down among the elements of the document, where it has no divisions with names.
+adjust-each-level = Level { $level }
+adjust-notes-title = Over the endnotes
+    .also = heading
+adjust-notes-lines = Called by line numbers
+    .also = critical apparatus, lemma
+adjust-notes-together = One after another
+    .also = run together, run-on
+adjust-notes-before = Room over them
+adjust-notes-line = Line over them
+    .also = footnote rule, separator
+adjust-notes-line-width = Its thickness
+    .also = footnote rule
+adjust-notes-line-colour = Its colour
+    .also = footnote rule
+adjust-notes-after = Room under the line
+adjust-notes-most = Most of a page
+    .also = continued
+adjust-contents-upto = Goes down to
+    .also = depth, levels, table of contents
+adjust-lines-every = Every so many lines
+adjust-lines-side = Side
+adjust-lines-pages = From 1 on each page
+
+## The document, and which pages an element has.
+
+adjust-colours = Colours
+    .also = colors, palette, swatches
+adjust-fonts = Fonts
+    .also = typefaces, families
+adjust-divisions = Divisions
+    .also = chapters, parts, sections, structure
+adjust-uses-page = First page
+    .also = design, master page, opening
+adjust-uses-then = Pages after it
+    .also = design, master page
+adjust-uses-begins = Begins
+    .also = recto, new page
+adjust-uses-count = First page number
+    .also = start, folio
+adjust-uses-numbers = Page numbers
+    .also = roman, arabic, folio, pagination
+adjust-numbers-1 = 1, 2, 3
+adjust-numbers-i = i, ii, iii
+adjust-numbers-roman = I, II, III
+adjust-numbers-a = a, b, c
+adjust-numbers-letters = A, B, C
+# What the designs of pages are called that come with the document types.
+adjust-design-text = Text
+adjust-design-opening = Opening
+adjust-design-quiet = Quiet
+adjust-design-copyright = Copyright
+adjust-design-cover = Cover

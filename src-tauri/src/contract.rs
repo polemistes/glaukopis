@@ -649,6 +649,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 number: 1,
                 stamp: 7,
                 left: false,
+                design: Some("text".into()),
                 margins: Some(margins),
                 paths: ["width", "height", "inner", "outer", "top", "foot"]
                     .map(|of| (of.into(), format!("pages/text/{of}")))
@@ -661,6 +662,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 number: 2,
                 stamp: 8,
                 left: true,
+                design: None,
                 margins: None,
                 paths: Default::default(),
                 within: Vec::new(),

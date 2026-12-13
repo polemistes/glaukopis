@@ -10,7 +10,7 @@
  */
 
 import { untrack } from 'svelte';
-import type { Leads, LookTold, PageMap, PageOf, Spot } from '$lib/api/pages';
+import type { AllTold, Leads, LookTold, PageMap, PageOf, Spot } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isMade } from '$lib/project/model/spots';
 import { followed } from './laid';
@@ -39,8 +39,10 @@ export class Taking {
   point = $state.raw<Point | null>(null);
   /** The maps of the pages in view, as far as they have come; only while something is taken. */
   maps = $state.raw<ReadonlyMap<number, PageMap>>(new Map());
-  /** How the text is set that is taken, or the word of it, and where the design says it; nothing of what is no text, or before it has come. */
-  look = $state.raw<LookTold | null>(null);
+  /** How what is taken is, the text or the word of it, a page or a box, and where the design says it; nothing before it has come. */
+  look = $state.raw<LookTold | AllTold | null>(null);
+  /** All that is said of the document itself, while everything is shown (`whole`). */
+  document = $state.raw<AllTold | null>(null);
   /** The pages on which what is taken was read: where those that are shown are others, it is still to be read again. */
   seen = $state.raw<readonly PageOf[]>([]);
 
@@ -53,6 +55,9 @@ export class Taking {
   #text: string | null = null;
   /** Rises with everything taken: what was asked for before is then no longer waited for. */
   #turn = 0;
+  /** What the document says is wanted too. */
+  #whole = false;
+  #asked = 0;
 
   constructor(pages: Pages, project: Project) {
     this.#pages = pages;
@@ -66,6 +71,14 @@ export class Taking {
       untrack(() => void this.#renew(now));
     });
     $effect(() => () => this.#turn++);
+  }
+
+  /** Whether all that is said of the document is wanted, of which nothing is taken, or beside what is. */
+  async whole(wanted: boolean) {
+    this.#whole = wanted;
+    const turn = ++this.#asked;
+    const told = wanted ? await this.#pages.all({ document: true }) : null;
+    if (turn === this.#asked) this.document = told;
   }
 
   /** The pages that are in view. */
@@ -138,10 +151,11 @@ export class Taking {
     if (!heldBy(way) || !same(way, this.taken)) this.look = null;
     this.takes++;
     this.#hold(way, pages);
-    const told = this.#told(way).then((look) => {
+    const [maps, told] = [this.#read(way), this.#told(way)];
+    void told.then((look) => {
       if (turn === this.#turn) this.look = look;
     });
-    void Promise.all([this.#read(way), told]).then(() => {
+    void Promise.all([maps, told]).then(() => {
       if (turn === this.#turn) this.seen = pages;
     });
   }
@@ -177,9 +191,10 @@ export class Taking {
     if (turn === this.#turn) this.maps = maps;
   }
 
-  /** How what is taken is set, with the words of a line or of a space, in which something is asked for; of an element how its name is; nothing of a page and what is on it, nor of a cell, which has only its table's. */
-  async #told(way: Way): Promise<LookTold | null> {
-    const { line, word, space } = way;
+  /** How what is taken is, with the words of a line or of a space, in which something is asked for; of an element how its name is. */
+  async #told(way: Way): Promise<LookTold | AllTold | null> {
+    const { line, word, space, page, box } = way;
+    if (way.over === 'document') return this.#pages.all({ document: true });
     // An element is asked about by its name, though that is not printed.
     if (way.over === 'element' && way.element)
       return this.#pages.setting({
@@ -189,11 +204,12 @@ export class Taking {
         kind: 'text',
         style: '',
       });
-    const held = stepOf(way) === 'cell' ? undefined : heldBy(way);
-    if (!held) return null;
+    const held = heldBy(way);
+    if (!held) return this.#pages.all({ page, ...(box ? { box: box.name } : {}) });
     const { kind, style, place, cited } = held;
     const letters = word ?? space ?? line;
-    const of = { ...place, kind, style };
+    const cell = stepOf(way) === 'cell' ? { cell: way.cell } : {};
+    const of = { ...place, kind, style, ...cell };
     const told = await this.#pages.setting({
       ...of,
       at: cited ?? letters?.from ?? 0,
@@ -215,6 +231,7 @@ export class Taking {
     const were = this.#were;
     this.next = null;
     const before = this.taken;
+    if (this.#whole) void this.whole(true);
     if (!before || were === now) return;
     const turn = ++this.#turn;
     const found = await this.#again(before, were, now);

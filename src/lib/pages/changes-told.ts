@@ -5,44 +5,82 @@
  * a page has for them: "Paragraph: Size, Line spacing".
  */
 
-import type { DesignChanges, Margin } from '$lib/api/pages';
+import type { DesignChanges } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
-import { marginName, textName } from './told';
-
-/** The settings of a text that the bar has names for. */
-const OF_TEXT: Record<string, string> = {
-  font: 'pages-font',
-  size: 'pages-size',
-  lineSpacing: 'pages-line-spacing',
-  numbered: 'pages-number',
-  sign: 'pages-number',
-  width: 'pages-width',
-  spaceMin: 'pages-spaces',
-  spaceBest: 'pages-spaces',
-  spaceMax: 'pages-spaces',
-};
-const SIZES: Record<string, string> = { width: 'pages-width', height: 'pages-height' };
-const MARGINS: readonly string[] = ['inner', 'outer', 'top', 'foot'] satisfies Margin[];
+import { GROUPS, settingName, type Kind } from './everything/groups';
+import { namesOf, SETTINGS } from './everything/settings';
+import { textName } from './told';
 
 /** A name in the path of a change, as it is; and as it stands in the path. */
 export const stepOf = (step: string) => step.replace(/~1/g, '/').replace(/~0/g, '~');
 export const asStep = (name: string) => name.replace(/~/g, '~0').replace(/\//g, '~1');
 
-/** What a change is of, and what of that: nothing where the bar has no words for it. */
+/** What the settings of a thing of some kind are called, by the names that the design has for them. */
+const names = new Map<Kind, Map<string, string>>();
+function nameIn(kind: Kind, said: string): string | null {
+  let known = names.get(kind);
+  if (!known) {
+    known = new Map();
+    const all = GROUPS[kind].flatMap(([, ...settings]) => settings).map((id) => SETTINGS[id]);
+    // One that says this and nothing else comes before one that says several things at once.
+    for (const one of [...all].sort((a, b) => namesOf(a).length - namesOf(b).length))
+      for (const name of namesOf(one)) if (!known.has(name)) known.set(name, one.id);
+    names.set(kind, known);
+  }
+  const id = known.get(said);
+  return id === undefined ? null : settingName(id, kind);
+}
+
+/** What a text is whose style has a name, as far as what can be said of it goes. */
+function kindOfStyle(style: string): Kind {
+  const [first] = style.split('-');
+  if (first === 'figure') return 'picture';
+  if (first === 'table') return 'table';
+  if (first === 'heading') return 'heading';
+  if (first === 'contents' || first === 'list') return 'entry';
+  return first === 'equation' ? 'formula' : 'paragraph';
+}
+
+/** What a change is of, and what of that: nothing where there are no words for it. */
 function told(project: Project, path: string): [of: string, what: string] | null {
   const [part, name, ...rest] = path.split('/').map(stepOf);
   const last = rest.at(-1) ?? '';
-  if (part === 'styles') {
-    if (rest.length !== 1 || !OF_TEXT[last]) return null;
-    return [textName(project, name), t(OF_TEXT[last])];
+  const pair = (of: string, what: string | null): [string, string] | null =>
+    what === null ? null : [of, what];
+  switch (part) {
+    case 'styles':
+      return rest.length === 1
+        ? pair(textName(project, name), nameIn(kindOfStyle(name), last))
+        : null;
+    case 'pages': {
+      const within = rest[0] === 'left' ? rest.slice(1) : rest;
+      const of = name === 'text' ? t('pages-all-pages') : t('pages-title');
+      if (within[0] !== 'boxes') return within.length === 1 ? pair(of, nameIn('page', last)) : null;
+      const [, box, setting, ...further] = within;
+      if (setting === undefined && box === 'notes')
+        return [t('adjust-group-notes'), settingName('notesAt')];
+      if (further.length || setting === undefined) return null;
+      if (box === 'text') return pair(of, nameIn('text-box', setting));
+      return pair(t('pages-box'), nameIn('box', setting) ?? nameIn('words-box', setting));
+    }
+    case 'notes':
+    case 'contents':
+    case 'lines':
+      return pair(t(`adjust-group-${part}`), nameIn('document', `${part}/${name}`));
+    case 'uses':
+      return pair(t('adjust-group-pages'), nameIn('element', `uses/${last}`));
+    case 'parts':
+      return pair(t('pages-thing-heading'), nameIn('element', `parts/${last}`));
+    case 'colours':
+    case 'fonts':
+      return [settingName(part), name];
+    case 'divisions':
+    case 'single':
+      return [t('pages-whole-document'), settingName(part)];
+    default:
+      return null;
   }
-  if (part !== 'pages') return null;
-  const of = name === 'text' ? t('pages-all-pages') : t('pages-title');
-  if (rest.includes('boxes'))
-    return SIZES[last] && !rest.includes('style') ? [t('pages-box'), t(SIZES[last])] : null;
-  if (MARGINS.includes(last)) return [of, marginName(last as Margin)];
-  return SIZES[last] ? [of, t(SIZES[last])] : null;
 }
 
 /** The changes in words, a line for each thing that something was changed of; those that have no words are told of together, last. */

@@ -19,12 +19,15 @@ import {
   LACKING,
   pagesDrawn,
   pagesFind,
+  pagesAll,
   pagesLook,
   pagesMake,
   pagesMaps,
   pagesStop,
   type Found,
   type LookAsked,
+  type AllAsked,
+  type AllTold,
   type LookTold,
   type PageDrawn,
   type PageMap,
@@ -389,6 +392,17 @@ export class Pages {
       return await pagesLook(this.#key, asked);
     } catch (error) {
       if (!this.#gone && !this.#lack(error)) console.warn('how a text is set was not told', error);
+      return null;
+    }
+  }
+
+  /** The same of what is no text: a page, a box on it, the document. */
+  async all(asked: AllAsked): Promise<AllTold | null> {
+    if (this.#gone) return null;
+    try {
+      return await pagesAll(this.#key, asked);
+    } catch (error) {
+      if (!this.#gone && !this.#lack(error)) console.warn('what is said of it was not told', error);
       return null;
     }
   }

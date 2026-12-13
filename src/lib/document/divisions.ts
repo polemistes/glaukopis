@@ -11,7 +11,7 @@
 import { term } from '$lib/i18n';
 import { nextKindColour } from '$lib/project/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
-import { heldAt } from './documents.svelte';
+import { heldAt, holderOf } from './documents.svelte';
 
 export interface Division {
   /** What the type calls it. */
@@ -22,9 +22,13 @@ export interface Division {
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** The divisions that the type of the document at `at` names, from the outermost in. */
+/** The divisions of the document at `at`, from the outermost in: those that its type names, or the writer instead. */
 export function divisionsAt(project: Project, at: string): Division[] {
-  const said = heldAt(project, at)?.design?.divisions;
+  // What the writer says of them holds over what the type has.
+  const way = project.pathTo(at);
+  const over = way.slice(way.indexOf(holderOf(project, at).holder)).reverse();
+  const own = over.map((id) => project.designSaid(id).divisions).find((all) => all !== undefined);
+  const said = own ?? heldAt(project, at)?.design?.divisions;
   if (!Array.isArray(said)) return [];
   const { language } = project.documentOf(at).settings;
   const names = said.map((one) => (typeof one === 'string' ? one : one?.name));

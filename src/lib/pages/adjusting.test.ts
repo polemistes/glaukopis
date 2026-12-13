@@ -12,6 +12,8 @@ import {
   isFixed,
   lengthRead,
   madeOf,
+  namesAt,
+  placeFor,
   placesOf,
   targetOf,
   type Dial,
@@ -285,15 +287,19 @@ describe('of a table', () => {
     expect([width.name, width.value, width.here, width.paths, none]).toEqual([
       'Column width',
       100,
-      ['column-3'],
+      ['width'],
       null,
       [],
     ]);
-    expect(names(cell(1, 2))).toEqual(['Only here']);
+    // What can be said of one is said of it, of its row or of its column; how wide it is of the last alone.
+    const all = placesOf(cell(1, 2), about());
+    expect(all.map((place) => place.name)).toEqual(['Only here', 'The row', 'The column']);
+    const at = placeFor(width, all, all[0])!;
+    expect([at.name, namesAt(width, at)]).toEqual(['The column', ['column-3:width']]);
     expect(targetOf(cell(1, 2))).toEqual(targetOf(whole));
     expect(nameOf(cell(1, 2).way, about())).toBe('Cell');
     // The second cell of the last row stands in the third column, since the first goes over two.
-    expect(dials(cell(2, 1))[0].here).toEqual(['column-3']);
+    expect(placesOf(cell(2, 1), about()).at(-1)?.of).toBe('column-3');
     const over = cell(2, 0);
     expect(dials(over)).toEqual([]);
     expect(factsOf(over.way, about(), over.there)).toMatchObject([{ id: 'width' }]);
@@ -520,7 +526,7 @@ describe('what an adjustment is made at', () => {
 
   it('is found again: what was said of a table at that and at any of its cells', () => {
     const target: Target = { on: 'table', element: tides, from: at(0) };
-    const said = { 'column-2': 40 };
+    const said = { 'column-2:width': 40 };
     const its = one({ on: 'table', id: 'its', from: at(0), said });
     const other = one({ on: 'table', id: 'other', from: { steps: [{ block: 1 }], at: 0 }, said });
     expect(ids(target, its, other, { ...its, on: 'paragraph' })).toEqual(['its']);

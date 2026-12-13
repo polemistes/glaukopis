@@ -1,0 +1,419 @@
+<script lang="ts">
+  /**
+   * A colour: one of the document's by its name, a plain one, any other by its
+   * number or from the chooser of the system, or inks; with how much of it
+   * shows. Where `shades`, it may be a shading from one colour to another too.
+   */
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Palette from '@lucide/svelte/icons/palette';
+  import Plus from '@lucide/svelte/icons/plus';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+  import { t } from '$lib/i18n';
+  import { PLAIN_COLOURS } from '$lib/ui/colours';
+  import IconButton from '$lib/ui/IconButton.svelte';
+  import Segmented from '$lib/ui/Segmented.svelte';
+  import { tooltip } from '$lib/ui/tooltip';
+  import {
+    colourMeant,
+    colourRead,
+    colourSaid,
+    colourWritten,
+    shadingRead,
+    shadingWritten,
+    type Colours,
+    type Inks,
+    type Shading,
+    type Stop,
+  } from './colours';
+  import { nameTold } from './names';
+  import { numberRead, numberTold } from './numbers';
+  import Opened from './Opened.svelte';
+  import ShareField from './ShareField.svelte';
+  import Stepped from './Stepped.svelte';
+  import Swatch from './Swatch.svelte';
+  import Written from './Written.svelte';
+
+  interface Props {
+    label: string;
+    /** What the colour is: `#1a2b3c`, `cmyk(…)`, `linear(…)`; nothing where there is none. */
+    value: string | null;
+    /** As it was said, where that is by a name: `@accent`. */
+    named?: string | null;
+    onchange: (value: string | null) => void;
+    /** The document's colours by their names, `text` among them. */
+    colours: Colours;
+    /** It may be a shading. */
+    shades?: boolean;
+    /** The word for no colour; without it there is always one. */
+    none?: string;
+  }
+
+  let { label, value, named, onchange, colours, shades = false, none }: Props = $props();
+
+  /** As it is said, and as it was just said to be until that comes back. */
+  let now = $derived((named ?? value) || null);
+  const shading = $derived(now === null ? null : shadingRead(now));
+
+  let chosen = $state(0);
+  const at = $derived(shading ? Math.min(chosen, shading.stops.length - 1) : 0);
+  /** The one colour that is chosen here: that of the shading that is picked out, or the whole. */
+  const one = $derived(shading ? shading.stops[at].colour : now);
+  const read = $derived(one === null ? null : colourRead(one));
+  const meant = $derived(one === null ? null : colourMeant(one, colours));
+
+  function say(next: string | null) {
+    if (next === now) return;
+    now = next;
+    onchange(next);
+  }
+  const shade = (changed: Partial<Shading>) =>
+    shading && say(shadingWritten({ ...shading, ...changed }));
+  const stop = (changed: Partial<Stop>) =>
+    shade({ stops: shading!.stops.map((of, i) => (i === at ? { ...of, ...changed } : of)) });
+  const choose = (colour: string) => (shading ? stop({ colour }) : say(colour));
+
+  /** The plain ones, with white, which a ground may well be. */
+  const PLAIN = [['white', '#ffffff'], ...PLAIN_COLOURS] as const;
+  const plainTold = (name: string) =>
+    name === 'white' ? t('dials-white') : t(`ui-colour-${name}`);
+
+  const inksTold = (inks: Inks) =>
+    inks.map((ink, i) => `${'CMYK'[i]} ${numberTold(ink, 0)}`).join(' ');
+  /** A colour in words. */
+  function toldOf(said: string | null): string {
+    if (said === null) return none ?? '–';
+    const round = shadingRead(said);
+    if (round) return t(round.of === 'linear' ? 'dials-shade-linear' : 'dials-shade-round');
+    const colour = colourRead(said);
+    if (!colour) return said;
+    if (colour.of === 'name') return nameTold(colour.name);
+    if (colour.of === 'inks') return inksTold(colour.inks);
+    const plain = PLAIN.find(([, hex]) => hex === colour.hex);
+    const told = plain ? plainTold(plain[0]) : colour.hex;
+    return colour.shows < 1 ? `${told} ${shareOf(colour.shows)}` : told;
+  }
+  const shareOf = (share: number) => t('dials-percent', { percent: numberTold(share * 100, 0) });
+
+  // ---- a shading ----
+
+  type Kind = 'one' | 'linear' | 'round';
+  function kind(next: Kind) {
+    if (next === 'one') say(shading!.stops[0].colour);
+    else if (shading) shade({ of: next });
+    else {
+      const from = now ?? '#666666';
+      const white = colourMeant(from, colours);
+      const to = white?.of === 'screen' && white.hex === '#ffffff' ? '#000000' : '#ffffff';
+      chosen = 0;
+      say(
+        shadingWritten({
+          of: next,
+          angle: 0,
+          stops: [
+            { colour: from, place: null },
+            { colour: to, place: null },
+          ],
+        }),
+      );
+    }
+  }
+  function addStop() {
+    const { stops } = shading!;
+    const after = at === stops.length - 1 ? at - 1 : at;
+    const next = [...stops];
+    next.splice(after + 1, 0, { colour: stops[at].colour, place: null });
+    shade({ stops: next });
+    chosen = after + 1;
+  }
+  function removeStop() {
+    shade({ stops: shading!.stops.filter((_, i) => i !== at) });
+    chosen = Math.max(0, at - 1);
+  }
+  const TURN = 15;
+  const turn = (angle: number) => shade({ angle: ((angle % 360) + 360) % 360 });
+  function turnSaid(written: string): boolean {
+    const angle = numberRead(written);
+    if (angle !== null) turn(angle);
+    return angle !== null;
+  }
+
+  // ---- one colour ----
+
+  function numberSaid(written: string): boolean {
+    const said = colourSaid(written);
+    if (said === null || shadingRead(said)) return false;
+    choose(said);
+    return true;
+  }
+  function inkSaid(i: number, written: string): boolean {
+    const ink = written.trim() === '' ? 0 : numberRead(written);
+    if (ink === null || ink < 0 || ink > 100) return false;
+    const inks = meant?.of === 'inks' ? [...meant.inks] : [0, 0, 0, 0];
+    inks[i] = ink;
+    choose(colourWritten({ of: 'inks', inks: inks as unknown as Inks }));
+    return true;
+  }
+  let picker = $state<HTMLInputElement>();
+</script>
+
+{#snippet face()}
+  <Swatch said={now} {colours} />
+  <span class="words">{toldOf(now)}</span>
+{/snippet}
+
+<Opened {label} {face} width={272}>
+  <div class="colour">
+    {#if shades}
+      <Segmented
+        value={(shading?.of ?? 'one') as Kind}
+        options={[
+          { value: 'one', label: t('dials-shade-none') },
+          { value: 'linear', label: t('dials-shade-linear') },
+          { value: 'round', label: t('dials-shade-round') },
+        ]}
+        {label}
+        size="sm"
+        onchange={kind}
+      />
+    {/if}
+    {#if shading}
+      <div class="stops" role="radiogroup" aria-label={t('dials-shade-colours')}>
+        {#each shading.stops as of, i (i)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={i === at}
+            aria-label={toldOf(of.colour)}
+            class:on={i === at}
+            onclick={() => (chosen = i)}
+          >
+            <Swatch said={of.colour} {colours} size={20} />
+          </button>
+        {/each}
+        <IconButton label={t('dials-shade-add')} size="sm" onclick={addStop}>
+          <Plus size={14} />
+        </IconButton>
+        {#if shading.stops.length > 2}
+          <IconButton label={t('dials-shade-remove')} size="sm" onclick={removeStop}>
+            <Trash2 size={14} />
+          </IconButton>
+        {/if}
+      </div>
+      {#if shading.of === 'linear'}
+        <div class="row">
+          <span>{t('dials-shade-angle')}</span>
+          <span class="angle" style:transform="rotate({shading.angle}deg)" aria-hidden="true">
+            <ArrowRight size={14} />
+          </span>
+          <Stepped
+            label={t('dials-shade-angle')}
+            told={t('dials-degrees', { degrees: numberTold(shading.angle) })}
+            now={shading.angle}
+            onsay={turnSaid}
+            onstep={(way) => turn(shading!.angle + way * TURN)}
+          />
+        </div>
+      {/if}
+      <div class="row">
+        <span>{t('dials-shade-place')}</span>
+        <ShareField
+          label={t('dials-shade-place')}
+          value={shading.stops[at].place === null ? null : shading.stops[at].place! / 100}
+          most={1}
+          none={t('dials-shade-place-none')}
+          from={at / (shading.stops.length - 1)}
+          onchange={(place) => stop({ place: place === null ? null : place * 100 })}
+        />
+      </div>
+    {/if}
+    <div class="names">
+      {#if none !== undefined && !shading}
+        <button type="button" aria-pressed={now === null} onclick={() => say(null)}>
+          <Swatch said={null} {colours} />
+          <span class="words">{none}</span>
+        </button>
+      {/if}
+      {#each Object.keys(colours) as name (name)}
+        <button
+          type="button"
+          aria-pressed={read?.of === 'name' && read.name === name}
+          data-colour="@{name}"
+          onclick={() => choose(`@${name}`)}
+        >
+          <Swatch said="@{name}" {colours} />
+          <span class="words">{nameTold(name)}</span>
+        </button>
+      {/each}
+    </div>
+    <div class="plain">
+      {#each PLAIN as [name, hex] (hex)}
+        <button
+          type="button"
+          aria-label={plainTold(name)}
+          aria-pressed={one === hex}
+          data-colour={hex}
+          use:tooltip={plainTold(name)}
+          onclick={() => choose(hex)}
+        >
+          <Swatch said={hex} {colours} size={20} />
+        </button>
+      {/each}
+    </div>
+    <div class="row">
+      <span>{t('dials-colour-number')}</span>
+      <Written
+        label={t('dials-colour-number')}
+        told={read?.of === 'screen' ? one! : ''}
+        placeholder={meant?.of === 'screen' ? colourWritten(meant) : '#'}
+        align="start"
+        onsay={numberSaid}
+      />
+      <span class="system">
+        <IconButton label={t('dials-colour-other')} size="sm" onclick={() => picker?.click()}>
+          <Palette size={14} />
+        </IconButton>
+        <input
+          bind:this={picker}
+          type="color"
+          tabindex="-1"
+          aria-hidden="true"
+          value={meant?.of === 'screen' ? meant.hex : '#000000'}
+          onchange={(event) => choose(event.currentTarget.value.toLowerCase())}
+        />
+      </span>
+    </div>
+    <div class="row inks">
+      <span>{t('dials-inks')}</span>
+      {#each ['cyan', 'magenta', 'yellow', 'black'] as ink, i (ink)}
+        <label>
+          <span aria-hidden="true">{'CMYK'[i]}</span>
+          <Written
+            label={t(`dials-ink-${ink}`)}
+            told={meant?.of === 'inks' ? numberTold(meant.inks[i]) : ''}
+            align="middle"
+            wide
+            onsay={(written) => inkSaid(i, written)}
+          />
+        </label>
+      {/each}
+    </div>
+    {#if meant?.of === 'screen'}
+      {@const { hex, shows } = meant}
+      <div class="row">
+        <span>{t('dials-shows')}</span>
+        <ShareField
+          label={t('dials-shows')}
+          value={Math.round(shows * 100) / 100}
+          most={1}
+          step={0.1}
+          onchange={(share) => choose(colourWritten({ of: 'screen', hex, shows: share ?? 1 }))}
+        />
+      </div>
+    {/if}
+  </div>
+</Opened>
+
+<style>
+  .colour {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    font-size: var(--text-sm);
+  }
+  .words {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stops,
+  .plain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .names {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 4px;
+    margin: 0 -6px;
+  }
+  .stops > button,
+  .plain > button,
+  .names > button {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 3px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  .names > button {
+    gap: 7px;
+    min-width: 0;
+    height: 24px;
+    padding: 0 6px;
+    text-align: start;
+  }
+  @media (hover: hover) {
+    .stops > button:hover,
+    .plain > button:hover,
+    .names > button:hover {
+      background: var(--paper-hover);
+    }
+  }
+  .stops > .on,
+  button[aria-pressed='true'] {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .names > button[aria-pressed='true'] {
+    color: var(--accent-strong);
+    font-weight: 500;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+  }
+  .row > span:first-child {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink-2);
+  }
+  .angle {
+    display: inline-flex;
+    color: var(--ink-3);
+  }
+  .inks label {
+    display: inline-flex;
+    flex: 0 1 50px;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+  .system {
+    position: relative;
+    display: inline-flex;
+  }
+  /* The system's own chooser, which the button opens, is not seen itself. */
+  .system input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

@@ -134,7 +134,7 @@ const roundedTo = (points: number, unit: Dial['unit']): number =>
     : Math.round(points * 10) / 10;
 
 /** What a dial comes to where an edge is moved so many points to the right, or down, from where it was taken hold of. */
-export function draggedTo(edge: Edge, { value, unit, least }: Dial, moved: number): number {
+export function draggedTo(edge: Edge, { value, unit, least = 0 }: Dial, moved: number): number {
   const one = unit === 'mm' ? PT_PER.mm / 2 : 0.1;
   const to = roundedTo((value as number) + moved * edge.by, unit);
   const most = Math.floor(edge.most / one + 1e-6) * one;

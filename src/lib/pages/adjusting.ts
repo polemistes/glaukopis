@@ -17,7 +17,16 @@
  */
 
 import { untrack } from 'svelte';
-import type { AskedIn, LookTold, MapLine, PageMap, PageOf, Spot, Step } from '$lib/api/pages';
+import type {
+  AllTold,
+  AskedIn,
+  LookTold,
+  MapLine,
+  PageMap,
+  PageOf,
+  Spot,
+  Step,
+} from '$lib/api/pages';
 import { hasDesignOfItsOwn } from '$lib/document/designs';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
@@ -25,31 +34,89 @@ import { isMade, sameWay } from '$lib/project/model/spots';
 import { elementName, nameOf, type About } from './told';
 import { heldBy, stepOf, type There, type ThingOf, type Way } from './ways';
 
-export type DialId = 'font' | 'size' | 'spacing' | 'number' | 'spaces' | 'width' | 'height';
+export type DialId = string;
+
+/**
+ * What a dial is of. The first few are turned, by less and more: a length, a
+ * share of something in parts of one, a whole number, degrees, and how open
+ * the spaces of a line are. The rest are chosen, each in a field of its own.
+ */
+export type DialOf =
+  | 'length'
+  | 'share'
+  | 'count'
+  | 'degrees'
+  | 'spaces'
+  | 'switch'
+  | 'choice'
+  | 'colour'
+  | 'font'
+  | 'weight'
+  | 'number'
+  | 'language'
+  | 'words'
+  | 'fields'
+  | 'forms'
+  | 'sides'
+  | 'dash'
+  | 'tabs'
+  | 'shape'
+  | 'widths'
+  | 'limits'
+  | 'designs'
+  | 'divisions'
+  | 'colours'
+  | 'fonts';
+
+/** One of the things that something is chosen among. */
+export interface Choice {
+  value: string;
+  label: string;
+}
+
+/** A part of a table that something is said of. */
+export type PartOfTable = 'cell' | 'row' | 'column';
 
 export interface Dial {
   id: DialId;
   name: string;
-  /** What is turned: a length, the font, how an element is numbered, or how open the spaces of a line are. */
-  of: 'length' | 'font' | 'number' | 'spaces';
+  of: DialOf;
   /**
    * As it is now: a length in points; the spaces of a line as they are from
    * their best; a number by an example of it, `1.1` or `Chapter I`, and nothing
    * where there is none.
    */
-  value: number | string;
-  /** What is chosen from, of a number. */
+  value: unknown;
+  /** The name of a colour or a font of the document by which the design says it, `@accent`. */
+  named?: string;
+  /** What is chosen from: forms of a number, or things with their names. */
   options?: readonly string[];
+  choices?: readonly Choice[];
   /** What a length is told and read in. */
   unit: 'mm' | 'pt';
   /** How far less and more go, in points; in an element and everywhere the spaces of lines go by parts of a space. */
   step: number;
-  /** A length is never less than this, and always more than nought. */
-  least: number;
+  /** It is never less than this, nor more. */
+  least?: number;
+  most?: number;
   less: string;
   more: string;
+  /** What it is called where it is nothing, where it may be that: no ground, no room of its own. */
+  none?: string;
+  /** What it is called where it is nought. */
+  zero?: string;
+  /** Less and more make another number of it, and not so much more than it would be: a whole number, and what may be nothing. */
+  steps?: boolean;
+  /** It is said as a part of this, the size of the letters, and shown as a length. */
+  per?: number;
+  /** What is said of each of its names, where one choice says several things; what is not given is let go of. */
+  spread?: (value: unknown) => readonly unknown[];
   /** The names it is said by at one place. */
   here: readonly string[];
+  /** What says it of this element alone by a path of the design, where that is how: which pages it has. */
+  own?: readonly string[];
+  /** Of which parts of a table it can be said, where not of all. */
+  at?: readonly PartOfTable[];
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
 }
@@ -63,8 +130,14 @@ export interface Taken {
   page?: PageOf;
   map?: PageMap;
   there?: There;
-  told?: LookTold | null;
+  /** All that can be said of it, as it is now. */
+  told?: LookTold | AllTold | null;
+  /** The same of the document, with its colours and its fonts, once that is asked for. */
+  whole?: AllTold | null;
 }
+
+/** How a text is set that is taken, or that stands by what is. */
+export const lookOf = ({ told }: Taken) => told?.look as LookTold['look'] | undefined;
 
 // ---- lengths ----
 
@@ -91,11 +164,19 @@ export function lengthRead(written: string, unit: 'mm' | 'pt'): number | null {
   return Number.isFinite(points) ? rounded(points) : null;
 }
 
-/** Whether a dial can be turned to a length. */
-export const within = (dial: Dial, points: number) => points > 0 && points >= dial.least;
+/** Whether a dial can be turned to a value. */
+export const within = ({ least = -Infinity, most = Infinity }: Dial, value: number) =>
+  Number.isFinite(value) && value >= least && value <= most;
 
-/** Whether a dial is chosen from a list, and not turned. */
-export const isChosen = (dial: Dial) => dial.of === 'font' || dial.of === 'number';
+const TURNED: readonly DialOf[] = ['length', 'share', 'count', 'degrees', 'spaces'];
+/** Whether a dial is chosen or written, and not turned. */
+export const isChosen = (dial: Dial) => !TURNED.includes(dial.of);
+
+/** Every length that something is wide or high is more than this. */
+export const LEAST = 0.01;
+
+/** What is said of a number: that there is one, and by which form; or only that there is none. */
+export const numberSaid = (form: unknown): readonly unknown[] => (form ? [true, form] : [false]);
 
 /**
  * The forms a number is chosen from, each by an example, as a design says it: plain ones, those
@@ -129,11 +210,20 @@ const ACROSS = ['pages-narrower', 'pages-wider'] as const;
 const UP = ['pages-lower', 'pages-higher'] as const;
 const BETWEEN = ['pages-tighter', 'pages-looser'] as const;
 
-/** The dials of what is taken; none where it can hold nowhere, or is not known yet. */
+/** Where the design says a setting of what is taken. A word that looks as the text it stands in has no place of its own there. */
+export const pathOf = (told: Taken['told'], name: string): string | undefined =>
+  told?.paths?.[name] ?? (told?.path === undefined ? undefined : `${told.path}/${name}`);
+/** The same of several; nothing where one of them has none. */
+export function pathsOf(told: Taken['told'], names: readonly string[]): string[] | null {
+  const all = names.map((name) => pathOf(told, name));
+  return all.every((path) => path !== undefined) ? all : null;
+}
+
+/** The few dials most asked of what is taken, which the bar has; none where it can hold nowhere, or is not known yet. */
 export function dialsOf(taken: Taken, about: About): Dial[] {
   if (!placesOf(taken, about).length) return [];
   const { way, page, map, there, told } = taken;
-  const look = told?.look;
+  const look = lookOf(taken);
   const dial = (
     id: DialId,
     name: string,
@@ -144,16 +234,12 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     name,
     of: 'length',
     unit: 'mm',
-    least: 0,
+    least: LEAST,
     less: t(less),
     more: t(more),
     ...rest,
   });
-  /** Where the design says settings of a text. A word that looks as the text it stands in has no place of its own there. */
-  const paths = (...names: string[]) =>
-    told?.path === undefined
-      ? null
-      : names.map((name) => told.paths?.[name] ?? `${told.path}/${name}`);
+  const paths = (...names: string[]) => pathsOf(told, names);
 
   const letters = (which: readonly ('font' | 'size' | 'spacing')[]): Dial[] => {
     if (!look) return [];
@@ -196,7 +282,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       dial('number', t('pages-number'), SIZES, {
         of: 'number',
         value: look.numbered === true ? sign : '',
-        options: numberForms(told?.division, sign),
+        options: numberForms((told as LookTold | undefined)?.division, sign),
+        spread: numberSaid,
         step: 0,
         here: ['numbered', 'sign'],
         paths: paths('numbered', 'sign'),
@@ -223,8 +310,12 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     case 'page':
       return page ? sides(page, (side) => map?.paths?.[side]) : [];
     case 'box':
-      return there?.box
-        ? sides(there.box, (side) => there.box!.path && `${there.box!.path}/${side}`)
+      // That of the running text is as large as the margins let it be.
+      return there?.box && there.box.carries !== 'text'
+        ? sides(
+            there.box,
+            (side) => told?.paths?.[side] ?? (there.box!.path && `${there.box!.path}/${side}`),
+          )
         : [];
     case 'margin': {
       const margin = way.margin!;
@@ -247,7 +338,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
           ...letters(['font', 'size', 'spacing']),
           ...(isNameOf(way.thing!) ? numbered() : []),
         ];
-      return there?.thing
+      // What stands in a box of its own is as large as that, whatever is said of images.
+      return there?.thing && there.box?.carries !== 'picture'
         ? [
             dial('width', t('pages-width'), SIZES, {
               value: there.thing.width,
@@ -276,7 +368,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
             dial('width', t('pages-column-width'), ACROSS, {
               value: cell.width,
               step: PT_PER.mm,
-              here: [`column-${cell.column + 1}`],
+              here: ['width'],
+              at: ['column'],
               paths: null,
             }),
           ]
@@ -319,13 +412,19 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
 
 export interface Place {
   at: 'here' | 'within' | 'everywhere';
+  /**
+   * A part of the table that is taken, `row-2`, by what stands before the
+   * names of what is said of it; or the design of these pages alone, where
+   * everywhere is every page.
+   */
+  of?: string;
   /** The element that keeps what is said: that which has the place, that which it holds in, or the document that is shown. */
   element: string;
   name: string;
 }
 
 /** A place told from the others. */
-export const keyOf = ({ at, element }: Place) => (at === 'within' ? element : at);
+export const keyOf = ({ at, element, of }: Place) => (at === 'within' ? element : (of ?? at));
 
 /** What an adjustment of what is taken is made at. */
 export type Target = Pick<Adjustment, 'on' | 'from' | 'to' | 'box'> & { element: string };
@@ -400,26 +499,47 @@ function standsIn({ project, at }: About, element: string): string[] {
     .filter((id) => !hasDesignOfItsOwn(project, id));
 }
 
-/** The places where an adjustment of what is taken can hold, from here alone outwards; none of the document, which is not adjusted yet. */
+/** The design of pages that all others are based on. */
+const TEXT = 'text';
+const OF_TEXT = `pages/${TEXT}/`;
+
+/** The places where an adjustment of what is taken can hold, from here alone outwards. */
 export function placesOf(taken: Taken, about: About): Place[] {
   const { way, map, there, told } = taken;
   const step = stepOf(way);
-  if (step === 'document') return [];
-  // What stands in a box of its own is as large as that, whatever is said of images.
-  if (way.thing?.kind === 'picture' && there?.box?.carries === 'picture') return [];
-  if (step === 'box' && (!there?.box || there.box.carries === 'text')) return [];
+  const everywhere = (id: string, of?: string): Place => ({
+    at: 'everywhere',
+    element: about.at,
+    ...(of === undefined ? {} : { of }),
+    name: t(id),
+  });
+  if (step === 'document') return [everywhere('pages-whole-document')];
+  if (step === 'box' && !there?.box) return [];
   const ofPage = step === 'page' || step === 'margin' || step === 'box';
   const out: Place[] = [];
   const target = targetOf(taken);
-  if (target)
+  const here = (id: string, of?: string) =>
     out.push({
       at: 'here',
-      element: target.element,
-      name: t(ofPage ? 'pages-only-this-page' : 'pages-only-here'),
+      element: target!.element,
+      ...(of === undefined ? {} : { of }),
+      name: t(id),
     });
+  if (target && step === 'cell') {
+    // What is said of a cell, its row and its column is said of the table, counted from one.
+    const [row, cell] = way.cell!;
+    const column = there?.cell;
+    here('pages-only-here', `cell-${row + 1}-${cell + 1}`);
+    here('pages-row-of-it', `row-${row + 1}`);
+    // One that goes over several has none of its own.
+    if (column && (column.columns ?? 1) === 1)
+      here('pages-column-of-it', `column-${column.column + 1}`);
+    return out;
+  }
+  if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
 
   const path = !ofPage
-    ? step === 'space' || step === 'cell'
+    ? step === 'space'
       ? undefined
       : told?.path
     : step === 'box'
@@ -441,13 +561,31 @@ export function placesOf(taken: Taken, about: About): Place[] {
   }
   for (const id of elements)
     out.push({ at: 'within', element: id, name: t('pages-in', { name: elementName(about, id) }) });
-  const all = !ofPage
-    ? 'pages-everywhere'
-    : path.startsWith('pages/text/')
-      ? 'pages-all-pages'
-      : 'pages-every-page';
-  out.push({ at: 'everywhere', element: about.at, name: t(all) });
+  if (!ofPage) out.push(everywhere('pages-everywhere'));
+  else {
+    // The pages that are made as this one, where not all are; and all, where something is said of those.
+    const design = map?.design ?? (path.startsWith(OF_TEXT) ? TEXT : path.split('/')[1]);
+    const said = [path, ...Object.values(map?.paths ?? {})];
+    if (design !== TEXT) out.push(everywhere('pages-every-page', design));
+    if (said.some((one) => one.startsWith(OF_TEXT))) out.push(everywhere('pages-all-pages'));
+  }
   return out;
+}
+
+/**
+ * The place where what is asked of a dial holds, where one is chosen: that;
+ * or where it cannot be said there, the nearest further out where it can be,
+ * or else the nearest further in.
+ */
+export function placeFor(
+  dial: Dial,
+  places: readonly Place[],
+  chosen: Place | undefined,
+): Place | undefined {
+  const can = (place: Place) => namesAt(dial, place).length > 0;
+  if (!chosen || can(chosen)) return chosen;
+  const at = places.findIndex((place) => keyOf(place) === keyOf(chosen));
+  return places.slice(at + 1).find(can) ?? places.slice(0, Math.max(0, at)).findLast(can);
 }
 
 /** The place that is shown at first: the nearest where something is said; else here alone for what is one of many, and everywhere for the rest. */
@@ -488,13 +626,28 @@ export const isFixed = ({ said }: Saying): boolean =>
       isSaid({ said }) &&
       Object.values(said).every((v) => moreOf(v) === null);
 
-/** The names a dial is said by at a place. */
-export const namesAt = (dial: Dial, place: Place): readonly string[] =>
-  place.at === 'here' ? dial.here : (dial.paths ?? []);
+/** The names a dial is said by at a place; none where it cannot be said there. */
+export function namesAt(dial: Dial, place: Place): readonly string[] {
+  const { here, own, at, paths } = dial;
+  const { of } = place;
+  if (place.at === 'here') {
+    if (!of) return at ? [] : (own ?? here);
+    const part = of.slice(0, of.indexOf('-')) as PartOfTable;
+    return at && !at.includes(part) ? [] : here.map((name) => `${of}:${name}`);
+  }
+  if (!paths) return [];
+  if (place.at === 'within' || !paths.every((path) => path.startsWith('pages/'))) return paths;
+  // Of these pages alone it can always be said; of all, only where no nearer design says it.
+  if (of) return paths.map((path) => path.replace(/^pages\/[^/]+\//, `pages/${of}/`));
+  return paths.every((path) => path.startsWith(OF_TEXT)) ? paths : [];
+}
 
-/** Whether it can be fixed there: the spaces of a line only at that line, whose words it then keeps. */
+/** Whether it is kept there as a change of the design, and not as an adjustment at its place in the text. */
+export const isOfDesign = (dial: Dial, place: Place) => place.at !== 'here' || !!dial.own;
+
+/** Whether it can be asked to be less and more there, and so fixed too: the spaces of a line only at that line, whose words it then keeps. */
 export const canFix = (dial: Dial, place: Place) =>
-  dial.of === 'length' || (dial.of === 'spaces' && place.at === 'here');
+  (dial.of === 'length' && !dial.steps) || (dial.of === 'spaces' && place.at === 'here');
 
 /**
  * What is said of a dial at a place once it was asked to be so many steps
@@ -517,10 +670,12 @@ export function asked(
       ...(line?.asked ? { asked: line.asked } : {}),
     };
   }
-  const step = (dial.of === 'spaces' ? SPACES_BY : dial.step) * steps;
+  const { per = 1 } = dial;
+  const step = ((dial.of === 'spaces' ? SPACES_BY : dial.step) * steps) / per;
   const said: Record<string, unknown> = {};
   for (const name of namesAt(dial, place)) {
-    const before = now.said[name];
+    const before =
+      now.said[name] ?? (dial.steps ? ((dial.value as number | null) ?? 0) / per : undefined);
     if (typeof before === 'number') said[name] = rounded(before + step);
     else {
       const by = rounded((moreOf(before) ?? 0) + step);
@@ -532,21 +687,24 @@ export function asked(
   return { said, ...(around && line?.asked ? { asked: line.asked } : {}) };
 }
 
-/** What is said of a dial at a place once it is fixed at a value; of a line, its words. */
-export function fixed(dial: Dial, place: Place, value: number | string): Saying {
-  if (dial.of === 'number') {
-    const [numbered, sign] = namesAt(dial, place);
-    return { said: value ? { [numbered]: true, [sign]: value } : { [numbered]: false } };
-  }
+/** What is said of a dial at a place once it is fixed at a value, or chosen; of a line, its words. */
+export function fixed(dial: Dial, place: Place, value: unknown): Saying {
   if (dial.of === 'spaces') return { said: { whole: true } };
-  const to = typeof value === 'number' ? rounded(value) : value;
-  return { said: Object.fromEntries(namesAt(dial, place).map((name) => [name, to])) };
+  const names = namesAt(dial, place);
+  const to = typeof value === 'number' ? rounded(value / (dial.per ?? 1)) : value;
+  const all = dial.spread?.(to) ?? names.map(() => to);
+  return {
+    said: Object.fromEntries(
+      names.flatMap((name, i) => (all[i] === undefined ? [] : [[name, all[i]]])),
+    ),
+  };
 }
 
 /** Whether a step of less can be taken: something is always left. `spaceMin` is the least that a space may be, in parts of one. */
-export function canLess(dial: Dial, place: Place, told?: LookTold | null): boolean {
+export function canLess(dial: Dial, place: Place, told?: Taken['told']): boolean {
   if (isChosen(dial)) return false;
-  if (dial.of === 'length') return within(dial, rounded((dial.value as number) - dial.step));
+  if (dial.of !== 'spaces')
+    return within(dial, rounded(((dial.value as number | null) ?? 0) - dial.step));
   const least = told?.look.spaceMin;
   return place.at === 'here' || typeof least !== 'number' || least - SPACES_BY > 0.001;
 }

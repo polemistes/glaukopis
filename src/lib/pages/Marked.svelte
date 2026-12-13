@@ -32,6 +32,9 @@
   const ROOM: Partial<Record<Step, number>> = { word: 1, space: 1, line: 2, thing: 4, table: 4 };
   const room = (way: Way | null) => (way && ROOM[stepOf(way)]) ?? 0;
 
+  /** What is as large as a page is only outlined: its colours are to be seen while they are chosen. */
+  const WHOLE: ReadonlySet<Step> = new Set(['page', 'element', 'document', 'box']);
+
   function style(area: Area, about: number): string {
     const [x, y] = [area.x * scale - about, area.y * scale - about];
     const [width, height] = [area.width * scale + 2 * about, area.height * scale + 2 * about];
@@ -54,7 +57,12 @@
   <div class="next" data-next style={style(area, room(next))}></div>
 {/each}
 {#each areas(taken) as area, i (i)}
-  <div class="taken" data-taken style={style(area, room(taken))}></div>
+  <div
+    class="taken"
+    class:whole={WHOLE.has(stepOf(taken!))}
+    data-taken
+    style={style(area, room(taken))}
+  ></div>
 {/each}
 
 <style>
@@ -70,6 +78,10 @@
   .taken {
     border: 1px solid var(--mark);
     background: color-mix(in srgb, var(--mark) 13%, transparent);
+  }
+  .taken.whole {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--mark);
   }
   .next {
     border: 1px solid color-mix(in srgb, var(--mark) 45%, transparent);

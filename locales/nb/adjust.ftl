@@ -1,0 +1,536 @@
+# Alt som kan sies om det som er valgt på sidene: panelet som de tre prikkene på den lille linja
+# åpner, med en innstilling på hver rad, i grupper. Et navn er så kort som det kan bli, to eller
+# tre ord, og ved siden av står hva det er nå. Det som står etter «.also», vises aldri: andre navn
+# en innstilling blir funnet med, først og fremst fagets egne, med komma mellom.
+
+## Selve panelet.
+
+# Knappen med tre prikker på den lille linja, og det eneste navnet den har.
+adjust-everything = Alt om dette
+adjust-find = Finn en innstilling
+adjust-find-clear = Tøm
+adjust-find-none = Ingenting heter det
+# En prikk ved navnet på en gruppe der forfatteren har sagt noe.
+adjust-said-here = Endret her
+adjust-less = Mindre
+adjust-more = Mer
+adjust-on = På
+adjust-off = Av
+adjust-none = Ingen
+adjust-percent = { $percent } %
+adjust-degrees = { $degrees }°
+# Hvor skarpt et bilde er i den størrelsen det står i.
+adjust-dots = { $count } punkter per tomme
+# Om en gruppe, hva den er satt til: hvor langt inn første linje begynner; og hvor mange linjer
+# noe gjelder.
+adjust-first-line-told = Første linje { $length }
+adjust-lines-told = { $count ->
+    [one] { $count } linje
+   *[other] { $count } linjer
+}
+adjust-least = Minst
+adjust-best = Best
+adjust-most = Mest
+# Det noe heter når ingenting er sagt om det, og det følger av noe annet.
+adjust-as-the-rest = Som resten
+adjust-as-the-text = Som teksten
+adjust-as-the-document = Som dokumentet
+adjust-as-it-is = Som det blir
+adjust-as-its-name = Som navnet sier
+adjust-goes-on = Går videre
+adjust-any-number = Så mange som helst
+
+## Gruppene.
+
+adjust-group-letters = Bokstaver
+adjust-group-justification = Justering
+adjust-group-hyphenation = Orddeling
+adjust-group-indents = Innrykk
+adjust-group-room = Luft
+adjust-group-keep = Hold sammen
+adjust-group-place = På siden
+adjust-group-initial = Anfang
+adjust-group-ground = Bunn og ramme
+adjust-group-signs = Punkter og nummer
+adjust-group-tabs = Tabulatorer
+adjust-group-language = Språk
+adjust-group-notes = Alle noter
+adjust-group-contents = Innholdsfortegnelse
+adjust-group-entry = Oppføringen
+adjust-group-lines = Linjenummer
+adjust-group-name = Navn
+adjust-group-whole = Deling
+adjust-group-sizes = Størrelse
+adjust-group-shown = Det som vises
+adjust-group-tones = Farger
+adjust-group-round = Tekst rundt
+adjust-group-caption = Tekst til
+adjust-group-ruled = Linjer
+adjust-group-cells = Celler
+adjust-group-point = Tall på linje
+adjust-group-inside = Rom innenfor
+adjust-group-columns = Spalter
+adjust-group-places = Plassering
+adjust-group-shapes = Form
+adjust-group-grid = Rutenett
+adjust-group-numbers = Sidetall
+adjust-group-pages = Sider
+adjust-group-fonts = Skrifter
+adjust-group-divisions = Inndelinger
+
+## Bokstaver.
+
+adjust-font = Skrift
+    .also = font, skrifttype, skriftsnitt
+adjust-size = Størrelse
+    .also = punktstørrelse, grad
+adjust-weight = Vekt
+    .also = fet, halvfet, mager
+adjust-weight-thin = Hårfin
+adjust-weight-extralight = Ekstra mager
+adjust-weight-light = Mager
+adjust-weight-regular = Normal
+adjust-weight-medium = Medium
+adjust-weight-semibold = Halvfet
+adjust-weight-bold = Fet
+adjust-weight-extrabold = Ekstra fet
+adjust-weight-black = Svart
+adjust-italic = Kursiv
+    .also = skråstilt
+# Hvor brede bokstavene er, i en skrift som har dem smalere og bredere.
+adjust-width = Bokstavbredde
+    .also = smal, bred
+adjust-colour = Farge
+    .also = kulør
+adjust-behind = Farge bak
+    .also = uthevet, markør
+adjust-caps = Store bokstaver
+    .also = kapiteler, versaler
+adjust-caps-none = Som skrevet
+adjust-caps-small = Kapiteler
+adjust-caps-upper = Versaler
+adjust-figures = Tall
+    .also = minuskeltall, versaltall, sifre
+adjust-figures-font = Som skriften har dem
+adjust-figures-lining = Versaltall
+adjust-figures-oldstyle = Minuskeltall
+adjust-tabular = Like brede tall
+    .also = tabelltall
+adjust-ligatures = Ligaturer
+    .also = fi, fl
+adjust-rare-ligatures = Sjeldne ligaturer
+    .also = ct, st
+adjust-old-ligatures = Historiske ligaturer
+    .also = lang s
+adjust-kerning = Knipning
+    .also = kerning
+adjust-forms = Andre former
+    .also = stilsett, alternativer, opentype
+adjust-tracking = Luft mellom bokstaver
+    .also = sperring, spatiering, tracking
+adjust-raise = Hevet
+    .also = senket, grunnlinje
+adjust-underline = Understreket
+    .also = understrek
+adjust-strike = Overstrøket
+    .also = gjennomstreking
+adjust-language = Språk
+    .also = orddeling
+
+## Et avsnitt.
+
+adjust-line-spacing = Linjeavstand
+    .also = skytning
+adjust-align = Justering
+    .also = løs høyrekant, midtstilt, blokk
+adjust-last-line = Siste linje
+    .also = blokk
+adjust-start = Venstre
+adjust-middle = Midtstilt
+adjust-end = Høyre
+adjust-justified = Blokkjustert
+adjust-at-top = Øverst
+adjust-at-foot = Nederst
+adjust-left = Venstre
+adjust-right = Høyre
+adjust-word-spacing = Ordmellomrom
+    .also = utslutning
+adjust-letter-spacing = Bokstavmellomrom
+    .also = sperring
+# Så kort siste linje i et avsnitt kan være.
+adjust-shortest-last = Korteste siste linje
+    .also = enke
+adjust-hang = Skilletegn utenfor kanten
+    .also = hengende tegnsetting, optisk marg
+adjust-hyphenate = Del ord
+    .also = orddeling
+adjust-hyphen-shortest = Korteste ord
+adjust-hyphen-before = Bokstaver før streken
+adjust-hyphen-after = Bokstaver etter den
+adjust-hyphens-in-row = Delinger etter hverandre
+    .also = stige
+adjust-hyphen-capitals = Ord med stor bokstav
+    .also = egennavn
+adjust-hyphen-last = Siste ord på en side
+# Hvor mye det er verdt å slippe et delt ord: 100 % som vanlig, null like gjerne som ikke.
+adjust-hyphen-cost = Unngås
+adjust-indent-first = Innrykk på første linje
+    .also = avsnittsinnrykk
+adjust-indent-always = Også etter en overskrift
+adjust-indent-start = Fra venstre
+    .also = venstreinnrykk
+adjust-indent-end = Fra høyre
+    .also = høyreinnrykk
+adjust-indent-hanging = De andre linjene
+    .also = hengende innrykk
+adjust-indent-step = For hvert trinn inn
+    .also = tabulator, nivå
+adjust-lines-apart = Hver linje for seg
+    .also = vers, dikt
+adjust-before = Luft før
+    .also = over
+adjust-after = Luft etter
+    .also = under
+# Luften mellom to avsnitt av samme slag.
+adjust-between = Mellom to like
+adjust-widows = Færrest linjer øverst på en side
+    .also = enke, horunge
+adjust-orphans = Færrest linjer nederst på en side
+    .also = horunge, enke, franskbrødunge
+adjust-together = Alt på én side
+    .also = hold samlet, ikke del
+adjust-with-next = På samme side som det neste
+    .also = hold sammen med neste
+adjust-begins = Begynner
+    .also = sideskift, ny side, høyreside
+adjust-begins-text = Der teksten er kommet
+adjust-begins-column = I en ny spalte
+adjust-begins-page = På en ny side
+adjust-begins-right = På en høyreside
+adjust-begins-left = På en venstreside
+adjust-across = Over alle spaltene
+    .also = hele bredden
+adjust-grid = På linjene i rutenettet
+    .also = grunnlinjer, linjeregister
+adjust-drop-lines = Linjer høy
+    .also = anfang, uncial
+adjust-drop-letters = Bokstaver
+    .also = anfang
+adjust-drop-gap = Luft etter
+adjust-drop-font = Skrift
+    .also = anfang
+adjust-drop-colour = Farge
+    .also = anfang
+# Så mange av ordene først i avsnittet ser annerledes ut, som regel i kapiteler.
+adjust-lead-words = Første ord i kapiteler
+    .also = innledning
+adjust-number = Tegn eller nummer
+    .also = kulepunkt, nummerering
+# Det samme om det som har et nummer eller ikke: en overskrift, et element, en formel.
+adjust-heading-number = Nummer
+    .also = nummerering
+adjust-element-number = Nummer
+    .also = nummerering
+adjust-formula-number = Nummer
+    .also = formelnummer
+adjust-sign-room = Luft etter
+    .also = kulepunkt
+adjust-sign-apart = Utenfor teksten
+    .also = hengende nummer
+adjust-sign-over = På en egen linje
+    .also = over
+adjust-sign-first = Nummer til venstre
+    .also = formelnummer
+adjust-tabs = Tabulatorer
+    .also = utpunktering
+
+## En overskrift, og navnet på et element.
+
+adjust-named = Navnet trykkes
+    .also = tittel, vis overskrift
+adjust-short = Øverst på sidene
+    .also = kolumnetittel, kort tittel
+adjust-run-in = Tekst på samme linje
+    .also = innløpende overskrift
+adjust-run-room = Luft før teksten
+
+## En linje i innholdsfortegnelsen, og det en side sier om seg selv: ord med felter i.
+
+adjust-entry = Det den sier
+    .also = utpunktering
+adjust-says = Det den sier
+    .also = kolumnetittel, topptekst, bunntekst
+adjust-field-number = Nummer
+adjust-field-name = Navn
+adjust-field-page = Sidetall
+adjust-field-pages = Antall sider
+adjust-field-title = Tittel
+adjust-field-author = Forfatter
+# Navnet og nummeret på den inndelingen av dokumentet siden er i: «Navn: Kapittel».
+adjust-field-name-of = { $name }: navn
+adjust-field-number-of = { $name }: nummer
+
+## Et ord.
+
+adjust-word-hyphenate = Kan deles
+    .also = orddeling
+# Der forfatteren sier at et ord kan deles, skrevet med en strek på hvert sted.
+adjust-divided = Deles slik
+    .also = orddeling, unntak
+adjust-word-together = Ikke skilt
+    .also = ikke linjeskift, hardt mellomrom
+adjust-word-with-next = Ikke skilt fra neste
+    .also = hardt mellomrom
+
+## En linje, og mellomrommet mellom to ord.
+
+adjust-spaces = Mellomrom
+    .also = trang, åpen, utslutning
+adjust-over = Luft over
+    .also = skytning
+adjust-space = Mellomrom
+    .also = knipning
+
+## Bunnen og rammen, til et avsnitt, en boks, en celle.
+
+adjust-ground = Bunn
+    .also = bakgrunn, fyll, overgang, raster
+adjust-border = Ramme
+    .also = strek, linje
+adjust-border-width = Tykkelse
+    .also = strek
+adjust-border-sides = Sider
+    .also = strek
+adjust-border-dash = Strek
+    .also = stiplet, prikket
+adjust-corners = Runde hjørner
+    .also = radius
+adjust-inset = Rom innenfor
+    .also = polstring
+adjust-inset-top = Øverst
+    .also = polstring
+adjust-inset-bottom = Nederst
+    .also = polstring
+adjust-inset-start = Til venstre
+    .also = polstring
+adjust-inset-end = Til høyre
+    .also = polstring
+
+## Et bilde og en tabell.
+
+adjust-hung-width = Bredde
+adjust-hung-height = Høyde
+    .also = beskjæring
+# Hvor mye av bredden på teksten det tar.
+adjust-wide = Av tekstbredden
+    .also = full bredde
+adjust-stands = Plass på tvers
+    .also = venstre, høyre, midtstilt
+adjust-around = Tekst ved siden av
+    .also = tekstflyt, figursats
+adjust-around-none = Ingen
+adjust-around-square = Langs et rektangel
+adjust-around-shape = Langs formen
+adjust-away = Avstand
+    .also = luft
+adjust-shape = Form
+    .also = sirkel, maske
+adjust-turn = Dreid
+    .also = rotert, vinkel
+adjust-show-x = Vist fra venstre
+    .also = beskjæring, utsnitt
+adjust-show-y = Vist fra toppen
+    .also = beskjæring, utsnitt
+adjust-enlarged = Forstørret
+    .also = beskjæring, utsnitt
+adjust-tone = Trykkes i
+    .also = gråtoner, svart-hvitt, ensfarget
+adjust-tone-own = Sine egne farger
+adjust-tone-grey = Grått
+adjust-tone-ink = Én farge
+adjust-ink = Fargen
+    .also = trykkfarge
+adjust-caption-at = Tekst til
+    .also = bildetekst
+adjust-caption-under = Under
+adjust-caption-over = Over
+adjust-caption-beside = Ved siden av
+adjust-caption-on = På det
+adjust-caption-room = Luft til teksten
+# Luften mellom flere som står ved siden av hverandre.
+adjust-apart = Mellom flere
+adjust-put-off = Venter på plass
+    .also = flytende, neste side
+adjust-sideways = Lagt på siden
+    .also = liggende, rotert
+adjust-stretch = Så bred som det er plass til
+    .also = full bredde
+adjust-lines = Linjer
+    .also = streker
+adjust-line-width = Tykkelse
+    .also = strek
+adjust-outer-width = Øverst og nederst
+    .also = tykk strek
+adjust-line-colour = Farge på linjene
+    .also = strek
+adjust-cell-room = Luft over og under
+    .also = polstring
+adjust-cell-sides = Luft på sidene
+    .also = polstring
+adjust-cell-stands = Tekst i en celle
+    .also = loddrett justering
+adjust-head-ground = Bunn i hodet
+    .also = tabellhode, bakgrunn
+adjust-other-ground = Bunn i annenhver rad
+    .also = stripet, sebra
+adjust-head-again = Hode på hver side
+    .also = gjenta tabellhode
+adjust-table-together = Deles aldri
+    .also = sideskift
+adjust-column-width = Kolonnebredde
+adjust-row-height = Radhøyde
+adjust-stands-in-cell = Tekst i den
+    .also = loddrett justering
+adjust-point = Stilt etter
+    .also = desimal, komma, justering
+adjust-point-point = Punktum
+adjust-point-comma = Komma
+
+## En side.
+
+adjust-paper = Størrelse
+    .also = format, papir, A4, A5
+adjust-paper-own = Sin egen
+adjust-page-width = Bredde
+    .also = format
+adjust-page-height = Høyde
+    .also = format
+adjust-lying = Liggende
+    .also = stående, retning
+adjust-inner = Indre marg
+    .also = rygg, innbinding
+adjust-outer = Ytre marg
+    .also = forkant
+adjust-top = Toppmarg
+    .also = hode
+adjust-foot = Bunnmarg
+    .also = fot
+adjust-past = Trykt ut over kanten
+    .also = utfallende, skjæremonn
+adjust-line-of-grid = Fra linje til linje
+    .also = grunnlinjer, linjeregister
+adjust-facing-even = Motstående sider slutter likt
+    .also = register
+adjust-single = Enkeltsider
+    .also = oppslag, motstående sider
+
+## En boks på en side, og spaltene i den.
+
+adjust-box-width = Bredde
+adjust-box-height = Høyde
+adjust-from = Plassert fra
+    .also = posisjon
+adjust-from-margins = Margene
+adjust-from-page = Kantene av siden
+adjust-from-inner = Fra innsiden
+    .also = posisjon, venstre
+adjust-from-outer = Fra utsiden
+    .also = posisjon, høyre
+adjust-from-top = Fra toppen
+    .also = posisjon
+adjust-from-foot = Fra bunnen
+    .also = posisjon
+adjust-order = Foran andre
+    .also = lag, bak
+adjust-by = Står ved
+adjust-by-page = Siden
+adjust-by-line = Linjen det hører til
+adjust-pace = Holder følge med teksten
+    .also = parallell
+adjust-fit = Bildet
+    .also = beskjæring, fyll
+adjust-fit-fill = Fyller boksen
+adjust-fit-whole = Vises helt
+adjust-stands-in-box = Tekst i den
+    .also = loddrett justering
+adjust-empty = Der selv om den er tom
+adjust-box-away = Teksten holder avstand
+    .also = tekstflyt, luft
+adjust-away-none = Over teksten
+adjust-columns = Spalter
+    .also = avis
+adjust-widths = Bredder
+    .also = spalter
+adjust-gap = Luft mellom
+    .also = spaltemellomrom
+adjust-gap-line = Strek mellom
+    .also = spaltestrek
+adjust-even = Slutter likt
+    .also = balanserte spalter
+
+## Alle noter, innholdsfortegnelsen, linjenumrene.
+
+adjust-notes-at = Hvor de står
+    .also = fotnoter, sluttnoter, margnoter
+adjust-notes-foot = Nederst på siden
+adjust-notes-margin = I margen
+adjust-notes-end = Til slutt
+adjust-notes-ends = Til slutt i
+    .also = sluttnoter
+adjust-ends-document = Dokumentet
+adjust-notes-again = Telles på nytt i
+    .also = nummerering
+adjust-again-never = Aldri
+# Så mange nivåer ned blant elementene i dokumentet, der det ikke har inndelinger med navn.
+adjust-each-level = Nivå { $level }
+adjust-notes-title = Over sluttnotene
+    .also = overskrift
+adjust-notes-lines = Vises til med linjenummer
+    .also = kritisk apparat, lemma
+adjust-notes-together = Etter hverandre
+    .also = løpende
+adjust-notes-before = Luft over
+adjust-notes-line = Strek over
+    .also = fotnotestrek, skillestrek
+adjust-notes-line-width = Tykkelsen
+    .also = fotnotestrek
+adjust-notes-line-colour = Fargen
+    .also = fotnotestrek
+adjust-notes-after = Luft under streken
+adjust-notes-most = Mest av en side
+    .also = fortsetter
+adjust-contents-upto = Går ned til
+    .also = dybde, nivå
+adjust-lines-every = Hver så mange linjer
+adjust-lines-side = Side
+adjust-lines-pages = Fra 1 på hver side
+
+## Dokumentet, og hvilke sider et element har.
+
+adjust-colours = Farger
+    .also = palett
+adjust-fonts = Skrifter
+    .also = font, skrifttyper
+adjust-divisions = Inndelinger
+    .also = kapitler, deler, struktur
+adjust-uses-page = Første side
+    .also = utforming, mønsterside, åpning
+adjust-uses-then = Sidene etter
+    .also = utforming, mønsterside
+adjust-uses-begins = Begynner
+    .also = høyreside, ny side
+adjust-uses-count = Første sidetall
+    .also = begynn, pagina
+adjust-uses-numbers = Sidetall
+    .also = romertall, paginering
+adjust-numbers-1 = 1, 2, 3
+adjust-numbers-i = i, ii, iii
+adjust-numbers-roman = I, II, III
+adjust-numbers-a = a, b, c
+adjust-numbers-letters = A, B, C
+# Det utformingene av sider som følger med dokumenttypene, heter.
+adjust-design-text = Tekst
+adjust-design-opening = Åpning
+adjust-design-quiet = Stille
+adjust-design-copyright = Kolofon
+adjust-design-cover = Omslag

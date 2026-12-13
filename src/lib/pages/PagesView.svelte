@@ -16,7 +16,7 @@
    * else changes: the zoom, the width of the side, the pages themselves while
    * one writes in the text beside.
    */
-  import { flushSync, onDestroy, onMount, untrack } from 'svelte';
+  import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { openPath } from '$lib/api/documents';
   import type { DesignChanges, Found, Leads, MapThing, Spot, Trouble } from '$lib/api/pages';
@@ -36,6 +36,7 @@
   import { Adjusting } from './adjusting.svelte';
   import { drawn } from './drawn';
   import Edges from './Edges.svelte';
+  import Everything from './everything/Everything.svelte';
   import { taken, wantedOnPages } from './going.svelte';
   import {
     AROUND,
@@ -102,6 +103,23 @@
   taking.follow();
   // svelte-ignore state_referenced_locally
   const adjusting = new Adjusting(taking, pages, project, at);
+
+  // ---- everything about what is taken ----
+
+  /** So wide is what is shown of it, beside the pages where there is room for both, and else over them. */
+  const PANEL = 340;
+  const BOTH = 780;
+  let wide = $state(0);
+  const beside_ = $derived(adjusting.whole && wide >= BOTH);
+  function everything(shown: boolean) {
+    adjusting.whole = shown;
+    void taking.whole(shown);
+    // What it is about stays in view, though the pages are now narrower.
+    void tick().then(() => {
+      const at = taking.taken && adjusting.there?.area;
+      if (shown && at) bringIntoView(taking.taken!.page, at);
+    });
+  }
 
   // ---- how they lie ----
 
@@ -416,9 +434,12 @@
   // pressed is gone, and the keys with it.
   onMount(() => {
     const onkeydown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || !taking.taken || !here()) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || !here()) return;
+      if (!taking.taken && !adjusting.whole) return;
       event.preventDefault();
-      taking.letGo();
+      // First what is taken, and then what is shown about it.
+      if (taking.taken) taking.letGo();
+      else everything(false);
       scroller?.focus({ preventScroll: true });
     };
     window.addEventListener('keydown', onkeydown);
@@ -446,11 +467,21 @@
     if (!standing) await new Promise<void>((told) => waiting.push(told));
     if (gone || mine !== asking || !scroller) return;
     flushSync();
-    const i = Math.min(count, Math.max(1, found.page)) - 1;
-    const top = laid.tops[i] + found.y * scale;
-    const start = laid.lefts[i] + found.x * scale;
-    const [high, wide] = [found.height * scale, found.width * scale];
-    // What is seen already stays where it is.
+    bringIntoView(found.page, found);
+    clearTimeout(lighting);
+    lit = null;
+    flushSync();
+    lit = found;
+    lighting = setTimeout(() => (lit = null), LIT);
+  }
+
+  /** Scrolls so that a part of a page is seen; what is seen already stays where it is. */
+  function bringIntoView(page: number, area: Pick<Found, 'x' | 'y' | 'width' | 'height'>) {
+    if (!scroller || !standing) return;
+    const i = Math.min(count, Math.max(1, page)) - 1;
+    const top = laid.tops[i] + area.y * scale;
+    const start = laid.lefts[i] + area.x * scale;
+    const [high, wide] = [area.height * scale, area.width * scale];
     const clear = Math.min(48, room.height / 4);
     if (top < scroller.scrollTop + clear || top + high > scroller.scrollTop + room.height - clear)
       scroller.scrollTop = top - Math.max(clear, (room.height - high) / 3);
@@ -464,11 +495,6 @@
     put = { x: -1, y: -1 };
     place = middle();
     toKeep();
-    clearTimeout(lighting);
-    lit = null;
-    flushSync();
-    lit = found;
-    lighting = setTimeout(() => (lit = null), LIT);
   }
 
   // Asked from the text of this document, it waits until it is shown.
@@ -554,7 +580,13 @@
   export { toPage, zoomTo, zoomBy, setTwo };
 </script>
 
-<div class="pages-view" data-pages={count}>
+<div
+  class="pages-view"
+  class:beside={beside_}
+  style:--panel="{PANEL}px"
+  data-pages={count}
+  bind:clientWidth={wide}
+>
   {#if !count && pages.failure !== null}
     <EmptyState icon={TriangleAlert} title={t('pages-not-made')} text={pages.failure}>
       <Button onclick={() => void pages.refresh(true)}>{t('common-try-again')}</Button>
@@ -628,7 +660,7 @@
             {/if}
           </div>
         {/each}
-        {#if taking.taken}
+        {#if taking.taken && !adjusting.whole}
           <TakenBar
             {taking}
             {adjusting}
@@ -637,6 +669,7 @@
             view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
             onkeys={() => scroller?.focus({ preventScroll: true })}
             onfollow={follow}
+            oneverything={() => everything(true)}
           />
         {/if}
       </div>
@@ -644,6 +677,11 @@
       <div class="coming" data-pages-coming><Spinner size={22} /></div>
     {/if}
   </div>
+  {#if count && adjusting.now && adjusting.whole}
+    <div class="panel">
+      <Everything {taking} {adjusting} onclose={() => everything(false)} onfollow={follow} />
+    </div>
+  {/if}
   {#if count && pages.failure !== null}
     <!-- The pages that were there stay, and what hinders the new is said under them. -->
     <div class="failed" role="alert">
@@ -673,6 +711,23 @@
     overflow: auto;
     overflow-anchor: none;
     outline: none;
+  }
+  /* Everything about what is taken stands at the right: beside the pages, or over them where there is
+     no room for both. */
+  .panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    width: min(var(--panel), 100%);
+  }
+  .pages-view:not(.beside) .panel {
+    box-shadow: var(--shadow-3);
+  }
+  .beside .scroller,
+  .beside .failed {
+    margin-right: var(--panel);
   }
   .scroller.empty {
     position: absolute;

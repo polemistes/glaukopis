@@ -1,0 +1,433 @@
+<script lang="ts">
+  /**
+   * One setting of what is taken, as a row: what it is called, what it is now,
+   * and what it is said by, a field for each kind (`../fields/`). Where something
+   * is said of it at the place that is shown, it can be let go of, and a length
+   * be fixed as it is. Where it cannot be said at that place the row tells where
+   * it holds.
+   */
+  import AlignCenter from '@lucide/svelte/icons/align-center';
+  import AlignJustify from '@lucide/svelte/icons/align-justify';
+  import AlignLeft from '@lucide/svelte/icons/align-left';
+  import AlignRight from '@lucide/svelte/icons/align-right';
+  import Minus from '@lucide/svelte/icons/minus';
+  import Pin from '@lucide/svelte/icons/pin';
+  import Plus from '@lucide/svelte/icons/plus';
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import type { DivisionSaid } from '../fields/divisions';
+  import type { Shape } from '../fields/shapes';
+  import { borderSides, tableLines } from '../fields/sides';
+  import type { Tab } from '../fields/tabs';
+  import ColourField from '../fields/ColourField.svelte';
+  import ColoursList from '../fields/ColoursList.svelte';
+  import CountField from '../fields/CountField.svelte';
+  import DashField from '../fields/DashField.svelte';
+  import DesignsField from '../fields/DesignsField.svelte';
+  import DivisionsField from '../fields/DivisionsField.svelte';
+  import FieldsText from '../fields/FieldsText.svelte';
+  import FontField from '../fields/FontField.svelte';
+  import FontsList from '../fields/FontsList.svelte';
+  import FormsField from '../fields/FormsField.svelte';
+  import LengthStep from '../fields/LengthStep.svelte';
+  import ShapeField from '../fields/ShapeField.svelte';
+  import ShareField from '../fields/ShareField.svelte';
+  import SidesField from '../fields/SidesField.svelte';
+  import SignField from '../fields/SignField.svelte';
+  import TabsField from '../fields/TabsField.svelte';
+  import WeightField from '../fields/WeightField.svelte';
+  import WidthsField from '../fields/WidthsField.svelte';
+  import Written from '../fields/Written.svelte';
+  import { t } from '$lib/i18n';
+  import IconButton from '$lib/ui/IconButton.svelte';
+  import Segmented from '$lib/ui/Segmented.svelte';
+  import Select from '$lib/ui/Select.svelte';
+  import { keyOf, lookOf, type Dial } from '../adjusting';
+  import type { Adjusting } from '../adjusting.svelte';
+  import { hundredths, spacesTold } from '../told';
+  import { designsOf, divisionsOf, namesIn, shareTold } from './groups';
+  import { divisionNames, fieldsOf, shareRead, UNDER } from './rows';
+
+  interface Props {
+    adjusting: Adjusting;
+    dial: Dial;
+    /** It is the only one of its group, whose name it has. */
+    alone?: boolean;
+  }
+
+  let { adjusting, dial, alone = false }: Props = $props();
+
+  const stands = $derived(adjusting.stands(dial));
+  /** Where it holds, where that is another place than the one that is shown. */
+  const elsewhere = $derived(
+    stands.place && adjusting.place && keyOf(stands.place) !== keyOf(adjusting.place)
+      ? stands.place.name
+      : null,
+  );
+  const look = $derived(adjusting.now ? lookOf(adjusting.now) : undefined);
+  const whole = $derived(adjusting.now?.whole?.look);
+  const colours = $derived((whole?.colours as Record<string, string>) ?? {});
+  const fonts = $derived((whole?.fonts as Record<string, string>) ?? {});
+  const fix = (value: unknown) => adjusting.fix(value, dial);
+  const label = $derived(dial.name);
+
+  const ALIGNS = {
+    start: AlignLeft,
+    middle: AlignCenter,
+    end: AlignRight,
+    justified: AlignJustify,
+  } as const;
+  const aligned = $derived(
+    ['align', 'lastLine', 'stands'].includes(dial.id)
+      ? (dial.choices ?? []).map(({ value, label }) => ({
+          value,
+          label,
+          icon: ALIGNS[value as keyof typeof ALIGNS],
+          iconOnly: true,
+        }))
+      : null,
+  );
+  /** What is chosen from, with a word for nothing where it may be that. */
+  const options = $derived([
+    ...(dial.none === undefined ? [] : [{ value: '', label: dial.none }]),
+    ...(dial.choices ?? []),
+  ]);
+  /** The words that a sign has after `@`, as the document has them. */
+  const words = $derived.by(() => {
+    const told = adjusting.now?.told;
+    const division = told && 'division' in told ? told.division : undefined;
+    const all = adjusting.now ? divisionsOf(adjusting.about, adjusting.now.whole) : [];
+    const one = all.find(({ label }) => label === division);
+    return {
+      ...namesIn(String(dial.value ?? ''), adjusting.about),
+      ...(one ? { [one.value]: one.label } : {}),
+    };
+  });
+  /** The heads of the three lengths that a space may be. */
+  const limits = $derived(
+    dial.id === 'wordSpacing' ? ['least', 'best', 'most'] : ['least', 'most'],
+  );
+  function limit(i: number, written: string): boolean {
+    const share = shareRead(written);
+    const { least = -Infinity, most = Infinity } = dial;
+    if (share === null || share < least || share > most) return false;
+    return fix((dial.value as number[]).map((value, n) => (n === i ? share : value)));
+  }
+</script>
+
+<div
+  class="row"
+  class:under={UNDER.has(dial.of)}
+  class:said={stands.said}
+  data-setting={dial.id}
+  data-said={stands.said || undefined}
+>
+  {#if !alone || elsewhere}
+    <span class="name">
+      {#if !alone}{label}{/if}
+      {#if elsewhere}<small>{elsewhere}</small>{/if}
+    </span>
+  {/if}
+  <span class="field">
+    {#if dial.of === 'length'}
+      <LengthStep
+        {label}
+        value={dial.value as number | null}
+        unit={dial.unit}
+        least={dial.least}
+        most={dial.most}
+        none={dial.none}
+        onask={(way) => adjusting.ask(way, dial)}
+        onfix={fix}
+      />
+    {:else if dial.of === 'share'}
+      <ShareField
+        {label}
+        value={dial.value as number | null}
+        least={dial.least}
+        most={dial.most}
+        step={dial.step}
+        none={dial.none}
+        onchange={fix}
+      />
+    {:else if dial.of === 'count' || dial.of === 'degrees'}
+      <CountField
+        {label}
+        value={dial.value as number | null}
+        least={dial.least}
+        most={dial.most}
+        zero={dial.zero}
+        none={dial.none}
+        told={dial.of === 'degrees' ? (n) => t('adjust-degrees', { degrees: n }) : undefined}
+        onchange={fix}
+      />
+    {:else if dial.of === 'spaces'}
+      <span class="told">{t(spacesTold(dial.value as number))}</span>
+      <span class="steps">
+        <button
+          type="button"
+          aria-label={dial.less}
+          disabled={!stands.canLess}
+          onclick={() => adjusting.ask(-1, dial)}><Minus size={12} /></button
+        >
+        <button type="button" aria-label={dial.more} onclick={() => adjusting.ask(1, dial)}
+          ><Plus size={12} /></button
+        >
+      </span>
+    {:else if dial.of === 'switch'}
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={dial.value === true}
+        onchange={(event) => fix(event.currentTarget.checked)}
+      />
+    {:else if aligned}
+      <Segmented
+        {label}
+        value={String(dial.value)}
+        options={aligned}
+        size="sm"
+        onchange={(value) => fix(value)}
+      />
+    {:else if dial.of === 'choice' || dial.of === 'language'}
+      <Select
+        ariaLabel={label}
+        size="sm"
+        value={dial.value === null ? '' : String(dial.value)}
+        {options}
+        onchange={(value) => fix(value === '' && dial.none !== undefined ? null : value)}
+      />
+    {:else if dial.of === 'colour'}
+      <ColourField
+        {label}
+        {colours}
+        value={dial.value as string | null}
+        named={dial.named}
+        shades={/ground$/i.test(dial.id)}
+        none={dial.none}
+        onchange={fix}
+      />
+    {:else if dial.of === 'font'}
+      <FontField
+        {label}
+        {fonts}
+        value={(dial.value as string | null) || null}
+        named={dial.named}
+        none={dial.none}
+        onchange={(value) => fix(value ?? '')}
+      />
+    {:else if dial.of === 'weight'}
+      <WeightField {label} value={dial.value as number} family={look?.font ?? ''} onchange={fix} />
+    {:else if dial.of === 'forms'}
+      <FormsField {label} value={dial.value as string[]} family={look?.font ?? ''} onchange={fix} />
+    {:else if dial.of === 'number'}
+      <SignField
+        {label}
+        value={String(dial.value ?? '')}
+        {words}
+        none={t('pages-number-none')}
+        onchange={fix}
+      />
+    {:else if dial.of === 'limits'}
+      <span class="limits">
+        {#each limits as head, i (head)}
+          <span>
+            <small>{t(`adjust-${head}`)}</small>
+            <Written
+              label="{label}: {t(`adjust-${head}`)}"
+              told={shareTold((dial.value as number[])[i])}
+              onsay={(written) => limit(i, written)}
+              align="middle"
+            />
+          </span>
+        {/each}
+      </span>
+    {:else if dial.of === 'words'}
+      <Written
+        {label}
+        told={String(dial.value ?? '')}
+        onsay={(written) => fix(written.trim())}
+        wide
+      />
+    {:else if dial.of === 'fields'}
+      <FieldsText
+        {label}
+        value={String(dial.value ?? '')}
+        fields={fieldsOf(dial.id, adjusting.now!, adjusting.about)}
+        onchange={fix}
+      />
+    {:else if dial.of === 'sides'}
+      <SidesField
+        {label}
+        value={String(dial.value ?? '')}
+        of={dial.id === 'lines' ? tableLines() : borderSides()}
+        emptyIsAll={dial.id !== 'lines'}
+        onchange={fix}
+      />
+    {:else if dial.of === 'dash'}
+      <DashField {label} value={dial.value as number[]} onchange={fix} />
+    {:else if dial.of === 'tabs'}
+      <TabsField {label} value={dial.value as Tab[]} onchange={fix} />
+    {:else if dial.of === 'shape'}
+      <ShapeField {label} value={dial.value as Shape} onchange={fix} />
+    {:else if dial.of === 'widths'}
+      <WidthsField
+        {label}
+        value={dial.value as number[]}
+        count={adjusting.columns}
+        onchange={fix}
+      />
+    {:else if dial.of === 'designs'}
+      <DesignsField
+        {label}
+        value={(dial.value as string[] | null) ?? []}
+        designs={designsOf(adjusting.now?.whole).map(({ value, label }) => ({
+          name: value,
+          label,
+        }))}
+        onchange={fix}
+      />
+    {:else if dial.of === 'divisions'}
+      <DivisionsField
+        {label}
+        value={dial.value as DivisionSaid[]}
+        names={divisionNames(adjusting.about)}
+        onchange={fix}
+      />
+    {:else if dial.of === 'colours'}
+      <ColoursList
+        {label}
+        value={dial.value as Record<string, string>}
+        own={adjusting.ownOf('colours')}
+        onsay={(name, value) => adjusting.sayNamed('colours', name, value)}
+      />
+    {:else if dial.of === 'fonts'}
+      <FontsList
+        {label}
+        value={dial.value as Record<string, string>}
+        own={adjusting.ownOf('fonts')}
+        onsay={(name, value) => adjusting.sayNamed('fonts', name, value)}
+      />
+    {/if}
+  </span>
+  {#if stands.said}
+    <span class="done">
+      {#if stands.canFix}
+        <IconButton
+          label={t(stands.fixed ? 'pages-fixed' : 'pages-fix')}
+          size="sm"
+          active={stands.fixed}
+          data-pin
+          onclick={() => adjusting.pin(dial)}><Pin size={12} /></IconButton
+        >
+      {/if}
+      <IconButton
+        label={t('pages-let-go')}
+        size="sm"
+        data-let-go
+        onclick={() => adjusting.letGo(dial)}><RotateCcw size={12} /></IconButton
+      >
+    </span>
+  {/if}
+</div>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    min-height: 34px;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin: 48px;
+  }
+  .name {
+    flex: 1 1 0;
+    min-width: 96px;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  /* What was said by the writer is told from what the document has. */
+  .said .name {
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+  .name small {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+  .field {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    max-width: 190px;
+  }
+  .under .field {
+    display: block;
+    flex: 1 0 100%;
+    order: 1;
+    max-width: none;
+    padding-bottom: 4px;
+  }
+  .done {
+    display: inline-flex;
+    flex: none;
+    margin-right: -4px;
+  }
+  .done :global(.icon-button) {
+    width: 20px;
+    height: 20px;
+  }
+  .told {
+    font-variant-numeric: tabular-nums;
+  }
+  .limits {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .limits > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 54px;
+  }
+  .limits small {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+  .steps {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+  }
+  .steps button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 22px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .steps button:hover:not(:disabled) {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  .steps button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+</style>

@@ -41,12 +41,34 @@ describe('what a document says otherwise than its design', () => {
       'Pages: Height',
       'Box: Width',
     ]);
+    // Also what only everything about a thing has.
+    expect(
+      changesTold(project, {
+        'styles/text/dropLines': 3,
+        'pages/text/boxes/text/columns': 2,
+        'pages/text/boxes/notes': null,
+        'notes/at': 'end',
+        'notes/again': 1,
+        'uses/chapter/begins': 'right',
+        'parts/chapter/named': false,
+        'colours/red': '#a00',
+        single: true,
+      }),
+    ).toEqual([
+      'Paragraph: Lines high',
+      'All pages: Columns',
+      'All notes: Where they stand, Counted anew in',
+      'Pages: Begins',
+      'Heading: Name printed',
+      'Colours: red',
+      'The whole document: Single pages',
+    ]);
   });
 
   it('tells of what it has no words for together, and of nothing where there is nothing', () => {
-    expect(changesTold(project, { 'notes/again': 1, 'colours/red': '#a00' })).toEqual([
-      'Other changes',
-    ]);
+    expect(
+      changesTold(project, { 'styles/text/based': 'quote', 'pages/text/boxes/mine': {} }),
+    ).toEqual(['Other changes']);
     expect(changesTold(project, {})).toEqual([]);
   });
 });

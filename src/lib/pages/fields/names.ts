@@ -1,0 +1,31 @@
+/**
+ * The names by which a document has its colours and its fonts, and by which
+ * they are said elsewhere: `@accent`.
+ */
+
+import { t } from '$lib/i18n';
+
+/** Those that come with the program, which are said in the language of the window. */
+const KNOWN: Record<string, () => string> = {
+  text: () => t('dials-name-text'),
+  heading: () => t('dials-name-heading'),
+  code: () => t('dials-name-code'),
+  accent: () => t('dials-name-accent'),
+  pale: () => t('dials-name-pale'),
+};
+
+/** A name as it is told; one of the writer's own is told as it is. */
+export const nameTold = (name: string) => (Object.hasOwn(KNOWN, name) ? KNOWN[name]() : name);
+
+/**
+ * A name as the writer gives it, as it is kept; nothing where it is none. What
+ * stands within it must not end it where it is said among others, as in a
+ * shading: a space is made a hyphen, and signs are no part of it.
+ */
+export function nameSaid(written: string): string | null {
+  const name = written
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\p{L}\p{M}\p{N}_.-]/gu, '');
+  return /[\p{L}\p{N}]/u.test(name) ? name : null;
+}

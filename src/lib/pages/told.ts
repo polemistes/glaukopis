@@ -132,15 +132,18 @@ export interface Fact {
 }
 
 const MM_PER_PT = 25.4 / 72;
-const number = (n: number) =>
-  n.toLocaleString(languages.current, { maximumFractionDigits: 1, useGrouping: false });
+const written = (n: number, digits: number) =>
+  n.toLocaleString(languages.current, { maximumFractionDigits: digits, useGrouping: false });
+const number = (n: number) => written(n, 1);
+/** A number as the language writes it, no more exact than to a hundredth. */
+export const hundredths = (n: number) => written(n, 2);
 /** Lengths of pages, boxes and pictures are told in millimetres, and those of letters in points. */
 const mm = (points: number) => t('pages-mm', { length: number(points * MM_PER_PT) });
 const pt = (points: number) => t('pages-pt', { length: number(points) });
 /** A length as the bar tells it, in its unit. */
 export const lengthTold = (points: number, unit: 'mm' | 'pt') =>
   unit === 'mm' ? mm(points) : pt(points);
-const mmBoth = (width: number, height: number) =>
+export const mmBoth = (width: number, height: number) =>
   t('pages-mm-both', { width: number(width * MM_PER_PT), height: number(height * MM_PER_PT) });
 
 /** What a box carries. */

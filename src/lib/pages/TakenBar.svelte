@@ -16,6 +16,7 @@
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Minus from '@lucide/svelte/icons/minus';
   import Pin from '@lucide/svelte/icons/pin';
@@ -28,7 +29,7 @@
   import { openMenu } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { isChosen, keyOf, type Dial } from './adjusting';
+  import { isChosen, keyOf, lookOf, type Dial } from './adjusting';
   import type { Adjusting } from './adjusting.svelte';
   import { barPlace, type Frame } from './bar-place';
   import type { Laid } from './laid';
@@ -49,9 +50,11 @@
     onkeys: () => void;
     /** Goes where words lead. */
     onfollow: (leads: Leads) => void;
+    /** Shows everything about what is taken (`everything/`). */
+    oneverything: () => void;
   }
 
-  let { taking, adjusting, laid, scale, view, onkeys, onfollow }: Props = $props();
+  let { taking, adjusting, laid, scale, view, onkeys, onfollow, oneverything }: Props = $props();
 
   const taken = $derived(taking.taken!);
   const about = $derived(adjusting.about);
@@ -60,7 +63,7 @@
   const dials = $derived(adjusting.dials);
   /** What is only told: of what can be adjusted, nothing but what a box has in it, and which pages are an element's. */
   const facts = $derived(
-    factsOf(taken, about, there, taking.look?.look).filter(
+    factsOf(taken, about, there, adjusting.now && lookOf(adjusting.now)).filter(
       (fact) => !dials.length || fact.id === 'carries' || fact.id === 'pages',
     ),
   );
@@ -76,7 +79,7 @@
         ? t(spacesTold(value as number))
         : of === 'number'
           ? String(value) || t('pages-number-none')
-          : String(value);
+          : String(value ?? '');
 
   $effect(() => {
     if (dials.some((dial) => dial.of === 'font')) untrack(() => fonts.ask());
@@ -95,8 +98,11 @@
           ...(dial.options ?? []).map((form) => ({ value: form, label: form })),
         ];
 
+  /** Where what is asked of the dial holds. */
+  const holds = $derived(adjusting.dial && adjusting.stands(adjusting.dial).place);
+
   function whereMenu(event: MouseEvent) {
-    const now = adjusting.place;
+    const now = holds;
     openMenu(
       event.currentTarget as HTMLElement,
       adjusting.places.map((place) => ({
@@ -309,7 +315,7 @@
         {/each}
       </dl>
     {/if}
-    {#if dials.length}
+    {#if dials.length || adjusting.places.length}
       <div class="dials">
         {#each dials as dial (dial.id)}
           {#if dial.id === adjusting.dial?.id}
@@ -327,18 +333,30 @@
             </button>
           {/if}
         {/each}
-        {#if adjusting.place}
+        {#if holds}
           <span class="rule" role="separator"></span>
           <button
             type="button"
             class="tool where"
             aria-haspopup="menu"
-            aria-label={t('pages-holds', { place: adjusting.place.name })}
-            data-holds={keyOf(adjusting.place)}
+            aria-label={t('pages-holds', { place: holds.name })}
+            data-holds={keyOf(holds)}
             onclick={whereMenu}
           >
-            <span class="place">{adjusting.place.name}</span>
+            <span class="place">{holds.name}</span>
             <ChevronDown size={12} />
+          </button>
+        {/if}
+        {#if adjusting.places.length}
+          <button
+            type="button"
+            class="tool everything"
+            aria-label={t('adjust-everything')}
+            data-everything-open
+            use:tooltip={{ text: t('adjust-everything'), side: 'bottom' }}
+            onclick={oneverything}
+          >
+            <Ellipsis size={15} />
           </button>
         {/if}
       </div>
@@ -503,6 +521,10 @@
     width: 1px;
     height: 16px;
     background: var(--line);
+  }
+  .everything {
+    margin: 0 -6px 0 auto;
+    padding: 0 5px;
   }
   .where {
     margin: 0 -6px;

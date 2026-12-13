@@ -186,6 +186,11 @@ pages-everywhere = Alle steder som dette
 pages-all-pages = Alle sider
 # Der dokumentet har sider av flere utforminger: alle med samme utforming som denne.
 pages-every-page = Alle sider som denne
+# Om en celle i en tabell: for raden, eller kolonnen, den står i.
+pages-row-of-it = Raden
+pages-column-of-it = Kolonnen
+# Det som sies om dokumentet selv.
+pages-whole-document = Hele dokumentet
 # Knappen til menyen, sagt til dem som ikke kan se den; $place er en av dem over.
 pages-holds = Hvor det gjelder: { $place }
 

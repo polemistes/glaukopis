@@ -6,7 +6,7 @@
  * in what words.
  */
 
-import type { Leads, LookTold, PageOf } from '$lib/api/pages';
+import type { AllTold, Leads, LookTold, PageOf } from '$lib/api/pages';
 import { safeHref } from '$lib/editor/schema';
 import { t } from '$lib/i18n';
 import { isMade } from '$lib/project/model/spots';
@@ -24,10 +24,11 @@ export const followable = (leads: Leads | undefined): Leads | null =>
  * Where what is taken leads: a word does, and what the program made, as all of
  * an entry does. Of a paragraph of the writer's it is only its words.
  */
-export function leadsOf(way: Way, told: LookTold | null): Leads | null {
+export function leadsOf(way: Way, told: LookTold | AllTold | null): Leads | null {
   const step = stepOf(way);
   const all = step === 'thing' && isMade(way.thing!.place.steps);
-  return step === 'word' || all ? followable(told?.leads) : null;
+  const leads = told && 'leads' in told ? told.leads : undefined;
+  return step === 'word' || all ? followable(leads) : null;
 }
 
 /** What going there is called, from the page on which what is taken stands. */

@@ -1,0 +1,442 @@
+import { describe, expect, it } from 'vitest';
+import { pagesKnown } from '$lib/api/contract.generated';
+import type { AllTold, MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
+import { has } from '$lib/i18n';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
+import { fixed, placeFor, placesOf, type Dial, type Place, type Taken } from '../adjusting';
+import { tableAt } from '../fixtures';
+import type { About } from '../told';
+import { thereOn, type Way } from '../ways';
+import { found, GROUPS, groupsOf, kindOf, settingName, type Kind } from './groups';
+import { kebab, namesOf, SETTINGS } from './settings';
+
+// ---- all of it ----
+
+/** What the core knows of and is not said here, with why. */
+const ELSEWHERE: Record<string, string> = {
+  // Told by the core, and no setting.
+  'picture more': 'what `width` is asked to be more',
+  'box more': 'the same of a box',
+  // The boxes of a page are each taken by themselves, and what one says of its text is said at that text.
+  'page boxes': 'a box is taken',
+  'box style': 'the text in it is taken',
+};
+/** What has the settings of each set that the core knows, and how they are called there. */
+const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = {
+  text: { kinds: ['paragraph', 'heading', 'entry', 'word', 'formula'] },
+  picture: { kinds: ['picture'] },
+  table: { kinds: ['table'] },
+  cell: { kinds: ['cell'] },
+  page: { kinds: ['page'] },
+  box: { kinds: ['box', 'words-box', 'picture-box', 'text-box'] },
+  notes: { kinds: ['note', 'document'], as: (name) => `notes/${name}` },
+  contents: { kinds: ['entry', 'document'], as: (name) => `contents/${name}` },
+  lines: { kinds: ['document'], as: (name) => `lines/${name}` },
+  uses: { kinds: ['element'], as: (name) => `uses/${name}` },
+};
+const settingsOf = (kind: Kind) => GROUPS[kind].flatMap(([, ...settings]) => settings);
+
+describe('everything the core can do', () => {
+  for (const [set, { kinds, as = (name: string) => name }] of Object.entries(WHERE))
+    it(`is to be found here: ${set}`, () => {
+      const known = pagesKnown[set as keyof typeof pagesKnown];
+      const there = new Set(
+        kinds.flatMap(settingsOf).flatMap((id) => namesOf(SETTINGS[id]) as string[]),
+      );
+      const lacking = Object.keys(known?.usual ?? {}).filter(
+        (name) => !there.has(as(name)) && !ELSEWHERE[`${set} ${name}`],
+      );
+      expect(lacking).toEqual([]);
+    });
+
+  it('and whatever a setting can be can be chosen', () => {
+    for (const [set, { kinds, as = (name: string) => name }] of Object.entries(WHERE)) {
+      const all = kinds.flatMap(settingsOf).map((id) => SETTINGS[id]);
+      for (const [name, options] of Object.entries(
+        pagesKnown[set as keyof typeof pagesKnown]?.options ?? {},
+      )) {
+        const here = all.filter((one) => one.of === 'choice' && namesOf(one).includes(as(name)));
+        for (const { id, choices } of here) {
+          const offered = (choices ?? []).map(([value]) => value);
+          // A page begins on no page but one; an image stands at no side by being justified.
+          const left = options.filter((option) => !offered.includes(option));
+          const none = { usesBegins: ['text', 'column'], stands: ['justified'] }[id] ?? [];
+          const stands = ['cellStands', 'standsInCell', 'standsInBox'].includes(id);
+          expect([id, left]).toEqual([id, stands ? ['justified'] : none]);
+        }
+      }
+    }
+  });
+
+  it('is in no set that is not looked through', () => {
+    const others = ['parts', 'divisions'];
+    expect(Object.keys(pagesKnown).filter((set) => !WHERE[set] && !others.includes(set))).toEqual(
+      [],
+    );
+  });
+
+  it('has a name, and every setting is somewhere', () => {
+    const all = Object.keys(GROUPS).flatMap((kind) => settingsOf(kind as Kind));
+    expect(all.filter((id) => !SETTINGS[id])).toEqual([]);
+    expect(Object.keys(SETTINGS).filter((id) => !all.includes(id))).toEqual([]);
+    const names = Object.keys(SETTINGS).map((id) => `adjust-${kebab(id)}`);
+    const groups = Object.values(GROUPS).flatMap((of) => of.map(([id]) => id));
+    const heads = groups.filter(Boolean).map((id) => `adjust-group-${id}`);
+    const choices = Object.values(SETTINGS).flatMap(({ choices = [], none, zero }) => [
+      ...choices.map(([, word]) => word),
+      ...(none ? [none] : []),
+      ...(zero ? [zero] : []),
+    ]);
+    expect([...names, ...heads, ...choices].filter((id) => !has(id))).toEqual([]);
+  });
+});
+
+// ---- a page, and what is known of it ----
+
+const p = new Project(null);
+p.begin('The sea');
+const part = p.addChild(PROJECT, { title: 'Part One', body: '' })!;
+const tides = p.addChild(part, { title: 'The tides', body: 'Twice a day the sea rises.' })!;
+const steps = [{ block: 0 }];
+const line: MapLine = {
+  x: 50,
+  y: 60,
+  base: 70,
+  width: 290,
+  height: 12,
+  words: [[50, 40, 0, 5]],
+};
+const thing = (more: Partial<MapThing> = {}): MapThing => ({
+  kind: 'text',
+  place: { element: tides, steps },
+  style: 'text',
+  x: 50,
+  y: 60,
+  width: 300,
+  height: 14,
+  lines: [line],
+  ...more,
+});
+const box = (things: MapThing[], more: Partial<MapBox> = {}): MapBox => ({
+  name: 'text',
+  carries: 'text',
+  path: 'pages/text/boxes/text',
+  x: 50,
+  y: 60,
+  width: 300,
+  height: 450,
+  things,
+  ...more,
+});
+const sides = ['inner', 'outer', 'top', 'foot', 'width', 'height'];
+const page = (more: Partial<PageMap> = {}): PageMap => ({
+  number: 1,
+  stamp: 1,
+  left: false,
+  design: 'text',
+  margins: { inner: 50, outer: 120, top: 60, foot: 90 },
+  paths: Object.fromEntries(sides.map((s) => [s, `pages/text/${s}`])) as PageMap['paths'],
+  within: [tides, part, PROJECT],
+  from: { element: tides, steps, at: 0 },
+  boxes: [box([thing()])],
+  ...more,
+});
+const size = { stamp: 1, width: 400, height: 600, label: '1' };
+const about: About = { project: p, at: PROJECT, pages: [size], single: false, called: {} };
+/** All of some sets, as the core tells them, each said under a name before it. */
+const usual = (...sets: [keyof typeof pagesKnown, string?][]) =>
+  Object.assign(
+    {},
+    ...sets.map(([set, under]) =>
+      Object.fromEntries(
+        Object.entries(pagesKnown[set].usual).map(([name, value]) => [
+          under ? `${under}/${name}` : name,
+          value,
+        ]),
+      ),
+    ),
+  ) as Record<string, unknown>;
+const ofDesign = usual(['notes', 'notes'], ['contents', 'contents'], ['lines', 'lines']);
+const designPaths = Object.fromEntries(Object.keys(ofDesign).map((name) => [name, name]));
+const whole: AllTold = {
+  look: {
+    ...ofDesign,
+    ...usual(['uses', 'uses']),
+    'boxes/notes': null,
+    single: false,
+    divisions: [{ name: 'part', said: true }, { name: 'chapter' }],
+    colours: { text: '#000000', accent: '#1d5c7c' },
+    fonts: { text: 'Alpha' },
+    designs: ['text', 'opening', 'Mine'],
+  },
+  paths: {
+    ...designPaths,
+    'boxes/notes': 'pages/text/boxes/notes',
+    'uses/count': 'uses/all/count',
+    'uses/numbers': 'uses/all/numbers',
+    ...Object.fromEntries(['single', 'divisions', 'colours', 'fonts'].map((n) => [n, n])),
+  },
+};
+const told = (look: Record<string, unknown> = {}, more: Partial<AllTold> = {}): AllTold => ({
+  look: { ...usual(['text']), ...ofDesign, 'boxes/notes': null, ...look },
+  path: 'styles/text',
+  paths: { ...designPaths, 'boxes/notes': 'pages/text/boxes/notes' },
+  ...more,
+});
+const taken = (way: Partial<Way>, look: AllTold | null = told(), map = page()): Taken => {
+  const all: Way = { page: 1, ...way };
+  return { way: all, page: size, map, there: thereOn(all, map, size)[0], told: look, whole };
+};
+const textOf = (one = thing()) => {
+  const { kind, place, style } = one;
+  return { box: { name: 'text', nth: 0 }, thing: { kind, place, style } };
+};
+const dials = (of: Taken) => groupsOf(of, about).flatMap((group) => group.dials);
+const dial = (of: Taken, id: string) => dials(of).find((one) => one.id === id) as Dial;
+const places = (of: Taken) => placesOf(of, about);
+const saidAt = (of: Taken, id: string, value: unknown, place?: Place) => {
+  const one = dial(of, id);
+  const at = placeFor(one, places(of), place ?? places(of).at(-1))!;
+  return [at.name, fixed(one, at, value).said];
+};
+
+describe('everything about one thing', () => {
+  it('of a paragraph has what is asked for most first, and then its groups, each with what it is set to', () => {
+    const groups = groupsOf(taken(textOf(), told({ widows: 2, indentFirst: 12.4724 })), about);
+    expect(groups[0].dials.map((one) => one.name)).toEqual([
+      'Font',
+      'Size',
+      'Line spacing',
+      'Alignment',
+      'First-line indent',
+      'Space before',
+      'Space after',
+    ]);
+    expect(groups.slice(1).map(({ name, told }) => [name, told])).toEqual([
+      ['Letters', 'Regular'],
+      ['Justification', 'Justified'],
+      ['Hyphenation', 'On'],
+      ['Indents', 'First line 4.4 mm'],
+      ['Space', 'None'],
+      ['Keep together', '2 lines'],
+      ['On the page', ''],
+      ['Drop cap', 'None'],
+      ['Ground and border', 'None'],
+      ['Tabs', 'None'],
+      ['Language', 'As the document'],
+    ]);
+  });
+
+  it('is what it is of each thing, and of the document where nothing is taken', () => {
+    const name = thing({ place: { element: tides, steps: ['name'] }, style: 'heading-1' });
+    const kinds = (of: Partial<Way>, map = page()) => kindOf(taken(of, told(), map));
+    expect(kinds(textOf(name))).toBe('heading');
+    expect(kinds(textOf(thing({ style: 'contents-chapter' })))).toBe('entry');
+    expect(kinds(textOf(thing({ kind: 'note', style: 'note' })))).toBe('note');
+    expect(kinds({ margin: 'top' })).toBe('page');
+    const words = page({ boxes: [box([], { name: 'head', carries: 'words', said: '{page}' })] });
+    expect(kinds({ box: { name: 'head', nth: 0 } }, words)).toBe('words-box');
+    const none = { way: { over: 'document', page: 1 }, told: whole, whole } as Taken;
+    expect(groupsOf(none, about).map((group) => group.name)).toEqual([
+      '',
+      'Fonts',
+      'Divisions',
+      'Page numbers',
+      'All notes',
+      'Contents',
+      'Line numbers',
+    ]);
+    expect(places(none).map((place) => place.name)).toEqual(['The whole document']);
+    expect(saidAt(none, 'single', true)).toEqual(['The whole document', { single: true }]);
+  });
+
+  it('is said by what the core calls it, at the place that is chosen', () => {
+    const of = taken(textOf());
+    const [here, , , everywhere] = places(of);
+    expect(saidAt(of, 'weight', 700, here)).toEqual(['Only here', { weight: 700 }]);
+    expect(saidAt(of, 'weight', 700, everywhere)).toEqual([
+      'Everywhere like this',
+      { 'styles/text/weight': 700 },
+    ]);
+    // Nothing is a value, where it may be that: a ground is taken away, and not let go of.
+    expect(saidAt(of, 'ground', null, here)).toEqual(['Only here', { ground: null }]);
+    expect(saidAt(of, 'wordSpacing', [0.8, 1, 1.5], here)[1]).toEqual({
+      spaceMin: 0.8,
+      spaceBest: 1,
+      spaceMax: 1.5,
+    });
+    // How near letters may come is told as less than nought.
+    const near = taken(textOf(), told({ letterMin: 0.01, letterMax: 0.012 }));
+    expect(dial(near, 'letterSpacing').value).toEqual([-0.01, 0.012]);
+    expect(saidAt(near, 'letterSpacing', [-0.02, 0.012], here)[1]).toEqual({
+      letterMin: 0.02,
+      letterMax: 0.012,
+    });
+    // So short a last line is said in parts of the size of the letters, and shown as a length.
+    const short = taken(textOf(), told({ shortestLast: 2, size: 10 }));
+    expect(dial(short, 'shortestLast').value).toBe(20);
+    expect(saidAt(short, 'shortestLast', 30, here)[1]).toEqual({ shortestLast: 3 });
+  });
+
+  it('holds where it can be said, where that is not the place that is chosen', () => {
+    const name = thing({ place: { element: tides, steps: ['name'] }, style: 'heading-1' });
+    const of = taken(
+      textOf(name),
+      told(
+        { 'parts/named': true },
+        { path: 'styles/heading-1', paths: { 'parts/named': 'parts/chapter/named' } },
+      ),
+      page({ boxes: [box([name])] }),
+    );
+    const [here, , everywhere] = places(of);
+    // What stands for it at the top of the pages is said of one name alone, and whether it is printed never.
+    expect(saidAt(of, 'short', 'Tides', everywhere)).toEqual(['Only here', { short: 'Tides' }]);
+    expect(saidAt(of, 'named', false, here)).toEqual([
+      'In Part One',
+      { 'parts/chapter/named': false },
+    ]);
+  });
+
+  it('of notes has all that is said of them, also that they stand in the margin', () => {
+    const note = thing({ kind: 'note', style: 'note' });
+    const of = taken(textOf(note), told(), page({ boxes: [box([note])] }));
+    const all = places(of).at(-1);
+    expect(dial(of, 'notesAt').value).toBe('foot');
+    expect(saidAt(of, 'notesAt', 'end', all)[1]).toEqual({ 'notes/at': 'end' });
+    const [, beside] = saidAt(of, 'notesAt', 'margin', all) as [string, Record<string, unknown>];
+    expect(beside['notes/at']).toBe('foot');
+    expect(beside['pages/text/boxes/notes']).toMatchObject({ carries: 'notes', by: 'line' });
+    const there = taken(textOf(note), told({ 'boxes/notes': 'notes' }));
+    expect(dial(there, 'notesAt').value).toBe('margin');
+    expect(saidAt(there, 'notesAt', 'foot', all)[1]).toEqual({
+      'notes/at': 'foot',
+      'pages/text/boxes/notes': null,
+    });
+    expect(dial(of, 'notesAgain').choices!.map((one) => one.label)).toEqual([
+      'Never',
+      'Part',
+      'Chapter',
+    ]);
+    expect(saidAt(of, 'notesAgain', 'chapter', all)[1]).toEqual({ 'notes/again': 'chapter' });
+    expect(saidAt(of, 'notesAgain', '0', all)[1]).toEqual({ 'notes/again': 0 });
+    // Alone it has a look, and nothing of what is said of all.
+    expect(saidAt(of, 'notesBefore', 9, places(of)[0])[0]).toBe('In The tides');
+  });
+
+  it('of a page has its size by its name, its columns, and its numbers, which are of the document', () => {
+    const look = {
+      ...usual(['page']),
+      width: 419.53,
+      height: 595.28,
+      ...Object.fromEntries(
+        ['columns', 'widths', 'gap', 'gapLine', 'even'].map((name) => [
+          `boxes/text/${name}`,
+          pagesKnown.box.usual[name],
+        ]),
+      ),
+    };
+    const paths = Object.fromEntries(Object.keys(look).map((name) => [name, `pages/text/${name}`]));
+    const of = taken({}, { look, paths });
+    expect([dial(of, 'paper').value, dial(of, 'lying').value]).toEqual(['A5', false]);
+    const [here, , , all] = places(of);
+    expect(here.name).toBe('Only this page');
+    const { width, height } = saidAt(of, 'paper', 'A4', here)[1] as Record<string, number>;
+    expect([Math.round(width), Math.round(height)]).toEqual([595, 842]);
+    const lies = saidAt(of, 'lying', true, all)[1] as Record<string, number>;
+    expect(lies).toEqual({ 'pages/text/width': 595.28, 'pages/text/height': 419.53 });
+    expect(saidAt(of, 'columns', 2, here)).toEqual(['Only this page', { 'boxes/text/columns': 2 }]);
+    expect(saidAt(of, 'columns', 2, all)[1]).toEqual({ 'pages/text/boxes/text/columns': 2 });
+    expect(saidAt(of, 'usesNumbers', 'i', all)).toEqual(['All pages', { 'uses/all/numbers': 'i' }]);
+  });
+
+  it('holds of the pages made as this one, or of all, where those are not the same', () => {
+    const paths = { ground: 'pages/text/ground', top: 'pages/opening/top' };
+    const look = { ...usual(['page']) };
+    const of = taken({}, { look, paths }, page({ design: 'opening' }));
+    const [, , , like, all] = places(of);
+    expect([like.name, all.name]).toEqual(['Every page like this', 'All pages']);
+    expect(saidAt(of, 'ground', '#ffeeee', like)[1]).toEqual({ 'pages/opening/ground': '#ffeeee' });
+    expect(saidAt(of, 'ground', '#ffeeee', all)[1]).toEqual({ 'pages/text/ground': '#ffeeee' });
+    // What these pages say themselves does not follow what is said of all.
+    expect(saidAt(of, 'top', 80, all)).toEqual([
+      'Every page like this',
+      { 'pages/opening/top': 80 },
+    ]);
+  });
+
+  it('of an element says which pages it has, of it alone and of all like it', () => {
+    const look = { ...usual(['text']), ...usual(['uses', 'uses']), 'uses/page': 'opening' };
+    const paths = Object.fromEntries(
+      ['page', 'then', 'begins', 'count', 'numbers'].map((n) => [`uses/${n}`, `uses/chapter/${n}`]),
+    );
+    const of = taken(
+      { over: 'element', element: tides },
+      { look, path: 'styles/heading-1', paths },
+    );
+    const all = places(of);
+    expect(saidAt(of, 'usesPage', 'Mine', all[0])).toEqual([
+      'Only here',
+      { [`uses/#${tides}/page`]: 'Mine' },
+    ]);
+    expect(saidAt(of, 'usesPage', 'Mine', all.at(-1))[1]).toEqual({ 'uses/chapter/page': 'Mine' });
+    expect(dial(of, 'usesPage').choices!.map((one) => one.label)).toEqual([
+      'Text',
+      'Opening',
+      'Mine',
+    ]);
+  });
+
+  it('of a cell holds for that, for its row or for its column, and how wide it is for the last alone', () => {
+    const things = tableAt(60).map((one) => ({ ...one, place: { ...one.place, element: tides } }));
+    const table = { kind: 'table' as const, place: things[0].place, style: 'table' };
+    const look = { ...usual(['text']), width: 100, height: 24, stands: 'start', point: '' };
+    const of = taken(
+      { box: { name: 'text', nth: 0 }, table, cell: [1, 2] },
+      { look },
+      page({ boxes: [box(things)] }),
+    );
+    expect(places(of).map((place) => place.name)).toEqual(['Only here', 'The row', 'The column']);
+    const [cell, row, column] = places(of);
+    expect(saidAt(of, 'ground', '#eee', cell)[1]).toEqual({ 'cell-2-3:ground': '#eee' });
+    expect(saidAt(of, 'ground', '#eee', row)[1]).toEqual({ 'row-2:ground': '#eee' });
+    expect(saidAt(of, 'columnWidth', 60, cell)).toEqual(['The column', { 'column-3:width': 60 }]);
+    expect(saidAt(of, 'rowHeight', 60, column)).toEqual(['The row', { 'row-2:height': 60 }]);
+  });
+});
+
+describe('finding a setting', () => {
+  const names = (kind: Kind, written: string) =>
+    found(kind, written).map(({ setting }) => settingName(setting, kind));
+
+  it('is by the beginnings of its words, in its own name or that of its group', () => {
+    expect(names('paragraph', 'line sp')).toEqual(['Line spacing']);
+    expect(names('paragraph', 'drop')).toContain('Lines high');
+    expect(names('page', 'margin')).toEqual([
+      'Inner margin',
+      'Outer margin',
+      'Top margin',
+      'Bottom margin',
+    ]);
+    expect(names('paragraph', 'nothing of the kind')).toEqual([]);
+    expect(names('paragraph', ' ')).toEqual([]);
+  });
+
+  it('is by what the trade calls it too', () => {
+    expect(names('paragraph', 'widow')).toEqual([
+      'Shortest last line',
+      'Least lines at the top of a page',
+      'Least lines at the foot of a page',
+    ]);
+    expect(names('paragraph', 'leading')).toEqual(['Line spacing']);
+    expect(names('page', 'bleed')).toEqual(['Printed past the edge']);
+    expect(names('word', 'nonbreaking')).toEqual(['Not parted', 'Not parted from the next']);
+    expect(names('note', 'footnote rule').length).toBeGreaterThan(0);
+  });
+
+  it('gives each once, and not what another thing has', () => {
+    const all = found('paragraph', 'align');
+    expect(all).toHaveLength(new Set(all.map((one) => one.setting)).size);
+    expect(found('paragraph', 'caption')).toEqual([]);
+  });
+});

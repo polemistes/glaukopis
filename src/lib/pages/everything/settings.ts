@@ -1,0 +1,443 @@
+/**
+ * Every setting that can be said of what stands on the pages, once: how it is
+ * said, in which unit, how far a step goes, and what it can be. What has it, and
+ * in which group it stands there, is in `groups.ts`. What many things have in
+ * common is here once, and so looks the same everywhere.
+ *
+ * A setting is called `adjust-` and its name with strokes between the words
+ * (`adjust-line-spacing`), and may have other names that it is found by, those of
+ * the trade, as `also` of the same message. What the core knows is in the
+ * contract (`pagesKnown`), and a test holds that all of it is here.
+ */
+
+import type { DialOf, PartOfTable } from '../adjusting';
+import { PT_PER } from '../adjusting';
+
+export interface Setting {
+  id: string;
+  of: DialOf;
+  /** What the core calls it, where that is another than its name here; several where one choice says several things. */
+  names?: readonly string[];
+  unit?: 'mm' | 'pt';
+  step?: number;
+  least?: number;
+  most?: number;
+  /** It may be nothing, and is then called this. */
+  none?: string;
+  /** A number that is nought is called this. */
+  zero?: string;
+  /** Less and more make another number of it ({@link Dial.steps}). */
+  steps?: boolean;
+  /** It is said in parts of the size of the letters, and shown as a length. */
+  bySize?: boolean;
+  /** What it can be, each with its message. */
+  choices?: readonly (readonly [string, string])[];
+  /** Of which parts of a table it can be said, where not of all. */
+  at?: readonly PartOfTable[];
+  /** It can be said at one place alone, and nowhere else; or nowhere at one place alone. */
+  only?: 'here' | 'design';
+}
+
+const MM = PT_PER.mm;
+
+/** `lineSpacing` as it stands in the name of a message: `line-spacing`. */
+export const kebab = (id: string) =>
+  id.replace(/[/:]/g, '-').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+// ---- what they are made of ----
+
+type Rest = Omit<Setting, 'id' | 'of'>;
+const length = (id: string, rest: Rest = {}): Setting => ({
+  id,
+  of: 'length',
+  unit: 'mm',
+  step: MM / 2,
+  least: 0,
+  ...rest,
+});
+/** A length that may be past where it is told from, and so below nought. */
+const place = (id: string, rest: Rest = {}) => length(id, { step: MM, least: undefined, ...rest });
+/** One that follows from something else where nothing is said of it. */
+const own = (id: string, rest: Rest = {}) =>
+  length(id, { none: 'adjust-as-the-rest', steps: true, ...rest });
+const points = (id: string, rest: Rest = {}) => length(id, { unit: 'pt', step: 0.5, ...rest });
+const share = (id: string, rest: Rest = {}): Setting => ({
+  id,
+  of: 'share',
+  step: 0.05,
+  least: 0,
+  steps: true,
+  ...rest,
+});
+const count = (id: string, rest: Rest = {}): Setting => ({
+  id,
+  of: 'count',
+  step: 1,
+  least: 0,
+  steps: true,
+  ...rest,
+});
+const on = (id: string, rest: Rest = {}): Setting => ({ id, of: 'switch', ...rest });
+const choice = (id: string, choices: Setting['choices'], rest: Rest = {}): Setting => ({
+  id,
+  of: 'choice',
+  choices,
+  ...rest,
+});
+const colour = (id: string, rest: Rest = {}): Setting => ({ id, of: 'colour', ...rest });
+const of = (kind: DialOf, id: string, rest: Rest = {}): Setting => ({ id, of: kind, ...rest });
+
+const SIDES = [
+  ['start', 'adjust-start'],
+  ['middle', 'adjust-middle'],
+  ['end', 'adjust-end'],
+] as const;
+/** How lines stand between the sides. */
+const ALIGNED = [...SIDES, ['justified', 'adjust-justified']] as const;
+/** Where something stands that has room over: at the top, in the middle, at the foot. */
+const STANDS = [
+  ['start', 'adjust-at-top'],
+  ['middle', 'adjust-middle'],
+  ['end', 'adjust-at-foot'],
+] as const;
+const BEGINS = [
+  ['text', 'adjust-begins-text'],
+  ['column', 'adjust-begins-column'],
+  ['page', 'adjust-begins-page'],
+  ['right', 'adjust-begins-right'],
+  ['left', 'adjust-begins-left'],
+] as const;
+
+const NONE = 'adjust-none';
+
+// ---- of letters ----
+
+const LETTERS = [
+  of('font', 'font'),
+  points('size', { least: 1 }),
+  of('weight', 'weight'),
+  on('italic'),
+  share('width', { names: ['width'], least: 0.5, most: 2 }),
+  colour('colour'),
+  colour('behind', { none: NONE }),
+  choice('caps', [
+    ['none', 'adjust-caps-none'],
+    ['small', 'adjust-caps-small'],
+    ['upper', 'adjust-caps-upper'],
+  ]),
+  choice('figures', [
+    ['font', 'adjust-figures-font'],
+    ['lining', 'adjust-figures-lining'],
+    ['oldstyle', 'adjust-figures-oldstyle'],
+  ]),
+  on('tabular'),
+  on('ligatures'),
+  on('rareLigatures'),
+  on('oldLigatures'),
+  on('kerning'),
+  of('forms', 'forms'),
+  share('tracking', { step: 0.005, least: -0.2, most: 2 }),
+  share('raise', { least: -2, most: 2 }),
+  on('underline'),
+  on('strike'),
+  of('language', 'language', { none: 'adjust-as-the-document' }),
+] as const;
+
+// ---- of a paragraph ----
+
+const PARAGRAPH = [
+  points('lineSpacing', { least: 1 }),
+  choice('align', ALIGNED),
+  choice('lastLine', ALIGNED),
+  // The least, the best and the widest; of letters how much nearer and further they may come.
+  of('limits', 'wordSpacing', { names: ['spaceMin', 'spaceBest', 'spaceMax'], least: 0, most: 5 }),
+  of('limits', 'letterSpacing', { names: ['letterMin', 'letterMax'], least: -0.2, most: 0.2 }),
+  share('hang', { step: 0.25, most: 1 }),
+  length('shortestLast', { bySize: true, step: MM }),
+
+  on('hyphenate'),
+  count('hyphenShortest', { least: 2 }),
+  count('hyphenBefore', { least: 1 }),
+  count('hyphenAfter', { least: 1 }),
+  count('hyphensInRow', { zero: 'adjust-any-number' }),
+  on('hyphenCapitals'),
+  on('hyphenLast'),
+  share('hyphenCost', { step: 0.25 }),
+
+  length('indentFirst', { least: undefined }),
+  on('indentAlways'),
+  length('indentStart', { step: MM }),
+  length('indentEnd', { step: MM }),
+  length('indentHanging'),
+  length('indentStep', { step: MM }),
+  on('linesApart'),
+
+  length('before'),
+  length('after'),
+  own('between'),
+  on('across'),
+  on('grid'),
+
+  count('widows', { least: 1 }),
+  count('orphans', { least: 1 }),
+  on('together'),
+  on('withNext'),
+  choice('begins', BEGINS),
+
+  count('dropLines', { zero: NONE, most: 12 }),
+  count('dropLetters', { least: 1, most: 12 }),
+  points('dropGap'),
+  of('font', 'dropFont', { none: 'adjust-as-the-text' }),
+  colour('dropColour', { none: 'adjust-as-the-text' }),
+  count('leadWords', { zero: NONE }),
+
+  points('signRoom'),
+  on('signApart'),
+  on('signOver'),
+  on('signFirst'),
+  of('tabs', 'tabs'),
+
+  on('runIn'),
+  length('runRoom'),
+  of('words', 'short', { only: 'here' }),
+  of('fields', 'entry'),
+  // Of words alone.
+  of('words', 'divided', { only: 'here' }),
+] as const;
+
+// ---- the ground and what is about it ----
+
+const GROUND = [
+  colour('ground', { none: NONE }),
+  colour('border', { none: NONE }),
+  points('borderWidth', { step: 0.25, least: 0.05 }),
+  of('sides', 'borderSides'),
+  of('dash', 'borderDash'),
+  length('corners'),
+  length('inset'),
+  own('insetTop'),
+  own('insetBottom'),
+  own('insetStart'),
+  own('insetEnd'),
+] as const;
+
+// ---- what goes round it ----
+
+const ROUND = [
+  choice('around', [
+    ['none', 'adjust-around-none'],
+    ['square', 'adjust-around-square'],
+    ['shape', 'adjust-around-shape'],
+  ]),
+  length('away'),
+  of('shape', 'shape'),
+  { id: 'turn', of: 'degrees', step: 1, least: -360, most: 360 } as Setting,
+] as const;
+
+// ---- a picture, a table and what is in it, a formula ----
+
+const HUNG = [
+  length('hungWidth', { names: ['width'], step: 5 * MM, least: 1 }),
+  length('hungHeight', {
+    names: ['height'],
+    step: 5 * MM,
+    least: 1,
+    none: 'adjust-as-it-is',
+    steps: true,
+  }),
+  share('wide', { least: 0.05, most: 1 }),
+  choice('stands', SIDES, { names: ['align'] }),
+  share('showX', { most: 1 }),
+  share('showY', { most: 1 }),
+  share('enlarged', { least: 1, most: 20, step: 0.1 }),
+  choice('tone', [
+    ['own', 'adjust-tone-own'],
+    ['grey', 'adjust-tone-grey'],
+    ['ink', 'adjust-tone-ink'],
+  ]),
+  colour('ink'),
+  choice('captionAt', [
+    ['under', 'adjust-caption-under'],
+    ['over', 'adjust-caption-over'],
+    ['beside', 'adjust-caption-beside'],
+    ['on', 'adjust-caption-on'],
+  ]),
+  length('captionRoom'),
+  length('apart'),
+  on('putOff'),
+  on('sideways'),
+] as const;
+
+const TABLE = [
+  on('stretch'),
+  of('sides', 'lines'),
+  points('lineWidth', { step: 0.1 }),
+  points('outerWidth', { step: 0.1 }),
+  colour('lineColour'),
+  length('cellRoom', { step: MM / 4 }),
+  length('cellSides', { step: MM / 4 }),
+  choice('cellStands', STANDS),
+  colour('headGround', { none: NONE }),
+  colour('otherGround', { none: NONE }),
+  on('headAgain'),
+] as const;
+
+const CELL = [
+  length('columnWidth', { names: ['width'], step: MM, least: 2, at: ['column'] }),
+  length('rowHeight', {
+    names: ['height'],
+    step: MM,
+    least: 1,
+    at: ['row'],
+    none: 'adjust-as-it-is',
+    steps: true,
+  }),
+  choice('standsInCell', STANDS, { names: ['stands'] }),
+  choice('point', [
+    ['', NONE],
+    ['.', 'adjust-point-point'],
+    [',', 'adjust-point-comma'],
+  ]),
+] as const;
+
+// ---- a page, and a box on it ----
+
+const PAGE = [
+  length('pageWidth', { names: ['width'], step: MM, least: 10 }),
+  length('pageHeight', { names: ['height'], step: MM, least: 10 }),
+  length('inner', { step: MM }),
+  length('outer', { step: MM }),
+  length('top', { step: MM }),
+  length('foot', { step: MM }),
+  on('lying', { names: ['width', 'height'] }),
+  length('past'),
+  points('lineOfGrid', { names: ['grid'], least: 1, none: NONE, steps: true }),
+  on('facingEven', { names: ['even'] }),
+] as const;
+
+const BOX = [
+  length('boxWidth', { names: ['width'], step: MM, least: 0.1, none: 'adjust-as-it-is' }),
+  length('boxHeight', { names: ['height'], step: MM, least: 0.1, none: 'adjust-as-it-is' }),
+  choice('from', [
+    ['margins', 'adjust-from-margins'],
+    ['page', 'adjust-from-page'],
+  ]),
+  place('fromInner', { names: ['inner'], none: NONE, steps: true }),
+  place('fromOuter', { names: ['outer'], none: NONE, steps: true }),
+  place('fromTop', { names: ['top'], none: NONE, steps: true }),
+  place('fromFoot', { names: ['foot'], none: NONE, steps: true }),
+  count('order', { least: -99, most: 99 }),
+  choice('by', [
+    ['page', 'adjust-by-page'],
+    ['line', 'adjust-by-line'],
+  ]),
+  on('pace'),
+  choice('fit', [
+    ['fill', 'adjust-fit-fill'],
+    ['whole', 'adjust-fit-whole'],
+  ]),
+  choice('standsInBox', STANDS, { names: ['stands'] }),
+  on('empty'),
+  length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
+  of('fields', 'says', { names: ['carries'] }),
+] as const;
+
+/** The columns of a box, and of the text of a page, which is in a box too. */
+const COLUMNS = [
+  count('columns', { least: 1, most: 12 }),
+  of('widths', 'widths'),
+  length('gap'),
+  points('gapLine', { step: 0.1 }),
+  on('even'),
+] as const;
+
+// ---- what is said of the design itself ----
+
+const DESIGN = [
+  choice(
+    'notesAt',
+    [
+      ['foot', 'adjust-notes-foot'],
+      ['margin', 'adjust-notes-margin'],
+      ['end', 'adjust-notes-end'],
+    ],
+    { names: ['notes/at', 'boxes/notes'] },
+  ),
+  choice('notesEnds', [], { names: ['notes/ends'] }),
+  choice('notesAgain', [], { names: ['notes/again'] }),
+  of('words', 'notesTitle', { names: ['notes/title'] }),
+  on('notesLines', { names: ['notes/lines'] }),
+  on('notesTogether', { names: ['notes/together'] }),
+  length('notesBefore', { names: ['notes/before'] }),
+  length('notesLine', { names: ['notes/line'], step: 5 * MM }),
+  points('notesLineWidth', { names: ['notes/lineWidth'], step: 0.1 }),
+  colour('notesLineColour', { names: ['notes/lineColour'] }),
+  length('notesAfter', { names: ['notes/after'] }),
+  share('notesMost', { names: ['notes/most'], least: 0.1, most: 1 }),
+  choice('contentsUpto', [], { names: ['contents/upto'] }),
+  count('linesEvery', { names: ['lines/every'], least: 1 }),
+  choice(
+    'linesSide',
+    [
+      ['left', 'adjust-left'],
+      ['right', 'adjust-right'],
+    ],
+    { names: ['lines/side'] },
+  ),
+  on('linesPages', { names: ['lines/pages'] }),
+  on('single'),
+  of('divisions', 'divisions'),
+  of('colours', 'colours'),
+  of('fonts', 'fonts'),
+] as const;
+
+/** Which pages an element has, or the document. */
+const USES = [
+  choice('usesPage', [], { names: ['uses/page'] }),
+  of('designs', 'usesThen', { names: ['uses/then'] }),
+  choice('usesBegins', BEGINS.slice(2), { names: ['uses/begins'], none: 'adjust-as-its-name' }),
+  count('usesCount', { names: ['uses/count'], least: 1, none: 'adjust-goes-on' }),
+  choice(
+    'usesNumbers',
+    [
+      ['1', 'adjust-numbers-1'],
+      ['i', 'adjust-numbers-i'],
+      ['I', 'adjust-numbers-roman'],
+      ['a', 'adjust-numbers-a'],
+      ['A', 'adjust-numbers-letters'],
+    ],
+    { names: ['uses/numbers'], none: 'adjust-as-the-document' },
+  ),
+  on('named', { names: ['parts/named'], only: 'design' }),
+] as const;
+
+const ALL: readonly Setting[] = [
+  ...LETTERS,
+  ...PARAGRAPH,
+  ...GROUND,
+  ...ROUND,
+  ...HUNG,
+  ...TABLE,
+  ...CELL,
+  ...PAGE,
+  ...BOX,
+  ...COLUMNS,
+  ...DESIGN,
+  ...USES,
+  // How it is numbered or which sign it has, as the bar has it of a name.
+  { id: 'number', of: 'number', names: ['numbered', 'sign'] },
+  // The size of a page by its name, and which way it stands.
+  { id: 'paper', of: 'choice', names: ['width', 'height'] },
+  // Of a line, of the space between two words.
+  { id: 'spaces', of: 'spaces', names: ['spaces', 'whole'] },
+  length('over', { names: ['before'], only: 'here' }),
+  length('space', { names: ['width'], unit: 'pt', step: 0.25, only: 'here' }),
+];
+
+/** Every setting by its name. */
+export const SETTINGS: Readonly<Record<string, Setting>> = Object.fromEntries(
+  ALL.map((setting) => [setting.id, setting]),
+);
+
+/** What the core calls a setting. */
+export const namesOf = ({ id, names }: Setting): readonly string[] => names ?? [id];

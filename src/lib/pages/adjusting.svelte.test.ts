@@ -390,7 +390,7 @@ describe('a table', () => {
     const from = { steps: place.steps, at: 0 };
     const by = Math.round(PT_PER.mm * 1e4) / 1e4;
     const width = { by: -Math.round(5 * PT_PER.mm * 1e4) / 1e4 };
-    const columns = { 'column-2': { by }, 'column-3': 80 };
+    const columns = { 'column-2:width': { by }, 'column-3:width': 80 };
     expect(all()).toEqual({ here: [{ on: 'table', from, said: { ...columns, width } }] });
     // For all tables it is a change of the design, and the columns stay what they are here.
     to('Everywhere like this');

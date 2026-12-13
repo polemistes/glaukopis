@@ -188,6 +188,11 @@ pages-everywhere = Everywhere like this
 pages-all-pages = All pages
 # Where the document has pages of several designs: all of the same design as this one.
 pages-every-page = Every page like this
+# Of a cell of a table: for its row, or its column.
+pages-row-of-it = The row
+pages-column-of-it = The column
+# What is said of the document itself.
+pages-whole-document = The whole document
 # The button of the menu, told to those who cannot see it; $place is one of those above.
 pages-holds = Where it holds: { $place }
 

@@ -93,8 +93,9 @@ export interface AskedIn {
  *   (`MapLine.spaces`), or `{ under: r }`, closer; or `whole`, true: these
  *   words are a line of their own, as they were. The first is always asked.
  * - `picture`, its place: its `width`.
- * - `table`, its place: what the style `table` says, its `width` among it, and
- *   how wide its columns are: `column-1` is the first of them.
+ * - `table`, its place: what the style `table` says, its `width` among it; and
+ *   what is said of a column, a row or a cell of it, counted from one, as
+ *   `column-1:width`, `row-2:ground`, `cell-2-3:align`.
  * - `page`, by the first letter of its text (`PageMap.from`), with which it
  *   goes: `width`, `height` and the margins by their names.
  * - `box`, the same with the name of the box: `width` and `height`.
@@ -196,6 +197,8 @@ export interface MapLine {
   spaces?: number;
   /** How wide the room is that it was set in, where that is another than its own width. */
   room?: number;
+  /** How much more room there is over it than it would have, where that was said of it. */
+  over?: number;
   words: MapWord[];
 }
 
@@ -261,6 +264,8 @@ export interface PageMap {
   stamp: number;
   /** It stands at the left of the spine. */
   left: boolean;
+  /** The name of its design; none of a page that is left empty. */
+  design?: string;
   /** How wide its margins are, the inner being that at the spine. None of a page that is left empty. */
   margins?: Record<Margin, number>;
   /** Where the design says its size and its margins, each by its path: `pages/text/inner`. Those of `pages/text/` hold for all pages that say nothing else. */
@@ -286,6 +291,8 @@ export interface LookAsked extends Spot {
   letter?: boolean;
   /** The place after the last letter that is asked about, where the words are to be told. */
   to?: number;
+  /** Of a table: what is asked for is how this cell of it is, by its row and its number there. */
+  cell?: MapCell['at'];
 }
 
 /**
