@@ -3944,6 +3944,21 @@ double click chooses and closes. A document type chosen brings how the
 document looks in print and its reference style; a reference style you have
 chosen for the document yourself stays (see *The reference style*).
 
+Under the one in use stands **what the document has of it**: first how many
+parts, chapters and sections it comes to, as *No parts · 12 chapters · 31
+sections*, where the type divides a document into such (see below); then the
+parts the type has, in its order, each with a check where the document has it
+and with **Add** where it has not. **Add** makes an element of that part and
+puts it where the type has it: a title block before the text, an appendix after
+it, an abstract after the title block. The text written on the document
+itself, which comes before everything under it, is made an element without a
+name where a part is to stand before it. What you have put in another order
+stays so. The window stays open, so that the next can be added, and each is a
+step of undo of its own. A part is there when it stands directly under the
+element whose document it is, and is printed; the bibliography of a chapter is
+the chapter's. An element that takes its document type from one above it says
+nothing of this: the parts are those of the document above.
+
 A document type also says **what a document is divided into**: a novel into
 chapters, a textbook into chapters and sections, an article into sections. An
 element is one by where it stands, with nothing for you to say: in a textbook

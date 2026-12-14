@@ -23,6 +23,7 @@ import {
   type Written,
 } from '$lib/api/design';
 import { designAt } from '$lib/document/designs';
+import { divisionsAt } from '$lib/document/divisions';
 import { documents } from '$lib/document/documents.svelte';
 import { numberedId, outlineDocument, walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -67,6 +68,8 @@ export interface Numbers {
   within: Map<string, Within>;
   /** Which division each element is that is one, by the word the design has for it (`document/divisions.ts`). */
   divisions: Record<string, string>;
+  /** The divisions the design had when they were told: while the document has others, those of its elements are still to be told. */
+  divided?: string[];
 }
 
 /** The numbers of a document of which nothing has been told yet. */
@@ -90,6 +93,7 @@ export function numbersOf(
   at: string,
   told: DesignNumbers = NOT_TOLD,
   language?: string,
+  divided?: string[],
 ): Numbers {
   const all: Pointed[] = [];
   const byId = new Map<string, Pointed>();
@@ -147,7 +151,7 @@ export function numbersOf(
     });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within, divisions: told.divisions };
+  return { all, byId, within, divisions: told.divisions, divided };
 }
 
 /** What stands before what is said of a figure or a table, or for it where nothing is said: nothing of one without a number. */
@@ -216,6 +220,7 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
       return false;
     if (x.notes.notes !== y?.notes.notes || x.notes.placed !== y.notes.placed) return false;
   }
+  if (a.divided?.join('\n') !== b.divided?.join('\n')) return false;
   if (a.divisions === b.divisions) return true;
   const divisions = Object.entries(a.divisions);
   return (
@@ -267,6 +272,7 @@ class Followed {
   readonly #at: string;
   /** What was told last, and what was asked to have it told. */
   #said = NOT_TOLD;
+  #divided: string[] | undefined;
   #asked = '';
   /** When it was looked last whether to ask, and what waits to look again. */
   #last = 0;
@@ -322,7 +328,7 @@ class Followed {
       if (this.#numbers && mark === this.#mark) return this.#numbers;
       if (!this.#mark.startsWith(`${revision}:`)) this.#ask();
       this.#mark = mark;
-      const now = numbersOf(project, this.#at, this.#said, language);
+      const now = numbersOf(project, this.#at, this.#said, language, this.#divided);
       if (!this.#numbers || !sameNumbers(this.#numbers, now)) this.#numbers = now;
       return this.#numbers;
     });
@@ -361,11 +367,13 @@ class Followed {
     const as = JSON.stringify(asked);
     if (as === this.#asked) return;
     this.#asked = as;
+    const divided = untrack(() => divisionsAt(project, this.#at).map(({ name }) => name));
     try {
       const said = await designNumbers(asked);
       // Another was asked for since, and is told of in its turn.
       if (as !== this.#asked) return;
       this.#said = said;
+      this.#divided = divided;
       this.#tellings++;
       this.#changed();
     } catch (error) {

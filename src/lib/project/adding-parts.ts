@@ -4,7 +4,9 @@
  * menu of the parts. One step of undo.
  */
 
-import { suggestedParts } from '$lib/document/composition';
+import { partsInOrder, suggestedParts } from '$lib/document/composition';
+import { childrenStanding, standsText } from '$lib/document/stands';
+import type { Template } from '$lib/api/templates';
 import { documentWord, t } from '$lib/i18n';
 import { templateName, typeAtCached } from '$lib/document/documents.svelte';
 import { kindColour } from '$lib/project/kinds';
@@ -64,6 +66,45 @@ export function addPartAfter(project: Project, element: string, part: string): s
     if (!top) return project.addSibling(element, { title });
     makesWay(project, element, part);
     return project.addChild(element, { title, index: 0 });
+  });
+}
+
+/** Whether a part is printed where it stands: all but a cover, which is on no page. */
+const printed = (part: string) => partSpec(part)?.place !== 'cover';
+
+/**
+ * Adds a part of a document type to the document of `at`, where the type has
+ * it: after the nearest before it that the document has, the last of them;
+ * where it has none, before the first that stands of those that the type has
+ * after it. The text is one of them. Where it is the own text of `at`, which
+ * stands before everything under it, it is made an element for a part that
+ * comes before it. What stands in another order than the type's is left so.
+ */
+export function addPartOfType(
+  project: Project,
+  at: string,
+  type: Template,
+  part: string,
+): string | null {
+  const order = partsInOrder(type);
+  const nth = order.indexOf(part);
+  const before = order.slice(0, nth).reverse();
+  const after = order.slice(nth + 1);
+  return made(project, at, part, (title) => {
+    const put = (index: number) => project.addChild(at, { title, index });
+    const stands = childrenStanding(project, at);
+    const last = (what: string) => stands.lastIndexOf(what);
+    // A cover may stand anywhere, and says nothing of where what is printed goes.
+    for (const what of before.filter(printed)) {
+      if (last(what) >= 0) return put(last(what) + 1);
+      if (what === 'body' && standsText(project, at)) return put(0);
+    }
+    if (after.includes('body') && printed(part) && project.textToElement(at)) return put(0);
+    const next = stands.findIndex((what) => !!what && after.includes(what));
+    if (next >= 0) return put(next);
+    const cover = Math.max(-1, ...before.map(last));
+    if (cover >= 0) return put(cover + 1);
+    return put(after.includes('body') ? 0 : stands.length);
   });
 }
 

@@ -5,12 +5,15 @@
   their groups; then, as a second step, those of journals, publishers and
   style guides, narrowed to those made for the type in use. The search finds
   every one. Under each name stands what the type brings, worked out from
-  the type itself (`brings.ts`), and nothing that explains. Choosing writes
-  at once, as a step of undo of its own.
+  the type itself (`brings.ts`), and nothing that explains; and under the one
+  in use what the document has of it (`InDocument.svelte`). That one is in
+  view as the tab is opened and when it is chosen. Choosing writes at once, as
+  a step of undo of its own.
 -->
 <script lang="ts">
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Search from '@lucide/svelte/icons/search';
+  import { tick, untrack } from 'svelte';
   import { openPath } from '$lib/api/documents';
   import type {
     ContentsItem,
@@ -28,6 +31,7 @@
   import { limitsBrought, pagesBrought, partsBrought } from './brings';
   import {
     documents,
+    holderOf,
     PLAIN_TEMPLATE,
     templateName,
     typeAtCached,
@@ -37,6 +41,8 @@
   import { confirm } from '$lib/ui/confirm.svelte';
   import { chooseType, goesWith } from './held-types.svelte';
   import { idleWith } from './idle';
+  import InDocument from './InDocument.svelte';
+  import { partsOfType } from './stands';
   import { confidenceWords, templateGroupWords, typeSaid } from './templates';
 
   interface Props {
@@ -73,6 +79,12 @@
 
   /** The type in use, whole, as the document holds it: for where its requirements were found. */
   const template = $derived<Template | null>(typeAtCached(project, at) ?? null);
+
+  /**
+   * Whether the type is the element's own: one that is taken from an element
+   * over it is of that document, which has the parts of it.
+   */
+  const ofItsOwn = $derived(holderOf(project, at).holder === at);
 
   /**
    * Where the requirements of the type in use were found, where that is a
@@ -137,13 +149,14 @@
   /**
    * What a type brings, a line for each: its parts; how its pages are set,
    * by its design, and how it cites, where it has a style of its own
-   * otherwise than the plain document, or is it; and what it requires.
+   * otherwise than the plain document, or is it; and what it requires. The
+   * parts of the one in use stand under it, with what the document has.
    */
-  function brought(s: Listed): string[] {
+  function brought(s: Listed, listed: boolean): string[] {
     const style =
       s.id === PLAIN_TEMPLATE || s.pages?.style !== plainStyle ? s.pages?.style : undefined;
     return [
-      partsBrought(s.contents),
+      listed ? '' : partsBrought(s.contents),
       pagesBrought(s.pages, style && documents.style(style) ? styleName(style) : ''),
       limitsBrought(s.requirements),
     ].filter(Boolean);
@@ -279,9 +292,45 @@
     // The style of the type is the document's, and one no longer named goes (record 0183).
     void styleChosen(project);
   }
+
+  // ---- what is in view ----
+
+  let chooser = $state<HTMLElement>();
+  const entryOf = (id: string) =>
+    chooser?.querySelector<HTMLElement>(`[data-template="${CSS.escape(id)}"]`);
+
+  // The type in use is in view as the tab is opened: once the types are there.
+  let shown = false;
+  $effect(() => {
+    if (shown || !inUse) return;
+    const entry = entryOf(inUse.id);
+    if (!entry) return;
+    shown = true;
+    untrack(() => entry.scrollIntoView({ block: 'nearest' }));
+  });
+
+  /**
+   * Chooses a type by its row, which stays where it is on the screen, though
+   * what the type before it had under it is gone from over it; and what is
+   * under it now is in view.
+   */
+  async function choose(id: string) {
+    const top = entryOf(id)?.getBoundingClientRect().top;
+    await setTemplate(id);
+    await tick();
+    const entry = entryOf(id);
+    if (!entry || top === undefined || choice.template !== id) return;
+    let pane = entry.parentElement;
+    while (pane && !/auto|scroll/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement;
+    if (pane) pane.scrollTop += entry.getBoundingClientRect().top - top;
+    entry.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** Whether the first of two clicks was on a type: the second is then on whatever has come to stand there. */
+  let onType = false;
 </script>
 
-<div class="chooser">
+<div class="chooser" bind:this={chooser}>
   <div class="top">
     <div class="search">
       <Search size={14} />
@@ -292,7 +341,19 @@
     {/if}
   </div>
 
-  <div class="templates" role="radiogroup" aria-label={t('chooser-title')}>
+  <!-- svelte-ignore a11y_interactive_supports_focus -->
+  <div
+    class="templates"
+    role="radiogroup"
+    aria-label={t('chooser-title')}
+    onclickcapture={(e) => {
+      if (e.detail > 1) return;
+      onType = !!(e.target as Element).closest('.choose');
+    }}
+    ondblclick={() => {
+      if (onType) onclose();
+    }}
+  >
     {#if ownTemplates.length}
       <h4>{templateGroupWords('own')}</h4>
       {#each ownTemplates as s (s.id)}{@render entry(s)}{/each}
@@ -328,23 +389,28 @@
 
 {#snippet entry(s: Listed)}
   {@const chosen = s.id === choice.template}
+  {@const held = chosen && ofItsOwn && template?.id === s.id ? template : null}
   <div class="template" class:chosen data-template={s.id}>
     <button
       type="button"
       class="choose"
       role="radio"
       aria-checked={chosen}
-      onclick={() => setTemplate(s.id)}
-      ondblclick={() => {
-        setTemplate(s.id);
-        onclose();
+      onclick={(e) => {
+        if (e.detail < 2) void choose(s.id);
       }}
     >
       <span class="name">{nameOfTemplate(s)}</span>
       {#if described(s)}<span class="description">{described(s)}</span>{/if}
-      {#each brought(s) as line, i (i)}<span class="description" data-brings>{line}</span>{/each}
+      {#each brought(s, !!held && partsOfType(project, at, held).length > 0) as line, i (i)}<span
+          class="description"
+          data-brings>{line}</span
+        >{/each}
       {#if s.ofProject}<span class="description">{t('chooser-of-project')}</span>{/if}
     </button>
+    {#if held}
+      <InDocument {project} {at} type={held} />
+    {/if}
     {#if chosen && template && template.id === s.id && source}
       <div class="about">
         <p class="selectable" data-source>
@@ -371,8 +437,14 @@
     display: flex;
     flex-direction: column;
   }
+  /* The search stays at the top of the window while the types pass under it: over what the window has of its own above them, 18 px. */
   .top {
-    padding: 0 0 6px;
+    position: sticky;
+    top: -18px;
+    z-index: 1;
+    margin-top: -8px;
+    padding: 8px 0 6px;
+    background: var(--paper-raised);
   }
   .templates {
     padding: 4px 0 12px;
@@ -417,6 +489,7 @@
     margin-top: 8px;
   }
   .template {
+    scroll-margin: 56px 0 16px;
     border-radius: var(--radius-m);
   }
   .template.chosen {

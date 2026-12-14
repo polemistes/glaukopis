@@ -19,6 +19,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
 import { isDoubled, partOf, partSpec, type PartSpec } from '$lib/project/parts';
+import { partsInOrder } from './composition';
 import { namesInText } from './names-in-text';
 import { partsStanding } from './stands';
 import { generatedPartWords } from './templates';
@@ -212,11 +213,7 @@ export function checklist(
 
   // The parts in another order than the type has them: said, and left as they stand.
   if (template) {
-    const usual: string[] = [];
-    for (const item of template.contents) {
-      const what = 'kind' in item ? item.kind : item.part;
-      if (what !== 'notes' && !usual.includes(what)) usual.push(what);
-    }
+    const usual = partsInOrder(template);
     const here = stands.filter((what) => usual.includes(what));
     const asUsual = usual.filter((what) => here.includes(what));
     if (here.join('/') !== asUsual.join('/'))

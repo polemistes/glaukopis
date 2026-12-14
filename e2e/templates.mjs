@@ -149,11 +149,13 @@ try {
   await app.chooseWhat('Journal article', { close: false });
   check('chosen, the journal article is marked', (await app.whatIs()) === 'Journal article', await app.whatIs());
   const ofArticle = await saidOf('Journal article');
+  const partsOf = await app.exec(
+    `return Array.from(document.querySelectorAll('dialog[open] .template.chosen .in-document li .name')).map((n) => n.textContent.trim()).join(' · ')`,
+  );
   check(
-    'under it, what it brings: the parts of an article, and the pages',
-    ofArticle?.[0] === 'Title block · Abstract · Keywords · The text · Appendix · Acknowledgements · Notes · Bibliography' &&
-      /^A4 · /.test(ofArticle[1]),
-    JSON.stringify(ofArticle),
+    'under it, what it brings: the pages, and the parts of an article, in a list of what the document has of them',
+    /^A4 · /.test(ofArticle?.[0]) && partsOf === 'Title block · Abstract · Keywords · Appendix · Acknowledgements · Bibliography',
+    `${JSON.stringify(ofArticle)} ${partsOf}`,
   );
   check(
     'chosen, it offers no way back but the choosing of another',

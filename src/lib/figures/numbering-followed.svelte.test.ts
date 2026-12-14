@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { bodySchema } from '$lib/editor/schema';
 import { Project } from '$lib/project/model/project.svelte';
+import { cleanType } from '$lib/project/model/changing/held-types';
 import { PROJECT } from '$lib/project/model/types';
 import type { DesignNumbers, NumbersAsked } from '$lib/api/design';
 
@@ -90,5 +91,21 @@ describe('what shows the numbers of a document', () => {
     await told();
     expect(shown.every((n) => n === '3')).toBe(true);
     stop();
+  });
+
+  it('says which divisions were told of, also where none of the elements is one', async () => {
+    const p = new Project(null);
+    p.begin('Wrath');
+    const type = cleanType({ id: 'novel', name: 'Novel' })!;
+    const seen: (string[] | undefined)[] = [];
+    const stop = $effect.root(() => {
+      $effect(() => void seen.push(numbering.of(p, PROJECT).divided));
+    });
+    flushSync();
+    await told();
+    p.holdType(PROJECT, { type, design: { divisions: ['chapter'] } as never });
+    await told();
+    stop();
+    expect(seen).toEqual([undefined, [], ['chapter']]);
   });
 });

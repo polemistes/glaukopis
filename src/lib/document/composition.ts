@@ -67,22 +67,24 @@ export function withRequired<K extends Required>(
 }
 
 /**
+ * What a document type lists, in its order, each once: its parts by their
+ * kinds, and `body` where it has the text. The notes are no element, and
+ * stand wherever the document has them.
+ */
+export function partsInOrder(template: Template): string[] {
+  const all = template.contents.map((item) => ('kind' in item ? item.kind : item.part));
+  return [...new Set(all)].filter((what) => what !== 'notes');
+}
+
+/**
  * The kinds of elements a document type suggests, in its usual order (ADR
  * 0118): what its contents list, a part Glaukopis makes by the kind of
  * element that places it, then the kinds it names without listing them.
  * The text and the notes are of no kind. Each once.
  */
 export function suggestedParts(template: Template): string[] {
-  const out: string[] = [];
-  const put = (kind: string) => {
-    if (!out.includes(kind)) out.push(kind);
-  };
-  for (const item of template.contents) {
-    if ('kind' in item) put(item.kind);
-    else if (item.part !== 'body' && item.part !== 'notes') put(item.part);
-  }
-  for (const kind of template.kinds) put(kind);
-  return out;
+  const listed = partsInOrder(template).filter((what) => what !== 'body');
+  return [...new Set([...listed, ...template.kinds])];
 }
 
 /**
