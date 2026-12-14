@@ -4685,6 +4685,61 @@ export const templateSummaries: templates.TemplateSummary[] = [
   }
 ];
 
+export const designForType: templates.DesignForType = {
+  "design": {
+    "colours": {},
+    "contents": {
+      "upto": 3
+    },
+    "divisions": [],
+    "fonts": {},
+    "lines": {
+      "every": 5,
+      "pages": false,
+      "side": "left"
+    },
+    "notes": {
+      "after": 5.0,
+      "again": 0,
+      "at": "foot",
+      "before": 7.0,
+      "ends": 0,
+      "line": 56.0,
+      "lineColour": "@text",
+      "lineWidth": 0.4,
+      "lines": false,
+      "most": 0.75,
+      "title": "@notes",
+      "together": false
+    },
+    "pages": {},
+    "parts": {},
+    "single": false,
+    "styles": {},
+    "uses": {
+      "all": {
+        "begins": null,
+        "count": null,
+        "numbers": null,
+        "page": "text",
+        "then": []
+      }
+    }
+  },
+  "kept": {
+    "pages/page-a": {
+      "own": true
+    },
+    "uses/all": {
+      "begins": null,
+      "count": null,
+      "numbers": null,
+      "page": "page-a",
+      "then": []
+    }
+  }
+};
+
 export const partKinds: templates.PartKindEntry[] = [
   {
     "basedOn": null,
