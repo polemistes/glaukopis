@@ -246,13 +246,18 @@ fn a_part_on_a_page_of_its_own_is_the_same_in_every_kind_of_file() {
     let written = |r: &Request, target: Target, name: &str, inner: &str| {
         let path = out.join(name);
         export(&s.ctx(), r, target, &path, &ExportOptions::default()).unwrap();
-        if inner.is_empty() { fs::read_to_string(&path).unwrap() } else { unzip(&path, inner) }
+        match (target, inner) {
+            (Target::Odt, _) => writer::Read::of(&path).pages(),
+            (_, "") => fs::read_to_string(&path).unwrap(),
+            _ => unzip(&path, inner),
+        }
     };
     let r = alone("title-page", "For the defence.", Some("dedication"));
     let empty = alone("dedication", "", None);
     let title = "Wrath and the hero";
     for (target, name, inner, page, nothing) in [
         (Target::Docx, "alone.docx", "word/document.xml", "<w:pageBreakBefore", "<w:p"),
+        (Target::Odt, "alone.odt", "content.xml", "<!--page-->", "<text:p"),
         (Target::Latex, "alone.tex", "", "\\clearpage", "\\null"),
         (Target::Html, "alone.html", "", "<div class=\"gk-new-page\">", ""),
     ] {
