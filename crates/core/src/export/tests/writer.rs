@@ -653,6 +653,8 @@ fn verse_formulas_lists_and_captions_in_writer() {
     let wide = (f.page.text_width() * 0.4).max(12.0 * f.figures.caption.size);
     assert!(near(points(&caption, "margin-left") * 2.0, f.page.text_width() - wide), "{caption:?}");
     assert!(c.contains("<text:span text:style-name=\"Figure_20_Label\">"), "{c}");
+    let picture = format!("svg:width=\"{}pt\"", (f.page.text_width() * 40.0).round() / 100.0);
+    assert!(c.contains(&picture), "{picture} in {c}");
     assert_eq!(read.style("text", "Figure_20_Label")["color"], f.figures.label.colour);
 
     // After a name, a formula and a picture the text begins anew, and not after a quotation or a list.

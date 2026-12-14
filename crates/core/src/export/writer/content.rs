@@ -384,6 +384,9 @@ impl<'a> Reading<'a> {
         if let Some(of) = caption.filter(|_| flow.wide) {
             self.under(node, of, &mut par);
         }
+        if flow.wide {
+            self.pictures(node);
+        }
         self.notes(node);
         flow.opens = par.head.is_some()
             || caption.is_some()
@@ -405,6 +408,23 @@ impl<'a> Reading<'a> {
             || par.style == "Half_20_Title";
         self.pars.push(par);
         flow.before = Some(self.pars.len() - 1);
+    }
+
+    /// The pictures of a paragraph are told how large they are too, and not only how great a part of the text they
+    /// are: Pandoc writes the size they have of themselves, and not every program that opens the file goes by the part.
+    fn pictures(&mut self, node: &Node<'a, '_>) {
+        let length = |frame: &Node, name: &str| attribute(frame, name)?.strip_suffix("pt")?.parse::<f64>().ok();
+        for frame in node.children().filter(|n| is(n, "frame")) {
+            let said = attribute(&frame, "rel-width").and_then(part);
+            let sizes = said.zip(length(&frame, "width")).zip(length(&frame, "height"));
+            let Some(((share, width), height)) = sizes.filter(|((_, width), _)| *width > 0.0) else { continue };
+            let wide = self.f.page.text_width() * share;
+            for (name, value) in [("width", wide), ("height", height * wide / width)] {
+                if let Some(at) = place(&frame, name) {
+                    self.edit(at, pt(value));
+                }
+            }
+        }
     }
 
     /// What is said of a picture or a table stands as wide as that does, as it does on the pages, and no narrower
