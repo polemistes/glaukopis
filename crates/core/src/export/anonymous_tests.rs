@@ -121,6 +121,10 @@ fn an_anonymized_document_names_no_contributor_in_any_kind_of_file() {
             all
         };
         let all = made(&named, "named");
+        // No file holds where it was made, which has the name of who uses the computer in it: Pandoc writes into a
+        // file of Word or Writer whatever it was told that it does not know, the place of the reference style too.
+        let place = s.work.display().to_string();
+        assert!(!all.contains(&place) && !all.contains(".csl"), "{target:?} says where it was made");
         for name in &NAMES[..4] {
             // Markdown has the title block at its head, and none of a chapter.
             let there = !(target == Target::Markdown && *name == "Zzchapter");
