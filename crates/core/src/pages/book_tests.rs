@@ -993,10 +993,11 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         eprintln!("{which}: {smaller} were made smaller until they had room");
         assert!(if which == 13 { smaller > 5 || turn > 0 } else { smaller == 0 || which == 12 }, "{smaller}");
         // Where two texts keep pace all of an element is made again, and where one goes on in boxes of its own all pages
-        // that has them after a change in it: that may come to be most of the document.
+        // that has them after a change in it: that may come to be most of the document. So on the pages laid by hand, whose
+        // boxes carry elements.
         let most = match which {
             14 => 0.85,
-            2 | 4 | 5 | 12 | 13 | 15 => 0.75,
+            2 | 4 | 5 | 12 | 13 | 15 | 17 => 0.75,
             _ => 0.5,
         };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");
