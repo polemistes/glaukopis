@@ -60,7 +60,7 @@ session, and the table goes on:
 | 24 | The types that are laid page by page (stage D) | after 23 |
 | 25 | Print: inks (stage E) | after 24; it needs only 13, and may be asked for earlier |
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | after 25. A printer or someone with Acrobat checks a file |
-| 26a | Print: a booklet on one's own printer (stage E) | after 26; it needs only 13, and may be asked for earlier. Four things are asked of the owner before it begins |
+| 26a | Print: a booklet on one's own printer (stage E) | after 26; it needs only 13, and may be asked for earlier |
 | 27 | Keep the pages (stage F) | after 26; it needs only 21 |
 | 28 | The change-over (stage G) | last; into `main` only on the owner's word |
 
@@ -786,20 +786,20 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
 
 - *The main thread*: in the engine, the pages as they are made laid two to a sheet, on both sides, in the order in
   which the sheets are folded once, one inside the other, and stapled through the fold: the last page beside the
-  first, the second behind the first; with empty pages at the end where four does not go into their number.
+  first, the second behind the first; with empty pages at the end where four does not go into their number. Pages
+  that are larger than half the sheet are made smaller until they fit it, all alike and unasked, and it is said.
 - *The main thread*, as a choice that moves nothing unless it is made: the pages of the inner sheets moved towards
   the fold. A sheet reaches further out at the outer edge than the outermost by the thickness of the sheets that are
   round it, and loses that where the booklet is cut after it is stapled; so the pages of a sheet with *n* sheets round
-  it are moved *n* times the thickness of the paper, which is asked for. A booklet that is not cut needs nothing
-  moved, and the choice is said so.
-- *A helper*: where a document is printed, that it is made a booklet, with the choice and the paper.
-- *Asked of the owner before it begins*, none of it decided: whether the paper may be said by its weight as the
-  pack has it, the thickness then reckoned as for ordinary paper, since few know the thickness; whether pages that
-  are larger than half the sheet are made smaller to fit it; whether a booklet is written as a PDF too, to be printed
-  elsewhere; and what is done with a printer that prints on one side only.
+  it are moved *n* times the thickness of the paper. The paper is asked for by its weight, as the pack has it, and
+  its thickness reckoned as for ordinary paper: a tenth of a millimetre at 80 grams a square metre, and by the weight
+  from there. Who knows the thickness says that instead. A booklet that is not cut needs nothing moved, and the
+  choice is said so.
+- *A helper*: where a document is printed, that it is made a booklet, with the choice and the paper; for a printer
+  that prints on one side only, the fronts of all sheets printed first, and the backs when the pile has been turned
+  and put in again; and where a document is exported, the booklet written as a PDF, to be printed elsewhere.
 - *Done when* the sheets of a booklet have the right pages beside each other and back to back, the inner ones moved
-  by what was said, read in what is sent to the printer; and the owner has printed one and folded it. With it stage
-  E is done.
+  by what was said, read in the PDF of it; and the owner has printed one and folded it. With it stage E is done.
 
 **27. Keep the pages.** Stage F. *Read*: `plan.md`, *What remains* F; sketches 12, 13; `words-and-findings.md`,
 *Changes after the typesetting is finished* and the trial's *Changes to the finished book*.

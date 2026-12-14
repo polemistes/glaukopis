@@ -82,8 +82,9 @@ the PDF.
 
 **Print and PDF.** The profile of the press; PDF/X; marks for cutting; past the
 edge or not; how sharp the pictures are; that it can be read aloud. On one's own
-printer: as a booklet, and whether its inner pages are moved towards the fold, with
-the thickness of the paper.
+printer: as a booklet; whether its inner pages are moved towards the fold, with the
+weight of the paper or its thickness; the fronts and the backs apart, for a printer
+that prints on one side.
 
 ## What no single thing has
 

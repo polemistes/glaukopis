@@ -206,7 +206,10 @@ folded once, one inside the other, and stapled through the fold. An inner
 sheet of a booklet reaches further out at the outer edge than those round it,
 and loses that where the booklet is cut after it is stapled; so there is a
 choice by which the pages of the inner sheets are moved towards the fold, by
-what the thickness of the paper comes to, which is asked for. It touches
+what the thickness of the paper comes to, which is reckoned from its weight
+as the pack has it. Pages larger than half the sheet are made smaller to fit
+it; the fronts and the backs are printed apart for a printer that prints on
+one side; and a booklet is written as a PDF too. It touches
 nothing of B, C or D and may be built beside them. *Done when* a printer or
 Acrobat has checked a file, and a booklet has been printed and folded. (9,
 without the PDFs that can be read aloud, which wait.)
@@ -609,6 +612,21 @@ press, and that two things could be added (2026-12-14):
 - **A booklet is made on one's own printer**, the pages two to a sheet to be folded and stapled. It is of stage E,
   a step of its own, 26a.
 - **The inner pages of a booklet are moved towards the fold as a choice**, by what Glaukopis works out of the
-  thickness of the paper, which it asks for. Nothing is moved unless that is chosen.
+  paper. Nothing is moved unless that is chosen.
 - **What reaches the edge of a page and is not printed past it is said** where a document is exported for print,
   with what else the document lacks for it (step 26).
+
+Asked four things about the booklet, each with a suggestion: whether the paper is said by its weight, as the pack
+has it, since few know its thickness; whether pages larger than half the sheet are made smaller to fit it, unasked,
+and that said; whether a booklet is written as a PDF too, to be printed elsewhere; and whether, for a printer that
+prints on one side only, the fronts are printed first and the backs when the pile has been turned:
+
+> 1 Yes, ask for weight. 2. Yes. 3. Yes. 4. Offer that.
+
+- **The paper is asked for by its weight**, and its thickness reckoned as for ordinary paper; who knows the
+  thickness says that instead.
+- **Pages larger than half the sheet are made smaller to fit it**, unasked, and it is said.
+- **A booklet is written as a PDF too.**
+- **Fronts first and then the backs is offered**, for a printer that prints on one side only.
+
+Nothing is asked of the owner about the booklet now.
