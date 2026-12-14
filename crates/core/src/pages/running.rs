@@ -22,10 +22,10 @@ use super::counting::Sign;
 use super::design::Design;
 use super::filling::part_of;
 use super::fitted::fitted;
-use super::flow::Flow;
+use super::flow::{Flow, Of};
 use super::leads::Numbers;
 use super::lines::{Line, Measured, Room, Want};
-use super::paging::Page;
+use super::paging::{Holds, Page};
 use super::reading::{About, Element, Lane};
 use super::ready::Ready;
 use super::settings::{Align, Look};
@@ -217,6 +217,19 @@ impl Words {
 }
 
 /// What every page says of itself.
+/// The first element with a name that begins in a box of a page, in the order the boxes are filled.
+fn begins_in_boxes(flow: &Flow, page: &Page) -> Option<usize> {
+    let read = &flow.read;
+    let carried = page.boxes.iter().filter(|of| matches!(of.holds, Holds::Carried(_)));
+    let mut things = carried.flat_map(|of| of.holds.pieces()).flat_map(|piece| &piece.filled.things);
+    things.find_map(|put| {
+        let Of::Item(item) = put.of else { return None };
+        let element = read.items.get(item)?.element;
+        let of = &read.elements[element];
+        (of.items.start == item && of.level > 0 && !of.name.is_empty()).then_some(element)
+    })
+}
+
 pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let read = &flow.read;
     let all = design.uses.get(ALL);
@@ -279,6 +292,19 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
                     }
                 }
                 begun[deep] = true;
+            }
+        }
+        // A page that has nothing of the running text, but boxes that carry elements, as one laid by hand, stands under
+        // the first of those that begins there.
+        if page.text().all(|piece| piece.filled.things.is_empty())
+            && let Some(first) = begins_in_boxes(flow, page)
+        {
+            here = [None; DEEP];
+            for n in std::iter::successors(Some(first), |&n| read.elements[n].over) {
+                let element = &read.elements[n];
+                if named(element) {
+                    here[usize::from(element.level).min(DEEP) - 1].get_or_insert(n);
+                }
             }
         }
         let page = form.write(&[number]).whole;

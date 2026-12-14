@@ -220,6 +220,23 @@ fn a_page_laid_after_the_last_of_an_element_is_made_before_the_next_begins() {
 }
 
 #[test]
+fn a_page_laid_by_hand_stands_under_the_first_element_that_begins_in_its_boxes() {
+    let head = json!({"carries": {"words": "{name-1}"}, "top": -16, "height": 12});
+    let d = design(json!({"pages": {"text": {"boxes": {"head": head}}}}));
+    let all = three();
+    let (d, _, _) = lay_on(&all, &d, 1, Laying::Before { id: "x".into() });
+    let path = format!("pages/{}/boxes/one", own("x"));
+    let d =
+        written(&d, &Laid { say: [(path, element("b", json!({"top": 0, "height": 200})))].into(), ..Laid::default() });
+    let after = book(&all, &d);
+    let b = after.flow.read.elements.iter().position(|e| e.id.as_deref() == Some("b")).unwrap();
+    assert_eq!(after.running[0].under[0], Some(b));
+    // The pages after it stand under what the running text has.
+    let a = after.flow.read.elements.iter().position(|e| e.id.as_deref() == Some("a")).unwrap();
+    assert_eq!(after.running[1].under[0], Some(a));
+}
+
+#[test]
 fn what_cannot_be_laid_is_said_so() {
     let d = design(json!({}));
     let before = book(&three(), &d);
