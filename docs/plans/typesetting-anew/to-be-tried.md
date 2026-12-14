@@ -30,7 +30,7 @@ does not bring them back.
 
 ## What to try
 
-The last three are new, and not in that package; the rest was there before, and is said again for whoever begins here.
+The last four are new, and not in that package; the rest was there before, and is said again for whoever begins here.
 
 1. Open a real document, and choose **Novel**, **Textbook** or **Journal article** in *Document properties* ›
    *Document type*. If it has that type already, its pages are those of the type at once.
@@ -55,6 +55,9 @@ The last three are new, and not in that package; the rest was there before, and 
 13. *(next package)* **Export…** the same document as Word or OpenDocument, and open it in the word processor you use. The fonts, the sizes, the
     line spacing, the margins and the numbers are to be those of the pages, in one column. Change *Heading 1* or *Body Text* there, and see all that
     has it follow. And choose the type **Manuscript** for something that is to be sent in.
+14. *(next package)* Choose a **font** in the bar at a paragraph. Those of Glaukopis stand first: try Literata and Inter, and Courier Prime. Then choose one of your
+    own computer, and see its files under **Fonts** in the files of the library. Open the document on your other computer, where the font is not
+    installed: its pages are to be the same.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -73,7 +76,9 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 ## What is known not to be right
 
 - Words on the pages cannot be selected and copied.
-- Where the computer lacks a font that a document is set in, nothing says which was taken in its place.
+- Letters that the font you chose does not have are set in another, which is said; where that is a font of your computer, the document does
+  not carry it until you choose it for those words.
+- A document does not carry a font whose maker has said in it that it may not be handed on, nor one larger than 50 MB. Both are said.
 - Figures and tables cannot be gathered at the end of a manuscript.
 - What was adjusted at one place, or in one element only, is on the pages and in the PDF, and not in Word and the other files.
 - *Number every line of the printed page* holds for a whole document, and not for one chapter of it.

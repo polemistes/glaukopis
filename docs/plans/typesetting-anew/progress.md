@@ -754,3 +754,28 @@ For the steps that come:
 - **Pandoc 3.14**, which GitHub's machine has, writes the attributes of a tag in Word's files in another order than 3.11 here. The files are the same;
   the tests read them in the order of their names (`ordered`, `export/tests/word.rs`). A test that needs an SVG made a PNG needs `rsvg-convert`.
 - `target/` of the main folder was 161 GB: never copy it to a worktree.
+
+## Step 16, the fonts (2026-12-14)
+
+Built: fourteen families in `resources/fonts/`, found before anything else (`pages/fonts.rs`); a document carries the files of the
+computer's fonts it is set in; what is not there, and letters that a font has not, set in what is the same on every computer, and said; one
+list to choose a font from. Record 0204. The main thread made how a font is found, the files with their licences and the packages; one
+helper what a document carries, one the window. The ground was written while step 15 still ran its scripts, in a copy outside the project.
+
+Looked at: a page in each of the fonts, on the screen and in the PDF, laid over each other by a test (`every_font_that_comes_with_glaukopis…`).
+`e2e/no-fonts.mjs` has the same pages, stamp for stamp, where no font is installed; `e2e/fonts-carried.mjs` has them where a document in a font of
+the writer's own is opened by another who has not the font. Both name the fonts of a system by `FONTCONFIG_FILE`, which the core and the web view obey.
+
+For the steps that come:
+
+- (22) **A type that is saved is to carry its fonts.** The document's map `fonts` has their files by hash; which a design names is told by
+  `textsIn` and `isNamed` (`project/model/changing/fonts.ts`), as elements carried elsewhere have it (`fontsNamed` in `portable.ts`). A type given to others as a
+  file has the files in it, as a document's file has them in `fonts/` (`projectfile.rs`).
+- (23, 24) A type names a family that comes with Glaukopis, and no other. Literata and Inter are cut for small and large letters by themselves, by the size asked
+  for. Formulas are set in New Computer Modern Math whatever the text is in: no setting says another, and a type that is in Inter or Andika may want one.
+- (23) Andika has a little Greek and not the rest, so that some Greek letters are put together of its own and some are Inter's.
+- What a font has that is not there is told of none: the fields of weights and forms then offer what is usual.
+- Fonts for Chinese, Japanese and other scripts that Glaukopis' own lack are the computer's, and the document carries them only where they are chosen for the
+  words, and where their file is under 50 MB.
+- Other programs' font names that stand for one of ours are few (`stands_in`): more can be added there, one line each.
+- `target/` of a worktree that builds the application was 36 GB.
