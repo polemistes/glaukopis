@@ -113,6 +113,7 @@
   }
 
   // The e2e scripts tell the pages made apart, and what is chosen: a picture does not tell them.
+  // A page not made yet is `coming`, one that could not be made `failed`.
   onMount(() => {
     testHook('__glaukopisChoosing', {
       made: () =>
@@ -121,7 +122,11 @@
             const made = choosing.madeOf(o.id);
             return [
               o.id,
-              made ? { page: made.page, svg: made.svg.length, sum: sum(made.svg) } : made,
+              made
+                ? { page: made.page, svg: made.svg.length, sum: sum(made.svg) }
+                : made === null
+                  ? 'failed'
+                  : 'coming',
             ];
           }),
         ),

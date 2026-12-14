@@ -4,7 +4,7 @@
 // closes; every general type as a page of the document set in it, the novel
 // taken with the options it has, and the page that stands for a type the first
 // on which the running text stands, not the title block's; the textbook taken
-// and two of its choices changed, its page seen to change each time; Use this,
+// and three of its choices changed, its page seen to change with the page size and the numbers; Use this,
 // the pages of the side then those of the textbook with the options taken, and
 // the choosing opened anew from the menu of the size telling them again;
 // Escape back to the pages, nothing chosen; undone, the novel's pages again;
@@ -44,7 +44,7 @@ if (long) {
 writeFileSync(join(desk, 'book.md'), text);
 
 const app = await App.launch({ width: 1600, height: 1000 });
-/** What the choosing has made, by the type: its page and a sum of its picture; undefined while it is made. */
+/** What the choosing has made, by the type: its page and a sum of its picture; `coming` while it is made, `failed` where it could not be. */
 const made = () => app.exec(`return window.__glaukopisChoosing?.made() ?? null`);
 const general = ['plain', 'article', 'paper', 'report', 'book', 'textbook', 'thesis', 'novel', 'novel-manuscript', 'short-story', 'story-collection', 'poems', 'play', 'screenplay', 'blog-post', 'letter', 'manuscript', 'news-article', 'presentation'];
 const typeEl = (id) => `document.querySelector('[data-choosing] [data-type="${id}"]')`;
@@ -117,8 +117,9 @@ try {
   await until(
     'a page of each type',
     async () => {
-      const now = (await made()) ?? {};
-      for (const [id, m] of Object.entries(now)) if (m !== undefined && !(id in came)) came[id] = Date.now() - opened;
+      // A type's place says the page made, or `none`, once it is there.
+      const now = await app.exec(`return Object.fromEntries([...document.querySelectorAll('[data-choosing] [data-type][data-made]')].map((t) => [t.dataset.type, t.dataset.made]))`);
+      for (const id of Object.keys(now)) if (!(id in came)) came[id] = Date.now() - opened;
       return general.every((id) => id in came);
     },
     long ? 1800000 : 180000,
@@ -159,15 +160,17 @@ try {
   await set('page', 'a4');
   const again = await until('the textbook’s page made again', async () => {
     const m = (await made())?.textbook;
-    return m && m.sum !== before ? m : null;
+    return m?.sum && m.sum !== before ? m : null;
   }, 60000);
   check('a page size changed, the textbook’s page is set again with it', again.sum !== before, `${before} → ${again.sum}`);
+  // The title at the top of pages is not on the page shown, the first of a chapter, which has none.
   await set('head', 'title');
-  const headed = await until('the textbook’s page made with the title at the top', async () => {
+  await set('numbers', 'foot');
+  const numbered = await until('the textbook’s page made with its number at the foot', async () => {
     const m = (await made())?.textbook;
-    return m && m.sum !== again.sum ? m : null;
+    return m?.sum && m.sum !== again.sum ? m : null;
   }, 60000);
-  check('and again with the title at the top of its pages', headed.sum !== again.sum);
+  check('and again with its page number at the foot', numbered.sum !== again.sum);
   await app.exec(`${typeEl('textbook')}.scrollIntoView({ block: 'center' })`);
   await sleep(700);
   await app.screenshot('choosing-a-type-3-textbook-otherwise');
@@ -201,7 +204,7 @@ try {
   const told = await panel();
   check(
     'opened anew, the textbook is taken with the options the document has',
-    told.choices.find((c) => c.id === 'page')?.value === 'a4' && told.choices.find((c) => c.id === 'head')?.value === 'title',
+    told.choices.map((c) => `${c.id}=${c.value}`).join(' ') === 'page=a4 font=libertinus-serif begins=next numbers=foot head=title',
     JSON.stringify(told.choices),
   );
   check('the button of the size says what is shown', (await app.exec(`return document.querySelector('[data-pages-zoom]').textContent.trim()`)) === 'Document types');
@@ -226,6 +229,8 @@ try {
   await fromMenu();
   await app.waitFor('[data-choosing]', 8000);
   await app.waitFor(`[data-choosing] [data-type="textbook"][data-made]`, 120000);
+  await app.exec(`${typeEl('textbook')}.scrollIntoView({ block: 'center' })`);
+  await sleep(400);
   await app.doubleClick(await app.exec(`return ${typeEl('textbook')}`));
   await app.waitGone('[data-choosing]', 15000);
   const doubled = await until('the pages of the textbook', async () => {

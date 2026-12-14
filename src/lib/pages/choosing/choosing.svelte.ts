@@ -90,6 +90,8 @@ export class Choosing {
   #turn = 0;
   /** Whether a making goes on. */
   #making = false;
+  /** The turn whose types and choices have all been read. */
+  #read = -1;
   #gone = false;
 
   constructor({ project, at, key }: Of) {
@@ -130,7 +132,10 @@ export class Choosing {
     const inUse = this.inUse;
     this.taken = this.offered.some((o) => o.id === inUse) ? inUse : (this.offered[0]?.id ?? null);
     await Promise.all(this.offered.map((o) => this.#readChoices(o, turn)));
-    if (turn === this.#turn) void this.#next(turn);
+    if (turn !== this.#turn) return;
+    // Nothing is made before all is read: the one taken is the first.
+    this.#read = turn;
+    void this.#next(turn);
   }
 
   /** Closes it: the pages of the side are seen again. */
@@ -229,7 +234,7 @@ export class Choosing {
 
   /** Makes the pages that are lacking, one after another, while the choosing is open. */
   async #next(turn: number): Promise<void> {
-    if (this.#making) return;
+    if (this.#making || this.#read !== turn) return;
     this.#making = true;
     try {
       for (let id = this.#wanted(); id && turn === this.#turn; id = this.#wanted()) {
