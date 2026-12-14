@@ -171,11 +171,13 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
     assert!(h.contains("What the wrath of Achilles is."), "{h}");
     assert!(h.contains("id=\"TOC\"") || h.contains("id=\"toc\""), "the contents are listed: {h}");
 
-    // LaTeX: a group around each part.
+    // LaTeX: an environment around the text of a part, which the preamble says the look of.
     let tex = out.join("parts.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\centering\\itshape") && l.contains("For the goddess."), "{l}");
+    let dedication = &l[at(&l, "\\stylefor{Dedication}")..];
+    assert!(dedication.lines().nth(1).unwrap().contains("\\itshape\\centering"), "{l}");
+    assert!(l.contains("\\begin{Dedication}\n\nFor the goddess."), "{l}");
     assert!(l.contains("\\tableofcontents"), "{l}");
     assert!(!l.contains("Zzsecondzz"), "{l}");
 }
@@ -262,7 +264,8 @@ fn a_part_on_a_page_of_its_own_is_the_same_in_every_kind_of_file() {
         (Target::Html, "alone.html", "", "<div class=\"gk-new-page\">", ""),
     ] {
         let t = written(&r, target, name, inner);
-        let from = if target == Target::Latex { at(&t, "\\maketitle") } else { t.rfind(title).unwrap_or(0) };
+        let last = if target == Target::Latex { "\\maketitle" } else { title };
+        let from = t.rfind(last).unwrap_or(0);
         let (defence, goddess, body) =
             (at(&t, "For the defence."), at(&t, "Next words."), at(&t, "Before the first section."));
         assert!(from < defence && defence < goddess && goddess < body, "{t}");
@@ -287,7 +290,7 @@ fn a_part_on_a_page_of_its_own_is_the_same_in_every_kind_of_file() {
     export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
     let archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
     let css: String = archive.file_names().filter(|n| n.ends_with(".css")).map(|n| unzip(&epub, n)).collect();
-    assert!(css.contains(".gk-new-page { page-break-after: always"), "{css}");
+    assert!(css.contains(".gk-new-page { break-before: page; page-break-before: always"), "{css}");
 }
 
 #[test]
@@ -534,8 +537,8 @@ fn a_number_given_on_a_later_line_of_a_paragraph_stands_beside_that_line() {
     let tex = s.work.join("later.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\llap{{\\footnotesize 7}\\hspace{0.25cm}}what evil is there of all"), "{l}");
-    assert_eq!(l.matches("\\llap{").count(), 1, "{l}");
+    assert!(l.contains("\\linenumberleft{7}what evil is there of all"), "{l}");
+    assert_eq!(l.matches("\\linenumberleft{").count(), 1, "{l}");
 }
 
 #[test]
@@ -1255,7 +1258,7 @@ fn a_chapter_begins_a_new_page_where_the_design_says() {
     let tex = out.join("novel.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\clearpage\\thispagestyle{opener}\n\n\\section"), "{l}");
+    assert!(l.contains("\\clearpage\\thispagestyle{opener}\\pagehead\n\n\\section"), "{l}");
 }
 
 #[test]
@@ -1435,11 +1438,11 @@ fn the_editors_and_the_translators_stand_on_the_title_page_in_lines_of_their_own
     assert!(at(&c, "text:style-name=\"Role\"") < at(&c, translated), "{c}");
     let meta = unzip(&odt, "meta.xml");
     assert!(meta.contains("meta:name=\"translator\"") && meta.contains("C. One; D. Other"), "{meta}");
-    // LaTeX: within the author, each a line of its own.
+    // LaTeX: by a command of their own, each a line.
     let tex = out.join("roles.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains(&format!("\\author{{A. Scholar\\\\{edited}\\\\{translated}}}")), "{l}");
+    assert!(l.contains(&format!("\\author{{A. Scholar}}\n\\role{{{edited}\\\\{translated}}}")), "{l}");
     // A page of the web.
     let html = out.join("roles.html");
     export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
@@ -1463,7 +1466,7 @@ fn the_editors_and_the_translators_stand_on_the_title_page_in_lines_of_their_own
     let tex = out.join("translated.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\author{Translated by C. One}"), "{l}");
+    assert!(l.contains("\\role{Translated by C. One}") && !l.contains("\\author{A. Scholar}"), "{l}");
     let docx = out.join("translated.docx");
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let x = unzip(&docx, "word/document.xml");
@@ -1509,13 +1512,13 @@ fn a_table_is_numbered_as_the_design_says_where_it_says_nothing() {
     };
     r.says(json!({"styles": {"caption-table": {"numbered": false}}}));
     let text = latex(&r, "tables-unnumbered.tex");
-    assert!(!text.contains("\\textbf{Table~1.} As the document says"), "{text}");
+    assert!(!text.contains("\\tablelabel{Table~1.} As the document says"), "{text}");
     assert!(text.contains("As the document says"), "what is said of it stays: {text}");
-    assert!(text.contains("\\textbf{Table~1.} Numbered"), "one that says so is counted alone: {text}");
+    assert!(text.contains("\\tablelabel{Table~1.} Numbered"), "one that says so is counted alone: {text}");
     r.says(json!({"styles": {"caption-table": {"numbered": true}}}));
     let text = latex(&r, "tables-numbered.tex");
-    assert!(text.contains("\\textbf{Table~1.} As the document says"), "{text}");
-    assert!(text.contains("\\textbf{Table~2.} Numbered"), "{text}");
+    assert!(text.contains("\\tablelabel{Table~1.} As the document says"), "{text}");
+    assert!(text.contains("\\tablelabel{Table~2.} Numbered"), "{text}");
 }
 
 #[test]
@@ -1538,8 +1541,10 @@ fn figures_and_equations() {
     assert!(text.contains("\\usepackage{float}"));
     assert!(text.contains("\\begin{figure}[H]"));
     assert!(text.contains(&format!("with-figures-files/{drawing}.svg")), "{text}");
-    assert!(text.contains("\\textbf{Figure~1.} The shield, as (West 1988) has it"), "{text}");
-    assert!(text.contains("\\textbf{Figure~2.} A vase"), "{text}");
+    assert!(text.contains("\\figurelabel{Figure~1.} The shield, as (West 1988) has it"), "{text}");
+    assert!(text.contains("\\figurelabel{Figure~2.} A vase"), "{text}");
+    // A list of the figures says the words, and no work or note a second time.
+    assert!(text.contains("\\figurelisted{Figure~1\\enspace The shield, as has it}"), "{text}");
     assert!(text.contains("The image is not here: lost.jpg"), "{text}");
     assert!(text.contains("\\begin{equation*}\na^2 + b^2 = c^2\n\\tag*{(1)}"), "{text}");
     assert!(text.contains("\\[e^{i\\pi} = -1\\]"));
@@ -1629,19 +1634,23 @@ fn tables_and_where_things_stand() {
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let t = fs::read_to_string(&tex).unwrap();
     assert!(
-        t.contains("Table~1. The poems") && t.contains("Table~2. The poems again") && t.contains("Table~3. In a row"),
+        t.contains("\\tablelabel{Table~1.} The poems")
+            && t.contains("\\tablelabel{Table~2.} The poems again")
+            && t.contains("\\tablelabel{Table~3.} In a row"),
         "{t}"
     );
     assert!(t.contains("See \\hyperref[gk-to-t-poems]{Table~1}."), "{t}");
-    assert!(t.contains("\\usepackage{wrapfig}") && t.contains("\\usepackage{longtable,booktabs,array}"));
+    assert!(t.contains("\\usepackage{wrapfig}") && t.contains("\\usepackage{longtable,booktabs,array,"));
     assert!(t.contains("\\begin{figure}[H]\n\\raggedright"), "{t}");
     assert!(t.contains("\\needspace{9\\baselineskip}\n\\begin{wrapfigure}{r}{0.400\\linewidth}"), "{t}");
     assert!(t.contains("\\begin{wrapfigure}{l}{0.450\\linewidth}"));
     assert!(t.contains("\\begin{flalign*}"));
     // A table by itself may go over pages; within something it may not.
     assert_eq!(t.matches("\\begin{longtable}").count(), 1, "{t}");
-    assert_eq!(t.matches("\\begin{tabular}{@{}").count(), 2, "{t}");
+    assert_eq!(t.matches("\\begin{tabular}{").count(), 2, "{t}");
     assert_eq!(t.matches("\\bottomrule").count(), 3);
+    assert!(!t.contains("{@{}"), "the room beside the words is at the sides of a table too: {t}");
+    assert!(t.contains("\\begin{longtable}[]{lr}"), "a column stands where its cells do: {t}");
     assert!(!t.contains("\\endlastfoot\n\\end{tabular}") && !t.contains("endhead\nIliad"), "{t}");
     assert!(t.contains("\\begin{minipage}[b]{0.4800\\linewidth}\\centering"), "{t}");
     assert!(t.contains("\\end{minipage}%\n\\hfill\\begin{minipage}"), "{t}");
@@ -1651,9 +1660,9 @@ fn tables_and_where_things_stand() {
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let document = unzip(&docx, "word/document.xml");
     assert!(!document.contains("<!--gk"), "{document}");
+    // What is said of one at the left is in the one style there is for that, and set left where that is not.
     assert!(
-        document.contains("<w:pStyle w:val=\"FigureLeft\"")
-            && document.contains("<w:pStyle w:val=\"FigureCaptionLeft\"")
+        document.contains("<w:pStyle w:val=\"FigureLeft\"") && document.contains("<w:pStyle w:val=\"FigureCaption\"")
     );
     assert!(document.contains("w:tblpXSpec=\"right\"") && document.contains("w:tblpXSpec=\"left\""));
     assert!(document.contains("<w:pStyle w:val=\"TableCaption\""));
@@ -1702,8 +1711,8 @@ fn tables_and_where_things_stand() {
     export(&s.ctx(), &f, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let t = fs::read_to_string(&tex).unwrap();
     assert!(t.contains("\\begin{wrapfigure}{r}{0.400\\linewidth}"), "{t}");
-    assert!(t.contains("\\hline"), "{t}");
-    assert!(t.contains("\\textbf{Tab.~1.} Poems"), "{t}");
+    assert!(t.contains("\\hline") && t.contains("{|l|r|}"), "{t}");
+    assert!(t.contains("\\tablelabel{Tab.~1.} Poems"), "{t}");
     assert_eq!(t.matches("\\begin{flalign*}").count(), 3, "{t}");
 }
 
@@ -1761,17 +1770,21 @@ fn verse_and_texts_side_by_side() {
         ..Default::default()
     });
 
-    // LaTeX: each line a paragraph, the speaker in small capitals, the numbers in the margin.
+    // LaTeX: each line a paragraph in the environment of its kind, which says how it looks; the numbers in the margin.
     let tex = out.join("verse.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\textsc{Nurse}"), "{l}");
-    assert!(l.contains("{\\par\\leftskip=28pt\\relax"), "the lines stand in as far as a line looks: {l}");
-    assert!(l.contains("\\noindent If only the Argo had never flown"), "the 1 given is not printed: {l}");
-    assert!(l.contains("\\llap{{\\footnotesize 5}\\hspace{12pt}}in the glens"), "{l}");
-    assert!(l.contains("\\hspace*{14pt}through the dark"), "a step of the layout: {l}");
-    assert!(l.contains("\\llap{{\\footnotesize 1094a1}\\hspace{12pt}}Nor had"), "{l}");
-    assert!(l.contains("\\rlap{\\hspace{12pt}\\footnotesize\\itshape ia. trim.}"), "{l}");
+    let within = |name: &str| {
+        let from = at(&l, &format!("\\stylefor{{{name}}}"));
+        l[from..].split("\n\\stylefor").next().unwrap_or("").to_owned()
+    };
+    assert!(l.contains("\\begin{Speaker}\n\nNurse") && within("Speaker").contains("\\scshape"), "{l}");
+    assert!(within("Line").contains("\\leftskip=56bp") && within("Line").contains("\\parindent=-28bp"), "{l}");
+    assert!(l.contains("\n\nIf only the Argo had never flown"), "the 1 given is not printed: {l}");
+    assert!(l.contains("\\linenumberleft{5}in the glens"), "{l}");
+    assert!(l.contains("\\hspace*{14bp}through the dark"), "a step of the design: {l}");
+    assert!(l.contains("\\linenumberleft{1094a1}Nor had"), "{l}");
+    assert!(l.contains("the golden fleece.\\linemarginright{ia. trim.}"), "{l}");
     assert!(l.contains("\\begin{minipage}[t]{0.48\\textwidth}"), "{l}");
 
     // An e-book: the chapters are its parts, and the lines stay lines.
@@ -1866,7 +1879,7 @@ fn verse_and_texts_side_by_side() {
     .collect();
     export(&s.ctx(), &prose, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let l = fs::read_to_string(&tex).unwrap();
-    assert!(l.contains("\\llap{{\\footnotesize 327a}\\hspace{12pt}}I went down"), "{l}");
+    assert!(l.contains("\\linenumberleft{327a}I went down"), "{l}");
     export(&s.ctx(), &prose, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
     assert!(xml.contains("VerseNumber") && xml.contains(">328<"), "{xml}");

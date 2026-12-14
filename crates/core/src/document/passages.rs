@@ -408,9 +408,18 @@ impl Converter<'_> {
         if continues { self.extras.line_before.borrow().clone() } else { None }
     }
 
-    /// The step of an indent so many times, as a length every kind of document reads: `28pt`.
+    /// The step of an indent so many times, as a length the kind of document reads: in the points of the
+    /// design, and on the web in parts of the size of the text, as all is there.
     fn steps(&self, n: i64) -> String {
-        pt(self.extras.form.text.step * n as f64)
+        let text = &self.extras.form.text;
+        let points = text.step * n as f64;
+        match self.extras.flavour {
+            Flavour::Latex => crate::export::latex::bp(points),
+            Flavour::Plain if self.extras.classes => {
+                format!("{}em", (points / text.set.size.max(1.0) * 1000.0).round() / 1000.0)
+            }
+            _ => pt(points),
+        }
     }
 
     /// The room of the line before, for a line that begins where it ended
@@ -543,49 +552,47 @@ impl Converter<'_> {
             return;
         }
         let x = &self.extras;
-        let line_set = x.kind("line").map(|info| &info.set);
         match x.flavour {
             Flavour::Latex => {
-                // Each line a paragraph of its own, in a group that moves the
-                // lines in as far as the look of a line says; the number hangs
-                // in the margin on its side, and words in the margin on the other.
-                // A line is set in by its steps after what hangs in its margin,
-                // so that the numbers stand in one column.
-                let indent = line_set.map_or("2.4em".to_owned(), |l| pt(l.start + l.first.min(0.0)));
-                out.push(raw("latex", format!("{{\\par\\leftskip={indent}\\relax\\parindent=0pt\\parskip=0pt")));
+                // Each line a paragraph of its own, in the environment of its kind, which says how far in
+                // it begins; a speaker and a direction among them each in its own. What hangs in the margin
+                // comes first in a line, and then the steps it is set in by, so that the numbers stand in one column.
+                let mut within: Option<String> = None;
+                let mut go = |to: Option<String>, out: &mut Vec<Value>| {
+                    if within == to {
+                        return;
+                    }
+                    if let Some(name) = within.take() {
+                        out.push(raw("latex", crate::export::latex::around(&name).1));
+                    }
+                    if let Some(name) = &to {
+                        out.push(raw("latex", crate::export::latex::around(name).0));
+                    }
+                    within = to;
+                };
                 for item in &items {
-                    let VerseItem::Line { base, name, content, indent, margin, shown, before } = item else {
-                        out.push(raw("latex", "\\vspace{\\baselineskip}"));
+                    let VerseItem::Line { name, content, indent, margin, shown, before, .. } = item else {
+                        out.push(raw("latex", "\\stanzaroom"));
                         continue;
                     };
+                    let info = x.kind(name).or_else(|| x.kind("line"));
+                    go(Some(info.map_or("Line", |info| info.style.as_str()).to_owned()), out);
                     let mut inner = self.inlines(content);
-                    // The space keeps the command apart from a first word that follows it.
-                    let mut lead = vec![raw_inline("latex", "\\noindent ")];
+                    if info.is_some_and(|info| info.set.caps == Caps::Upper) {
+                        upper(&mut inner);
+                    }
                     let mut inset = Vec::new();
-                    match *base {
-                        "speaker" => {
-                            lead = vec![raw_inline("latex", "\\medskip\\noindent ")];
-                            inner = self.line_words(inner, name);
-                        }
-                        "direction" => inner = self.line_words(inner, name),
-                        _ => {
-                            if *indent > 0 {
-                                inset.push(raw_inline(
-                                    "latex",
-                                    format!("\\hspace*{{{}}}", self.steps(i64::from(*indent))),
-                                ));
-                            }
-                        }
+                    if *indent > 0 {
+                        inset.push(raw_inline("latex", format!("\\hspace*{{{}}}", self.steps(i64::from(*indent)))));
                     }
                     if let Some(before) = before {
                         inset.extend(self.after(before, 0));
                     }
-                    inner.splice(0..0, lead);
                     self.beside(&mut inner, &Beside { number: *shown, side, margin: *margin, inset });
                     inner.push(raw_inline("latex", "\\par"));
                     out.push(json!({"t": "Plain", "c": inner}));
                 }
-                out.push(raw("latex", "\\par}\\medskip"));
+                go(None, out);
             }
             _ => {
                 // A line block: lines, each as its kind has it, and an empty
@@ -684,26 +691,28 @@ impl Converter<'_> {
         // line, so that an annotation stands where it does whether or not the line shows its number.
         let numbers_gap = self.extras.form.verse.numbers_gap;
         let annotations_gap = self.extras.form.verse.annotations_gap(beside.side);
-        let gap = |margin: bool| pt(if margin { annotations_gap } else { numbers_gap });
+        let gap = |margin: bool| if margin { annotations_gap } else { numbers_gap };
         match self.extras.flavour {
             Flavour::Latex => {
-                let shape = |margin: bool| if margin { "\\footnotesize\\itshape " } else { "\\footnotesize " };
-                if !right.is_empty() {
-                    inner.push(raw_inline("latex", "\\nobreak\\hfill"));
-                    for (text, margin) in &right {
-                        let gap = gap(*margin);
-                        inner.push(raw_inline("latex", format!("\\rlap{{\\hspace{{{gap}}}{}", shape(*margin))));
-                        inner.extend(words(text));
-                        inner.push(raw_inline("latex", "}"));
-                    }
+                // How they look and how far they stand from the text is said by the commands, but where
+                // an annotation stands elsewhere than it usually does.
+                let usual = self.extras.form.verse.annotations_gap(self.extras.form.verse.side);
+                let lap = |text: &str, margin: bool, side: &str| {
+                    let what = if margin { "linemargin" } else { "linenumber" };
+                    let own = if margin && (annotations_gap - usual).abs() > 0.01 {
+                        format!("[{}]", crate::export::latex::bp(gap(margin)))
+                    } else {
+                        String::new()
+                    };
+                    let mut out = vec![raw_inline("latex", format!("\\{what}{side}{own}{{"))];
+                    out.extend(words(text));
+                    out.push(raw_inline("latex", "}"));
+                    out
+                };
+                for (text, margin) in &right {
+                    inner.extend(lap(text, *margin, "right"));
                 }
-                let mut laps = Vec::new();
-                for (text, margin) in &left {
-                    let gap = gap(*margin);
-                    laps.push(raw_inline("latex", format!("\\llap{{{{{}", shape(*margin))));
-                    laps.extend(words(text));
-                    laps.push(raw_inline("latex", format!("}}\\hspace{{{gap}}}}}")));
-                }
+                let mut laps: Vec<Value> = left.iter().flat_map(|(text, margin)| lap(text, *margin, "left")).collect();
                 laps.extend(beside.inset.iter().cloned());
                 inner.splice(begun..begun, laps);
             }
@@ -712,14 +721,20 @@ impl Converter<'_> {
                     let (class, style) =
                         if margin { ("verse-margin", "Verse Margin") } else { ("verse-number", "Verse Number") };
                     // The gap between it and the words of the line stands within the span.
-                    let gap = "\u{a0}\u{a0}";
+                    let gap = if self.extras.classes { "\u{a0}" } else { "\u{a0}\u{a0}" };
                     let inner = match (margin, gap_before) {
                         (true, true) => vec![json!({"t": "Str", "c": gap}), json!({"t": "Emph", "c": words(text)})],
                         (true, false) => vec![json!({"t": "Emph", "c": words(text)}), json!({"t": "Str", "c": gap})],
                         (false, true) => vec![json!({"t": "Str", "c": format!("{gap}{text}")})],
                         (false, false) => vec![json!({"t": "Str", "c": format!("{text}{gap}")})],
                     };
-                    vec![json!({"t": "Span", "c": [["", [class], [["custom-style", style]]], inner]})]
+                    // On the web and in a book the style sheet hangs it at its side (`export/web.rs`).
+                    let classes: &[&str] = match (self.extras.classes, gap_before) {
+                        (false, _) => &[class],
+                        (true, false) => &[class, "gk-left"],
+                        (true, true) => &[class, "gk-right"],
+                    };
+                    vec![json!({"t": "Span", "c": [["", classes, [["custom-style", style]]], inner]})]
                 };
                 // At the end, from the text outwards; at the head, the outermost first.
                 for (text, margin) in &right {
@@ -785,7 +800,10 @@ impl Converter<'_> {
             }
             items.push(Value::Array(inner));
         }
-        let list = if kind {
+        let list = if kind && self.extras.flavour == Flavour::Latex {
+            // The preamble says how the items are numbered so deep.
+            json!({"t": "OrderedList", "c": [[start, {"t": "DefaultStyle"}, {"t": "DefaultDelim"}], items]})
+        } else if kind {
             json!({"t": "OrderedList", "c": [[start, {"t": "Decimal"}, {"t": "Period"}], items]})
         } else {
             json!({"t": "BulletList", "c": items})
@@ -918,12 +936,12 @@ impl Converter<'_> {
                 if set.caps == Caps::Upper {
                     upper(&mut inner);
                 }
-                let (mut open, close) = crate::export::latex::around(set, Some(&x.form.text.set));
+                let (mut open, close) = crate::export::latex::around(&info.style);
                 if let Some(by) = &latex_steps {
-                    let _ = write!(open, "\\advance\\leftskip by {by}\\relax ");
+                    let _ = write!(open, "\\advance\\leftskip by {by}\\relax");
                 }
-                inner.insert(0, raw_inline("latex", open));
-                inner.push(raw_inline("latex", close));
+                inner.insert(0, raw_inline("latex", open + "\n"));
+                inner.push(raw_inline("latex", format!("\n{close}")));
                 out.push(json!({"t": "Plain", "c": inner}));
             }
             Flavour::Docx | Flavour::Odt => {
@@ -1076,19 +1094,14 @@ mod tests {
         let verse = nurse(None);
         let c = converter(&keys, Flavour::Latex);
         let out = written(&c, &verse);
+        // The speaker and the lines each in the environment of their kind, in which each line is a paragraph.
+        // The number hangs in the margin first, and the line is set in by its step after it, so that the
+        // numbers of lines set in stand in the column of the others.
         assert_eq!(
-            out[0]["c"][1], "{\\par\\leftskip=28pt\\relax\\parindent=0pt\\parskip=0pt",
-            "as far in as a line looks"
+            flat(&Value::Array(out)),
+            "\\begin{Speaker}\nNurse\\par\n\\end{Speaker}\n\\begin{Line}\nIf only\\par\n\
+             \\linenumberleft{2}\\hspace*{14bp}the Argo\\par\nhad never flown\\linemarginright{ia.}\\par\n\\end{Line}\n"
         );
-        let first = out[1]["c"].as_array().unwrap();
-        assert_eq!(first[0]["c"][1], "\\medskip\\noindent ");
-        assert_eq!(first[1]["t"], "SmallCaps");
-        // The number hangs in the margin first, and the line is set in by its step after it,
-        // so that the numbers of lines set in stand in the column of the others.
-        let third = out[3]["c"].as_array().unwrap();
-        assert_eq!(third[1]["c"][1], "\\llap{{\\footnotesize ");
-        assert_eq!(third[2]["c"], "2");
-        assert_eq!(third[4]["c"][1], "\\hspace*{14pt}");
     }
 
     /// A speaker's first half of a line, a second speaker, and the second half.
@@ -1141,8 +1154,7 @@ mod tests {
         // LaTeX: the line before measured into a length, the speaker passed over, and set in by it and an em.
         let latex = said(Flavour::Latex, false, &shared());
         assert!(
-            latex
-                .contains(r"\noindent \settowidth{\gkafter}{Is it you,}\hspace*{\dimexpr\gkafter+1em\relax}my sister?"),
+            latex.contains(r"\settowidth{\gkafter}{Is it you,}\hspace*{\dimexpr\gkafter+1em\relax}my sister?"),
             "{latex}"
         );
         // Word: two spaces that do not break for each of the ten characters, and two more.
@@ -1189,13 +1201,13 @@ mod tests {
             written(&c, &blocks)
         };
         let latex = flat(&Value::Array(said(Flavour::Latex, false)));
-        assert!(latex.contains("{\\par\\advance\\leftskip by 28pt\\relax\nSet in.\n\\par}"), "{latex}");
+        assert!(latex.contains("{\\par\\advance\\leftskip by 28bp\\relax\nSet in.\n\\par}"), "{latex}");
         assert!(
-            latex.contains("\\noindent \\advance\\leftskip by 14pt\\relax Aside."),
+            latex.contains("\\begin{Epigraph}\\advance\\leftskip by 14bp\\relax\nAside.\n\\end{Epigraph}"),
             "the kind's own left skip moved: {latex}"
         );
         let html = said(Flavour::Plain, true);
-        assert_eq!(html[0]["c"][0][2], json!([["style", "padding-left: 28pt"]]));
+        assert_eq!(html[0]["c"][0][2], json!([["style", "padding-left: 2.667em"]]));
         // Word: four spaces that do not break for each step, at the head of the line.
         let out = said(Flavour::Docx, false);
         assert_eq!(out[0]["c"][0]["c"], "\u{a0}".repeat(8));
@@ -1214,7 +1226,7 @@ mod tests {
         );
         let c = converter(&keys, Flavour::Latex);
         let out = written(&c, &verse);
-        assert_eq!(raws(&out).iter().filter(|l| **l == "\\vspace{\\baselineskip}").count(), 1);
+        assert_eq!(raws(&out).iter().filter(|l| **l == "\\stanzaroom").count(), 1);
         // Elsewhere an empty line in the line block.
         let c = converter(&keys, Flavour::Plain);
         let out = written(&c, &verse);
@@ -1310,7 +1322,7 @@ mod tests {
         let c = converter(&keys, Flavour::Latex);
         let said = flat(&Value::Array(written(&c, &prose)));
         for n in ["1", "2", "3"] {
-            assert!(said.contains(&format!("\\llap{{{{\\footnotesize {n}}}\\hspace{{12pt}}}}")), "{said}");
+            assert!(said.contains(&format!("\\linenumberleft{{{n}}}")), "{said}");
         }
     }
 
@@ -1329,7 +1341,8 @@ mod tests {
         let mut c = converter(&keys, Flavour::Latex);
         verse_of(&mut c).annotations = Some(Side::Left);
         let said = serde_json::to_string(&written(&c, &prose)).unwrap();
-        assert_eq!(said.matches(r#"}\\hspace{42.5pt}}"#).count(), 2, "{said}");
+        // How far that is, is said by the command itself where it is as usual, and here it is.
+        assert_eq!(said.matches(r#"\\linemarginleft{"#).count(), 2, "{said}");
     }
 
     #[test]
@@ -1339,23 +1352,18 @@ mod tests {
         let prose = numbered(1, None, vec![Block::paragraph(vec![marked(), text("Sing.")])]);
         let verse = numbered(1, None, vec![lines("line", vec![(Some(marked()), "Sing")])]);
         let latex = |c: &Converter| flat(&Value::Array(written(c, &prose)));
-        let number = |gap: &str| format!("\\llap{{{{\\footnotesize 1}}\\hspace{{{gap}}}}}");
-        let annotation = |gap: &str| format!("\\llap{{{{\\footnotesize\\itshape ia.}}\\hspace{{{gap}}}}}");
         // Across from the numbers, as the layouts that ship have it, as far from the text as they.
         let said = latex(&converter(&keys, Flavour::Latex));
-        assert!(said.contains(&number("12pt")), "{said}");
-        assert!(said.contains("\\rlap{\\hspace{12pt}\\footnotesize\\itshape ia.}"), "{said}");
+        assert!(said.contains("\\linenumberleft{1}Sing.\\linemarginright{ia.}"), "{said}");
         // On the numbers' side, outside them.
         let mut c = converter(&keys, Flavour::Latex);
         verse_of(&mut c).annotations = Some(Side::Left);
         let said = latex(&c);
-        assert!(said.contains(&number("12pt")) && said.contains(&annotation("42.5pt")), "{said}");
-        assert!(!said.contains("rlap"), "{said}");
-        // At the lengths the layout gives.
-        verse_of(&mut c).numbers_gap = 14.0;
-        verse_of(&mut c).annotations_gap = Some(57.0);
-        let said = latex(&c);
-        assert!(said.contains(&number("14pt")) && said.contains(&annotation("57pt")), "{said}");
+        assert!(said.contains("\\linenumberleft{1}\\linemarginleft{ia.}Sing."), "{said}");
+        // Where the numbers of one text stand at another side than is usual, what is beside them has its length said.
+        let other = numbered(1, Some(Side::Right), vec![Block::paragraph(vec![marked(), text("Sing.")])]);
+        let said = flat(&Value::Array(written(&c, &other)));
+        assert!(said.contains("\\linemarginleft[12bp]{ia.}Sing.\\linenumberright{1}"), "{said}");
         // Word: at the head of the line, the annotation first, then the number.
         let mut c = converter(&keys, Flavour::Docx);
         verse_of(&mut c).annotations = Some(Side::Left);

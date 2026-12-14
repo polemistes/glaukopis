@@ -118,16 +118,17 @@ impl Target {
                 quiet: vec![word::quiet("nextPage")],
                 quiet_right: vec![word::quiet("oddPage")],
             },
-            Target::Latex => PageBegins {
-                page,
-                opener: vec![raw("latex", "\\clearpage\\thispagestyle{opener}")],
-                right: vec![raw(
-                    "latex",
-                    "\\clearpage\\ifodd\\value{page}\\else\\hbox{}\\thispagestyle{empty}\\newpage\\fi\\thispagestyle{opener}",
-                )],
-                quiet: vec![raw("latex", "\\clearpage\\thispagestyle{empty}")],
-                ..PageBegins::default()
-            },
+            // With what keeps the room over a name at the head of its page.
+            Target::Latex => {
+                let begin = |how: &str| vec![raw("latex", format!("{how}{}", latex::PAGE_HEAD))];
+                PageBegins {
+                    page: begin("\\clearpage"),
+                    opener: begin("\\clearpage\\thispagestyle{opener}"),
+                    right: begin("\\cleardoublepage\\thispagestyle{opener}"),
+                    quiet: begin("\\clearpage\\thispagestyle{empty}"),
+                    quiet_right: begin("\\cleardoublepage\\thispagestyle{empty}"),
+                }
+            }
             Target::Odt => PageBegins {
                 page,
                 opener: writer::opener(f),
@@ -551,8 +552,13 @@ fn title_page(target: Target, converter: &Converter, of: made::Details) -> Vec<V
 fn half_title(converter: &Converter, title: &[Inline]) -> Option<Value> {
     let title = converter.inlines(title);
     (!title.is_empty()).then(|| {
-        json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Half Title"]]],
-            [{"t": "Para", "c": title}]]})
+        let mut blocks = vec![json!({"t": "Para", "c": title})];
+        if converter.extras.flavour == Flavour::Latex {
+            let (open, close) = latex::around("Half Title");
+            blocks.insert(0, raw("latex", open));
+            blocks.push(raw("latex", close));
+        }
+        json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Half Title"]]], blocks]})
     })
 }
 
@@ -886,6 +892,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
 
     let mut blocks: Vec<Value> = Vec::new();
     let (mut toc, mut lof, mut lot) = (false, false, false);
+    // Those that are written out here, as Pandoc makes none of the kind where they are to stand.
+    let mut whole_lists: Vec<&str> = Vec::new();
     let mut bibliography_placed = false;
     let wants_bibliography = has_citations && style_has_bibliography && !keep_citations;
     // What is made deeper down, written in the places of its sections.
@@ -919,10 +927,10 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             None => usual.trim().to_owned(),
         }
     };
-    // In Word and Writer that is a heading of the document's own, in the style of its element and in no
-    // contents: whether it was written so.
+    // That is a heading of the document's own, in the style of its element and in no contents: whether it
+    // was written so.
     let over_list = |by: Option<&Part>, named: &str, blocks: &mut Vec<Value>| -> bool {
-        if !matches!(target, Target::Docx | Target::Odt) {
+        if target == Target::Markdown {
             return false;
         }
         match by {
@@ -930,7 +938,14 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 let name = Section { blocks: Vec::new(), ..part_sections(part).swap_remove(0) };
                 converter.named(&name, true, blocks);
             }
-            None => usual_name(blocks, "", named),
+            None => {
+                usual_name(blocks, "", named);
+                // Elsewhere than in Word and Writer it is in the contents where nothing else is said.
+                let told = !matches!(target, Target::Docx | Target::Odt) && !named.is_empty();
+                if let Some(classes) = blocks.last_mut().filter(|_| told).and_then(|h| h["c"][1][1].as_array_mut()) {
+                    classes.push("unlisted".into());
+                }
+            }
         }
         true
     };
@@ -960,14 +975,12 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             Item::Made(GeneratedPart::Contents, by) => {
                 let named = headed(by, &words("document-contents"));
                 if latex {
-                    blocks.push(raw(
-                        "latex",
-                        format!(
-                            "\\renewcommand*\\contentsname{{{}}}{{\\setcounter{{tocdepth}}{{{}}}\\tableofcontents}}",
-                            latex::escape(&named),
-                            f.contents_depth
-                        ),
-                    ));
+                    over_list(by, &named, &mut blocks);
+                    blocks.push(raw("latex", "\\tableofcontents"));
+                } else if target == Target::Epub {
+                    over_list(by, &named, &mut blocks);
+                    blocks.push(made::whole_list("toc"));
+                    whole_lists.push("toc");
                 } else {
                     toc = true;
                     if !over_list(by, &named, &mut blocks) {
@@ -979,8 +992,12 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             Item::Made(GeneratedPart::ListOfFigures, by) => {
                 let named = headed(by, &f.figures.gathered_title);
                 if latex {
-                    let named = latex::escape(&named);
-                    blocks.push(raw("latex", format!("\\renewcommand*\\listfigurename{{{named}}}\\listoffigures")));
+                    over_list(by, &named, &mut blocks);
+                    blocks.push(raw("latex", "\\listoffigures"));
+                } else if matches!(target, Target::Html | Target::Epub) {
+                    over_list(by, &named, &mut blocks);
+                    blocks.push(made::whole_list("lof"));
+                    whole_lists.push("lof");
                 } else {
                     lof = true;
                     over_list(by, &named, &mut blocks);
@@ -990,8 +1007,12 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             Item::Made(GeneratedPart::ListOfTables, by) => {
                 let named = headed(by, &f.tables.gathered_title);
                 if latex {
-                    let named = latex::escape(&named);
-                    blocks.push(raw("latex", format!("\\renewcommand*\\listtablename{{{named}}}\\listoftables")));
+                    over_list(by, &named, &mut blocks);
+                    blocks.push(raw("latex", "\\listoftables"));
+                } else if matches!(target, Target::Html | Target::Epub) {
+                    over_list(by, &named, &mut blocks);
+                    blocks.push(made::whole_list("lot"));
+                    whole_lists.push("lot");
                 } else {
                     lot = true;
                     over_list(by, &named, &mut blocks);
@@ -1020,23 +1041,16 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 }
                 bibliography_placed = true;
             }
-            // An abstract has an environment of its own in LaTeX, and a place at the head of Markdown.
-            Item::Part(p) if p.kind == "abstract" && matches!(target, Target::Latex | Target::Markdown) => {
+            // An abstract has a place of its own at the head of Markdown.
+            Item::Part(p) if p.kind == "abstract" && target == Target::Markdown => {
                 let mut said = Vec::new();
                 converter.blocks(&p.blocks(), &mut said);
                 if said.is_empty() {
                     continue;
                 }
                 let name = crate::document::plain(&p.title);
-                if latex {
-                    let name = latex::escape(name.trim());
-                    blocks.push(raw("latex", format!("\\renewcommand*\\abstractname{{{name}}}\\begin{{abstract}}")));
-                    blocks.extend(said);
-                    blocks.push(raw("latex", "\\end{abstract}"));
-                } else {
-                    meta.insert("abstract".into(), json!({"t": "MetaBlocks", "c": said}));
-                    meta.insert("abstract-title".into(), meta_text(name.trim()));
-                }
+                meta.insert("abstract".into(), json!({"t": "MetaBlocks", "c": said}));
+                meta.insert("abstract-title".into(), meta_text(name.trim()));
             }
             Item::Part(p) => part_sections(p).iter().for_each(|section| converter.section(section, &mut blocks)),
         }
@@ -1101,7 +1115,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     }
     if title_as_meta {
         if !title.is_empty() {
-            meta.insert("title".into(), meta_inlines(title));
+            meta.insert("title".into(), meta_inlines(title.clone()));
         }
         if let Some(s) = doc.subtitle.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
             meta.insert("subtitle".into(), meta_text(s));
@@ -1154,6 +1168,13 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     identifier_meta(&mut meta, doc, target);
 
     crate::document::pandoc::settle_pages(&mut blocks, flavour);
+    whole_lists.iter().for_each(|of| made::write_whole_list(&mut blocks, of, f.contents_depth));
+    if target == Target::Epub && blocks.first().is_some_and(|first| first["t"] != "Header") && !title.is_empty() {
+        // Pandoc gives what stands before the first name the title of the book for one, and shows it: here it is
+        // not shown, and is in the list of the reader's own all the same.
+        let unseen = [web::UNSEEN, "unnumbered"];
+        blocks.insert(0, json!({"t": "Header", "c": [1, ["gk-front", unseen, []], title]}));
+    }
     let mut json = json!({ "pandoc-api-version": ctx.tools.pandoc_api, "meta": meta, "blocks": blocks });
     let blocks = json["blocks"].as_array_mut().expect("a document has blocks");
 
@@ -1416,7 +1437,7 @@ pub fn export_until(
             args.push(pattern_path.display().to_string());
         }
         Target::Latex => {
-            let settings = latex::settings(f, p);
+            let settings = latex::settings(f, p, &prepared.json["blocks"].to_string());
             for (name, value) in &settings.variables {
                 args.push("-V".into());
                 args.push(format!("{name}={value}"));
@@ -1460,11 +1481,11 @@ pub fn export_until(
         }
         Target::Html => {
             args.push("--embed-resources".into());
-            // How what stands by itself is set on a page of the web.
-            let header = dir.join("header.html");
-            write_atomic(&header, format!("<style>\n{}</style>\n", web::page_styles(f)).as_bytes())?;
-            args.push("--include-in-header".into());
-            args.push(header.display().to_string());
+            // With a style sheet of its own the page is set as that says, and not as Pandoc would set one.
+            let css = dir.join("page.css");
+            write_atomic(&css, web::page_styles(f).as_bytes())?;
+            args.push("--css".into());
+            args.push(css.display().to_string());
         }
         Target::Epub => {
             // A reader sets the text; the book says of the parts what the

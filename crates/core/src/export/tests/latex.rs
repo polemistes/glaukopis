@@ -1,218 +1,273 @@
 //! LaTeX.
 
+use super::web::something_of_everything;
 use super::*;
 
-/* Of the old form: to be made anew.
+/// The LaTeX of a request, as text.
+fn latex(s: &Setup, r: &Request) -> String {
+    let tex = s.work.join("file.tex");
+    export(&s.ctx(), r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    fs::read_to_string(&tex).unwrap()
+}
 
-#[test]
-fn latex_follows_the_look_of_an_element() {
-    use crate::document::fixtures::text;
-    use crate::document::{Block, ElementLook, Section};
-    let Some(s) = setup() else { return };
-    let out = s.work.join("out");
-    fs::create_dir_all(&out).unwrap();
-    let mut r = request("chicago-author-date");
-    let section = |level: u8, heading: &str| Section {
-        level,
-        heading: Some(vec![text(heading)]),
-        blocks: vec![Block::paragraph(vec![text(&format!("Words of {heading}."))])],
-        element: Some(heading.to_lowercase()),
-        kind: None,
-        printed: None,
-        depth: 0,
-        ..Default::default()
-    };
-    r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
-    // Two in larger type, on a page in landscape without its footer, its pages counted anew in roman.
-    let mut two = r.format.clone();
-    two.font.size = 14.0;
-    two.footer.shown = false;
-    two.header.shown = true;
-    two.header.places.right = vec![crate::formats::Item::PageNumber];
-    two.page.size = "custom".into();
-    two.page.width = crate::formats::Length::mm(297.0);
-    two.page.height = crate::formats::Length::mm(210.0);
-    two.page.numbering = crate::formats::NumberStyle::RomanLower;
-    two.page.restart = true;
-    r.document.looks = vec![ElementLook { element: "two".into(), format: two }];
-
-    let tex = out.join("looks.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
-    let at = |w: &str| l.find(w).unwrap_or_else(|| panic!("{w} in {l}"));
-    assert!(l.contains("\\fancypagestyle{gklook") && l.contains("\\newcommand{\\gkopener}"), "{l}");
-    let into = &l[at("\\section{One}")..at("\\section{Two}")];
-    assert!(into.contains("\\clearpage") && into.contains("\\newgeometry{layoutwidth=841.89"), "{into}");
-    assert!(into.contains("\\pagenumbering{roman}") && into.contains("\\gktype{14}{16.8}"), "{into}");
-    // Back to the document's look after Within, which is Two's.
-    let back = &l[at("\\subsection{Within}")..at("\\section{Three}")];
-    assert!(back.contains("\\newgeometry{layoutwidth=595.28bp,layoutheight=841.89bp"), "{back}");
-    assert!(back.contains("\\gdef\\thepage{\\arabic{page}}") && !back.contains("\\pagenumbering"), "{back}");
-    assert!(back.contains("\\gktype{12}{14.4}"), "{back}");
-    assert_eq!(l.matches("\\newgeometry").count(), 2, "no look elsewhere: {l}");
+/// What the preamble says of an environment, or of another definition that begins so.
+fn defined<'a>(tex: &'a str, begins: &str) -> &'a str {
+    let from = at(tex, begins);
+    let end = tex[from..].find("}}\n").map_or(tex.len(), |n| from + n + 2);
+    &tex[from..end]
 }
 
 #[test]
-fn chapters_begin_on_right_hand_pages_with_bare_openers() {
-    use crate::document::fixtures::text;
-    use crate::document::{Block, Section};
-    use crate::formats::{Begins, Item, Margin, Sides};
+fn the_page_and_its_margins_are_the_designs() {
     let Some(s) = setup() else { return };
-    let mut r = request("chicago-author-date");
-    // Three chapters, the second long enough for pages that are no openers.
-    let para = |w: &str| Block::paragraph(vec![text(&w.repeat(40))]);
-    r.document.sections = (1..=3)
-        .map(|n| Section {
-            level: 1,
-            heading: Some(vec![text(&format!("Chapter {n}"))]),
-            blocks: if n == 2 {
-                (0..30).map(|_| para("Many words follow. ")).collect()
-            } else {
-                vec![para("One. ")]
-            },
-            element: Some(format!("c{n}")),
-            kind: None,
-            printed: None,
-            depth: 0,
-            ..Default::default()
-        })
-        .collect();
-    r.format.headings.levels[0].begins = Begins::RightPage;
-    r.format.footer.openers = false;
-    r.format.header = Margin {
-        shown: true,
-        openers: false,
-        places: Sides { right: vec![Item::Text { text: "Running".into() }], ..Default::default() },
-        ..Default::default()
-    };
-    r.key = "right-hand".into();
-    // Word: the chapters begin sections on odd pages, whose first page has the openers' header.
-    let out = s.work.join("out");
-    fs::create_dir_all(&out).unwrap();
-    let docx = out.join("right-hand.docx");
-    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
-    let document = unzip(&docx, "word/document.xml");
-    roxmltree::Document::parse(&document).unwrap();
-    assert_eq!(document.matches("<w:type w:val=\"oddPage\"/>").count(), 3, "{document}");
-    assert!(document.contains("<w:headerReference w:type=\"first\" r:id=\"rIdGkheaderOpenerxml\"/>"), "{document}");
-    assert!(unzip(&docx, "word/headerOpener.xml").contains("<w:tab/>"));
-    assert!(!unzip(&docx, "word/headerOpener.xml").contains("Running"));
-    assert!(unzip(&docx, "word/header1.xml").contains("Running"));
-    // LaTeX: a right-hand page before each, and the openers' style of page.
-    let tex = out.join("right-hand.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
-    assert_eq!(
-        l.matches("\\ifodd\\value{page}\\else\\hbox{}\\thispagestyle{empty}\\newpage\\fi\\thispagestyle{opener}")
-            .count(),
-        3,
-        "{l}"
-    );
+    // A novel: a page of its own, at the spine and across from it, and its foot.
+    let l = latex(&s, &something_of_everything(&s, "novel"));
+    assert!(at(&l, "twoside") < at(&l, "{article}"), "{l}");
+    for said in [
+        "paperwidth=354.33bp",
+        "paperheight=552.76bp",
+        "top=51bp",
+        "bottom=67.76bp",
+        "inner=46bp",
+        "outer=49bp",
+        "footskip=",
+    ] {
+        assert!(l.contains(said), "{said}: {l}");
+    }
+    // From line to line as it says, and not a share of the size.
+    assert!(l.contains("\\renewcommand{\\normalsize}{\\fontsize{10.5bp}{14bp}\\selectfont"), "{l}");
+    assert!(l.contains("\\setlength{\\parindent}{14bp}\n\\setlength{\\parskip}{0pt}"), "{l}");
+    // A manuscript: one page after another, ragged, its lines far apart.
+    let l = latex(&s, &something_of_everything(&s, "manuscript"));
+    assert!(!l.contains("twoside") && l.contains("top=72bp") && l.contains("inner=72bp"), "{l}");
+    assert!(l.contains("\\fontsize{12bp}{28bp}") && l.contains("\\usepackage[document]{ragged2e}"), "{l}");
+    assert!(l.contains("\\hyphenpenalty=10000"), "{l}");
 }
 
 #[test]
-fn the_title_page_and_the_lists_stand_where_the_template_puts_them_in_latex() {
+fn names_are_set_as_the_design_says_and_one_in_another_style_alone() {
     let Some(s) = setup() else { return };
-    let out = s.work.join("out");
-    fs::create_dir_all(&out).unwrap();
-    use GeneratedPart::{Bibliography, Body, HalfTitle, TitlePage};
-    let made = |part| ContentsItem::Part { part };
-    // An article: the title page, the abstract and the keywords, the contents, then the text.
-    let mut r = with_parts();
-    r.document.subtitle = Some("A study of the Iliad".into());
-    r.document.contributors[0].affiliation = Some("The University".into());
-    let tex = out.join("article.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
-    let begin = at(&l, "\\begin{document}");
-    let title = at(&l, "\\title{Wrath and the hero");
-    let made_title = at(&l, "\\maketitle");
-    let abstract_at = at(&l, "\\begin{abstract}");
-    let contents = at(&l, "\\tableofcontents");
-    let body = at(&l, "Before the first section.");
-    assert!(begin < title && title < made_title && made_title < abstract_at, "{l}");
-    assert!(abstract_at < at(&l, "What the wrath of Achilles is.") && at(&l, "\\end{abstract}") < contents, "{l}");
-    assert!(contents < body, "{l}");
+    let l = latex(&s, &something_of_everything(&s, "textbook"));
+    // The number is in the name, as the pages count it, in a command that says the room after it.
+    assert!(l.contains("\\section{\\texorpdfstring{{\\headnumber{{1}}} The quarrel}{1 The quarrel}}"), "{l}");
+    let usual = &l[at(&l, "\\newcommand{\\HeadingsAsUsual}")..];
+    assert!(usual.contains("\\titleformat{\\section}[block]") && usual.contains("\\fontsize{24bp}{29bp}"), "{usual}");
+    assert!(usual.contains("\\color[HTML]{1D5C7C}\\bfseries\\raggedright"), "{usual}");
+    assert!(usual.contains("\\titlespacing*{\\section}{0pt}{0pt}{36bp}"), "{usual}");
+    // An appendix is in a style of its own, said before its name, and taken back after it.
+    let appendix = at(&l, "\\HeadingAppendix\n\n\\section");
+    let after = appendix + at(&l[appendix..], "\\HeadingsAsUsual\n");
+    assert!(l[appendix..after].contains("The scholia"), "{l}");
+    assert!(l.contains("\\newcommand{\\HeadingAppendix}{%"), "{l}");
+    // Where the numbers are 1, 1.1 and no others LaTeX counts them itself.
+    let mut r = request("chicago-author-date");
+    r.document.parts.clear();
+    r.says(json!({"styles": {"heading-1": {"numbered": true}}}));
+    let l = latex(&s, &r);
+    assert!(l.contains("\\section{The word \\emph") || l.contains("\\section{\\texorpdfstring{The word"), "{l}");
+    assert!(l.contains("\\thesection}}{8bp}"), "{l}");
+}
+
+#[test]
+fn every_kind_of_paragraph_is_an_environment_set_as_the_design_says() {
+    let Some(s) = setup() else { return };
+    let r = something_of_everything(&s, "plain");
+    let l = latex(&s, &r);
+    for (name, says) in [
+        ("Epigraph", "\\fontsize{9.5bp}{13bp}\\selectfont\\raggedright\\leftskip=100bp"),
+        ("Attribution", "\\raggedleft\\leftskip=14bp plus 1fil"),
+        ("quote", "\\leftskip=14bp\\rightskip=14bp"),
+        ("StageDirection", "\\itshape"),
+        ("SectionBreak", "\\centering"),
+        ("abstract", "\\leftskip=14bp\\rightskip=14bp"),
+    ] {
+        let of = defined(&l, &format!("\\stylefor{{{name}}}"));
+        assert!(of.contains(says), "{name}: {of}");
+    }
+    assert!(l.contains("\\begin{Epigraph}\nOf arms and the man I sing"), "{l}");
+    assert!(l.contains("\\begin{verbatim}\nlet x = 1;\nlet y = x + 2;\n\\end{verbatim}"), "{l}");
+    // What the document has nothing of is not in it.
+    assert!(!l.contains("\\stylefor{Dialogue}") && !l.contains("\\stylefor{Scene"), "{l}");
+    // An attribution stands right under what it is of, as the design says of the two.
+    assert!(l.contains("\\roomafter{Epigraph}{Attribution}{0pt}"), "{l}");
+    // Lists, deep down too.
+    assert!(l.contains("\\setlist[itemize,2]{label={\\textendash}"), "{l}");
+    assert!(l.contains("\\setlist[enumerate,2]{label={\\alph*.}"), "{l}");
+}
+
+#[test]
+fn a_kind_with_a_ground_or_a_border_is_a_box_and_stands_without_it_where_the_package_is_not() {
+    let Some(s) = setup() else { return };
+    let l = latex(&s, &something_of_everything(&s, "textbook"));
+    let code = defined(&l, "\\stylefor{verbatim}");
     assert!(
-        l[title..made_title].contains("A study of the Iliad") && l[title..made_title].contains("The University"),
-        "{l}"
+        code.contains("\\begin{tcolorbox}[plainbox,boxsep=6bp") && code.contains("colback=verbatimGround"),
+        "{code}"
     );
-    // The PDF says what it is, from the preamble, without printing it again.
-    assert!(
-        l[..begin].contains("pdftitle={Wrath and the hero}") && l[..begin].contains("pdfauthor={A. Scholar}"),
-        "{l}"
-    );
-    assert_eq!(l.matches("\\maketitle").count(), 1, "{l}");
-    assert_eq!(l.matches("\\tableofcontents").count(), 1, "{l}");
-
-    // No title page in the template: none in the document, and the PDF's title all the same.
-    r.template = Template { contents: vec![made(Body), made(Bibliography)], ..Template::plain() };
-    let tex = out.join("untitled.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
-    assert!(!l.contains("\\maketitle") && !l.contains("\\title{"), "{l}");
-    assert!(l.contains("pdftitle={Wrath and the hero}"), "{l}");
-
-    // A book's order: the half title, a page, then the title.
-    r.template = Template { contents: vec![made(HalfTitle), made(TitlePage), made(Body)], ..Template::plain() };
-    let tex = out.join("book.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
-    let begin = at(&l, "\\begin{document}");
-    let half = begin + at(&l[begin..], "Wrath and the hero");
-    let after = half + at(&l[half..], "\\clearpage");
-    assert!(after < at(&l, "\\maketitle"), "{l}");
+    assert!(l.contains("\\definecolor{verbatimGround}{HTML}{E8F0F2}"), "{l}");
+    assert!(l.contains("\\newenvironment{tcolorbox}[1][]{}{}"), "no word is lost: {l}");
+    assert!(!latex(&s, &something_of_everything(&s, "novel")).contains("tcolorbox"));
 }
 
 #[test]
-fn latex_and_markdown() {
+fn the_title_page_and_the_lists_stand_where_the_tree_has_them_in_latex() {
+    let Some(s) = setup() else { return };
+    let l = latex(&s, &something_of_everything(&s, "novel"));
+    let begin = at(&l, "\\begin{document}");
+    let written = &l[begin..];
+    for said in [
+        "\\title{The anger of Achilles}\n\\subtitle{A study of the Iliad}\n\\author{A. Scholar}\n\\affiliation{University of Oslo}\n\\date{2026}\n\\maketitle",
+        "\\begin{Dedication}",
+        "\\section*{Contents}",
+        "\\tableofcontents",
+        "\\section*{Figures}",
+        "\\listoffigures",
+    ] {
+        assert!(written.contains(said), "{said}: {written}");
+    }
+    assert!(at(written, "\\maketitle") < at(written, "\\tableofcontents"), "{written}");
+    assert!(at(written, "\\listoffigures") < at(written, "The quarrel}"), "{written}");
+    // The title as large as the design has it, with the room over it at the head of its page.
+    let title = defined(&l, "\\stylefor{Title}");
+    assert!(title.contains("{112bp}") && title.contains("\\fontsize{24bp}{30bp}"), "{title}");
+    assert!(written.trim_start_matches("\\begin{document}").trim_start().starts_with("\\pagehead"), "{written}");
+    // An entry of the contents, with what fills the room before the number of its page.
+    assert!(l.contains("\\titlecontents{section}[14bp]"), "{l}");
+    assert!(defined(&l, "\\titlecontents{subsection}").contains("\\titlerule*[0.6em]{.}\\contentspage"), "{l}");
+    // The PDF says what it is.
+    assert!(l[..begin].contains("pdftitle={The anger of Achilles}") && l[..begin].contains("pdfauthor={A. Scholar}"));
+
+    // Without an element of the kind, none.
+    let mut r = something_of_everything(&s, "novel");
+    r.document.order = Some(vec![crate::document::Placed::Sections(0, r.document.sections.len())]);
+    let l = latex(&s, &r);
+    assert!(!l.contains("\\maketitle") && !l.contains("\\title{") && !l.contains("\\tableofcontents"), "{l}");
+    assert!(l.contains("pdftitle={The anger of Achilles}"), "{l}");
+
+    // A half title is set as one.
+    use GeneratedPart::{Body, HalfTitle, TitlePage};
+    let mut r = request("chicago-author-date");
+    r.template = Template {
+        contents: [HalfTitle, TitlePage, Body].into_iter().map(|part| ContentsItem::Part { part }).collect(),
+        ..Template::plain()
+    };
+    let l = latex(&s, &r);
+    assert!(at(&l, "\\begin{HalfTitle}") < at(&l, "\\title{Wrath and the hero}"), "{l}");
+    assert!(l.contains("\\stylefor{HalfTitle}"), "{l}");
+}
+
+#[test]
+fn heads_and_feet_follow_the_names_of_the_pages() {
+    let Some(s) = setup() else { return };
+    let l = latex(&s, &something_of_everything(&s, "textbook"));
+    // The chapter at the left, the section at the right, each with its number.
+    assert!(l.contains("\\renewcommand{\\sectionmark}[1]{\\markboth{#1}{}}"), "{l}");
+    assert!(l.contains("\\renewcommand{\\subsectionmark}[1]{\\markright{#1}}"), "{l}");
+    assert!(l.contains("\\fancyhead[RO]") && l.contains("\\rightmark{}\\quad \\thepage{}"), "{l}");
+    assert!(l.contains("\\fancyhead[LE]") && l.contains("\\leftmark{}"), "{l}");
+    // A page that a chapter begins has the number alone.
+    let opener = &l[at(&l, "\\fancypagestyle{opener}")..];
+    let opener = &opener[..at(opener, "\\AtBeginDocument")];
+    assert!(opener.contains("\\thepage{}") && !opener.contains("mark{}"), "{opener}");
+    // An article: its title in the head, and the number at the foot of its first page alone.
+    let l = latex(&s, &something_of_everything(&s, "article"));
+    let plain = &l[at(&l, "\\fancypagestyle{plain}")..at(&l, "\\fancypagestyle{opener}")];
+    assert!(plain.contains("\\fancyfoot[C]") && !plain.contains("The anger of Achilles"), "{plain}");
+    assert!(l[..at(&l, "\\fancypagestyle{plain}")].contains("The anger of Achilles}}"), "{l}");
+}
+
+#[test]
+fn the_lines_and_the_grounds_of_a_table_are_the_designs() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.document.sections[1].blocks.push(Block::Table(poems("t", "Poems")));
+    let l = latex(&s, &r);
+    assert!(l.contains("\\setlength{\\heavyrulewidth}{0.8bp}\n\\setlength{\\lightrulewidth}{0.4bp}"), "{l}");
+    assert!(l.contains("\\setlength{\\tabcolsep}{6bp}"), "{l}");
+    assert!(l.contains("\\tablehead{Poem} & \\tablehead{Lines}"), "{l}");
+    assert!(l.contains("\\toprule") && l.contains("\\midrule\\noalign") && !l.contains("\\hline"), "{l}");
+    r.says(json!({"styles": {"table": {
+        "lines": "rows sides", "headGround": "#dde6ee", "otherGround": "#f4f4f4", "lineWidth": 1
+    }}}));
+    let l = latex(&s, &r);
+    let table = &l[at(&l, "\\begin{longtable}")..];
+    assert!(table.starts_with("\\begin{longtable}[]{|lr|}"), "{table}");
+    assert!(!table.contains("\\toprule") && !table.contains("\\midrule"), "{table}");
+    let (head, body) = (at(table, "\\rowcolor[HTML]{DDE6EE}"), at(table, "Iliad"));
+    assert!(head < at(table, "\\tablehead{Poem}") && at(table, "\\tablehead{Poem}") < body, "{table}");
+    assert!(table[body..].contains("\\hline\n\\rowcolor[HTML]{F4F4F4}\nOdyssey"), "{table}");
+}
+
+#[test]
+fn latex_keeps_the_citations_for_biblatex_where_that_is_asked() {
     let Some(s) = setup() else { return };
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
-    let mut r = request("chicago-author-date");
-
+    let r = request("chicago-author-date");
     let tex = out.join("wrath.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let text = fs::read_to_string(&tex).unwrap();
-    assert!(text.contains("\\documentclass"));
     assert!(text.contains("Nagy 1979, 73"));
-    assert!(text.contains("\\titleformat{\\section}"));
-    assert!(text.contains("\\setstretch{2}"));
-
-    // A title with what LaTeX and the options of biblatex take as signs of their own.
-    r.format.bibliography.title = "Works & Days, 100% [cited]".into();
     let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions { biblatex: true }).unwrap();
     let text = fs::read_to_string(&tex).unwrap();
-    assert!(text.contains("\\printbibliography[title={Works \\& Days, 100\\% [cited]}]"), "{text}");
+    assert!(text.contains("\\printbibliography[title={Bibliography}]"), "{text}");
     assert!(text.contains("\\autocite[73]{nagy1979}") || text.contains("\\autocite[\\pno~73]{nagy1979}"), "{text}");
-    assert!(text.contains("\\addbibresource{wrath.bib}"));
-    assert!(text.contains("style=chicago-authordate"));
+    assert!(text.contains("\\addbibresource{wrath.bib}") && text.contains("style=chicago-authordate"));
     assert_eq!(e.also.len(), 1);
     assert!(fs::read_to_string(out.join("wrath.bib")).unwrap().contains("@book{nagy1979,"));
-
-    let md = out.join("wrath.md");
-    export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
-    let text = fs::read_to_string(&md).unwrap();
-    assert!(text.contains("# The word *mênis*"));
-    assert!(text.contains("@nagy1979"));
-    assert!(text.contains("\\*more\\*"), "what looks like markup in the text is text");
 }
 
 #[test]
 fn kinds_of_passage_and_of_words_in_latex() {
     let Some(s) = setup() else { return };
-    let out = s.work.join("out");
-    fs::create_dir_all(&out).unwrap();
-    let r = with_kinds("en-GB");
-    let tex = out.join("kinds.tex");
-    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-    let l = fs::read_to_string(&tex).unwrap();
+    let l = latex(&s, &with_kinds("en-GB"));
     assert!(l.contains("\\foreignlanguage{greek}{\\emph{μῆνις}}"), "{l}");
     assert!(l.contains("\\foreignlanguage{ngerman}{Weltschmerz}"), "{l}");
     assert!(l.contains("\\foreignlanguage{latin}{Arma virumque cano.}"), "{l}");
     assert!(l.contains("\\ul{underlined}"), "{l}");
     assert!(l.contains("\\begin{verbatim}\nlet x = 1;\nlet y = 2;\n\\end{verbatim}"), "{l}");
-    assert!(l.contains("\\leftskip=4cm") && l.contains("\\itshape\\raggedright\\noindent Dear friend"), "{l}");
+    // A kind of the writer's own is called as they called it.
+    assert!(l.contains("\\begin{Letter}\nDear friend"), "{l}");
+    assert!(defined(&l, "\\stylefor{Letter}").contains("\\leftskip=100bp"), "{l}");
     assert!(!l.contains("Zzdraftzz"));
 }
-*/
+
+/// The document of every one of these types, set by both engines that can be
+/// asked to; passed over where they are not installed.
+#[test]
+#[ignore = "sets whole documents by LaTeX, which takes a minute; needs Pandoc and LaTeX"]
+fn latex_sets_what_it_is_given() {
+    let Some(s) = setup() else { return };
+    for engine in ["lualatex", "pdflatex"] {
+        for of in ["novel", "textbook", "article", "plain", "manuscript"] {
+            let mut r = something_of_everything(&s, of);
+            // A drawing asks for Inkscape, and letters of Greek for a font that pdfLaTeX is not told of.
+            for block in r.document.sections[3].blocks.iter_mut() {
+                if let Block::Figure { caption, .. } = block {
+                    let content = vec![crate::document::fixtures::text("Zzsaidzz of a picture.")];
+                    caption.push(Inline::Footnote { content, place: None });
+                }
+            }
+            r.document.sections[3]
+                .blocks
+                .retain(|b| !matches!(b, Block::Figure { extension, .. } if extension == "svg"));
+            let tex = s.work.join(format!("{of}.tex"));
+            export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+            let run = std::process::Command::new(engine)
+                .args(["-interaction=nonstopmode", "-halt-on-error"])
+                .arg(tex.file_name().unwrap())
+                .current_dir(&s.work)
+                .output();
+            let _ = std::process::Command::new("pdftotext").arg(format!("{of}.pdf")).current_dir(&s.work).output();
+            let words = fs::read_to_string(s.work.join(format!("{of}.txt"))).ok();
+            let Ok(run) = run else {
+                crate::testing::passed_over("LaTeX is not installed");
+                return;
+            };
+            let said = String::from_utf8_lossy(&run.stdout);
+            let wrong: Vec<&str> = said.lines().filter(|line| line.starts_with('!')).collect();
+            assert!(run.status.success() && wrong.is_empty(), "{engine} and {of}: {wrong:?}");
+            assert!(words.is_none_or(|words| words.contains("Zzsaidzz")), "{engine} and {of}: the note is lost");
+        }
+    }
+}

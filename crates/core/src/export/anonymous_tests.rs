@@ -124,6 +124,8 @@ fn an_anonymized_document_names_no_contributor_in_any_kind_of_file() {
         // No file holds where it was made, which has the name of who uses the computer in it: Pandoc writes into a
         // file of Word or Writer whatever it was told that it does not know, the place of the reference style too.
         let place = s.work.display().to_string();
+        // The classes of a list of works are no file of a style.
+        let all = all.replace(".csl-", ".");
         for said in [place.as_str(), ".csl"] {
             let found = all.find(said).map(|at| all.get(at.saturating_sub(200)..at + 200).unwrap_or(said).to_owned());
             assert_eq!(found, None, "{target:?} says where it was made");

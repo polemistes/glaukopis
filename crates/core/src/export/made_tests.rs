@@ -357,7 +357,7 @@ fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     let (html, e) = made(Target::Html, "made.html", &plain);
     assert!(e.warnings.is_empty(), "{:?}", e.warnings);
     let h = fs::read_to_string(&html).unwrap();
-    assert!(h.contains("href=\"#gk-made-1\""), "{h}");
+    assert!(h.contains("href=\"#gk-to-alpha\"") && h.contains("href=\"#gk-made-"), "{h}");
     for id in ["ref-nagy1979", "ref-3-nagy1979", "ref-4-nagy1979"] {
         assert_eq!(count(&h, &format!("id=\"{id}\"")), 1, "{id}: {h}");
     }

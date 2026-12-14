@@ -562,6 +562,46 @@ fn write_lists(blocks: &mut [Value], heres: &[Here]) {
     }
 }
 
+/// The place of the list of all the figures, or of all the tables, of a
+/// document of the web or an e-book, for which Pandoc makes none; and in an
+/// e-book of the contents, which Pandoc has at the head alone.
+pub(super) fn whole_list(of: &str) -> Value {
+    json!({"t": "Div", "c": [[format!("gk-list-{of}"), ["gk-made-list"], [["of", of]]], []]})
+}
+
+/// Writes such a list where its place is, a contents down to a level.
+pub(super) fn write_whole_list(blocks: &mut [Value], of: &str, depth: u8) {
+    // What a list says is words alone: no note again, and no place a second time.
+    fn plain(words: &mut Vec<Value>) {
+        words.retain(|word| !matches!(word["t"].as_str(), Some("Note" | "Cite")));
+        for word in words.iter_mut() {
+            if word["t"] == "Span" {
+                word["c"][0][0] = Value::String(String::new());
+            }
+            let inner = match word["t"].as_str() {
+                Some("Span") => &mut word["c"][1],
+                Some("Emph" | "Strong" | "SmallCaps" | "Underline" | "Strikeout") => &mut word["c"],
+                _ => continue,
+            };
+            if let Some(inner) = inner.as_array_mut() {
+                plain(inner);
+            }
+        }
+    }
+    let mut items = Vec::new();
+    // Past the numbers that the lists deeper down give.
+    let mut given = match of {
+        "toc" => 100_000,
+        "lof" => 200_000,
+        _ => 300_000,
+    };
+    found(blocks, of, &mut given, &mut items);
+    items.retain(|(level, _, _)| *level <= depth);
+    items.iter_mut().for_each(|(_, words, _)| plain(words));
+    let list = if items.is_empty() { None } else { Some(bullets(&items)) };
+    put_list(blocks, &format!("gk-list-{of}"), list);
+}
+
 /// Puts a list in its place, or takes the place away where there is nothing to list.
 fn put_list(blocks: &mut [Value], place: &str, list: Option<Value>) -> bool {
     for block in blocks.iter_mut() {

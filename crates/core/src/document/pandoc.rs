@@ -609,9 +609,10 @@ impl Converter<'_> {
     pub(crate) fn named(&self, section: &Section, unlisted: bool, out: &mut Vec<Value>) {
         let Some(name) = self.name(section) else { return };
         self.heading(section, name, out);
-        if let Some(classes) = out.last_mut().and_then(|h| h["c"][1][1].as_array_mut()).filter(|_| unlisted) {
-            // Pandoc leaves out of a contents what has both classes.
-            if !classes.contains(&json!("unnumbered")) {
+        let header = out.iter_mut().rev().find(|block| block["t"] == "Header");
+        if let Some(classes) = header.and_then(|h| h["c"][1][1].as_array_mut()).filter(|_| unlisted) {
+            // Pandoc leaves out of a contents only what has both.
+            if !classes.iter().any(|class| class == "unnumbered") {
                 classes.push("unnumbered".into());
             }
             classes.push("unlisted".into());
@@ -622,7 +623,11 @@ impl Converter<'_> {
         if let Some(mark) = style.filter(|style| !style.usual).and_then(|style| self.style_mark(style)) {
             out.push(mark);
         }
-        let id = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).unwrap_or("");
+        let mut id = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).unwrap_or("").to_owned();
+        // A contents on the web goes to every name.
+        if let Some(element) = section.element.as_deref().filter(|_| id.is_empty() && self.extras.classes) {
+            id = anchor_of(element);
+        }
         // Where what reads the file numbers the names, one that has no number among the others is not to be given one.
         let mut classes: Vec<String> = Vec::new();
         if section.there.number.is_none() && !self.extras.written_numbers {
@@ -632,6 +637,10 @@ impl Converter<'_> {
             classes.push(name_class(&style.style));
         }
         out.push(json!({"t": "Header", "c": [level, [id, classes, []], words]}));
+        // In LaTeX what comes after such a name is told that it is as usual again.
+        if self.extras.flavour == Flavour::Latex && style.is_some_and(|style| !style.usual) {
+            out.push(json!({"t": "RawBlock", "c": ["latex", crate::export::latex::AS_USUAL]}));
+        }
     }
 
     /// The name of an element as it is printed, with its number before it:
@@ -655,7 +664,15 @@ impl Converter<'_> {
             tokens(&number.replace(' ', "\u{a0}"), &mut said);
             let span = json!({"t": "Span", "c": [["", ["header-section-number"], []], said]});
             let over = style.is_some_and(|style| style.number_over);
-            let between = if over { json!({"t": "LineBreak"}) } else { json!({"t": "Space"}) };
+            // LaTeX has the number in a command, which says what is between the two where the name stands.
+            let latex = x.flavour == Flavour::Latex;
+            let between = if over && !latex { json!({"t": "LineBreak"}) } else { json!({"t": "Space"}) };
+            let span = if latex {
+                let tex = |tex: &str| json!({"t": "RawInline", "c": ["latex", tex]});
+                json!({"t": "Span", "c": [attr(), [tex("\\headnumber{"), span, tex("}")]]})
+            } else {
+                span
+            };
             if words.is_empty() { words.push(span) } else { words.splice(0..0, [span, between]).for_each(drop) }
         }
         if words.is_empty() || section.level == 0 {
@@ -714,7 +731,7 @@ impl Converter<'_> {
         }
         match x.flavour {
             Flavour::Latex => {
-                let (open, close) = crate::export::latex::around(&style.set, Some(&x.form.text.set));
+                let (open, close) = crate::export::latex::around(&style.word);
                 let mut out = vec![json!({"t": "RawBlock", "c": ["latex", open]})];
                 out.extend(body);
                 out.push(json!({"t": "RawBlock", "c": ["latex", close]}));
@@ -757,8 +774,7 @@ pub(crate) fn text_class(style: &str) -> String {
 
 /// Settles the breaks of the pages, which the converter left marked: one
 /// break where two would stand one after the other, and none at the head
-/// of the document, where Word and Writer would set an empty page. LaTeX sees
-/// to that itself, and has every break: the first of them says what the page is.
+/// of the document, where Word and Writer would set an empty page.
 pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour) {
     let begins = |v: &Value| v["t"] == "Div" && v["c"][0][1][0] == PAGE_BEGINS;
     if !blocks.iter().any(begins) {
@@ -773,7 +789,12 @@ pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour) {
             continue;
         }
         let followed = all[i + 1..].iter().find(|b| !silent(b)).is_some_and(|next| !begins(next));
-        if !followed || (flavour != Flavour::Latex && blocks.iter().all(silent)) {
+        let first = blocks.iter().all(silent);
+        if followed && first && flavour == Flavour::Latex {
+            // The document begins on a page already, whose head and foot are those of its first; the room is kept.
+            blocks.push(json!({"t": "RawBlock", "c": ["latex", crate::export::latex::PAGE_HEAD]}));
+        }
+        if !followed || first {
             continue;
         }
         match block["c"][1].as_array().filter(|b| !b.is_empty()) {
@@ -1319,6 +1340,8 @@ mod tests {
         assert!(!out.to_string().contains("Header"), "{out:#}");
         let mut blocks = out["blocks"].as_array_mut().map(std::mem::take).unwrap();
         settle_pages(&mut blocks, Flavour::Latex);
-        assert_eq!(blocks.iter().filter(|b| **b == page_break).count(), 2, "the empty element begins no page");
+        // The first is on a page already, which keeps the room over what is at its head.
+        assert_eq!(blocks[0]["c"][1], crate::export::latex::PAGE_HEAD);
+        assert_eq!(blocks.iter().filter(|b| **b == page_break).count(), 1, "the empty element begins no page");
     }
 }

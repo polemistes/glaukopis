@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 
 use super::pandoc::{Converter, Flavour, attr, tokens};
 use super::{Block, Inline, Table};
-use crate::export::form::{Align, Caps, Hung, Set, Stand};
+use crate::export::form::{Align, Caps, Hung, Stand};
 
 /// What has a caption.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -160,6 +160,13 @@ impl Converter<'_> {
             Flavour::Docx | Flavour::Odt => {
                 vec![json!({"t": "Span", "c": [["", [], [["custom-style", name]]], label]})]
             }
+            // By a command of the preamble, which says the room after it too.
+            Flavour::Latex => {
+                let tex = |tex: String| json!({"t": "RawInline", "c": ["latex", tex]});
+                label.insert(0, tex(format!("\\{}label{{", kind.name())));
+                label.push(tex("}".into()));
+                label
+            }
             _ if self.extras.classes => {
                 let class = format!("gk-{}-label", kind.name());
                 vec![json!({"t": "Span", "c": [["", [class], []], label]})]
@@ -173,7 +180,15 @@ impl Converter<'_> {
     /// What stands at a side by itself has what is said of it at that
     /// side; in the middle, within a frame and in a row, it is set as the
     /// design says.
-    fn caption(&self, kind: Kind, label: &[Value], said: &[Inline], anchor: Option<Value>, place: Place) -> Vec<Value> {
+    fn caption(
+        &self,
+        kind: Kind,
+        label: &[Value],
+        said: &[Inline],
+        listed: &str,
+        anchor: Option<Value>,
+        place: Place,
+    ) -> Vec<Value> {
         let hung = self.hung(kind);
         let x = &self.extras;
         let side = match place.stand {
@@ -182,6 +197,9 @@ impl Converter<'_> {
             _ => None,
         };
         let mut words: Vec<Value> = anchor.into_iter().collect();
+        if x.flavour == Flavour::Latex {
+            words.extend(self.listed(kind, said, listed));
+        }
         let mut said = self.inlines(said);
         if x.flavour == Flavour::Latex || !x.classes && x.flavour == Flavour::Plain {
             // Where no style can say it, what is said is set so.
@@ -194,7 +212,9 @@ impl Converter<'_> {
         }
         words.extend(label.iter().cloned());
         if !label.is_empty() && !said.is_empty() {
-            words.push(if hung.label_over { json!({"t": "LineBreak"}) } else { json!({"t": "Space"}) });
+            // Between the two in LaTeX is what the command of the label says.
+            let over = hung.label_over && x.flavour != Flavour::Latex;
+            words.push(if over { json!({"t": "LineBreak"}) } else { json!({"t": "Space"}) });
         }
         words.extend(said);
         if label.is_empty() && words.iter().all(|w| w["t"] == "Span") {
@@ -204,9 +224,16 @@ impl Converter<'_> {
         let line = json!({"t": "Para", "c": words});
         match x.flavour {
             Flavour::Latex => {
-                let set = Set { align: side.map_or(hung.caption.align, |s| s.0), ..hung.caption.clone() };
-                let (open, close) = crate::export::latex::around_caption(&set, &x.form.text.set, hung.caption_over);
-                vec![raw("latex", open), line, raw("latex", close)]
+                let (open, close) = crate::export::latex::around(kind.caption_style());
+                // At a side what is said of it stands at that side.
+                let at = match side {
+                    Some((Align::End, _)) if hung.caption.align != Align::End => "\\raggedleft",
+                    Some((Align::Start, _)) if !matches!(hung.caption.align, Align::Start | Align::Justified) => {
+                        "\\raggedright"
+                    }
+                    _ => "",
+                };
+                vec![raw("latex", format!("{open}{at}")), line, raw("latex", close)]
             }
             Flavour::Docx | Flavour::Odt => {
                 let style = format!("{}{}", kind.caption_style(), side.map(|s| s.1).unwrap_or_default());
@@ -214,6 +241,30 @@ impl Converter<'_> {
             }
             Flavour::Plain => vec![classed(&[&format!("gk-{}-caption", kind.name())], vec![line])],
         }
+    }
+
+    /// For LaTeX: what a list of the figures or of the tables says of one, its name and number and the
+    /// words, without what stands in them of notes and works.
+    fn listed(&self, kind: Kind, said: &[Inline], id: &str) -> Vec<Value> {
+        let plain: Vec<Inline> =
+            said.iter().filter(|i| matches!(i, Inline::Text { .. } | Inline::Math { .. })).cloned().collect();
+        let called = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
+        let mut words = Vec::new();
+        if let Some(called) = called {
+            tokens(&called.called.replace(' ', "\u{a0}"), &mut words);
+        }
+        let words_said = self.inlines(&plain);
+        if words.is_empty() && words_said.is_empty() {
+            return words;
+        }
+        let tex = |tex: String| json!({"t": "RawInline", "c": ["latex", tex]});
+        if !words.is_empty() && !words_said.is_empty() {
+            words.push(tex("\\enspace ".into()));
+        }
+        words.extend(words_said);
+        words.insert(0, tex(format!("\\{}listed{{", kind.name())));
+        words.push(tex("}".into()));
+        words
     }
 
     /// The parts in their order, with what is said over or under the thing.
@@ -286,7 +337,7 @@ impl Converter<'_> {
             }
             _ => vec![picture],
         };
-        let said = self.caption(Kind::Figure, &label, caption, None, place);
+        let said = self.caption(Kind::Figure, &label, caption, id, None, place);
         let which = if label.is_empty() { name.trim().to_owned() } else { String::new() };
         (self.parts(Kind::Figure, body, said), label, which)
     }
@@ -306,6 +357,9 @@ impl Converter<'_> {
                 ["", ["gk-tabular"], [
                     ["stand", word(place.stand)],
                     ["kind", if within { "fixed" } else { "long" }],
+                    ["lines", ruled_lines(&x.form.ruled)],
+                    ["head", x.form.ruled.head_ground.as_deref().unwrap_or("").trim_start_matches('#')],
+                    ["other", x.form.ruled.other_ground.as_deref().unwrap_or("").trim_start_matches('#')],
                 ]],
                 [inner],
             ]})),
@@ -332,7 +386,7 @@ impl Converter<'_> {
         // Its place, for what points to it, is in what is said of it; where
         // nothing is said, in a line before it.
         let anchor = x.anchor(&table.id);
-        let said = self.caption(Kind::Table, &label, &table.caption, anchor.clone(), place);
+        let said = self.caption(Kind::Table, &label, &table.caption, &table.id, anchor.clone(), place);
         if said.is_empty()
             && let Some(anchor) = anchor
         {
@@ -346,7 +400,8 @@ impl Converter<'_> {
     fn pandoc_table(&self, table: &Table, room: f64) -> Value {
         let columns = table.columns().max(1);
         // Where a style of the cells of a head says it, their words do not.
-        let bold = self.extras.form.ruled.head_cell.bold && !self.extras.classes;
+        let latex = self.extras.flavour == Flavour::Latex;
+        let bold = self.extras.form.ruled.head_cell.bold && !self.extras.classes && !latex;
         let cell = |c: &super::Cell| -> Value {
             let mut inner = Vec::new();
             self.blocks(&c.content, &mut inner);
@@ -361,11 +416,16 @@ impl Converter<'_> {
                     }
                 }
             }
-            let align = match c.align {
-                Some(Stand::Left) | None => "AlignLeft",
-                Some(Stand::Center) => "AlignCenter",
-                Some(Stand::Right) => "AlignRight",
-            };
+            if c.header && latex {
+                for block in inner.iter_mut().filter(|block| block["t"] == "Plain" || block["t"] == "Para") {
+                    let tex = |tex: &str| json!({"t": "RawInline", "c": ["latex", tex]});
+                    let mut words = vec![tex("\\tablehead{")];
+                    words.extend(block["c"].as_array().cloned().unwrap_or_default());
+                    words.push(tex("}"));
+                    block["c"] = Value::Array(words);
+                }
+            }
+            let align = align_of(c.align);
             json!([attr(), {"t": align}, c.rowspan.max(1), c.colspan.max(1), inner])
         };
         let row = |cells: &Vec<super::Cell>| -> Value { json!([attr(), cells.iter().map(cell).collect::<Vec<_>>()]) };
@@ -404,9 +464,13 @@ impl Converter<'_> {
         // Where the columns stand is said of each: what is left to the
         // document would follow where the table stands.
         let specs: Vec<Value> = (0..columns)
-            .map(|i| match widths.get(i) {
-                Some(w) => json!([{"t": "AlignLeft"}, {"t": "ColWidth", "c": w}]),
-                None => json!([{"t": "AlignLeft"}, {"t": "ColWidthDefault"}]),
+            .map(|i| {
+                // LaTeX knows where a column stands, and nothing of a cell by itself.
+                let stands = if latex { align_of(column_stands(table, i)) } else { "AlignLeft" };
+                match widths.get(i) {
+                    Some(w) => json!([{"t": stands}, {"t": "ColWidth", "c": w}]),
+                    None => json!([{"t": stands}, {"t": "ColWidthDefault"}]),
+                }
             })
             .collect();
         json!({"t": "Table", "c": [
@@ -524,10 +588,13 @@ impl Converter<'_> {
                     }
                     // A table may go over several pages, and stands in nothing.
                     Kind::Table => {
-                        let mut out =
-                            vec![raw("latex", format!("{}\\par\\addvspace{{\\bigskipamount}}", self.apart()))];
+                        let hung = &x.form.tables;
+                        let room = |points: f64| format!("\\par\\addvspace{{{}}}", crate::export::latex::bp(points));
+                        // What is said over it stands on its page, with the first rows.
+                        let keep = if hung.caption_over { "\\needspace{5\\baselineskip}" } else { "" };
+                        let mut out = vec![raw("latex", format!("{}{}{keep}", self.apart(), room(hung.before)))];
                         out.extend(parts.all());
-                        out.push(raw("latex", "\\par\\addvspace{\\bigskipamount}"));
+                        out.push(raw("latex", room(hung.after)));
                         out
                     }
                 }
@@ -834,6 +901,46 @@ fn share_beside(n: usize) -> f64 {
 /// The room after a table, in Word.
 const AFTER_TABLE_WORD: &str = "<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" w:line=\"200\" w:lineRule=\"exact\"/>\
                                 <w:rPr><w:sz w:val=\"2\"/></w:rPr></w:pPr></w:p>";
+
+fn align_of(stand: Option<Stand>) -> &'static str {
+    match stand {
+        Some(Stand::Left) | None => "AlignLeft",
+        Some(Stand::Center) => "AlignCenter",
+        Some(Stand::Right) => "AlignRight",
+    }
+}
+
+/// Where most cells of a column stand, those that go over more columns left out; of two the first that comes.
+fn column_stands(table: &Table, column: usize) -> Option<Stand> {
+    let mut counted: Vec<(Option<Stand>, usize)> = Vec::new();
+    for row in &table.rows {
+        let mut at = 0usize;
+        for cell in row {
+            if at == column && cell.colspan <= 1 {
+                match counted.iter_mut().find(|(stand, _)| *stand == cell.align) {
+                    Some((_, n)) => *n += 1,
+                    None => counted.push((cell.align, 1)),
+                }
+            }
+            at += cell.colspan.max(1) as usize;
+        }
+    }
+    let most = counted.iter().map(|(_, n)| *n).max()?;
+    counted.into_iter().find(|(_, n)| *n == most)?.0
+}
+
+/// The lines a table has, as `resources/pandoc/tables.lua` is told them.
+fn ruled_lines(ruled: &crate::export::form::Ruled) -> String {
+    let all = [
+        (ruled.top, "top"),
+        (ruled.head, "head"),
+        (ruled.foot, "foot"),
+        (ruled.rows, "rows"),
+        (ruled.columns, "columns"),
+        (ruled.sides, "sides"),
+    ];
+    all.iter().filter(|line| line.0).map(|line| line.1).collect::<Vec<_>>().join(" ")
+}
 
 /// The paragraph a cell of Word must end with, given no room.
 pub(crate) const END_OF_CELL: &str = "<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" w:line=\"20\" w:lineRule=\"exact\"/>\
