@@ -103,6 +103,10 @@ then says so here.
   writer's. It has besides what words lead to when they are pressed (`To`), and where the
   number of a page is to stand (`Field`): both are asked of the paragraph as it was read, never of
   what was measured, which all that print alike share.
+- `fonts.rs`: the fonts there are, those of Glaukopis, then those the document carries, then the computer's, found once in
+  the life of a process (`settle`), so that a document that comes to carry others is made by a new one
+  (`Children::begin`); and what is set in which where a font is not there or lacks letters (`set_in`). What a book was
+  set in is told with its pages (`fonts_of` in `told.rs`).
 - `letters.rs`: Typst asked for glyphs. Each piece has a number of its own as its
   span, and Typst hands that back with each glyph and how far into the piece it
   is: so it is always known which letter a glyph is, also of a ligature.

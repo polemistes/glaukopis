@@ -1297,6 +1297,43 @@ stand beside the text. **Put back into the window**, last in its row, closes it
 and shows the pages in the side again, where you were reading. It also closes
 with the window it belongs to, and the next time it opens as large as it was.
 
+### The fonts
+
+These come with Glaukopis and are the same on every computer, whatever is
+installed there:
+
+- **Libertinus Serif**, with **Libertinus Serif Display** for large letters, and
+  **Libertinus Sans**: book letters, with small capitals and old-style figures of their
+  own.
+- **Literata**, which you write in, and **Inter**, which the window is set in: both in
+  every weight, and cut for small letters and for large.
+- **Liberation Serif**, **Liberation Sans** and **Liberation Mono**: as wide, letter for
+  letter, as Times New Roman, Arial and Courier New, which journals and
+  universities ask for.
+- **Courier Prime**, for screenplays, **DejaVu Sans Mono**, for code, and **Andika**,
+  made for those who learn to read.
+- **New Computer Modern Math**, which formulas are set in, **Libertinus Math** and **STIX
+  Two Math**.
+
+All but Courier Prime have Greek and Cyrillic, though Andika has only a little
+Greek.
+
+You can also choose any font that is installed on your computer. The document then
+keeps the files of it among its own, as it keeps its images, so that its pages are the
+same on your other computers and for those you share it with, though the font is
+not installed there. You find the files under **Fonts** in the files of the
+library. They are those of the letters the document is set in, with the italic and the
+bold. A few fonts say in their files that they may not be handed on: these are not kept in the
+document, and the triangle in the bar over the pages says so.
+
+Where a font is not there, as in a document from someone else, another is used: one
+as wide where there is one, as Liberation Serif for Times New Roman, or else one that is
+like it. The same is done with letters that a font does not have. The triangle says
+what is used, and you can choose another font for those words.
+
+In a Word file and the other kinds of file, the fonts are named and not brought
+along: the program that opens the file uses what the computer has.
+
 ## Pictures of elements
 
 An element whose text is one picture, as a page of a scan or a photograph
