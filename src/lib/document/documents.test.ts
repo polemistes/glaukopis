@@ -105,23 +105,23 @@ describe('a type of its own for an element (record 0181)', () => {
     p.begin('Wrath');
     const chapter = p.addChild(PROJECT, { title: 'A chapter', body: 'Its text.' })!;
     p.setDocument(chapter, { template: 'journal' });
-    // Typeset from the chapter: the chapter's type, and its look.
+    // Typeset from the chapter: the chapter's type.
     const fromChapter = await documentRequest(p, 'wrath', chapter);
     expect(fromChapter.template?.id).toBe('journal');
-    expect(fromChapter.format.font.family).toBe('Journal Serif');
     expect(fromChapter.style).toBe('apa');
-    // Typeset from the top: the top's type, and the chapter in the top's look, with none of its own.
+    // Typeset from the top: the top's type, and nothing of the chapter's own.
     const fromTop = await documentRequest(p, 'wrath', PROJECT);
     expect(fromTop.template?.id).toBe('plain');
-    expect(fromTop.format.font.family).not.toBe('Journal Serif');
     expect(fromTop.style).toBe('chicago');
-    expect(fromTop.document.looks ?? []).toEqual([]);
 
-    // Where it says itself whether its lines are numbered, its stretch has the top's look but for that.
+    // Whether the lines are numbered is said of the document that is made, under all that its pages say.
     p.setDocument(chapter, { lineNumbers: true });
-    const top = await documentRequest(p, 'wrath', PROJECT);
-    expect(top.format.lineNumbers).toBe(false);
-    const stretch = top.document.looks?.find((l) => l.element === chapter)?.format;
-    expect(stretch).toEqual({ ...top.format, lineNumbers: true });
+    expect((await documentRequest(p, 'wrath', PROJECT)).changes).toBeUndefined();
+    expect((await documentRequest(p, 'wrath', chapter)).changes).toEqual([
+      { 'lines/pages': true, 'lines/every': 1 },
+    ]);
+    p.sayDesign(chapter, { 'lines/every': 5 });
+    const { changes } = await documentRequest(p, 'wrath', chapter);
+    expect(changes?.at(-1)).toEqual({ 'lines/every': 5 });
   });
 });

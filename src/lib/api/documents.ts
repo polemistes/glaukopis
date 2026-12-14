@@ -2,6 +2,7 @@
 
 import type { Block, Inline } from '$lib/project/model/text';
 import { call } from './backend';
+import type { PagesRequest } from './pages';
 import type { PartLook, Template } from './templates';
 
 export interface Tool {
@@ -414,22 +415,17 @@ export interface ExportDocument {
   references: ExportReference[];
   /** The kinds of paragraph and of words that are the writer's own, which the project carries. */
   kinds?: OwnKind[];
-  /** How the stretches of the elements look that say something of their own (ADR 0059). */
-  looks?: ElementLook[];
 }
 
-/** How the stretch of an element under the one printed looks, where it says something of its own: whether its lines are numbered (ADR 0059). */
-export interface ElementLook {
-  element: string;
-  format: DocumentFormat;
-}
-
-export interface DocumentRequest {
+/** A document to be made a file of, in the design that its pages are made by, and with all that is said of them. */
+export interface DocumentRequest extends Pick<
+  PagesRequest,
+  'design' | 'changes' | 'within' | 'adjusted'
+> {
   document: ExportDocument;
   style: string;
   /** The reference style as the document holds it (record 0183): used in place of the computer's of the id where it is given. */
   styleXml?: string;
-  format: DocumentFormat;
   /** The template whole (ADR 0038); the plain one where nothing is given. */
   template?: Template;
   /** Which of the template's outputs: `document` where nothing is given. */

@@ -122,6 +122,10 @@
         }
       }
     },
+    "uses": {
+      "own-page": { "page": "text", "then": ["text"] },
+      "half-title": { "page": "text", "then": ["text"] }
+    },
     "styles": {
       "text": { "size": 12, "lineSpacing": 28, "align": "start", "hyphenate": false, "indentFirst": 36 },
       "heading": { "weight": 700, "before": 14, "after": 0 },

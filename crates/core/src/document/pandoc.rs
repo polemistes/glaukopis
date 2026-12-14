@@ -528,6 +528,7 @@ impl Converter<'_> {
             Flavour::Latex => Some(("latex", "\\null")),
             Flavour::Docx => Some(("openxml", "<w:p/>")),
             Flavour::Odt => Some(("opendocument", "<text:p text:style-name=\"Standard\"/>")),
+            Flavour::Plain if self.extras.classes => Some(("html", "<div class=\"gk-blank\"></div>")),
             Flavour::Plain => None,
         };
         out.extend(nothing.map(|(format, text)| json!({"t": "RawBlock", "c": [format, text]})));
@@ -570,6 +571,11 @@ impl Converter<'_> {
         let mut body = self.in_text_style(&section.there, body);
         let name = self.name(section);
         if name.is_none() && body.is_empty() {
+            // A part that has a page of its own and prints nothing is a page all the same; another element is nothing.
+            if section.kind.is_some() && section.there.begins.is_some() {
+                self.begin(&section.there, section.level, out);
+                self.blank(out);
+            }
             return;
         }
         self.begin(&section.there, section.level, out);
@@ -589,6 +595,10 @@ impl Converter<'_> {
         let Some(name) = self.name(section) else { return };
         self.heading(section, name, out);
         if let Some(classes) = out.last_mut().and_then(|h| h["c"][1][1].as_array_mut()).filter(|_| unlisted) {
+            // Pandoc leaves out of a contents what has both classes.
+            if !classes.contains(&json!("unnumbered")) {
+                classes.push("unnumbered".into());
+            }
             classes.push("unlisted".into());
         }
     }
@@ -598,9 +608,9 @@ impl Converter<'_> {
             out.push(mark);
         }
         let id = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).unwrap_or("");
-        // What has its number written into it, or has none among others that have, is not to be given one.
+        // Where what reads the file numbers the names, one that has no number among the others is not to be given one.
         let mut classes: Vec<String> = Vec::new();
-        if section.there.number.is_none() || self.extras.written_numbers {
+        if section.there.number.is_none() && !self.extras.written_numbers {
             classes.push("unnumbered".into());
         }
         if let Some(style) = style.filter(|_| self.extras.classes) {

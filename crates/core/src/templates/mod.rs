@@ -572,7 +572,7 @@ impl Templates {
         let Ok(first) = self.get(id) else { return design };
         let mut own = serde_json::Map::new();
         if first.line_numbers {
-            own.insert("lines".into(), serde_json::json!({"pages": true}));
+            own.insert("lines".into(), serde_json::json!({"pages": true, "every": 1}));
         }
         if let Some(notes) = first.called.get("notes") {
             own.insert("notes".into(), serde_json::json!({"title": notes}));

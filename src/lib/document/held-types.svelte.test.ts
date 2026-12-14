@@ -166,10 +166,9 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
       size: 13,
     });
     expect(templateName(p, 'mine')).toBe('mine');
-    // Its request for the pages: the type held, its look whole.
+    // What a file is made of it with: the type held.
     const request = await documentRequest(p, 'wrath', PROJECT);
     expect(request.template?.id).toBe('mine');
-    expect(request.format.font.size).toBe(13);
     // The watcher has nothing to take: it holds what it says.
     const stop = holdTypes(p);
     await settled();
@@ -186,9 +185,10 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     expect(p.node(chapter)!.heldType?.type.id).toBe('journal');
     fonts.journal.family = 'Later Serif';
     await changedOnTheComputer();
-    expect((await documentRequest(p, 'wrath', chapter)).format.font.family).toBe('Journal Serif');
-    expect((await documentRequest(p, 'wrath', PROJECT)).format.font.family).not.toBe(
-      'Journal Serif',
+    expect((await documentRequest(p, 'wrath', chapter)).template?.id).toBe('journal');
+    expect((await documentRequest(p, 'wrath', PROJECT)).template?.id).toBe('plain');
+    expect((await documentRequest(p, 'wrath', chapter)).design).toEqual(
+      p.node(chapter)!.heldType?.design,
     );
     // Its pages are made by the design it holds, with what is said otherwise there and nowhere else.
     p.sayDesign(chapter, { 'styles/text/size': 9 });

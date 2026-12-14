@@ -8,7 +8,6 @@
  * stands with its element, so that an article within a collection has its own.
  */
 
-import type { LeanDocument } from '$lib/api/documents';
 import type { DesignChanges, PagesRequest } from '$lib/api/pages';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldBy, holderOf } from './documents.svelte';
@@ -25,8 +24,25 @@ export const hasDesignOfItsOwn = (project: Project, id: string): boolean => {
   return !!node && (!!node.document.template || !!node.heldType);
 };
 
+/**
+ * What a document says of its lines in Document properties, as a change of
+ * its design: every line of its pages has its number, or none has. It lies
+ * under all that is said on the pages themselves.
+ */
+function linesSaid(project: Project, at: string): DesignChanges {
+  const { lineNumbers } = project.documentOf(at).settings;
+  if (lineNumbers === undefined) return {};
+  return lineNumbers ? { 'lines/pages': true, 'lines/every': 1 } : { 'lines/pages': false };
+}
+
+/** As much of a document as says which elements it is made of, whatever is sent of their texts. */
+type Elements = {
+  parts: { element?: string | null; sections: { element?: string | null }[] }[];
+  sections: { element?: string | null }[];
+};
+
 /** The elements that a document is made of, also those that stand in it in the place of another. */
-function* elementsOf(document: LeanDocument): Generator<string> {
+function* elementsOf(document: Elements): Generator<string> {
   const all = [...document.parts.flatMap((part) => [part, ...part.sections]), ...document.sections];
   for (const { element } of all) if (element) yield element;
 }
@@ -37,14 +53,14 @@ function* elementsOf(document: LeanDocument): Generator<string> {
  * yet: the core then has the plain one. It is read at every making, and only
  * the few elements that say something of their pages are looked at.
  */
-export function designAt(project: Project, at: string, document: LeanDocument): DesignAsked {
+export function designAt(project: Project, at: string, document: Elements): DesignAsked {
   const holder = holderOf(project, at);
   const design = heldBy(project, holder)?.design;
   const way = project.pathTo(at);
-  const changes = way
-    .slice(way.indexOf(holder.holder))
-    .map((id) => project.designSaid(id))
-    .filter((said) => Object.keys(said).length);
+  const changes = [
+    linesSaid(project, at),
+    ...way.slice(way.indexOf(holder.holder)).map((id) => project.designSaid(id)),
+  ].filter((said) => Object.keys(said).length);
 
   const within: Record<string, DesignChanges> = {};
   const adjusted: PagesRequest['adjusted'] = [];

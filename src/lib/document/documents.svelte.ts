@@ -20,7 +20,6 @@ import {
   stylesList,
   type DocumentFormat,
   type DocumentRequest,
-  type ElementLook,
   type StyleSummary,
 } from '$lib/api/documents';
 import {
@@ -32,6 +31,7 @@ import {
   type TemplateSummary,
 } from '$lib/api/templates';
 import { composed, type CompositionChanges } from '$lib/document/composition';
+import { designAt } from './designs';
 import { has, t } from '$lib/i18n';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
@@ -260,16 +260,6 @@ class Documents {
     return this.#said(await this.typeFormatAt(project, at), project, at);
   }
 
-  /**
-   * How the stretch of an element looks within what is typeset from `start`
-   * (record 0181): as what the type `start` holds comes to. The type the
-   * element holds itself is not read: a type holds where the typesetting
-   * starts at its element, and not where it starts higher up.
-   */
-  async formatWithin(project: Project, start: string, at: string): Promise<DocumentFormat> {
-    return this.#said(await this.typeFormatAt(project, start), project, at);
-  }
-
   /** As `formatFor`, as read already: reactive; nothing until the type has been worked out. */
   formatForCached(project: Project, at: string): DocumentFormat | undefined {
     const type = this.typeFormatAtCached(project, at);
@@ -465,21 +455,6 @@ export function calledName(summary: { id: string; name: string }): string {
 }
 
 /**
- * How the stretches of the elements under `at` look that say themselves
- * whether their lines are numbered (ADR 0059): as `at`'s type does, but for
- * that (record 0181).
- */
-export async function looksWithin(project: Project, at: string): Promise<ElementLook[]> {
-  const out: ElementLook[] = [];
-  for (const id of project.tree(at).sequence) {
-    if (id === at) continue;
-    if (project.nodes.get(id)?.document?.lineNumbers === undefined) continue;
-    out.push({ element: id, format: await documents.formatWithin(project, at, id) });
-  }
-  return out;
-}
-
-/**
  * The document of an element whole, with the template, the style and the
  * format it uses, for what is made of all of it: an export, its pages
  * printed. The key is that of the project, by which the core knows one
@@ -490,16 +465,14 @@ export async function documentRequest(
   projectId: string,
   at: string,
 ): Promise<DocumentRequest> {
-  const { settings } = project.documentOf(at);
   // As it is to be used, with the document's changes: a copy of its own, made of plain data.
   const template = await templateUsed(project, at);
-  const format = await documents.formatFor(project, at);
-  const looks = await looksWithin(project, at);
-  const style = format.style || FIRST_STYLE;
+  const { style } = await documents.choiceRead(project, at);
+  const document = buildDocument(project, at);
   return {
-    document: { ...buildDocument(project, at), ...(looks.length ? { looks } : {}) },
+    document,
     ...styleAsked(project, style),
-    format,
+    ...designAt(project, at, document),
     template,
     output: 'document',
     key: projectId,

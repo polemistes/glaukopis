@@ -90,18 +90,19 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
     assert!(xml.contains("w:val=\"Dedication\"") && xml.contains("For the goddess."), "{xml}");
-    assert!(xml.contains("w:val=\"Appendix\"") && xml.contains("A The scholia"), "{xml}");
-    assert!(xml.contains("w:val=\"Acknowledgements\""), "{xml}");
+    assert!(xml.contains("w:val=\"HeadingAppendix\"") && xml.contains("The scholia"), "{xml}");
     assert!(xml.contains("What the wrath of Achilles is."), "{xml}");
     assert!(!xml.contains("Zzsecondzz"), "{xml}");
     let styles = unzip(&docx, "word/styles.xml");
-    assert!(styles.contains("w:styleId=\"Dedication\"") && styles.contains("w:styleId=\"Appendix\""), "{styles}");
-    assert!(styles.contains("w:styleId=\"EpigraphPage\"") && styles.contains("w:styleId=\"Epigraph\""), "{styles}");
+    assert!(
+        styles.contains("w:styleId=\"Dedication\"") && styles.contains("w:styleId=\"HeadingAppendix\""),
+        "{styles}"
+    );
     let body_xml = at(&xml, "Before the first section.");
     assert!(at(&xml, "What the wrath of Achilles is.") < at(&xml, "For the goddess."), "{xml}");
-    assert!(at(&xml, "For the goddess.") < body_xml && body_xml < at(&xml, "A The scholia"), "{xml}");
+    assert!(at(&xml, "For the goddess.") < body_xml && body_xml < at(&xml, "The scholia"), "{xml}");
     // The appendix lettered after the text, then the acknowledgements, then the works.
-    assert!(at(&xml, "A The scholia") < at(&xml, "Thanks are due to the Muses."), "{xml}");
+    assert!(at(&xml, "The scholia") < at(&xml, "Thanks are due to the Muses."), "{xml}");
     assert!(at(&xml, "Thanks are due to the Muses.") < at(&xml, "Johns Hopkins"), "{xml}");
 
     // Writer: the styles, as in Word.
@@ -151,20 +152,20 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
         let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
         assert!(names.iter().any(|n| n.contains("cover")), "{names:?}");
         let text: String = names.iter().filter(|n| n.starts_with("EPUB/text/")).map(|n| unzip(&epub, n)).collect();
-        assert!(text.contains("gk-part-dedication") && text.contains("For the goddess."), "{text}");
-        assert!(text.contains("gk-part-appendix"), "{text}");
+        assert!(text.contains("gk-text-dedication") && text.contains("For the goddess."), "{text}");
+        assert!(text.contains("gk-name-heading-appendix"), "{text}");
         assert!(!text.contains("Zzsecondzz"), "{text}");
         let opf = unzip(&epub, "EPUB/content.opf");
         assert!(opf.contains("978-0-00-000000-0") && opf.contains("The Press"), "{opf}");
         let css = unzip(&epub, "EPUB/styles/stylesheet1.css");
-        assert!(css.contains(".gk-part-dedication {"), "{css}");
+        assert!(css.contains(".gk-text-dedication"), "{css}");
     }
 
     // A page of the web: the identifiers in its metadata, and the parts with their classes.
     let html = out.join("parts.html");
     export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
     let h = fs::read_to_string(&html).unwrap();
-    assert!(h.contains("class=\"gk-part-dedication gk-own-page\"") && h.contains(".gk-part-dedication {"), "{h}");
+    assert!(h.contains("class=\"gk-text-dedication\"") && h.contains(".gk-text-dedication"), "{h}");
     assert!(h.contains("What the wrath of Achilles is."), "{h}");
     assert!(h.contains("id=\"TOC\"") || h.contains("id=\"toc\""), "the contents are listed: {h}");
 
@@ -195,7 +196,7 @@ fn a_part_the_template_does_not_list_is_printed_by_its_place() {
     let dedication = at(&t, "For the goddess.");
     let body = at(&t, "Before the first section.");
     let refs = at(&t, "id=\"refs\"");
-    let appendix = at(&t, "A The scholia");
+    let appendix = at(&t, "The scholia");
     let acknowledgements = at(&t, "Thanks are due to the Muses.");
     assert!(dedication < body && body < refs && refs < appendix && appendix < acknowledgements, "{t}");
     assert!(t.contains("What the wrath of Achilles is."), "the abstract is set as the abstract all the same: {t}");
@@ -209,8 +210,8 @@ fn a_part_the_template_does_not_list_is_printed_by_its_place() {
     assert!(t.contains("A note"), "{t}");
 
     // Deeper down, a section made from an element of a kind is set by
-    // the kind's look at the level it stands at: the chapter's abstract
-    // under the chapter, with its heading unnumbered, in a block of the kind.
+    // what the design says of the kind, at the level it stands at: the chapter's
+    // abstract under the chapter, in the style of an abstract.
     r.document.sections.push(Section {
         level: 2,
         heading: Some(vec![crate::document::fixtures::text("Summary")]),
@@ -223,9 +224,9 @@ fn a_part_the_template_does_not_list_is_printed_by_its_place() {
     });
     let t = written(&r, "unlisted-3.html");
     let heading = at(&t, "Summary</h2>");
-    let block = at(&t, "class=\"gk-part-abstract\"");
+    let block = heading + at(&t[heading..], "class=\"gk-text-abstract\"");
     assert!(at(&t, "Before the first section.") < heading && heading < block, "{t}");
-    assert!(t[..heading].ends_with("class=\"unnumbered\">") && t[block..].contains("Zzsummaryzz"), "{t}");
+    assert!(t[block..].contains("Zzsummaryzz"), "{t}");
     let docx = out.join("unlisted.docx");
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
@@ -978,4 +979,968 @@ fn a_missing_program_is_named() {
     let e = export(&ctx, &request("apa"), Target::Docx, &to, &ExportOptions::default()).unwrap_err();
     assert_eq!(e.kind(), "missing-program");
     assert_eq!(e.to_string(), "Pandoc is not installed or could not be found");
+}
+
+#[test]
+fn the_order_of_the_parts_is_the_templates() {
+    let r = with_parts();
+    let names = |template: &Template| -> Vec<String> {
+        order(template, &r.document)
+            .iter()
+            .map(|i| match i {
+                Item::Made(p, _) => format!("{p:?}"),
+                Item::Body(_) => "Body".to_owned(),
+                Item::Part(p) => format!("{}:{}", p.kind, p.element.as_deref().unwrap_or("")),
+            })
+            .collect()
+    };
+    // The second abstract is passed over; the dedication, which the
+    // template does not list, is printed by its place, before the body.
+    assert_eq!(
+        names(&r.template),
+        [
+            "TitlePage",
+            "abstract:p-abs",
+            "Keywords",
+            "Contents",
+            "dedication:p-ded",
+            "Body",
+            "appendix:p-app",
+            "acknowledgements:p-ack",
+            "Notes",
+            "Bibliography"
+        ]
+    );
+    // A template that lists no kind: the front matter before the body,
+    // the back matter after what is listed.
+    assert_eq!(
+        names(&with_title_page()),
+        [
+            "TitlePage",
+            "dedication:p-ded",
+            "abstract:p-abs",
+            "Body",
+            "Notes",
+            "Bibliography",
+            "appendix:p-app",
+            "acknowledgements:p-ack"
+        ]
+    );
+    // The plain document lists the text and the notes, and suggests no part.
+    assert_eq!(
+        names(&Template::plain()),
+        ["dedication:p-ded", "abstract:p-abs", "Body", "Notes", "appendix:p-app", "acknowledgements:p-ack"]
+    );
+    // A template that lists no body has it after what it lists; a part listed twice is printed once.
+    let odd = Template {
+        contents: vec![
+            ContentsItem::Kind { kind: "appendix".into() },
+            ContentsItem::Kind { kind: "appendix".into() },
+            ContentsItem::Part { part: GeneratedPart::TitlePage },
+        ],
+        ..Template::plain()
+    };
+    assert_eq!(
+        names(&odd),
+        ["appendix:p-app", "TitlePage", "dedication:p-ded", "abstract:p-abs", "Body", "acknowledgements:p-ack"]
+    );
+}
+
+/// A part on a page of its own holds what is made of it and then its
+/// text, and what follows begins on the next page, whatever it is and
+/// whether the part has a text or not (record 0190).
+#[test]
+fn a_part_on_a_page_of_its_own_holds_what_it_makes_and_its_text_and_nothing_more() {
+    let Some(s) = setup() else { return };
+    let body = "Before the first section.";
+    for (kind, words, next, first) in [
+        ("title-page", "", None, vec!["Wrath and the hero"]),
+        ("title-page", "For the defence.", None, vec!["Wrath and the hero", "For the defence."]),
+        ("title-page", "", Some("abstract"), vec!["Wrath and the hero"]),
+        ("title-page", "For the defence.", Some("keywords"), vec!["Wrath and the hero", "For the defence."]),
+        ("title-page", "For the defence.", Some("dedication"), vec!["Wrath and the hero", "For the defence."]),
+        ("half-title", "The first volume.", None, vec!["Wrath and the hero", "The first volume."]),
+        ("dedication", "", None, vec![]),
+        ("dedication", "For the goddess.", Some("abstract"), vec!["For the goddess."]),
+        ("contents", "Where things are.", None, vec!["Its name", "Where things are."]),
+        ("abstract", "What it is.", None, vec!["What it is."]),
+    ] {
+        let pages = pages_in(&s, &alone(kind, words, next));
+        let told = format!("{kind}, {words:?}, then {next:?}: {pages:?}");
+        assert_eq!(pages.len(), if next == Some("dedication") { 3 } else { 2 }, "{told}");
+        assert!(first.iter().all(|w| pages[0].contains(w)), "{told}");
+        assert!(!pages[0].contains("Next words.") && !pages[0].contains("Keywords"), "{told}");
+        assert!(!pages[0].contains("Abstract") || kind == "abstract", "{told}");
+        assert!(!pages[0].contains(body) && pages[pages.len() - 1].contains(body), "{told}");
+        if next.is_some() {
+            assert!(pages[1].contains("Next words."), "{told}");
+        }
+    }
+
+    // In the middle of a document it begins its page too.
+    use crate::document::Placed;
+    let mut r = alone("title-page", "For the defence.", Some("acknowledgements"));
+    let n = r.document.sections.len();
+    r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0), Placed::Part(1)]);
+    let pages = pages_in(&s, &r);
+    assert_eq!(pages.len(), 3, "{pages:?}");
+    assert!(pages[1].contains("Wrath and the hero") && pages[1].contains("For the defence."), "{pages:?}");
+    assert!(!pages[1].contains(body) && pages[2].contains("Next words."), "{pages:?}");
+
+    // Deeper down, under an element of the text: the same.
+    let mut r = alone("title-page", "", None);
+    r.document.parts.clear();
+    let deep = |element: &str, kind: Option<&str>, words: &str| Section {
+        level: 2,
+        depth: 2,
+        heading: Some(vec![crate::document::fixtures::text(element)]),
+        blocks: vec![crate::document::Block::paragraph(vec![crate::document::fixtures::text(words)])],
+        element: Some(element.into()),
+        kind: kind.map(str::to_owned),
+        made: kind.map(|_| crate::document::Made { of: (0, n + 2), about: None }),
+        ..Section::default()
+    };
+    r.document.sections.push(deep("second-title", Some("title-page"), "For the defence."));
+    r.document.sections.push(deep("After", None, "After it."));
+    r.document.order = Some(vec![Placed::Sections(0, n + 2)]);
+    r.key = "alone-deeper".into();
+    let pages = pages_in(&s, &r);
+    assert_eq!(pages.len(), 3, "{pages:?}");
+    assert!(pages[1].contains("Wrath and the hero") && pages[1].contains("For the defence."), "{pages:?}");
+    assert!(!pages[1].contains("After it.") && pages[2].contains("After it."), "{pages:?}");
+}
+
+/// In a document of a tree the title page stands where its element does, and
+/// nowhere where none does, whatever the type suggests (record 0181).
+#[test]
+fn the_title_page_stands_where_its_element_does() {
+    use crate::document::Placed;
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    let title = r.document.title_plain();
+    let n = r.document.sections.len();
+    r.template = article();
+    r.document.parts = vec![part("title-page", "Title page", "tp", "")];
+    r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0)]);
+    r.key = "title-after".into();
+    let words = pages_in(&s, &r).join(" ");
+    assert!(at(&words, "Before the first section.") < at(&words, &title), "{words}");
+    r.document.order = Some(vec![Placed::Sections(0, n)]);
+    r.key = "title-none".into();
+    let words = pages_in(&s, &r).join(" ");
+    assert!(!words.contains(&title), "{words}");
+}
+
+#[test]
+fn headings_are_numbered_level_by_level_in_every_document() {
+    use crate::document::fixtures::text;
+    use crate::document::{Block, Section};
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    let section = |level: u8, heading: &str| Section {
+        level,
+        heading: Some(vec![text(heading)]),
+        blocks: vec![Block::paragraph(vec![text("Words.")])],
+        element: Some(heading.to_lowercase()),
+        kind: None,
+        printed: None,
+        depth: 0,
+        ..Default::default()
+    };
+    r.document.sections = vec![section(1, "One"), section(2, "Inner"), section(1, "Two")];
+    r.says(json!({"styles": {"heading-1": {"numbered": true, "sign": "I"}}}));
+    r.key = "numbered-levels".into();
+    // Word and LaTeX: the numbers written into the headings by the core.
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let docx = out.join("numbered.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let document = unzip(&docx, "word/document.xml");
+    assert!(at(&document, ">II<") < at(&document, "Two"), "{document}");
+    assert!(!document.contains(">1<"), "{document}");
+    let tex = out.join("numbered.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let l = fs::read_to_string(&tex).unwrap();
+    assert!(l.contains("I One") && l.contains("II Two"), "{l}");
+    assert!(l.contains("\\subsection{Inner}"), "the second level is not numbered: {l}");
+    assert!(!l.contains("\\thesection"), "LaTeX numbers nothing itself: {l}");
+}
+
+#[test]
+fn chapters_counted_through_the_parts_in_every_document() {
+    // Three parts in roman, their chapters 1 to 6 counted on through the
+    // document, the sections under them 4.1 (ADR 0078): written into the headings.
+    use crate::document::fixtures::text;
+    use crate::document::{Block, Section};
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    let section = |level: u8, heading: &str| Section {
+        level,
+        heading: Some(vec![text(heading)]),
+        blocks: vec![Block::paragraph(vec![text("Words.")])],
+        element: Some(heading.to_lowercase()),
+        kind: None,
+        printed: None,
+        depth: 0,
+        ..Default::default()
+    };
+    r.document.sections = vec![
+        section(1, "One"),
+        section(2, "Alpha"),
+        section(3, "Deep"),
+        section(2, "Beta"),
+        section(1, "Two"),
+        section(2, "Gamma"),
+        section(3, "Deeper"),
+        section(2, "Delta"),
+        section(1, "Three"),
+        section(2, "Epsilon"),
+        section(2, "Zeta"),
+    ];
+    r.says(json!({
+        "divisions": ["part", {"name": "chapter", "through": true}, "section"],
+        "styles": {
+            "heading": {"numbered": true},
+            "heading-part": {"based": "heading", "sign": "I"},
+            "heading-chapter": {"based": "heading", "sign": "1"},
+            "heading-section": {"based": "heading", "sign": "1.1"},
+        },
+        "parts": {
+            "part": {"heading": "heading-part"},
+            "chapter": {"heading": "heading-chapter"},
+            "section": {"heading": "heading-section"},
+        },
+    }));
+    r.key = "counted-through".into();
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let tex = out.join("counted-through.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let l = fs::read_to_string(&tex).unwrap();
+    for heading in [
+        "I One",
+        "1 Alpha",
+        "1.1 Deep",
+        "2 Beta",
+        "II Two",
+        "3 Gamma",
+        "3.1 Deeper",
+        "4 Delta",
+        "III Three",
+        "5 Epsilon",
+        "6 Zeta",
+    ] {
+        assert!(l.contains(&format!("{{{heading}}}")), "{heading}: {l}");
+    }
+    let docx = out.join("counted-through.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let document = unzip(&docx, "word/document.xml");
+    assert!(
+        at(&document, ">4<") < at(&document, "Delta") && at(&document, "Delta") < at(&document, ">III<"),
+        "{document}"
+    );
+    assert!(!document.contains(">II.3<") && !document.contains(">2.1<"), "{document}");
+}
+
+#[test]
+fn a_chapter_begins_a_new_page_where_the_design_says() {
+    let Some(s) = setup() else { return };
+    let templates = crate::templates::Templates::new(&s.resources);
+    let mut r = request("chicago-notes-bibliography");
+    r.design = Some(templates.design_of("novel"));
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let tex = out.join("novel.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let l = fs::read_to_string(&tex).unwrap();
+    assert!(l.contains("\\clearpage\\thispagestyle{opener}\n\n\\section"), "{l}");
+}
+
+#[test]
+fn notes_at_the_end_and_a_style_with_notes() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-notes-bibliography");
+    r.says(json!({"notes": {"at": "end", "title": "Endnotes"}}));
+    let html = s.work.join("endnotes.html");
+    let e = export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+    assert!(e.warnings.is_empty(), "{:?}", e.warnings);
+    let h = fs::read_to_string(&html).unwrap();
+    assert!(!h.contains("class=\"footnote-ref\""), "{h}");
+    // The note made by the citation and the note written by hand are both there, before the works.
+    assert!(h.contains("<sup>1</sup>") && h.contains("<sup>2</sup>"), "{h}");
+    let title = at(&h, "Endnotes</h1>");
+    assert!(title < title + at(&h[title..], "So the scholia") && title < at(&h, "id=\"refs\""), "{h}");
+}
+
+#[test]
+fn a_note_set_against_the_rest() {
+    let Some(s) = setup() else { return };
+
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let on_the_web = |r: &Request| {
+        let html = out.join("mixed.html");
+        let e = export(&s.ctx(), r, Target::Html, &html, &ExportOptions::default()).unwrap();
+        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
+        fs::read_to_string(&html).unwrap()
+    };
+
+    // The document has its notes at the foot; one is set to stand at the end, lettered.
+    let mut r = request("chicago-author-date");
+    place_first_note(&mut r, NotePlace::End);
+    let h = on_the_web(&r);
+    let sign = at(&h, "<sup>a</sup>");
+    assert!(h[sign..].contains("So the scholia"), "{h}");
+
+    // The document has its notes at the end; one is set to stand at the foot.
+    let mut r = request("chicago-notes-bibliography");
+    r.says(json!({"notes": {"at": "end"}}));
+    place_first_note(&mut r, NotePlace::Foot);
+    let h = on_the_web(&r);
+    assert_eq!(h.matches("class=\"footnote-ref\"").count(), 1, "{h}");
+    assert!(h.contains("<sup>1</sup>"), "the notes of the reference style are at the end, numbered: {h}");
+
+    // The notes at the foot are lettered as well, where the kind of file numbers its own.
+    let docx = out.join("mixed.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    assert!(unzip(&docx, "word/document.xml").contains("w:numFmt w:val=\"lowerLetter\""));
+    assert!(unzip(&docx, "word/footnotes.xml").contains("So the scholia"));
+    let odt = out.join("mixed.odt");
+    export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+    let styles = unzip(&odt, "styles.xml");
+    let settings: Vec<&str> = styles
+        .split("<text:notes-configuration")
+        .skip(1)
+        .map(|rest| rest.split('>').next().unwrap_or(""))
+        .filter(|tag| tag.contains("text:note-class=\"footnote\""))
+        .collect();
+    assert_eq!(settings.len(), 1, "{settings:?}");
+    assert!(settings[0].contains("style:num-format=\"a\""), "{settings:?}");
+    let tex = out.join("mixed.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    assert!(fs::read_to_string(&tex).unwrap().contains("\\alph{footnote}"));
+
+    // A note set to where the document has its notes anyway changes nothing.
+    let mut r = request("chicago-author-date");
+    place_first_note(&mut r, NotePlace::Foot);
+    let h = on_the_web(&r);
+    assert!(h.contains("class=\"footnote-ref\"") && !h.contains("<sup>a</sup>"), "{h}");
+}
+
+#[test]
+fn the_title_page_stands_where_the_template_puts_it_or_nowhere() {
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    use GeneratedPart::{Bibliography, Body, HalfTitle, TitlePage};
+    let made = |part| ContentsItem::Part { part };
+    let styles = ["Title", "Subtitle", "Author", "Affiliation", "Date"];
+    let mut r = request("chicago-author-date");
+    r.document.subtitle = Some("A study of the Iliad".into());
+    r.document.date = Some("2026".into());
+    r.document.contributors[0].affiliation = Some("The University".into());
+
+    // A book's order: the half title, then the title page with all that stands on
+    // it, then the text; and not the title block at the head.
+    r.template = Template {
+        contents: vec![made(HalfTitle), made(TitlePage), made(Body), made(Bibliography)],
+        ..Template::plain()
+    };
+    let docx = out.join("book.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let x = unzip(&docx, "word/document.xml");
+    roxmltree::Document::parse(&x).unwrap();
+    assert_eq!(x.matches("w:val=\"Title\"").count(), 1, "{x}");
+    let (half, title) = (at(&x, "w:val=\"HalfTitle\""), at(&x, "w:val=\"Title\""));
+    assert!(half < title, "{x}");
+    for style in &styles[1..] {
+        let found = at(&x, &format!("w:val=\"{style}\""));
+        assert!(title < found && found < at(&x, "Before the first section."), "{style}: {x}");
+    }
+    assert!(x.contains("A study of the Iliad") && x.contains("The University") && x.contains(">2026<"), "{x}");
+    let odt = out.join("book.odt");
+    export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+    let c = unzip(&odt, "content.xml");
+    assert_eq!(c.matches("text:style-name=\"Title\"").count(), 1, "{c}");
+    assert!(at(&c, "text:style-name=\"Affiliation\"") < at(&c, "Before the first section."), "{c}");
+
+    // No title page in the template: none in the document, and the title and the
+    // author in the file's properties all the same.
+    r.template = Template { contents: vec![made(Body), made(Bibliography)], ..Template::plain() };
+    let docx = out.join("none.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let x = unzip(&docx, "word/document.xml");
+    for style in styles {
+        assert!(!x.contains(&format!("w:val=\"{style}\"")), "{style}: {x}");
+    }
+    assert!(!x.contains("A study of the Iliad"), "{x}");
+    let core = unzip(&docx, "docProps/core.xml");
+    assert!(core.contains("<dc:title>Wrath and the hero</dc:title>"), "{core}");
+    assert!(core.contains("<dc:creator>A. Scholar</dc:creator>"), "{core}");
+    let odt = out.join("none.odt");
+    export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+    let c = unzip(&odt, "content.xml");
+    for style in styles {
+        assert!(!c.contains(&format!("text:style-name=\"{style}\"")), "{style}: {c}");
+    }
+    let meta = unzip(&odt, "meta.xml");
+    assert!(meta.contains("<dc:title>Wrath and the hero</dc:title>"), "{meta}");
+    assert!(meta.contains("<dc:creator>A. Scholar</dc:creator>"), "{meta}");
+
+    // Anonymous, for review: the author neither on the page nor in the properties.
+    r.template = with_title_page();
+    r.document.anonymous = true;
+    let docx = out.join("anonymous.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    assert!(!unzip(&docx, "word/document.xml").contains("w:val=\"Author\""));
+    let core = unzip(&docx, "docProps/core.xml");
+    assert!(!core.contains("A. Scholar"), "{core}");
+}
+
+#[test]
+fn the_editors_and_the_translators_stand_on_the_title_page_in_lines_of_their_own() {
+    use crate::document::{Contributor, Role};
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let person = |role, name: &str| Contributor { role, name: name.into(), ..Default::default() };
+    let mut r = request("chicago-author-date");
+    r.document.contributors = vec![
+        person(Role::Author, "A. Scholar"),
+        person(Role::Editor, "B. Editor"),
+        person(Role::Translator, "C. One"),
+        person(Role::Translator, "D. Other"),
+    ];
+    r.document.date = Some("2026".into());
+    let (edited, translated) = ("Edited by B. Editor", "Translated by C. One and D. Other");
+
+    // Word: the authors, then a paragraph of the style Role for each role, then the date;
+    // the editors and the translators named in the file's own properties.
+    let docx = out.join("roles.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let x = unzip(&docx, "word/document.xml");
+    let role = at(&x, "w:val=\"Role\"");
+    assert!(at(&x, "w:val=\"Author\"") < role && role < at(&x, edited), "{x}");
+    assert!(at(&x, edited) < at(&x, translated) && at(&x, translated) < at(&x, "w:val=\"Date\""), "{x}");
+    let custom = unzip(&docx, "docProps/custom.xml");
+    assert!(custom.contains("name=\"editor\"") && custom.contains("B. Editor"), "{custom}");
+    assert!(custom.contains("name=\"translator\"") && custom.contains("C. One; D. Other"), "{custom}");
+    assert!(unzip(&docx, "docProps/core.xml").contains("<dc:creator>A. Scholar</dc:creator>"));
+    // Writer: the same, and its properties.
+    let odt = out.join("roles.odt");
+    export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+    let c = unzip(&odt, "content.xml");
+    assert!(at(&c, "text:style-name=\"Role\"") < at(&c, translated), "{c}");
+    let meta = unzip(&odt, "meta.xml");
+    assert!(meta.contains("meta:name=\"translator\"") && meta.contains("C. One; D. Other"), "{meta}");
+    // LaTeX: within the author, each a line of its own.
+    let tex = out.join("roles.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let l = fs::read_to_string(&tex).unwrap();
+    assert!(l.contains(&format!("\\author{{A. Scholar\\\\{edited}\\\\{translated}}}")), "{l}");
+    // A page of the web.
+    let html = out.join("roles.html");
+    export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+    let h = fs::read_to_string(&html).unwrap();
+    assert!(at(&h, "class=\"gk-author\"") < at(&h, "class=\"gk-role\""), "{h}");
+    assert!(at(&h, translated) < at(&h, "class=\"gk-date\""), "{h}");
+    assert!(h.contains(".gk-role p {"), "{h}");
+    // Markdown at its head, the e-book in its package with their roles.
+    let md = out.join("roles.md");
+    export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
+    let m = fs::read_to_string(&md).unwrap();
+    assert!(m.contains("editor:") && m.contains("translator:") && m.contains("D. Other"), "{m}");
+    let epub = out.join("roles.epub");
+    export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+    let opf = unzip(&epub, "EPUB/content.opf");
+    assert!(opf.contains("B. Editor</dc:contributor>") && opf.contains("D. Other</dc:contributor>"), "{opf}");
+    assert!(opf.contains(">edt</meta>") && opf.contains(">trl</meta>"), "{opf}");
+
+    // No author: the translator's line stands where the authors would.
+    r.document.contributors = vec![person(Role::Translator, "C. One")];
+    let tex = out.join("translated.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let l = fs::read_to_string(&tex).unwrap();
+    assert!(l.contains("\\author{Translated by C. One}"), "{l}");
+    let docx = out.join("translated.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let x = unzip(&docx, "word/document.xml");
+    assert!(!x.contains("w:val=\"Author\"") && at(&x, "w:val=\"Title\"") < at(&x, "w:val=\"Role\""), "{x}");
+
+    // The same person edited and translated: one line.
+    r.document.contributors =
+        vec![person(Role::Author, "A. Scholar"), person(Role::Editor, "B. E"), person(Role::Translator, "B. E")];
+    let html = out.join("both.html");
+    export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+    let h = fs::read_to_string(&html).unwrap();
+    assert!(h.contains("Edited and translated by B. E") && !h.contains("Edited by"), "{h}");
+}
+
+#[test]
+fn a_picture_is_no_figure_where_the_design_does_not_number_pictures() {
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let mut r = with_figures(&s);
+    r.says(json!({"styles": {"caption-figure": {"numbered": false}}}));
+    let tex = out.join("unnumbered.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let text = fs::read_to_string(&tex).unwrap();
+    assert!(!text.contains("Figure~"), "{text}");
+    assert!(text.contains("The shield, as"), "what is said under it stays: {text}");
+}
+
+#[test]
+fn a_table_is_numbered_as_the_design_says_where_it_says_nothing() {
+    use crate::document::Block;
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let mut r = with_figures(&s);
+    let blocks = &mut r.document.sections[1].blocks;
+    blocks.push(Block::Table(crate::document::Table { numbered: None, ..poems("t-a", "As the document says") }));
+    blocks.push(Block::Table(crate::document::Table { numbered: Some(true), ..poems("t-b", "Numbered") }));
+    let latex = |r: &Request, name: &str| {
+        let tex = out.join(name);
+        export(&s.ctx(), r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        fs::read_to_string(&tex).unwrap()
+    };
+    r.says(json!({"styles": {"caption-table": {"numbered": false}}}));
+    let text = latex(&r, "tables-unnumbered.tex");
+    assert!(!text.contains("\\textbf{Table~1.} As the document says"), "{text}");
+    assert!(text.contains("As the document says"), "what is said of it stays: {text}");
+    assert!(text.contains("\\textbf{Table~1.} Numbered"), "one that says so is counted alone: {text}");
+    r.says(json!({"styles": {"caption-table": {"numbered": true}}}));
+    let text = latex(&r, "tables-numbered.tex");
+    assert!(text.contains("\\textbf{Table~1.} As the document says"), "{text}");
+    assert!(text.contains("\\textbf{Table~2.} Numbered"), "{text}");
+}
+
+#[test]
+fn figures_and_equations() {
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let r = with_figures(&s);
+    let drawing = r.document.figure_files()[0].0.clone();
+    assert_eq!(r.document.figure_files().len(), 3);
+
+    // For LaTeX, with its pictures beside it.
+    let tex = out.join("with figures.tex");
+    let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    assert_eq!(e.warnings.iter().filter(|w| w.contains("lost.jpg")).count(), 1, "{:?}", e.warnings);
+    assert!(e.missing.is_empty());
+    assert!(out.join("with-figures-files").join(format!("{drawing}.svg")).is_file());
+    assert_eq!(e.also, vec![out.join("with-figures-files").display().to_string()]);
+    let text = fs::read_to_string(&tex).unwrap();
+    assert!(text.contains("\\usepackage{float}"));
+    assert!(text.contains("\\begin{figure}[H]"));
+    assert!(text.contains(&format!("with-figures-files/{drawing}.svg")), "{text}");
+    assert!(text.contains("\\textbf{Figure~1.} The shield, as (West 1988) has it"), "{text}");
+    assert!(text.contains("\\textbf{Figure~2.} A vase"), "{text}");
+    assert!(text.contains("The image is not here: lost.jpg"), "{text}");
+    assert!(text.contains("\\begin{equation*}\na^2 + b^2 = c^2\n\\tag*{(1)}"), "{text}");
+    assert!(text.contains("\\[e^{i\\pi} = -1\\]"));
+    assert!(text.contains("\\(x_i \\leq \\alpha\\)"));
+    // What is said of a figure in a colour of its own, and in italics.
+    let mut coloured = with_figures(&s);
+    coloured.says(json!({"styles": {"caption": {"colour": "#2f7a3e", "italic": true}}}));
+    export(&s.ctx(), &coloured, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let text = fs::read_to_string(&tex).unwrap();
+    assert!(text.contains("\\color[HTML]{2F7A3E}"), "{text}");
+
+    // For word processors.
+    let docx = out.join("figures.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let document = unzip(&docx, "word/document.xml");
+    assert!(document.contains("<w:pStyle w:val=\"FigureCaption\""), "{document}");
+    assert!(document.contains("<w:pStyle w:val=\"Figure\""));
+    assert!(document.contains("<m:oMath"));
+    assert!(document.contains("<pic:pic"));
+    assert!(unzip(&docx, "word/styles.xml").contains("w:styleId=\"FigureCaption\""));
+
+    let odt = out.join("figures.odt");
+    export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+    let content = unzip(&odt, "content.xml");
+    assert!(content.contains("text:style-name=\"Figure_20_Caption\""), "{content}");
+    assert!(content.contains("<draw:image"));
+    assert!(unzip(&odt, "styles.xml").contains("style:name=\"Figure_20_Caption\""));
+
+    let html = out.join("figures.html");
+    export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+    let text = fs::read_to_string(&html).unwrap();
+    assert!(text.contains("class=\"gk-figure gk-center\""), "{text}");
+    assert!(text.contains("data:image/png;base64,") || text.contains("<svg"), "the pictures are in the document");
+}
+
+#[test]
+fn tables_and_where_things_stand() {
+    use crate::document::fixtures::text;
+    use crate::document::{Block, RefForm, Table};
+    use crate::formats::Stand;
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let mut r = with_figures(&s);
+    let para = |words: &str| Block::paragraph(vec![text(words)]);
+    let long = "The wrath of Achilles is the first word of the poem and its subject. ".repeat(6);
+    {
+        let blocks = &mut r.document.sections[1].blocks;
+        // The first figure to the left; the second to the right, with the text flowing around it.
+        for block in blocks.iter_mut() {
+            match block {
+                Block::Figure { id, align, .. } if id == "fig-shield" => *align = Some(Stand::Left),
+                Block::Figure { id, align, wrap, width, .. } if id == "fig-vase" => {
+                    *align = Some(Stand::Right);
+                    *wrap = Some(true);
+                    *width = 40;
+                }
+                Block::Equation { id, align, .. } if id == "eq-sum" => *align = Some(Stand::Left),
+                _ => {}
+            }
+        }
+        blocks.push(para(&long));
+        blocks.push(Block::paragraph(vec![
+            text("See "),
+            Inline::CrossRef { target: "t-poems".into(), form: RefForm::Full },
+            text("."),
+        ]));
+        blocks.push(Block::Table(poems("t-poems", "The poems")));
+        blocks.push(para(&long));
+        blocks.push(Block::Table(Table {
+            align: Some(Stand::Left),
+            wrap: Some(true),
+            ..poems("t-left", "The poems again")
+        }));
+        blocks.push(para(&long));
+        blocks.push(Block::Row {
+            items: vec![
+                Block::Table(poems("t-row", "In a row")),
+                Block::Equation { align: None, id: "eq-row".into(), tex: "x = 1".into(), numbered: true },
+            ],
+        });
+        blocks.push(para("After."));
+    }
+
+    // For LaTeX.
+    let tex = out.join("stands.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let t = fs::read_to_string(&tex).unwrap();
+    assert!(
+        t.contains("Table~1. The poems") && t.contains("Table~2. The poems again") && t.contains("Table~3. In a row"),
+        "{t}"
+    );
+    assert!(t.contains("See \\hyperref[gk-to-t-poems]{Table~1}."), "{t}");
+    assert!(t.contains("\\usepackage{wrapfig}") && t.contains("\\usepackage{longtable,booktabs,array}"));
+    assert!(t.contains("\\begin{figure}[H]\n\\raggedright"), "{t}");
+    assert!(t.contains("\\needspace{9\\baselineskip}\n\\begin{wrapfigure}{r}{0.400\\linewidth}"), "{t}");
+    assert!(t.contains("\\begin{wrapfigure}{l}{0.450\\linewidth}"));
+    assert!(t.contains("\\begin{flalign*}"));
+    // A table by itself may go over pages; within something it may not.
+    assert_eq!(t.matches("\\begin{longtable}").count(), 1, "{t}");
+    assert_eq!(t.matches("\\begin{tabular}{@{}").count(), 2, "{t}");
+    assert_eq!(t.matches("\\bottomrule").count(), 3);
+    assert!(!t.contains("\\endlastfoot\n\\end{tabular}") && !t.contains("endhead\nIliad"), "{t}");
+    assert!(t.contains("\\begin{minipage}[b]{0.4800\\linewidth}\\centering"), "{t}");
+    assert!(t.contains("\\end{minipage}%\n\\hfill\\begin{minipage}"), "{t}");
+
+    // For word processors.
+    let docx = out.join("stands.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let document = unzip(&docx, "word/document.xml");
+    assert!(!document.contains("<!--gk"), "{document}");
+    assert!(
+        document.contains("<w:pStyle w:val=\"FigureLeft\"")
+            && document.contains("<w:pStyle w:val=\"FigureCaptionLeft\"")
+    );
+    assert!(document.contains("w:tblpXSpec=\"right\"") && document.contains("w:tblpXSpec=\"left\""));
+    assert!(document.contains("<w:pStyle w:val=\"TableCaption\""));
+    assert!(document.contains("<w:jc w:val=\"center\"/>"));
+    assert!(document.contains("<m:jc m:val=\"left\""));
+    assert!(document.contains("<w:pStyle w:val=\"TableText\""));
+    let styles = unzip(&docx, "word/styles.xml");
+    assert_eq!(styles.matches("w:styleId=\"TableCaption\"").count(), 1);
+    assert!(styles.contains("w:styleId=\"Layout\"") && styles.contains("<w:tblStylePr w:type=\"firstRow\">"));
+
+    let odt = out.join("stands.odt");
+    export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+    let content = unzip(&odt, "content.xml");
+    assert!(!content.contains("<!--gk"), "{content}");
+    assert!(
+        content.contains("draw:style-name=\"GkAroundRight\"") && content.contains("draw:style-name=\"GkAroundLeft\"")
+    );
+    assert!(content.contains("text:style-name=\"Figure_20_Left\""));
+    assert!(content.contains("table:style-name=\"GkCellHead\"") && content.contains("table:style-name=\"GkCellLast\""));
+    assert!(content.contains("table:style-name=\"GkRow\"") && content.contains("draw:style-name=\"GkFormulaLeft\""));
+    assert!(unzip(&odt, "styles.xml").contains("style:name=\"GkAroundRight\""));
+
+    let html = out.join("stands.html");
+    export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+    let text = fs::read_to_string(&html).unwrap();
+    assert!(text.contains("gk-around") && text.contains("class=\"gk-row\""), "{text}");
+    assert!(text.contains(".gk-around"), "the page says how they are set");
+
+    // The design says where things stand when nothing is said of them, and what lines a table has.
+    let mut f = with_figures(&s);
+    f.says(json!({"styles": {
+        "figure": {"align": "end", "around": "square"},
+        "table": {"lines": "top head foot rows columns sides"},
+        "caption-table": {"sign": "Tab. 1."},
+        "equation": {"align": "start"},
+    }}));
+    f.document.sections[1].blocks.push(Block::Table(poems("t", "Poems")));
+    f.document.sections[1].blocks.push(para(&long));
+    let tex = out.join("format.tex");
+    export(&s.ctx(), &f, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let t = fs::read_to_string(&tex).unwrap();
+    assert!(t.contains("\\begin{wrapfigure}{r}{0.400\\linewidth}"), "{t}");
+    assert!(t.contains("\\hline"), "{t}");
+    assert!(t.contains("\\textbf{Tab.~1.} Poems"), "{t}");
+    assert_eq!(t.matches("\\begin{flalign*}").count(), 3, "{t}");
+}
+
+#[test]
+fn verse_and_texts_side_by_side() {
+    use crate::document::fixtures::text;
+    use crate::document::{Block, Numbering, Section};
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let mut r = request("chicago-author-date");
+    use crate::document::fixtures::{lines, mark};
+    let counted = |b: Block| b.numbered(Numbering::Counted, None, None).counting_from("1");
+    // A speaker, two stanzas with a direction between them, counted from 1, and a third
+    // with a number given by hand, a line not counted, and words in the margin.
+    let mut blocks = vec![
+        counted(Block::of_kind("speaker", vec![text("Nurse")])),
+        counted(lines(
+            "line",
+            vec![
+                (None, "If only the Argo had never flown"),
+                (Some(mark().indent(1).done()), "through the dark Clashing Rocks"),
+            ],
+        )),
+        counted(Block::of_kind("direction", vec![text("She weeps.")])),
+        counted(lines(
+            "line",
+            vec![
+                (None, "to the land of Colchis,"),
+                (None, "nor the pine been felled"),
+                (None, "in the glens of Pelion."),
+            ],
+        )),
+        counted(lines(
+            "line",
+            vec![
+                (Some(mark().number("1094a1").done()), "Nor had the heroes rowed"),
+                (Some(mark().indent(2).uncounted().done()), "for Pelias"),
+                (Some(mark().margin("ia. trim.").done()), "the golden fleece."),
+            ],
+        )),
+    ];
+    blocks.push(Block::Parallel {
+        left: vec![Block::of_kind("line", vec![text("Εἴθ᾽ ὤφελ᾽ Ἀργοῦς μὴ διαπτάσθαι σκάφος")])],
+        right: vec![Block::paragraph(vec![text("If only the Argo had never flown.")])],
+    });
+    r.document.sections.push(Section {
+        level: 1,
+        heading: Some(vec![text("The nurse")]),
+        blocks,
+        element: Some("nurse".into()),
+        kind: None,
+        printed: None,
+        depth: 0,
+        ..Default::default()
+    });
+
+    // LaTeX: each line a paragraph, the speaker in small capitals, the numbers in the margin.
+    let tex = out.join("verse.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let l = fs::read_to_string(&tex).unwrap();
+    assert!(l.contains("\\textsc{Nurse}"), "{l}");
+    assert!(l.contains("{\\par\\leftskip=28pt\\relax"), "the lines stand in as far as a line looks: {l}");
+    assert!(l.contains("\\noindent If only the Argo had never flown"), "the 1 given is not printed: {l}");
+    assert!(l.contains("\\llap{{\\footnotesize 5}\\hspace{12pt}}in the glens"), "{l}");
+    assert!(l.contains("\\hspace*{14pt}through the dark"), "a step of the layout: {l}");
+    assert!(l.contains("\\llap{{\\footnotesize 1094a1}\\hspace{12pt}}Nor had"), "{l}");
+    assert!(l.contains("\\rlap{\\hspace{12pt}\\footnotesize\\itshape ia. trim.}"), "{l}");
+    assert!(l.contains("\\begin{minipage}[t]{0.48\\textwidth}"), "{l}");
+
+    // An e-book: the chapters are its parts, and the lines stay lines.
+    let epub = out.join("verse.epub");
+    export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+    let bytes = fs::read(&epub).unwrap();
+    assert!(bytes.starts_with(b"PK"), "an EPUB is a zip");
+    let opf = unzip(&epub, "EPUB/content.opf");
+    assert!(opf.contains("<dc:title"), "{opf}");
+    // The verse is in the last chapter, whichever number that has.
+    let text: String = {
+        let mut archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
+        let names: Vec<String> =
+            archive.file_names().filter(|n| n.starts_with("EPUB/text/")).map(str::to_owned).collect();
+        names
+            .iter()
+            .map(|n| {
+                use std::io::Read;
+                let mut s = String::new();
+                archive.by_name(n).unwrap().read_to_string(&mut s).unwrap();
+                s
+            })
+            .collect()
+    };
+    assert!(text.contains("If only the Argo had never flown"), "{text}");
+    assert!(text.contains("line-block"), "{text}");
+
+    // With a cover: a picture of the store, which the book carries.
+    {
+        use crate::library::figures::fixtures::PNG;
+        let picture = add_picture(&s.pictures, "cover.png", &PNG);
+        let mut with_cover = r.clone();
+        with_cover.document.parts.push(Part {
+            called: None,
+            kind: "cover".into(),
+            element: Some("p-cov".into()),
+            title: vec![crate::document::fixtures::text("Cover")],
+            sections: vec![Section {
+                level: 0,
+                blocks: vec![Block::Figure {
+                    id: String::new(),
+                    file: picture.hash.clone(),
+                    extension: "png".into(),
+                    name: "cover.png".into(),
+                    caption: vec![],
+                    alt: String::new(),
+                    width: 100,
+                    numbered: Some(false),
+                    align: None,
+                    wrap: None,
+                }],
+                element: Some("p-cov".into()),
+                kind: Some("cover".into()),
+                ..Default::default()
+            }],
+            printed: None,
+            there: Default::default(),
+        });
+        let epub = out.join("covered.epub");
+        export(&s.ctx(), &with_cover, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+        let archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
+        assert!(archive.file_names().any(|n| n.contains("cover")), "{:?}", archive.file_names().collect::<Vec<_>>());
+    }
+
+    // Word: the lines stay lines, and the texts side by side are a table.
+    let docx = out.join("verse.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let xml = unzip(&docx, "word/document.xml");
+    assert!(xml.contains("If only the Argo had never flown"), "no verse in Word");
+    assert!(
+        xml.contains("VerseNumber") && xml.contains(">5\u{a0}\u{a0}<"),
+        "the numbers stand at the head of their lines: {xml}"
+    );
+    assert!(xml.contains("<w:pStyle w:val=\"Line\""), "the lines are in the style of a line: {xml}");
+    assert!(xml.contains("<w:rStyle w:val=\"SpeakerChar\""), "the speaker in its character style: {xml}");
+    let styles = unzip(&docx, "word/styles.xml");
+    assert!(styles.contains("w:styleId=\"SpeakerChar\"") && styles.contains("w:styleId=\"Line\""), "{styles}");
+    assert!(xml.contains("<w:tbl>"), "no table for the texts side by side");
+
+    // With the numbers at the right, as the layout says: at the end of their lines in Word.
+    let mut right = r.clone();
+    right.says(json!({"lines": {"side": "right"}}));
+    export(&s.ctx(), &right, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let xml = unzip(&docx, "word/document.xml");
+    assert!(xml.contains(">\u{a0}\u{a0}5<"), "the numbers stand at the end of their lines: {xml}");
+
+    // A numbered passage of prose: the numbers beside the paragraphs, in every kind of document.
+    let mut prose = r.clone();
+    prose.document.sections[0].blocks = vec![
+        lines("quote", vec![(Some(mark().number("327a").done()), "I went down yesterday to the Piraeus.")]),
+        lines("quote", vec![(None, "Polemarchus saw us from a distance.")]),
+    ]
+    .into_iter()
+    .map(|b| b.numbered(Numbering::Counted, Some(1), None))
+    .collect();
+    export(&s.ctx(), &prose, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let l = fs::read_to_string(&tex).unwrap();
+    assert!(l.contains("\\llap{{\\footnotesize 327a}\\hspace{12pt}}I went down"), "{l}");
+    export(&s.ctx(), &prose, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let xml = unzip(&docx, "word/document.xml");
+    assert!(xml.contains("VerseNumber") && xml.contains(">328\u{a0}\u{a0}<"), "{xml}");
+}
+
+#[test]
+fn words_that_point() {
+    use crate::document::fixtures::text;
+    use crate::document::{Block, RefForm, Section};
+    let Some(s) = setup() else { return };
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let mut r = with_figures(&s);
+    r.says(json!({"styles": {"heading": {"numbered": true}}}));
+    let to = |target: &str, form: RefForm| Inline::CrossRef { target: target.into(), form };
+    r.document.sections.push(Section {
+        level: 2,
+        heading: Some(vec![text("Under the word")]),
+        blocks: vec![Block::paragraph(vec![
+            text("See "),
+            to("fig-vase", RefForm::Full),
+            text(", and "),
+            to("fig-shield", RefForm::Number),
+            text("; by "),
+            to("eq-series", RefForm::Full),
+            text(" and "),
+            to("eq-sum", RefForm::Number),
+            text("; in "),
+            to("e1", RefForm::Full),
+            text(", that is “"),
+            to("e1", RefForm::Name),
+            text("”, and here in "),
+            to("e2", RefForm::Full),
+            text("; and "),
+            to("gone", RefForm::Full),
+            text("."),
+        ])],
+        element: Some("e2".into()),
+        kind: None,
+        printed: None,
+        depth: 0,
+        ..Default::default()
+    });
+
+    let tex = out.join("points-numbered.tex");
+    let e = export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let t = fs::read_to_string(&tex).unwrap();
+    assert!(t.contains("See \\hyperref[gk-to-fig-vase]{Figure~2}, and \\hyperref[gk-to-fig-shield]{1}; by"), "{t}");
+    assert!(t.contains("by \\hyperref[gk-to-eq-series]{(2)} and \\hyperref[gk-to-eq-sum]{1}; in"), "{t}");
+    assert!(t.contains("in \\hyperref[gk-to-e1]{1}, that is ``\\hyperref[gk-to-e1]{The word \\emph{mênis}}''"), "{t}");
+    assert!(t.contains("and here in \\hyperref[gk-to-e2]{1.1}; and \\textbf{{[}?{]}}."), "{t}");
+    // What is pointed to has a place, and one.
+    for place in ["fig-vase", "fig-shield", "eq-series", "eq-sum", "e1", "e2"] {
+        assert_eq!(t.matches(&format!("\\label{{gk-to-{place}}}")).count(), 1, "{place}: {t}");
+    }
+    assert_eq!(e.warnings.iter().filter(|w| w.contains("refers to something that is not typeset")).count(), 1);
+
+    // The design says what a figure is called where it is pointed to.
+    r.says(json!({"styles": {
+        "heading": {"numbered": false},
+        "caption-figure": {"sign": "fig. 1"},
+        "equation": {"sign": "[1]"},
+    }}));
+    let tex = out.join("points.tex");
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let t = fs::read_to_string(&tex).unwrap();
+    assert!(t.contains("\\hyperref[gk-to-fig-vase]{fig.~2}"), "{t}");
+    assert!(
+        t.contains("\\hyperref[gk-to-eq-series]{{[}2{]}}") || t.contains("\\hyperref[gk-to-eq-series]{[2]}"),
+        "{t}"
+    );
+    assert!(t.contains("here in \\hyperref[gk-to-e2]{Under the word}"), "{t}");
+    assert!(t.contains("\\label{gk-to-eq-sum}%\n\\begin{equation*}"), "{t}");
+    assert!(t.contains("\\label{gk-to-e1}"), "{t}");
+
+    // In a document for a word processor they are words, and not links.
+    let docx = out.join("points.docx");
+    export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+    let document = unzip(&docx, "word/document.xml");
+    assert!(!document.contains("w:anchor=\"gk-to-"), "{document}");
+    assert!(document.contains("fig.\u{a0}2") || document.contains("fig. 2"), "{document}");
 }

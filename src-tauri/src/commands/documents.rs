@@ -118,14 +118,12 @@ fn with_context<T>(
 #[tauri::command(async)]
 pub fn document_export(
     state: State<'_, AppState>,
-    mut request: Request,
+    request: Request,
     target: Target,
     path: String,
     options: Option<ExportOptions>,
     ticket: Option<String>,
 ) -> CommandResult<Exported> {
-    request.format.readied(request.document.language.as_deref());
-    request.document.ready_looks();
     let work = Work::begin(ticket);
     with_context(&state, Of::Copy, &state.exporting, |ctx| {
         export::export_until(ctx, &request, target, Path::new(&path), &options.unwrap_or_default(), &work.stop)

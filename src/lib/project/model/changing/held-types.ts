@@ -83,6 +83,9 @@ export function cleanType(value: unknown): Template | null {
       description: typeof given.description === 'string' ? given.description : '',
       ...(record(given.source) ? { source: given.source } : {}),
       ...(typeof given.basedOn === 'string' && given.basedOn ? { basedOn: given.basedOn } : {}),
+      ...(typeof given.style === 'string' && given.style ? { style: given.style } : {}),
+      ...(given.lineNumbers === true ? { lineNumbers: true } : {}),
+      ...(record(given.called) ? { called: given.called } : {}),
       ...(record(given.look) ? { look: given.look } : {}),
       contents: Array.isArray(given.contents)
         ? given.contents.filter((c) => c && typeof c === 'object')
@@ -96,6 +99,8 @@ export function cleanType(value: unknown): Template | null {
         keywords: count(requirements.keywords),
         anonymous: requirements.anonymous === true,
         note: typeof requirements.note === 'string' ? requirements.note : '',
+        ...(count(requirements.quoteWords) ? { quoteWords: count(requirements.quoteWords) } : {}),
+        ...(count(requirements.quoteLines) ? { quoteLines: count(requirements.quoteLines) } : {}),
       },
       outputs: outputsOf(given.outputs),
     }),

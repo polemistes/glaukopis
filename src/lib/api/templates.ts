@@ -42,6 +42,9 @@ export interface Requirements {
   /** The authors are not to be named: for review. */
   anonymous: boolean;
   note: string;
+  /** From how many words, or lines, a quotation is to stand by itself. */
+  quoteWords?: number;
+  quoteLines?: number;
 }
 
 export type OutputTarget = 'pdf' | 'docx' | 'odt' | 'latex' | 'markdown' | 'html' | 'epub';
@@ -95,6 +98,12 @@ export interface Template {
   source?: { name: string; url: string; checked: string; confidence: string; notes: string };
   /** What it was made from. */
   basedOn?: string;
+  /** The reference style, by id. */
+  style?: string;
+  /** The lines of its pages are numbered. */
+  lineNumbers?: boolean;
+  /** What it calls parts that the program makes, the bibliography and the notes, by the name of the part. */
+  called?: Record<string, string>;
   /**
    * How it looks otherwise than its base, of the shape of a format, each
    * value only where it is set (record 0149). The core alone reads it.
