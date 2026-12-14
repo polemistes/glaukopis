@@ -451,7 +451,7 @@ impl Reading<'_> {
             let first = styles.iter().find(|s| s.1 == most).map_or(usual.as_str(), |s| s.0).to_owned();
             let others = styles.iter().map(|s| s.0.to_owned()).filter(|style| *style != first).collect::<Vec<_>>();
             for (n, style) in std::iter::once(first).chain(others).enumerate() {
-                let said = self.said(&style, u32::from(level));
+                let said = self.name_said(&style, level);
                 let look = self.design.look(&said);
                 let mut signed = said.clone();
                 self.design.sign(&mut signed, &style, self.own);
@@ -469,6 +469,21 @@ impl Reading<'_> {
             }
         }
         out
+    }
+
+    /// What is said of the names in a style that stand so deep. Depth is
+    /// nothing to one that a part or a division has for its names, but where
+    /// there are styles of it for depths, as of the usual ones (`heading_style` of the pages).
+    fn name_said(&self, style: &str, level: u8) -> Said {
+        let depth = u32::from(level);
+        let of_depth = style
+            .rsplit_once('-')
+            .filter(|(of, n)| n.parse::<u32>().is_ok() && self.design.at_depth(of, depth) == style);
+        match of_depth {
+            Some((of, _)) => self.said(of, depth),
+            None if style == "heading" => self.said(style, depth),
+            None => self.said(style, 0),
+        }
     }
 
     /// What a style of names is called beside *Heading 1*: one that stands at several levels has those in its name.
@@ -544,7 +559,7 @@ impl Form {
         let em = r.words("em");
         let names = r.names(told);
         let plain_numbers = {
-            let signs = |name: &Name| r.design.look(&r.said(&name.style, u32::from(name.level))).sign;
+            let signs = |name: &Name| r.design.look(&r.name_said(&name.style, name.level)).sign;
             let arabic = |level: u8| vec!["1"; usize::from(level)].join(".");
             let usual = names.iter().filter(|n| n.usual && told.iter().any(|t| t.style.as_ref() == Some(&n.style)));
             design.divisions.is_empty()
