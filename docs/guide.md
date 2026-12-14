@@ -1138,6 +1138,8 @@ While the pages are shown, the bar has
   room for that, and **Ctrl+0** brings them back to it;
 - **All pages**, first in the menu of the size, or **Ctrl+Shift+A**, which
   shows all the pages small (see *All pages*);
+- **Document types**, under it, which shows every document type as a page of
+  the document set in it, to choose one (see *What you are writing*);
 - **One page** and **Two pages**. Until you choose, two are shown where there
   is room for them;
 - **In a window of its own**, which takes the pages out of the side (below);
@@ -4392,6 +4394,27 @@ short story and every type for a journal, a publisher or a style guide have too.
 The others have plain pages until their own are made: A4, the page numbered at its
 foot, an element that stands first beginning a page, images and tables numbered.
 What they bring besides is their parts, their reference style and what they require.
+
+**The document types can be seen on the pages.** **See them on the pages**, over
+the list of the tab, closes *Document properties* and shows every document type in
+the place of the pages of the document, each as a page of your own text set in it,
+under its name; **Document types**, in the menu of the size of the pages, under
+*All pages*, shows them too. Your own types stand first, then the plain document
+and the others in their groups; those of journals, publishers and style guides,
+whose pages are those of the manuscript, are chosen in the tab. The page shown of
+each is the first on which the text of the document stands, so that a title page
+does not stand for a type alone, and they come one after another, those in view
+first. The one the document has is marked as they open. Click one, and at the right
+stand its name, the few choices it offers and **Use this**. The novel, the
+textbook, the article and the manuscript offer the **page**, in the sizes usual for
+them, the **font**, where **chapters begin**, where the **page numbers** stand, and
+the **title at the top of pages**; each is set to what the document has, and for
+another type to what that type has. A choice changed sets the page of that type
+again with it. **Use this**, or a double click on a page, chooses that type for the
+document with what was chosen, as choosing in the tab does: what goes with the type
+it had is told first, it is a step of undo, and the pages of the document are seen
+again in it. **Escape**, or the cross at the right, goes back to the pages, nothing
+chosen.
 
 **A document keeps its document type as it was when it was chosen.** What a
 new version of Glaukopis changes in the type reaches no document that has it:
