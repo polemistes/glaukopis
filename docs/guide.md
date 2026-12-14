@@ -355,8 +355,8 @@ from the element it is under. Choose which under **Document structure** in the
 settings, where **Editor font** chooses the font your text is set in while you
 write, and the size beside it how large; neither touches what is printed or
 exported. Under it, **Numbers of the headings** says what number stands before
-a name. **In the text view**, the number the heading will print, **As the
-document prints them**, unless **Hidden**. **In the diagram** the same, or
+a name. **In the text view**, the number the heading has on the pages, **As the
+document prints them**, unless **Hidden**: 3 for what is printed as *Chapter 3*. **In the diagram** the same, or
 **Of every element**: every box of the map numbered from the element in view,
 1, 2, 3 and 1.1, 1.2, whatever is printed, so that the order of the map is
 read off it. The outline has the printed numbers always.
@@ -637,8 +637,9 @@ Pressing the image opens the rest that can be said of it:
 - **What it shows**, in words, for those who cannot see it. This goes into
   the kinds of file that can hold it.
 - Its **number**: as the document says, numbered, or not numbered. The
-  figures are numbered through the document: the number shown where you
-  write is the one the figure has there.
+  figures are numbered through the document, or in a textbook through each
+  chapter, *Figure 2.1*: the number shown where you write is the one the figure
+  has on the pages.
 - **Another image** in its place, or the figure removed.
 - **Versions**, where the image has been edited or copied: the image it was
   first made from and every copy made from it, each with its size in pixels,
@@ -647,16 +648,14 @@ Pressing the image opens the rest that can be said of it:
   *Editing an image*.
 
 A picture is a picture: it has no number and no word before what is said under
-it, unless the document type numbers the pictures, as that of a thesis does
-and those of journals, academic publishers and style guides. Whatever the
+it, unless the document type numbers the pictures, as most do and the plain
+document does not. Whatever the
 document type says, one picture can be numbered or left without its number by
 its own **Number**.
 
 The word before the number, where what is said of the figure stands and how it
 is set, are said by the document type: *Figure 1.* under the image in one,
-**Figure 1** over it in another. A document type can also have the figures
-gathered at the end of the document, as many journals ask of a manuscript; a
-line in the text then says where each belongs.
+**Figure 1** over it in another.
 
 PNG, JPEG and SVG are kept as they are. GIF, WebP, TIFF and BMP are made
 into PNG when they are put in, since not every kind of file can hold
@@ -686,11 +685,10 @@ headings. The cursor then stands in the first cell.
   takes the table away.
 
 A table has no number and no word before what is said of it, unless the
-document type numbers the tables, as it does the pictures: that of a thesis,
-and those of journals, academic publishers and style guides. Whatever the
+document type numbers the tables, as it does the pictures. Whatever the
 document type says, one table can be numbered or left without its number by
-its own **Number**. Where tables are numbered they are numbered through the
-document, and can be pointed to. The word before the number, whether what is
+its own **Number**. Where tables are numbered they are numbered as the
+figures are, and can be pointed to. The word before the number, whether what is
 said of the table stands over or under it, the lines of the table and the size
 of its type are said by the document type: most have a line over the table,
 one under its headings and one under the table, and no lines between the
@@ -1075,7 +1073,8 @@ The cross-reference then says what the document calls the thing:
   number, *Figure 2*, *Table 1*, or by the number alone;
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
-- a **part** by its number where the headings are numbered, *2.1*, and by its
+- a **part** by its number where the headings are numbered, *2.1* or *Chapter
+  2*, as the document type has it, and by its
   name where they are not, or whenever you choose the name;
 - any of them by **the number of the page** it stands on, for *see page 47*:
   tick **By its page number** as you put it in, or choose **Its page
@@ -3767,7 +3766,7 @@ one, and no title, though the document has a name, until you add a **title
 block**: a document type suggests one among its parts, and puts none in. The
 title block prints the title, the subtitle, the contributors and the date
 where its element stands, over what comes next, or on a page of its own where
-the document type says so, as every type of a book does. The title is the name
+the document type says so, as the novel and the textbook do. The title is the name
 of the element the typesetting starts at, or the title written in *Document
 properties*; it is in the file's own properties all the same, in a PDF, Word,
 Writer, an e-book or a web page, and a header or a footer prints it where the
@@ -3858,7 +3857,7 @@ in their groups:
 - **Articles and papers**: a **journal article**, with an abstract and
   keywords before the text, and appendices and acknowledgements after it,
   with no limits until a journal's document type sets them; a **paper**, a
-  student's or a conference paper, set as the plain document is; and a
+  student's or a conference paper; and a
   **report**, with abstract, contents,
   text, appendices and bibliography.
 - **Books and theses**: an **academic book**, with half-title, a title
@@ -3882,11 +3881,9 @@ in their groups:
   directions; and a **screenplay**, the script on the standard page.
 - **Other**: a **news article**, with a standfirst over the text; a **blog
   post**, the text alone, as a web page or as Markdown for a site that makes
-  its own pages; a **letter**, the text and a signature; and a
-  **presentation**, pages shaped as a screen, 16:9, in large type, a title
-  block on a page of its own where you add one, and every element directly
-  under the document a page, with its name at the top; made a PDF, it is shown
-  in any reader of PDFs.
+  its own pages; a **letter**, the text and a signature; a **manuscript**, as it
+  is sent to whoever asks for one; and a **presentation**, whose pages are to be
+  shaped as a screen, and are those of the plain document so far.
 
 Under the name of each stands what it brings, and nothing else: its parts in
 their order; the paper, the font with its size and the line spacing of its
@@ -3914,10 +3911,14 @@ that and no chapter. In
 a novel a chapter without a name has its number over it, and one with a name has
 that alone.
 
-The novel, the textbook and the journal article are made for the pages that
-**Pages** shows (see *The pages*): a novel of 125 by 195 millimetres, a textbook of
-180 by 240, an article in two columns on A4. The other document types have the
-pages of the plain document there so far.
+Four document types have pages of their own, the same on the screen, in print and
+in every kind of file (see *The pages*): the **novel**, of 125 by 195 millimetres;
+the **textbook**, of 180 by 240; the **journal article**, in two columns on A4; and
+the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
+short story and every type for a journal, a publisher or a style guide have too.
+The others have plain pages until their own are made: A4, the page numbered at its
+foot, an element that stands first beginning a page, images and tables numbered.
+What they bring besides is their parts, their reference style and what they require.
 
 **A document keeps its document type as it was when it was chosen.** What a
 new version of Glaukopis changes in the type reaches no document that has it:
@@ -3931,8 +3932,8 @@ can be chosen again for another element of the document.
 
 **Writing for a journal, a publisher or a style guide?**, under the
 groups, is the second step: a document type for each journal, publisher and
-style guide, each based on the article, the book or the paper, with what it
-asks for of the pages and the citations, and its limits as requirements. *The Classical Quarterly* allows twelve thousand words,
+style guide, each based on the article, the book or the paper, with its
+reference style, its limits as requirements, and the pages of the manuscript. *The Classical Quarterly* allows twelve thousand words,
 footnotes and abstract included, an abstract of 250 words and eight
 keywords, and asks for an anonymised text. Under a journal article only
 those made for an article are offered, under an academic book those made
@@ -3957,17 +3958,13 @@ there reaches no document there is. Whoever sends a manuscript chooses
 *Manuscript*, under *Other*, with its double spacing, or the document type of
 the publisher.
 
-A document type holds what a document consists of and how it looks, its
-reference style among the rest, and it says only what it has otherwise than
-the type it is based on: a journal article looks as the plain document does,
-and a journal's type says what the journal asks for otherwise. The plain
-document says everything: the plain page, with no page number, Libertinus
-Serif at 11.5 points with close spacing, and Harvard (Cite Them Right), a
-common style by author and date, so that a citation reads *(Nagy 1979)*; it
-suggests no part. The document types that number their pages, the journal
-article, the book and the rest, say so themselves, and those that cite in
-notes, such as the book, the article and the thesis, say Chicago's notes and
-bibliography themselves.
+A document type holds what a document consists of and how its pages look, with
+its reference style, and it says only what it has otherwise than the type it is
+based on. The plain document is the plain page: no page number, Libertinus Serif
+at 10.5 points with close spacing, and Harvard (Cite Them Right), a common style
+by author and date, so that a citation reads *(Nagy 1979)*; it suggests no part.
+The others number their pages, and those that cite in notes, such as the book,
+the article and the thesis, have Chicago's notes and bibliography.
 
 ## Document properties
 

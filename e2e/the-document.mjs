@@ -113,7 +113,7 @@ try {
   await add('after', 'Notes');
 
   // --- A type that numbers the headings: 1, 1.1 ---
-  await app.chooseWhat('Brill (books)');
+  await app.chooseWhat('Journal article');
   await app.waitUntil(`return !!document.querySelector('.diagram .node .caption .number')`, 8000, 'numbers in the map');
 
   // --- No mark: the chapter entered is what is typeset, printed alone ---

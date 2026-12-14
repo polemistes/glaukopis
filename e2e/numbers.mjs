@@ -56,7 +56,7 @@ try {
   );
 
   // --- A type that numbers the headings: 1, 1.1 ---
-  await app.chooseWhat('Brill (books)');
+  await app.chooseWhat('Journal article');
   await app.waitUntil(`return !!document.querySelector('.diagram .node .caption .number')`, 8000, 'numbers in the map');
   await sleep(200);
   const numbered = await mapNumbers();

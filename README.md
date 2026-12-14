@@ -50,7 +50,7 @@ in [docs/server.md](docs/server.md).
 | `crates/server/` | The collaboration server. |
 | `src-tauri/` | The desktop application: a window, and commands that call the core. |
 | `src/` | The interface, in Svelte. |
-| `resources/` | What comes with the application: reference styles, document formats, filters for Pandoc. |
+| `resources/` | What comes with the application: reference styles, document types, filters for Pandoc. |
 | `e2e/` | Scripts that exercise the real application, off-screen. |
 | `packaging/` | The package for Arch Linux, the desktop entry, the service of the server. |
 

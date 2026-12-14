@@ -13,11 +13,8 @@ that is marked next, and *How the steps with helpers went* at its end (and *How 
 parts fit together* where the step is of the engine); then what the step names.
 Do one step. GitHub may still be running its tests of the last push, as a session ends when its own checks have
 passed and not when those have: look once, early, at how they went (`gh run list --branch typesetting --limit 1`), and mend
-what failed there first. Do not read Look (`src/lib/look/`,
-`crates/core/src/formats/`) or the records about typesetting for how the new
-should be: that is what went wrong before. (Steps 14 and 15 take the old form
-out: it is read there for what is to go and for what it says that is not of
-looks, and for nothing else.)
+what failed there first. Do not read the records about typesetting for how the new
+should be: that is what went wrong before.
 
 **The program need not work on the way** (the owner's word, 2026-12-12): the branch
 is finished or thrown away. So the old is taken out when that is most convenient,
@@ -51,8 +48,8 @@ session, and the table goes on:
 | --- | --- | --- |
 | 13 | What is seen is what is printed (stage A) | done 2026-12-14 |
 | 14 | The other files made of the design (stage C, its first half) | done 2026-12-14 |
-| 15 | The old form out (stage C, its second half) | **next** |
-| 16 | The fonts (of stage D) | after 15 |
+| 15 | The old form out (stage C, its second half) | done 2026-12-14 |
+| 16 | The fonts (of stage D) | **next** |
 | 17 | From a file to the document that is printed (of D), and the sketches of stage B | after 16. It ends with the owner judging the sketches |
 | 18 | Every text in every box alike (stage B, the engine) | after 17; it does not wait for the sketches |
 | 19 | Things added, drawn and moved (stage B, the window) | **waits for the owner's word on the sketches of 17** |
@@ -238,6 +235,11 @@ side `src/lib/pages/`. What is printed, and what is written as a PDF, is asked f
 **The other kinds of file** (step 14, record 0202) are made of the same design: `export/form/` (`Form`) reads it once into what they can all say, and
 no one who writes one asks anything else how it looks; `told` (`reading.rs`) gives them the style, the number and the page of each element. Whatever a step lets a
 design say that a file in one column can have goes into `Form`, and from there into `export/word/`, `export/writer/`, `export/web.rs` and `export/latex.rs`.
+
+**What a text shows where it is written** (step 15, record 0203) is told by the core too: `export/form/window.rs`, the calls `src/lib/api/design.ts`. `shown` gives of a
+design where figures, tables and formulas stand, the lines of tables, how lines are numbered, about how many letters a line has, and its pages as a list tells of them
+(`documents.shownAt` of the window, asked once for each design); what else of a design a text is to show goes there. `numbers` gives the number of each heading, figure, table
+and formula of a document that is sent as an outline without its texts (`outlineDocument`, `figures/numbering.svelte.ts`). Nothing is counted in the window.
 
 **The design of a document** (step 2 the styles, step 5 the rest):
 

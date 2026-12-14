@@ -277,7 +277,7 @@ describe('words that point', () => {
 
 describe('what stands before what is said of a figure', () => {
   it('is its number as it is printed, and nothing where it has none', () => {
-    expect(captionLabel(written('Figure 2.1.', '2.1'), true)).toBe('Figure\u00a02.1.\u00a0');
+    expect(captionLabel(written('Figure 2.1.', '2.1'), true)).toBe('Figure\u00a02.1. ');
     expect(captionLabel(written('Figure 2.1.', '2.1'), false)).toBe('Figure\u00a02.1');
     expect(captionLabel(null, true)).toBe('');
   });

@@ -151,7 +151,7 @@ export function numbersOf(
 /** What stands before what is said of a figure or a table, or for it where nothing is said: nothing of one without a number. */
 export function captionLabel(written: Written | null, said: boolean): string {
   if (!written) return '';
-  return unbroken(said ? `${written.whole.trimEnd()} ` : written.called);
+  return said ? `${unbroken(written.whole.trimEnd())} ` : unbroken(written.called);
 }
 
 /**
