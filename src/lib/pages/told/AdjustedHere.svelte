@@ -18,6 +18,8 @@
   import { t } from '$lib/i18n';
   import type { Adjusted } from '$lib/project/model/changing/designs';
   import { tooltip } from '$lib/ui/tooltip';
+  import InStepHere from '../in-step/InStepHere.svelte';
+  import { inStepOn } from '../in-step/in-step';
   import { pageName, type About } from '../told';
   import { told } from './said';
   import { tellingOf, type Why } from './telling.svelte';
@@ -46,6 +48,8 @@
     return () => (gone = true);
   });
   const asleep = $derived(telling.asleepOn(map ?? undefined));
+  /** The texts in step all through that have a box on the page. */
+  const inStep = $derived(inStepOn(about.project, about.at, map));
 
   /** Why each that does nothing does nothing, as it comes. */
   let whys = $state.raw<Record<string, Why | null>>({});
@@ -122,9 +126,10 @@
     {/each}
   {:else}
     <h3>{t('pages-told-adjusted')}</h3>
-    {#if here.length}
+    {#if here.length || inStep.length}
       <ul>
         {#each here as one (one.id)}{@render item(page, one)}{/each}
+        <InStepHere {page} {about} all={inStep} />
       </ul>
     {:else}
       <p class="none">{t('pages-told-none')}</p>

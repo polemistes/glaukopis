@@ -702,6 +702,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             },
         ]
     };
+    let pages_in_step = glaukopis_core::pages::ties::Found { numbers: 125, paragraphs: [73, 39], by_hand: 3 };
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
         use glaukopis_core::pages::map::{Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
@@ -1467,6 +1468,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pagesLaid", "pages.Laid", &pages_laid);
     put("pagesLayings", "pages.Laying[]", &pages_layings);
     put("pagesDesigns", "pages.DesignShown[]", &pages_designs);
+    put("pagesInStep", "pages.InStepFound", &pages_in_step);
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);

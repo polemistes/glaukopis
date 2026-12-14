@@ -498,3 +498,51 @@ fn an_anonymized_document_names_nobody_on_its_pages_nor_in_its_pdf() {
     assert_eq!(said(false), (true, true, true));
     assert_eq!(said(true), (false, false, true));
 }
+
+/// A paragraph with the inline numbers given, each before some words.
+fn numbered(labels: &[&str]) -> Block {
+    let content = labels
+        .iter()
+        .flat_map(|label| [Inline::RefMark { label: (*label).into() }, text("Some words that the number stands at. ")]);
+    Block::paragraph(content.collect())
+}
+
+#[test]
+fn what_each_way_of_keeping_two_texts_in_step_finds_is_told_of_the_document_as_it_was_handed_over() {
+    use glaukopis_core::pages::adjusting::{Adjusted, On, There};
+    use glaukopis_core::pages::ties::Found;
+    let _turn = one_at_a_time();
+    let work = tempfile::tempdir().unwrap();
+    let work = work.path();
+    let section = |id: &str, blocks: Vec<Block>| Section {
+        level: 1,
+        heading: Some(vec![text(id)]),
+        element: Some(id.into()),
+        blocks,
+        ..Default::default()
+    };
+    let speech = section("speech", vec![numbered(&["17a", "17b"]), numbered(&["17c"]), numbered(&["18a"])]);
+    let translation = section("translation", vec![numbered(&["17a", "17c"]), numbered(&["17d", "18a"])]);
+    let document = Document { language: Some("en".into()), sections: vec![speech, translation], ..Default::default() };
+    let mut wanted = wanted(document);
+    // A word of one tied to a word of the other by hand.
+    let half = |id: &str, element: &str, with: &str| Adjusted {
+        id: id.into(),
+        element: element.into(),
+        on: On::Tie,
+        from: Some(There { steps: vec![Step::Block(1)], at: 3 }),
+        to: None,
+        of: None,
+        drawn: false,
+        said: json!({"tie": "t1", "with": with}).as_object().cloned().unwrap(),
+        asked: None,
+    };
+    wanted.nearer.adjusted = vec![half("a1", "speech", "translation"), half("a2", "translation", "speech")];
+    make(work, &wanted).unwrap();
+
+    let found = |a: &str, b: &str| served::in_step(work, "side 1", a, b).unwrap();
+    // Of the inline numbers, those that both have in the same order; the paragraphs of each in the order asked.
+    assert_eq!(found("speech", "translation"), Some(Found { numbers: 3, paragraphs: [3, 2], by_hand: 1 }));
+    assert_eq!(found("translation", "speech"), Some(Found { numbers: 3, paragraphs: [2, 3], by_hand: 1 }));
+    assert_eq!(found("speech", "gone"), None);
+}

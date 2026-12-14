@@ -497,6 +497,11 @@ export class Adjusting {
     this.#ahead = value === undefined ? null : { dial: dial.id, value, said };
   }
 
+  /** What each way of keeping two elements in step all through finds in them (`in-step/`). */
+  inStepFound(a: string, b: string) {
+    return this.#pages.inStep(a, b);
+  }
+
   /** A change that is one step of undo, whatever was done just before it. */
   change(change: () => void) {
     this.#project.checkpoint();

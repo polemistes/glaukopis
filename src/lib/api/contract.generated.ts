@@ -6785,6 +6785,15 @@ export const pagesDesigns: pages.DesignShown[] = [
   }
 ];
 
+export const pagesInStep: pages.InStepFound = {
+  "byHand": 3,
+  "numbers": 125,
+  "paragraphs": [
+    73,
+    39
+  ]
+};
+
 export const pageMaps: pages.PageMap[] = [
   {
     "boxes": [

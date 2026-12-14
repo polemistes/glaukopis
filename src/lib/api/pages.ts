@@ -691,6 +691,27 @@ export interface BoxShown {
 /** The designs of pages that the document has, but for those that are one page's own, as its pages were made last. */
 export const pagesDesigns = (key: string) => call<DesignShown[]>('pages_designs', { key });
 
+/**
+ * What each way of keeping two elements in step all through finds in them
+ * (`crates/core/src/pages/ties.rs`, `Found`), told before a way is chosen.
+ */
+export interface InStepFound {
+  /** How many inline numbers both have, in the same order. */
+  numbers: number;
+  /** How many paragraphs each has, in the order they were asked of. */
+  paragraphs: [number, number];
+  /** How many ties were made by hand between them. */
+  byHand: number;
+}
+
+/**
+ * What each way finds in two elements by their ids, as the document of a key
+ * was handed over last; nothing where either is not in it, or one stands
+ * under the other.
+ */
+export const pagesInStep = (key: string, a: string, b: string) =>
+  call<InStepFound | null>('pages_in_step', { key, a, b });
+
 /** What a font has that can be chosen; nothing of one that is not there. */
 export interface FontHas {
   /** The weights it comes in, 400 the usual one, and its widths, in parts of the normal. */

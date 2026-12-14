@@ -36,6 +36,7 @@ use super::on_pages;
 use super::pdf::{self, About};
 use super::reading::{self, Read};
 use super::settings::Said;
+use super::ties::Found as InStep;
 use super::told::{self, PagesMade, Trouble};
 use crate::children::{Child, Children, Job, serve, taken};
 use crate::document::Document;
@@ -120,6 +121,8 @@ enum Ask {
     Lay(usize, Laying),
     /// The designs of pages that the document has, to be chosen for a page.
     Designs,
+    /// What each way of keeping two elements in step all through finds in them, by their ids.
+    InStep(String, String),
     /// All the pages as a PDF.
     Pdf,
 }
@@ -139,6 +142,8 @@ enum Answer {
     Boxes(Vec<BoxOn>),
     Laid(Option<Laid>),
     Designs(Vec<DesignShown>),
+    /// What each way finds: the inline numbers both have, the paragraphs of each, the ties made by hand.
+    InStep(Option<(usize, [usize; 2], usize)>),
     /// The pages as a PDF, in a file.
     Pdf(PathBuf),
     /// Everything asked for has been told.
@@ -247,6 +252,10 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         Ask::Boxes(id) => return Answer::Boxes(map::boxes_of(book, &id)),
         Ask::Lay(page, laying) => return Answer::Laid(laying::lay(book, page, &laying)),
         Ask::Designs => return Answer::Designs(designs_of(&book.design)),
+        Ask::InStep(a, b) => {
+            let found = book.flow.found(&a, &b);
+            return Answer::InStep(found.map(|found| (found.numbers, found.paragraphs, found.by_hand)));
+        }
         Ask::Pdf => {
             let path = job.place.join("pages.pdf");
             let write = |bytes: Vec<u8>| std::fs::write(&path, bytes).context(|| tr!("io-writing", path = &path));
@@ -501,6 +510,21 @@ pub fn designs(work: &Path, key: &str) -> Result<Vec<DesignShown>> {
     })
 }
 
+/// What each way of keeping two elements in step all through finds in them, by their ids, in the document of a key as
+/// it was handed over last: how many inline numbers both have, how many paragraphs each, and how many ties were made
+/// by hand between them. None where either is not in it, or one stands under the other.
+pub fn in_step(work: &Path, key: &str, a: &str, b: &str) -> Result<Option<InStep>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = None;
+        ask(child, &Ask::InStep(a.to_owned(), b.to_owned()), ASKING_TIME, &mut |answer| {
+            if let Answer::InStep(found) = answer {
+                out = found.map(|(numbers, paragraphs, by_hand)| InStep { numbers, paragraphs, by_hand });
+            }
+        })?;
+        Ok(out)
+    })
+}
+
 /// Writes the pages of a key, as they were made last, as a PDF. It is put
 /// where it is to be once it is written whole.
 pub fn pdf(work: &Path, key: &str, path: &Path) -> Result<()> {
@@ -577,7 +601,7 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             told(answer);
             true
         }
-        Answer::Designs(_) => {
+        Answer::Designs(_) | Answer::InStep(_) => {
             told(answer);
             true
         }

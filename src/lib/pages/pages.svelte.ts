@@ -20,11 +20,13 @@ import {
   pagesDrawn,
   pagesFind,
   pagesAll,
+  pagesInStep,
   pagesLook,
   pagesMake,
   pagesMaps,
   pagesStop,
   type Found,
+  type InStepFound,
   type LookAsked,
   type AllAsked,
   type AllTold,
@@ -412,6 +414,22 @@ export class Pages {
       return await pagesAll(this.#key, asked);
     } catch (error) {
       if (!this.#gone && !this.#lack(error)) console.warn('what is said of it was not told', error);
+      return null;
+    }
+  }
+
+  /**
+   * What each way of keeping two elements in step all through finds in them,
+   * in the document as it is now; nothing where that cannot be had.
+   */
+  async inStep(a: string, b: string): Promise<InStepFound | null> {
+    await this.refresh();
+    if (this.#gone || !this.pages.length) return null;
+    try {
+      return await pagesInStep(this.#key, a, b);
+    } catch (error) {
+      if (!this.#gone && !this.#lack(error))
+        console.warn('what two texts have was not told', error);
       return null;
     }
   }

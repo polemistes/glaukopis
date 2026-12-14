@@ -296,6 +296,48 @@ pages-order-press = Trykk på boksene i rekkefølge
 # Tar bort rekkefølgen som er sagt for hånd: teksten går gjennom sidene i deres rekkefølge, og på en side gjennom boksene slik de står.
 pages-order-pages = Sidenes rekkefølge
 
+## Two texts kept in step all through: chosen in the bar of a box of either, by three ways, each of which says first what it found.
+
+# The button in the bar of a box, where its text is in step with no other; and over the list of the texts it can be in step with.
+pages-in-step = I takt med
+# The same, where its text is in step with another: $name is that one. Also how this is told of a page among what was adjusted.
+pages-in-step-with = I takt med { $name }
+# Over the ways two texts are kept in step: "The speech and The translation".
+pages-in-step-pair = { $one } og { $other }
+# Leads back from the ways of two texts to the list of the texts.
+pages-in-step-back = Andre tekster
+# There is no other text in the document that this one can be kept in step with.
+pages-in-step-none = Ingen annen tekst har en boks.
+# The first way: the two texts stand on the same pages where they have the same inline number.
+pages-in-step-numbers = Der begge har samme tall i linjen
+# The second way: the first paragraph of one with the first of the other, and so on.
+pages-in-step-paragraphs = Avsnitt for avsnitt
+# The third way: between the ties there are, each text comes as great a part of its way as the other.
+pages-in-step-evenly = Jevnt mellom knytningene
+# What the first way found: how many inline numbers both texts have.
+pages-in-step-found-numbers = { $count ->
+    [0] Ingen tall i linjen i begge
+    [one] Ett tall i linjen i begge
+   *[other] { $count } tall i linjen i begge
+  }
+# What the second way found: how many paragraphs the text of the box has, and how many the other: "73 paragraphs and 39".
+pages-in-step-found-paragraphs = { $one ->
+    [one] Ett avsnitt
+   *[other] { $one } avsnitt
+  } og { $other }
+# What the third way found: how many ties were made by hand between the two texts.
+pages-in-step-found-by-hand = { $count ->
+    [0] Ingen knytninger gjort for hånd
+    [one] Én knytning gjort for hånd
+   *[other] { $count } knytninger gjort for hånd
+  }
+# The ways in a few words, where it is told how two texts are in step: "same inline numbers, paragraph by paragraph".
+pages-in-step-short-numbers = samme tall i linjen
+pages-in-step-short-paragraphs = avsnitt for avsnitt
+pages-in-step-short-evenly = jevnt mellom knytningene
+# Told of a page among what was adjusted: the text whose box comes first there, and the ways it is in step by.
+pages-in-step-told = { $name }: { $ways }
+
 ## Alle sidene i et dokument, små, valgt der zoomen velges: funnet, lagt til, tatt bort og flyttet.
 
 # I menyen til zoomen, og på knappen dens mens de vises.

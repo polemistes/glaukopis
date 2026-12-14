@@ -1447,6 +1447,31 @@ takes the whole order back at once.
 What you say of a box that contains an element, its size or its ground, can
 hold for all its boxes: choose **All boxes of “The aurora”** where it holds.
 
+#### Two texts kept in step
+
+Two texts that run beside each other, a text and its translation, or a text
+and what is said of it, can be kept in step all through, so that what belongs
+together stands on the same page, or on the two pages that face each other.
+Take a box that contains one of them, and press **In step with** in its bar.
+The list has the texts it can be kept in step with: the elements that other
+boxes contain, and the text that runs on the page. Choose one, and there are
+three ways, each chosen by itself. None is on until you check it, and each
+says first what it found in the two texts, so that you can judge:
+
+- **Where both have the same inline number**: the places of the same inline
+  number stand together, *125 inline numbers in both*.
+- **Paragraph by paragraph**: the first paragraph of one with the first of
+  the other, and so on, *73 paragraphs and 39*.
+- **Evenly between the ties**: between the places that are tied, each text
+  comes as great a part of its way as the other. *3 ties made by hand* says
+  how many places you have tied yourself.
+
+Where one text is ahead of the other, it ends early on its page and waits. The
+bar then says **In step with The speech**, in the boxes of both texts. A text
+can be in step with several; the bar names the first, and the list marks them
+all. Uncheck the last way and the two are no longer in step. **Ctrl+Z** takes
+back each check.
+
 ### Pages laid one by one
 
 A magazine, a picture book or a poster is laid page by page. All of the document
@@ -1553,6 +1578,10 @@ and what was said of it: **Line: “likely that he may fall in love…” Looser
 **Space: “so! But” Fixed at 1.9 pt**. Point at one and it is shown on the
 page; the arrow beside it lets it go, as the arrow in the bar of what is taken
 does, and **Ctrl+Z** brings it back.
+
+Two texts kept in step that have a box on the page are there too, **In step
+with The speech**, with the ways they are in step by. Point at it and their
+boxes are shown; its arrow lets them be in step no more.
 
 Under them, **Not in use now** lists what was asked of the elements on the
 page and does nothing now, with why where that is known: a line asked to be

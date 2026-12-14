@@ -19,6 +19,7 @@ import type { LookAsked, MapThing, PageMap } from '$lib/api/pages';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Drawing } from '../adding/drawing.svelte';
+import { isInStep, letInStepGo } from '../in-step/in-step';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Taking } from '../taking.svelte';
@@ -139,7 +140,8 @@ export class Telling {
   /** What was adjusted by hand and acts on a page. */
   on(page: number): Adjusted[] {
     const ids = this.#pages.pages[page - 1]?.adjusted ?? [];
-    return ids.flatMap((id) => this.#all.get(id) ?? []);
+    // Two texts kept in step all through are told by their boxes, each pair once (`in-step/`).
+    return ids.flatMap((id) => this.#all.get(id) ?? []).filter((one) => !isInStep(one));
   }
 
   /** What does nothing now, of the elements that stand on a page. */
@@ -149,7 +151,9 @@ export class Telling {
     for (const box of map.boxes)
       for (const thing of box.things) if (thing.place.element) elements.add(thing.place.element);
     const asleep = this.#pages.asleep;
-    return [...this.#all.values()].filter((one) => asleep.has(one.id) && elements.has(one.element));
+    return [...this.#all.values()].filter(
+      (one) => asleep.has(one.id) && elements.has(one.element) && !isInStep(one),
+    );
   }
 
   /** Of the whole document: each page that something adjusted by hand acts on, with that; and how many there are. */
@@ -184,7 +188,12 @@ export class Telling {
   /** Lets an adjustment go: one step of undo, as the bar's arrow does. */
   letGo(one: Adjusted) {
     if (this.pointed?.one.id === one.id) this.pointed = null;
-    this.#adjusting.change(() => this.#project.letAdjustmentGo(one.element, one.id));
+    // Of two texts in step, both halves go together.
+    this.#adjusting.change(() =>
+      isInStep(one)
+        ? letInStepGo(this.#project, one)
+        : this.#project.letAdjustmentGo(one.element, one.id),
+    );
   }
 
   /** Why one that sleeps does nothing, where it was asked of a line or a space on a page whose map is had. */

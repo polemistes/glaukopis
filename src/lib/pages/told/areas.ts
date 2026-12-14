@@ -9,6 +9,7 @@
 import type { MapBox, MapLine, MapThing, PageMap, Step, TextPlace, Trouble } from '$lib/api/pages';
 import type { Adjusted } from '$lib/project/model/changing/designs';
 import { sameWay } from '$lib/project/model/spots';
+import { isInStep } from '../in-step/in-step';
 import { samePlace } from '../under';
 import type { Area } from '../ways';
 
@@ -83,6 +84,14 @@ export function adjustedArea(
 ): Area | null {
   if (one.on === 'page') return { x: 0, y: 0, width: page.width, height: page.height };
   if (one.on === 'box') return map.boxes.find((box) => box.name === one.box) ?? null;
+  // Two texts in step all through: the boxes of both on the page.
+  if (isInStep(one))
+    return around(
+      map.boxes.filter(
+        (box) =>
+          box.carries === 'element' && (box.said === one.element || box.said === one.said.with),
+      ),
+    );
   const from = one.from;
   if (!from) return null;
   const ofIt = (thing: MapThing) => thing.place.element === one.element;

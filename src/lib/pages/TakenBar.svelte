@@ -35,6 +35,7 @@
   import { offersContains } from './boxes/contained';
   import { barPlace, type Frame } from './bar-place';
   import FontField from './fields/FontField.svelte';
+  import InStep from './in-step/InStep.svelte';
   import type { Laid } from './laid';
   import Placed from './moving/Placed.svelte';
   import PageDesign from './designs/PageDesign.svelte';
@@ -333,6 +334,7 @@
     {#if dials.length || adjusting.places.length}
       <div class="dials">
         {#if contains}<BoxContains {adjusting} box={contains} {onkeys} />{/if}
+        {#if contains}<InStep {adjusting} box={contains} {onkeys} />{/if}
         {#each dials as dial (dial.id)}
           {#if dial.id === adjusting.dial?.id}
             {@render turned(dial)}

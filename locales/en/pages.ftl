@@ -297,6 +297,48 @@ pages-order-press = Press the boxes in order
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Order of the pages
 
+## Two texts kept in step all through: chosen in the bar of a box of either, by three ways, each of which says first what it found.
+
+# The button in the bar of a box, where its text is in step with no other; and over the list of the texts it can be in step with.
+pages-in-step = In step with
+# The same, where its text is in step with another: $name is that one. Also how this is told of a page among what was adjusted.
+pages-in-step-with = In step with { $name }
+# Over the ways two texts are kept in step: "The speech and The translation".
+pages-in-step-pair = { $one } and { $other }
+# Leads back from the ways of two texts to the list of the texts.
+pages-in-step-back = Other texts
+# There is no other text in the document that this one can be kept in step with.
+pages-in-step-none = No other text has a box.
+# The first way: the two texts stand on the same pages where they have the same inline number.
+pages-in-step-numbers = Where both have the same inline number
+# The second way: the first paragraph of one with the first of the other, and so on.
+pages-in-step-paragraphs = Paragraph by paragraph
+# The third way: between the ties there are, each text comes as great a part of its way as the other.
+pages-in-step-evenly = Evenly between the ties
+# What the first way found: how many inline numbers both texts have.
+pages-in-step-found-numbers = { $count ->
+    [0] No inline numbers in both
+    [one] One inline number in both
+   *[other] { $count } inline numbers in both
+  }
+# What the second way found: how many paragraphs the text of the box has, and how many the other: "73 paragraphs and 39".
+pages-in-step-found-paragraphs = { $one ->
+    [one] One paragraph
+   *[other] { $one } paragraphs
+  } and { $other }
+# What the third way found: how many ties were made by hand between the two texts.
+pages-in-step-found-by-hand = { $count ->
+    [0] No ties made by hand
+    [one] One tie made by hand
+   *[other] { $count } ties made by hand
+  }
+# The ways in a few words, where it is told how two texts are in step: "same inline numbers, paragraph by paragraph".
+pages-in-step-short-numbers = same inline numbers
+pages-in-step-short-paragraphs = paragraph by paragraph
+pages-in-step-short-evenly = evenly between the ties
+# Told of a page among what was adjusted: the text whose box comes first there, and the ways it is in step by.
+pages-in-step-told = { $name }: { $ways }
+
 ## All pages of a document, small, chosen where the zoom is chosen: found, added, taken away and moved.
 
 # In the menu of the zoom, and on its button while they are shown.

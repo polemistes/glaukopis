@@ -22,6 +22,7 @@ use glaukopis_core::pages::fonts::{self, FontHas};
 use glaukopis_core::pages::laying::{Laid, Laying};
 use glaukopis_core::pages::map::{BoxOn, Found, LookTold, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
+use glaukopis_core::pages::ties::Found as InStep;
 use glaukopis_core::pages::told::PagesMade;
 
 use super::lean::{LeanDocument, Sent};
@@ -134,6 +135,13 @@ pub async fn pages_lay(app: AppHandle, key: String, page: usize, laying: Laying)
 #[tauri::command]
 pub async fn pages_designs(app: AppHandle, key: String) -> CommandResult<Vec<DesignShown>> {
     blocking(move || Ok(served::designs(&app.state::<AppState>().data.work(), &key)?)).await
+}
+
+/// What each way of keeping two elements in step all through finds in them, by their ids, as the document of a key was
+/// handed over last; none where either is not in it, or one stands under the other.
+#[tauri::command]
+pub async fn pages_in_step(app: AppHandle, key: String, a: String, b: String) -> CommandResult<Option<InStep>> {
+    blocking(move || Ok(served::in_step(&app.state::<AppState>().data.work(), &key, &a, &b)?)).await
 }
 
 /// What a family of fonts has that can be chosen: its weights and widths, whether it has an italic, and the features of

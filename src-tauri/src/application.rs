@@ -344,6 +344,7 @@ pub fn run() {
             commands::pages::pages_boxes,
             commands::pages::pages_lay,
             commands::pages::pages_designs,
+            commands::pages::pages_in_step,
             commands::pages::pages_font,
             commands::pages::pages_pdf,
             commands::pages::pages_stop,
