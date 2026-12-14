@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use serde::Deserialize;
 
 use glaukopis_core::document::{
-    Block, CarriedReference, Contributor, Document, ElementLook, Inline, Made, OwnKind, Part, Placed, Section,
+    Block, CarriedReference, Contributor, Document, Inline, Made, OwnKind, Part, Placed, Section,
 };
 
 use crate::error::CommandResult;
@@ -76,9 +76,6 @@ pub struct LeanDocument {
     pub references: Vec<CarriedReference>,
     /// The kinds of paragraph and of words that are the writer's own.
     pub kinds: Vec<OwnKind>,
-    /// The looks of the elements under the one printed that have their own (ADR 0059).
-    #[serde(default)]
-    pub looks: Vec<ElementLook>,
 }
 
 /// What is kept for a key: the texts that were sent, by their stamps, and
@@ -165,7 +162,6 @@ impl Sent {
             order: document.order,
             references: document.references,
             kinds: document.kinds,
-            looks: document.looks,
         };
         Ok((whole, kept.stop.clone()))
     }

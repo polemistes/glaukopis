@@ -418,10 +418,13 @@ impl Reading<'_> {
         let mut out = Vec::new();
         for level in 1..=LEVELS {
             let mut styles: Vec<(&str, u32)> = Vec::new();
-            for style in told.iter().filter(|t| t.level.clamp(1, LEVELS) == level).filter_map(|t| t.style.as_deref()) {
+            // Those of the text count before those of a preface or an appendix, however many there are.
+            for t in told.iter().filter(|t| t.level.clamp(1, LEVELS) == level) {
+                let Some(style) = t.style.as_deref() else { continue };
+                let worth = if t.apart { 1 } else { 10_000 };
                 match styles.iter_mut().find(|(s, _)| *s == style) {
-                    Some((_, count)) => *count += 1,
-                    None => styles.push((style, 1)),
+                    Some((_, count)) => *count += worth,
+                    None => styles.push((style, worth)),
                 }
             }
             // The one that most are in, and of two the one that comes first; what stands under parts is as the rest.

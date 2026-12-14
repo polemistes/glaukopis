@@ -777,14 +777,14 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many documents there are that are divided each in its own way.
-const DIVIDED: usize = 6;
+const DIVIDED: usize = 7;
 
 /// A document with its design: a book in parts with an introduction beside
 /// them, whose pages, names, notes and heads all go by its divisions; a play,
 /// whose scenes stand in boxes or have no name; and a poster, which has none.
 /// Then the first of them by each of the types that have pages of their own.
 fn divided(which: usize) -> (Document, Design) {
-    if let Some(id) = which.checked_sub(3).map(|n| ["novel", "textbook", "article"][n]) {
+    if let Some(id) = which.checked_sub(3).map(|n| ["novel", "textbook", "article", "manuscript"][n]) {
         return (divided(0).0, super::types_tests::of_type(id));
     }
     let head =

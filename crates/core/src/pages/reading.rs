@@ -448,6 +448,8 @@ pub struct Told {
     pub pages: Vec<String>,
     /// Which of the divisions of the document it is, as the design names that.
     pub division: Option<String>,
+    /// It is a part of a kind of its own, a preface, or stands in one.
+    pub apart: bool,
     pub level: u8,
 }
 
@@ -479,6 +481,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             begins: begins.or(other.then_some(Begins::Page)),
             pages: element.pages.as_ref().map(|pages| pages.designs.clone()).unwrap_or_default(),
             division: stretch.division.as_ref().map(|division| division.name.to_string()),
+            apart: (stretch.part.is_some() || stretch.within_part) && stretch.division.is_none(),
             level: stretch.level,
         }
     });

@@ -143,10 +143,21 @@ fn an_article_by_its_type() {
     ];
     let placed = (0..3).map(Placed::Part).chain([Placed::Sections(0, doc.sections.len())]);
     doc.order = Some(placed.chain((3..5).map(Placed::Part)).collect());
-    let design = of_type("article");
-    let pictures = Some(folder.path().to_owned());
-    let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", pictures);
-    let (_, pages) = show_read(&doc, &design, "type-article", read);
+    let mut pages_by = |id: &str| {
+        let design = of_type(id);
+        let pictures = Some(folder.path().to_owned());
+        let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", pictures);
+        show_read(&doc, &design, &format!("type-{id}"), read)
+    };
+    let (_, pages) = pages_by("article");
     assert!(pages.len() > 2);
     assert!(pages.iter().all(|page| page.on.is_none()), "nothing in it has pages of its own");
+
+    // The same as it is sent in: far more pages, every one with its number, and what is sent to a journal on them.
+    let (flow, sent) = pages_by("manuscript");
+    assert!(sent.len() > 2 * pages.len());
+    let text = &flow.read.asides.text;
+    assert_eq!((text.size, text.line_spacing, text.font.as_str()), (12.0, 28.0, "Liberation Serif"));
+    assert_eq!(of_type("mla-9"), of_type("manuscript"));
+    assert!(of_type("mind").lines.pages && !of_type("manuscript").lines.pages);
 }
