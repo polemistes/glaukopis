@@ -98,12 +98,14 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
         styles.contains("w:styleId=\"Dedication\"") && styles.contains("w:styleId=\"HeadingAppendix\""),
         "{styles}"
     );
-    let body_xml = at(&xml, "Before the first section.");
-    assert!(at(&xml, "What the wrath of Achilles is.") < at(&xml, "For the goddess."), "{xml}");
-    assert!(at(&xml, "For the goddess.") < body_xml && body_xml < at(&xml, "The scholia"), "{xml}");
+    // The contents, which is filled, has the names before the text: where an element stands is where its name comes last.
+    let stands = |words: &str| xml.rfind(words).unwrap_or_else(|| panic!("“{words}” is not in the document: {xml}"));
+    let body_xml = stands("Before the first section.");
+    assert!(stands("What the wrath of Achilles is.") < stands("For the goddess."), "{xml}");
+    assert!(stands("For the goddess.") < body_xml && body_xml < stands("The scholia"), "{xml}");
     // The appendix lettered after the text, then the acknowledgements, then the works.
-    assert!(at(&xml, "The scholia") < at(&xml, "Thanks are due to the Muses."), "{xml}");
-    assert!(at(&xml, "Thanks are due to the Muses.") < at(&xml, "Johns Hopkins"), "{xml}");
+    assert!(stands("The scholia") < stands("Thanks are due to the Muses."), "{xml}");
+    assert!(stands("Thanks are due to the Muses.") < stands("Johns Hopkins"), "{xml}");
 
     // Writer: the styles, as in Word.
     let odt = out.join("parts.odt");
@@ -250,7 +252,7 @@ fn a_part_on_a_page_of_its_own_is_the_same_in_every_kind_of_file() {
     let empty = alone("dedication", "", None);
     let title = "Wrath and the hero";
     for (target, name, inner, page, nothing) in [
-        (Target::Docx, "alone.docx", "word/document.xml", "w:br w:type=\"page\"", "<w:p"),
+        (Target::Docx, "alone.docx", "word/document.xml", "<w:pageBreakBefore", "<w:p"),
         (Target::Odt, "alone.odt", "content.xml", "text:style-name=\"Pagebreak\"", "<text:p"),
         (Target::Latex, "alone.tex", "", "\\clearpage", "\\null"),
         (Target::Html, "alone.html", "", "<div class=\"gk-new-page\">", ""),
@@ -323,7 +325,7 @@ fn breaks_of_the_page_and_the_column_in_every_kind_of_document() {
     assert!(e.warnings.is_empty(), "{:?}", e.warnings);
     let document = unzip(&docx, "word/document.xml");
     roxmltree::Document::parse(&document).unwrap();
-    assert!(document.contains("w:br w:type=\"column\"") && document.contains("w:br w:type=\"page\""), "{document}");
+    assert!(document.contains("w:br w:type=\"column\"") && document.contains("<w:pageBreakBefore"), "{document}");
 
     // Writer: the breaks are paragraphs in styles that break.
     let odt = out.join("breaks.odt");
@@ -817,7 +819,7 @@ fn a_list_to_tick_in_every_kind_of_document() {
     let document = unzip(&docx, "word/document.xml");
     assert!(document.contains(">Zzopenzz<") && !document.contains("☐"), "{document}");
     let numbering = unzip(&docx, "word/numbering.xml");
-    assert!(numbering.contains("w:val=\"☐\"") && numbering.contains("w:val=\"☒\""), "{numbering}");
+    assert!(numbering.contains("w:val=\"☐\"") && numbering.contains("w:val=\"☑\""), "{numbering}");
 }
 
 #[test]
@@ -1833,22 +1835,19 @@ fn verse_and_texts_side_by_side() {
     export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
     assert!(xml.contains("If only the Argo had never flown"), "no verse in Word");
-    assert!(
-        xml.contains("VerseNumber") && xml.contains(">5\u{a0}\u{a0}<"),
-        "the numbers stand at the head of their lines: {xml}"
-    );
+    assert!(xml.contains("VerseNumber") && xml.contains(">5<"), "the numbers stand beside their lines: {xml}");
     assert!(xml.contains("<w:pStyle w:val=\"Line\""), "the lines are in the style of a line: {xml}");
-    assert!(xml.contains("<w:rStyle w:val=\"SpeakerChar\""), "the speaker in its character style: {xml}");
+    assert!(xml.contains("<w:pStyle w:val=\"Speaker\""), "a speaker alone on a line in its own style: {xml}");
     let styles = unzip(&docx, "word/styles.xml");
     assert!(styles.contains("w:styleId=\"SpeakerChar\"") && styles.contains("w:styleId=\"Line\""), "{styles}");
     assert!(xml.contains("<w:tbl>"), "no table for the texts side by side");
 
-    // With the numbers at the right, as the layout says: at the end of their lines in Word.
+    // With the numbers at the right, as the design says: at the end of their lines in Word.
     let mut right = r.clone();
     right.says(json!({"lines": {"side": "right"}}));
     export(&s.ctx(), &right, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
-    assert!(xml.contains(">\u{a0}\u{a0}5<"), "the numbers stand at the end of their lines: {xml}");
+    assert!(at(&xml, "in the glens of Pelion.") < at(&xml, ">5<"), "the numbers stand after their lines: {xml}");
 
     // A numbered passage of prose: the numbers beside the paragraphs, in every kind of document.
     let mut prose = r.clone();
@@ -1864,7 +1863,7 @@ fn verse_and_texts_side_by_side() {
     assert!(l.contains("\\llap{{\\footnotesize 327a}\\hspace{12pt}}I went down"), "{l}");
     export(&s.ctx(), &prose, Target::Docx, &docx, &ExportOptions::default()).unwrap();
     let xml = unzip(&docx, "word/document.xml");
-    assert!(xml.contains("VerseNumber") && xml.contains(">328\u{a0}\u{a0}<"), "{xml}");
+    assert!(xml.contains("VerseNumber") && xml.contains(">328<"), "{xml}");
 }
 
 #[test]
