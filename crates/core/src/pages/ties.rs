@@ -23,8 +23,10 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::adjusting::Adjusted;
+use super::flow::{Of, Stands, State};
+use super::paging::{Holds, Maker, Page};
 use super::reading::{Read, What};
-use super::rows::Rows;
+use super::rows::{Rows, Way};
 
 /// A place in the row: the thing, and how far into its text.
 pub type At = (usize, usize);
@@ -86,11 +88,69 @@ pub struct Tie {
 /// Two elements that are kept evenly in step between the ties there are: the things of each, with all under it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Even {
-    pub a: Range<usize>,
-    pub b: Range<usize>,
-    pub same: bool,
-    /// The places of the ties between them, in their order, the beginnings and the ends of both among them.
-    pub ties: Vec<(At, At)>,
+    pub a: Counted,
+    pub b: Counted,
+    /// The ties between them counted in letters from the beginning of each, in their order, the beginnings and the
+    /// ends of both among them.
+    ties: Vec<(usize, usize)>,
+}
+
+/// The things of an element with all under it, and how many letters there are before each: even what is no text is
+/// one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Counted {
+    pub things: Range<usize>,
+    before: Vec<usize>,
+}
+
+impl Counted {
+    fn of(read: &Read, things: Range<usize>) -> Counted {
+        let mut before = Vec::with_capacity(things.len() + 1);
+        let mut letters = 0;
+        for item in things.clone() {
+            before.push(letters);
+            letters += match &read.items[item].what {
+                What::Text(text) => text.ready.text.len(),
+                _ => 0,
+            } + 1;
+        }
+        before.push(letters);
+        Counted { things, before }
+    }
+
+    /// How many letters there are before a place: all where it is past the last thing.
+    fn letters(&self, (item, at): At) -> usize {
+        let n = item.clamp(self.things.start, self.things.end) - self.things.start;
+        let after = self.before.get(n + 1).map_or(0, |next| next - self.before[n] - 1);
+        self.before[n] + at.min(after)
+    }
+
+    /// The place that has so many letters before it.
+    fn place(&self, letters: usize) -> At {
+        let n =
+            self.before.partition_point(|&b| b <= letters).saturating_sub(1).min(self.things.len().saturating_sub(1));
+        (self.things.start + n, letters - self.before[n])
+    }
+
+    fn all(&self) -> usize {
+        self.before.last().copied().unwrap_or(0)
+    }
+}
+
+impl Even {
+    /// Where the other is to have come where one has come so many letters: the one of `a` where `from_a`.
+    fn other(&self, letters: usize, from_a: bool) -> usize {
+        let pick = |tie: &(usize, usize)| if from_a { *tie } else { (tie.1, tie.0) };
+        let n = self.ties.partition_point(|tie| pick(tie).0 <= letters);
+        let before = n.checked_sub(1).map_or((0, 0), |n| pick(&self.ties[n]));
+        match self.ties.get(n).map(pick) {
+            None => before.1,
+            Some(after) => {
+                let part = (letters - before.0) as f64 / (after.0 - before.0).max(1) as f64;
+                before.1 + (part * (after.1 - before.1) as f64) as usize
+            }
+        }
+    }
 }
 
 /// All ties of a document.
@@ -99,6 +159,8 @@ pub struct Ties {
     /// In the order of their first places, none crossing another between the same two texts.
     pub hard: Vec<Tie>,
     pub even: Vec<Even>,
+    /// The ties of each thing, by their numbers in `hard`.
+    near: HashMap<usize, Vec<usize>>,
     /// What each thing has of them, for its key.
     marks: HashMap<usize, u64>,
 }
@@ -222,15 +284,21 @@ impl Ties {
             onwards(&mut ties);
             made.extend(ties.iter().filter(|tie| !hand.contains(tie)).map(|&(a, b)| Tie { a, b, same, halves: None }));
             if ways.evenly {
-                let mut all = ties.clone();
-                all.push(((a.start, 0), (b.start, 0)));
-                all.push(((a.end, 0), (b.end, 0)));
-                onwards(&mut all);
-                out.even.push(Even { a: a.clone(), b: b.clone(), same, ties: all });
+                let (a, b) = (Counted::of(read, a.clone()), Counted::of(read, b.clone()));
+                let mut all: Vec<(usize, usize)> = ties.iter().map(|(x, y)| (a.letters(*x), b.letters(*y))).collect();
+                all.push((0, 0));
+                all.push((a.all(), b.all()));
+                all.sort_unstable();
+                all.dedup();
+                out.even.push(Even { a, b, ties: all });
             }
         }
         out.hard = by_hand.into_iter().chain(made).collect();
         out.hard.sort_by_key(|tie| (tie.a, tie.b));
+        for (n, tie) in out.hard.iter().enumerate() {
+            out.near.entry(tie.a.0).or_default().push(n);
+            out.near.entry(tie.b.0).or_default().push(n);
+        }
         out.marks = out.marked(read);
         out
     }
@@ -248,8 +316,8 @@ impl Ties {
             }
         }
         for even in &self.even {
-            let ends = (even.a.len(), even.b.len(), even.same, even.ties.len());
-            for item in even.a.clone().chain(even.b.clone()) {
+            let ends = (even.a.things.len(), even.b.things.len(), &even.ties);
+            for item in even.a.things.clone().chain(even.b.things.clone()) {
                 ends.hash(out.entry(item).or_default());
             }
         }
@@ -282,4 +350,177 @@ impl Ties {
             by_hand,
         })
     }
+}
+
+/// What of each text stands on some pages.
+#[derive(Debug, Default)]
+struct Standing {
+    /// Each thing, and how far into it.
+    things: HashMap<usize, usize>,
+    /// The texts, with how many letters their longest line there has.
+    texts: HashMap<Way, usize>,
+}
+
+impl Standing {
+    /// How far a text has come on them within some things, where anything of those stands there.
+    fn reach(&self, within: &Range<usize>) -> Option<At> {
+        let here = self.things.iter().filter(|(item, _)| within.contains(item));
+        here.max_by_key(|(item, at)| (**item, **at)).map(|(item, at)| (*item, *at))
+    }
+}
+
+/// So many times as many letters as its longest line has the one of two texts that are kept evenly in step may be
+/// ahead of the other before it waits.
+const AHEAD: f64 = 1.5;
+
+/// So many times at most the pages seen together are made again for their ties.
+const AGAIN_TIED: usize = 12;
+
+impl Maker<'_> {
+    /// The pages seen together, made again where a place on them is tied to one that is not, and the text of that
+    /// stands on them too: the text that is ahead ends before its place there, and waits, whichever it is. A tie of
+    /// one page holds where the two places stand on two pages of these. What cannot be so is left as it comes, and
+    /// waits for nothing after them.
+    pub(super) fn tied(&self, number: usize, from: &State, mut pages: Vec<Page>) -> Vec<Page> {
+        let first = self.standing(&pages);
+        for _ in 0..AGAIN_TIED {
+            let wanted = self.untied(&pages, &first, from);
+            if std::env::var_os("GLAUKOPIS_TELL_TIES").is_some() {
+                eprintln!("{number}: {wanted:?} of {:?}", first.texts);
+            }
+            let mut changed = false;
+            {
+                let mut limits = self.limits.borrow_mut();
+                for (on, text, at) in wanted {
+                    for number in on {
+                        let limit = limits.entry((number, text));
+                        let before = match &limit {
+                            std::collections::hash_map::Entry::Occupied(was) => Some(*was.get()),
+                            std::collections::hash_map::Entry::Vacant(_) => None,
+                        };
+                        if before.is_none_or(|before| at < before) {
+                            *limit.or_insert(at) = at;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+            let again = self.evened(number, from);
+            // Where nothing comes further all would wait for ever.
+            if !again.last().is_some_and(|page| comes(&page.next, from)) {
+                break;
+            }
+            pages = again;
+        }
+        // The ties that have come, which nothing is to wait for after these pages.
+        let here = self.standing(&pages);
+        let ties = &self.flow.ties;
+        let mut tied = from.tied.clone();
+        for &n in here.things.keys().filter_map(|item| ties.near.get(item)).flatten() {
+            let tie = &ties.hard[n];
+            if tied.binary_search(&tie.a).is_err()
+                && pages.iter().any(|p| p.has(tie.a.0, tie.a.1) || p.has(tie.b.0, tie.b.1))
+            {
+                let at = tied.partition_point(|t| *t < tie.a);
+                tied.insert(at, tie.a);
+            }
+        }
+        for page in &mut pages {
+            page.next.tied.clone_from(&tied);
+        }
+        pages
+    }
+
+    /// What stands on some pages, by the things and the texts they are of.
+    fn standing(&self, pages: &[Page]) -> Standing {
+        let mut out = Standing::default();
+        // A text that has a box there is there, though nothing of it stands in that.
+        let read = &self.flow.read;
+        for there in pages.iter().flat_map(|p| &p.boxes) {
+            let text = match (&there.holds, &there.named) {
+                (Holds::Text(_), _) => Some(Way::Text),
+                (_, Some(id)) => read.carried.iter().position(|c| c.cargo.id() == Some(&**id)).map(Way::Box),
+                _ => None,
+            };
+            if let Some(text) = text {
+                out.texts.entry(text).or_default();
+            }
+        }
+        let things = pages.iter().flat_map(|p| &p.boxes).flat_map(|b| b.holds.pieces()).flat_map(|p| &p.filled.things);
+        for put in things {
+            let (item, at, letters) = match (&put.what, put.of) {
+                (_, Of::Note { .. }) => continue,
+                (Stands::Line(line), Of::Item(item)) => (item, line.next, line.next - line.start),
+                (_, of) => (of.item(), usize::MAX, 0),
+            };
+            let far = out.things.entry(item).or_default();
+            *far = (*far).max(at);
+            let text = out.texts.entry(self.flow.rows.text_of(item)).or_default();
+            *text = (*text).max(letters);
+        }
+        out
+    }
+
+    /// Where texts are to end on which of some pages for the ties there to hold: the numbers of those pages, the
+    /// text, and the place it is to end before. Of the texts, those that stood on them before any was told to end
+    /// earlier are there: a place is tied to another that has not come only where the text of that is there too.
+    fn untied(&self, pages: &[Page], first: &Standing, from: &State) -> Vec<(Vec<usize>, Way, At)> {
+        let (ties, rows) = (&self.flow.ties, &self.flow.rows);
+        let all: Vec<usize> = pages.iter().map(|p| p.number).collect();
+        let page_of = |at: At| pages.iter().position(|p| p.has(at.0, at.1));
+        let here = self.standing(pages);
+        let mut out = Vec::new();
+        let mut near: Vec<usize> =
+            here.things.keys().filter_map(|item| ties.near.get(item)).flatten().copied().collect();
+        near.sort_unstable();
+        near.dedup();
+        for n in near {
+            let tie = &ties.hard[n];
+            if from.tied.binary_search(&tie.a).is_ok() {
+                continue;
+            }
+            let (one, other) = (rows.text_of(tie.a.0), rows.text_of(tie.b.0));
+            if one == other {
+                continue;
+            }
+            self.look(tie.a.0, tie.a.0);
+            self.look(tie.b.0, tie.b.0);
+            let on = |n: usize| if tie.same { vec![all[n]] } else { all.clone() };
+            match (page_of(tie.a), page_of(tie.b)) {
+                (Some(n), None) if first.texts.contains_key(&other) => out.push((on(n), one, tie.a)),
+                (None, Some(n)) if first.texts.contains_key(&one) => out.push((on(n), other, tie.b)),
+                (Some(a), Some(b)) if tie.same && a != b => {
+                    out.push(if a < b { (vec![all[a]], one, tie.a) } else { (vec![all[b]], other, tie.b) });
+                }
+                _ => {}
+            }
+        }
+        for even in &ties.even {
+            let (one, other) = (rows.text_of(even.a.things.start), rows.text_of(even.b.things.start));
+            let (Some(a), Some(b)) = (here.reach(&even.a.things), here.reach(&even.b.things)) else { continue };
+            if !first.texts.contains_key(&one) || !first.texts.contains_key(&other) {
+                continue;
+            }
+            // Which places are the same is found in all of both.
+            self.look(even.a.things.start, even.a.things.end.saturating_sub(1));
+            self.look(even.b.things.start, even.b.things.end.saturating_sub(1));
+            let (a, b) = (even.a.letters(a), even.b.letters(b));
+            let line = |text: &Way| here.texts.get(text).copied().unwrap_or(0).max(1) as f64 * AHEAD;
+            let (to_b, to_a) = (even.other(a, true), even.other(b, false));
+            if b as f64 > to_b as f64 + line(&other) {
+                out.push((all.clone(), other, even.b.place(to_b)));
+            } else if a as f64 > to_a as f64 + line(&one) {
+                out.push((all.clone(), one, even.a.place(to_a)));
+            }
+        }
+        out
+    }
+}
+
+/// Something has come further than it was: of the running text, or of what boxes carry.
+fn comes(next: &State, from: &State) -> bool {
+    next.rest() != from.rest() || next.waits != from.waits || next.placed != from.placed || next.begun != from.begun
 }

@@ -88,8 +88,10 @@ pub struct State {
     /// How far the other of two texts has come that stand beside each other in
     /// one box, where the two are divided.
     pub beside: Option<At>,
-    /// What is left of the text that keeps pace with this in boxes of its own.
-    pub pace: Option<Rest>,
+    /// The ties that have come, by the first of their places: those whose
+    /// places have stood on pages before, or of which one did where the other
+    /// could not, so that nothing waits for them any more (`ties.rs`).
+    pub tied: Vec<(usize, usize)>,
     /// What boxes carry and had no room for yet.
     pub waits: Vec<Rest>,
     /// What was carried before the text had come to where it stands, by its first thing.
@@ -123,6 +125,8 @@ pub struct State {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Rest {
     pub at: At,
+    /// It goes on on another page, as the writer said of the line before it.
+    pub page: bool,
     pub beside: Option<At>,
     pub owed: Option<Owed>,
     pub put_off: Vec<At>,
@@ -142,7 +146,8 @@ impl Rest {
 
 impl State {
     pub fn rest(&self) -> Rest {
-        Rest { at: self.at, beside: self.beside, owed: self.owed.clone(), put_off: self.put_off.clone() }
+        let (owed, put_off) = (self.owed.clone(), self.put_off.clone());
+        Rest { at: self.at, page: false, beside: self.beside, owed, put_off }
     }
 }
 
@@ -593,7 +598,7 @@ impl Flow {
                 Lane::Box(of) => Some(of),
                 _ => None,
             },
-            Lane::Text | Lane::Beside => None,
+            Lane::Text => None,
         }
     }
 

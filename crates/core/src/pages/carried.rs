@@ -52,9 +52,6 @@ pub struct Pages {
     /// The number its first page has, and how its pages are numbered.
     pub count: Option<u32>,
     pub numbers: Option<String>,
-    /// A box on them carries the other of two texts that stand beside each
-    /// other, and what it says of its letters.
-    pub beside: Option<Said>,
     /// The boxes for pictures on those of its pages that come once, each with
     /// which page that is; and that of the rest.
     pub pictures: Vec<(usize, Said)>,
@@ -73,8 +70,6 @@ pub struct Pages {
 pub struct Taken {
     /// On which of the pages of its element; none where the text is to come to it.
     pub on: Option<usize>,
-    /// It goes on from page to page beside the running text.
-    pub pace: bool,
     /// What the box says of its letters.
     pub style: Said,
 }
@@ -125,7 +120,6 @@ impl Pages {
             begins: of.and_then(|u| u.begins),
             count: of.and_then(|u| u.count),
             numbers: of.and_then(|u| u.numbers.clone()),
-            beside: boxes.iter().flatten().find(|b| b.carries == Carries::Beside).map(|b| b.style.clone()),
             pictures: (0..last).flat_map(|on| pictures(on).map(move |style| (on, style))).collect(),
             pictures_after: pictures(last).next(),
             designs,
@@ -279,7 +273,7 @@ fn settle_with(
         let again = deep.at(stretch, over);
         let mut here = Settled { over, division, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
         if let Some(style) = given.get(&n) {
-            here.taken = Some(Taken { on: None, pace: false, style: style.clone() });
+            here.taken = Some(Taken { on: None, style: style.clone() });
             (here.given, here.within) = (true, Some(n));
             out.push(here);
             continue;
@@ -306,11 +300,10 @@ fn settle_with(
         if let Some(used) = used {
             let pages = Pages::of(holds, by, Some(&used));
             if stretch.may_be_numbered() {
-                here.name = pages.boxes[0].iter().find(|b| b.carries == Carries::Name).map(|b| Taken {
-                    on: Some(0),
-                    pace: false,
-                    style: b.style.clone(),
-                });
+                here.name = pages.boxes[0]
+                    .iter()
+                    .find(|b| b.carries == Carries::Name)
+                    .map(|b| Taken { on: Some(0), style: b.style.clone() });
             }
             (here.on, here.pages) = (Some(n), Some(pages));
             out.push(here);
@@ -329,7 +322,7 @@ fn settle_with(
                     once.get((*count).min(once.len()).saturating_sub(1)).map(|(on, of)| (Some(*on), *of))
                 }
             };
-            here.taken = taken.map(|(on, of)| Taken { on, pace: of.pace, style: of.of_text() });
+            here.taken = taken.map(|(on, of)| Taken { on, style: of.of_text() });
             here.within = here.taken.is_some().then_some(n);
         }
         out.push(here);

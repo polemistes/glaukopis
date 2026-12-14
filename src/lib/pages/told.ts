@@ -166,7 +166,6 @@ export function carried(box: MapBox, about: About): string {
       // Words that are the number of the page are that, whatever stands about it.
       return box.said?.includes('{page}') ? t('pages-carries-number') : t('pages-carries-words');
     case 'text':
-    case 'beside':
       return t('pages-carries-text');
     case 'name':
       return t('pages-carries-name');

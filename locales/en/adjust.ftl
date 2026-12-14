@@ -459,7 +459,6 @@ adjust-order = In front of others
 adjust-by = Stands by
 adjust-by-page = The page
 adjust-by-line = The line it belongs to
-adjust-pace = Keeps pace with the text
     .also = parallel, synchronise
 adjust-fit = The image
     .also = crop, fill

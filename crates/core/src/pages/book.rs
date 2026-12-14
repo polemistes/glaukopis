@@ -79,7 +79,7 @@ impl Moved {
             None => None,
         };
         let put_off = rest.put_off.iter().map(|at| self.at(at)).collect::<Option<_>>()?;
-        Some(Rest { at: self.at(&rest.at)?, beside, owed, put_off })
+        Some(Rest { at: self.at(&rest.at)?, page: rest.page, beside, owed, put_off })
     }
 
     /// The same state after the change; none where something of it is another.
@@ -87,9 +87,7 @@ impl Moved {
         let mut out = state.clone();
         let text = self.rest(&state.rest())?;
         (out.at, out.beside, out.owed, out.put_off) = (text.at, text.beside, text.owed, text.put_off);
-        if let Some(pace) = &state.pace {
-            out.pace = Some(self.rest(pace)?);
-        }
+        out.tied = state.tied.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
         out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;

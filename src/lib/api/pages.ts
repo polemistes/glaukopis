@@ -144,7 +144,6 @@ export interface AdjustedAt {
 export type CarriesSaid =
   | 'nothing'
   | 'text'
-  | 'beside'
   | 'notes'
   | 'name'
   | 'picture'
@@ -445,7 +444,6 @@ export interface MapBox {
   name: string;
   carries:
     | 'text'
-    | 'beside'
     | 'part'
     | 'element'
     | 'figure'

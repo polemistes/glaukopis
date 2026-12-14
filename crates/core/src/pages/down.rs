@@ -210,16 +210,29 @@ impl Flow {
                         return ended(item, at, carry);
                     }
                 }
+                // The page ends after a line, as the writer said.
+                let ends = open.nth.checked_sub(1).filter(|_| open.strips.is_none() && !one_of_two);
+                let ends = ends.and_then(|n| open.set.lines.get(n)).is_some_and(|line| self.ends_page(item, line));
                 if open.nth < open.count() {
                     let (at, carry) = match (&open.strips, open.nth.checked_sub(1)) {
                         (_, None) => c.from,
                         (Some(strips), Some(n)) => strips.all[n].to.written(strips.column.1),
                         (None, Some(n)) => (open.set.lines[n].next, open.set.lines[n].carry),
                     };
-                    if there(item, at) {
+                    if ends {
+                        return Next::End(At { item, at, carry }, Begins::Page);
+                    }
+                    // Nothing at or after the place it is to end before stands here, nor the line that has it.
+                    let passes = |next: usize| space.goal.is_some_and(|goal| goal.0 == item && next > goal.1);
+                    let line = open.set.lines.get(open.nth).filter(|_| open.strips.is_none());
+                    if there(item, at) || (!one_of_two && line.is_some_and(|line| passes(line.next))) {
                         return ended(item, at, carry);
                     }
                     return self.row(c, laid, space, chosen);
+                }
+                if ends {
+                    let (at, begins) = self.settled(self.further(c, item), Begins::Page);
+                    return Next::End(at, begins);
                 }
                 if let Some(initial) = self.initial(of).filter(|_| c.from.0 == 0) {
                     c.y = c.y.max(open.top + initial.lines as f64 * look.line_spacing);
@@ -318,6 +331,12 @@ impl Flow {
             let top = c.y + set.down.first().copied().unwrap_or(0.0);
             c.open = Some(Open { set, nth: 0, top, begun, strips: None, on: run });
         }
+    }
+
+    /// The writer said that the page ends after a line.
+    fn ends_page(&self, item: usize, line: &Line) -> bool {
+        let pages = self.text(Of::Item(item)).map(|text| &text.ready.places.pages);
+        pages.is_some_and(|pages| pages.iter().any(|&at| line.start <= at && at < line.next.max(line.start + 1)))
     }
 
     /// The next line of the thing a text is at, where it would stand.

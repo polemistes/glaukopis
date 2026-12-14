@@ -457,7 +457,6 @@ adjust-order = Foran andre
 adjust-by = Står ved
 adjust-by-page = Siden
 adjust-by-line = Linjen det hører til
-adjust-pace = Holder følge med teksten
     .also = parallell
 adjust-fit = Bildet
     .also = beskjæring, fyll

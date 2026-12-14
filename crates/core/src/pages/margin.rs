@@ -220,7 +220,7 @@ impl Maker<'_> {
         // heed of lies behind all else, or over it.
         let is_there = |(b, of): &(&PageBox, &SheetBox)| {
             let heeded = of.of.away.is_some() || !matches!(b.holds, Holds::Image(_));
-            let held = b.stays || !matches!(&b.holds, Holds::Carried(p) | Holds::Beside(p) if p.is_empty());
+            let held = b.stays || !matches!(&b.holds, Holds::Carried(p) if p.is_empty());
             held && heeded && !matches!(b.holds, Holds::Text(_)) && side_by_side(&b.room, room)
         };
         let taken: Vec<Range<f64>> =

@@ -33,6 +33,7 @@ use super::flow::{At, Called, Filled, Of, Owed, Put, Rest, Space, Stands, State}
 use super::paging::{Draft, Even, Holds, Lead, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
 use super::picture::Framed;
 use super::reading::{Cargo, Carried, What};
+use super::rows::Way;
 use super::settings::{Align, Begins, Said};
 use super::shapes::{Around, Outline, Shape, free, turned};
 use super::sheet::{BoxDesign, By, Carries, Rect, lay_alone, same_name};
@@ -215,6 +216,7 @@ impl Maker<'_> {
 
     /// The same, with what is said of it alone.
     fn filled(&self, number: usize, from: &State, even: &mut Even, alone: Option<&Said>) -> Draft {
+        self.making.set(number);
         let left = self.at_left(number);
         let held = self.is_held(from);
         let on = self.on(from);
@@ -247,7 +249,7 @@ impl Maker<'_> {
             _ => false,
         };
         if astray && !held {
-            return Draft { page, sheet, nth };
+            return Draft { page, sheet };
         }
         page.design = Some(sheet.name.clone());
         page.ground.clone_from(&sheet.page.ground);
@@ -345,7 +347,7 @@ impl Maker<'_> {
         page.next = State {
             waits: left_over,
             ahead: from.ahead.iter().chain(&claims).copied().filter(|n| !passed(n)).collect(),
-            pace: from.pace.clone(),
+            tied: from.tied.clone(),
             begun,
             placed,
             ..next
@@ -356,7 +358,7 @@ impl Maker<'_> {
             self.hold_for_named(&mut page.next, &pages, (run, nth));
         }
         page.next.nth = self.nth_after(on, nth, &page.next);
-        Draft { page, sheet, nth }
+        Draft { page, sheet }
     }
 
     /// How high the highest box for the text is on the pages of an element that come after its `nth`, whichever side
@@ -553,7 +555,6 @@ impl Maker<'_> {
             match (&of.carries, &there.words) {
                 _ if of.by == By::Line => holding(Some(0.0), Holds::Carried(Vec::new())),
                 (Carries::Text, _) => holding(None, Holds::Text(Vec::new())),
-                _ if there.is_beside() => holding(None, Holds::Beside(Vec::new())),
                 (_, Some(words)) => holding(Some(words.height() + pad.top + pad.foot), Holds::Words(words.clone())),
                 (Carries::Nothing, _) => holding(None, Holds::Nothing),
                 (Carries::Image(_), _) => there.image.as_ref().map_or_else(
@@ -603,7 +604,10 @@ impl Maker<'_> {
                 // It goes on in the next box for it, here or on a page that comes.
                 let of_rest = |rest: &Rest| self.flow.left_of(rest);
                 begun.extend(rest.iter().filter_map(of_rest));
-                if here { &mut loads } else { &mut after }.extend(rest);
+                // What is to go on on another page goes on there, though another box for it is here.
+                let page = rest.first().is_some_and(|rest| rest.page);
+                let rest = rest.into_iter().map(|rest| Rest { page: false, ..rest });
+                if here && !page { &mut loads } else { &mut after }.extend(rest);
                 out[n] = filled;
                 there.push((n, away));
             }
@@ -624,7 +628,7 @@ impl Maker<'_> {
         let boxes = &sheet.boxes;
         let is = |there: &SheetBox| {
             let carries = is_carrier(&there.of) || there.of.carries.given().is_some();
-            carries && there.of.by == By::Page && !there.is_beside()
+            carries && there.of.by == By::Page
         };
         let mut all: Vec<usize> = (0..boxes.len()).filter(|&n| is(&boxes[n])).collect();
         all.sort_by_key(|&n| match &boxes[n].of {
@@ -742,12 +746,13 @@ impl Maker<'_> {
                     break;
                 }
                 let alone = Into::alone(left, of, self.text);
-                let into = Into { pass: pass || n > 0, away, narrowest, ..alone };
+                let goal = self.limit_of(item);
+                let into = Into { pass: pass || n > 0, away, narrowest, goal, ..alone };
                 let poured = self.load(sheet, item, load, into);
                 out.down += apart + poured.height;
                 out.lines.extend(poured.lines);
                 out.pieces.extend(poured.pieces);
-                let left = poured.next.rest();
+                let left = Rest { page: poured.next.begins >= Begins::Page, ..poured.next.rest() };
                 if self.flow.left_of(&left).is_some() {
                     out.rest.push(left);
                     out.rest.extend(loads[n + 1..].iter().cloned());
@@ -827,8 +832,9 @@ impl Maker<'_> {
             found = at_least(1.0);
         }
         let Fitted { made: (mut out, mut whole), scale, fits } = found;
-        let mut over = (!out.rest.is_empty() && !later) || !fits;
-        if over && !out.rest.is_empty() {
+        let waits = self.waits(&out.rest);
+        let mut over = (!out.rest.is_empty() && !later && !waits) || !fits;
+        if over && !out.rest.is_empty() && !waits {
             let again = fill(ANY, (false, scale));
             // Where all of it has room in the box after all, as it may where it settled on a height round what is in
             // its way, it is so; else what a box that names something has no room for stands after all text, where
@@ -847,7 +853,14 @@ impl Maker<'_> {
     fn has_room(&self, there: &Loaded, most: f64) -> bool {
         let too_full = |put: &Put| matches!(&put.what, Stands::Line(line) if line.too_full());
         let things = || there.pieces.iter().flat_map(|piece| &piece.filled.things);
-        there.rest.is_empty() && there.down <= most + 0.01 && !things().any(too_full)
+        (there.rest.is_empty() || self.waits(&there.rest)) && there.down <= most + 0.01 && !things().any(too_full)
+    }
+
+    /// What a box had no room for begins where its text is to end on this page, for a place that is tied to stand on
+    /// another: it waits, and is no more than the box can hold.
+    fn waits(&self, rest: &[Rest]) -> bool {
+        let first = rest.first().and_then(|rest| Some((rest, self.flow.left_of(rest)?)));
+        first.is_some_and(|(rest, item)| self.limit_of(item).is_some_and(|goal| rest.at.item >= goal.0))
     }
 
     /// One thing that a box carries, or what is left of it, put into the room that it has there.
@@ -940,6 +953,7 @@ impl Maker<'_> {
         let asides = &self.flow.read.asides;
         let counted = asides.notes || asides.lines.is_some();
         let mut lines_before = 0;
+        let goal = self.limit(Way::Text);
         for n in sheet.in_turn(|there| there.of.carries == Carries::Text) {
             let ended = self.ends(&state) && state.put_off.is_empty();
             if !flows || (!first && ended) {
@@ -952,8 +966,16 @@ impl Maker<'_> {
             let lines = counted.then_some(lines_before);
             let pass = !first;
             let further = further();
-            let into =
-                Into { away: &away, sides: [true; 2], pass, later, lines, further, ..Into::alone(room, of, self.text) };
+            let into = Into {
+                away: &away,
+                sides: [true; 2],
+                pass,
+                later,
+                lines,
+                further,
+                goal,
+                ..Into::alone(room, of, self.text)
+            };
             if !first {
                 // Boxes of their own are not brought to one height.
                 even.lead = None;
@@ -989,33 +1011,6 @@ impl Maker<'_> {
             }
         }
         state
-    }
-
-    /// The other of two texts in a box of its own, up to where it is to come.
-    pub(super) fn beside(
-        &self,
-        sheet: &Sheet,
-        there: &SheetBox,
-        rest: &Rest,
-        goal: Option<(usize, usize)>,
-        last: bool,
-        away: &[Outline],
-    ) -> (PageBox, Rest) {
-        let of = &there.of;
-        let whole = of.place(&sheet.page, sheet.left, None);
-        let room = whole.less(&of.pad());
-        let measure = self.flow.left_of(rest).map_or(self.text, |item| Measure::of(self.flow.look(Of::Item(item))));
-        let put = |room: Rect| {
-            let into = Into { goal, away, sides: [true; 2], ..Into::alone(room, of, measure) };
-            self.poured(sheet, &into, rest.state(), &mut Even::default())
-        };
-        let mut poured = put(room);
-        let over = last && self.flow.left_of(&poured.next.rest()).is_some();
-        if over {
-            poured = put(Rect { height: ANY, ..room });
-        }
-        let filled = there.holding(whole, Holds::Beside(poured.pieces));
-        (PageBox { lines: poured.lines, over, ..filled }, poured.next.rest())
     }
 
     /// Nothing more of the text stands on the page where it has come to this.
@@ -1192,15 +1187,17 @@ impl Maker<'_> {
         let line = self.text.line;
         let usual = even.less as f64 * line;
         let (height, foot) = even.lead.map_or((usual, usual), |lead| (lead.height, lead.foot));
-        let room = space.height - even.cut;
+        let room = space.height;
         let shorter = Space {
             height: (room - height).max(1.0),
             limit: (room - height).max(1.0),
-            foot: space.foot - even.cut - foot,
+            foot: space.foot - foot,
             ..space.clone()
         };
         let filled = self.fill(from, &shorter);
-        let goes_on = filled.next.begins == Begins::Text && !self.flow.is_done(&filled.next.at);
+        // A text that ends where it is to wait for another is no shorter than those beside it for that.
+        let waits = space.goal.is_some_and(|goal| filled.next.at.item >= goal.0);
+        let goes_on = filled.next.begins == Begins::Text && !self.flow.is_done(&filled.next.at) && !waits;
         if goes_on {
             let short = room - filled.height;
             match even.lead {
@@ -1208,7 +1205,7 @@ impl Maker<'_> {
                 None => {
                     // One that is shorter than that is so for another reason, and the others need not be.
                     let height = short.min(SHORTER * line);
-                    let foot = (space.foot - even.cut) - (room - height - space.deep);
+                    let foot = space.foot - (room - height - space.deep);
                     even.lead = Some(Lead { height, foot, short });
                 }
             }
@@ -1562,7 +1559,7 @@ pub(super) fn carries(of: &BoxDesign, cargo: &Cargo) -> bool {
     match cargo {
         Cargo::Name => of.carries == Carries::Name,
         Cargo::Picture => of.carries == Carries::Picture,
-        Cargo::Part(names) => !of.pace && of.carries_part(&names.iter().map(String::as_str).collect::<Vec<_>>()),
+        Cargo::Part(names) => of.carries_part(&names.iter().map(String::as_str).collect::<Vec<_>>()),
         Cargo::Element(_) | Cargo::Figure(_) => cargo.is_named_by(&of.carries),
     }
 }

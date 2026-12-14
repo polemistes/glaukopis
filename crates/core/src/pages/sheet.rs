@@ -51,8 +51,6 @@ pub enum Carries {
     Nothing,
     /// The running text, which goes on from a box to the next.
     Text,
-    /// The other of two texts that stand beside each other.
-    Beside,
     /// The notes of the running text, which then has none at its foot.
     Notes,
     /// The name of the element that the page is of.
@@ -87,7 +85,6 @@ impl Carries {
         match self {
             Carries::Nothing => "nothing",
             Carries::Text => "text",
-            Carries::Beside => "beside",
             Carries::Notes => "notes",
             Carries::Name => "name",
             Carries::Picture => "picture",
@@ -109,7 +106,7 @@ impl Carries {
 
     /// Text, which goes round what is in its way.
     pub fn flows(&self) -> bool {
-        matches!(self, Carries::Text | Carries::Beside | Carries::Name | Carries::Part(_) | Carries::Element(_))
+        matches!(self, Carries::Text | Carries::Name | Carries::Part(_) | Carries::Element(_))
     }
 
     /// Words with the number of the page among them.
@@ -158,9 +155,6 @@ pub enum By {
 #[serde(rename_all = "camelCase", default)]
 pub struct BoxDesign {
     pub carries: Carries,
-    /// It keeps pace with the running text: what it carries goes on from
-    /// page to page as far as the text has come.
-    pub pace: bool,
 
     pub by: By,
     pub from: From,
@@ -245,7 +239,6 @@ impl Default for BoxDesign {
     fn default() -> Self {
         BoxDesign {
             carries: Carries::Nothing,
-            pace: false,
             by: By::Page,
             from: From::Margins,
             inner: None,

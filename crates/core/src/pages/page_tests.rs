@@ -618,38 +618,6 @@ fn two_texts_beside_each_other_begin_and_end_together() {
 }
 
 #[test]
-fn what_was_written_side_by_side_stands_on_facing_pages_where_there_is_a_box_for_it() {
-    let mut d = facing_design();
-    let facing = json!({
-        "outer": 40, "inner": 40, "boxes": {"text": null, "other": {"carries": "beside", "style": {"size": 9, "lineSpacing": 12}}},
-        "left": {"boxes": {"text": {"carries": "text"}, "other": null}}
-    });
-    d.pages.insert("facing".into(), facing.as_object().cloned().unwrap());
-    let (one, other) = two_texts(22, false);
-    let mut blocks = vec![prose(30, 2)];
-    for (n, (left, right)) in one.into_iter().zip(other).enumerate() {
-        blocks.push(Block::Parallel { left: vec![left], right: vec![right] });
-        if n == 9 {
-            blocks.push(prose(25, 3));
-        }
-    }
-    let (flow, pages) = made(&of(blocks), &d);
-    let pairs = |page: &Page| {
-        let all = pieces(page).flat_map(|(_, p)| &p.filled.things).filter(|p| matches!(p.what, Stands::Line(_)));
-        all.filter_map(|p| flow.read.items[p.of.item()].pair).collect::<std::collections::BTreeSet<_>>()
-    };
-    let mut shown = 0;
-    for pair in pages[1..].as_chunks::<2>().0 {
-        assert!(in_box(&flow, &pair[1], "text").is_empty());
-        let (left, right) = (pairs(&pair[0]), pairs(&pair[1]));
-        let (Some(a), Some(b)) = (left.first().zip(left.last()), right.first().zip(right.last())) else { continue };
-        assert!(a.0.abs_diff(*b.0) < 2 && a.1.abs_diff(*b.1) < 2, "{left:?} {right:?} on {}", pair[0].number);
-        shown += 1;
-    }
-    assert!(shown > 3, "{shown}");
-}
-
-#[test]
 fn notes_stand_in_a_box_of_their_own() {
     let doc = of((0..14).map(|n| super::feet_tests::noted(40 + n * 5, n, &[(9, 6 + n), (30, 12)])).collect());
     // In the outer margin, where they take nothing from the text.
@@ -784,54 +752,6 @@ fn verse_has_its_numbers_and_the_words_of_the_margin_beside_it() {
     assert_eq!(what, [("2", Aside::Number), ("sic", Aside::Margin)]);
     // The number at the right of the box and the word at its left, both at the second line.
     assert!(there[0].2 > 220.0 && there[1].2 < 0.0 && there[0].3 == there[1].3);
-}
-
-fn facing_design() -> Design {
-    design(json!({
-        "pages": {"facing": {
-            "outer": 40, "inner": 40,
-            "boxes": {"text": null, "other": {"carries": {"part": "Other"}, "pace": true, "style": {"size": 9, "lineSpacing": 12}}},
-            "left": {"boxes": {"text": {"carries": "text"}, "other": null}}
-        }},
-        "uses": {"level-1": {"page": "facing", "then": ["facing"], "begins": "left"}}
-    }))
-}
-
-#[test]
-fn two_texts_on_facing_pages_keep_pace() {
-    for marks in [true, false] {
-        let (one, other) = two_texts(26, marks);
-        let mut doc = of(one);
-        doc.sections.push(part("o", 2, "Other", "", other));
-        doc.sections.push(section("e2", 1, "Second", vec![prose(30, 1)]));
-        let (flow, pages) = made(&doc, &facing_design());
-        // The first is at the right, and is left empty.
-        assert!(pages[0].is_empty() && pages[0].design.is_none());
-        let paragraph = |item: usize| match flow.read.items[item].place.steps.last() {
-            Some(super::reading::Step::Block(n)) => Some(*n as usize),
-            _ => None,
-        };
-        let numbers = |page: &Page| {
-            let all = pieces(page).flat_map(|(_, p)| &p.filled.things).filter(|p| matches!(p.what, Stands::Line(_)));
-            let all: Vec<usize> = all.filter_map(|p| paragraph(p.of.item())).collect();
-            Some((*all.iter().min()?, *all.iter().max()?))
-        };
-        let of_first = pages.iter().take_while(|p| p.on != pages.last().unwrap().on || p.number < 4);
-        let spreads: Vec<&Page> = of_first.skip(1).collect();
-        let mut shown = 0;
-        for pair in spreads.as_chunks::<2>().0 {
-            let (Some(left), Some(right)) = (numbers(pair[0]), numbers(pair[1])) else { continue };
-            assert_eq!(pair[0].number + 1, pair[1].number);
-            assert!(in_box(&flow, pair[0], "other").is_empty() && in_box(&flow, pair[1], "text").is_empty());
-            assert!(
-                left.0.abs_diff(right.0) < 2 && left.1.abs_diff(right.1) < 2,
-                "{left:?} {right:?} {}",
-                pair[0].number
-            );
-            shown += 1;
-        }
-        assert!(shown > 3, "{shown}");
-    }
 }
 
 /// Drawn pictures, a wide one and a tall one, in a folder as the library keeps its files.
@@ -998,16 +918,66 @@ pub(super) mod tried {
         blocks.into_iter().map(&mut one).collect()
     }
 
-    /// Page 2: two texts that keep pace on pages that face each other, with notes that name the lines.
+    /// Page 2: two texts on pages that face each other, each an element of its own in a box of its own, tied by their
+    /// inline numbers and at a word by hand, with notes that name the lines.
     #[test]
     fn two_texts_on_facing_pages() {
-        let mut doc = of(with_notes(written("greek.txt", "grc", 60)));
+        // The same inline numbers at every third paragraph of both, where the texts have none of their own: the books
+        // are not on every computer.
+        let numbered = |blocks: Vec<Block>| {
+            let has = |block: &Block| matches!(block, Block::Paragraph { content, .. } if content.iter().any(|i| matches!(i, Inline::RefMark { .. })));
+            if blocks.iter().any(has) {
+                return blocks;
+            }
+            let mut out = Vec::new();
+            for (n, block) in blocks.into_iter().enumerate() {
+                match block {
+                    Block::Paragraph { mut content, .. } if n % 3 == 0 => {
+                        let label = format!("{}{}", 17 + n / 12, ["a", "b", "c", "d"][n / 3 % 4]);
+                        content.insert(0, Inline::RefMark { label });
+                        out.push(para(content));
+                    }
+                    block => out.push(block),
+                }
+            }
+            out
+        };
+        let mut doc = of(numbered(with_notes(written("greek.txt", "grc", 60))));
         doc.title = vec![text("Apology")];
+        doc.sections[0].element = Some("g".into());
         doc.sections[0].heading = Some(vec![text("ΑΠΟΛΟΓΙΑ ΣΩΚΡΑΤΟΥΣ")]);
-        doc.sections.push(part("t", 2, "Translation", "", written("english.txt", "en", 60)));
+        doc.sections.push(super::super::reading_tests::section("t", 1, "", numbered(written("english.txt", "en", 60))));
         let design = read("two-texts.json");
-        let (_, pages) = show(&doc, &design, "two-texts", None);
+        let half = |id: &str, of: &str, with: &str, from: Option<u32>| {
+            let mut one = json!({"id": id, "element": of, "on": "tie", "said": {"tie": if from.is_some() { "w" } else { "n" }, "with": with}});
+            match from {
+                Some(block) => {
+                    one["from"] = json!({"steps": [{"block": block}], "at": 0});
+                    one["to"] = json!({"steps": [{"block": block}], "at": 4});
+                }
+                None => one["said"]["ways"] = json!(["numbers"]),
+            }
+            one
+        };
+        let nearer = super::super::adjusting_tests::adjusted(json!([
+            half("n1", "g", "t", None),
+            half("n2", "t", "g", None),
+            half("w1", "g", "t", Some(30)),
+            half("w2", "t", "g", Some(21)),
+        ]));
+        let read = super::super::reading_tests::read_whole(&doc, &design, &nearer, STYLE, None);
+        assert_eq!(read.halves.len(), 4);
+        let (flow, pages) = show_read(&doc, &design, "two-texts", read);
         assert!(pages.len() > 10);
+        // Every place that is tied, by hand or where both have the same inline number, stands on the two pages that face
+        // each other in both, but on the first, which faces none.
+        let opening =
+            |(item, at): (usize, usize)| pages.iter().find(|page| page.has(item, at)).map(|page| page.number / 2);
+        assert!(flow.ties.hard.len() > 10);
+        for tie in &flow.ties.hard {
+            let (a, b) = (opening(tie.a), opening(tie.b));
+            assert!(a == b || a == Some(0) || b == Some(0), "{tie:?}: {a:?} {b:?}");
+        }
     }
 
     /// Page 5: a spread of a magazine, one text through columns of three widths.
@@ -1170,43 +1140,4 @@ fn what_stands_after_an_element_with_pages_of_its_own_begins_one_of_others() {
     // The terms have a box on the third page of theirs, which is there though the text ends before it.
     let with = |page: &&Page| !in_box(&flow, page, "terms").is_empty();
     assert_eq!(pages.iter().filter(with).map(|page| page.on).collect::<Vec<_>>(), [Some(1)]);
-}
-
-#[test]
-fn what_goes_beside_the_pages_of_the_document_stands_beside_its_own_text_where_that_comes_back() {
-    let other = json!({"carries": "beside", "outer": -90, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
-    let design = design(json!({"pages": {"text": {"boxes": {"other": other}}, "own": {"top": 60}, "late": {}}}));
-    let (flow, pages) = in_and_out("own", &design);
-    nothing_is_lost(&flow, &pages);
-    let mut beside: Vec<(Option<usize>, String)> = Vec::new();
-    for page in &pages {
-        let said = in_box(&flow, page, "other");
-        beside.extend((!said.is_empty()).then_some((page.on, said)));
-    }
-    let of = |on: Option<usize>, said: &str| (on, format!("Beside, {said}."));
-    assert_eq!(
-        beside,
-        [
-            of(None, "One"),
-            of(Some(1), "Two"),
-            of(Some(1), "Two, once more"),
-            of(None, "Three"),
-            of(Some(4), "Four"),
-            of(None, "Five")
-        ]
-    );
-}
-
-#[test]
-fn a_text_that_begins_a_page_is_not_cut_to_nothing_for_the_other_to_keep_pace() {
-    let other = json!({"carries": "beside", "outer": -90, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
-    let boxes = json!({"other": other, "text": {"columns": 2}});
-    let styles = json!({"heading-1": {"begins": "page", "before": 60}});
-    let design = design(json!({"pages": {"text": {"boxes": boxes}}, "styles": styles}));
-    let both = Block::Parallel { left: vec![prose(9, 1)], right: vec![prose(900, 2)] };
-    let mut doc = of(vec![prose(20, 1)]);
-    doc.sections.push(section("e2", 1, "Second", vec![both]));
-    doc.sections.push(section("e3", 1, "Third", vec![prose(9, 4)]));
-    let (flow, pages) = made(&doc, &design);
-    nothing_is_lost(&flow, &pages);
 }

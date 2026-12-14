@@ -79,7 +79,7 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
     let (x, y) = (x - left, y - up);
     let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
     match &of.holds {
-        Holds::Carried(pieces) | Holds::Beside(pieces) if pieces.is_empty() && !of.stays => return,
+        Holds::Carried(pieces) if pieces.is_empty() && !of.stays => return,
         Holds::Words(words) => {
             let set = words.set(flow, page, running, &Rect { x, y, width, height }).filter(|_| !empty);
             if set.is_some() || of.stays {

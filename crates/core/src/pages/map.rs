@@ -721,7 +721,7 @@ fn nearer(book: &Book, of: Of, item: &Item) -> BTreeMap<String, String> {
 fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
     match &of.holds {
         _ if of.stays => true,
-        Holds::Carried(pieces) | Holds::Beside(pieces) => !pieces.is_empty(),
+        Holds::Carried(pieces) => !pieces.is_empty(),
         Holds::Words(words) => !page.is_empty() && words.said(&book.flow, page, &book.running[n]).is_some(),
         Holds::Text(_) | Holds::Nothing | Holds::Image(_) => true,
     }

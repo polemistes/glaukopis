@@ -2,13 +2,13 @@
 //!
 //! Two pages that face each other are made together, as they are seen: where
 //! the one must end a line short, so that no line stands alone, the other is
-//! to end there too; and where two texts keep pace with each other, the one
-//! is to end where there is room for as much of the other. So what decides a
+//! to end there too; and where two places are tied, the text that is ahead of
+//! the other ends before its place and waits (`ties.rs`). So what decides a
 //! page is the state its opening begins in, and nothing further back.
 //!
 //! What stands in the boxes of one page is `filling.rs`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -19,7 +19,7 @@ use super::design::{Design, Notes, TEXT};
 use super::flow::{At, Filled, Flow, Of, Put, Rest, Space, Stands, State};
 use super::held::Held;
 use super::letters;
-use super::pace::Pace;
+use super::rows::Way;
 use super::running::Words;
 use super::settings::{Begins, Look, Said};
 use super::shapes::Shape;
@@ -27,8 +27,6 @@ use super::sheet::{BoxDesign, By, Carries, PageDesign, Rect, in_order};
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
 const SHORTER: usize = 2;
-/// How much of its lines a page leaves at most for another text to keep pace.
-const CUT: f64 = 0.8;
 
 /// A page: what stands on it, and the state it begins in.
 #[derive(Debug, Clone, PartialEq)]
@@ -91,8 +89,6 @@ pub enum Holds {
     Nothing,
     /// The running text.
     Text(Vec<Piece>),
-    /// The other of two texts.
-    Beside(Vec<Piece>),
     /// What of the element it carries.
     Carried(Vec<Piece>),
     Words(Arc<Words>),
@@ -159,14 +155,14 @@ impl Piece {
 impl Holds {
     pub fn pieces(&self) -> &[Piece] {
         match self {
-            Holds::Text(pieces) | Holds::Beside(pieces) | Holds::Carried(pieces) => pieces,
+            Holds::Text(pieces) | Holds::Carried(pieces) => pieces,
             Holds::Nothing | Holds::Words(_) | Holds::Image(_) => &[],
         }
     }
 
     pub(super) fn pieces_mut(&mut self) -> &mut [Piece] {
         match self {
-            Holds::Text(pieces) | Holds::Beside(pieces) | Holds::Carried(pieces) => pieces,
+            Holds::Text(pieces) | Holds::Carried(pieces) => pieces,
             Holds::Nothing | Holds::Words(_) | Holds::Image(_) => &mut [],
         }
     }
@@ -274,15 +270,6 @@ impl SheetBox {
     pub fn stays(&self) -> bool {
         self.of.empty && self.of.by == By::Page
     }
-
-    /// It carries a text that keeps pace with the running text.
-    pub fn is_beside(&self) -> bool {
-        is_beside(&self.of)
-    }
-}
-
-fn is_beside(of: &BoxDesign) -> bool {
-    of.carries == Carries::Beside || (of.pace && matches!(of.carries, Carries::Part(_)))
 }
 
 impl Sheet {
@@ -321,8 +308,6 @@ impl Measure {
 pub(super) struct Even {
     /// The first of them is made so many lines shorter than it might be.
     pub less: usize,
-    /// All of them are made so much shorter, for another text to keep pace.
-    pub cut: f64,
     /// How much shorter the first came out, where it goes on to the next: what
     /// the others take from their height and from where their last line stands.
     pub lead: Option<Lead>,
@@ -341,7 +326,6 @@ pub(super) struct Lead {
 pub(super) struct Draft {
     pub page: Page,
     pub sheet: Rc<Sheet>,
-    pub nth: usize,
 }
 
 /// What a sheet is of: the design by its number and the name in it, whether it
@@ -356,8 +340,10 @@ pub(super) struct Maker<'a> {
     /// The lines of the running text.
     pub text: Measure,
     sheets: RefCell<HashMap<SheetKey, Rc<Sheet>>>,
-    /// By the stretch of the row that each is of.
-    paces: RefCell<HashMap<usize, Rc<Pace>>>,
+    /// Where a text is to end on a page, for a place that is tied to stand on another: by the number of the page.
+    pub(super) limits: RefCell<HashMap<(usize, Way), (usize, usize)>>,
+    /// The number of the page that is being made.
+    pub(super) making: Cell<usize>,
     /// What the pages that are being made looked at.
     looked: RefCell<Vec<(usize, usize)>>,
     missed: RefCell<Vec<Carries>>,
@@ -374,7 +360,8 @@ impl<'a> Maker<'a> {
             notes: design.foot(),
             text,
             sheets: RefCell::default(),
-            paces: RefCell::default(),
+            limits: RefCell::default(),
+            making: Cell::default(),
             looked: RefCell::default(),
             missed: RefCell::default(),
             narrowest: RefCell::default(),
@@ -437,7 +424,7 @@ impl<'a> Maker<'a> {
     /// The first of what boxes are still to carry.
     fn left_more(&self, state: &State) -> Option<usize> {
         let parts = state.waits.iter().filter(|rest| self.named(rest).is_none());
-        state.pace.iter().chain(parts).find_map(|rest| self.flow.left_of(rest))
+        parts.into_iter().find_map(|rest| self.flow.left_of(rest))
     }
 
     /// The element on whose pages the one stands that begins so.
@@ -538,27 +525,10 @@ impl<'a> Maker<'a> {
     pub fn opening(&self, number: usize, from: &State) -> Vec<Page> {
         self.looked.borrow_mut().clear();
         self.missed.borrow_mut().clear();
-        let (mut pages, kept) = self.evened(number, from, 0.0);
-        let most = pages.iter().flat_map(Page::text).filter(|p| !p.filled.things.is_empty());
-        let most = most.map(|p| p.space.height).fold(0.0, f64::max);
-        if !kept && most > 0.0 {
-            // The least that the text is cut by for the other to keep up with it; but not to nothing, or it would
-            // come no further.
-            let line = self.text.line;
-            let comes = |pages: &[Page]| pages.last().is_some_and(|page| page.next.rest() != from.rest());
-            let (mut low, mut high) = (0usize, ((most * CUT) / line) as usize);
-            let mut best = None;
-            while low + 1 < high {
-                let middle = low.midpoint(high);
-                let (pages, kept) = self.evened(number, from, middle as f64 * line);
-                if kept && comes(&pages) {
-                    (high, best) = (middle, Some(pages));
-                } else {
-                    low = middle;
-                }
-            }
-            let most = || Some(self.evened(number, from, high as f64 * line).0).filter(|pages| comes(pages));
-            pages = best.or_else(most).unwrap_or(pages);
+        self.limits.borrow_mut().clear();
+        let mut pages = self.evened(number, from);
+        if !self.flow.ties.is_empty() {
+            pages = self.tied(number, from, pages);
         }
         let looked: Arc<[(usize, usize)]> = together(&self.looked.borrow()).into();
         let mut missed = std::mem::take(&mut *self.missed.borrow_mut());
@@ -571,33 +541,41 @@ impl<'a> Maker<'a> {
         pages
     }
 
+    /// Where a text is to end on the page that is being made, for a place that is tied to stand on another.
+    pub(super) fn limit(&self, text: Way) -> Option<(usize, usize)> {
+        self.limits.borrow().get(&(self.making.get(), text)).copied()
+    }
+
+    /// Where the text of a thing is to end on the page that is being made.
+    pub(super) fn limit_of(&self, item: usize) -> Option<(usize, usize)> {
+        self.limit(self.flow.rows.text_of(item))
+    }
+
     /// Text goes on from a page to the next, so that it is as full as it could be.
     fn goes_on(&self, page: &Page) -> bool {
         page.next.begins == Begins::Text && !self.flow.is_done(&page.next.at)
     }
 
-    /// The pages seen together, at one height where they are to be, with the
-    /// text cut by so much; and whether another text kept pace with them.
-    fn evened(&self, number: usize, from: &State, cut: f64) -> (Vec<Page>, bool) {
+    /// The pages seen together, at one height where they are to be.
+    pub(super) fn evened(&self, number: usize, from: &State) -> Vec<Page> {
         let alone = |number: usize, from: &State| {
             let make = |less: usize| {
-                let mut even = Even { less, cut, ..Even::default() };
+                let mut even = Even { less, ..Even::default() };
                 let draft = self.page(number, from, &mut even);
                 (vec![draft], even.apart)
             };
             self.best(&make)
         };
         if !self.at_left(number) {
-            let (page, kept) = self.accompanied(&alone(number, from)[0], None);
-            return (vec![page], kept);
+            return vec![self.after(&alone(number, from)[0])];
         }
         let facing = |less: usize| {
-            let mut even = Even { less, cut, ..Even::default() };
+            let mut even = Even { less, ..Even::default() };
             let left = self.page(number, from, &mut even);
             // Only where each has one box for the text are the two alike.
             let both = left.sheet.page.even && left.sheet.texts() == 1 && self.goes_on(&left.page);
             let lefts = if both || even.apart < self.text.line / 2.0 { vec![left] } else { alone(number, from) };
-            let next = self.accompanied(&lefts[0], None).0.next;
+            let next = self.after(&lefts[0]).next;
             if self.is_done(&next) {
                 return (lefts, 0.0);
             }
@@ -607,18 +585,12 @@ impl<'a> Maker<'a> {
             let right = self.page(number + 1, &next, &mut even);
             (lefts.into_iter().chain([right]).collect(), even.apart)
         };
-        let drafts = self.best(&facing);
-        // A page that has the other text alone has as much of it as is beside the one that faces it.
-        let [left, right] = &drafts[..] else {
-            let (page, kept) = self.accompanied(&drafts[0], None);
-            return (vec![page], kept);
-        };
-        let waits = left.sheet.texts() == 0 && left.page.on == right.page.on && !self.is_held(&left.page.from);
-        let (left, kept) = self.accompanied(left, waits.then_some(&right.page.next));
-        let mut right = Draft { page: right.page.clone(), sheet: right.sheet.clone(), nth: right.nth };
-        right.page.from.pace.clone_from(&left.next.pace);
-        let (right, also) = self.accompanied(&right, None);
-        (vec![left, right], kept && also)
+        self.best(&facing).iter().map(|draft| self.after(draft)).collect()
+    }
+
+    /// A page as it was made.
+    fn after(&self, draft: &Draft) -> Page {
+        draft.page.clone()
     }
 
     /// The pages that come nearest to one height: as high as they may be, or
@@ -635,70 +607,6 @@ impl<'a> Maker<'a> {
             }
         }
         best.map_or_else(Vec::new, |b| b.1)
-    }
-
-    /// A page with as much of the other text in its boxes as is to keep pace
-    /// with the running text, which has come to the state it ends in, or to
-    /// another that is given. Says whether there was room for it.
-    fn accompanied(&self, draft: &Draft, come: Option<&State>) -> (Page, bool) {
-        let Draft { page, sheet, nth } = draft;
-        let mut page = page.clone();
-        let pages = self.pages_of(page.on);
-        let run = self.run(&page.from);
-        let Some(run) = run.filter(|_| page.design.is_some() && pages.any(is_beside)) else { return (page, true) };
-        let come = come.unwrap_or(&page.next);
-        let done = |rest: &Rest| self.flow.left_of(rest).is_none();
-        let mut rest = page.from.pace.clone().filter(|_| !page.opens).unwrap_or_else(|| {
-            // Whether there is any is found in all that stands on its pages from here on.
-            self.look_at(run);
-            self.flow.rows.beside(run).map_or_else(|| Rest { at: self.flow.end(), ..Rest::default() }, Rest::start)
-        });
-        // All of it, where the running text goes on to what has other pages.
-        let further = !self.flow.opens(&come.at) && self.flow.rows.run(come.at.item) == Some(run);
-        let goal = if further && !done(&rest) { self.pace(run).goal(&come.at) } else { None };
-        let reached = |rest: &Rest| {
-            let whole =
-                rest.owed.is_none() && rest.put_off.is_empty() && rest.beside.is_none_or(|at| self.flow.is_done(&at));
-            done(rest) || (whole && goal.is_some_and(|goal| (rest.at.item, rest.at.at) >= goal))
-        };
-        let last = !pages.later(*nth, is_beside);
-        for n in sheet.in_turn(SheetBox::is_beside) {
-            if reached(&rest) {
-                continue;
-            }
-            let away = self.in_its_way(sheet, &page.boxes, n, false);
-            let (filled, next) = self.beside(sheet, &sheet.boxes[n], &rest, goal, last && !further, &away);
-            rest = next;
-            page.boxes[n] = filled;
-        }
-        // A page that has no box for it leaves it to the one that faces it.
-        let kept = reached(&rest) || !sheet.boxes.iter().any(SheetBox::is_beside);
-        if done(&rest) {
-            rest = Rest { at: self.flow.end(), ..Rest::default() };
-        }
-        let all = done(&rest);
-        page.next.pace = Some(rest);
-        // Beside the pages of another element stands another text.
-        if all && self.run(&page.next) != Some(run) {
-            page.next.pace = None;
-        }
-        page.next.nth = self.nth_after(page.on, *nth, &page.next);
-        (page, kept)
-    }
-
-    fn pace(&self, run: usize) -> Rc<Pace> {
-        // Which places are the same is found in all of both texts.
-        self.look_at(run);
-        let pace = || Rc::new(Pace::of(self.flow, self.flow.rows.in_run(run)));
-        self.paces.borrow_mut().entry(run).or_insert_with(pace).clone()
-    }
-
-    /// Remembers that all that stands on the pages of an element after one
-    /// another had a part in what is being made, with what is right before
-    /// and after it: more may be put in there.
-    fn look_at(&self, run: usize) {
-        let all = self.flow.rows.in_run(run);
-        self.look(all.start.saturating_sub(1), all.end);
     }
 
     /// How many pages of its element came before the one that begins so,

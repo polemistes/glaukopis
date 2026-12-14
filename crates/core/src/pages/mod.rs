@@ -89,7 +89,6 @@ pub mod on_pages;
 #[cfg(test)]
 mod on_pages_tests;
 pub mod order;
-pub mod pace;
 #[cfg(test)]
 mod page_tests;
 pub mod paging;
@@ -118,6 +117,8 @@ pub mod table;
 #[cfg(test)]
 mod table_tests;
 pub mod ties;
+#[cfg(test)]
+mod ties_tests;
 pub mod told;
 mod toned;
 #[cfg(test)]

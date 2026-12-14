@@ -382,7 +382,7 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
             }
             // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
             Holds::Text(pieces) => (2u8, pieces.len()).hash(&mut h),
-            Holds::Beside(pieces) | Holds::Carried(pieces) => (3u8, pieces.len()).hash(&mut h),
+            Holds::Carried(pieces) => (3u8, pieces.len()).hash(&mut h),
         }
         for piece in holds.pieces() {
             let filled = &piece.filled;

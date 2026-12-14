@@ -1,11 +1,16 @@
 {
   "pages": {
     "text": { "width": 442, "height": 663, "top": 62, "foot": 58, "inner": 52, "outer": 74 },
+    "title": {
+      "boxes": {
+        "text": null, "number": null, "head": null
+      }
+    },
     "facing": {
       "boxes": {
         "text": null,
         "other": {
-          "carries": { "part": "Translation" }, "pace": true,
+          "carries": { "element": "t" }, "top": 0, "foot": 0,
           "style": { "size": 9.8, "lineSpacing": 12, "language": "en" }
         },
         "number": { "carries": { "words": "{page}" }, "from": "margins", "outer": 0, "width": 60, "top": -28, "foot": null, "style": { "align": "end", "size": 9 } },
@@ -14,7 +19,7 @@
       "left": {
         "boxes": {
           "other": null,
-          "text": { "carries": "text", "style": {} },
+          "greek": { "carries": { "element": "g" }, "top": 0, "foot": 0, "style": {} },
           "number": { "style": { "align": "start" } },
           "head": { "carries": { "words": "ΠΛΑΤΩΝΟΣ" } }
         }
@@ -23,7 +28,7 @@
   },
   "notes": { "lines": true, "line": 60, "before": 10, "after": 6 },
   "lines": { "every": 5, "side": "right", "pages": true },
-  "uses": { "level-1": { "page": "facing", "then": ["facing"], "begins": "left" } },
+  "uses": { "all": { "page": "title", "then": ["facing"] } },
   "styles": {
     "text": { "size": 11, "lineSpacing": 14, "indentFirst": 12 },
     "heading-1": { "begins": "text", "before": 0, "after": 14, "size": 12, "lineSpacing": 14, "weight": 400, "align": "middle", "tracking": 0.08 },

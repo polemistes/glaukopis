@@ -333,7 +333,6 @@ const BOX = [
     ['page', 'adjust-by-page'],
     ['line', 'adjust-by-line'],
   ]),
-  on('pace'),
   choice('fit', [
     ['fill', 'adjust-fit-fill'],
     ['whole', 'adjust-fit-whole'],

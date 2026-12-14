@@ -198,10 +198,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   box: [
     group('', 'boxWidth boxHeight standsInBox shrink textStyle'),
-    group(
-      'places',
-      'from fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by pace',
-    ),
+    group('places', 'from fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
     set('columns'),
     group('round', 'boxAway around'),

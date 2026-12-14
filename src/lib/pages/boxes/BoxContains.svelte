@@ -23,7 +23,7 @@
   const about = $derived(adjusting.about);
   const now = $derived(containsNow(box));
   const element = $derived(now && typeof now === 'object' && 'element' in now ? now.element : null);
-  const hasText = $derived(['element', 'part', 'text', 'beside'].includes(box.carries));
+  const hasText = $derived(['element', 'part', 'text'].includes(box.carries));
   /** The style its text is said to be of, where it was drawn, or as the design says it. */
   const style = $derived.by((): string | null => {
     const said = adjusting.drawn?.said.textStyle ?? adjusting.now?.told?.look?.textStyle;

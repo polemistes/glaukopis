@@ -108,6 +108,8 @@ pub struct Places {
     pub wishes: Vec<Wish>,
     /// Places where a line ends, whatever else is said.
     pub ends: Vec<usize>,
+    /// Places after whose line the page ends.
+    pub pages: Vec<usize>,
     /// Stretches that stand on one line.
     pub whole: Vec<Range<usize>>,
     /// And those that are to, where a line has room for them.
@@ -444,6 +446,7 @@ impl Ready {
             at.hash(&mut h);
         }
         self.places.ends.hash(&mut h);
+        self.places.pages.hash(&mut h);
         self.places.whole.hash(&mut h);
         self.places.close.hash(&mut h);
         self.places.divided.hash(&mut h);

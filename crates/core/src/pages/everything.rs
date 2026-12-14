@@ -294,7 +294,7 @@ mod tests {
         let known = known();
         assert_eq!(known["text"]["usual"]["size"], 10.5);
         assert_eq!(known["text"]["options"]["caps"], json!(["none", "small", "upper"]));
-        assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 11);
+        assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 10);
         assert_eq!(known["picture"]["options"]["tone"], json!(["own", "grey", "ink"]));
         assert!(known["text"]["options"].get("size").is_none());
         assert_eq!(known["cell"]["usual"], json!({"width": null, "height": null, "stands": "start", "point": ""}));

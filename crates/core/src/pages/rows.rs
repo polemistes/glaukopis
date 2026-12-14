@@ -1,6 +1,6 @@
 //! The texts of a document, each a way through the one row of its things:
-//! the running text; the other of two texts that stand beside each other, in
-//! the same box or in one of its own; and what each box carries. A thing
+//! the running text; the other of two texts that stand beside each other in
+//! the same box; and what each box carries. A thing
 //! keeps its place in the row whatever text it is of, so that a change is
 //! found where it was made.
 //!
@@ -37,6 +37,8 @@ const NONE: usize = usize::MAX;
 #[derive(Debug, Default)]
 pub struct Rows {
     links: Vec<Link>,
+    /// The text that each thing is of.
+    ways: Vec<Way>,
     /// Of every two texts that stand beside each other, where the first
     /// begins and where the other does.
     pairs: Vec<(Option<usize>, Option<usize>)>,
@@ -49,8 +51,6 @@ pub struct Rows {
     run: Vec<usize>,
     /// Whether there was one before each on the pages of the same element.
     again: Vec<bool>,
-    /// Where the text that goes beside the pages of each begins.
-    beside: HashMap<usize, usize>,
     /// The things of each element with all that is under it.
     under: Vec<Range<usize>>,
     /// Where the running text begins.
@@ -69,13 +69,12 @@ pub struct Rows {
 }
 
 /// Tells one text from another: the running text, the other of two that
-/// stand beside each other in one box, which is put in with it, the text
-/// beside the pages of a stretch, and what a box carries.
+/// stand beside each other in one box, which is put in with it, and what a
+/// box carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) enum Way {
     Text,
     Right(usize),
-    Beside(usize),
     Box(usize),
 }
 
@@ -109,7 +108,7 @@ impl Rows {
             named = match item.lane {
                 Lane::Right => named,
                 Lane::Box(of) => is_given(of),
-                Lane::Text | Lane::Beside => false,
+                Lane::Text => false,
             };
             let run = if named {
                 NONE
@@ -132,10 +131,10 @@ impl Rows {
             let way = match (item.lane, item.pair) {
                 (Lane::Text, _) => Way::Text,
                 (Lane::Right, pair) => Way::Right(pair.unwrap_or(usize::MAX)),
-                (Lane::Beside, _) => Way::Beside(run),
                 (Lane::Box(of), _) => Way::Box(of),
             };
             let before = last.insert(way, n);
+            out.ways.push(way);
             out.links.push(Link { before, after: None });
             if let Some(before) = before {
                 out.links[before].after = Some(n);
@@ -153,7 +152,6 @@ impl Rows {
             }
             match way {
                 Way::Box(of) if before.is_none() => out.carried[of] = Some(n),
-                Way::Beside(run) if before.is_none() => _ = out.beside.insert(run, n),
                 _ => {}
             }
         }
@@ -197,6 +195,19 @@ impl Rows {
                 end = last.get(&Way::Box(of)).copied();
             }
             self.stops.insert(of, stops);
+        }
+    }
+
+    /// The text that a thing is of, where texts are tied: the other of two that stand beside each other in one box
+    /// is of that which the first is of, with which it is put in.
+    pub(super) fn text_of(&self, item: usize) -> Way {
+        match self.ways.get(item) {
+            Some(Way::Right(pair)) => {
+                let first = self.pairs.get(*pair).and_then(|p| p.0);
+                first.and_then(|n| self.ways.get(n)).copied().unwrap_or(Way::Text)
+            }
+            Some(way) => *way,
+            None => Way::Text,
         }
     }
 
@@ -276,7 +287,7 @@ impl Rows {
         self.run.get(item).copied().filter(|&run| run != NONE)
     }
 
-    /// The things of such a stretch, and where the text begins that goes beside its pages.
+    /// The things of such a stretch.
     pub fn in_run(&self, run: usize) -> Range<usize> {
         self.runs.get(run).cloned().unwrap_or_default()
     }
@@ -284,10 +295,6 @@ impl Rows {
     /// The text comes back with a thing to the pages of an element that it has been on.
     pub fn comes_back(&self, item: usize) -> bool {
         self.run(item).is_some_and(|run| self.again[run])
-    }
-
-    pub fn beside(&self, run: usize) -> Option<usize> {
-        self.beside.get(&run).copied()
     }
 
     /// The things of an element with all that is under it.
@@ -306,7 +313,6 @@ impl Rows {
         match of.lane {
             Lane::Text => (0u8, matches!(of.what, What::Opening(_))).hash(h),
             Lane::Right => (1u8, first).hash(h),
-            Lane::Beside => (2u8, first).hash(h),
             Lane::Box(n) => {
                 let carried = &read.carried[n];
                 (3u8, first, carried.on).hash(h);

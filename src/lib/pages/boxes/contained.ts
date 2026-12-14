@@ -26,12 +26,12 @@ import { carried, elementName, pageName, type About } from '../told';
 export function offersContains(box: MapBox | undefined): box is MapBox {
   if (!box) return false;
   if (['element', 'part', 'nothing'].includes(box.carries)) return true;
-  return !!box.drawn && ['text', 'beside', 'words'].includes(box.carries);
+  return !!box.drawn && ['text', 'words'].includes(box.carries);
 }
 
 /** What the button of a box says that it contains. */
 export function containsTold(box: MapBox, about: About): string {
-  if (box.carries === 'text' || box.carries === 'beside') return t('pages-contains-text');
+  if (box.carries === 'text') return t('pages-contains-text');
   return carried(box, about);
 }
 
@@ -115,7 +115,6 @@ export function containsNow(
     case 'part':
       return box.said ? { part: box.said } : null;
     case 'text':
-    case 'beside':
       return 'text';
     case 'words':
       return box.said?.trim() === '{page}' ? 'page' : null;

@@ -407,7 +407,7 @@ fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) ->
 fn with_boxes(which: usize) -> Design {
     let aside = json!({"carries": {"part": "Aside"}, "foot": 0, "away": 8, "style": {"size": 8, "lineSpacing": 10}});
     let terms = json!({"carries": {"part": "Terms"}, "outer": -88, "width": 80, "top": 0, "style": {"size": 8, "lineSpacing": 10}});
-    let other = json!({"carries": {"part": "Other"}, "pace": true, "style": {"size": 8, "lineSpacing": 10}});
+    let other = json!({"carries": {"part": "Other"}, "style": {"size": 8, "lineSpacing": 10}});
     let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "text"}, "heading-2": {"across": true}}));
     say(&mut design, json!({"even": which != 1, "outer": 100, "width": 340}));
     let page = |said: serde_json::Value| said.as_object().cloned().unwrap();
@@ -447,7 +447,7 @@ fn with_boxes(which: usize) -> Design {
                 &mut design,
                 json!({"even": false, "boxes": {
                     "text": {"width": 105, "inner": 0}, "terms": terms, "aside": aside,
-                    "other": {"carries": {"part": "Other"}, "pace": true, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
+                    "other": {"carries": {"part": "Other"}, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
                 }}),
             );
             design.pages.insert("opening".into(), page(json!({"top": 60})));
@@ -593,7 +593,7 @@ fn with_boxes(which: usize) -> Design {
                 &mut design,
                 json!({"even": false, "boxes": {
                     "text": {"width": 105, "inner": 0}, "between": between,
-                    "other": {"carries": {"part": "Other"}, "pace": true, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
+                    "other": {"carries": {"part": "Other"}, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
                 }}),
             );
             let laid = json!({"boxes": {
@@ -1333,6 +1333,9 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
     if things.is_empty() {
         return "nothing".into();
     }
+    if dice.next(5) == 0 {
+        return tie(nearer, book, dice, n, &page);
+    }
     let thing = things[dice.next(things.len())];
     let there = |at: u32| json!({"steps": thing.place.steps, "at": at});
     let reach = |words: &[map::MapWord]| (words.iter().map(|w| w.2).min(), words.iter().map(|w| w.3).max());
@@ -1408,6 +1411,10 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             let (from, to) = (line.words[n].3, line.words[n + 1].2);
             say(json!({"on": "space", "from": there(from), "to": there(to), "said": {"width": width}}));
         }
+        (7, Some(line)) if !line.words.is_empty() && dice.next(2) == 0 => {
+            let (Some(from), Some(to)) = reach(&line.words) else { unreachable!() };
+            say(json!({"on": "line", "from": there(from), "to": there(to), "said": {"pageEnds": true}}));
+        }
         (4 | 5, Some(line)) if line.words.len() > 3 => {
             let (Some(from), Some(to)) = reach(&line.words) else { unreachable!() };
             let spot = map::Spot { place: thing.place.clone(), at: from };
@@ -1480,6 +1487,48 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
     }
     let said = one.to_string();
     nearer.adjusted.push(serde_json::from_value(one).unwrap());
+    said
+}
+
+/// Ties two texts, as the writer does: a word on one page to a word on another, or two elements all through by some of
+/// the ways there are. Says what was done.
+fn tie(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize, page: &map::PageMap) -> String {
+    let other = map::map(book, dice.next(book.pages.len()));
+    let words = |page: &map::PageMap| -> Vec<(Option<String>, Vec<Step>, u32)> {
+        let things = page.boxes.iter().flat_map(|of| &of.things);
+        let lines = things.filter_map(|t| Some((t.place.element.clone()?, &t.place.steps, t.lines.as_ref()?)));
+        let all = lines.flat_map(|(element, steps, lines)| {
+            lines.iter().flat_map(|line| &line.words).map(move |w| (Some(element.to_string()), steps.clone(), w.2))
+        });
+        all.collect()
+    };
+    let (here, there) = (words(page), words(&other));
+    if here.is_empty() || there.is_empty() {
+        return "nothing".into();
+    }
+    let (a, b) = (&here[dice.next(here.len())], &there[dice.next(there.len())]);
+    if a.0 == b.0 {
+        return "nothing".into();
+    }
+    let tie = format!("t{n}");
+    let same = dice.next(3) == 0;
+    let whole = dice.next(3) == 0;
+    let ways: Vec<&str> = ["numbers", "paragraphs", "evenly"].into_iter().filter(|_| dice.next(2) == 0).collect();
+    let half = |id: String, (element, steps, at): &(Option<String>, Vec<Step>, u32), with: &Option<String>| {
+        let mut said = json!({"tie": tie, "with": with});
+        if same {
+            said["pages"] = "same".into();
+        }
+        if whole {
+            said["ways"] = json!(ways);
+            return json!({"id": id, "element": element, "on": "tie", "said": said});
+        }
+        let there = json!({"steps": steps, "at": at});
+        json!({"id": id, "element": element, "on": "tie", "from": there, "to": there, "said": said})
+    };
+    let halves = [half(format!("{n}a"), a, &b.0), half(format!("{n}b"), b, &a.0)];
+    let said = format!("{} {}", halves[0], halves[1]);
+    nearer.adjusted.extend(halves.into_iter().map(|half| serde_json::from_value(half).unwrap()));
     said
 }
 

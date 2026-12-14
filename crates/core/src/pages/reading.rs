@@ -145,8 +145,6 @@ pub enum Lane {
     Text,
     /// The other of the two, in the box that the first stands in.
     Right,
-    /// The other of the two, in a box of its own.
-    Beside,
     /// What a box carries, by its number in [`Read::carried`].
     Box(usize),
 }
@@ -956,12 +954,8 @@ impl<'a> Reader<'a> {
 
     /// Reads what stands in a box that carries it, as a text of its own.
     fn carry<T>(&mut self, taken: &Taken, cargo: Cargo, of: Option<usize>, read: impl FnOnce(&mut Self) -> T) -> T {
-        let lane = if taken.pace {
-            Lane::Beside
-        } else {
-            self.out.carried.push(Carried { cargo, of, on: taken.on });
-            Lane::Box(self.out.carried.len() - 1)
-        };
+        self.out.carried.push(Carried { cargo, of, on: taken.on });
+        let lane = Lane::Box(self.out.carried.len() - 1);
         let before = (self.give(&taken.style), std::mem::replace(&mut self.lane, lane));
         let out = read(self);
         (self.box_, self.lane) = before;
@@ -1279,7 +1273,7 @@ impl<'a> Reader<'a> {
                 };
                 let named = named.filter(|_| within.steps.is_empty()).and_then(|id| self.figures.remove_entry(id));
                 if let Some((id, style)) = named {
-                    let taken = Taken { on: None, pace: false, style };
+                    let taken = Taken { on: None, style };
                     let read = |reader: &mut Self| {
                         reader.thing(block, &place).map(|(style, what)| reader.item(place.clone(), style, what))
                     };
@@ -1379,21 +1373,14 @@ impl<'a> Reader<'a> {
         out
     }
 
-    /// Two texts that stand beside each other: the first in the running
-    /// text, the other beside it, or in a box of its own where there is one.
+    /// Two texts that stand beside each other, in the box of the text they are in.
     fn beside_each_other(&mut self, left: &[Block], right: &[Block], place: &Place, out: &mut Vec<Item>) {
         let pair = self.pairs;
         self.pairs += 1;
-        let on = self.out.elements.get(self.element).and_then(|e| e.on);
-        let pages = on.and_then(|n| self.out.elements[n].pages.clone()).unwrap_or_else(|| self.out.pages.clone());
-        let boxed = pages.beside.as_ref().filter(|_| self.lane == Lane::Text);
         for (n, side) in [left, right].into_iter().enumerate() {
             let before = (self.box_, self.lane);
             if n == 1 {
-                self.lane = if boxed.is_some() { Lane::Beside } else { Lane::Right };
-                if let Some(said) = boxed {
-                    self.give(said);
-                }
+                self.lane = Lane::Right;
             }
             let mut items = Vec::new();
             self.blocks(side, &place.to(Step::Side(n as u32)), &mut items);
@@ -1411,8 +1398,8 @@ impl<'a> Reader<'a> {
         let pages = on.and_then(|n| self.out.elements[n].pages.clone()).unwrap_or_else(|| self.out.pages.clone());
         let shown = self.shown.entry(on).or_default();
         let taken = match pages.pictures.get(*shown) {
-            Some((page, style)) => Taken { on: Some(*page), pace: false, style: style.clone() },
-            None => Taken { on: None, pace: false, style: pages.pictures_after.clone().unwrap_or_default() },
+            Some((page, style)) => Taken { on: Some(*page), style: style.clone() },
+            None => Taken { on: None, style: pages.pictures_after.clone().unwrap_or_default() },
         };
         let carried = taken.on.is_some() || pages.pictures_after.is_some();
         *shown += usize::from(carried);
@@ -1904,6 +1891,10 @@ impl<'a> Reader<'a> {
             if range.is_empty() || !is_there(ready, from, to, one) {
                 continue;
             }
+            if one.said.get("pageEnds") == Some(&Value::Bool(true)) {
+                ready.places.pages.push(range.start.midpoint(range.end));
+                self.adjusting.uses(n);
+            }
             let spaces = |name: &str| one.said.get("spaces")?.get(name)?.as_f64();
             let room = one.asked.as_ref().map(|asked| asked.width);
             let before = one.said.get("before").and_then(|before| before.as_f64().or(asked_by(before)));
@@ -1998,10 +1989,20 @@ impl<'a> Reader<'a> {
                 },
                 None => None,
             };
-            halves.push(Half { at, ..half });
-            self.adjusting.uses(n);
+            halves.push((n, Half { at, ..half }));
         }
-        self.out.halves = halves;
+        // A half whose other half is gone, as where an element was deleted, ties nothing, and sleeps.
+        let mut count: HashMap<(&str, &str), usize> = HashMap::new();
+        for (_, half) in &halves {
+            *count.entry((&half.tie, &half.element)).or_default() += 1;
+        }
+        let paired = |half: &Half| count.keys().any(|(tie, element)| *tie == half.tie && **element != *half.element);
+        let paired: Vec<bool> = halves.iter().map(|(_, half)| paired(half)).collect();
+        for ((n, _), _) in halves.iter().zip(&paired).filter(|(_, paired)| **paired) {
+            self.adjusting.uses(*n);
+        }
+        self.out.halves =
+            halves.into_iter().zip(paired).filter(|(_, paired)| *paired).map(|((_, half), _)| half).collect();
     }
 
     /// What a box names, where that is there: its id, its first thing in the row, and the text it is.
