@@ -202,9 +202,9 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => ({
          heading: s.querySelector('.heading')?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
-         kind: s.querySelector('.heading > .tag.kind')?.textContent.trim() ?? null,
-         colour: s.querySelector('.heading > .tag.kind') ? getComputedStyle(s.querySelector('.heading > .tag.kind')).getPropertyValue('--kind').trim() : null,
-         doubled: !!s.querySelector('.heading > .tag.kind .doubled'),
+         kind: s.querySelector('.heading > [data-what-it-is].said')?.textContent.trim() ?? null,
+         colour: s.querySelector('.heading > [data-what-it-is].said') ? getComputedStyle(s.querySelector('.heading > [data-what-it-is].said')).getPropertyValue('--kind').trim() : null,
+         doubled: !!s.querySelector('.heading > [data-what-it-is].said svg'),
        }))`,
     );
   let seen = await sections();
@@ -216,7 +216,7 @@ try {
   check('its label is the plain grey of a part', seen[2].colour === '#6b7280', seen[2].colour);
   await app.click(
     await app.exec(
-      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading > .tag.kind')?.textContent.trim() === 'Abstract').querySelector('.body')`,
+      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading > [data-what-it-is].said')?.textContent.trim() === 'Abstract').querySelector('.body')`,
     ),
   );
   await sleep(300);
