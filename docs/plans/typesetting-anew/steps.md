@@ -11,7 +11,9 @@ stands on the branch `typesetting` while this is built. Read `CLAUDE.md`; of thi
 file its beginning down to the table of steps and what stands under it, the step
 that is marked next, and *How the steps with helpers went* at its end (and *How the
 parts fit together* where the step is of the engine); then what the step names.
-Do one step. Do not read Look (`src/lib/look/`,
+Do one step. GitHub may still be running its tests of the last push, as a session ends when its own checks have
+passed and not when those have: look once, early, at how they went (`gh run list --branch typesetting --limit 1`), and mend
+what failed there first. Do not read Look (`src/lib/look/`,
 `crates/core/src/formats/`) or the records about typesetting for how the new
 should be: that is what went wrong before. (Steps 14 and 15 take the old form
 out: it is read there for what is to go and for what it says that is not of
@@ -48,8 +50,8 @@ session, and the table goes on:
 | Step | | Stands |
 | --- | --- | --- |
 | 13 | What is seen is what is printed (stage A) | done 2026-12-14 |
-| 14 | The other files made of the design (stage C, its first half) | **next** |
-| 15 | The old form out (stage C, its second half) | after 14 |
+| 14 | The other files made of the design (stage C, its first half) | done 2026-12-14 |
+| 15 | The old form out (stage C, its second half) | **next** |
 | 16 | The fonts (of stage D) | after 15 |
 | 17 | From a file to the document that is printed (of D), and the sketches of stage B | after 16. It ends with the owner judging the sketches |
 | 18 | Every text in every box alike (stage B, the engine) | after 17; it does not wait for the sketches |
@@ -232,6 +234,10 @@ keeps the picture it had); `map.rs` the map of a page, and where a letter stands
 found, asked and let go of is `children.rs`. The calls are `src/lib/api/pages.ts`, the window's
 side `src/lib/pages/`. What is printed, and what is written as a PDF, is asked for with the same
 (`src/lib/pages/request.ts`) under a key of its own, and so made by a child of its own (step 13, record 0201).
+
+**The other kinds of file** (step 14, record 0202) are made of the same design: `export/form/` (`Form`) reads it once into what they can all say, and
+no one who writes one asks anything else how it looks; `told` (`reading.rs`) gives them the style, the number and the page of each element. Whatever a step lets a
+design say that a file in one column can have goes into `Form`, and from there into `export/word/`, `export/writer/`, `export/web.rs` and `export/latex.rs`.
 
 **The design of a document** (step 2 the styles, step 5 the rest):
 

@@ -30,7 +30,7 @@ does not bring them back.
 
 ## What to try
 
-The last two are new, and not in that package; the rest was there before, and is said again for whoever begins here.
+The last three are new, and not in that package; the rest was there before, and is said again for whoever begins here.
 
 1. Open a real document, and choose **Novel**, **Textbook** or **Journal article** in *Document properties* ›
    *Document type*. If it has that type already, its pages are those of the type at once.
@@ -52,6 +52,9 @@ The last two are new, and not in that package; the rest was there before, and is
 11. *(next package)* **Export…** a document as PDF (**Ctrl+E**), after something was adjusted on its pages, and lay it beside **Pages**: they are to be the
     same, page for page. Open it in the reader you use, and see its bookmarks: the elements of the document, by number and name.
 12. *(next package)* **Print…** (**Ctrl+P**) some pages of it on your printer.
+13. *(next package)* **Export…** the same document as Word or OpenDocument, and open it in the word processor you use. The fonts, the sizes, the
+    line spacing, the margins and the numbers are to be those of the pages, in one column. Change *Heading 1* or *Body Text* there, and see all that
+    has it follow. And choose the type **Manuscript** for something that is to be sent in.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -60,11 +63,10 @@ and whether anything in the panel is in the way.
 
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- Word, Writer, LaTeX, web pages and e-books are still made the old way, and look otherwise than the pages. (C)
 - Boxes cannot be drawn, nor moved, nor a page given another design; nothing lists what was adjusted on a page, or
   warns where what was fixed has no room. (B)
-- Only the three types have pages of their own. All others, with those of the journals and the publishers, have
-  the plain ones; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
+- Only the novel, the textbook, the article and the manuscript have pages of their own. Those of the journals and the publishers
+  are as the manuscript, on A4; all others have the plain ones, in every kind of file; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
 - Colours in the PDF are those of a screen. (E)
 - *Keep the pages* is not there. (F)
 
@@ -72,7 +74,10 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 
 - Words on the pages cannot be selected and copied.
 - Where the computer lacks a font that a document is set in, nothing says which was taken in its place.
-- Figures and tables cannot be gathered at the end of a manuscript on the pages; in Word and the other files they can.
+- Figures and tables cannot be gathered at the end of a manuscript.
+- What was adjusted at one place, or in one element only, is on the pages and in the PDF, and not in Word and the other files.
+- *Number every line of the printed page* holds for a whole document, and not for one chapter of it.
+- An SVG image in a LaTeX file needs Inkscape where that is set, as before.
 - A chapter may end with two lines on a page of their own.
 - A formula that is too wide is made smaller, and never broken in two.
 - A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.

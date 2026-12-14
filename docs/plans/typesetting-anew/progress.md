@@ -677,3 +677,35 @@ For the steps that come:
   since its depth counts them both.
 - (25) krilla writes a label for every page of a document whose pages are not simply 1, 2, 3 (it compares neighbours the wrong way round): harmless, some kilobytes.
 - Emoji in a font of colours have not been tried in the PDF: there is none on this computer. Nor has a file been opened in Acrobat.
+
+## Step 14, the other files made of the design (2026-12-14)
+
+Built: Word, Writer, the web, e-books, LaTeX and Markdown are made of the design of the pages. `export/form/` reads it once for them
+all; `told` in `pages/reading.rs` tells how each element is called and numbered and where it begins a page; `export/word/`,
+`export/writer/`, `export/web.rs`, `export/latex.rs` write each kind of file. The general manuscript has a design, and what is sent in stands on it.
+Record 0202. Three helpers, one for Word, one for Writer, one for the rest; the main thread made the reading, the common part
+(`document/pandoc.rs`, `placing.rs`, `export/mod.rs`, `made.rs`), the types and the window.
+
+**What `look` in a type's file says, and where it is now.** Of the document, under names of its own in the type (`templates/mod.rs`, `resources/templates/README.md`):
+
+| In `look` | Now |
+| --- | --- |
+| `style` | `style` |
+| `lineNumbers` | `lineNumbers`; the core lays it into the type's design (`lines`) |
+| `bibliography.title`, `notes.title` | `called.bibliography`, `called.notes` |
+| `quote.fromWords`, `quote.fromLines` | `requirements.quoteWords`, `requirements.quoteLines` |
+
+Of how it looks, and so in the design, or waiting for the type to have one: `page`, `font`, `text`, `headings` (their numbers too), `title`, `quote` but for those two,
+`verse`, `notes` (`kind` is `notes.at`), `bibliography`, `figures`, `tables`, `equations`, `header`, `footer`, `kinds`, `parts`. Of the document, and let go, since the pages show what
+there is: what a title block shows (`title.showDate` and its like).
+
+For the steps that come:
+
+- (15) **What still reads the old form** is the window, and in the core `Templates::comes_to`, which puts the four above into it, `Pages::of` for a type
+  without a design, and `formats/` itself. What others use of `formats/` and is no look is to be moved and kept: the catalogue of kinds (`formats/kinds.rs`: `CATALOGUE`, `facts`, `OwnKind`,
+  `style_name`, `quotes`), `Stand` (a name that the document itself is written with), `Source`. The catalogue of parts (`templates/kinds.rs`) has a look for each kind that nothing reads but the old form.
+- (15) `come-to.json` holds what each type came to; the short story and the manuscript of a novel are based on the manuscript now, and come to the same.
+- (15) A writer's own kind carries a look (`OwnKind::look`), which neither the pages nor the files read: both have it as what it is based on, with what the design says of it by its id.
+- (18 or 23) *Number every line* holds for a whole document: `lines` of a design that holds within an element is not read.
+- (23) Types of American journals are on A4, as the manuscript is. The old form gave them US Letter: it is in `look` (`page.size`) until step 15.
+- Figures and tables gathered at the end can be written by the converter (`Hung::gathered`), and no design can ask for it.
