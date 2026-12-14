@@ -90,6 +90,20 @@ fn what_was_said_of_a_text_acts_on_the_pages_where_that_stands() {
 }
 
 #[test]
+fn each_half_of_a_tie_acts_on_the_page_where_its_word_stands() {
+    let d = design(json!({}));
+    let tie = |id: &str, element: &str, with: &str, from: Value, to: Value| {
+        one(id, element, "tie", from, Some(to), json!({"tie": "t", "with": with}))
+    };
+    // A word of the first element far into it, tied to the first word of the third.
+    let all = adjusted(json!([tie("here", "a", "c", at(5, 0), at(5, 4)), tie("there", "c", "a", at(0, 0), at(0, 2))]));
+    let book = made(&three(), &d, &all);
+    let made = telling(&book, &all);
+    assert_eq!(acts_on(&made, "here"), [page_of(&book, "a300 ")]);
+    assert_eq!(acts_on(&made, "there"), [page_of(&book, "c0 ")]);
+}
+
+#[test]
 fn what_was_said_of_a_page_or_a_box_drawn_on_it_acts_on_that_page_alone() {
     let d = design(json!({}));
     let drawn = json!({

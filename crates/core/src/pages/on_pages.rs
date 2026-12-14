@@ -6,7 +6,7 @@
 //!
 //! - **What acts on a page** is found by its place: what was said of a
 //!   paragraph, of some words, of a line or of a space where a line of that
-//!   stands on the page; of a picture or a table where it stands there; of a
+//!   stands on the page, and so is half of a tie made at a word (`ties.rs`); of a picture or a table where it stands there; of a
 //!   page, or a box on it, where the page was made with it (`Page::alone`)
 //!   and has its letter, or the box that was drawn. What was said within an
 //!   element or everywhere is no adjustment. What sleeps acts nowhere, and is
@@ -135,7 +135,7 @@ fn element_of(flow: &Flow, of: Of) -> Option<&str> {
 fn acts_on(flow: &Flow, one: &Adjusted, of: Of, what: &Stands) -> bool {
     let Some(from) = &one.from else { return false };
     match (one.on, what) {
-        (On::Paragraph | On::Line | On::Words | On::Space, Stands::Line(line)) => {
+        (On::Paragraph | On::Line | On::Words | On::Space | On::Tie, Stands::Line(line)) => {
             let Some(source) = source_of(flow, of) else { return false };
             let place = &source.place;
             if place.element.as_deref() != Some(&*one.element) {
