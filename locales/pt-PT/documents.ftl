@@ -10,7 +10,6 @@ documents-reading-hint = Um documento longo leva um momento.
 documents-no-pandoc = Os documentos deste tipo são lidos pelo Pandoc, que não está instalado ou não foi encontrado. Onde ele está pode dizer-se nas definições.
 documents-unread = Não foi possível ler o ficheiro.
 documents-title = Título
-documents-title-hint-project = O nome do projeto, do seu mapa, e do elemento no centro do mapa.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Sem título
 

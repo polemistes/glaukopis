@@ -698,9 +698,9 @@ export class ProjectActions {
   }
 
   /**
-   * A project is made of a document, named after it, with the document as
-   * a tree under it, in the folder given or in none: of the file that is
-   * chosen, or of one that was dropped. It opens on the document's text.
+   * A document is made of a file, named after it, in the folder given or in
+   * none: of the file that is chosen, or of one that was dropped. It opens on
+   * its text.
    */
   async fromDocument(dropped?: string, folder: string | null = null) {
     // A mind map dropped is made a project of its own kind.

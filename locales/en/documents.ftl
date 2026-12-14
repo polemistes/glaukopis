@@ -12,7 +12,6 @@ documents-no-pandoc = Files of this kind are read by Pandoc, which is not instal
 documents-unread = The file could not be read.
 documents-title = Title
 documents-title-hint-element = The name of the element the file becomes, under the element in view.
-documents-title-hint-project = The name of the document, and of the element at its top.
 # What a document made of a file is called when the file has no title.
 documents-untitled = Untitled
 

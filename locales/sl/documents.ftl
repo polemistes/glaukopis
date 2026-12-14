@@ -10,7 +10,6 @@ documents-reading-hint = Dolg dokument vzame trenutek.
 documents-no-pandoc = Dokumente te vrste bere Pandoc, ki ni nameščen ali ga ni bilo mogoče najti. Kje je, lahko poveste v nastavitvah.
 documents-unread = Datoteke ni bilo mogoče prebrati.
 documents-title = Naslov
-documents-title-hint-project = Ime projekta, njegovega miselnega vzorca in elementa v središču miselnega vzorca.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Brez naslova
 

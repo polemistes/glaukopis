@@ -10,7 +10,6 @@ documents-reading-hint = Uzun bir belge biraz zaman alır.
 documents-no-pandoc = Bu türdeki belgeleri Pandoc okur; Pandoc kurulu değil ya da bulunamadı. Nerede olduğu ayarlarda belirtilebilir.
 documents-unread = Dosya okunamadı.
 documents-title = Ad
-documents-title-hint-project = Projenin, haritasının ve haritanın merkezindeki öğenin adı.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Adsız
 

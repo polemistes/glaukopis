@@ -156,11 +156,11 @@
         done({ top: made.top, goThrough });
         return;
       }
-      // A project of its own, named after the document, with the document as a tree under it.
+      // A document of its own, which is what was read: its name that of the file's, its parts under it.
       const name = title.replace(/\s+/g, ' ').trim() || titleOf(read) || t('documents-untitled');
       const info = await projects.create(name);
       const opened = await openProject(info.id);
-      const made = makeImported(opened.project, PROJECT, text, title, styles);
+      const made = makeImported(opened.project, PROJECT, text, title, styles, true);
       if (made) {
         await keepReferences(opened.project, made.cited);
         await giveType(opened.project, type);
@@ -258,9 +258,7 @@
         label={t('documents-title')}
         size="lg"
         serif
-        hint={request.project
-          ? t('documents-title-hint-element')
-          : t('documents-title-hint-project')}
+        hint={request.project ? t('documents-title-hint-element') : undefined}
         data-autofocus
       />
       {#if !request.project}

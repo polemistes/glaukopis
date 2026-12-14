@@ -10,7 +10,6 @@ documents-reading-hint = Длинный документ читается не �
 documents-no-pandoc = Документы этого вида читает Pandoc, а он не установлен или не найден. Где он, можно указать в настройках.
 documents-unread = Не удалось прочитать файл.
 documents-title = Название
-documents-title-hint-project = Название проекта, его карты и элемента в центре карты.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Без названия
 

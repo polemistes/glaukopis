@@ -12,7 +12,6 @@ documents-no-pandoc = Dokumenty tego rodzaju czyta Pandoc, który nie jest zains
 documents-unread = Nie udało się odczytać pliku.
 documents-title = Tytuł
 documents-title-hint-element = Nazwa najwyższego elementu dokumentu; stanie on pod elementem w widoku.
-documents-title-hint-project = Nazwa projektu i najwyższego elementu dokumentu w nim.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Bez tytułu
 

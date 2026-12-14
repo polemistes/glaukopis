@@ -149,7 +149,9 @@ function styleKinds(
  * document in; when it is as the document has it, the marks it has there
  * are kept. `styles`: what the writer said each style found is, by its
  * number; the kinds of their own named there are made in the project, and
- * a style not said is text.
+ * a style not said is text. With `itself`, `under` becomes the document
+ * that was read, and nothing is made over its parts: it is the top of a
+ * document that was just made of the file.
  */
 export function makeImported(
   project: Project,
@@ -157,6 +159,7 @@ export function makeImported(
   read: Imported,
   title?: string,
   styles?: ReadonlyMap<number, StyleChoice>,
+  itself = false,
 ): Made | null {
   const imported = nameStyles(read, styleKinds(project, styles));
   const given = titleOf(imported);
@@ -219,6 +222,7 @@ export function makeImported(
       writeBody(body, parts[part].blocks);
     },
     settings,
+    itself,
   );
   if (made && abstract) project.setKind([made.nodes[1]], 'abstract');
   project.checkpoint();

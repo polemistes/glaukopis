@@ -141,7 +141,7 @@
       try {
         const opened = await openProject(id);
         try {
-          made = makeImported(opened.project, PROJECT, imported, title, styles);
+          made = makeImported(opened.project, PROJECT, imported, title, styles, fresh);
           if (made && fresh) await giveType(opened.project, type);
         } finally {
           // Closed whether or not the elements were made: an instance left

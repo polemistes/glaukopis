@@ -10,7 +10,6 @@ documents-reading-hint = Довгий документ потребує хвил
 documents-no-pandoc = Документи цього виду читає Pandoc, який не встановлено або не вдалося знайти. Де він, можна вказати в налаштуваннях.
 documents-unread = Не вдалося прочитати файл.
 documents-title = Назва
-documents-title-hint-project = Назва проєкту, його мапи та елемента в центрі мапи.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Без назви
 

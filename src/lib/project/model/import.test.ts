@@ -158,6 +158,31 @@ describe('a document made into a branch', () => {
     expect(makeImported(project, 'nobody', imported([]))).toBeNull();
   });
 
+  it('is the document itself, where that was made of the file: nothing of the same name stands under it', () => {
+    const project = new Project(null);
+    project.begin('Wrath and the hero', { name: 'Someone' });
+    const text = [section(0, '', p(t('Before all.'))), section(1, 'One'), section(2, 'Deep')];
+    const said = {
+      abstract: 'In short.',
+      authors: [{ name: 'Homer', role: 'author' as const }],
+      language: 'el',
+    };
+    const made = makeImported(project, PROJECT, imported(text, said), undefined, undefined, true)!;
+    expect(made.top).toBe(PROJECT);
+    const names = (id: string) =>
+      (project.tree().children.get(id) ?? []).map((child) => project.node(child)!.title);
+    expect(names(PROJECT).slice(1)).toEqual(['One']);
+    expect(project.node(made.elements[1])?.kind).toBe('abstract');
+    expect(names(made.elements[2])).toEqual(['Deep']);
+    expect(readBody(project.fragment(PROJECT, 'body')!)).toEqual([p(t('Before all.'))]);
+    expect(inlineText(readTitle(project.fragment(PROJECT, 'title')!))).toBe('Wrath and the hero');
+    const { settings } = project.documentOf(PROJECT);
+    expect([settings.language, settings.contributors?.map((c) => c.name)]).toEqual([
+      'el',
+      ['Homer'],
+    ]);
+  });
+
   it('is taken back by undo as one, and made again by redo', () => {
     const project = begun();
     project.undoManager.clear();

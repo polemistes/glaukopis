@@ -10,7 +10,6 @@ documents-reading-hint = Ένα μεγάλο έγγραφο θέλει λίγη 
 documents-no-pandoc = Έγγραφα αυτού του είδους τα διαβάζει το Pandoc, που δεν είναι εγκατεστημένο ή δεν βρέθηκε. Πού βρίσκεται μπορείτε να το πείτε στις ρυθμίσεις.
 documents-unread = Το αρχείο δεν διαβάζεται.
 documents-title = Τίτλος
-documents-title-hint-project = Το όνομα του έργου, του χάρτη του, και του στοιχείου στο κέντρο του χάρτη.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Χωρίς τίτλο
 

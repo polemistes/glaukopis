@@ -10,7 +10,6 @@ documents-reading-hint = 较长的文档需要一点时间。
 documents-no-pandoc = 这类文档由 Pandoc 读取，但 Pandoc 没有安装或者找不到。可以在设置中指定它的位置。
 documents-unread = 无法读取此文件。
 documents-title = 标题
-documents-title-hint-project = 项目的名称，也是其导图及导图中心元素的名称。
 # What a project made of a document is called when the document has no title.
 documents-untitled = 无标题
 

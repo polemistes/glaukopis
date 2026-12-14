@@ -584,6 +584,7 @@ export const elementChanges = {
    * which part it stands under, by the place of that part in the list, and
    * stands after it. `fill` writes the name and the text of each; without
    * parts, one element is made, named `name`. `document` is said of the top.
+   * With `itself` no top is made: `under` is it, and has its name and its text.
    * Returns the top and every element, in the order of the parts.
    */
   buildBranch(
@@ -593,11 +594,14 @@ export const elementChanges = {
     parts: { under: number }[],
     fill: (part: number, title: Y.XmlFragment, body: Y.XmlFragment) => void,
     document: DocumentSettings = {},
+    itself = false,
   ): { top: string; nodes: string[] } | null {
-    if (!this.node(under)) return null;
+    const there = this.node(under);
+    if (!there) return null;
     const tree = this.tree();
     const siblings = tree.children.get(under) ?? [];
     const nodes = parts.length ? parts.map(() => newId()) : [newId()];
+    if (itself) nodes[0] = under;
     // Under what each stands, and the others that stand there, in their order.
     const over = parts.map((p, i) => (i > 0 && p.under > 0 && p.under < i ? p.under : 0));
     const beside = new Map<number, number[]>();
@@ -615,12 +619,16 @@ export const elementChanges = {
     this.transact(() => {
       const topOrder = keyAt(this, siblings, siblings.length);
       nodes.forEach((node, i) => {
-        const n = makeNode(this, node, {
-          parent: i === 0 ? under : nodes[over[i]],
-          order: i === 0 ? topOrder : (orders.get(i) ?? 'a0'),
-          title: i === 0 && !parts.length ? name.replace(/\s+/g, ' ').trim() : '',
-        });
-        if (i === 0 && Object.keys(settings).length) n.set('document', settings);
+        const own = i === 0 && itself ? this.yNodes.get(node) : undefined;
+        const n =
+          own ??
+          makeNode(this, node, {
+            parent: i === 0 ? under : nodes[over[i]],
+            order: i === 0 ? topOrder : (orders.get(i) ?? 'a0'),
+            title: i === 0 && !parts.length ? name.replace(/\s+/g, ' ').trim() : '',
+          });
+        if (own) this.setDocument(node, settings);
+        else if (i === 0 && Object.keys(settings).length) n.set('document', settings);
         if (parts.length) fill(i, n.get('title') as Y.XmlFragment, n.get('body') as Y.XmlFragment);
       });
       const p = this.yNodes.get(under);

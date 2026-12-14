@@ -802,11 +802,10 @@ try {
   const named = await app.exec(`return document.title.replace(/^Glaukopis – /, '')`);
   check('the document is named after the file', named === 'The wrath of Achilles', named);
   check(
-    'and has the file as its one tree, and no other',
-    JSON.stringify(await tabs()) === '["The wrath of Achilles"]',
+    'and is the file: its parts stand right under it, and nothing of its own name',
+    JSON.stringify(await tabs()) === '["The word","The hero","References"]',
     JSON.stringify(await tabs()),
   );
-  // The document opens entered at the file's top element: its seven parts are read alone.
   check('with its parts', (await parts()).length === 7, JSON.stringify(await parts()));
   check(
     'there is nothing to take back: the document begins with it',
@@ -819,7 +818,7 @@ try {
   check(
     'it is among the documents',
     listed.some(
-      (p) => p.name === 'The wrath of Achilles' && p.maps.length === 1 && p.maps[0].elements === 7,
+      (p) => p.name === 'The wrath of Achilles' && p.maps.map((m) => m.elements).join() === '4,1,1',
     ),
     JSON.stringify(listed.map((p) => [p.name, p.maps])),
   );

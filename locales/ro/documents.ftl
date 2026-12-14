@@ -12,7 +12,6 @@ documents-no-pandoc = Documentele de acest fel sunt citite de Pandoc, care nu es
 documents-unread = Fișierul nu s-a putut citi.
 documents-title = Titlu
 documents-title-hint-element = Numele elementului din vârful documentului, sub elementul afișat.
-documents-title-hint-project = Numele proiectului și, în el, al elementului din vârful documentului.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Fără titlu
 

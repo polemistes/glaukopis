@@ -3285,19 +3285,20 @@ the document on your computer (see *Working together*).
 ### A file brought in
 
 A text that was written elsewhere can be brought in, and becomes a tree of
-elements under the element in view. The file it came from is read and not
+elements under the element in view, or a document of its own. The file it came from is read and not
 changed.
 
 - In a document, **A file into it…** in the right-click menu of an
   element, or drop the file on the bar of a side, or on the side.
 - Among the documents, **A document from a file…**, or drop the file
-  there. The document is named after the file.
+  there. The document is named by the title in the file, or after the file.
 
-The title becomes an element under the element in view, the top of what is
-brought in. Every heading becomes an element under the heading above it,
+In a document, the title becomes an element under the element in view, the top
+of what is brought in; a file that is made a document of its own is that
+document, and its headings stand right under it. Every heading becomes an element under the heading above it,
 with the text under the heading as its text; what stands before the first
-heading becomes the text of the element at the top. Author, date, keywords
-and language are set on that element, as its details; the
+heading becomes the text at the top. Author, date, keywords
+and language are its details; the
 abstract becomes an element that is the part **Abstract**, first under the top
 (see *What is printed*).
 

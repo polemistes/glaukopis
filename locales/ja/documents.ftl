@@ -12,7 +12,6 @@ documents-no-pandoc = この種類の文書はPandocで読み込みますが、P
 documents-unread = ファイルを読み込めませんでした。
 documents-title = タイトル
 documents-title-hint-element = 文書のいちばん上の要素の名前です。表示中の要素の下に置かれます。
-documents-title-hint-project = プロジェクトの名前で、その中の文書のいちばん上の要素の名前にもなります。
 # 文書にタイトルがないとき、文書から作ったプロジェクトの呼び名。
 documents-untitled = 無題
 

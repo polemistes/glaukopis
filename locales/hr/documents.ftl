@@ -12,7 +12,6 @@ documents-no-pandoc = Dokumente ove vrste čita Pandoc, koji nije instaliran ili
 documents-unread = Datoteku nije bilo moguće pročitati.
 documents-title = Naslov
 documents-title-hint-element = Naziv elementa na vrhu dokumenta, ispod elementa u prikazu.
-documents-title-hint-project = Naziv projekta i elementa na vrhu dokumenta u njemu.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Bez naslova
 

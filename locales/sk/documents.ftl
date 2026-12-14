@@ -10,7 +10,6 @@ documents-reading-hint = Dlhý dokument chvíľu trvá.
 documents-no-pandoc = Dokumenty tohto druhu číta Pandoc, ktorý nie je nainštalovaný alebo sa nenašiel. Kde je, možno povedať v nastaveniach.
 documents-unread = Súbor sa nepodarilo prečítať.
 documents-title = Názov
-documents-title-hint-project = Názov projektu, jeho mapy a prvku v strede mapy.
 # What a project made of a document is called when the document has no title.
 documents-untitled = Bez názvu
 
