@@ -723,3 +723,34 @@ For the steps that come:
   anonymized document: Pandoc writes into the file whatever it was told that it does not know. Mended here (`word/right.rs`, `writer/mod.rs`, held by `anonymous_tests.rs`), and not on `main`.
 - Found by looking, as before: the names of chapters set in the size of their depth and in their own at once; pictures half as wide again as said; no chapter with the head of a chapter's page.
 - Figures and tables gathered at the end can be written by the converter (`Hung::gathered`), and no design can ask for it.
+
+## Step 15, the old form out (2026-12-14)
+
+Built: `DocumentFormat`, `crates/core/src/formats/`, `look` in every type's file, `templates/chain.rs` with `come-to.json`, and all that the
+window read of them are gone, some 14,000 lines. The window is told the numbers of a document, and what its texts show of the design, by the
+core (`export/form/window.rs`, `src/lib/api/design.ts`). Record 0203. One helper took the old form out of the core and the types; the main thread
+made what the window is told, and the window.
+
+**The last commit that has what the types said of their pages is `08531680`** (`resources/templates/*.json`, `look`): for step 23, when those of
+journals, publishers and style guides are made, and for the types of books. `git show 08531680:resources/templates/nature.json`. The prose of it
+(`source.notes`) is still in each file. What the types came to is there too, in `crates/core/src/templates/come-to.json`.
+
+For the steps that come:
+
+- (16) Of the catalogue of kinds: `document/kinds.rs`. `Stand` is in `document/mod.rs`, `Source` in `templates/mod.rs`.
+- (22) The chooser tells of the pages of a type by its design (`Templates::pages_of`, `Pages::of_design`), and so does it of one that only the document
+  holds (`documents.shownOf`). What is told of a page's shape is A4 and the other papers, or its width and height: a screen has no name any more.
+- (22, 23) A type without a design says *A4 · Libertinus Serif 10.5 pt* and is printed so, with images and tables numbered, a page number, and
+  a page begun at each element that stands first: *presentation*, *poems*, *play*, *screenplay*, *letter*, *blog post*, *news article*, *paper*,
+  *report*, *book*, *thesis*, *collection of stories*. The guide says it (*What you are writing*).
+- A writer's own kind of paragraph has a look in the window (`PassageKindDialog`, `OwnKind::look` in `src/lib/api/documents.ts`), by which it is seen where
+  it is written. The core does not read it: on the pages it is as the kind it is based on, with what the design says of it by its id. No step has it
+  yet: it belongs with *a type of one's own* (22).
+- What a list, the diagram and the outline show before a name is the number alone; words that point say the whole, *Chapter 3*.
+- The search through all documents has no number of a chapter, and counts a figure only where it says itself that it is numbered: a document that is not open
+  is not asked about. Where that is to be mended, the engine of the search would send an outline of each document to `numbers`.
+- A plain document numbered its tables on the pages, against what was settled (0140), and gave no number to an image that was to have one: both
+  were in its design, and are mended.
+- **Pandoc 3.14**, which GitHub's machine has, writes the attributes of a tag in Word's files in another order than 3.11 here. The files are the same;
+  the tests read them in the order of their names (`ordered`, `export/tests/word.rs`). A test that needs an SVG made a PNG needs `rsvg-convert`.
+- `target/` of the main folder was 161 GB: never copy it to a worktree.
