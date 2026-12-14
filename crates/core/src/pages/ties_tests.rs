@@ -189,6 +189,17 @@ fn a_tie_of_one_page_brings_two_places_to_the_same_page() {
 }
 
 #[test]
+fn a_tie_of_one_page_between_texts_that_stand_on_two_that_face_each_other_brings_them_to_those() {
+    // The one stands at the left alone, the other at the right: they cannot share a page.
+    let all = doc(vec![("g", written(30, 10, 1, false)), ("t", written(30, 15, 5, false))]);
+    let nearer = adjusted(json!(by_hand("h", ("g", 18), ("t", 18), true)));
+    let (flow, pages) = made(&all, &facing(&["g", "t"]), &nearer);
+    assert_eq!(opening(page_of(&flow, &pages, "g", 18)), opening(page_of(&flow, &pages, "t", 18)));
+    let (_, free) = made(&all, &facing(&["g", "t"]), &Nearer::default());
+    assert!(pages.len() <= free.len() + 4, "no pages are left empty for it: {} and {}", pages.len(), free.len());
+}
+
+#[test]
 fn four_texts_two_over_each_other_are_held_in_step_through_a_book() {
     let all = doc(vec![
         ("g", written(36, 10, 1, true)),

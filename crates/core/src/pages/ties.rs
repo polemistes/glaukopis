@@ -378,9 +378,9 @@ const AGAIN_TIED: usize = 12;
 
 impl Maker<'_> {
     /// The pages seen together, made again where a place on them is tied to one that is not, and the text of that
-    /// stands on them too: the text that is ahead ends before its place there, and waits, whichever it is. A tie of
-    /// one page holds where the two places stand on two pages of these. What cannot be so is left as it comes, and
-    /// waits for nothing after them.
+    /// stands on them too: the text that is ahead ends before its place there, and waits, whichever it is. Of a tie of
+    /// one page whose places stand on two of these, the text on the earlier ends there, where it can stand on the
+    /// later too. What cannot be so is left as it comes, and waits for nothing after them.
     pub(super) fn tied(&self, number: usize, from: &State, mut pages: Vec<Page>) -> Vec<Page> {
         let first = self.standing(&pages);
         for _ in 0..AGAIN_TIED {
@@ -492,8 +492,13 @@ impl Maker<'_> {
             match (page_of(tie.a), page_of(tie.b)) {
                 (Some(n), None) if first.texts.contains_key(&other) => out.push((on(n), one, tie.a)),
                 (None, Some(n)) if first.texts.contains_key(&one) => out.push((on(n), other, tie.b)),
+                // Of one page, where the text on the earlier can stand on the later too: else they are on two that
+                // face each other, which is all there can be.
                 (Some(a), Some(b)) if tie.same && a != b => {
-                    out.push(if a < b { (vec![all[a]], one, tie.a) } else { (vec![all[b]], other, tie.b) });
+                    let (early, late, text, at) = if a < b { (a, b, one, tie.a) } else { (b, a, other, tie.b) };
+                    if self.standing(&pages[late..=late]).texts.contains_key(&text) {
+                        out.push((vec![all[early]], text, at));
+                    }
                 }
                 _ => {}
             }
