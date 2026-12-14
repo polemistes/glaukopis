@@ -832,7 +832,7 @@ For the steps that come:
 - (19) A box says of all letters in it what it says: a size said of the box makes headings as small as the text. Where a whole article stands in a box, a style that is chosen for the box, or `lineScale` and `scale`, serves better.
 - (19) When a picture of a text is dragged out of it, the box names it by the id of the figure (`{"figure": "<id>"}`), which every figure has. One in a cell, or beside something, cannot be named.
 - (19) A box cannot be said to stand in the middle of the page; a mark on a title page needs it.
-- (19) When a picture that the writer adds is the design's and not the text's (`{"image": …}`) is to be settled in the sketches.
+- (19) The sketches have no way to add a picture that is the design's own (`{"image": …}`) and not the text's: what is added there goes into the text.
 - (19) *Add* for a picture of the design, and the words *Contains* for an element and a picture, are told by `carried` in `told.ts`.
 - (20) `uses/all` says which pages come first and in what order: a page that is added, taken away or moved is a change of that list, and a design of its own for each page that is laid.
 - (20) The number and the names at the head of a page are of the running text (`running.rs`): a page with nothing but boxes says the name of the document's last element before it.
