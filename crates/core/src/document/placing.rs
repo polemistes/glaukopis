@@ -386,8 +386,9 @@ impl Converter<'_> {
         let told = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt);
         let form = &self.extras.form;
         // A letter is some half of its size wide.
-        let letters = form.page.text_width() / (form.ruled.cell.size.max(1.0) * 0.48);
-        let mut widths = table.widths(room, letters, told);
+        let letter = form.ruled.cell.size.max(1.0) * 0.48;
+        let (letters, beside) = (form.page.text_width() / letter, 2.0 * form.ruled.cell_sides / letter);
+        let mut widths = table.widths(room, letters, beside, told);
         // Where a width is a share of what the table stands in, and not of
         // the text, it is that share which is said.
         if room < 1.0 {

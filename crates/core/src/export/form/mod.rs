@@ -476,6 +476,8 @@ pub struct Form {
     pub ruled: Ruled,
     /// Where a formula on a line of its own stands.
     pub equations: Stand,
+    /// How such a line is set, with the room over and under it.
+    pub equation: Set,
     /// An entry of a contents by how deep its element is, from the first level; and one of a list of figures or tables.
     pub contents: Vec<Set>,
     pub lists: Set,

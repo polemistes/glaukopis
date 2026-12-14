@@ -297,8 +297,9 @@ impl Table {
     /// holds more than fits in the room it has, or when `told` says that
     /// they must be. Nothing, where each column is as wide as what it
     /// holds. `room` is the share of the width of the text the table may take,
-    /// and `letters` how many of the letters in its cells go on a line of that.
-    pub fn widths(&self, room: f64, letters: f64, told: bool) -> Vec<f64> {
+    /// `letters` how many of the letters in its cells go on a line of that, and
+    /// `beside` how many would go in the room beside what is in a cell.
+    pub fn widths(&self, room: f64, letters: f64, beside: f64, told: bool) -> Vec<f64> {
         fn length(blocks: &[Block]) -> usize {
             let mut longest = 0usize;
             walk(blocks, &mut |_| {}, &mut |line| {
@@ -332,7 +333,7 @@ impl Table {
             }
         }
         let room = room.clamp(0.1, 1.0);
-        let needed: f64 = longest.iter().map(|l| (l + 3) as f64).sum::<f64>() / letters.max(1.0);
+        let needed: f64 = longest.iter().map(|l| *l as f64 + 1.0 + beside).sum::<f64>() / letters.max(1.0);
         let whole = match self.width {
             0 if needed <= room && !told => return Vec::new(),
             // As wide as what it holds needs, and no wider than its room.
@@ -340,7 +341,7 @@ impl Table {
             w => (f64::from(w.min(100)) / 100.0).min(room),
         };
         // No column so narrow that a word does not fit, none so wide that the others have no room.
-        let shares: Vec<f64> = longest.iter().map(|l| (*l).clamp(4, 60) as f64 + 3.0).collect();
+        let shares: Vec<f64> = longest.iter().map(|l| (*l).clamp(4, 60) as f64 + 1.0 + beside).collect();
         let sum: f64 = shares.iter().sum();
         shares.iter().map(|s| (s / sum * whole * 1000.0).round() / 1000.0).collect()
     }

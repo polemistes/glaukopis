@@ -157,6 +157,7 @@
       },
       "heading-chapter-nameless": { "scale": 1.4286, "numbered": true, "sign": "1", "caps": "none" },
       "heading-front": { "based": "heading-chapter" },
+      "heading-appendix": { "based": "heading-front" },
       "heading-part": {
         "based": "heading-chapter",
         "scale": 1.5238,

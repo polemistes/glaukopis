@@ -642,6 +642,7 @@ impl Form {
                 ..r.hung(table::TABLE, "caption-table", "document-table")
             },
             ruled: r.ruled(),
+            equation: r.set("equation"),
             equations: match r.look("equation").align {
                 Align::Start => Stand::Left,
                 Align::Middle | Align::Justified => Stand::Center,
