@@ -112,10 +112,11 @@ impl Target {
         let other = [&f.header, &f.footer].iter().any(|m| m.opener != m.right);
         match self {
             Target::Docx => PageBegins {
-                page,
+                page: vec![word::page()],
                 opener: if other { vec![word::section("nextPage")] } else { Vec::new() },
                 right: vec![word::section("oddPage")],
-                ..PageBegins::default()
+                quiet: vec![word::quiet("nextPage")],
+                quiet_right: vec![word::quiet("oddPage")],
             },
             Target::Latex => PageBegins {
                 page,
@@ -125,6 +126,7 @@ impl Target {
                     "\\clearpage\\ifodd\\value{page}\\else\\hbox{}\\thispagestyle{empty}\\newpage\\fi\\thispagestyle{opener}",
                 )],
                 quiet: vec![raw("latex", "\\clearpage\\thispagestyle{empty}")],
+                ..PageBegins::default()
             },
             Target::Odt => {
                 PageBegins { page, opener: writer::opener(f), right: writer::right(f), ..PageBegins::default() }
@@ -1507,7 +1509,7 @@ pub fn export_until(
     let bytes = fs::read(&made).context(|| tr!("core-export-reading-made"))?;
     // What Pandoc cannot be told, of a document for a word processor, is set right after.
     let bytes = match target {
-        Target::Docx => word::finished(&bytes, f, &properties(&request.document))?,
+        Target::Docx => word::finished(&bytes, f, &properties(&request.document), p)?,
         Target::Odt => writer::finished(&bytes, f, &properties(&request.document))?,
         // The contents where the template places them.
         Target::Html => after::html_lists(&String::from_utf8_lossy(&bytes)).into_bytes(),

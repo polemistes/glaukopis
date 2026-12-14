@@ -36,6 +36,11 @@ function Span(el)
     el.attributes['custom-style'] = writer_name(style)
     return el
   end
+  -- The number before a name, which is then set as the names of its style have it (`export/word/right.rs`).
+  if el.classes:includes('header-section-number') and FORMAT:match('docx') then
+    el.attributes['custom-style'] = 'Section Number'
+    return el
+  end
   return nil
 end
 

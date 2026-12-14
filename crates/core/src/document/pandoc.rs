@@ -209,6 +209,8 @@ pub struct PageBegins {
     pub right: Vec<Value>,
     /// One with nothing at its head or its foot, as that of a title or a dedication in a book; as the others where empty.
     pub quiet: Vec<Value>,
+    /// The same at the right; as another such where empty.
+    pub quiet_right: Vec<Value>,
 }
 
 impl PageBegins {
@@ -217,6 +219,7 @@ impl PageBegins {
         let opener = if self.opener.is_empty() { &self.page } else { &self.opener };
         match begins {
             Begins::Text | Begins::Column => &[],
+            Begins::Right if quiet && !self.quiet_right.is_empty() => &self.quiet_right,
             _ if quiet && !self.quiet.is_empty() => &self.quiet,
             Begins::Right if !self.right.is_empty() => &self.right,
             Begins::Right => opener,
