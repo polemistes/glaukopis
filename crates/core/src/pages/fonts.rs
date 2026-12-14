@@ -303,11 +303,16 @@ pub fn families() -> Vec<Family> {
     out
 }
 
-/// The file of the upright letters of a family, for a window that is to show them; nothing of one that is not there.
-pub fn file_with(family: &str, carried: &[PathBuf]) -> Option<PathBuf> {
+/// The file of the letters of a family that are so bold, and upright or
+/// italic, for a window that is to show them; nothing where it has not such.
+pub fn file_with(family: &str, carried: &[PathBuf], weight: u16, italic: bool) -> Option<PathBuf> {
+    let style = if italic { FontStyle::Italic } else { FontStyle::Normal };
+    let asked = FontVariant::new(style, FontWeight::from_number(weight), FontStretch::NORMAL);
     Fonts::nearest(family, carried, |fonts| {
-        let index = fonts.book().select(&family.trim().to_lowercase(), FontVariant::default())?;
-        Some(fonts.faces[index].1.clone())
+        let index = fonts.book().select(&family.trim().to_lowercase(), asked)?;
+        let has = comes_in(&[fonts.book().info(index)?]);
+        let near = has.weights.iter().any(|of| of.abs_diff(weight) <= 100);
+        (near && has.italic == italic).then(|| fonts.faces[index].1.clone())
     })
 }
 
@@ -490,6 +495,19 @@ mod tests {
         // The same where it is not installed.
         let elsewhere = tempfile::tempdir().unwrap();
         assert_eq!(gathered(&[own], elsewhere.path()).whose(OWN), Some(Whose::Document));
+    }
+
+    #[test]
+    fn the_file_of_some_letters_is_of_those_and_of_no_other() {
+        let file = |family: &str, weight: u16, italic: bool| {
+            file_with(family, &[], weight, italic)
+                .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
+                .unwrap_or_default()
+        };
+        assert_eq!(file("Andika", 400, false), "Andika-Regular.ttf");
+        assert_eq!(file("Andika", 700, true), "Andika-BoldItalic.ttf");
+        assert_eq!([file("Literata", 400, true), file("Literata", 700, true)], ["Literata-Italic.ttf"; 2]);
+        assert_eq!([file("Libertinus Sans", 700, true), file("Libertinus Serif Display", 700, false)], [""; 2]);
     }
 
     #[test]

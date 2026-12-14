@@ -121,13 +121,19 @@ pub async fn pages_font(app: AppHandle, family: String, carried: Vec<String>) ->
     blocking(move || Ok(fonts::has_with(&family, &self::carried(&app.state::<AppState>(), &carried)))).await
 }
 
-/// The file of the upright letters of a family that pages can be set in, for a window that is to show them; empty where
-/// there is none.
+/// The file of the letters of a family that pages can be set in, so bold, upright or italic, for a window that is to show
+/// them; empty where it has not such. The window of a note alone has no state, and no document that carries any.
 #[tauri::command]
-pub async fn fonts_file(app: AppHandle, family: String, carried: Vec<String>) -> CommandResult<Response> {
+pub async fn fonts_file(
+    app: AppHandle,
+    family: String,
+    carried: Vec<String>,
+    weight: u16,
+    italic: bool,
+) -> CommandResult<Response> {
     blocking(move || {
-        let carried = self::carried(&app.state::<AppState>(), &carried);
-        let bytes = fonts::file_with(&family, &carried).and_then(|path| std::fs::read(path).ok());
+        let carried = app.try_state::<AppState>().map(|state| self::carried(&state, &carried)).unwrap_or_default();
+        let bytes = fonts::file_with(&family, &carried, weight, italic).and_then(|path| std::fs::read(path).ok());
         Ok(Response::new(bytes.unwrap_or_default()))
     })
     .await

@@ -457,9 +457,15 @@ export interface FontHas {
 export const pagesFont = (family: string, carried: readonly string[] = []) =>
   call<FontHas | null>('pages_font', { family, carried });
 
-/** The file of the upright letters of a family that pages can be set in, for showing them; empty where there is none. */
-export const fontsFile = (family: string, carried: readonly string[] = []) =>
-  call<ArrayBuffer>('fonts_file', { family, carried });
+/** Letters of a font: how bold they are, and whether they are the italic. */
+export interface Letters {
+  weight: 400 | 700;
+  italic: boolean;
+}
+
+/** The file of such letters of a family that pages can be set in, for showing them; empty where it has not such. */
+export const fontsFile = (family: string, carried: readonly string[], letters: Letters) =>
+  call<ArrayBuffer>('fonts_file', { family, carried, ...letters });
 
 /** A set of settings: what each is where nobody says it, and of those that are one of some words, which. */
 export interface SettingsOf {

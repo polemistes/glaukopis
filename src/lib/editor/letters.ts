@@ -1,16 +1,18 @@
 /**
  * Fonts shown in the window, in their own letters. The web view knows those
  * that are installed on the computer, and not those that come with Glaukopis
- * or that a document carries: the upright letters of these are asked of the
- * core and put in the page as they come to be shown, each once, and stay there.
+ * or that a document carries: the letters of these are asked of the core and
+ * put in the page as they come to be shown, each once, and stay there: the
+ * upright where a family is shown by its name, and the italic and the bold
+ * with them for the font of the editor.
  *
  * They are there by a name of their own and not by that of the family: the
- * computer may have the same font with its italic and its bold, which the page
- * would lose where the upright took the name, also where the interface itself
- * is set in it (`--font-mono`).
+ * computer may have the same font, which the page would lose where these took
+ * the name, also where the interface itself is set in it (`--font-mono`), and
+ * two documents may carry other files of one family.
  */
 
-import { fontsFile } from '$lib/api/pages';
+import { fontsFile, type Letters } from '$lib/api/pages';
 import { familyKey, filesOf, fonts, type Carried } from './fonts.svelte';
 
 /** Those that the interface is set in, which are in the page already (`main.ts`). */
@@ -39,24 +41,40 @@ export function inLetters(family: string, carried: readonly Carried[] = []): str
   return [...own, quoted(family), 'var(--font-ui)'].join(', ');
 }
 
-/** The names that were asked for. */
+const UPRIGHT: readonly Letters[] = [{ weight: 400, italic: false }];
+const ALL: readonly Letters[] = [400, 700].flatMap((weight) =>
+  [false, true].map((italic) => ({ weight, italic }) as Letters),
+);
+
+/** The letters that were asked for, by their name and what they are. */
 const asked = new Set<string>();
 
 /** Puts the letters of a family in the page, where the web view does not know them: the first time it is asked. */
-export async function bringLetters(family: string, carried: readonly Carried[] = []) {
+export async function bringLetters(
+  family: string,
+  carried: readonly Carried[] = [],
+  which: readonly Letters[] = UPRIGHT,
+) {
   const whose = fonts.whose(family, carried);
   if (!whose || whose === 'computer' || typeof FontFace === 'undefined') return;
   if (familyKey(family) in OF_INTERFACE) return;
   const files = whose === 'document' ? filesOf(family, carried) : [];
   const name = nameOf(family, files);
-  if (asked.has(name)) return;
-  asked.add(name);
-  try {
-    const bytes = await fontsFile(family, files);
-    if (bytes.byteLength) document.fonts.add(await new FontFace(name, bytes).load());
-  } catch (error) {
-    console.warn('the letters of a font could not be shown', family, error);
-  }
+  await Promise.all(
+    which.map(async (letters) => {
+      const key = `${name} ${letters.weight} ${letters.italic}`;
+      if (asked.has(key)) return;
+      asked.add(key);
+      try {
+        const bytes = await fontsFile(family, files, letters);
+        if (!bytes.byteLength) return;
+        const like = { weight: `${letters.weight}`, style: letters.italic ? 'italic' : 'normal' };
+        document.fonts.add(await new FontFace(name, bytes, like).load());
+      } catch (error) {
+        console.warn('the letters of a font could not be shown', family, error);
+      }
+    }),
+  );
 }
 
 /**
@@ -76,7 +94,7 @@ export async function setEditorFont(font: string | null) {
   );
   try {
     await fonts.listed();
-    await bringLetters(font);
+    await bringLetters(font, [], ALL);
   } catch (error) {
     console.warn('the font of the editor could not be looked for', error);
   }

@@ -185,8 +185,9 @@ impl<'a> Numbered<'a> {
     }
 }
 
-/// So many letters are told of those that a font has not.
-const LETTERS: usize = 12;
+/// So many letters are told of those that a font has not: one more than the
+/// window shows, so that it knows whether there are more.
+const LETTERS: usize = 13;
 
 /// The fonts that a book is set in, and what there is to say of them.
 fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {

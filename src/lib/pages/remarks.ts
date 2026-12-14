@@ -12,7 +12,7 @@ export interface Remark {
   words: string;
 }
 
-/** So many letters that a font has not are told by the core, and no more of them (`LETTERS` in `pages/told.rs`). */
+/** So many letters that a font has not are shown; the core tells one more, where there are more (`LETTERS` in `pages/told.rs`). */
 const LETTERS = 12;
 
 /** What there is to know of a font; nothing where it is not of one. */
@@ -24,7 +24,7 @@ function ofFont(x: Trouble): string | null {
       const letters = [...x.letters];
       return t('pages-font-letters', {
         font: x.family,
-        letters: letters.join(' ') + (letters.length < LETTERS ? '' : ' …'),
+        letters: letters.slice(0, LETTERS).join(' ') + (letters.length > LETTERS ? ' …' : ''),
         others: new Intl.ListFormat(languages.current, { type: 'conjunction' }).format(x.set_in),
       });
     }

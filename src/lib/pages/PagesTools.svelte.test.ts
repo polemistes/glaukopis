@@ -225,7 +225,7 @@ describe('the bar while the pages are shown', () => {
           letters: 'λש',
           set_in: ['Cardo', 'SBL Hebrew'],
         },
-        { kind: 'letters', family: 'Garamond', letters: 'αβγδεζηθικλμ', set_in: ['Cardo'] },
+        { kind: 'letters', family: 'Garamond', letters: 'αβγδεζηθικλμν', set_in: ['Cardo'] },
         { kind: 'kept', family: 'Minion' },
       ],
     });

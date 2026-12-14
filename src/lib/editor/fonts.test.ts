@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FontFamily } from '$lib/api/pages';
+import type { FontFamily, Letters } from '$lib/api/pages';
 
 const THERE: FontFamily[] = [
   { name: 'Andika', whose: 'glaukopis' },
@@ -10,11 +10,14 @@ const THERE: FontFamily[] = [
 ];
 const core = {
   list: vi.fn(async () => THERE),
-  file: vi.fn(async (_family: string, _files: readonly string[]) => new ArrayBuffer(8)),
+  file: vi.fn(
+    async (_family: string, _files: readonly string[], _letters: Letters) => new ArrayBuffer(8),
+  ),
 };
 vi.mock('$lib/api/documents', () => ({ fontsList: () => core.list() }));
 vi.mock('$lib/api/pages', () => ({
-  fontsFile: (family: string, files: readonly string[]) => core.file(family, files),
+  fontsFile: (family: string, files: readonly string[], letters: Letters) =>
+    core.file(family, files, letters),
 }));
 
 const { filesOf, fonts, grouped } = await import('./fonts.svelte');
@@ -75,11 +78,13 @@ describe('the fonts to choose among', () => {
 });
 
 describe('their own letters', () => {
+  const upright = { weight: 400, italic: false };
+
   it('are brought once for a font the web view does not know, under a name of their own', async () => {
     await fonts.listed();
     for (const family of ['Andika', 'andika', 'Literata', 'Zapf', 'Nowhere'])
       await bringLetters(family);
-    expect(core.file.mock.calls).toEqual([['Andika', []]]);
+    expect(core.file.mock.calls).toEqual([['Andika', [], upright]]);
     expect(inLetters('Andika')).toBe(`"${inPage[0]}", "Andika", var(--font-ui)`);
     expect(inPage).toHaveLength(1);
     expect(inLetters('Literata')).toContain('"Literata Variable"');
@@ -93,8 +98,8 @@ describe('their own letters', () => {
     const other = [{ hash: 'b3', family: 'Brill' }];
     await bringLetters('Brill', other);
     expect(core.file.mock.calls).toEqual([
-      ['Brill', ['b1', 'b2']],
-      ['Brill', ['b3']],
+      ['Brill', ['b1', 'b2'], upright],
+      ['Brill', ['b3'], upright],
     ]);
     expect(inLetters('Brill', CARRIED)).toContain(`"${inPage[0]}"`);
     expect(inLetters('Brill', other)).toContain(`"${inPage[1]}"`);
@@ -102,7 +107,10 @@ describe('their own letters', () => {
 
   it('are the editor’s after those of the computer, which may have an italic of their own', async () => {
     const said = () => document.documentElement.style.getPropertyValue('--font-editor');
+    inPage.length = 0;
     await setEditorFont('Andika');
+    // The upright has been brought: the italic and both of the bold are.
+    expect(inPage).toHaveLength(3);
     expect(said()).toMatch(/^"Andika", "glaukopis-letters-\d+", var\(--font-text\)$/);
     await setEditorFont(null);
     expect(said()).toBe('');

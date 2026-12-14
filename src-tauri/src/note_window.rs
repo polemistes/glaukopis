@@ -3,7 +3,7 @@
 
 use glaukopis_core::notebook::note_window::{self, NoteWindow};
 use glaukopis_core::paths::{self, DataDir};
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 
 use crate::{commands, starting};
 
@@ -46,6 +46,8 @@ pub fn run() {
     let built = tauri::Builder::default()
         .manage(commands::notewindow::NoteWindowState(window))
         .setup(|app| {
+            let resources = crate::state::find_resources(app.path().resource_dir().ok());
+            glaukopis_core::pages::fonts::settle(&resources, Vec::new());
             // As in `run`, nothing in setup returns an error, lest Tauri panic with it.
             if let Err(error) = make_note_window(app.handle()) {
                 tracing::error!(%error, "the window of a note could not be made");
@@ -66,6 +68,9 @@ pub fn run() {
             commands::system::log_page,
             commands::system::file_read,
             commands::clipboard::clipboard_read,
+            // The font of the editor, where it is one that comes with Glaukopis.
+            commands::documents::fonts_list,
+            commands::pages::fonts_file,
         ])
         .build(starting::context());
     let app = match built {
