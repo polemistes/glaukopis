@@ -112,20 +112,19 @@ try {
   laidOver('the PDF', drawnFrom(pdf, 'exported'));
   const printed = join(outputDir, 'as-shown-printed.pdf');
   rmSync(printed, { force: true });
-  const told = await app.execAsync('return await window.__glaukopisPrint.toFile(arguments[0]);', printed);
+  const sent = await app.execAsync('return await window.__glaukopisPrint.toFile(arguments[0]);', printed);
   await sleep(1500);
-  check('it is printed', told?.count === count, JSON.stringify(told));
+  check('it is printed', sent?.count === count, JSON.stringify(sent));
   laidOver('what is printed', drawnFrom(printed, 'printed'));
 
   // ---- what the file says besides ----
   const marks = bookmarks(pdf);
+  // What was brought in stands in an element of its own, with the rest under it.
+  const told = marks.map((of) => `${of.name}: ${of.under.map((one) => `${one.name} ${one.page}`).join(', ')}`).join(' | ');
   check(
-    'its bookmarks are the elements of the document, by their names, each to its page',
-    ['The tides', 'The winds', 'The shores'].every((name, i, all) => {
-      const at = marks.findIndex((m) => m.name.includes(name));
-      return at >= 0 && marks[at].page > 0 && (i === 0 || marks[at].page > marks.find((m) => m.name.includes(all[i - 1])).page);
-    }),
-    JSON.stringify(marks),
+    'its bookmarks are the elements of the document, by their names, those under an element under it, each to its page',
+    /^The Sea: The tides \d+, The winds \d+, The shores \d+$/.test(told) && marks[0].under.every((one, i, all) => one.page > 0 && (i === 0 || one.page > all[i - 1].page)),
+    told,
   );
   check('what leads to an address does so in the file', info(pdf, '-url').includes('https://example.org/sea'));
   const read = execFileSync('pdftotext', [pdf, '-'], { encoding: 'utf8' });

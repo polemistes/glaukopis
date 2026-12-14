@@ -244,7 +244,7 @@ fn place_some(pieces: &mut Vec<Piece>, i: usize, notes: bool) -> usize {
     let (signs_after, rest) = match &after {
         Some(piece @ Piece::Words { text, .. }) => {
             let cut = head(text);
-            (signs(piece, 0..cut), Some(some(piece, cut..text.len())).filter(|_| cut < text.len()))
+            (signs(piece, 0..cut), (cut < text.len()).then(|| some(piece, cut..text.len())))
         }
         _ => (Vec::new(), None),
     };

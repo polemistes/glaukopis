@@ -35,16 +35,18 @@ struct Drawn<'a> {
     running: &'a Running,
     /// Where everything stands that its words lead to, where they are to be pressed.
     leads: Option<&'a Where<'a>>,
+    /// For the window, whose pictures have no more dots than are seen.
+    light: bool,
 }
 
 /// Draws a page, with what it says of itself.
 pub fn draw(flow: &Flow, page: &Page, running: &Running) -> Frame {
-    drawn(Drawn { flow, page, running, leads: None })
+    drawn(Drawn { flow, page, running, leads: None, light: false })
 }
 
 /// The same with all that its words lead to, for what can be pressed.
 pub(super) fn leading<'a>(page: &'a Page, running: &'a Running, leads: &'a Where<'a>) -> Frame {
-    drawn(Drawn { flow: leads.flow, page, running, leads: Some(leads) })
+    drawn(Drawn { flow: leads.flow, page, running, leads: Some(leads), light: false })
 }
 
 fn drawn(with: Drawn) -> Frame {
@@ -162,7 +164,7 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
         Stands::Picture { width, height, framed } => {
             let room = Rect { x, y, width: *width, height: *height };
             match flow.picture_of(put.of) {
-                Some(shown) => shown.onto(frame, &room, framed),
+                Some(shown) => shown.onto(frame, &room, framed, with.light),
                 // One that is not there leaves its place to be seen.
                 None => {
                     let mut place = Frame::hard(size(*width, *height));
@@ -345,14 +347,14 @@ fn sheet(with: Drawn) -> typst_layout::Page {
 
 /// A page as a picture for the window, as it is when it is cut.
 pub fn svg(flow: &Flow, page: &Page, running: &Running) -> String {
-    typst_svg::svg(&sheet(Drawn { flow, page, running, leads: None }), &typst_svg::SvgOptions::default())
+    typst_svg::svg(&sheet(Drawn { flow, page, running, leads: None, light: true }), &typst_svg::SvgOptions::default())
 }
 
 /// The pages as Typst writes them as a PDF, for what we write to be held to.
 #[cfg(test)]
 pub(super) fn pdf_by_typst(flow: &Flow, pages: &[Page], running: &[Running]) -> Vec<u8> {
     let leads = Where::of(flow, pages);
-    let sheet = |(page, running)| sheet(Drawn { flow, page, running, leads: Some(&leads) });
+    let sheet = |(page, running)| sheet(Drawn { flow, page, running, leads: Some(&leads), light: false });
     let sheets = pages.iter().zip(running).map(sheet).collect();
     let options = typst_pdf::PdfOptions { tagged: false, ..Default::default() };
     typst_pdf::pdf(&typst_layout::PagedDocument::new(sheets, Default::default()), &options).unwrap()

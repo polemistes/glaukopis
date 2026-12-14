@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
+use image::ImageEncoder;
 use resvg::tiny_skia;
 use typst::foundations::{Bytes, Smart};
 use typst::layout::{Abs, Angle, Frame, FrameItem, GroupItem, Point, Size, Transform};
@@ -24,6 +25,12 @@ const REMEMBERED: usize = 400;
 const SMALL: u32 = 160;
 /// What shows less than this of itself is not seen, of 255.
 const SEEN: u8 = 24;
+/// So many dots to an inch are enough of a picture that the window shows or
+/// prints. One that has more is made smaller for that, where it is wider than
+/// this, and in steps of so many dots, so that one whose width is dragged is
+/// not made again at every move.
+const ENOUGH: f64 = 300.0;
+const STEP: f64 = 400.0;
 /// A picture is made no larger than this, in parts of what fills its room.
 const LARGEST: f64 = 100.0;
 
@@ -111,6 +118,32 @@ fn kind_of(bytes: Vec<u8>, extension: &str) -> Result<ImageKind, String> {
         None if extension == "svg" => Ok(letters::drawing(bytes.to_vec())?.into()),
         None => Err(format!("no picture of a kind that can be shown: {extension}")),
     }
+}
+
+/// A picture so many dots wide, as a JPEG, or as a PNG where it is seen through; nothing where that cannot be made.
+fn smaller(raster: &RasterImage, width: u32) -> Option<ImageKind> {
+    let image = raster.dynamic();
+    let height = (u64::from(image.height()) * u64::from(width) / u64::from(image.width()).max(1)).max(1) as u32;
+    let small = image.resize_exact(width, height, image::imageops::FilterType::Triangle);
+    let mut bytes = std::io::Cursor::new(Vec::new());
+    let written = if small.color().has_alpha() {
+        small.write_to(&mut bytes, image::ImageFormat::Png)
+    } else {
+        let small = if small.color().has_color() {
+            small.to_rgb8().into()
+        } else {
+            image::DynamicImage::from(small.to_luma8())
+        };
+        let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut bytes, 88);
+        // The colours it was taken in, where they are still those.
+        let space: &[u8] = if small.color().has_color() { b"RGB " } else { b"GRAY" };
+        if let Some(icc) = raster.icc().filter(|icc| icc.get(16..20) == Some(space)) {
+            let _ = encoder.set_icc_profile(icc.to_vec());
+        }
+        small.write_with_encoder(encoder)
+    };
+    written.inspect_err(|e| tracing::warn!("a picture could not be made smaller: {e}")).ok()?;
+    kind_of(bytes.into_inner(), "").ok()
 }
 
 /// A small copy of a picture that has places where it is seen through: how
@@ -214,8 +247,36 @@ impl Shown {
         (wide > 0.0).then(|| f64::from(image.width()) * 72.0 / wide)
     }
 
-    /// Puts the picture into a room of a page.
-    pub fn onto(&self, frame: &mut Frame, room: &Rect, framed: &Framed) {
+    /// The picture with no more dots than are seen of it where it stands so
+    /// wide, in points: a page with a photograph on it would else be some
+    /// megabytes, and a book of them more than the window can hold as it
+    /// prints. Made once for each size.
+    fn lighter(&self, width: f64) -> Image {
+        type Made = HashMap<(u128, u32), Option<Image>>;
+        static MADE: OnceLock<Mutex<Made>> = OnceLock::new();
+        let wanted = ((width / 72.0 * ENOUGH / STEP).ceil() * STEP).clamp(STEP, f64::from(u32::MAX)) as u32;
+        let ImageKind::Raster(raster) = self.image.kind() else { return self.image.clone() };
+        if f64::from(raster.width()) < f64::from(wanted) * 1.25 {
+            return self.image.clone();
+        }
+        let key = (typst::utils::hash128(&self.image), wanted);
+        let made = MADE.get_or_init(Default::default);
+        let there = made.lock().unwrap_or_else(|e| e.into_inner()).get(&key).cloned();
+        let small = there.unwrap_or_else(|| {
+            let small =
+                smaller(raster, wanted).map(|kind| Image::new(kind, self.image.alt().map(Into::into), Smart::Auto));
+            let mut made = made.lock().unwrap_or_else(|e| e.into_inner());
+            if made.len() >= REMEMBERED {
+                made.clear();
+            }
+            made.insert(key, small.clone());
+            small
+        });
+        small.unwrap_or_else(|| self.image.clone())
+    }
+
+    /// Puts the picture into a room of a page: `light`, with no more dots than are seen there.
+    pub fn onto(&self, frame: &mut Frame, room: &Rect, framed: &Framed, light: bool) {
         let Rect { x, y, width, height } = *room;
         if width <= 0.0 || height <= 0.0 {
             return;
@@ -224,7 +285,8 @@ impl Shown {
         let point = |x: f64, y: f64| Point::new(Abs::pt(x), Abs::pt(y));
         let whole = framed.within(self.tall, &Rect { x: 0.0, y: 0.0, width, height });
         let mut within = Frame::hard(size(width, height));
-        let item = FrameItem::Image(self.image.clone(), size(whole.width, whole.height), Span::detached());
+        let image = if light { self.lighter(whole.width) } else { self.image.clone() };
+        let item = FrameItem::Image(image, size(whole.width, whole.height), Span::detached());
         within.push(point(whole.x, whole.y), item);
         if framed.is_cut() {
             within.clip(framed.shape.curve(width, height, framed.corners));
@@ -255,6 +317,21 @@ mod tests {
 
     fn shown(own: ImageKind, tall: f64) -> Shown {
         Shown { image: Image::plain(own.clone()), tall, own: Image::plain(own), seen: Arc::default() }
+    }
+
+    #[test]
+    fn a_picture_for_the_window_has_no_more_dots_than_are_seen_of_it() {
+        let photograph = image::DynamicImage::ImageRgb8(image::RgbImage::from_fn(3000, 1500, |x, y| {
+            image::Rgb([(x % 251) as u8, (y % 241) as u8, 90])
+        }));
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        photograph.write_to(&mut bytes, image::ImageFormat::Jpeg).unwrap();
+        let shown = shown(kind_of(bytes.into_inner(), "jpg").unwrap(), 0.5);
+        // Two inches wide: six hundred dots, and the next step over that.
+        let small = shown.lighter(144.0);
+        assert_eq!((small.width(), small.height()), (800.0, 400.0));
+        assert_eq!(shown.lighter(140.0), small, "the same for nearly as wide a one");
+        assert_eq!(shown.lighter(700.0), shown.image, "one that has no more than that is as it is");
     }
 
     /// A round sun on nothing, or on a ground.
