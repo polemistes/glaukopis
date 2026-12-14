@@ -2,7 +2,7 @@
 //!
 //!     cargo run -p glaukopis-core --example export -- <request.json> <target> <output> [work directory]
 //!
-//! The request is what the interface sends: `{ "document": …, "style": …, "format": …, "key": … }`.
+//! The request is what the interface sends: `{ "document": …, "style": …, "design": …, "key": … }`.
 //! The target is one of docx, odt, latex, markdown, html, epub.
 
 use std::path::{Path, PathBuf};
@@ -16,8 +16,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         eprintln!("usage: export <request.json> <target> <output> [work directory]");
         std::process::exit(2);
     }
-    let mut request: Request = serde_json::from_str(&std::fs::read_to_string(&args[0])?)?;
-    request.format.sanitise();
+    let request: Request = serde_json::from_str(&std::fs::read_to_string(&args[0])?)?;
     let target: Target = serde_json::from_value(serde_json::Value::String(args[1].clone()))?;
     let work = args.get(3).map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("glaukopis-export"));
     let resources = std::env::var_os("GLAUKOPIS_RESOURCES")
