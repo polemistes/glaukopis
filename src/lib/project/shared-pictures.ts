@@ -1,5 +1,5 @@
 /**
- * The pictures of a project that is shared are with the others as well: when
+ * The pictures of a project that is shared, and the fonts that it carries, are with the others as well: when
  * the connection is there, what either side lacks is sent and fetched. That
  * is an exchange with the server, and it is asked for only when it can find
  * something new: once the connection is synced, and again when the set of
@@ -8,10 +8,10 @@
 
 import type { Project } from './model/project.svelte';
 
-/** The pictures a project uses, by their hashes, sorted, as one string. */
+/** The pictures a project uses and the fonts it carries, by their hashes, sorted, as one string. */
 export function pictureSet(project: Project): string {
   return project
-    .usedPictures()
+    .usedFiles()
     .map((p) => p.hash)
     .sort()
     .join(' ');

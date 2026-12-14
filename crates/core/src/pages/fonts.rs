@@ -199,17 +199,17 @@ impl Fonts {
             [FontWeight::REGULAR, FontWeight::BOLD].map(|weight| FontVariant::new(style, weight, FontStretch::NORMAL))
         });
         let usual = usual.filter_map(|variant| self.book().select(&name, variant));
-        let used = self.of_family(&name).filter(|index| {
-            let like = |font: &Font| {
-                let (of, info) = (font.info(), self.book().info(*index));
-                info.is_some_and(|info| info.variant == of.variant && info.axes == of.axes)
-            };
-            set_in.iter().any(like)
+        // Of two that are alike, one that is carried and the one it was taken from, the first.
+        let used = set_in.iter().filter_map(|font| {
+            let of = font.info();
+            let like = |info: &FontInfo| info.variant == of.variant && info.axes == of.axes;
+            self.of_family(&name).find(|index| self.book().info(*index).is_some_and(like))
         });
         let (mut files, mut kept_back) = (Vec::new(), false);
         for index in usual.chain(used) {
             let (whose, path) = &self.faces[index];
-            if *whose != Whose::Computer || files.contains(path) {
+            // A path that is no text could not be told to the window.
+            if *whose != Whose::Computer || files.contains(path) || path.to_str().is_none() {
                 continue;
             }
             let Some(font) = self.font(index) else { continue };
@@ -300,6 +300,35 @@ pub fn families() -> Vec<Family> {
     let mut out: Vec<Family> = all.collect();
     out.sort_by_key(|of| of.name.to_lowercase());
     out.dedup_by(|a, b| a.name == b.name);
+    out
+}
+
+/// Whether a file is of a font of this computer: nothing else is taken in for a document to carry.
+pub fn is_of_computer(path: &Path) -> bool {
+    let known = fonts().faces.iter().any(|(whose, at)| *whose == Whose::Computer && at == path);
+    // The fonts are found once; one that was installed since is looked for.
+    known || typst_kit::fonts::system().any(|(at, _)| at.path == path)
+}
+
+/// What a file of a font is called by its ending, by what it holds; nothing of one that is no such file.
+pub fn ending_of(bytes: &[u8]) -> Option<&'static str> {
+    let ending = match bytes.get(..4)? {
+        [0, 1, 0, 0] | b"true" => "ttf",
+        b"OTTO" => "otf",
+        b"ttcf" => "ttc",
+        _ => return None,
+    };
+    Font::new(Bytes::new(bytes.to_vec()), 0).map(|_| ending)
+}
+
+/// The families of the fonts that a file holds, each once: more than one where it is a collection.
+pub fn families_in(bytes: Vec<u8>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for font in Font::iter(Bytes::new(bytes)) {
+        if !out.contains(&font.info().family) {
+            out.push(font.info().family.clone());
+        }
+    }
     out
 }
 
@@ -492,9 +521,22 @@ mod tests {
         let carried = gathered(std::slice::from_ref(&own), computer.path());
         assert_eq!(carried.whose(OWN), Some(Whose::Document));
         assert_eq!(carried.files_of(OWN, &[]), (vec![], false), "it carries all there is");
+        let faces: Vec<Font> = fonts.of_family(OWN).filter_map(|index| fonts.font(index)).collect();
+        assert_eq!(fonts.files_of(OWN, &faces), (vec![own.clone()], false));
+        assert_eq!(carried.files_of(OWN, &faces), (vec![], false), "also where the same is installed");
         // The same where it is not installed.
         let elsewhere = tempfile::tempdir().unwrap();
         assert_eq!(gathered(&[own], elsewhere.path()).whose(OWN), Some(Whose::Document));
+    }
+
+    #[test]
+    fn a_file_is_known_to_be_a_font_by_what_it_holds() {
+        let file = of_glaukopis("courier-prime/CourierPrime-Regular.ttf");
+        let bytes = std::fs::read(&file).unwrap();
+        assert_eq!((ending_of(&bytes), families_in(renamed(&file))), (Some("ttf"), vec![OWN.to_owned()]));
+        assert_eq!((ending_of(&bytes[..2000]), ending_of(b"OTTO"), ending_of(b"%PDF-1.7")), (None, None, None));
+        assert!(families_in(b"OTTO and no more".to_vec()).is_empty());
+        assert!(!is_of_computer(&file), "it is no font of the computer");
     }
 
     #[test]

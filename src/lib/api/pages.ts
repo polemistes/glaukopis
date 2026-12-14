@@ -10,6 +10,7 @@
 
 import { call } from './backend';
 import type { LeanDocument } from './documents';
+import type { CarriedFont } from '$lib/project/model/changing/fonts';
 import type { Shown } from '$lib/pages/window/between';
 
 /** One step of the way to a text within an element: see `Step` in `crates/core/src/pages/reading.rs`. */
@@ -466,6 +467,19 @@ export interface Letters {
 /** The file of such letters of a family that pages can be set in, for showing them; empty where it has not such. */
 export const fontsFile = (family: string, carried: readonly string[], letters: Letters) =>
   call<ArrayBuffer>('fonts_file', { family, carried, ...letters });
+
+/** A file of a font that was taken among the files of the library, for a document to carry. */
+export interface FontFile extends CarriedFont {
+  /** The file of the computer that it was taken from. */
+  from: string;
+}
+
+/**
+ * Takes files of fonts of this computer among the files of the library, for a
+ * document to carry: those `FontUsed.files` names, and no other file. Gives
+ * those that are there now.
+ */
+export const fontsCarry = (files: readonly string[]) => call<FontFile[]>('fonts_carry', { files });
 
 /** A set of settings: what each is where nobody says it, and of those that are one of some words, which. */
 export interface SettingsOf {

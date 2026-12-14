@@ -26,6 +26,7 @@ files-kind = Filtype
 files-kind-pdf = PDF
 files-kind-picture = Bilde
 files-kind-document = Tekstfil
+files-kind-font = Skrift
 files-kind-other = Annen fil
 
 ## Ta inn.
@@ -78,6 +79,7 @@ files-filter-all = Alle typer
 files-filter-pdf = PDF-er
 files-filter-picture = Bilder
 files-filter-document = Tekstfiler
+files-filter-font = Skrifter
 files-filter-other = Andre filer
 files-filter-unassigned = Bare dem uten referanse
 files-filter-search-all = Søk i alle mapper
@@ -424,6 +426,8 @@ files-sort-kind = Etter type
 files-column-used = Brukt i
 files-used-figure = En figur i { $project }
 files-used-figures = En figur i { $count } dokumenter
+files-used-font = En skrift i { $project }
+files-used-fonts = En skrift i { $count } dokumenter
 files-used-nowhere = Ikke brukt ennå
 files-pixels-label = Oppløsning
 files-pixels = { $width } × { $height }
@@ -434,6 +438,10 @@ files-made-from = Laget av
 files-remove-used = { $count ->
     [one] Den er en figur i et dokument, som da vil vise ingenting der.
    *[other] Den er en figur i { $count } dokumenter, som da vil vise ingenting der.
+}
+files-remove-used-font = { $count ->
+    [one] Et dokument er satt i den, og vil se annerledes ut der skriften ikke er installert.
+   *[other] { $count } dokumenter er satt i den, og vil se annerledes ut der skriften ikke er installert.
 }
 
 # En enkel bilderedigering (docs/plans/a-simple-image-editor.md): kopiene laget av en fil, som lenker.

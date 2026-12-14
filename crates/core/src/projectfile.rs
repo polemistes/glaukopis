@@ -8,6 +8,7 @@
 //! document.bin             the document as it is now, as one state of Yjs
 //! pictures.json            what the library says of each picture that comes with it
 //! pictures/<hash>.<ext>    the pictures its figures show
+//! fonts/<hash>.<ext>       the fonts it carries, which pictures.json says the names of as well
 //! references.bib           the works it cites, as BibLaTeX, for anyone who would read them
 //! ```
 //!
@@ -30,6 +31,7 @@ use crate::fsutil::write_atomic;
 use crate::import::{CertaintyWord, ReasonWord, SummaryLite, fill_missing};
 use crate::library::attachments::is_hash;
 use crate::library::figures::{self, Image, Images, KeepImages};
+use crate::library::files::{FileKind, kind_of};
 use crate::library::{Draft, Entry, Library, now};
 use crate::notices;
 use crate::tr;
@@ -51,6 +53,7 @@ const MANIFEST: &str = "manifest.json";
 const DOCUMENT: &str = "document.bin";
 const PICTURES: &str = "pictures.json";
 const PICTURE_DIR: &str = "pictures/";
+const FONT_DIR: &str = "fonts/";
 const REFERENCES: &str = "references.bib";
 
 /// The most the document may hold, and what is said of the pictures.
@@ -190,6 +193,8 @@ pub struct Contents<'a> {
     pub state: &'a [u8],
     /// The pictures the figures show, by their hash.
     pub pictures: &'a [String],
+    /// The files of the fonts that the document carries, by their hash.
+    pub fonts: &'a [String],
     /// The works cited, as the document keeps them.
     pub records: &'a [Record],
 }
@@ -215,14 +220,15 @@ pub fn to_bytes(contents: &Contents<'_>, images: &impl Images, library: Option<&
 
     let mut said: Vec<Picture> = Vec::new();
     let mut seen = HashSet::new();
-    for hash in contents.pictures {
+    let pictures = contents.pictures.iter().map(|hash| (PICTURE_DIR, hash));
+    for (dir, hash) in pictures.chain(contents.fonts.iter().map(|hash| (FONT_DIR, hash))) {
         if !seen.insert(hash.as_str()) {
             continue;
         }
         let Some((image, path)) = images.image(hash) else { continue };
         let Ok(bytes) = std::fs::read(&path) else { continue };
-        let options = if image.extension == "svg" { packed } else { stored };
-        put(&format!("{PICTURE_DIR}{}.{}", image.hash, image.extension), &bytes, options)?;
+        let options = if image.extension == "svg" || dir == FONT_DIR { packed } else { stored };
+        put(&format!("{dir}{}.{}", image.hash, image.extension), &bytes, options)?;
         said.push(Picture::of(&image, bytes.len() as u64));
     }
     put(PICTURES, serde_json::to_string_pretty(&said)?.as_bytes(), packed)?;
@@ -241,7 +247,7 @@ pub fn write(path: &Path, contents: &Contents<'_>, images: &impl Images, library
 pub struct Opened {
     pub manifest: Manifest,
     pub state: Vec<u8>,
-    /// The pictures, each with what the library it came from says of it.
+    /// The pictures, and the fonts, each with what the library it came from says of it.
     pub pictures: Vec<(Picture, Vec<u8>)>,
 }
 
@@ -271,7 +277,7 @@ pub fn read_from<R: Read + Seek>(source: R) -> Result<Opened> {
     Ok(opened)
 }
 
-/// Reads a project file and takes its pictures into the library as each is
+/// Reads a project file and takes its pictures, and its fonts, into the library as each is
 /// read, so that one picture at a time is held, however many the file has:
 /// each may be 50 MB, and a file may hold any number. Gives the file without
 /// its pictures, and how many of them the library did not have.
@@ -279,7 +285,9 @@ pub fn read_into(path: &Path, store: &impl KeepImages) -> Result<(Opened, usize)
     let file = std::fs::File::open(path).context(|| tr!("io-opening", path = path))?;
     let mut added = 0;
     let opened = read_each(std::io::BufReader::new(file), |picture, bytes| {
-        added += take_pictures(store, &[(picture, bytes)]);
+        let is_font = kind_of(&format!("x.{}", picture.extension)) == FileKind::Font;
+        let new = take_pictures(store, &[(picture, bytes)]);
+        added += if is_font { 0 } else { new };
     })?;
     Ok((opened, added))
 }
@@ -313,9 +321,10 @@ fn read_each<R: Read + Seek>(source: R, mut each: impl FnMut(Picture, Vec<u8>)) 
         }),
         None => Vec::new(),
     };
-    let names: Vec<String> = archive.file_names().filter(|n| n.starts_with(PICTURE_DIR)).map(str::to_owned).collect();
+    let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
     for name in names {
-        let Some((hash, extension)) = name[PICTURE_DIR.len()..].split_once('.') else { continue };
+        let within = name.strip_prefix(PICTURE_DIR).or_else(|| name.strip_prefix(FONT_DIR));
+        let Some((hash, extension)) = within.and_then(|name| name.split_once('.')) else { continue };
         if !is_hash(hash) {
             continue;
         }

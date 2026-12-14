@@ -316,6 +316,7 @@ pub fn run() {
             commands::sharing::sharing_forget,
             commands::documents::tools_info,
             commands::documents::fonts_list,
+            commands::pages::fonts_carry,
             commands::pages::fonts_file,
             commands::documents::styles_list,
             commands::documents::styles_search,

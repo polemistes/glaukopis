@@ -580,7 +580,7 @@
       if (pictures.project === id) return;
       pictures.open(
         id,
-        () => p.usedPictures(),
+        () => p.usedFiles(),
         // Where what pictures say of themselves stays here, each is given a copy without it first.
         async () => {
           if (!p.whenceHere) return false;
@@ -591,7 +591,7 @@
     });
   });
 
-  // The pictures of a project that is shared are with the others as well:
+  // The pictures of a project that is shared, and the fonts it carries, are with the others as well:
   // when the connection is there, what either side lacks is sent and fetched,
   // and again when the set of pictures the project uses has changed.
   const usedPictureSet = $derived(project ? pictureSet(project) : '');

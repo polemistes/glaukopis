@@ -21,7 +21,7 @@ export function modeOf(kept: unknown): MapMode | undefined {
 }
 
 /** The types of files, in the order of their rows over the folders (record 0162). */
-export const FILE_TYPES: readonly FileKind[] = ['picture', 'pdf', 'document', 'other'];
+export const FILE_TYPES: readonly FileKind[] = ['picture', 'pdf', 'document', 'font', 'other'];
 
 export type Route =
   /** The start screen, while no project is open (ADR 0063). */

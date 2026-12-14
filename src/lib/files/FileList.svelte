@@ -27,6 +27,7 @@
     FILES_DRAGGED,
     KIND_ICONS,
     fileLabel,
+    fontIn,
     kindWords,
     referenceWords,
     files as store,
@@ -202,6 +203,10 @@
       return { words: t('files-used-figure', { project: projects[0] }), none: false };
     if (projects.length > 1)
       return { words: t('files-used-figures', { count: projects.length }), none: false };
+    const set = file.kind === 'font' ? fontIn(file.hash) : [];
+    if (set.length === 1)
+      return { words: t('files-used-font', { project: set[0].name }), none: false };
+    if (set.length > 1) return { words: t('files-used-fonts', { count: set.length }), none: false };
     return { words: t('files-no-reference'), none: true };
   }
 

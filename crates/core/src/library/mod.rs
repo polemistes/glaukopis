@@ -7,6 +7,7 @@ pub mod entry;
 pub mod export;
 pub mod figures;
 pub mod files;
+pub mod fonts;
 pub mod keys;
 pub mod migration;
 mod notebook;

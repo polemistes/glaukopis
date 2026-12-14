@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
   pagesRequest: vi.fn(),
   request: vi.fn(),
   choiceRead: vi.fn(),
+  carry: vi.fn(),
 }));
 
 vi.mock('$lib/api/pages', () => ({
@@ -32,6 +33,7 @@ vi.mock('$lib/document/documents.svelte', () => ({
   documentRequest: api.request,
   documents: { choiceRead: api.choiceRead },
 }));
+vi.mock('$lib/document/carrying-fonts', () => ({ carryFonts: api.carry }));
 vi.mock('$lib/pages/request', () => ({ pagesRequest: api.pagesRequest }));
 vi.mock('./pages', async (original) => ({
   ...(await original<typeof import('./pages')>()),

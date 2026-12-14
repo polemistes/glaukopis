@@ -10,6 +10,7 @@ import FileIcon from '@lucide/svelte/icons/file';
 import { SvelteSet } from 'svelte/reactivity';
 import FileText from '@lucide/svelte/icons/file-text';
 import FileType from '@lucide/svelte/icons/file-type';
+import Type from '@lucide/svelte/icons/type';
 import ImageIcon from '@lucide/svelte/icons/image';
 import {
   fileAssign,
@@ -226,11 +227,14 @@ export function findReference(hash: string) {
   filesUi.finding = hash;
 }
 
+/** Whether a file belongs to no reference and may be given one: a font is of the documents that are set in it. */
+export const isUnassigned = (file: FileView) => !file.references.length && file.kind !== 'font';
+
 /** The files of a folder and those under it, or of all, that belong to no reference. */
 export function unassignedIn(folder: string | null): string[] {
   return files
     .inFolder(folder, true)
-    .filter((f) => !f.references.length)
+    .filter(isUnassigned)
     .map((f) => f.hash);
 }
 
@@ -305,6 +309,7 @@ export const KIND_ICONS: Record<FileKind, typeof FileIcon> = {
   pdf: FileText,
   picture: ImageIcon,
   document: FileType,
+  font: Type,
   other: FileIcon,
 };
 
@@ -434,6 +439,11 @@ export function figuresIn(hash: string): ProjectInfo[] {
   return projects.list.filter((p) => (p.pictures ?? []).includes(hash));
 }
 
+/** The projects that carry a file as a font they are set in, by what each said when it was last saved. */
+export function fontIn(hash: string): ProjectInfo[] {
+  return projects.list.filter((p) => (p.fonts ?? []).includes(hash));
+}
+
 /** Whether the tabs of a project's file side, as they were kept, hold the file. */
 function inTabs(sources: unknown, hash: string): boolean {
   const tabs = (sources as { tabs?: unknown } | null | undefined)?.tabs;
@@ -442,17 +452,22 @@ function inTabs(sources: unknown, hash: string): boolean {
 
 /**
  * The projects that use a file (record 0161): those in which it is a
- * figure, and those that have it in the tabs of their file side, by what
+ * figure, or a font they are set in, and those that have it in the tabs of their file side, by what
  * each said when it was last saved, without opening any.
  */
 export function usedIn(hash: string): ProjectInfo[] {
-  return projects.list.filter((p) => (p.pictures ?? []).includes(hash) || inTabs(p.sources, hash));
+  return projects.list.filter(
+    (p) =>
+      (p.pictures ?? []).includes(hash) ||
+      (p.fonts ?? []).includes(hash) ||
+      inTabs(p.sources, hash),
+  );
 }
 
 /**
  * Removes a file from the library, after asking, and saying which
- * references it belongs to and in how many projects it is a figure, which
- * will show nothing in its place. Removal is never refused.
+ * references it belongs to, in how many projects it is a figure, which
+ * will show nothing in its place, and how many are set in the font it is. Removal is never refused.
  */
 export function removeFile(file: FileView): Promise<boolean> {
   const names = listed(file.references.map(referenceWords));
@@ -462,6 +477,8 @@ export function removeFile(file: FileView): Promise<boolean> {
   const used = figuresIn(file.hash).length;
   const parts = [said];
   if (used) parts.push(t('files-remove-used', { count: used }));
+  const set = fontIn(file.hash).length;
+  if (set) parts.push(t('files-remove-used-font', { count: set }));
   return removeAsked([file], t('files-remove-title', { name: file.name }), parts.join(' '));
 }
 

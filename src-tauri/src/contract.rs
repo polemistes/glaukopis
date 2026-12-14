@@ -213,6 +213,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         words: 12,
         references: 1,
         pictures: vec![taken_in.files[0].hash.clone()],
+        fonts: vec!["0".repeat(64)],
         cited: Some(vec!["reference".into()]),
     };
     let project = projects.save_state(&project.id, b"state", Some(summary)).unwrap();
@@ -700,6 +701,13 @@ fn what_is_sent_is_what_the_interface_declares() {
     let look_leading = glaukopis_core::pages::map::LookTold {
         leads: Some(glaukopis_core::pages::map::Leads::Address { address: "https://example.org".into() }),
         ..look_told.clone()
+    };
+    let font_file = glaukopis_core::library::fonts::FontFile {
+        from: "/fonts/Brill.ttf".into(),
+        hash: "0".repeat(64),
+        name: "Brill.ttf".into(),
+        extension: "ttf".into(),
+        families: vec!["Brill".into()],
     };
     let font_has = glaukopis_core::pages::fonts::FontHas {
         weights: vec![400, 600, 700],
@@ -1350,6 +1358,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("lookTold", "pages.LookTold", &look_told);
     put("lookLeading", "pages.LookTold", &look_leading);
     put("fontHas", "pages.FontHas", &font_has);
+    put("fontFile", "pages.FontFile", &font_file);
     put("exportedDocument", "documents.Exported", &exported_document);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);

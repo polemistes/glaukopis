@@ -1846,13 +1846,13 @@ came from. A file that is a program or a script is kept as any other, and
 is not opened from Glaukopis, which starts no programs.
 
 **Types of files.** Under **All files**, at the left, stand **Images**,
-**PDFs**, **Text files** and **Other files**, each with how many. Each shows
+**PDFs**, **Text files**, **Fonts** and **Other files**, each with how many. Each shows
 every file of its type, wherever it lies, the folder of each said in the
 list. They are no folders: they are not renamed, moved or deleted, and nothing
 is put in them; a file is in one by what it is. Glaukopis makes no folder of
-its own: a file taken in with no folder said, an image put into a text among
-them, lies at the top, in no folder, until you move it. A folder named
-*Images* or *Bilder* from before is yours, as any other.
+its own: a file taken in with no folder said, an image put into a text or a
+font that a document is set in among them, lies at the top, in no folder, until
+you move it. A folder named *Images* or *Bilder* from before is yours, as any other.
 
 **Folders.** The files stand in folders of their own, which may lie in
 folders, in the tree at the left. **New folder** makes one; a folder is
@@ -1928,8 +1928,8 @@ the top down:
 - of an image, its **Description**: what it shows, in words, for those who
   cannot see it, the same wherever it is a figure;
 - what can be done with it, in rows, a line between the groups (below);
-- **Used in**: the documents in which it is a figure, and those that have it
-  in their tabs, each a link;
+- **Used in**: the documents in which it is a figure, those that are set in
+  the font it is, and those that have it in their tabs, each a link;
 - **References**: the references it belongs to, with **Find its
   reference…** and **Assign to a reference…** (see *Files and references*);
 - **File details**: its **File type**, its **File size**, of an image its
@@ -4329,7 +4329,10 @@ The files of the library are not shared; the references themselves are.
 The images of the figures of the document are shared: they are sent to the
 server when they are put in, and fetched by the others from there, into
 their own stores. No other image of your store is sent. An image that
-has not arrived yet is shown as an empty frame until it has.
+has not arrived yet is shown as an empty frame until it has. The fonts that
+the document is set in, and that do not come with Glaukopis, are shared in
+the same way: the others see its pages as you do, also where the fonts are
+not installed.
 
 ### The chat
 
@@ -5022,9 +5025,9 @@ on a desk of another shade, so that where the text goes is seen.
 - **Deleted documents** can be brought back, from the **⋯** at the head of the list of documents.
 - **A document as one file.** Right-click a document in the list of documents,
   and choose **Export as a file…**: a `.glaukopis` file holds
-  the document, its comments, the images its figures show and the works it
-  cites, to keep, to move to another computer, or to send. **Import a document
-  file…**, in the **+** at the head of the list of documents, makes a
+  the document, its comments, the images its figures show, the fonts it is set
+  in that do not come with Glaukopis, and the works it cites, to keep, to
+  move to another computer, or to send. **Import a document file…**, in the **+** at the head of the list of documents, makes a
   new document of one, never in the place of one you have. The works it cites
   are compared with your library: those that are the same need nothing, new
   ones are added, and where the file's differs from yours, or looks like a

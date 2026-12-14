@@ -1,13 +1,14 @@
 /**
  * The pages of a document as they are asked for (`api/pages.ts`): the
- * document, its reference style, its design, and all that the writer says of
- * its pages. What is shown, what is printed and what is written as a PDF are
+ * document, its reference style, its design, all that the writer says of
+ * its pages, and the fonts it carries. What is shown, what is printed and what is written as a PDF are
  * asked for with the same, so that they are the same pages.
  */
 
 import type { PagesRequest } from '$lib/api/pages';
 import { designAt } from '$lib/document/designs';
 import { documents, styleAsked } from '$lib/document/documents.svelte';
+import { carriedFonts } from '$lib/document/fonts';
 import { leanDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 
@@ -24,7 +25,14 @@ export function pagesAsked(
   sent: ReadonlySet<string> = new Set(),
 ): PagesRequest {
   const document = leanDocument(project, at, sent);
-  return { key, ...styleAsked(project, style), ...designAt(project, at, document), document };
+  const fonts = [...new Set(carriedFonts(project).map((font) => font.hash))];
+  return {
+    key,
+    ...styleAsked(project, style),
+    ...designAt(project, at, document),
+    ...(fonts.length ? { fonts } : {}),
+    document,
+  };
 }
 
 /** The same, once what the document is made by has been read: its type, its design and its style. */

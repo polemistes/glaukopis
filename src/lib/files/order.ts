@@ -17,7 +17,7 @@ const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: tr
 
 const byName = (a: FileView, b: FileView) => collator.compare(a.name, b.name);
 
-const KINDS: FileView['kind'][] = ['pdf', 'picture', 'document', 'other'];
+const KINDS: FileView['kind'][] = ['pdf', 'picture', 'document', 'font', 'other'];
 
 /**
  * The files in an order of the files view. By their reference, its people

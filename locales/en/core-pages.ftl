@@ -18,3 +18,5 @@ core-pages-nowhere = { $count ->
     [one] A reference to a page in the text is to something that stands on no page. It is set as ?.
    *[other] { $count } references to pages in the text are to something that stands on no page. They are set as ?.
 }
+# A document has the files of its fonts with it, so that it looks the same elsewhere. $name: the name of the file.
+core-pages-font-too-large = The font file “{ $name }” is larger than { $most } MB, which is the most a document can carry: where the font is not installed, another is used.

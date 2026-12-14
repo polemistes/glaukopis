@@ -1200,6 +1200,56 @@ describe('the language of the text', () => {
   });
 });
 
+describe('the fonts the project carries', () => {
+  const font = (n: string, ...families: string[]) => ({
+    hash: n.repeat(64),
+    name: `${families[0]}.ttf`,
+    extension: 'ttf',
+    families,
+  });
+
+  it('are named by their files, with the fonts in each, and are no part of undo', () => {
+    const { p } = project();
+    expect(p.fonts).toEqual([]);
+    expect('fonts' in p.summary()).toBe(false);
+    p.keepFonts([font('b', 'Brill'), font('a', 'Noto Serif CJK', 'Noto Serif KR')]);
+    expect(p.fonts.map((f) => f.families)).toEqual([
+      ['Noto Serif CJK', 'Noto Serif KR'],
+      ['Brill'],
+    ]);
+    expect(p.summary().fonts).toEqual(['a'.repeat(64), 'b'.repeat(64)]);
+    expect(p.usedFiles()).toContainEqual({
+      hash: 'b'.repeat(64),
+      extension: 'ttf',
+      name: 'Brill.ttf',
+    });
+    // Those that are there are as they were: nothing is written.
+    const before = p.revision;
+    p.keepFonts([font('b', 'Brill')]);
+    p.dropFonts(['c'.repeat(64)]);
+    expect(p.revision).toBe(before);
+    p.dropFonts(['a'.repeat(64)]);
+    expect(p.fonts.map((f) => f.name)).toEqual(['Brill.ttf']);
+    expect(p.canUndo).toBe(false);
+  });
+
+  it('go to another copy of the project, and what is no font is passed over', () => {
+    const { a, b, sync } = two();
+    a.keepFonts([font('b', 'Brill'), { ...font('c', 'C'), hash: '../c' }, font('d')]);
+    expect(a.yFonts.size).toBe(1);
+    sync();
+    expect(b.fonts).toEqual([font('b', 'Brill')]);
+    b.transact(() => {
+      b.yFonts.set('e'.repeat(64), 'not a font');
+      b.yFonts.set('no hash', { families: ['E'] });
+    });
+    expect(b.fonts).toHaveLength(1);
+    const again = new Project(null);
+    again.load(Y.encodeStateAsUpdate(b.doc), []);
+    expect(again.fonts).toEqual([font('b', 'Brill')]);
+  });
+});
+
 describe('the reference styles the project holds (record 0183)', () => {
   const held = (id: string, title = id, xml = `<style><title>${title}</title></style>`) => ({
     id,

@@ -55,6 +55,12 @@ export const TYPE_HELD = 'type-held';
 export const STYLE_COPY = 'style-copy';
 
 /**
+ * Origin of what a project says of the fonts it carries: saved, but not
+ * undone, as the copy of a style is.
+ */
+export const FONT_CARRIED = 'font-carried';
+
+/**
  * Origin of what a project records of itself, which is saved and not undone:
  * that an element was looked at, what was read in a picture, a file a text
  * was found to hold.

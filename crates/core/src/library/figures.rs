@@ -75,12 +75,13 @@ pub trait Images {
     fn image(&self, hash: &str) -> Option<(Image, PathBuf)>;
 }
 
-/// Where images that arrive from elsewhere are kept: the library behind its
-/// lock, held only while one is kept, so that what fetches them does not
-/// hold it meanwhile.
+/// Where images that arrive from elsewhere are kept, and the fonts that a
+/// document carries: the library behind its lock, held only while one is
+/// kept, so that what fetches them does not hold it meanwhile.
 pub trait KeepImages: Images {
     /// Keeps an image that came from elsewhere, as it is, if it holds what
-    /// its hash says and is of a kind a figure shows. Whether it is new.
+    /// its hash says and is of a kind a figure shows, or is a font. Whether
+    /// it is new.
     fn keep(&self, image: &Image, bytes: &[u8]) -> Result<bool>;
 }
 
@@ -109,7 +110,9 @@ impl Images for Mutex<Library> {
 
 impl KeepImages for Mutex<Library> {
     fn keep(&self, image: &Image, bytes: &[u8]) -> Result<bool> {
-        self.lock().unwrap_or_else(PoisonError::into_inner).keep_image(image, bytes)
+        let is_font = crate::pages::fonts::ending_of(bytes).is_some();
+        let mut library = self.lock().unwrap_or_else(PoisonError::into_inner);
+        if is_font { library.keep_font(&image.hash, &image.name, bytes) } else { library.keep_image(image, bytes) }
     }
 }
 

@@ -83,6 +83,7 @@ fn a_project_is_written_as_one_file_and_read_again() {
         },
         state: &state,
         pictures: &hashes,
+        fonts: &[],
         records: &records,
     };
     let path = tmp.path().join("Wrath.glaukopis");
@@ -139,6 +140,7 @@ fn pictures_are_taken_in_as_they_are_read() {
         manifest: Manifest { name: "P".into(), ..Default::default() },
         state: b"x",
         pictures: &hashes,
+        fonts: &[],
         records: &[],
     };
     let path = tmp.path().join("p.glaukopis");
@@ -153,6 +155,34 @@ fn pictures_are_taken_in_as_they_are_read() {
     assert!(here.image(&png.hash).is_some());
     // Those the library has already are not counted again.
     assert_eq!(read_into(&path, &here).unwrap().1, 0);
+}
+
+#[test]
+fn the_fonts_a_document_carries_go_with_it() {
+    use crate::testing::{OWN, renamed};
+    let tmp = tempfile::tempdir().unwrap();
+    let there = store(&tmp, "there");
+    let font = renamed(&crate::pages::fonts::resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"));
+    let hash = crate::library::attachments::hash_bytes(&font);
+    there.lock().unwrap().keep_font(&hash, "Own.ttf", &font).unwrap();
+    let no_font = there.lock().unwrap().keep_file("No.ttf", b"no font", None).unwrap();
+    let contents = Contents {
+        manifest: Manifest { name: "P".into(), ..Default::default() },
+        state: b"x",
+        pictures: &[],
+        fonts: &[hash.clone(), no_font.hash.clone(), "0".repeat(64)],
+        records: &[],
+    };
+    let path = tmp.path().join("p.glaukopis");
+    write(&path, &contents, &there, None).unwrap();
+    assert!(names_in(&std::fs::read(&path).unwrap()).contains(&format!("fonts/{hash}.ttf")));
+    let here = store(&tmp, "here");
+    let (_, pictures) = read_into(&path, &here).unwrap();
+    assert_eq!(pictures, 0, "a font is no picture");
+    let (kept, file) = here.image(&hash).unwrap();
+    assert_eq!((kept.name.as_str(), std::fs::read(&file).unwrap()), ("Own.ttf", font));
+    assert_eq!(crate::pages::fonts::families_in(std::fs::read(file).unwrap()), [OWN]);
+    assert!(here.image(&no_font.hash).is_none(), "what only says that it is a font is left out");
 }
 
 #[test]
@@ -173,6 +203,7 @@ fn pictures_are_taken_in_by_their_hash() {
             manifest: Manifest { name: "P".into(), ..Default::default() },
             state: b"x",
             pictures: &hashes,
+            fonts: &[],
             records: &[],
         },
         &there,
@@ -216,6 +247,7 @@ fn a_file_is_written_in_the_form_of_its_texts() {
             manifest: Manifest { format: form, name: "P".into(), ..Default::default() },
             state: b"the document",
             pictures: &[],
+            fonts: &[],
             records: &[],
         };
         let bytes = to_bytes(&contents, &pictures, None).unwrap();

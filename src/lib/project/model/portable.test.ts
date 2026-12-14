@@ -546,3 +546,34 @@ describe('what a project knows of the files its texts show', () => {
     expect(to.p.fileNow(HASH)!.name).toBe('mine.png');
   });
 });
+
+describe('the fonts that a project carries', () => {
+  const font = (n: string, family: string) => ({
+    hash: n.repeat(64),
+    name: `${family}.ttf`,
+    extension: 'ttf',
+    families: [family],
+  });
+
+  it('go with the elements whose designs name them, and with the kinds that are set in them', () => {
+    const { p, root } = project('Wrath');
+    p.keepFonts([font('a', 'Brill'), font('b', 'Gentium'), font('c', 'Alegreya')]);
+    const plain = p.addChild(root, { title: 'Plain' })!;
+    const own = p.addChild(root, { title: 'Own' })!;
+    const part = p.addChild(own, { title: 'Part' })!;
+    p.sayDesign(part, { 'styles/text/font': 'BRILL ' });
+    p.adjust(part, {
+      on: 'paragraph',
+      from: { steps: ['name'], at: 0 },
+      said: { font: 'Gentium' },
+    });
+    const other = project('Other');
+    makePortable(other.p, portable(p, [plain]), { under: other.root });
+    expect(other.p.fonts).toEqual([]);
+    makePortable(other.p, portable(p, [own]), { under: other.root });
+    expect(other.p.fonts.map((f) => f.name)).toEqual(['Brill.ttf', 'Gentium.ttf']);
+    // Taken back, the elements go; what it carries is no part of undo.
+    other.p.undo();
+    expect(other.p.fonts).toHaveLength(2);
+  });
+});

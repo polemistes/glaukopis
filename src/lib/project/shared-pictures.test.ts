@@ -56,7 +56,7 @@ function shared() {
     connected = on;
     look();
   };
-  return { synced: () => synced, write, show, connect };
+  return { project, settle, synced: () => synced, write, show, connect };
 }
 
 describe('the pictures of a shared project', () => {
@@ -87,5 +87,15 @@ describe('the pictures of a shared project', () => {
     expect(s.synced()).toBe(3);
     await s.show(figure(B));
     expect(s.synced()).toBe(4);
+  });
+
+  it('and the fonts that it carries are synced when it comes to carry one', async () => {
+    const s = shared();
+    s.connect(true);
+    s.project.keepFonts([{ hash: A, name: 'Own.ttf', extension: 'ttf', families: ['Own'] }]);
+    await s.settle();
+    expect(s.synced()).toBe(2);
+    await s.write('Sing');
+    expect(s.synced()).toBe(2);
   });
 });

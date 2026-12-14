@@ -132,6 +132,9 @@ pub struct ProjectInfo {
     /// so that the store can say where a picture is used.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pictures: Vec<String>,
+    /// The files of the fonts that it carries, by their hashes.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<String>,
     /// The references the project cites, by their ids: so that the library
     /// can say where a work is cited. Nothing for a project last saved
     /// before this was kept.
@@ -647,6 +650,7 @@ impl Projects {
                 info.words = s.words;
                 info.references = s.references;
                 info.pictures = s.pictures;
+                info.fonts = s.fonts;
                 info.cited = s.cited;
                 if let Some(name) = s.name.filter(|n| !n.trim().is_empty()) {
                     info.name = Self::fit_name(&name);
@@ -879,6 +883,7 @@ impl Projects {
         copy.words = source.words;
         copy.references = source.references;
         copy.pictures = source.pictures;
+        copy.fonts = source.fonts;
         copy.cited = source.cited;
         copy.folder = source.folder;
         // The files read beside the text go with it; where it was left does not.
@@ -1137,6 +1142,8 @@ pub struct Summary {
     pub references: usize,
     /// The pictures of the figures, each by the name it is kept by.
     pub pictures: Vec<String>,
+    /// The files of the fonts that it carries, each by its hash.
+    pub fonts: Vec<String>,
     /// The references cited, each by its id.
     pub cited: Option<Vec<String>>,
 }

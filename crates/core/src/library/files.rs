@@ -775,9 +775,13 @@ pub enum FileKind {
     Pdf,
     Picture,
     Document,
+    Font,
     #[default]
     Other,
 }
+
+/// The endings of the files of fonts that pages can be set in.
+const FONT_ENDINGS: [&str; 4] = ["ttf", "otf", "ttc", "otc"];
 
 pub fn kind_of(name: &str) -> FileKind {
     let ending = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
@@ -787,6 +791,8 @@ pub fn kind_of(name: &str) -> FileKind {
         FileKind::Picture
     } else if crate::import::document::ENDINGS.contains(&ending.as_str()) {
         FileKind::Document
+    } else if FONT_ENDINGS.contains(&ending.as_str()) {
+        FileKind::Font
     } else {
         FileKind::Other
     }
@@ -1044,6 +1050,7 @@ mod tests {
         assert_eq!(kind_of("plate.jpeg"), FileKind::Picture);
         assert_eq!(kind_of("paper.docx"), FileKind::Document);
         assert_eq!(kind_of("book.epub"), FileKind::Document);
+        assert_eq!(kind_of("Brill-Roman.TTF"), FileKind::Font);
         assert_eq!(kind_of("book.djvu"), FileKind::Other);
         assert_eq!(kind_of("README"), FileKind::Other);
     }

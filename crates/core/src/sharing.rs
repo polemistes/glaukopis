@@ -13,6 +13,7 @@ use crate::error::{Error, Result};
 use crate::library::attachments::hash_bytes;
 use crate::library::attachments::is_hash;
 use crate::library::figures::{self, Image, KeepImages};
+use crate::library::files::{FileKind, kind_of as file_kind};
 use crate::net::{self, Client};
 use crate::tr;
 
@@ -541,7 +542,7 @@ pub struct RemoteFile {
     pub size: u64,
 }
 
-/// A picture that a project uses, as the project names it.
+/// A picture that a project uses, or a font it carries, as the project names it.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct Used {
@@ -549,6 +550,12 @@ pub struct Used {
     pub extension: String,
     /// What it is called in the project, for one who is given it.
     pub name: String,
+}
+
+impl Used {
+    fn is_font(&self) -> bool {
+        file_kind(&format!("x.{}", self.extension)) == FileKind::Font
+    }
 }
 
 /// What came of bringing the pictures of a project and those the server has
@@ -622,10 +629,10 @@ impl Remote<'_> {
         if (200..300).contains(&answer.status) { Ok(()) } else { Err(self.refusal(answer.status, &answer.body)) }
     }
 
-    /// Sends the images of a project that the server lacks, and fetches
-    /// those the server has of it that are lacking here. `used` are the
-    /// images of the figures of the project: no other file of the library
-    /// is sent. What cannot be done with one image does not keep the others
+    /// Sends the images of a project that the server lacks, and the fonts it
+    /// carries, and fetches those the server has of it that are lacking here.
+    /// `used` are the images of the figures of the project and its fonts: no
+    /// other file of the library is sent. What cannot be done with one image does not keep the others
     /// from being seen to. The library is held only while one is looked up
     /// or kept, never while one is sent or fetched.
     pub fn sync_pictures(&self, room: &str, token: &str, images: &impl KeepImages, used: &[Used]) -> Result<Synced> {
@@ -680,16 +687,23 @@ impl Remote<'_> {
             if size > most {
                 // Said before it is sent: a server that refuses what is on
                 // its way may not be heard.
-                say(tr!("core-sharing-picture-larger", host = net::host(&self.server), most = most >> 20));
+                let (host, most) = (net::host(&self.server), most >> 20);
+                say(if picture.is_font() {
+                    tr!(
+                        "core-sharing-font-larger",
+                        name = shown(&picture.name, &picture.hash),
+                        host = host,
+                        most = most
+                    )
+                } else {
+                    tr!("core-sharing-picture-larger", host = host, most = most)
+                });
                 continue;
             }
             let content = match std::fs::read(&path) {
                 Ok(content) => content,
                 Err(e) => {
-                    say(tr!(
-                        "core-sharing-picture-not-sent",
-                        error = Error::io(tr!("io-reading", path = &path), e).to_string()
-                    ));
+                    say(not_sent(picture, &Error::io(tr!("io-reading", path = &path), e)));
                     continue;
                 }
             };
@@ -702,14 +716,21 @@ impl Remote<'_> {
             match sending {
                 Ok(()) => done.sent += 1,
                 Err(Error::Refused { message, .. }) => say(message),
-                Err(e) => say(tr!("core-sharing-picture-not-sent", error = e.to_string())),
+                Err(e) => say(not_sent(picture, &e)),
             }
         }
         for file in &there {
             if !is_hash(&file.hash) || file.size > figures::MAX_BYTES || images.image(&file.hash).is_some() {
                 continue;
             }
-            let name = used.iter().find(|u| u.hash == file.hash).map(|u| u.name.as_str()).unwrap_or("");
+            let known = used.iter().find(|u| u.hash == file.hash);
+            let name = known.map(|u| u.name.as_str()).unwrap_or("");
+            let not_fetched = |e: &Error| match known {
+                Some(font) if font.is_font() => {
+                    tr!("core-sharing-font-not-fetched", name = shown(name, &file.hash), error = e.to_string())
+                }
+                _ => tr!("core-sharing-picture-not-fetched", error = e.to_string()),
+            };
             let content = match self.fetch_file_in(store, token, &file.hash) {
                 Ok(content) => content,
                 Err(Error::Refused { message, .. }) => {
@@ -717,7 +738,7 @@ impl Remote<'_> {
                     continue;
                 }
                 Err(e) => {
-                    say(tr!("core-sharing-picture-not-fetched", error = e.to_string()));
+                    say(not_fetched(&e));
                     continue;
                 }
             };
@@ -732,14 +753,22 @@ impl Remote<'_> {
             let image = Image { hash: file.hash.clone(), name: name.to_owned(), ..Default::default() };
             match images.keep(&image, &content) {
                 Ok(_) => done.fetched += 1,
-                // What is on the server and is no picture is nothing to the project.
+                // What is on the server and is neither a picture nor a font is nothing to the project.
                 Err(Error::Invalid(_)) => {}
                 Err(Error::Refused { message, .. }) => say(message),
-                Err(e) => say(tr!("core-sharing-picture-not-fetched", error = e.to_string())),
+                Err(e) => say(not_fetched(&e)),
             }
         }
         done.problems = problems;
         Ok(done)
+    }
+}
+
+fn not_sent(of: &Used, e: &Error) -> String {
+    if of.is_font() {
+        tr!("core-sharing-font-not-sent", name = shown(&of.name, &of.hash), error = e.to_string())
+    } else {
+        tr!("core-sharing-picture-not-sent", error = e.to_string())
     }
 }
 

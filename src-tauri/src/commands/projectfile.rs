@@ -26,6 +26,9 @@ struct WriteHead {
     /// The pictures the figures show, by their hash.
     #[serde(default)]
     pictures: Vec<String>,
+    /// The files of the fonts that the document carries, by their hash.
+    #[serde(default)]
+    fonts: Vec<String>,
     /// The works cited, as the document keeps them.
     #[serde(default)]
     records: Vec<Record>,
@@ -46,7 +49,8 @@ pub fn project_file_write(app: AppHandle, state: State<'_, AppState>, request: R
         app: app.package_info().version.to_string(),
         ..Default::default()
     };
-    let contents = Contents { manifest, state: &document, pictures: &head.pictures, records: &head.records };
+    let contents =
+        Contents { manifest, state: &document, pictures: &head.pictures, fonts: &head.fonts, records: &head.records };
     // The library is not held while the file is written: a copy of it is enough.
     let library = state.library().clone();
     Ok(projectfile::write(Path::new(&head.path), &contents, &library, Some(&library))?)
@@ -60,7 +64,7 @@ pub struct ReadHead {
     pub pictures: usize,
 }
 
-/// Reads a project file and takes its pictures into the library. Gives what
+/// Reads a project file and takes its pictures and its fonts into the library. Gives what
 /// the file says of itself, in JSON, and the document, each with its length
 /// before it, as `project_load` gives a project.
 #[tauri::command(async)]

@@ -1039,6 +1039,9 @@ export const project: projects.ProjectInfo = {
   "created": "2026-01-01T00:00:00Z",
   "description": "",
   "folder": "00000000-0000-4000-8000-000000000000",
+  "fonts": [
+    "0000000000000000000000000000000000000000000000000000000000000000"
+  ],
   "id": "00000000-0000-4000-8000-000000000000",
   "maps": [
     {
@@ -5683,6 +5686,9 @@ export const trashed: projects.Trashed[] = [
       "created": "2026-01-01T00:00:00Z",
       "description": "",
       "folder": "00000000-0000-4000-8000-000000000000",
+      "fonts": [
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ],
       "id": "00000000-0000-4000-8000-000000000000",
       "maps": [
         {
@@ -7392,6 +7398,16 @@ export const fontHas: pages.FontHas = {
     0.75,
     1.0
   ]
+};
+
+export const fontFile: pages.FontFile = {
+  "extension": "ttf",
+  "families": [
+    "Brill"
+  ],
+  "from": "/fonts/Brill.ttf",
+  "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "name": "Brill.ttf"
 };
 
 export const exportedDocument: documents.Exported = {

@@ -23,6 +23,8 @@ struct Shown {
     words: usize,
     references: usize,
     pictures: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    fonts: Vec<String>,
     cited: Option<Vec<String>>,
 }
 
@@ -42,6 +44,7 @@ impl Shown {
             words: info.words,
             references: info.references,
             pictures: info.pictures,
+            fonts: info.fonts,
             cited: info.cited,
         }
     }
@@ -56,6 +59,7 @@ impl Shown {
         info.words = self.words;
         info.references = self.references;
         info.pictures = self.pictures;
+        info.fonts = self.fonts;
         info.cited = self.cited;
     }
 }

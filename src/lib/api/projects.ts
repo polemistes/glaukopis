@@ -31,6 +31,8 @@ export interface ProjectInfo {
   references: number;
   /** The pictures the project uses, by the names the store keeps them by. */
   pictures?: string[];
+  /** The files of the fonts it carries, by their hashes. Not there for a project that carries none. */
+  fonts?: string[];
   /**
    * The references the project cites, by their ids. Not there for a project
    * last saved before this was kept.
@@ -76,6 +78,7 @@ export interface ProjectSummary {
   words: number;
   references: number;
   pictures?: string[];
+  fonts?: string[];
   cited?: string[];
 }
 
@@ -322,6 +325,8 @@ export interface ProjectFileWriting {
   description: string;
   /** The pictures the figures show, by their hash. */
   pictures: string[];
+  /** The files of the fonts that the document carries, by their hash. */
+  fonts: string[];
   /** The works cited. */
   records: WorkRecord[];
   /**

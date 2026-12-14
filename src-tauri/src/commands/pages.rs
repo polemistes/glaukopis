@@ -14,6 +14,7 @@ use tauri::ipc::Response;
 use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
+use glaukopis_core::library::fonts::{FontFile, take_in};
 use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::fonts::{self, FontHas};
@@ -137,6 +138,13 @@ pub async fn fonts_file(
         Ok(Response::new(bytes.unwrap_or_default()))
     })
     .await
+}
+
+/// Takes into the library the files of fonts of this computer that a document is set in and is to carry: those that
+/// `FontUsed::files` names, and no other file. Gives those that were taken in, or were there.
+#[tauri::command]
+pub async fn fonts_carry(app: AppHandle, files: Vec<PathBuf>) -> CommandResult<Vec<FontFile>> {
+    blocking(move || Ok(take_in(app.state::<AppState>().library_lock(), &files))).await
 }
 
 /// Writes the pages of a key as a PDF, as they were made last.

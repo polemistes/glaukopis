@@ -150,6 +150,7 @@ export async function writeProjectFile(
         name: info.name,
         description: info.description,
         pictures: project.usedPictures().map((p) => p.hash),
+        fonts: project.fonts.map((font) => font.hash),
         records: citedRecords(project),
         form: formOf(project.doc),
       },

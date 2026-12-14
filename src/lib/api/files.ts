@@ -8,7 +8,7 @@ import type { Count, Told } from './backend';
 import type { Candidate, Match, Reason, Summary, SummaryLite } from './library';
 
 /** What can be done with a file, by the ending of its name. */
-export type FileKind = 'pdf' | 'picture' | 'document' | 'other';
+export type FileKind = 'pdf' | 'picture' | 'document' | 'font' | 'other';
 
 /** A folder of the files of the library. It may lie in another. */
 export interface FileFolder {

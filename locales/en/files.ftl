@@ -26,6 +26,7 @@ files-kind = File type
 files-kind-pdf = PDF
 files-kind-picture = Image
 files-kind-document = Text file
+files-kind-font = Font
 files-kind-other = Other file
 
 ## Taking in.
@@ -78,6 +79,7 @@ files-filter-all = All types
 files-filter-pdf = PDFs
 files-filter-picture = Images
 files-filter-document = Text files
+files-filter-font = Fonts
 files-filter-other = Other files
 files-filter-unassigned = Unassigned only
 files-filter-search-all = Search in all folders
@@ -442,6 +444,8 @@ files-sort-kind = By type
 files-column-used = Used in
 files-used-figure = A figure in { $project }
 files-used-figures = A figure in { $count } documents
+files-used-font = A font in { $project }
+files-used-fonts = A font in { $count } documents
 files-used-nowhere = Not used yet
 files-pixels-label = Resolution
 files-pixels = { $width } × { $height }
@@ -454,6 +458,11 @@ files-made-from = Made from
 files-remove-used = { $count ->
     [one] It is a figure in a document, which will show nothing in its place.
    *[other] It is a figure in { $count } documents, which will show nothing in its place.
+}
+# Said when a font that documents are set in is to be removed.
+files-remove-used-font = { $count ->
+    [one] A document is set in it, and will look otherwise where the font is not installed.
+   *[other] { $count } documents are set in it, and will look otherwise where the font is not installed.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.

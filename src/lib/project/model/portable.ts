@@ -16,7 +16,8 @@
  * is deleted. Pictures are in the store, which all projects share; what the
  * project knows of each file its texts show (what it is called, when it was
  * taken, the words read in it, its source) goes with them, for a project
- * that does not know the file.
+ * that does not know the file. So do the fonts the project carries, of
+ * those that the designs of the elements and their kinds name.
  */
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
@@ -27,6 +28,7 @@ import { writeBody, writeName } from './blocks';
 import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
 import type { HeldFile } from './files';
+import { isNamed, textsIn, type CarriedFont } from './changing/fonts';
 import { isOfPages, type PagesSaid } from './changing/designs';
 import type { Project } from './project.svelte';
 import { nowIso } from './origins';
@@ -79,6 +81,8 @@ export interface Portable {
   references: RefRecord[];
   /** What the project knows of the files their texts show. */
   files?: PortableFile[];
+  /** The fonts that the project carries and their own designs name. */
+  fonts?: CarriedFont[];
   /** The project they came from, by its id and its name, where it is known: a copy made in another remembers it. */
   came?: { project: string; name: string };
 }
@@ -267,6 +271,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     }
   }
 
+  const fonts = p.fonts.length ? fontsNamed(p, elements, [...passageKinds.values()]) : [];
   return {
     elements,
     links: p.links
@@ -277,8 +282,27 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     passageKinds: p.passageKinds.flatMap((k) => passageKinds.get(k.id) ?? []),
     references: [...references.values()],
     ...(files.length ? { files } : {}),
+    ...(fonts.length ? { fonts } : {}),
     ...(from ? { came: { project: from, name: p.name } } : {}),
   };
+}
+
+/** The fonts a project carries that some elements name in what they say of their pages and the types they hold, or their kinds in their looks. */
+function fontsNamed(
+  p: Project,
+  elements: PortableElement[],
+  kinds: Omit<PassageKindRecord, 'order'>[],
+): CarriedFont[] {
+  const named = new Set<string>();
+  const look = (list: PortableElement[]) => {
+    for (const { facts, pages, children } of list) {
+      textsIn([facts.heldType, pages], named);
+      look(children);
+    }
+  };
+  look(elements);
+  for (const kind of kinds) textsIn(kind.look, named);
+  return p.fonts.filter((font) => isNamed(font, named)).map((font) => structuredClone(font));
 }
 
 /** How many elements a portable form holds, all under the topmost counted. */
@@ -561,5 +585,7 @@ export function makePortable(
 
   // Not part of undo, as where a work is cited: it is not the writer's writing.
   for (const record of carried.references) p.putReference(structuredClone(record));
+  // Nor are the fonts they bring, which are among the files of the library.
+  if (carried.fonts) p.keepFonts(carried.fonts);
   return made;
 }

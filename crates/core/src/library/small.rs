@@ -90,7 +90,9 @@ fn make(library_dir: &Path, hash: &str, path: &Path, name: &str, tools: &Tools, 
                 None => return Err(Error::invalid(tr!("core-library-no-small"))),
             }
         }
-        FileKind::Document | FileKind::Other => return Err(Error::invalid(tr!("core-library-no-small"))),
+        FileKind::Document | FileKind::Font | FileKind::Other => {
+            return Err(Error::invalid(tr!("core-library-no-small")));
+        }
     };
     let file = file_of(library_dir, hash, ending);
     // What cannot be kept is made again the next time.

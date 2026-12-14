@@ -262,7 +262,7 @@ try {
 
   // The types of files, rows over the folders (record 0162): no folder, each with every file of its type.
   const typeRows = await app.exec(`return Array.from(document.querySelectorAll('[data-file-folders] [data-file-type]')).map((e) => e.dataset.fileType + ':' + e.querySelector('.name').textContent.trim() + ':' + e.querySelector('.count').textContent.trim())`);
-  check('under All files, the rows of the types, each with how many', JSON.stringify(typeRows) === JSON.stringify(['picture:Images:1', 'pdf:PDFs:1', 'document:Text files:1', 'other:Other files:0']), JSON.stringify(typeRows));
+  check('under All files, the rows of the types, each with how many', JSON.stringify(typeRows) === JSON.stringify(['picture:Images:1', 'pdf:PDFs:1', 'document:Text files:1', 'font:Fonts:0', 'other:Other files:0']), JSON.stringify(typeRows));
   await app.click('[data-file-folders] [data-file-type="pdf"]');
   await sleep(300);
   const ofPdfs = await rows();

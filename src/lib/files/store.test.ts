@@ -21,7 +21,9 @@ vi.mock('$lib/state/library.svelte', async (original) => ({
   library: api.library,
 }));
 
-const { filesUi, rememberGoing, undoLast } = await import('./store.svelte');
+const { files, filesUi, fontIn, rememberGoing, unassignedIn, undoLast, usedIn } =
+  await import('./store.svelte');
+const { projects } = await import('$lib/state/projects.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 
 describe('undoing a going-through', () => {
@@ -88,5 +90,20 @@ describe('a file named by its reference', () => {
       named: false,
     });
     expect(fileLabel(undefined, 'gone')).toEqual({ name: 'gone', title: 'gone', named: false });
+  });
+});
+
+describe('a font that documents are set in', () => {
+  it('is used in those, and belongs to no reference without being one that lacks it', () => {
+    const file = (hash: string, kind: string) =>
+      ({ hash, kind, name: `${hash}.ttf`, folder: null, references: [] }) as never;
+    files.files = [file('font', 'font'), file('loose', 'other')];
+    projects.list = [
+      { id: 'p1', name: 'The Sea', fonts: ['font'] },
+      { id: 'p2', name: 'The Night', pictures: ['loose'] },
+    ] as never;
+    expect(unassignedIn(null)).toEqual(['loose']);
+    expect(usedIn('font').map((p) => p.name)).toEqual(['The Sea']);
+    expect(fontIn('loose')).toEqual([]);
   });
 });

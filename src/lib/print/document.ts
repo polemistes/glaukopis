@@ -14,6 +14,7 @@ import {
 } from '$lib/api/documents';
 import { pagesDrawn, pagesMake, pagesPdf, pagesStop, type PageOf } from '$lib/api/pages';
 import { t } from '$lib/i18n';
+import { carryFonts } from '$lib/document/carrying-fonts';
 import { documentRequest, documents } from '$lib/document/documents.svelte';
 import { remarksOf } from '$lib/pages/remarks';
 import { pagesRequest } from '$lib/pages/request';
@@ -128,7 +129,8 @@ export async function printDocument(
   try {
     const request = await pagesRequest(key, project, at);
     kept = true;
-    const { pages } = await pagesMake(request);
+    const { pages, fonts } = await pagesMake(request);
+    await carryFonts(project, fonts);
     toasts.dismiss(notice);
     if (!pages.length) return null;
     return await printMadePages(key, pages, project.node(at)?.title || t('export-file-name'), {
@@ -171,9 +173,10 @@ async function exportPages(
   try {
     signal?.throwIfAborted();
     signal?.addEventListener('abort', stop, { once: true });
-    const { pages, trouble } = await pagesMake(request);
+    const { pages, trouble, fonts } = await pagesMake(request);
     signal?.throwIfAborted();
     await pagesPdf(key, path);
+    await carryFonts(project, fonts);
     const remarks = remarksOf(pages, trouble);
     return { path, also: [], warnings: remarks.map((remark) => remark.words), missing: [] };
   } finally {

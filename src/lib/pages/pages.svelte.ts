@@ -35,6 +35,7 @@ import {
   type Spot,
   type Trouble,
 } from '$lib/api/pages';
+import { carryFonts, fontsHere, fontsLooked } from '$lib/document/carrying-fonts';
 import { documents } from '$lib/document/documents.svelte';
 import { documentMark } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -130,6 +131,11 @@ export class Pages {
       void this.#project.documentsSaid;
       this.later();
     });
+    // A font that the document carries has arrived, and its pages were made without it.
+    $effect(() => {
+      void fontsHere(this.#project);
+      this.later();
+    });
     // What is said of the pages, or taken back, is seen on them at once: only writing is waited for.
     let said = untrack(() => this.#project.pagesChanged);
     $effect(() => {
@@ -175,13 +181,14 @@ export class Pages {
     const at = this.#at;
     try {
       const { style } = await documents.choiceRead(project, at);
+      await fontsLooked(project);
       if (this.#gone) return;
       const began = performance.now();
       const madeWith = project.pagesChanged;
       const ask = () => pagesAsked(this.#key, project, at, style, this.#sent);
       let asked = ask();
       const { document, ...said } = asked;
-      const from = `${JSON.stringify(said)}\n${documentMark(document)}`;
+      const from = `${JSON.stringify(said)}\n${untrack(() => fontsHere(project))}\n${documentMark(document)}`;
       this.#reading = performance.now() - began;
       // Much that changes in a project changes nothing in the document.
       if (from === this.#from) {
@@ -222,6 +229,7 @@ export class Pages {
       this.pages = made.pages;
       this.failure = null;
       void this.#draw();
+      void carryFonts(project, made.fonts);
     } catch (error) {
       if (this.#gone) return;
       this.#from = null;

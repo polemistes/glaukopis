@@ -68,6 +68,15 @@ vi.mock('$lib/document/documents.svelte', () => ({
   },
   styleAsked: (_: unknown, style: string) => ({ style }),
 }));
+const carrying = { here: '' };
+vi.mock('$lib/document/carrying-fonts', () => ({
+  fontsLooked: async () => {},
+  fontsHere: () => carrying.here,
+  carryFonts: async (project: { keepFonts(of: object[]): void }, used: unknown) => {
+    if (used) project.keepFonts([OWN]);
+  },
+}));
+const OWN = { hash: 'a'.repeat(64), name: 'Own.ttf', extension: 'ttf', families: ['Own'] };
 vi.mock('$lib/document/designs', () => ({
   designAt: (project: { designSaid(of: string): object }, at: string) => ({
     changes: [project.designSaid(at)],
@@ -190,6 +199,32 @@ describe('the pages of a document', () => {
     pages.later();
     await vi.advanceTimersByTimeAsync(AFTER.most);
     expect(core.made).toHaveLength(1);
+  });
+
+  it('are made once again where the document came to carry a font they are set in, with that, and are then as they were', async () => {
+    const { project } = book();
+    const lacking = { family: 'Own', whose: 'computer' as const, files: ['/fonts/own.ttf'] };
+    core.make = async (request) => ({ ...made(), ...(request.fonts ? {} : { fonts: [lacking] }) });
+    const pages = shown(project);
+    pages.look([1], []);
+    await settled();
+    expect(core.made[0].fonts).toBeUndefined();
+    const drawn = core.drawn.length;
+    for (let i = 0; i < 4; i++) await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect(core.made.map((request) => request.fonts)).toEqual([undefined, [OWN.hash]]);
+    expect(core.drawn).toHaveLength(drawn);
+  });
+
+  it('are made again when the file of a font that the document carries has come', async () => {
+    const { project } = book();
+    project.keepFonts([OWN]);
+    const pages = shown(project);
+    await settled();
+    carrying.here = OWN.hash;
+    pages.later();
+    await vi.advanceTimersByTimeAsync(AFTER.most);
+    expect(core.made.map((request) => request.fonts)).toEqual([[OWN.hash], [OWN.hash]]);
+    carrying.here = '';
   });
 
   it('are never made twice at once, and what was written meanwhile is made after', async () => {

@@ -207,6 +207,78 @@ fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
     assert_eq!(set_in[..], ["DejaVu Sans Mono".to_owned()]);
 }
 
+/// What is installed on a computer is what the files of fontconfig say that it has, on Linux.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_document_that_carries_its_font_has_the_same_pages_as_where_the_font_is_installed() {
+    use own_font::{OWN, renamed};
+
+    let _turn = one_at_a_time();
+    let work = tempfile::tempdir().unwrap();
+    // Two computers: one that has a font of the writer's own, and one that has none at all.
+    let computer = |name: &str, fonts: &[(&str, &str)]| {
+        let dir = work.path().join(name);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut files = Vec::new();
+        for (of, as_) in fonts {
+            files.push(dir.join(as_));
+            std::fs::write(files.last().unwrap(), renamed(&resources().join("fonts/courier-prime").join(of))).unwrap();
+        }
+        let says = work.path().join(format!("{name}.conf"));
+        std::fs::write(&says, format!("<fontconfig><dir>{}</dir></fontconfig>", dir.display())).unwrap();
+        (says, files)
+    };
+    let (with, installed) = computer(
+        "with",
+        &[
+            ("CourierPrime-Bold.ttf", "bold.ttf"),
+            ("CourierPrime-Italic.ttf", "italic.ttf"),
+            ("CourierPrime-Regular.ttf", "own.ttf"),
+        ],
+    );
+    let (without, _) = computer("without", &[]);
+    let carried = work.path().join("carried");
+    std::fs::create_dir(&carried).unwrap();
+
+    let mut wanted = wanted(written(12));
+    wanted.changes[0].insert("styles/text/font".into(), OWN.into());
+    wanted.changes[0].insert("styles/heading-1/weight".into(), 700.into());
+    let make = |computer: &Path, fonts: &[PathBuf]| {
+        served::end_all();
+        // SAFETY: the tests of this binary take turns, and nothing else in it reads what is said to a process.
+        unsafe { std::env::set_var("FONTCONFIG_FILE", computer) };
+        let dir = served::begin(work.path(), "side 1", fonts).unwrap();
+        let made = served::make(&dir, &wanted, &NEVER).unwrap().0;
+        unsafe { std::env::remove_var("FONTCONFIG_FILE") };
+        made
+    };
+    let own = |made: &PagesMade| made.fonts.iter().find(|of| of.family == OWN).cloned();
+
+    let first = make(&with, &[]);
+    let FontUsed { whose, files, .. } = own(&first).unwrap();
+    assert_eq!((whose, &files), (Whose::Computer, &installed));
+    assert!(first.trouble.is_empty(), "{:?}", first.trouble);
+    // As it is carried: the same files elsewhere, under other names.
+    let carried: Vec<PathBuf> = files
+        .iter()
+        .map(|file| {
+            let there = carried.join(format!("as-{}", file.file_name().unwrap().display()));
+            std::fs::copy(file, &there).unwrap();
+            there
+        })
+        .collect();
+    let then = make(&with, &carried);
+    assert_eq!(
+        (stamps(&then), own(&then).unwrap()),
+        (stamps(&first), FontUsed { family: OWN.into(), whose: Whose::Document, files: vec![] })
+    );
+    let elsewhere = make(&without, &carried);
+    assert_eq!((stamps(&elsewhere), own(&elsewhere)), (stamps(&first), own(&then)));
+    assert!(elsewhere.trouble.is_empty(), "{:?}", elsewhere.trouble);
+    let lacking = make(&without, &[]);
+    assert!(stamps(&lacking) != stamps(&first) && own(&lacking).is_none());
+}
+
 #[test]
 fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
     let _turn = one_at_a_time();

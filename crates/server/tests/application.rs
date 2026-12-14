@@ -12,6 +12,9 @@ use glaukopis_core::sharing::{Remote, Used};
 use glaukopis_server::{Config, Server, serve};
 use tokio::sync::oneshot;
 
+#[path = "../../core/tests/common/own_font.rs"]
+mod own_font;
+
 const ROOM: &str = "0a1b2c3d-0000-4000-8000-000000000001";
 
 /// A picture of four points by three, in one colour.
@@ -152,6 +155,62 @@ async fn the_pictures_of_a_project_are_brought_to_be_the_same() {
 
     let _ = stop.send(());
     tokio::time::timeout(Duration::from_secs(10), serving).await.unwrap().unwrap().unwrap();
+}
+
+/// Runs `work` with a server that takes files of so many bytes: its address.
+async fn with_server(most: u64, work: impl FnOnce(String) + Send + 'static) {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut config = Config::new(tmp.path().join("server"));
+    config.max_file_bytes = most;
+    let server = Server::open(config).unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let (stop, stopped) = oneshot::channel::<()>();
+    let serving = tokio::spawn(serve(server, listener, async {
+        let _ = stopped.await;
+    }));
+    tokio::task::spawn_blocking(move || work(address)).await.unwrap();
+    let _ = stop.send(());
+    tokio::time::timeout(Duration::from_secs(10), serving).await.unwrap().unwrap().unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_fonts_a_project_carries_go_to_the_others_with_its_pictures() {
+    with_server(100_000, |address| {
+        let root = tempfile::tempdir().unwrap();
+        let client = Client::new();
+        let remote = Remote::new(&client, &address).unwrap();
+        let owner = remote.publish(ROOM, "Wrath", None).unwrap();
+        let code = remote.invite(ROOM, &owner, "", None, None).unwrap().code.unwrap();
+        let joined = remote.join(&code, "Another").unwrap();
+        let open = |name: &str| Mutex::new(Library::open_at(&root.path().join(name)).unwrap());
+        let (hers, his) = (open("hers"), open("his"));
+        let fonts = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources/fonts");
+        let own = own_font::renamed(&fonts.join("courier-prime/CourierPrime-Regular.ttf"));
+        let large = std::fs::read(fonts.join("andika/Andika-Regular.ttf")).unwrap();
+        // One that only says that it is a font is sent as it is, and is nothing to whoever is given it.
+        let none = b"#!/bin/sh".to_vec();
+        let used: Vec<Used> = [(&own, "Own.ttf"), (&large, "Large.ttf"), (&none, "None.ttf")]
+            .into_iter()
+            .map(|(bytes, name)| {
+                let hash = hers.lock().unwrap().keep_file(name, bytes, None).unwrap().hash;
+                Used { hash, extension: "ttf".into(), name: name.into() }
+            })
+            .collect();
+
+        // Where what files say of themselves does not go to the others, a font goes all the same: it says nothing of the writer.
+        let done = remote.sync_plain_pictures(ROOM, &owner, &hers, &used).unwrap();
+        assert_eq!((done.sent, done.fetched), (2, 0));
+        let [problem] = &done.problems[..] else { panic!("{:?}", done.problems) };
+        assert!(problem.starts_with("The font Large.ttf is larger than 127.0.0.1"), "{problem}");
+
+        let done = remote.sync_pictures(ROOM, &joined.token, &his, &used).unwrap();
+        assert_eq!((done.sent, done.fetched, done.problems.len()), (0, 1, 0), "{:?}", done.problems);
+        let (kept, file) = his.image(&used[0].hash).unwrap();
+        assert_eq!((kept.name.as_str(), std::fs::read(file).unwrap()), ("Own.ttf", own));
+        assert!(his.image(&used[2].hash).is_none());
+    })
+    .await;
 }
 
 /// The PNG of four points by three with a text in it that says who made it, before its end.

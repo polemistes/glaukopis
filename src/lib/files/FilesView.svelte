@@ -78,6 +78,7 @@
     removeFiles,
     storedOf,
     takeIn,
+    isUnassigned,
     unassignedIn,
     undoLast,
   } from './store.svelte';
@@ -146,7 +147,7 @@
     sorted.filter(
       (f) =>
         (filesUi.kind === 'all' || f.kind === filesUi.kind) &&
-        (!filesUi.unassignedOnly || !f.references.length) &&
+        (!filesUi.unassignedOnly || isUnassigned(f)) &&
         fileMatches(f, filesUi.query),
     ),
   );
@@ -506,6 +507,7 @@
         option('pdf', t('files-filter-pdf')),
         option('picture', t('files-filter-picture')),
         option('document', t('files-filter-document')),
+        option('font', t('files-filter-font')),
         option('other', t('files-filter-other')),
         { kind: 'separator' },
         {
@@ -867,7 +869,7 @@
             {t('files-tally', {
               name: placeName,
               count: here.length,
-              unassigned: here.filter((f) => !f.references.length).length,
+              unassigned: here.filter(isUnassigned).length,
             })}
           </p>
         </EmptyState>

@@ -35,9 +35,11 @@ import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
+import { cleanFont, fontChanges, type CarriedFont } from './changing/fonts';
 import { designChanges, isOfPages } from './changing/designs';
 import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
 import {
+  FONT_CARRIED,
   HISTORY,
   LOAD,
   LOCAL,
@@ -224,6 +226,7 @@ type PassageKindChanges = typeof passageKindChanges;
 type HeldTypeChanges = typeof heldTypeChanges;
 type DesignSaid = typeof designChanges;
 type StyleChanges = typeof styleChanges;
+type FontChanges = typeof fontChanges;
 
 /** Tags as the document holds them: words, each once, sorted as words are sorted. */
 function tagsOf(value: unknown): string[] {
@@ -263,7 +266,8 @@ export interface Project
     PassageKindChanges,
     HeldTypeChanges,
     DesignSaid,
-    StyleChanges {}
+    StyleChanges,
+    FontChanges {}
 
 export class Project {
   readonly doc: Y.Doc;
@@ -311,6 +315,8 @@ export class Project {
    * (record 0183). See `changing/styles.ts`. Not in the scope of undo.
    */
   readonly yStyles: Y.Map<unknown>;
+  /** The fonts the project carries, as plain records by the hashes of their files. See `changing/fonts.ts`. Not in the scope of undo. */
+  readonly yFonts: Y.Map<unknown>;
   /**
    * The people of a project whose history is on, as Yjs's
    * `PermanentUserData` keeps them: by person, the copies that are theirs
@@ -347,6 +353,8 @@ export class Project {
   passageKinds = $state.raw<PassageKindRecord[]>([]);
   /** The reference styles the project holds, by their ids. */
   styles = $state.raw<HeldStyle[]>([]);
+  /** The files of fonts the project carries, by their hashes. */
+  fonts = $state.raw<CarriedFont[]>([]);
   /** Rises when the shape of any tree changes. */
   structure = $state(0);
   /**
@@ -418,6 +426,7 @@ export class Project {
     this.yKinds = this.doc.getMap('kinds');
     this.yPassageKinds = this.doc.getMap('passageKinds');
     this.yStyles = this.doc.getMap('styles');
+    this.yFonts = this.doc.getMap('fonts');
     this.yUsers = this.doc.getMap('users');
     this.#presence = new Presence(this.doc);
     this.#people = new People(this.doc, this.yUsers, () => this.history.on);
@@ -489,6 +498,7 @@ export class Project {
     this.yKinds.observeDeep(() => this.#readKinds());
     this.yPassageKinds.observeDeep(() => this.#readPassageKinds());
     this.yStyles.observe(() => this.#readStyles());
+    this.yFonts.observe(() => this.#readFonts());
     // Read when the chat changes, and only then: never on a keystroke in the text.
     this.yChat.observe(() => this.#readChat());
     this.yChatRead.observe(() => this.#readChatReaders());
@@ -518,7 +528,11 @@ export class Project {
         this.#saving.change(
           update,
           transaction.local,
-          origin === HISTORY || origin === TIDY || origin === STYLE_COPY || origin === TYPE_HELD,
+          origin === HISTORY ||
+            origin === TIDY ||
+            origin === STYLE_COPY ||
+            origin === TYPE_HELD ||
+            origin === FONT_CARRIED,
         );
       },
     );
@@ -704,6 +718,7 @@ export class Project {
     for (const id of this.yComments.keys()) this.#readThread(id);
     this.#readKinds();
     this.#readStyles();
+    this.#readFonts();
     this.#readChat();
     this.#readChatReaders();
     this.#readChatReactions();
@@ -789,6 +804,15 @@ export class Project {
     }
     list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     this.styles = list;
+  }
+
+  #readFonts() {
+    const list: CarriedFont[] = [];
+    for (const [hash, value] of this.yFonts) {
+      const font = cleanFont(value, hash);
+      if (font) list.push(font);
+    }
+    this.fonts = list.sort((a, b) => (a.hash < b.hash ? -1 : 1));
   }
 
   /** The project's copy of a reference style, by its id; nothing where it holds none. */
@@ -1018,6 +1042,7 @@ export class Project {
       words,
       references: references.size,
       pictures: this.usedPictures().map((p) => p.hash),
+      ...(this.fonts.length ? { fonts: this.fonts.map((font) => font.hash) } : {}),
       cited: [...references],
     };
   }
@@ -1421,6 +1446,12 @@ export class Project {
     return [...out.values()];
   }
 
+  /** The files of the library that go with the project to those it is shared with: the pictures it shows and the fonts it carries. */
+  usedFiles(): { hash: string; extension: string; name: string }[] {
+    const fonts = this.fonts.map(({ hash, extension, name }) => ({ hash, extension, name }));
+    return [...this.usedPictures(), ...fonts];
+  }
+
   #readNotes() {
     const seen = new Set<string>();
     for (const [id, text] of this.yNotes) {
@@ -1685,6 +1716,7 @@ Object.assign(
   heldTypeChanges,
   designChanges,
   styleChanges,
+  fontChanges,
 );
 
 /**

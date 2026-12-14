@@ -18,3 +18,5 @@ core-pages-nowhere = { $count ->
     [one] En sidehenvisning i teksten viser til noe som ikke står på noen side. Den er satt som ?.
    *[other] Sidehenvisninger i teksten viser, på { $count } steder, til noe som ikke står på noen side. De er satt som ?.
 }
+# Et dokument har med seg filene til skriftene sine, så det ser likt ut andre steder. $name: navnet på filen.
+core-pages-font-too-large = Skriftfilen «{ $name }» er større enn { $most } MB, som er det meste et dokument kan ha med seg: der skriften ikke er installert, brukes en annen.

@@ -63,7 +63,11 @@ core-sharing-picture-larger = Et bilde er større enn { $host } tar imot (høyst
 core-sharing-picture-not-sent = Et bilde kunne ikke sendes: { $error }.
 core-sharing-picture-says = Et bilde som sier hvor, når eller med hva det ble laget, ble ikke sendt: { $name }.
 core-sharing-picture-not-fetched = Et bilde kunne ikke hentes: { $error }.
-core-sharing-picture-not-as-listed = Et bilde { $host } ga, er ikke det den oppga: det ble skadet underveis eller der det lagres.
+core-sharing-picture-not-as-listed = En fil { $host } ga, er ikke den som ble oppgitt: den ble skadet underveis eller der den lagres.
+# Skriftene et dokument har med seg. $name: navnet på filen.
+core-sharing-font-larger = Skriften { $name } er større enn { $host } tar imot (høyst { $most } MB), og kommer ikke fram til de andre.
+core-sharing-font-not-sent = Skriften { $name } kunne ikke sendes: { $error }.
+core-sharing-font-not-fetched = Skriften { $name } kunne ikke hentes: { $error }.
 
 ## Å dele og å bli med.
 

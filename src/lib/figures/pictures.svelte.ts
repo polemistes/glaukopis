@@ -119,6 +119,12 @@ export function isPictureName(hash: unknown, extension: unknown): boolean {
   );
 }
 
+/** The endings of the files of fonts that a project can carry. */
+const FONT_ENDINGS = ['ttf', 'otf', 'ttc', 'otc'];
+const isFontName = (extension: string) => FONT_ENDINGS.includes(extension);
+/** What the tries for fonts are counted under, among those for pictures. */
+const FONTS = 'fonts';
+
 /** What is dragged when images of the library are, to be figures: see `ui/drag.svelte.ts`. */
 export const PICTURES_DRAGGED = 'pictures';
 
@@ -328,6 +334,30 @@ class Pictures {
   }
 
   /**
+   * A font that the project carries may be on its way to the server still,
+   * as a picture may. Nothing shows it, so it is looked for here.
+   */
+  async #fontsLater(project: string) {
+    const fonts = this.#used().filter((file) => isFontName(file.extension));
+    if (!fonts.length) return;
+    await files.load();
+    if (project !== this.#project) return;
+    if (fonts.every((font) => files.get(font.hash)?.exists)) {
+      this.#tries.delete(FONTS);
+      return;
+    }
+    const tries = this.#tries.get(FONTS) ?? 0;
+    if (tries >= 8) return;
+    this.#tries.set(FONTS, tries + 1);
+    setTimeout(
+      () => {
+        if (project === this.#project) void this.sync();
+      },
+      Math.min(60_000, 2000 * 2 ** tries),
+    );
+  }
+
+  /**
    * Tries again for the pictures that were not there: after the files of a
    * shared project came, and on a phone when its files changed on disk or
    * the app came back to the front.
@@ -399,6 +429,7 @@ class Pictures {
             await this.reload();
             await this.again();
           }
+          if (!this.#again) void this.#fontsLater(project);
         } catch {
           // Not connected: it is done when the connection is there again.
         }

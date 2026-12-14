@@ -59,6 +59,8 @@ export interface Summary {
   references: number;
   /** The pictures the project uses, by the names the store keeps them by. */
   pictures: string[];
+  /** The files of the fonts it carries, by their hashes; not there where it carries none. */
+  fonts?: string[];
   /** The references the project cites, by their ids. */
   cited: string[];
 }
