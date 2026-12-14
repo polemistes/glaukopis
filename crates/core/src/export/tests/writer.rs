@@ -398,8 +398,7 @@ impl Read {
             let text: String = n.descendants().filter(|n| n.is_text()).filter_map(|n| n.text()).collect();
             matches!(n.tag_name().name(), "p" | "h") && text.contains(words) && !in_index(n)
         };
-        let found =
-            tree.descendants().filter(says).next_back().unwrap_or_else(|| panic!("no “{words}” in {}", self.content));
+        let found = tree.descendants().rfind(says).unwrap_or_else(|| panic!("no “{words}” in {}", self.content));
         let name = found.attributes().find(|a| a.name() == "style-name").unwrap().value();
         (name.to_owned(), self.style("paragraph", name))
     }

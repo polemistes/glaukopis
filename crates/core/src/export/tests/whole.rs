@@ -1672,8 +1672,14 @@ fn tables_and_where_things_stand() {
         content.contains("draw:style-name=\"GkAroundRight\"") && content.contains("draw:style-name=\"GkAroundLeft\"")
     );
     assert!(content.contains("text:style-name=\"Figure_20_Left\""));
-    assert!(content.contains("table:style-name=\"GkCellHead\"") && content.contains("table:style-name=\"GkCellLast\""));
-    assert!(content.contains("table:style-name=\"GkRow\"") && content.contains("draw:style-name=\"GkFormulaLeft\""));
+    // The table and the formula in a row are in one without lines; a formula at a side is a paragraph there.
+    let read = writer::Read::of(&odt);
+    assert!(content.contains("table:name=\"GkRow"), "{content}");
+    assert_eq!(read.paragraph("15 693").1["parent-style-name"], "Table_20_Contents");
+    assert!(
+        content.contains("style:parent-style-name=\"Equation\"><style:paragraph-properties fo:text-align=\"start\""),
+        "{content}"
+    );
     assert!(unzip(&odt, "styles.xml").contains("style:name=\"GkAroundRight\""));
 
     let html = out.join("stands.html");
