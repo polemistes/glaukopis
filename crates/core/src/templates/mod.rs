@@ -652,7 +652,8 @@ impl Templates {
 
     /// Where a type of the writer's own of an id is, or would be.
     fn own_file(&self, id: &str) -> Option<PathBuf> {
-        Some(self.own.as_deref()?.join(format!("{id}.json"))).filter(|_| id_is_good(id))
+        let own = self.own.as_deref()?;
+        id_is_good(id).then(|| own.join(format!("{id}.json")))
     }
 
     /// A type as one of the writer's own is written: of their own group,
