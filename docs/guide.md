@@ -1243,8 +1243,9 @@ press it to go there.
 - **A table, or an image that is too wide**, can be turned on its side on a page of its
   own.
 - **In a table**, take a cell by the path, and what you say holds for it, or for its
-  row or its column, as you choose beside its name. Figures in a column can be lined
-  up by the point or the comma.
+  row or its column, as you choose beside its name. It stays with that cell, row or
+  column when you put others in before it, and goes when you take it out. Figures in a
+  column can be lined up by the point or the comma.
 - **A note** has what is said of all notes: at the foot of the page, at the end or in the
   margin, where they are counted anew, the line over them, and whether they run on
   after one another.

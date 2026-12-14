@@ -811,6 +811,8 @@ export function numberedOf(value: unknown): boolean | null {
 const cells = tableNodes({
   cellContent: 'paragraph+',
   cellAttributes: {
+    /** What something said of it on the pages finds it by; not written where a text is copied (`project/model/table-parts.ts`). */
+    part: { default: null },
     // Where what the cell holds stands in it: nothing for the left, or as the column has it.
     align: {
       default: '',
@@ -825,6 +827,8 @@ const cells = tableNodes({
 
 const tableNodesOfOurs: Record<string, NodeSpec> = {
   ...cells,
+  /** With a mark as a cell has. */
+  table_row: { ...cells.table_row, attrs: { part: { default: null } } },
   table_caption: {
     content: SAID,
     isolating: true,

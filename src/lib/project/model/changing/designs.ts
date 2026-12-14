@@ -12,7 +12,8 @@
  *   else.
  * - An adjustment is kept by the element it was made in, under an id of its
  *   own. Its place in the text follows the letters it was made at through
- *   every change, as the passage of a comment does (`spots.ts`).
+ *   every change, as the passage of a comment does (`spots.ts`). What is said
+ *   of a column, a row or a cell of a table follows that (`table-parts.ts`).
  *
  * Both go with their element wherever it is copied or moved (`portable.ts`).
  */
@@ -30,8 +31,10 @@ import {
   sharedAt,
   spotOf,
   standingsOf,
+  thingAt,
   type Standings,
 } from '../spots';
+import { keptByPart, partsIn, saidOfParts, type PartSaid } from '../table-parts';
 
 /** What stands before the path of a change of the design, and before the id of an adjustment, among an element's values. */
 export const DESIGN = 'design:';
@@ -105,6 +108,8 @@ interface Held extends Omit<Adjustment, 'from' | 'to'> {
   thing?: true;
   /** It is made at the name of the element as a whole, of which there is one, whatever it is or comes to be. */
   name?: true;
+  /** Of a table: what is said of its columns, its rows and its cells, which is not in `said`. */
+  parts?: PartSaid[];
 }
 
 /** The name of an element as a whole, and not some letters of it. */
@@ -132,6 +137,7 @@ const partsOf = (p: Project, element: string) => ({
   body: p.fragment(element, 'body'),
 });
 
+/** An adjustment as the document is to hold it, part of the change that puts it there; nothing where its place is not there. */
 function held(p: Project, element: string, a: Adjustment): Held | null {
   const { from, to, ...rest } = a;
   const out: Held = plain(rest);
@@ -142,11 +148,23 @@ function held(p: Project, element: string, a: Adjustment): Held | null {
     const there = sharedAt(partsOf(p, element), spot);
     if (!there) return null;
     if (!there.text) out.thing = true;
+    if (a.on === 'table' && end === 'from' && there.node instanceof Y.XmlElement) {
+      const { said, parts } = keptByPart(there.node, out.said);
+      out.said = said;
+      if (parts.length) out.parts = parts;
+    }
     out[end] = Y.encodeRelativePosition(
       there.text ? anchored(there.node, spot.at, end === 'to') : anchoredThing(there.node),
     );
   }
   return out;
+}
+
+/** What an adjustment says of the parts of its table: by what they are called now, and what is of those that are gone. */
+function ofParts(p: Project, value: Record<string, unknown>): ReturnType<typeof saidOfParts> {
+  const parts = partsIn(value.parts);
+  const table = parts.length ? thingAt(p.doc, value.from) : null;
+  return table instanceof Y.XmlElement ? saidOfParts(table, parts) : { said: {}, gone: parts };
 }
 
 function read(
@@ -174,6 +192,9 @@ function read(
   const to = spot(value.to);
   // What it was made at is gone from the text.
   if (value.from && !from) return null;
+  const said = { ...plain(value.said), ...plain(ofParts(p, value).said) };
+  // All that it was made at in the table is.
+  if (value.parts && !Object.keys(said).length) return null;
   return {
     id,
     element,
@@ -181,10 +202,17 @@ function read(
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
     ...(typeof value.box === 'string' ? { box: value.box } : {}),
-    said: plain(value.said),
+    said,
     ...(record(value.asked) ? { asked: plain(value.asked) as unknown as AskedIn } : {}),
   };
 }
+
+/**
+ * What an adjustment says of parts of its table that are gone, which stays with it when the rest is
+ * said otherwise or let go: the column may come back, where someone else took it out and undoes that.
+ */
+const goneOf = (p: Project, value: unknown): PartSaid[] =>
+  record(value) && value.parts ? plain(ofParts(p, value).gone) : [];
 
 /** What was adjusted in each element, as it was when the element was last read: a record is made anew with every change of it. */
 const adjusted = new WeakMap<NodeRecord, readonly Adjusted[]>();
@@ -261,10 +289,15 @@ export const designChanges = {
   /** Adjusts something in an element, in place of the adjustment of an id where one is given. Returns the id; nothing where the place is not there. */
   adjust(this: Project, element: string, adjustment: Adjustment, id = newId()): string | null {
     const n = this.yNodes.get(element);
-    const value = n && held(this, element, adjustment);
-    if (!n || !value) return null;
-    this.transact(() => n.set(ADJUSTED + id, value));
-    return id;
+    if (!n) return null;
+    return this.transact(() => {
+      const value = held(this, element, adjustment);
+      if (!value) return null;
+      const gone = goneOf(this, n.get(ADJUSTED + id));
+      if (gone.length) value.parts = [...(value.parts ?? []), ...gone];
+      n.set(ADJUSTED + id, value);
+      return id;
+    });
   },
 
   /** Whether the name of an element is said to have a number, or to have none, whatever the document says; nothing where neither is. */
@@ -329,6 +362,11 @@ export const designChanges = {
   letAdjustmentGo(this: Project, element: string, id: string) {
     const n = this.yNodes.get(element);
     if (!n?.has(ADJUSTED + id)) return;
-    this.transact(() => n.delete(ADJUSTED + id));
+    const value = n.get(ADJUSTED + id) as Held;
+    const gone = goneOf(this, value);
+    this.transact(() => {
+      if (gone.length) n.set(ADJUSTED + id, { ...value, said: {}, parts: gone });
+      else n.delete(ADJUSTED + id);
+    });
   },
 };

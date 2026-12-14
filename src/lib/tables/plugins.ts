@@ -19,6 +19,7 @@ import {
   tabForward,
   tablesOfHtml,
 } from './commands';
+import { sameCells } from './same-cells';
 import { CaptionView, TableTools, TabularView } from './views.svelte';
 
 const toolsKey = new PluginKey('table-tools');
@@ -94,5 +95,5 @@ export function tablePlugins(): Plugin[] {
     },
   });
 
-  return [keys, shown, tableEditing()];
+  return [keys, shown, sameCells(), tableEditing()];
 }

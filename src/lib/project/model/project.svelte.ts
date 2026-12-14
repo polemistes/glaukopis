@@ -90,6 +90,7 @@ import {
   type Block,
   type BodyFacts,
 } from './text';
+import { isOfMarks } from './table-parts';
 import { buildTree, pathTo, viewOf, type FlatNode, type Tree } from './tree';
 import {
   OWN_SETTINGS,
@@ -1271,7 +1272,7 @@ export class Project {
           if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'body') written.add(where.id);
         }
-      } else if (where.text === 'body') {
+      } else if (where.text === 'body' && !isOfMarks(event)) {
         written.add(where.id);
         if (where.part instanceof Y.XmlElement) this.#reading.changed(where.part);
       }

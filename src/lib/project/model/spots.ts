@@ -230,6 +230,17 @@ export function anchored(text: Part, so: number, before = false): Y.RelativePosi
 export const anchoredThing = (thing: Part): Y.RelativePosition =>
   Y.createRelativePositionFromTypeIndex(thing, 0);
 
+/** The thing that such a place is of; nothing where it is gone, or is no place. */
+export function thingAt(doc: Y.Doc, place: unknown): Part | null {
+  if (!(place instanceof Uint8Array)) return null;
+  try {
+    const now = Y.createAbsolutePositionFromRelativePosition(Y.decodeRelativePosition(place), doc);
+    return (now?.type ?? null) as Part | null;
+  } catch {
+    return null;
+  }
+}
+
 /** The texts of an element in the shared document. */
 export interface Parts {
   title: Y.XmlFragment | null;
