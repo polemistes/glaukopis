@@ -121,6 +121,16 @@ impl Reading<'_> {
         (1..=u32::from(LEVELS)).map(|depth| self.set_of(&self.design.look(&self.said(style, depth)))).collect()
     }
 
+    /// The room that is said of two styles, `attribution-after-epigraph`.
+    fn follows(&self) -> Vec<Follows> {
+        let of = |(name, said): (&String, &Said)| {
+            let (style, after) = name.split_once("-after-")?;
+            let room = said.get("between")?.as_f64()?;
+            Some(Follows { style: style.to_owned(), after: after.to_owned(), room })
+        };
+        self.design.styles.iter().filter_map(of).collect()
+    }
+
     /// What fills the room before the number of a page in an entry.
     fn fill(&self, style: &str, depth: u32) -> String {
         let tabs = self.design.look(&self.said(style, depth)).tabs;
@@ -510,7 +520,9 @@ impl Form {
         let mut page = r.page();
         let first =
             told.first().and_then(|t| t.pages.first().cloned()).or_else(|| design.pages_of(None).into_iter().next());
-        let opener = told.iter().find(|t| t.level == 1 && !t.pages.is_empty() && t.style.is_some());
+        // The chapters and their like, or where there are none whatever else begins pages of its own.
+        let opens = |t: &&Told| t.level == 1 && !t.pages.is_empty() && t.style.is_some();
+        let opener = told.iter().filter(opens).find(|t| !t.apart).or_else(|| told.iter().find(opens));
         let names = PageNames {
             opener: opener.and_then(|t| t.pages.first().cloned()).filter(|name| name != TEXT),
             first: first.filter(|name| name != TEXT),
@@ -623,6 +635,7 @@ impl Form {
                 DownTo::Depth(depth) => (*depth).clamp(1, LEVELS),
                 DownTo::Division(name) => r.division_level(name).clamp(1, LEVELS),
             },
+            follows: r.follows(),
             things,
         }
     }

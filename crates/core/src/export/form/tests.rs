@@ -131,5 +131,6 @@ fn a_kind_is_what_the_design_says_of_it_and_words_only_what_is_other() {
     assert_eq!(foreign.colour, "#a02020");
     assert!(f.text.underlined);
     assert_eq!((f.bibliography.set.start, f.bibliography.set.first), (18.0, -18.0));
+    assert!(f.follows.contains(&Follows { style: "attribution".into(), after: "epigraph".into(), room: 0.0 }));
     assert!(f.texts.contains_key("dedication") && f.texts["dedication"].word == "Dedication");
 }

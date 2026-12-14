@@ -1257,6 +1257,34 @@ mod tests {
         assert_eq!((&blocks[0]["c"][2][1]["t"], &blocks[1]["c"][2][1]["t"]), (&json!("LineBreak"), &json!("Space")));
     }
 
+    /// No design asks for it yet, as the pages cannot have it: it is kept for when they can.
+    #[test]
+    fn figures_that_are_gathered_leave_a_line_where_they_belong() {
+        let keys = HashMap::new();
+        let figure = Block::Figure {
+            id: "f".into(),
+            file: String::new(),
+            extension: "png".into(),
+            name: "owl.png".into(),
+            caption: vec![text("An owl")],
+            alt: String::new(),
+            width: 50,
+            numbered: None,
+            align: None,
+            wrap: None,
+        };
+        let mut doc = Document {
+            sections: vec![Section { blocks: vec![figure], ..section(1, "One", "") }],
+            ..Default::default()
+        };
+        let mut extras = formed(&mut doc, json!({}));
+        Arc::make_mut(&mut extras.form).figures.gathered = true;
+        let c = Converter { extras, ..converter(&keys) };
+        let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new()).to_string();
+        assert!(out.contains("about") && !out.contains("owl"), "{out}");
+        assert!(Value::Array(c.extras.held()).to_string().contains("owl"));
+    }
+
     #[test]
     fn an_element_whose_name_is_not_printed_begins_its_page_where_it_has_text() {
         let keys = HashMap::new();

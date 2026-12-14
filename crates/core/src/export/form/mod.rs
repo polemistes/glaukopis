@@ -422,6 +422,15 @@ pub enum Item {
     Words(String),
 }
 
+/// A paragraph that stands so far from the one before it: an attribution under its epigraph.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Follows {
+    /// The style of the paragraph, and that of the one before it, by their names in the design.
+    pub style: String,
+    pub after: String,
+    pub room: f64,
+}
+
 /// What is told of an element where its text is written: how it is called
 /// there, and where it begins. Settled for every section and every part
 /// before anything is written ([`Form::of`]).
@@ -478,6 +487,8 @@ pub struct Form {
     pub ticks: [String; 2],
     /// How deep a contents goes.
     pub contents_depth: u8,
+    /// The room between a paragraph of one style and one of another right before it, where the design says it of the two.
+    pub follows: Vec<Follows>,
     /// The numbers of figures, tables and formulas, by their ids.
     pub things: HashMap<String, Written>,
 }
