@@ -95,6 +95,7 @@ const close = async (app) => {
 const app = await App.launch({ width: 1440, height: 900 });
 try {
   await app.installErrorHook();
+  await until('the home', () => app.exec(`return !!window.__glaukopisOrg`), 30000);
   await app.exec(`void window.__glaukopisOrg.open(arguments[0])`, folder);
   await until('the document opened', () => app.exists('.text-view .section, .diagram .node.root'), 30000);
   await sleep(1200);

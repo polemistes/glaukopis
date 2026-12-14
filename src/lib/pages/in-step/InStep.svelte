@@ -145,7 +145,7 @@
               />
               <span class="said">
                 <span class="name">{wayName(way)}</span>
-                <span class="found" data-in-step-found={way}>
+                <span class="counted" data-in-step-found={way}>
                   {foundNow ? foundTold(way, foundNow) : ' '}
                 </span>
               </span>
@@ -255,7 +255,7 @@
   .name {
     color: var(--ink);
   }
-  .found {
+  .counted {
     min-height: 1.4em;
     color: var(--ink-3);
     font-size: var(--text-xs);
