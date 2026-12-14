@@ -13,7 +13,7 @@ vi.mock('$lib/api/design', () => ({
       const number = String(i + 1);
       return [b.id, { whole: `Figure ${number}.`, called: `Figure ${number}`, number }];
     });
-    return { elements: {}, things: Object.fromEntries(things) };
+    return { elements: {}, things: Object.fromEntries(things), divisions: {} };
   },
 }));
 

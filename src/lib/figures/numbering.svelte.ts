@@ -65,10 +65,12 @@ export interface Numbers {
   byId: Map<string, Pointed>;
   /** The numbers of the figures, the tables and the equations of each element, in the order they stand in, and the notes before it. */
   within: Map<string, Within>;
+  /** Which division each element is that is one, by the word the design has for it (`document/divisions.ts`). */
+  divisions: Record<string, string>;
 }
 
 /** The numbers of a document of which nothing has been told yet. */
-const NOT_TOLD: DesignNumbers = { elements: {}, things: {} };
+const NOT_TOLD: DesignNumbers = { elements: {}, things: {}, divisions: {} };
 
 /** A word and its number stay on one line: the spaces in what something is called do not break. */
 const unbroken = (words: string) => words.replace(/ /g, '\u00a0');
@@ -145,7 +147,7 @@ export function numbersOf(
     });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within };
+  return { all, byId, within, divisions: told.divisions };
 }
 
 /** What stands before what is said of a figure or a table, or for it where nothing is said: nothing of one without a number. */
@@ -214,7 +216,12 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
       return false;
     if (x.notes.notes !== y?.notes.notes || x.notes.placed !== y.notes.placed) return false;
   }
-  return true;
+  if (a.divisions === b.divisions) return true;
+  const divisions = Object.entries(a.divisions);
+  return (
+    divisions.length === Object.keys(b.divisions).length &&
+    divisions.every(([element, division]) => b.divisions[element] === division)
+  );
 }
 
 class Numbering {
@@ -338,12 +345,17 @@ class Followed {
     if (!project.node(this.#at)) return;
     const asked = untrack((): NumbersAsked => {
       const document = outlineDocument(project, this.#at);
-      const { design, changes, within } = designAt(project, this.#at, document);
+      const { design, changes, within, adjusted } = designAt(project, this.#at, document);
+      // Of what is said of one place alone, what is said of the name of an element.
+      const names = adjusted?.filter(
+        ({ on, from }) => on === 'paragraph' && from?.steps[0] === 'name',
+      );
       return {
         document,
         ...(design ? { design } : {}),
         ...(changes ? { changes } : {}),
         ...(within ? { within } : {}),
+        ...(names?.length ? { adjusted: names } : {}),
       };
     });
     const as = JSON.stringify(asked);

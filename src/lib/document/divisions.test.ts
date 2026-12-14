@@ -3,7 +3,7 @@ import { elementMenu } from '$lib/project/elements';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { cleanType, type HeldType } from '$lib/project/model/changing/held-types';
-import { divisionsAt, divisionsOffered, makeDivision } from './divisions';
+import { divisionsAt, divisionsOffered, makeDivision, whatIs } from './divisions';
 import { idleUnder } from './idle';
 
 const held = (design: HeldType['design']): HeldType => ({
@@ -109,5 +109,17 @@ describe('what was adjusted in an element that another type has nothing of', () 
       idleUnder(p, PROJECT, { ...NOVEL, pages: { ...NOVEL.pages, x: { boxes: { head: {} } } } })
         .size,
     ).toBe(0);
+  });
+});
+
+describe('what an element is', () => {
+  it('is what the writer says, else its division by its place, in the language of the document', () => {
+    const { p, one } = novel('nb');
+    const deep = p.addChild(one, { title: 'Spring' })!;
+    const told = { [one]: 'chapter' };
+    expect(whatIs(p, PROJECT, one, told)).toEqual({ word: 'Kapittel', said: false });
+    expect(whatIs(p, PROJECT, deep, told)).toBeNull();
+    p.setKind([one], 'abstract');
+    expect(whatIs(p, PROJECT, one, told)).toEqual({ word: 'Abstract', said: true });
   });
 });

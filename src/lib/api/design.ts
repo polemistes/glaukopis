@@ -7,7 +7,7 @@
 
 import { call } from './backend';
 import type { OutlineDocument } from '$lib/project/model/document';
-import type { Design, DesignChanges } from './pages';
+import type { Design, DesignChanges, PagesRequest } from './pages';
 import type { TemplatePages } from './templates';
 
 /** Where something stands across the page of which nothing is said. */
@@ -78,6 +78,8 @@ export interface DesignNumbers {
   elements: Record<string, Written>;
   /** Of every figure, table and formula, by its id; one without a number has what such things are called. */
   things: Record<string, Written>;
+  /** Which division every element is that is one, by the word the design has for it, `chapter`, also where it is one by its place alone. */
+  divisions: Record<string, string>;
 }
 
 /** A document of which the numbers are asked for, without its texts, and the design it has. */
@@ -85,6 +87,8 @@ export interface NumbersAsked extends DesignSaid {
   document: OutlineDocument;
   /** What is said of the design within elements of it, by their ids. */
   within?: Record<string, DesignChanges>;
+  /** What is said of the name of one element alone: that it is to have no number, or how it is written. */
+  adjusted?: PagesRequest['adjusted'];
 }
 
 /** What a text shows of a design. */

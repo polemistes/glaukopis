@@ -5,7 +5,8 @@
 //! [`Shown`] is of the design alone. [`Numbers`] is of the document: the
 //! number of every heading, figure, table and formula, told by the engine of
 //! the pages, so that the list, the diagram and the text call a chapter what
-//! the pages call it, and nothing is counted by two rules.
+//! the pages call it, and nothing is counted by two rules; and which of the
+//! divisions of the document each element is, as the pages have it.
 
 use std::collections::BTreeMap;
 
@@ -14,7 +15,7 @@ use serde_json::Value;
 
 use super::{Form, Hung, Ruled};
 use crate::document::{Document, Side, Stand};
-use crate::pages::adjusting::Nearer;
+use crate::pages::adjusting::{Adjusted, Nearer};
 use crate::pages::counting::Written;
 use crate::pages::design::Design;
 use crate::pages::reading;
@@ -144,6 +145,8 @@ pub struct NumbersAsked {
     pub said: DesignSaid,
     /// What is said within elements of it.
     pub within: BTreeMap<String, Said>,
+    /// What is said of the name of one element alone: that it is to have no number, or how it is written.
+    pub adjusted: Vec<Adjusted>,
 }
 
 /// The numbers of a document as its pages print them.
@@ -154,19 +157,26 @@ pub struct Numbers {
     /// Of every figure, table and formula, by its id. One without a number
     /// has what such things are called.
     pub things: BTreeMap<String, Written>,
+    /// Which division every element is that is one, by the word the design
+    /// has for it, `chapter`, also where it is one by its place alone.
+    pub divisions: BTreeMap<String, String>,
 }
 
 /// Tells the numbers of a document.
 pub fn numbers(asked: NumbersAsked) -> Numbers {
-    let nearer = Nearer { within: asked.within, ..Nearer::default() };
+    let nearer = Nearer { within: asked.within, adjusted: asked.adjusted };
     let (told, things) = reading::told(&asked.document, &asked.said.read(), &nearer);
-    let mut elements = BTreeMap::new();
+    let (mut elements, mut divisions) = (BTreeMap::new(), BTreeMap::new());
     for of in told {
-        if let (Some(id), Some(number)) = (of.element, of.number) {
+        let Some(id) = of.element else { continue };
+        if let Some(division) = of.division {
+            divisions.entry(id.clone()).or_insert(division);
+        }
+        if let Some(number) = of.number {
             elements.entry(id).or_insert(number);
         }
     }
-    Numbers { elements, things: things.into_iter().collect() }
+    Numbers { elements, things: things.into_iter().collect(), divisions }
 }
 
 #[cfg(test)]
@@ -222,6 +232,24 @@ mod tests {
             ]
         );
         assert_eq!(now.things["f2"].whole, "Figur 2.1.");
+    }
+
+    /// As the pages have it, where one name alone was said to have no number: the next has the number that it would have had.
+    #[test]
+    fn what_is_said_of_one_name_alone_is_in_the_numbers() {
+        let changes = json!([{"styles/heading/numbered": true}]);
+        let one = json!([{"id": "a", "element": "one", "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": {"numbered": false}}]);
+        let now = numbers(asked(json!({"document": document(), "changes": changes, "adjusted": one})));
+        assert_eq!(called(&now.elements), [("deep", "1.1", "1.1"), ("last", "A", "A"), ("two", "1", "1")]);
+    }
+
+    #[test]
+    fn it_is_told_which_division_each_element_is() {
+        let divisions = json!([{"name": "part", "said": true}, "chapter", "section"]);
+        let now = numbers(asked(json!({"document": document(), "changes": [{"divisions": divisions}]})));
+        let told: Vec<_> = now.divisions.iter().map(|(id, name)| (id.as_str(), name.as_str())).collect();
+        assert_eq!(told, [("deep", "section"), ("one", "chapter"), ("two", "chapter")], "an appendix is none");
+        assert!(numbers(asked(json!({"document": document()}))).divisions.is_empty(), "the plain design has none");
     }
 
     #[test]

@@ -33,7 +33,7 @@ const written = (whole: string, number: string): Written => ({
 
 /** Figures 1, 2, 3 and formulas by themselves, where one says no other; and the first level of sections as chapters. */
 function tell({ sections, parts }: NumbersAsked['document']): DesignNumbers {
-  const told: DesignNumbers = { elements: {}, things: {} };
+  const told: DesignNumbers = { elements: {}, things: {}, divisions: {} };
   const counted = { figure: 0, table: 0, equation: 0, chapter: 0 };
   for (const section of [...sections, ...parts.flatMap((part) => part.sections)]) {
     if (section.heading && section.level === 1)

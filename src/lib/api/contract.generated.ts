@@ -1129,6 +1129,7 @@ export const designShown: design.DesignShown = {
 };
 
 export const designNumbers: design.DesignNumbers = {
+  "divisions": {},
   "elements": {
     "e": {
       "called": "1",
