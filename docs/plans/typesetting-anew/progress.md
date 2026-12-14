@@ -839,4 +839,4 @@ For the steps that come:
 - (21) The other of two texts (`pace`, `beside`) goes round what is in its way too, and is still tied as it was.
 - A break of a page in an element that stands in a box does nothing; so do the notes' own box and the numbers of lines for what boxes carry.
 - A picture in a text that arrives from elsewhere while the pages are shown is seen when something else changes, as before; a font and a picture of the design at once.
-- LaTeX, the web and e-books have none of the pictures of a design, and Word and Writer those at the head and the foot alone. An anonymized document keeps them, though a mark may name an institution: asked of the owner.
+- LaTeX, the web and e-books have none of the pictures of a design, and Word and Writer those at the head and the foot alone. An anonymized document keeps them: anonymizing concerns text alone, since it cannot be known what an image holds (the owner, 2026-12-14).

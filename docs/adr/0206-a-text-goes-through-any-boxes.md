@@ -25,6 +25,7 @@ All text was set by one means already, but the box of the running text alone was
 - A box on a page with a missing element is empty, and has it again when that comes back.
 - The letters of what is named are read once, with what the first of its boxes says of them: what the others say of letters does nothing.
 - The last box of several that a text goes through may make the rest of it smaller than what stands before, where that is said of it.
+- An anonymized document keeps the pictures of its design, as it keeps those of its texts. The owner, 2026-12-14: *Anonymizing only concerns text. We cannot know what images hold.*
 - A break of a page or a column in an element that stands in a box does nothing there.
 - Its notes stand under it in its box, also where the page has a box for notes, which is for those of the running text.
 - A picture that is named is taken out of what is right under an element, and not out of a cell, or of what stands beside something.
