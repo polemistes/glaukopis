@@ -4002,8 +4002,9 @@ comes, and the field shows the inherited value in grey, until you write your
 own. The title and the subtitle are never taken from above: they are each
 element's own. **Number every line of the printed page**, last among the
 details, numbers every line of the page in the margin, as some journals ask
-for review; it holds for the element and what is under it, so that one chapter
-can have it and the next not. Everything else is written in the tree.
+for review. It is seen on the pages, in the PDF and in Word, Writer and LaTeX;
+it holds for a document made from this element, and from those under it that do
+not say otherwise. Everything else is written in the tree.
 
 **Anonymize**, under the contributors, is for a text that is to be read
 without the reader knowing who wrote it, as a journal's reviewers do. Nothing
@@ -4115,8 +4116,8 @@ a chapter that is entered is printed alone, unless the typesetting starts at
 an element chosen with **Typeset from here** (see *One tree, entered
 anywhere*). What is printed, and the PDF, are the pages that **Pages** shows, page
 for page, with all that you have adjusted on them (see *The pages*). In the other
-kinds of file the text runs on in one column, and looks as the document type
-has it. What stands in them all, and in what order, is as the tree has it (see
+kinds of file the text runs on in one column, with the fonts, the sizes and the
+colours of the pages (see *The other kinds of file*). What stands in them all, and in what order, is as the tree has it (see
 *What is printed*).
 
 ### Exporting
@@ -4160,14 +4161,41 @@ with their roles, and a Markdown file at its head, which has no page to place
 a title block on. In Word and Writer the lines of the editors and the
 translators are in the paragraph style *Role*, beside *Author*.
 
-In Word and Writer every kind is a style, with the look the document type
-gives it, so that a publisher can change every epigraph at once: the paragraph
-styles *Attribution*, *Epigraph*, *Scene Heading*, *Action*, *Character*,
+#### The other kinds of file
+
+Word, Writer, LaTeX, a web page and an e-book are made of the same design as
+the pages: what the document type says, and what you changed on the pages for
+the whole document. The fonts, the sizes, the colours, the space from line to
+line and the indents are those of the pages, as are the size of the page and
+its margins in Word, Writer and LaTeX, and every element has the number it has
+there, *Chapter 3* or *2.1*, and begins a page where it begins one there.
+
+The text runs in one column, in the order of the tree. What stands in a box of
+its own on the pages, a note in the margin, a text beside another, stands in
+the text where it is written, and notes are at the foot of the page or at the
+end. What the pages have in their margins of words, the title or the name of
+the chapter, and the number of the page, stand at the head and the foot. What
+was adjusted at one place alone, a line or a word, or in one element, is on the
+pages and in the PDF only.
+
+In **Word and Writer** every kind is a style, so that a publisher can change every
+epigraph at once: the headings, *Heading 1* for most of those that stand first,
+and one of its own for those that look otherwise, as *Heading Appendix*; the
+paragraph styles *Attribution*, *Epigraph*, *Scene Heading*, *Action*, *Character*,
 *Dialogue*, *Parenthetical*, *Transition*, *Headword*, *Gloss*, *Source Code*
 and *Section Break*; the character styles *Speaker*, *Stage Direction*,
 *Foreign*, *Title of a Work*, *Term* and *Mention*; for a kind of your own, a
-style of its name; and for each part of the document, an abstract or an
-appendix, a paragraph style of its name as well. In every file that is made,
+style of its name; and for the text of a dedication, an abstract and their like
+a paragraph style of its name as well. The contents, the lists, the notes and
+the numbers of the pages are the program's own, and follow what is changed there.
+
+A **web page** stands in a column of a width that is good to read, and an **e-book**
+leaves the font and the size of the text to the reader, and says of everything
+else how large it is beside that. **LaTeX** is plain, with the common packages,
+for whoever goes on with it there. **Markdown** has the text and what is marked in
+it, and nothing of how it looks.
+
+In every file that is made,
 foreign words and a passage in another language carry their language, a
 mention stands in the quotation marks of the language of the text, code is
 kept letter for letter, a highlight has its colour behind the words, and a

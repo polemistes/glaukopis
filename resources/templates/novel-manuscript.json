@@ -124,6 +124,10 @@
       "size": 16
     }
   },
+  "design": {
+    "uses": { "title-page": { "page": "text", "then": ["text"] } },
+    "styles": { "heading-1": { "begins": "page" } }
+  },
   "contents": [
     {
       "part": "title-page"

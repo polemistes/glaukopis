@@ -6,39 +6,45 @@ requires, and the files it makes (ADR 0038); and how it looks otherwise than
 the type it is based on (record 0149). One JSON file each, named by its id;
 the fields are those of `src/lib/api/templates.ts`.
 
-`look` is what the type has otherwise than its base in how it looks, path by
-path: the pages, the font, the headings, the reference style (`style`) and
-every other setting of `DocumentFormat`. What a type comes to is the look of
-the plain document with the looks of every type down to it laid over each
-other; the core works it out (`Templates::comes_to`), and it is read by what
-makes the files. Where a document says another reference style, the document
-wins. The types are these alone: the writer makes none of their own.
+What a type says of the document and not of how it looks stands under names
+of its own, and is as its base has it where it says nothing: `style`, the
+reference style, where the document says no other; `lineNumbers`, that every line
+of the pages has its number; `called`, what it calls the `bibliography` and the
+`notes`; and in `requirements`, beside the lengths, `quoteWords` and `quoteLines`:
+from how many words or lines a quotation stands by itself, of which the writer
+is reminded.
 
-`design` is the same for the pages that Glaukopis makes itself
+`look` is the old form of how it looks, path by path (`DocumentFormat`), which
+the window still reads of a few things (the checklist, the tables and the
+figures in the text), and no file that is made. It goes with the next step of
+`docs/plans/typesetting-anew/steps.md`: write nothing new in it. The types are
+these alone: the writer makes none of their own.
+
+`design` is how it looks: the pages that Glaukopis makes itself, and every other
+kind of file
 (`crates/core/src/pages/`, in the form of its `Design`; what each name says is
 told under *The design of a document* in
 `docs/plans/typesetting-anew/steps.md`): what the type has otherwise than its
 base, name by name, with the plain design (`pages/plain.json`) under all. A
 null lets go of a box, or of what a style is based on says. The core lays them
-together (`Templates::design_of`). The novel, the textbook and the article have one;
-the others have the plain design until they are given theirs. What is sent to a
-journal, a publisher or a teacher has nothing of the design of the type it is
-based on: an article is printed in two columns, and the manuscript that a journal
-asks for is not. Sizes that are to follow the text are said as a part of its
-size (`scale`, `lineScale`), and only the text's own in points. Only fonts that come
-with Glaukopis everywhere are named: Libertinus Serif, and DejaVu Sans Mono for
-code. `pages/types_tests.rs` makes whole documents with each, to be looked at.
+together (`Templates::design_of`). The novel, the textbook, the article and the
+manuscript have one; the others have the plain design until they are given
+theirs. What is sent to a journal, a publisher or a teacher has nothing of the
+design of the type it is based on, but that of the manuscript: an article is
+printed in two columns, and the manuscript that a journal asks for is not. Sizes that are to follow the text are said as a part of its
+size (`scale`, `lineScale`), and only the text's own in points. The fonts that are named are those that are to
+come with Glaukopis: Libertinus Serif, DejaVu Sans Mono for code, and for the
+manuscript Liberation Serif, as wide letter for letter as Times New Roman. `pages/types_tests.rs` makes whole documents with each, to be looked at.
 
 `plain.json` is the root: the text and the notes, and no other part, no
 kinds, no requirements, the document output with every target, and in
 `look` everything that differs from the bare settings of the core
 (`DocumentFormat::default()`), among it a footer that shows nothing: a
-plain page has no number, and a type that numbers its pages says so in its
-own `look` (record 0181). The parts a type lists are suggested: none is
+plain page has no number (record 0181). The parts a type lists are suggested: none is
 printed where no element of its kind stands, the title page as the others.
 Every other type names the one it is
 based on in `basedOn`, and what a file leaves out is as its base has it,
-except `look`, which is never filled in; the core fills the chain in on
+except `look` and `design`, which are never filled in; the core fills the chain in on
 reading. The files here are written whole all the same, so that each can be
 read on its own.
 
@@ -56,7 +62,8 @@ based on.
 The generic ones are written by hand: `paper`, `article`, `book`, `textbook`, `thesis`,
 `report`, `novel`, `novel-manuscript`, `short-story`, `story-collection`,
 `play`, `screenplay`, `poems`, `news-article`, `blog-post`, `letter` and
-`manuscript` (Times New Roman, double spaced, as manuscripts are sent).
+`manuscript` (one column, lines far apart, wide margins, as manuscripts are sent; the short story and
+the manuscript of a novel are based on it).
 `paper` stands with the articles. The chooser ("What are you writing?")
 shows the plain document alone at its top, as what every document begins
 as, then the generic ones by their groups; the journals, the publishers and
