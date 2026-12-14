@@ -10,6 +10,10 @@
     "notes": "The cover is printed only by a cover output, which is a later piece; the e-book takes the first picture of the cover element. For a manuscript to send to an agent or a publisher, use the novel manuscript instead."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "called": {
+    "bibliography": "Sources"
+  },
   "look": {
     "footer": {
       "center": [
@@ -21,8 +25,7 @@
     },
     "bibliography": {
       "newPage": true,
-      "size": 9.5,
-      "title": "Sources"
+      "size": 9.5
     },
     "font": {
       "size": 10.5
@@ -86,7 +89,6 @@
     "quote": {
       "size": 10
     },
-    "style": "chicago-notes-bibliography",
     "text": {
       "lineSpacing": 1.3
     },

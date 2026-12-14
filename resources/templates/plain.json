@@ -13,6 +13,7 @@
       "caption-figure": { "numbered": false, "sign": "" }
     }
   },
+  "style": "harvard-cite-them-right",
   "look": {
     "bibliography": {
       "entrySpacing": "3pt",
@@ -94,7 +95,6 @@
       "lineSpacing": 1.2,
       "size": 10.5
     },
-    "style": "harvard-cite-them-right",
     "text": {
       "align": "justified",
       "hyphenate": true,

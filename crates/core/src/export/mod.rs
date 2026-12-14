@@ -909,6 +909,21 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             None => usual.trim().to_owned(),
         }
     };
+    // In Word and Writer that is a heading of the document's own, in the style of its element and in no
+    // contents: whether it was written so.
+    let over_list = |by: Option<&Part>, named: &str, blocks: &mut Vec<Value>| -> bool {
+        if !matches!(target, Target::Docx | Target::Odt) {
+            return false;
+        }
+        match by {
+            Some(part) => {
+                let name = Section { blocks: Vec::new(), ..part_sections(part).swap_remove(0) };
+                converter.named(&name, true, blocks);
+            }
+            None => usual_name(blocks, "", named),
+        }
+        true
+    };
     let of_tree = doc.order.is_some();
     for item in order(&request.template, doc) {
         // The element that places what the core makes, for its own text after it.
@@ -945,7 +960,9 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     ));
                 } else {
                     toc = true;
-                    meta.insert("toc-title".into(), meta_text(&named));
+                    if !over_list(by, &named, &mut blocks) {
+                        meta.insert("toc-title".into(), meta_text(&named));
+                    }
                     blocks.extend(list_mark(target, "toc"));
                 }
             }
@@ -956,6 +973,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     blocks.push(raw("latex", format!("\\renewcommand*\\listfigurename{{{named}}}\\listoffigures")));
                 } else {
                     lof = true;
+                    over_list(by, &named, &mut blocks);
                     blocks.extend(list_mark(target, "lof"));
                 }
             }
@@ -966,6 +984,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     blocks.push(raw("latex", format!("\\renewcommand*\\listtablename{{{named}}}\\listoftables")));
                 } else {
                     lot = true;
+                    over_list(by, &named, &mut blocks);
                     blocks.extend(list_mark(target, "lot"));
                 }
             }

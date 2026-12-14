@@ -10,6 +10,7 @@
     "notes": "A presentation is a document as any other (decision 17 of the plan of a general writing program): it is made into every kind of document a type can be, and shown in any reader of PDFs. Each element directly under the document is a page, and an element with elements under it is a page of its own, those under it following it there. Large type without serifs, no first-line indent, pictures and tables without numbers."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
   "look": {
     "bibliography": {
       "size": 16
@@ -86,7 +87,6 @@
     "quote": {
       "size": 20
     },
-    "style": "chicago-notes-bibliography",
     "text": {
       "align": "left",
       "hyphenate": false,

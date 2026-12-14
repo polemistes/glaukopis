@@ -10,6 +10,7 @@
     "notes": "For student papers only; it says nothing of manuscripts sent to SBL Press. It dates from 2015 and refers onward to Turabian 7th ed. and Chicago 16th ed. Not specified, and taken from the general default: the typeface (only '12-point scalable font' is asked for), hyphenation, whether headings are numbered, space around headings, the hanging indent of the bibliography (shown only in samples), the spacing within footnotes, running head, abstract. The page size is not stated: letter was chosen for a North American source. Footnotes of 10 points are 'acceptable for most term papers', though some institutions require 12. The blank line between bibliography entries is entered as 12pt. Not expressible here: margins of 2 inches at the top and bottom of the title page and at the top of the first page of the bibliography; page numbers at the bottom centre on the first page of the text, of each appendix and of the bibliography, and at the top right elsewhere (top right entered), with none on the title page; the title page also names the institution, the course and the professor."
   },
   "basedOn": "paper",
+  "style": "society-of-biblical-literature-fullnote-bibliography",
   "look": {
     "bibliography": {
       "entrySpacing": "12pt",
@@ -123,13 +124,11 @@
       "size": "letter"
     },
     "quote": {
-      "fromLines": 5,
       "indentLeft": "0.5in",
       "indentRight": "0pt",
       "lineSpacing": 1,
       "size": 0
     },
-    "style": "society-of-biblical-literature-fullnote-bibliography",
     "tables": {
       "numbered": true
     },
@@ -179,7 +178,8 @@
     "abstractWords": null,
     "keywords": null,
     "anonymous": false,
-    "note": ""
+    "note": "",
+    "quoteLines": 5
   },
   "outputs": [
     {

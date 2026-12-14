@@ -68,6 +68,8 @@ pub struct Set {
     /// What stands before it, or in its place where it has no text: the dot
     /// of an item, the stars of a break. The words of the language are in it already.
     pub sign: String,
+    /// The room between that and the text.
+    pub sign_room: f64,
     /// What comes after it begins on its last line, so far from where that ends.
     pub run_in: Option<f64>,
 }
@@ -114,6 +116,7 @@ impl Default for Set {
             widows: 0,
             orphans: 0,
             sign: String::new(),
+            sign_room: 0.0,
             run_in: None,
         }
     }
@@ -295,6 +298,18 @@ pub struct Notes {
     /// Those at the foot and those at the end, where some stand otherwise than the rest.
     pub foot: Set,
     pub end: Set,
+    /// How the number of a note is set in the text, and before the note, at the foot and at the end.
+    pub call: Set,
+    pub foot_number: Set,
+    pub end_number: Set,
+    /// What parts those at the foot from the text: the least room over a
+    /// line, how long and how thick that is, none where either is nought, its
+    /// colour as `#rrggbb`, and the room under it.
+    pub before: f64,
+    pub line: f64,
+    pub line_width: f64,
+    pub line_colour: String,
+    pub after: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -453,6 +468,14 @@ pub struct Form {
     /// An entry of a contents by how deep its element is, from the first level; and one of a list of figures or tables.
     pub contents: Vec<Set>,
     pub lists: Set,
+    /// What fills the room before the number of the page, a dot or nothing, by the same levels; and in a list.
+    pub contents_fill: Vec<String>,
+    pub lists_fill: String,
+    /// The items of a list by how deep they stand, from the first, each with its sign: those with a dot, and those with a number.
+    pub items: Vec<Set>,
+    pub numbered: Vec<Set>,
+    /// The signs of a point to tick, and of one that is ticked.
+    pub ticks: [String; 2],
     /// How deep a contents goes.
     pub contents_depth: u8,
     /// The numbers of figures, tables and formulas, by their ids.

@@ -10,14 +10,17 @@
     "notes": "Theatres and guilds agree on the broad shape (a cast list and the setting before the first act, the speaker above the speech, directions set apart) and differ in the details; none is reproduced here. Acts are headings of the first level, scenes of the second."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "called": {
+    "bibliography": "Sources"
+  },
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "1.27cm",
       "lineSpacing": null,
       "newPage": true,
-      "size": null,
-      "title": "Sources"
+      "size": null
     },
     "font": {
       "family": "Times New Roman",
@@ -102,7 +105,6 @@
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "chicago-notes-bibliography",
     "text": {
       "align": "left",
       "hyphenate": false,

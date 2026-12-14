@@ -10,14 +10,17 @@
     "notes": "The parts of a script are kinds of paragraph (ADR 0029); the page is the layout's. The title page carries the title and the writer's details, as the studios and competitions ask."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "called": {
+    "bibliography": "Sources"
+  },
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "1.27cm",
       "lineSpacing": null,
       "newPage": true,
-      "size": null,
-      "title": "Sources"
+      "size": null
     },
     "font": {
       "family": "Courier New",
@@ -98,7 +101,6 @@
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "chicago-notes-bibliography",
     "text": {
       "align": "left",
       "hyphenate": false,

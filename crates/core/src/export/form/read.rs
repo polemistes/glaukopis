@@ -80,6 +80,7 @@ impl Reading<'_> {
             widows: look.widows,
             orphans: look.orphans,
             sign: Sign::words(&look.sign, self.language),
+            sign_room: look.sign_room,
             run_in: look.run_in.then_some(look.run_room),
         }
     }
@@ -113,6 +114,17 @@ impl Reading<'_> {
             raise: words.raise,
             ..Set::default()
         }
+    }
+
+    /// The sets of a kind by how deep it stands, from the first level.
+    fn by_depth(&self, style: &str) -> Vec<Set> {
+        (1..=u32::from(LEVELS)).map(|depth| self.set_of(&self.design.look(&self.said(style, depth)))).collect()
+    }
+
+    /// What fills the room before the number of a page in an entry.
+    fn fill(&self, style: &str, depth: u32) -> String {
+        let tabs = self.design.look(&self.said(style, depth)).tabs;
+        tabs.last().map(|tab| tab.fill.clone()).unwrap_or_default()
     }
 
     /// Words of a kind, or marked so, as they stand in the running text.
@@ -569,6 +581,14 @@ impl Form {
                 set: r.set(if notes.at == NotePlace::End { "endnote" } else { "note" }),
                 foot: r.set("note"),
                 end: r.set("endnote"),
+                call: r.words("note-call"),
+                foot_number: r.sign("note"),
+                end_number: r.sign("endnote"),
+                before: notes.before,
+                line: notes.line,
+                line_width: notes.line_width,
+                line_colour: colour::hex(&notes.line_colour).unwrap_or_else(|| "#000000".into()),
+                after: notes.after,
             },
             bibliography: Bibliography {
                 between: reference.between.unwrap_or(reference.before.max(reference.after)),
@@ -589,8 +609,13 @@ impl Form {
                 Align::Middle | Align::Justified => Stand::Center,
                 Align::End => Stand::Right,
             },
-            contents: (1..=u32::from(LEVELS)).map(|n| r.set_of(&design.look(&r.said("contents", n)))).collect(),
+            contents: r.by_depth("contents"),
             lists: r.set("list-of-figures"),
+            contents_fill: (1..=u32::from(LEVELS)).map(|n| r.fill("contents", n)).collect(),
+            lists_fill: r.fill("list-of-figures", 0),
+            items: r.by_depth("item"),
+            numbered: r.by_depth("numbered"),
+            ticks: [r.set("todo").sign, r.set("todo-done").sign],
             contents_depth: match &design.contents.upto {
                 DownTo::Depth(depth) => (*depth).clamp(1, LEVELS),
                 DownTo::Division(name) => r.division_level(name).clamp(1, LEVELS),

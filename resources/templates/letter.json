@@ -10,6 +10,7 @@
     "notes": "The date is in the details; the salutation opens the text and the signature is the element of that kind under it, so that one letter can be sent in several versions. A cover letter for a submission is a letter beside the article."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
   "look": {
     "footer": {
       "center": [
@@ -18,8 +19,7 @@
         }
       ],
       "shown": true
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   "contents": [
     {

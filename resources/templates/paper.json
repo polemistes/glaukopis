@@ -10,6 +10,7 @@
     "notes": "The guides say what the page looks like, and that is in their layouts; this is only the order of the parts, which the guides agree on. The student style guides' own templates are based on this one."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
   "look": {
     "footer": {
       "center": [
@@ -18,8 +19,7 @@
         }
       ],
       "shown": true
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   "contents": [
     {

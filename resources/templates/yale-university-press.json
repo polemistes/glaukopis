@@ -89,7 +89,6 @@
       "size": "letter"
     },
     "quote": {
-      "fromWords": 100,
       "indentLeft": "1.27cm",
       "indentRight": "0pt",
       "lineSpacing": 0,
@@ -187,7 +186,8 @@
     "abstractWords": null,
     "keywords": null,
     "anonymous": false,
-    "note": "Length and the number of illustrations are as the contract stipulates."
+    "note": "Length and the number of illustrations are as the contract stipulates.",
+    "quoteWords": 100
   },
   "outputs": [
     {

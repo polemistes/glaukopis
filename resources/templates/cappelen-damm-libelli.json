@@ -10,6 +10,7 @@
     "notes": "These are the rules of one series. The publisher's general guide for authors prescribes no layout, and its other series (Kunst og kultur i opplæring) differs on almost every value. Not specified, and taken from the general default: margins, the amount of indentation, hyphenation, the weight and numbering of headings (only their sizes are stated: headings 16, subheadings 14), the indent of block quotations, size and spacing of notes, layout of the bibliography, the position of page numbers (pages must be numbered). The page size is not stated: A4 was chosen for a Norwegian publisher. The font is 'Calibri or equivalent'. The left margin is straight. Every new paragraph is indented, but not the one after a heading. Quotations of over three lines, unless a single sentence, are set off (entered as from 4 lines). An anonymised manuscript is sent in together with the original. The abstract is in English, in italics, before the introduction. Double quotation marks for the titles of articles; single for a quotation within a quotation."
   },
   "basedOn": "book",
+  "style": "chicago-shortened-notes-bibliography",
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
@@ -74,13 +75,11 @@
       "marginTop": "2.5cm"
     },
     "quote": {
-      "fromLines": 4,
       "indentLeft": "1.27cm",
       "indentRight": "0pt",
       "lineSpacing": 1,
       "size": 10
     },
-    "style": "chicago-shortened-notes-bibliography",
     "tables": {
       "numbered": true
     },
@@ -174,7 +173,8 @@
     "abstractWords": 250,
     "keywords": 7,
     "anonymous": true,
-    "note": "50-100 standard pages (17,500-35,000 words), notes, bibliography and illustrations included. English abstract of 150-250 words; 5-7 English keywords."
+    "note": "50-100 standard pages (17,500-35,000 words), notes, bibliography and illustrations included. English abstract of 150-250 words; 5-7 English keywords.",
+    "quoteLines": 4
   },
   "outputs": [
     {

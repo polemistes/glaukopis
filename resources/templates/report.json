@@ -10,6 +10,7 @@
     "notes": "Institutions name the summary differently (abstract, summary, executive summary); here it is the abstract, and the element may be named as the institution has it."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
   "look": {
     "footer": {
       "center": [
@@ -18,8 +19,7 @@
         }
       ],
       "shown": true
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   "contents": [
     {

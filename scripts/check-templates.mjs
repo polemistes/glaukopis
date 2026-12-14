@@ -6,8 +6,8 @@
 // give kinds of paragraph of the catalogue or of its own (0 only text,
 // ADR 0066), its group one of the groups, its
 // outputs only the targets there are, that what it is based on exists, and
-// that its look is an object whose reference style exists (record 0149;
-// the core's tests hold every path of it to be a setting of a look). The
+// that the reference style it names exists, and that its look is an object
+// (record 0149; the core's tests hold every path of it to be a setting of a look). The
 // root, plain, is valid as a base whether or not its file is present.
 //
 //   node scripts/check-templates.mjs
@@ -24,7 +24,7 @@ const cslDir = join(root, 'csl');
 
 const ROOT = 'plain';
 const FIELDS = new Set([
-  'id', 'name', 'group', 'source', 'basedOn', 'look', 'design',
+  'id', 'name', 'group', 'source', 'basedOn', 'style', 'lineNumbers', 'called', 'look', 'design',
   'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
 ]);
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];
@@ -48,6 +48,8 @@ const PARAGRAPH_KINDS = new Set([
   'headword', 'gloss', 'code', 'break', 'draft',
 ]);
 const REQUIREMENT_FIELDS = ['words', 'abstractWords', 'keywords', 'anonymous', 'note'];
+/** What a type may say of quotations: from how many words or lines one stands by itself. */
+const REQUIREMENT_FIELDS_OF_FEW = ['quoteWords', 'quoteLines'];
 const TARGETS = new Set(['pdf', 'docx', 'odt', 'latex', 'markdown', 'html', 'epub']);
 const OUTPUT_FIELDS = new Set(['id', 'name', 'targets', 'places']);
 const PLACES = new Set(['front', 'back', 'here', 'cover', 'none']);
@@ -114,11 +116,15 @@ for (const file of files) {
   } else if (template.id !== ROOT) {
     fault(file, `is based on nothing, and only ${ROOT} is`);
   }
-  if (template.look !== undefined) {
-    if (!template.look || typeof template.look !== 'object' || Array.isArray(template.look)) fault(file, 'the look is not an object');
-    else if (template.look.style !== undefined && !STYLES.has(template.look.style)) {
-      fault(file, `names a reference style that is neither bundled nor in the index: ${template.look.style}`);
-    }
+  if (template.look !== undefined && (!template.look || typeof template.look !== 'object' || Array.isArray(template.look))) {
+    fault(file, 'the look is not an object');
+  }
+  if (template.style !== undefined && !STYLES.has(template.style)) {
+    fault(file, `names a reference style that is neither bundled nor in the index: ${template.style}`);
+  }
+  if (template.lineNumbers !== undefined && typeof template.lineNumbers !== 'boolean') fault(file, 'lineNumbers is not true or false');
+  for (const [part, words] of Object.entries(template.called ?? {})) {
+    if (!['bibliography', 'notes'].includes(part) || !isWord(words)) fault(file, `called names no part that the program makes: ${part}`);
   }
 
   const inContents = new Set();
@@ -166,8 +172,8 @@ for (const file of files) {
   const r = template.requirements;
   if (!r || typeof r !== 'object') fault(file, 'requirements is not an object');
   else {
-    for (const field of Object.keys(r)) if (!REQUIREMENT_FIELDS.includes(field)) fault(file, `a requirement there is not: ${field}`);
-    for (const field of ['words', 'abstractWords', 'keywords']) {
+    for (const field of Object.keys(r)) if (![...REQUIREMENT_FIELDS, ...REQUIREMENT_FIELDS_OF_FEW].includes(field)) fault(file, `a requirement there is not: ${field}`);
+    for (const field of ['words', 'abstractWords', 'keywords', ...REQUIREMENT_FIELDS_OF_FEW.filter((f) => f in r)]) {
       if (!isCount(r[field])) fault(file, `requirements.${field} is neither null nor a count`);
     }
     if (typeof r.anonymous !== 'boolean') fault(file, 'requirements.anonymous is not true or false');

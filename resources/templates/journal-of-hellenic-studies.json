@@ -10,6 +10,7 @@
     "notes": "Not specified, and taken from the general default: margins (only 'ample'), font size, line spacing, alignment, hyphenation, the typographic form of headings, the indent of block quotations, size and spacing of notes, the layout of the bibliography, the position of page numbers (the style guide calls pagination 'essential'), line numbers. The page size is not stated: A4 was chosen for a British journal. The source asks for 'a generic font, such as Arial or Times New Roman'. It says that automatic formatting 'such as paragraph indenting' should be avoided and does not say how paragraphs are to be shown: space between them, of 12pt, is our choice. Headings are numbered by hand as 'I.', 'i.', '1.', and only main headings are required; numbering here is in the application's own form. Quotations of more than four lines of typescript (entered as from 5 lines) are indented, without quotation marks. Long footnotes are to be avoided. The file holds, in order: title, abstract and keywords, text, appendices, bibliography, captions. The file's properties must not name the author. Word files only, not PDF. British spelling with -ize; single quotation marks; no serial comma. Of the fonts the source permits, Times New Roman is entered, being the one most manuscripts in the humanities are set in; any of the others may be chosen in its place."
   },
   "basedOn": "article",
+  "style": "the-journal-of-hellenic-studies",
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
@@ -88,13 +89,11 @@
       "marginTop": "2.5cm"
     },
     "quote": {
-      "fromLines": 5,
       "indentLeft": "1.27cm",
       "indentRight": "0pt",
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "the-journal-of-hellenic-studies",
     "tables": {
       "numbered": true
     },
@@ -154,7 +153,8 @@
     "abstractWords": 200,
     "keywords": 5,
     "anonymous": true,
-    "note": "Normally at most 9,000 words including footnotes. Abstract of at most 200 words; up to 5 keywords."
+    "note": "Normally at most 9,000 words including footnotes. Abstract of at most 200 words; up to 5 keywords.",
+    "quoteLines": 5
   },
   "outputs": [
     {

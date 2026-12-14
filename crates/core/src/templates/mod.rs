@@ -110,6 +110,12 @@ pub struct Requirements {
     pub anonymous: bool,
     /// What the limit counts, and anything else to know: "notes included".
     pub note: String,
+    /// From how many words, or lines, a quotation is to stand by itself. Not
+    /// applied: the writer decides, and is reminded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quote_words: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quote_lines: Option<u32>,
 }
 
 /// A file a document can be made into, as the template names it.
@@ -186,9 +192,18 @@ pub struct Template {
     /// What it was made from.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub based_on: Option<String>,
-    /// What it has otherwise than its base in how it looks, path by path
-    /// as a document's own changes are kept, the reference style (`style`)
-    /// among them; the plain document says everything (record 0149).
+    /// The reference style, by its id.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub style: Option<String>,
+    /// The lines of its pages are numbered, as those who read a manuscript may ask.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub line_numbers: bool,
+    /// What it calls some parts that the program makes, `bibliography` and
+    /// `notes`: the name of the part, and the words.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub called: BTreeMap<String, String>,
+    /// What it has otherwise than its base in how it looks, path by path;
+    /// the plain document says everything (record 0149).
     /// Nothing where it has nothing otherwise. Never filled in from the base.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub look: Option<serde_json::Value>,
@@ -215,6 +230,9 @@ pub struct Template {
 
 /// The id of the root template.
 pub const PLAIN: &str = "plain";
+
+/// The id of the type whose pages are those of everything that is sent in.
+pub const MANUSCRIPT: &str = "manuscript";
 
 /// The kind Ctrl+Alt+0 gives in every template.
 pub const KEY_ZERO: &str = "text";
@@ -249,6 +267,7 @@ impl Template {
             .map(|(digit, kind)| (digit.to_owned(), kind.to_owned()))
             .collect(),
             outputs: vec![Output::document()],
+            style: Some("harvard-cite-them-right".into()),
             ..Default::default()
         }
     }
@@ -293,7 +312,7 @@ impl Template {
             one && id_ok(kind) && (digit != "0" || kind == KEY_ZERO)
         });
         let r = &mut self.requirements;
-        for n in [&mut r.words, &mut r.abstract_words, &mut r.keywords] {
+        for n in [&mut r.words, &mut r.abstract_words, &mut r.keywords, &mut r.quote_words, &mut r.quote_lines] {
             if n.is_some_and(|v| v == 0 || v > 10_000_000) {
                 *n = None;
             }
@@ -546,15 +565,24 @@ impl Templates {
     }
 
     /// The design of a type, whole: the plain one, with what every type down
-    /// to it says otherwise laid over it. What cannot be read is passed over.
+    /// to it says otherwise laid over it, and what it says of the document
+    /// that is seen on its pages. What cannot be read is passed over.
     pub fn design_of(&self, id: &str) -> Value {
         let mut design = Design::plain_said();
-        for t in self.get(id).map(|first| self.designed(first)).unwrap_or_default().into_iter().rev() {
-            let Some(said) = t.design else { continue };
+        let Ok(first) = self.get(id) else { return design };
+        let mut own = serde_json::Map::new();
+        if first.line_numbers {
+            own.insert("lines".into(), serde_json::json!({"pages": true}));
+        }
+        if let Some(notes) = first.called.get("notes") {
+            own.insert("notes".into(), serde_json::json!({"title": notes}));
+        }
+        let designs = self.designed(first).into_iter().rev().filter_map(|t| Some((t.id, t.design?)));
+        for (id, said) in designs.chain((!own.is_empty()).then(|| (id.to_owned(), own.into()))) {
             let with = laid_over(&design, &said);
             match Design::deserialize(&with) {
                 Ok(_) => design = with,
-                Err(e) => tracing::warn!(%e, id = t.id, "the design of a template could not be read"),
+                Err(e) => tracing::warn!(%e, id, "the design of a template could not be read"),
             }
         }
         design
@@ -564,16 +592,21 @@ impl Templates {
     /// nearest first. One that a document is sent in by, a journal's or a
     /// publisher's, has its parts from the type it is based on, and not its
     /// pages: those who ask for a manuscript do not ask for the pages they
-    /// make of it. What the plain document says is its own alone: it is a
-    /// blank page, with nothing on it that the writer did not put there
-    /// (record 0181), and every other type is something.
+    /// make of it, and it has those of the general manuscript. What the plain
+    /// document says is its own alone: it is a blank page, with nothing on it
+    /// that the writer did not put there (record 0181), and every other type is something.
     fn designed(&self, first: Template) -> Vec<Template> {
         let sent = |t: &Template| matches!(t.group, Group::Journal | Group::Publisher | Group::StyleGuide);
         let to_be_sent = sent(&first);
-        let chain = self.chain(first).unwrap_or_default();
+        let mut chain = self.chain(first).unwrap_or_default();
         let plain = chain.first().is_some_and(|t| t.id == PLAIN);
+        if to_be_sent {
+            let own = chain.iter().position(|t| !sent(t)).unwrap_or(chain.len());
+            chain.truncate(own);
+            chain.extend(self.get(MANUSCRIPT).and_then(|manuscript| self.chain(manuscript)).unwrap_or_default());
+        }
         let of_it = |t: &Template| plain || t.id != PLAIN;
-        chain.into_iter().take_while(|t| !to_be_sent || sent(t)).filter(|t| t.design.is_some() && of_it(t)).collect()
+        chain.into_iter().filter(|t| t.design.is_some() && of_it(t)).collect()
     }
 
     /// What a type comes to: the bare look with the looks of its chain laid
@@ -582,6 +615,7 @@ impl Templates {
     /// there.
     pub fn comes_to(&self, id: &str) -> Result<DocumentFormat> {
         let first = self.get(id)?;
+        let whole = first.clone();
         let (id, name) = (first.id.clone(), first.name.clone());
         let chain: Vec<Option<Value>> = self.chain(first)?.into_iter().map(|t| t.look).collect();
         let mut look = serde_json::to_value(DocumentFormat::default())?;
@@ -593,6 +627,16 @@ impl Templates {
         })?;
         format.id = id;
         format.name = name;
+        // What the type says of the document, under names of its own.
+        format.style = whole.style;
+        format.line_numbers = whole.line_numbers;
+        (format.quote.from_words, format.quote.from_lines) =
+            (whole.requirements.quote_words, whole.requirements.quote_lines);
+        for (part, title) in [("bibliography", &mut format.bibliography.title), ("notes", &mut format.notes.title)] {
+            if let Some(called) = whole.called.get(part) {
+                title.clone_from(called);
+            }
+        }
         format.sanitise();
         Ok(format)
     }
@@ -734,18 +778,27 @@ mod tests {
         assert_eq!((&boxes["head"].carries, boxes["head"].top), (&Carries::Name, Some(-20.0)));
         assert_eq!((letters.page("text", false).width, letters.styles["text"]["size"].as_f64()), (354.33, Some(11.0)));
         assert_eq!(of("broken"), letters, "what cannot be read is as if it were not said");
-        // What is sent to a journal has nothing of the pages of what it is based on, only of its own.
+        // What is sent to a journal has nothing of the pages of what it is based on.
         let journal = |more: Value| {
             let mut all = serde_json::json!({"name": "J", "group": "journal"});
             all.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
             all
         };
-        write("sent", journal(serde_json::json!({"basedOn": "novel"})));
+        let manuscript = serde_json::json!({"styles": {"text": {"indentFirst": 36}}});
+        write(
+            "manuscript",
+            serde_json::json!({"id": "manuscript", "name": "M", "basedOn": "plain", "design": manuscript}),
+        );
+        write("sent", journal(serde_json::json!({"basedOn": "novel", "lineNumbers": true})));
         let own = serde_json::json!({"basedOn": "novel", "design": {"styles": {"text": {"lineSpacing": 28}}}});
         write("sent-so", journal(own));
         let text = of("sent-so").styles["text"].clone();
         assert_eq!((&text["size"], text["lineSpacing"].as_f64()), (&plain.styles["text"]["size"], Some(28.0)));
-        for id in ["plain", "a", "gone", "../x", "sent"] {
+        // It has those of the general manuscript, and its lines are numbered where it says so.
+        let sent = of("sent");
+        assert_eq!((text["indentFirst"].as_f64(), &sent.styles), (Some(36.0), &of("manuscript").styles));
+        assert!(sent.lines.pages && !of("manuscript").lines.pages);
+        for id in ["plain", "a", "gone", "../x"] {
             assert_eq!(templates.design_of(id), Design::plain_said(), "{id}");
         }
         // A list tells of the pages by the design, where there is one.
@@ -843,17 +896,15 @@ mod bundled {
             Some(serde_json::json!({
                 "figures": { "numbered": true },
                 "footer": { "center": [{ "kind": "page-number" }], "shown": true },
-                "style": "chicago-notes-bibliography",
                 "tables": { "numbered": true }
             }))
         );
         assert_eq!(
             templates.get("article").unwrap().look,
             Some(serde_json::json!({
-                "footer": { "center": [{ "kind": "page-number" }], "shown": true },
-                "style": "chicago-notes-bibliography"
+                "footer": { "center": [{ "kind": "page-number" }], "shown": true }
             })),
-            "a look is not filled in from the base: the article says only its page number and its style"
+            "a look is not filled in from the base: the article says only its page number"
         );
     }
 

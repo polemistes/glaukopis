@@ -10,13 +10,17 @@
     "notes": "Read from an Internet Archive snapshot of 2025-07-18; the live page refused automated requests, so the values may have changed. The ASA Style Guide itself was not read. Not specified, and taken from the general default: alignment, paragraph indent, hyphenation, the typographic form of headings ('three heading levels are sufficient', with recent issues as the example), block quotations, the layout of the reference list, line numbers. The page size is not stated: letter was chosen for a North American journal. Margins are 'at least 1 inch'. The size of notes is not stated apart from that of the manuscript, 12 points, which is entered. Each note has at most 100 words. Page numbers are to be removed, the submission system adding its own. The title page is a file of its own, with title, authors, acknowledgements, funding, key words and word count; the manuscript is uploaded without it, and the abstract is uploaded separately. The source gives the abstract as '150 to 200 words' and elsewhere as '200 words or fewer'. Reference style: the ASA Style Guide, 7th ed. (2022)."
   },
   "basedOn": "article",
+  "style": "american-sociological-association",
+  "called": {
+    "bibliography": "References",
+    "notes": "NOTES"
+  },
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "1.27cm",
       "lineSpacing": 2,
-      "size": null,
-      "title": "References"
+      "size": null
     },
     "figures": {
       "numbered": true
@@ -82,8 +86,7 @@
     "notes": {
       "kind": "endnotes",
       "lineSpacing": 2,
-      "size": 12,
-      "title": "NOTES"
+      "size": 12
     },
     "page": {
       "marginBottom": "1in",
@@ -98,7 +101,6 @@
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "american-sociological-association",
     "tables": {
       "numbered": true
     },

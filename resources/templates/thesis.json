@@ -10,6 +10,7 @@
     "notes": "Universities differ in the details of the title page and in whether the abstract precedes the acknowledgements; the layout and the citation style are the writer's own or the department's."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
   "look": {
     "footer": {
       "center": [
@@ -22,7 +23,6 @@
     "figures": {
       "numbered": true
     },
-    "style": "chicago-notes-bibliography",
     "tables": {
       "numbered": true
     }

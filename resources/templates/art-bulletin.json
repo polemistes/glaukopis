@@ -61,7 +61,6 @@
       "size": "letter"
     },
     "quote": {
-      "fromWords": 50,
       "indentLeft": "1.27cm",
       "indentRight": "0pt",
       "lineSpacing": 2,
@@ -125,7 +124,8 @@
     "abstractWords": 100,
     "keywords": null,
     "anonymous": true,
-    "note": "At most 16,000 words including endnotes. Abstract of 100 words. The title, subtitle included, has at most 85 characters. At most 20 figures."
+    "note": "At most 16,000 words including endnotes. Abstract of 100 words. The title, subtitle included, has at most 85 characters. At most 20 figures.",
+    "quoteWords": 50
   },
   "outputs": [
     {

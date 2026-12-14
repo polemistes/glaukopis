@@ -10,6 +10,7 @@
     "notes": "Publishers ask for structure, not appearance (docs/research/formats-publishers.md); the order here is the customary one, and a part the book has not is simply not printed. The publishers' own templates are based on this one."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
   "look": {
     "footer": {
       "center": [
@@ -19,8 +20,7 @@
       ],
       "shown": true
     },
-    "parts": { "title-page": { "ownPage": true } },
-    "style": "chicago-notes-bibliography"
+    "parts": { "title-page": { "ownPage": true } }
   },
   "contents": [
     {

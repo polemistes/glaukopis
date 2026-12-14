@@ -10,6 +10,10 @@
     "notes": "Each poem is an element under the collection, its name the title; the acknowledgements name where the poems first appeared. No publisher's page is reproduced."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "called": {
+    "bibliography": "Sources"
+  },
   "look": {
     "footer": {
       "center": [
@@ -21,8 +25,7 @@
     },
     "bibliography": {
       "newPage": true,
-      "size": 9.5,
-      "title": "Sources"
+      "size": 9.5
     },
     "font": {
       "size": 11
@@ -89,7 +92,6 @@
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "chicago-notes-bibliography",
     "text": {
       "align": "left",
       "hyphenate": false,

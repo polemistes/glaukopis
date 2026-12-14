@@ -10,6 +10,7 @@
     "notes": "Publishers of textbooks have designs of their own; this is a common shape, with the notes in a wide margin and the chapters and sections numbered."
   },
   "basedOn": "plain",
+  "style": "chicago-author-date",
   "look": {
     "footer": {
       "center": [
@@ -21,8 +22,7 @@
     },
     "parts": { "title-page": { "ownPage": true } },
     "figures": { "numbered": true },
-    "tables": { "numbered": true },
-    "style": "chicago-author-date"
+    "tables": { "numbered": true }
   },
   "design": {
     "colours": { "accent": "#1d5c7c", "pale": "#e8f0f2" },

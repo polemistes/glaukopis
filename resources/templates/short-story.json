@@ -9,25 +9,30 @@
     "confidence": "medium",
     "notes": "Magazines and competitions set their own word limits and their own rule on anonymity; put them in the requirements of a template of your own, based on this one."
   },
-  "basedOn": "plain",
+  "basedOn": "manuscript",
+  "style": "chicago-notes-bibliography",
+  "called": {
+    "bibliography": "Sources"
+  },
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "1.27cm",
       "lineSpacing": null,
       "newPage": true,
-      "size": null,
-      "title": "Sources"
+      "size": null
     },
     "font": {
       "family": "Times New Roman",
       "size": 12
     },
     "footer": {
+      "firstPage": false,
       "center": [],
       "shown": false
     },
     "header": {
+      "firstPage": false,
       "right": [
         {
           "kind": "author"
@@ -104,7 +109,6 @@
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "chicago-notes-bibliography",
     "text": {
       "align": "left",
       "hyphenate": false,
@@ -115,6 +119,7 @@
     "title": {
       "align": "center",
       "showAbstract": false,
+      "showAffiliations": false,
       "showDate": false,
       "size": 16
     }

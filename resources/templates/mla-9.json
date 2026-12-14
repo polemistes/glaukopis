@@ -10,14 +10,17 @@
     "notes": "Read from Internet Archive snapshots of the official pages, taken between 2025-01-19 and 2026-02-15 (the live site refuses automated requests); the date given is that of the snapshot of sections 1.1-1.2. Only chapter 1 is free; chapters 6 and 7 were not read. The block-quotation threshold (more than four lines, entered as from five lines) is therefore from 8th-edition material and of low confidence, and the form and placement of notes are not known: footnotes are the general default, in the size and spacing of the text as section 1.2 requires for the whole paper. The source asks for an easily readable typeface at 11 to 13 points and names Times New Roman as one example; 12 is entered. Letter is the size named for printed papers. Headings: the source gives only the principle (flush left, descending prominence by size and style, no capitals, generally not numbered, a line space above and below); the three levels are the general default, which keeps to that principle, with the line space entered as 24pt. Not specified, and taken from the general default: abstract and keywords. Not expressible here: the first page begins, flush left, with the writer's name, the instructor's name, the course and the date, before the centred title; and the running head is the surname only. Figures are set as the MLA Handbook has them, which the pages named here do not cover: labelled Fig. with a number, the caption directly below the illustration. Tables are set as the MLA Handbook has them, which the pages named here do not cover: labelled Table with a number, the title on the line beneath, both above the table and flush left."
   },
   "basedOn": "paper",
+  "style": "modern-language-association",
+  "called": {
+    "bibliography": "Works Cited"
+  },
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "0.5in",
       "lineSpacing": 2,
       "newPage": true,
-      "size": null,
-      "title": "Works Cited"
+      "size": null
     },
     "figures": {
       "caption": { "align": "left", "lineSpacing": 2 },
@@ -103,13 +106,11 @@
       "size": "letter"
     },
     "quote": {
-      "fromLines": 5,
       "indentLeft": "0.5in",
       "indentRight": "0pt",
       "lineSpacing": 2,
       "size": 0
     },
-    "style": "modern-language-association",
     "tables": {
       "align": "left",
       "caption": { "align": "left", "lineSpacing": 2 },
@@ -160,7 +161,8 @@
     "abstractWords": null,
     "keywords": null,
     "anonymous": false,
-    "note": ""
+    "note": "",
+    "quoteLines": 5
   },
   "outputs": [
     {

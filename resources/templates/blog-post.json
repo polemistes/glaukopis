@@ -10,6 +10,7 @@
     "notes": "The title is the element's name and the date and author are in the details; both go into the Markdown's metadata, which static site generators read."
   },
   "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
   "look": {
     "footer": {
       "center": [
@@ -18,8 +19,7 @@
         }
       ],
       "shown": true
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   "contents": [
     {

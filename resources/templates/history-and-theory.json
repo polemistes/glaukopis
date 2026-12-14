@@ -88,7 +88,6 @@
       "size": "letter"
     },
     "quote": {
-      "fromWords": 71,
       "indentLeft": "1.27cm",
       "indentRight": "0pt",
       "lineSpacing": 0,
@@ -152,7 +151,8 @@
     "abstractWords": 300,
     "keywords": 8,
     "anonymous": false,
-    "note": "No word limit as such; successful articles are generally of 8,000-10,000 words, including notes, abstract and keywords. Abstract of 200-300 words; 6 to 8 keywords."
+    "note": "No word limit as such; successful articles are generally of 8,000-10,000 words, including notes, abstract and keywords. Abstract of 200-300 words; 6 to 8 keywords.",
+    "quoteWords": 71
   },
   "outputs": [
     {

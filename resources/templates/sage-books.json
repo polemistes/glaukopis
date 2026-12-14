@@ -10,6 +10,7 @@
     "notes": "Not specified, and taken from the general default: margins, alignment, hyphenation, size of headings and of notes, the indent of block quotations, the heading and layout of the reference list, title page, abstract and keywords. The page size is not stated: letter was chosen, SAGE being a North American publisher, though the guide's punctuation is British. The blank line between paragraphs is entered as 12pt. Headings: at most four levels, of which the source describes three (bold; bold italic; italic), with capitals only for the first word and proper nouns; numbering is optional and must not go beyond the second level. Quotations of more than 50 words (entered as from 51) are set off, indented, with space above and below and no quotation marks; short ones take single quotation marks. Notes are double-spaced and gathered at the end of each chapter. No special formatting is to be applied, and bibliographic software such as EndNote is not to be used. Word files only. SAGE journals are not covered: they follow each journal's own guidelines."
   },
   "basedOn": "book",
+  "style": "apa",
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
@@ -91,13 +92,11 @@
       "size": "letter"
     },
     "quote": {
-      "fromWords": 51,
       "indentLeft": "1.27cm",
       "indentRight": "0pt",
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "apa",
     "tables": {
       "numbered": true
     },
@@ -191,7 +190,8 @@
     "abstractWords": null,
     "keywords": null,
     "anonymous": false,
-    "note": "The word limit and the count of artwork are set in the contract."
+    "note": "The word limit and the count of artwork are set in the contract.",
+    "quoteWords": 51
   },
   "outputs": [
     {

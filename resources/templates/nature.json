@@ -10,13 +10,17 @@
     "notes": "Not specified, and taken from the general default: margins, alignment, paragraph indent, hyphenation, the form and numbering of headings (subheadings have at most 40 characters, spaces included; short bold headings in Methods), block quotations, notes, the layout of the reference list (the source speaks of 'references'; 'References' is entered), page numbers, keywords, anonymisation. The page size is not stated: A4 was chosen for a British journal. There are no footnotes in the sense of the humanities: the values for notes are the general default. The summary paragraph is the first paragraph, in bold and with references, and has no label of its own, which cannot be expressed here. The title has at most 75 characters, spaces included. Linked fields from reference managers are to be removed. Word is preferred; LaTeX is accepted. Spelling as the Oxford English Dictionary."
   },
   "basedOn": "article",
+  "style": "nature",
+  "lineNumbers": true,
+  "called": {
+    "bibliography": "References"
+  },
   "look": {
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "1.27cm",
       "lineSpacing": null,
-      "size": null,
-      "title": "References"
+      "size": null
     },
     "figures": {
       "numbered": true
@@ -77,7 +81,6 @@
         }
       ]
     },
-    "lineNumbers": true,
     "notes": {
       "lineSpacing": 1,
       "size": 10
@@ -94,7 +97,6 @@
       "lineSpacing": 0,
       "size": 0
     },
-    "style": "nature",
     "tables": {
       "numbered": true
     },
