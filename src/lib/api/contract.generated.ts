@@ -1870,6 +1870,20 @@ export const template: templates.Template = {
         "before": 28,
         "begins": "text"
       }
+    },
+    "uses": {
+      "half-title": {
+        "page": "text",
+        "then": [
+          "text"
+        ]
+      },
+      "own-page": {
+        "page": "text",
+        "then": [
+          "text"
+        ]
+      }
     }
   },
   "group": "plain",

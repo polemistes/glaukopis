@@ -102,6 +102,11 @@ fn a_plain_document_has_nothing_on_its_pages_that_the_writer_did_not_put_there()
     assert_eq!(pages.len(), 1, "a name begins no page");
     assert!(pages[0].boxes.iter().all(|of| !matches!(of.holds, Holds::Words(_))), "and there is no number on it");
     assert_eq!(in_box(&flow, &pages[0], "text"), "The night Words of element 0. The day Words of element 1.");
+    // What is a page by itself wherever it stands is so here too.
+    let of = titled("Thanks : dedication\nAbstract : abstract\nThe day");
+    let said = said(&of, &plain);
+    assert_eq!(said.len(), 2, "{said:?}");
+    assert!(said[0].ends_with("Words of element 0.") && said[1].contains("The day"), "{said:?}");
     // Any other type has what its pages are made with.
     let (_, letter) = set(&doc, &of_type("report"));
     assert!(letter.iter().any(|page| page.boxes.iter().any(|of| matches!(of.holds, Holds::Words(_)))));

@@ -4,6 +4,10 @@
   "group": "plain",
   "design": {
     "pages": { "text": { "boxes": { "number": null } } },
+    "uses": {
+      "own-page": { "page": "text", "then": ["text"] },
+      "half-title": { "page": "text", "then": ["text"] }
+    },
     "styles": {
       "heading-1": { "begins": "text", "before": 28, "after": 10 },
       "caption-figure": { "numbered": false, "sign": "" }
