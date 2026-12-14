@@ -446,6 +446,8 @@ pub struct There {
     pub text: Option<String>,
     /// It begins a page, and which.
     pub begins: Option<Begins>,
+    /// That page has nothing at its head or its foot, where others have.
+    pub quiet: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

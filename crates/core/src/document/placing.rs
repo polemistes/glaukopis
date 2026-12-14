@@ -151,22 +151,20 @@ impl Converter<'_> {
         if set.caps == Caps::Upper {
             super::pandoc::upper(&mut label);
         }
-        super::pandoc::looked(label, &self.over_caption(kind, set))
-    }
-
-    /// The label where what is said with it is so already: not slanted twice, which would set it upright.
-    fn over_caption(&self, kind: Kind, set: &Set) -> Set {
-        let caption = &self.hung(kind).caption;
-        let by_style = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt) || self.extras.classes;
-        if !by_style {
-            return set.clone();
-        }
-        Set {
-            bold: set.bold && !caption.bold,
-            italic: set.italic && !caption.italic,
-            underline: set.underline && !caption.underline,
-            caps: if set.caps == caption.caps { Caps::None } else { set.caps },
-            ..set.clone()
+        let name = match kind {
+            Kind::Figure => "Figure Label",
+            Kind::Table => "Table Label",
+        };
+        match self.extras.flavour {
+            // All that is said of it is in a style of words.
+            Flavour::Docx | Flavour::Odt => {
+                vec![json!({"t": "Span", "c": [["", [], [["custom-style", name]]], label]})]
+            }
+            _ if self.extras.classes => {
+                let class = format!("gk-{}-label", kind.name());
+                vec![json!({"t": "Span", "c": [["", [class], []], label]})]
+            }
+            _ => super::pandoc::looked(label, set),
         }
     }
 
@@ -386,7 +384,10 @@ impl Converter<'_> {
         // A word processor makes a table as wide as the page unless it is
         // told how wide the columns are.
         let told = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt);
-        let mut widths = table.widths(room, told);
+        let form = &self.extras.form;
+        // A letter is some half of its size wide.
+        let letters = form.page.text_width() / (form.ruled.cell.size.max(1.0) * 0.48);
+        let mut widths = table.widths(room, letters, told);
         // Where a width is a share of what the table stands in, and not of
         // the text, it is that share which is said.
         if room < 1.0 {

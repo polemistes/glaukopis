@@ -184,6 +184,8 @@ impl Reading<'_> {
     fn margins(&self, name: &str, left: bool, doc: &Document) -> [Placed; 2] {
         let page = self.design.page(name, left);
         let mut out = [Placed::default(), Placed::default()];
+        // What stands at each, from the left.
+        let mut found: Vec<(usize, u8, f64, Vec<Item>)> = Vec::new();
         for (_, of) in in_order(page.boxes.clone()) {
             let Carries::Words(words) = &of.carries else { continue };
             let look = {
@@ -212,18 +214,24 @@ impl Reading<'_> {
                 Align::End => rect.x + rect.width,
             };
             let part = (where_ - spine) / wide;
-            let sides = &mut out[at].sides;
             let side = match part {
-                p if p < 0.25 => &mut sides.left,
-                p if p > 0.75 => &mut sides.right,
-                _ => &mut sides.center,
+                p if p < 0.25 => 0,
+                p if p > 0.75 => 2,
+                _ => 1,
             };
-            if !side.is_empty() {
-                side.push(Item::Words(" ".into()));
-            }
-            side.extend(items);
+            found.push((at, side, where_, items));
             out[at].set.get_or_insert_with(|| self.set_of(&look));
             out[at].away.get_or_insert(if at == 0 { rect.y } else { page.height - rect.foot() });
+        }
+        found.sort_by(|a, b| a.2.total_cmp(&b.2));
+        for (at, side, _, items) in found {
+            let sides = &mut out[at].sides;
+            let side =
+                [&mut sides.left, &mut sides.center, &mut sides.right].into_iter().nth(side.into()).expect("three");
+            if !side.is_empty() {
+                side.push(Item::Words("\u{2003}".into()));
+            }
+            side.extend(items);
         }
         out
     }
@@ -499,7 +507,7 @@ impl Form {
         name_all(doc);
         let (told, things) = reading::told(doc, design, nearer);
         let form = Form::told(doc, design, &told, things);
-        settle(doc, &told);
+        settle(doc, design, &told);
         form
     }
 
@@ -675,7 +683,12 @@ fn name_all(doc: &mut Document) {
 }
 
 /// Writes what is told of every element into it, and leaves out the names that are not printed.
-fn settle(doc: &mut Document, told: &[Told]) {
+fn settle(doc: &mut Document, design: &Design, told: &[Told]) {
+    let speaks = |page: &str| {
+        let said = |of: &crate::pages::sheet::BoxDesign| matches!(of.carries, Carries::Words(_));
+        design.boxes_of(page).iter().any(|(_, of)| said(of))
+    };
+    let others = speaks(TEXT);
     let told: HashMap<&str, &Told> = told.iter().rev().filter_map(|t| Some((t.element.as_deref()?, t))).collect();
     let of = |element: &Option<String>| element.as_deref().and_then(|id| told.get(id));
     let there = |t: &Told| There {
@@ -684,6 +697,7 @@ fn settle(doc: &mut Document, told: &[Told]) {
         name: Vec::new(),
         text: t.text.clone(),
         begins: t.begins,
+        quiet: others && t.pages.first().is_some_and(|page| !speaks(page)),
     };
     let one = |section: &mut Section| {
         let Some(t) = of(&section.element) else { return };

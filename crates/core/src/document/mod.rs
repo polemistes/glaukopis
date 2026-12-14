@@ -296,8 +296,9 @@ impl Table {
     /// columns are given widths: when the table has been given one, when it
     /// holds more than fits in the room it has, or when `told` says that
     /// they must be. Nothing, where each column is as wide as what it
-    /// holds. `room` is the share of the width of the text the table may take.
-    pub fn widths(&self, room: f64, told: bool) -> Vec<f64> {
+    /// holds. `room` is the share of the width of the text the table may take,
+    /// and `letters` how many of the letters in its cells go on a line of that.
+    pub fn widths(&self, room: f64, letters: f64, told: bool) -> Vec<f64> {
         fn length(blocks: &[Block]) -> usize {
             let mut longest = 0usize;
             walk(blocks, &mut |_| {}, &mut |line| {
@@ -330,10 +331,8 @@ impl Table {
                 at += span;
             }
         }
-        // About so many letters go on a line of a page.
-        const LINE: f64 = 78.0;
         let room = room.clamp(0.1, 1.0);
-        let needed: f64 = longest.iter().map(|l| (l + 3) as f64).sum::<f64>() / LINE;
+        let needed: f64 = longest.iter().map(|l| (l + 3) as f64).sum::<f64>() / letters.max(1.0);
         let whole = match self.width {
             0 if needed <= room && !told => return Vec::new(),
             // As wide as what it holds needs, and no wider than its room.

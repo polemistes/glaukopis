@@ -115,6 +115,7 @@ impl Target {
                 page,
                 opener: if other { vec![word::section("nextPage")] } else { Vec::new() },
                 right: vec![word::section("oddPage")],
+                ..PageBegins::default()
             },
             Target::Latex => PageBegins {
                 page,
@@ -123,8 +124,11 @@ impl Target {
                     "latex",
                     "\\clearpage\\ifodd\\value{page}\\else\\hbox{}\\thispagestyle{empty}\\newpage\\fi\\thispagestyle{opener}",
                 )],
+                quiet: vec![raw("latex", "\\clearpage\\thispagestyle{empty}")],
             },
-            Target::Odt => PageBegins { page, opener: writer::opener(f), right: writer::right(f) },
+            Target::Odt => {
+                PageBegins { page, opener: writer::opener(f), right: writer::right(f), ..PageBegins::default() }
+            }
             Target::Markdown | Target::Html | Target::Epub => PageBegins::default(),
         }
     }

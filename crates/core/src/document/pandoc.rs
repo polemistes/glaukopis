@@ -207,14 +207,17 @@ pub struct PageBegins {
     pub opener: Vec<Value>,
     /// One at the right; as the opener where empty.
     pub right: Vec<Value>,
+    /// One with nothing at its head or its foot, as that of a title or a dedication in a book; as the others where empty.
+    pub quiet: Vec<Value>,
 }
 
 impl PageBegins {
     /// What is written before an element so deep that begins so.
-    fn before(&self, begins: Begins, level: u8) -> &[Value] {
+    fn before(&self, begins: Begins, quiet: bool, level: u8) -> &[Value] {
         let opener = if self.opener.is_empty() { &self.page } else { &self.opener };
         match begins {
             Begins::Text | Begins::Column => &[],
+            _ if quiet && !self.quiet.is_empty() => &self.quiet,
             Begins::Right if !self.right.is_empty() => &self.right,
             Begins::Right => opener,
             Begins::Page | Begins::Left if level <= 1 => opener,
@@ -254,12 +257,20 @@ impl Converter<'_> {
         }
         let mut to = HashSet::new();
         let mut found: HashMap<String, Pointed> = HashMap::new();
+        let form = &self.extras.form;
         let mut thing = |id: &str, kind: PointedKind| {
-            let written = self.extras.form.things.get(id);
+            let written = form.things.get(id);
+            // One without a number is called by what such things are.
+            let usual = match kind {
+                PointedKind::Figure => form.figures.called.as_str(),
+                PointedKind::Table => form.tables.called.as_str(),
+                PointedKind::Equation | PointedKind::Part => "",
+            };
+            let called = written.map(|w| w.called.trim()).filter(|called| !called.is_empty()).unwrap_or(usual);
             found.entry(id.to_owned()).or_insert_with(|| Pointed {
                 kind,
                 number: written.map(|w| w.number.clone()).filter(|n| !n.is_empty()),
-                called: written.map(|w| w.called.clone()).unwrap_or_default(),
+                called: called.to_owned(),
                 name: Vec::new(),
                 anchor: anchor_of(id),
                 pointed_to: false,
@@ -516,7 +527,7 @@ impl Converter<'_> {
         match self.extras.flavour {
             Flavour::Plain if !self.extras.classes => {}
             _ => {
-                let breaks = self.begins.before(begins, level).to_vec();
+                let breaks = self.begins.before(begins, there.quiet, level).to_vec();
                 out.push(json!({"t": "Div", "c": [["", [PAGE_BEGINS], []], breaks]}));
             }
         }

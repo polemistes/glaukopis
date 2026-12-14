@@ -143,7 +143,7 @@ fn an_article_by_its_type() {
     ];
     let placed = (0..3).map(Placed::Part).chain([Placed::Sections(0, doc.sections.len())]);
     doc.order = Some(placed.chain((3..5).map(Placed::Part)).collect());
-    let mut pages_by = |id: &str| {
+    let pages_by = |id: &str| {
         let design = of_type(id);
         let pictures = Some(folder.path().to_owned());
         let read = read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", pictures);
