@@ -27,6 +27,7 @@
   } from '$lib/api/templates';
   import { has, t } from '$lib/i18n';
   import { styleName } from '$lib/styles/choosing';
+  import { styleChosen } from '$lib/styles/held-styles.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { limitsBrought, pagesBrought, partsBrought } from './brings';
