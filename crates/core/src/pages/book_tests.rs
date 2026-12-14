@@ -930,7 +930,6 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
                 assert_eq!(told(&book, &[]), told(&start, &[]), "{which}, {n}: {what}");
             }
             let from_start = pages(&book.flow, &design);
-            assert_eq!(running::of(&book.flow, &from_start, &design), book.running, "{which}, {n}: {what}");
             for (a, b) in book.pages.iter().zip(&from_start) {
                 let here = format!("{which}, {n}: {what}: page {} of {made:?}", a.number);
                 let facts = |p: &Page| (p.from.clone(), p.next.clone(), p.on, p.design.clone(), p.looked.clone());
@@ -943,6 +942,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
                 }
             }
             assert_eq!(book.pages.len(), from_start.len(), "{which}, {n}: {what}");
+            assert_eq!(running::of(&book.flow, &from_start, &design), book.running, "{which}, {n}: {what}");
             if std::env::var("GLAUKOPIS_TELL").is_ok_and(|at| at == format!("{which} {n}")) {
                 super::page_tests::tell(&book.flow, &book.pages);
             }

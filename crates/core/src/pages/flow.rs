@@ -843,8 +843,13 @@ impl Flow {
     /// there is none, the end of it: where another would be, were it there.
     pub(super) fn set_after(&self, item: usize) -> usize {
         let after = std::iter::successors(self.rows.after(item), |&n| self.rows.after(n));
-        let last = if self.read.items[item].lane == Lane::Text { self.blocks.len() } else { item + 1 };
-        after.into_iter().find(|&n| self.blocks[n].is_set()).unwrap_or(last)
+        // What a box carries goes on in the row right after it, but where something stands that a box names itself.
+        let named = |n: usize| self.carried_by(n).is_some_and(|of| self.read.carried[of].cargo.is_given());
+        let last = || match self.read.items[item].lane {
+            Lane::Text => self.blocks.len(),
+            _ => (item + 1..self.blocks.len()).find(|&n| !named(n)).unwrap_or(self.blocks.len()),
+        };
+        after.into_iter().find(|&n| self.blocks[n].is_set()).unwrap_or_else(last)
     }
 
     /// Something is hung where a thing is, which may stand elsewhere than where it was written.
