@@ -36,6 +36,7 @@ use crate::templates::kinds as parts;
 /// What a style is based on when nothing else is said.
 pub const TEXT: &str = "text";
 
+/// What a style, or a design of pages, is said to be based on.
 const BASED: &str = "based";
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -65,6 +66,15 @@ pub struct Design {
     pub lines: LineNumbers,
     pub notes: Notes,
     pub contents: Contents,
+}
+
+/// A design as a type of the writer's own holds it, and what of the
+/// document's pages alone it has not ([`Design::for_type`]).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ForType {
+    pub design: Value,
+    /// Changes by their paths, which give the pages as they were.
+    pub kept: Said,
 }
 
 /// One of the divisions of a document, said by its name alone or with more.
@@ -291,6 +301,52 @@ impl Design {
             left_out.extend(left);
         }
         Ok((design, left_out))
+    }
+
+    /// A design with what a document says otherwise laid in, as a type of the
+    /// writer's own holds it whole (step 22 of the typesetting): all that is
+    /// said of the document, without what is of this document's pages alone.
+    /// The designs of pages that are one page's own, laid by hand, go, and
+    /// with them their places in the lists of pages, where the first page
+    /// keeps the design its own was made on; so goes what is said of the pages
+    /// of one element by its id (`uses` by `#`), which another document has
+    /// not. The designs made of a page by a name are kept. What went is given
+    /// back too, as changes by their paths, for the document to keep: laid
+    /// over the design of the type, they give its pages as they were.
+    pub fn for_type(said: Value, changes: &[Said]) -> serde_json::Result<ForType> {
+        let (mut design, _) = Design::with(said, changes)?;
+        let own: Vec<String> = design.pages.keys().filter(|name| design.is_own(name)).cloned().collect();
+        let based = |name: &str| {
+            let said = design.pages.get(name).and_then(|said| said.get(BASED)).and_then(Value::as_str);
+            let made_on = said.filter(|based| !based.trim().is_empty() && !own.iter().any(|o| o == based));
+            made_on.unwrap_or(TEXT).to_owned()
+        };
+        let mut uses = design.uses.clone();
+        uses.retain(|key, _| !key.starts_with('#'));
+        for one in uses.values_mut() {
+            if own.contains(&one.page) {
+                one.page = based(&one.page);
+            }
+            let last = one.then.last().filter(|name| own.contains(name)).map(|name| based(name));
+            one.then.retain(|name| !own.contains(name));
+            if one.then.is_empty()
+                && let Some(last) = last
+            {
+                one.then.push(last);
+            }
+        }
+        let mut kept = Said::new();
+        for name in &own {
+            kept.insert(format!("pages/{}", step_of(name)), design.pages[name].clone().into());
+        }
+        for (key, was) in &design.uses {
+            if uses.get(key) != Some(was) {
+                kept.insert(format!("uses/{}", step_of(key)), serde_json::to_value(was)?);
+            }
+        }
+        design.uses = uses;
+        design.pages.retain(|name, _| !own.contains(name));
+        Ok(ForType { design: serde_json::to_value(&design)?, kept })
     }
 
     /// The name of the style of a kind at a depth: that of the depth, or of
@@ -800,6 +856,54 @@ mod tests {
             assert!(d.styles.contains_key(entry.id), "{}", entry.id);
         }
     }
+    /// What a type of one's own is saved with: the design and all that the
+    /// document says otherwise, without the pages laid by hand and what is
+    /// said of one element by its id.
+    #[test]
+    fn a_design_as_a_type_holds_it_whole() {
+        let said = laid_over(
+            &Design::plain_said(),
+            &json!({
+                "pages": {
+                    "opening": {"boxes": {"head": {"carries": {"words": "{title}"}}}},
+                    "page-a": {"own": true, "based": "opening", "boxes": {"x": {"top": 3}}},
+                    "page-b": {"own": true, "based": "text"},
+                    "design-mine": {"name": "Mine", "based": "text"},
+                },
+                "uses": {
+                    "all": {"page": "page-a", "then": ["page-b", "design-mine", "text"]},
+                    "chapter": {"page": "opening", "then": ["page-b"]},
+                    "#e1": {"page": "design-mine"},
+                },
+            }),
+        );
+        let changes: Vec<Said> = [json!({"styles/text/size": 12, "pages/text/boxes/number": null}), json!({})]
+            .iter()
+            .map(|c| c.as_object().unwrap().clone())
+            .collect();
+        let ForType { design: whole, kept } = Design::for_type(said.clone(), &changes).unwrap();
+        let d = Design::deserialize(&whole).unwrap();
+        assert_eq!(d.styles["text"]["size"], json!(12));
+        assert!(!d.page(TEXT, false).boxes.contains_key("number"), "what was let go stays gone");
+        let mut pages: Vec<&str> = d.pages.keys().map(String::as_str).collect();
+        pages.sort();
+        assert!(pages.contains(&"opening") && pages.contains(&"design-mine"), "{pages:?}");
+        assert!(!pages.iter().any(|name| name.starts_with("page-")), "{pages:?}");
+        assert_eq!(
+            (d.uses["all"].page.as_str(), &d.uses["all"].then),
+            ("opening", &vec!["design-mine".into(), "text".into()])
+        );
+        assert_eq!(d.uses["chapter"].then, ["text"], "the last of the list keeps the design its own was made on");
+        assert!(!d.uses.contains_key("#e1"));
+        // Laid again over the plain design, it is itself.
+        assert_eq!(laid_over(&Design::plain_said(), &whole), whole);
+        // What went, kept by the document, gives its pages as they were.
+        let (was, _) = Design::with(said, &changes).unwrap();
+        let (now, left_out) = Design::with(whole, &[kept]).unwrap();
+        assert!(left_out.is_empty(), "{left_out:?}");
+        assert_eq!(now, was);
+    }
+
     /// A box can be given a style of the design for its text where that is a
     /// style of a paragraph: not one of words, nor one based on such, nor a sign.
     #[test]

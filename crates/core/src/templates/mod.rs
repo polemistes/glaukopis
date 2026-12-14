@@ -267,6 +267,25 @@ pub struct Template {
     /// names where they are said (`image` of what a box carries).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub fonts: Vec<String>,
+    /// The writer's own kinds of paragraph and of words that the document it
+    /// was saved of had, which a document that is given it is given too where
+    /// it has none of the same id: those of a type of one's own.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub own_kinds: Vec<KindOfOwn>,
+}
+
+/// A kind of paragraph or of words of the writer's own, as a type carries it:
+/// as the document has it (`OwnKind` in `src/lib/api/documents.ts`), with how
+/// it looks in the window, which the core does not read.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct KindOfOwn {
+    pub id: String,
+    pub name: String,
+    pub family: crate::document::kinds::Family,
+    /// The id of the kind it is based on: of the catalogue, or another of the writer's own.
+    pub based_on: String,
+    pub look: serde_json::Map<String, Value>,
 }
 
 /// The id of the root template.
@@ -280,7 +299,8 @@ pub const KEY_ZERO: &str = "text";
 
 /// The fields of a file that are its own: every other is inherited from
 /// the template it is based on.
-const OWN_FIELDS: [&str; 8] = ["id", "name", "group", "description", "source", "basedOn", "design", "fonts"];
+const OWN_FIELDS: [&str; 9] =
+    ["id", "name", "group", "description", "source", "basedOn", "design", "fonts", "ownKinds"];
 
 impl Template {
     /// The root template: title page, body, notes, bibliography; no kinds;
@@ -379,6 +399,9 @@ impl Template {
         self.fonts.retain(hash);
         self.fonts.sort();
         self.fonts.dedup();
+        let mut seen = std::collections::BTreeSet::new();
+        self.own_kinds.retain(|k| id_ok(&k.id) && !k.name.trim().is_empty() && seen.insert(k.id.clone()));
+        self.own_kinds.truncate(60);
     }
 }
 
@@ -564,7 +587,8 @@ impl Templates {
         let text = fs::read_to_string(path).context(|| tr!("io-reading", path = path))?;
         let bad = |e: serde_json::Error| Error::Parse { path: path.to_owned(), message: e.to_string() };
         let mut value: Value = serde_json::from_str(&text).map_err(bad)?;
-        let based_on = value.get("basedOn").and_then(Value::as_str).map(str::to_owned);
+        // One of the writer's own is kept whole, and has nothing of what it was made from.
+        let based_on = value.get("basedOn").and_then(Value::as_str).map(str::to_owned).filter(|_| !self.is_own(path));
         if let Some(base) = based_on.filter(|b| *b != stem(path)) {
             let base = if depth < 8 { self.base(&base, depth + 1) } else { None };
             let base = serde_json::to_value(base.unwrap_or_else(Template::plain))?;
@@ -709,6 +733,19 @@ impl Templates {
     pub fn design_of(&self, id: &str) -> Value {
         let mut design = Design::plain_said();
         let Ok(first) = self.get(id) else { return design };
+        // One of the writer's own holds its design whole, as the document it
+        // was saved of had it, the lines and the notes among it: nothing is
+        // under it but the plain design.
+        if first.group == Group::Own
+            && let Some(whole) = &first.design
+        {
+            let with = laid_over(&design, whole);
+            match Design::deserialize(&with) {
+                Ok(_) => return with,
+                Err(e) => tracing::warn!(%e, id, "the design of a type of one's own could not be read"),
+            }
+            return design;
+        }
         let mut own = serde_json::Map::new();
         if first.line_numbers {
             own.insert("lines".into(), serde_json::json!({"pages": true, "every": 1}));
@@ -1057,6 +1094,56 @@ mod tests {
         let x = templates.get("own-x").unwrap();
         assert_eq!((x.id.as_str(), x.group), ("own-x", Group::Own));
         assert!(Templates::new(&resources).save_own(x).is_err(), "no folder, nothing saved");
+    }
+
+    /// A type of one's own saved of a document has the design the document
+    /// had, whole, whatever the type it was made from says; and nothing of
+    /// that type comes into it where it says nothing.
+    #[test]
+    fn a_type_of_ones_own_has_the_design_it_was_saved_with() {
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = tmp.path().join("resources");
+        fs::create_dir_all(resources.join("templates")).unwrap();
+        let manuscript = serde_json::json!({"id": "manuscript", "name": "Manuscript", "group": "other",
+            "lineNumbers": true, "called": {"notes": "Endnotes"}, "kindKeys": {"1": "quote"},
+            "design": {"styles": {"text": {"size": 12, "scale": 0.5}},
+                "pages": {"text": {"boxes": {"head": {"carries": {"words": "{title}"}}}}}}});
+        fs::write(resources.join("templates/manuscript.json"), manuscript.to_string()).unwrap();
+        let templates = Templates::new(&resources).with_own(&tmp.path().join("types"));
+        // The document turned the numbers of lines off, let the head go, and said the notes otherwise.
+        let changes: Vec<crate::pages::settings::Said> =
+            [serde_json::json!({"lines/pages": false, "pages/text/boxes/head": null, "notes/title": "Notes", "styles/text/size": 11})]
+                .iter()
+                .map(|c| c.as_object().unwrap().clone())
+                .collect();
+        let whole = Design::for_type(templates.design_of("manuscript"), &changes).unwrap().design;
+        let mut mine = templates.get("manuscript").unwrap();
+        mine.id = String::new();
+        mine.name = "The Journal of Northern Studies".into();
+        mine.based_on = Some("manuscript".into());
+        mine.line_numbers = false;
+        mine.kind_keys.clear();
+        mine.design = Some(whole.clone());
+        mine.own_kinds = vec![
+            KindOfOwn { id: "k1".into(), name: "Verse".into(), based_on: "quote".into(), ..Default::default() },
+            KindOfOwn { id: "k1".into(), name: "Again".into(), ..Default::default() },
+            KindOfOwn { id: "k2".into(), name: " ".into(), ..Default::default() },
+        ];
+        let saved = templates.save_own(mine).unwrap();
+        assert_eq!(saved.id, "own-the-journal-of-northern-studies");
+        let back = templates.get(&saved.id).unwrap();
+        assert!(!back.line_numbers && back.kind_keys.is_empty(), "nothing of what it was made from: {back:?}");
+        assert_eq!(back.own_kinds.iter().map(|k| k.name.as_str()).collect::<Vec<_>>(), ["Verse"]);
+        let design = templates.design_of(&saved.id);
+        assert_eq!(design, whole, "the design it was saved with, and nothing laid over it");
+        let d = Design::deserialize(&design).unwrap();
+        assert!(
+            !d.lines.pages
+                && d.notes.title == "Notes"
+                && !d.page(crate::pages::design::TEXT, false).boxes.contains_key("head")
+        );
+        assert_eq!(d.styles["text"]["size"], 11);
+        assert!(d.styles["text"].get("scale").is_none(), "a size said is no part of another");
     }
 
     /// The options a type names are laid over its design, and the one a

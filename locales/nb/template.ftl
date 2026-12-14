@@ -27,9 +27,27 @@ template-generated-body = Teksten
 template-generated-notes = Noter
 template-generated-bibliography = Litteraturliste
 
-## Redigeringen av en mal.
+## En dokumenttype av ens egne: et dokument lagret som en, med et navn, i fanen
+## Dokumenttype i Dokumentegenskaper; omdøpt og slettet fra menyen sin der.
 
 template-save-failed = Dokumenttypen kunne ikke lagres.
+template-own-save = Lagre som egen type…
+template-own-save-title = Lagre som egen type
+template-own-save-action = Lagre
+template-own-name = Navn
+template-own-name-taken = En av dine egne dokumenttyper har det navnet.
+template-own-replace-title = Erstatte «{ $name }»?
+template-own-replace-message = En av dine egne dokumenttyper har det navnet. Dokumenter som har den nå, beholder den som den er.
+template-own-replace = Erstatt
+# Knappen som åpner menyen til en av dine egne dokumenttyper.
+template-own-menu = Mer
+template-own-rename = Gi nytt navn…
+template-own-rename-title = Gi dokumenttypen nytt navn
+template-own-rename-failed = Dokumenttypen kunne ikke få nytt navn.
+template-own-delete = Slett
+template-own-delete-title = Slette dokumenttypen «{ $name }»?
+template-own-delete-message = Dokumenter som har den, beholder den som den er.
+template-own-delete-failed = Dokumenttypen kunne ikke slettes.
 
 ## Kravene.
 

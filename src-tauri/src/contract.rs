@@ -1405,6 +1405,12 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("kinds", "documents.KindEntry[]", &glaukopis_core::document::kinds::CATALOGUE);
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
+    let for_type = glaukopis_core::pages::design::Design::for_type(
+        serde_json::json!({"pages": {"page-a": {"own": true}}, "uses": {"all": {"page": "page-a"}}}),
+        &[],
+    )
+    .unwrap();
+    put("designForType", "templates.DesignForType", &for_type);
     put("partKinds", "templates.PartKindEntry[]", &glaukopis_core::templates::kinds::CATALOGUE);
     put("systemInfo", "system.SystemInfo", &system_info);
     put("dataFolderCheck", "system.DataFolderCheck", &data_folder_check);

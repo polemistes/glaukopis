@@ -61,3 +61,16 @@ pub fn templates_chosen_in(
 ) -> CommandResult<BTreeMap<String, String>> {
     Ok(state.templates.chosen_in(&id, &design))
 }
+
+/// A design with what a document says otherwise laid in, as a type of the
+/// writer's own holds it whole: without the pages laid by hand and what is
+/// said of one element by its id (step 22 of the typesetting), which are given
+/// back apart for the document to keep. The plain design where none is given.
+#[tauri::command(async)]
+pub fn templates_design_for_type(
+    design: Option<serde_json::Value>,
+    changes: Vec<serde_json::Map<String, serde_json::Value>>,
+) -> CommandResult<glaukopis_core::pages::design::ForType> {
+    let said = design.unwrap_or_else(glaukopis_core::pages::design::Design::plain_said);
+    Ok(glaukopis_core::pages::design::Design::for_type(said, &changes).map_err(glaukopis_core::error::Error::from)?)
+}

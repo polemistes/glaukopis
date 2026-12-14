@@ -4403,6 +4403,27 @@ a document has and this computer has not, as one made by somebody in an
 earlier version, stands first in the chooser, as *Kept in the document*; it
 can be chosen again for another element of the document.
 
+**A document type of your own** is what a document has made of its type, saved
+by a name, to be chosen for other documents: what a journal asks for, made on the
+pages of a manuscript, or the books of a series. **Save as a type of your own…**,
+at the top of *Document type*, asks for its name and saves what the document has:
+its parts and what it requires, its reference style, its pages as they are with
+all you have changed on them for the whole document, your own kinds of paragraph
+and of words, and the fonts it carries that its pages are set in. What you have
+said of one page alone, adjusted at one place or within one element, and the
+pages you have laid one by one stay the document's own, and go into no type. The
+document then has the new type, and its pages are as they were. A name that one
+of your own types has asks whether that one is replaced; documents that have it
+keep it as it was.
+
+Your own types stand first, under **Your own**, each with a menu, by the three
+dots at its right or a right click: **Rename…** and **Delete**, which asks first.
+A document that has a type you delete keeps it as it was, and its pages do not
+change; the chooser then shows it first, as *Kept in the document*. A document
+you give one of your own types is given those of your kinds of paragraph and of
+words that it has not, and carries its fonts, so that it is set the same on every
+computer.
+
 **Writing for a journal, a publisher or a style guide?**, under the
 groups, is the second step: a document type for each journal, publisher and
 style guide, each based on the article, the book or the paper, with its

@@ -11,6 +11,7 @@ import type { KindFamily, Look } from '$lib/api/documents';
 import { colourOf } from '$lib/ui/colours';
 import { newId } from '$lib/util/id';
 import type { Project } from '../project.svelte';
+import { TYPE_HELD } from '../origins';
 import type { PassageKindRecord } from '../types';
 
 /** What can be said of a kind. */
@@ -150,6 +151,41 @@ export const passageKindChanges = {
         else if (typeof value === 'object' || k.get(key) !== value) k.set(key, value);
       }
     });
+  },
+
+  /**
+   * Has the project the kinds a type of the writer's own carries, each with
+   * its id, where it has none of that id: last among the kinds, in their
+   * order. Where `chosen`, the writer chose the type, and it is undone with
+   * that, which the caller writes in the same change; else it fills in what a
+   * document that is given the type lacks, and is no part of undo. Gives the
+   * ids of those it was given.
+   */
+  takeOwnKinds(
+    this: Project,
+    kinds: readonly (PassageKindDraft & { id: string })[],
+    chosen = false,
+  ): string[] {
+    const lacking = kinds.filter((k) => k.id && !this.yPassageKinds.has(k.id));
+    if (!lacking.length) return [];
+    const take = () => {
+      let last = this.passageKinds.at(-1)?.order ?? null;
+      for (const kind of lacking) {
+        const given = clean(kind);
+        if (!given.name) continue;
+        const k = new Y.Map<unknown>();
+        k.set('name', given.name);
+        k.set('family', given.family ?? 'paragraph');
+        if (given.basedOn) k.set('basedOn', given.basedOn);
+        if (given.look && Object.keys(given.look).length) k.set('look', given.look);
+        last = generateKeyBetween(last, null);
+        k.set('order', last);
+        this.yPassageKinds.set(kind.id, k);
+      }
+    };
+    if (chosen) this.transact(take);
+    else this.doc.transact(take, TYPE_HELD);
+    return lacking.map((k) => k.id);
   },
 
   /**

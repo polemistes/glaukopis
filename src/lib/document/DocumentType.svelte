@@ -11,6 +11,7 @@
   a step of undo of its own.
 -->
 <script lang="ts">
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Search from '@lucide/svelte/icons/search';
   import { tick, untrack } from 'svelte';
@@ -39,6 +40,12 @@
   } from './documents.svelte';
   import { changesTold } from '$lib/pages/changes-told';
   import { confirm } from '$lib/ui/confirm.svelte';
+  import Button from '$lib/ui/Button.svelte';
+  import IconButton from '$lib/ui/IconButton.svelte';
+  import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
+  import { ownTypeMenu, type OwnTypeListed } from './own-type-menu';
+  import { ownTypeNamed, renameOwnType, saveOwnType, typeName } from './own-types';
+  import OwnTypeNaming from './OwnTypeNaming.svelte';
   import { chooseType, goesWith } from './held-types.svelte';
   import { idleWith } from './idle';
   import InDocument from './InDocument.svelte';
@@ -328,6 +335,48 @@
 
   /** Whether the first of two clicks was on a type: the second is then on whatever has come to stand there. */
   let onType = false;
+
+  // ---- types of the writer's own ----
+
+  /** The name asked for: of a type the document is saved as, or of one of the writer's own that is renamed. */
+  let naming = $state<{ rename?: OwnTypeListed } | null>(null);
+
+  /**
+   * Saves the document as a type of the writer's own by a name, which it then
+   * holds; a name one of theirs has asks whether that is replaced. What is
+   * said where it cannot be, else nothing; nothing said keeps the name asked.
+   */
+  async function saveAs(name: string): Promise<string | null> {
+    const other = ownTypeNamed(name);
+    if (other) {
+      const replace = await confirm({
+        title: t('template-own-replace-title', { name: typeName(name) }),
+        message: t('template-own-replace-message'),
+        confirm: t('template-own-replace'),
+      });
+      if (!replace) return '';
+    }
+    try {
+      await saveOwnType(project, at, name, other?.id);
+    } catch (error) {
+      notifyError(t('template-save-failed'), error);
+      return '';
+    }
+    void styleChosen(project);
+    return null;
+  }
+
+  async function rename(type: OwnTypeListed, name: string): Promise<string | null> {
+    try {
+      return (await renameOwnType(type.id, name)) ? null : t('template-own-name-taken');
+    } catch (error) {
+      notifyError(t('template-own-rename-failed'), error);
+      return '';
+    }
+  }
+
+  const menuOf = (s: Listed) =>
+    ownTypeMenu({ id: s.id, name: s.name }, { rename: (type) => (naming = { rename: type }) });
 </script>
 
 <div class="chooser" bind:this={chooser}>
@@ -339,6 +388,11 @@
     {#if templateFrom}
       <p class="from" data-from>{t('documents-inherited-from', { name: templateFrom })}</p>
     {/if}
+    <div class="save">
+      <Button variant="ghost" size="sm" data-save-type onclick={() => (naming = {})}
+        >{t('template-own-save')}</Button
+      >
+    </div>
   </div>
 
   <!-- svelte-ignore a11y_interactive_supports_focus -->
@@ -390,7 +444,25 @@
 {#snippet entry(s: Listed)}
   {@const chosen = s.id === choice.template}
   {@const held = chosen && ofItsOwn && template?.id === s.id ? template : null}
-  <div class="template" class:chosen data-template={s.id}>
+  {@const mine = s.group === 'own' && !s.ofProject}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div
+    class="template"
+    class:chosen
+    class:mine
+    data-template={s.id}
+    oncontextmenu={mine ? (e) => openContextMenu(e, menuOf(s)) : undefined}
+  >
+    {#if mine}
+      <span class="more">
+        <IconButton
+          label={t('template-own-menu')}
+          size="sm"
+          data-type-menu
+          onclick={(e) => openMenu(e.currentTarget, menuOf(s))}><Ellipsis size={14} /></IconButton
+        >
+      </span>
+    {/if}
     <button
       type="button"
       class="choose"
@@ -431,6 +503,17 @@
     {/if}
   </div>
 {/snippet}
+
+{#if naming}
+  {@const renamed = naming.rename}
+  <OwnTypeNaming
+    title={renamed ? t('template-own-rename-title') : t('template-own-save-title')}
+    action={renamed ? t('common-rename') : t('template-own-save-action')}
+    name={renamed ? renamed.name : template?.group === 'own' ? template.name : ''}
+    ondone={(name) => (renamed ? rename(renamed, name) : saveAs(name))}
+    onclose={() => (naming = null)}
+  />
+{/if}
 
 <style>
   .chooser {
@@ -489,8 +572,23 @@
     margin-top: 8px;
   }
   .template {
+    position: relative;
     scroll-margin: 56px 0 16px;
     border-radius: var(--radius-m);
+  }
+  .mine .choose {
+    padding-right: 36px;
+  }
+  .more {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 1;
+  }
+  .save {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
   }
   .template.chosen {
     background: var(--accent-soft);

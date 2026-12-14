@@ -750,6 +750,14 @@ export interface FontFile extends CarriedFont {
  */
 export const fontsCarry = (files: readonly string[]) => call<FontFile[]>('fonts_carry', { files });
 
+/**
+ * The files of fonts among those of the library, by their hashes: those a type
+ * of the writer's own names, for a document that is given it to carry. What
+ * is not there is left out.
+ */
+export const fontsOfLibrary = (hashes: readonly string[]) =>
+  call<FontFile[]>('fonts_of_library', { hashes });
+
 /** A set of settings: what each is where nobody says it, and of those that are one of some words, which. */
 export interface SettingsOf {
   usual: Record<string, unknown>;

@@ -68,6 +68,29 @@ fn take_in_one(library: &Mutex<Library>, path: &Path) -> Result<Option<FontFile>
     Ok(Some(FontFile { from: path.to_owned(), hash, name, extension, families: fonts::families_in(bytes) }))
 }
 
+/// The files of fonts among those of the library, by their hashes, as a
+/// document carries them: for a type of the writer's own, which names the
+/// fonts it carries by their hashes alone (step 22 of the typesetting). What
+/// is not there, or is no font, is left out.
+pub fn of_library(library: &Mutex<Library>, hashes: &[String]) -> Vec<FontFile> {
+    let mut out = Vec::new();
+    for hash in hashes {
+        let held = library.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(path) = figures::file_of(held.dir(), hash) else { continue };
+        let name = held.files.get(hash).map(|record| record.name.clone());
+        drop(held);
+        let Ok(bytes) = std::fs::read(&path) else { continue };
+        if fonts::ending_of(&bytes).is_none() {
+            continue;
+        }
+        let name =
+            name.unwrap_or_else(|| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+        let extension = name.rsplit_once('.').map(|(_, ending)| ending.to_ascii_lowercase()).unwrap_or_default();
+        out.push(FontFile { from: path, hash: hash.clone(), name, extension, families: fonts::families_in(bytes) });
+    }
+    out
+}
+
 impl Library {
     /// Keeps a file of a font that came from elsewhere, with a document that
     /// is shared or was carried in a file, where it is one and holds what its
@@ -126,6 +149,10 @@ mod tests {
         // Asked for again, it is the same file.
         assert_eq!(take_in_one(&library, &file).unwrap().unwrap(), taken);
         assert_eq!(library.lock().unwrap().files.files().len(), 1);
+        // Named by its hash alone, as a type of one's own names it, it is told of as it was taken in.
+        let known = of_library(&library, &[taken.hash.clone(), "0".repeat(64)]);
+        assert_eq!(known.len(), 1);
+        assert_eq!((&known[0].hash, &known[0].name, &known[0].families), (&taken.hash, &taken.name, &taken.families));
     }
 
     #[test]

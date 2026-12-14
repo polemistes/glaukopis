@@ -1,0 +1,231 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Template, TemplateSummary } from '$lib/api/templates';
+import type { Design, DesignChanges } from '$lib/api/pages';
+
+/** A type as this computer has it. */
+const type = (id: string, more: Partial<Template> = {}): Template => ({
+  id,
+  name: id,
+  group: id === 'plain' ? 'plain' : 'other',
+  description: '',
+  contents: [{ part: 'title-page' }, { part: 'body' }],
+  kinds: ['abstract'],
+  passageKinds: ['quote'],
+  kindKeys: { '1': 'quote' },
+  requirements: { words: 8000, abstractWords: null, keywords: null, anonymous: false, note: '' },
+  outputs: [{ id: 'document', targets: ['pdf'] }],
+  style: 'harvard-cite-them-right',
+  ...more,
+});
+
+/** The types of this computer, and what the core was asked. */
+const core = vi.hoisted(() => ({
+  types: {} as Record<string, Template>,
+  designs: {} as Record<string, Design>,
+  saved: [] as Template[],
+  fonts: [] as string[][],
+}));
+
+function fresh() {
+  core.types = {
+    plain: type('plain'),
+    manuscript: type('manuscript', {
+      source: { name: 'x', url: '', checked: '', confidence: '', notes: '' },
+      lineNumbers: true,
+      choices: [{ id: 'page', options: [{ id: 'a4', design: {} }] }],
+    }),
+  };
+  core.designs = {
+    plain: { styles: { text: { size: 10 } } },
+    manuscript: { styles: { text: { size: 12 } }, lines: { pages: true } },
+  };
+  core.saved = [];
+  core.fonts = [];
+}
+fresh();
+
+/** Changes laid over a design by their paths, as the core lays them: enough for what is said here. */
+function laid(design: Design, changes: DesignChanges[]): Design {
+  const out = structuredClone(design) as Record<string, unknown>;
+  for (const said of changes)
+    for (const [path, value] of Object.entries(said)) {
+      const names = path.split('/');
+      let at = out;
+      for (const name of names.slice(0, -1)) at = (at[name] ??= {}) as Record<string, unknown>;
+      at[names.at(-1)!] = value;
+    }
+  return out;
+}
+
+vi.mock('$lib/api/templates', async (original) => ({
+  ...(await original<object>()),
+  templatesList: async (): Promise<Partial<TemplateSummary>[]> =>
+    Object.values(core.types).map((t) => ({ id: t.id, name: t.name, group: t.group })),
+  templatesDesign: async (id: string) =>
+    structuredClone(core.types[id]?.design ?? core.designs[id]),
+  templatesGet: async (id: string) => {
+    if (!core.types[id]) throw new Error(`no type “${id}”`);
+    return structuredClone(core.types[id]);
+  },
+  templatesDesignForType: async (design: Design | null, changes: DesignChanges[]) => {
+    const whole = laid(design ?? {}, changes) as Record<string, unknown>;
+    const pages = (whole.pages ?? {}) as Record<string, unknown>;
+    const kept = 'page-a' in pages ? { 'pages/page-a': pages['page-a'] } : {};
+    delete pages['page-a'];
+    return { design: whole, kept };
+  },
+  templatesSaveOwn: async (template: Template) => {
+    const id = template.id || `own-${template.name.toLowerCase().replace(/\W+/g, '-')}`;
+    const saved = { ...structuredClone(template), id, group: 'own' as const };
+    core.saved.push(saved);
+    core.types[id] = saved;
+    return { id, name: saved.name, group: 'own' };
+  },
+  templatesDeleteOwn: async (id: string) => {
+    delete core.types[id];
+  },
+}));
+vi.mock('$lib/api/documents', async (original) => ({
+  ...(await original<object>()),
+  stylesList: async () => [],
+}));
+vi.mock('$lib/api/pages', async (original) => ({
+  ...(await original<object>()),
+  fontsOfLibrary: async (hashes: string[]) => {
+    core.fonts.push(hashes);
+    return hashes.map((hash) => ({
+      hash,
+      from: `/library/${hash}`,
+      name: 'Garamond.ttf',
+      extension: 'ttf',
+      families: ['EB Garamond'],
+    }));
+  },
+}));
+
+const { Project } = await import('$lib/project/model/project.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
+const { documents } = await import('./documents.svelte');
+const { designOf } = await import('./designs');
+const { chooseType } = await import('./held-types.svelte');
+const { documentAsType, ownTypeOf, renameOwnType, saveOwnType, deleteOwnType, ownTypeNamed } =
+  await import('./own-types');
+
+const HASH = 'a'.repeat(64);
+const OTHER = 'b'.repeat(64);
+
+/** A manuscript made into what a journal asks for: its text larger, its lines numbered, a kind of its own, a font carried. */
+async function aManuscript() {
+  fresh();
+  await documents.reload();
+  const p = new Project(null);
+  p.begin('On the north');
+  await chooseType(p, PROJECT, 'manuscript', 'manuscript');
+  p.sayDesign(PROJECT, {
+    'styles/text/size': 11,
+    'styles/text/font': 'EB Garamond',
+    'pages/page-a': { own: true },
+  });
+  p.setDocument(PROJECT, { style: 'my-journal' });
+  const kind = p.createPassageKind({
+    name: 'Verse',
+    family: 'paragraph',
+    basedOn: 'quote',
+    look: { italic: true },
+  })!;
+  p.keepFonts([
+    { hash: HASH, name: 'Garamond.ttf', extension: 'ttf', families: ['EB Garamond'] },
+    { hash: OTHER, name: 'Other.ttf', extension: 'ttf', families: ['Nothing Named'] },
+  ]);
+  return { p, kind };
+}
+
+describe('a type of the writer’s own (step 22 of the typesetting)', () => {
+  it('is what the document has: its type, its style, its design whole, its kinds and the fonts its design names', async () => {
+    const { p, kind } = await aManuscript();
+    const of = await documentAsType(p, PROJECT);
+    expect(of.style).toBe('my-journal');
+    expect(of.design).toEqual({
+      styles: { text: { size: 11, font: 'EB Garamond' } },
+      lines: { pages: true },
+      pages: {},
+    });
+    expect(of.kept).toEqual({ 'pages/page-a': { own: true } });
+    expect(of.kinds).toEqual([
+      { id: kind, name: 'Verse', family: 'paragraph', basedOn: 'quote', look: { italic: true } },
+    ]);
+    expect(of.fonts).toEqual([HASH]);
+
+    const made = ownTypeOf(of, '  The Journal of   Northern Studies ');
+    expect(made).toMatchObject({
+      id: '',
+      name: 'The Journal of Northern Studies',
+      group: 'own',
+      basedOn: 'manuscript',
+      style: 'my-journal',
+      lineNumbers: true,
+      contents: core.types.manuscript.contents,
+      kinds: ['abstract'],
+      passageKinds: ['quote'],
+      kindKeys: { '1': 'quote' },
+      choices: core.types.manuscript.choices,
+      fonts: [HASH],
+      ownKinds: of.kinds,
+    });
+    expect(made.source).toBeUndefined();
+    // One saved of a document that holds a type of one's own is made from what that was made from.
+    const again = ownTypeOf({ ...of, type: { ...made, id: 'own-x' } }, 'Again', 'own-x');
+    expect([again.id, again.basedOn]).toEqual(['own-x', 'manuscript']);
+  });
+
+  it('is what the document holds once it is saved, with its pages as they were, in one step of undo', async () => {
+    const { p } = await aManuscript();
+    const before = designOf(p, PROJECT);
+    const id = await saveOwnType(p, PROJECT, 'The Journal of Northern Studies');
+    expect(id).toBe('own-the-journal-of-northern-studies');
+    expect(documents.templateSummary(id)?.group).toBe('own');
+    const top = p.node(PROJECT)!;
+    expect([top.document.template, top.heldType?.type.id]).toEqual([id, id]);
+    // The design is the type's now, and nothing of it is said twice: only what is of its own pages alone.
+    expect(p.designSaid(PROJECT)).toEqual({ 'pages/page-a': { own: true } });
+    const now = designOf(p, PROJECT);
+    expect(laid(now.design!, now.changes ?? [])).toEqual(
+      laid(before.design!, before.changes ?? []),
+    );
+    p.undo();
+    expect(p.node(PROJECT)!.heldType?.type.id).toBe('manuscript');
+    expect(designOf(p, PROJECT)).toEqual(before);
+  });
+
+  it('given to another document carries its kinds and its fonts', async () => {
+    const { p, kind } = await aManuscript();
+    const id = await saveOwnType(p, PROJECT, 'Northern');
+    const other = new Project(null);
+    other.begin('Another');
+    await chooseType(other, PROJECT, id, id);
+    expect(other.passageKind(kind)).toMatchObject({ name: 'Verse', basedOn: 'quote' });
+    await vi.waitFor(() => expect(other.fonts.map((f) => f.hash)).toEqual([HASH]));
+    expect(core.fonts).toEqual([[HASH]]);
+    expect(designOf(other, PROJECT).design).toEqual(core.types[id].design);
+    // Chosen again, nothing is given twice; undone, the kinds go with it.
+    await chooseType(other, PROJECT, id, null);
+    expect(other.passageKinds).toHaveLength(1);
+    other.undo();
+    other.undo();
+    expect(other.passageKind(kind)).toBeUndefined();
+  });
+
+  it('is renamed where no other of the writer’s own has the name, and deleted with the documents that hold it as they were', async () => {
+    const { p } = await aManuscript();
+    const one = await saveOwnType(p, PROJECT, 'One');
+    const two = await saveOwnType(p, PROJECT, 'Two');
+    expect(ownTypeNamed(' one ')?.id).toBe(one);
+    expect(await renameOwnType(two, 'ONE')).toBe(false);
+    expect(await renameOwnType(two, 'Three')).toBe(true);
+    expect(documents.templateSummary(two)?.name).toBe('Three');
+    const held = structuredClone(p.node(PROJECT)!.heldType);
+    await deleteOwnType(two);
+    expect(documents.templateSummary(two)).toBeUndefined();
+    expect(p.node(PROJECT)!.heldType).toEqual(held);
+  });
+});

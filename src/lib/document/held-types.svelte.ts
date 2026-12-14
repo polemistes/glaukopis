@@ -21,6 +21,7 @@ import type { DesignChanges } from '$lib/api/pages';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { carryTypeFonts, kindsCarried } from './type-carries';
 import {
   documents,
   heldBy,
@@ -64,7 +65,19 @@ async function fillIn(project: Project, holder: string, id: string): Promise<boo
   if (!now || now.wants !== id) return false;
   const has = heldBy(project, now);
   if (has?.design) return true;
-  return project.holdType(holder, has ? { ...has, design: held.design } : held);
+  const holds = project.holdType(holder, has ? { ...has, design: held.design } : held);
+  if (holds && !has) carried(project, held, false);
+  return holds;
+}
+
+/**
+ * What a type of the writer's own carries, given to the document that comes
+ * to hold it (`type-carries.ts`): its kinds in the change that has it held,
+ * where that is the writer's (`chosen`), and its fonts after it.
+ */
+function carried(project: Project, held: HeldType, chosen: boolean) {
+  kindsCarried(project, held.type, chosen);
+  void carryTypeFonts(project, held.type);
 }
 
 /**
@@ -143,7 +156,8 @@ export function goesWith(
 
 /**
  * Has `holder` hold a type chosen for it, read already (`typeToHold`), with
- * what the chooser writes of the element's document: one step of undo. Where
+ * what the chooser writes of the element's document, and what a type of the
+ * writer's own carries (`type-carries.ts`): one step of undo. Where
  * the type is another, what the element says otherwise than its design goes
  * with the design it was said of; what is said in the elements under it, and
  * what was adjusted at one place, stays.
@@ -162,7 +176,7 @@ export function holdChosen(
       if (writes.template === undefined && writes.at !== holder) project.letTypeGo(writes.at);
       if (another) project.letDesignGo(writes.at);
     }
-    if (holder && held) project.holdType(holder, held, true);
+    if (holder && held && project.holdType(holder, held, true)) carried(project, held, true);
   });
   project.checkpoint();
 }

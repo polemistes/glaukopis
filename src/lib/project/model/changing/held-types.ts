@@ -11,10 +11,12 @@
  * `document/held-types.svelte.ts`'s and `document/documents.svelte.ts`'s to say.
  */
 
+import type { OwnKind } from '$lib/api/documents';
 import type { Design } from '$lib/api/pages';
 import type { Template } from '$lib/api/templates';
 import { TYPE_HELD } from '../origins';
 import type { Project } from '../project.svelte';
+import { cleanLook, family } from './passage-kinds';
 
 /** A document type as an element holds it. */
 export interface HeldType {
@@ -49,6 +51,30 @@ function kindKeysOf(value: unknown): { kindKeys?: Record<string, string> } {
     ),
   );
   return Object.keys(keys).length ? { kindKeys: keys } : {};
+}
+
+/**
+ * The writer's own kinds of paragraph and of words that a type carries, each
+ * with an id and a name, once; nothing where there are none.
+ */
+function ownKindsOf(value: unknown): { ownKinds?: OwnKind[] } {
+  const seen = new Set<string>();
+  const kinds = (Array.isArray(value) ? value : []).flatMap((given): OwnKind[] => {
+    const kind = record(given);
+    if (!kind || typeof kind.id !== 'string' || !kind.id || seen.has(kind.id)) return [];
+    if (typeof kind.name !== 'string' || !kind.name.trim()) return [];
+    seen.add(kind.id);
+    return [
+      {
+        id: kind.id,
+        name: kind.name,
+        family: family(kind.family),
+        basedOn: typeof kind.basedOn === 'string' ? kind.basedOn : '',
+        look: cleanLook(kind.look),
+      },
+    ];
+  });
+  return kinds.length ? { ownKinds: kinds } : {};
 }
 
 /** The kinds of file that were made once and are no more: a type held from before may name them. */
@@ -100,6 +126,7 @@ export function cleanType(value: unknown): Template | null {
       outputs: outputsOf(given.outputs),
       ...(Array.isArray(given.choices) && given.choices.length ? { choices: given.choices } : {}),
       ...(strings(given.fonts).length ? { fonts: strings(given.fonts) } : {}),
+      ...ownKindsOf(given.ownKinds),
     }),
   ) as Template;
 }

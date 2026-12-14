@@ -4,7 +4,8 @@
  */
 
 import { call } from './backend';
-import type { Design } from './pages';
+import type { OwnKind } from './documents';
+import type { DesignChanges, Design } from './pages';
 
 export type TemplateGroup =
   | 'plain'
@@ -126,6 +127,12 @@ export interface Template {
    * not come with Glaukopis. The pictures of its design are named where they are said.
    */
   fonts?: string[];
+  /**
+   * The writer's own kinds of paragraph and of words that the document it was
+   * saved of had: a document that is given it is given those it has none of
+   * the same id of. Of a type of one's own.
+   */
+  ownKinds?: OwnKind[];
 }
 
 /**
@@ -183,3 +190,18 @@ export const templatesSaveOwn = (template: Template) =>
   call<TemplateSummary>('templates_save_own', { template });
 /** Takes a type of the writer's own away. */
 export const templatesDeleteOwn = (id: string) => call<void>('templates_delete_own', { id });
+/**
+ * A design with what a document says otherwise laid in, as a type of the
+ * writer's own holds it whole: without the pages laid by hand, and what is
+ * said of one element by its id, which are given back apart. The plain
+ * design where none is given.
+ */
+export const templatesDesignForType = (design: Design | null, changes: DesignChanges[]) =>
+  call<DesignForType>('templates_design_for_type', { design, changes });
+
+/** A design as a type of one's own holds it, and what of the document's pages alone it has not. */
+export interface DesignForType {
+  design: Design;
+  /** Changes by their paths, which give the document's pages as they were where they are laid over the design. */
+  kept: DesignChanges;
+}

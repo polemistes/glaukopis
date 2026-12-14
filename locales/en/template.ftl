@@ -28,9 +28,27 @@ template-generated-body = The text
 template-generated-notes = Notes
 template-generated-bibliography = Bibliography
 
-## Saving and deleting a document type of the writer's own.
+## A document type of the writer's own: a document saved as one, by a name, in the tab
+## Document type of Document properties; renamed and deleted from its menu there.
 
 template-save-failed = The document type could not be saved.
+template-own-save = Save as a type of your own…
+template-own-save-title = Save as a type of your own
+template-own-save-action = Save
+template-own-name = Name
+template-own-name-taken = A document type of your own has that name.
+template-own-replace-title = Replace “{ $name }”?
+template-own-replace-message = A document type of your own has that name. Documents that have it now keep it as it is.
+template-own-replace = Replace
+# The button that opens the menu of a document type of your own.
+template-own-menu = More
+template-own-rename = Rename…
+template-own-rename-title = Rename the document type
+template-own-rename-failed = The document type could not be renamed.
+template-own-delete = Delete
+template-own-delete-title = Delete the document type “{ $name }”?
+template-own-delete-message = Documents that have it keep it as it is.
+template-own-delete-failed = The document type could not be deleted.
 
 ## The requirements.
 
