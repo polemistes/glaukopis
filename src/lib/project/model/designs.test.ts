@@ -330,4 +330,27 @@ describe('what a document says of its pages', () => {
     const [whole] = makePortable(q, portableWhole(p), { under: PROJECT });
     expect(q.designSaid(whole)).toEqual({ 'styles/text/size': 12 });
   });
+
+  it('of half of a tie names the copy of the other element where that was copied with it, and else the one it named', () => {
+    const p = project('Top');
+    const [a, b] = [p.addChild(PROJECT)!, p.addChild(PROJECT)!];
+    for (const id of [a, b]) p.transact(() => writeBody(p.fragment(id, 'body')!, [para('Words')]));
+    const half = (with_: string) => ({
+      on: 'tie' as const,
+      from: at(0, 0),
+      to: at(0, 5),
+      said: { tie: 't', with: with_ },
+    });
+    p.adjust(a, half(b));
+    p.adjust(b, half(a));
+
+    const q = project('Other');
+    const [x, y] = makePortable(q, portable(p, [a, b]), { under: PROJECT });
+    expect(q.adjustmentsOf(x)).toMatchObject([{ on: 'tie', said: { tie: 't', with: y } }]);
+    expect(q.adjustmentsOf(y)).toMatchObject([{ on: 'tie', said: { tie: 't', with: x } }]);
+
+    // Copied alone, it names the element it named, which ties nothing here.
+    const [alone] = makePortable(q, portable(p, [a]), { under: PROJECT });
+    expect(q.adjustmentsOf(alone)).toMatchObject([{ on: 'tie', said: { tie: 't', with: b } }]);
+  });
 });

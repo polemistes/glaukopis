@@ -380,7 +380,11 @@ export const designChanges = {
       n.set(DESIGN + there, pointed(value, point, path.endsWith('/carries')));
     }
     for (const one of said.adjusted ?? []) {
-      const value = held(this, element, { ...one, said: pointed(one.said, point) });
+      const now = pointed(one.said, point);
+      // Half of a tie names the element of the other half: its copy, where that was copied with it. Else
+      // it names the one it named, and ties nothing where that is not in this document.
+      if (one.on === 'tie' && typeof now.with === 'string') now.with = point(now.with);
+      const value = held(this, element, { ...one, said: now });
       if (value) n.set(ADJUSTED + newId(), value);
     }
   },
