@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::there_tests::pages_of;
+use super::tests::pages_of;
 use super::*;
 use crate::document::fixtures::{cite, para, reference, text};
 use crate::document::{About, Made, Placed};
@@ -105,7 +105,7 @@ fn book(style: &str) -> Request {
         ],
         ..Default::default()
     };
-    Request::new(document, style, DocumentFormat { name: "Test".into(), ..Default::default() }, "made")
+    Request::new(document, style, None, "made")
 }
 
 /// The words of the document, as a page of the web has them, of which nothing is said beside.

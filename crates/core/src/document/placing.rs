@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 
 use super::pandoc::{Converter, Flavour, attr, tokens};
 use super::{Block, Inline, Table};
-use crate::formats::{Align, CaptionPosition, Captioned, FigurePlacement, Rules, Stand};
+use crate::export::form::{Align, Caps, Hung, Set, Stand};
 
 /// What has a caption.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -109,23 +109,10 @@ fn inches(points: f64) -> String {
 const GAP: f64 = 0.04;
 
 impl Converter<'_> {
-    /// The format as far as captions go: as the document is made, else
-    /// one that says nothing but of the figures and the tables.
-    fn caption_format(&self) -> std::borrow::Cow<'_, crate::formats::DocumentFormat> {
-        match &self.extras.format {
-            Some(f) => std::borrow::Cow::Borrowed(f),
-            None => std::borrow::Cow::Owned(crate::formats::DocumentFormat {
-                figures: self.extras.figures.clone(),
-                tables: self.extras.tables.clone(),
-                ..Default::default()
-            }),
-        }
-    }
-
-    fn captioned(&self, kind: Kind) -> Captioned {
+    fn hung(&self, kind: Kind) -> &Hung {
         match kind {
-            Kind::Figure => self.extras.figures.captioned(),
-            Kind::Table => self.extras.tables.captioned(),
+            Kind::Figure => &self.extras.form.figures,
+            Kind::Table => &self.extras.form.tables,
         }
     }
 
@@ -134,10 +121,10 @@ impl Converter<'_> {
     pub(super) fn place(&self, kind: Option<Kind>, stand: Option<Stand>, wrap: Option<bool>, share: f64) -> Place {
         let (usual, around) = match kind {
             Some(kind) => {
-                let c = self.captioned(kind);
-                (c.align, c.wrap)
+                let hung = self.hung(kind);
+                (hung.stand, hung.around)
             }
-            None => (self.extras.equations.align, false),
+            None => (self.extras.form.equations, false),
         };
         let stand = stand.unwrap_or(usual);
         let around = kind.is_some() && wrap.unwrap_or(around) && stand != Stand::Center;
@@ -152,67 +139,64 @@ impl Converter<'_> {
         if self.extras.flows { "\\WFclear\n" } else { "" }
     }
 
-    /// A label and its number, as "Figure 1": the words as tokens, in the
-    /// weight the format gives them.
-    fn label(&self, kind: Kind, number: Option<u32>) -> Vec<Value> {
-        let c = self.captioned(kind);
-        let words = match number {
-            Some(n) if !c.label.trim().is_empty() => format!("{}\u{a0}{n}", c.label.trim()),
-            Some(n) => n.to_string(),
-            None => String::new(),
-        };
-        if words.is_empty() {
-            return Vec::new();
-        }
+    /// The label of a figure or a table, as it stands before what is said of
+    /// it: `Figure 1.`, set as the design has it. Nothing for one without a number.
+    fn label(&self, kind: Kind, id: &str) -> Vec<Value> {
+        let written = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
+        let Some(written) = written else { return Vec::new() };
+        let set = &self.hung(kind).label;
         let mut label = Vec::new();
-        tokens(&words, &mut label);
-        if c.label_italic {
-            label = vec![json!({"t": "Emph", "c": label})];
+        // It is on one line, however narrow the room.
+        tokens(&written.whole.trim().replace(' ', "\u{a0}"), &mut label);
+        if set.caps == Caps::Upper {
+            super::pandoc::upper(&mut label);
         }
-        if c.label_bold {
-            label = vec![json!({"t": "Strong", "c": label})];
-        }
-        label
+        super::pandoc::looked(label, &self.over_caption(kind, set))
     }
 
-    /// What is said of a figure or a table, set as the format has it:
-    /// the label, what parts it from the words, and the words.
+    /// The label where what is said with it is so already: not slanted twice, which would set it upright.
+    fn over_caption(&self, kind: Kind, set: &Set) -> Set {
+        let caption = &self.hung(kind).caption;
+        let by_style = matches!(self.extras.flavour, Flavour::Docx | Flavour::Odt) || self.extras.classes;
+        if !by_style {
+            return set.clone();
+        }
+        Set {
+            bold: set.bold && !caption.bold,
+            italic: set.italic && !caption.italic,
+            underline: set.underline && !caption.underline,
+            caps: if set.caps == caption.caps { Caps::None } else { set.caps },
+            ..set.clone()
+        }
+    }
+
+    /// What is said of a figure or a table, as the design has it: its label and the words.
     ///
     /// What stands at a side by itself has what is said of it at that
     /// side; in the middle, within a frame and in a row, it is set as the
-    /// format says.
+    /// design says.
     fn caption(&self, kind: Kind, label: &[Value], said: &[Inline], anchor: Option<Value>, place: Place) -> Vec<Value> {
-        let c = self.captioned(kind);
+        let hung = self.hung(kind);
         let x = &self.extras;
         let side = match place.stand {
-            Stand::Left if !place.around && !place.beside => Some((Align::Left, " Left")),
-            Stand::Right if !place.around && !place.beside => Some((Align::Right, " Right")),
+            Stand::Left if !place.around && !place.beside => Some((Align::Start, " Left")),
+            Stand::Right if !place.around && !place.beside => Some((Align::End, " Right")),
             _ => None,
         };
         let mut words: Vec<Value> = anchor.into_iter().collect();
-        words.extend(label.iter().cloned());
-        let said = self.inlines(said);
-        if !label.is_empty() && !said.is_empty() {
-            for (i, part) in c.separator.split('\n').enumerate() {
-                if i > 0 {
-                    words.push(json!({"t": "LineBreak"}));
-                }
-                tokens(part, &mut words);
-                // A space at the end of the separator is a space, not nothing.
-                if part.ends_with(' ') && !matches!(words.last(), Some(v) if v["t"] == "Space") {
-                    words.push(json!({"t": "Space"}));
-                }
-            }
-        }
-        let f = self.caption_format();
-        let look = crate::formats::looks::caption(&f, kind == Kind::Table);
-        // What is said is set as the caption's look says; the label as it says of itself.
-        let mut said = said;
-        if !said.is_empty() {
-            if look.case == crate::formats::Case::Upper {
+        let mut said = self.inlines(said);
+        if x.flavour == Flavour::Latex || !x.classes && x.flavour == Flavour::Plain {
+            // Where no style can say it, what is said is set so.
+            if hung.caption.caps == Caps::Upper {
                 super::pandoc::upper(&mut said);
             }
-            said = super::pandoc::looked(said, &look);
+            if !said.is_empty() && x.flavour == Flavour::Plain {
+                said = super::pandoc::looked(said, &hung.caption);
+            }
+        }
+        words.extend(label.iter().cloned());
+        if !label.is_empty() && !said.is_empty() {
+            words.push(if hung.label_over { json!({"t": "LineBreak"}) } else { json!({"t": "Space"}) });
         }
         words.extend(said);
         if label.is_empty() && words.iter().all(|w| w["t"] == "Span") {
@@ -222,29 +206,9 @@ impl Converter<'_> {
         let line = json!({"t": "Para", "c": words});
         match x.flavour {
             Flavour::Latex => {
-                let mut size = match c.caption.size {
-                    Some(pt) => format!("\\fontsize{{{}}}{{{}}}\\selectfont", pt, (pt * 12.0).round() / 10.0),
-                    None => String::new(),
-                };
-                size.push_str(&crate::export::latex::letters(
-                    &look,
-                    &f.font.family,
-                    f.font.colour.as_deref().unwrap_or(""),
-                ));
-                let align = match side.map(|s| s.0).unwrap_or(look.align) {
-                    Align::Center => "\\centering",
-                    Align::Right => "\\raggedleft",
-                    Align::Left => "\\raggedright",
-                    // As the text is, which LaTeX sets so by itself.
-                    Align::Justified => "",
-                };
-                // What stands over something is kept on the page with it.
-                let keep = if c.caption_position == CaptionPosition::Above { "\\par}\\nopagebreak" } else { "\\par}" };
-                vec![
-                    raw("latex", format!("{{{align}{size}\\setlength{{\\parindent}}{{0pt}}")),
-                    line,
-                    raw("latex", keep),
-                ]
+                let set = Set { align: side.map_or(hung.caption.align, |s| s.0), ..hung.caption.clone() };
+                let (open, close) = crate::export::latex::around_caption(&set, &x.form.text.set, hung.caption_over);
+                vec![raw("latex", open), line, raw("latex", close)]
             }
             Flavour::Docx | Flavour::Odt => {
                 let style = format!("{}{}", kind.caption_style(), side.map(|s| s.1).unwrap_or_default());
@@ -256,9 +220,10 @@ impl Converter<'_> {
 
     /// The parts in their order, with what is said over or under the thing.
     fn parts(&self, kind: Kind, body: Vec<Value>, caption: Vec<Value>) -> Parts {
-        match self.captioned(kind).caption_position {
-            CaptionPosition::Above => Parts { above: caption, body, below: Vec::new() },
-            CaptionPosition::Below => Parts { above: Vec::new(), body, below: caption },
+        if self.hung(kind).caption_over {
+            Parts { above: caption, body, below: Vec::new() }
+        } else {
+            Parts { above: Vec::new(), body, below: caption }
         }
     }
 
@@ -283,16 +248,11 @@ impl Converter<'_> {
         name: &str,
         caption: &[Inline],
         alt: &str,
-        numbered: bool,
         place: Place,
         width: f64,
     ) -> (Parts, Vec<Value>, String) {
         let x = &self.extras;
-        let number = numbered.then(|| {
-            x.figure.set(x.figure.get() + 1);
-            x.figure.get()
-        });
-        let label = self.label(Kind::Figure, number);
+        let label = self.label(Kind::Figure, id);
 
         let stored = format!("{file}.{}", extension.trim_start_matches('.').to_ascii_lowercase());
         let safe = file.len() == 64 && file.chars().all(|c| c.is_ascii_hexdigit());
@@ -331,33 +291,18 @@ impl Converter<'_> {
     /// A table with what is said of it.
     pub(super) fn table(&self, table: &Table, place: Place) -> (Parts, Vec<Value>, String) {
         let x = &self.extras;
-        // A table is numbered as it says, or as the format says where it says nothing (record 0140).
-        let number = table.numbered.unwrap_or(x.tables.numbered).then(|| {
-            x.table.set(x.table.get() + 1);
-            x.table.get()
-        });
-        let label = self.label(Kind::Table, number);
+        let label = self.label(Kind::Table, &table.id);
         let within = place.around || place.beside;
         // The table is as wide as it was said to be, or as it needs to be;
         // and no wider than the room it has.
         let room = if within { place.share } else { 1.0 };
         let inner = self.pandoc_table(table, room);
-        let t = &x.tables;
-        let rules = match t.rules {
-            Rules::Horizontal => "horizontal",
-            Rules::Grid => "grid",
-            Rules::None => "none",
-        };
         let mut body = Vec::new();
         match x.flavour {
             Flavour::Latex => body.push(json!({"t": "Div", "c": [
                 ["", ["gk-tabular"], [
                     ["stand", word(place.stand)],
-                    ["rules", rules],
                     ["kind", if within { "fixed" } else { "long" }],
-                    ["size", format!("{}", t.size)],
-                    ["spacing", format!("{}", t.line_spacing)],
-                    ["bold", if t.header_bold { "yes" } else { "no" }],
                 ]],
                 [inner],
             ]})),
@@ -365,17 +310,17 @@ impl Converter<'_> {
                 body.push(raw("openxml", format!("<!--gk:table stand={} within={}-->", word(place.stand), within)));
                 body.push(inner);
                 // A table of a word processor has no room after it of its own.
-                if self.captioned(Kind::Table).caption_position == CaptionPosition::Above || table.caption.is_empty() {
+                if self.hung(Kind::Table).caption_over || table.caption.is_empty() {
                     body.push(raw("openxml", AFTER_TABLE_WORD));
                 }
             }
             Flavour::Odt => {
                 body.push(raw(
                     "opendocument",
-                    format!("<!--gk:table stand={} within={} rules={rules}-->", word(place.stand), within),
+                    format!("<!--gk:table stand={} within={}-->", word(place.stand), within),
                 ));
                 body.push(inner);
-                if self.captioned(Kind::Table).caption_position == CaptionPosition::Above || table.caption.is_empty() {
+                if self.hung(Kind::Table).caption_over || table.caption.is_empty() {
                     body.push(raw("opendocument", "<text:p text:style-name=\"GkAfterTable\"/>"));
                 }
             }
@@ -397,7 +342,8 @@ impl Converter<'_> {
     /// said of it. `room` is the share of the width of the text it may take.
     fn pandoc_table(&self, table: &Table, room: f64) -> Value {
         let columns = table.columns().max(1);
-        let bold = self.extras.tables.header_bold;
+        // Where a style of the cells of a head says it, their words do not.
+        let bold = self.extras.form.ruled.head_cell.bold && !self.extras.classes;
         let cell = |c: &super::Cell| -> Value {
             let mut inner = Vec::new();
             self.blocks(&c.content, &mut inner);
@@ -467,7 +413,7 @@ impl Converter<'_> {
     }
 
     /// Mathematics on a line of its own.
-    pub(super) fn equation(&self, id: &str, tex: &str, numbered: bool, place: Place) -> Vec<Value> {
+    pub(super) fn equation(&self, id: &str, tex: &str, place: Place) -> Vec<Value> {
         let mut out = Vec::new();
         let tex = tex.trim();
         if tex.is_empty() {
@@ -478,10 +424,7 @@ impl Converter<'_> {
         // paragraph of its own would be a line of its own.
         let anchor = x.anchor(id);
         let name = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).map(str::to_owned);
-        let number = numbered.then(|| {
-            x.equation.set(x.equation.get() + 1);
-            format!("{}{}{}", x.equations.before_number, x.equation.get(), x.equations.after_number)
-        });
+        let number = x.form.things.get(id).filter(|w| !w.number.is_empty()).map(|w| w.whole.trim().to_owned());
         // Beside others, an equation stands in the middle of its room.
         let stand = if place.beside { Stand::Center } else { place.stand };
         let math = |tex: &str, with: Option<Value>| {
@@ -583,7 +526,7 @@ impl Converter<'_> {
                 }
             }
             Flavour::Docx if place.around => {
-                let width = twips(x.text_width * share);
+                let width = twips(x.form.page.text_width() * share);
                 let mut out = vec![raw(
                     "openxml",
                     format!(
@@ -612,7 +555,7 @@ impl Converter<'_> {
                          text:anchor-type=\"paragraph\" svg:width=\"{width}\" draw:z-index=\"0\"><draw:text-box fo:min-height=\"0.2in\">",
                         side = if place.stand == Stand::Left { "Left" } else { "Right" },
                         n = x.frames.get(),
-                        width = inches(x.text_width * share),
+                        width = inches(x.form.page.text_width() * share),
                     ),
                 )];
                 out.extend(parts.all());
@@ -686,7 +629,7 @@ impl Converter<'_> {
                 out.push(raw("latex", open));
             }
             Flavour::Docx => {
-                let whole = twips(x.text_width);
+                let whole = twips(x.form.page.text_width());
                 let each = whole / n as i64;
                 let columns: String = (0..n).map(|_| format!("<w:gridCol w:w=\"{each}\"/>")).collect();
                 out.push(raw(
@@ -761,10 +704,9 @@ impl Converter<'_> {
     /// A line in the text that says where something belongs that stands at
     /// the end of the document.
     fn belongs_here(&self, kind: Kind, label: Vec<Value>, which: &str) -> Vec<Value> {
-        let c = self.captioned(kind);
         let mut line = Vec::new();
         let here = super::term(self.language, "document-about-here");
-        let (before, after) = c.placeholder.split_once("{}").or_else(|| here.split_once("{}")).unwrap_or(("[", "]"));
+        let (before, after) = here.split_once("{}").unwrap_or(("[", "]"));
         tokens(before, &mut line);
         if label.is_empty() {
             let of_its_kind = super::term(
@@ -796,14 +738,11 @@ impl Converter<'_> {
             place
         };
         match block {
-            Block::Figure { id, file, extension, name, caption, alt, width, numbered, align, wrap } => {
+            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
                 let width = f64::from((*width).clamp(5, 100)) / 100.0;
                 // With the text flowing around it, a figure is no wider than leaves room for the text.
                 let place = within(self.place(Some(Kind::Figure), *align, *wrap, width.min(0.6)));
-                // A picture is numbered as it says, or as the format says where it says nothing.
-                let numbered = numbered.unwrap_or(self.extras.figures.numbered);
-                let (parts, label, which) =
-                    self.figure(id, file, extension, name, caption, alt, numbered, place, width);
+                let (parts, label, which) = self.figure(id, file, extension, name, caption, alt, place, width);
                 Some((Some(Kind::Figure), parts, place, label, which))
             }
             Block::Table(table) => {
@@ -812,9 +751,9 @@ impl Converter<'_> {
                 let (parts, label, which) = self.table(table, place);
                 Some((Some(Kind::Table), parts, place, label, which))
             }
-            Block::Equation { id, tex, numbered, align } => {
+            Block::Equation { id, tex, align, .. } => {
                 let place = within(self.place(None, *align, None, 1.0));
-                let body = self.equation(id, tex, *numbered, place);
+                let body = self.equation(id, tex, place);
                 if body.is_empty() {
                     return None;
                 }
@@ -826,7 +765,7 @@ impl Converter<'_> {
 
     /// Whether what is of this kind stands at the end of the document.
     fn at_end(&self, kind: Option<Kind>) -> bool {
-        kind.is_some_and(|k| self.captioned(k).placement == FigurePlacement::AtEnd)
+        kind.is_some_and(|k| self.hung(k).gathered)
     }
 
     /// A figure, a table or an equation in the text, or a row of them.

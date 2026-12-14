@@ -425,6 +425,75 @@ fn read_with(
     asked: Asked,
     pictures: Option<&std::path::Path>,
 ) -> Read {
+    read_counted(doc, design, nearer, row, asked, pictures).0
+}
+
+/// What the kinds of file that have no pages of ours are told of an element
+/// (`export/`), so that its name, its number and what it begins on are as
+/// they are on the pages.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Told {
+    pub element: Option<String>,
+    /// The style of its name; none of one that can have neither a name nor a number.
+    pub style: Option<String>,
+    /// Its number, where it has one, as it stands before its name.
+    pub number: Option<Written>,
+    /// Its name is printed.
+    pub printed: bool,
+    /// The style that text has in it, where that is another than usual.
+    pub text: Option<String>,
+    /// It begins a page, and which.
+    pub begins: Option<Begins>,
+    /// The designs of its pages, where it has some of its own.
+    pub pages: Vec<String>,
+    /// Which of the divisions of the document it is, as the design names that.
+    pub division: Option<String>,
+    pub level: u8,
+}
+
+/// Tells of all elements of a document in their order, and the number of
+/// each figure, table and formula that has an id, by that. No citation and no
+/// formula is asked for, and nothing is put on a page.
+pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, HashMap<String, Written>) {
+    let row = in_order(doc, design);
+    let within = Within::of(&row, design, &nearer.within);
+    let (read, headings, things) = read_counted(doc, design, nearer, &row, Asked::default(), None);
+    let mut on = None;
+    let all = row.iter().zip(&read.elements).zip(headings).enumerate().map(|(n, ((stretch, element), number))| {
+        let design = within.design(within.nth(n)).unwrap_or(design);
+        // What begins a page is what its first thing is, and what comes after an element with pages of its own.
+        let first = read.items.get(element.items.clone()).and_then(|items| items.first());
+        let begins = first.and_then(|item| match &item.what {
+            What::Opening(begins) => Some(*begins),
+            What::Text(text) => Some(text.ready.look.begins).filter(|begins| *begins >= Begins::Page),
+            _ => None,
+        });
+        let other = n > 0 && element.on != on;
+        on = element.on;
+        Told {
+            element: stretch.element.map(str::to_owned),
+            style: element.heading.as_ref().map(|(style, _)| style.clone()),
+            number,
+            printed: stretch.heading.is_some(),
+            text: design.part(stretch.names()).text.filter(|text| text != super::design::TEXT),
+            begins: begins.or(other.then_some(Begins::Page)),
+            pages: element.pages.as_ref().map(|pages| pages.designs.clone()).unwrap_or_default(),
+            division: stretch.division.as_ref().map(|division| division.name.to_string()),
+            level: stretch.level,
+        }
+    });
+    (all.collect(), things)
+}
+
+/// The same with the number of each heading, and of what has an id.
+fn read_counted(
+    doc: &Document,
+    design: &Design,
+    nearer: &Nearer,
+    row: &[Stretch],
+    asked: Asked,
+    pictures: Option<&std::path::Path>,
+) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let within = Within::of(row, design, &nearer.within);
     let (settled, pages) = settle(row, design, &within);
     let mut reader = Reader {
@@ -485,6 +554,11 @@ fn read_with(
     reader.out.asides = reader.asides();
     reader.pin();
     let asleep = reader.adjusting.asleep().collect();
+    let things = reader.targets.iter().filter_map(|(id, target)| match target {
+        Target::Thing(written) => Some(((*id).to_owned(), written.clone())),
+        Target::Element { .. } => None,
+    });
+    let things = things.collect();
     let mut out = reader.out;
     out.asleep = asleep;
     out.designs.clone_from(&within.designs);
@@ -494,7 +568,7 @@ fn read_with(
     if reader.astray > 0 {
         out.said.push(tr!("core-export-astray", count = reader.astray));
     }
-    out
+    (out, reader.headings, things)
 }
 
 fn about(doc: &Document) -> About {

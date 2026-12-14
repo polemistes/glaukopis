@@ -1483,19 +1483,6 @@ mod tests {
         assert!(!off.footer.shown && off.footer.places.is_empty() && off.numbered_margin().is_none());
     }
 
-    /// What a format sets of paragraphs in LaTeX and in Word: their lengths,
-    /// and the first line and the space after of the text's style.
-    fn paragraphs_set(f: &DocumentFormat) -> (String, String) {
-        let latex = crate::export::latex::paragraph_lengths(f);
-        let styles = crate::export::reference::docx_styles(f, None, &[]);
-        let at = styles.find("w:styleId=\"BodyText\"").unwrap();
-        let body = &styles[at..at + styles[at..].find("</w:style>").unwrap()];
-        let ind = body.find("<w:ind").map(|i| &body[i..i + body[i..].find("/>").unwrap()]).unwrap_or("");
-        let spacing = &body[body.find("<w:spacing").unwrap()..];
-        let spacing = &spacing[..spacing.find("/>").unwrap()];
-        (latex, format!("{ind} {spacing}"))
-    }
-
     #[test]
     fn a_layout_that_told_paragraphs_apart_by_one_length_prints_as_it_did() {
         // Indented: the space between is nought, whatever the file said of it.
@@ -1505,11 +1492,6 @@ mod tests {
         .unwrap();
         indented.sanitise();
         assert_eq!((indented.text.indent, indented.text.space_between), (Length::cm(1.0), Length::pt(0.0)));
-        let (latex, word) = paragraphs_set(&indented);
-        assert!(latex.contains("\\setlength{\\parindent}{1cm}"), "{latex}");
-        assert!(latex.contains("\\setlength{\\parskip}{0pt}"), "{latex}");
-        assert!(word.contains("w:firstLine=\"567\""), "{word}");
-        assert!(word.contains("w:after=\"0\""), "{word}");
 
         // Spaced: the indent is nought, and the space as the file said it.
         let mut spaced: DocumentFormat =
@@ -1517,11 +1499,6 @@ mod tests {
                 .unwrap();
         spaced.sanitise();
         assert_eq!((spaced.text.indent, spaced.text.space_between), (Length::pt(0.0), Length::pt(6.0)));
-        let (latex, word) = paragraphs_set(&spaced);
-        assert!(latex.contains("\\setlength{\\parindent}{0pt}"), "{latex}");
-        assert!(latex.contains("\\setlength{\\parskip}{6pt}"), "{latex}");
-        assert!(!word.contains("w:firstLine=\"7"), "{word}");
-        assert!(word.contains("w:after=\"120\""), "{word}");
         // A spaced file that said no space had the old default's.
         let mut bare: DocumentFormat = serde_json::from_str(r#"{"text": {"paragraphs": "spaced"}}"#).unwrap();
         bare.sanitise();
@@ -1541,10 +1518,7 @@ mod tests {
         let mut both: DocumentFormat =
             serde_json::from_str(r#"{"text": {"indent": "0.5cm", "spaceBetween": "4pt"}}"#).unwrap();
         both.sanitise();
-        let (latex, word) = paragraphs_set(&both);
-        assert!(word.contains("w:firstLine=\"283\""), "{word}");
-        assert!(word.contains("w:after=\"80\""), "{word}");
-        assert_eq!(latex, "\\setlength{\\parindent}{0.5cm}\n\\setlength{\\parskip}{4pt}");
+        assert_eq!((both.text.indent, both.text.space_between), (Length::cm(0.5), Length::pt(4.0)));
         // A layout that says nothing indents, with no space between.
         let mut plain: DocumentFormat = serde_json::from_str("{}").unwrap();
         plain.sanitise();

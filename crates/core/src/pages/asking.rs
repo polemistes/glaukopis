@@ -224,15 +224,8 @@ fn citations(
         return Ok(());
     }
     let keys = &bibliography.keys;
-    let converter = Converter {
-        keys,
-        language: doc.language.as_deref(),
-        run_in: Vec::new(),
-        begins: Default::default(),
-        page_break: None,
-        deepest: 6,
-        extras: Default::default(),
-    };
+    let converter =
+        Converter { keys, language: doc.language.as_deref(), begins: Default::default(), extras: Default::default() };
     let over = over(stretches);
     let about = |n: usize| std::iter::successors(Some(n), |&n| over[n]);
     let mut ranges = ranges(stretches, &over);

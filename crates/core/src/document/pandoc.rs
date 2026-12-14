@@ -8,13 +8,13 @@
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section};
-use crate::formats::kinds::{self, KindInfo, Resolved};
-use crate::formats::{Case, Equations, Figures, Length, RefMarks, Tables, Verse};
-use crate::templates::kinds::PartInfo;
+use crate::export::form::{Begins, Caps, Form, Kind, Name, Set, There};
+use crate::formats::kinds;
 use crate::written::locators::{locale_for, terms};
 
 /// The locator of a citation as Pandoc wants it: in braces, which says that
@@ -71,14 +71,6 @@ pub(super) fn attr() -> Value {
     json!(["", [], []])
 }
 
-/// A level of heading that runs into the text that follows it, and its form.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct RunIn {
-    pub level: u8,
-    pub bold: bool,
-    pub italic: bool,
-}
-
 /// What is written, as far as figures and equations must know: each kind
 /// of document has its own way of setting a picture with its caption, and
 /// of numbering an equation.
@@ -93,75 +85,41 @@ pub enum Flavour {
     Plain,
 }
 
-/// Figures and equations: how they are set, and what was met on the way.
+/// How a document is written, and what was met on the way.
 #[derive(Debug, Default)]
 pub struct Extras {
     pub flavour: Flavour,
-    pub figures: Figures,
-    pub tables: Tables,
-    pub equations: Equations,
+    /// How everything is set, as the design of the document has it.
+    pub form: Arc<Form>,
     /// The directory the files of the figures are in, as the document names it.
     pub files: String,
     /// The names of the files that are there, as `<hash>.<extension>`.
     pub present: HashSet<String>,
-    /// Whether the format has the first paragraph after a heading begin
-    /// further in, as those that follow it do.
-    pub first_indented: bool,
     /// What can be pointed to, by its id.
     pub targets: HashMap<String, Pointed>,
-    /// How each level of heading is numbered (ADR 0058), and whether the
-    /// numbers are written into the headings, where the target would not
-    /// number them so itself.
-    pub numbering: Vec<Option<crate::formats::NumberStyle>>,
-    /// Which levels are counted on through the document (ADR 0078).
-    pub through: Vec<bool>,
+    /// Whether the numbers of the names are written into them: not where what reads the file numbers them so itself.
     pub written_numbers: bool,
-    /// How many headings of each level have been written, for their numbers.
-    pub(super) counts: RefCell<Vec<u32>>,
-    /// How wide the text is on the page, in points.
-    pub text_width: f64,
-    /// Text flows around something in the document.
-    pub flows: bool,
-    /// What is known of every kind of paragraph and of words: see `formats/kinds.rs`.
-    pub kinds: HashMap<String, KindInfo>,
-    /// Whether the format sets italics as underline.
-    pub italics_underlined: bool,
-    /// How the format sets reference marks.
-    pub refmarks: RefMarks,
-    /// How the layout shows the numbers of a numbered passage, where the passage does not say.
-    pub verse: Verse,
-    /// The step of an indent, by which lines and paragraphs are set in (ADR 0067).
-    pub step: Length,
     /// The line last written that has words in it, of no speaker or
     /// direction, for a line that begins where it ended (ADR 0067); nothing
     /// at the start of a section.
     pub(super) line_before: RefCell<Option<super::passages::Before>>,
     /// Whether the document can carry the classes of kinds, as a page of the web can.
     pub classes: bool,
+    /// The text goes round something in the document.
+    pub flows: bool,
     /// The colours behind words, as the document is written for Word or
     /// Writer: a style is made for each (`highlight_style`).
     pub highlights: RefCell<std::collections::BTreeSet<String>>,
-    /// The section about to be written begins a page by *Each element on a
-    /// new page* (ADR 0153), where it prints anything.
-    pub opens: Cell<bool>,
     /// What has been given a place that can be gone to.
     anchored: RefCell<HashSet<String>>,
     /// How many pointers point to nothing that is in the document.
     astray: Cell<u32>,
-    pub(super) figure: Cell<u32>,
-    pub(super) table: Cell<u32>,
-    pub(super) equation: Cell<u32>,
     /// How many frames and tables have been made to hold what stands together.
     pub(crate) frames: Cell<u32>,
     /// Figures that stand at the end of the document, in their order.
     pub(super) held: RefCell<Vec<Value>>,
     /// Tables that stand at the end of the document.
     pub(super) held_tables: RefCell<Vec<Value>>,
-    /// The format the document is made with, as far as what is said of a
-    /// figure or a table must know it: the text's look, and the looks of the
-    /// captions (`formats::looks::caption`). Where it is not given, the
-    /// format that says nothing, with the figures and the tables above.
-    pub format: Option<Box<crate::formats::DocumentFormat>>,
     /// The names of figures whose files are not there.
     pub(super) absent: RefCell<Vec<String>>,
     /// What is made of each part made deeper down than the parts, by its
@@ -170,15 +128,13 @@ pub struct Extras {
 }
 
 impl Extras {
-    pub fn new(
-        flavour: Flavour,
-        figures: Figures,
-        tables: Tables,
-        equations: Equations,
-        files: String,
-        present: HashSet<String>,
-    ) -> Self {
-        Extras { flavour, figures, tables, equations, files, present, ..Default::default() }
+    pub fn new(flavour: Flavour, form: Arc<Form>, files: String, present: HashSet<String>) -> Self {
+        Extras { flavour, form, files, present, ..Default::default() }
+    }
+
+    /// What is known of a kind of paragraph or of words.
+    pub(super) fn kind(&self, name: &str) -> Option<&Kind> {
+        self.form.kinds.get(name)
     }
 
     /// The figures that were kept for the end of the document.
@@ -224,8 +180,9 @@ pub enum PointedKind {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Pointed {
     pub kind: PointedKind,
-    /// Its number in the document, if it has one.
+    /// Its number in the document, if it has one, and what it is called by it: `2`, `Figure 2`.
     pub number: Option<String>,
+    pub called: String,
     /// Of a part: its heading.
     pub name: Vec<Inline>,
     /// The name of its place, for going there.
@@ -240,26 +197,28 @@ fn anchor_of(id: &str) -> String {
     format!("gk-to-{safe}")
 }
 
-/// Where headings begin a page, and what a target writes to begin one (ADR 0057).
+/// What a kind of file writes to begin a page.
 #[derive(Debug, Clone, Default)]
 pub struct PageBegins {
-    /// The levels of heading that begin a page, new or right-hand.
-    pub levels: Vec<(u8, crate::formats::Begins)>,
-    /// What begins a page where something was told to begin one, which
-    /// makes the page an opener: a heading of such a level, a part on a page
-    /// of its own. Empty where the document has no pages.
+    /// A new page. Empty where the document has no pages.
+    pub page: Vec<Value>,
+    /// One that an element of the first level begins, which may have
+    /// another head and foot than the rest; as the others where empty.
     pub opener: Vec<Value>,
-    /// What begins a right-hand page for a heading; the opener's where empty.
+    /// One at the right; as the opener where empty.
     pub right: Vec<Value>,
 }
 
 impl PageBegins {
-    /// What is written before a heading of the level.
-    pub fn before(&self, level: u8) -> &[Value] {
-        match self.levels.iter().find(|(l, _)| *l == level).map(|(_, b)| *b) {
-            Some(crate::formats::Begins::RightPage) if !self.right.is_empty() => &self.right,
-            Some(crate::formats::Begins::Page | crate::formats::Begins::RightPage) => &self.opener,
-            _ => &[],
+    /// What is written before an element so deep that begins so.
+    fn before(&self, begins: Begins, level: u8) -> &[Value] {
+        let opener = if self.opener.is_empty() { &self.page } else { &self.opener };
+        match begins {
+            Begins::Text | Begins::Column => &[],
+            Begins::Right if !self.right.is_empty() => &self.right,
+            Begins::Right => opener,
+            Begins::Page | Begins::Left if level <= 1 => opener,
+            Begins::Page | Begins::Left => &self.page,
         }
     }
 }
@@ -268,156 +227,71 @@ pub struct Converter<'a> {
     /// From the id of a reference to its key in the bibliography.
     pub keys: &'a HashMap<String, String>,
     pub language: Option<&'a str>,
-    /// Levels of heading that run into the text that follows them.
-    pub run_in: Vec<RunIn>,
-    /// Where headings begin a page, and what begins it, where the document has pages.
+    /// What begins a page, where the document has pages.
     pub begins: PageBegins,
-    /// A new page, nothing more, where the document has pages.
-    pub page_break: Option<Value>,
-    /// Headings deeper than this are printed at this level.
-    pub deepest: u8,
     pub extras: Extras,
 }
 
+/// A name as it is printed: how deep it stands, its style, its place and its words.
+type Printed<'a> = (u8, Option<&'a Name>, Option<Value>, Vec<Value>);
+
+/// Names deeper than this are set as those of this level.
+pub const DEEPEST: u8 = 6;
+
 impl Converter<'_> {
-    /// What can be pointed to in a document, with the numbers it has there.
-    /// The order is that in which the document is written, and the numbers
-    /// those that are given as it is written.
-    pub fn targets(
-        &self,
-        doc: &Document,
-        numbering: &[Option<crate::formats::NumberStyle>],
-        through: &[bool],
-    ) -> HashMap<String, Pointed> {
-        fn inlines(list: &[Inline], to: &mut HashSet<String>) {
+    /// What can be pointed to in a document, called as it is on the pages.
+    pub fn targets(&self, doc: &Document) -> HashMap<String, Pointed> {
+        fn pointed_to(list: &[Inline], to: &mut HashSet<String>) {
             for inline in list {
                 match inline {
                     Inline::CrossRef { target, .. } => {
                         to.insert(target.clone());
                     }
-                    Inline::Footnote { content, .. } => inlines(content, to),
+                    Inline::Footnote { content, .. } => pointed_to(content, to),
                     _ => {}
                 }
             }
         }
-        struct Counted<'a> {
-            /// Whether the format numbers pictures, where a picture says nothing of it.
-            pictures: bool,
-            /// Whether the format numbers tables, where a table says nothing of it.
-            tables: bool,
-            figure: u32,
-            table: u32,
-            equation: u32,
-            found: HashMap<String, Pointed>,
-            to: &'a mut HashSet<String>,
-        }
-        fn blocks(list: &[Block], c: &mut Counted) {
-            for block in list {
-                match block {
-                    Block::Paragraph { content, .. } => inlines(content, c.to),
-                    Block::Break { .. } => {}
-                    Block::Parallel { left, right } => {
-                        blocks(left, c);
-                        blocks(right, c);
-                    }
-                    Block::Row { items } => blocks(items, c),
-                    Block::Table(table) => {
-                        inlines(&table.caption, c.to);
-                        let number = table.numbered.unwrap_or(c.tables).then(|| {
-                            c.table += 1;
-                            c.table.to_string()
-                        });
-                        if !table.id.is_empty() {
-                            c.found.entry(table.id.clone()).or_insert(Pointed {
-                                kind: PointedKind::Table,
-                                number,
-                                name: Vec::new(),
-                                anchor: anchor_of(&table.id),
-                                pointed_to: false,
-                            });
-                        }
-                        for row in &table.rows {
-                            for cell in row {
-                                blocks(&cell.content, c);
-                            }
-                        }
-                    }
-                    Block::Equation { id, tex, numbered, .. } => {
-                        if tex.trim().is_empty() {
-                            continue;
-                        }
-                        let number = numbered.then(|| {
-                            c.equation += 1;
-                            c.equation.to_string()
-                        });
-                        if !id.is_empty() {
-                            c.found.entry(id.clone()).or_insert(Pointed {
-                                kind: PointedKind::Equation,
-                                number,
-                                name: Vec::new(),
-                                anchor: anchor_of(id),
-                                pointed_to: false,
-                            });
-                        }
-                    }
-                    Block::Figure { id, caption, numbered, .. } => {
-                        inlines(caption, c.to);
-                        let number = numbered.unwrap_or(c.pictures).then(|| {
-                            c.figure += 1;
-                            c.figure.to_string()
-                        });
-                        if !id.is_empty() {
-                            c.found.entry(id.clone()).or_insert(Pointed {
-                                kind: PointedKind::Figure,
-                                number,
-                                name: Vec::new(),
-                                anchor: anchor_of(id),
-                                pointed_to: false,
-                            });
-                        }
-                    }
-                }
-            }
-        }
-
         let mut to = HashSet::new();
-        let mut counted = Counted {
-            pictures: self.extras.figures.numbered,
-            tables: self.extras.tables.numbered,
-            figure: 0,
-            table: 0,
-            equation: 0,
-            found: HashMap::new(),
-            to: &mut to,
+        let mut found: HashMap<String, Pointed> = HashMap::new();
+        let mut thing = |id: &str, kind: PointedKind| {
+            let written = self.extras.form.things.get(id);
+            found.entry(id.to_owned()).or_insert_with(|| Pointed {
+                kind,
+                number: written.map(|w| w.number.clone()).filter(|n| !n.is_empty()),
+                called: written.map(|w| w.called.clone()).unwrap_or_default(),
+                name: Vec::new(),
+                anchor: anchor_of(id),
+                pointed_to: false,
+            });
         };
-        // The numbers of the parts, as those who set the pages count them:
-        // a heading counts on at its level, and begins the levels under it
-        // anew, but for those counted on through the document (ADR 0078).
-        let mut levels = [0u32; 6];
-        for section in &doc.sections {
-            if let Some(heading) = section.heading.as_deref().filter(|h| !h.is_empty() && section.level > 0) {
-                inlines(heading, counted.to);
-                let level = section.level.clamp(1, self.deepest.max(1)) as usize;
-                let set_as_heading = !self.run_in.iter().any(|r| r.level as usize == level);
-                let number = if set_as_heading {
-                    crate::formats::count_heading(&mut levels, level - 1, through);
-                    crate::formats::heading_number(&levels[..level], numbering, through)
-                } else {
-                    None
-                };
-                if let Some(id) = section.element.as_deref().filter(|id| !id.is_empty()) {
-                    counted.found.entry(id.to_owned()).or_insert(Pointed {
-                        kind: PointedKind::Part,
-                        number,
-                        name: heading.to_vec(),
-                        anchor: anchor_of(id),
-                        pointed_to: false,
-                    });
-                }
-            }
-            blocks(&section.blocks, &mut counted);
+        let sections = || doc.sections.iter().chain(doc.parts.iter().flat_map(|p| &p.sections));
+        for section in sections() {
+            super::walk(
+                &section.blocks,
+                &mut |block| match block {
+                    Block::Figure { id, .. } => thing(id, PointedKind::Figure),
+                    Block::Table(table) => thing(&table.id, PointedKind::Table),
+                    Block::Equation { id, .. } => thing(id, PointedKind::Equation),
+                    _ => {}
+                },
+                &mut |line| pointed_to(line, &mut to),
+            );
+            pointed_to(section.heading.as_deref().unwrap_or_default(), &mut to);
         }
-        let mut found = counted.found;
+        let elements =
+            sections().map(|s| (&s.element, &s.there)).chain(doc.parts.iter().map(|p| (&p.element, &p.there)));
+        for (id, there) in elements {
+            let Some(id) = id.as_deref().filter(|_| !there.name.is_empty() || there.number.is_some()) else { continue };
+            found.entry(id.to_owned()).or_insert_with(|| Pointed {
+                kind: PointedKind::Part,
+                number: there.number.as_ref().map(|n| n.number.clone()).filter(|n| !n.is_empty()),
+                called: there.number.as_ref().map(|n| n.called.clone()).unwrap_or_default(),
+                name: there.name.clone(),
+                anchor: anchor_of(id),
+                pointed_to: false,
+            });
+        }
         for (id, pointed) in found.iter_mut() {
             pointed.pointed_to = to.contains(id);
         }
@@ -433,43 +307,26 @@ impl Converter<'_> {
             tokens("[?]", &mut words);
             return vec![json!({"t": "Strong", "c": words})];
         };
-        match pointed.kind {
-            PointedKind::Figure | PointedKind::Table => {
-                let (label, reference) = match pointed.kind {
-                    PointedKind::Figure => (&x.figures.label, &x.figures.reference),
-                    _ => (&x.tables.label, &x.tables.reference),
-                };
-                let called = if reference.trim().is_empty() { label } else { reference };
-                let text = match (&pointed.number, form) {
-                    (Some(n), RefForm::Number) => n.clone(),
-                    (Some(n), _) if called.trim().is_empty() => n.clone(),
-                    (Some(n), _) => format!("{}\u{a0}{n}", called.trim()),
-                    // One that has no number is pointed to by what figures are called.
-                    (None, _) => called.trim().to_owned(),
-                };
-                tokens(&text, &mut words);
+        match (&pointed.number, pointed.kind, form) {
+            // One that has no number is called by what such things are called.
+            (None, PointedKind::Figure | PointedKind::Table, _) => tokens(&pointed.called, &mut words),
+            (None, PointedKind::Equation, _) => {}
+            (Some(number), _, RefForm::Number) => tokens(number, &mut words),
+            (Some(_), PointedKind::Part, RefForm::Name) | (None, PointedKind::Part, _) => {
+                // The words of the name, without what points from it.
+                let plain: Vec<Inline> = pointed
+                    .name
+                    .iter()
+                    .filter(|i| matches!(i, Inline::Text { .. } | Inline::Math { .. }))
+                    .cloned()
+                    .collect();
+                words = self.inlines(&plain);
             }
-            PointedKind::Equation => {
-                let text = match (&pointed.number, form) {
-                    (Some(n), RefForm::Number) => n.clone(),
-                    (Some(n), _) => format!("{}{n}{}", x.equations.before_number, x.equations.after_number),
-                    (None, _) => String::new(),
-                };
-                tokens(&text, &mut words);
+            (Some(_), ..) => {
+                // What it is called and its number are on one line.
+                let called = pointed.called.replace(' ', "\u{a0}");
+                tokens(&called, &mut words);
             }
-            PointedKind::Part => match (&pointed.number, form) {
-                (Some(n), RefForm::Full | RefForm::Number) => tokens(n, &mut words),
-                // The words of the heading, without what points from it.
-                _ => {
-                    let plain: Vec<Inline> = pointed
-                        .name
-                        .iter()
-                        .filter(|i| matches!(i, Inline::Text { .. } | Inline::Math { .. }))
-                        .cloned()
-                        .collect();
-                    words = self.inlines(&plain);
-                }
-            },
         }
         if words.is_empty() {
             x.astray.set(x.astray.get() + 1);
@@ -593,35 +450,26 @@ impl Converter<'_> {
         out
     }
 
-    /// A reference mark, as the format sets it (ADR 0039): raised, or in
-    /// the margin where the kind of document has one. In Word and Writer it
-    /// is raised, in a character style of its own that can be changed there.
+    /// A reference mark, raised (ADR 0039): in Word and Writer in a
+    /// character style of its own that can be changed there.
     fn refmark(&self, label: &str, out: &mut Vec<Value>) {
         if label.is_empty() {
             return;
         }
-        let margin = self.extras.refmarks == RefMarks::Margin;
         let mut words = Vec::new();
         tokens(label, &mut words);
-        match self.extras.flavour {
-            Flavour::Latex if margin => {
-                out.push(json!({"t": "RawInline", "c": ["latex", "\\marginpar{\\footnotesize "]}));
-                out.extend(words);
-                out.push(json!({"t": "RawInline", "c": ["latex", "}"]}));
-            }
-            Flavour::Docx | Flavour::Odt => out.push(json!({"t": "Span", "c": [
-                ["", ["refmark"], [["custom-style", "Reference Mark"]]],
-                [{"t": "Superscript", "c": words}],
-            ]})),
-            _ => out.push(json!({"t": "Span", "c": [["", ["refmark"], []], [{"t": "Superscript", "c": words}]]})),
-        }
+        let styles = match self.extras.flavour {
+            Flavour::Docx | Flavour::Odt => json!([["custom-style", "Reference Mark"]]),
+            _ => json!([]),
+        };
+        out.push(json!({"t": "Span", "c": [["", ["refmark"], styles], [{"t": "Superscript", "c": words}]]}));
     }
 
     /// A paragraph that follows a figure or an equation: it begins as the
     /// first paragraph under a heading does, in every kind of document.
     pub(super) fn paragraph_after(&self, mut inner: Vec<Value>) -> Value {
         match self.extras.flavour {
-            Flavour::Latex if !self.extras.first_indented => {
+            Flavour::Latex if !self.extras.form.text.indent_always => {
                 inner.insert(0, json!({"t": "RawInline", "c": ["latex", "\\noindent "]}));
                 json!({"t": "Para", "c": inner})
             }
@@ -661,48 +509,28 @@ impl Converter<'_> {
         }
     }
 
-    /// What begins the page of a section of the level, where one is begun:
-    /// by the level, or by each element beginning one (ADR 0153).
-    pub(crate) fn begin(&self, level: u8) -> Vec<Value> {
-        let by_level = self.begins.before(level);
-        if !by_level.is_empty() {
-            return by_level.to_vec();
-        }
-        match &self.page_break {
-            Some(b) if self.extras.opens.get() => vec![b.clone()],
-            _ => Vec::new(),
-        }
-    }
-
-    /// Begins a page of its own, for a part that stands on one: an opener.
-    /// What is written is settled when the whole document is (`settle_pages`).
-    pub(crate) fn own_page_begins(&self, out: &mut Vec<Value>) {
-        self.page_of_its_own(PAGE_BEGINS, self.begins.opener.clone(), out);
-    }
-
-    /// Ends the page of a part that stands on one of its own, after what is
-    /// made of it and its text: what follows begins on the next. Where
-    /// nothing is on the page (`blank`) it is a page all the same.
-    pub(crate) fn own_page_ends(&self, blank: bool, out: &mut Vec<Value>) {
-        if blank {
-            let nothing = match self.extras.flavour {
-                Flavour::Latex => Some(("latex", "\\null")),
-                Flavour::Docx => Some(("openxml", "<w:p/>")),
-                Flavour::Odt => Some(("opendocument", "<text:p text:style-name=\"Standard\"/>")),
-                Flavour::Plain => None,
-            };
-            out.extend(nothing.map(|(format, text)| json!({"t": "RawBlock", "c": [format, text]})));
-        }
-        self.page_of_its_own(PAGE_ENDS, self.page_break.iter().cloned().collect(), out);
-    }
-
-    /// The web and the e-book know no page of the document's, but a printer
-    /// and a reader of books have theirs: a class the style sheet breaks at.
-    fn page_of_its_own(&self, class: &str, breaks: Vec<Value>, out: &mut Vec<Value>) {
+    /// What begins the page of an element, where it begins one. What is
+    /// written is settled when the whole document is (`settle_pages`).
+    pub(crate) fn begin(&self, there: &There, level: u8, out: &mut Vec<Value>) {
+        let Some(begins) = there.begins.filter(|begins| *begins >= Begins::Page) else { return };
         match self.extras.flavour {
             Flavour::Plain if !self.extras.classes => {}
-            _ => out.push(json!({"t": "Div", "c": [["", [class], []], breaks]})),
+            _ => {
+                let breaks = self.begins.before(begins, level).to_vec();
+                out.push(json!({"t": "Div", "c": [["", [PAGE_BEGINS], []], breaks]}));
+            }
         }
+    }
+
+    /// A page with nothing on it, for what begins one and prints nothing: the page is there all the same.
+    pub(crate) fn blank(&self, out: &mut Vec<Value>) {
+        let nothing = match self.extras.flavour {
+            Flavour::Latex => Some(("latex", "\\null")),
+            Flavour::Docx => Some(("openxml", "<w:p/>")),
+            Flavour::Odt => Some(("opendocument", "<text:p text:style-name=\"Standard\"/>")),
+            Flavour::Plain => None,
+        };
+        out.extend(nothing.map(|(format, text)| json!({"t": "RawBlock", "c": [format, text]})));
     }
 
     /// Writes a section: what is made of it where it holds a part made
@@ -717,16 +545,11 @@ impl Converter<'_> {
         match section.bounds.made {
             Some(n) => {
                 self.extras.line_before.borrow_mut().take();
-                let own_page = section.there.part.as_ref().is_some_and(|info| info.own_page);
-                if own_page {
-                    self.own_page_begins(&mut own);
-                }
-                let before = own.len();
+                self.begin(&section.there, section.level, &mut own);
                 own.extend(self.extras.made.borrow().get(&n).cloned().unwrap_or_default());
-                self.blocks(&section.blocks, &mut own);
-                if own_page {
-                    self.own_page_ends(own.len() == before, &mut own);
-                }
+                let mut text = Vec::new();
+                self.blocks(&section.blocks, &mut text);
+                own.extend(self.in_text_style(&section.there, text));
             }
             None => self.written(section, &mut own),
         }
@@ -742,147 +565,141 @@ impl Converter<'_> {
     fn written(&self, section: &Section, out: &mut Vec<Value>) {
         // A line at the start of a section begins where it begins: none stands before it.
         self.extras.line_before.borrow_mut().take();
-        if let Some(kind) = section.kind.as_deref()
-            && let Some(info) = section.there.part.as_deref()
-        {
-            return self.part_section(section, kind, info, out);
-        }
-        let heading = section.heading.as_ref().map(|h| self.inlines(h)).filter(|h| !h.is_empty());
-        let level = section.level.clamp(1, self.deepest.max(1));
         let mut body = Vec::new();
         self.blocks(&section.blocks, &mut body);
-
-        let run_in = self.run_in.iter().find(|r| r.level == level).copied();
-        match (heading, run_in) {
-            (Some(mut h), Some(form)) if section.level > 0 => {
-                if let Some(place) = section.element.as_deref().and_then(|id| self.extras.anchor(id)) {
-                    h.insert(0, place);
-                }
-                // The heading begins the first paragraph, in bold, and ends with a full stop.
-                let ends = matches!(h.last(), Some(v) if v["t"] == "Str"
-                    && v["c"].as_str().is_some_and(|s| s.ends_with(['.', '?', '!', ':'])));
-                if !ends {
-                    h.push(json!({"t": "Str", "c": "."}));
-                }
-                // Formats that know nothing of classes must show the heading too.
-                if form.italic {
-                    h = vec![json!({"t": "Emph", "c": h})];
-                }
-                if form.bold {
-                    h = vec![json!({"t": "Strong", "c": h})];
-                }
-                let lead = json!({"t": "Span", "c": [["", ["run-in", format!("run-in-{level}")], []], h]});
-                match body.first_mut() {
-                    Some(first) if first["t"] == "Para" => {
-                        let content = first["c"].as_array_mut().expect("a paragraph has content");
-                        content.insert(0, json!({"t": "Space"}));
-                        content.insert(0, lead);
-                    }
-                    _ => body.insert(0, json!({"t": "Para", "c": [lead]})),
-                }
+        let mut body = self.in_text_style(&section.there, body);
+        let name = self.name(section);
+        if name.is_none() && body.is_empty() {
+            return;
+        }
+        self.begin(&section.there, section.level, out);
+        match name {
+            Some((_, Some(style), anchor, words)) if style.set.run_in.is_some() => {
+                self.run_in(style, anchor, words, &mut body);
             }
-            (Some(mut h), None) if section.level > 0 => {
-                // The number of the heading, where the core writes it (ADR 0058).
-                let number = {
-                    let mut counts = self.extras.counts.borrow_mut();
-                    let at = level as usize;
-                    if counts.len() < 6 {
-                        counts.resize(6, 0);
-                    }
-                    crate::formats::count_heading(&mut counts, at - 1, &self.extras.through);
-                    crate::formats::heading_number(&counts[..at], &self.extras.numbering, &self.extras.through)
-                };
-                if self.extras.written_numbers
-                    && let Some(n) = number
-                {
-                    let span = json!({"t": "Span", "c": [["", ["header-section-number"], []], [{"t": "Str", "c": n}]]});
-                    h.splice(0..0, [span, json!({"t": "Space"})]);
-                }
-                out.extend(self.begin(level));
-                let place = section.element.as_deref().and_then(|id| self.extras.anchor(id));
-                let named = match place.as_ref().and_then(|p| p["c"][0][0].as_str()) {
-                    Some(name) => json!([name, [], []]),
-                    None => attr(),
-                };
-                out.push(json!({"t": "Header", "c": [level, named, h]}));
-            }
-            // An element whose name is not printed, or that has none, begins
-            // its page where its level begins one all the same, where it has
-            // text: an empty page is never made of it (ADR 0153).
-            (None, _) if section.level > 0 && !body.is_empty() => {
-                out.extend(self.begin(level));
-            }
-            _ => {}
+            Some(name) => self.heading(section, name, out),
+            None => {}
         }
         out.extend(body);
     }
 
-    /// A section made from an element of a kind that makes a document (ADR
-    /// 0038), set by the kind's look at the level it stands at: its heading,
-    /// where the look prints one, unnumbered; a page of its own, or a new
-    /// page, where the look says so; its text in a block of the kind, which
-    /// in LaTeX is a group around it, in Word and Writer a paragraph style of
-    /// the kind's name, and on the web and in the e-book a class `gk-part-ID`.
-    fn part_section(&self, section: &Section, kind: &str, info: &PartInfo, out: &mut Vec<Value>) {
-        let look = &info.look;
-        let level = section.level.clamp(1, self.deepest.max(1));
-        let heading = section
-            .heading
-            .as_ref()
-            .filter(|_| section.printed.unwrap_or(look.heading))
-            .map(|h| self.inlines(h))
-            .filter(|h| !h.is_empty());
-        if look.own_page {
-            self.own_page_begins(out);
-        } else if look.look.new_page {
-            out.extend(self.begins.opener.iter().cloned());
+    /// The name alone of an element, as a heading, over what is made of it:
+    /// `unlisted` in no contents, as that of a contents itself is not.
+    pub(crate) fn named(&self, section: &Section, unlisted: bool, out: &mut Vec<Value>) {
+        let Some(name) = self.name(section) else { return };
+        self.heading(section, name, out);
+        if let Some(classes) = out.last_mut().and_then(|h| h["c"][1][1].as_array_mut()).filter(|_| unlisted) {
+            classes.push("unlisted".into());
         }
-        let mut blank = heading.is_none();
-        if let Some(h) = heading {
-            let place = section.element.as_deref().and_then(|id| self.extras.anchor(id));
-            let id = place.as_ref().and_then(|p| p["c"][0][0].as_str()).unwrap_or("").to_owned();
-            out.push(json!({"t": "Header", "c": [level, [id, ["unnumbered"], []], h]}));
+    }
+
+    fn heading(&self, section: &Section, (level, style, anchor, words): Printed, out: &mut Vec<Value>) {
+        if let Some(mark) = style.filter(|style| !style.usual).and_then(|style| self.style_mark(style)) {
+            out.push(mark);
         }
-        let mut body = Vec::new();
-        self.blocks(&section.blocks, &mut body);
-        blank &= body.is_empty();
-        if !body.is_empty() {
-            let class = format!("gk-part-{}", label(kind));
-            match self.extras.flavour {
-                Flavour::Latex => {
-                    let text = self.extras.kinds.get("text").map(|t| &t.look);
-                    let (open, close) = crate::export::latex::around_part(
-                        look,
-                        info.text_size,
-                        text.map_or("", |t| &t.font),
-                        text.map_or("", |t| &t.colour),
-                    );
-                    out.push(json!({"t": "RawBlock", "c": ["latex", open]}));
-                    out.extend(body);
-                    out.push(json!({"t": "RawBlock", "c": ["latex", close]}));
-                }
-                Flavour::Docx | Flavour::Odt => {
-                    out.push(json!({"t": "Div", "c": [["", [class], [["custom-style", info.style]]], body]}))
-                }
-                Flavour::Plain => {
-                    // In a look of its element's own the style sheet knows it by that too (`export::own_looks`).
-                    let mut classes = vec![class];
-                    if self.extras.classes {
-                        classes.extend(section.there.look.map(crate::export::own_look));
-                        // Where nothing breaks the page at a heading, the class does it.
-                        if look.look.new_page && !look.own_page {
-                            classes.push(BEGINS_PAGE.into());
-                        }
-                        if look.own_page {
-                            classes.push(OWN_PAGE.into());
-                        }
-                    }
-                    out.push(json!({"t": "Div", "c": [["", classes, []], body]}))
-                }
+        let id = anchor.as_ref().and_then(|p| p["c"][0][0].as_str()).unwrap_or("");
+        // What has its number written into it, or has none among others that have, is not to be given one.
+        let mut classes: Vec<String> = Vec::new();
+        if section.there.number.is_none() || self.extras.written_numbers {
+            classes.push("unnumbered".into());
+        }
+        if let Some(style) = style.filter(|_| self.extras.classes) {
+            classes.push(name_class(&style.style));
+        }
+        out.push(json!({"t": "Header", "c": [level, [id, classes, []], words]}));
+    }
+
+    /// The name of an element as it is printed, with its number before it:
+    /// how deep it stands, its style, its place and its words. The number
+    /// stands alone where the name is not printed or there is none.
+    fn name(&self, section: &Section) -> Option<Printed<'_>> {
+        if section.level == 0 && section.there.number.is_none() && section.heading.is_none() {
+            return None;
+        }
+        let x = &self.extras;
+        let level = section.level.clamp(1, DEEPEST);
+        let style = section.there.style.as_deref().map(|style| x.form.name(style));
+        let mut words = section.heading.as_ref().map(|h| self.inlines(h)).unwrap_or_default();
+        if style.is_some_and(|style| style.set.caps == Caps::Upper) && x.flavour == Flavour::Plain && !x.classes {
+            upper(&mut words);
+        }
+        let number = section.there.number.as_ref().map(|n| n.whole.trim()).filter(|n| !n.is_empty());
+        // Where nothing but the number is there it is written whatever else numbers the names.
+        if let Some(number) = number.filter(|_| x.written_numbers || words.is_empty()) {
+            let mut said = Vec::new();
+            tokens(&number.replace(' ', "\u{a0}"), &mut said);
+            let span = json!({"t": "Span", "c": [["", ["header-section-number"], []], said]});
+            let over = style.is_some_and(|style| style.number_over);
+            let between = if over { json!({"t": "LineBreak"}) } else { json!({"t": "Space"}) };
+            if words.is_empty() { words.push(span) } else { words.splice(0..0, [span, between]).for_each(drop) }
+        }
+        if words.is_empty() || section.level == 0 {
+            return None;
+        }
+        let anchor = section.element.as_deref().and_then(|id| x.anchor(id));
+        Some((level, style, anchor, words))
+    }
+
+    /// A name that begins the first paragraph of its text, and ends with a full stop.
+    fn run_in(&self, style: &Name, anchor: Option<Value>, mut words: Vec<Value>, body: &mut Vec<Value>) {
+        let ends = matches!(words.last(), Some(v) if v["t"] == "Str"
+            && v["c"].as_str().is_some_and(|s| s.ends_with(['.', '?', '!', ':'])));
+        if !ends {
+            words.push(json!({"t": "Str", "c": "."}));
+        }
+        // Formats that know nothing of classes must show the name too.
+        let mut words = looked(words, &style.set);
+        if let Some(anchor) = anchor {
+            words.insert(0, anchor);
+        }
+        let classes = ["run-in".to_owned(), name_class(&style.style)];
+        let lead = json!({"t": "Span", "c": [["", classes, []], words]});
+        match body.first_mut() {
+            Some(first) if first["t"] == "Para" => {
+                let content = first["c"].as_array_mut().expect("a paragraph has content");
+                content.splice(0..0, [lead, json!({"t": "Space"})]);
             }
+            _ => body.insert(0, json!({"t": "Para", "c": [lead]})),
         }
-        if look.own_page {
-            self.own_page_ends(blank, out);
+    }
+
+    /// What says before a name that it is in another style than most that
+    /// stand as deep: in Word and Writer a remark, by which its style is
+    /// given it when Pandoc has written the document, as Pandoc gives a name
+    /// no other style than that of its level; in LaTeX a command of the
+    /// document's own (`export/latex.rs`). The web has it by its class.
+    fn style_mark(&self, style: &Name) -> Option<Value> {
+        let (format, text) = match self.extras.flavour {
+            Flavour::Docx => ("openxml", format!("<!--gk:name {}-->", style.word)),
+            Flavour::Odt => ("opendocument", format!("<!--gk:name {}-->", style.word)),
+            Flavour::Latex => ("latex", crate::export::latex::name_command(style)),
+            Flavour::Plain => return None,
+        };
+        Some(json!({"t": "RawBlock", "c": [format, text]}))
+    }
+
+    /// The text of an element in the style that its design gives the text
+    /// there, where that is another than usual: in LaTeX a group around it,
+    /// in Word and Writer a paragraph style, on the web a class.
+    pub(crate) fn in_text_style(&self, there: &There, body: Vec<Value>) -> Vec<Value> {
+        let x = &self.extras;
+        let Some((id, style)) = there.text.as_ref().and_then(|id| x.form.texts.get_key_value(id)) else { return body };
+        if body.is_empty() {
+            return body;
+        }
+        match x.flavour {
+            Flavour::Latex => {
+                let (open, close) = crate::export::latex::around(&style.set, Some(&x.form.text.set));
+                let mut out = vec![json!({"t": "RawBlock", "c": ["latex", open]})];
+                out.extend(body);
+                out.push(json!({"t": "RawBlock", "c": ["latex", close]}));
+                out
+            }
+            Flavour::Docx | Flavour::Odt => {
+                vec![json!({"t": "Div", "c": [["", [], [["custom-style", style.word]]], body]})]
+            }
+            Flavour::Plain if x.classes => vec![json!({"t": "Div", "c": [["", [text_class(id)], []], body]})],
+            Flavour::Plain => body,
         }
     }
 
@@ -899,52 +716,39 @@ impl Converter<'_> {
     }
 }
 
-/// Where a part on a page of its own begins and ends, before the breaks are settled.
+/// Where a page begins, before the breaks are settled.
 const PAGE_BEGINS: &str = "gk-page-begins";
-const PAGE_ENDS: &str = "gk-page-ends";
-/// The break of a page of its own on the web and in the e-book.
+/// The break of a page on the web and in the e-book, where the style sheet breaks it.
 pub(crate) const NEW_PAGE: &str = "gk-new-page";
-/// The class of the text of a part that begins a page, and of one that has its own.
-pub(crate) const BEGINS_PAGE: &str = "gk-begins-page";
-pub(crate) const OWN_PAGE: &str = "gk-own-page";
 
-/// Settles the breaks about the parts on pages of their own, which the
-/// converter left marked: one break where one such page ends and the next
-/// begins, or a heading begins its page (`openers`), and none at the head
-/// of the document or at its end, where Word and Writer would set an empty
-/// page. LaTeX sees to that itself, and has every break: the first of them
-/// says what the page is.
-pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour, openers: &PageBegins) {
-    fn which(v: &Value) -> Option<bool> {
-        match v["c"][0][1][0].as_str().filter(|_| v["t"] == "Div")? {
-            PAGE_BEGINS => Some(true),
-            PAGE_ENDS => Some(false),
-            _ => None,
-        }
-    }
-    if !blocks.iter().any(|b| which(b).is_some()) {
+/// The class of the names in a style, and that of a text in one, on the web and in the e-book.
+pub(crate) fn name_class(style: &str) -> String {
+    format!("gk-name-{}", label(style))
+}
+
+pub(crate) fn text_class(style: &str) -> String {
+    format!("gk-text-{}", label(style))
+}
+
+/// Settles the breaks of the pages, which the converter left marked: one
+/// break where two would stand one after the other, and none at the head
+/// of the document, where Word and Writer would set an empty page. LaTeX sees
+/// to that itself, and has every break: the first of them says what the page is.
+pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour) {
+    let begins = |v: &Value| v["t"] == "Div" && v["c"][0][1][0] == PAGE_BEGINS;
+    if !blocks.iter().any(begins) {
         return;
     }
-    let opens = |v: &Value| {
-        which(v) == Some(true)
-            || openers.opener.first() == Some(v)
-            || openers.right.first() == Some(v)
-            || (flavour == Flavour::Plain && v["t"] == "Div" && v["c"][0][1][0] == NEW_PAGE)
-    };
     // What prints nothing and may stand between two breaks.
     let silent = |v: &Value| crate::export::made::is_bound(v);
     let all = std::mem::take(blocks);
     for (i, block) in all.iter().enumerate() {
-        let Some(begins) = which(block) else {
+        if !begins(block) {
             blocks.push(block.clone());
             continue;
-        };
-        let needed = flavour == Flavour::Latex
-            || match begins {
-                true => blocks.iter().any(|b| !silent(b)),
-                false => all[i + 1..].iter().find(|b| !silent(b)).is_some_and(|next| !opens(next)),
-            };
-        if !needed {
+        }
+        let followed = all[i + 1..].iter().find(|b| !silent(b)).is_some_and(|next| !begins(next));
+        if !followed || (flavour != Flavour::Latex && blocks.iter().all(silent)) {
             continue;
         }
         match block["c"][1].as_array().filter(|b| !b.is_empty()) {
@@ -993,17 +797,17 @@ pub(super) fn upper(inlines: &mut [Value]) {
 /// Inlines set as a look says, by what every kind of document knows:
 /// italics, bold, small capitals, underlining. For where no style can carry
 /// the look.
-pub(super) fn looked(mut current: Vec<Value>, look: &Resolved) -> Vec<Value> {
-    if look.case == Case::Smallcaps {
+pub(super) fn looked(mut current: Vec<Value>, set: &Set) -> Vec<Value> {
+    if set.caps == Caps::Small {
         current = vec![json!({"t": "SmallCaps", "c": current})];
     }
-    if look.underline {
+    if set.underline {
         current = vec![json!({"t": "Underline", "c": current})];
     }
-    if look.bold {
+    if set.bold {
         current = vec![json!({"t": "Strong", "c": current})];
     }
-    if look.italic {
+    if set.italic {
         current = vec![json!({"t": "Emph", "c": current})];
     }
     current
@@ -1078,7 +882,7 @@ impl Converter<'_> {
                 continue;
             }
             let node = match name {
-                "em" if x.italics_underlined => json!({"t": "Underline", "c": current}),
+                "em" if x.form.text.underlined => json!({"t": "Underline", "c": current}),
                 "em" => json!({"t": "Emph", "c": current}),
                 "strong" => json!({"t": "Strong", "c": current}),
                 "strike" => json!({"t": "Strikeout", "c": current}),
@@ -1103,7 +907,7 @@ impl Converter<'_> {
                     if kind == "highlight" || kind.is_empty() {
                         continue;
                     }
-                    let info = x.kinds.get(kind);
+                    let info = x.kind(kind);
                     let mut attrs: Vec<Value> = Vec::new();
                     if let Some(l) = lang {
                         attrs.push(json!(["lang", l]));
@@ -1124,18 +928,15 @@ impl Converter<'_> {
                         }
                         _ => {
                             if let Some(i) = info {
-                                if i.look.case == Case::Upper {
+                                if i.set.caps == Caps::Upper {
                                     upper(&mut current);
                                 }
-                                current = looked(current, &i.look);
+                                current = looked(current, &i.set);
                                 // Its font and its colour, where they are not the text's.
-                                let text = x.kinds.get("text").map(|t| &t.look);
+                                let text = &x.form.text.set;
                                 let words = Letters {
-                                    font: i.look.font_beside(text.map_or("", |t| &t.font)).map(str::to_owned),
-                                    colour: i
-                                        .look
-                                        .colour_beside(text.map_or("", |t| &t.colour))
-                                        .map(str::to_ascii_lowercase),
+                                    font: i.set.font_beside(text).map(str::to_owned),
+                                    colour: i.set.colour_beside(text).map(str::to_ascii_lowercase),
                                 };
                                 if words.font.is_some() || words.colour.is_some() {
                                     current = self.letters_of(current, &words);
@@ -1240,15 +1041,7 @@ mod tests {
     use super::*;
 
     fn converter(keys: &HashMap<String, String>) -> Converter<'_> {
-        Converter {
-            keys,
-            language: Some("en-GB"),
-            run_in: vec![],
-            begins: PageBegins::default(),
-            page_break: None,
-            deepest: 6,
-            extras: Extras::default(),
-        }
+        Converter { keys, language: Some("en-GB"), begins: PageBegins::default(), extras: Extras::default() }
     }
 
     #[test]
@@ -1339,13 +1132,6 @@ mod tests {
         // In Word and Writer, by a character style of its own.
         c.extras.flavour = Flavour::Docx;
         assert_eq!(c.inlines(&line)[2]["c"][0][2], json!([["custom-style", "Reference Mark"]]));
-        // In LaTeX in the margin, or raised.
-        c.extras.flavour = Flavour::Latex;
-        c.extras.refmarks = RefMarks::Margin;
-        let out = c.inlines(&line);
-        assert_eq!(out[2], json!({"t":"RawInline","c":["latex","\\marginpar{\\footnotesize "]}));
-        c.extras.refmarks = RefMarks::Raised;
-        assert_eq!(c.inlines(&line)[2]["t"], "Span");
     }
 
     #[test]
@@ -1384,66 +1170,45 @@ mod tests {
         assert_eq!(none[0]["t"], "Strong");
     }
 
+    /// A document in a design that says this over the plain one, and what writes it.
+    fn formed(doc: &mut Document, said: Value) -> Extras {
+        use crate::pages::design::{Design, laid_over};
+        let design = serde_json::from_value(laid_over(&Design::plain_said(), &said)).unwrap();
+        let form = Form::of(doc, &design, &Default::default());
+        Extras { form: Arc::new(form), written_numbers: true, ..Extras::default() }
+    }
+
+    fn section(level: u8, name: &str, words: &str) -> Section {
+        Section {
+            level,
+            depth: level,
+            heading: (!name.is_empty()).then(|| vec![text(name)]),
+            blocks: if words.is_empty() { Vec::new() } else { vec![para(vec![text(words)])] },
+            ..Section::default()
+        }
+    }
+
     #[test]
-    fn headings_that_run_in() {
+    fn names_that_run_in() {
         let keys = HashMap::new();
-        let mut c = converter(&keys);
-        c.run_in = vec![RunIn { level: 3, bold: true, italic: false }];
-        c.deepest = 3;
-        let doc = Document {
+        let mut doc = Document {
             sections: vec![
-                Section {
-                    level: 1,
-                    heading: Some(vec![text("One")]),
-                    blocks: vec![para(vec![text("Text.")])],
-                    element: None,
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
-                Section {
-                    level: 3,
-                    heading: Some(vec![text("Deep")]),
-                    blocks: vec![para(vec![text("More.")])],
-                    element: None,
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
-                Section {
-                    level: 5,
-                    heading: Some(vec![text("Deeper?")]),
-                    blocks: vec![],
-                    element: None,
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
-                Section {
-                    level: 2,
-                    heading: None,
-                    blocks: vec![para(vec![text("No heading.")])],
-                    element: None,
-                    kind: None,
-                    printed: None,
-                    depth: 0,
-                    ..Default::default()
-                },
+                section(1, "One", "Text."),
+                section(3, "Deep", "More."),
+                section(3, "Deeper?", ""),
+                section(2, "", "No heading."),
             ],
             ..Default::default()
         };
+        let said = json!({"styles": {"heading-3": {"runIn": true, "weight": 700}}});
+        let c = Converter { extras: formed(&mut doc, said), ..converter(&keys) };
         let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
         let blocks = out["blocks"].as_array().unwrap();
-        assert_eq!(blocks[0]["t"], "Header");
-        assert_eq!(blocks[0]["c"][0], 1);
-        assert_eq!(blocks[2]["t"], "Para");
-        assert_eq!(blocks[2]["c"][0]["t"], "Span");
+        assert_eq!((&blocks[0]["t"], &blocks[0]["c"][0]), (&json!("Header"), &json!(1)));
+        assert_eq!((&blocks[2]["t"], &blocks[2]["c"][0]["t"]), (&json!("Para"), &json!("Span")));
         assert_eq!(blocks[2]["c"][0]["c"][1], json!([{"t":"Strong","c":[{"t":"Str","c":"Deep"},{"t":"Str","c":"."}]}]));
         assert_eq!(blocks[2]["c"][2], json!({"t":"Str","c":"More."}));
-        // Deeper than the deepest: at the deepest, which here runs in, alone in its paragraph.
+        // One with no text of its own stands alone in its paragraph, and has no stop after a question.
         assert_eq!(blocks[3]["c"][0]["c"][1], json!([{"t":"Strong","c":[{"t":"Str","c":"Deeper?"}]}]));
         assert_eq!(blocks[4], json!({"t":"Para","c":[{"t":"Str","c":"No"},{"t":"Space"},{"t":"Str","c":"heading."}]}));
         assert_eq!(blocks.len(), 5);
@@ -1451,89 +1216,56 @@ mod tests {
 
     #[test]
     fn chapters_counted_through_the_parts() {
-        // Parts in roman; chapters counted on through the document, 1 to 6
-        // through three parts, and their sections under them (ADR 0078).
+        // Parts in roman; chapters counted on through the document, and their sections under them.
         let keys = HashMap::new();
-        let mut c = converter(&keys);
-        c.deepest = 3;
-        c.extras.numbering = vec![
-            Some(crate::formats::NumberStyle::Roman),
-            Some(crate::formats::NumberStyle::Arabic),
-            Some(crate::formats::NumberStyle::Arabic),
-        ];
-        c.extras.through = vec![false, true, false];
-        c.extras.written_numbers = true;
-        let section = |level, name: &str| Section {
-            level,
-            heading: Some(vec![text(name)]),
-            blocks: vec![],
-            element: Some(name.to_lowercase()),
-            kind: None,
-            printed: None,
-            depth: 0,
+        let names = [(1, "One"), (2, "Alpha"), (3, "Deep"), (2, "Beta"), (1, "Two"), (2, "Gamma"), (3, "Deeper")];
+        let mut doc = Document {
+            language: Some("en".into()),
+            sections: names.iter().map(|(level, name)| section(*level, name, "")).collect(),
             ..Default::default()
         };
-        let doc = Document {
-            sections: vec![
-                section(1, "One"),
-                section(2, "Alpha"),
-                section(3, "Deep"),
-                section(2, "Beta"),
-                section(2, "Gamma"),
-                section(1, "Two"),
-                section(2, "Delta"),
-                section(3, "Deeper"),
-                section(2, "Epsilon"),
-                section(1, "Three"),
-                section(2, "Zeta"),
-            ],
-            ..Default::default()
-        };
-        let expected = ["I", "1", "1.1", "2", "3", "II", "4", "4.1", "5", "III", "6"];
-        let targets = c.targets(&doc, &c.extras.numbering, &c.extras.through);
-        let pointed: Vec<String> =
-            doc.sections.iter().map(|s| targets[s.element.as_deref().unwrap()].number.clone().unwrap()).collect();
-        assert_eq!(pointed, expected);
+        let said = json!({
+            "divisions": ["part", {"name": "chapter", "through": true}, "section"],
+            "parts": {"part": {"heading": "heading-part"}, "chapter": {"heading": "heading-chapter"},
+                "section": {"heading": "heading-section"}},
+            "styles": {
+                "heading-part": {"numbered": true, "sign": "@part I", "signOver": true},
+                "heading-chapter": {"numbered": true, "sign": "1"},
+                "heading-section": {"numbered": true, "sign": "1.1"},
+            }
+        });
+        let mut c = Converter { extras: formed(&mut doc, said), ..converter(&keys) };
+        c.extras.targets = c.targets(&doc);
+        let expected = ["I", "1", "1.1", "2", "II", "3", "3.1"];
+        let number = |s: &Section| c.extras.targets[s.element.as_deref().unwrap()].number.clone().unwrap();
+        assert_eq!(doc.sections.iter().map(number).collect::<Vec<_>>(), expected);
         let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
-        let written: Vec<String> = out["blocks"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|b| b["t"] == "Header")
-            .map(|b| b["c"][2][0]["c"][1][0]["c"].as_str().unwrap().to_owned())
-            .collect();
-        assert_eq!(written, expected);
+        let blocks: Vec<&Value> = out["blocks"].as_array().unwrap().iter().filter(|b| b["t"] == "Header").collect();
+        let written: Vec<&str> = blocks.iter().map(|b| b["c"][2][0]["c"][1][0]["c"].as_str().unwrap()).collect();
+        assert_eq!(written, ["Part\u{a0}I", "1", "1.1", "2", "Part\u{a0}II", "3", "3.1"]);
+        // The number of a part has a line of its own over its name.
+        assert_eq!((&blocks[0]["c"][2][1]["t"], &blocks[1]["c"][2][1]["t"]), (&json!("LineBreak"), &json!("Space")));
     }
 
     #[test]
     fn an_element_whose_name_is_not_printed_begins_its_page_where_it_has_text() {
         let keys = HashMap::new();
-        let section = |id: &str, blocks: Vec<Block>| Section {
-            level: 1,
-            heading: None,
-            blocks,
-            element: Some(id.into()),
-            ..Section::default()
-        };
-        let doc = Document {
-            sections: vec![
-                section("with-text", vec![para(vec![text("Words.")])]),
-                section("empty", vec![]),
-                section("after", vec![para(vec![text("More.")])]),
-            ],
+        let mut doc = Document {
+            sections: vec![section(1, "With", "Words."), section(1, "Empty", ""), section(1, "After", "More.")],
             ..Default::default()
         };
+        for s in &mut doc.sections {
+            s.printed = Some(false);
+        }
+        let mut extras = formed(&mut doc, json!({"uses": {"level-1": {"page": "text"}}}));
+        extras.flavour = Flavour::Latex;
         let page_break = json!({"t": "RawBlock", "c": ["latex", "\\clearpage"]});
-        let mut c = converter(&keys);
-        c.extras.flavour = Flavour::Latex;
-        c.begins = PageBegins {
-            levels: vec![(1, crate::formats::Begins::Page)],
-            opener: vec![page_break.clone()],
-            right: vec![],
-        };
-        let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
-        let breaks = out["blocks"].as_array().unwrap().iter().filter(|b| **b == page_break).count();
-        assert_eq!(breaks, 2, "the empty element begins no page: {out:#}");
+        let begins = PageBegins { page: vec![page_break.clone()], ..PageBegins::default() };
+        let c = Converter { extras, begins, ..converter(&keys) };
+        let mut out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
         assert!(!out.to_string().contains("Header"), "{out:#}");
+        let mut blocks = out["blocks"].as_array_mut().map(std::mem::take).unwrap();
+        settle_pages(&mut blocks, Flavour::Latex);
+        assert_eq!(blocks.iter().filter(|b| **b == page_break).count(), 2, "the empty element begins no page");
     }
 }

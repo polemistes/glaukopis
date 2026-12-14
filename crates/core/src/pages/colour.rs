@@ -108,6 +108,14 @@ pub fn named(said: &str, colours: &BTreeMap<String, String>) -> Option<String> {
     ground(&out, &Shape::Square).map(|_| out)
 }
 
+/// A colour as the web writes it, `#rrggbb`, for what knows no inks: of a
+/// ground that shades from one to another the first. None where nothing can be read.
+pub fn hex(said: &str) -> Option<String> {
+    let colour = read(said).or_else(|| shading(said)?.1.into_iter().next().map(|stop| stop.0))?;
+    let [red, green, blue, _] = Color::from(colour.to_rgb()).to_vec4_u8();
+    Some(format!("#{red:02x}{green:02x}{blue:02x}"))
+}
+
 /// Colours after one another, with the places of those that have one said, in parts of one; none where it is no such thing.
 fn shading(said: &str) -> Option<(Way, Vec<Stop>)> {
     let inner = |name: &str| said.trim().strip_prefix(name)?.trim_start().strip_prefix('(')?.strip_suffix(')');

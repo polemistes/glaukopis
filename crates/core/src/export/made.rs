@@ -22,11 +22,10 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde_json::{Value, json};
 
-use super::{Target, affiliation_lines, raw, role_lines, title_page, titled};
-use crate::document::pandoc::{Converter, meta_text};
-use crate::document::there::There;
+use super::form::There;
+use super::{Target, half_title, keywords, raw, title_page};
+use crate::document::pandoc::Converter;
 use crate::document::{About, Contributor, Document, Inline, Role, Section};
-use crate::formats::DocumentFormat;
 use crate::templates::GeneratedPart;
 use crate::tr;
 
@@ -204,7 +203,6 @@ pub(super) fn bounds_in(blocks: &[Value]) -> HashMap<u32, (usize, usize)> {
 /// What the parts made deeper down are written with.
 pub(super) struct Making<'a> {
     pub target: Target,
-    pub f: &'a DocumentFormat,
     pub doc: &'a Document,
     pub converter: &'a Converter<'a>,
     /// Whether a bibliography is made of the citations: the document cites, and the style lists works.
@@ -215,47 +213,53 @@ pub(super) struct Making<'a> {
     pub keys: &'a HashMap<String, String>,
 }
 
-/// The details a title page, a half title or the keywords print: the element's, or the document's.
-struct Details<'a> {
-    title: &'a [Inline],
-    subtitle: Option<&'a str>,
-    contributors: &'a [Contributor],
-    date: Option<&'a str>,
-    keywords: &'a [String],
+/// What a title page, a half title or the keywords print: of the element, or of the document.
+pub(super) struct Details<'a> {
+    pub title: &'a [Inline],
+    pub subtitle: Option<&'a str>,
+    pub contributors: &'a [Contributor],
+    pub date: Option<&'a str>,
+    pub keywords: &'a [String],
 }
 
-fn details<'a>(here: &'a Here, doc: &'a Document) -> Details<'a> {
-    match &here.about {
-        Some(a) => Details {
-            title: &a.title,
-            subtitle: a.subtitle.as_deref(),
-            contributors: &a.contributors,
-            date: a.date.as_deref(),
-            keywords: &a.keywords,
-        },
-        None => Details {
-            title: &doc.title,
-            subtitle: doc.subtitle.as_deref(),
-            contributors: &doc.contributors,
-            date: doc.date.as_deref(),
-            keywords: &doc.keywords,
-        },
+impl<'a> Details<'a> {
+    pub fn of(about: Option<&'a About>, doc: &'a Document) -> Details<'a> {
+        match about {
+            Some(a) => Details {
+                title: &a.title,
+                subtitle: a.subtitle.as_deref(),
+                contributors: &a.contributors,
+                date: a.date.as_deref(),
+                keywords: &a.keywords,
+            },
+            None => Details {
+                title: &doc.title,
+                subtitle: doc.subtitle.as_deref(),
+                contributors: &doc.contributors,
+                date: doc.date.as_deref(),
+                keywords: &doc.keywords,
+            },
+        }
+    }
+
+    /// Those of a role who have a name.
+    pub fn in_role(&self, role: Role) -> Vec<&'a Contributor> {
+        self.contributors.iter().filter(|c| c.role == role && !c.name.trim().is_empty()).collect()
     }
 }
 
-/// The name over what is made: unnumbered, at the level the element stands
-/// at; and not in a table of contents where `unlisted`, as the title of a
-/// list is not.
-fn heading(here: &Here, m: &Making, unlisted: bool) -> Option<Value> {
-    let inlines = m.converter.inlines(&here.name);
-    if inlines.is_empty() {
-        return None;
-    }
-    let mut classes = vec!["unnumbered"];
-    if unlisted {
-        classes.push("unlisted");
-    }
-    Some(json!({"t": "Header", "c": [here.level.clamp(1, 6), ["", classes, []], inlines]}))
+/// The name over what is made, at the level the element stands at; and not
+/// in a table of contents where `unlisted`, as the title of a list is not.
+fn heading(here: &Here, m: &Making, unlisted: bool) -> Vec<Value> {
+    let name = Section {
+        level: here.level,
+        heading: Some(here.name.clone()).filter(|name| !name.is_empty()),
+        there: here.there.clone(),
+        ..Section::default()
+    };
+    let mut out = Vec::new();
+    m.converter.named(&name, unlisted, &mut out);
+    out
 }
 
 /// The name of a bookmark of Word, or of a list of `titletoc`, for part `n`.
@@ -284,8 +288,6 @@ fn list_place(n: u32, of: &str) -> Value {
 /// said of it, where the kind of document cannot do what is asked.
 pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
     let latex = m.target == Target::Latex;
-    // What is made is made as the look has it that holds where it stands.
-    let f = here.there.format(m.doc, m.f);
     let n = here.n;
     let mut out = Vec::new();
     let mut said = None;
@@ -331,58 +333,19 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     said = Some(tr!("core-export-made-kept-citations", name = here.called()));
                 }
             } else if m.wants_bibliography {
-                if f.bibliography.new_page()
-                    && let Some(b) = m.target.page_break()
-                {
-                    out.push(b);
-                }
                 out.extend(heading(here, m, false));
                 out.push(json!({"t": "Div", "c": [[format!("gk-refs-{n}"), [], []], []]}));
             }
         }
         GeneratedPart::TitlePage => {
-            let d = details(here, m.doc);
-            let title = m.converter.inlines(d.title);
-            let subtitle = d.subtitle.map(str::trim).filter(|s| !s.is_empty());
-            let authors: Vec<&Contributor> = if !f.title.show_authors {
-                Vec::new()
-            } else {
-                d.contributors.iter().filter(|c| c.role == Role::Author && !c.name.trim().is_empty()).collect()
-            };
-            let named = |role| {
-                d.contributors
-                    .iter()
-                    .filter(|c| c.role == role && !c.name.trim().is_empty())
-                    .map(|c| c.name.trim().to_owned())
-                    .collect::<Vec<_>>()
-            };
-            let roles = if !f.title.show_roles {
-                Vec::new()
-            } else {
-                role_lines(&named(Role::Editor), &named(Role::Translator), m.doc.language.as_deref())
-            };
-            let affiliations = if f.title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
-            let date = d.date.map(str::trim).filter(|d| !d.is_empty() && f.title.show_date);
-            let made = title_page(m.target, &title, subtitle, (&authors, &affiliations, &roles), date);
-            out.extend(titled(m.target, made, &here.there, f, m.f));
+            let d = Details::of(here.about.as_ref(), m.doc);
+            out.extend(title_page(m.target, m.converter, d));
         }
         GeneratedPart::HalfTitle => {
-            let title = m.converter.inlines(details(here, m.doc).title);
-            if !title.is_empty() {
-                let para = json!({"t": "Para", "c": title});
-                out.push(json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Title"]]], [para]]}));
-            }
+            out.extend(half_title(m.converter, Details::of(here.about.as_ref(), m.doc).title));
         }
         GeneratedPart::Keywords => {
-            let keywords: Vec<&str> =
-                details(here, m.doc).keywords.iter().map(|k| k.trim()).filter(|k| !k.is_empty()).collect();
-            if !keywords.is_empty() && f.title.show_abstract {
-                let mut inlines =
-                    vec![json!({"t": "Strong", "c": meta_text(&format!("{}:", f.title.keywords_label))["c"]})];
-                inlines.push(json!({"t": "Space"}));
-                inlines.extend(meta_text(&keywords.join(", "))["c"].as_array().cloned().unwrap_or_default());
-                out.push(json!({"t": "Para", "c": inlines}));
-            }
+            out.extend(keywords(m.converter, Details::of(here.about.as_ref(), m.doc).keywords));
         }
         GeneratedPart::Body | GeneratedPart::Notes => {}
     }

@@ -5,12 +5,12 @@ use std::fs;
 use std::io::Read;
 use std::path::Path;
 
-use super::there_tests::setup;
+use super::tests::setup;
 use super::*;
 use crate::document::fixtures::text;
 use crate::document::{About, Made, Placed, Role};
-use crate::formats::Item;
 use crate::library::figures::fixtures::photograph;
+use crate::pages::design::laid_over;
 
 /// A contributor with everything that can be said of one.
 fn person(role: Role, name: &str) -> Contributor {
@@ -72,11 +72,12 @@ fn document(photo: &str) -> Request {
         ..section(2)
     });
     document.order = Some(vec![Placed::Part(0), Placed::Sections(0, n + 2)]);
-    let mut format = DocumentFormat { name: "Test".into(), ..Default::default() };
-    format.header.shown = true;
-    format.header.places.left = vec![Item::Author, Item::Editor];
-    format.footer.shown = true;
-    format.footer.places.left = vec![Item::Translator];
+    let over = |top: Value, words: &str| json!({"carries": {"words": words}, "top": top, "style": {"align": "start"}});
+    let design = laid_over(
+        &Design::plain_said(),
+        &json!({"pages": {"text": {"boxes": {"head": over((-40).into(), "{author}"), "foot": over(700.into(), "{author}")}}}}),
+    );
+    let format = Some(design);
     Request::new(document, "chicago-author-date", format, "anonymous")
 }
 

@@ -13,8 +13,6 @@ mod numbers;
 pub mod pandoc;
 mod passages;
 pub(crate) mod placing;
-pub mod printed;
-pub mod there;
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -544,7 +542,7 @@ pub struct Section {
     /// What holds where it stands: settled as the document is prepared
     /// (`there.rs`), never sent.
     #[serde(skip)]
-    pub there: there::There,
+    pub there: crate::export::form::There,
 }
 
 fn is_nought(n: &u8) -> bool {
@@ -632,7 +630,7 @@ pub struct Part {
     pub sections: Vec<Section>,
     /// What holds where it stands, as of a section.
     #[serde(skip)]
-    pub there: there::There,
+    pub there: crate::export::form::There,
 }
 
 /// One thing of a document, in the order it is printed: a part, by where it
@@ -754,20 +752,6 @@ pub struct Document {
     /// the project carries, with what each is based on and how it differs.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub kinds: Vec<OwnKind>,
-    /// The layouts of the elements under the one printed that have a look
-    /// of their own, each as that element uses it (ADR 0059): what holds
-    /// for its stretch of the document.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub looks: Vec<ElementLook>,
-}
-
-/// The layout an element under the one printed uses, with its changes
-/// (ADR 0059): what holds for its stretch of the document.
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ElementLook {
-    pub element: String,
-    pub format: crate::formats::DocumentFormat,
 }
 
 impl Document {
@@ -808,15 +792,6 @@ impl Document {
     pub fn translators(&self) -> impl Iterator<Item = &Contributor> {
         self.in_role(Role::Translator)
     }
-
-    /// Readies the looks of the elements as the document's own layout is
-    /// readied: within bounds, in the document's language.
-    pub fn ready_looks(&mut self) {
-        let language = self.language.clone();
-        for look in &mut self.looks {
-            look.format.readied(language.as_deref());
-        }
-    }
 }
 
 /// Goes through blocks and what they hold, in the order of the text: every
@@ -841,6 +816,26 @@ pub fn walk<'a>(list: &'a [Block], block: &mut dyn FnMut(&'a Block), line: &mut 
                 }
             }
             Block::Row { items } => walk(items, block, line),
+        }
+    }
+}
+
+/// The same to change what is gone through, block by block.
+pub fn walk_mut(list: &mut [Block], block: &mut dyn FnMut(&mut Block)) {
+    for b in list {
+        block(b);
+        match b {
+            Block::Parallel { left, right } => {
+                walk_mut(left, block);
+                walk_mut(right, block);
+            }
+            Block::Table(table) => {
+                for cell in table.rows.iter_mut().flatten() {
+                    walk_mut(&mut cell.content, block);
+                }
+            }
+            Block::Row { items } => walk_mut(items, block),
+            Block::Paragraph { .. } | Block::Figure { .. } | Block::Equation { .. } | Block::Break { .. } => {}
         }
     }
 }

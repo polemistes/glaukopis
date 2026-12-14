@@ -1,0 +1,481 @@
+//! What the kinds of file that have no pages of ours are made by: one
+//! column in the order of the tree, set as the design of the document says
+//! (`pages/design.rs`), and nothing that only a page of ours can have.
+//!
+//! The design is read once, in one place (`read.rs`), into what Word, Writer,
+//! a page of the web, an e-book and LaTeX can all say: the page and what
+//! stands at its head and foot, and for every kind of paragraph and of words
+//! how it is set. Whoever writes a file asks this and nothing else how
+//! anything looks. How the elements are called and numbered, and where they
+//! begin a page, is told by the engine of the pages itself
+//! ([`crate::pages::reading::told`]), so that it is the same in every kind of
+//! file. All lengths are in points.
+
+mod read;
+#[cfg(test)]
+mod tests;
+
+use std::collections::{BTreeMap, HashMap};
+use std::sync::OnceLock;
+
+use crate::document::{Inline, Side};
+pub use crate::formats::Stand;
+use crate::formats::kinds::Family;
+use crate::pages::counting::Written;
+pub use crate::pages::settings::{Align, Begins, Caps};
+
+/// How a paragraph is set, or words in one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Set {
+    /// The family of the font; empty for that of the text around, as words may have it.
+    pub font: String,
+    /// Nought for that of the text around.
+    pub size: f64,
+    /// From one line to the next.
+    pub line: f64,
+    pub bold: bool,
+    pub italic: bool,
+    pub underline: bool,
+    pub strike: bool,
+    pub caps: Caps,
+    /// `#rrggbb`; empty for that of the text around.
+    pub colour: String,
+    /// The colour behind it, `#rrggbb`: of a paragraph that of its ground, one that shades its first.
+    pub ground: Option<String>,
+    pub border: Option<Border>,
+    /// Between the text and the edge of its ground or its border.
+    pub inset: f64,
+    /// Added between letters.
+    pub tracking: f64,
+    /// Lifted from the line, in parts of the size; below nought lowered.
+    pub raise: f64,
+    pub align: Align,
+    /// How far in every line begins.
+    pub start: f64,
+    pub end: f64,
+    /// How much further in the first line does; below nought, the others stand further in than it.
+    pub first: f64,
+    pub before: f64,
+    pub after: f64,
+    /// Between two of the same kind, where that is another than `before` and `after` make it.
+    pub between: Option<f64>,
+    pub hyphenate: bool,
+    pub with_next: bool,
+    pub together: bool,
+    /// The least lines of it that stand alone at the head or the foot of a page.
+    pub widows: u32,
+    pub orphans: u32,
+    /// What stands before it, or in its place where it has no text: the dot
+    /// of an item, the stars of a break. The words of the language are in it already.
+    pub sign: String,
+    /// What comes after it begins on its last line, so far from where that ends.
+    pub run_in: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Border {
+    /// `#rrggbb`.
+    pub colour: String,
+    pub width: f64,
+    pub top: bool,
+    pub bottom: bool,
+    pub start: bool,
+    pub end: bool,
+}
+
+impl Default for Set {
+    /// Words of which nothing is said: as the text around them.
+    fn default() -> Self {
+        Set {
+            font: String::new(),
+            size: 0.0,
+            line: 0.0,
+            bold: false,
+            italic: false,
+            underline: false,
+            strike: false,
+            caps: Caps::None,
+            colour: String::new(),
+            ground: None,
+            border: None,
+            inset: 0.0,
+            tracking: 0.0,
+            raise: 0.0,
+            align: Align::Start,
+            start: 0.0,
+            end: 0.0,
+            first: 0.0,
+            before: 0.0,
+            after: 0.0,
+            between: None,
+            hyphenate: false,
+            with_next: false,
+            together: false,
+            widows: 0,
+            orphans: 0,
+            sign: String::new(),
+            run_in: None,
+        }
+    }
+}
+
+impl Set {
+    /// The family of its font where it is another than in `text`: nothing for the same, or for one not said.
+    pub fn font_beside(&self, text: &Set) -> Option<&str> {
+        (!self.font.is_empty() && self.font != text.font).then_some(self.font.as_str())
+    }
+
+    /// Its colour without the sign where it is another than in `text`.
+    pub fn colour_beside(&self, text: &Set) -> Option<&str> {
+        (!self.colour.is_empty() && self.colour != text.colour).then(|| self.colour.trim_start_matches('#'))
+    }
+
+    /// Its size where it is another than in `text`.
+    pub fn size_beside(&self, text: &Set) -> Option<f64> {
+        (self.size > 0.0 && (self.size - text.size).abs() > 0.01).then_some(self.size)
+    }
+
+    /// From line to line in parts of the size, as the web has it.
+    pub fn lines_apart(&self) -> f64 {
+        if self.size > 0.0 { self.line / self.size } else { 1.0 }
+    }
+}
+
+/// The page that the running text stands on.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Page {
+    pub width: f64,
+    pub height: f64,
+    pub top: f64,
+    pub foot: f64,
+    /// At the spine, and across from it: at the left and the right of a page at the right.
+    pub inner: f64,
+    pub outer: f64,
+    /// Pages face each other, and one at the left has the spine at its right.
+    pub facing: bool,
+    /// How its pages are numbered.
+    pub numbers: Numbers,
+    /// Every so many lines of a page have their number, and at which side; none where they are not counted.
+    pub lines: Option<(u32, Side)>,
+}
+
+impl Page {
+    /// How wide the text is.
+    pub fn text_width(&self) -> f64 {
+        (self.width - self.inner - self.outer).max(72.0)
+    }
+}
+
+/// How numbers are written.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Numbers {
+    #[default]
+    Arabic,
+    Roman,
+    RomanLower,
+    Letters,
+    LettersLower,
+}
+
+/// The running text.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Text {
+    pub set: Set,
+    /// The first paragraph after a heading is indented as the others are.
+    pub indent_always: bool,
+    /// How far each step of Tab sets a line or a paragraph in.
+    pub step: f64,
+    /// What is marked as emphasis is underlined, and not slanted.
+    pub underlined: bool,
+}
+
+/// How the names of some elements are set: a style of heading.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Name {
+    /// The style of the design: `heading-2`, `heading-appendix`.
+    pub style: String,
+    /// What it is called in Word and Writer: `Heading 2`, `Heading Appendix`.
+    pub word: String,
+    /// How deep such a name stands, from 1.
+    pub level: u8,
+    /// Most names that stand so deep are in it: it is *the* heading of its
+    /// level, where the others at that level are styles based on it.
+    pub usual: bool,
+    pub set: Set,
+    /// How the number before it is set, the room between the two, and whether it has a line of its own.
+    pub number: Set,
+    pub number_room: f64,
+    pub number_over: bool,
+    /// The names of this style have numbers.
+    pub numbered: bool,
+}
+
+/// How the lines of a title page, and a half title, are set.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct TitlePage {
+    pub title: Set,
+    pub subtitle: Set,
+    pub authors: Set,
+    pub affiliation: Set,
+    pub roles: Set,
+    pub date: Set,
+    pub half_title: Set,
+}
+
+/// A style that the text of some elements has, a dedication, an abstract.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextStyle {
+    /// What it is called in Word and Writer.
+    pub word: String,
+    pub set: Set,
+}
+
+/// What is known of a kind of paragraph or of words where a document is
+/// written: how its paragraphs are put together (`formats/kinds.rs` has the
+/// catalogue), what its style is called in Word and Writer, and how it is set.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Kind {
+    pub family: Family,
+    /// How the document groups its paragraphs: `lines`, `quote`, `list`,
+    /// `code`, `glossary`, `none`; `words` for a kind of words only.
+    pub group: &'static str,
+    pub counted: bool,
+    /// Whether it may also stand on words, as a speaker and a direction may.
+    pub words: bool,
+    /// The id of the kind of the catalogue it is, or rests on.
+    pub base: &'static str,
+    /// The name of its style; empty where it has none of its own.
+    pub style: String,
+    pub set: Set,
+    /// Whether it is the writer's own.
+    pub own: bool,
+}
+
+/// The numbers of lines that the text counts itself, where that does not say otherwise.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Verse {
+    pub every: u32,
+    pub side: Side,
+    /// The side the words in the margin stand at; none for the other side than the numbers.
+    pub annotations: Option<Side>,
+    /// How far the numbers and the words in the margin stand from the text.
+    pub numbers_gap: f64,
+    pub annotations_gap: Option<f64>,
+    pub number: Set,
+    pub margin: Set,
+}
+
+/// How far what stands in the margin is from the text on the numbers' side, where nothing is said: outside them.
+pub const BESIDE_NUMBERS: f64 = 42.5;
+
+impl Verse {
+    /// The side the words in the margin stand at where lines are numbered at `numbers`.
+    pub fn annotations_beside(&self, numbers: Side) -> Side {
+        self.annotations.unwrap_or(numbers.other())
+    }
+
+    /// How far they stand from the text there.
+    pub fn annotations_gap(&self, numbers: Side) -> f64 {
+        self.annotations_gap.unwrap_or(if self.annotations_beside(numbers) == numbers {
+            BESIDE_NUMBERS
+        } else {
+            self.numbers_gap
+        })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Notes {
+    /// At the end of the document, and not at the foot of the page.
+    pub at_end: bool,
+    /// The words over those at the end.
+    pub title: String,
+    /// How a note is set where the document has its notes.
+    pub set: Set,
+    /// Those at the foot and those at the end, where some stand otherwise than the rest.
+    pub foot: Set,
+    pub end: Set,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Bibliography {
+    /// An entry: further in from its second line on where `first` is below nought.
+    pub set: Set,
+    /// Between two entries.
+    pub between: f64,
+    /// What stands over it where no element does.
+    pub title: String,
+}
+
+/// How pictures, or tables, stand and what is said of them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Hung {
+    pub stand: Stand,
+    /// The text goes round one that stands at a side.
+    pub around: bool,
+    pub before: f64,
+    pub after: f64,
+    /// What is said of one stands over it.
+    pub caption_over: bool,
+    pub caption_room: f64,
+    pub caption: Set,
+    /// Its label, *Figure 1.*: how it is set, the room after it, and whether it has a line of its own.
+    pub label: Set,
+    pub label_room: f64,
+    pub label_over: bool,
+    /// One of which nothing is said has a number.
+    pub numbered: bool,
+    /// What such things are called, *Figure*, where one that has no number is pointed to.
+    pub called: String,
+    /// They stand at the end of the document, each with a line in the text
+    /// that says where it belongs. No design says so yet: the pages cannot
+    /// have it (`progress.md` of the typesetting, step 14).
+    pub gathered: bool,
+    pub gathered_title: String,
+}
+
+/// What only tables have.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ruled {
+    /// Which lines: over the first row, under its head, under the last, between rows, between columns, at the sides.
+    pub top: bool,
+    pub head: bool,
+    pub foot: bool,
+    pub rows: bool,
+    pub columns: bool,
+    pub sides: bool,
+    pub line_width: f64,
+    pub outer_width: f64,
+    /// `#rrggbb`.
+    pub line_colour: String,
+    /// Over and under what is in a cell, and beside it.
+    pub cell_room: f64,
+    pub cell_sides: f64,
+    pub head_ground: Option<String>,
+    pub other_ground: Option<String>,
+    pub cell: Set,
+    pub head_cell: Set,
+}
+
+/// What stands at the head or the foot of the pages.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Margin {
+    pub right: Sides,
+    /// On a page at the left, where pages face each other: else as `right`.
+    pub left: Sides,
+    /// On the first page of the document, and on one that an element of the first level begins.
+    pub first: Sides,
+    pub opener: Sides,
+    pub set: Set,
+    /// From the edge of the page to the line.
+    pub away: f64,
+}
+
+impl Margin {
+    pub fn is_empty(&self) -> bool {
+        [&self.right, &self.left, &self.first, &self.opener].iter().all(|sides| sides.is_empty())
+    }
+}
+
+/// The three places of a head or a foot, each with what stands there, one thing after another.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Sides {
+    pub left: Vec<Item>,
+    pub center: Vec<Item>,
+    pub right: Vec<Item>,
+}
+
+impl Sides {
+    pub fn is_empty(&self) -> bool {
+        self.items().next().is_none()
+    }
+
+    pub fn items(&self) -> impl Iterator<Item = &Item> {
+        self.left.iter().chain(&self.center).chain(&self.right)
+    }
+}
+
+/// What stands in a head or a foot.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Item {
+    /// The number of the page, and how many there are.
+    Page,
+    Pages,
+    /// The name of the element so deep that the page stands under, from 1, with its number before it.
+    Name(u8),
+    /// Words, those of the document, its title, among them, with the spaces as they stand.
+    Words(String),
+}
+
+/// What is told of an element where its text is written: how it is called
+/// there, and where it begins. Settled for every section and every part
+/// before anything is written ([`Form::of`]).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct There {
+    /// The style of its name ([`Form::name`]); none of one that can have neither a name nor a number.
+    pub style: Option<String>,
+    /// Its number, as it stands before its name: alone where the name is not printed.
+    pub number: Option<Written>,
+    /// Its name, whether that is printed or not.
+    pub name: Vec<Inline>,
+    /// The style that its text has, where that is another than the running text's ([`Form::texts`]).
+    pub text: Option<String>,
+    /// It begins a page, and which.
+    pub begins: Option<Begins>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Form {
+    pub page: Page,
+    pub header: Margin,
+    pub footer: Margin,
+    pub text: Text,
+    /// The styles of the names in the document, the usual one of each level
+    /// first, from the first level down; every level to the sixth has one.
+    pub names: Vec<Name>,
+    /// The numbers are 1, 1.1, 1.1.1 and no others, every name having one:
+    /// as a program numbers them that is asked to.
+    pub plain_numbers: bool,
+    pub title_page: TitlePage,
+    pub kinds: HashMap<String, Kind>,
+    /// The styles that the text of some elements has, by the name of each in the design.
+    pub texts: BTreeMap<String, TextStyle>,
+    /// How marked words are set, by their mark: `em`, `strong`, `code`, `sup`…
+    pub marks: BTreeMap<String, Set>,
+    pub verse: Verse,
+    pub notes: Notes,
+    pub bibliography: Bibliography,
+    pub figures: Hung,
+    pub tables: Hung,
+    pub ruled: Ruled,
+    /// Where a formula on a line of its own stands.
+    pub equations: Stand,
+    /// An entry of a contents by how deep its element is, from the first level; and one of a list of figures or tables.
+    pub contents: Vec<Set>,
+    pub lists: Set,
+    /// How deep a contents goes.
+    pub contents_depth: u8,
+    /// The numbers of figures, tables and formulas, by their ids.
+    pub things: HashMap<String, Written>,
+}
+
+impl Default for Form {
+    /// That of the plain design.
+    fn default() -> Self {
+        static PLAIN: OnceLock<Form> = OnceLock::new();
+        PLAIN.get_or_init(Form::plain).clone()
+    }
+}
+
+impl Form {
+    /// The style of a name by its name in the design; that of the first level for one that is not there.
+    pub fn name(&self, style: &str) -> &Name {
+        self.names.iter().find(|name| name.style == style).unwrap_or(&self.names[0])
+    }
+
+    /// The usual style of the names so deep, from 1; that of the sixth for those deeper.
+    pub fn heading(&self, level: u8) -> &Name {
+        let level = level.clamp(1, 6);
+        self.names.iter().find(|name| name.usual && name.level == level).unwrap_or(&self.names[0])
+    }
+}

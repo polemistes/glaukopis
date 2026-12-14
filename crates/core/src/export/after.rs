@@ -8,10 +8,8 @@
 //! what is to be known; here the remark is read, what follows is set right,
 //! and the remark is removed.
 
-use crate::error::Result;
-use crate::formats::{DocumentFormat, Rules};
-
-use super::reference::{self, put, rewrite, text_of, xml};
+use super::form::Form;
+use super::package::xml;
 use std::fmt::Write as _;
 
 /// What a file of Word or Writer says of itself outside its pages: its
@@ -263,13 +261,17 @@ const LAYOUT_TABLE: &str = "<w:tbl><w:tblPr><w:tblStyle w:val=\"Layout\"/>";
 
 /// The styles that Writer is given with the text: of the lines of tables,
 /// of what holds things beside each other, of equations at a side.
-fn odt_styles(format: &DocumentFormat) -> String {
-    let line = |width: &str| format!("{width} solid #000000");
-    let (top, under, between, side) = match format.tables.rules {
-        Rules::Horizontal => (line("0.0104in"), line("0.0069in"), "none".to_owned(), "none".to_owned()),
-        Rules::Grid => (line("0.0069in"), line("0.0069in"), line("0.0069in"), line("0.0069in")),
-        Rules::None => ("none".to_owned(), "none".to_owned(), "none".to_owned(), "none".to_owned()),
+fn odt_styles(format: &Form) -> String {
+    let r = &format.ruled;
+    let line = |is: bool, width: f64| {
+        if is { format!("{:.4}in solid {}", width / 72.0, r.line_colour) } else { "none".to_owned() }
     };
+    let (top, under, between, side) = (
+        line(r.top, r.outer_width),
+        line(r.head, r.line_width),
+        line(r.rows, r.line_width),
+        line(r.sides || r.columns, r.line_width),
+    );
     let cell = |name: &str, over: &str, below: &str| {
         format!(
             "<style:style style:name=\"{name}\" style:family=\"table-cell\"><style:table-cell-properties \
@@ -312,7 +314,7 @@ fn odt_styles(format: &DocumentFormat) -> String {
 
 /// The text of a document of Writer, with its tables and equations as they
 /// are to be.
-pub fn odt_content(xml: &str, format: &DocumentFormat) -> String {
+pub fn odt_content(xml: &str, format: &Form) -> String {
     let mut text = String::with_capacity(xml.len() + 4096);
     let mut at = 0;
     // The styles of the tables that stand elsewhere than in the middle, by their names.
@@ -549,7 +551,7 @@ fn section_properties(base: &str, section: &Section, header: bool, footer: bool)
                     let _ = write!(
                         references,
                         "<w:{which}Reference w:type=\"first\" r:id=\"{}\"/>",
-                        reference::opener_relation(which)
+                        super::word::opener_relation(which)
                     );
                 }
             }
@@ -712,35 +714,6 @@ pub fn odt_looks(xml: &str) -> String {
     }
     out.push_str(rest);
     out
-}
-
-/// A document of Word, set right, with its title and makers in its properties.
-pub fn docx(bytes: &[u8], properties: &Properties) -> Result<Vec<u8>> {
-    rewrite(bytes, |files| {
-        let document = text_of(files, "word/document.xml")?;
-        let relations = text_of(files, "word/_rels/document.xml.rels").unwrap_or_default();
-        let has = |kind: &str| relations.contains(&format!("Id=\"{}\"", reference::opener_relation(kind)));
-        let document = docx_sections(&document, has("header"), has("footer"));
-        // The lists first: what sets the rest right takes every mark it does not know away.
-        put(files, "word/document.xml", docx_document(&docx_lists(&document)));
-        // Pandoc writes the properties; where it did not, nothing is made up.
-        if let Ok(core) = text_of(files, "docProps/core.xml") {
-            put(files, "docProps/core.xml", docx_properties(&core, properties));
-        }
-        Ok(())
-    })
-}
-
-/// A document of Writer, set right, with its title and makers in its properties.
-pub fn odt(bytes: &[u8], format: &DocumentFormat, properties: &Properties) -> Result<Vec<u8>> {
-    rewrite(bytes, |files| {
-        let content = text_of(files, "content.xml")?;
-        put(files, "content.xml", odt_content(&odt_looks(&odt_lists(&content)), format));
-        if let Ok(meta) = text_of(files, "meta.xml") {
-            put(files, "meta.xml", odt_properties(&meta, properties));
-        }
-        Ok(())
-    })
 }
 
 #[cfg(test)]
@@ -988,7 +961,7 @@ mod tests {
             row("TableRowCell"),
             row("TableRowCell"),
         );
-        let out = odt_content(&xml, &DocumentFormat::default());
+        let out = odt_content(&xml, &Form::default());
         assert!(!out.contains("<!--gk"), "{out}");
         let names: Vec<&str> =
             out.split("<table:table-cell table:style-name=\"").skip(1).map(|s| s.split('"').next().unwrap()).collect();

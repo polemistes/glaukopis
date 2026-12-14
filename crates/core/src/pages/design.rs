@@ -389,7 +389,7 @@ impl Design {
         look
     }
 
-    pub(super) fn name_colour(&self, colour: &mut String) {
+    pub(crate) fn name_colour(&self, colour: &mut String) {
         named(colour, &self.colours);
     }
 
@@ -401,7 +401,7 @@ impl Design {
     }
 
     /// The same of a ground, which may name several and shade between them. What is none is as if nothing were said.
-    pub(super) fn name_ground(&self, ground: &mut Option<String>) {
+    pub(crate) fn name_ground(&self, ground: &mut Option<String>) {
         *ground = ground.take().and_then(|said| colour::named(&said, &self.colours));
     }
 

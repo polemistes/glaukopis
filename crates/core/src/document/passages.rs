@@ -41,7 +41,7 @@ use serde_json::{Value, json};
 use super::numbers::{Shown, lines_of, stretch_numbers, stretches};
 use super::pandoc::{Converter, Flavour, attr, label, looked, tokens, upper};
 use super::{Block, BreakKind, Inline, Numbering, Side};
-use crate::formats::Case;
+use crate::export::form::Caps;
 
 fn raw(format: &str, text: impl Into<String>) -> Value {
     json!({"t": "RawBlock", "c": [format, text.into()]})
@@ -49,6 +49,11 @@ fn raw(format: &str, text: impl Into<String>) -> Value {
 
 fn raw_inline(format: &str, text: impl Into<String>) -> Value {
     json!({"t": "RawInline", "c": [format, text.into()]})
+}
+
+/// A length as every kind of document reads it: `12.5pt`.
+fn pt(points: f64) -> String {
+    format!("{}pt", (points * 100.0).round() / 100.0)
 }
 
 /// Text as Pandoc's tokens.
@@ -176,13 +181,13 @@ impl Converter<'_> {
     /// The kind of the catalogue a kind rests on: itself, or what a kind of
     /// the writer's own is based on; text for one that is not known.
     fn base_of(&self, name: &str) -> &'static str {
-        self.extras.kinds.get(name).map_or("text", |info| info.base)
+        self.extras.kind(name).map_or("text", |info| info.base)
     }
 
     /// How the document groups paragraphs of a kind: `lines`, `quote`,
     /// `list`, `code`, `glossary`, or `none`.
     fn grouping(&self, name: &str) -> &'static str {
-        match self.extras.kinds.get(name).map(|info| info.group) {
+        match self.extras.kind(name).map(|info| info.group) {
             Some(g @ ("lines" | "quote" | "list" | "code" | "glossary")) => g,
             _ => "none",
         }
@@ -191,7 +196,7 @@ impl Converter<'_> {
     /// Whether a kind of paragraph may also stand on words, as a speaker
     /// and a direction may: such paragraphs stand among lines of verse.
     fn on_words(&self, name: &str) -> bool {
-        self.extras.kinds.get(name).is_some_and(|info| info.words)
+        self.extras.kind(name).is_some_and(|info| info.words)
     }
 
     /// Paragraphs that stand together, as the document groups them: cut
@@ -212,7 +217,7 @@ impl Converter<'_> {
         if at < list.len() {
             segments.push((at, list.len(), None));
         }
-        let counted = |name: &str| self.extras.kinds.get(name).is_none_or(|info| info.counted);
+        let counted = |name: &str| self.extras.kind(name).is_none_or(|info| info.counted);
         let mut first = after;
         for (from, to, stretch) in segments {
             let blocks = &list[from..to];
@@ -225,13 +230,13 @@ impl Converter<'_> {
                 .collect();
             let (shown, side) = match stretch {
                 Some(s) if s.numbering != Numbering::None => {
-                    let every = s.every.filter(|e| *e > 0).unwrap_or(self.extras.verse.every);
+                    let every = s.every.filter(|e| *e > 0).unwrap_or(self.extras.form.verse.every);
                     (
                         stretch_numbers(&both, s.numbering, every, s.only, s.begins, &counted),
-                        s.side.unwrap_or(self.extras.verse.side),
+                        s.side.unwrap_or(self.extras.form.verse.side),
                     )
                 }
-                _ => (vec![Vec::new(); both.len()], self.extras.verse.side),
+                _ => (vec![Vec::new(); both.len()], self.extras.form.verse.side),
             };
             let paras: Vec<Para> = blocks
                 .iter()
@@ -403,10 +408,9 @@ impl Converter<'_> {
         if continues { self.extras.line_before.borrow().clone() } else { None }
     }
 
-    /// The step of an indent so many times, as a length every kind of document reads: `1.2cm`.
+    /// The step of an indent so many times, as a length every kind of document reads: `28pt`.
     fn steps(&self, n: i64) -> String {
-        let step = self.extras.step;
-        crate::formats::Length { value: step.value * n as f32, ..step }.to_string()
+        pt(self.extras.form.text.step * n as f64)
     }
 
     /// The room of the line before, for a line that begins where it ended
@@ -539,7 +543,7 @@ impl Converter<'_> {
             return;
         }
         let x = &self.extras;
-        let line_look = x.kinds.get("line").map(|info| &info.look);
+        let line_set = x.kind("line").map(|info| &info.set);
         match x.flavour {
             Flavour::Latex => {
                 // Each line a paragraph of its own, in a group that moves the
@@ -547,7 +551,7 @@ impl Converter<'_> {
                 // in the margin on its side, and words in the margin on the other.
                 // A line is set in by its steps after what hangs in its margin,
                 // so that the numbers stand in one column.
-                let indent = line_look.map_or("2.4em".to_owned(), |l| l.indent_left.to_string());
+                let indent = line_set.map_or("2.4em".to_owned(), |l| pt(l.start + l.first.min(0.0)));
                 out.push(raw("latex", format!("{{\\par\\leftskip={indent}\\relax\\parindent=0pt\\parskip=0pt")));
                 for item in &items {
                     let VerseItem::Line { base, name, content, indent, margin, shown, before } = item else {
@@ -612,7 +616,7 @@ impl Converter<'_> {
                 }
                 let lines = json!({"t": "LineBlock", "c": block});
                 // In Word and Writer the block is a paragraph in the style of a line.
-                match (x.flavour, x.kinds.get("line")) {
+                match (x.flavour, x.kind("line")) {
                     (Flavour::Docx | Flavour::Odt, Some(info)) if !info.style.is_empty() => out.push(json!({
                         "t": "Div",
                         "c": [["", ["gk-kind-line"], [["custom-style", info.style]]], [lines]],
@@ -628,7 +632,7 @@ impl Converter<'_> {
     /// reference document defines beside the paragraph style of the kind,
     /// and by its look elsewhere.
     fn line_words(&self, inner: Vec<Value>, kind: &str) -> Vec<Value> {
-        let Some(info) = self.extras.kinds.get(kind) else { return inner };
+        let Some(info) = self.extras.kind(kind) else { return inner };
         match self.extras.flavour {
             Flavour::Docx | Flavour::Odt if !info.style.is_empty() => {
                 let style = format!("{} Char", info.style);
@@ -638,10 +642,10 @@ impl Converter<'_> {
             }
             _ => {
                 let mut inner = inner;
-                if info.look.case == Case::Upper {
+                if info.set.caps == Caps::Upper {
                     upper(&mut inner);
                 }
-                looked(inner, &info.look)
+                looked(inner, &info.set)
             }
         }
     }
@@ -651,7 +655,7 @@ impl Converter<'_> {
     /// numbers unless it says otherwise. In LaTeX they are placed in the
     /// margin, each at the layout's length from the text, the
     /// annotations outside the numbers where both stand on one side, by the
-    /// length the layout gives them there (ADR 0076); in Word, Writer and the formats made from a
+    /// length the design gives them there (ADR 0076); in Word, Writer and the formats made from a
     /// line block they stand at the head of the line or at its end. What
     /// sets the line in stands after what hangs at its left, before its
     /// words: in LaTeX after the command that begins the line too.
@@ -667,7 +671,7 @@ impl Converter<'_> {
             return;
         }
         // What stands at each side, from the text outwards: its words, and whether they are the margin's.
-        let notes = self.extras.verse.annotations_beside(beside.side);
+        let notes = self.extras.form.verse.annotations_beside(beside.side);
         let mut left: Vec<(&str, bool)> = Vec::new();
         let mut right: Vec<(&str, bool)> = Vec::new();
         if let Some(number) = beside.number {
@@ -676,11 +680,11 @@ impl Converter<'_> {
         if let Some(margin) = beside.margin {
             if notes == Side::Left { &mut left } else { &mut right }.push((margin, true));
         }
-        // How far each stands from the text, the layout's lengths (ADR 0076): the same on every
+        // How far each stands from the text, as the design says it (ADR 0076): the same on every
         // line, so that an annotation stands where it does whether or not the line shows its number.
-        let numbers_gap = self.extras.verse.numbers_gap();
-        let annotations_gap = self.extras.verse.annotations_gap(beside.side);
-        let gap = |margin: bool| if margin { annotations_gap } else { numbers_gap };
+        let numbers_gap = self.extras.form.verse.numbers_gap;
+        let annotations_gap = self.extras.form.verse.annotations_gap(beside.side);
+        let gap = |margin: bool| pt(if margin { annotations_gap } else { numbers_gap });
         match self.extras.flavour {
             Flavour::Latex => {
                 let shape = |margin: bool| if margin { "\\footnotesize\\itshape " } else { "\\footnotesize " };
@@ -869,14 +873,14 @@ impl Converter<'_> {
             }
             None => out.push(block),
         };
-        let Some(info) = x.kinds.get(name) else {
+        let Some(info) = x.kind(name) else {
             let inner = lined(content);
             if !inner.is_empty() {
                 grouped(json!({"t": "Para", "c": inner}), out);
             }
             return;
         };
-        let look = &info.look;
+        let set = &info.set;
         if matches!(name, "text" | "quote" | "item" | "numbered" | "todo") {
             let inner = lined(content);
             if !inner.is_empty() {
@@ -896,7 +900,7 @@ impl Converter<'_> {
         }
         let mut inner = if info.base == "break" {
             // A break holds no text of its own: the layout says what stands in it.
-            let sign = look.text.trim();
+            let sign = set.sign.trim();
             words(if sign.is_empty() { "\u{a0}" } else { sign })
         } else {
             lined(content)
@@ -908,18 +912,13 @@ impl Converter<'_> {
             inner.insert(0, json!({"t": "Str", "c": "("}));
             inner.push(json!({"t": "Str", "c": ")"}));
         }
-        if look.new_page
-            && let Some(b) = &self.page_break
-        {
-            out.push(b.clone());
-        }
         let class = format!("gk-kind-{}", label(name));
         match x.flavour {
             Flavour::Latex => {
-                if look.case == Case::Upper {
+                if set.caps == Caps::Upper {
                     upper(&mut inner);
                 }
-                let (mut open, close) = crate::export::latex::around(look, x.kinds.get("text").map(|t| &t.look));
+                let (mut open, close) = crate::export::latex::around(set, Some(&x.form.text.set));
                 if let Some(by) = &latex_steps {
                     let _ = write!(open, "\\advance\\leftskip by {by}\\relax ");
                 }
@@ -936,10 +935,10 @@ impl Converter<'_> {
                 }
             }
             Flavour::Plain => {
-                if look.case == Case::Upper {
+                if set.caps == Caps::Upper {
                     upper(&mut inner);
                 }
-                let inner = looked(inner, look);
+                let inner = looked(inner, set);
                 out.push(json!({"t": "Div", "c": [["", [class], []], [{"t": "Para", "c": inner}]]}));
             }
         }
@@ -990,22 +989,14 @@ mod tests {
     use super::super::fixtures::{kind, lines, mark, text};
     use super::super::pandoc::Extras;
     use super::*;
-    use crate::formats::{DocumentFormat, Length};
 
     fn converter(keys: &HashMap<String, String>, flavour: Flavour) -> Converter<'_> {
-        let mut extras = Extras::default();
-        extras.flavour = flavour;
-        extras.kinds = crate::formats::kinds::table(&DocumentFormat::default(), &[]);
-        extras.step = DocumentFormat::default().text.indent_step;
-        Converter {
-            keys,
-            language: Some("en-GB"),
-            run_in: vec![],
-            begins: Default::default(),
-            page_break: None,
-            deepest: 6,
-            extras,
-        }
+        let extras = Extras::new(flavour, Default::default(), String::new(), Default::default());
+        Converter { keys, language: Some("en-GB"), begins: Default::default(), extras }
+    }
+
+    fn verse_of<'a>(c: &'a mut Converter) -> &'a mut crate::export::form::Verse {
+        &mut std::sync::Arc::make_mut(&mut c.extras.form).verse
     }
 
     fn written(c: &Converter, blocks: &[Block]) -> Vec<Value> {
@@ -1086,7 +1077,7 @@ mod tests {
         let c = converter(&keys, Flavour::Latex);
         let out = written(&c, &verse);
         assert_eq!(
-            out[0]["c"][1], "{\\par\\leftskip=1cm\\relax\\parindent=0pt\\parskip=0pt",
+            out[0]["c"][1], "{\\par\\leftskip=28pt\\relax\\parindent=0pt\\parskip=0pt",
             "as far in as a line looks"
         );
         let first = out[1]["c"].as_array().unwrap();
@@ -1097,7 +1088,7 @@ mod tests {
         let third = out[3]["c"].as_array().unwrap();
         assert_eq!(third[1]["c"][1], "\\llap{{\\footnotesize ");
         assert_eq!(third[2]["c"], "2");
-        assert_eq!(third[4]["c"][1], "\\hspace*{0.6cm}");
+        assert_eq!(third[4]["c"][1], "\\hspace*{14pt}");
     }
 
     /// A speaker's first half of a line, a second speaker, and the second half.
@@ -1198,13 +1189,13 @@ mod tests {
             written(&c, &blocks)
         };
         let latex = flat(&Value::Array(said(Flavour::Latex, false)));
-        assert!(latex.contains("{\\par\\advance\\leftskip by 1.2cm\\relax\nSet in.\n\\par}"), "{latex}");
+        assert!(latex.contains("{\\par\\advance\\leftskip by 28pt\\relax\nSet in.\n\\par}"), "{latex}");
         assert!(
-            latex.contains("\\noindent \\advance\\leftskip by 0.6cm\\relax Aside."),
+            latex.contains("\\noindent \\advance\\leftskip by 14pt\\relax Aside."),
             "the kind's own left skip moved: {latex}"
         );
         let html = said(Flavour::Plain, true);
-        assert_eq!(html[0]["c"][0][2], json!([["style", "padding-left: 1.2cm"]]));
+        assert_eq!(html[0]["c"][0][2], json!([["style", "padding-left: 28pt"]]));
         // Word: four spaces that do not break for each step, at the head of the line.
         let out = said(Flavour::Docx, false);
         assert_eq!(out[0]["c"][0]["c"], "\u{a0}".repeat(8));
@@ -1319,7 +1310,7 @@ mod tests {
         let c = converter(&keys, Flavour::Latex);
         let said = flat(&Value::Array(written(&c, &prose)));
         for n in ["1", "2", "3"] {
-            assert!(said.contains(&format!("\\llap{{{{\\footnotesize {n}}}\\hspace{{0.25cm}}}}")), "{said}");
+            assert!(said.contains(&format!("\\llap{{{{\\footnotesize {n}}}\\hspace{{12pt}}}}")), "{said}");
         }
     }
 
@@ -1336,9 +1327,9 @@ mod tests {
             ],
         );
         let mut c = converter(&keys, Flavour::Latex);
-        c.extras.verse.annotations = Some(Side::Left);
+        verse_of(&mut c).annotations = Some(Side::Left);
         let said = serde_json::to_string(&written(&c, &prose)).unwrap();
-        assert_eq!(said.matches(r#"}\\hspace{1.5cm}}"#).count(), 2, "{said}");
+        assert_eq!(said.matches(r#"}\\hspace{42.5pt}}"#).count(), 2, "{said}");
     }
 
     #[test]
@@ -1352,22 +1343,22 @@ mod tests {
         let annotation = |gap: &str| format!("\\llap{{{{\\footnotesize\\itshape ia.}}\\hspace{{{gap}}}}}");
         // Across from the numbers, as the layouts that ship have it, as far from the text as they.
         let said = latex(&converter(&keys, Flavour::Latex));
-        assert!(said.contains(&number("0.25cm")), "{said}");
-        assert!(said.contains("\\rlap{\\hspace{0.25cm}\\footnotesize\\itshape ia.}"), "{said}");
+        assert!(said.contains(&number("12pt")), "{said}");
+        assert!(said.contains("\\rlap{\\hspace{12pt}\\footnotesize\\itshape ia.}"), "{said}");
         // On the numbers' side, outside them.
         let mut c = converter(&keys, Flavour::Latex);
-        c.extras.verse.annotations = Some(Side::Left);
+        verse_of(&mut c).annotations = Some(Side::Left);
         let said = latex(&c);
-        assert!(said.contains(&number("0.25cm")) && said.contains(&annotation("1.5cm")), "{said}");
+        assert!(said.contains(&number("12pt")) && said.contains(&annotation("42.5pt")), "{said}");
         assert!(!said.contains("rlap"), "{said}");
         // At the lengths the layout gives.
-        c.extras.verse.numbers_gap = Some(Length::mm(5.0));
-        c.extras.verse.annotations_gap = Some(Length::cm(2.0));
+        verse_of(&mut c).numbers_gap = 14.0;
+        verse_of(&mut c).annotations_gap = Some(57.0);
         let said = latex(&c);
-        assert!(said.contains(&number("5mm")) && said.contains(&annotation("2cm")), "{said}");
+        assert!(said.contains(&number("14pt")) && said.contains(&annotation("57pt")), "{said}");
         // Word: at the head of the line, the annotation first, then the number.
         let mut c = converter(&keys, Flavour::Docx);
-        c.extras.verse.annotations = Some(Side::Left);
+        verse_of(&mut c).annotations = Some(Side::Left);
         let out = written(&c, &verse);
         let line = out[0]["c"][1][0]["c"][0].as_array().unwrap();
         assert_eq!(line[0]["c"][0][2], json!([["custom-style", "Verse Margin"]]));
@@ -1375,7 +1366,7 @@ mod tests {
         assert_eq!(line[2]["c"], "Sing");
         // Numbers and annotations at the right: at the end, the number first.
         let verse_right = numbered(1, Some(Side::Right), vec![lines("line", vec![(Some(marked()), "Sing")])]);
-        c.extras.verse.annotations = Some(Side::Right);
+        verse_of(&mut c).annotations = Some(Side::Right);
         let out = written(&c, &verse_right);
         let line = out[0]["c"][1][0]["c"][0].as_array().unwrap();
         assert_eq!(line[0]["c"], "Sing");
@@ -1543,7 +1534,9 @@ mod tests {
             based_on: "text".into(),
             look: Default::default(),
         }];
-        c.extras.kinds = crate::formats::kinds::table(&DocumentFormat::default(), &own);
+        let mut doc = crate::document::Document { kinds: own, ..Default::default() };
+        let design = crate::pages::design::Design::plain();
+        c.extras.form = std::sync::Arc::new(crate::export::form::Form::of(&mut doc, &design, &Default::default()));
         let blocks = vec![
             kind("code", vec![text("let x = 1;")]),
             kind("code", vec![]),
