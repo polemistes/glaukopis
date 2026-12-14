@@ -269,3 +269,41 @@ describe('an element deleted from its menu', () => {
     expect(p.fragment(a, 'body')!.toString()).toContain('Sing, goddess.');
   });
 });
+
+describe('the number of an element in its menu', () => {
+  const numbers = (p: Project, ids: string[]) => {
+    const menu = elementMenu(p, ids, {}).find((i) => 'label' in i && i.label === 'Number');
+    const items = menu?.kind === 'submenu' ? menu.items : [];
+    return items.filter((i) => 'action' in i);
+  };
+  const checked = (p: Project, ids: string[]) =>
+    numbers(p, ids)
+      .filter((i) => i.checked)
+      .map((i) => i.label);
+
+  it('is as the document has it, with or without, for all that are chosen', () => {
+    const { p, a, b } = project();
+    expect(numbers(p, [a]).map((i) => i.label)).toEqual([
+      'As the document has it',
+      'With a number',
+      'Without a number',
+    ]);
+    expect(checked(p, [a, b])).toEqual(['As the document has it']);
+    numbers(p, [a, b])[2].action();
+    expect(checked(p, [a, b])).toEqual(['Without a number']);
+    numbers(p, [a])[1].action();
+    expect(checked(p, [a, b])).toEqual([]);
+    expect(checked(p, [a])).toEqual(['With a number']);
+    // Each is one step of undo.
+    p.undo();
+    expect(checked(p, [a, b])).toEqual(['Without a number']);
+    p.undo();
+    expect(checked(p, [a, b])).toEqual(['As the document has it']);
+  });
+
+  it('is not there for the document, nor for what has no name', () => {
+    const { p } = project();
+    expect(numbers(p, [PROJECT])).toEqual([]);
+    expect(numbers(p, [p.addChild(PROJECT, { title: '' })!])).toEqual([]);
+  });
+});

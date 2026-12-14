@@ -58,18 +58,21 @@ export interface Is {
  * What an element is in the document of `at`: the part that the writer said it
  * is, else the division that it is by its place, as the core has told it
  * (`Numbers.divisions`); nothing of one that is neither. No guess is made.
+ * `divisions` are those of the document, where it is asked of many elements.
  */
 export function whatIs(
   project: Project,
   at: string,
   id: string,
   told: Record<string, string>,
+  divisions?: readonly Division[],
 ): Is | null {
   const part = kindLabel(project, project.node(id)?.kind);
   if (part) return { word: part.name, said: true };
   const name = told[id];
   if (!name) return null;
-  const word = divisionsAt(project, at).find((division) => same(division.name, name))?.word;
+  const all = divisions ?? divisionsAt(project, at);
+  const word = all.find((division) => same(division.name, name))?.word;
   return { word: word ?? name, said: false };
 }
 

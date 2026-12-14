@@ -48,6 +48,40 @@ describe('what a document says of its pages', () => {
     expect(p.adjustmentsOf(child)).toMatchObject([{ from: { steps: ['name'] } }]);
   });
 
+  it('has one thing said of the number of a name, whichever it is said by, beside what else was adjusted of it', () => {
+    const p = project('One');
+    const child = p.addChild(PROJECT, { title: 'The tides' })!;
+    const other = p.addChild(PROJECT, { title: 'The wind' })!;
+    const said = (id = child) => p.adjustmentsOf(id).map((one) => one.said);
+    expect(p.numberedSaid(child)).toBeNull();
+    // Its size, and the form of its number, as the pages say them.
+    const name = { on: 'paragraph' as const, from: { steps: ['name' as const], at: 0 } };
+    p.adjust(child, { ...name, said: { size: 20, numbered: true, sign: 'I' } });
+    expect(p.numberedSaid(child)).toBe(true);
+    p.checkpoint();
+
+    p.sayNumbered([child, other], false);
+    p.checkpoint();
+    expect([said(), said(other)]).toEqual([[{ size: 20, numbered: false }], [{ numbered: false }]]);
+    expect([child, other].map((id) => p.numberedSaid(id))).toEqual([false, false]);
+    p.undo();
+    expect([said(), said(other)]).toEqual([[{ size: 20, numbered: true, sign: 'I' }], []]);
+
+    // One that has a number keeps how it is written; let go, nothing is left but the size.
+    p.sayNumbered([child], true);
+    expect(said()).toEqual([{ size: 20, numbered: true, sign: 'I' }]);
+    p.sayNumbered([child, other], null);
+    expect([said(), said(other)]).toEqual([[{ size: 20 }], []]);
+
+    // Said by two at once, it is one again.
+    p.adjust(child, { ...name, said: { numbered: false, weight: 700 } });
+    p.adjust(child, { ...name, said: { numbered: false } });
+    p.sayNumbered([child], true);
+    const all = said();
+    expect(all.filter((one) => 'numbered' in one)).toHaveLength(1);
+    expect(Object.assign({}, ...all)).toEqual({ size: 20, weight: 700, numbered: true });
+  });
+
   it('goes from one place to another and back as one step, and forth again', () => {
     const p = project('One', 'Two');
     const said = () => ({

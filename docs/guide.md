@@ -1269,6 +1269,14 @@ where you say, like everything else in the bar. An element without a number is n
 counted among the others. Where nothing is printed of the name of an element
 that has pages of its own, take the element by the path, from its page and out.
 
+Whether an element has a number is also in its menu, under **Number**: **As the
+document has it**, **With a number** or **Without a number**, for all the elements
+that are chosen. It is the same as the number of the name on the page, **Only
+here**: what you say at one place you see, and can let go, at the other. An
+element can be given a number also in a document that numbers nothing: that of its
+place, *1.2* for the second under the first. Under an element that was given none it
+has its own alone.
+
 Choose another document type, and what you have adjusted for the whole document
 goes, since it was changed in the design of the type you leave. You are told what
 it is first, and can let it be. What you have adjusted in one element or at one
@@ -2937,6 +2945,19 @@ diagram, as a dot in the outline, and as a small label over its name in the
 text; one that is a part that comes with Glaukopis carries the part's name
 in plain grey. None of it is printed, unless the part says what the element
 is there.
+
+While the pages of the document are shown, in a side or in a window of their
+own, or its *Document properties* are open, **every element says what it is**:
+*Chapter*, *Section*, *Abstract*, at the end of its row in the list at the left and
+in the outline, over its name in the text, and on its box in the diagram. What you
+have said it is has the colour of the part; what it is only by where it stands is
+fainter. Press the word to change it: it opens the same menu as **Part**. Where several
+are chosen in the diagram and the one you press is among them, it holds for all of
+them, so that three chapters can be made parts in one go. An element that is
+nothing, such as one under a preface, has a small tag in the same place when the
+pointer is on it. From the keyboard, the menu key opens it on a row of the list or
+of the outline, and **Ctrl+Z** in the list takes back what you chose there. The label
+over a name in the text can be pressed at any time.
 
 ## Timelines
 

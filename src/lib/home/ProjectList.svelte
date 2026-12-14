@@ -27,6 +27,8 @@
   import Star from '@lucide/svelte/icons/star';
   import type { Folder as FolderInfo, ProjectInfo } from '$lib/api/projects';
   import { t } from '$lib/i18n';
+  import { whatTheyAre } from '$lib/document/what-they-are.svelte';
+  import PartWord from '$lib/project/PartWord.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Tree } from '$lib/project/model/tree';
   import { viewing, type ShownSide } from '$lib/project/ProjectView.svelte';
@@ -53,8 +55,15 @@
   import { pressed, type ListRow, type ListSurface } from './list-keys';
   import { projectOfElement, ROW, standing, type TreeUnder } from './list-rows';
   import { RowsInView } from './rows-in-view.svelte';
-  import { indent, outdent, sendElements, shift as shiftElement } from '$lib/project/elements';
+  import {
+    indent,
+    outdent,
+    partItems,
+    sendElements,
+    shift as shiftElement,
+  } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
+  import { lastStep } from '$lib/project/elsewhere';
   import { ELEMENTS_OF, elementsOf } from './elements-of';
   import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
@@ -443,6 +452,44 @@
     return out;
   });
 
+  /** What the elements of each project shown are, while its pages or its properties are looked at. */
+  const said = $derived(
+    new Map(choose ? [] : sides.map((side) => [side.id, whatTheyAre(side.project ?? null)])),
+  );
+  const saysOf = (src: Shown, id: string) => said.get(src.project)?.(id) ?? null;
+  /** The menu of what an element of a project shown is, where that is said. What is chosen in it is undone in the list too. */
+  function partMenu(src: Shown, id: string): MenuItem[] | null {
+    const project = src.live;
+    if (!project || !saysOf(src, id)) return null;
+    return partItems(project, [id]).map((item) => {
+      if (!('action' in item)) return item;
+      const action = () => {
+        const before = lastStep(project);
+        item.action();
+        const step = lastStep(project);
+        if (step !== before) ofElement = { project, step, home: homeUndo.done };
+      };
+      return { ...item, action };
+    });
+  }
+  /**
+   * What was last said of an element in its row: the step of it in the undo of its project,
+   * none once it is undone, and the changes of folders and projects there were then.
+   */
+  let ofElement: { project: Project; step: ReturnType<typeof lastStep>; home: unknown } | null =
+    null;
+  /** Undoes what was last said of an element in its row, or does it again, where nothing was done since. Whether it did. */
+  function undoneOfElement(again: boolean): boolean {
+    if (!ofElement || ofElement.home !== homeUndo.done) return false;
+    const { project, step } = ofElement;
+    if (again ? step || !project.undoManager.redoStack.length : !step || lastStep(project) !== step)
+      return false;
+    if (again) project.redo();
+    else project.undo();
+    ofElement = { ...ofElement, step: again ? lastStep(project) : undefined };
+    return true;
+  }
+
   /** The elements from the top of a tree read from disk down to one, that one too. */
   function wayIn(tree: Tree, id: string): Set<string> {
     const way = new Set<string>();
@@ -780,9 +827,7 @@
             ? projectItems(p)
             : v
               ? projectItems(v, false)
-              : e && !e.src.live
-                ? elementItems(e.src, e.id)
-                : null;
+              : e && (e.src.live ? partMenu(e.src, e.id) : elementItems(e.src, e.id));
       if (el && items) openMenu(el, items, { align: 'start' });
     },
     bringIntoView(key) {
@@ -814,6 +859,7 @@
     if (!choose && (event.ctrlKey || event.metaKey) && !event.altKey && event.code === 'KeyZ') {
       event.preventDefault();
       event.stopPropagation();
+      if (undoneOfElement(event.shiftKey)) return;
       void (event.shiftKey ? homeUndo.redo() : homeUndo.undo());
       return;
     }
@@ -1158,6 +1204,7 @@
     {@const name = src.name(id)}
     {@const holds = (src.tree.children.get(id)?.length ?? 0) > 0}
     {@const open = holds && isUnfolded(src, id)}
+    {@const says = saysOf(src, id)}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
       class="row element"
@@ -1184,9 +1231,9 @@
         selected = elementRow(src, id);
         src.enter(id);
       }}
-      oncontextmenu={src.live || choose
+      oncontextmenu={choose || (src.live && !says)
         ? undefined
-        : (e) => openContextMenu(e, elementItems(src, id))}
+        : (e) => openContextMenu(e, partMenu(src, id) ?? elementItems(src, id))}
       onpointerdown={choose
         ? undefined
         : (e) =>
@@ -1218,6 +1265,13 @@
       </button>
       <span class="name serif truncate">{name || t('project-untitled')}</span>
       {#if id === src.document}{@render documentSign()}{/if}
+      {#if says && src.live}<PartWord
+          project={src.live}
+          {id}
+          is={says.is}
+          at="row"
+          menu={() => partMenu(src, id) ?? []}
+        />{/if}
     </div>
     {#if open}
       {@render branch(src, src.tree.children.get(id) ?? [], depth + 1, indent)}

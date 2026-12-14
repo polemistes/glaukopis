@@ -69,7 +69,7 @@ try {
   await sleep(400);
   const section = await app.exec(
     `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('Achilles'));
-     return s.querySelector('.tag.kind').textContent.trim() + ' | ' + Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent.trim()).join(', ')`,
+     return s.querySelector('[data-what-it-is]').textContent.trim() + ' | ' + Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent.trim()).join(', ')`,
   );
   check('the text names the kind, and began with its lines', section === 'Character | Wants, Fears', section);
   await app.keys(['Control', 'Shift', 'o']);
@@ -121,7 +121,7 @@ try {
   await app.keys(['Control', 'd']);
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
-  check('a kind renamed is renamed on its elements', (await app.exec(`return document.querySelector('.text-view .tag.kind').textContent.trim()`)) === 'Person');
+  check('a kind renamed is renamed on its elements', (await app.exec(`return document.querySelector('.text-view [data-what-it-is]').textContent.trim()`)) === 'Person');
   await app.keys(['Control', 'd']);
   await app.waitFor('.diagram .node.root', 5000);
   await sleep(300);

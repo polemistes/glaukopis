@@ -30,7 +30,7 @@ try {
   const sections = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section .heading')).map((h) => (
-         (h.querySelector('.tag.kind')?.textContent.trim() ?? '—') + ': ' + (h.querySelector('.prose')?.textContent.trim() ?? '')))`,
+         (h.querySelector('[data-what-it-is]')?.textContent.trim() ?? '—') + ': ' + (h.querySelector('.prose')?.textContent.trim() ?? '')))`,
     );
   /** Opens Insert › Part and says what stands in it. */
   const partMenu = async () => {

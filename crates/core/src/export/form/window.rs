@@ -243,6 +243,29 @@ mod tests {
         assert_eq!(called(&now.elements), [("deep", "1.1", "1.1"), ("last", "A", "A"), ("two", "1", "1")]);
     }
 
+    /// Given a number by hand, a name has one where the document numbers none, the one of its place. Where
+    /// what it stands under was given none, and in a preface, where nothing is counted, it has its own alone.
+    #[test]
+    fn a_name_alone_is_given_a_number() {
+        let mut document = document();
+        let under = json!({"element": "in", "level": 1, "heading": [{"kind": "text", "text": "x"}], "blocks": []});
+        document["parts"] = json!([{"kind": "preface", "element": "front", "title": [{"kind": "text", "text": "x"}], "sections": [under]}]);
+        let told = |all: bool, said: &[(&str, bool)]| {
+            let one = |(id, numbered): &(&str, bool)| json!({"id": id, "element": id, "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": {"numbered": numbered}});
+            let adjusted: Value = said.iter().map(one).collect();
+            let changes = json!([{"styles/heading/numbered": all}]);
+            let now = numbers(asked(json!({"document": document, "changes": changes, "adjusted": adjusted})));
+            let written: Vec<_> = now.elements.iter().map(|(id, written)| format!("{id} {}", written.number)).collect();
+            written.join(", ")
+        };
+        assert_eq!(told(false, &[]), "");
+        assert_eq!(told(false, &[("two", true)]), "two 2");
+        assert_eq!(told(false, &[("deep", true)]), "deep 2.1");
+        assert_eq!(told(true, &[("two", false)]), "one 1");
+        assert_eq!(told(true, &[("two", false), ("deep", true)]), "deep 1, one 1");
+        assert_eq!(told(false, &[("in", true)]), "in 1");
+    }
+
     #[test]
     fn it_is_told_which_division_each_element_is() {
         let divisions = json!([{"name": "part", "said": true}, "chapter", "section"]);

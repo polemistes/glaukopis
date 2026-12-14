@@ -9,6 +9,7 @@ import EyeOff from '@lucide/svelte/icons/eye-off';
 import FileCog from '@lucide/svelte/icons/file-cog';
 import FileInput from '@lucide/svelte/icons/file-input';
 import GitCompare from '@lucide/svelte/icons/git-compare';
+import Hash from '@lucide/svelte/icons/hash';
 import Heading from '@lucide/svelte/icons/heading';
 import LayoutPanelTop from '@lucide/svelte/icons/layout-panel-top';
 import CircleDashed from '@lucide/svelte/icons/circle-dashed';
@@ -33,6 +34,7 @@ import { aboutDocumentUi } from '$lib/document/about-document.svelte';
 import { suggestedParts } from '$lib/document/composition';
 import { divisionsOffered, makeDivision } from '$lib/document/divisions';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
+import { numbering } from '$lib/figures/numbering.svelte';
 import { goThrough } from '$lib/found/found.svelte';
 import { truncate } from '$lib/library/format';
 import { confirm } from '$lib/ui/confirm.svelte';
@@ -40,8 +42,8 @@ import { sayWhen } from '$lib/timeline/when.svelte';
 import { insertPartItems } from '$lib/project/adding-parts';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
-import { kindLabel, partsMenu } from './parts';
-import { documents, typeAtCached } from '$lib/document/documents.svelte';
+import { partsMenu } from './parts';
+import { typeAtCached } from '$lib/document/documents.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { compareCopy } from './copies.svelte';
 import { canPaste } from './clipboard.svelte';
@@ -409,6 +411,70 @@ export async function sendElements(
   return count;
 }
 
+/**
+ * The menu *Part*, for all of some elements: a part of the document's own, with
+ * what its type divides it into, a chapter, where it has no part of that name
+ * yet; then every part of the catalogue in one list, those the type of the
+ * first element suggests first, in its order, whatever parts the type lists
+ * (ADR 0038; the order is that of Insert). The top of the document is no part of
+ * it: from its menu a part is put in, as from Insert, and `select` is told of it.
+ */
+export function partItems(
+  project: Project,
+  ids: string[],
+  select?: (ids: string[]) => void,
+): MenuItem[] {
+  const nodes = ids.map((id) => project.node(id)).filter((n) => !!n);
+  if (!nodes.length) return [];
+  const make = (kind: string | null) => {
+    project.checkpoint();
+    project.setKind(ids, kind);
+    project.checkpoint();
+  };
+  const separator = { kind: 'separator' } as MenuItem;
+  const manage = { label: t('kinds-manage'), action: () => manageKinds() };
+  if (nodes.length === 1 && ids[0] === PROJECT)
+    return [
+      ...insertPartItems(project, PROJECT, (id) => select?.([id])),
+      ...(project.kinds.length ? [separator, manage] : []),
+      // One it has from before it was a document of its own.
+      ...(nodes[0].kind
+        ? [separator, { label: t('kinds-none-of-them'), action: () => make(null) }]
+        : []),
+    ];
+  const said = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
+  // The type as the document holds it (record 0184).
+  const template = typeAtCached(project, ids[0]);
+  const divisions = divisionsOffered(project, ids[0]).map((division): MenuItem => ({
+    label: division.word,
+    action: () => makeDivision(project, ids, division),
+  }));
+  return [
+    ...project.kinds.map((k): MenuItem => ({
+      label: k.name,
+      colour: kindColour(k.colour).ink,
+      checked: said === k.id,
+      action: () => make(k.id),
+    })),
+    ...divisions,
+    ...(project.kinds.length || divisions.length ? [separator] : []),
+    ...partsMenu(template ? suggestedParts(template) : [], (p) => ({
+      label: p.label(),
+      checked: said === p.id,
+      action: () => make(p.id),
+    })),
+    separator,
+    {
+      label: t('kinds-none-of-them'),
+      checked: said === null,
+      action: () => make(null),
+    },
+    separator,
+    { label: t('kinds-new-ellipsis'), icon: Plus, action: () => newKind(ids) },
+    ...(project.kinds.length ? [manage] : []),
+  ];
+}
+
 export function elementMenu(
   project: Project,
   ids: string[],
@@ -646,69 +712,11 @@ export function elementMenu(
   const tools = pictureItems(project, ids);
   if (tools.length) items.push(...tools, { kind: 'separator' });
 
-  // What kind of element what is chosen is: a kind of the project, with
-  // what the type divides the document into, a chapter, where the project
-  // has no kind of that name yet; then every part of the catalogue in one
-  // list, those the type of the first element suggests first, in its order,
-  // whatever kinds the type lists (ADR 0038; the order is that of Insert).
-  const added = (id: string) => actions.select?.([id]);
-  const kindSaid = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
-  // The type as the document holds it (record 0184).
-  const template = typeAtCached(project, first.id);
-  const separator = { kind: 'separator' } as MenuItem;
-  const divisions = divisionsOffered(project, first.id).map((division): MenuItem => ({
-    label: division.word,
-    action: () => makeDivision(project, ids, division),
-  }));
   items.push({
     kind: 'submenu',
     label: t('kinds-kind'),
     icon: Tag,
-    // The top of the document is no part of it: from its menu a part is put in, as from Insert.
-    items:
-      one?.id === PROJECT
-        ? [
-            ...insertPartItems(project, PROJECT, added),
-            ...(project.kinds.length
-              ? [separator, { label: t('kinds-manage'), action: () => manageKinds() } as MenuItem]
-              : []),
-            // One it has from before it was a document of its own.
-            ...(one.kind
-              ? [
-                  separator,
-                  {
-                    label: t('kinds-none-of-them'),
-                    action: () => project.setKind(ids, null),
-                  } as MenuItem,
-                ]
-              : []),
-          ]
-        : [
-            ...project.kinds.map((k): MenuItem => ({
-              label: k.name,
-              colour: kindColour(k.colour).ink,
-              checked: kindSaid === k.id,
-              action: () => project.setKind(ids, k.id),
-            })),
-            ...divisions,
-            ...(project.kinds.length || divisions.length ? [separator] : []),
-            ...partsMenu(template ? suggestedParts(template) : [], (p) => ({
-              label: p.label(),
-              checked: kindSaid === p.id,
-              action: () => project.setKind(ids, p.id),
-            })),
-            separator,
-            {
-              label: t('kinds-none-of-them'),
-              checked: kindSaid === null,
-              action: () => project.setKind(ids, null),
-            },
-            separator,
-            { label: t('kinds-new-ellipsis'), icon: Plus, action: () => newKind(ids) },
-            ...(project.kinds.length
-              ? [{ label: t('kinds-manage'), action: () => manageKinds() } as MenuItem]
-              : []),
-          ],
+    items: partItems(project, ids, actions.select),
   });
 
   // How far the writing of what is chosen has come.
@@ -765,6 +773,32 @@ export function elementMenu(
         },
       ],
     });
+    // Whether it has a number, beside that: what is said of the number of a name alone on the pages.
+    const numbered = nodes.map((n) => project.numberedSaid(n.id));
+    const of = numbered.every((one) => one === numbered[0]) ? numbered[0] : undefined;
+    const number = (label: string, to: boolean | null): MenuItem => ({
+      label,
+      checked: of === to,
+      action: () => {
+        project.checkpoint();
+        project.sayNumbered(ids, to);
+        project.checkpoint();
+      },
+    });
+    // What has no name, and is no division, has none to be without.
+    const { divisions } = numbering.of(project, actions.document?.marked ?? inView);
+    if (nodes.some((n) => n.titleHtml || divisions[n.id] || project.numberedSaid(n.id) !== null))
+      items.push({
+        kind: 'submenu',
+        label: t('project-number'),
+        icon: Hash,
+        items: [
+          number(t('project-number-usual'), null),
+          { kind: 'separator' },
+          number(t('project-number-yes'), true),
+          number(t('project-number-no'), false),
+        ],
+      });
   }
   if (!isProject) {
     const allOut = nodes.every((n) => n.excluded);

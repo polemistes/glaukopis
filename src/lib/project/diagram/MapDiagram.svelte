@@ -19,6 +19,7 @@
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import type { RectLike } from '$lib/ui/floating';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { whatTheyAre } from '$lib/document/what-they-are.svelte';
   import { associationMenu, linkHolderOf } from '../associations';
   import { tooltip } from '$lib/ui/tooltip';
   import ElementBox from '../ElementBox.svelte';
@@ -32,6 +33,7 @@
   } from '../clipboard.svelte';
   import {
     elementMenu,
+    partItems,
     type DocumentMark,
     type ElementActions,
     type ElementsPayload,
@@ -212,6 +214,8 @@
     return p?.kind === 'part' ? p.number : null;
   };
   const selected = $derived(new Set(selection));
+  /** What each element is in the document, while its pages or its properties are looked at. */
+  const says = $derived(whatTheyAre(project));
 
   // ---- what is being dragged, when it is from this project ----
 
@@ -1344,6 +1348,8 @@
             isDocument={marking?.marked === id}
             others={project.othersAt(id)}
             {measuring}
+            says={picturing ? null : says?.(id)}
+            partMenu={() => partItems(project, selected.has(id) ? selection : [id])}
             onrenamed={finishRename}
             typedAhead={renaming === id ? takeTyped : undefined}
             domId={domPrefix + id}

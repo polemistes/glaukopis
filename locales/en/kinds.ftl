@@ -1,6 +1,9 @@
 # The parts of the writer's own: what an element is in the document (a chapter, a scene, a character…), each with a name and a colour. The messages are named kinds, as the code names them; to the writer an element has a part, and kinds are those of paragraphs and of words.
 
 kinds-kind = Part
+# For those who hear it read: what an element is in the document, at its name. $name: the element's name; $part: Chapter, Abstract.
+kinds-what-it-is = { $name }: { $part }
+kinds-what-it-is-nothing = { $name }: no part
 kinds-title = Parts of elements
 kinds-subtitle = What the elements of this document can be: as many parts of your own as the work needs, each with a colour.
 kinds-new = New part

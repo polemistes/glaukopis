@@ -27,7 +27,6 @@
 <script lang="ts">
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import CircleOff from '@lucide/svelte/icons/circle-off';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileInput from '@lucide/svelte/icons/file-input';
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
@@ -35,6 +34,7 @@
   import type { EditorView } from 'prosemirror-view';
   import type { KeyAction } from '$lib/editor/plugins';
   import type { TextDepth } from '$lib/api/system';
+  import type { Says } from '$lib/document/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText, { type FocusAt } from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';
@@ -50,8 +50,8 @@
   import type { Other, Project } from '../model/project.svelte';
   import type { NodeRecord } from '../model/types';
   import { saidWords } from '../elements';
-  import { kindColour } from '../kinds';
-  import { isDoubled, kindLabel, placeOf, placeWords } from '../parts';
+  import { kindLabel, placeOf, placeWords } from '../parts';
+  import PartWord from '../PartWord.svelte';
   import { describeWhen } from '$lib/timeline/solve';
   import { pieces } from '../pieces';
   import { reviewing } from '$lib/review/context';
@@ -79,6 +79,8 @@
     number?: string | null;
     /** Its number as the document prints it, before its name, where the look numbers the headings (record 0079). */
     headingNumber?: string | null;
+    /** What it is in the document, while that is said of what is by its place too, and of what is nothing. */
+    says?: Says | null;
     /** Whether the editors are there; otherwise the text is shown as it stands. */
     active: boolean;
     /** Where the cursor goes when the editors appear. */
@@ -124,6 +126,7 @@
     depthShown = 'numbers',
     number = null,
     headingNumber = null,
+    says = null,
     active,
     focus,
     selected,
@@ -204,12 +207,10 @@
     });
   }
 
-  /** Its kind, where it has one: a tag by its name. */
+  /** Its part, where it was said to be one: a word over its name. */
   const kind = $derived(kindLabel(project, node.kind));
   /** Where its kind puts it in the document, where that is not where it stands: said beside the kind. */
   const placed = $derived(placeWords(placeOf(project, node.kind), true));
-  /** A second of a kind the document has one of, among its siblings: not printed. */
-  const doubled = $derived(!!kind?.part && isDoubled(project, node.id));
   /** The threads of comments on it that are open: a marker in the right margin. */
   const commented = $derived(project.threadsOf(node.id).filter((th) => !th.resolved));
   $effect(() => {
@@ -385,13 +386,9 @@
     {#if !top}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="heading" data-part="title" onmousedown={(e) => press(e, 'title')}>
-        {#if kind}
-          <span class="tag kind" style:--kind={kindColour(kind.colour).ink}
-            ><span class="dot"></span>{kind.name}{#if doubled}<span
-                class="doubled"
-                title={t('parts-doubled')}><CircleOff size={10} /></span
-              >{/if}</span
-          >
+        {#if kind || says}
+          {@const is = kind ? { word: kind.name, said: true } : (says?.is ?? null)}
+          <PartWord {project} id={node.id} {is} at="name" />
           {#if placed}<span class="tag placed">{placed}</span>{/if}
         {/if}
         {#if node.when}
@@ -830,17 +827,6 @@
     user-select: none;
   }
 
-  .tag.kind {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-right: 10px;
-    color: var(--kind);
-    font-style: normal;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
   .tag.when {
     margin-right: 10px;
     font-style: normal;
@@ -848,18 +834,7 @@
   }
   /* Where the kind puts the element in the document, beside the kind. */
   .tag.placed {
-    margin: 0 10px 0 -4px;
-  }
-  .tag.kind .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--kind);
-  }
-  .tag.kind .doubled {
-    display: inline-flex;
-    margin-left: 4px;
-    color: var(--ink-3);
+    margin-right: 10px;
   }
 
   .excluded > .content {

@@ -32,7 +32,7 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => {
          const paragraphs = Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent.replaceAll('¶', '').trim()).filter(Boolean);
-         return { part: s.querySelector('.heading .tag.kind')?.textContent.trim() ?? '', name: (s.querySelector('.heading .prose')?.textContent.trim() ?? '').replace(/^Name of the element$/, ''), first: paragraphs[0] ?? '', last: paragraphs.at(-1) ?? '', count: paragraphs.length };
+         return { part: s.querySelector('.heading [data-what-it-is]')?.textContent.trim() ?? '', name: (s.querySelector('.heading .prose')?.textContent.trim() ?? '').replace(/^Name of the element$/, ''), first: paragraphs[0] ?? '', last: paragraphs.at(-1) ?? '', count: paragraphs.length };
        })`,
     );
   /** The lines of the pages, as they are printed. */

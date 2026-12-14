@@ -939,12 +939,20 @@ impl<'a> Reader<'a> {
         if by_hand.is_empty() { under } else { self.laid(&under, &by_hand) }
     }
 
+    /// Whether it was said by hand of the name of a stretch alone that it has a number.
+    fn numbered_by_hand(&mut self, stretch: &Stretch) -> bool {
+        let place = Place { element: stretch.element.map(Into::into), steps: vec![Step::Name] };
+        let said = self.adjusting.whole(On::Paragraph, &place);
+        said.iter().rev().find_map(|said| said.get("numbered")) == Some(&true.into())
+    }
+
     /// Gives everything that is counted its number, and so makes known what
     /// words may point to, wherever in the document they stand.
     fn count(&mut self, row: &[Stretch<'a>]) {
         let design = self.design;
         let mut counted = Counted::new(&design.divisions);
         let mut lettered: HashMap<String, u32> = HashMap::new();
+        let mut beside: HashMap<Option<usize>, u32> = HashMap::new();
         // Figures begin again where what they are counted in does.
         let mut figures: HashMap<(&str, Option<usize>, Vec<u32>), u32> = HashMap::new();
         // Of a sign that asks for more numbers than there are, only those that there are.
@@ -961,13 +969,16 @@ impl<'a> Reader<'a> {
                 // Where others like it have a number and it has none, it is not counted.
                 let usual = || self.whole.paragraph(&style, depth, self.own).get("numbered") == Some(&true.into());
                 let counts = look.numbered || !usual();
-                let shown = |numbers: &[u32]| {
+                // What stands under nothing numbered has none either; but one that was given its number by hand has as much of it as there is.
+                let given = look.numbered && self.numbered_by_hand(stretch);
+                let numbered = |numbers: &[u32]| {
+                    let without = numbers.iter().rposition(|&n| n == 0).filter(|_| given).map_or(0, |n| n + 1);
+                    let numbers = &numbers[without..];
                     let asked = &numbers[numbers.len().saturating_sub(sign.numbers())..];
-                    look.numbered && !asked.contains(&0)
+                    (look.numbered && !asked.contains(&0)).then(|| write(sign.clone(), numbers))
                 };
                 if let Some(division) = &stretch.division {
-                    let numbers = counted.division(n, over, division.nth, counts);
-                    number = shown(&numbers).then(|| write(sign, &numbers));
+                    number = numbered(&counted.division(n, over, division.nth, counts));
                 } else if own {
                     if look.numbered {
                         let n = lettered.entry(style).or_default();
@@ -975,8 +986,12 @@ impl<'a> Reader<'a> {
                         number = Some(sign.write(&[*n]));
                     }
                 } else if let Some(depth) = self.depth_in(row, n, over) {
-                    let numbers = counted.deeper(over, depth, counts);
-                    number = shown(&numbers).then(|| write(sign, &numbers));
+                    number = numbered(&counted.deeper(over, depth, counts));
+                } else if given {
+                    // It is counted with nothing else, as what stands in a preface: with those beside it that were given theirs.
+                    let n = beside.entry(self.settled[n].over).or_default();
+                    *n += 1;
+                    number = numbered(&[*n]);
                 }
             }
             if let (Some(id), Some(name)) = (stretch.element, stretch.name) {

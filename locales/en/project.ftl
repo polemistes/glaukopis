@@ -125,6 +125,11 @@ project-printed = Name as a heading
 project-printed-usual = As the document says
 project-printed-yes = Printed
 project-printed-no = Not printed
+# Whether the name of an element has a number before it, as 2.1: as the document has it (by its type), or said of the element.
+project-number = Number
+project-number-usual = As the document has it
+project-number-yes = With a number
+project-number-no = Without a number
 # Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = Copy to
 project-cut = Cut

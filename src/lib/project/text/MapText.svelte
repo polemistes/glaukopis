@@ -39,6 +39,7 @@
   import { truncate } from '$lib/library/format';
   import { t } from '$lib/i18n';
   import { keyLabel, keyOf, keysFor } from '$lib/shell/keys.svelte';
+  import { whatTheyAre } from '$lib/document/what-they-are.svelte';
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
@@ -224,6 +225,8 @@
     const p = printed?.byId.get(id);
     return p?.kind === 'part' ? p.number : null;
   };
+  /** What each element is in the document, while its pages or its properties are looked at. */
+  const says = $derived(whatTheyAre(project));
   /** How far the writing of the branch has come, where its elements say. */
   const progress = $derived(progressOf(project, at));
 
@@ -1676,6 +1679,7 @@
               {depthShown}
               number={numbers.get(row.id) ?? null}
               headingNumber={numberOf(row.id)}
+              says={says?.(row.id)}
               active={active.includes(row.id)}
               focus={focus?.id === row.id ? focus : null}
               selected={current === row.id}

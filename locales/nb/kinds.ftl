@@ -1,6 +1,8 @@
 # Typer av elementer: det skribenten kaller dem (person, sted, kilde …), hver med en farge.
 
 kinds-kind = Del
+kinds-what-it-is = { $name }: { $part }
+kinds-what-it-is-nothing = { $name }: ingen del
 kinds-title = Elementenes deler
 kinds-subtitle = Hva elementene i dette dokumentet kan være: så mange egne deler som arbeidet trenger, hver med en farge.
 kinds-new = Ny del

@@ -15,6 +15,7 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
+  import { whatTheyAre } from '$lib/document/what-they-are.svelte';
   import { numbering } from '$lib/figures/numbering.svelte';
   import { keysFor } from '$lib/shell/keys.svelte';
   import {
@@ -25,9 +26,11 @@
     type DropEvent,
   } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { indent, outdent, putDragged, shift, type ElementsPayload } from '../elements';
+  import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
+  import { indent, outdent, partItems, putDragged, shift, type ElementsPayload } from '../elements';
   import { kindColour } from '../kinds';
   import { isDoubled, kindLabel } from '../parts';
+  import PartWord from '../PartWord.svelte';
   import type { Project } from '../model/project.svelte';
   import { subtree } from '../model/tree';
   import {
@@ -83,6 +86,9 @@
     return p?.kind === 'part' ? p.number : null;
   };
 
+  /** What each is in the document, while its pages or its properties are looked at. */
+  const says = $derived(whatTheyAre(project));
+
   function fold(id: string, to?: boolean) {
     const now = folded.has(id);
     if (to === now) return;
@@ -124,6 +130,13 @@
         await tick();
         focusItem(id);
       }
+      return;
+    }
+    // What it is, where its word is shown.
+    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      if (!says?.(id)) return;
+      event.preventDefault();
+      openMenu(event.currentTarget as HTMLElement, partItems(project, [id]));
       return;
     }
     // The left arrow folds, the right opens; on one that has nothing under it, they go up and down.
@@ -312,6 +325,7 @@
     {#each items as item, i (item.id)}
       {@const node = project.nodes.get(item.id)}
       {@const number = numberOf(item.id)}
+      {@const said = says?.(item.id)}
       <li>
         <button
           type="button"
@@ -326,6 +340,7 @@
           tabindex={item.id === current || (!current && i === 0) ? 0 : -1}
           onclick={() => ongo(item.id)}
           onkeydown={(e) => onkeydown(e, i)}
+          oncontextmenu={said && ((e) => openContextMenu(e, partItems(project, [item.id])))}
           onpointerdown={(e) => ongrab(e, item)}
         >
           {#if item.children > 0}
@@ -350,7 +365,8 @@
           {:else}
             <span class="chevron none"></span>
           {/if}
-          {#if node?.kind}
+          {#if node?.kind && !said}
+            <!-- A dot of its part, which the word says where it is shown. -->
             {@const label = kindLabel(project, node.kind)}
             {#if label}
               <span
@@ -365,6 +381,7 @@
           {/if}
           {#if number}<span class="number">{number}</span>{/if}
           <span class="name truncate">{node?.title || t('project-untitled')}</span>
+          {#if said}<PartWord {project} id={item.id} is={said.is} at="row" />{/if}
         </button>
       </li>
     {/each}
@@ -465,6 +482,7 @@
     text-decoration-color: var(--ink-4);
   }
   .name {
+    flex: 1;
     min-width: 0;
   }
   .number {

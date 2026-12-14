@@ -111,6 +111,18 @@ interface Held extends Omit<Adjustment, 'from' | 'to'> {
 const isOfName = ({ on, from }: Pick<Adjustment, 'on' | 'from'>) =>
   on === 'paragraph' && from?.steps.length === 1 && from.steps[0] === 'name';
 
+/** What is said of the number of a name: whether it has one, and how that is written. */
+const OF_NUMBER: readonly string[] = ['numbered', 'sign'];
+const withoutNumber = (said: Adjustment['said']) =>
+  Object.fromEntries(Object.entries(said).filter(([name]) => !OF_NUMBER.includes(name)));
+
+/** Keeps what is said of the name of an element alone, in the place of an adjustment of it where one is given, which goes where nothing is said. */
+function keepOfName(p: Project, element: string, said: Adjustment['said'], id?: string) {
+  if (Object.keys(said).length)
+    p.adjust(element, { on: 'paragraph', from: { steps: ['name'], at: 0 }, said }, id);
+  else if (id) p.letAdjustmentGo(element, id);
+}
+
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
@@ -253,6 +265,40 @@ export const designChanges = {
     if (!n || !value) return null;
     this.transact(() => n.set(ADJUSTED + id, value));
     return id;
+  },
+
+  /** Whether the name of an element is said to have a number, or to have none, whatever the document says; nothing where neither is. */
+  numberedSaid(this: Project, element: string): boolean | null {
+    const said = this.adjustedIn(element).findLast(
+      (one) => isOfName(one) && 'numbered' in one.said,
+    );
+    return said ? said.said.numbered === true : null;
+  },
+
+  /**
+   * Says of the names of elements that each has a number, or none, whatever the document says; with
+   * nothing, no longer says it. It is what is said of the number of a name on the pages, for it
+   * alone, and there is one of it: what else was adjusted of the name stays.
+   */
+  sayNumbered(this: Project, ids: readonly string[], numbered: boolean | null) {
+    this.transact(() => {
+      for (const id of ids) {
+        const all = this.adjustmentsOf(id).filter(isOfName);
+        const says = (one: Adjusted) => OF_NUMBER.some((name) => name in one.said);
+        const last = all.findLast(says) ?? all.at(-1);
+        // Several may say it, where two have written at once: one is left that does.
+        for (const one of all.filter((one) => one !== last && says(one)))
+          keepOfName(this, id, withoutNumber(one.said), one.id);
+        const { sign } = last?.said ?? {};
+        const now = {
+          ...withoutNumber(last?.said ?? {}),
+          ...(numbered === null ? {} : { numbered }),
+          // How it is written stays with a number that stays.
+          ...(numbered && sign !== undefined ? { sign } : {}),
+        };
+        keepOfName(this, id, now, last?.id);
+      }
+    });
   },
 
   /** All that an element says of its pages, to be taken elsewhere; nothing where it says nothing. */

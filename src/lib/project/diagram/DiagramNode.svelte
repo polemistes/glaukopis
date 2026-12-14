@@ -9,6 +9,7 @@
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import type { EditorView } from 'prosemirror-view';
   import { untrack } from 'svelte';
+  import type { Says } from '$lib/document/what-they-are.svelte';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import RichText from '$lib/editor/RichText.svelte';
   import { holderOf } from '$lib/project/holder';
@@ -16,10 +17,12 @@
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { initials } from '$lib/sharing/connection.svelte';
+  import type { MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { compareCopy } from '../copies.svelte';
   import { kindColour } from '../kinds';
   import { kindLabel } from '../parts';
+  import PartWord from '../PartWord.svelte';
   import { number, statusWords } from '../status';
   import type { Other, Project } from '../model/project.svelte';
   import type { NodeRecord } from '../model/types';
@@ -45,6 +48,10 @@
     isDocument?: boolean;
     /** Those of the others who are at this element. */
     others?: Other[];
+    /** What it is in the document, where that is said. */
+    says?: Says | null;
+    /** The menu of that: of all that are chosen with it. */
+    partMenu: () => MenuItem[];
     /** What measures it, with the others of its diagram. */
     measuring: Measuring;
     onrenamed: (id: string, action: KeyAction | 'blur') => void;
@@ -75,6 +82,8 @@
     excluded,
     isDocument = false,
     others = [],
+    says = null,
+    partMenu,
     measuring,
     domId,
     typedAhead,
@@ -236,6 +245,10 @@
       {#if !node.empty}<span class="mark"><FileText size={11} /></span>{/if}
       {#if node.excluded}<span class="mark"><EyeOff size={11} /></span>{/if}
     </div>
+  {/if}
+
+  {#if says && !renaming}
+    <PartWord {project} id={node.id} is={says.is} at="box" menu={partMenu} />
   {/if}
 
   {#if others.length}
