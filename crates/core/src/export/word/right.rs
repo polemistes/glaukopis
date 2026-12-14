@@ -583,13 +583,23 @@ pub fn notes(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
 }
 
 /// The properties of a file that are its own, without those that were said
-/// to what made it and are of no account to anyone else.
+/// to what made it: they are of no account to anyone else, and the path of
+/// the reference style says where on the writer's computer that is, and who they are.
 pub fn custom(text: &str) -> String {
+    const SAID: [&str; 9] = [
+        "bibliography",
+        "csl",
+        "citation-style",
+        "references",
+        "nocite",
+        "link-citations",
+        "suppress-bibliography",
+        "reference-section-title",
+        "toc-title",
+    ];
     let Ok(tree) = Document::parse(text) else { return text.to_owned() };
     let mut edits = Edits::default();
-    let ours = |name: &str| {
-        name.starts_with("gk-") || matches!(name, "suppress-bibliography" | "toc-title" | "nocite" | "link-citations")
-    };
+    let ours = |name: &str| name.starts_with("gk-") || SAID.contains(&name);
     for property in tree.root().descendants().filter(|n| n.is_element() && n.tag_name().name() == "property") {
         if property.attribute("name").is_some_and(ours) {
             edits.remove(property);

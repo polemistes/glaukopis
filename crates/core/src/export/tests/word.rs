@@ -252,3 +252,507 @@ fn every_type_makes_a_whole_document_for_word() {
         assert_eq!(unzip(&m.path, "word/settings.xml").contains("<w:mirrorMargins"), f.page.facing, "{of}");
     }
 }
+
+/// Every type that comes with the program, and every part of the file of each that is XML.
+#[test]
+fn every_type_that_comes_with_the_application_makes_a_document_for_word() {
+    let Some(s) = setup() else { return };
+    let templates = Templates::new(&s.resources);
+    for t in templates.all() {
+        let mut r = with_kinds("en");
+        r.key = format!("type-{}", t.id);
+        r.design = Some(templates.design_of(&t.id));
+        let m = made(&s, &r, &format!("type-{}", t.id));
+        for part in ["word/document.xml", "word/styles.xml", "word/settings.xml", "word/numbering.xml"] {
+            Tree::parse(&unzip(&m.path, part)).unwrap_or_else(|e| panic!("{}, {part}: {e}", t.id));
+        }
+    }
+}
+
+#[test]
+fn the_lines_are_as_far_apart_as_the_design_says_and_higher_where_something_higher_is_in_one() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    // Some text with room for its letters, and a quotation set too close for them.
+    r.says(json!({"styles": {"text": {"size": 11, "lineSpacing": 14.5}, "quote": {"size": 11, "lineSpacing": 12}}}));
+    let formula = Inline::Math { tex: "\\frac{a}{b}".into() };
+    r.document.sections[1].blocks.push(kind("quote", vec![text("As high as "), formula.clone()]));
+    r.document.sections[1].blocks.push(Block::paragraph(vec![text("And so here: "), formula]));
+    let m = made(&s, &r, "lines");
+    assert!(m.styles.contains("w:line=\"290\" w:lineRule=\"atLeast\""), "{}", m.styles);
+    assert!(m.style("BlockText").contains("w:line=\"240\" w:lineRule=\"exact\""), "{}", m.style("BlockText"));
+    let tree = Tree::parse(&m.document).unwrap();
+    // Where the lines are fixed, the paragraph with the formula says that its own are not.
+    let line = |words: &str| val(paragraph(&tree, words), "pPr/spacing", "lineRule").map(str::to_owned);
+    assert_eq!(line("As high as").as_deref(), Some("atLeast"));
+    assert_eq!(val(paragraph(&tree, "As high as"), "pPr/spacing", "line"), Some("240"));
+    assert_eq!((line("Sing, goddess"), line("And so here")), (None, None));
+}
+
+#[test]
+fn the_names_have_the_styles_and_the_numbers_of_the_design() {
+    let Some(s) = setup() else { return };
+    let m = made(&s, &whole(&s, "textbook"), "names");
+    let tree = Tree::parse(&m.document).unwrap();
+    let style = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").unwrap_or("").to_owned();
+    assert_eq!(style("The return of the hero"), "Heading1");
+    assert_eq!(style("At home"), "Heading2");
+    // The appendix, and what has no number, are in styles of their own, which stand on that of their level.
+    assert_eq!(style("The scholia"), "HeadingAppendix");
+    assert_eq!(style("Works cited"), "HeadingPlain");
+    let appendix = m.style("HeadingAppendix");
+    assert!(appendix.contains("<w:basedOn w:val=\"Heading1\"") && appendix.contains("<w:outlineLvl w:val=\"0\""));
+    let heading = m.style("Heading1");
+    assert!(heading.contains("<w:sz w:val=\"48\"") && heading.contains("<w:color w:val=\"1D5C7C\""), "{heading}");
+    assert!(heading.contains("w:line=\"580\"") && heading.contains("w:after=\"720\""), "{heading}");
+    assert!(heading.contains("<w:keepNext") && heading.contains("<w:b "), "{heading}");
+    // The number is in the text of the name, and stands from it by a space as wide as the design has it.
+    assert_eq!(words_in(paragraph(&tree, "The return of the hero")), "2\u{2002}The return of the hero");
+    assert_eq!(words_in(paragraph(&tree, "The scholia")), "A\u{2002}The scholia");
+    // No name is left without a style of its own.
+    let mut r = whole(&s, "plain");
+    r.says(json!({"styles": {
+        "heading-2": {"numbered": true, "sign": "1.1"},
+        "heading-2-sign": {"weight": 400, "colour": "#808080"}
+    }}));
+    let m = made(&s, &r, "numbers");
+    let number = m.style("Heading2Number");
+    // On and on again is off, to Word.
+    assert!(number.contains("<w:b />") && number.contains("<w:color w:val=\"808080\""), "{number}");
+    let tree = Tree::parse(&m.document).unwrap();
+    let run = paragraph(&tree, "At home").descendants().find(|n| is(*n, "rStyle")).unwrap();
+    assert_eq!(run.attribute((W, "val")), Some("Heading2Number"));
+}
+
+/// The kinds of place that each section of a document refers to, `default=header1`, and how it begins.
+fn sections_of(m: &Made) -> Vec<(String, Vec<String>, bool)> {
+    let tree = Tree::parse(&m.document).unwrap();
+    let of = tree.descendants().filter(|n| is(*n, "sectPr"));
+    of.map(|n| {
+        let part = |c: Node| {
+            let id = c.attribute((R, "id")).unwrap().trim_start_matches("rIdGk").to_owned();
+            format!("{}={id}", c.attribute((W, "type")).unwrap())
+        };
+        let parts = n.children().filter(|c| c.tag_name().name().ends_with("Reference")).map(part).collect();
+        let first = n.children().any(|c| is(c, "titlePg"));
+        (val(n, "type", "val").unwrap_or("").to_owned(), parts, first)
+    })
+    .collect()
+}
+
+#[test]
+fn the_pages_have_the_heads_and_the_feet_of_the_design() {
+    let Some(s) = setup() else { return };
+    let m = made(&s, &whole(&s, "textbook"), "heads");
+    let part = |name: &str| unzip(&m.path, &format!("word/{name}.xml"));
+    let sections = sections_of(&m);
+    let of = |n: usize, which: &str| {
+        // Where a section says nothing, that before it goes on.
+        let said = |(_, parts, _): &(String, Vec<String>, bool)| {
+            parts.iter().find_map(|p| p.strip_prefix(&format!("{which}=header")).map(|id| format!("header{id}")))
+        };
+        part(&sections[..=n].iter().rev().find_map(said).unwrap())
+    };
+    let says = |head: &str, field: &str| head.contains(&format!("> {field} <"));
+    // The title and the dedication have nothing at their head; what comes after them has it again.
+    assert!(!of(0, "first").contains("instrText") && sections[0].2);
+    assert_eq!(sections[1].0, "nextPage");
+    assert!(!of(1, "default").contains("instrText") && !of(1, "even").contains("instrText") && !sections[1].2);
+    // A page of the text at the right has the section, one at the left the chapter, and an opener its number alone.
+    let chapter = 5;
+    assert!(says(&of(chapter, "default"), "STYLEREF 2") && says(&of(chapter, "default"), "PAGE"));
+    assert!(says(&of(chapter, "even"), "STYLEREF 1"), "{}", of(chapter, "even"));
+    assert!(says(&of(chapter, "first"), "PAGE") && !of(chapter, "first").contains("STYLEREF") && sections[chapter].2);
+    // The appendix is found by the name of its style.
+    let last = sections.len() - 2;
+    assert!(says(&of(last, "even"), "STYLEREF &quot;Heading Appendix&quot;"), "{}", of(last, "even"));
+    let settings = unzip(&m.path, "word/settings.xml");
+    assert!(settings.contains("<w:evenAndOddHeaders") && settings.contains("<w:autoHyphenation"), "{settings}");
+    // No mark of ours is left, and no paragraph that holds nothing but a break.
+    assert!(!m.document.contains("gk=") && !m.document.contains("w:type=\"page\""), "{}", m.document);
+
+    // A chapter that begins at the right does so, and roman numbers are roman.
+    let mut r = whole(&s, "novel");
+    r.says(
+        json!({"uses": {"chapter": {"page": "opening", "then": ["text"], "begins": "right"}, "all": {"numbers": "i"}}}),
+    );
+    let m = made(&s, &r, "right");
+    assert!(sections_of(&m).iter().filter(|(begins, ..)| begins == "oddPage").count() >= 3, "{:?}", sections_of(&m));
+    assert!(m.document.contains("<w:pgNumType w:fmt=\"lowerRoman\""));
+}
+
+#[test]
+fn a_new_page_is_begun_by_what_stands_first_on_it() {
+    use crate::document::BreakKind;
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.document.sections[1]
+        .blocks
+        .extend([Block::Break { what: BreakKind::Page }, Block::paragraph(vec![text("At the top of a page.")])]);
+    r.document.sections.push(section(1, "A chapter", "two", filler(1)));
+    r.says(json!({"uses": {"level-1": {"page": "text"}}, "styles": {"heading-1": {"before": 40}}}));
+    let m = made(&s, &r, "breaks");
+    let tree = Tree::parse(&m.document).unwrap();
+    let begins = |words: &str| val_of(paragraph(&tree, words), "pageBreakBefore");
+    assert!(begins("At the top of a page."));
+    // A name with room over it begins a section, as Word leaves the room out where the paragraph begins the page.
+    assert!(!begins("A chapter"));
+    assert!(val_of(paragraph(&tree, "At the top of a page."), "sectPr"));
+}
+
+/// Something is said of a paragraph, whatever it is.
+fn val_of(p: Node, tag: &str) -> bool {
+    p.children().find(|n| is(*n, "pPr")).is_some_and(|of| of.children().any(|n| is(n, tag)))
+}
+
+#[test]
+fn the_contents_stand_where_the_template_puts_them_with_what_is_in_them() {
+    let Some(s) = setup() else { return };
+    // An article: the title page, the abstract and the keywords, then the contents, then the text.
+    let m = made(&s, &with_parts(), "contents");
+    let x = &m.document;
+    let contents = at(x, "TOC \\o");
+    assert!(at(x, "w:val=\"Title\"") < contents && at(x, "What the wrath of Achilles is.") < contents, "{x}");
+    assert!(contents < at(x, "Before the first section."), "{x}");
+    let tree = Tree::parse(x).unwrap();
+    let entries: Vec<(String, String)> = tree
+        .descendants()
+        .filter(|n| is(*n, "p"))
+        .filter_map(|p| Some((val(p, "pPr/pStyle", "val")?.to_owned(), words_in(p))))
+        .filter(|(style, _)| style.starts_with("TOC"))
+        .collect();
+    let names: Vec<&str> = entries.iter().map(|(_, words)| words.as_str()).collect();
+    assert_eq!(names, ["Abstract", "The word mênis", "A\u{2002}The scholia", "Acknowledgements", "Bibliography"]);
+    // Each leads to its name, and Word fills the list anew when the file is opened.
+    assert!(x.contains("w:dirty=\"true\""));
+    for link in tree.descendants().filter(|n| is(*n, "hyperlink")) {
+        let to = link.attribute((W, "anchor")).unwrap();
+        assert_eq!(x.matches(&format!("w:name=\"{to}\"")).count(), 1, "{to}");
+    }
+    // The name over it is the document's own, once, and in no list.
+    assert_eq!(val(paragraph(&tree, "Contents"), "pPr/pStyle", "val"), Some("HeadingContents"));
+    assert!(m.style("HeadingContents").contains("<w:outlineLvl w:val=\"9\""));
+    assert!(!x.contains("Table of Contents</w:t>"), "{x}");
+    // The number of a page stands at the right side of the text, after dots where the design has them.
+    let wide = format!("w:pos=\"{}\"", (with_parts().form().page.text_width() * 20.0).round());
+    assert!(m.style("TOC1").contains(&wide) && !m.style("TOC1").contains("leader"), "{}", m.style("TOC1"));
+    assert!(m.style("TOC2").contains("w:leader=\"dot\""), "{}", m.style("TOC2"));
+
+    // The figures and the tables are found by the style of what is said of them, whichever side they stand at.
+    let mut r = whole(&s, "textbook");
+    r.says(json!({"styles": {"figure": {"align": "start"}}}));
+    let m = made(&s, &r, "figures");
+    assert!(m.document.contains("TOC \\h \\z \\t &quot;Figure Caption&quot; \\c"), "{}", m.document);
+    let tree = Tree::parse(&m.document).unwrap();
+    assert_eq!(val(paragraph(&tree, "A vase"), "pPr/pStyle", "val"), Some("FigureCaption"));
+    assert_eq!(m.document.matches("w:val=\"TableofFigures\"").count(), 3, "two figures and a table");
+}
+
+#[test]
+fn documents_for_word() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.says(json!({
+        "single": true,
+        "pages": {"text": {"width": 612, "height": 792, "top": 72, "foot": 60, "inner": 80, "outer": 70, "boxes": {
+            "number": null, "head": {"carries": {"words": "{title}, {page}"}, "top": -30, "style": {"align": "end"}}
+        }}}
+    }));
+    r.document.contributors.push(Contributor { role: Role::Editor, name: "C. One".into(), ..Default::default() });
+    let m = made(&s, &r, "wrath");
+    assert!(m.document.contains("Nagy 1979, 73"));
+    let tree = Tree::parse(&m.document).unwrap();
+    let section = tree.descendants().find(|n| is(*n, "sectPr")).unwrap();
+    let page = |tag: &str, of: &[&str]| of.iter().map(|a| val(section, tag, a).unwrap().to_owned()).collect::<Vec<_>>();
+    assert_eq!(page("pgSz", &["w", "h"]), ["12240", "15840"]);
+    assert_eq!(page("pgMar", &["top", "right", "bottom", "left"]), ["1440", "1400", "1200", "1600"]);
+    let head = unzip(&m.path, "word/header1.xml");
+    assert!(
+        head.contains("Wrath and the hero, ") && head.contains(" PAGE ") && head.contains("w:val=\"right\""),
+        "{head}"
+    );
+    // The title page, where the template puts it, once; the works in their style.
+    assert_eq!(m.document.matches("w:pStyle w:val=\"Title\"").count(), 1, "{}", m.document);
+    assert!(at(&m.document, "w:val=\"Title\"") < at(&m.document, "Before the first section."));
+    assert!(m.document.contains("w:pStyle w:val=\"Bibliography\""));
+    // And the title and the author in the file's properties, which Pandoc was not given them for.
+    let core = unzip(&m.path, "docProps/core.xml");
+    assert!(core.contains("<dc:title>Wrath and the hero</dc:title>"), "{core}");
+    assert!(core.contains("<dc:creator>A. Scholar</dc:creator>"), "{core}");
+    // What was said to Pandoc alone is in no property: the path of the style names who uses this computer.
+    let custom = unzip(&m.path, "docProps/custom.xml");
+    assert!(custom.contains("C. One") && !custom.contains("csl") && !custom.contains("gk-"), "{custom}");
+}
+
+#[test]
+fn kinds_of_passage_and_of_words_in_word() {
+    let Some(s) = setup() else { return };
+    let mut r = with_kinds("nb");
+    r.says(json!({"styles": {"em": {"italic": false, "underline": true}, "epigraph": {"ground": "#eeeeee", "inset": 6,
+        "border": "#336699", "borderWidth": 1, "borderSides": "start"}, "k1": {"italic": true}}}));
+    let m = made(&s, &r, "kinds");
+    let (document, styles) = (&m.document, &m.styles);
+    // Every kind of paragraph is a style that is defined, the writer's own among them.
+    for style in ["Epigraph", "Attribution", "Letter", "SourceCode", "SectionBreak"] {
+        assert!(document.contains(&format!("<w:pStyle w:val=\"{style}\"")), "{style} is not used: {document}");
+        assert!(styles.contains(&format!("w:styleId=\"{style}\"")), "{style} is not defined");
+    }
+    let letter = m.style("Letter");
+    assert!(
+        letter.contains("<w:i />") && !m.style("Epigraph").contains("<w:i />"),
+        "as an epigraph, in italics: {letter}"
+    );
+    // A line at its start, and its ground out to its edge; the text as far in as the inset has it.
+    let epigraph = m.style("Epigraph");
+    assert!(epigraph.contains("w:fill=\"EEEEEE\"") && epigraph.contains("w:left=\"2120\""), "{epigraph}");
+    assert!(epigraph.contains("<w:left w:color=\"336699\" w:space=\"6\" w:sz=\"8\""), "{epigraph}");
+    // A foreign word carries its language; a word mentioned stands in the marks of the document's.
+    assert!(
+        document.contains("<w:lang w:val=\"el\"") && document.contains("<w:rStyle w:val=\"Foreign\""),
+        "{document}"
+    );
+    assert!(m.style("Foreign").contains("<w:i />"));
+    assert!(document.contains("«wrath»"), "{document}");
+    // A passage in a language of its own carries it, and has no look of its own.
+    for tag in ["de", "grc", "la"] {
+        assert!(document.contains(&format!("<w:lang w:val=\"{tag}\"")), "{tag}: {document}");
+    }
+    let run = |word: &str| {
+        let at = document.find(word).unwrap_or_else(|| panic!("no {word}"));
+        &document[document[..at].rfind("<w:r>").unwrap()..at]
+    };
+    assert!(run("Weltschmerz").contains("w:val=\"de\"") && !run("Weltschmerz").contains("<w:i"), "{document}");
+    assert!(run("ἄειδε").contains("w:val=\"grc\"") && !run("ἄειδε").contains("w:val=\"el\""), "{document}");
+    // Underlined by the mark, and by the design, which sets what is stressed so: here and in the sample's heading.
+    assert_eq!(document.matches("<w:u ").count(), 3, "{document}");
+    assert!(document.contains("let x = 1;") && document.contains("let y = 2;"), "{document}");
+    assert!(document.contains("* * *"), "{document}");
+    assert!(!document.contains("Zzdraftzz"), "a note to oneself goes into no document");
+    // A speaker within a line, in the character style beside the paragraph style of a speaker.
+    assert!(document.contains("<w:rStyle w:val=\"SpeakerChar\""), "{document}");
+    assert!(m.style("SpeakerChar").contains("<w:smallCaps"), "{styles}");
+    assert!(styles.contains("w:styleId=\"StageDirectionChar\""), "{styles}");
+    // The attribution stands right under its epigraph.
+    let tree = Tree::parse(document).unwrap();
+    assert_eq!(val(paragraph(&tree, "Sing, goddess, the wrath."), "pPr/spacing", "after"), Some("0"));
+
+    // In English the marks are the English ones, and italics are italics.
+    let m = made(&s, &with_kinds("en-GB"), "kinds-en");
+    assert!(m.document.contains("“wrath”"), "{}", m.document);
+    assert_eq!(m.document.matches("<w:u ").count(), 1, "{}", m.document);
+}
+
+#[test]
+fn lines_of_verse_are_paragraphs_with_their_numbers_in_the_margin() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.document.sections[1].blocks = verse(None);
+    let m = made(&s, &r, "verse");
+    let tree = Tree::parse(&m.document).unwrap();
+    let style = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").unwrap().to_owned();
+    assert_eq!(style("Nurse"), "Speaker");
+    let line = paragraph(&tree, "the dark Clashing Rocks");
+    assert_eq!(style("the dark Clashing Rocks"), "Line");
+    // Its number hangs over the edge of the text, ending as far from it as the design says, at a tab; the words in
+    // the margin begin as far from it at the other side.
+    let tabs: Vec<(&str, &str)> = line
+        .descendants()
+        .filter(|n| is(*n, "tab") && n.parent().is_some_and(|of| is(of, "tabs")))
+        .map(|n| (n.attribute((W, "val")).unwrap(), n.attribute((W, "pos")).unwrap()))
+        .collect();
+    let f = r.form();
+    let (set, wide) = (&f.kinds["line"].set, f.page.text_width());
+    let twips = |points: f64| (points * 20.0).round().to_string();
+    let expected = [twips(-f.verse.numbers_gap), twips(set.start + set.first), twips(wide + f.verse.numbers_gap)];
+    assert_eq!(tabs, [("right", &*expected[0]), ("left", &*expected[1]), ("left", &*expected[2])]);
+    assert_eq!(words_in(line), "2through the dark Clashing Rocks to the Colchian land,the ship");
+    assert!(val(line, "pPr/ind", "hanging").unwrap().parse::<f64>().unwrap() > set.start * 20.0);
+    // Lines stand close in a stanza, and two stanzas apart.
+    assert!(m.style("Line").contains("<w:contextualSpacing"));
+    assert_eq!(val(paragraph(&tree, "at Pelias"), "pPr/contextualSpacing", "val"), Some("0"));
+    assert!(!val_of(paragraph(&tree, "had not sailed"), "contextualSpacing"));
+    // A line is close under who says it.
+    let spoken = paragraph(&tree, "If only the Argo");
+    assert_eq!(val(spoken, "pPr/spacing", "before"), Some("0"));
+
+    // At the other side, and beside a paragraph of prose.
+    r.document.sections[1].blocks = verse(Some(Side::Right));
+    r.document.sections[1].blocks.push(
+        lines("text", vec![(Some(mark().number("327a").done()), "I went down yesterday to the Piraeus.")]).numbered(
+            Numbering::Counted,
+            Some(1),
+            None,
+        ),
+    );
+    let m = made(&s, &r, "verse-right");
+    let tree = Tree::parse(&m.document).unwrap();
+    assert_eq!(words_in(paragraph(&tree, "for then my mistress")), "for then my mistress6");
+    assert_eq!(words_in(paragraph(&tree, "the Piraeus")), "327aI went down yesterday to the Piraeus.");
+    assert!(val_of(paragraph(&tree, "the Piraeus"), "tabs"));
+}
+
+#[test]
+fn lists_have_the_signs_and_the_room_of_the_design() {
+    let Some(s) = setup() else { return };
+    let mut r = whole(&s, "plain");
+    r.says(json!({"styles": {"item": {"sign": "‣", "indentStart": 20, "signRoom": 5}, "numbered": {"sign": "(1)"}, "numbered-2": {"sign": "i)"}}}));
+    let m = made(&s, &r, "lists");
+    let tree = Tree::parse(&m.document).unwrap();
+    let item = paragraph(&tree, "An item of a list");
+    assert_eq!(val(item, "pPr/pStyle", "val"), Some("ListParagraph"));
+    let numbering = unzip(&m.path, "word/numbering.xml");
+    let tree = Tree::parse(&numbering).unwrap();
+    let levels: Vec<String> = tree
+        .descendants()
+        .filter(|n| is(*n, "lvl"))
+        .filter(|n| n.attribute((W, "ilvl")).is_some_and(|l| l == "0" || l == "1"))
+        .map(|n| {
+            let of = |path: &str, what: &str| val(n, path, what).unwrap_or("").to_owned();
+            format!(
+                "{} {} {} {}",
+                of("numFmt", "val"),
+                of("lvlText", "val"),
+                of("pPr/ind", "left"),
+                of("pPr/ind", "hanging")
+            )
+        })
+        .collect();
+    for level in ["bullet ‣ 400 100", "decimal (%1) 360 100", "lowerRoman %2) 640 100"] {
+        assert!(levels.iter().any(|l| l == level), "{level}: {levels:?}");
+    }
+    assert!(levels.iter().any(|l| l.contains("☐")) && levels.iter().any(|l| l.contains("☑")), "{levels:?}");
+}
+
+#[test]
+fn a_table_has_the_lines_and_the_grounds_of_the_design() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.says(json!({"styles": {
+        "table": {"lines": "top head foot rows", "outerWidth": 1, "lineWidth": 0.5, "lineColour": "#336699",
+            "headGround": "#dddddd", "otherGround": "#f4f4f4", "cellRoom": 4, "cellSides": 7},
+        "cell": {"size": 8}, "cell-head": {"italic": true}
+    }}));
+    let mut table = poems("t", "The poems");
+    table.align = Some(crate::formats::Stand::Right);
+    r.document.sections[1].blocks.push(Block::Table(table));
+    r.document.sections[1].blocks.push(Block::Parallel { left: filler(1), right: filler(1) });
+    let m = made(&s, &r, "table");
+    let style = m.style("Table");
+    for said in [
+        "<w:top w:color=\"336699\" w:space=\"0\" w:sz=\"8\" w:val=\"single\"",
+        "<w:insideH w:color=\"336699\" w:space=\"0\" w:sz=\"4\"",
+        "w:fill=\"DDDDDD\"",
+        "w:type=\"band2Horz\"",
+        "w:fill=\"F4F4F4\"",
+        "<w:top w:type=\"dxa\" w:w=\"80\"",
+        "<w:left w:type=\"dxa\" w:w=\"140\"",
+    ] {
+        assert!(style.contains(said), "{said}: {style}");
+    }
+    assert!(!style.contains("insideV"), "{style}");
+    let tree = Tree::parse(&m.document).unwrap();
+    let of = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").unwrap().to_owned();
+    assert_eq!((of("Poem").as_str(), of("Odyssey").as_str()), ("TableHeading", "TableText"));
+    assert!(m.style("TableText").contains("<w:sz w:val=\"16\"") && m.style("TableHeading").contains("<w:i />"));
+    let tables: Vec<Node> = tree.descendants().filter(|n| is(*n, "tbl")).collect();
+    assert_eq!(val(tables[0], "tblPr/jc", "val"), Some("right"));
+    // Two texts beside each other are no table of text, and have no lines.
+    assert_eq!(val(tables[1], "tblPr/tblStyle", "val"), Some("Layout"));
+}
+
+#[test]
+fn the_notes_are_as_the_design_has_them() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.says(json!({
+        "notes": {"line": 100, "lineWidth": 1, "lineColour": "#808080", "before": 10, "after": 6},
+        "styles": {"note": {"size": 8, "lineSpacing": 10}}
+    }));
+    let m = made(&s, &r, "notes");
+    assert!(
+        m.style("FootnoteText").contains("w:line=\"200\"") && m.style("FootnoteText").contains("<w:sz w:val=\"16\"")
+    );
+    let notes = unzip(&m.path, "word/footnotes.xml");
+    let tree = Tree::parse(&notes).unwrap();
+    let line = tree.descendants().find(|n| n.attribute((W, "type")) == Some("separator")).unwrap();
+    let line = line.children().find(|n| is(*n, "p")).unwrap();
+    assert_eq!(val(line, "pPr/pBdr/bottom", "color"), Some("808080"));
+    let room = ((r.form().page.text_width() - 100.0) * 20.0).round().to_string();
+    assert_eq!(val(line, "pPr/ind", "right"), Some(room.as_str()));
+    assert_eq!(val(line, "pPr/spacing", "after"), Some("120"));
+
+    // At the end, under their name and in their style; one that was set to the foot is lettered there.
+    r.says(json!({"notes": {"at": "end", "title": "Remarks"}}));
+    place_first_note(&mut r, NotePlace::Foot);
+    r.document.sections[1].blocks.push(Block::paragraph(vec![
+        text("Another"),
+        Inline::Footnote { content: vec![text("Said at the end.")], place: None },
+    ]));
+    let m = made(&s, &r, "notes-at-the-end");
+    let tree = Tree::parse(&m.document).unwrap();
+    assert_eq!(val(paragraph(&tree, "Said at the end."), "pPr/pStyle", "val"), Some("Endnotes"));
+    assert_eq!(val(paragraph(&tree, "Remarks"), "pPr/pStyle", "val"), Some("Heading1"));
+    assert!(m.document.contains("<w:numFmt w:val=\"lowerLetter\"/>"), "{}", m.document);
+}
+
+#[test]
+fn a_screenplay_is_set_as_scripts_are() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-notes-bibliography");
+    r.design = Some(of_type(&s, "screenplay"));
+    let part = |part: &str, words: &str| kind(part, vec![text(words)]);
+    r.document.sections.push(section(
+        1,
+        "Act one",
+        "act",
+        vec![
+            part("scene", "Int. Palace – night"),
+            part("action", "Medea paces. The nurse watches."),
+            part("character", "Nurse"),
+            part("parenthetical", "quietly"),
+            part("dialogue", "If only the Argo had never flown."),
+            part("transition", "Cut to:"),
+        ],
+    ));
+    let m = made(&s, &r, "script");
+    for style in ["SceneHeading", "Action", "Character", "Parenthetical", "Dialogue", "Transition"] {
+        assert!(m.document.contains(&format!("<w:pStyle w:val=\"{style}\"")), "{style}: {}", m.document);
+    }
+    assert!(m.style("Character").contains("<w:caps") && m.style("Character").contains("<w:keepNext"));
+    let set = &r.form().kinds["dialogue"].set;
+    assert!(m.style("Dialogue").contains(&format!("w:left=\"{}\"", (set.start * 20.0).round())));
+}
+
+#[test]
+fn an_anonymized_document_for_word_and_for_e_readers_holds_its_pictures_without_their_details() {
+    use crate::library::figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
+    let Some(s) = setup() else { return };
+    let photo = add_picture(&s.pictures, "photo.jpg", &photograph(1));
+    let mut r = request("chicago-author-date");
+    r.document.sections[1].blocks.push(figure_of(&photo, "jpg"));
+    r.document.identifiers.insert("isbn".into(), "978-0-00-000000-0".into());
+    let mut cover = part("cover", "Cover", "p-cov", "");
+    cover.sections[0].blocks = vec![figure_of(&photo, "jpg")];
+    r.document.parts.push(cover);
+    let out = s.work.join("out");
+    fs::create_dir_all(&out).unwrap();
+    let tells = |bytes: &Vec<u8>| exif_tags(bytes).is_some_and(|tags| tags.contains(&exif::Tag::GPSLatitude));
+
+    for anonymous in [true, false] {
+        r.document.anonymous = anonymous;
+        let docx = out.join(format!("{anonymous}.docx"));
+        export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+        let epub = out.join(format!("{anonymous}.epub"));
+        export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+        let pictures = [pictures_in(&docx, "word/media/"), pictures_in(&epub, "EPUB/")].concat();
+        // The picture in the text of both, and the cover of the book.
+        assert!(pictures.len() >= 3, "{}", pictures.len());
+        for picture in &pictures {
+            if anonymous {
+                says_nothing_of_where_or_with_what(picture);
+            } else {
+                assert!(tells(picture), "a document not anonymized holds its pictures as they are");
+            }
+        }
+    }
+}
