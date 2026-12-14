@@ -4,7 +4,6 @@ import { composed, suggestedParts, withRequired } from './composition';
 import { documents, templateUsed, templateUsedCached } from '$lib/document/documents.svelte';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { format as manuscript } from '$lib/api/contract.generated';
 import articleFile from '../../../resources/templates/article.json';
 import plainFile from '../../../resources/templates/plain.json';
 
@@ -118,7 +117,6 @@ describe('the template a document is made with', () => {
         group: 'own',
         basedOn: 'article',
       },
-      format: { ...structuredClone(manuscript), id: 'my-article', name: 'My article' },
     });
     p.setDocument(chapter, { composition: { requirements: { words: 5000 } } });
     return { p, book, chapter };

@@ -360,7 +360,7 @@ interface Drawn {
 /**
  * The side the numbers of a run stand on, where any of its paragraphs is
  * numbered: the left where any of them stands at the left, by its own
- * setting or the layout's, so that the bracket stands outside them along
+ * setting or the design's, so that the bracket stands outside them along
  * the whole run; else the right. Nothing where none is numbered.
  */
 function numbersSide(run: Run, layout: Pick<NumbersLayout, 'side'>): Side | null {

@@ -32,7 +32,7 @@ export const GROUPINGS: readonly Grouping[] = [
 export type Numbering = 'none' | 'counted' | 'given';
 export const NUMBERINGS: readonly Numbering[] = ['none', 'counted', 'given'];
 
-/** The side the numbers stand on; nothing for the layout's. */
+/** The side the numbers stand on; nothing for the design's. */
 export type Side = 'left' | 'right';
 
 export interface KindFacts {

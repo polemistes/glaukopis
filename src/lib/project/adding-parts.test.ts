@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { format as manuscript } from '$lib/api/contract.generated';
 import type { Template } from '$lib/api/templates';
 import { suggestedParts } from '$lib/document/composition';
 import { documents } from '$lib/document/documents.svelte';
@@ -17,7 +16,7 @@ function aBook(suggests = true) {
   const type = JSON.parse(JSON.stringify(articleFile)) as Template;
   Object.assign(type, { id: 'mine', name: 'My article', group: 'own', basedOn: 'article' });
   if (!suggests) Object.assign(type, { contents: [{ part: 'body' }], kinds: [] });
-  p.holdType(PROJECT, { type, format: { ...structuredClone(manuscript), id: 'mine' } });
+  p.holdType(PROJECT, { type });
   const one = p.addChild(PROJECT, { title: 'One' })!;
   const scene = p.addChild(one, { title: 'Scene' })!;
   const two = p.addChild(PROJECT, { title: 'Two' })!;

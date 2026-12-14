@@ -54,9 +54,9 @@ import {
 /** How a stretch numbers its lines: see `paragraph` in `schema.ts`. */
 export interface StretchNumbering {
   numbering: Numbering;
-  /** Every how many a counted number is shown; nothing for the layout's. */
+  /** Every how many a counted number is shown; nothing for the design's. */
   every: number | null;
-  /** The side the numbers stand on; nothing for the layout's. */
+  /** The side the numbers stand on; nothing for the design's. */
   side: Side | null;
   /** The one kind whose lines are counted, by its id; nothing for every kind that is counted. */
   only: string | null;
@@ -435,7 +435,7 @@ export interface NumberingAsked {
  * How the paragraphs from the cursor on are numbered, or would be, as
  * *Line numbering from here* asks about them: the settings of the stretch
  * the cursor is in, or, where it is in none, counted from 1, paragraphs of
- * text one by one and others as the layout says; the number the first
+ * text one by one and others as the design says; the number the first
  * counted line from here has; and the kinds that are counted among them.
  */
 export function numberingAsked(
@@ -492,14 +492,14 @@ export interface LineAsked {
   kind: string;
   /** Whether its lines are counted where they stand: a speaker's never are, nor those of a kind the stretch does not count. */
   countable: boolean;
-  /** The side its annotation goes to, as the layout and the side of the numbers make it. */
+  /** The side its annotation goes to, as the design and the side of the numbers make it. */
   annotations: Side;
 }
 
 /** The other side. */
 export const otherSide = (side: Side): Side => (side === 'left' ? 'right' : 'left');
 
-/** The side the annotations of lines go to: the layout's choice, else across from the numbers. */
+/** The side the annotations of lines go to: the design's choice, else across from the numbers. */
 export function annotationSide(numbers: Side, layout: NumbersLayout): Side {
   return layout.annotations ?? otherSide(numbers);
 }
@@ -528,7 +528,7 @@ export function lineAsked(
 // ---- the numbers in the margin ----
 
 /**
- * How the layout shows the numbers of a stretch that does not say: every
+ * How the design shows the numbers of a stretch that does not say: every
  * how many, and on which side; on which side the annotations stand,
  * nothing for across from the numbers; and the step of an indent, in
  * points, by which lines and paragraphs are set in.

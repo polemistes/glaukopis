@@ -146,14 +146,13 @@ describe('the runs the projects are searched in', () => {
 });
 
 describe('the words a document shows, for the worker', () => {
-  it('are those of its language, as the text in view has them', async () => {
-    const said = await labelWordsOf({ language: 'nb' });
-    expect(said.pointer.label).toBe('Figur');
+  it('are those of its language, as the text in view has them', () => {
+    const said = labelWordsOf({ language: 'nb' });
+    expect(said.pointer.figure).toBe('Figur');
     expect(said.citation.locators.chapter).toBe('kap.');
-    expect(said.pointer.before).toBe('(');
     expect(said.pointer.page).toBe('page of {}');
-    const english = await labelWordsOf({});
-    expect(english.pointer.label).toBe('Figure');
+    const english = labelWordsOf({});
+    expect(english.pointer.figure).toBe('Figure');
     expect(english.citation.noDate).toBe('n.d.');
   });
 });

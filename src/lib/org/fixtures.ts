@@ -5,7 +5,6 @@
  */
 
 import type { Template } from '$lib/api/templates';
-import { format as manuscript } from '$lib/api/contract.generated';
 import type {
   Block,
   Inline,
@@ -596,7 +595,6 @@ export function everything(): OrgProject {
         },
         heldType: {
           type: template,
-          format: { ...structuredClone(manuscript), id: 'play', name: 'A play' },
           design: { styles: { text: { size: 11 } }, pages: { text: { boxes: { head: null } } } },
         },
         pages: {

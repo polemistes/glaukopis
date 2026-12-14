@@ -304,7 +304,7 @@ export class FootnoteView implements NodeView {
     head.className = 'note-head';
     const heading = document.createElement('div');
     heading.className = 'note-number';
-    // Most notes stand where the format has its notes. One that must stand
+    // Most notes stand where the design has its notes. One that must stand
     // elsewhere, as when the author's own notes are kept at the foot of the
     // page and the sources at the end, is told here where.
     const select = document.createElement('select');

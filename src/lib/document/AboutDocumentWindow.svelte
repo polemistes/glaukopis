@@ -147,7 +147,7 @@
   const linesNumbered = $derived(
     draft.lineNumbers ?? inherited.settings.lineNumbers ?? typeNumbers,
   );
-  /** Where the numbering of the lines comes from while the element says nothing of its own: an element over it, or the layout. */
+  /** Where the numbering of the lines comes from while the element says nothing of its own: an element over it, or the design. */
   const linesFrom = $derived(draft.lineNumbers === undefined ? from('lineNumbers') : null);
   /** Whether the document is anonymized, as the window has it: as the element says, else as those over it. */
   const anonymized = $derived(draft.anonymous ?? inherited.settings.anonymous ?? false);

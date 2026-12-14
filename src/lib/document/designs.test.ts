@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { format as manuscript } from '$lib/api/contract.generated';
 import type { Template } from '$lib/api/templates';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import { leanDocument } from '$lib/project/model/document';
@@ -9,7 +8,6 @@ import { designAt } from './designs';
 
 const type = (id: string, size: number): HeldType => ({
   type: { id, name: id } as Template,
-  format: structuredClone(manuscript),
   design: { styles: { text: { size } } },
 });
 

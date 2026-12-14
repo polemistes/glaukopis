@@ -1,23 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DocumentFormat } from '$lib/api/documents';
-import { format as manuscript } from '$lib/api/contract.generated';
+import type { DesignSaid, DesignShown } from '$lib/api/design';
 import type { Template, TemplateSummary } from '$lib/api/templates';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
-/** What the core says each type comes to: the plain document, and a journal of the application. */
-const comeTo: Record<string, DocumentFormat> = {
-  plain: { ...structuredClone(manuscript), id: 'plain', name: 'Plain document', style: 'chicago' },
-  journal: {
-    ...structuredClone(manuscript),
-    id: 'journal',
-    name: 'Journal',
-    style: 'apa',
-    font: { family: 'Journal Serif', size: 10 },
-  },
-};
+/** The reference style of each type there is; any other id the core answers with the plain document. */
+const styleOf: Record<string, string> = { plain: 'chicago', journal: 'apa' };
 const asked: string[] = [];
+/** The designs of which was asked what a text shows, and the letters in a line of each. */
+const shown: DesignSaid[] = [];
 
 vi.mock('$lib/api/templates', async (original) => ({
   ...(await original<object>()),
@@ -25,12 +17,11 @@ vi.mock('$lib/api/templates', async (original) => ({
     { id: 'plain', group: 'plain' },
     { id: 'journal', group: 'journal' },
   ],
-  templatesComeTo: async (id: string) => {
+  templatesGet: async (id: string) => {
     asked.push(id);
-    if (!comeTo[id]) throw new Error(`the document type “${id}” is not there`);
-    return structuredClone(comeTo[id]);
+    const known = styleOf[id] ? id : 'plain';
+    return { id: known, style: styleOf[known] };
   },
-  templatesGet: async (id: string) => ({ id }),
   templatesDesign: async () => ({}),
 }));
 vi.mock('$lib/api/documents', async (original) => ({
@@ -38,26 +29,33 @@ vi.mock('$lib/api/documents', async (original) => ({
   stylesList: async () => [],
 }));
 
-const { documents, documentRequest } = await import('./documents.svelte');
+vi.mock('$lib/api/design', () => ({
+  designShown: async (said: DesignSaid): Promise<Partial<DesignShown>> => {
+    shown.push(said);
+    return { letters: 40 + shown.length };
+  },
+}));
 
-/** A type of the writer's own as a document holds it: the type, and what it came to. */
-const held = (id: string, format: Partial<DocumentFormat>): HeldType => ({
+const { documents, documentRequest, typeAt } = await import('./documents.svelte');
+
+/** A type of the writer's own as a document holds it. */
+const held = (id: string, style: string): HeldType => ({
   type: {
     id,
     name: id,
     group: 'own',
     description: '',
     basedOn: 'journal',
+    style,
     contents: [],
     kinds: [],
     passageKinds: [],
     requirements: { words: null, abstractWords: null, keywords: null, anonymous: false, note: '' },
     outputs: [{ id: 'document', targets: ['pdf'] }],
   } satisfies Template,
-  format: { ...structuredClone(comeTo.journal), ...format, id, name: id },
 });
 
-describe('what a type comes to for a document (records 0149, 0184)', () => {
+describe('the type of a document (record 0184)', () => {
   it('is what the document holds, else the core’s, and a type found nowhere is the plain document', async () => {
     const p = new Project(null);
     p.begin('Wrath');
@@ -65,20 +63,39 @@ describe('what a type comes to for a document (records 0149, 0184)', () => {
     const b = p.addChild(PROJECT, { title: 'B' })!;
     const c = p.addChild(PROJECT, { title: 'C' })!;
     p.setDocument(a, { template: 'mine' });
-    p.holdType(a, held('mine', { font: { family: 'Journal Serif', size: 13 }, style: 'mla' }));
+    p.holdType(a, held('mine', 'mla'));
     p.setDocument(b, { template: 'journal' });
     p.setDocument(c, { template: 'gone' });
-    const mine = await documents.typeFormatAt(p, a);
-    expect(mine.id).toBe('mine');
-    expect(mine.font).toEqual({ family: 'Journal Serif', size: 13 });
-    expect(mine.style).toBe('mla');
+    expect(await typeAt(p, a)).toMatchObject({ id: 'mine', style: 'mla' });
     expect(asked).not.toContain('mine');
     // Where the document holds none yet: the type as this computer has it.
-    expect((await documents.typeFormatAt(p, b)).font.family).toBe('Journal Serif');
-    expect((await documents.typeFormatAt(p, c)).style).toBe('chicago');
+    expect((await typeAt(p, b)).style).toBe('apa');
+    expect((await typeAt(p, c)).style).toBe('chicago');
     // An element held another type than it says: it is read as lacking.
     p.setDocument(a, { template: 'journal' });
-    expect((await documents.typeFormatAt(p, a)).font.size).toBe(10);
+    expect((await typeAt(p, a)).style).toBe('apa');
+  });
+
+  it('is asked once what a text shows of its design, and what was told is kept until the new is there', async () => {
+    const p = new Project(null);
+    p.begin('Wrath');
+    const a = p.addChild(PROJECT, { title: 'A' })!;
+    const told = () => new Promise((done) => setTimeout(done, 0));
+    p.holdType(PROJECT, { ...held('mine', 'mla'), design: { styles: {} } });
+    expect(documents.shownAt(p, a)).toBeUndefined();
+    documents.shownAt(p, PROJECT);
+    await told();
+    expect(shown).toEqual([{ design: { styles: {} } }]);
+    expect(documents.shownAt(p, a)?.letters).toBe(41);
+    p.sayDesign(a, { 'styles/text/size': 9 });
+    expect(documents.shownAt(p, a)?.letters).toBe(41);
+    await told();
+    expect(shown.at(-1)).toEqual({
+      design: { styles: {} },
+      changes: [{ 'styles/text/size': 9 }],
+    });
+    expect(documents.shownAt(p, a)?.letters).toBe(42);
+    expect(documents.shownAt(p, PROJECT)?.letters).toBe(41);
   });
 
   it('takes the reference style the document says, its own or that of an element over it, else its type’s', async () => {
@@ -86,7 +103,7 @@ describe('what a type comes to for a document (records 0149, 0184)', () => {
     p.begin('Wrath');
     const a = p.addChild(PROJECT, { title: 'A' })!;
     p.setDocument(a, { template: 'journal' });
-    await documents.typeFormat('journal');
+    await documents.templateOf('journal');
     expect(documents.choice(p, a)).toEqual({
       template: 'journal',
       style: 'apa',
@@ -95,7 +112,6 @@ describe('what a type comes to for a document (records 0149, 0184)', () => {
     expect(documents.choice(p, a).style).toBe('theirs');
     p.setDocument(a, { style: 'mla' });
     expect(documents.choice(p, a).style).toBe('mla');
-    expect((await documents.formatFor(p, a)).style).toBe('mla');
   });
 });
 

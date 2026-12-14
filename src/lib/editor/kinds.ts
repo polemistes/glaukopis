@@ -463,7 +463,7 @@ function kindRules(
  * `.prose p[data-kind=ID]` for a kind of paragraph and
  * `.prose .kind[data-kind=ID]` for a kind of words, from the cues of what
  * it is based on and its own look. So a kind is seen at once where one
- * writes; what it reaches in a document, the layout says.
+ * writes; what it reaches in a document, the design says.
  */
 export function passageKindsCss(kinds: PassageKindRecord[]): string {
   const rules: string[] = [];

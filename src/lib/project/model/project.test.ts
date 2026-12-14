@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { format as manuscript } from '$lib/api/contract.generated';
 import type { Template } from '$lib/api/templates';
 import type { HeldType } from './changing/held-types';
 import { Project, type Persistence, type Summary } from './project.svelte';
@@ -45,7 +44,6 @@ const own = (id: string, name = 'Letter'): Template => ({
 /** A type as an element holds it: the type, and what it came to. */
 const held = (id: string, name = 'Letter'): HeldType => ({
   type: own(id, name),
-  format: { ...structuredClone(manuscript), id, name },
 });
 
 const titles = (p: Project, ids: string[]) => ids.map((id) => p.node(id)!.title);
@@ -1286,8 +1284,8 @@ describe('the document type an element holds (record 0184)', () => {
     });
     expect(p.node(a)!.heldType?.type.kindKeys).toEqual({ '1': 'speaker', '2': 'line' });
     // What is not a type with a look is not held.
-    expect(p.holdType(a, { type: own(' '), format: held('x').format })).toBe(false);
-    expect(p.holdType(a, { type: own('x'), format: {} } as unknown as HeldType)).toBe(false);
+    expect(p.holdType(a, { type: own(' ') })).toBe(false);
+    expect(p.holdType(a, {} as unknown as HeldType)).toBe(false);
   });
 
   it('is told by its id across the document, the one nearest the top first', () => {

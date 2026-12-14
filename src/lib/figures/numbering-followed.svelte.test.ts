@@ -3,7 +3,19 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { bodySchema } from '$lib/editor/schema';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { countingOf, numbering } from './numbering.svelte';
+import type { DesignNumbers, NumbersAsked } from '$lib/api/design';
+
+/** The core tells the numbers: here it counts the figures it is sent. */
+vi.mock('$lib/api/design', () => ({
+  designNumbers: async ({ document }: NumbersAsked): Promise<DesignNumbers> => {
+    const figures = document.sections.flatMap((s) => s.blocks).filter((b) => b.kind === 'figure');
+    const things = figures.map((b, i) => {
+      const number = String(i + 1);
+      return [b.id, { whole: `Figure ${number}.`, called: `Figure ${number}`, number }];
+    });
+    return { elements: {}, things: Object.fromEntries(things) };
+  },
+}));
 
 // The tests run with the server's Svelte, in which nothing is followed;
 // here the effects of the page are what is tested, so the browser's.
@@ -18,6 +30,7 @@ vi.mock(
   () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
 );
 const { flushSync } = await import('svelte');
+const { numbering } = await import('./numbering.svelte');
 
 const { paragraph, figure } = bodySchema.nodes;
 const fig = (id: string, said: string) =>
@@ -33,20 +46,14 @@ function write(p: Project, element: string, ...blocks: ReturnType<typeof text>[]
   );
 }
 
-/** A microtask, in which the project tells of its changes. */
+/** The project tells of its changes, and the core has answered what was asked of it, however soon after the last. */
 const told = async () => {
-  await Promise.resolve();
-  await Promise.resolve();
+  await new Promise((done) => setTimeout(done, 200));
   flushSync();
 };
 
 describe('what shows the numbers of a document', () => {
   it('is done again when a number changes, not for every word typed', async () => {
-    // A document that numbers its pictures as figures.
-    vi.spyOn(numbering, 'countingOf').mockReturnValue({
-      ...countingOf(undefined),
-      numberedFigures: true,
-    });
     const p = new Project(null);
     p.begin('Wrath');
     const top = p.addChild(PROJECT, { title: 'Wrath' })!;
@@ -67,9 +74,10 @@ describe('what shows the numbers of a document', () => {
     });
     flushSync();
     expect(runs).toBe(10);
+    expect(shown[0]).toBeNull();
+    await told();
+    expect(runs).toBe(20);
     expect(shown[0]).toBe('2');
-    // The template and the layout the document asks for are looked for, and are not found here.
-    for (let i = 0; i < 5; i++) await told();
     runs = 0;
 
     for (const words of ['After', 'After,', 'After, and', 'After, and more.']) {
@@ -80,7 +88,6 @@ describe('what shows the numbers of a document', () => {
 
     write(p, a, text('Text.'), fig('f0', 'A map'), fig('f1', 'A vase'));
     await told();
-    expect(runs).toBe(10);
     expect(shown.every((n) => n === '3')).toBe(true);
     stop();
   });

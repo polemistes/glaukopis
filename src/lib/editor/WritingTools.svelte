@@ -12,7 +12,7 @@
    *
    * The kind menu shows the kinds written together with the run the cursor
    * is in, then the kinds at hand, then the whole catalogue under "More…",
-   * and at its foot names the layout that sets them (ADR 0041). The bar that
+   * and at its foot names the design that sets them (ADR 0041). The bar that
    * appears over a selection does the same as the marks for what is
    * selected; the keys do it without either.
    *
@@ -825,7 +825,7 @@
   // ---- the kinds of words ----
 
   /**
-   * The kinds of words: roles whose look the format gives, so that a term
+   * The kinds of words: roles whose look the design gives, so that a term
    * is a term in every format. Foreign words with their language, those of
    * the catalogue, the writer's own; then the making of a kind. The language
    * of a passage is no kind, and is set from the menu of spelling (record

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { format as manuscript } from '$lib/api/contract.generated';
 import type { Reference } from '$lib/api/library';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { FileSettlement, FoundWork, ProjectInfo } from '$lib/api/projects';
@@ -155,7 +154,6 @@ const HELD_TYPE: HeldType = {
     requirements: { words: 4000, abstractWords: null, keywords: null, anonymous: false, note: '' },
     outputs: [{ id: 'document', targets: ['pdf'] }],
   },
-  format: { ...structuredClone(manuscript), id: 'mine', name: 'Mine' },
 };
 
 /** The reference style the project holds (record 0183), which goes with it into the file and out of it. */

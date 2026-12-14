@@ -1,6 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DocumentFormat } from '$lib/api/documents';
-import { format as manuscript } from '$lib/api/contract.generated';
 import type { Template, TemplateSummary } from '$lib/api/templates';
 import { designAt } from './designs';
 import { makePortable, portable } from '$lib/project/model/portable';
@@ -23,28 +21,13 @@ const type = (id: string, more: Partial<Template> = {}): Template => ({
   ...more,
 });
 
-/** The types of this computer, and the font each comes to. */
+/** The types of this computer, and how large the text is in the design of each. */
 let types: Record<string, Template> = {};
-let fonts: Record<string, DocumentFormat['font']> = {};
-/** What a type comes to, as the core works it out. */
-function comeTo(id: string): DocumentFormat {
-  if (!types[id]) throw new Error(`the document type “${id}” is not there`);
-  return {
-    ...structuredClone(manuscript),
-    font: { ...fonts[id] },
-    id,
-    name: types[id].name,
-    style: 'harvard',
-  };
-}
+let sizes: Record<string, number> = {};
 
 function fresh() {
   types = { plain: type('plain'), journal: type('journal'), mine: type('mine') };
-  fonts = {
-    plain: { ...manuscript.font },
-    journal: { family: 'Journal Serif', size: manuscript.font.size },
-    mine: { family: 'Journal Serif', size: 13 },
-  };
+  sizes = { plain: 12, journal: 11, mine: 13 };
 }
 fresh();
 
@@ -66,9 +49,8 @@ vi.mock('$lib/api/templates', async (original) => ({
   ...(await original<object>()),
   templatesList: async (): Promise<Partial<TemplateSummary>[]> =>
     Object.values(types).map((t) => ({ id: t.id, name: t.name, group: t.group })),
-  templatesComeTo: async (id: string) => comeTo(id),
   // A design that says the size of the text, as the type has it now.
-  templatesDesign: async (id: string) => ({ styles: { text: { size: fonts[id].size } } }),
+  templatesDesign: async (id: string) => ({ styles: { text: { size: sizes[id] } } }),
   templatesGet: async (id: string) => {
     if (!types[id]) throw new Error(`the document type “${id}” is not there`);
     return structuredClone(types[id]);
@@ -95,6 +77,12 @@ async function settled() {
 /** The computer's types are others, as with a new version of Glaukopis: they are read anew. */
 const changedOnTheComputer = () => documents.reload();
 
+/** How large the text is in the design that the pages of a document are asked for with. */
+const sizeAt = (p: Project, at: string) => {
+  const { design } = designAt(p, at, leanDocument(p, at));
+  return (design as { styles: { text: { size: number } } }).styles.text.size;
+};
+
 /** A document of the type `id`, chosen for its top. */
 async function aDocument(id: string) {
   const p = new Project(null);
@@ -108,17 +96,18 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     fresh();
     await changedOnTheComputer();
     const p = await aDocument('mine');
-    const { type, format } = p.node(PROJECT)!.heldType!;
-    p.holdType(PROJECT, { type, format });
+    const { type } = p.node(PROJECT)!.heldType!;
+    p.holdType(PROJECT, { type });
     expect(p.node(PROJECT)!.heldType!.design).toBeUndefined();
     // The type is another on the computer by now, and only its design is new to the document.
-    fonts.mine = { family: 'Another', size: 15 };
+    sizes.mine = 15;
+    types.mine.style = 'another';
     await changedOnTheComputer();
     const stop = holdTypes(p);
     await settled();
     const held = p.node(PROJECT)!.heldType!;
     expect(held.design).toEqual({ styles: { text: { size: 15 } } });
-    expect(held.format.font).toEqual({ family: 'Journal Serif', size: 13 });
+    expect(held.type.style).toBeUndefined();
     stop();
   });
 
@@ -132,10 +121,10 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     await settled();
     expect(p.node(PROJECT)!.heldType?.type.id).toBe('plain');
     // The plain document changed afterwards does not reach it.
-    fonts.plain.size = 14;
+    sizes.plain = 14;
     await changedOnTheComputer();
     await settled();
-    expect((await documents.formatFor(p, PROJECT)).font.size).toBe(manuscript.font.size);
+    expect(sizeAt(p, PROJECT)).toBe(12);
     stop();
   });
 
@@ -144,14 +133,13 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     await changedOnTheComputer();
     const p = await aDocument('mine');
     p.setDocument(PROJECT, { style: 'apa' });
-    fonts.mine.size = 15;
+    sizes.mine = 15;
     await changedOnTheComputer();
-    expect((await documents.formatFor(p, PROJECT)).font.size).toBe(13);
+    expect(sizeAt(p, PROJECT)).toBe(13);
     // The type it has chosen again: taken as it is now, the document's own style kept.
     await chooseType(p, PROJECT, 'mine', null);
-    const now = await documents.formatFor(p, PROJECT);
-    expect(now.font).toEqual({ family: 'Journal Serif', size: 15 });
-    expect(now.style).toBe('apa');
+    expect(sizeAt(p, PROJECT)).toBe(15);
+    expect(documents.choice(p, PROJECT).style).toBe('apa');
   });
 
   it('a type the computer has no more is kept by the documents that hold it, named and set as before', async () => {
@@ -161,10 +149,7 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     delete types.mine;
     await changedOnTheComputer();
     expect(documents.templateSummary('mine')).toBeUndefined();
-    expect((await documents.formatFor(p, PROJECT)).font).toEqual({
-      family: 'Journal Serif',
-      size: 13,
-    });
+    expect(sizeAt(p, PROJECT)).toBe(13);
     expect(templateName(p, 'mine')).toBe('mine');
     // What a file is made of it with: the type held.
     const request = await documentRequest(p, 'wrath', PROJECT);
@@ -183,7 +168,7 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     const chapter = p.addChild(PROJECT, { title: 'A chapter', body: 'Its text.' })!;
     await chooseType(p, chapter, 'journal', 'journal');
     expect(p.node(chapter)!.heldType?.type.id).toBe('journal');
-    fonts.journal.family = 'Later Serif';
+    sizes.journal = 17;
     await changedOnTheComputer();
     expect((await documentRequest(p, 'wrath', chapter)).template?.id).toBe('journal');
     expect((await documentRequest(p, 'wrath', PROJECT)).template?.id).toBe('plain');
@@ -192,12 +177,15 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     );
     // Its pages are made by the design it holds, with what is said otherwise there and nowhere else.
     p.sayDesign(chapter, { 'styles/text/size': 9 });
-    fonts.journal.size = 20;
-    const size = { styles: { text: { size: manuscript.font.size } } };
+    sizes.journal = 20;
+    const size = (n: number) => ({ styles: { text: { size: n } } });
     const asked = (at: string) => designAt(p, at, leanDocument(p, at));
-    expect(asked(chapter)).toEqual({ design: size, changes: [{ 'styles/text/size': 9 }] });
+    expect(asked(chapter)).toEqual({
+      design: size(11),
+      changes: [{ 'styles/text/size': 9 }],
+    });
     expect(asked(p.addChild(chapter)!)).toEqual(asked(chapter));
-    expect(asked(PROJECT)).toEqual({ design: size });
+    expect(asked(PROJECT)).toEqual({ design: size(12) });
     // Back to following the top: it says no type, and holds none.
     await chooseType(p, chapter, 'plain', undefined);
     expect(p.node(chapter)!.document.template).toBeUndefined();
@@ -245,10 +233,7 @@ describe('a document holds its type as it was when it was chosen (record 0184)',
     expect(q.node(copy)!.heldType).toEqual(p.node(chapter)!.heldType);
     delete types.mine;
     await changedOnTheComputer();
-    expect((await documents.formatFor(q, copy)).font).toEqual({
-      family: 'Journal Serif',
-      size: 13,
-    });
+    expect(sizeAt(q, copy)).toBe(13);
   });
 });
 

@@ -179,7 +179,7 @@
   // the annotations of lines stand (ADR 0067). The editor
   // is given it through a hook. The numbers of lines and the brackets of
   // runs are not drawn anew on every keystroke, so the editor is told to
-  // draw them anew when what they are drawn with changes: the layout's
+  // draw them anew when what they are drawn with changes: the design's
   // numbers, the kinds of the writer's own (which are counted, and their
   // names on the brackets), and the language of the interface, in which
   // the names of the kinds of the catalogue are said. That is what this
@@ -216,7 +216,7 @@
     };
     void made;
     untrack(() => {
-      // At first, the editor was made with what is now, and the layout's numbers as given.
+      // At first, the editor was made with what is now, and the design's numbers as given.
       const was = drawnWith ?? { ...now, numbers: LAYOUT_NUMBERS };
       drawnWith = now;
       const changed =
@@ -567,7 +567,7 @@
       inView: untrack(() => inView),
       // The kinds of the writer's own, for what they are based on: a line of verse, a kind that is counted, the name of a run.
       passageKinds: () => holder.passageKinds,
-      // What the layout says of the numbers of a stretch: see above.
+      // What the design says of the numbers of a stretch: see above.
       numbers: () => drawnWith?.numbers ?? LAYOUT_NUMBERS,
       // The windows of the numbering and of a language, and the language of the document for the one of a language.
       askNumbering: kind === 'body' ? askNumbering : undefined,

@@ -136,7 +136,7 @@
   const plainStyle = $derived(documents.templateSummary(PLAIN_TEMPLATE)?.pages.style);
   /**
    * What a type brings, a line for each: its parts; how its pages are set,
-   * by what it comes to, and how it cites, where it has a style of its own
+   * by its design, and how it cites, where it has a style of its own
    * otherwise than the plain document, or is it; and what it requires.
    */
   function brought(s: Listed): string[] {
@@ -276,7 +276,7 @@
       notifyError(t('template-save-failed'), error);
       return;
     }
-    // The style it comes to is the document's, and one no longer named goes (record 0183).
+    // The style of the type is the document's, and one no longer named goes (record 0183).
     void styleChosen(project);
   }
 </script>

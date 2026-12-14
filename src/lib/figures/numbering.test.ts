@@ -10,16 +10,53 @@ import { blocksHtml } from '$lib/project/model/html';
 import { Project } from '$lib/project/model/project.svelte';
 import { readBody } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
-import type { DocumentFormat } from '$lib/api/documents';
-import {
-  count,
-  countingOf,
-  formsOf,
-  numbering,
-  pointerText,
-  sameNumbers,
-  type Counting,
-} from './numbering.svelte';
+import type { DesignNumbers, NumbersAsked, Written } from '$lib/api/design';
+import { outlineDocument } from '$lib/project/model/document';
+
+/** What was asked of the core, which tells the numbers; here it counts what it is sent one by one. */
+const asked: NumbersAsked[] = [];
+vi.mock('$lib/api/design', () => ({
+  designNumbers: async (said: NumbersAsked) => {
+    asked.push(said);
+    return tell(said.document);
+  },
+}));
+
+const { captionLabel, formsOf, numbering, numbersOf, pointerText, sameNumbers } =
+  await import('./numbering.svelte');
+
+const written = (whole: string, number: string): Written => ({
+  whole,
+  called: whole.replace(/\.$/, ''),
+  number,
+});
+
+/** Figures 1, 2, 3 and formulas by themselves, where one says no other; and the first level of sections as chapters. */
+function tell({ sections, parts }: NumbersAsked['document']): DesignNumbers {
+  const told: DesignNumbers = { elements: {}, things: {} };
+  const counted = { figure: 0, table: 0, equation: 0, chapter: 0 };
+  for (const section of [...sections, ...parts.flatMap((part) => part.sections)]) {
+    if (section.heading && section.level === 1)
+      told.elements[section.element!] ??= written(
+        `Chapter ${++counted.chapter}`,
+        `${counted.chapter}`,
+      );
+    for (const block of section.blocks) {
+      if (block.kind !== 'figure' && block.kind !== 'table' && block.kind !== 'equation') continue;
+      if (told.things[block.id]) continue;
+      const word = { figure: 'Figure', table: 'Table', equation: '' }[block.kind];
+      if (block.numbered === false) told.things[block.id] = written(word, '');
+      else {
+        const n = `${++counted[block.kind]}`;
+        told.things[block.id] = written(word ? `${word} ${n}.` : `(${n})`, n);
+      }
+    }
+  }
+  return told;
+}
+
+/** The numbers of a document as they are when the core has told them. */
+const count = (p: Project, at: string) => numbersOf(p, at, tell(outlineDocument(p, at)));
 
 const { paragraph, figure, equation, crossref, footnote } = bodySchema.nodes;
 const HASH = (c: string) => c.repeat(64);
@@ -38,10 +75,7 @@ function write(p: Project, element: string, ...blocks: ReturnType<typeof text>[]
   );
 }
 
-/** A document that numbers its pictures as figures, as a scholarly format does. */
-const plain: Counting = { ...countingOf(undefined), numberedFigures: true };
 const NONE = { notes: 0, placed: 0 };
-const numbered: Counting = { ...plain, numberedHeadings: true };
 
 /** A tree under the project, of two parts, the first with a part under it. */
 function sample() {
@@ -59,76 +93,58 @@ function sample() {
 }
 
 describe('the numbers of a document', () => {
-  it('give pictures no number where the document does not number them, but one that says so, and equations theirs', () => {
-    const { p, top } = sample();
-    const n = count(p, top, countingOf(undefined));
-    const called = (id: string) => n.byId.get(id)?.number ?? null;
-    expect(['f0', 'f1', 'f2', 'f3'].map(called)).toEqual([null, null, null, null]);
-    expect(['q1', 'q2', 'q3'].map(called)).toEqual(['1', null, '2']);
-    // One that says it is numbered is numbered all the same, and alone.
-    write(p, top, text('Before the first part.'), fig('f0', 'a', 'A map', true));
-    expect(count(p, top, countingOf(undefined)).byId.get('f0')?.number).toBe('1');
-    expect(countingOf({ figures: { numbered: true } } as DocumentFormat).numberedFigures).toBe(
-      true,
-    );
-  });
-
-  it('give tables a number as pictures are given one: as the document says, unless one says otherwise', () => {
-    const p = new Project(null);
-    p.begin('Tables');
-    const top = p.addChild(PROJECT, { title: 'Tables' })!;
-    const { tabular, table_caption, table, table_row, table_cell } = bodySchema.nodes;
-    const tab = (id: string, numbered: boolean | null) =>
-      tabular.create({ id, numbered }, [
-        table_caption.create(null, bodySchema.text(`Of ${id}`)),
-        table.create(null, [table_row.create(null, [table_cell.create(null, text('x'))])]),
-      ]);
-    write(p, top, tab('t1', null), tab('t2', true), tab('t3', false), tab('t4', null));
-    const called = (c: Counting) => {
-      const n = count(p, top, c);
-      return ['t1', 't2', 't3', 't4'].map((id) => n.byId.get(id)?.number ?? null);
-    };
-    expect(called(countingOf(undefined))).toEqual([null, '1', null, null]);
-    const tables = countingOf({ tables: { numbered: true } } as DocumentFormat);
-    expect(tables.numberedTables).toBe(true);
-    expect(called(tables)).toEqual(['1', '2', null, '3']);
-  });
-
-  it('are counted through the branch, in the order of the document', () => {
+  it('are asked for with no text: the elements, whether each has a name, and what may be numbered', () => {
     const { p, top, a, a1, b } = sample();
-    const n = count(p, top, plain);
+    const outline = outlineDocument(p, top);
+    const of = outline.sections.map((s) => [
+      s.element,
+      s.level,
+      s.blocks.map((block) => block.kind),
+    ]);
+    expect(of).toEqual([
+      [top, 0, ['figure']],
+      [a, 1, ['equation', 'figure', 'equation']],
+      [a1, 2, ['figure', 'equation']],
+      [b, 1, ['figure']],
+    ]);
+    expect(outline.sections[1].blocks).toMatchObject([
+      { id: `${a}#0`, numbered: true },
+      { id: `${a}#1`, numbered: null },
+      { id: `${a}#2`, numbered: false },
+    ]);
+    // Neither a word written nor another name makes it another.
+    const before = JSON.stringify(outline);
+    write(p, b, fig('f3', 'd', 'Another shield'), text('After, and more.'));
+    p.setTitle(b, 'The shield of Achilles');
+    expect(JSON.stringify(outlineDocument(p, top))).toBe(before);
+  });
+
+  it('are those of each element, and of what stands in it, in the order of the document', () => {
+    const { p, top, a, a1, b } = sample();
+    const n = count(p, top);
     const called = (id: string) => n.byId.get(id)?.number ?? null;
     expect(['f0', 'f1', 'f2', 'f3'].map(called)).toEqual(['1', '2', null, '3']);
     expect(['q1', 'q2', 'q3'].map(called)).toEqual(['1', null, '2']);
     // One in which nothing is written is nothing.
     expect(n.byId.has('q4')).toBe(false);
-    expect(n.within.get(top)).toEqual({ figure: ['1'], table: [], equation: [], notes: NONE });
-    expect(n.within.get(a)).toEqual({
-      figure: ['2'],
-      table: [],
-      equation: ['1', null],
-      notes: NONE,
-    });
-    expect(n.within.get(a1)).toEqual({ figure: [null], table: [], equation: ['2'], notes: NONE });
-    expect(n.within.get(b)).toEqual({ figure: ['3'], table: [], equation: [], notes: NONE });
+    expect(n.within.get(a)?.figure.map((w) => w?.whole)).toEqual(['Figure 2.']);
+    expect(n.within.get(a)?.equation.map((w) => w?.whole ?? null)).toEqual(['(1)', null]);
+    expect(n.within.get(a1)?.figure).toEqual([null]);
     expect(n.byId.get('f1')).toMatchObject({ kind: 'figure', words: 'A vase', element: a });
     expect(n.byId.get('f1')?.file).toBe(HASH('b'));
     expect(n.byId.get('q1')).toMatchObject({ kind: 'equation', words: 'a = b' });
-
-    // The parts have their names, and numbers where the format numbers them.
     expect(n.byId.get(a1)).toMatchObject({ kind: 'part', number: null, words: 'In Homer' });
     expect(n.byId.has(top)).toBe(false);
-    const m = count(p, top, numbered);
-    expect([a, a1, b].map((id) => m.byId.get(id)?.number)).toEqual(['1', '1.1', '2']);
-    // A level that runs into the text has no number, and is not counted.
-    const r = count(p, top, { ...numbered, runIn: [2] });
-    expect([a, a1, b].map((id) => r.byId.get(id)?.number)).toEqual(['1', null, '2']);
+    expect([a, a1, b].map((id) => n.byId.get(id)?.number)).toEqual(['1', null, '2']);
+    // Until it has been told, nothing has a number, and is called what such things are.
+    const not = numbersOf(p, top, undefined, 'nb');
+    expect(not.byId.get('f1')).toMatchObject({ number: null, called: 'Figur' });
   });
 
   it('pass over what is not part of the document', () => {
     const { p, top, a, a1, b } = sample();
     p.setExcluded(a, true);
-    const n = count(p, top, numbered);
+    const n = count(p, top);
     expect(n.byId.has('f1')).toBe(false);
     expect(n.byId.has('f2')).toBe(false);
     expect(n.within.has(a1)).toBe(false);
@@ -137,8 +153,8 @@ describe('the numbers of a document', () => {
     // A tree beside it under the project is no part of its document, though of the project's.
     const beside = p.addChild(PROJECT, { title: 'A thought' })!;
     write(p, beside, fig('f9', 'e', 'Beside'));
-    expect(count(p, top, plain).byId.has('f9')).toBe(false);
-    expect(count(p, PROJECT, plain).byId.get('f9')?.number).toBe('3');
+    expect(count(p, top).byId.has('f9')).toBe(false);
+    expect(count(p, PROJECT).byId.get('f9')?.number).toBe('3');
   });
 
   it('are those of the element the document is made of', () => {
@@ -147,14 +163,14 @@ describe('the numbers of a document', () => {
     const x = p.addChild(other, { title: 'From elsewhere' })!;
     write(p, other, fig('g0', 'e', 'At the top'));
     write(p, x, fig('g1', 'f', 'Elsewhere'), eq('r1', 'x = y'));
-    expect(count(p, other, plain).byId.get('g1')?.number).toBe('2');
+    expect(count(p, other).byId.get('g1')?.number).toBe('2');
     // Cloned into the document, it is counted where the clone stands.
     const clone = p.addChild(top, { title: 'Another, here' })!;
     expect(p.setInclude(clone, other)).toBe(true);
-    const n = count(p, top, numbered);
+    const n = count(p, top);
     expect(['f3', 'g0', 'g1'].map((id) => n.byId.get(id)?.number)).toEqual(['3', '4', '5']);
     expect(n.byId.get('r1')?.number).toBe('3');
-    expect(n.byId.get(x)?.number).toBe('3.1');
+    expect(n.byId.get(clone)?.number).toBe('3');
     // And as the document is made, so it is counted.
     const sections = buildDocument(p, top).sections;
     const figures = sections.flatMap((s) =>
@@ -166,9 +182,9 @@ describe('the numbers of a document', () => {
   it('what stands twice is pointed to where it stands first', () => {
     const { p, top, b } = sample();
     write(p, b, fig('f1', 'z', 'A copy'), fig('f3', 'd', 'The shield'));
-    const n = count(p, top, plain);
+    const n = count(p, top);
     expect(n.byId.get('f1')).toMatchObject({ number: '2', words: 'A vase' });
-    expect(n.within.get(b)).toEqual({ figure: ['3', '4'], table: [], equation: [], notes: NONE });
+    expect(n.within.get(b)?.figure.map((w) => w?.number)).toEqual(['3', '4']);
   });
 });
 
@@ -186,14 +202,14 @@ describe('the notes of a document', () => {
     write(p, a, noted('Text.', '', 'end', ''));
     write(p, a1, noted('Deeper.', 'foot'));
     write(p, b, noted('After.', ''));
-    const n = count(p, top, plain);
+    const n = count(p, top);
     expect(n.within.get(top)?.notes).toEqual(NONE);
     expect(n.within.get(a)?.notes).toEqual({ notes: 2, placed: 0 });
     expect(n.within.get(a1)?.notes).toEqual({ notes: 4, placed: 1 });
     expect(n.within.get(b)?.notes).toEqual({ notes: 4, placed: 2 });
     // Left out, an element's notes are not counted, and it has none before it.
     p.setExcluded(a, true);
-    const m = count(p, top, plain);
+    const m = count(p, top);
     expect(m.within.has(a)).toBe(false);
     expect(m.within.get(b)?.notes).toEqual({ notes: 2, placed: 0 });
     // A change of the notes is a change of the numbers.
@@ -204,22 +220,19 @@ describe('the notes of a document', () => {
 describe('words that point', () => {
   it('say what the document calls what they point to', () => {
     const { p, top, a, a1 } = sample();
-    const n = count(p, top, numbered);
+    const n = count(p, top);
     const to = (id: string) => n.byId.get(id);
-    expect(pointerText(to('f1'), 'full', numbered)).toBe('Figure 2');
-    expect(pointerText(to('f1'), 'number', numbered)).toBe('2');
-    expect(pointerText(to('f1'), 'full', { ...numbered, label: 'Figure', reference: 'fig.' })).toBe(
-      'fig. 2',
-    );
-    expect(pointerText(to('f2'), 'full', numbered)).toBe('Figure');
-    expect(pointerText(to('q3'), 'full', numbered)).toBe('(2)');
-    expect(pointerText(to('q3'), 'full', { ...numbered, before: '[', after: ']' })).toBe('[2]');
-    expect(pointerText(to('q3'), 'number', numbered)).toBe('2');
-    expect(pointerText(to('q2'), 'full', numbered)).toBe('');
-    expect(pointerText(to(a1), 'full', numbered)).toBe('1.1');
-    expect(pointerText(to(a1), 'name', numbered)).toBe('In Homer');
-    expect(pointerText(count(p, top, plain).byId.get(a), 'full', plain)).toBe('The word');
-    expect(pointerText(undefined, 'full', plain)).toBe('');
+    expect(pointerText(to('f1'), 'full')).toBe('Figure\u00a02');
+    expect(pointerText(to('f1'), 'number')).toBe('2');
+    expect(pointerText(to('f2'), 'full')).toBe('Figure');
+    expect(pointerText(to('q3'), 'full')).toBe('(2)');
+    expect(pointerText(to('q3'), 'number')).toBe('2');
+    expect(pointerText(to('q2'), 'full')).toBe('');
+    expect(pointerText(to(a), 'full')).toBe('Chapter\u00a01');
+    expect(pointerText(to(a), 'number')).toBe('1');
+    expect(pointerText(to(a), 'name')).toBe('The word');
+    expect(pointerText(to(a1), 'full')).toBe('In Homer');
+    expect(pointerText(undefined, 'full')).toBe('');
     expect(formsOf('part', false).map((f) => f.form)).toEqual(['full', 'page']);
     expect(formsOf('part', true).map((f) => f.form)).toEqual(['full', 'name', 'page']);
     for (const kind of ['figure', 'table', 'equation'] as const)
@@ -259,6 +272,14 @@ describe('words that point', () => {
     );
     // They are words, and are counted as one.
     expect(p.node(b)?.words).toBe(2 + 2);
+  });
+});
+
+describe('what stands before what is said of a figure', () => {
+  it('is its number as it is printed, and nothing where it has none', () => {
+    expect(captionLabel(written('Figure 2.1.', '2.1'), true)).toBe('Figure\u00a02.1.\u00a0');
+    expect(captionLabel(written('Figure 2.1.', '2.1'), false)).toBe('Figure\u00a02.1');
+    expect(captionLabel(null, true)).toBe('');
   });
 });
 
@@ -344,62 +365,51 @@ describe('what is pointed to by', () => {
 });
 
 describe('the numbers as they are read', () => {
-  it('are counted once for a change, however many read them, and stay the same while no number changes', () => {
-    const { p, top, a, b } = sample();
-    vi.spyOn(numbering, 'countingOf').mockReturnValue(plain);
-    const nodes = vi.spyOn(p, 'node');
-    const first = numbering.of(p, top);
-    const once = nodes.mock.calls.length;
-    expect(once).toBeGreaterThan(0);
-    // Every figure, equation and pointer shown asks again: nothing is counted again.
-    for (let i = 0; i < 20; i++) expect(numbering.of(p, top)).toBe(first);
-    expect(nodes.mock.calls.length).toBe(once);
+  /** The core has answered what it was asked, however soon after the last it was. */
+  const answered = () => vi.waitFor(() => new Promise((done) => setTimeout(done, 200)));
 
-    // A word typed changes the record of its element, and so is counted, once; no number changes.
-    write(p, b, fig('f3', 'd', 'The shield'), text('After, and more.'));
-    nodes.mockClear();
-    for (let i = 0; i < 20; i++) expect(numbering.of(p, top)).toBe(first);
+  it('are worked out once for a change, however many read them, and asked for where another number may come of it', async () => {
+    const { p, top, a, b } = sample();
+    asked.length = 0;
+    const nodes = vi.spyOn(p, 'node');
+    const before = numbering.of(p, top);
+    expect(before.byId.get('f3')?.number).toBeNull();
+    const once = nodes.mock.calls.length;
+    // Every figure, equation and pointer shown asks again: nothing is worked out again.
+    for (let i = 0; i < 20; i++) expect(numbering.of(p, top)).toBe(before);
     expect(nodes.mock.calls.length).toBe(once);
+    await answered();
+    const first = numbering.of(p, top);
+    expect(first.byId.get('f3')?.number).toBe('3');
+    expect(asked).toHaveLength(1);
+
+    // A word typed changes the record of its element; no number changes, and none is asked for.
+    write(p, b, fig('f3', 'd', 'The shield'), text('After, and more.'));
+    for (let i = 0; i < 20; i++) expect(numbering.of(p, top)).toBe(first);
+    await answered();
+    expect(numbering.of(p, top)).toBe(first);
+    expect(asked).toHaveLength(1);
 
     // A figure put before the others changes them all.
     write(p, a, fig('f9', 'e', 'A new one'), text('Text.'), eq('q1', 'a = b'));
+    numbering.of(p, top);
+    await answered();
     const after = numbering.of(p, top);
-    expect(after).not.toBe(first);
     expect(after.byId.get('f9')?.number).toBe('2');
     expect(after.byId.get('f3')?.number).toBe('3');
     expect(numbering.of(p, top)).toBe(after);
+    expect(asked).toHaveLength(2);
+    // And what is said of the design is asked with.
+    p.sayDesign(top, { 'styles/heading/numbered': true });
+    numbering.of(p, top);
+    await answered();
+    expect(asked.at(-1)?.changes).toEqual([{ 'styles/heading/numbered': true }]);
   });
 
-  it('tell two countings with the same numbers from two with different ones', () => {
+  it('tell two with the same numbers from two with different ones', () => {
     const { p, top, a } = sample();
-    expect(sameNumbers(count(p, top, plain), count(p, top, plain))).toBe(true);
-    expect(sameNumbers(count(p, top, plain), count(p, top, numbered))).toBe(false);
-    expect(sameNumbers(count(p, top, plain), count(p, a, plain))).toBe(false);
-  });
-});
-
-describe('the numbers of the parts as the document prints them', () => {
-  it('follow the styles of the levels and a level counted on through the document', () => {
-    const { p, top, a, a1, b } = sample();
-    const b1 = p.addChild(b, { title: 'Hephaestus' })!;
-    // Parts in roman, their chapters counted on 1, 2, 3 through the parts (records 0058, 0078).
-    const counting: Counting = {
-      ...numbered,
-      numbering: ['roman', 'arabic'],
-      through: [false, true],
-    };
-    const numbers = count(p, top, counting);
-    const of = (id: string) => numbers.byId.get(id)?.number;
-    expect([of(a), of(a1), of(b), of(b1)]).toEqual(['I', '1', 'II', '2']);
-    // Plain, as before: 1, 1.1, 2, 2.1.
-    const plainNumbers = count(p, top, numbered);
-    expect([a, a1, b, b1].map((id) => plainNumbers.byId.get(id)?.number)).toEqual([
-      '1',
-      '1.1',
-      '2',
-      '2.1',
-    ]);
-    // Not numbered: none.
-    expect(count(p, top, plain).byId.get(a)?.number).toBeNull();
+    expect(sameNumbers(count(p, top), count(p, top))).toBe(true);
+    expect(sameNumbers(count(p, top), numbersOf(p, top))).toBe(false);
+    expect(sameNumbers(count(p, top), count(p, a))).toBe(false);
   });
 });

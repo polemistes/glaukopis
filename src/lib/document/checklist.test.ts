@@ -1,20 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DocumentFormat } from '$lib/api/documents';
 import type { Template } from '$lib/api/templates';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
-import { checklist, lettersALine, quotationsIn } from './checklist';
-import { format as manuscriptFile } from '$lib/api/contract.generated';
+import { checklist, quotationsIn } from './checklist';
 
-/** The general manuscript layout, as the document uses it, with what is said of quotations. */
-function layout(
-  quote: { fromWords?: number | null; fromLines?: number | null } = {},
-): DocumentFormat {
-  const f = JSON.parse(JSON.stringify(manuscriptFile)) as DocumentFormat;
-  f.quote = { ...f.quote, fromWords: null, fromLines: null, ...quote };
-  return f;
-}
+/** A template that would have quotations of some length stand by themselves. */
+const quoting = (said: Pick<Template['requirements'], 'quoteWords' | 'quoteLines'>) =>
+  template({ requirements: { ...template().requirements, ...said } });
 
 /** A paragraph of a kind, of these words. */
 const paragraph = (name: string, text: string): Block => ({
@@ -95,7 +88,7 @@ describe('the checklist of a document', () => {
     expect(remarks.map((r) => r.kind)).toEqual(['no-bibliography']);
     expect(remarks[0].text).not.toMatch(/^checklist-/);
     // A reference style that has everything in its notes asks for none.
-    expect(checklist(p, article, template(), null, false)).toEqual([]);
+    expect(checklist(p, article, template(), undefined, false)).toEqual([]);
     // One placed, it is said no more; one left out of the document is none.
     const works = p.addChild(article, { title: 'Works cited' })!;
     p.setKind([works], 'bibliography');
@@ -177,16 +170,16 @@ describe('the checklist of a document', () => {
     const anonymous = template({
       requirements: { words: null, abstractWords: null, keywords: null, anonymous: true, note: '' },
     });
-    const remarks = checklist(p, article, anonymous, layout());
+    const remarks = checklist(p, article, anonymous, 70);
     expect(remarks.map((r) => r.kind)).toEqual(['anonymous']);
     expect(remarks[0].text).toContain('Turn on Anonymize in Document properties');
     // Where its type asks for nothing of the kind, nothing is said.
-    expect(checklist(p, article, template(), layout())).toEqual([]);
+    expect(checklist(p, article, template(), 70)).toEqual([]);
     // Anonymized over it, as the book over its chapter, it is anonymous.
     p.setDocument(PROJECT, { anonymous: true });
-    expect(checklist(p, article, anonymous, layout())).toEqual([]);
+    expect(checklist(p, article, anonymous, 70)).toEqual([]);
     p.setDocument(article, { anonymous: false });
-    expect(checklist(p, article, anonymous, layout())).toHaveLength(1);
+    expect(checklist(p, article, anonymous, 70)).toHaveLength(1);
   });
 
   it('names where the contributors stand in the text of an anonymized document, and only there', () => {
@@ -195,14 +188,14 @@ describe('the checklist of a document', () => {
     const preface = p.addChild(article, { title: 'Preface', body: 'I, Anna Berge, wrote it.' })!;
     p.addChild(article, { title: 'Text', body: 'One two three.' });
     p.setDocument(article, { contributors: [{ name: 'Anna Berge', role: 'author' }] });
-    expect(checklist(p, article, template(), layout())).toEqual([]);
+    expect(checklist(p, article, template(), 70)).toEqual([]);
     p.setDocument(article, { anonymous: true });
-    const remarks = checklist(p, article, template(), layout());
+    const remarks = checklist(p, article, template(), 70);
     expect(remarks.map((r) => [r.kind, r.elements])).toEqual([['names', [preface]]]);
     expect(remarks[0].text).toBe('The names of the contributors stand in the text of:');
   });
 
-  it('finds a quotation in the text as long as the layout sets quotations off from, by its words', () => {
+  it('finds a quotation in the text as long as the type would have stand by itself, by its words', () => {
     const p = project();
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     const chapter = p.addChild(article, { title: 'Chapter' })!;
@@ -216,19 +209,19 @@ describe('the checklist of a document', () => {
       ],
     };
     vi.spyOn(p, 'blocksOf').mockImplementation((id) => blocks[id] ?? []);
-    const remarks = checklist(p, article, template(), layout({ fromWords: 40 }));
+    const remarks = checklist(p, article, quoting({ quoteWords: 40 }), 70);
     expect(remarks.map((r) => r.kind)).toEqual(['quotation']);
     expect(remarks[0].elements).toEqual([chapter]);
     expect(remarks[0].text).toContain('“Chapter”');
     expect(remarks[0].text).toContain('41 words');
     expect(remarks[0].text).toContain('from 40 words');
     expect(remarks[0].text).toMatch(/about \d+ lines?/);
-    // Nothing is said where the layout says nothing of quotations.
-    expect(checklist(p, article, template(), layout())).toEqual([]);
-    expect(checklist(p, article, template(), null)).toEqual([]);
+    // Nothing is said where the type says nothing of quotations; and the words are counted without the lines.
+    expect(checklist(p, article, template(), 70)).toEqual([]);
+    expect(checklist(p, article, quoting({ quoteWords: 40 }))).toHaveLength(1);
   });
 
-  it('estimates the lines of a quotation from the measure and the type of the layout', () => {
+  it('estimates the lines of a quotation from the letters a line holds', () => {
     const p = project();
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     // 300 letters between the marks.
@@ -236,21 +229,13 @@ describe('the checklist of a document', () => {
     vi.spyOn(p, 'blocksOf').mockImplementation((id) =>
       id === article ? [paragraph('text', `Han sier ${quoted}, og det er alt.`)] : [],
     );
-    const wide = layout({ fromLines: 3 });
-    wide.page.size = 'a4';
-    wide.page.marginLeft = wide.page.marginRight = '2.5cm';
-    wide.font.size = 12;
-    // An A4 page with margins of 2.5cm holds about 74 letters a line at 12 pt: some four lines.
-    expect(lettersALine(wide)).toBeCloseTo((595 - 2 * 70.87) / 6, 0);
-    expect(checklist(p, article, template(), wide).map((r) => r.kind)).toEqual(['quotation']);
-    expect(checklist(p, article, template(), wide)[0].text).toContain('from 3 lines');
-    // A page wide enough for 300 letters in under three lines says nothing.
-    const roomy = layout({ fromLines: 3 });
-    roomy.page.size = 'custom';
-    roomy.page.width = '60cm';
-    roomy.page.marginLeft = roomy.page.marginRight = '1cm';
-    roomy.font.size = 10;
-    expect(checklist(p, article, template(), roomy)).toEqual([]);
+    const of = quoting({ quoteLines: 3 });
+    // Some four lines of 74 letters, an A4 page with margins of 2.5cm at 12 pt.
+    expect(checklist(p, article, of, 74).map((r) => r.kind)).toEqual(['quotation']);
+    expect(checklist(p, article, of, 74)[0].text).toContain('from 3 lines');
+    // Lines that hold it in fewer than three say nothing, nor is anything said before they are known.
+    expect(checklist(p, article, of, 300)).toEqual([]);
+    expect(checklist(p, article, of)).toEqual([]);
   });
 
   it('reads the quotation marks of each language, and not the space between two quotations', () => {

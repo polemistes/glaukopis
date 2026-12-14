@@ -58,7 +58,7 @@ export interface DocumentSettings {
   language?: string;
   /** What the file formats carry as metadata: isbn, edition, publisher, place, doi. */
   identifiers?: Record<string, string>;
-  /** Whether every line of the page is numbered, over what the layout says (ADR 0040). */
+  /** Whether every line of the page is numbered, over what the design says (ADR 0040). */
   lineNumbers?: boolean;
   /**
    * Whether everything made of the document is without its contributors

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { PLAIN_POINTER, PLAIN_WORDS, type LabelWords } from '$lib/editor/labels';
+import { PLAIN_WORDS, type LabelWords } from '$lib/editor/labels';
 import { HASH, note, oldDocument, p, project, t } from '$lib/found/testing';
 import type { Block, Inline } from '$lib/project/model/text';
 import { PROJECT, type RefRecord } from '$lib/project/model/types';
@@ -268,7 +268,7 @@ describe('what stands outside the text, as each document of a project says it', 
   }
   const german: LabelWords = {
     citation: { ...PLAIN_WORDS.citation, noDate: 'o. J.', locators: { chapter: 'Kap.' } },
-    pointer: { ...PLAIN_POINTER, label: 'Abbildung' },
+    pointer: { ...PLAIN_WORDS.pointer, figure: 'Abbildung' },
   };
 
   it('are the documents of the project, each with what is said of it over what the project says', () => {

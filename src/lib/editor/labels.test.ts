@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   citationText,
   citationWordsOf,
-  PLAIN_POINTER,
   PLAIN_WORDS,
   pointerText,
   workText,
@@ -71,41 +70,48 @@ describe('a citation in a text', () => {
 });
 
 describe('words that point', () => {
-  const figure = { kind: 'figure' as const, number: '3', words: 'Shield' };
-  it('say what the document calls a figure and a table, or the number alone', () => {
-    expect(pointerText(figure, 'full', PLAIN_POINTER)).toBe('Figure 3');
-    expect(pointerText(figure, 'full', { ...PLAIN_POINTER, label: 'Abbildung' })).toBe(
-      'Abbildung 3',
-    );
-    expect(pointerText(figure, 'full', { ...PLAIN_POINTER, reference: 'Abb.' })).toBe('Abb. 3');
-    expect(pointerText(figure, 'number', PLAIN_POINTER)).toBe('3');
-    expect(
-      pointerText({ kind: 'table', number: null, words: '' }, 'full', {
-        ...PLAIN_POINTER,
-        tableLabel: 'Tabelle',
-      }),
-    ).toBe('Tabelle');
+  const figure = {
+    kind: 'figure' as const,
+    number: '3',
+    called: 'Abbildung\u00a03',
+    words: 'Shield',
+  };
+  const PAGE = 'siden til {}';
+  it('say what the document calls a thing, or the number alone', () => {
+    expect(pointerText(figure, 'full', PAGE)).toBe('Abbildung\u00a03');
+    expect(pointerText(figure, 'number', PAGE)).toBe('3');
+    const table = { kind: 'table' as const, number: null, called: 'Tabelle', words: '' };
+    expect(pointerText(table, 'full', PAGE)).toBe('Tabelle');
+    expect(pointerText(table, 'number', PAGE)).toBe('Tabelle');
+    const chapter = { kind: 'part' as const, number: '1', called: 'Kapitel 1', words: 'In Homer' };
+    expect(pointerText(chapter, 'full', PAGE)).toBe('Kapitel 1');
+    expect(pointerText(chapter, 'name', PAGE)).toBe('In Homer');
+    expect(pointerText({ ...chapter, number: null, called: '' }, 'full', PAGE)).toBe('In Homer');
   });
 
-  it('put the number of an equation within what the document puts around it', () => {
-    const q = { kind: 'equation' as const, number: '2', words: 'E = mc^2' };
-    expect(pointerText(q, 'full', PLAIN_POINTER)).toBe('(2)');
-    expect(pointerText(q, 'full', { ...PLAIN_POINTER, before: '[', after: ']' })).toBe('[2]');
-    expect(pointerText({ ...q, number: null }, 'full', PLAIN_POINTER)).toBe('');
+  it('say nothing of an equation without a number', () => {
+    const q = { kind: 'equation' as const, number: '2', called: '(2)', words: 'E = mc^2' };
+    expect(pointerText(q, 'full', PAGE)).toBe('(2)');
+    expect(pointerText({ ...q, number: null }, 'full', PAGE)).toBe('');
   });
 
   it('say whose page it is, where it is the number of a page that is to stand there', () => {
-    const page = (pointed: Parameters<typeof pointerText>[0]) =>
-      pointerText(pointed, 'page', { ...PLAIN_POINTER, page: 'siden til {}' });
-    expect(page(figure)).toBe('siden til Figure\u00a03');
-    expect(page({ kind: 'equation', number: '2', words: 'E = mc^2' })).toBe('siden til (2)');
-    expect(page({ kind: 'part', number: '1.1', words: 'In Homer' })).toBe('siden til In Homer');
+    const page = (pointed: Parameters<typeof pointerText>[0]) => pointerText(pointed, 'page', PAGE);
+    expect(page(figure)).toBe('siden til Abbildung\u00a03');
+    expect(page({ kind: 'equation', number: '2', called: '(2)', words: 'E = mc^2' })).toBe(
+      'siden til (2)',
+    );
+    expect(page({ kind: 'part', number: '1.1', called: '1.1', words: 'In Homer' })).toBe(
+      'siden til In Homer',
+    );
     // What has no number is told by what is said of it, in short.
     const said = 'The shield of Achilles, as Flaxman drew it for the king';
     expect(page({ ...figure, number: null, words: said })).toBe(
       'siden til The shield of Achilles, as Flaxman drew…',
     );
-    expect(page({ ...figure, number: null, words: '' })).toBe('siden til Figure');
+    expect(page({ ...figure, number: null, called: 'Abbildung', words: '' })).toBe(
+      'siden til Abbildung',
+    );
     expect(page(undefined)).toBe('');
   });
 });

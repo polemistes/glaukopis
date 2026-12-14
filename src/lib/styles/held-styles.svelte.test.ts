@@ -1,15 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DocumentFormat, StyleSummary } from '$lib/api/documents';
-import { format as manuscript } from '$lib/api/contract.generated';
+import type { StyleSummary } from '$lib/api/documents';
 import type { TemplateSummary } from '$lib/api/templates';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 
-/** What the core says each type comes to: the plain document by author and date, a journal by numbers. */
-const comeTo: Record<string, DocumentFormat> = {
-  plain: { ...structuredClone(manuscript), id: 'plain', name: 'Plain document', style: 'harvard' },
-  journal: { ...structuredClone(manuscript), id: 'journal', name: 'Journal', style: 'ieee' },
-};
+/** The reference style of each type: the plain document by author and date, a journal by numbers. */
+const styleOf: Record<string, string> = { plain: 'harvard', journal: 'ieee' };
 /** The styles of this computer, and what each says, which a test may change. */
 const computer: Record<string, string> = {
   harvard: '<style>Harvard</style>',
@@ -44,8 +40,7 @@ vi.mock('$lib/api/templates', async (original) => ({
     { id: 'plain', group: 'plain' },
     { id: 'journal', group: 'journal' },
   ],
-  templatesComeTo: async (id: string) => structuredClone(comeTo[id]),
-  templatesGet: async (id: string) => ({ id }),
+  templatesGet: async (id: string) => ({ id, style: styleOf[id] }),
   templatesDesign: async () => ({}),
 }));
 vi.mock('$lib/api/documents', async (original) => ({

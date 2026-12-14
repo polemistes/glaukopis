@@ -47,7 +47,7 @@ export interface InlineCitation {
 export interface InlineFootnote {
   kind: 'footnote';
   content: Inline[];
-  /** Where the note stands, when not where the format has its notes. */
+  /** Where the note stands, when not where the design has its notes. */
   place?: 'foot' | 'end';
 }
 export interface InlineBreak {
@@ -72,7 +72,7 @@ export interface InlineCrossRef {
 }
 /**
  * A reference mark: a verse of the Bible, a page of Stephanus, a number of
- * Bekker. No part of the words; the layout says how it is set.
+ * Bekker. No part of the words; the design says how it is set.
  */
 export interface InlineRefMark {
   kind: 'refmark';
@@ -114,7 +114,7 @@ export function refForm(value: unknown): RefForm {
   return value === 'number' || value === 'name' || value === 'page' ? value : 'full';
 }
 
-/** Where something stands, when it is not where the format has it: see `editor/schema.ts`. */
+/** Where something stands, when it is not where the design has it: see `editor/schema.ts`. */
 export type Stand = 'left' | 'center' | 'right';
 
 /**
@@ -135,9 +135,9 @@ export interface ParagraphBlock {
   indent: number;
   /** Absent for a paragraph that is not numbered. */
   numbering?: Numbering;
-  /** Every how many a number shows; absent for the layout's. */
+  /** Every how many a number shows; absent for the design's. */
   every?: number;
-  /** The side the numbers stand on; absent for the layout's. */
+  /** The side the numbers stand on; absent for the design's. */
   side?: Side;
   /** The one kind whose lines are counted, by its id; absent for every kind that is counted. */
   only?: string;
@@ -161,9 +161,9 @@ export interface FigureBlock {
   kind: 'figure';
   /** By which words in the text point to it. */
   id: string;
-  /** Where it stands, when not where the format has figures. */
+  /** Where it stands, when not where the design has figures. */
   align?: Stand;
-  /** Whether the text flows around it, when not as the format says. */
+  /** Whether the text flows around it, when not as the design says. */
   wrap?: boolean;
   /** The SHA-256 of what the file holds. */
   file: string;
@@ -306,7 +306,7 @@ export function sideOf(value: unknown): Side | null {
   return value === 'left' || value === 'right' ? value : null;
 }
 
-/** Every how many a number is shown, where the passage says so; nothing for the layout's. */
+/** Every how many a number is shown, where the passage says so; nothing for the design's. */
 export function everyOf(value: unknown): number | null {
   const n = Math.round(Number(value));
   return Number.isFinite(n) && n > 0 && value !== null && value !== undefined && value !== ''

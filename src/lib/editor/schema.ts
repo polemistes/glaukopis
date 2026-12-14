@@ -342,14 +342,14 @@ export function numberingAttr(value: unknown): 'counted' | 'given' | null {
   return value === 'counted' || value === 'given' ? value : null;
 }
 
-/** Every how many a number is shown: a whole number from one, or nothing for the layout's. */
+/** Every how many a number is shown: a whole number from one, or nothing for the design's. */
 export function everyAttr(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null;
   const n = Math.round(Number(value));
   return Number.isFinite(n) && n >= 1 ? n : null;
 }
 
-/** The side the numbers stand on, or nothing for the layout's. */
+/** The side the numbers stand on, or nothing for the design's. */
 export function sideAttr(value: unknown): 'left' | 'right' | null {
   return value === 'left' || value === 'right' ? value : null;
 }
@@ -371,7 +371,7 @@ const bodyNodes: Record<string, NodeSpec> = {
    * settings are numbered together, whatever their kinds
    * (`project/model/lines.ts`). `numbering` is `counted` or `given`,
    * nothing where it is not numbered; `every` how often a counted number is
-   * shown and `side` where, nothing for what the layout says; `only` the
+   * shown and `side` where, nothing for what the design says; `only` the
    * one kind whose lines are counted, nothing for every kind that is
    * counted. `new` is true where the paragraph begins a
    * new run of its kind beside another of the same kind. `done` is true
@@ -580,7 +580,7 @@ const bodyNodes: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     content: 'inline*',
-    // Where the note stands, when not where the format has its notes: 'foot' or 'end'.
+    // Where the note stands, when not where the design has its notes: 'foot' or 'end'.
     attrs: { place: { default: '' } },
     // A note within a note is not a thing.
     parseDOM: [
@@ -600,7 +600,7 @@ const bodyNodes: Record<string, NodeSpec> = {
    * A reference mark: a verse of the Bible (3:16), a page of Stephanus
    * (327a), a number of Bekker. It is no part of the words: spelling, search
    * and the count of words pass over it. How it is set, raised in the line or
-   * in the margin, the layout says. See ADR 0039.
+   * in the margin, the design says. See ADR 0039.
    */
   refmark: {
     group: 'inline',
@@ -630,7 +630,7 @@ export function figureWidth(value: unknown): number {
 
 /**
  * Where something that stands by itself stands: to the left, in the middle,
- * to the right. Nothing, for where the format of the document has it.
+ * to the right. Nothing, for where the design of the document has it.
  */
 export type Stand = '' | 'left' | 'center' | 'right';
 
@@ -638,7 +638,7 @@ export function stand(value: unknown): Stand {
   return value === 'left' || value === 'center' || value === 'right' ? value : '';
 }
 
-/** Whether the text flows around it. Nothing, for what the format says. */
+/** Whether the text flows around it. Nothing, for what the design says. */
 export type Flow = '' | 'around' | 'apart';
 
 export function flow(value: unknown): Flow {

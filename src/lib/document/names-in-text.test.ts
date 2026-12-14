@@ -1,6 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { format as manuscriptFile } from '$lib/api/contract.generated';
-import type { DocumentFormat } from '$lib/api/documents';
 import { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';

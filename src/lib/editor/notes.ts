@@ -5,7 +5,7 @@
  * `figures/numbering.svelte.ts`, and those in the element by where they
  * stand in it. One that has been set to a place of its own is counted with
  * the others set so, and lettered, as it is in the document when that place
- * is not where the format has its notes.
+ * is not where the design has its notes.
  */
 
 /** The notes that stand before an element in its document, each kind counted by itself. */

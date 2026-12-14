@@ -19,7 +19,7 @@
   interface Props {
     /** How the paragraphs from here are numbered now, or how they would be. */
     stretch: StretchNumbering;
-    /** What the layout says, where the stretch does not. */
+    /** What the design says, where the stretch does not. */
     layout: NumbersLayout;
     /** The number the first counted line from here has now. */
     from: string;

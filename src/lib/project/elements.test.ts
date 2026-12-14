@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { format as manuscript } from '$lib/api/contract.generated';
 import { toasts } from '$lib/ui/toast.svelte';
 import {
   elementMenu,
@@ -184,7 +183,6 @@ describe('the kinds an element can be made', () => {
     const { p, a } = project();
     p.setDocument(PROJECT, { template: 'mine' });
     p.holdType(PROJECT, {
-      format: { ...structuredClone(manuscript), id: 'mine', name: 'Mine' },
       type: {
         id: 'mine',
         name: 'Mine',

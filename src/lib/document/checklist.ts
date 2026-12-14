@@ -7,7 +7,7 @@
  * type has them, which is said and never mended (ADR 0118); a document not
  * anonymized where the template asks for an anonymous one; one that is, and
  * names its contributors in its text (record 0191); and
- * quotations in the text long enough for the layout to set them off. Nothing
+ * quotations in the text long enough for the design to set them off. Nothing
  * is refused: every remark names what it is about.
  */
 

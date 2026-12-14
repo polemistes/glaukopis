@@ -172,12 +172,12 @@ describe('beside each other', () => {
 });
 
 describe('where something stands', () => {
-  it('is what is said of it, or what the format says', () => {
-    const format = { figures: { align: 'right', wrap: true }, equations: { align: 'left' } };
-    const usual = usualOf(format as never, 'figure');
+  it('is what is said of it, or what the design says', () => {
+    const shown = { figures: { stand: 'right', around: true }, equations: 'left' };
+    const usual = usualOf(shown as never, 'figure');
     expect(usual).toEqual({ align: 'right', wrap: true });
     expect(usualOf(undefined, 'table')).toEqual({ align: 'center', wrap: false });
-    expect(usualOf(format as never, 'equation')).toEqual({ align: 'left', wrap: false });
+    expect(usualOf(shown as never, 'equation')).toEqual({ align: 'left', wrap: false });
 
     expect(placed({}, usual)).toEqual({ stand: 'right', around: true });
     expect(placed({ flow: 'apart' }, usual)).toEqual({ stand: 'right', around: false });

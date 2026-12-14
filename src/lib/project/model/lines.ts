@@ -71,7 +71,7 @@ function written(count: Count, n: number): string {
 
 /**
  * What each line shows in the margin: its number, or nothing. `every` is
- * the stretch's, or the layout's; `from` the number the stretch's count
+ * the stretch's, or the design's; `from` the number the stretch's count
  * begins from, where it says one. See the head of this file for which
  * numbers stand on the page.
  */
@@ -195,7 +195,7 @@ export function stretches(blocks: readonly Block[]): Stretch[] {
 /**
  * What each line of a stretch shows, paragraph by paragraph and line by
  * line: the paragraphs of the stretch, how it is numbered, every how many
- * (the stretch's, else the layout's), the kinds of the writer's own, for
+ * (the stretch's, else the design's), the kinds of the writer's own, for
  * which kinds are counted, and the one kind the stretch counts, where it
  * counts one. A line marked hidden shows nothing.
  */

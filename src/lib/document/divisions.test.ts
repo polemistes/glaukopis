@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { format as manuscript } from '$lib/api/contract.generated';
 import { elementMenu } from '$lib/project/elements';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -9,7 +8,6 @@ import { idleUnder } from './idle';
 
 const held = (design: HeldType['design']): HeldType => ({
   type: cleanType({ id: 'novel', name: 'Novel' })!,
-  format: structuredClone(manuscript) as HeldType['format'],
   design,
 });
 const NOVEL = {

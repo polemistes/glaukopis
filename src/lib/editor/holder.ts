@@ -5,7 +5,7 @@
  * nothing else of where its text is kept (record 0100).
  *
  * What is asked by an element is asked for the text of that element: the
- * language its document is written in, the layout that numbers its lines,
+ * language its document is written in, the design that numbers its lines,
  * the comments on it. A holder whose texts belong to no element is asked
  * with none, and answers what holds for every text it has.
  */
