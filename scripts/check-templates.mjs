@@ -6,7 +6,8 @@
 // give kinds of paragraph of the catalogue or of its own (0 only text,
 // ADR 0066), its group one of the groups, its
 // outputs only the targets there are, that what it is based on exists, that
-// the reference style it names exists, and that its design is an object (the
+// the reference style it names exists, that its design is an object, and
+// that each option of its choices is an id with a piece of design (the
 // core's tests hold every design to be one that can be read). The root,
 // plain, is valid as a base whether or not its file is present.
 //
@@ -24,7 +25,7 @@ const cslDir = join(root, 'csl');
 
 const ROOT = 'plain';
 const FIELDS = new Set([
-  'id', 'name', 'group', 'source', 'basedOn', 'style', 'lineNumbers', 'called', 'design',
+  'id', 'name', 'group', 'source', 'basedOn', 'style', 'lineNumbers', 'called', 'design', 'choices',
   'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
 ]);
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];
@@ -118,6 +119,22 @@ for (const file of files) {
   }
   if (template.design !== undefined && (!template.design || typeof template.design !== 'object' || Array.isArray(template.design))) {
     fault(file, 'the design is not an object');
+  }
+  // The few choices it names for itself: each an id and options, each option an id and a piece of design.
+  if (template.choices !== undefined) {
+    if (!Array.isArray(template.choices)) fault(file, 'choices is not a list');
+    else
+      for (const choice of template.choices) {
+        if (!isWord(choice?.id) || !Array.isArray(choice.options) || !choice.options.length) {
+          fault(file, `a choice has no id or no options: ${JSON.stringify(choice?.id)}`);
+          continue;
+        }
+        for (const option of choice.options) {
+          const design = option?.design;
+          if (!isWord(option?.id) || !design || typeof design !== 'object' || Array.isArray(design))
+            fault(file, `an option of ${choice.id} has no id or no design: ${JSON.stringify(option?.id)}`);
+        }
+      }
   }
   if (template.style !== undefined && !STYLES.has(template.style)) {
     fault(file, `names a reference style that is neither bundled nor in the index: ${template.style}`);

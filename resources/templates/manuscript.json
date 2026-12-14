@@ -69,6 +69,184 @@
       "contents-3": { "indentStart": 72 }
     }
   },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "a4",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 595.28,
+                "height": 841.89
+              }
+            }
+          }
+        },
+        {
+          "id": "letter",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 612,
+                "height": 792
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "options": [
+        {
+          "id": "liberation-serif",
+          "design": {
+            "fonts": {
+              "text": "Liberation Serif",
+              "heading": "Liberation Serif"
+            }
+          }
+        },
+        {
+          "id": "courier-prime",
+          "design": {
+            "fonts": {
+              "text": "Courier Prime",
+              "heading": "Courier Prime"
+            }
+          }
+        },
+        {
+          "id": "libertinus-serif",
+          "design": {
+            "fonts": {
+              "text": "Libertinus Serif",
+              "heading": "Libertinus Serif"
+            }
+          }
+        },
+        {
+          "id": "liberation-sans",
+          "design": {
+            "fonts": {
+              "text": "Liberation Sans",
+              "heading": "Liberation Sans"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "begins",
+      "options": [
+        {
+          "id": "same",
+          "design": {
+            "styles": {
+              "heading-1": {
+                "begins": "text"
+              }
+            }
+          }
+        },
+        {
+          "id": "next",
+          "design": {
+            "styles": {
+              "heading-1": {
+                "begins": "page"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "options": [
+        {
+          "id": "foot",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": {
+                    "foot": -32
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "top",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": {
+                    "top": -32,
+                    "foot": null,
+                    "style": {
+                      "align": "end"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "none",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": null
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "options": [
+        {
+          "id": "none",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "head": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "title",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "head": {
+                    "carries": {
+                      "words": "{title}"
+                    },
+                    "top": -32
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
   "contents": [
     {
       "part": "title-page"

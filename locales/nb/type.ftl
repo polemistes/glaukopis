@@ -1,0 +1,35 @@
+# De få valgene en dokumenttype nevner for seg selv, som tilbys ved siden av
+# siden dens der en type velges på sidene (planen for satsen, steg 22).
+
+type-choice-page = Side
+type-choice-page-125x195mm = 125 × 195 mm
+type-choice-page-129x198mm = 129 × 198 mm
+type-choice-page-5x8in = 5 × 8 tommer
+type-choice-page-6x9in = 6 × 9 tommer
+type-choice-page-180x240mm = 180 × 240 mm
+type-choice-page-a4 = A4
+type-choice-page-letter = US Letter
+
+type-choice-font = Skrift
+type-choice-font-libertinus-serif = Libertinus Serif
+type-choice-font-literata = Literata
+type-choice-font-liberation-serif = Liberation Serif
+type-choice-font-liberation-sans = Liberation Sans
+type-choice-font-courier-prime = Courier Prime
+type-choice-font-inter = Inter
+
+type-choice-begins = Kapitler begynner
+type-choice-begins-same = På samme side
+type-choice-begins-next = På neste side
+type-choice-begins-right = På en høyreside
+
+type-choice-numbers = Sidetall
+type-choice-numbers-foot = Nederst
+type-choice-numbers-top = Øverst
+type-choice-numbers-none = Ingen
+
+type-choice-head = Tittel øverst på sidene
+type-choice-head-none = Ingen
+type-choice-head-title = Tittelen
+type-choice-head-chapter = Navnet på kapittelet
+type-choice-head-chapter-section = Kapittelet og avsnittet

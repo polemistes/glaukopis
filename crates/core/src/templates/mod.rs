@@ -1262,6 +1262,65 @@ mod bundled {
         );
     }
 
+    /// Every option of every choice that a type which comes with Glaukopis
+    /// names, its own or of the type it is based on, is a piece of design that
+    /// can be read, laid over the type's: its pages and its boxes say only what
+    /// a page and a box have, the fonts it names come with Glaukopis, and the
+    /// option is told again of the design it makes. The first option of each
+    /// choice is what the type has, since a type that is not yet in use is
+    /// offered with its first options.
+    #[test]
+    fn every_option_of_the_types_that_come_with_glaukopis_can_be_read() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let templates = Templates::new(&root);
+        let fonts = fs::read_to_string(root.join("fonts/README.md")).unwrap();
+        let page_said = serde_json::to_value(crate::pages::sheet::BoxDesign::default()).unwrap();
+        let mut named = 0;
+        for t in templates.all() {
+            let whole = templates.design_of(&t.id);
+            let inherited =
+                !fs::read_to_string(root.join(format!("templates/{}.json", t.id))).unwrap().contains("\"choices\"");
+            for choice in &t.choices {
+                assert!(choice.options.len() >= 2, "{}: {} has nothing to choose between", t.id, choice.id);
+                for (n, option) in choice.options.iter().enumerate() {
+                    let at = format!("{}: {} {}", t.id, choice.id, option.id);
+                    let with = laid_over(&whole, &option.design);
+                    let design = Design::deserialize(&with).unwrap_or_else(|e| panic!("{at}: {e}"));
+                    let chosen = BTreeMap::from([(choice.id.clone(), option.id.clone())]);
+                    assert_eq!(templates.design_with(&t.id, &chosen), with, "{at}: passed over");
+                    for family in design.fonts.values() {
+                        assert!(fonts.contains(family.as_str()), "{at}: {family} does not come with Glaukopis");
+                    }
+                    for (name, said) in &design.pages {
+                        let known = serde_json::to_value(design.page(name, false)).unwrap();
+                        let left = said.get("left").and_then(Value::as_object).cloned().unwrap_or_default();
+                        for said in [said, &left] {
+                            let fine = |s: &String| known.get(s).is_some() || ["based", "left"].contains(&s.as_str());
+                            assert!(said.keys().all(fine), "{at}: the page {name}");
+                            let boxes =
+                                said.get("boxes").and_then(Value::as_object).into_iter().flat_map(|b| b.values());
+                            for said in boxes.filter_map(Value::as_object) {
+                                assert!(said.keys().all(|s| page_said.get(s).is_some()), "{at}: {said:?}");
+                            }
+                        }
+                    }
+                    // What the type names itself is told again of the design an option makes.
+                    if !inherited {
+                        let told = templates.chosen_in(&t.id, &with);
+                        assert_eq!(told.get(&choice.id), Some(&option.id), "{at}: told as {told:?}");
+                        if n == 0 {
+                            let told = templates.chosen_in(&t.id, &whole);
+                            assert_eq!(told.get(&choice.id), Some(&option.id), "{at}: the type has another");
+                        }
+                    }
+                }
+                named += 1;
+            }
+            assert!(t.choices.len() <= 5, "{}: more than five choices", t.id);
+        }
+        assert!(named >= 4 * 4, "the novel, the textbook, the article and the manuscript name their choices");
+    }
+
     /// A presentation is a type among the others, based on the plain document (ADR 0155).
     #[test]
     fn a_presentation_is_a_type_among_the_others() {
