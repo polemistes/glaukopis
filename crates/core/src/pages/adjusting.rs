@@ -24,7 +24,7 @@ use serde_json::Value;
 use super::reading::{Place, Step};
 use super::ready::{Came, Ready, THING};
 use super::settings::{Look, Said};
-use super::sheet::lay_alone;
+use super::sheet::{Carries, TEXT_STYLE, lay_alone};
 
 /// What is said of less than the whole document.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -82,6 +82,10 @@ pub struct Adjusted {
     /// The name of a box in the design of its page.
     #[serde(default, rename = "box")]
     pub of: Option<String>,
+    /// The box is this: one that was drawn on the page, which no design has,
+    /// and all that is said of it. Without a place it goes with what it names.
+    #[serde(default)]
+    pub drawn: bool,
     pub said: Said,
     #[serde(default)]
     pub asked: Option<AskedIn>,
@@ -169,9 +173,32 @@ pub struct Pin {
     /// The thing in the row, and how far into its text.
     pub item: usize,
     pub at: usize,
-    /// What is said, as a design of pages says it.
+    /// What is said, as a design of pages says it; the boxes that are drawn
+    /// on the page under [`DRAWN`] in the place of `boxes`.
     pub said: Said,
+    pub goes: Goes,
 }
+
+/// What something that is said of one page goes with, and so which page that is.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Goes {
+    /// A letter: the page that has it.
+    Letter,
+    /// What it names, of a box that was drawn, by the id of that: the page
+    /// on which the text comes to the place where that was written, which is
+    /// the thing of the pin. Its letter is none, or one that is in what it
+    /// names, which stands where the box does.
+    Named(Arc<str>),
+    /// A place in the row, of a box that was drawn and has no letter to go
+    /// with: the page on which the text comes there.
+    Place,
+}
+
+/// How far into its thing a pin is that goes with no letter.
+pub const NO_LETTER: usize = usize::MAX;
+
+/// The boxes of one page alone that no design has, in what is said of that page.
+pub const DRAWN: &str = "drawn";
 
 impl Pin {
     /// What an adjustment of a page, or of a box on it, says of that page.
@@ -180,10 +207,36 @@ impl Pin {
             (On::Page, _) => Some(opened(&one.said)),
             (On::Box, Some(name)) => {
                 let boxes = Said::from_iter([(name.clone(), Value::from(one.said.clone()))]);
-                Some(Said::from_iter([("boxes".to_owned(), boxes.into())]))
+                let of = if one.drawn { DRAWN } else { "boxes" };
+                Some(Said::from_iter([(of.to_owned(), boxes.into())]))
             }
             _ => None,
         }
+    }
+}
+
+/// A box that was drawn on one page, by what it names there.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Drawn {
+    pub carries: Carries,
+    /// What it says of the letters in it.
+    pub style: Said,
+}
+
+impl Adjusted {
+    /// What a box that was drawn names, an element or a picture, where it names one.
+    pub fn names(&self) -> Option<Drawn> {
+        if !self.drawn || self.on != On::Box {
+            return None;
+        }
+        let carries: Carries = serde_json::from_value(self.said.get("carries")?.clone()).ok()?;
+        carries.given().filter(|id| !id.is_empty())?;
+        let mut style = self.said.get("style").and_then(Value::as_object).cloned().unwrap_or_default();
+        // As a box of a design says it (`BoxDesign::of_text`).
+        if let Some(name) = self.said.get(TEXT_STYLE).and_then(Value::as_str).map(str::trim).filter(|n| !n.is_empty()) {
+            style.insert(TEXT_STYLE.into(), name.into());
+        }
+        Some(Drawn { carries, style })
     }
 }
 

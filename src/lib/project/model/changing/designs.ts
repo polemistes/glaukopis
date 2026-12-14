@@ -64,6 +64,12 @@ export interface Adjustment {
   to?: Omit<Spot, 'element'>;
   /** The box it is made at, by its name in the design. */
   box?: string;
+  /**
+   * The box is this: one that was drawn on a page, which no design has, and
+   * `said` is all of it (`pages/drawn-boxes.ts`). Without a place it goes with what
+   * it names.
+   */
+  drawn?: true;
   /** What is said: settings by name, as a style says them. */
   said: Record<string, unknown>;
   /** It was asked for in these surroundings, and does nothing in others; else it holds until it is let go. */
@@ -215,6 +221,7 @@ function read(
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
     ...(typeof value.box === 'string' ? { box: value.box } : {}),
+    ...(value.drawn === true ? { drawn: true as const } : {}),
     said,
     ...(record(value.asked) ? { asked: plain(value.asked) as unknown as AskedIn } : {}),
   };

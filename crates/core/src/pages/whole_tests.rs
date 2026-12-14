@@ -189,6 +189,7 @@ fn an_article_in_two_columns() {
         from: Some(There { steps: vec![Step::Block(block)], at: 0 }),
         to: None,
         of: None,
+        drawn: false,
         said: [("across".to_owned(), true.into())].into_iter().collect(),
         asked: None,
     };

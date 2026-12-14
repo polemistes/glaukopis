@@ -18,7 +18,7 @@ use glaukopis_core::library::fonts::{FontFile, take_in};
 use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::fonts::{self, FontHas};
-use glaukopis_core::pages::map::{Found, LookTold, PageMap, Spot};
+use glaukopis_core::pages::map::{BoxOn, Found, LookTold, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
 use glaukopis_core::pages::told::PagesMade;
 
@@ -112,6 +112,12 @@ pub async fn pages_find(app: AppHandle, key: String, spot: Spot, from: Option<us
 #[tauri::command]
 pub async fn pages_look(app: AppHandle, key: String, asked: AskedOf) -> CommandResult<Option<LookTold>> {
     blocking(move || Ok(served::look(&app.state::<AppState>().data.work(), &key, &asked)?)).await
+}
+
+/// The boxes that name an element or a picture by its id, on all pages, in the order in which it goes through them.
+#[tauri::command]
+pub async fn pages_boxes(app: AppHandle, key: String, id: String) -> CommandResult<Vec<BoxOn>> {
+    blocking(move || Ok(served::boxes(&app.state::<AppState>().data.work(), &key, &id)?)).await
 }
 
 /// What a family of fonts has that can be chosen: its weights and widths, whether it has an italic, and the features of

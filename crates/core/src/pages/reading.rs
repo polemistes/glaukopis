@@ -17,7 +17,9 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use super::adjusting::{Adjusted, Adjusting, AskedLine, DIVIDED, Nearer, On, Pin, line_of, said_of_words};
+use super::adjusting::{
+    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, NO_LETTER, Nearer, On, Pin, line_of, said_of_words,
+};
 use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts};
@@ -33,7 +35,7 @@ use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
 use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over, read as read_said};
 use super::shapes::Around;
-use super::sheet::Carries;
+use super::sheet::{Carries, TEXT_STYLE};
 use super::table::{Ruled, TABLE};
 use super::toned::Toned;
 use super::within::{Holds, Within};
@@ -382,6 +384,10 @@ pub struct Read {
     pub notes: Vec<Note>,
     /// What is said of single pages, by the letters they go with, in the order of the row.
     pub pins: Vec<Pin>,
+    /// What boxes name that were drawn on single pages, by its id, and how
+    /// many such boxes: it begins on the page of the first of them that comes
+    /// (`filling.rs`).
+    pub drawn: HashMap<String, usize>,
     /// The lines of which something was asked.
     pub asked: Vec<AskedLine>,
     /// Where each work of a bibliography stands in the row: by the number of
@@ -529,8 +535,10 @@ fn read_counted(
     pictures: Option<&std::path::Path>,
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let within = Within::of(row, design, &nearer.within);
-    let (settled, pages) = settle(row, design, &within);
-    let figures = figures(&settled, &pages);
+    // The boxes that were drawn on single pages: all that is sent is of this document, also what the document itself keeps.
+    let drawn: Vec<Drawn> = nearer.adjusted.iter().filter_map(Adjusted::names).collect();
+    let (settled, pages) = settle(row, design, &within, &drawn);
+    let figures = figures(&settled, &pages, &drawn);
     let mut reader = Reader {
         doc,
         row,
@@ -569,7 +577,15 @@ fn read_counted(
         counted: None,
         ending: Vec::new(),
         ends_boxed: false,
-        out: Read { pages: Arc::new(pages), about: about(doc), ..Read::default() },
+        out: Read {
+            pages: Arc::new(pages),
+            about: about(doc),
+            drawn: drawn.iter().filter_map(|of| of.carries.given()).fold(HashMap::new(), |mut all, id| {
+                *all.entry(id.to_owned()).or_default() += 1;
+                all
+            }),
+            ..Read::default()
+        },
     };
     reader.count(row);
     let ends = reader.ends();
@@ -1169,7 +1185,9 @@ impl<'a> Reader<'a> {
         walk(stretch.blocks, &mut |_| {}, &mut |line| {
             self.continues |= line.iter().any(|i| matches!(i, Inline::LineMark { continues: true, .. }));
         });
-        self.text = self.design.part(stretch.names()).text.unwrap_or_else(|| super::design::TEXT.into());
+        // The style of its text: what it is as a part, or what the box says that it stands in.
+        let boxed = self.given[self.box_].get(TEXT_STYLE).and_then(Value::as_str).map(str::to_owned);
+        self.text = self.design.part(stretch.names()).text.or(boxed).unwrap_or_else(|| super::design::TEXT.into());
 
         let mut items = Vec::new();
         if let Some(pages) = &here.pages {
@@ -1913,26 +1931,59 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// Finds the things that what is said of single pages goes with.
+    /// Finds the things that what is said of single pages goes with. A box
+    /// that was drawn and names something goes with that where no letter is
+    /// said, or one that is in what it names: so it stands where that was
+    /// written, and not where it stands itself.
     fn pin(&mut self) {
         let mut pins = Vec::new();
         for (n, one) in self.adjusting.of_pages() {
-            let (Some(from), Some(said)) = (&one.from, Pin::said(one)) else { continue };
+            let Some(said) = Pin::said(one) else { continue };
+            let named = one.names().and_then(|drawn| self.named_by(&drawn.carries));
             let is_own = |e: &&Element| e.id.as_deref() == Some(&*one.element);
-            let mut items = self.out.elements.iter().filter(is_own).flat_map(|e| e.items.clone());
-            let own = items.find(|&item| self.out.items[item].place.steps == from.steps);
-            // A note of the element may stand at the end of what that is in.
-            let is = |item: &Item| item.place.steps == from.steps && item.place.element.as_ref() == Some(&one.element);
-            let Some(item) = own.or_else(|| self.out.items.iter().position(is)) else { continue };
-            let at = match &self.out.items[item].what {
-                What::Text(text) => text.ready.place(from.at),
-                _ => 0,
+            let lettered = one.from.as_ref().and_then(|from| {
+                let mut items = self.out.elements.iter().filter(is_own).flat_map(|e| e.items.clone());
+                let own = items.find(|&item| self.out.items[item].place.steps == from.steps);
+                // A note of the element may stand at the end of what that is in.
+                let is =
+                    |item: &Item| item.place.steps == from.steps && item.place.element.as_ref() == Some(&one.element);
+                let item = own.or_else(|| self.out.items.iter().position(is))?;
+                let at = match &self.out.items[item].what {
+                    What::Text(text) => text.ready.place(from.at),
+                    _ => 0,
+                };
+                Some((item, at))
+            });
+            let with = |item: usize, id: &Arc<str>| Pin {
+                item,
+                at: NO_LETTER,
+                said: said.clone(),
+                goes: Goes::Named(id.clone()),
             };
-            pins.push(Pin { item, at, said });
+            let pin = match (lettered, &named) {
+                (Some((item, _)), Some((id, first, lane))) if self.out.items[item].lane == *lane => with(*first, id),
+                (Some((item, at)), _) => Pin { item, at, said, goes: Goes::Letter },
+                (None, Some((id, first, _))) => with(*first, id),
+                // What was drawn and has no letter stands where the text comes to the element that keeps it;
+                // one that is kept by the document itself, which is no element of the row, on the first page.
+                (None, None) if one.drawn => {
+                    let item = self.out.elements.iter().find(is_own).map_or(0, |e| e.items.start);
+                    Pin { item, at: NO_LETTER, said, goes: Goes::Place }
+                }
+                (None, None) => continue,
+            };
+            pins.push(pin);
             self.adjusting.uses(n);
         }
         pins.sort_by_key(|pin| (pin.item, pin.at));
         self.out.pins = pins;
+    }
+
+    /// What a box names, where that is there: its id, its first thing in the row, and the text it is.
+    fn named_by(&self, carries: &Carries) -> Option<(Arc<str>, usize, Lane)> {
+        let of = self.out.carried.iter().position(|carried| carried.cargo.is_named_by(carries))?;
+        let first = self.out.items.iter().position(|item| item.lane == Lane::Box(of))?;
+        Some((carries.given()?.into(), first, Lane::Box(of)))
     }
 
     /// Puts words in as they are to be printed: where several spaces stand

@@ -20,7 +20,9 @@
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { openPath } from '$lib/api/documents';
   import {
+    pagesBoxes,
     pagesDrawn,
+    type BoxSaid,
     type DesignChanges,
     type Found,
     type Leads,
@@ -63,6 +65,7 @@
   import { remarksOf, type Remark } from './remarks';
   import TakenBar from './TakenBar.svelte';
   import { Taking, type Point } from './taking.svelte';
+  import { drawBox, drawnIn } from './drawn-boxes';
   import { wordsOn } from './testing';
   import { firstUnder } from './under';
 
@@ -591,6 +594,14 @@
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
+      // A box drawn on a page, as the pointer draws one; those that there are; and where what one names stands.
+      draw: async (n: number, said: BoxSaid) => {
+        const map = await pages.map(n);
+        return map ? drawBox(project, at, map, said) : null;
+      },
+      drawn: () => drawnIn(project),
+      boxes: (id: string) => pagesBoxes(key, id),
+      boxed: () => pages.boxed,
       // The pictures of the document, by the ids that a box can name them by.
       figures: () =>
         [...project.nodes.keys()].flatMap((id) =>

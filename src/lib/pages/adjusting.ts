@@ -132,6 +132,8 @@ export interface Taken {
   page?: PageOf;
   map?: PageMap;
   there?: There;
+  /** Of a box that was drawn on this page alone, the adjustment that it is (`drawn-boxes.ts`). */
+  drawn?: Adjusted;
   /** All that can be said of it, as it is now. */
   told?: LookTold | AllTold | null;
   /** The same of the document, with its colours and its fonts, once that is asked for. */
@@ -436,11 +438,16 @@ export interface Place {
 export const keyOf = ({ at, element, of }: Place) => (at === 'within' ? element : (of ?? at));
 
 /** What an adjustment of what is taken is made at. */
-export type Target = Pick<Adjustment, 'on' | 'from' | 'to' | 'box'> & { element: string };
+export type Target = Pick<Adjustment, 'on' | 'from' | 'to' | 'box' | 'drawn'> & { element: string };
 
 /** Where an adjustment of what is taken is made; nothing where it has no place in a text of the writer's, or none of its own. */
-export function targetOf({ way, map, there }: Taken): Target | null {
+export function targetOf({ way, map, there, drawn }: Taken): Target | null {
   const step = stepOf(way);
+  // A box that was drawn is the adjustment that says all of it, wherever that is kept.
+  if (step === 'box' && drawn) {
+    const { element, from, box } = drawn;
+    return { on: 'box', element, box, drawn: true, ...(from ? { from } : {}) };
+  }
   if (step === 'element' && way.element)
     return { on: 'paragraph', element: way.element, from: { steps: ['name'], at: 0 } };
   if (step === 'page' || step === 'margin' || step === 'box') {

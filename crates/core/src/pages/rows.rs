@@ -185,7 +185,9 @@ impl Rows {
                 let there = (from..=last).filter(|&nth| stops_on(pages, nth, &read.carried[of].cargo));
                 stops.extend(there.map(|nth| Stop { run, nth, goes_on: nth == last }));
             }
-            if stops.is_empty() {
+            // What a box names that was drawn on one page waits for that page, wherever it comes.
+            let drawn = read.carried[of].cargo.id().is_some_and(|id| read.drawn.contains_key(id));
+            if stops.is_empty() && !drawn {
                 match end {
                     Some(before) => (self.links[before].after, self.links[first].before) = (Some(first), Some(before)),
                     None => self.first = Some(first),
@@ -209,6 +211,11 @@ impl Rows {
     /// What boxes name, by its number in [`Read::carried`].
     pub fn given(&self) -> &[usize] {
         &self.given
+    }
+
+    /// Whether the design has a page with a box for something that is named.
+    pub fn has_stops(&self, of: usize) -> bool {
+        self.stops.get(&of).is_some_and(|stops| !stops.is_empty())
     }
 
     /// The first page that something named stops at.
@@ -305,8 +312,8 @@ impl Rows {
                     Cargo::Name => 0u8.hash(h),
                     Cargo::Picture => 1u8.hash(h),
                     Cargo::Part(names) => names.hash(h),
-                    Cargo::Element(id) => (2u8, id).hash(h),
-                    Cargo::Figure(id) => (3u8, id).hash(h),
+                    Cargo::Element(id) => (2u8, id, read.drawn.contains_key(id)).hash(h),
+                    Cargo::Figure(id) => (3u8, id, read.drawn.contains_key(id)).hash(h),
                 }
                 // Where else it stops is told by whose pages those are, and not by how many come before.
                 for stop in self.stops.get(&n).into_iter().flatten() {

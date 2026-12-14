@@ -1,0 +1,238 @@
+/**
+ * A box that is drawn on a page, and how it is kept (the plan of the new
+ * typesetting, step 19). Plain functions over the project and the map of a
+ * page, tested on their own; whoever calls them makes the step of undo
+ * (`Adjusting.change`).
+ *
+ * **For its page alone** a box is one adjustment, `drawn`, whose `said` is
+ * all of it as a design says a box (`BoxSaid`): what it carries, its place
+ * from the margins, and whatever else is said of it. Which page that is
+ * follows from what the adjustment is kept by:
+ *
+ * - *what it names*, where that begins on the page: the adjustment is kept
+ *   by the element that is named, or that has the picture, without a place,
+ *   and the box stands on the page where the text comes to where that was
+ *   written. So a text that is taken out of the text it stood in, and a
+ *   picture that is placed, go with what is about them;
+ * - *a letter of the page*, the first that is not in what the box names: the
+ *   box stands on the page that has that letter, as all that is said of one
+ *   page does;
+ * - *the document*, where the page has no letter: the first page.
+ *
+ * **Said to hold elsewhere**, in an element or everywhere, it is no
+ * adjustment any more: each thing that was said of it is a change of the
+ * design by its path, `pages/<design>/boxes/<name>/<setting>`, kept by the
+ * element it holds in, and from then on it is a box of the design as any
+ * other (`MapBox.path`). That goes one way: undo takes it back.
+ *
+ * What a box names, an element or a picture, is out of the text it was
+ * written in, and begins in the first box that names it; what has no room
+ * goes on in the next. Deleting the last box that names it puts it back.
+ */
+
+import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
+import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
+import type { Project } from '$lib/project/model/project.svelte';
+import { newId } from '$lib/util/id';
+import { asStep } from './changes-told';
+
+/** A part of a page, in points from its top left corner. */
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The one element or picture that a box names, by its id; nothing of one that names none. */
+export function namedBy(carries: unknown): string | null {
+  if (!carries || typeof carries !== 'object') return null;
+  const { element, figure } = carries as { element?: unknown; figure?: unknown };
+  if (typeof element === 'string') return element;
+  return typeof figure === 'string' ? figure : null;
+}
+
+const round = (points: number) => Math.round(points * 100) / 100;
+
+/**
+ * Where a box stands, as it is said: from the margins of its page, the inner
+ * being that at the spine, below nought where it is past them; from the edges
+ * of a page that has no margins to tell.
+ */
+export function placeSaid(
+  map: Pick<PageMap, 'left' | 'margins'>,
+  page: { width: number },
+  { x, y, width, height }: Rect,
+): Pick<BoxSaid, 'from' | 'inner' | 'top' | 'width' | 'height'> {
+  const { inner, top } = map.margins ?? { inner: 0, top: 0 };
+  return {
+    ...(map.margins ? {} : { from: 'page' as const }),
+    inner: round(map.left ? page.width - inner - (x + width) : x - inner),
+    top: round(y - top),
+    width: round(width),
+    height: round(height),
+  };
+}
+
+/** The boxes that were drawn on single pages, each as the adjustment that it is. */
+export function drawnIn(project: Project): Adjusted[] {
+  return project
+    .elementsOfPages()
+    .flatMap((id) => project.adjustedIn(id))
+    .filter((one) => one.drawn && one.on === 'box' && !!one.box);
+}
+
+/** The adjustment that a box is which was drawn, by its name. */
+export const drawnBy = (project: Project, name: string): Adjusted | undefined =>
+  drawnIn(project).find((one) => one.box === name);
+
+/** Where something that a box names begins on a page: the element, or the place of the picture. */
+export type Home = { element: string; steps?: Spot['steps'] };
+
+/** Whether an element is another, or stands under it. */
+const isIn = (project: Project, id: string | null, over: string) =>
+  !!id && (id === over || project.pathTo(id).includes(over));
+
+const things = (map: PageMap) => map.boxes.flatMap((box) => box.things);
+const firstLetter = (thing: MapThing) => thing.lines?.[0]?.words[0]?.[2] ?? 0;
+const begins = (thing: MapThing, element: string) => {
+  const [first] = thing.place.steps;
+  if (thing.place.element !== element || thing.place.steps.length !== 1) return false;
+  return first === 'name' || (typeof first === 'object' && 'block' in first && first.block === 0);
+};
+
+/**
+ * What a box on a page is kept by, and so which page it goes with (see the
+ * head of this file). `home` is where a picture that it names stands on this
+ * page, where it does; an element that it names is looked for on the page.
+ */
+export function keptBy(
+  project: Project,
+  at: string,
+  map: PageMap,
+  carries: CarriesSaid | undefined,
+  home?: Home,
+): Pick<Adjusted, 'element' | 'from'> {
+  const named = namedBy(carries);
+  const element =
+    carries && typeof carries === 'object' && 'element' in carries ? carries.element : null;
+  if (element && things(map).some((thing) => begins(thing, element))) return { element };
+  if (named && !element && home) return { element: home.element };
+  // A letter of the page that is not in what the box names, which stands wherever the box does.
+  const outside = (id: string | null) => !element || !isIn(project, id, element);
+  const { from } = map;
+  if (from?.element && outside(from.element))
+    return { element: from.element, from: { steps: from.steps, at: from.at } };
+  const other = things(map).find((thing) => thing.place.element && outside(thing.place.element));
+  if (other?.place.element)
+    return {
+      element: other.place.element,
+      from: { steps: other.place.steps, at: firstLetter(other) },
+    };
+  return { element: element ?? at };
+}
+
+/** A box as the adjustment that keeps it. */
+const asAdjustment = (
+  name: string,
+  said: BoxSaid,
+  from: Adjustment['from'] | undefined,
+): Adjustment => ({ on: 'box', box: name, drawn: true, ...(from ? { from } : {}), said });
+
+/**
+ * Draws a box on a page, for that page alone: with what is said of it, its
+ * place among it (`placeSaid`). Gives its name; nothing where it could not
+ * be kept.
+ */
+export function drawBox(
+  project: Project,
+  at: string,
+  map: PageMap,
+  said: BoxSaid,
+  home?: Home,
+): string | null {
+  const name = `b${newId().slice(0, 8)}`;
+  const by = keptBy(project, at, map, said.carries, home);
+  const kept = project.adjust(by.element, asAdjustment(name, said, by.from));
+  return kept === null ? null : name;
+}
+
+const without = (said: Record<string, unknown>, more: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries({ ...said, ...more }).filter(([, value]) => value !== undefined),
+  );
+
+/**
+ * Says something of a box that was drawn, over what is said of it; what is
+ * given as undefined is said no more. Where what it carries is another, it is
+ * kept by what that makes right, with the map of its page.
+ */
+export function sayOfDrawn(
+  project: Project,
+  at: string,
+  box: Adjusted,
+  more: BoxSaid,
+  map?: PageMap,
+  home?: Home,
+) {
+  const said = without(box.said, more);
+  const moved = map && 'carries' in more;
+  const by = moved ? keptBy(project, at, map, said.carries as CarriesSaid, home) : box;
+  if (by.element === box.element) {
+    project.adjust(box.element, asAdjustment(box.box!, said, by.from), box.id);
+    return;
+  }
+  project.transact(() => {
+    project.letAdjustmentGo(box.element, box.id);
+    project.adjust(by.element, asAdjustment(box.box!, said, by.from));
+  });
+}
+
+/** Takes a box away that was drawn: what it named stands in the text again, where no other box names it. */
+export const letDrawnGo = (project: Project, box: Adjusted) =>
+  project.letAdjustmentGo(box.element, box.id);
+
+/**
+ * Has a box that was drawn hold elsewhere: in an element, or everywhere, on
+ * all pages that are made as this one. `path` is where the design says such a
+ * box (`MapBox.path`), and `element` what keeps what is said there
+ * (`Place.element`).
+ */
+export function holdElsewhere(project: Project, box: Adjusted, element: string, path: string) {
+  // What it says of its text is said setting by setting, as what is said of that later is.
+  const each = ([name, value]: [string, unknown]): [string, unknown][] =>
+    name === 'style' && value && typeof value === 'object'
+      ? Object.entries(value).map(([of, said]) => [`${path}/style/${asStep(of)}`, said])
+      : [[`${path}/${asStep(name)}`, value]];
+  const changes = Object.fromEntries(Object.entries(box.said).flatMap(each));
+  project.transact(() => {
+    project.letAdjustmentGo(box.element, box.id);
+    project.sayDesign(element, changes);
+  });
+}
+
+/**
+ * Takes a box of the design away, for all pages that have it by what an
+ * element says: what the document itself said of it there is said no more,
+ * and where it is the type's own, it is said to be gone.
+ */
+export function letBoxGo(project: Project, element: string, path: string) {
+  const own = Object.keys(project.designSaid(element)).filter(
+    (said) => said === path || said.startsWith(`${path}/`),
+  );
+  const changes: Record<string, unknown> = Object.fromEntries(own.map((said) => [said, undefined]));
+  if (!own.length) changes[path] = null;
+  project.sayDesign(element, changes);
+}
+
+/** What a box of a page is said by: the adjustment, where it was drawn there. */
+export const drawnOf = (project: Project, box: MapBox | undefined): Adjusted | undefined =>
+  box?.drawn ? drawnBy(project, box.name) : undefined;
+
+/**
+ * Where a box is said for some pages, from where the design says it for all
+ * like this one (`MapBox.path`): for those of a design by its name, or for
+ * all that say nothing else.
+ */
+export const pathFor = (path: string, design = 'text') =>
+  path.replace(/^pages\/[^/]+\//, `pages/${asStep(design)}/`);

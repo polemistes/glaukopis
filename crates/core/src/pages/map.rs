@@ -17,7 +17,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::adjusting::words_of;
+use super::adjusting::{DRAWN, words_of};
 use super::blocks::is_hung;
 use super::book::Book;
 use super::cells::{self, Own, Parts};
@@ -154,6 +154,12 @@ pub struct MapBox {
     /// There is one of it for each thing it carries, beside its line.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub by_line: bool,
+    /// It was drawn on this page, which alone has it: no design does.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub drawn: bool,
+    /// Its columns, where it has more than one: where each begins on the page, and how wide it is.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub columns: Vec<(f64, f64)>,
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -330,7 +336,9 @@ pub fn map(book: &Book, n: usize) -> PageMap {
             boxes,
         };
     };
-    let boxes = design.page(name, left).boxes;
+    let alone = page.alone.as_deref();
+    let boxes = design.page_with(name, left, alone).boxes;
+    let is_drawn = |of: &str| alone.and_then(|said| said.get(DRAWN)?.get(of)).is_some();
     let of_design = |of: &PageBox| {
         let there = boxes.get(&*of.name);
         let said = there.and_then(|there| match &there.carries {
@@ -339,9 +347,19 @@ pub fn map(book: &Book, n: usize) -> PageMap {
             Carries::Image(of) => Some(of.alt.trim().to_owned()).filter(|alt| !alt.is_empty()),
             _ => None,
         });
-        let path = Some(design.where_said(name, left, &["boxes", &of.name]));
+        let drawn = is_drawn(&of.name);
+        // One that was drawn here would be said in the design of this page, for all like it.
+        let path = Some(match drawn {
+            true => format!("pages/{}/boxes/{}", step_of(name), step_of(&of.name)),
+            false => design.where_said(name, left, &["boxes", &of.name]),
+        });
         let by_line = there.is_some_and(|there| there.by == By::Line);
-        MapBox { said, path, by_line, ..of_box(&book.flow, of, numbers) }
+        let columns = there.filter(|there| there.columns > 1 && !by_line).map(|there| {
+            let room = of.room.less(&there.pad());
+            there.columns_in(room.width).into_iter().map(|(x, wide)| (near(room.x + x), near(wide))).collect()
+        });
+        let columns = columns.unwrap_or_default();
+        MapBox { said, path, by_line, drawn, columns, ..of_box(&book.flow, of, numbers) }
     };
     let [inner, outer, top, foot] = page.margins.map(near);
     let said = ["width", "height", "inner", "outer", "top", "foot"];
@@ -356,6 +374,45 @@ pub fn map(book: &Book, n: usize) -> PageMap {
         from: first_on(&book.flow, page),
         boxes: drawn.map(of_design).collect(),
     }
+}
+
+/// A box that something named stands in: on which page, counted from 1, by which name, and where there.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BoxOn {
+    pub page: usize,
+    pub name: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// It was drawn on that page alone.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub drawn: bool,
+    /// Nothing of what it names has room there.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub empty: bool,
+}
+
+/// The boxes that name an element or a picture by its id, on all pages, in
+/// the order in which what they name goes through them.
+pub fn boxes_of(book: &Book, id: &str) -> Vec<BoxOn> {
+    let mut out = Vec::new();
+    for page in &book.pages {
+        let mut here: Vec<&PageBox> = page.boxes.iter().filter(|of| of.named.as_deref() == Some(id)).collect();
+        here.sort_by(|a, b| a.comes.total_cmp(&b.comes));
+        let drawn = |of: &PageBox| page.alone.as_deref().and_then(|said| said.get(DRAWN)?.get(&*of.name)).is_some();
+        out.extend(here.into_iter().map(|of| BoxOn {
+            page: page.number,
+            name: of.name.to_string(),
+            x: near(of.room.x),
+            y: near(of.room.y),
+            width: near(of.room.width),
+            height: near(of.room.height),
+            drawn: drawn(of),
+            empty: of.holds.pieces().is_empty(),
+        }));
+    }
+    out
 }
 
 /// The things of the running text that stand on a page, the first and the last in the row.
@@ -677,6 +734,8 @@ fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
         said: None,
         path: None,
         by_line: false,
+        drawn: false,
+        columns: Vec::new(),
         x: near(x),
         y: near(y),
         width: near(width),

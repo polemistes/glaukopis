@@ -7,14 +7,12 @@
 //! as if all were made from the start, which `book_tests.rs` holds through
 //! hundreds of changes.
 
-use super::adjusting::Pin;
 use super::design::Design;
 use super::flow::{At, Called, Flow, Of, Owed, Rest, State};
 use super::paging::{Maker, Page, PageBox, pages};
 use super::reading::Read;
 use super::running::{self, Running};
 use super::settings::Said;
-use super::sheet::lay_alone;
 
 /// A document, how it looks, and its pages.
 #[derive(Debug)]
@@ -148,14 +146,7 @@ impl Book {
 
     /// What is said of a page alone, with which it was made (`filling.rs`).
     pub fn alone(&self, page: &Page) -> Option<Said> {
-        let is = |pin: &&Pin| {
-            let letter = (pin.item, pin.at);
-            let stands = page.has(pin.item, pin.at) || page.next.pinned.contains(&letter);
-            stands && !page.from.pinned.contains(&letter)
-        };
-        let mut alone = Said::new();
-        self.flow.read.pins.iter().filter(is).rev().for_each(|pin| lay_alone(&mut alone, &pin.said));
-        (!alone.is_empty()).then_some(alone)
+        page.alone.as_deref().cloned()
     }
 
     pub fn new(read: Read, design: Design) -> Book {

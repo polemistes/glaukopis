@@ -70,6 +70,8 @@ export class Pages {
   asleep = $state.raw<ReadonlySet<string>>(new Set());
   /** What elements without a name are called, by their ids: the division of the document that each is. */
   called = $state.raw<Readonly<Record<string, string>>>({});
+  /** The elements and the pictures that boxes name, by their ids: the first and the last page that each stands on in such a box. */
+  boxed = $state.raw<Readonly<Record<string, readonly [number, number]>>>({});
   /** What was said of the pages that these were made with, as `Project.pagesChanged` counts it. */
   madeWith = $state(0);
   /** Why the pages could not be made the last time, in the words of the core; nothing where they were. */
@@ -224,6 +226,7 @@ export class Pages {
       this.trouble = made.trouble;
       this.asleep = new Set(made.asleep);
       this.called = made.called ?? {};
+      this.boxed = made.boxed ?? {};
       this.madeWith = madeWith;
       this.readOn = readOn;
       this.pages = made.pages;

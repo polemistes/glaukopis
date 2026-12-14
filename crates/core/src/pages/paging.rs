@@ -57,6 +57,8 @@ pub struct Page {
     pub looked: Arc<[(usize, usize)]>,
     /// What boxes of theirs name, and is not there.
     pub missed: Arc<[Carries]>,
+    /// What was said of this page alone, with which it was made.
+    pub alone: Option<Arc<Said>>,
 }
 
 /// A box of a page.
@@ -65,6 +67,8 @@ pub struct PageBox {
     pub name: Arc<str>,
     /// What its design says that it carries, as a word ([`Carries::name`]).
     pub carries: &'static str,
+    /// The one element or picture that it names, by its id, where it names one.
+    pub named: Option<Arc<str>>,
     /// Where it comes among those that the text goes through.
     pub comes: f64,
     pub room: Rect,
@@ -237,6 +241,8 @@ pub(super) struct Sheet {
 #[derive(Debug)]
 pub(super) struct SheetBox {
     pub name: Arc<str>,
+    /// What it names, where it names one thing.
+    pub named: Option<Arc<str>>,
     pub of: BoxDesign,
     pub look: Arc<Look>,
     pub words: Option<Arc<Words>>,
@@ -250,6 +256,7 @@ impl SheetBox {
         PageBox {
             name,
             carries: self.of.carries.name(),
+            named: self.named.clone(),
             comes: self.of.comes(),
             room,
             look,
@@ -495,7 +502,8 @@ impl<'a> Maker<'a> {
                 _ => None,
             };
             let image = Held::of(&of, self.flow.read.pictures.folder.as_deref());
-            SheetBox { name: name.into(), look: Design::box_look(&of), words, image, of }
+            let named = of.carries.given().map(Arc::from);
+            SheetBox { name: name.into(), named, look: Design::box_look(&of), words, image, of }
         });
         let sheet = Rc::new(Sheet { name: name.as_str().into(), boxes: boxes.collect(), page, left });
         self.sheets.borrow_mut().insert(key, sheet.clone());

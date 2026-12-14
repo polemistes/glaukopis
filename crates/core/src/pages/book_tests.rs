@@ -1419,7 +1419,27 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
                 return "nothing".into();
             };
             say(json!({"element": from.place.element, "from": {"steps": from.place.steps, "at": from.at}}));
-            if dice.next(3) == 0 {
+            if dice.next(4) == 0 {
+                // A box is drawn on the page, which names an element, has the text go on in it, or carries nothing.
+                let ids: Vec<&str> = book.flow.read.elements.iter().filter_map(|e| e.id.as_deref()).collect();
+                let id = ids[dice.next(ids.len())];
+                let carries = match dice.next(5) {
+                    0 => json!("nothing"),
+                    1 => json!("text"),
+                    _ => json!({"element": id}),
+                };
+                let said = json!({
+                    "carries": carries, "outer": -(dice.next(40) as f64), "width": 40 + dice.next(60),
+                    "top": dice.next(120), "height": 30 + dice.next(100), "away": dice.next(3) * 4,
+                    "ground": "#eef2f4", "style": {"size": 7, "lineSpacing": 9}
+                });
+                say(json!({"on": "box", "box": format!("drawn-{n}"), "drawn": true, "said": said}));
+                // It goes with the letter of the page; or with what it names, or the element that keeps it.
+                if dice.next(3) == 0 {
+                    one.as_object_mut().unwrap().remove("from");
+                    one["element"] = json!(id);
+                }
+            } else if dice.next(3) == 0 {
                 let there = &page.boxes[dice.next(page.boxes.len())];
                 let (of, wider) = (&there.name, by(dice, 20));
                 let said = match n % 4 {

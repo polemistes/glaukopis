@@ -448,6 +448,10 @@ adjust-text-order = Rekkefølge for teksten
     .also = tråd, neste boks
 # The order is that in which the boxes lie over each other.
 adjust-text-order-as-drawn = Slik de ligger
+# Which of the document's text styles the text in a box is of, in place of the usual one: a quotation, small print.
+adjust-text-style = Tekststil
+    .also = avsnittsstil
+adjust-text-style-as-document = Som i dokumentet
 adjust-order = Foran andre
     .also = lag, bak
 adjust-by = Står ved

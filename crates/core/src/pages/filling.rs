@@ -22,7 +22,9 @@
 //! stands in them, which is brought to one height where something over all
 //! comes after it, and at its end where the design says so.
 
-use super::adjusting::Pin;
+use std::sync::Arc;
+
+use super::adjusting::{Goes, Pin};
 use super::carried::Pages;
 use super::down::half;
 use super::figure::Wall;
@@ -52,6 +54,8 @@ const FOOT: f64 = 4.0;
 const AGAIN: usize = 5;
 /// The same of one that is as high as what is in it, and stands elsewhere when that is; and from where on it is no less high again.
 const AGAIN_HIGH: usize = 12;
+/// How many times at most a page is made again with what is said of it alone, where that brings more to it that something is said by.
+const AGAIN_SAID: usize = 6;
 const SETTLING: usize = 6;
 /// How many lines more a text with its notes right under it is tried with, where something is in its way.
 const TIGHT: u32 = 30;
@@ -143,7 +147,9 @@ impl Maker<'_> {
     /// A page from a state on. What was said of one page alone is said of
     /// that which has the letter it goes with: where that is known, the page
     /// is made again with it. Where the letter then has no room left there, it
-    /// is the next page that has it, and nothing is said of that.
+    /// is the next page that has it, and nothing is said of that. What is said
+    /// may bring other letters to the page, as a box that was drawn brings
+    /// what it names: so it is looked for again until nothing more is found.
     pub(super) fn page(&self, number: usize, from: &State, even: &mut Even) -> Draft {
         let start = even.clone();
         let mut draft = self.filled(number, from, even, None);
@@ -151,19 +157,59 @@ impl Maker<'_> {
         if pins.is_empty() {
             return draft;
         }
-        let taken = |pin: &&Pin| from.pinned.contains(&(pin.item, pin.at));
-        let here: Vec<&Pin> = pins.iter().filter(|pin| draft.page.has(pin.item, pin.at) && !taken(pin)).collect();
-        if !here.is_empty() {
+        let taken = |pin: &Pin| from.pinned.contains(&(pin.item, pin.at));
+        // Where something goes with a place and not with a letter, the page is of all that the text passes on it.
+        if pins.iter().any(|pin| pin.goes != Goes::Letter) {
+            let passed = self.passed(&from.at, &draft.page.next.at);
+            if let Some(last) = self.flow.read.items.len().checked_sub(1).filter(|_| passed.start < passed.end) {
+                self.look(passed.start.min(last), (passed.end - 1).min(last));
+            }
+        }
+        let mut here: Vec<usize> = Vec::new();
+        for _ in 0..pins.len().min(AGAIN_SAID) {
+            let stands =
+                |n: &usize| !here.contains(n) && !taken(&pins[*n]) && self.stands(&pins[*n], from, &draft.page);
+            let more: Vec<usize> = (0..pins.len()).filter(stands).collect();
+            if more.is_empty() {
+                break;
+            }
+            here.extend(more);
+            here.sort_unstable();
             let mut alone = Said::new();
             // Of two that have come to one page, as where it holds more than it did, the first on it wins.
-            here.iter().rev().for_each(|pin| lay_alone(&mut alone, &pin.said));
-            *even = start;
+            here.iter().rev().for_each(|&n| lay_alone(&mut alone, &pins[n].said));
+            *even = start.clone();
             draft = self.filled(number, from, even, Some(&alone));
         }
-        let gone = pins.iter().filter(|pin| taken(pin)).chain(here);
-        let gone = gone.filter(|pin| !draft.page.has(pin.item, pin.at)).map(|pin| (pin.item, pin.at));
-        draft.page.next.pinned = gone.collect();
+        // A letter that has had its page is remembered until it has come; a place always, and what is
+        // named by the state itself, as what has begun.
+        let gone = pins.iter().filter(|pin| taken(pin)).chain(here.iter().map(|&n| &pins[n]));
+        let gone = gone.filter(|pin| match pin.goes {
+            Goes::Letter => !draft.page.has(pin.item, pin.at),
+            Goes::Place => true,
+            Goes::Named(_) => false,
+        });
+        let mut gone: Vec<(usize, usize)> = gone.map(|pin| (pin.item, pin.at)).collect();
+        gone.dedup();
+        draft.page.next.pinned = gone;
         draft
+    }
+
+    /// Whether what is said of one page alone is said of a page that was made
+    /// from a state: that which has its letter; or, of a box that goes with
+    /// no letter, that on which the text comes to where it is to stand, if
+    /// what it names has not begun in such a box before.
+    fn stands(&self, pin: &Pin, from: &State, page: &Page) -> bool {
+        let comes = || {
+            let passed = self.passed(&from.at, &page.next.at);
+            // With the last of the text, whatever is still to come has come.
+            passed.start <= pin.item && (pin.item < passed.end || passed.end >= self.flow.read.items.len())
+        };
+        match &pin.goes {
+            Goes::Letter => page.has(pin.item, pin.at),
+            Goes::Named(id) => !from.placed.iter().any(|placed| **placed == **id) && comes(),
+            Goes::Place => comes(),
+        }
     }
 
     /// The same, with what is said of it alone.
@@ -176,6 +222,7 @@ impl Maker<'_> {
         let nth = if opens { 0 } else { from.nth };
         let sheet = self.sheet(&pages, nth, left, alone);
         let mut page = Page {
+            alone: alone.map(|said| Arc::new(said.clone())),
             number,
             width: sheet.page.width,
             height: sheet.page.height,
@@ -218,7 +265,11 @@ impl Maker<'_> {
         let run = self.run(from);
         let mut loads = from.waits.clone();
         self.add_to(&mut loads, |c| c.of == on && c.on == Some(nth));
-        let begun = self.begin_named(&mut loads, &pages, (run, nth), &from.begun);
+        let begun = self.begin_named(&mut loads, &pages, (run, nth), (&from.begun, &from.placed));
+        let mut placed = from.placed.clone();
+        if alone.is_some() {
+            self.begin_drawn(&sheet, &mut loads, &mut placed);
+        }
         if pages.once_from(nth, is_carrier) {
             // A part may stand anywhere in the element, or come to.
             let all = on.map_or(0..self.flow.read.items.len(), |on| self.flow.rows.under(on));
@@ -295,6 +346,7 @@ impl Maker<'_> {
             ahead: from.ahead.iter().chain(&claims).copied().filter(|n| !passed(n)).collect(),
             pace: from.pace.clone(),
             begun,
+            placed,
             ..next
         };
         if self.is_past(on, &page.next.at) {
@@ -342,7 +394,7 @@ impl Maker<'_> {
         loads: &mut Vec<Rest>,
         pages: &Pages,
         (run, nth): (Option<usize>, usize),
-        before: &[String],
+        (before, placed): (&[String], &[String]),
     ) -> Vec<String> {
         let mut begun = before.to_vec();
         let nth = pages.nth(nth);
@@ -352,7 +404,8 @@ impl Maker<'_> {
             let here = rows.first_stop(of).filter(|stop| Some(stop.run) == run && stop.nth == nth);
             let Some((stop, item)) = here.zip(rows.carried(of)) else { continue };
             let id = self.flow.read.carried[of].cargo.id().unwrap_or_default();
-            if begun.iter().any(|begun| begun == id) {
+            // Nor does it begin again where a box that was drawn has had it.
+            if begun.iter().chain(placed).any(|begun| begun == id) {
                 continue;
             }
             if stop.goes_on {
@@ -363,6 +416,54 @@ impl Maker<'_> {
             }
         }
         begun
+    }
+
+    /// Adds what the boxes name that were drawn on this page to what is to
+    /// stand in them, where it has not begun in such a box before: what is
+    /// left of it then is among what waits.
+    fn begin_drawn(&self, sheet: &Sheet, loads: &mut Vec<Rest>, placed: &mut Vec<String>) {
+        let (rows, read) = (&self.flow.rows, &self.flow.read);
+        for there in &sheet.boxes {
+            let carries = &there.of.carries;
+            let Some(id) = carries.given().filter(|id| read.drawn.contains_key(*id)) else { continue };
+            self.look_at_named([carries].into_iter());
+            if placed.iter().any(|placed| placed == id) {
+                continue;
+            }
+            let of = rows.given().iter().copied().find(|&of| read.carried[of].cargo.is_named_by(carries));
+            let Some((of, item)) = of.and_then(|of| Some((of, rows.carried(of)?))) else { continue };
+            // Where a design has a box for it too, it begins where that says, and this has what is left.
+            if rows.has_stops(of) {
+                continue;
+            }
+            placed.push(id.to_owned());
+            if loads.iter().all(|rest| self.named(rest) != Some(of)) {
+                loads.push(Rest::start(item));
+            }
+        }
+    }
+
+    /// What was to begin in a box that was drawn, on a page that never came,
+    /// waits from the end of all text on, and so stands after it.
+    fn left_of_drawn(&self, next: &mut State) {
+        let (rows, read) = (&self.flow.rows, &self.flow.read);
+        for &of in rows.given() {
+            let Some(id) = read.carried[of].cargo.id().filter(|id| read.drawn.contains_key(*id)) else { continue };
+            let waits = next.waits.iter().any(|rest| self.named(rest) == Some(of));
+            if rows.has_stops(of) || waits || next.placed.iter().any(|placed| placed == id) {
+                continue;
+            }
+            if let Some(item) = rows.carried(of) {
+                next.placed.push(id.to_owned());
+                next.waits.push(Rest::start(item));
+            }
+        }
+    }
+
+    /// Whether another box that was drawn may come for what is left of something named.
+    fn drawn_again(&self, of: usize) -> bool {
+        let read = &self.flow.read;
+        read.carried[of].cargo.id().and_then(|id| read.drawn.get(id)).is_some_and(|boxes| *boxes > 1)
     }
 
     /// The text of a stretch has ended with its `nth` page. Says whether more
@@ -394,6 +495,7 @@ impl Maker<'_> {
             next.begun.clear();
         }
         if self.flow.is_done(&next.at) && !self.holds_text(next) {
+            self.left_of_drawn(next);
             let first = next.waits.iter().position(|rest| self.named(rest).is_some());
             if let Some(rest) = first.map(|n| next.waits.remove(n)) {
                 (next.at, next.beside, next.owed, next.put_off) = (rest.at, rest.beside, rest.owed, rest.put_off);
@@ -414,10 +516,15 @@ impl Maker<'_> {
         let carried = &self.flow.read.carried;
         let by_place = |of: &Carried| of.on.is_none() && !of.cargo.is_given();
         let begins = (0..carried.len()).filter(|&n| by_place(&carried[n])).filter_map(|n| self.flow.rows.carried(n));
+        let passed = self.passed(from, to);
+        begins.filter(|n| passed.contains(n)).collect()
+    }
+
+    /// The things of the row that the running text passes between two places, wherever they stand themselves.
+    fn passed(&self, from: &At, to: &At) -> std::ops::Range<usize> {
         // What stands before all text is come to with the first of it.
         let first = self.flow.rows.before(from.item).map_or(0, |_| self.reached(from));
-        let last = self.reached(to);
-        begins.filter(|&n| first <= n && n < last).collect()
+        first..self.reached(to)
     }
 
     /// The boxes of a page, those filled for which something is there; and
@@ -554,13 +661,18 @@ impl Maker<'_> {
             all if all.iter().all(|alike| *alike) => GoesOn::Alike,
             _ => GoesOn::There,
         };
-        match self.named(rest).zip(run) {
-            Some((of, run)) => {
+        // The next box that was drawn for it has what is left, on whichever page that comes to be.
+        let or_drawn = |later: GoesOn, of: usize| match later {
+            GoesOn::Not if self.drawn_again(of) => GoesOn::There,
+            later => later,
+        };
+        match (self.named(rest), run) {
+            (Some(of), Some(run)) => {
                 let stops = self.flow.rows.stops_after(of, run, nth);
-                further(stops.map(|stop| stop.run == run && alike(stop.nth)).collect())
+                or_drawn(further(stops.map(|stop| stop.run == run && alike(stop.nth)).collect()), of)
             }
-            None if self.named(rest).is_some() => GoesOn::Not,
-            None => {
+            (Some(of), None) => or_drawn(GoesOn::Not, of),
+            (None, _) => {
                 let last = pages.designs.len() - 1;
                 let there = (nth + 1).min(last)..=last;
                 further(there.filter(|&nth| pages.has_on(nth, |of| carries(of, cargo))).map(alike).collect())

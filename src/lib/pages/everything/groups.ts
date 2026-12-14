@@ -197,7 +197,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   box: [
-    group('', 'boxWidth boxHeight standsInBox shrink'),
+    group('', 'boxWidth boxHeight standsInBox shrink textStyle'),
     group(
       'places',
       'from fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by pace',

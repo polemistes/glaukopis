@@ -19,11 +19,15 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use super::adjusting::DRAWN;
 use super::blocks::Pad;
 use super::design::{Design, TEXT, step_of};
 use super::figure::{INK, Tone};
 use super::settings::{Align, Begins, Look, Said, asked, more, read};
 use super::shapes::{Around, Shape};
+
+/// The style that the text in a box is of, by its name, among what the box says of its letters.
+pub const TEXT_STYLE: &str = "textStyle";
 
 /// What is said of pages by a set that is not read into [`PageDesign`].
 const BASED: &str = "based";
@@ -202,6 +206,9 @@ pub struct BoxDesign {
     pub shrink: f64,
     /// What is said of all text in it, over its styles.
     pub style: Said,
+    /// The style that the text in it is of, by its name, in the place of
+    /// `text`: a quotation, small print. None where it is as in the document.
+    pub text_style: Option<String>,
     pub fit: Fit,
     /// Of a picture of the design's own: which part of it is seen, how much
     /// larger it is than it must be, and in which colours it is printed, as
@@ -261,6 +268,7 @@ impl Default for BoxDesign {
             empty: false,
             shrink: 1.0,
             style: Said::new(),
+            text_style: None,
             fit: Fit::Fill,
             show_x: 0.5,
             show_y: 0.5,
@@ -512,6 +520,16 @@ impl BoxDesign {
         (0..count).map(column).collect()
     }
 
+    /// What it says of the text in it: its settings, and with them the name
+    /// of the style that its text is of, where it says one ([`TEXT_STYLE`]).
+    pub fn of_text(&self) -> Said {
+        let mut said = self.style.clone();
+        if let Some(name) = self.text_style.as_deref().map(str::trim).filter(|name| !name.is_empty()) {
+            said.insert(TEXT_STYLE.into(), name.into());
+        }
+        said
+    }
+
     /// Where it comes among the boxes that one text goes through on a page.
     pub fn comes(&self) -> f64 {
         self.text_order.unwrap_or(self.order)
@@ -619,6 +637,10 @@ impl Design {
         }
         if let Some(alone) = alone {
             let mut alone = alone.clone();
+            // The boxes that were drawn on this page are there, whatever the design has.
+            if let Some(Value::Object(drawn)) = alone.remove(DRAWN) {
+                lay(&mut all, &Said::from_iter([(BOXES.to_owned(), drawn.into())]), false);
+            }
             // Of a box that is no more on it there is nothing to say.
             if let Some(Value::Object(said)) = alone.get_mut(BOXES) {
                 let there = all.get(BOXES).and_then(Value::as_object);

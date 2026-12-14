@@ -107,6 +107,10 @@ pub struct PagesMade {
     /// What elements without a name are called, by their ids: the division that each is.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub called: BTreeMap<String, String>,
+    /// The elements and the pictures that boxes name, by their ids: the first
+    /// and the last page that each stands on in such a box, counted from 1.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub boxed: BTreeMap<String, (usize, usize)>,
 }
 
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
@@ -130,7 +134,20 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         fonts,
         asleep: asleep(book),
         called: called.collect(),
+        boxed: boxed(book),
     }
+}
+
+/// On which pages each thing stands that boxes name.
+fn boxed(book: &Book) -> BTreeMap<String, (usize, usize)> {
+    let mut out: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    for page in &book.pages {
+        let holding = page.boxes.iter().filter(|of| !of.holds.pieces().is_empty());
+        for id in holding.filter_map(|of| of.named.as_deref()) {
+            out.entry(id.to_owned()).or_insert((page.number, page.number)).1 = page.number;
+        }
+    }
+    out
 }
 
 /// What was said of places and does nothing: what came to nothing as the
@@ -309,8 +326,11 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     page.ground.hash(&mut h);
     let empty = page.is_empty();
     for of in &page.boxes {
-        // What is over in a box is told of, and not seen; nor are its name and what it was to carry.
-        let PageBox { name: _, carries: _, comes: _, room, look, shape, turn, holds, lines, over: _, stays } = of;
+        // What is over in a box is told of, and not seen; nor are its name and what it was to carry. What
+        // it names is told with its map, which is asked for with this.
+        let PageBox { name: _, carries: _, named, comes: _, room, look, shape, turn, holds, lines, over: _, stays } =
+            of;
+        named.hash(&mut h);
         room_of(room, &mut h);
         key_of(look).hash(&mut h);
         shape_of(shape, &mut h);

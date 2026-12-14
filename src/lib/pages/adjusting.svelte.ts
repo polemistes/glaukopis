@@ -18,7 +18,7 @@
  * the document.
  */
 
-import type { AskedIn } from '$lib/api/pages';
+import type { AskedIn, BoxSaid } from '$lib/api/pages';
 import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/editor/fonts.svelte';
@@ -53,12 +53,13 @@ import {
   type Target,
 } from './adjusting';
 import { asStep, stepOf as fromStep } from './changes-told';
+import { drawnOf, holdElsewhere, letBoxGo, letDrawnGo, pathFor, sayOfDrawn } from './drawn-boxes';
 import { edgesOf, type Edge } from './dragging';
 import { groupsOf, type Group } from './everything/groups';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
 import type { About } from './told';
-import { thereOn, type There, type Way } from './ways';
+import { stepOf as fromWay, thereOn, type There, type Way } from './ways';
 
 /** What a line was when something was first asked of it, of which a wish for it alone is made. */
 interface LineWas {
@@ -139,7 +140,8 @@ export class Adjusting {
     const page = this.#pages.pages[way.page - 1];
     const map = this.#taking.maps.get(way.page);
     const there = map && page ? thereOn(way, map, page)[0] : undefined;
-    return { way, page, map, there, told: this.#taking.look, whole };
+    const drawn = fromWay(way) === 'box' ? drawnOf(this.#project, there?.box) : undefined;
+    return { way, page, map, there, ...(drawn ? { drawn } : {}), told: this.#taking.look, whole };
   });
   /** What is adjusted: what is taken, or the document where everything is shown and nothing is. */
   get now(): Taken | null {
@@ -159,6 +161,7 @@ export class Adjusting {
   readonly #made = $derived.by((): Adjusted[] => {
     const [now, target] = [this.#now, this.#target];
     if (!now || !target) return [];
+    if (now.drawn) return [now.drawn];
     const all = keepersOf(target, now.map).flatMap((id) => [...this.#project.adjustedIn(id)]);
     return madeOf(
       target,
@@ -347,6 +350,14 @@ export class Adjusting {
   choose(to: Place) {
     const from = this.place;
     if (!from || keyOf(from) === keyOf(to)) return;
+    // A box that was drawn goes whole: it is a box of the design from then on.
+    const [drawn, path] = [this.#now?.drawn, this.#now?.there?.box?.path];
+    if (drawn && path && to.at !== 'here') {
+      const design = to.at === 'within' ? this.#now?.map?.design : to.of;
+      this.change(() => holdElsewhere(this.#project, drawn, to.element, pathFor(path, design)));
+      this.#choose({ dial: this.dial?.id, place: keyOf(to) });
+      return;
+    }
     const all = [...this.dials, ...this.groups.flatMap((group) => group.dials)];
     const once = all.filter((dial, i) => all.findIndex((other) => other.id === dial.id) === i);
     const goes = once.flatMap((dial) => {
@@ -358,7 +369,7 @@ export class Adjusting {
       return next ? [{ dial, said, before, next, back: since.before }] : [];
     });
     if (goes.length)
-      this.#change(() => {
+      this.change(() => {
         this.#write(
           from,
           goes.map(({ dial, back }) => ({ dial, saying: back })),
@@ -424,7 +435,7 @@ export class Adjusting {
   /** Says what a colour or a font of the document is, by its name; or takes it away. */
   sayNamed(kind: 'colours' | 'fonts', name: string, value: string | null) {
     const path = `${kind}/${asStep(name)}`;
-    this.#change(() => this.#project.sayDesign(this.#at, { [path]: value ?? undefined }));
+    this.change(() => this.#project.sayDesign(this.#at, { [path]: value ?? undefined }));
   }
 
   // ---- dragging ----
@@ -468,7 +479,7 @@ export class Adjusting {
   #say(dial: Dial, place: Place, next: Saying, since: SaidSince | null, value?: unknown) {
     const of = this.#sinceOf(dial, place, this.#saying(place, dial));
     const shown = this.place;
-    this.#change(() => this.#write(place, [{ dial, saying: next }]));
+    this.change(() => this.#write(place, [{ dial, saying: next }]));
     // The place stays, also where what is said makes another the nearest with something in it.
     const bar = this.dials.some((one) => one.id === dial.id) ? { dial: dial.id } : {};
     this.#choose({ ...bar, place: keyOf(shown ?? place) });
@@ -479,10 +490,69 @@ export class Adjusting {
   }
 
   /** A change that is one step of undo, whatever was done just before it. */
-  #change(change: () => void) {
+  change(change: () => void) {
     this.#project.checkpoint();
     this.#project.transact(change);
     this.#project.checkpoint();
+  }
+
+  // ---- a box as a whole ----
+
+  /** Of a box that is taken and was drawn on its page alone, the adjustment that it is. */
+  get drawn(): Adjusted | undefined {
+    return this.#now?.drawn;
+  }
+
+  /**
+   * Says something of the box that is taken, whatever it is, at the place
+   * that is shown: what it carries, where it comes among the boxes of its
+   * text, anything that a box can say (`BoxSaid`). What is given as undefined
+   * is said no more. One step of undo.
+   */
+  sayOfBox(more: BoxSaid) {
+    const [now, place] = [this.#now, this.place];
+    const box = now?.there?.box;
+    if (!now || !box || fromWay(now.way) !== 'box') return;
+    if (now.drawn) {
+      const drawn = now.drawn;
+      this.change(() => sayOfDrawn(this.#project, this.#at, drawn, more, now.map));
+      return;
+    }
+    if (!place || !box.path) return;
+    if (place.at === 'here') {
+      const target = this.#target;
+      if (!target) return;
+      const last = this.#made.at(-1);
+      const said = Object.fromEntries(
+        Object.entries({ ...last?.said, ...more }).filter(([, value]) => value !== undefined),
+      );
+      this.change(() => this.#keep(last ?? target, said, last));
+      return;
+    }
+    const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
+    const changes = Object.fromEntries(
+      Object.entries(more).map(([name, value]) => [`${path}/${asStep(name)}`, value]),
+    );
+    this.change(() => this.#project.sayDesign(place.element, changes));
+  }
+
+  /**
+   * Takes the box that is taken away: one that was drawn on this page, from
+   * it; one of the design, from all pages that have it by what is said at the
+   * place that is shown. What it named stands in the text again, where no
+   * other box names it. One step of undo.
+   */
+  letBoxGo() {
+    const [now, place] = [this.#now, this.place];
+    const box = now?.there?.box;
+    if (!now || !box || fromWay(now.way) !== 'box') return;
+    if (now.drawn) {
+      const drawn = now.drawn;
+      this.change(() => letDrawnGo(this.#project, drawn));
+    } else if (box.path && place && place.at !== 'here') {
+      const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
+      this.change(() => letBoxGo(this.#project, place.element, path));
+    }
   }
 
   /** Says of some dials at a place what is given, and nothing else of them. */
@@ -534,7 +604,7 @@ export class Adjusting {
 
   /** Keeps an adjustment with what it is to say, in the place of one that there was; or lets that go where it says nothing. */
   #keep(at: Target, said: Record<string, unknown>, before?: Adjusted, asked?: AskedIn) {
-    const { on, element, from, to, box } = at;
+    const { on, element, from, to, box, drawn } = at;
     if (!Object.keys(said).length) {
       if (before) this.#project.letAdjustmentGo(before.element, before.id);
       return;
@@ -544,6 +614,7 @@ export class Adjusting {
       ...(from ? { from } : {}),
       ...(to ? { to } : {}),
       ...(box === undefined ? {} : { box }),
+      ...(drawn ? { drawn } : {}),
       said,
       ...(asked ? { asked } : {}),
     };

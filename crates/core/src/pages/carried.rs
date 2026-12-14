@@ -20,6 +20,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use super::adjusting::Drawn;
 use super::design::{Design, DownTo};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
@@ -177,7 +178,7 @@ fn given_on(design: &Design, name: &str) -> Vec<Given> {
             let there = match out.iter_mut().find(|there| there.carries == of.carries) {
                 Some(there) => there,
                 None => {
-                    out.push(Given { carries: of.carries, style: of.style, sides: [false; 2] });
+                    out.push(Given { style: of.of_text(), carries: of.carries, sides: [false; 2] });
                     out.last_mut().expect("it was just put in")
                 }
             };
@@ -195,20 +196,23 @@ fn named<'a>(settled: &'a [Settled], whole: &'a Pages) -> impl Iterator<Item = (
     all.flat_map(|(on, pages)| pages.given.iter().flatten().map(move |of| (on, of)))
 }
 
-/// The pictures and tables that boxes name, by their ids, with what those say of the letters in them.
-pub fn figures(settled: &[Settled], whole: &Pages) -> HashMap<String, Said> {
+/// The pictures and tables that boxes name, by their ids, with what those say of the letters in them:
+/// the boxes of the designs first, and then those that were drawn on single pages.
+pub fn figures(settled: &[Settled], whole: &Pages, drawn: &[Drawn]) -> HashMap<String, Said> {
     let mut out = HashMap::new();
-    for (_, of) in named(settled, whole) {
-        if let Carries::Figure(id) = &of.carries {
-            out.entry(id.clone()).or_insert_with(|| of.style.clone());
+    let of_designs = named(settled, whole).map(|(_, of)| (&of.carries, &of.style));
+    for (carries, style) in of_designs.chain(drawn.iter().map(|of| (&of.carries, &of.style))) {
+        if let Carries::Figure(id) = carries {
+            out.entry(id.clone()).or_insert_with(|| style.clone());
         }
     }
     out
 }
 
 /// Settles what becomes of every element of a document, and the pages of
-/// the document itself.
-pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled>, Pages) {
+/// the document itself. What a box names that was `drawn` on one page is out
+/// of the text as what the designs name is, wherever that page comes to be.
+pub fn settle(row: &[Stretch], design: &Design, within: &Within, drawn: &[Drawn]) -> (Vec<Settled>, Pages) {
     let mut given: HashMap<usize, Said> = HashMap::new();
     // What was named by a box that went when what had it was put into another.
     let mut barred: HashSet<usize> = HashSet::new();
@@ -216,17 +220,20 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
     for again in 0.. {
         let (settled, whole) = settle_with(row, design, within, &given);
         let mut found: HashMap<usize, Said> = HashMap::new();
-        for (on, of) in named(&settled, &whole) {
-            let Carries::Element(id) = &of.carries else { continue };
+        let of_designs = named(&settled, &whole).map(|(on, of)| (on, &of.carries, &of.style));
+        let of_pages = drawn.iter().map(|of| (None, &of.carries, &of.style));
+        for (on, carries, style) in of_designs.chain(of_pages) {
+            let Carries::Element(id) = carries else { continue };
             let at = at.get_or_insert_with(|| {
                 let ids = row.iter().enumerate().rev();
                 ids.filter_map(|(n, stretch)| Some((stretch.element?, n))).collect()
             });
             let Some(&n) = at.get(id.as_str()) else { continue };
-            // No element stands in a box on its own pages, nor one that has those in it.
+            // No element stands in a box on its own pages, nor one that has those in it. Of a
+            // box that was drawn it is not known before the pages are made whose page it is on.
             let holds_them = std::iter::successors(on, |&on| settled[on].over).any(|on| on == n);
             if !holds_them && !barred.contains(&n) {
-                found.entry(n).or_insert_with(|| of.style.clone());
+                found.entry(n).or_insert_with(|| style.clone());
             }
         }
         if found == given {
@@ -317,7 +324,7 @@ fn settle_with(
                     once.get((*count).min(once.len()).saturating_sub(1)).map(|(on, of)| (Some(*on), *of))
                 }
             };
-            here.taken = taken.map(|(on, of)| Taken { on, pace: of.pace, style: of.style.clone() });
+            here.taken = taken.map(|(on, of)| Taken { on, pace: of.pace, style: of.of_text() });
             here.within = here.taken.is_some().then_some(n);
         }
         out.push(here);
@@ -424,7 +431,7 @@ mod tests {
             at(2, "j", Some("Key terms")),
             at(2, "k", Some("Did you know")),
         ];
-        let (settled, whole) = settle(&row, &design(), &Within::default());
+        let (settled, whole) = settle(&row, &design(), &Within::default(), &[]);
         let on: Vec<Option<usize>> = settled.iter().map(|s| s.on).collect();
         assert_eq!(on, [0, 0, 0, 0, 0, 0, 0, 7, 8, 9, 9, 9].map(Some));
         // The terms stand on the first page wherever they are, with what is under them.
@@ -455,7 +462,7 @@ mod tests {
         let design: Design = serde_json::from_value(said).unwrap();
         let doc = tree(IN_PARTS, |_| vec![]);
         let row = in_order(&doc, &design);
-        let (settled, _) = settle(&row, &design, &Within::default());
+        let (settled, _) = settle(&row, &design, &Within::default(), &[]);
         let of = |name: &str| row.iter().position(|s| s.element == Some(name)).unwrap();
         let page = |name: &str| settled[of(name)].pages.as_ref().map_or("", |p| p.designs[0].as_str());
         // A chapter has its pages wherever it stands, and what is no chapter those of its depth.
@@ -470,7 +477,7 @@ mod tests {
         // What the pages of a part of the document are, those of what is under it are too.
         let mut design = design;
         design.uses.insert("preface".into(), serde_json::from_value(json!({"page": "of a preface"})).unwrap());
-        let (settled, _) = settle(&row, &design, &Within::default());
+        let (settled, _) = settle(&row, &design, &Within::default(), &[]);
         assert_eq!((settled[1].over, settled[1].on), (Some(0), Some(0)));
     }
 
@@ -482,7 +489,7 @@ mod tests {
             let said = json!({"divisions": divisions, "parts": {"Key terms": {}}, "notes": {"again": at}});
             let design = serde_json::from_value(said).unwrap();
             let row = in_order(&doc, &design);
-            let (settled, _) = settle(&row, &design, &Within::default());
+            let (settled, _) = settle(&row, &design, &Within::default(), &[]);
             let at = row.iter().zip(&settled).filter(|(_, s)| s.again);
             at.map(|(s, _)| s.element.unwrap()).collect::<Vec<_>>().join(", ")
         };
@@ -509,7 +516,7 @@ mod tests {
         d.uses.insert("level-1".into(), serde_json::from_value(then).unwrap());
         let interview = |n: &'static str| at(2, n, Some("Interview"));
         let (settled, _) =
-            settle(&[at(1, "a", None), interview("b"), interview("c"), interview("d")], &d, &Within::default());
+            settle(&[at(1, "a", None), interview("b"), interview("c"), interview("d")], &d, &Within::default(), &[]);
         let on: Vec<_> = settled[1..].iter().map(|s| s.taken.as_ref().unwrap().on).collect();
         assert_eq!(on, [Some(0), Some(2), Some(2)]);
     }

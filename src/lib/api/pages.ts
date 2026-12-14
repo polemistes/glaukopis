@@ -107,6 +107,15 @@ export interface AskedIn {
  * - `page`, by the first letter of its text (`PageMap.from`), with which it
  *   goes: `width`, `height` and the margins by their names.
  * - `box`, the same with the name of the box: `width` and `height`.
+ *
+ * A box that was drawn on one page, which no design has, is such an
+ * adjustment too, `drawn`: its name is its own, and `said` is all of it, as a
+ * design says a box (`BoxSaid`). It stands on the page that has the letter it
+ * is made at. Without one, or with one that is in what it names, it goes
+ * with what it names: it stands on the page where the text comes to the
+ * place where that was written. What it names, an element or a picture, is
+ * out of the text it was written in, and begins in the first such box that
+ * comes; what has no room there goes on in the next that names it.
  */
 export interface AdjustedAt {
   id: string;
@@ -115,9 +124,75 @@ export interface AdjustedAt {
   from?: Omit<Spot, 'element'>;
   to?: Omit<Spot, 'element'>;
   box?: string;
+  /** The box is this, and no design has it. */
+  drawn?: true;
   said: Record<string, unknown>;
   /** It was asked for in these surroundings, and does nothing in others. */
   asked?: AskedIn;
+}
+
+/**
+ * What a box carries, as a design says it and as it is said of one that was
+ * drawn (`Carries` in `crates/core/src/pages/sheet.rs`): nothing; the running
+ * `text`, which then goes on in it; the `notes` of that; the `name` of the
+ * element whose pages these are, or a `picture` of it; a `part` of it, by the
+ * name the writer gave that part; one `element` of the document, or one
+ * `figure` (a picture, a table or a formula), by its id, wherever it was
+ * written; `words` of its own, with fields as `{page}`; an `image` that the
+ * design holds of its own.
+ */
+export type CarriesSaid =
+  | 'nothing'
+  | 'text'
+  | 'beside'
+  | 'notes'
+  | 'name'
+  | 'picture'
+  | { part: string }
+  | { element: string }
+  | { figure: string }
+  | { words: string }
+  | { image: { file: string; extension: string; alt?: string } };
+
+/**
+ * A box as it is said (`BoxDesign` in `sheet.rs` has all of it; named here
+ * is what the window says when one is drawn or moved). Its place is from the
+ * margins: `inner` from that at the spine, `top` from that at the top, below
+ * nought past them; `from: 'page'` has them from the edges of the page.
+ */
+export interface BoxSaid {
+  carries?: CarriesSaid;
+  from?: 'margins' | 'page';
+  inner?: number;
+  outer?: number;
+  top?: number;
+  foot?: number;
+  width?: number;
+  height?: number;
+  /** The texts of other boxes give room for it, and keep so far from it. */
+  away?: number;
+  /** Where it comes among the boxes that one text goes through on a page. */
+  textOrder?: number;
+  /** What is said of all text in it. */
+  style?: Record<string, unknown>;
+  [name: string]: unknown;
+}
+
+/**
+ * A box that something named stands in, an element or a picture: on which
+ * page, counted from 1, by which name, and where on the page.
+ */
+export interface BoxOn {
+  page: number;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** It was drawn on that page alone. */
+  drawn?: boolean;
+  /** Nothing of it has room there: what it names has ended before, or has not come so far. */
+  empty?: boolean;
 }
 
 export interface PagesRequest {
@@ -199,6 +274,11 @@ export interface PagesMade {
   asleep?: string[];
   /** What elements without a name are called, by their ids: the division of the document that each is, a scene. */
   called?: Record<string, string>;
+  /**
+   * The elements and the pictures that boxes name, by their ids: the first
+   * and the last page that each stands on in such a box.
+   */
+  boxed?: Record<string, [first: number, last: number]>;
 }
 
 /** A page drawn, as it is when it is cut. */
@@ -308,6 +388,14 @@ export interface MapBox {
   path?: string;
   /** There is one of it for each thing it carries, beside its line. */
   byLine?: boolean;
+  /**
+   * It was drawn on this page, which alone has it: an adjustment says all of
+   * it (`AdjustedAt.drawn`, found by its name), and `path` is where a design
+   * would say it for all pages like this.
+   */
+  drawn?: boolean;
+  /** Its columns, where it has more than one: where each begins on the page, and how wide it is. */
+  columns?: [x: number, width: number][];
   x: number;
   y: number;
   width: number;
@@ -466,6 +554,12 @@ export const pagesLook = (key: string, asked: LookAsked) =>
 /** The same of what is no text: a page, a box on it, the document. */
 export const pagesAll = (key: string, asked: AllAsked) =>
   call<AllTold | null>('pages_look', { key, asked });
+
+/**
+ * The boxes that something named stands in, an element or a picture by its
+ * id, on all pages, in the order in which it goes through them.
+ */
+export const pagesBoxes = (key: string, id: string) => call<BoxOn[]>('pages_boxes', { key, id });
 
 /** What a font has that can be chosen; nothing of one that is not there. */
 export interface FontHas {

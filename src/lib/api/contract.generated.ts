@@ -6472,6 +6472,12 @@ export const pagesMade: pages.PagesMade = {
   "asleep": [
     "a1"
   ],
+  "boxed": {
+    "e3": [
+      4,
+      5
+    ]
+  },
   "called": {
     "e2": "Scene"
   },
@@ -6584,11 +6590,42 @@ export const pagesDrawn: pages.PageDrawn[] = [
   }
 ];
 
+export const pagesBoxes: pages.BoxOn[] = [
+  {
+    "height": 200.5,
+    "name": "b7",
+    "page": 4,
+    "width": 140.0,
+    "x": 72.0,
+    "y": 72.0
+  },
+  {
+    "drawn": true,
+    "empty": true,
+    "height": 200.5,
+    "name": "b7",
+    "page": 4,
+    "width": 140.0,
+    "x": 72.0,
+    "y": 72.0
+  }
+];
+
 export const pageMaps: pages.PageMap[] = [
   {
     "boxes": [
       {
         "carries": "text",
+        "columns": [
+          [
+            72.0,
+            140.0
+          ],
+          [
+            232.0,
+            140.0
+          ]
+        ],
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
@@ -6984,6 +7021,7 @@ export const pageMaps: pages.PageMap[] = [
       },
       {
         "carries": "nothing",
+        "drawn": true,
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
@@ -8329,6 +8367,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "stands": "start",
       "style": {},
       "textOrder": null,
+      "textStyle": null,
       "tone": "own",
       "top": null,
       "turn": 0.0,

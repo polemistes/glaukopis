@@ -359,6 +359,16 @@ says whether more of its pages are made (`State::held`). The pages of the docume
 own (`Rows::begins_laid`). What a page sought and did not find is `Page::missed`. **Whoever lets something else name an element, as a box that is drawn on
 one page (19), must have it counted in `carried.rs` before anything is read, and give it a stop.**
 
+**A box that is drawn on one page** (step 19, record 0207) is said of that page as all else that is (`Adjusted::drawn`, `Pin`), under `drawn` in the place of
+`boxes`, and `page_with` lets it in whatever the design has. What it goes with says which page that is (`Goes`): a letter, and the page that has it; what it
+names, where it has no letter or one that is in what it names, and the page on which the text comes to where that was written (`Maker::stands`, `passed`); or
+the place of the element that keeps it, where it names nothing and has no letter. A page is made again with what is said of it until nothing more is found
+(`Maker::page`): a box brings what it names to the page, and another may go with a letter of that. What such boxes name is counted before anything is read
+(`Adjusted::names`, `settle`, `Read::drawn`), has no stop, and begins in the first of its boxes that comes (`begin_drawn`, `State::placed`); the next has what
+is left, and what never came to a box stands after all text (`left_of_drawn`). A page keeps what was said of it alone (`Page::alone`), and where something goes
+with a place it has looked at all that the text passes on it. A box says which style its text is of (`textStyle`, `BoxDesign::of_text`). In the window:
+`src/lib/pages/drawn-boxes.ts`, whose head says how a box is kept there, for its page and when it is said to hold elsewhere.
+
 **What is in the way of a text** is asked of one place, `Maker::in_its_way` (`filling.rs`), for a box on the page, whatever text it has: the other
 boxes that say `away`, and of two with text that both do the one in front. So boxes are filled in an order (`in_filling_order`): what others go
 round first, but each text through its own in their order; and once more where what was in the way of one came out otherwise than it was when

@@ -134,7 +134,7 @@ fn what_closes_a_document_comes_after_its_notes_where_it_calls_none() {
         }))
         .unwrap();
         let row = in_order(&doc, &design);
-        let (settled, _) = super::carried::settle(&row, &design, &Default::default());
+        let (settled, _) = super::carried::settle(&row, &design, &Default::default(), &[]);
         let name = |n: usize| row.get(n).map_or("the end", |s| s.element.unwrap());
         let calls = |s: &super::order::Stretch| calling.contains(&s.element.unwrap());
         let of = |end: End| format!("{} before {}", end.of.map_or("all", name), name(end.at));

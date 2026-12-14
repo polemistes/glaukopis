@@ -187,8 +187,8 @@ impl Maker<'_> {
     fn thing(&self, sheet: &Sheet, of: usize, load: Load, line: Option<f64>, most: Option<f64>) -> Thing {
         let there = &sheet.boxes[of];
         let design = BoxDesign { top: Some(0.0), foot: None, height: most, ..there.of.clone() };
-        let alone =
-            SheetBox { of: design, name: there.name.clone(), look: there.look.clone(), words: None, image: None };
+        let (name, named, look) = (there.name.clone(), there.named.clone(), there.look.clone());
+        let alone = SheetBox { of: design, name, named, look, words: None, image: None };
         let (there, rest) = match &load {
             Load::Carried(rest) => {
                 let goes_on = if most.is_some() { GoesOn::There } else { GoesOn::Not };

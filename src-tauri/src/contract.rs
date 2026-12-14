@@ -595,8 +595,19 @@ fn what_is_sent_is_what_the_interface_declares() {
             ],
             asleep: vec!["a1".into()],
             called: [("e2".into(), "Scene".into())].into(),
+            boxed: [("e3".into(), (4, 5))].into(),
         }
     };
+    let pages_boxes = [false, true].map(|last| glaukopis_core::pages::map::BoxOn {
+        page: 4,
+        name: "b7".into(),
+        x: 72.0,
+        y: 72.0,
+        width: 140.0,
+        height: 200.5,
+        drawn: last,
+        empty: last,
+    });
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
         use glaukopis_core::pages::map::{Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
@@ -650,6 +661,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             said: (carries == "part").then(|| "Key terms".into()),
             path: Some("pages/text/boxes/text".into()),
             by_line: carries == "notes",
+            drawn: carries == "nothing",
+            columns: if carries == "text" { vec![(72.0, 140.0), (232.0, 140.0)] } else { Vec::new() },
             x: 72.0,
             y: 72.0,
             width: 300.0,
@@ -1354,6 +1367,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("paper", "printing.Paper", &paper);
     put("pagesMade", "pages.PagesMade", &pages_made);
     put("pagesDrawn", "pages.PageDrawn[]", &pages_drawn);
+    put("pagesBoxes", "pages.BoxOn[]", &pages_boxes);
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);

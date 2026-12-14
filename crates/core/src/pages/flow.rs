@@ -110,6 +110,9 @@ pub struct State {
     /// so that it does not begin again on those: by its id, so that what is
     /// written in it changes nothing of the pages after it has ended.
     pub begun: Vec<String>,
+    /// What boxes name that were drawn on single pages, and that has begun,
+    /// by its id: the next such box has what is left of it, and nothing more.
+    pub placed: Vec<String>,
 }
 
 /// What is left of a text that boxes of its own carry: from where it goes
@@ -540,10 +543,12 @@ impl Flow {
             ended.push(at_end);
         }
         // The page that has the letter which something is said of a page by is made anew where that is another.
+        // One that goes with a place after all things is of the last of them.
         for pin in &read.pins {
+            let Some(key) = keys.len().checked_sub(1).map(|last| &mut keys[pin.item.min(last)]) else { continue };
             let mut h = DefaultHasher::new();
-            (keys[pin.item], pin.at, serde_json::to_string(&pin.said).unwrap_or_default()).hash(&mut h);
-            keys[pin.item] = h.finish();
+            (*key, pin.at, serde_json::to_string(&pin.said).unwrap_or_default()).hash(&mut h);
+            *key = h.finish();
         }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();
         Flow { read, rows, blocks, calls, ended, keys, known }

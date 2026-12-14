@@ -39,6 +39,8 @@ pub mod counting;
 pub mod design;
 mod down;
 pub mod drawing;
+#[cfg(test)]
+mod drawn_tests;
 mod ends;
 #[cfg(test)]
 mod ends_tests;

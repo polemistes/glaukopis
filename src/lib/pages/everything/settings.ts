@@ -343,6 +343,7 @@ const BOX = [
   share('shrink', { least: 0.2, most: 1 }),
   length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
   of('fields', 'says', { names: ['carries'] }),
+  of('words', 'textStyle', { none: 'adjust-text-style-as-document' }),
 ] as const;
 
 /** The columns of a box, and of the text of a page, which is in a box too. */

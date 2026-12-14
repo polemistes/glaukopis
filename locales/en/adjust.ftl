@@ -450,6 +450,10 @@ adjust-text-order = Order of the text
     .also = thread, next box
 # The order is that in which the boxes lie over each other.
 adjust-text-order-as-drawn = As they lie
+# Which of the document's text styles the text in a box is of, in place of the usual one: a quotation, small print.
+adjust-text-style = Text style
+    .also = paragraph style
+adjust-text-style-as-document = As in the document
 adjust-order = In front of others
     .also = layer, stacking, behind
 adjust-by = Stands by
