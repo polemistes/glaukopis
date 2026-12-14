@@ -201,6 +201,25 @@ fn the_pages_of_elements_keep_theirs_when_those_of_the_document_are_laid() {
 }
 
 #[test]
+fn a_page_laid_after_the_last_of_an_element_is_made_before_the_next_begins() {
+    let d = design(json!({"pages": {"opening": {"top": 90}}, "uses": {"level-1": {"page": "opening"}}}));
+    let all = doc(vec![told("a", 1, 120), told("b", 1, 120)]);
+    let before = book(&all, &d);
+    let last = before.pages.iter().rposition(|p| p.on == Some(0)).unwrap();
+    let (d, after, laid) = lay_on(&all, &d, last + 1, Laying::After { id: "x".into() });
+    assert_eq!(laid.page, last + 2);
+    assert!(laid.say.contains_key(&format!("uses/#{}/then", "a")), "{laid:?}");
+    let page = &after.pages[last + 1];
+    assert_eq!((page.design.as_deref(), page.on, page.is_empty()), (Some(own("x").as_str()), Some(0), true));
+    assert_eq!(after.pages.len(), before.pages.len() + 1);
+    // The next element begins as it did, on the page after it.
+    assert_eq!(after.pages[last + 2].on, Some(1));
+    // Taken away again, it is as it was.
+    let (_, again, _) = lay_on(&all, &d, last + 2, Laying::Away);
+    assert_eq!(names(&again), names(&before));
+}
+
+#[test]
 fn what_cannot_be_laid_is_said_so() {
     let d = design(json!({}));
     let before = book(&three(), &d);
