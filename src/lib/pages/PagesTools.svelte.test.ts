@@ -39,6 +39,7 @@ function setUp(
     factor?: number;
     two?: boolean | null;
     trouble?: Trouble[];
+    all?: boolean;
   } = {},
   props: {
     narrow?: boolean;
@@ -54,6 +55,8 @@ function setUp(
     zoomChosen: () => said.zoom ?? null,
     factor: () => said.factor ?? 1,
     twoShown: () => (said.two === undefined ? false : said.two),
+    allShown: () => said.all ?? false,
+    showAll: vi.fn(),
     remarks: () =>
       remarksOf(
         labels.map((label) => ({ stamp: 1, width: 1, height: 1, label })),
@@ -125,6 +128,7 @@ describe('the bar while the pages are shown', () => {
     const { press, menu, view } = setUp();
     press('[data-pages-zoom]');
     expect(menu()).toEqual([
+      'All pages',
       'Fit the width',
       'Whole page',
       '50 %',
@@ -134,12 +138,26 @@ describe('the bar while the pages are shown', () => {
       '150 %',
       '200 %',
     ]);
-    const whole = menuState.current!.items[1];
+    const whole = menuState.current!.items.find((i) => 'label' in i && i.label === 'Whole page')!;
     if ('action' in whole) whole.action();
     expect(view.zoomTo).toHaveBeenCalledWith('page');
     press('[data-pages-larger]');
     press('[data-pages-smaller]');
     expect(view.zoomBy.mock.calls).toEqual([[1], [-1]]);
+  });
+
+  it('shows all pages from the menu of the zoom, which says so while they are shown', () => {
+    const shown = setUp();
+    shown.press('[data-pages-zoom]');
+    const all = menuState.current!.items[0];
+    if ('action' in all) all.action();
+    expect(shown.view.showAll).toHaveBeenCalledWith(true);
+    done();
+    menuState.close();
+    const { press, menu, find } = setUp({ all: true });
+    expect(find('[data-pages-zoom]')?.textContent).toContain('All pages');
+    press('[data-pages-zoom]');
+    expect(menu().filter((i) => i.startsWith('*'))).toEqual(['* All pages']);
   });
 
   it('says that pages are fitted where there is no room for them as on paper', () => {

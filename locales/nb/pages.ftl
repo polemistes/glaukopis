@@ -293,3 +293,37 @@ pages-all-boxes-of = Alle bokser med «{ $name }»
 pages-order-press = Trykk på boksene i rekkefølge
 # Tar bort rekkefølgen som er sagt for hånd: teksten går gjennom sidene i deres rekkefølge, og på en side gjennom boksene slik de står.
 pages-order-pages = Sidenes rekkefølge
+
+## Alle sidene i et dokument, små, valgt der zoomen velges: funnet, lagt til, tatt bort og flyttet.
+
+# I menyen til zoomen, og på knappen dens mens de vises.
+pages-all = Alle sider
+# Feltet over listen over sidene: det som skrives, er nummeret på en side, eller ord i teksten den står på.
+pages-all-find = En side, eller ord i teksten
+# Der ord ble funnet, det en har gått til blant dem: «2 av 9».
+pages-all-found = { $at } av { $count }
+pages-all-not-found = Ikke funnet
+# Over sidene i dokumentet som er lagt ut for hånd, én etter én.
+pages-all-laid = Lagt for hånd
+# Over sidene etter dem som er lagt for hånd, der det som ennå ikke har noen boks, står som vanlig tekst.
+pages-all-rest = Ikke plassert ennå
+# Ved siden av «Lagt for hånd»: hvilke sider det er.
+pages-all-page = side { $page }
+pages-all-from-to = sidene { $first } til { $last }
+# Over sidene: alle, bare dem der noe er justert for hånd, eller dem med noe å se på, som det som ikke lenger får plass.
+pages-all-all = Alle
+pages-all-adjusted = Justert for hånd
+pages-all-look = Se på disse
+pages-all-none-adjusted = Ingen side er justert for hånd.
+pages-all-none-look = Det er ingenting å se på.
+# De tre prikkene ved en side, som åpner menyen dens.
+pages-all-menu = Mer
+# Menyen til en side.
+pages-all-add-after = Legg til en side etter den
+pages-all-add-before = Legg til en side før den
+# En ny side etter den med de samme boksene, tomme.
+pages-all-copy = Kopier boksene til en ny side
+# Siden vises med det som er sagt om utformingen dens, og andre utforminger for den.
+pages-all-design = Utforming …
+# Siden går, med boksene sine; aldri en tekst, som da står blant det som ikke er plassert ennå.
+pages-all-away = Ta bort siden

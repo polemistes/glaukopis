@@ -77,6 +77,8 @@
   import Coming from './adding/Coming.svelte';
   import { Drawing } from './adding/drawing.svelte';
   import type { Added } from './adding/adding';
+  import AllPages from './all/AllPages.svelte';
+  import { AllShown } from './all/shown.svelte';
 
   interface Props {
     project: Project;
@@ -203,7 +205,7 @@
 
   $effect(() => {
     const { view, near: all } = near;
-    if (room.height)
+    if (room.height && !allPages.shown)
       untrack(() => {
         pages.look(view, all);
         taking.see(view);
@@ -364,6 +366,7 @@
 
   /** Goes to a page, its top at the top of the view. */
   function toPage(n: number) {
+    if (allPages.shown) return allPages.view?.toPage(n);
     if (!standing || !scroller) return;
     const to = Math.min(count, Math.max(1, n));
     scroller.scrollTop = laid.tops[to - 1] - AROUND.top;
@@ -375,6 +378,7 @@
   }
 
   function zoomTo(next: Zoom) {
+    allPages.show(false);
     zoom = typeof next === 'number' ? clampZoom(next) : next;
     flushSync();
     stand();
@@ -382,6 +386,7 @@
   }
   /** Zooms by so many tenths, from the factor the pages are shown at. */
   function zoomBy(steps: number) {
+    if (allPages.shown) return allPages.view?.zoomBy(steps);
     const factor = scale / PX_PER_PT;
     const next = stepped(factor, steps);
     // Pages that are fitted may be smaller than the least that is chosen, and less is never more.
@@ -410,6 +415,7 @@
       'pages-zoom-fit': { run: () => zoomTo(null), when: here },
       'pages-first': { run: () => toPage(1), when: here },
       'pages-last': { run: () => toPage(count), when: here },
+      'pages-all': { run: () => allPages.show(!allPages.shown), when: here },
     }),
   );
 
@@ -663,6 +669,26 @@
   export const add = (added: Added | null) =>
     added ? void drawing.choose(added) : drawing.giveUp();
 
+  // ---- all pages, small (`all/`), over the pages as they are read, which stay as they were under them ----
+
+  // svelte-ignore state_referenced_locally
+  const allPages = new AllShown({
+    project,
+    at,
+    key,
+    pages: () => pages.pages,
+    letGo: () => {
+      taking.letGo();
+      if (adjusting.whole) everything(false);
+      drawing.giveUp();
+    },
+    toPage,
+    showAt: (found) => void showAt(found, ++asking),
+    take: (n) => taking.take({ page: n }),
+    focus: () => scroller?.focus({ preventScroll: true }),
+  });
+  allPages.follow();
+
   // ---- for the bar ----
 
   /** The page in view, counted from one; nought before there are any. */
@@ -680,7 +706,11 @@
   /** What the writer is to know of the pages. */
   export const remarks = (): Remark[] => remarksOf(pages.pages, pages.trouble);
   /** Gives the pages the keys. */
-  export const focus = () => scroller?.focus({ preventScroll: true });
+  export const focus = () =>
+    allPages.shown ? allPages.view?.focus() : scroller?.focus({ preventScroll: true });
+  /** Whether all pages are shown, small; and they are shown, or not. */
+  export const allShown = () => allPages.shown;
+  export const showAll = (shown: boolean) => allPages.show(shown);
   export { toPage, zoomTo, zoomBy, setTwo };
 </script>
 
@@ -701,6 +731,7 @@
   <div
     class="scroller"
     class:empty={!count}
+    style:visibility={allPages.shown ? 'hidden' : null}
     bind:this={scroller}
     {onscroll}
     onclick={outside}
@@ -730,6 +761,7 @@
             onpointerleave={() => taking.out()}
             onclick={(event) => onclick(event, n)}
             ondblclick={(event) => void ondblclick(event, n)}
+            oncontextmenu={(event) => allPages.menu(event, n)}
           >
             <canvas
               aria-hidden="true"
@@ -796,6 +828,19 @@
       <div class="coming" data-pages-coming><Spinner size={22} /></div>
     {/if}
   </div>
+  {#if allPages.shown && count}
+    <AllPages
+      bind:this={allPages.view}
+      {project}
+      {at}
+      {key}
+      {pages}
+      current={page}
+      onopen={(n, found) => allPages.openAt(n, found)}
+      ondesign={(n) => allPages.designOf(n)}
+      onclose={() => allPages.show(false)}
+    />
+  {/if}
   {#if count && adjusting.now && adjusting.whole}
     <div class="panel">
       <Everything {taking} {adjusting} onclose={() => everything(false)} onfollow={follow} />

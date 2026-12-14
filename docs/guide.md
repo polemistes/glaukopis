@@ -1136,6 +1136,8 @@ While the pages are shown, the bar has
   width**, **Whole page** and some fixed sizes. Until you choose a size, the
   pages are as large as on paper, or as wide as the side where there is no
   room for that, and **Ctrl+0** brings them back to it;
+- **All pages**, first in the menu of the size, or **Ctrl+Shift+A**, which
+  shows all the pages small (see *All pages*);
 - **One page** and **Two pages**. Until you choose, two are shown where there
   is room for them;
 - **In a window of its own**, which takes the pages out of the side (below);
@@ -1461,6 +1463,61 @@ what you say there of **Only this page**, belongs to that page alone. It stays
 with the page and not with the text on it, so a page that holds nothing but boxes
 keeps them where they are. Its head names the first element that begins in its
 boxes.
+
+### All pages
+
+**All pages**, in the menu of the size of the pages, or **Ctrl+Shift+A**,
+shows all the pages of the document small, in rows, those that face each other
+together. The bar says **All pages** where it said the size, and **−** and
+**+** make the small pages smaller and larger. Press a page and you are there,
+with the pages as they were before; **Escape** or **Ctrl+Shift+A** goes back to
+where you were.
+
+The pages stand in groups, and the same groups are listed at the left with the
+page each begins on; press one to go to it. An element that has pages of its
+own, as a chapter where the document type begins each on a new page, is a
+group under its name. Where you have laid pages by hand, those pages are
+**Laid by hand**, with which pages they are, and the pages after them are **Not
+placed yet**, with the names of what stands on them: all that has no box yet
+stands there as ordinary text, so you see what is left to place. When
+everything has a box, there is nothing there.
+
+Write in the field over the list to find a page: its number, as it is printed,
+or words of its text. **Enter** goes to the page they are on, and once more to
+the next place they are found; **Shift+Enter** goes back. The page is marked;
+press it, and the words are lit on it.
+
+A dot under a page says that something was adjusted by hand on it, and a
+triangle at its corner that there is something to look at there, as a box with
+more in it than it has room for. **Adjusted by hand** and **Look at these**,
+over the pages, show only those; **All** shows all again.
+
+#### Pages added and taken away
+
+Each page has a menu, from the three dots at its corner when the pointer is on
+it, or by a right click; a right click on a page as you read the pages opens
+the same menu.
+
+- **Add a page after it** and **Add a page before it** add an empty page. It
+  is laid by hand: draw boxes on it and give them elements (see *Things added,
+  drawn and moved*), and the rest of the text goes on after it.
+- **Copy its boxes to a new page** adds a page after it with the same boxes,
+  empty, waiting for the elements you give them.
+- **Design…** goes to the page, taken, where its bar says what its design is.
+- **Take the page away** takes the page away with its boxes, never a text:
+  what the boxes contained stands among what is not placed yet. It is there
+  only for a page that has a place of its own, as one added or laid by hand.
+
+The page that something was done to is then marked, and **Ctrl+Z** takes it back.
+
+#### Pages moved
+
+A page laid by hand is moved by dragging it: a line between the pages shows
+where it will stand, and it is there when you let go. Where two pages that
+face each other are both laid by hand, the two are dragged together.
+**Escape** while you drag leaves it where it was. The numbers of the pages
+follow, and so does a text that runs through boxes on them, unless you have
+said its order by hand.
 
 ### The fonts
 

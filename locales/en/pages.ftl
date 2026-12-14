@@ -294,3 +294,37 @@ pages-all-boxes-of = All boxes of “{ $name }”
 pages-order-press = Press the boxes in order
 # Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
 pages-order-pages = Order of the pages
+
+## All pages of a document, small, chosen where the zoom is chosen: found, added, taken away and moved.
+
+# In the menu of the zoom, and on its button while they are shown.
+pages-all = All pages
+# The field over the list of the pages: what is written is the number of a page, or words of the text it is on.
+pages-all-find = A page, or words in the text
+# Where words were found, the one gone to among them: "2 of 9".
+pages-all-found = { $at } of { $count }
+pages-all-not-found = Not found
+# Over the pages of the document that were laid out by hand, one by one.
+pages-all-laid = Laid by hand
+# Over the pages after those laid by hand, on which what has no box yet stands as ordinary text.
+pages-all-rest = Not placed yet
+# Beside "Laid by hand": which pages they are.
+pages-all-page = page { $page }
+pages-all-from-to = pages { $first } to { $last }
+# Over the pages: all of them, only those on which something was adjusted by hand, or those with something to look at, as what no longer fits.
+pages-all-all = All
+pages-all-adjusted = Adjusted by hand
+pages-all-look = Look at these
+pages-all-none-adjusted = No page was adjusted by hand.
+pages-all-none-look = There is nothing to look at.
+# The three dots at a page, which open its menu.
+pages-all-menu = More
+# The menu of a page.
+pages-all-add-after = Add a page after it
+pages-all-add-before = Add a page before it
+# A new page after it with the same boxes, empty.
+pages-all-copy = Copy its boxes to a new page
+# The page is shown with what is said of its design, and other designs for it.
+pages-all-design = Design…
+# The page goes, with its boxes; never a text, which then stands among what is not placed yet.
+pages-all-away = Take the page away

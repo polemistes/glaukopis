@@ -143,7 +143,7 @@ pub fn laid_of(book: &Book, n: usize) -> Option<PageLaid> {
         called: design.pages.get(&name).and_then(|said| said.get(NAME)).and_then(Value::as_str).map(str::to_owned),
         own: design.is_own(&name),
         based: design.is_own(&name).then(|| based_of(design, &name)),
-        once: run.at < last,
+        once: comes_once(design, &list, run.at),
         first: run.at == 0,
         every,
         design: name,
@@ -177,7 +177,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
             out.page = number + 1;
         }
         Laying::Away => {
-            if run.at >= last {
+            if !comes_once(design, &list, run.at) {
                 return None;
             }
             let name = list.remove(run.at);
@@ -188,7 +188,7 @@ pub fn lay(book: &Book, number: usize, laying: &Laying) -> Option<Laid> {
         }
         Laying::Move { count, to } => {
             let count = (*count).clamp(1, 2);
-            if run.at + count > last {
+            if (run.at..run.at + count).any(|at| !comes_once(design, &list, at)) {
                 return None;
             }
             // Where it is to stand, among the same pages: before a page of them, or after the last.
@@ -290,6 +290,14 @@ fn run_of(book: &Book, n: usize) -> Option<Run<'_>> {
     }
     let at = book.pages[start..n].iter().filter(|p| p.design.is_some()).count();
     Some(Run { key, element, pages, at })
+}
+
+/// Whether a page has a place of its own among its pages, which can be taken away and moved: one laid by hand, or one
+/// whose design is another than that of all that come after those that come once. A first page made as all the rest
+/// are has none.
+fn comes_once(design: &Design, list: &[String], at: usize) -> bool {
+    let last = list.len() - 1;
+    at < last && (design.is_own(&list[at]) || list[at] != list[last])
 }
 
 /// Whether a page is the first after all of some pages.

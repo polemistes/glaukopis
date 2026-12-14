@@ -55,6 +55,8 @@
   const zoom = $derived(view?.zoomChosen() ?? null);
   const factor = $derived(view?.factor() ?? 1);
   const two = $derived(view?.twoShown() ?? null);
+  /** Whether all pages are shown, small. */
+  const all = $derived(view?.allShown() ?? false);
 
   // ---- the page ----
 
@@ -98,12 +100,18 @@
 
   function zoomMenu(event: MouseEvent) {
     openMenu(event.currentTarget as HTMLElement, [
-      { label: t('pages-fit-width'), checked: fitted, action: () => view?.zoomTo('width') },
-      { label: t('pages-whole'), checked: zoom === 'page', action: () => view?.zoomTo('page') },
+      { label: t('pages-all'), checked: all, action: () => view?.showAll(true) },
+      { kind: 'separator' },
+      { label: t('pages-fit-width'), checked: !all && fitted, action: () => view?.zoomTo('width') },
+      {
+        label: t('pages-whole'),
+        checked: !all && zoom === 'page',
+        action: () => view?.zoomTo('page'),
+      },
       { kind: 'separator' },
       ...ZOOMS.map((z) => ({
         label: t('pages-percent', { percent: percent(z) }),
-        checked: at(z),
+        checked: !all && at(z),
         action: () => view?.zoomTo(z),
       })),
     ]);
@@ -225,7 +233,7 @@
     use:tooltip={{ text: t('pages-zoom'), side: 'bottom' }}
     onclick={zoomMenu}
   >
-    <span>{t('pages-percent', { percent: percent(factor) })}</span>
+    <span>{all ? t('pages-all') : t('pages-percent', { percent: percent(factor) })}</span>
     <ChevronDown size={12} />
   </button>
   {#if !tuck.steps}

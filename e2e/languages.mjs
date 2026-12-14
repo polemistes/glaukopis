@@ -221,6 +221,19 @@ try {
   await app.press('Escape');
   await everything('the document');
   await app.press('Escape');
+  // All pages, small, and the menu of a page there.
+  await app.keys(['Control', 'Shift', 'a']);
+  await app.waitFor('[data-all-pages]', 5000);
+  await sleep(500);
+  await english('all pages');
+  await app.rightClick('[data-all-page="1"] button');
+  await sleep(300);
+  await english('the menu of a page');
+  await app.screenshot('languages-3c-all-pages');
+  await app.press('Escape');
+  await sleep(200);
+  await app.press('Escape');
+  await app.waitGone('[data-all-pages]', 3000);
   await app.view('text');
   await sleep(400);
   await app.press('Escape');

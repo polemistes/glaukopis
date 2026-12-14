@@ -178,3 +178,4 @@ keys-pages-zoom-out = Mindre sider
 keys-pages-zoom-fit = Sidene så store som på papir, der det er plass
 keys-pages-first = Første side
 keys-pages-last = Siste side
+keys-pages-all = Alle sider, eller tilbake til siden

@@ -250,6 +250,9 @@ fn what_cannot_be_laid_is_said_so() {
         assert!(lay(&before, 1, &laying).is_none(), "{laying:?}");
     }
     assert!(lay(&before, 0, &Laying::Away).is_none());
+    // The first page, made as all the rest are, has no place of its own.
+    assert!(!laid_of(&before, 0).unwrap().once);
+    assert!(lay(&before, 1, &Laying::Away).is_none());
     assert!(lay(&before, 99, &Laying::Away).is_none());
     let _: Value = serde_json::to_value(Laying::Away).unwrap();
 }

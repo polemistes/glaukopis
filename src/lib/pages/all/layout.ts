@@ -1,0 +1,245 @@
+/**
+ * Where the pages stand in the view of all pages (sketch 17): small, in rows,
+ * two that face each other together, as many as the width holds, each group
+ * under its heading. Plain functions, tested on their own; what is drawn of
+ * them is only what is in view (`seenOf`).
+ */
+
+import type { Size } from '../laid';
+
+/** The room around and between, in pixels. */
+export const ROOM = {
+  /** Around all of it. */
+  around: 24,
+  /** Between two pages or two that face each other beside them. */
+  between: 20,
+  /** Under a row, for the numbers of its pages. */
+  label: 22,
+  /** Between two rows. */
+  rows: 12,
+  /** A heading, and the room before it. */
+  heading: 34,
+  before: 18,
+};
+
+/** How high a page is shown, in pixels: the steps of the zoom, and the one at first. */
+export const HEIGHTS = [80, 110, 150, 210, 300] as const;
+export const HEIGHT = 1;
+
+/** A page in its place, in pixels from the top left corner of what is scrolled. */
+export interface Placed {
+  /** Counted from 1. */
+  n: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Which of two that face each other it is, where it is one of such; alone, nothing. */
+  side?: 'left' | 'right';
+  /** It and the page beside it are shown together, as they face each other. */
+  paired?: boolean;
+}
+
+/** A heading in its place: of a group, by where it is among those that are shown. */
+export interface Heading {
+  group: number;
+  y: number;
+}
+
+export interface Row {
+  top: number;
+  /** Where the next begins. */
+  bottom: number;
+  /** The places of its pages among all that are placed. */
+  first: number;
+  last: number;
+}
+
+export interface AllLaid {
+  width: number;
+  height: number;
+  placed: Placed[];
+  headings: Heading[];
+  rows: Row[];
+  /** Where each page that is placed is among them, by its number. */
+  at: Map<number, number>;
+}
+
+/**
+ * The pages of a group as they are seen together: one, or two that face each
+ * other. Where pages face each other the first is alone at the right, and
+ * from there an even page at the left and the one after it at the right.
+ */
+export function unitsOf(pages: readonly number[], single: boolean): number[][] {
+  if (single) return pages.map((n) => [n]);
+  const out: number[][] = [];
+  for (let i = 0; i < pages.length; i++) {
+    const n = pages[i];
+    if (n % 2 === 0 && pages[i + 1] === n + 1) {
+      out.push([n, n + 1]);
+      i++;
+    } else out.push([n]);
+  }
+  return out;
+}
+
+/**
+ * Lays out the groups of pages, each a list of the numbers of its pages, the
+ * heading of each where `headed` says it has one, at a height of `high`
+ * pixels for the highest page, in a view `width` wide.
+ */
+export function layAll(
+  groups: readonly { pages: readonly number[]; headed: boolean }[],
+  sizes: readonly Size[],
+  single: boolean,
+  high: number,
+  width: number,
+): AllLaid {
+  const tallest = Math.max(1, ...sizes.map((s) => s.height));
+  const scale = high / tallest;
+  const widest = Math.max(1, ...sizes.map((s) => s.width));
+  const page = Math.max(1, Math.round(widest * scale));
+  const slot = single ? page : 2 * page;
+  const across = Math.max(
+    1,
+    Math.floor((width - 2 * ROOM.around + ROOM.between) / (slot + ROOM.between)),
+  );
+  const placed: Placed[] = [];
+  const headings: Heading[] = [];
+  const rows: Row[] = [];
+  const at = new Map<number, number>();
+  let y = ROOM.around - ROOM.before;
+  groups.forEach((group, g) => {
+    y += ROOM.before;
+    if (group.headed) {
+      headings.push({ group: g, y });
+      y += ROOM.heading;
+    }
+    const units = unitsOf(group.pages, single);
+    for (let u = 0; u < units.length; u += across) {
+      const row: Row = { top: y, bottom: 0, first: placed.length, last: placed.length - 1 };
+      let rowHigh = 0;
+      units.slice(u, u + across).forEach((unit, column) => {
+        const left = ROOM.around + column * (slot + ROOM.between);
+        const paired = unit.length === 2;
+        for (const n of unit) {
+          const size = sizes[n - 1] ?? { width: widest, height: tallest };
+          const [w, h] = [
+            Math.max(1, Math.round(size.width * scale)),
+            Math.max(1, Math.round(size.height * scale)),
+          ];
+          const side: Placed['side'] = single ? undefined : n % 2 === 0 ? 'left' : 'right';
+          const x = single
+            ? left + Math.floor((page - w) / 2)
+            : side === 'left'
+              ? left + page - w
+              : left + page;
+          at.set(n, placed.length);
+          placed.push({
+            n,
+            x,
+            y,
+            width: w,
+            height: h,
+            ...(side ? { side } : {}),
+            ...(paired ? { paired } : {}),
+          });
+          rowHigh = Math.max(rowHigh, h);
+        }
+      });
+      row.last = placed.length - 1;
+      y += rowHigh + ROOM.label;
+      row.bottom = y + ROOM.rows;
+      rows.push(row);
+      y += ROOM.rows;
+    }
+  });
+  const wide =
+    ROOM.around * 2 +
+    Math.min(across, Math.max(1, ...groups.map((g) => unitsOf(g.pages, single).length))) *
+      (slot + ROOM.between) -
+    ROOM.between;
+  return {
+    width: Math.max(width, wide),
+    height: y - ROOM.rows + ROOM.around,
+    placed,
+    headings,
+    rows,
+    at,
+  };
+}
+
+/** The pages placed between two heights, as their places among all that are placed: those in view, and those near, which are had ready. */
+export function seenOf(
+  laid: AllLaid,
+  from: number,
+  to: number,
+  near = 0,
+): { view: number[]; near: number[] } {
+  const take = (a: number, b: number) => {
+    const out: number[] = [];
+    for (const row of laid.rows) {
+      if (row.bottom < a || row.top > b) continue;
+      for (let i = row.first; i <= row.last; i++) out.push(i);
+    }
+    return out;
+  };
+  return { view: take(from, to), near: take(from - near, to + near) };
+}
+
+/** Where a heading or a page stands, for one that is gone to: its top. */
+export function topOf(laid: AllLaid, n: number): number | null {
+  const i = laid.at.get(n);
+  return i === undefined ? null : laid.placed[i].y;
+}
+
+// ---- where a page that is moved will stand ----
+
+/** A place a page can be put: before the page `to`, or after the last of its pages where `to` is one past that; and where its line is drawn. */
+export interface Slot {
+  to: number;
+  x: number;
+  y: number;
+  height: number;
+}
+
+/**
+ * The places between pages that some pages can be put in, shown by a line:
+ * before each of the pages `among`, and after the last of them. Before the
+ * right one of two that face each other the line is at the spine.
+ */
+export function slotsOf(laid: AllLaid, among: readonly number[]): Slot[] {
+  const out: Slot[] = [];
+  const half = ROOM.between / 2;
+  for (const n of among) {
+    const i = laid.at.get(n);
+    if (i === undefined) continue;
+    const p = laid.placed[i];
+    // Before a right page the line is at the spine, where the page before it stands or would.
+    out.push({ to: n, x: p.side === 'right' ? p.x : p.x - half, y: p.y, height: p.height });
+  }
+  const last = among[among.length - 1];
+  const i = last === undefined ? undefined : laid.at.get(last);
+  if (i !== undefined) {
+    const p = laid.placed[i];
+    out.push({
+      to: last + 1,
+      x: p.x + p.width + (p.side === 'left' ? 0 : half),
+      y: p.y,
+      height: p.height,
+    });
+  }
+  return out;
+}
+
+/** The slot nearest to a point, of those given; nothing where there are none. */
+export function nearest(slots: readonly Slot[], x: number, y: number): Slot | null {
+  let best: Slot | null = null;
+  let far = Infinity;
+  for (const slot of slots) {
+    const dy = y < slot.y ? slot.y - y : y > slot.y + slot.height ? y - slot.y - slot.height : 0;
+    const d = Math.hypot(slot.x - x, dy * 2);
+    if (d < far) [best, far] = [slot, d];
+  }
+  return best;
+}

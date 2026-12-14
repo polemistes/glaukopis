@@ -182,3 +182,4 @@ keys-pages-zoom-out = Smaller pages
 keys-pages-zoom-fit = Pages as large as on paper, where there is room
 keys-pages-first = First page
 keys-pages-last = Last page
+keys-pages-all = All pages, or back to the page

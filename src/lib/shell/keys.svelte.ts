@@ -267,6 +267,7 @@ const ENTRIES = [
   { id: 'pages-zoom-fit', keys: 'Ctrl+0', place: 'pages', bound: true },
   { id: 'pages-first', keys: 'Home', place: 'pages', bound: true, notInFields: true },
   { id: 'pages-last', keys: 'End', place: 'pages', bound: true, notInFields: true },
+  { id: 'pages-all', keys: 'Ctrl+Shift+A', place: 'pages', bound: true },
 
   // A file shown in a side (ADR 0069): how large it is, and its pages.
   { id: 'viewer-zoom-in', keys: 'Ctrl++', place: 'viewer', bound: true },
