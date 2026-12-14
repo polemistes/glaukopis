@@ -252,14 +252,19 @@ pub fn over(book: &Book, page: &Page, of: &PageBox) -> Trouble {
             }
             false
         };
+        // Its lines are counted as many as they would be in the columns of the box, which may be narrower.
+        let column = of.holds.pieces().iter().map(|piece| piece.space.width).fold(0.0, f64::max);
+        let mut measured = 0.0;
         let text = book.pages.iter().flat_map(|page| page.text()).flat_map(|piece| &piece.filled.things);
         for put in text.filter(|put| is_of(put.of.item())) {
             match &put.what {
-                Stands::Line(_) => lines += 1,
+                Stands::Line(line) if column > 0.0 => measured += (line.wide / column).max(1.0),
+                Stands::Line(_) => measured += 1.0,
                 Stands::Picture { .. } | Stands::Table { .. } => others += 1,
                 _ => {}
             }
         }
+        lines += measured.ceil() as usize;
     }
     Trouble::Over { page: page.number, name: of.name.to_string(), contains, lines, others, wide }
 }

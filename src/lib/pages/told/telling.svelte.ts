@@ -217,7 +217,10 @@ export class Telling {
 
   /** Mends what is told in one of its ways. */
   async mend(one: Told, way: Mend) {
-    this.leave(one);
+    // Its words go; Leave it keeps them away while it is still to be told, and so does a box that is dragged larger, whose
+    // edges they would lie over. After another way they are said again where it is still to be told.
+    if (way === 'leave' || way === 'larger') this.leave(one);
+    else if (this.open === keyOf(one)) this.open = null;
     if (way === 'leave') return;
     const map = await this.#pages.map(one.page);
     if (!map) return;
