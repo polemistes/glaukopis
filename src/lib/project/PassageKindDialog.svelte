@@ -8,8 +8,8 @@
    */
   import { tick, untrack } from 'svelte';
   import type { KindFamily, Look } from '$lib/api/documents';
+  import { carriedFonts } from '$lib/document/fonts';
   import { CATALOGUE, GROUPS, specOf } from '$lib/editor/kinds';
-  import { fonts } from '$lib/editor/fonts.svelte';
   import { kindRows, lengthsOk } from '$lib/editor/kind-rows';
   import { rememberPassageKind } from '$lib/editor/own-kinds.svelte';
   import { t } from '$lib/i18n';
@@ -80,17 +80,10 @@
     return undefined;
   }
 
-  // The fonts to choose among are listed once for every chooser of them: see `fonts.svelte.ts`.
-  $effect(() => fonts.ask());
   const rows = $derived(
     kindRows(family, {
       sign: rootOf(basedOn) === 'break',
-      fonts: [
-        {
-          label: t('editor-own-kind-fonts'),
-          fonts: [...fonts.all].sort((a, b) => a.localeCompare(b)),
-        },
-      ],
+      carried: carriedFonts(project),
     }),
   );
 
@@ -139,7 +132,9 @@
     if (
       event.key === 'Enter' &&
       !(target instanceof HTMLTextAreaElement) &&
-      !(target instanceof HTMLSelectElement)
+      !(target instanceof HTMLSelectElement) &&
+      // It opens what something is chosen in.
+      !(target instanceof HTMLButtonElement)
     ) {
       event.preventDefault();
       keep();

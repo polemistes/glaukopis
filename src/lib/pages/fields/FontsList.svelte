@@ -1,6 +1,7 @@
 <script lang="ts">
   /** The document's fonts, by the names they are said by elsewhere. */
   import { t } from '$lib/i18n';
+  import type { Carried } from '$lib/editor/fonts.svelte';
   import FontField from './FontField.svelte';
   import Named from './Named.svelte';
 
@@ -13,9 +14,12 @@
     changed?: readonly string[];
     /** A font is said, added where there is none of that name, or taken away by nothing. */
     onsay: (name: string, value: string | null) => void;
+    /** As the chooser of a font has them. */
+    carried?: readonly Carried[];
+    instead?: Readonly<Record<string, string>>;
   }
 
-  let { label, value, own, changed, onsay }: Props = $props();
+  let { label, value, own, changed, onsay, carried, instead }: Props = $props();
 </script>
 
 <Named
@@ -31,7 +35,8 @@
     <FontField
       label={told}
       value={value[name]}
-      fonts={{}}
+      {carried}
+      {instead}
       onchange={(family) => onsay(name, family)}
     />
   {/snippet}

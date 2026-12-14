@@ -238,15 +238,29 @@
       <FontField
         {label}
         {fonts}
+        carried={adjusting.carried}
+        instead={adjusting.instead}
         value={(dial.value as string | null) || null}
         named={dial.named}
         none={dial.none}
         onchange={(value) => fix(value ?? '')}
       />
     {:else if dial.of === 'weight'}
-      <WeightField {label} value={dial.value as number} family={look?.font ?? ''} onchange={fix} />
+      <WeightField
+        {label}
+        value={dial.value as number}
+        family={look?.font ?? ''}
+        carried={adjusting.carried}
+        onchange={fix}
+      />
     {:else if dial.of === 'forms'}
-      <FormsField {label} value={dial.value as string[]} family={look?.font ?? ''} onchange={fix} />
+      <FormsField
+        {label}
+        value={dial.value as string[]}
+        family={look?.font ?? ''}
+        carried={adjusting.carried}
+        onchange={fix}
+      />
     {:else if dial.of === 'number'}
       <SignField
         {label}
@@ -333,6 +347,8 @@
       <FontsList
         {label}
         value={dial.value as Record<string, string>}
+        carried={adjusting.carried}
+        instead={adjusting.instead}
         own={adjusting.namedBy('fonts').own}
         changed={adjusting.namedBy('fonts').changed}
         onsay={(name, value) => adjusting.sayNamed('fonts', name, value)}

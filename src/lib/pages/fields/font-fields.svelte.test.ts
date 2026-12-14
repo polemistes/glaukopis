@@ -11,8 +11,12 @@ vi.mock(
 );
 
 const COMPUTER = ['Zapf', ...Array.from({ length: 900 }, (_, i) => `Font ${i + 1}`), 'Alpha'];
+const GLAUKOPIS = ['Libertinus Serif', 'Andika'];
 vi.mock('$lib/api/documents', () => ({
-  fontsList: vi.fn(async () => COMPUTER.map((name) => ({ name, whose: 'computer' }))),
+  fontsList: vi.fn(async () => [
+    ...GLAUKOPIS.map((name) => ({ name, whose: 'glaukopis' })),
+    ...COMPUTER.map((name) => ({ name, whose: 'computer' })),
+  ]),
 }));
 const has: Record<string, FontHas | null> = {};
 vi.mock('$lib/api/pages', () => ({
@@ -20,6 +24,7 @@ vi.mock('$lib/api/pages', () => ({
     if (family === 'Broken') throw new Error('not told');
     return has[family] ?? null;
   }),
+  fontsFile: vi.fn(async () => new ArrayBuffer(8)),
 }));
 
 const { all, clear, key, named, one, open, press, settled, show, stubBrowser, write } =
@@ -31,6 +36,8 @@ const { default: FontsList } = await import('./FontsList.svelte');
 const { default: FormsField } = await import('./FormsField.svelte');
 const { default: WeightField } = await import('./WeightField.svelte');
 stubBrowser();
+// As high as the list is, so that what is in view is.
+Object.defineProperty(HTMLElement.prototype, 'clientHeight', { value: 285, configurable: true });
 afterEach(() => {
   clear();
   fontHas.forget();
@@ -46,7 +53,13 @@ const font = (said: Partial<FontHas>): FontHas => ({
   names: {},
   ...said,
 });
-const rows = () => all('.font').map((el) => el.textContent!.replace(/\s+/g, ' ').trim());
+const said = (el: HTMLElement) => el.textContent!.replace(/\s+/g, ' ').trim();
+const rows = () => all('.font').map(said);
+/** The same, with the headings they are under. */
+const lines = () =>
+  all('[data-fonts-of], .font').map((el) => ('fontsOf' in el.dataset ? `# ${said(el)}` : said(el)));
+/** The row that the keyboard is on. */
+const at = () => said(one(`#${CSS.escape(sought().getAttribute('aria-activedescendant')!)}`));
 const sought = () => named('Find a font');
 
 describe('a font', () => {
@@ -63,10 +76,14 @@ describe('a font', () => {
     const { told } = show(FontField, { value: 'Alpha', fonts, none: 'As the text' });
     await open();
     await settled();
-    expect(rows().slice(0, 4)).toEqual([
+    expect(lines().slice(0, 8)).toEqual([
       'As the text',
       'Libertinus Serif Text',
       'Alpha Headings',
+      '# Glaukopis',
+      'Andika',
+      'Libertinus Serif',
+      '# This computer',
       'Alpha',
     ]);
     expect(rows().length).toBeLessThan(60);
@@ -89,9 +106,7 @@ describe('a font', () => {
     expect(key('ArrowDown')).toBe(false);
     key('ArrowDown');
     key('ArrowUp');
-    expect(
-      one(`#${CSS.escape(sought().getAttribute('aria-activedescendant')!)}`).textContent,
-    ).toContain('Font 290');
+    expect(at()).toBe('Font 290');
     expect(told).toEqual([]);
     key('Enter');
     expect(told).toEqual(['Font 290']);
@@ -112,6 +127,63 @@ describe('a font', () => {
     key('Escape');
     expect(told).toEqual([]);
     expect(all('.popover')).toEqual([]);
+  });
+
+  it('is one of those the document carries, each told once, and the headings are passed over by the keys', async () => {
+    const carried = [
+      { hash: 'a1', family: 'Font 7' },
+      { hash: 'a2', family: 'Font 7' },
+      { hash: 'b1', family: 'Brill' },
+      { hash: 'c1', family: 'Andika' },
+    ];
+    const { told } = show(FontField, { value: 'Andika', carried });
+    await open();
+    await settled();
+    expect(lines().slice(0, 8)).toEqual([
+      '# Glaukopis',
+      'Andika',
+      'Libertinus Serif',
+      '# This document',
+      'Brill',
+      'Font 7',
+      '# This computer',
+      'Alpha',
+    ]);
+    expect(at()).toBe('Andika');
+    key('ArrowUp');
+    expect(at()).toBe('Andika');
+    key('ArrowDown');
+    key('ArrowDown');
+    expect(at()).toBe('Brill');
+    key('ArrowUp');
+    expect(at()).toBe('Libertinus Serif');
+    write(sought(), 'font 7');
+    expect(lines().slice(0, 3)).toEqual(['# This document', 'Font 7', '# This computer']);
+    expect(at()).toBe('Font 7');
+    key('Enter');
+    expect(told).toEqual(['Font 7']);
+  });
+
+  it('is marked where it is not there, with what is used in its place', async () => {
+    show(FontField, { value: 'Gone', instead: { gone: 'Libertinus Serif' } });
+    await settled();
+    const words = 'The font is not on this computer: Libertinus Serif is used instead';
+    expect(one('.face [role="img"]').getAttribute('aria-label')).toBe(words);
+    await open();
+    expect(one('[data-font-gone]').textContent).toBe(words);
+    expect(lines().slice(0, 2)).toEqual(['Gone', '# Glaukopis']);
+    expect(at()).toBe('Gone');
+    clear();
+    // What the pages have in its place is not told where there are none.
+    show(FontField, { value: 'Gone' });
+    await settled();
+    expect(one('.face [role="img"]').getAttribute('aria-label')).toBe(
+      'The font is not on this computer',
+    );
+    clear();
+    show(FontField, { value: 'alpha' });
+    await settled();
+    expect(all('.face [role="img"]')).toEqual([]);
   });
 
   it('is not told where it is the one there was', async () => {
@@ -177,7 +249,21 @@ describe('a weight', () => {
     show(FormsField, { value: [], family: 'Alpha' });
     show(WeightField, { value: 400, family: '@text' });
     await settled();
-    expect(vi.mocked(pagesFont).mock.calls).toEqual([['Alpha']]);
+    expect(vi.mocked(pagesFont).mock.calls).toEqual([['Alpha', []]]);
+  });
+
+  it('asks again where the document has come to carry the font', async () => {
+    has.Alpha = font({});
+    show(WeightField, { value: 400, family: 'Alpha' });
+    await settled();
+    has.Alpha = font({ weights: [400] });
+    show(FormsField, { value: [], family: 'Alpha', carried: [{ hash: 'a1', family: 'Alpha' }] });
+    await settled();
+    expect(vi.mocked(pagesFont).mock.calls).toEqual([
+      ['Alpha', []],
+      ['Alpha', ['a1']],
+    ]);
+    expect(offered()).toEqual(['Regular']);
   });
 });
 

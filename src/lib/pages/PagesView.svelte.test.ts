@@ -912,7 +912,7 @@ describe('adjusting by the bar', () => {
   });
 
   it('another of its dials is turned where that is pressed', async () => {
-    const { target, project, page, settled } = await setUp();
+    const { target, project, page, scroller, settled } = await setUp();
     click(page(1), 60, 70);
     await settled();
     const on = () => target.querySelector<HTMLElement>('[data-on]')!;
@@ -925,13 +925,21 @@ describe('adjusting by the bar', () => {
     expect(on().querySelector('[data-pin]')!.getAttribute('aria-pressed')).toBe('true');
     pressIn(target, '[data-dial="font"]');
     await settled();
-    const fonts = on().querySelector('select')!;
-    expect([...fonts.options].map((o) => o.value)).toEqual(['Gentium Plus', 'Libertinus Serif']);
     expect(on().querySelector('[data-more], [data-pin]')).toBeNull();
-    fonts.value = 'Gentium Plus';
-    fonts.dispatchEvent(new Event('change', { bubbles: true }));
+    pressIn(target, '[data-on] [aria-haspopup="dialog"]');
+    await settled();
+    const list = [...document.querySelectorAll<HTMLElement>('[data-fonts-of], [data-font]')];
+    expect(list.map((el) => el.textContent!.trim())).toEqual([
+      'Glaukopis',
+      'Libertinus Serif',
+      'This computer',
+      'Gentium Plus',
+    ]);
+    list[3].click();
     flushSync();
     expect(project.designSaid(PROJECT)['styles/text/font']).toBe('Gentium Plus');
+    await settled();
+    expect(document.activeElement).toBe(scroller);
   });
 
   it('what is typed is fixed, and what is no length is refused; then the pages have the keys', async () => {

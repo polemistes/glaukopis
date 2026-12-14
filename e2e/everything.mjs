@@ -123,6 +123,17 @@ try {
     now.groups.map((g) => g.join(' ')).join(', '),
   );
 
+  // ---- its font ----
+  await app.click(`${P} [data-setting="font"] [aria-haspopup="dialog"]`);
+  await app.waitFor('[data-fonts-of="glaukopis"]');
+  await sleep(400);
+  await app.screenshot('everything-1b-fonts.png');
+  const fonts = await app.exec(`return [...document.querySelectorAll('[data-fonts-of], [data-font]')].slice(0, 12).map((e) => e.dataset.fontsOf ? '# ' + e.textContent.trim() : e.dataset.font)`);
+  const own = fonts.indexOf('# Glaukopis');
+  check('a font is chosen from those the document has by name, and then by whose they are', own > 0 && fonts.slice(0, own).every((of) => of.startsWith('@')) && !fonts[own + 1].startsWith('@'), fonts.join(', '));
+  await app.press('Escape');
+  await sleep(250);
+
   // ---- said there, and seen ----
   const sizes = async () => JSON.stringify((await maps(app, [1]))[0].boxes.map((box) => box.things.map((t) => t.height)));
   const before = await sizes();

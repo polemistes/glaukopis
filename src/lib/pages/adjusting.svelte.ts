@@ -20,6 +20,8 @@
 
 import type { AskedIn } from '$lib/api/pages';
 import { heldAt } from '$lib/document/documents.svelte';
+import { carriedFonts } from '$lib/document/fonts';
+import { familyKey } from '$lib/editor/fonts.svelte';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import {
@@ -394,6 +396,17 @@ export class Adjusting {
     const all = this.groups.flatMap((group) => group.dials);
     return (all.find((dial) => dial.id === 'columns')?.value as number | undefined) ?? 1;
   }
+
+  /** The files of fonts that the document carries. */
+  readonly carried = $derived.by(() => carriedFonts(this.#project));
+  /** What the pages have in the place of a font that is not there, by the name of that (`familyKey`). */
+  readonly instead = $derived.by(() =>
+    Object.fromEntries(
+      this.#pages.trouble.flatMap((one) =>
+        one.kind === 'font' ? [[familyKey(one.family), one.instead]] : [],
+      ),
+    ),
+  );
 
   /** Those of the colours or the fonts of the document that the writer has put there, by their names, and those that were changed. */
   namedBy(kind: 'colours' | 'fonts'): { own: string[]; changed: string[] } {

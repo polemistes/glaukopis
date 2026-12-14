@@ -16,10 +16,11 @@
   import { judge, STARTS } from '$lib/theme/own';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { open as chooseFile } from '@tauri-apps/plugin-dialog';
-  import { fontsList, openPath, toolsInfo, type ToolsInfo } from '$lib/api/documents';
+  import { openPath, toolsInfo, type ToolsInfo } from '$lib/api/documents';
   import { templatesList, type TemplateSummary } from '$lib/api/templates';
   import { templateGroupWords, TEMPLATE_GROUPS } from '$lib/document/templates';
   import { calledName } from '$lib/document/documents.svelte';
+  import { fonts } from '$lib/editor/fonts.svelte';
   import { languageName, languages, t, TEXT_LANGUAGES } from '$lib/i18n';
   import {
     systemInfo,
@@ -42,6 +43,7 @@
   import TextField from '$lib/ui/TextField.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import Mark from '$lib/shell/Mark.svelte';
+  import FontField from '$lib/pages/fields/FontField.svelte';
   import OcrLanguageSettings from '$lib/ocr/OcrLanguageSettings.svelte';
   import OcrSettings from '$lib/ocr/OcrSettings.svelte';
   import CreditsDialog from './CreditsDialog.svelte';
@@ -56,7 +58,6 @@
   let tools = $state<ToolsInfo | null>(null);
   let templates = $state.raw<TemplateSummary[]>([]);
   let looking = $state(false);
-  let fonts = $state.raw<string[]>([]);
   /** The window of credits and licences is open. */
   let crediting = $state(false);
 
@@ -106,9 +107,7 @@
     orcid = v.orcid ?? '';
     pandoc = v.pandocPath ?? '';
     // The chooser then offers only the font of the interface: said, not left to look like the system's fonts.
-    fontsList()
-      .then((list) => (fonts = list.map((of) => of.name)))
-      .catch((error) => notifyError(t('settings-error-fonts'), error));
+    fonts.listed().catch((error) => notifyError(t('settings-error-fonts'), error));
     try {
       [system, tools, templates] = await Promise.all([
         systemInfo(),
@@ -143,14 +142,6 @@
     keep('lastName', lastName);
     keep('displayName', `${firstName.trim()} ${lastName.trim()}`);
   }
-
-  /** The fonts the editor may set the text in: that of the interface first. */
-  const fontOptions = $derived([
-    { value: '', label: t('settings-editor-font-default') },
-    ...[...fonts]
-      .sort((a, b) => a.localeCompare(b, languages.current))
-      .map((f) => ({ value: f, label: f })),
-  ]);
 
   async function lookAgain() {
     looking = true;
@@ -336,11 +327,12 @@
           <div class="label">{t('settings-editor-font')}</div>
         </div>
         <div class="font" data-editor-font>
-          <Select
-            value={settings.value.editorFont ?? ''}
-            ariaLabel={t('settings-editor-font')}
-            options={fontOptions}
-            onchange={(font) => settings.set('editorFont', font || null)}
+          <FontField
+            label={t('settings-editor-font')}
+            value={settings.value.editorFont}
+            none={t('settings-editor-font-default')}
+            size="md"
+            onchange={(font) => settings.set('editorFont', font)}
           />
         </div>
       </div>

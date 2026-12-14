@@ -1,6 +1,7 @@
 <script lang="ts" generics="T">
   import { PLAIN_COLOURS } from '$lib/ui/colours';
   import { t } from '$lib/i18n';
+  import FontField from '$lib/pages/fields/FontField.svelte';
   import { fromCm, setValue, shownCm, toCm, valueOf, type Row } from './rows';
 
   interface Props {
@@ -28,7 +29,12 @@
       <p class="hint">{row.note}</p>
     {:else}
       {@const value = valueOf(row, target)}
-      <label class="row" class:check={row.kind === 'toggle'}>
+      <!-- What is opened within a label would be pressed with every press on that. -->
+      <svelte:element
+        this={row.kind === 'font' ? 'div' : 'label'}
+        class="row"
+        class:check={row.kind === 'toggle'}
+      >
         <span class="what"
           >{row.label}{#if row.hint}<small>{row.hint}</small>{/if}</span
         >
@@ -90,22 +96,14 @@
             <em>{row.zero && !n ? row.zero : (row.unit ?? '')}</em>
           </span>
         {:else if row.kind === 'font'}
-          <select
-            value={(value as string) ?? ''}
-            onchange={(e) => setValue(row, target, e.currentTarget.value)}
-            data-font
-          >
-            {#if row.blank !== undefined}<option value="">{row.blank}</option>{/if}
-            {#each row.groups as group (group.label)}
-              <optgroup label={group.label}>
-                {#each group.fonts as family (family)}<option value={family}>{family}</option
-                  >{/each}
-              </optgroup>
-            {/each}
-            {#if value && !row.groups.some((g) => g.fonts.includes(value as string))}
-              <option value={String(value)}>{value}</option>
-            {/if}
-          </select>
+          <FontField
+            label={row.label}
+            value={(value as string) || null}
+            carried={row.carried}
+            none={row.blank}
+            size="md"
+            onchange={(family) => setValue(row, target, family ?? '')}
+          />
         {:else if row.kind === 'colour'}
           {@const colour = (value as string) || ''}
           {@const plain = PLAIN_COLOURS.some(([, c]) => c === colour)}
@@ -159,7 +157,7 @@
             {/if}
           </select>
         {/if}
-      </label>
+      </svelte:element>
     {/if}
   {/if}
 {/each}

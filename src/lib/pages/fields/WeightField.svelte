@@ -1,6 +1,7 @@
 <script lang="ts">
   /** How heavy letters are: the weights that the font has, by their usual names. */
   import { untrack } from 'svelte';
+  import { filesOf, type Carried } from '$lib/editor/fonts.svelte';
   import { t } from '$lib/i18n';
   import Select from '$lib/ui/Select.svelte';
   import { fontHas } from './font-has.svelte';
@@ -11,9 +12,11 @@
     onchange: (value: number) => void;
     /** The family of the letters, which is asked for what it has. */
     family: string;
+    /** The files of fonts that the document carries. */
+    carried?: readonly Carried[];
   }
 
-  let { label, value, onchange, family }: Props = $props();
+  let { label, value, onchange, family, carried = [] }: Props = $props();
 
   const NAMES: Record<number, () => string> = {
     100: () => t('dials-weight-100'),
@@ -31,8 +34,8 @@
 
   let now = $derived(value);
   $effect(() => {
-    const of = family;
-    untrack(() => fontHas.ask(of));
+    const [of, files] = [family, filesOf(family, carried)];
+    untrack(() => fontHas.ask(of, files));
   });
   const weights = $derived.by(() => {
     const has = fontHas.of(family)?.weights;

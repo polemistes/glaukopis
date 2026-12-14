@@ -22,9 +22,8 @@
   import Pin from '@lucide/svelte/icons/pin';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { Leads } from '$lib/api/pages';
-  import { fonts } from '$lib/editor/fonts.svelte';
   import { t } from '$lib/i18n';
   import { openMenu } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
@@ -32,6 +31,7 @@
   import { isChosen, keyOf, lookOf, type Dial } from './adjusting';
   import type { Adjusting } from './adjusting.svelte';
   import { barPlace, type Frame } from './bar-place';
+  import FontField from './fields/FontField.svelte';
   import type { Laid } from './laid';
   import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
@@ -81,22 +81,11 @@
           ? String(value) || t('pages-number-none')
           : String(value ?? '');
 
-  $effect(() => {
-    if (dials.some((dial) => dial.of === 'font')) untrack(() => fonts.ask());
-  });
-  const families = $derived(
-    [...fonts.ofComputer]
-      .sort((a, b) => a.localeCompare(b))
-      .map((font) => ({ value: font, label: font })),
-  );
-  /** What a dial is chosen from: the fonts, or the forms of a number and none. */
-  const choices = (dial: Dial) =>
-    dial.of === 'font'
-      ? families
-      : [
-          { value: '', label: t('pages-number-none') },
-          ...(dial.options ?? []).map((form) => ({ value: form, label: form })),
-        ];
+  /** What the number of a heading is chosen from: its forms, and none. */
+  const forms = (dial: Dial) => [
+    { value: '', label: t('pages-number-none') },
+    ...(dial.options ?? []).map((form) => ({ value: form, label: form })),
+  ];
 
   /** Where what is asked of the dial holds. */
   const holds = $derived(adjusting.dial && adjusting.stands(adjusting.dial).place);
@@ -203,11 +192,25 @@
           ondone={onkeys}
         />
       {/key}
+    {:else if dial.of === 'font'}
+      <span class="chosen" data-dial-value>
+        <FontField
+          label={dial.name}
+          value={String(dial.value ?? '')}
+          carried={adjusting.carried}
+          instead={adjusting.instead}
+          onchange={(chosen) => {
+            adjusting.fix(chosen);
+            // The chooser gives the keys back to its button as it closes.
+            void tick().then(onkeys);
+          }}
+        />
+      </span>
     {:else if isChosen(dial)}
-      <span class="font" data-dial-value>
+      <span class="chosen" data-dial-value>
         <Select
           value={String(dial.value)}
-          options={choices(dial)}
+          options={forms(dial)}
           size="sm"
           ariaLabel={dial.name}
           onchange={(chosen) => {
@@ -473,8 +476,12 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .font {
+  .chosen {
+    display: inline-flex;
     width: 170px;
+  }
+  .chosen > :global(*) {
+    flex: 1;
   }
   .steady {
     display: inline-grid;

@@ -4,7 +4,7 @@
  */
 
 import type { PageOf, Trouble } from '$lib/api/pages';
-import { t } from '$lib/i18n';
+import { languages, t } from '$lib/i18n';
 
 /** Something to know; of a page, where it is of one. */
 export interface Remark {
@@ -12,7 +12,30 @@ export interface Remark {
   words: string;
 }
 
-/** What there is to know: of the pages first, in their order, then of all of them. The works that were not found are one. */
+/** So many letters that a font has not are told by the core, and no more of them (`LETTERS` in `pages/told.rs`). */
+const LETTERS = 12;
+
+/** What there is to know of a font; nothing where it is not of one. */
+function ofFont(x: Trouble): string | null {
+  switch (x.kind) {
+    case 'font':
+      return t('pages-font-gone', { font: x.family, instead: x.instead });
+    case 'letters': {
+      const letters = [...x.letters];
+      return t('pages-font-letters', {
+        font: x.family,
+        letters: letters.join(' ') + (letters.length < LETTERS ? '' : ' …'),
+        others: new Intl.ListFormat(languages.current, { type: 'conjunction' }).format(x.set_in),
+      });
+    }
+    case 'kept':
+      return t('pages-font-kept', { font: x.family });
+    default:
+      return null;
+  }
+}
+
+/** What there is to know: of the pages first, in their order, then of all of them, the fonts first. The works that were not found are one. */
 export function remarksOf(pages: readonly PageOf[], trouble: readonly Trouble[]): Remark[] {
   const called = (page: number) => pages[page - 1]?.label || String(page);
   const ofPages = trouble
@@ -32,6 +55,7 @@ export function remarksOf(pages: readonly PageOf[], trouble: readonly Trouble[])
   const works = trouble.filter((x) => x.kind === 'work').length;
   return [
     ...ofPages,
+    ...trouble.flatMap((x) => ofFont(x) ?? []).map((words) => ({ words })),
     ...(works ? [{ words: t('pages-works-gone', { count: works }) }] : []),
     ...trouble.flatMap((x) => (x.kind === 'said' ? [{ words: x.words }] : [])),
   ];

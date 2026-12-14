@@ -3,7 +3,7 @@
 // dragged, pinned and let go of, for all pages, for one and within one element;
 // a line that is too tight asked to be looser; the space between two words
 // fixed; a paragraph larger only where it stands, in its element, and
-// everywhere; an image; each step undone and done again. The same in a play
+// everywhere; another font, from those there are, and one that is not there; an image; each step undone and done again. The same in a play
 // with acts and scenes, in a book whose chapters go on counting through its
 // parts, and on a poster, which is one element and has no more than a first
 // and a last place to say something. Nothing anywhere is called a chapter but
@@ -65,6 +65,27 @@ const redo = () => remade(app, () => app.keys(['Control', 'Shift', 'z']));
 const dial = async (id) => {
   if ((await bar(app)).on !== id) await press(`[data-dial="${id}"]`);
 };
+/** Opens the list of fonts of the bar. */
+const openFonts = async () => {
+  await app.click('[data-taken-bar] [data-dial="font"] [aria-haspopup="dialog"]');
+  await app.waitFor('[data-font-find]');
+  await until('the fonts to be listed', async () => (await fontsListed()).headings.length > 0);
+  await sleep(300);
+};
+/** What is drawn of that list: whose the fonts are and which, the one the keyboard is on, what is said where the one there is now is not there, and how many fonts the page was given letters of. */
+const fontsListed = () =>
+  app.exec(`
+    const find = document.querySelector('[data-font-find]');
+    const on = document.getElementById(find?.getAttribute('aria-activedescendant') ?? '');
+    const drawn = [...document.querySelectorAll('[data-font] .family')];
+    return {
+      headings: [...document.querySelectorAll('[data-fonts-of]')].map((e) => e.textContent.trim()),
+      fonts: drawn.map((e) => e.textContent.trim()).slice(0, 30),
+      on: on?.querySelector('.family').textContent.trim() ?? null,
+      gone: document.querySelector('[data-font-gone]')?.textContent.trim() ?? '',
+      letters: [...document.fonts].filter((f) => f.family.includes('glaukopis-letters')).length,
+      drawn: drawn.filter((e) => getComputedStyle(e).fontFamily.includes('glaukopis-letters')).length,
+    };`);
 /** Where it can hold, as the menu has it. */
 const places = async () => {
   await press('[data-holds]');
@@ -296,12 +317,51 @@ try {
   check('what was asked to be larger is so much larger than the rest, also when that is made smaller', less.join() === [usual + 0.5, usual, usual - 0.5].join(), less.join(' '));
   await take('Paragraph2x1');
   await dial('font');
-  await remade(app, () =>
-    app.exec(`const s = document.querySelector('[data-taken-bar] select'); const other = [...s.options].find((o) => o.value === 'DejaVu Serif') ?? [...s.options].find((o) => o.value !== s.value); s.value = other.value; s.dispatchEvent(new Event('change', { bubbles: true }));`),
+  await openFonts();
+  let listed = await fontsListed();
+  await app.screenshot('adjusting-fonts');
+  check(
+    'the fonts are under whose they are, those of Glaukopis first, and the one there is now is in view',
+    listed.headings[0] === 'Glaukopis' && listed.fonts.includes('Libertinus Serif') && listed.on === 'Libertinus Serif' && !listed.gone,
+    JSON.stringify(listed),
   );
+  await until('the letters of a font of Glaukopis', async () => (await fontsListed()).letters > 0, 5000).catch(() => {});
+  listed = await fontsListed();
+  check('and those that the web view does not know are drawn in their own letters', listed.letters > 0 && listed.drawn > 0, JSON.stringify(listed));
+  await app.press('ArrowDown');
+  await app.press('ArrowUp');
+  check('the keys go through them', (await fontsListed()).on === 'Libertinus Serif', (await fontsListed()).on);
+  await app.keys('courier pr');
+  await sleep(200);
+  await app.screenshot('adjusting-fonts-found');
+  await remade(app, () => app.press('Enter'));
   b = await bar(app);
   await app.screenshot('adjusting-font');
-  check('another font is chosen from those of the computer', !/Libertinus/.test(b?.facts[0]) && b.said, says(b));
+  check('another font is found by its name and chosen', b?.facts[0] === 'Font Courier Prime' && b.said, says(b));
+  await undo();
+  b = await bar(app);
+  check('and the pages have the keys then: it is undone', b?.facts[0] === 'Font Libertinus Serif', says(b));
+  await letGo(app);
+
+  // --- a font that is not there ---
+  await design({ 'styles/text/font': 'Nowhere Sans' });
+  await app.click('[data-pages-trouble]');
+  await app.waitFor('[data-pages-told]');
+  const told = await app.exec(`return [...document.querySelectorAll('[data-pages-told] > *')].map((e) => e.textContent.trim())`);
+  await app.screenshot('adjusting-font-gone-told');
+  check('a font that is not there is told, with what is used instead', told.includes('The font “Nowhere Sans” is not there: Inter is used instead'), told.join(' | '));
+  await app.press('Escape');
+  await take('Paragraph2x1');
+  await dial('font');
+  const sign = await app.exec(`return document.querySelector('[data-taken-bar] [data-dial="font"] [role="img"]')?.getAttribute('aria-label') ?? ''`);
+  check('and where it is chosen it is marked', sign === 'The font is not on this computer: Inter is used instead', sign);
+  await openFonts();
+  listed = await fontsListed();
+  await app.screenshot('adjusting-font-gone');
+  check('and stands first in the list, as not there', listed.on === 'Nowhere Sans' && listed.gone.startsWith('The font is not on this computer'), JSON.stringify(listed));
+  await app.press('Escape');
+  await sleep(200);
+  check('the list is closed and the paragraph still taken', !(await app.exists('[data-font-find]')) && !!(await bar(app)));
   await undo();
   await letGo(app);
 

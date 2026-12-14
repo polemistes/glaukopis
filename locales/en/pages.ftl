@@ -50,6 +50,12 @@ pages-picture-gone = Page { $page }: the image “{ $name }” is not there
 pages-picture-gone-nameless = Page { $page }: the file of an image is not there
 # A box on a page has more text than it has room for. The box is called by its name in the design of the page.
 pages-too-much = Page { $page }: more than there is room for in “{ $box }”
+# A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
+pages-font-gone = The font “{ $font }” is not there: { $instead } is used instead
+# A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
+pages-font-letters = “{ $font }” does not have { $letters }: they are set in { $others }
+# Who made the font has said in it that it must not be handed on, so that its file is not put in the document as that of other fonts is.
+pages-font-kept = “{ $font }” cannot be kept in the document: its maker does not allow it
 pages-works-gone = { $count ->
     [one] { $count } work cited was not found, neither in the library nor in the document.
    *[other] { $count } works cited were not found, neither in the library nor in the document.

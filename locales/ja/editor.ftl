@@ -296,5 +296,3 @@ editor-highlight-colour = ハイライトの色
 
 editor-language-document-title = 文書の言語
 
-# The group of every font, where the font of a kind of the writer's own is chosen.
-editor-own-kind-fonts = すべてのフォント

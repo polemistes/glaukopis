@@ -5,8 +5,9 @@
  */
 
 import type { KindFamily, Look } from '$lib/api/documents';
+import type { Carried } from './fonts.svelte';
 import { languages, t } from '$lib/i18n';
-import { lengthOk, rowsOf, type Choices, type FontGroup, type Row } from '$lib/ui/settings/rows';
+import { lengthOk, rowsOf, type Choices, type Row } from '$lib/ui/settings/rows';
 
 /** The measures that are lengths, written with their unit. */
 const LENGTHS = ['indentLeft', 'indentRight', 'firstLine', 'spaceBefore', 'spaceAfter'] as const;
@@ -28,11 +29,12 @@ function say(look: Look, key: keyof Look, value: unknown) {
 /**
  * The rows for a kind of one family: a kind of paragraph has them all, a
  * kind of words only what words can have. With `sign`, a row for what
- * stands in a break.
+ * stands in a break. `carried` are the files of fonts that the document
+ * carries, to choose among.
  */
 export function kindRows(
   family: KindFamily,
-  { sign = false, fonts }: { sign?: boolean; fonts: FontGroup[] },
+  { sign = false, carried }: { sign?: boolean; carried?: readonly Carried[] } = {},
 ): Row<Look>[] {
   const { text, number, choice, length, font, colour } = rowsOf<Look>();
   const asBase = t('format-as-the-base');
@@ -74,8 +76,7 @@ export function kindRows(
     font(
       t('format-typeface'),
       { get: (look) => look.font ?? '', set: (look, value) => say(look, 'font', value) },
-      fonts,
-      { blank: asBase },
+      { blank: asBase, carried },
     ),
     colour(
       t('format-colour'),

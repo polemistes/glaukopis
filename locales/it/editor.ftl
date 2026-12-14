@@ -299,5 +299,3 @@ editor-highlight-colour = Colore di evidenziazione
 ## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
 editor-language-document-title = La lingua del documento
 
-# The group of every font, where the font of a kind of the writer's own is chosen.
-editor-own-kind-fonts = Tutti i font

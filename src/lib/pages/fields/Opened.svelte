@@ -13,12 +13,21 @@
     open?: boolean;
     /** How wide what opens is, in pixels. */
     width?: number;
+    /** As high as the fields of a form, and as wide as its room is, or low as in a row of the panel. */
+    size?: 'sm' | 'md';
     /** What the button shows. */
     face: Snippet;
     children: Snippet;
   }
 
-  let { label, open = $bindable(false), width = 260, face, children }: Props = $props();
+  let {
+    label,
+    open = $bindable(false),
+    width = 260,
+    size = 'sm',
+    face,
+    children,
+  }: Props = $props();
 
   const uid = $props.id();
   let button = $state<HTMLButtonElement>();
@@ -56,7 +65,7 @@
 <button
   bind:this={button}
   type="button"
-  class="face"
+  class="face {size}"
   aria-haspopup="dialog"
   aria-expanded={open}
   aria-labelledby="{uid}-label {uid}-face"
@@ -89,6 +98,11 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
+  }
+  .md {
+    width: 100%;
+    height: var(--control-h);
+    border-radius: var(--radius-s);
   }
   @media (hover: hover) {
     .face:hover {

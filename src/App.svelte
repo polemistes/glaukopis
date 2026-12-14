@@ -6,6 +6,7 @@
   import { languageSet, languagesInfo, logPage } from '$lib/api/system';
   import { listPane, newWindow, toSearch } from '$lib/home/list.svelte';
   import { noticesTake, onNotices } from '$lib/api/notices';
+  import { setEditorFont } from '$lib/editor/letters';
   import { languageName, languages, load, t } from '$lib/i18n';
   import { notifyError, toasts } from '$lib/ui/toast.svelte';
   import { readOwnWords } from '$lib/words/own';
@@ -408,9 +409,7 @@
   // The font of the text editor, where one is chosen; else that of the interface's text.
   $effect(() => {
     const font = settings.value.editorFont;
-    if (font)
-      document.documentElement.style.setProperty('--font-editor', `"${font}", var(--font-text)`);
-    else document.documentElement.style.removeProperty('--font-editor');
+    untrack(() => void setEditorFont(font));
   });
 
   // The size of the whole interface, as the window's own zoom: everything

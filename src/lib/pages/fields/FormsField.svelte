@@ -1,6 +1,7 @@
 <script lang="ts">
   /** The other forms that a font has of its letters, each turned on and off by itself. */
   import { untrack } from 'svelte';
+  import { filesOf, type Carried } from '$lib/editor/fonts.svelte';
   import { t } from '$lib/i18n';
   import { fontHas } from './font-has.svelte';
   import { formsOf, formTold } from './forms';
@@ -12,14 +13,16 @@
     onchange: (value: string[]) => void;
     /** The family of the letters, which is asked for what it has. */
     family: string;
+    /** The files of fonts that the document carries. */
+    carried?: readonly Carried[];
   }
 
-  let { label, value, onchange, family }: Props = $props();
+  let { label, value, onchange, family, carried = [] }: Props = $props();
 
   let now = $derived(value);
   $effect(() => {
-    const of = family;
-    untrack(() => fontHas.ask(of));
+    const [of, files] = [family, filesOf(family, carried)];
+    untrack(() => fontHas.ask(of, files));
   });
   const has = $derived(fontHas.of(family));
   const forms = $derived(formsOf(has?.features ?? [], now));

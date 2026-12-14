@@ -48,6 +48,12 @@ pages-picture-gone = Side { $page }: bildet «{ $name }» finnes ikke
 pages-picture-gone-nameless = Side { $page }: filen til et bilde finnes ikke
 # En boks på en side har mer tekst enn den har plass til. Boksen kalles med navnet den har i utformingen av siden.
 pages-too-much = Side { $page }: mer enn det er plass til i «{ $box }»
+# En skrift dokumentet er satt i, finnes verken på datamaskinen eller i dokumentet; $instead er skriften sidene har i stedet.
+pages-font-gone = Skriften «{ $font }» finnes ikke: { $instead } brukes i stedet
+# En skrift mangler noen av bokstavene i teksten. $letters er bokstavene, med mellomrom mellom, $others skriftene de trykkes i.
+pages-font-letters = «{ $font }» har ikke { $letters }: de settes i { $others }
+# Den som har laget skriften, har sagt i den at den ikke kan gis videre, så filen legges ikke i dokumentet slik den gjør for andre skrifter.
+pages-font-kept = «{ $font }» kan ikke legges i dokumentet: den som har laget skriften, tillater det ikke
 pages-works-gone = { $count ->
     [one] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.
    *[other] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.

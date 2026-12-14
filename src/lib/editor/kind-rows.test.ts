@@ -13,8 +13,7 @@ describe('the lengths of a look', () => {
 });
 
 describe('the rows of a look', () => {
-  const rows = (family: KindFamily, sign = false): Row<Look>[] =>
-    kindRows(family, { sign, fonts: [{ label: 'All', fonts: ['EB Garamond'] }] });
+  const rows = (family: KindFamily, sign = false): Row<Look>[] => kindRows(family, { sign });
   const labels = (family: KindFamily) =>
     rows(family)
       .map((r) => ('label' in r ? r.label : ''))

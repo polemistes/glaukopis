@@ -214,6 +214,32 @@ describe('the bar while the pages are shown', () => {
     expect(find('[data-pages-told]')).toBeNull();
   });
 
+  it('tells which fonts are not there, or have not all letters, and what is used instead', () => {
+    const { press } = setUp({
+      trouble: [
+        { kind: 'work', id: 'a' },
+        { kind: 'font', family: 'Brill', instead: 'Libertinus Serif' },
+        {
+          kind: 'letters',
+          family: 'Courier Prime',
+          letters: 'λש',
+          set_in: ['Cardo', 'SBL Hebrew'],
+        },
+        { kind: 'letters', family: 'Garamond', letters: 'αβγδεζηθικλμ', set_in: ['Cardo'] },
+        { kind: 'kept', family: 'Minion' },
+      ],
+    });
+    press('[data-pages-trouble]');
+    const told = [...document.querySelectorAll('[data-pages-told] > *')];
+    expect(told.map((x) => x.textContent)).toEqual([
+      'The font “Brill” is not there: Libertinus Serif is used instead',
+      '“Courier Prime” does not have λ ש: they are set in Cardo and SBL Hebrew',
+      '“Garamond” does not have α β γ δ ε ζ η θ ι κ λ μ …: they are set in Cardo',
+      '“Minion” cannot be kept in the document: its maker does not allow it',
+      '1 work cited was not found, neither in the library nor in the document.',
+    ]);
+  });
+
   it('has no sign where there is nothing to know', () => {
     expect(setUp().find('[data-pages-trouble]')).toBeNull();
   });

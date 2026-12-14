@@ -1,42 +1,95 @@
 /**
- * The fonts to choose among: those most documents are set in, and those of
- * this computer, which the core lists. Listed once, when they are first
- * asked for, for every chooser of fonts.
+ * The fonts there are to choose among, and whose each is. The core lists those
+ * that come with Glaukopis and those of this computer, once for every chooser
+ * of fonts; those that a document carries are its own to tell
+ * (`document/fonts.ts`). A family is told once, as the pages take it: one that
+ * comes with Glaukopis is never anyone else's, and one that the document
+ * carries is the document's, also where the computer has it.
  */
 
 import { fontsList } from '$lib/api/documents';
+import type { FontFamily, Whose } from '$lib/api/pages';
 
-/** The fonts that are offered though the computer may not have them: a document is often set where they are. */
-export const USUAL_FONTS: readonly string[] = [
-  'Times New Roman',
-  'Arial',
-  'Calibri',
-  'Garamond',
-  'Georgia',
-  'Palatino',
-  'Libertinus Serif',
-  'Gentium Plus',
-  'New Athena Unicode',
-];
+/** A file of a font that a document carries. */
+export interface Carried {
+  hash: string;
+  family: string;
+}
+
+/** The fonts of one, in the order of their names. */
+export interface FontsOf {
+  whose: Whose;
+  families: string[];
+}
+
+/** A family by its name, however it is written. */
+export const familyKey = (family: string) => family.trim().toLowerCase();
+
+/** The hashes of the files that a document carries of a family. */
+export const filesOf = (family: string, carried: readonly Carried[]): string[] =>
+  carried.filter((one) => familyKey(one.family) === familyKey(family)).map((one) => one.hash);
+
+/** The fonts in three groups, each family once, with those that a document carries among them; a group without any is left out. */
+export function grouped(
+  list: readonly FontFamily[],
+  carried: readonly Carried[],
+  language?: string,
+): FontsOf[] {
+  const taken = new Set<string>();
+  const { compare } = new Intl.Collator(language);
+  const of = (whose: Whose, names: readonly string[]): FontsOf => {
+    const families = names.filter((name) => {
+      const key = familyKey(name);
+      return key && !taken.has(key) && taken.add(key);
+    });
+    return { whose, families: families.sort(compare) };
+  };
+  const listed = (whose: Whose) => list.filter((one) => one.whose === whose).map((one) => one.name);
+  return [
+    of('glaukopis', listed('glaukopis')),
+    of(
+      'document',
+      carried.map((one) => one.family),
+    ),
+    of('computer', listed('computer')),
+  ].filter((group) => group.families.length);
+}
 
 class Fonts {
-  /** The fonts there are on this computer, those of Glaukopis among them, once they have been listed. */
-  ofComputer = $state.raw<string[]>([]);
-  #asked = false;
+  /** The fonts of Glaukopis and of this computer; nothing until they have been listed. */
+  list = $state.raw<readonly FontFamily[] | null>(null);
+  #listing: Promise<readonly FontFamily[]> | undefined;
+  readonly #whose = $derived(
+    new Map((this.list ?? []).map((one) => [familyKey(one.name), one.whose])),
+  );
 
-  /** Lists the fonts of this computer, the first time it is asked. */
-  ask() {
-    if (this.#asked) return;
-    this.#asked = true;
-    fontsList()
-      .then((list) => (this.ofComputer = list.map((of) => of.name)))
-      // The usual fonts are still offered; the log says why the others are not. It is not asked again.
-      .catch((error) => console.error('the fonts of this computer could not be listed', error));
+  /** Lists them, once; where they could not be listed, that is asked again the next time. */
+  listed(): Promise<readonly FontFamily[]> {
+    return (this.#listing ??= fontsList()
+      .then((list) => (this.list = list))
+      .catch((error) => {
+        this.#listing = undefined;
+        throw error;
+      }));
   }
 
-  /** Every font to choose among, each once. */
-  get all(): string[] {
-    return [...new Set([...USUAL_FONTS, ...this.ofComputer])];
+  /** Has them listed, for a chooser that shows those there are. */
+  ask() {
+    this.listed().catch((error) => console.error('the fonts could not be listed', error));
+  }
+
+  /** Whose a family is; null of one that is not there, undefined while the fonts are not listed. */
+  whose(family: string, carried: readonly Carried[] = []): Whose | null | undefined {
+    const of = this.#whose.get(familyKey(family));
+    if (of === 'glaukopis') return of;
+    if (filesOf(family, carried).length) return 'document';
+    return of ?? (this.list ? null : undefined);
+  }
+
+  /** Forgets them, for the tests. */
+  forget() {
+    this.list = null;
+    this.#listing = undefined;
   }
 }
 

@@ -86,8 +86,8 @@ export const bar = (app) =>
     const value = (of) => {
       const field = of.querySelector('[data-dial-value]');
       if (field?.tagName === 'INPUT') return field.value;
-      const font = field?.querySelector('select');
-      return font ? font.value : of.dataset.told ?? field?.dataset.dialValue ?? '';
+      const form = field?.querySelector('select');
+      return form ? form.value : of.dataset.told ?? field?.dataset.dialValue ?? '';
     };
     return {
       is: at.dataset.takenBar,

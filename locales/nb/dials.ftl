@@ -69,6 +69,12 @@ dials-font-find = Finn en skrift
 dials-font-not-found = Ingen slik skrift
 dials-font-add = Legg til en skrift
 dials-font-gone = Skriften finnes ikke på denne datamaskinen
+# Det samme, med skriften $font som sidene har i stedet.
+dials-font-instead = Skriften finnes ikke på denne datamaskinen: { $font } brukes i stedet
+# Overskriftene i listen over skrifter: de som følger med programmet, de som dokumentet har med seg filene til, og de andre.
+dials-fonts-glaukopis = Glaukopis
+dials-fonts-document = Dette dokumentet
+dials-fonts-computer = Denne datamaskinen
 
 # Hvor kraftige bokstavene i en skrift er, fra den letteste.
 dials-weight-100 = Hårfin

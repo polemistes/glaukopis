@@ -8,6 +8,7 @@
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { inTauri } from '$lib/api/backend';
 import { languagesInfo, type Settings } from '$lib/api/system';
+import { setEditorFont } from '$lib/editor/letters';
 import { languages, load, t } from '$lib/i18n';
 import { applyOwn, clearOwn } from '$lib/theme/own';
 
@@ -66,9 +67,7 @@ export function look(chosen: Settings) {
   looked = chosen;
   wear(chosen);
   root.style.setProperty('--text-size', `${chosen.textSize}px`);
-  if (chosen.editorFont)
-    root.style.setProperty('--font-editor', `"${chosen.editorFont}", var(--font-text)`);
-  else root.style.removeProperty('--font-editor');
+  void setEditorFont(chosen.editorFont);
   // Words the stylesheet shows where a figure has no element for them, as the application has them.
   root.style.setProperty('--words-picture-absent', JSON.stringify(t('figures-picture-absent')));
   root.style.setProperty(

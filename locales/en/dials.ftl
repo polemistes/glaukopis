@@ -70,6 +70,12 @@ dials-font-find = Find a font
 dials-font-not-found = No such font
 dials-font-add = Add a font
 dials-font-gone = The font is not on this computer
+# The same, with the font $font that the pages have in its place.
+dials-font-instead = The font is not on this computer: { $font } is used instead
+# The headings of the list of fonts: those that come with the program, those whose files the document carries, and the others.
+dials-fonts-glaukopis = Glaukopis
+dials-fonts-document = This document
+dials-fonts-computer = This computer
 
 # How heavy the letters of a font are, from the lightest.
 dials-weight-100 = Thin
