@@ -31,7 +31,6 @@
   let input = $state<HTMLInputElement>();
   let list = $state<HTMLDivElement>();
 
-  const counting = $derived(numbering.countingOf(project, request.at));
   const numbers = $derived(numbering.of(project, request.at));
 
   const GROUPS = $derived<{ kind: Pointed['kind']; heading: string }[]>([
@@ -42,8 +41,7 @@
   ]);
 
   /** What is called what: "Figure 2", "(1)", "2.1". */
-  const called = (p: Pointed) =>
-    p.kind === 'part' ? (p.number ?? '') : pointerText(p, 'full', counting);
+  const called = (p: Pointed) => (p.kind === 'part' ? (p.number ?? '') : pointerText(p, 'full'));
 
   const rows = $derived.by(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);

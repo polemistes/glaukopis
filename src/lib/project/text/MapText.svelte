@@ -894,11 +894,7 @@
     labels: () => ({
       citation: citationLabel,
       crossref: (target, form) =>
-        pointerText(
-          numbering.of(project, documentAt).byId.get(target),
-          form,
-          numbering.countingOf(project, documentAt),
-        ),
+        pointerText(numbering.of(project, documentAt).byId.get(target), form),
     }),
     holder: (element, part) =>
       scroller?.querySelector<HTMLElement>(`[data-section="${element}"] [data-part="${part}"]`) ??

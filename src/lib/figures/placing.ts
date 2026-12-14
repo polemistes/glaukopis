@@ -13,7 +13,7 @@ import {
   type Transaction,
 } from 'prosemirror-state';
 import { ySyncPluginKey } from 'y-prosemirror';
-import type { DocumentFormat } from '$lib/api/documents';
+import type { DesignShown } from '$lib/api/design';
 import { flow, stand, type Flow, type Stand } from '$lib/editor/schema';
 import { t } from '$lib/i18n';
 
@@ -24,25 +24,19 @@ const STANDS_ALONE = ['figure', 'equation', 'tabular'];
 
 export type Side = 'left' | 'center' | 'right';
 
-/** Where things of a kind stand when nothing is said of one: what the format says. */
+/** Where things of a kind stand when nothing is said of one: what the design says. */
 export interface Usual {
   align: Side;
   wrap: boolean;
 }
 
 export function usualOf(
-  format: DocumentFormat | undefined,
+  shown: DesignShown | undefined,
   kind: 'figure' | 'table' | 'equation',
 ): Usual {
-  const side = (value: unknown): Side => (value === 'left' || value === 'right' ? value : 'center');
-  switch (kind) {
-    case 'figure':
-      return { align: side(format?.figures?.align), wrap: !!format?.figures?.wrap };
-    case 'table':
-      return { align: side(format?.tables?.align), wrap: !!format?.tables?.wrap };
-    case 'equation':
-      return { align: side(format?.equations?.align), wrap: false };
-  }
+  if (kind === 'equation') return { align: shown?.equations ?? 'center', wrap: false };
+  const of = kind === 'figure' ? shown?.figures : shown?.tables;
+  return { align: of?.stand ?? 'center', wrap: !!of?.around };
 }
 
 /** Where something stands, and whether the text flows around it: what is said of it, or what is usual. */

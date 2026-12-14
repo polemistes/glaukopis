@@ -43,6 +43,7 @@
   import { sharedUndo } from './undo';
   import { markActive, setLanguage } from './commands';
   import {
+    LAYOUT_GAPS,
     LAYOUT_NUMBERS,
     LAYOUT_STEP,
     lineAsked,
@@ -59,8 +60,6 @@
   import LineDialog from './LineDialog.svelte';
   import LineNumberingDialog from './LineNumberingDialog.svelte';
   import { kindName } from './kinds';
-  import { toCm } from '$lib/ui/settings/rows';
-  import { annotationsGapWhere, numbersGap } from '$lib/document/line-gaps';
   import { CitationView, FootnoteView, noteNumbers, PageBreakView } from './views.svelte';
   import { saysForm } from './form';
   import { RefMarkView } from './refmarks';
@@ -175,7 +174,7 @@
     });
   });
 
-  // What the layout of the document says of the numbers of a stretch that
+  // What the design of the document says of the numbers of a stretch that
   // does not say: every how many, and on which side (ADR 0041), and where
   // the annotations of lines stand (ADR 0067). The editor
   // is given it through a hook. The numbers of lines and the brackets of
@@ -187,30 +186,26 @@
   // depends on; the rest is read untracked.
   const numbersLayout = $derived.by<NumbersLayout>(() => {
     if (kind !== 'body' || !owner || !holder.has(owner)) return LAYOUT_NUMBERS;
-    const format = holder.formatOf(owner);
-    const verse = format?.verse;
-    const step = toCm(format?.text.indentStep ?? '');
+    const shown = holder.shownOf(owner);
+    const verse = shown?.verse;
     return {
       every: verse?.every ?? LAYOUT_NUMBERS.every,
       side: verse?.side ?? LAYOUT_NUMBERS.side,
       annotations: verse?.annotations ?? null,
-      step: step !== null && step > 0 ? (step * 72) / 2.54 : LAYOUT_STEP,
+      step: shown?.step || LAYOUT_STEP,
     };
   });
   /**
    * How far the numbers and the annotations stand from the text, as the
-   * layout in force puts them on the page (ADR 0076): the annotations as
-   * they stand across from the numbers, and on their side.
+   * design has them on the page (ADR 0076): the annotations as they stand
+   * across from the numbers, and on their side. Each is measured from the
+   * edge the paragraphs share to the near edge of what stands in the margin.
    */
   const gaps = $derived.by(() => {
     const verse =
-      kind === 'body' && owner && holder.has(owner) ? holder.formatOf(owner)?.verse : undefined;
-    const look = verse ?? { every: 5, side: 'left' as const };
-    return {
-      numbers: numbersGap(look),
-      across: annotationsGapWhere(look, false),
-      beside: annotationsGapWhere(look, true),
-    };
+      kind === 'body' && owner && holder.has(owner) ? holder.shownOf(owner)?.verse : undefined;
+    const { numbersGap, acrossGap, besideGap } = verse ?? LAYOUT_GAPS;
+    return { numbers: `${numbersGap}pt`, across: `${acrossGap}pt`, beside: `${besideGap}pt` };
   });
   let drawnWith: { numbers: NumbersLayout; kinds: unknown; language: string } | null = null;
   $effect(() => {

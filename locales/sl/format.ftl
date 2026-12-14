@@ -21,9 +21,6 @@ format-spacing-double = Dvojni
 
 ## The page.
 
-format-page-custom = Druga velikost
-format-page-width = Širina
-format-page-height = Višina
 format-lengths-hint = Dolžine se pišejo z enoto: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Ne ostane sam na dnu strani
 format-new-page = Začne novo stran
 format-break-text = Kaj stoji v premoru
 format-break-text-hint = * * *, kjer ni rečeno nič; # za rokopis
-
-## Page numbers and the running head.
-
-format-page-numbers = Številke strani
-format-page-numbers-show = Strani so oštevilčene
 
 ## About the format: where its requirements are from.
 

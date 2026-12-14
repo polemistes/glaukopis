@@ -21,9 +21,6 @@ format-spacing-double = Dvojité
 
 ## The page.
 
-format-page-custom = Iná veľkosť
-format-page-width = Šírka
-format-page-height = Výška
 format-lengths-hint = Dĺžky sa píšu s jednotkou: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Neostane sám na konci strany
 format-new-page = Začína novú stranu
 format-break-text = Čo stojí v predele
 format-break-text-hint = * * * kde nie je nič povedané; # pre rukopis
-
-## Page numbers and the running head.
-
-format-page-numbers = Čísla strán
-format-page-numbers-show = Strany sú číslované
 
 ## About the format: where its requirements are from.
 

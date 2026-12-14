@@ -22,13 +22,12 @@ import {
   citationWordsOf,
   PLAIN_WORDS,
   pointerText,
+  type PointerWords,
   workText,
   type CitedWork,
   type LabelWords,
   type PointedKind,
 } from '$lib/editor/labels';
-import type { DocumentFormat } from '$lib/api/documents';
-import { HELD_TYPE, heldTypeOf, type HeldType } from '$lib/project/model/changing/held-types';
 import { endsWritten, linkArrow } from '$lib/project/model/changing/links';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
 import {
@@ -76,8 +75,6 @@ interface ElementRead {
   set: SetOff[];
   /** What is said of it as a document, of its own. */
   document: DocumentSettings;
-  /** The document type it holds, where it holds one (record 0184). */
-  held: HeldType | null;
   /**
    * The tree under the project it is in: that child of the project, by its
    * id; nothing for the project itself.
@@ -167,7 +164,6 @@ export function readProject(
       include: (n.get('include') as string | null | undefined) || null,
       set: bodyFacts(blocks).set,
       document: (n.get('document') as DocumentSettings | undefined) ?? {},
-      held: heldTypeOf(n.get(HELD_TYPE)),
       tree: pathTo(tree, nodeId)[1] ?? null,
     });
   }
@@ -199,7 +195,7 @@ export function readProject(
 // ---- what stands outside the text, as the text in view shows it ----
 
 /** Something words can point to, in the document it is counted in. */
-type Pointed = { kind: PointedKind; number: string | null; words: string };
+type Pointed = { kind: PointedKind; number: string | null; called: string; words: string };
 
 /** A reference a project keeps, as a citation shows it. */
 const workOf = (r: RefRecord): CitedWork => ({
@@ -215,14 +211,12 @@ const workOf = (r: RefRecord): CitedWork => ({
  * project's, as `Project.documentOf` lays them, but for the title and the
  * subtitle, which are each document's own. The window works out from them
  * the words each document shows (`LabelWords`), which it has and the
- * worker has not: the format and the language.
+ * worker has not: those of the language of each.
  */
 export interface ReadDocument {
   /** The tree under the project, by its id; the project itself for its own. */
   tree: string;
   settings: DocumentSettings;
-  /** What the type it holds comes to (record 0184); nothing where it holds none. */
-  held?: DocumentFormat;
 }
 
 export function documentsOf(project: ProjectRead): ReadDocument[] {
@@ -236,33 +230,24 @@ export function documentsOf(project: ProjectRead): ReadDocument[] {
   const shared = Object.fromEntries(
     Object.entries(set(own)).filter(([k]) => !OWN_SETTINGS.includes(k as keyof DocumentSettings)),
   ) as DocumentSettings;
-  /** What an element holds, where it is the type it says, or it is the top and says none. */
-  const heldBy = (id: string): DocumentFormat | undefined => {
-    const e = project.byId.get(id);
-    const said = e?.document.template;
-    return e?.held && (!said || e.held.type.id === said) ? e.held.format : undefined;
-  };
-  const top = heldBy(PROJECT);
   return [
-    { tree: PROJECT, settings: set(own), ...(top ? { held: top } : {}) },
-    ...(project.tree.children.get(PROJECT) ?? []).map((tree) => {
-      const held = project.byId.get(tree)?.document.template ? heldBy(tree) : top;
-      return {
-        tree,
-        settings: { ...shared, ...set(project.byId.get(tree)?.document ?? {}) },
-        ...(held ? { held } : {}),
-      };
-    }),
+    { tree: PROJECT, settings: set(own) },
+    ...(project.tree.children.get(PROJECT) ?? []).map((tree) => ({
+      tree,
+      settings: { ...shared, ...set(project.byId.get(tree)?.document ?? {}) },
+    })),
   ];
 }
 
 /**
- * What words that point say in the document of an element, counted as the
- * document counts: see `figures/numbering.svelte.ts`. The document is walked
- * from `top`: the tree under the project that is the document, or the
- * project itself, for the whole of it.
+ * What words that point say in the document of an element. A document that
+ * is searched is not open, and the numbers it is printed with are not known
+ * here: what says itself that it has a number is counted one by one from the
+ * beginning, and nothing else has one. The document is walked from `top`:
+ * the tree under the project that is the document, or the project itself,
+ * for the whole of it.
  */
-function pointersOf(project: ProjectRead, top: string = PROJECT): Map<string, Pointed> {
+function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map<string, Pointed> {
   const out = new Map<string, Pointed>();
   const counted: Record<string, number> = { figure: 0, table: 0, equation: 0 };
   const walkBranch = (branch: string, within: Set<string>) => {
@@ -270,10 +255,15 @@ function pointersOf(project: ProjectRead, top: string = PROJECT): Map<string, Po
       const e = project.byId.get(id);
       if (!e || e.excluded) return;
       if (!root && e.name && !out.has(id))
-        out.set(id, { kind: 'part', number: null, words: e.name });
+        out.set(id, { kind: 'part', number: null, called: '', words: e.name });
       for (const s of e.set) {
         const number = s.numbered ? String(++counted[s.kind]) : null;
-        if (s.id && !out.has(s.id)) out.set(s.id, { kind: s.kind, number, words: s.words });
+        // A space that does not break: "Figure" and its number stay on one line.
+        const called =
+          s.kind === 'equation'
+            ? `(${number})`
+            : [words[s.kind], number].filter(Boolean).join('\u00a0');
+        if (s.id && !out.has(s.id)) out.set(s.id, { kind: s.kind, number, called, words: s.words });
       }
       if (!root && e.include && !within.has(e.include))
         walkBranch(e.include, new Set([...within, e.include]));
@@ -426,8 +416,8 @@ export function searchProject(
   // What stands outside the text, as the text shows it: searched where that
   // is asked for, and shown in the words around what is found in any case.
   // Each document shows it in its own words, which the window sends
-  // (`LabelWords`); one it sent none for, in those of a document without a
-  // format of its own. The words that point are counted in each document.
+  // (`LabelWords`); one it sent none for, in those of a document that says
+  // no language. The words that point are counted in each document.
   const wordsOf = (tree: string) => shownWords[tree] ?? PLAIN_WORDS;
   const lookup = (id: string) => {
     const r = project.refs.get(id);
@@ -444,9 +434,9 @@ export function searchProject(
         citation: (items, mode) => citationText(items, mode, lookup, citation),
         crossref: (target, form) =>
           pointerText(
-            (pointers ??= pointersOf(project, tree)).get(target),
+            (pointers ??= pointersOf(project, said.pointer, tree)).get(target),
             refForm(form),
-            said.pointer,
+            said.pointer.page,
           ),
       };
       labelled.set(tree, (known = { labels, key: JSON.stringify(said) }));

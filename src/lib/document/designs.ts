@@ -48,12 +48,12 @@ function* elementsOf(document: Elements): Generator<string> {
 }
 
 /**
- * How the pages of the document of an element are to be made. Without a
- * design where the type is held from before there were any, or is not held
- * yet: the core then has the plain one. It is read at every making, and only
- * the few elements that say something of their pages are looked at.
+ * The design of the document of an element: the one its type gave it, and
+ * what is said otherwise for the whole document. Without a design where the
+ * type is held from before there were any, or is not held yet: the core then
+ * has the plain one. What it reads is followed, where it is read in an effect.
  */
-export function designAt(project: Project, at: string, document: Elements): DesignAsked {
+export function designOf(project: Project, at: string): Pick<DesignAsked, 'design' | 'changes'> {
   const holder = holderOf(project, at);
   const design = heldBy(project, holder)?.design;
   const way = project.pathTo(at);
@@ -61,7 +61,14 @@ export function designAt(project: Project, at: string, document: Elements): Desi
     linesSaid(project, at),
     ...way.slice(way.indexOf(holder.holder)).map((id) => project.designSaid(id)),
   ].filter((said) => Object.keys(said).length);
+  return { ...(design ? { design } : {}), ...(changes.length ? { changes } : {}) };
+}
 
+/**
+ * How the pages of the document of an element are to be made. It is read at
+ * every making, and only the few elements that say something of their pages are looked at.
+ */
+export function designAt(project: Project, at: string, document: Elements): DesignAsked {
   const within: Record<string, DesignChanges> = {};
   const adjusted: PagesRequest['adjusted'] = [];
   const saying = project.elementsOfPages();
@@ -75,8 +82,7 @@ export function designAt(project: Project, at: string, document: Elements): Desi
     }
   }
   return {
-    ...(design ? { design } : {}),
-    ...(changes.length ? { changes } : {}),
+    ...designOf(project, at),
     ...(Object.keys(within).length ? { within } : {}),
     ...(adjusted.length ? { adjusted } : {}),
   };

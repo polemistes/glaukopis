@@ -5,25 +5,21 @@
  * A document holds its type as it was when it was chosen: the nearest
  * element at or over the one typeset that says a type holds it, or the top,
  * which holds the type a new document was given (`holderOf`, `heldAt`).
- * Everything about a document reads that (`typeFormatAt`, `typeAt`,
- * `formatFor`, `templateUsed`, `choice`), and never the type as this
- * computer has it, which is read only where it is the type itself that is
- * meant (`typeFormat`, `templateOf`): the chooser's list, a type taken to
- * be held.
+ * Everything about a document reads that (`typeAt`, `templateUsed`,
+ * `choice`), and never the type as this computer has it, which is read only
+ * where it is the type itself that is meant (`templateOf`): the chooser's
+ * list, a type taken to be held.
  *
- * How a type looks is how the files a document is exported as look, and its
- * pages printed. Of that a document says two things itself: its reference
- * style, and whether its lines are numbered.
+ * How a document looks is its design (`designs.ts`), which its pages and the
+ * files it is exported as are made by. A text shows a few things of it, how
+ * tables and figures stand, what numbers its lines have: the core tells them
+ * of a design (`shownAt`).
  */
 
+import { stylesList, type DocumentRequest, type StyleSummary } from '$lib/api/documents';
+import { designShown, type DesignSaid, type DesignShown } from '$lib/api/design';
+import type { Design } from '$lib/api/pages';
 import {
-  stylesList,
-  type DocumentFormat,
-  type DocumentRequest,
-  type StyleSummary,
-} from '$lib/api/documents';
-import {
-  templatesComeTo,
   templatesDesign,
   templatesGet,
   templatesList,
@@ -31,7 +27,7 @@ import {
   type TemplateSummary,
 } from '$lib/api/templates';
 import { composed, type CompositionChanges } from '$lib/document/composition';
-import { designAt } from './designs';
+import { designAt, designOf } from './designs';
 import { has, t } from '$lib/i18n';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
@@ -115,11 +111,12 @@ class Documents {
   styles = $state.raw<StyleSummary[]>([]);
   templates = $state.raw<TemplateSummary[]>([]);
   loaded = $state(false);
-  /** Rises when what a type comes to has been worked out: what waits for one follows it. */
-  workedOut = $state(0);
-  /** What each type the application has comes to, by its id; null for one that could not be worked out. */
-  #comeTo = new SvelteMap<string, DocumentFormat | null>();
-  #working = new Map<string, Promise<DocumentFormat>>();
+  /** What a text shows of each design asked about, by `#keyOf`; null for one that could not be told of. */
+  #shown = new SvelteMap<string, DesignShown | null>();
+  /** Every design asked about has a name here, so that the same design is asked about once. */
+  #designs = new WeakMap<Design, string>();
+  /** What was told last of the document of each element: shown until what it has now has been told. */
+  #shownLast = new WeakMap<Project, Map<string, DesignShown>>();
   /**
    * The templates that have been read, by their ids; null for one that
    * could not be. Reactive, so that what chose by a template not yet read
@@ -128,6 +125,11 @@ class Documents {
   #templates = new SvelteMap<string, Template | null>();
   #reading = new Map<string, Promise<Template>>();
   #loading: Promise<void> | null = null;
+
+  /** Rises when a type has been read: what reads many at once without following each follows this. */
+  get typesRead(): number {
+    return this.#templates.size;
+  }
 
   load(): Promise<void> {
     if (this.loaded) return Promise.resolve();
@@ -138,7 +140,6 @@ class Documents {
   async reload() {
     try {
       this.styles = await stylesList();
-      this.#comeTo.clear();
       this.#templates.clear();
       this.loaded = true;
     } catch (error) {
@@ -156,18 +157,14 @@ class Documents {
 
   /**
    * A type as a document is to hold it (record 0184): as this computer has
-   * it now, the type, what it comes to and the design of its pages; where this computer lacks it, as
-   * an element of the project holds it. Fails where neither has it.
+   * it now, the type and the design of its pages; where this computer lacks it,
+   * as an element of the project holds it. Fails where neither has it.
    */
   async typeToHold(id: string, project?: Project | null): Promise<HeldType> {
     await this.load();
     if (this.templateSummary(id)) {
-      const [type, format, design] = await Promise.all([
-        this.templateOf(id),
-        this.comeTo(id),
-        templatesDesign(id),
-      ]);
-      return JSON.parse(JSON.stringify({ type, format, design })) as HeldType;
+      const [type, design] = await Promise.all([this.templateOf(id), templatesDesign(id)]);
+      return JSON.parse(JSON.stringify({ type, design })) as HeldType;
     }
     const held = project?.heldType(id);
     if (held) return JSON.parse(JSON.stringify(held)) as HeldType;
@@ -187,103 +184,51 @@ class Documents {
     return held ? heldSummary(held) : this.style(id);
   }
 
-  /** What a type the application has comes to, worked out by the core once and kept. */
-  comeTo(id: string): Promise<DocumentFormat> {
-    const known = this.#comeTo.get(id);
-    if (known) return Promise.resolve(known);
-    let working = this.#working.get(id);
-    if (!working) {
-      working = templatesComeTo(id).then(
-        (format) => {
-          this.#comeTo.set(id, format);
-          this.#working.delete(id);
-          this.workedOut++;
-          return format;
-        },
-        (error) => {
-          this.#comeTo.set(id, null);
-          this.#working.delete(id);
-          this.workedOut++;
-          throw error;
-        },
-      );
-      this.#working.set(id, working);
-    }
-    return working;
+  /** A design as it is asked about told from others: by itself, which is the same object while it is the same, and what is said otherwise. */
+  #keyOf({ design, changes }: DesignSaid): string {
+    let name = design ? this.#designs.get(design) : 'plain';
+    if (!name) this.#designs.set(design!, (name = crypto.randomUUID()));
+    return changes?.length ? `${name}\n${JSON.stringify(changes)}` : name;
   }
 
-  /** The same, as worked out already, reactive; asked for where it has not been, and nothing until then. */
-  comeToCached(id: string): DocumentFormat | undefined {
-    const known = this.#comeTo.get(id);
-    if (known === undefined) queueMicrotask(() => this.comeTo(id).catch(() => {}));
+  /** What a text shows of a design: reactive; asked for where it has not been told, and nothing until then. */
+  shownOf(said: DesignSaid): DesignShown | undefined {
+    const key = this.#keyOf(said);
+    const known = this.#shown.get(key);
+    if (known === undefined)
+      queueMicrotask(() => {
+        if (this.#shown.has(key) || this.#asking.has(key)) return;
+        this.#asking.add(key);
+        designShown(said).then(
+          (shown) => {
+            this.#asking.delete(key);
+            if (this.#shown.size > 64) this.#shown.clear();
+            this.#shown.set(key, shown);
+          },
+          (error) => {
+            console.warn('What a text shows of a design could not be told', error);
+            this.#asking.delete(key);
+            this.#shown.set(key, null);
+          },
+        );
+      });
     return known ?? undefined;
   }
 
-  /**
-   * What a type comes to as this computer has it: the type itself, and no
-   * document's. For the chooser's list and a type taken to be held. A type the core does not have is the plain document.
-   */
-  async typeFormat(id: string): Promise<DocumentFormat> {
-    await this.load();
-    return this.comeTo(id).catch(() => this.comeTo(PLAIN_TEMPLATE));
-  }
-
-  /** The same, as worked out already: reactive; nothing until it has arrived. */
-  typeFormatCached(id: string): DocumentFormat | undefined {
-    return this.#comeTo.get(id) === null
-      ? this.comeToCached(PLAIN_TEMPLATE)
-      : this.comeToCached(id);
-  }
+  #asking = new Set<string>();
 
   /**
-   * What the type of the document typeset from `at` comes to (record 0184):
-   * as the document holds it; where it holds none yet, as this computer has
-   * the type it names, which the document is given to hold a moment after.
+   * What the texts of the document of an element show of its design: reactive;
+   * nothing until it has been told. Where the design has been changed, what
+   * was told before, until the new is there, so that nothing in the text
+   * moves away and back.
    */
-  async typeFormatAt(project: Project, at: string = PROJECT): Promise<DocumentFormat> {
-    const held = heldAt(project, at);
-    return held ? held.format : this.typeFormat(typeIdAt(project, at));
-  }
-
-  /** The same, as read already: reactive; the same object while the document holds the same. */
-  typeFormatAtCached(project: Project, at: string = PROJECT): DocumentFormat | undefined {
-    const held = heldAt(project, at);
-    return held ? held.format : this.typeFormatCached(typeIdAt(project, at));
-  }
-
-  /**
-   * How the document of an element looks, as it is to be used: what the type
-   * it holds comes to, with the reference style the document says, and
-   * whether its lines are numbered where the document says so.
-   */
-  async formatFor(project: Project, at: string): Promise<DocumentFormat> {
-    return this.#said(await this.typeFormatAt(project, at), project, at);
-  }
-
-  /** As `formatFor`, as read already: reactive; nothing until the type has been worked out. */
-  formatForCached(project: Project, at: string): DocumentFormat | undefined {
-    const type = this.typeFormatAtCached(project, at);
-    if (!type) return undefined;
-    const { style, lineNumbers } = project.documentOf(at).settings;
-    const key = `${type.id}\n${style}\n${lineNumbers}`;
-    const kept = this.#madeOf.get(key);
-    if (kept && kept.type === type) return kept.format;
-    const format = this.#said(type, project, at);
-    if (this.#madeOf.size > 32) this.#madeOf.clear();
-    this.#madeOf.set(key, { type, format });
-    return format;
-  }
-
-  /** What `formatForCached` has made, by what it was made of, so that the same is the same object. */
-  #madeOf = new Map<string, { type: DocumentFormat; format: DocumentFormat }>();
-
-  /** What a type comes to with what the document of an element says itself: plain data of its own. */
-  #said(type: DocumentFormat, project: Project, at: string): DocumentFormat {
-    const { style, lineNumbers } = project.documentOf(at).settings;
-    const format = $state.snapshot(type) as DocumentFormat;
-    if (style) format.style = style;
-    if (lineNumbers !== undefined) format.lineNumbers = lineNumbers;
-    return format;
+  shownAt(project: Project, at: string): DesignShown | undefined {
+    let last = this.#shownLast.get(project);
+    if (!last) this.#shownLast.set(project, (last = new Map()));
+    const shown = this.shownOf(designOf(project, at)) ?? last.get(at);
+    if (shown) last.set(at, shown);
+    return shown;
   }
 
   templateSummary(id: string | undefined): TemplateSummary | undefined {
@@ -328,49 +273,46 @@ class Documents {
   /**
    * The type and the reference style the document typeset from `at` uses:
    * the type it holds or names (`typeIdAt`); the style it says itself, or
-   * an element over it, else that of what the type it holds comes to. The
-   * type is worked out where the document holds none, and the choice made
-   * again when it arrives. Without a project, the writer's usual.
+   * an element over it, else that of the type it holds. The type is read
+   * where the document holds none, and the choice made again when it arrives. Without a project, the writer's usual.
    */
   choice(project: Project | null | undefined, at: string = PROJECT): Choice {
     if (!project) {
       const template = usualType();
-      return { template, style: this.typeFormatCached(template)?.style || FIRST_STYLE };
+      return { template, style: this.templateCached(template)?.style || FIRST_STYLE };
     }
     const style =
-      project.documentOf(at).settings.style ||
-      this.typeFormatAtCached(project, at)?.style ||
-      FIRST_STYLE;
+      project.documentOf(at).settings.style || typeAtCached(project, at)?.style || FIRST_STYLE;
     return { template: typeIdAt(project, at), style };
   }
 
   /**
    * The reference style of the document of `at`, as
    * `choice` has it, where that is known: nothing while the type it comes
-   * from has not been worked out, where `choice` would say the first style.
+   * from has not been read, where `choice` would say the first style.
    */
   styleKnown(project: Project, at: string): string | undefined {
     const said = project.documentOf(at).settings.style;
     if (said) return said;
-    const type = this.typeFormatAtCached(project, at);
+    const type = typeAtCached(project, at);
     return type ? type.style || FIRST_STYLE : undefined;
   }
 
   /**
-   * The same choice, made once the type has been worked out: for what is
+   * The same choice, made once the type has been read: for what is
    * done once, as a copy is, and cannot be done again when it arrives.
    */
   async choiceRead(project: Project | null | undefined, at: string = PROJECT): Promise<Choice> {
     await this.load();
-    if (project) await this.typeFormatAt(project, at).catch(() => {});
-    else await this.typeFormat(usualType()).catch(() => {});
+    if (project) await typeAt(project, at).catch(() => {});
+    else await this.templateOf(usualType()).catch(() => {});
     return this.choice(project, at);
   }
 
   /** The reference style of the plain document: what references are copied in. */
   async plainStyle(): Promise<string> {
     await this.load();
-    return (await this.comeTo(PLAIN_TEMPLATE).catch(() => null))?.style || FIRST_STYLE;
+    return (await this.templateOf(PLAIN_TEMPLATE).catch(() => null))?.style || FIRST_STYLE;
   }
 }
 
@@ -456,7 +398,7 @@ export function calledName(summary: { id: string; name: string }): string {
 
 /**
  * The document of an element whole, with the template, the style and the
- * format it uses, for what is made of all of it: an export, its pages
+ * design it uses, for what is made of all of it: an export, its pages
  * printed. The key is that of the project, by which the core knows one
  * making from another.
  */

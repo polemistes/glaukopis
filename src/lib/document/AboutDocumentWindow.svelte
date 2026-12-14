@@ -35,7 +35,7 @@
   import { namesInText } from './names-in-text';
   import DocumentType from './DocumentType.svelte';
   import Requirements from './Requirements.svelte';
-  import { documents, templateUsedCached } from './documents.svelte';
+  import { documents, templateUsedCached, typeAtCached } from './documents.svelte';
   import ReferenceStyle from '$lib/styles/ReferenceStyle.svelte';
 
   interface Props {
@@ -68,10 +68,10 @@
    * otherwise: for what it requires. Nothing until it has been read.
    */
   const template = $derived(templateUsedCached(project, at) ?? null);
-  /** How the document looks, as its files are made: what the checklist judges the quotations by. Nothing until it has been worked out. */
-  const format = $derived(documents.formatForCached(project, at) ?? null);
+  /** About how many letters its lines have: what the checklist judges the quotations by. Nothing until it has been told. */
+  const letters = $derived(documents.shownAt(project, at)?.letters);
   /** Whether the lines are numbered where no element says so. */
-  const typeNumbers = $derived(documents.typeFormatAtCached(project, at)?.lineNumbers ?? false);
+  const typeNumbers = $derived(typeAtCached(project, at)?.lineNumbers ?? false);
 
   /**
    * The name of the element over this one that a setting is taken from;
@@ -263,7 +263,7 @@
   /** Whether the reference style of the document lists the works cited: one that has all in its notes asks for no bibliography. */
   const listsWorks = $derived(documents.styleOf(project, choice.style)?.bibliography ?? true);
   const remarks = $derived<Remark[]>(
-    template ? checklist(project, at, template, format, listsWorks) : [],
+    template ? checklist(project, at, template, letters, listsWorks) : [],
   );
   const words = $derived(countWords(project, at));
   const wordsMost = $derived(template?.requirements.words ?? null);

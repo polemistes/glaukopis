@@ -19,9 +19,9 @@ import { mount, unmount } from 'svelte';
 import { currentProject } from '$lib/editor/references.svelte';
 import { numberedOf, tableWidth, type Stand } from '$lib/editor/schema';
 import { hooksOf } from '$lib/editor/ui.svelte';
-import { numbering, topOf } from '$lib/figures/numbering.svelte';
+import { captionLabel, numbering, topOf } from '$lib/figures/numbering.svelte';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';
-import { figureLabel, numberOf, showPlacing } from '$lib/figures/views.svelte';
+import { numberOf, numbersUsually, showPlacing } from '$lib/figures/views.svelte';
 import { t } from '$lib/i18n';
 import { place, type RectLike } from '$lib/ui/floating';
 import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -47,20 +47,20 @@ function wide(el: HTMLElement, width: number) {
   else el.style.removeProperty('--table-width');
 }
 
-/** The format of the document the text of an editor is part of, when it has been read. */
-function formatOf(view: EditorView) {
+/** What a text shows of the design of the document it is part of, when that has been told. */
+function shownIn(view: EditorView) {
   const hooks = hooksOf.get(view);
   const element = hooks?.element;
   const project = currentProject();
   if (!element || !project?.node(element)) return undefined;
   // Of the element in view, where the editor was told of one; else of the tree the element stands in.
-  return numbering.formatOf(project, hooks?.at ?? topOf(project, element));
+  return numbering.shown(project, hooks?.at ?? topOf(project, element));
 }
 
 /**
  * A table as it stands in the text: what is said of it, with the word and
  * the number before it, and the table. Which of the two is shown over the
- * other is said by the format of the document; in the text what is said
+ * other is said by the design of the document; in the text what is said
  * comes first.
  */
 export class TabularView implements NodeView {
@@ -88,14 +88,8 @@ export class TabularView implements NodeView {
       // The word and the number before what is said of it, as the document has them.
       $effect(() => {
         void this.#moved;
-        const { number, counting } = numberOf(this.#view, 'table', this.#getPos());
-        const label = figureLabel(
-          numberedOf(this.#node.attrs.numbered),
-          number,
-          (this.#node.firstChild?.content.size ?? 0) > 0,
-          counting,
-          'table',
-        );
+        const number = numberOf(this.#view, 'table', this.#getPos());
+        const label = captionLabel(number, (this.#node.firstChild?.content.size ?? 0) > 0);
         const said = this.dom.querySelector<HTMLElement>(':scope > figcaption');
         if (!said) {
           // It is drawn after the table that holds it.
@@ -106,8 +100,8 @@ export class TabularView implements NodeView {
         }
         say(said, 'data-label', label || null);
       });
-      $effect(() => dress(this.dom, formatOf(this.#view)));
-      // Where it stands, which the format says where nothing is said of it.
+      $effect(() => dress(this.dom, shownIn(this.#view)));
+      // Where it stands, which the design says where nothing is said of it.
       $effect(() => {
         void this.#moved;
         this.#stand();
@@ -117,7 +111,7 @@ export class TabularView implements NodeView {
 
   /** Where it stands and whether the text flows around it, as it will in the document. */
   #stand() {
-    showPlacing(this.dom, this.#node.attrs, usualOf(formatOf(this.#view), 'table'), 'table');
+    showPlacing(this.dom, this.#node.attrs, usualOf(shownIn(this.#view), 'table'), 'table');
   }
 
   #read() {
@@ -387,12 +381,12 @@ export class TableTools {
 
   /** Whether the document numbers tables, where a table says nothing of it (record 0140). */
   counts(): boolean {
-    return !!numberOf(this.view, 'table', this.now?.pos).counting?.numberedTables;
+    return numbersUsually(this.view, 'table');
   }
 
-  /** What the format of the document says of where tables stand. */
+  /** What the design of the document says of where tables stand. */
   usual(): Usual {
-    return usualOf(formatOf(this.view), 'table');
+    return usualOf(shownIn(this.view), 'table');
   }
 
   /** While the width is being set: shown, and not yet kept. */

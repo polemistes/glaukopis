@@ -4,7 +4,7 @@
  */
 
 import { call } from './backend';
-import type { DocumentFormat, Look } from './documents';
+import type { Look } from './documents';
 import type { Design } from './pages';
 
 export type TemplateGroup =
@@ -59,12 +59,12 @@ export interface Output {
   places?: PartPlace[];
 }
 
-/** What a list says of the pages of a type, from what it comes to. */
+/** What a list says of the pages of a type, as its design has them. */
 export interface TemplatePages {
-  /** The paper: a4, letter, a5, b5, legal, or custom, with its width and height. */
+  /** The paper: a4, letter, a5, b5, legal, or custom, with its width and height in millimetres. */
   paper: string;
-  width: string;
-  height: string;
+  width: number;
+  height: number;
   /** The font of the text, and its size in points. */
   font: string;
   size: number;
@@ -82,7 +82,7 @@ export interface TemplateSummary {
   checked: string;
   /** What it was made from: the template it is based on. */
   basedOn?: string;
-  /** What it brings, for a list to say of each: its pages, as what it comes to has them. */
+  /** What it brings, for a list to say of each: its pages, as its design has them. */
   pages: TemplatePages;
   /** Its parts in their order. */
   contents: ContentsItem[];
@@ -104,11 +104,6 @@ export interface Template {
   lineNumbers?: boolean;
   /** What it calls parts that the program makes, the bibliography and the notes, by the name of the part. */
   called?: Record<string, string>;
-  /**
-   * How it looks otherwise than its base, of the shape of a format, each
-   * value only where it is set (record 0149). The core alone reads it.
-   */
-  look?: Record<string, unknown>;
   /** How its text looks and its pages are made, where it has a design of its own. */
   design?: Design;
   contents: ContentsItem[];
@@ -156,7 +151,5 @@ export interface PartKindEntry {
 
 export const templatesList = () => call<TemplateSummary[]>('templates_list');
 export const templatesGet = (id: string) => call<Template>('templates_get', { id });
-/** What a type comes to: the plain document's look with every look down to it laid over each other. */
-export const templatesComeTo = (id: string) => call<DocumentFormat>('templates_come_to', { id });
 /** The design of a type: its own, or that of the nearest it is based on, or the plain one. */
 export const templatesDesign = (id: string) => call<Design>('templates_design', { id });

@@ -19,7 +19,6 @@
     TemplateGroup,
     TemplatePages,
   } from '$lib/api/templates';
-  import type { DocumentFormat } from '$lib/api/documents';
   import { has, t } from '$lib/i18n';
   import { styleName } from '$lib/styles/choosing';
   import { styleChosen } from '$lib/styles/held-styles.svelte';
@@ -91,7 +90,7 @@
     description: string;
     group: TemplateGroup;
     basedOn?: string;
-    /** What a list says of its pages; nothing until it has been worked out. */
+    /** What a list says of its pages; nothing until it has been told. */
     pages?: TemplatePages;
     contents: ContentsItem[];
     requirements: Requirements;
@@ -106,33 +105,20 @@
     project
       .heldTypes()
       .filter((held) => !documents.templateSummary(held.type.id))
-      .map(({ type, format }) => ({
+      .map(({ type, design }) => ({
         id: type.id,
         name: type.name,
         description: type.description,
         group: 'own',
         basedOn: type.basedOn,
-        pages: pagesOf(format),
+        pages: pagesOf(type, documents.shownOf(design ? { design } : {})?.pages),
         contents: type.contents,
         requirements: type.requirements,
         ofProject: true,
       })),
   );
+  const pagesOf = ({ style }: Template, pages?: TemplatePages) => pages && { ...pages, style };
   const all = $derived<Listed[]>([...documents.templates, ...ofProject]);
-
-  /** What a list says of the pages of a type, from what it comes to. */
-  function pagesOf(format: DocumentFormat | undefined): TemplatePages | undefined {
-    if (!format) return undefined;
-    return {
-      paper: format.page.size,
-      width: format.page.width,
-      height: format.page.height,
-      font: format.font.family,
-      size: format.font.size,
-      lineSpacing: format.text.lineSpacing,
-      style: format.style,
-    };
-  }
 
   let query = $state('');
   const q = $derived(query.trim().toLocaleLowerCase());

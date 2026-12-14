@@ -550,6 +550,9 @@ export const LAYOUT_NUMBERS: NumbersLayout = {
   step: LAYOUT_STEP,
 };
 
+/** How far the numbers of lines and the words beside them stand from the text, in points, until the design is known. */
+export const LAYOUT_GAPS = { numbersGap: 12, acrossGap: 12, besideGap: 42.5 };
+
 const key = new PluginKey<DecorationSet>('stretch-numbers');
 
 /**

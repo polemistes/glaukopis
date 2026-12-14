@@ -40,15 +40,15 @@ function sayers(project: Project): string[] {
 }
 
 /**
- * The ids of the styles a project uses, as worked out already: nothing
- * until every type its documents have has been worked out. Follows what the
+ * The ids of the styles a project uses, as read already: nothing
+ * until every type its documents have has been read. Follows what the
  * elements say of their documents, the types they hold and the types this
- * computer has worked out, and never a text written: the elements are
+ * computer has read, and never a text written: the elements are
  * read without being followed.
  */
 export function stylesUsedCached(project: Project): Set<string> | undefined {
   if (!documents.loaded) return undefined;
-  void documents.workedOut;
+  void documents.typesRead;
   const at = sayers(project);
   return untrack(() => {
     const out = new Set<string>();
@@ -61,7 +61,7 @@ export function stylesUsedCached(project: Project): Set<string> | undefined {
   });
 }
 
-/** The same, once every type its documents have has been worked out. */
+/** The same, once every type its documents have has been read. */
 export async function stylesUsed(project: Project): Promise<Set<string>> {
   const out = new Set<string>();
   for (const at of sayers(project)) out.add((await documents.choiceRead(project, at)).style);

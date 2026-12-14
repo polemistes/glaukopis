@@ -11,12 +11,10 @@
  * already (`MapText.svelte`).
  */
 
-import type { DocumentFormat } from '$lib/api/documents';
 import { projectLoad, type ProjectInfo } from '$lib/api/projects';
 import type { LabelWords } from '$lib/editor/labels';
 import { citationWordsData } from '$lib/editor/references.svelte';
-import { countingOf } from '$lib/figures/numbering.svelte';
-import { documents, usualType } from '$lib/document/documents.svelte';
+import { documentWord, t } from '$lib/i18n';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
 import { projects } from '$lib/state/projects.svelte';
 import { router } from '$lib/state/router.svelte';
@@ -105,36 +103,16 @@ export function runsOf<T extends { words?: number }>(
 }
 
 /**
- * The words a document shows for what stands outside its text, as the text
- * in view shows them: those of what its type comes to and its language,
- * worked out as the editor works them out (`figures/numbering.svelte.ts`,
- * `editor/references.svelte.ts`), for the worker, which has neither. A
- * type that cannot be worked out is said in the log, and the words of a
- * document without one are taken, as the text in view takes them until its
- * type is worked out.
+ * The words a document shows for what stands outside its text, in its own
+ * language, for the worker, which has no words.
  */
-export async function labelWordsOf(
-  settings: DocumentSettings,
-  held?: DocumentFormat,
-): Promise<LabelWords> {
-  const id = settings.template || usualType();
-  let format: DocumentFormat | undefined = held;
-  try {
-    format ??= await documents.typeFormat(id);
-  } catch (error) {
-    console.warn(`The type ${id} could not be worked out for the search through everything`, error);
-  }
-  const c = countingOf(format, settings.language);
+export function labelWordsOf({ language }: DocumentSettings): LabelWords {
   return {
-    citation: citationWordsData(settings.language),
+    citation: citationWordsData(language),
     pointer: {
-      label: c.label,
-      reference: c.reference,
-      tableLabel: c.tableLabel,
-      tableReference: c.tableReference,
-      before: c.before,
-      after: c.after,
-      page: c.page,
+      figure: documentWord(language, 'Figure'),
+      table: documentWord(language, 'Table'),
+      page: t('figures-page-of', { what: '{}' }),
     },
   };
 }
@@ -409,8 +387,7 @@ class Everything {
   /** The words each document of a project that was read shows, by its tree. */
   async #labelsOf(id: string): Promise<Record<string, LabelWords>> {
     const out: Record<string, LabelWords> = {};
-    for (const d of this.#documents.get(id) ?? [])
-      out[d.tree] = await labelWordsOf(d.settings, d.held);
+    for (const d of this.#documents.get(id) ?? []) out[d.tree] = labelWordsOf(d.settings);
     return out;
   }
 

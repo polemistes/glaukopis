@@ -11,7 +11,6 @@
  * is refused: every remark names what it is about.
  */
 
-import type { DocumentFormat } from '$lib/api/documents';
 import type { Template } from '$lib/api/templates';
 import { points, specOf } from '$lib/editor/kinds';
 import { t } from '$lib/i18n';
@@ -42,29 +41,6 @@ export interface Remark {
   text: string;
   /** The elements it is about, where it is about some. */
   elements?: string[];
-}
-
-/** The sizes of the pages a layout names, in points: width and height. */
-const PAGES: Record<string, [number, number]> = {
-  a4: [595, 842],
-  letter: [612, 792],
-  a5: [420, 595],
-  b5: [499, 709],
-  legal: [612, 1008],
-};
-
-/**
- * How many letters a line of the text holds, about, as the layout sets it:
- * the width of its page less the margins, over half
- * the size of the type, which is near the width of a letter of a book face.
- * The lines a quotation takes are known only once it is set; this is what
- * the checklist can know before.
- */
-export function lettersALine(f: DocumentFormat): number {
-  const pt = (length: string) => points(length) ?? 0;
-  const [width] = f.page.size === 'custom' ? [pt(f.page.width)] : (PAGES[f.page.size] ?? PAGES.a4);
-  const measure = width - pt(f.page.marginLeft) - pt(f.page.marginRight);
-  return Math.max(10, measure / (0.5 * Math.max(1, f.font.size)));
 }
 
 /**
@@ -119,9 +95,10 @@ function isQuotation(id: string, own: readonly PassageKindRecord[]): boolean {
 }
 
 /**
- * The remarks on the document of an element, by the template it uses and
- * the layout as the document uses it (`format`), with its changes. With no
- * template, only what the tree and the layout say. `listsWorks` is whether
+ * The remarks on the document of an element, by the template it uses, with
+ * its changes; `letters` is about how many there are in a line of its text,
+ * by which a quotation is judged to be long. With no template, only what the
+ * tree says. `listsWorks` is whether
  * the reference style of the document lists the works cited at all: one
  * that has everything in its notes asks for no bibliography.
  */
@@ -129,7 +106,7 @@ export function checklist(
   project: Project,
   at: string,
   template: Template | null | undefined,
-  format?: DocumentFormat | null,
+  letters?: number,
   listsWorks = true,
 ): Remark[] {
   const remarks: Remark[] = [];
@@ -265,11 +242,11 @@ export function checklist(
     if (elements.length) remarks.push({ kind: 'names', text: t('about-names-in-text'), elements });
   }
 
-  // Quotations in the text, in a paragraph of text, that the layout would set off by their length.
-  const words = format?.quote.fromWords || null;
-  const lines = format?.quote.fromLines || null;
-  if (format && (words || lines)) {
-    const perLine = lettersALine(format);
+  // Quotations in the text, in a paragraph of text, that the type would have stand by themselves
+  // for their length. The lines they take are known only once they are set: before that, about.
+  const words = requirements?.quoteWords || null;
+  const lines = (letters && requirements?.quoteLines) || null;
+  if (words || lines) {
     const own = project.passageKinds;
     for (const id of tree.sequence) {
       if (project.node(id)?.excluded) continue;
@@ -278,7 +255,7 @@ export function checklist(
         let longest: { words: number; lines: number } | null = null;
         for (const run of quotationsIn(inlineText(block.content))) {
           const count = run.split(/\s+/).filter(Boolean).length;
-          const across = run.length / perLine;
+          const across = letters ? run.length / letters : 0;
           if ((words && count >= words) || (lines && across >= lines)) {
             if (!longest || count > longest.words) longest = { words: count, lines: across };
           }

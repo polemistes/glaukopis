@@ -21,9 +21,6 @@ format-spacing-double = Podwójna
 
 ## The page.
 
-format-page-custom = Inny rozmiar
-format-page-width = Szerokość
-format-page-height = Wysokość
 format-lengths-hint = Długości pisze się z jednostką: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Nie zostaje sam u dołu strony
 format-new-page = Zaczyna nową stronę
 format-break-text = Co stoi w przerywniku
 format-break-text-hint = * * * gdzie nic nie podano; # dla maszynopisu
-
-## Page numbers and the running head.
-
-format-page-numbers = Numery stron
-format-page-numbers-show = Strony są numerowane
 
 ## About the format: where its requirements are from.
 

@@ -21,9 +21,6 @@ format-spacing-double = Dubbel
 
 ## The page.
 
-format-page-custom = Een andere grootte
-format-page-width = Breedte
-format-page-height = Hoogte
 format-lengths-hint = Lengten worden met hun eenheid geschreven: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Niet alleen gelaten onderaan een pagina
 format-new-page = Begint een nieuwe pagina
 format-break-text = Wat in een scheiding staat
 format-break-text-hint = * * * waar niets is gezegd; # voor een manuscript
-
-## Page numbers and the running head.
-
-format-page-numbers = Paginanummers
-format-page-numbers-show = Pagina's worden genummerd
 
 ## About the format: where its requirements are from.
 

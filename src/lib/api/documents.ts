@@ -3,7 +3,7 @@
 import type { Block, Inline } from '$lib/project/model/text';
 import { call } from './backend';
 import type { PagesRequest } from './pages';
-import type { PartLook, Template } from './templates';
+import type { Template } from './templates';
 
 export interface Tool {
   path: string;
@@ -50,66 +50,10 @@ export interface StyleFound {
 
 export type Align = 'left' | 'center' | 'right' | 'justified';
 export type Case = 'none' | 'upper' | 'smallcaps';
-/** Where a heading begins: in the text, on a new page, or on a right-hand page (ADR 0057). */
-export type Begins = 'text' | 'page' | 'right-page';
-/** How a level of heading is numbered (ADR 0058). */
-export type LevelNumbering =
-  'as-above' | 'none' | 'arabic' | 'alpha' | 'alpha-lower' | 'roman' | 'roman-lower';
-/**
- * How a level of heading is counted (ADR 0078): begun anew under each heading
- * of the level above, or on through the document.
- */
-export type Counted = 'under' | 'through';
-/** How the pages are numbered. */
-export type NumberStyle = 'arabic' | 'roman' | 'roman-lower' | 'letters' | 'letters-lower';
-
-/** A level of heading: how it looks, in the one form, and what is its own. */
-export interface HeadingLevel extends Look {
-  runIn: boolean;
-  /** Where the heading begins: a chapter of a book on a new page. */
-  begins: Begins;
-  numbering: LevelNumbering;
-  counted: Counted;
-  indent: boolean;
-  /** The names of the elements of the level are printed as headings (ADR 0153). */
-  printed?: boolean;
-}
-
-/** What stands in a place of the header or the footer (ADR 0057). */
-export type MarginItem =
-  | { kind: 'page-number' }
-  | { kind: 'title' }
-  | { kind: 'subtitle' }
-  | { kind: 'author' }
-  | { kind: 'editor' }
-  | { kind: 'translator' }
-  | { kind: 'chapter' }
-  | { kind: 'date' }
-  | { kind: 'text'; text: string };
-
-export interface Sides {
-  left: MarginItem[];
-  center: MarginItem[];
-  right: MarginItem[];
-}
-
-/** The header or the footer of the pages (ADR 0057): how what stands in it looks, in the one form, and what is its own. */
-export interface Margin extends Sides, Look {
-  shown: boolean;
-  firstPage: boolean;
-  /** On the pages where a heading that begins a page, or a part on a page of its own, begins. */
-  openers: boolean;
-  /** Different on left pages: `even` holds their places. */
-  alternate: boolean;
-  even?: Sides;
-  separator: string;
-}
-
-/** See `crates/core/src/formats/mod.rs`, where every parameter is explained. */
 /**
  * How a kind of paragraph or of words differs from the kind it is based
  * on: what is not said is as the base has it. Lengths with their unit,
- * as `1.27cm`. See ADR 0029 and `formats/kinds.rs`.
+ * as `1.27cm`. See ADR 0029.
  */
 export interface Look {
   /** In points. */
@@ -145,8 +89,7 @@ export type KindFamily = 'paragraph' | 'words';
 
 /**
  * A kind that comes with the application, as the core has it: see
- * `formats/kinds.rs`. It carries no look: the base looks of the kinds are
- * the core's, and every layout is resolved against them (ADR 0040).
+ * `document/kinds.rs`. How it is set is said by the design of a document.
  */
 export interface KindEntry {
   id: string;
@@ -171,150 +114,6 @@ export interface OwnKind {
   /** The id of the kind it is based on. */
   basedOn: string;
   look: Look;
-}
-
-/**
- * How a document looks: what its type comes to (record 0149).
- */
-export interface DocumentFormat {
-  /** The type it is what that comes to, and its name. */
-  id: string;
-  name: string;
-  /** How the kinds of paragraph and of words are set, where the format says otherwise than the kind has it: by the id of the kind. */
-  kinds?: Record<string, Look>;
-  /** How the kinds of elements that make a document are set, where the layout says otherwise than the kind has it: by the id of the kind (ADR 0038). */
-  parts?: Record<string, PartLook>;
-  page: {
-    size: string;
-    width: string;
-    height: string;
-    marginTop: string;
-    marginBottom: string;
-    marginLeft: string;
-    marginRight: string;
-    numbering: NumberStyle;
-    /** The pages begin to be counted anew where the element this is set on begins (ADR 0059). */
-    restart: boolean;
-    /** Every element begins a page, but one with nothing under it that stands under another element (ADR 0153). */
-    eachElement?: boolean;
-  };
-  /** The text's font, its size, and its colour (`#rrggbb`), which nothing says for the black every kind of document begins with. */
-  font: { family: string; size: number; colour?: string };
-  text: {
-    lineSpacing: number;
-    align: Align;
-    /** How far the first line of a paragraph begins in; nought for none. */
-    indent: string;
-    indentFirst: boolean;
-    /** The step of an indent, by which Tab sets lines and paragraphs in. */
-    indentStep: string;
-    /** The space between paragraphs, beyond that between lines; nought for none. */
-    spaceBetween: string;
-    hyphenate: boolean;
-    /** How italics are set: as italics, or underlined as typewritten manuscripts had them. */
-    italics: 'italic' | 'underline';
-    /** How reference marks are set: raised in the line, or in the margin beside it. */
-    refmarks: 'raised' | 'margin';
-  };
-  headings: { numbered: boolean; levels: HeadingLevel[] };
-  /** The title and what stands with it: how the title looks, in the one form, and what it shows. */
-  title: Look & {
-    showAuthors: boolean;
-    showAffiliations: boolean;
-    /** The lines of the editors and the translators. */
-    showRoles: boolean;
-    showDate: boolean;
-    showAbstract: boolean;
-    abstractLabel: string;
-    keywordsLabel: string;
-  };
-  quote: {
-    indentLeft: string;
-    indentRight: string;
-    size: number;
-    lineSpacing: number;
-    italic: boolean;
-    fromWords: number | null;
-    fromLines: number | null;
-  };
-  /** How the numbers of a numbered stretch are shown, where the stretch does not say (ADR 0041). */
-  verse: {
-    /** Every how many: 5 shows 5, 10, 15. */
-    every: number;
-    side: 'left' | 'right';
-    /** The side the annotations of lines stand on; nothing for the other side from the numbers. */
-    annotations?: 'left' | 'right' | null;
-    /**
-     * How far the numbers stand from the text, from the edge the paragraphs
-     * share to their near edge (ADR 0076); nothing for 0.25 cm. See `document/line-gaps.ts`.
-     */
-    numbersGap?: string | null;
-    /**
-     * How far the annotations stand from the text; nothing for as far as the
-     * numbers across from them, and 1.5 cm on their side.
-     */
-    annotationsGap?: string | null;
-  };
-  /** The notes: how they look, in the one form, and what is their own. */
-  notes: Look & { kind: 'footnotes' | 'endnotes'; title: string };
-  /** The bibliography: how its entries look, in the one form, whether it begins a page, and what is its own. */
-  bibliography: Look & {
-    title: string;
-    hangingIndent: string;
-    entrySpacing: string;
-  };
-  figures: {
-    /** Whether pictures are numbered as figures, "Figure 1": a picture can still be left unnumbered where they are. */
-    numbered: boolean;
-    label: string;
-    /** What a figure is called where the text points to it, when not the same. */
-    reference: string;
-    /** Where figures stand, and whether the text flows around them, unless something else is said of one. */
-    align: 'left' | 'center' | 'right';
-    wrap: boolean;
-    /** A line break in it sets the caption on a line of its own. */
-    separator: string;
-    labelBold: boolean;
-    labelItalic: boolean;
-    captionPosition: 'above' | 'below';
-    /** How what is said of it looks, in the one form; the label as it says. */
-    caption: Look;
-    placement: 'in-text' | 'at-end';
-    endTitle: string;
-    /** With `{}` for the label and number. */
-    placeholder: string;
-  };
-  equations: { beforeNumber: string; afterNumber: string; align: 'left' | 'center' | 'right' };
-  tables: {
-    /** Whether tables are numbered, "Table 1": a table can still be left unnumbered where they are (record 0140). */
-    numbered: boolean;
-    label: string;
-    reference: string;
-    /** A line break in it sets the caption on a line of its own. */
-    separator: string;
-    labelBold: boolean;
-    labelItalic: boolean;
-    captionPosition: 'above' | 'below';
-    /** How what is said of it looks, in the one form; the label as it says. */
-    caption: Look;
-    placement: 'in-text' | 'at-end';
-    endTitle: string;
-    /** With `{}` for the label and number. */
-    placeholder: string;
-    align: 'left' | 'center' | 'right';
-    wrap: boolean;
-    /** The size of what stands in the table, in points; 0 for the size of the text. */
-    size: number;
-    /** 0 for the spacing of the text. */
-    lineSpacing: number;
-    /** The lines of a table: over and under it and under its headings; around every cell; none. */
-    rules: 'horizontal' | 'grid' | 'none';
-    headerBold: boolean;
-  };
-  header: Margin;
-  footer: Margin;
-  lineNumbers: boolean;
-  style?: string;
 }
 
 export interface ExportSection {

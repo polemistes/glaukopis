@@ -21,9 +21,6 @@ format-spacing-double = Duplo
 
 ## The page.
 
-format-page-custom = Outro tamanho
-format-page-width = Largura
-format-page-height = Altura
 format-lengths-hint = As medidas escrevem-se com a unidade: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Não fica sozinho ao fundo de uma página
 format-new-page = Começa uma nova página
 format-break-text = O que fica numa pausa
 format-break-text-hint = * * * onde nada se diz; # para um manuscrito
-
-## Page numbers and the running head.
-
-format-page-numbers = Números de página
-format-page-numbers-show = As páginas são numeradas
 
 ## About the format: where its requirements are from.
 

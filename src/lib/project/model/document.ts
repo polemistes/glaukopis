@@ -43,7 +43,7 @@ import type {
 } from '$lib/api/documents';
 import { partOf, type PartSpec } from '$lib/project/parts';
 import type { Project } from './project.svelte';
-import { readTitle, type Inline } from './text';
+import { readTitle, type Block, type Inline } from './text';
 
 const DEEPEST = 12;
 
@@ -264,6 +264,53 @@ function calledOf(project: Project, id: string): { called?: string } {
 }
 
 export function buildDocument(project: Project, id: string): ExportDocument {
+  return built(project, id, {
+    blocks: (element) => project.blocksOf(element),
+    name: (element) => readTitle(project.fragment(element, 'title') ?? undefined),
+  });
+}
+
+/** How the text and the name of an element are read where a document is made of it. */
+interface Reading {
+  blocks: (element: string) => Block[];
+  name: (element: string) => Inline[];
+}
+
+/** A document without its texts: its elements, how they stand, and what in them may be numbered. */
+export type OutlineDocument = Pick<ExportDocument, 'language' | 'parts' | 'sections' | 'order'>;
+
+/** The id by which something numbered is asked about: the element it stands in, and the how manieth in that it is. */
+export const numberedId = (element: string, nth: number) => `${element}#${nth}`;
+
+/**
+ * An element as a document whose numbers are asked for: whether each element
+ * has a name, and not which, and of the texts the figures, the tables and the
+ * formulas, as each element keeps them (`numberedId`), so that no text is
+ * read, and nothing in it is other for a word written.
+ */
+export function outlineDocument(project: Project, id: string): OutlineDocument {
+  const named: Inline[] = [{ kind: 'text', text: '-', marks: {} }];
+  const none = { caption: [], numbered: null, width: 0 };
+  const whole = built(project, id, {
+    blocks: (element) =>
+      (project.node(element)?.set ?? []).map(({ kind, numbered }, nth): Block => {
+        const id = numberedId(element, nth);
+        switch (kind) {
+          case 'figure':
+            return { ...none, kind, id, numbered, file: '', extension: '', name: '', alt: '' };
+          case 'table':
+            return { ...none, kind, id, numbered, rows: [] };
+          case 'equation':
+            return { kind, id, numbered: !!numbered, tex: 'x' };
+        }
+      }),
+    name: (element) => (project.node(element)?.titleHtml.length ? named : []),
+  });
+  const { language, parts, sections, order } = whole;
+  return { ...(language ? { language } : {}), parts, sections, order };
+}
+
+function built(project: Project, id: string, read: Reading): ExportDocument {
   const body: Listed = { sections: [], depths: [], last: new Map() };
   const sections = body.sections;
   const parts: ExportPart[] = [];
@@ -286,7 +333,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
 
   walkDocument(project, id, (placed) => {
     if (!placed.clone) for (const ref of project.node(placed.id)?.cited ?? []) cited.add(ref);
-    const blocks = placed.clone ? [] : project.blocksOf(placed.id);
+    const blocks = placed.clone ? [] : read.blocks(placed.id);
     list = body;
     if (placed.part) {
       if (placed.part === placed.id) {
@@ -297,7 +344,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
           kind: placed.kind ?? '',
           ...calledOf(project, placed.id),
           element: placed.id,
-          title: readTitle(project.fragment(placed.id, 'title') ?? undefined),
+          title: read.name(placed.id),
           sections: [],
           ...(placed.said !== undefined ? { printed: placed.said } : {}),
         };
@@ -314,9 +361,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
         push({ level: placed.level, heading: null, blocks, element: placed.id }, placed.depth);
       return;
     }
-    const heading = placed.printed
-      ? readTitle(project.fragment(placed.id, 'title') ?? undefined)
-      : [];
+    const heading = placed.printed ? read.name(placed.id) : [];
     const section: ExportSection = {
       level: placed.level,
       heading: heading.length ? heading : null,

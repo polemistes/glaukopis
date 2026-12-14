@@ -99,7 +99,7 @@ export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment, name?: Y.Text
     ownerOf: () => null,
     has: () => false,
     languageOf: () => newTextLanguage(),
-    formatOf: () => undefined,
+    shownOf: () => undefined,
     kindKeysOf: () => kindKeysOf(null),
     topOf: () => '',
     threadsOf: () => NO_THREADS,

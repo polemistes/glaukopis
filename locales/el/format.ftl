@@ -21,9 +21,6 @@ format-spacing-double = Διπλό
 
 ## The page.
 
-format-page-custom = Άλλο μέγεθος
-format-page-width = Πλάτος
-format-page-height = Ύψος
 format-lengths-hint = Τα μήκη γράφονται με τη μονάδα τους: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Δεν μένει μόνη στο κάτω μέρο
 format-new-page = Αρχίζει νέα σελίδα
 format-break-text = Τι μπαίνει σε ένα διαχωριστικό
 format-break-text-hint = * * * όπου δεν λέγεται τίποτα· # για χειρόγραφο
-
-## Page numbers and the running head.
-
-format-page-numbers = Αριθμοί σελίδων
-format-page-numbers-show = Οι σελίδες αριθμούνται
 
 ## About the format: where its requirements are from.
 

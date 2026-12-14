@@ -106,32 +106,6 @@ export function citationText(
 
 export type PointedKind = 'figure' | 'table' | 'equation' | 'part';
 
-/** What the format of a document calls what is pointed to, in its language. */
-export interface PointerWords {
-  /** What a figure is called under it, and where it is pointed to, where that is other. */
-  label: string;
-  reference: string;
-  /** The same for a table. */
-  tableLabel: string;
-  tableReference: string;
-  /** What stands around the number of an equation. */
-  before: string;
-  after: string;
-  /** What stands in the place of the number of a page, which the text does not know: the braces stand for what is on it. */
-  page: string;
-}
-
-/** The words of a document without a format of its own, in English. */
-export const PLAIN_POINTER: PointerWords = {
-  label: 'Figure',
-  reference: '',
-  tableLabel: 'Table',
-  tableReference: '',
-  before: '(',
-  after: ')',
-  page: 'page of {}',
-};
-
 /** So many letters there are of what is said of something, at the most, where it is only named by that. */
 const IN_SHORT = 40;
 function inShort(words: string): string {
@@ -140,38 +114,27 @@ function inShort(words: string): string {
   return `${all.slice(0, IN_SHORT).replace(/\s+\S*$/, '')}…`;
 }
 
-/** The words that point to something, as the document calls it. Nothing, when it cannot be pointed to. */
+/**
+ * The words that point to something, as the document calls it. Nothing,
+ * when it cannot be pointed to. `page` stands in the place of the number of
+ * a page, which the text does not know: the braces stand for what is on it.
+ */
 export function pointerText(
-  pointed: { kind: PointedKind; number: string | null; words: string } | undefined,
+  pointed: { kind: PointedKind; number: string | null; called: string; words: string } | undefined,
   form: RefForm,
-  c: PointerWords,
+  page: string,
 ): string {
   if (!pointed) return '';
+  const { kind, number, called, words } = pointed;
   if (form === 'page') {
     // Whose page it is, so that one can tell it from the others: a part by its name, and what has no
     // number by what is said of it.
-    const { kind, number, words } = pointed;
     const named = kind === 'part' || number === null ? inShort(words) : '';
-    return c.page.replace('{}', () => named || pointerText(pointed, 'full', c));
+    return page.replace('{}', () => named || pointerText(pointed, 'full', page));
   }
-  switch (pointed.kind) {
-    case 'figure':
-    case 'table': {
-      const called =
-        pointed.kind === 'figure'
-          ? (c.reference.trim() || c.label).trim()
-          : (c.tableReference.trim() || c.tableLabel).trim();
-      if (pointed.number === null) return called;
-      if (form === 'number' || !called) return pointed.number;
-      // A space that does not break: "Figure" and its number stay on one line.
-      return `${called} ${pointed.number}`;
-    }
-    case 'equation':
-      if (pointed.number === null) return '';
-      return form === 'number' ? pointed.number : `${c.before}${pointed.number}${c.after}`;
-    case 'part':
-      return pointed.number !== null && form !== 'name' ? pointed.number : pointed.words;
-  }
+  if (kind === 'part' && (number === null || form === 'name')) return words;
+  if (kind === 'equation' && number === null) return '';
+  return form === 'number' && number !== null ? number : called;
 }
 
 // ---- the words, as data, for where the interface is not ----
@@ -186,6 +149,14 @@ export interface LabelWords {
   pointer: PointerWords;
 }
 
+/** What the search, which has not the numbers of a document that is not open, calls what is pointed to. */
+export interface PointerWords {
+  figure: string;
+  table: string;
+  /** What stands in the place of the number of a page: see `pointerText`. */
+  page: string;
+}
+
 /** The words of a document without a format or a language of its own, in English. */
 export const PLAIN_WORDS: LabelWords = {
   citation: {
@@ -194,7 +165,7 @@ export const PLAIN_WORDS: LabelWords = {
     noDate: 'n.d.',
     locators: Object.fromEntries(LOCATOR_LABELS.map(([kind, word]) => [kind, word])),
   },
-  pointer: PLAIN_POINTER,
+  pointer: { figure: 'Figure', table: 'Table', page: 'page of {}' },
 };
 
 /** The words of a citation, from words sent as data. */

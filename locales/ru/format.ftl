@@ -21,9 +21,6 @@ format-spacing-double = Двойной
 
 ## The page.
 
-format-page-custom = Другой размер
-format-page-width = Ширина
-format-page-height = Высота
 format-lengths-hint = Длины пишутся с единицей: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Не остаётся в одиночестве в�
 format-new-page = С новой страницы
 format-break-text = Что стоит в разделителе
 format-break-text-hint = * * *, если ничего не сказано; # для рукописи
-
-## Page numbers and the running head.
-
-format-page-numbers = Номера страниц
-format-page-numbers-show = Страницы нумеруются
 
 ## About the format: where its requirements are from.
 

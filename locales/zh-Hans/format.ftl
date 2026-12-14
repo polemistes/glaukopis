@@ -21,9 +21,6 @@ format-spacing-double = 双倍
 
 ## The page.
 
-format-page-custom = 其他尺寸
-format-page-width = 宽度
-format-page-height = 高度
 format-lengths-hint = 长度要带单位：2.5cm、1in、25mm、12pt。
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = 不单独留在页面底部
 format-new-page = 另起一页
 format-break-text = 分隔处的内容
 format-break-text-hint = 未规定时为 * * *；文稿用 #
-
-## Page numbers and the running head.
-
-format-page-numbers = 页码
-format-page-numbers-show = 为页面编号
 
 ## About the format: where its requirements are from.
 

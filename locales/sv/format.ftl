@@ -21,14 +21,6 @@ format-spacing-double = Dubbelt
 
 ## The page.
 
-format-page-custom = En annan storlek
-# Sizes of a page shaped as a screen, as a presentation has them.
-format-page-screen-16-9 = Skärm 16:9
-format-page-screen-4-3 = Skärm 4:3
-# Every element begins a page; one with nothing under it stands on the page of the element it is under.
-format-page-each-element = Varje element på en ny sida
-format-page-width = Bredd
-format-page-height = Höjd
 format-lengths-hint = Längder skrivs med sin enhet: 2.5cm, 1in, 25mm, 12pt.
 ## Type and spacing, and paragraphs.
 
@@ -63,13 +55,6 @@ format-keep-with-next-hint = Lämnas inte ensamt längst ner på en sida
 format-new-page = Börjar en ny sida
 format-break-text = Vad som står i en avdelare
 format-break-text-hint = * * * där inget sägs; # för ett manuskript
-
-## Page numbers and the running head.
-
-format-page-numbers = Sidnummer
-format-page-numbers-show = Sidorna numreras
-format-page-numbering = Siffrornas form
-format-page-restart = Börjar räkna sidorna på nytt här
 
 ## About the layout: where its requirements are from.
 

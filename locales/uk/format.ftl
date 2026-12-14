@@ -21,9 +21,6 @@ format-spacing-double = Подвійний
 
 ## The page.
 
-format-page-custom = Інший розмір
-format-page-width = Ширина
-format-page-height = Висота
 format-lengths-hint = Довжини пишуться з одиницею: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Не залишається самотнім уни
 format-new-page = Починає нову сторінку
 format-break-text = Що стоїть у розділювачі
 format-break-text-hint = * * *, якщо нічого не сказано; # для рукопису
-
-## Page numbers and the running head.
-
-format-page-numbers = Номери сторінок
-format-page-numbers-show = Сторінки нумеруються
 
 ## About the format: where its requirements are from.
 

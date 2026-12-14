@@ -21,9 +21,6 @@ format-spacing-double = Dublă
 
 ## The page.
 
-format-page-custom = Altă mărime
-format-page-width = Lățime
-format-page-height = Înălțime
 format-lengths-hint = Lungimile se scriu cu unitatea lor: 2.5cm, 1in, 25mm, 12pt.
 
 ## Type and spacing, and paragraphs.
@@ -58,11 +55,6 @@ format-keep-with-next-hint = Nu este lăsat singur la piciorul paginii
 format-new-page = Începe o pagină nouă
 format-break-text = Ce stă într-o pauză
 format-break-text-hint = * * * unde nu se spune nimic; # pentru un manuscris
-
-## Page numbers and the running head.
-
-format-page-numbers = Numerele paginilor
-format-page-numbers-show = Paginile sunt numerotate
 
 ## About the format: where its requirements are from.
 

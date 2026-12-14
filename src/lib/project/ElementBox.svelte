@@ -153,12 +153,7 @@
     elements: () => [id],
     labels: () => ({
       citation: citationLabel,
-      crossref: (target, form) =>
-        pointerText(
-          numbering.of(project, within).byId.get(target),
-          form,
-          numbering.countingOf(project, within),
-        ),
+      crossref: (target, form) => pointerText(numbering.of(project, within).byId.get(target), form),
     }),
     holder: (_element, part) =>
       el?.querySelector<HTMLElement>(part === 'title' ? 'header .rich-text' : '.text .rich-text') ??

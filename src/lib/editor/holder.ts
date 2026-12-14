@@ -15,7 +15,8 @@ import type { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { Awareness } from 'y-protocols/awareness';
 import type * as Y from 'yjs';
-import type { Cited, DocumentFormat } from '$lib/api/documents';
+import type { DesignShown } from '$lib/api/design';
+import type { Cited } from '$lib/api/documents';
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import type { FigureOf } from './commands';
 import type { Written } from '$lib/library/written';
@@ -69,8 +70,8 @@ export interface TextHolder {
   has(element: string | null | undefined): boolean;
   /** The language the text of an element is written in, as its document says; nothing where it is not known. */
   languageOf(element: string | null | undefined): string | null;
-  /** The layout of the document of an element, as changed for it, when it has been read. */
-  formatOf(element: string): DocumentFormat | undefined;
+  /** What the text of an element shows of the design of its document, when that has been told. */
+  shownOf(element: string): DesignShown | undefined;
   /** The kinds of paragraph Ctrl+Alt with a digit gives where an element is written in, by the digit. */
   kindKeysOf(element: string | null | undefined): Readonly<Record<string, string>>;
   /** The top of the tree under the holder an element stands in: in its document what stands in the text is numbered, where none is in view. */

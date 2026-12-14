@@ -50,7 +50,7 @@ function made(project: Project): TextHolder {
     has,
     languageOf: (element) =>
       element && has(element) ? (project.documentOf(element).settings.language ?? null) : null,
-    formatOf: (element) => documents.formatForCached(project, element),
+    shownOf: (element) => documents.shownAt(project, element),
     kindKeysOf: (element) =>
       kindKeysOf(element && has(element) ? templateUsedCached(project, element) : null),
     topOf: (element) => topOf(project, element),

@@ -6,7 +6,7 @@
  */
 
 import { call } from './backend';
-import type { ExportDocument } from './documents';
+import type { OutlineDocument } from '$lib/project/model/document';
 import type { Design, DesignChanges } from './pages';
 import type { TemplatePages } from './templates';
 
@@ -82,7 +82,7 @@ export interface DesignNumbers {
 
 /** A document of which the numbers are asked for, without its texts, and the design it has. */
 export interface NumbersAsked extends DesignSaid {
-  document: ExportDocument;
+  document: OutlineDocument;
   /** What is said of the design within elements of it, by their ids. */
   within?: Record<string, DesignChanges>;
 }

@@ -1,10 +1,10 @@
 /**
  * How a table looks where it is written and where it is shown: as the
- * format of the document has its tables. What is said here is read by the
+ * design of the document has its tables. What is said here is read by the
  * style sheet (`app.css`, the section on tables).
  */
 
-import type { DocumentFormat } from '$lib/api/documents';
+import type { DesignShown } from '$lib/api/design';
 
 /** Sets an attribute, or takes it away, where it is not so already. */
 export function say(el: HTMLElement, name: string, value: string | null) {
@@ -14,18 +14,19 @@ export function say(el: HTMLElement, name: string, value: string | null) {
 }
 
 /**
- * Where what is said of the table stands, over it unless the format has it
+ * Where what is said of the table stands, over it unless the design has it
  * under; the lines of the table, over and under it and under its headings
- * unless the format has others or none; and whether the headings are bold,
- * which they are not unless the format has them so.
+ * unless the design has others or none; and whether the headings are bold,
+ * which they are not unless the design has them so.
  */
-export function dress(figure: HTMLElement, format: DocumentFormat | undefined) {
-  const tables = format?.tables;
-  say(figure, 'data-caption', tables?.captionPosition === 'below' ? 'below' : null);
-  say(
-    figure,
-    'data-rules',
-    tables?.rules === 'grid' || tables?.rules === 'none' ? tables.rules : null,
-  );
-  say(figure, 'data-bold-headings', tables?.headerBold ? '' : null);
+export function dress(figure: HTMLElement, shown: DesignShown | undefined) {
+  say(figure, 'data-caption', shown && !shown.tables.captionOver ? 'below' : null);
+  say(figure, 'data-rules', shown ? rulesOf(shown.lines) : null);
+  say(figure, 'data-bold-headings', shown?.lines.bold ? '' : null);
+}
+
+/** The lines of a table as the style sheet draws them: between all that is in it, none at all, or the usual. */
+function rulesOf({ top, head, foot, rows, columns }: DesignShown['lines']): string | null {
+  if (rows || columns) return 'grid';
+  return top || head || foot ? null : 'none';
 }

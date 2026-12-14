@@ -11,7 +11,6 @@
  * `document/held-types.svelte.ts`'s and `document/documents.svelte.ts`'s to say.
  */
 
-import type { DocumentFormat } from '$lib/api/documents';
 import type { Design } from '$lib/api/pages';
 import type { Template } from '$lib/api/templates';
 import { TYPE_HELD } from '../origins';
@@ -21,13 +20,10 @@ import type { Project } from '../project.svelte';
 export interface HeldType {
   /**
    * The type as it was: its id and name, the parts it suggests, the kinds
-   * it puts in hand, the keys of the kinds, what it requires and what is made
-   * of it; and what it said of its look otherwise than its base, which is
-   * only told of. What a document is set with is `format`, the look whole.
+   * it puts in hand, the keys of the kinds, its reference style, what it
+   * requires and what is made of it.
    */
   type: Template;
-  /** What the type came to: its look whole, the reference style among it. */
-  format: DocumentFormat;
   /** The design its pages are made by, as the type gave it; the plain one where a type was held before there were any. */
   design?: Design;
 }
@@ -86,7 +82,6 @@ export function cleanType(value: unknown): Template | null {
       ...(typeof given.style === 'string' && given.style ? { style: given.style } : {}),
       ...(given.lineNumbers === true ? { lineNumbers: true } : {}),
       ...(record(given.called) ? { called: given.called } : {}),
-      ...(record(given.look) ? { look: given.look } : {}),
       contents: Array.isArray(given.contents)
         ? given.contents.filter((c) => c && typeof c === 'object')
         : [],
@@ -109,18 +104,15 @@ export function cleanType(value: unknown): Template | null {
 
 /**
  * A held type as an element can hold it, made of plain data; nothing where
- * what is given is no type with a look. The look is the core's, as the type
- * came to it, and is taken as it is.
+ * what is given is no type. The design is the core's, and is taken as it is.
  */
 export function cleanHeldType(value: unknown): HeldType | null {
   const given = record(value);
   const type = cleanType(given?.type);
-  const format = record(given?.format);
   const design = record(given?.design);
-  if (!type || !format || !record(format.page) || !record(format.font)) return null;
+  if (!type) return null;
   return {
     type,
-    format: { ...(JSON.parse(JSON.stringify(format)) as DocumentFormat), id: type.id },
     ...(design ? { design: JSON.parse(JSON.stringify(design)) as Design } : {}),
   };
 }

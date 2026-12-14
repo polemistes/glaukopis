@@ -21,14 +21,6 @@ format-spacing-double = 2行
 
 ## ページ。
 
-format-page-custom = その他のサイズ
-# Sizes of a page shaped as a screen, as a presentation has them.
-format-page-screen-16-9 = 画面16:9
-format-page-screen-4-3 = 画面4:3
-# Every element begins a page; one with nothing under it stands on the page of the element it is under.
-format-page-each-element = 要素ごとに新しいページ
-format-page-width = 幅
-format-page-height = 高さ
 format-lengths-hint = 長さは単位を付けて書きます：2.5cm、1in、25mm、12pt。
 ## 文字と行間、段落。
 
@@ -63,13 +55,6 @@ format-keep-with-next-hint = ページの下端に単独で残さない
 format-new-page = 改ページして始める
 format-break-text = 区切りに置くもの
 format-break-text-hint = 指定がなければ * * *、原稿では #
-
-## ページ番号と柱。
-
-format-page-numbers = ページ番号
-format-page-numbers-show = ページ番号を振る
-format-page-numbering = 番号の書き方
-format-page-restart = ここからページ番号を振り直す
 
 ## レイアウトについて：その要件の出典。
 

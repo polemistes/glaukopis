@@ -8,7 +8,7 @@
   element over it that says one, else that of its document type.
 -->
 <script lang="ts">
-  import { documents } from '$lib/document/documents.svelte';
+  import { documents, typeAtCached } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -37,7 +37,7 @@
     return who && who !== at ? project.node(who)?.title || t('project-untitled') : null;
   });
   /** The style of the type of the document, which holds where no element says one. */
-  const ofType = $derived(documents.typeFormatAtCached(project, at)?.style ?? '');
+  const ofType = $derived(typeAtCached(project, at)?.style ?? '');
   /** Whether an element over this one says a style. */
   const overIt = $derived(
     project.pathTo(at).some((id) => id !== at && !!project.node(id)?.document.style),

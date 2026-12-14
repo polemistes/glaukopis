@@ -10,13 +10,12 @@ import { untrack } from 'svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { refForm } from '$lib/project/model/text';
 import { showFormula } from './math.svelte';
-import { numbering, pointerText, topOf } from './numbering.svelte';
+import { captionLabel, numbering, pointerText, topOf } from './numbering.svelte';
 import { pictures, showPicture } from './pictures.svelte';
 import { dress } from '$lib/tables/look';
 import { NO_NOTES_BEFORE, numberNotes } from '$lib/editor/notes';
-import { figureNumbered } from '$lib/editor/schema';
 import { usualOf } from './placing';
-import { figureLabel, showPlacing } from './views.svelte';
+import { showPlacing } from './views.svelte';
 
 export interface Shown {
   /** What was put into the element: given anew, its content is seen to anew. */
@@ -46,7 +45,7 @@ function fill(root: HTMLElement, shown: Shown) {
     return;
   }
   const at = shown.at ?? topOf(shown.project, shown.element);
-  const format = numbering.formatOf(shown.project, at);
+  const design = numbering.shown(shown.project, at);
   for (const [selector, kind] of [
     ['figure.figure', 'figure'],
     ['figure.tabular', 'table'],
@@ -60,55 +59,41 @@ function fill(root: HTMLElement, shown: Shown) {
           flow: el.dataset.flow,
           width: el.dataset.width ?? el.querySelector<HTMLElement>('.picture')?.dataset.width,
         },
-        usualOf(format, kind),
+        usualOf(design, kind),
         kind,
       );
     }
   }
   const numbers = numbering.of(shown.project, at);
-  const counting = numbering.countingOf(shown.project, at);
   const within = numbers.within.get(shown.element);
   // The notes of an element that is not in the document are numbered from one.
   numberNotes(root, within?.notes ?? NO_NOTES_BEFORE);
   root.querySelectorAll<HTMLElement>('figure.figure').forEach((figure, i) => {
     const said = figure.querySelector<HTMLElement>('figcaption');
     if (!said) return;
-    const label = figureLabel(
-      figureNumbered(figure),
-      within?.figure[i] ?? null,
-      !figure.classList.contains('uncaptioned'),
-      counting,
-    );
+    const captioned = !figure.classList.contains('uncaptioned');
+    const label = captionLabel(within?.figure[i] ?? null, captioned);
     if (label) said.dataset.label = label;
     else delete said.dataset.label;
   });
   root.querySelectorAll<HTMLElement>('figure.tabular').forEach((table, i) => {
-    // Its lines, and where what is said of it stands, as the format has them.
-    dress(table, format);
+    // Its lines, and where what is said of it stands, as the design has them.
+    dress(table, design);
     const said = table.querySelector<HTMLElement>('figcaption');
     if (!said) return;
-    const label = figureLabel(
-      figureNumbered(table),
-      within?.table[i] ?? null,
-      !table.classList.contains('uncaptioned'),
-      counting,
-      'table',
-    );
+    const captioned = !table.classList.contains('uncaptioned');
+    const label = captionLabel(within?.table[i] ?? null, captioned);
     if (label) said.dataset.label = label;
     else delete said.dataset.label;
   });
   root.querySelectorAll<HTMLElement>('.equation').forEach((equation, i) => {
-    const number = within?.equation[i] ?? null;
-    if (number && equation.hasAttribute('data-numbered'))
-      equation.dataset.number = `${counting.before}${number}${counting.after}`;
+    const number = within?.equation[i];
+    if (number && equation.hasAttribute('data-numbered')) equation.dataset.number = number.whole;
     else delete equation.dataset.number;
   });
   for (const el of root.querySelectorAll<HTMLElement>('[data-crossref]')) {
-    const text = pointerText(
-      numbers.byId.get(el.dataset.crossref ?? ''),
-      refForm(el.dataset.form),
-      counting,
-    );
+    const pointed = numbers.byId.get(el.dataset.crossref ?? '');
+    const text = pointerText(pointed, refForm(el.dataset.form));
     el.textContent = text || '?';
     el.classList.toggle('missing', !text);
   }

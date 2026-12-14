@@ -6,7 +6,7 @@
 
 import { suggestedParts } from '$lib/document/composition';
 import { documentWord, t } from '$lib/i18n';
-import { documents, templateName, typeAtCached } from '$lib/document/documents.svelte';
+import { templateName, typeAtCached } from '$lib/document/documents.svelte';
 import { kindColour } from '$lib/project/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { partOf, partSpec, partsOffered } from '$lib/project/parts';
@@ -21,14 +21,15 @@ export function firstName(project: Project, at: string, part: string): string {
   const own = project.kind(part);
   if (own) return own.name;
   const language = project.documentOf(at).settings.language;
-  const layout = documents.formatForCached(project, at);
   if (part === 'contents') return documentWord(language, 'Contents');
-  if (part === 'bibliography' && layout?.bibliography.title.trim())
-    return documentWord(language, layout.bibliography.title.trim());
-  if (part === 'list-of-figures' && layout?.figures.endTitle.trim())
-    return documentWord(language, layout.figures.endTitle.trim());
-  if (part === 'list-of-tables' && layout?.tables.endTitle.trim())
-    return documentWord(language, layout.tables.endTitle.trim());
+  // Its type may call it otherwise: *References*, *Works Cited*.
+  if (part === 'bibliography')
+    return documentWord(
+      language,
+      typeAtCached(project, at)?.called?.bibliography || 'Bibliography',
+    );
+  if (part === 'list-of-figures') return documentWord(language, 'Figures');
+  if (part === 'list-of-tables') return documentWord(language, 'Tables');
   return partSpec(part)?.label() ?? part;
 }
 

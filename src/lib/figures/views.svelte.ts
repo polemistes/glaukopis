@@ -6,7 +6,7 @@ import { NodeSelection, Selection, TextSelection, type Command } from 'prosemirr
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount, untrack } from 'svelte';
 import { currentProject } from '$lib/editor/references.svelte';
-import type { DocumentFormat } from '$lib/api/documents';
+import type { DesignShown, Written as NumberWritten } from '$lib/api/design';
 import { figureWidth, flow, numberedOf, stand, tableWidth } from '$lib/editor/schema';
 import { hooksOf, OPEN, passing } from '$lib/editor/ui.svelte';
 import type { FigureOf } from '$lib/editor/commands';
@@ -19,11 +19,11 @@ import FigurePanel from './FigurePanel.svelte';
 import FormulaPanel from './FormulaPanel.svelte';
 import { showFormula } from './math.svelte';
 import {
+  captionLabel,
   formsOf,
   numbering,
   pointerText,
   topOf,
-  type Counting,
   type Numbers,
 } from './numbering.svelte';
 import { pictures, PICTURE_ENDINGS, showPicture } from './pictures.svelte';
@@ -46,7 +46,7 @@ interface Written {
 /** The numbers of the document the text of an editor is part of, and what the document calls things. */
 function documentOf(
   view: EditorView,
-): { numbers: Numbers; counting: Counting; element: string; format?: DocumentFormat } | null {
+): { numbers: Numbers; element: string; shown?: DesignShown } | null {
   const hooks = hooksOf.get(view);
   const element = hooks?.element;
   const project = currentProject();
@@ -59,15 +59,14 @@ function documentOf(
   const at = hooks?.at ?? topOf(project, element);
   return {
     numbers: numbering.of(project, at),
-    counting: numbering.countingOf(project, at),
     element,
-    format: numbering.formatOf(project, at),
+    shown: numbering.shown(project, at),
   };
 }
 
-/** What the format of the document says of where things of a kind stand. */
+/** What the design of the document says of where things of a kind stand. */
 export function usualIn(view: EditorView, kind: 'figure' | 'table' | 'equation'): Usual {
-  return usualOf(documentOf(view)?.format, kind);
+  return usualOf(documentOf(view)?.shown, kind);
 }
 
 /** Whether what stands at a position stands in a row, or could stand beside what is before it. */
@@ -79,7 +78,7 @@ export function besideAt(view: EditorView, pos: number | undefined): 'in' | 'can
 
 /**
  * Shows on an element where it stands and whether the text flows around
- * it, as it will in the document: what is said of it, or what the format
+ * it, as it will in the document: what is said of it, or what the design
  * says. The styles are in `placing.css`.
  */
 export function showPlacing(
@@ -118,9 +117,9 @@ export function numberOf(
   view: EditorView,
   kind: 'figure' | 'table' | 'equation',
   pos: number | undefined,
-) {
+): NumberWritten | null {
   const of = documentOf(view);
-  if (!of || pos === undefined) return { number: null, counting: of?.counting ?? null };
+  if (!of || pos === undefined) return null;
   let index = 0;
   view.state.doc.nodesBetween(0, Math.min(pos, view.state.doc.content.size), (node, at) => {
     if (at >= pos) return false;
@@ -130,11 +129,12 @@ export function numberOf(
     if (kind !== 'equation' || String(node.attrs.tex ?? '').trim()) index++;
     return false;
   });
-  return {
-    number: of.numbers.within.get(of.element)?.[kind][index] ?? null,
-    counting: of.counting,
-  };
+  return of.numbers.within.get(of.element)?.[kind][index] ?? null;
 }
+
+/** Whether the document numbers things of a kind, where one says nothing of it (records 0133, 0140). */
+export const numbersUsually = (view: EditorView, kind: 'figure' | 'table'): boolean =>
+  !!documentOf(view)?.shown?.[kind === 'figure' ? 'figures' : 'tables'].numbered;
 
 /** Puts the cursor after a block, in a paragraph that is made if there is none. */
 function cursorAfter(view: EditorView, pos: number) {
@@ -204,11 +204,8 @@ export class FormulaView implements NodeView {
         });
         $effect(() => {
           void this.#moved;
-          const { number, counting } = numberOf(this.#view, 'equation', this.#getPos());
-          const shown =
-            number && counting && this.#node.attrs.numbered
-              ? `${counting.before}${number}${counting.after}`
-              : '';
+          const number = numberOf(this.#view, 'equation', this.#getPos());
+          const shown = (this.#node.attrs.numbered && number?.whole) || '';
           if (!shown) delete this.dom.dataset.number;
           else if (this.dom.dataset.number !== shown) this.dom.dataset.number = shown;
         });
@@ -444,13 +441,8 @@ export class FigureView implements NodeView {
       // The word and the number before what is said of it, as the document has them.
       $effect(() => {
         void this.#moved;
-        const { number, counting } = numberOf(this.#view, 'figure', this.#getPos());
-        const label = figureLabel(
-          numberedOf(this.#node.attrs.numbered),
-          number,
-          this.#node.content.size > 0,
-          counting,
-        );
+        const number = numberOf(this.#view, 'figure', this.#getPos());
+        const label = captionLabel(number, this.#node.content.size > 0);
         if (!label) delete this.contentDOM.dataset.label;
         else if (this.contentDOM.dataset.label !== label) this.contentDOM.dataset.label = label;
       });
@@ -523,7 +515,7 @@ export class FigureView implements NodeView {
         alt: String(a.alt ?? ''),
         width: figureWidth(a.width),
         numbered: numberedOf(a.numbered),
-        counts: !!numberOf(this.#view, 'figure', this.#getPos()).counting?.numberedFigures,
+        counts: numbersUsually(this.#view, 'figure'),
         align: stand(a.align),
         flow: flow(a.flow),
         usual: usualIn(this.#view, 'figure'),
@@ -667,34 +659,8 @@ export class FigureView implements NodeView {
 }
 
 /**
- * What stands before what is said of a figure: the word and the number, as
- * the document has them, and what parts them from what follows.
- */
-export function figureLabel(
-  numbered: boolean | null,
-  number: string | null,
-  said: boolean,
-  counting: Counting | null,
-  kind: 'figure' | 'table' = 'figure',
-): string {
-  // Where a picture or a table says nothing of it, it is numbered as the document says (records 0133, 0140).
-  const usual = kind === 'figure' ? counting?.numberedFigures : counting?.numberedTables;
-  if (!(numbered ?? !!usual)) return '';
-  if (kind === 'table') {
-    const label = [(counting?.tableLabel ?? 'Table').trim(), number].filter(Boolean).join('\u00a0');
-    if (!label) return '';
-    return said ? `${label}${counting?.tableSeparator ?? '. '}` : label;
-  }
-  const word = (counting?.label ?? 'Figure').trim();
-  // One that is not part of the document has no number there.
-  const label = [word, number].filter(Boolean).join('\u00a0');
-  if (!label) return '';
-  return said ? `${label}${counting?.separator ?? '. '}` : label;
-}
-
-/**
  * Words that point to a figure, an equation or a part of the document. What
- * they say follows what they point to: its number, and what the format
+ * they say follows what they point to: its number, and what the document
  * calls it.
  */
 export class CrossRefView implements NodeView {
@@ -718,7 +684,7 @@ export class CrossRefView implements NodeView {
       $effect(() => {
         const { target, form } = this.#attrs;
         const of = documentOf(this.#view);
-        const text = of ? pointerText(of.numbers.byId.get(target), refForm(form), of.counting) : '';
+        const text = of ? pointerText(of.numbers.byId.get(target), refForm(form)) : '';
         this.dom.textContent = text || '?';
         this.dom.classList.toggle('missing', !text);
         if (text) this.dom.removeAttribute('title');
@@ -758,7 +724,7 @@ export class CrossRefView implements NodeView {
               { kind: 'heading' as const, label: t('figures-points-by') },
               ...formsOf(pointed.kind, pointed.number !== null).map((f) => ({
                 label: f.label,
-                hint: pointerText(pointed, f.form, of.counting),
+                hint: pointerText(pointed, f.form),
                 checked:
                   f.form === form ||
                   (f.form === 'full' && form === 'number' && pointed.kind === 'part'),

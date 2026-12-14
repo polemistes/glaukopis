@@ -4,8 +4,8 @@ import { limitsBrought, pagesBrought, partsBrought } from './brings';
 
 const layout = (over: Partial<TemplatePages> = {}): TemplatePages => ({
   paper: 'a4',
-  width: '21cm',
-  height: '29.7cm',
+  width: 210,
+  height: 297,
   font: 'Times New Roman',
   size: 12,
   lineSpacing: 2,
@@ -44,10 +44,7 @@ describe('what a document type brings', () => {
   });
 
   it('says a paper of the writer’s own by its width and height', () => {
-    expect(pagesBrought(layout({ paper: 'custom', width: '12.9cm', height: '19.8cm' }))).toMatch(
-      /^12\.9cm × 19\.8cm · /,
-    );
-    expect(pagesBrought(layout({ paper: 'custom', width: '125mm', height: '195.5mm' }))).toMatch(
+    expect(pagesBrought(layout({ paper: 'custom', width: 125, height: 195.5 }))).toMatch(
       /^125 × 195\.5 mm · /,
     );
   });

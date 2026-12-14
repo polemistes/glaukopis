@@ -21,14 +21,6 @@ format-spacing-double = Double
 
 ## The page.
 
-format-page-custom = Une autre taille
-# Sizes of a page shaped as a screen, as a presentation has them.
-format-page-screen-16-9 = Écran 16:9
-format-page-screen-4-3 = Écran 4:3
-# Every element begins a page; one with nothing under it stands on the page of the element it is under.
-format-page-each-element = Chaque élément sur une nouvelle page
-format-page-width = Largeur
-format-page-height = Hauteur
 format-lengths-hint = Les longueurs s’écrivent avec leur unité : 2.5cm, 1in, 25mm, 12pt.
 ## Type and spacing, and paragraphs.
 
@@ -63,13 +55,6 @@ format-keep-with-next-hint = Pas laissé seul en bas de page
 format-new-page = Commence une nouvelle page
 format-break-text = Ce qui se trouve dans une séparation
 format-break-text-hint = * * * si rien n’est dit ; # pour un manuscrit
-
-## Page numbers and the running head.
-
-format-page-numbers = Numéros de page
-format-page-numbers-show = Les pages sont numérotées
-format-page-numbering = Style des numéros
-format-page-restart = Recommence ici à compter les pages
 
 ## About the layout: where its requirements are from.
 

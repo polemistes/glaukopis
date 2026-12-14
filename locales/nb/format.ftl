@@ -21,12 +21,6 @@ format-spacing-double = Dobbel
 
 ## Siden.
 
-format-page-custom = En annen størrelse
-format-page-screen-16-9 = Skjerm 16:9
-format-page-screen-4-3 = Skjerm 4:3
-format-page-each-element = Hvert element på en ny side
-format-page-width = Bredde
-format-page-height = Høyde
 format-lengths-hint = Lengder skrives med enhet: 2,5cm, 1in, 25mm, 12pt.
 
 ## Skrift og avstand, og avsnitt.
@@ -62,13 +56,6 @@ format-keep-with-next-hint = Blir ikke stående alene nederst på en side
 format-new-page = Begynner på ny side
 format-break-text = Det som står i et skille
 format-break-text-hint = * * * der ingenting er sagt; # for et manuskript
-
-## Sidetall og topptekst.
-
-format-page-numbers = Sidetall
-format-page-numbers-show = Sidene nummereres
-format-page-numbering = Tallenes form
-format-page-restart = Begynner å telle sidene på nytt her
 
 ## Om oppsettet: hvor kravene kommer fra.
 
