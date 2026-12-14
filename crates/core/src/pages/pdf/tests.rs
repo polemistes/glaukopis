@@ -23,7 +23,7 @@ use super::super::book::Book;
 use super::super::design::Design;
 use super::super::feet_tests::note;
 use super::super::flow::Flow;
-use super::super::flow_tests::{prose, say, small};
+use super::super::flow_tests::{look_at, prose, say, small};
 use super::super::lines::{Measured, Room, Want};
 use super::super::map;
 use super::super::page_tests::{figure, gallery};
@@ -37,7 +37,7 @@ use super::super::shapes::Shape;
 use super::super::{colour, drawing};
 use super::drawn::Drawing;
 use super::{About, label, of, written};
-use crate::document::fixtures::{para, text};
+use crate::document::fixtures::{kind, marked, para, text};
 use crate::document::{Block, Contributor, Document, Inline, Part, Placed, RefForm};
 use crate::library::figures::fixtures::{photograph_of, says_nothing_of_where_or_with_what};
 
@@ -187,27 +187,51 @@ fn a_letter_has_a_place_and_an_angle_of_its_own() {
     assert!(dark > 500, "{dark}");
 }
 
-/// One font that holds all weights, where this computer has such.
+/// A font that holds all weights, and is cut for small letters and for large.
 #[test]
 fn a_font_that_is_made_as_bold_as_is_asked_is_so_in_the_file() {
-    let of = |look: Look| {
-        let styles = json!({"text": {"font": look.font, "weight": look.weight, "size": 20, "lineSpacing": 26}});
-        made(vec![para(vec![text("Hamburgefonstiv 0123")])], small(400.0, 300.0, styles))
-    };
-    let mut seen = Vec::new();
-    for weight in [400, 560, 900] {
-        let book = of(Look { font: "Adwaita Sans".into(), weight, ..Look::default() });
-        held_to_typst(&book.flow, &book.pages, &book.running, &format!("weight-{weight}"));
-        let drawn = dots(&opened(&written(&book, &About::default()).unwrap()), 0).1;
-        seen.push(drawn.iter().filter(|dot| dot[0] < 128).count());
-    }
-    if typst_font("Adwaita Sans") {
-        assert!(seen[0] < seen[1] && seen[1] < seen[2], "{seen:?}");
+    for font in ["Inter", "Literata"] {
+        let mut seen = Vec::new();
+        for weight in [400, 560, 900] {
+            let styles = json!({"text": {"font": font, "weight": weight, "size": 20, "lineSpacing": 26}});
+            let book = made(vec![para(vec![text("Hamburgefonstiv 0123")])], small(400.0, 300.0, styles));
+            held_to_typst(&book.flow, &book.pages, &book.running, &format!("{font}-{weight}"));
+            let drawn = dots(&opened(&written(&book, &About::default()).unwrap()), 0).1;
+            seen.push(drawn.iter().filter(|dot| dot[0] < 128).count());
+        }
+        assert!(seen[0] < seen[1] && seen[1] < seen[2], "{font}: {seen:?}");
     }
 }
 
-fn typst_font(family: &str) -> bool {
-    crate::pages::fonts::fonts().book().contains_family(&family.to_lowercase())
+/// A page in each of the fonts that come with Glaukopis: `GLAUKOPIS_PAGES=<folder>` says where they are put.
+#[test]
+fn every_font_that_comes_with_glaukopis_is_on_the_page_as_it_is_in_the_file() {
+    use crate::pages::fonts::{Whose, families};
+
+    let own: Vec<String> = families().into_iter().filter(|of| of.whose == Whose::Glaukopis).map(|of| of.name).collect();
+    for font in own {
+        let styles = json!({
+            "text": {"font": font, "size": 11, "lineSpacing": 15, "align": "start"},
+            "heading-1": {"font": font, "size": 24, "lineSpacing": 30, "weight": 700},
+            "quote": {"size": 8, "lineSpacing": 11},
+        });
+        let all = vec![
+            para(vec![
+                text("The office of fine affairs, "),
+                marked("in italics, ", &["em"]),
+                marked("in bold, ", &["strong"]),
+                text("and 0123456789. Æøå ÆØÅ ßẞ œ ſ “quoted” – and — dashes… ½ §"),
+            ]),
+            para(vec![text("μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος. Съешь же ещё этих мягких французских булок.")]),
+            kind("quote", vec![text("Small letters, that are cut otherwise where a font is cut for them.")]),
+        ];
+        let doc = Document { sections: vec![section("a", 1, &font, all)], ..Default::default() };
+        let design = small(400.0, 240.0, styles);
+        let book = Book::new(read_plain(&doc, &design), design);
+        let name = format!("font-{}", font.to_lowercase().replace(' ', "-"));
+        look_at(&book.flow, &book.pages, &book.design, &name);
+        assert!(book.flow.read.said.is_empty());
+    }
 }
 
 /// The words of a page, as they are found in it.
