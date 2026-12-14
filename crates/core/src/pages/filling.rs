@@ -196,9 +196,10 @@ impl Maker<'_> {
     }
 
     /// Whether what is said of one page alone is said of a page that was made
-    /// from a state: that which has its letter; or, of a box that goes with
-    /// no letter, that on which the text comes to where it is to stand, if
-    /// what it names has not begun in such a box before.
+    /// from a state: that which has its letter; of a box that goes with what
+    /// it names, that on which that begins, which is where the text comes to
+    /// where it was written unless another box has had it begin before; and of
+    /// one that goes with a place, that on which the text comes there.
     fn stands(&self, pin: &Pin, from: &State, page: &Page) -> bool {
         let comes = || {
             let passed = self.passed(&from.at, &page.next.at);
@@ -207,7 +208,7 @@ impl Maker<'_> {
         };
         match &pin.goes {
             Goes::Letter => page.has(pin.item, pin.at),
-            Goes::Named(id) => !from.placed.iter().any(|placed| **placed == **id) && comes(),
+            Goes::Named(id) => page.has(pin.item, 0) || (!from.placed.iter().any(|placed| **placed == **id) && comes()),
             Goes::Place => comes(),
         }
     }

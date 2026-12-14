@@ -170,6 +170,13 @@ fn what_has_no_room_goes_on_in_the_next_box_that_is_drawn_for_it() {
     assert_eq!(stands_in(&book.flow, &book.pages, "b0 "), [format!("{begins}.one")]);
     assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{goes_on}.two")]);
     assert!(!the(&book.pages[begins - 1], "one").over);
+    // A box drawn beside the first, which is kept by what it names, stands where that begins: the next has what is left.
+    let beside_it = drawn("more", "b", None, beside(json!({"element": "b"}), 100.0, 40.0));
+    let book = made(&all, &d, &adjusted(json!([first.clone(), beside_it, second.clone()])));
+    let words = |name: &str| in_box(&book.flow, &book.pages[begins - 1], name);
+    // On a page the text goes through its boxes in the order in which they lie, here by their names.
+    assert!(words("more").starts_with("Of b b0") && words("one").starts_with('b'), "{}", words("one"));
+    assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{goes_on}.two")]);
     // With one box alone it stands there whole, and the box says that it is too much.
     let book = made(&all, &d, &adjusted(json!([first])));
     assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{begins}.one")]);

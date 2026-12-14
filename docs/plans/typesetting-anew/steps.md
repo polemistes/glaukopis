@@ -361,7 +361,8 @@ one page (19), must have it counted in `carried.rs` before anything is read, and
 
 **A box that is drawn on one page** (step 19, record 0207) is said of that page as all else that is (`Adjusted::drawn`, `Pin`), under `drawn` in the place of
 `boxes`, and `page_with` lets it in whatever the design has. What it goes with says which page that is (`Goes`): a letter, and the page that has it; what it
-names, where it has no letter or one that is in what it names, and the page on which the text comes to where that was written (`Maker::stands`, `passed`); or
+names, where it has no letter or one that is in what it names, and the page on which that begins, where the text comes to where it was written unless another box
+had it begin before (`Maker::stands`, `passed`); or
 the place of the element that keeps it, where it names nothing and has no letter. A page is made again with what is said of it until nothing more is found
 (`Maker::page`): a box brings what it names to the page, and another may go with a letter of that. What such boxes name is counted before anything is read
 (`Adjusted::names`, `settle`, `Read::drawn`), has no stop, and begins in the first of its boxes that comes (`begin_drawn`, `State::placed`); the next has what

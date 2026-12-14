@@ -81,7 +81,8 @@ try {
   await draw(app, 2, beside({ element: ids.dogs }, { inner: 180, width: 150, top: 200, height: 260 }));
   now = await thingsOn(app);
   const through = await hook(app, 'boxes(arguments[0])', ids.dogs);
-  check('it goes on in the next box that names it', through.length === 2 && through[0].page === 1 && through[1].page === 2 && on('Dog0').join() === `1.${box.name}` && on('Dog2').some((at) => at.startsWith('2.')), `${on('Dog0')} ${on('Dog2')} ${full}`);
+  // A paragraph that is divided between the two is in both.
+  check('it goes on in the next box that names it', through.length === 2 && through[0].page === 1 && through[1].page === 2 && on('Dog0')[0] === `1.${box.name}` && on('Dog2').every((at) => at.startsWith('2.')), `${on('Dog0')} ${on('Dog2')} ${full}`);
   check('and the list has both pages', JSON.stringify((await hook(app, 'boxed()'))[ids.dogs]) === '[1,2]');
   await app.screenshot('drawn-goes-on.png');
   await undo(app);
@@ -109,14 +110,16 @@ try {
   const of = (words) => few.find((thing) => thing.words.startsWith(words))?.place.element;
   const parts = [of('Midwinter'), of('When'), of('Small print')];
   check('the poster has three elements', parts.every(Boolean) && new Set(parts).size === 3, JSON.stringify(parts));
-  await draw(app, 1, { carries: { element: parts[0] }, inner: 0, top: 0, width: 300, height: 140, style: { size: 26, lineSpacing: 30 } });
-  await draw(app, 1, { carries: { element: parts[1] }, inner: 40, top: 200, width: 260, height: 90, ground: '#f0e6d2', inset: 10 });
-  await draw(app, 1, { carries: { element: parts[2] }, inner: 0, top: 420, width: 200, height: 60, style: { size: 8, lineSpacing: 10 } });
+  await draw(app, 1, { carries: { element: parts[0] }, inner: 0, top: 60, width: 300, height: 140, away: 6, style: { size: 26, lineSpacing: 30 } });
+  await draw(app, 1, { carries: { element: parts[1] }, inner: 40, top: 240, width: 260, height: 90, away: 6, ground: '#f0e6d2', inset: 10 });
+  await draw(app, 1, { carries: { element: parts[2] }, inner: 0, top: 420, width: 200, height: 60, away: 6, style: { size: 8, lineSpacing: 10 } });
   const poster = await maps(app);
   const boxes = poster[0].boxes.filter((b) => b.drawn && b.things.length);
   check('each has its box, and the poster is one page', poster.length === 1 && boxes.length === 3, `${poster.length} pages, ${boxes.map((b) => b.said).join()}`);
   check('each box is kept by the element that it names', (await hook(app, 'drawn()')).every((one) => one.element === one.said.carries.element && !one.from));
-  check('nothing is left in the text', poster[0].boxes.filter((b) => b.carries === 'text').every((b) => b.things.length === 0));
+  // What the document says of itself, its title, stands in the text, and nothing of the three.
+  const left = poster[0].boxes.filter((b) => b.carries === 'text').flatMap((b) => b.things.map((thing) => thing.place.element));
+  check('nothing of them is left in the text', left.every((id) => !parts.includes(id)), JSON.stringify(left));
   await app.exec(`${scroller}.scrollTop = 0`);
   await drawn(app);
   await app.screenshot('drawn-poster.png');

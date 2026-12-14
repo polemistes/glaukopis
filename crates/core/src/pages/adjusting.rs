@@ -185,9 +185,10 @@ pub enum Goes {
     /// A letter: the page that has it.
     Letter,
     /// What it names, of a box that was drawn, by the id of that: the page
-    /// on which the text comes to the place where that was written, which is
-    /// the thing of the pin. Its letter is none, or one that is in what it
-    /// names, which stands where the box does.
+    /// on which that begins, which is where the text comes to the place where
+    /// it was written (the thing of the pin), unless another box has had it
+    /// begin before. Its letter is none, or one that is in what it names,
+    /// which stands where the box does.
     Named(Arc<str>),
     /// A place in the row, of a box that was drawn and has no letter to go
     /// with: the page on which the text comes there.

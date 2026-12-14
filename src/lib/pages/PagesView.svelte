@@ -597,7 +597,12 @@
       // A box drawn on a page, as the pointer draws one; those that there are; and where what one names stands.
       draw: async (n: number, said: BoxSaid) => {
         const map = await pages.map(n);
-        return map ? drawBox(project, at, map, said) : null;
+        if (!map) return null;
+        // One step of undo, as what is drawn by hand is.
+        project.checkpoint();
+        const name = drawBox(project, at, map, said);
+        project.checkpoint();
+        return name;
       },
       drawn: () => drawnIn(project),
       boxes: (id: string) => pagesBoxes(key, id),
