@@ -29,7 +29,7 @@ vi.mock('$lib/api/pages', () => ({
 
 const { all, clear, key, named, one, open, press, settled, show, stubBrowser, write } =
   await import('./testing');
-const { pagesFont } = await import('$lib/api/pages');
+const { fontsFile, pagesFont } = await import('$lib/api/pages');
 const { fontHas } = await import('./font-has.svelte');
 const { default: FontField } = await import('./FontField.svelte');
 const { default: FontsList } = await import('./FontsList.svelte');
@@ -184,6 +184,25 @@ describe('a font', () => {
     show(FontField, { value: 'alpha' });
     await settled();
     expect(all('.face [role="img"]')).toEqual([]);
+  });
+
+  it('has its letters brought where the web view does not know them, those in view and the one chosen', async () => {
+    vi.stubGlobal(
+      'FontFace',
+      class {
+        load = async () => this;
+      },
+    );
+    Object.defineProperty(document, 'fonts', { value: { add: () => {} }, configurable: true });
+    const asked = () => vi.mocked(fontsFile).mock.calls.map(([family]) => family);
+    show(FontField, { value: 'Libertinus Serif' });
+    await settled();
+    expect(asked()).toEqual(['Libertinus Serif']);
+    await open();
+    await settled();
+    expect(asked()).toEqual(['Libertinus Serif', 'Andika']);
+    vi.unstubAllGlobals();
+    stubBrowser();
   });
 
   it('is not told where it is the one there was', async () => {

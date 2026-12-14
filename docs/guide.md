@@ -353,7 +353,7 @@ outline (1, 1.2, 1.2.3, counting only the names printed as headings), by a dot
 for each level, or by setting each level further in, with a faint line down
 from the element it is under. Choose which under **Document structure** in the
 settings, where **Editor font** chooses the font your text is set in while you
-write, and the size beside it how large; neither touches what is printed or
+write, from those that come with Glaukopis and those of your computer, and the size beside it how large; neither touches what is printed or
 exported. Under it, **Numbers of the headings** says what number stands before
 a name. **In the text view**, the number the heading has on the pages, **As the
 document prints them**, unless **Hidden**: 3 for what is printed as *Chapter 3*. **In the diagram** the same, or
@@ -1140,9 +1140,11 @@ While the pages are shown, the bar has
   is room for them;
 - **In a window of its own**, which takes the pages out of the side (below);
 - a triangle with a number, where there is something you should know: an image
-  whose file is gone, a box on a page with more in it than it has room for, or
-  a work cited that was not found. Press it for the list, and a line of the list
-  to go to its page.
+  whose file is gone, a box on a page with more in it than it has room for, a
+  font that is not there or does not have all the letters of your text, with the
+  font that is used instead, a font that cannot be kept in the document, or a work
+  cited that was not found. Press it for the list, and a line of the list that
+  names a page to go there.
 
 On the pages stands all that the document has, with what Glaukopis makes of it
 where you have put it: a title page, a contents with the pages that things stand
@@ -1196,6 +1198,14 @@ Where there are several, press the one you want to change.
   element or everywhere, and not alone.
 
 Each of these is undone with **Ctrl+Z** and done again with **Ctrl+Shift+Z**.
+
+A **font** is chosen from a list of those there are, each shown in its own
+letters, under whose they are: **Glaukopis**, those that come with it and are the
+same on every computer; **This document**, those whose files are in it; and
+**This computer** (see *The fonts*). Write a part of the name to find one, and go
+through the list with the arrows. A font that is chosen and is not there has a
+small triangle, and the list says what is used instead. A font is chosen in the
+same way in a kind of your own and for the editor.
 
 What you asked of a line, or of the space between two words, is remembered for
 those words: if they come to stand together like that again, it is done again,
@@ -4133,7 +4143,8 @@ and nothing is then written.
 When the file is made, the window says so, with **Open** and **Show in
 folder**, and with what there is to remark about it: an image whose file is
 gone, a work that is cited and is not in the library, a cross-reference to
-something that is not printed.
+something that is not printed, and in a PDF a font that is not there, with what
+is used instead.
 
 A PDF has bookmarks beside its pages, in a reader that shows them: the elements of the
 document by their numbers and names, those under an element under it, each
