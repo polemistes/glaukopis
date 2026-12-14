@@ -100,7 +100,7 @@ try {
     ofPlain?.length === 3 &&
       ofPlain[0] === 'Generic text.' &&
       ofPlain[1] === 'The text · Notes' &&
-      /^A4 · Libertinus Serif 11.5 pt · Line spacing 1.25\b/.test(ofPlain[2]),
+      /^A4 · Libertinus Serif 10\.5 pt · Line spacing 1\.33\b/.test(ofPlain[2]),
     JSON.stringify(ofPlain),
   );
   const ofNovel = await saidOf('Novel');

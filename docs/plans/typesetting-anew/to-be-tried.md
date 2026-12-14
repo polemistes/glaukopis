@@ -1,18 +1,19 @@
 # To be tried
 
-Written 2026-12-13, when the twelve steps were done, and again the same day with everything about one thing. For the owner: what there is to try, how to
+Written 2026-12-13, when the twelve steps were done, again the same day with everything about one thing, and on 2026-12-14 with
+what is printed. For the owner: what there is to try, how to
 try it without touching one's own documents, and what is known not to work or not to be there yet.
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-7-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
+The package is `packaging/arch/glaukopis-0.3.3-8-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-7-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-8-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
@@ -28,7 +29,7 @@ does not bring them back.
 
 ## What to try
 
-The first five were there before, and are said again for whoever begins here; the rest is new with the three dots.
+The last two are new; the rest was there before, and is said again for whoever begins here.
 
 1. Open a real document, and choose **Novel**, **Textbook** or **Journal article** in *Document properties* ›
    *Document type*. If it has that type already, its pages are those of the type at once.
@@ -46,6 +47,10 @@ The first five were there before, and are said again for whoever begins here; th
 9. Click in a table, go out to the cell by the path, and choose between *Only here*, *The row* and *The column*.
 10. Click beside the pages with the panel open: it is then of the whole document. Change a colour there, and see
     all that has it follow.
+
+11. **Export…** a document as PDF (**Ctrl+E**), after something was adjusted on its pages, and lay it beside **Pages**: they are to be the
+    same, page for page. Open it in the reader you use, and see its bookmarks: the elements of the document, by number and name.
+12. **Print…** (**Ctrl+P**) some pages of it on your printer.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -65,6 +70,8 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 ## What is known not to be right
 
 - Words on the pages cannot be selected and copied.
+- Where the computer lacks a font that a document is set in, nothing says which was taken in its place.
+- Figures and tables cannot be gathered at the end of a manuscript on the pages; in Word and the other files they can.
 - A chapter may end with two lines on a page of their own.
 - A formula that is too wide is made smaller, and never broken in two.
 - A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.

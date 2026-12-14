@@ -47,8 +47,8 @@ session, and the table goes on:
 
 | Step | | Stands |
 | --- | --- | --- |
-| 13 | What is seen is what is printed (stage A) | **next** |
-| 14 | The other files made of the design (stage C, its first half) | after 13 |
+| 13 | What is seen is what is printed (stage A) | done 2026-12-14 |
+| 14 | The other files made of the design (stage C, its first half) | **next** |
 | 15 | The old form out (stage C, its second half) | after 14 |
 | 16 | The fonts (of stage D) | after 15 |
 | 17 | From a file to the document that is printed (of D), and the sketches of stage B | after 16. It ends with the owner judging the sketches |
@@ -192,7 +192,12 @@ then says so here.
   pages are made. `leads.rs`: where everything stands that words lead to, and the numbers of pages
   in the text, which have no part in that either: the lines have noughts in their stead, and the
   number is put there as a line is drawn, its map asked for and its page stamped.
-- `drawing.rs`: a page drawn, of which the window's picture and the PDF are both made.
+- `drawing.rs`: a page drawn, of which the window's picture and the PDF are both made. The window's has
+  its photographs with no more dots than are seen (`Shown::lighter`); the PDF has them whole.
+- `pdf.rs`: the PDF, written straight to krilla from the page as it is drawn (`pdf/drawn.rs`, `paints.rs`,
+  `pictures.rs`), with bookmarks (`bookmarks.rs`), the boxes of a page, the numbers of pages, and what the
+  document says of itself (`About`). `Element::listed` (`made.rs`) is what a contents says of an element, and the
+  bookmarks with it. Whatever `drawing.rs` comes to draw is held to Typst's own step by `look_at` in the tests.
 - `colour.rs`: colours and inks as they are said, and the grounds that shade from one to
   another. `fonts.rs`: what a family of fonts has that can be chosen.
 - `book.rs`: a document with its pages (`Book`). `follow` takes the document as it
@@ -223,9 +228,10 @@ twenty times as long, which found what one throw did not.
 `served.rs` begins it, hands it the whole document as a file at every change, and asks it;
 `told.rs` is what the window is told of the pages, with a stamp for each, made of all that is
 drawn on it (**whatever a step lets be seen on a page must go into its stamp**, or the window
-keeps the picture it had); `map.rs` the map of a page, and where a letter stands. What it
-shares with the child that sets a document for printing is `children.rs`. The calls are
-`src/lib/api/pages.ts`, the window's side `src/lib/pages/`.
+keeps the picture it had); `map.rs` the map of a page, and where a letter stands. How a child is
+found, asked and let go of is `children.rs`. The calls are `src/lib/api/pages.ts`, the window's
+side `src/lib/pages/`. What is printed, and what is written as a PDF, is asked for with the same
+(`src/lib/pages/request.ts`) under a key of its own, and so made by a child of its own (step 13, record 0201).
 
 **The design of a document** (step 2 the styles, step 5 the rest):
 
@@ -273,7 +279,8 @@ shares with the child that sets a document for printing is `children.rs`. The ca
 
 **A document type** (step 12, record 0198) says in its file only what its design has
 otherwise than that of the type it is based on, with `plain.json` under all
-(`Templates::design_of`, `laid_over`); a document holds the whole. What is sent to a journal or a
+(`Templates::design_of`, `laid_over`); a document holds the whole. What the type *Plain document* says is its own alone, and
+under no other: it is a blank page (record 0181). What is sent to a journal or a
 publisher has nothing of the pages of its base. `types_tests.rs` makes a whole document with
 each, to be looked at. Everything by the style of a *division* is the type's: without one, names look
 as their depth does.

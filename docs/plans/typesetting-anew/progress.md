@@ -644,3 +644,36 @@ For the stages that come:
 - What is asked of the width of one image among several beside each other does nothing.
 - The width of the letters cannot be said of a cell: that name is the column's there.
 - Two notes or a heading and its text on one line overlap in what each takes of the page only where one of them has more lines.
+
+## Step 13, what is seen is what is printed (2026-12-14)
+
+Built: `pages/pdf.rs` and `pages/pdf/`, the PDF written by Glaukopis itself; `pages_pdf`, and `pages::served::pdf_here` for a
+short document in the core's own process (the texts of a book made of scanned pages); in the window one request for pages that are
+shown, printed and exported (`pages/request.ts`, `print/document.ts`). Out: the text written for Typst, the child that set it, the export of a
+Typst file, some seven thousand lines with their tests. Record 0201. Three helpers: the PDF, the old way out, the scripts that had read the text for
+Typst; the main thread made the window, put it together and mended what was found. `e2e/as-shown.mjs` lays every page of an exported PDF and of
+what is printed over the page that the window shows.
+
+- **The PDF was held to Typst's own step dot by dot**: 92 documents, 2072 pages, none to be seen to differ. Gibbon's 588 pages take half a second, as
+  Typst's step did, and 5 MB.
+- **The other kinds of file are as they were**: 805 files, every type in every kind, before and after, the same byte for byte but for dates. (What was mended of
+  citations, below, came after that and changes them where it says so.)
+- **The scripts found what no test had**, once they read pages in the stead of a text: a citation beside punctuation stood as it was written, where the guide says that the
+  style moves it (`document/beside.rs` is now asked by the engine too, and every letter it moves leads back to its place); a plain document had a number on
+  its pages, numbered its images and began a page at every name; the text that stands in a novel itself, before its chapters, had a *1* over it; a title block had no room
+  under it; half a line of verse stood close to the half before it.
+- **Large photographs stopped the printing**: 24 of twelve million dots were more than the window could take in half a minute. The old way had sent them smaller; now the pages for the window
+  have them at 300 dots to the inch. The child still holds each decoded, some 36 MB for such a one.
+- What the tests of the old way held was gone through: what no test of the pages held is in `printed_tests.rs` and `tests/pages_served.rs`.
+- The dice, twenty turns of every design, found nothing.
+
+For the steps that come:
+
+- (14) **Figures and tables gathered at the end**, with *about here* in the text, as some manuscripts are to have them, are in the old form alone (`figures`, `tables` of `DocumentFormat`): the
+  engine has no such thing. The design for the general *Manuscript* is the first that could want it, and those journals that ask for it.
+- (14, 15) The chooser of types still says of a type what its old form has, *US Letter · Times New Roman 12 pt*, where its pages are the plain ones.
+- (16) Where a font is not there nothing says with which the pages were set; the old way said so before printing.
+- (14 or 23) A paragraph set in a step under a numbered point does not stand under its words (the step is 14, the indent of the point 18), and a numbered list right within one with dots begins with *a.*,
+  since its depth counts them both.
+- (25) krilla writes a label for every page of a document whose pages are not simply 1, 2, 3 (it compares neighbours the wrong way round): harmless, some kilobytes.
+- Emoji in a font of colours have not been tried in the PDF: there is none on this computer. Nor has a file been opened in Acrobat.

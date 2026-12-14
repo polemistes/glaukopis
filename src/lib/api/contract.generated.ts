@@ -1852,6 +1852,26 @@ export const template: templates.Template = {
     }
   ],
   "description": "",
+  "design": {
+    "pages": {
+      "text": {
+        "boxes": {
+          "number": null
+        }
+      }
+    },
+    "styles": {
+      "caption-figure": {
+        "numbered": false,
+        "sign": ""
+      },
+      "heading-1": {
+        "after": 10,
+        "before": 28,
+        "begins": "text"
+      }
+    }
+  },
   "group": "plain",
   "id": "plain",
   "kindKeys": {
@@ -2004,9 +2024,9 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
-      "lineSpacing": 1.25,
+      "lineSpacing": 1.3300000429153442,
       "paper": "a4",
-      "size": 11.5,
+      "size": 10.5,
       "style": "harvard-cite-them-right",
       "width": "210mm"
     },
