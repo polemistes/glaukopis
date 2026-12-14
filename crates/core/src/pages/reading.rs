@@ -2386,7 +2386,8 @@ fn leads_back(text: &mut Text, sign: usize, to: To) {
 /// The style of the words a paragraph begins with, where they have a look of their own.
 const LEAD: &str = "lead";
 /// The marks of words that have a look, each laid over those before it.
-const MARKS: [&str; 10] = [LEAD, "link", "code", "smallcaps", "underline", "strike", "sup", "sub", "strong", "em"];
+pub(super) const MARKS: [&str; 10] =
+    [LEAD, "link", "code", "smallcaps", "underline", "strike", "sup", "sub", "strong", "em"];
 
 /// All that was said by hand of the letter at a place, of some words of which something was.
 fn by_hand<'a>(words: &[(u32, u32, &'a Said)], at: u32) -> Vec<&'a Said> {

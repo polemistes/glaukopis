@@ -77,9 +77,19 @@ export function textName(project: Project, style: string): string {
   const known = (id: string) => id !== 'text' && (!!specOf(id) || own.some((k) => k.id === id));
   const id = [style, kind].find(known);
   if (id) return kindName(id, own);
+  return calledOnPages(style) ?? t('pages-thing-paragraph');
+}
+
+/**
+ * What the pages call a style of the design that is none of the writer's
+ * kinds: a heading, or what the program makes, with what is nearer said of
+ * it (`contents-2`); nothing where they call it nothing of its own.
+ */
+export function calledOnPages(style: string): string | null {
+  if (style === 'heading' || style.startsWith('heading-')) return t('pages-thing-heading');
   for (let name = style; name; name = name.slice(0, Math.max(0, name.lastIndexOf('-'))))
     if (OF_DESIGN[name]) return t(OF_DESIGN[name]);
-  return t('pages-thing-paragraph');
+  return null;
 }
 
 /** What a margin is called. */

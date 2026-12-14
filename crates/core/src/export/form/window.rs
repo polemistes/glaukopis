@@ -56,6 +56,9 @@ pub struct Shown {
     pub lines: ShownLines,
     /// Where a formula on a line of its own stands.
     pub equations: Stand,
+    /// The styles of the design that a paragraph can be set in, as the text of
+    /// a box is (`Design::text_styles`), by their names.
+    pub styles: Vec<String>,
 }
 
 /// The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise.
@@ -131,6 +134,7 @@ pub fn shown(said: DesignSaid) -> Shown {
         tables: (&form.tables).into(),
         lines: (&form.ruled).into(),
         equations: form.equations,
+        styles: design.text_styles(&[]),
     }
 }
 

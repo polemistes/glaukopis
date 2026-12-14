@@ -178,6 +178,7 @@ pages-contains-heading = Overskrift
 pages-back-into-text = Tilbake i teksten
 pages-style-new = Ny stil …
 pages-style-new-name = Navnet på den nye stilen
+pages-style-of-type = Fra typen
 
 # $length: et tall slik språket skriver det.
 pages-mm = { $length } mm

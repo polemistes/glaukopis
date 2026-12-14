@@ -433,6 +433,24 @@ impl Design {
                 .any(|page| boxes(page.get("boxes")) || boxes(page.get("left").and_then(|left| left.get("boxes"))))
     }
 
+    /// The styles of the design that a paragraph can be set in, as a box sets
+    /// the text it carries in one (`textStyle`): every style it says, but those
+    /// that are of words, or based on one that is, and the signs before a
+    /// paragraph (`sign`); in the order of their names. Known by what the engine
+    /// does with each, and never by what a style is called.
+    pub fn text_styles(&self, own: &[OwnKind]) -> Vec<String> {
+        let of_words = |name: &str| {
+            OF_WORDS.contains(&name)
+                || kinds::entry_of(name).is_some_and(|e| e.family == kinds::Family::Words)
+                || own.iter().any(|k| k.id == name && k.family == kinds::Family::Words)
+        };
+        let sign = |name: &str| {
+            name.strip_suffix("-sign").is_some_and(|of| self.styles.contains_key(of) || kinds::entry_of(of).is_some())
+        };
+        let words = |name: &str| self.chain(name, own).iter().any(|n| of_words(n));
+        self.styles.keys().filter(|name| !sign(name) && !words(name)).cloned().collect()
+    }
+
     /// The name of a style as the design has it, however it is written here;
     /// none where nothing is said of it.
     pub fn style_named(&self, name: &str) -> Option<&str> {
@@ -517,6 +535,28 @@ fn put_at(of: &mut Value, path: &str, value: &Value) -> bool {
     }
     false
 }
+
+/// The styles the engine lays over words it sets or marks, and never over a
+/// paragraph by itself: the marks of words (`MARKS` in `reading.rs`, but for
+/// `code`, which is a kind of paragraph too), and what it puts among words of
+/// its own, the numbers of lines and notes, the words beside a line, a formula
+/// and a mark of where a page of an edition begins.
+pub(crate) const OF_WORDS: [&str; 14] = [
+    "lead",
+    "link",
+    "smallcaps",
+    "underline",
+    "strike",
+    "sup",
+    "sub",
+    "strong",
+    "em",
+    "line-number",
+    "line-margin",
+    "formula",
+    "refmark",
+    "note-call",
+];
 
 /// What one design says otherwise laid over another, name by name, both as
 /// they are written. A null is a value like another: it lets go of a box, or
@@ -758,6 +798,29 @@ mod tests {
         // Every kind that comes with the program is told apart from the text, but those that say nothing.
         for entry in kinds::CATALOGUE.iter().filter(|e| !matches!(e.id, "text" | "draft" | "mention" | "highlight")) {
             assert!(d.styles.contains_key(entry.id), "{}", entry.id);
+        }
+    }
+    /// A box can be given a style of the design for its text where that is a
+    /// style of a paragraph: not one of words, nor one based on such, nor a sign.
+    #[test]
+    fn the_styles_a_paragraph_can_be_set_in() {
+        let mut d = Design::plain();
+        d.styles.insert("pull".into(), Said::from_iter([("based".into(), json!("strong"))]));
+        d.styles.insert("kicker".into(), Said::from_iter([("based".into(), json!("standfirst"))]));
+        let own =
+            [OwnKind { id: "k1".into(), name: "Letter".into(), family: kinds::Family::Words, based_on: "text".into() }];
+        d.styles.insert("k1".into(), Said::new());
+        let styles = d.text_styles(&own);
+        for can in ["text", "standfirst", "abstract", "quote", "code", "title-page", "title-page-title", "kicker"] {
+            assert!(styles.iter().any(|s| s == can), "{can}: {styles:?}");
+        }
+        for cannot in ["em", "strong", "foreign", "term", "caption-sign", "note-call", "refmark", "pull", "k1", "lead"]
+        {
+            assert!(!styles.iter().any(|s| s == cannot), "{cannot}: {styles:?}");
+        }
+        // The marks of words the engine reads are all among them.
+        for mark in super::super::reading::MARKS.iter().filter(|m| **m != "code") {
+            assert!(OF_WORDS.contains(mark), "{mark}");
         }
     }
 }

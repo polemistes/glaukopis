@@ -177,7 +177,7 @@ impl AppState {
         // Before any font is asked for, by the windows or for what is made.
         glaukopis_core::pages::fonts::settle(&resources, Vec::new());
         let styles = Styles::new(&resources, &data.styles());
-        let templates = Templates::new(&resources);
+        let templates = Templates::new(&resources).with_own(&data.types());
         let spelling = Spelling::open(&data, &resources);
         // Copies of Zotero's databases that a run which ended without
         // closing its dialog left behind.

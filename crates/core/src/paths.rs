@@ -111,6 +111,11 @@ impl DataDir {
         self.root.join("styles")
     }
 
+    /// The document types of the writer's own, a file each (`templates/`).
+    pub fn types(&self) -> PathBuf {
+        self.root.join("types")
+    }
+
     pub fn projects(&self) -> PathBuf {
         self.root.join("projects")
     }

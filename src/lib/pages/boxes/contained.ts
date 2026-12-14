@@ -13,8 +13,10 @@ import { inHand, kindName, specOf } from '$lib/editor/kinds';
 import { t } from '$lib/i18n';
 import { kindColour } from '$lib/project/kinds';
 import type { Project } from '$lib/project/model/project.svelte';
+import { documents } from '$lib/document/documents.svelte';
+import { partSpec } from '$lib/project/parts';
 import { asStep, stepOf } from '../changes-told';
-import { carried, elementName, pageName, type About } from '../told';
+import { calledOnPages, carried, elementName, pageName, type About } from '../told';
 
 /**
  * Whether what a box contains is chosen in its bar: of one that was drawn,
@@ -172,6 +174,8 @@ export function showHeading(project: Project, id: string, shown: boolean) {
 export interface StyleRow {
   name: string;
   label: string;
+  /** It is one of the type's own, of those its design has for paragraphs, and no kind of paragraph at hand. */
+  ofType?: boolean;
 }
 
 /** The kinds of paragraph that are no text a box would be set as. */
@@ -195,7 +199,9 @@ function ownStyles(project: Project, at: string): string[] {
  * The styles that the text in a box can be of, besides as in the document:
  * the kinds of paragraph at hand in the project, those of the catalogue and
  * the writer's own, and the styles made for text in the design of the
- * document; and the one it is of now, where that is none of them.
+ * document; then those of the type, every style of its design that a
+ * paragraph can be set in, as the core tells it (`DesignShown.styles`), by
+ * what they are called; and the one it is of now, where that is none of them.
  */
 export function textStylesOf(project: Project, at: string, now?: string | null): StyleRow[] {
   const own = project.passageKinds;
@@ -208,15 +214,36 @@ export function textStylesOf(project: Project, at: string, now?: string | null):
   for (const id of kinds) out.set(id, { name: id, label: kindName(id, own) });
   for (const name of ownStyles(project, at))
     if (!out.has(name)) out.set(name, { name, label: name });
+  const ofType = (documents.shownAt(project, at)?.styles ?? [])
+    .filter((name) => !out.has(name) && !NO_STYLE.has(name))
+    .map((name) => ({ name, label: styleName(project, name), ofType: true }));
+  for (const row of apart(ofType).sort((a, b) => a.label.localeCompare(b.label)))
+    out.set(row.name, row);
   if (now && !out.has(now)) out.set(now, { name: now, label: styleName(project, now) });
   return [...out.values()];
 }
 
-/** What a style is called: a kind of paragraph by its name, any other by its own. */
-export const styleName = (project: Project, name: string) =>
-  specOf(name) || project.passageKinds.some((kind) => kind.id === name)
-    ? kindName(name, project.passageKinds)
-    : name;
+/** The same rows, each called otherwise than the others: where several have one name, by their own after it. */
+function apart(rows: StyleRow[]): StyleRow[] {
+  const count = new Map<string, number>();
+  for (const row of rows) count.set(row.label, (count.get(row.label) ?? 0) + 1);
+  return rows.map((row) =>
+    count.get(row.label)! > 1 ? { ...row, label: `${row.label} · ${row.name}` } : row,
+  );
+}
+
+/**
+ * What a style is called: a kind of paragraph by its name; one that a part of
+ * the document is set in by the part's; what the program makes, as the pages
+ * call it; any other by its own.
+ */
+export function styleName(project: Project, name: string): string {
+  if (specOf(name) || project.passageKinds.some((kind) => kind.id === name))
+    return kindName(name, project.passageKinds);
+  const part = partSpec(name);
+  if (part) return part.label();
+  return calledOnPages(name) ?? name;
+}
 
 /**
  * The style that a new one of a name is: one that is there already by that

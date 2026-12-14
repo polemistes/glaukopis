@@ -4,8 +4,9 @@
 //! kinds of elements and of passages it puts in hand, which design and
 //! reference style it brings, what it requires, and which files it produces.
 //! It is a delta on the template it is based on, as kinds of passage are.
-//! They come with the application, in `resources/templates/`: the writer makes
-//! none of their own. See ADR 0038.
+//! They come with the application, in `resources/templates/`; and the writer's
+//! own, saved of a document, are in `types/` of the data folder, each whole
+//! (the plan of the typesetting, step 22). See ADR 0038.
 
 pub mod kinds;
 
@@ -192,6 +193,28 @@ pub struct Source {
     pub notes: String,
 }
 
+/// One of the few choices a type names for itself, which make sense for it
+/// and are offered where it is chosen (sketch 1 of the typesetting): *Page*,
+/// *Chapters begin*. Each option is a piece of design, laid over the type's
+/// own when it is taken, in the form of what a type says otherwise than its
+/// base. What it and its options are called are words of the interface,
+/// `type-choice-<id>` and `type-choice-<id>-<option>`; which option a document
+/// has is the one whose design it has whole, and none where it has none.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Choice {
+    pub id: String,
+    pub options: Vec<ChoiceOption>,
+}
+
+/// An option of a choice: what is laid over the design where it is taken.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ChoiceOption {
+    pub id: String,
+    pub design: Value,
+}
+
 /// A template whole: what a built-in one leaves to its base is filled in on
 /// reading.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -235,6 +258,15 @@ pub struct Template {
     pub kind_keys: BTreeMap<String, String>,
     pub requirements: Requirements,
     pub outputs: Vec<Output>,
+    /// The few choices it names for itself, offered where it is chosen.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<Choice>,
+    /// The files of the fonts it carries, by their hashes among the library's
+    /// files: those of a type of one's own that its design is set in and that
+    /// do not come with Glaukopis. The pictures its design holds of its own it
+    /// names where they are said (`image` of what a box carries).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<String>,
 }
 
 /// The id of the root template.
@@ -248,7 +280,7 @@ pub const KEY_ZERO: &str = "text";
 
 /// The fields of a file that are its own: every other is inherited from
 /// the template it is based on.
-const OWN_FIELDS: [&str; 7] = ["id", "name", "group", "description", "source", "basedOn", "design"];
+const OWN_FIELDS: [&str; 8] = ["id", "name", "group", "description", "source", "basedOn", "design", "fonts"];
 
 impl Template {
     /// The root template: title page, body, notes, bibliography; no kinds;
@@ -336,6 +368,17 @@ impl Template {
         if self.output(Output::DOCUMENT).is_none() {
             self.outputs.insert(0, Output::document());
         }
+        self.choices.retain(|c| id_ok(&c.id) && !c.options.is_empty());
+        self.choices.truncate(12);
+        for c in &mut self.choices {
+            c.options.retain(|o| id_ok(&o.id) && o.design.is_object());
+            c.options.truncate(24);
+        }
+        self.choices.retain(|c| !c.options.is_empty());
+        let hash = |h: &String| h.len() == 64 && h.chars().all(|c| c.is_ascii_hexdigit());
+        self.fonts.retain(hash);
+        self.fonts.sort();
+        self.fonts.dedup();
     }
 }
 
@@ -408,9 +451,33 @@ impl Pages {
     }
 }
 
-/// The document types that come with the application, a file to each in one folder.
+/// Whether a design holds all that a piece of one says, name by name: a null
+/// is held where the name is not there or is null; numbers are the same where
+/// they are near.
+fn holds(whole: &Value, part: &Value) -> bool {
+    match (whole, part) {
+        (Value::Object(whole), Value::Object(part)) => part.iter().all(|(name, said)| match whole.get(name) {
+            Some(there) => holds(there, said),
+            None => said.is_null(),
+        }),
+        (Value::Number(a), Value::Number(b)) => a.as_f64().zip(b.as_f64()).is_some_and(|(a, b)| (a - b).abs() < 1e-6),
+        _ => whole == part,
+    }
+}
+
+/// How many things a piece of design says, each at the end of its names.
+fn said(value: &Value) -> usize {
+    match value {
+        Value::Object(names) => names.values().map(said).sum(),
+        _ => 1,
+    }
+}
+
+/// The document types: those that come with the application, a file to each
+/// in one folder; and the writer's own, in another, where there is one.
 pub struct Templates {
     folder: PathBuf,
+    own: Option<PathBuf>,
 }
 
 /// The id a file gives what it holds when that does not say: its name
@@ -447,20 +514,39 @@ fn rank(group: Group) -> u8 {
 
 impl Templates {
     pub fn new(resources: &Path) -> Self {
-        Templates { folder: resources.join("templates") }
+        Templates { folder: resources.join("templates"), own: None }
     }
 
+    /// The same, with the writer's own types in a folder of their own: `types/`
+    /// of the data folder (`DataDir::types`).
+    pub fn with_own(self, own: &Path) -> Self {
+        Templates { own: Some(own.to_owned()), ..self }
+    }
+
+    /// The folder of the writer's own types, where there is one.
+    pub fn own_folder(&self) -> Option<&Path> {
+        self.own.as_deref()
+    }
+
+    /// Where the type of an id is: among those that come with the application,
+    /// and else among the writer's own. An id that is both is the application's.
     fn path(&self, id: &str) -> PathBuf {
-        self.folder.join(format!("{id}.json"))
+        let there = self.folder.join(format!("{id}.json"));
+        match &self.own {
+            Some(own) if !there.is_file() => own.join(format!("{id}.json")),
+            _ => there,
+        }
     }
 
     /// Every type there is, whole, in the order of their groups and then of
-    /// their names. A file that cannot be read is left out and said in the log.
+    /// their names: the writer's own first. A file that cannot be read is left
+    /// out and said in the log.
     pub fn all(&self) -> Vec<Template> {
         let mut all = Vec::new();
-        for entry in fs::read_dir(&self.folder).into_iter().flatten().flatten() {
+        let folders = std::iter::once(&self.folder).chain(self.own.as_ref());
+        for entry in folders.flat_map(fs::read_dir).flatten().flatten() {
             let path = entry.path();
-            if path.extension().is_none_or(|e| e != "json") {
+            if path.extension().is_none_or(|e| e != "json") || !id_is_good(&stem(&path)) {
                 continue;
             }
             match self.read_whole(&path, 0) {
@@ -491,11 +577,72 @@ impl Templates {
             }
         }
         let mut template: Template = serde_json::from_value(value).map_err(bad)?;
-        if template.id.is_empty() {
+        if template.id.is_empty() || self.is_own(path) {
             template.id = stem(path);
+        }
+        if self.is_own(path) {
+            template.group = Group::Own;
         }
         template.sanitise();
         Ok(template)
+    }
+
+    /// Whether a file is one of the writer's own types.
+    fn is_own(&self, path: &Path) -> bool {
+        self.own.as_deref().is_some_and(|own| path.parent() == Some(own))
+    }
+
+    /// An id for a type of the writer's own that no other type has, made of
+    /// its name: `own-` and its letters, with a number after where that is taken.
+    pub fn free_id(&self, name: &str) -> String {
+        let mut stem = String::new();
+        for c in name.chars().flat_map(char::to_lowercase) {
+            if c.is_ascii_alphanumeric() {
+                stem.push(c);
+            } else if !stem.ends_with('-') {
+                stem.push('-');
+            }
+        }
+        let stem: String = stem.trim_matches('-').chars().take(60).collect();
+        let stem = if stem.is_empty() { "own".to_owned() } else { format!("own-{stem}") };
+        let taken = |id: &str| self.folder.join(format!("{id}.json")).is_file() || self.path(id).is_file();
+        (1..).map(|n| if n == 1 { stem.clone() } else { format!("{stem}-{n}") }).find(|id| !taken(id)).unwrap()
+    }
+
+    /// Saves a type of the writer's own, whole, as it is given: under its id
+    /// where that is one of their own, else under a new one made of its name;
+    /// and returns it as a list has it. Nothing is filled in from a base when
+    /// it is read again but what it does not say.
+    pub fn save_own(&self, mut template: Template) -> Result<TemplateSummary> {
+        let own = self.own.as_deref().ok_or_else(|| Error::invalid(tr!("core-types-no-folder")))?;
+        template.group = Group::Own;
+        template.source = None;
+        template.sanitise();
+        if template.name.is_empty() {
+            return Err(Error::invalid(tr!("core-types-no-name")));
+        }
+        let ours = id_is_good(&template.id) && own.join(format!("{}.json", template.id)).is_file();
+        if !ours {
+            template.id = self.free_id(&template.name);
+        }
+        fs::create_dir_all(own).context(|| tr!("io-creating", path = own))?;
+        let path = own.join(format!("{}.json", template.id));
+        let text = serde_json::to_string_pretty(&template)?;
+        crate::fsutil::write_atomic(&path, text.as_bytes())?;
+        let whole = self.read_whole(&path, 0)?;
+        Ok(self.summary(whole))
+    }
+
+    /// Takes a type of the writer's own away; one that comes with the
+    /// application, or none of that id, is left as it is.
+    pub fn delete_own(&self, id: &str) -> Result<()> {
+        let Some(own) = self.own.as_deref().filter(|_| id_is_good(id)) else { return Ok(()) };
+        let path = own.join(format!("{id}.json"));
+        match fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e).context(|| tr!("io-removing", path = &path)),
+        }
     }
 
     /// What a type is based on, whole; nothing where it cannot be read.
@@ -580,6 +727,38 @@ impl Templates {
         design
     }
 
+    /// The design of a type with options of its choices taken, by the ids of
+    /// the choices: each laid over it in the order the type names its choices.
+    /// What names no choice or option of the type is passed over.
+    pub fn design_with(&self, id: &str, chosen: &BTreeMap<String, String>) -> Value {
+        let mut design = self.design_of(id);
+        let Ok(t) = self.get(id) else { return design };
+        for choice in &t.choices {
+            let option = chosen.get(&choice.id).and_then(|o| choice.options.iter().find(|x| &x.id == o));
+            if let Some(option) = option {
+                let with = laid_over(&design, &option.design);
+                match Design::deserialize(&with) {
+                    Ok(_) => design = with,
+                    Err(e) => tracing::warn!(%e, id, choice = choice.id, "an option of a type could not be read"),
+                }
+            }
+        }
+        design
+    }
+
+    /// Which option of each of the type's choices a design has: of those
+    /// whose design it holds whole, the one that says the most, and the first
+    /// of those that say as much. A choice of which it has none is not named.
+    pub fn chosen_in(&self, id: &str, design: &Value) -> BTreeMap<String, String> {
+        let Ok(t) = self.get(id) else { return BTreeMap::new() };
+        let has = |choice: &Choice| {
+            let held = choice.options.iter().filter(|o| holds(design, &o.design));
+            // `max_by_key` takes the last of equals: the first is wanted.
+            held.rev().max_by_key(|o| said(&o.design)).map(|o| o.id.clone())
+        };
+        t.choices.iter().filter_map(|choice| Some((choice.id.clone(), has(choice)?))).collect()
+    }
+
     /// A type and those it is based on that say how its pages are made, the
     /// nearest first. One that a document is sent in by, a journal's or a
     /// publisher's, has its parts from the type it is based on, and not its
@@ -608,21 +787,23 @@ impl Templates {
     }
 
     pub fn list(&self) -> Vec<TemplateSummary> {
-        self.all()
-            .into_iter()
-            .map(|t| TemplateSummary {
-                pages: self.pages_of(&t),
-                id: t.id,
-                name: t.name,
-                group: t.group,
-                description: t.description,
-                confidence: t.source.as_ref().map(|s| s.confidence.clone()).unwrap_or_default(),
-                checked: t.source.as_ref().map(|s| s.checked.clone()).unwrap_or_default(),
-                based_on: t.based_on,
-                contents: t.contents,
-                requirements: t.requirements,
-            })
-            .collect()
+        self.all().into_iter().map(|t| self.summary(t)).collect()
+    }
+
+    /// What a list says of a type.
+    fn summary(&self, t: Template) -> TemplateSummary {
+        TemplateSummary {
+            pages: self.pages_of(&t),
+            id: t.id,
+            name: t.name,
+            group: t.group,
+            description: t.description,
+            confidence: t.source.as_ref().map(|s| s.confidence.clone()).unwrap_or_default(),
+            checked: t.source.as_ref().map(|s| s.checked.clone()).unwrap_or_default(),
+            based_on: t.based_on,
+            contents: t.contents,
+            requirements: t.requirements,
+        }
     }
 }
 
@@ -826,6 +1007,87 @@ mod tests {
         assert!(templates.get("gone").is_err() && templates.get("../templates/plain").is_err());
         assert_eq!(templates.get_or_default("gone").id, "plain");
         assert_eq!(Templates::new(&tmp.path().join("nowhere")).get_or_default("gone").id, "plain");
+    }
+
+    /// A type of the writer's own is kept whole in a folder of its own, listed
+    /// first, read as it was saved, and never one that comes with Glaukopis.
+    #[test]
+    fn a_type_of_ones_own_is_saved_listed_and_taken_away() {
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = tmp.path().join("resources");
+        fs::create_dir_all(resources.join("templates")).unwrap();
+        fs::write(
+            resources.join("templates/novel.json"),
+            r#"{"id":"novel","name":"Novel","group":"fiction","basedOn":"plain","contents":[{"part":"body"}],
+                "choices":[{"id":"page","options":[{"id":"small","design":{"pages":{"text":{"width":300}}}}]}]}"#,
+        )
+        .unwrap();
+        let own = tmp.path().join("types");
+        let templates = Templates::new(&resources).with_own(&own);
+        let fonts = vec!["a".repeat(64), "b".repeat(64), "not a hash".into()];
+        let mut mine = templates.get("novel").unwrap();
+        mine.id = "novel".into();
+        mine.name = "  My   memoir ".into();
+        mine.based_on = Some("novel".into());
+        mine.design = Some(serde_json::json!({"styles": {"text": {"size": 12}}}));
+        mine.fonts = fonts.clone();
+        let saved = templates.save_own(mine).unwrap();
+        assert_eq!((saved.id.as_str(), saved.name.as_str(), saved.group), ("own-my-memoir", "My memoir", Group::Own));
+        assert!(own.join("own-my-memoir.json").is_file() && templates.get("novel").unwrap().group == Group::Fiction);
+        let back = templates.get("own-my-memoir").unwrap();
+        assert_eq!(back.fonts, fonts[..2], "only hashes are kept");
+        assert_eq!(back.choices.len(), 1, "it has the choices of what it was made from");
+        assert_eq!(templates.design_of("own-my-memoir")["styles"]["text"]["size"], 12);
+        // Saved again under its own id it stays where it is; another of the same name has an id of its own.
+        let again = templates.save_own(Template { name: "Memoir".into(), ..back.clone() }).unwrap();
+        assert_eq!(again.id, "own-my-memoir");
+        let other = templates.save_own(Template { id: String::new(), ..back }).unwrap();
+        assert_eq!(other.id, "own-my-memoir-2");
+        let listed: Vec<_> = templates.list().into_iter().map(|t| (t.id, t.group)).collect();
+        assert_eq!(listed[0].1, Group::Own, "the writer's own first: {listed:?}");
+        assert_eq!(listed.len(), 3);
+        // One that comes with Glaukopis is never taken away, nor anything outside the folder.
+        templates.delete_own("novel").unwrap();
+        templates.delete_own("../resources/templates/novel").unwrap();
+        templates.delete_own("own-my-memoir").unwrap();
+        assert_eq!(templates.list().len(), 2);
+        assert!(resources.join("templates/novel.json").is_file());
+        // A file put into the folder from elsewhere is the writer's own, whatever it says it is.
+        fs::write(own.join("own-x.json"), r#"{"id":"novel","name":"X","group":"journal"}"#).unwrap();
+        let x = templates.get("own-x").unwrap();
+        assert_eq!((x.id.as_str(), x.group), ("own-x", Group::Own));
+        assert!(Templates::new(&resources).save_own(x).is_err(), "no folder, nothing saved");
+    }
+
+    /// The options a type names are laid over its design, and the one a
+    /// design has is told by what it holds.
+    #[test]
+    fn the_choices_of_a_type_are_laid_over_it_and_told() {
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = tmp.path().join("resources");
+        fs::create_dir_all(resources.join("templates")).unwrap();
+        let novel = serde_json::json!({"id": "novel", "name": "Novel", "group": "fiction",
+            "design": {"pages": {"text": {"width": 354.33}}},
+            "choices": [
+                {"id": "page", "options": [
+                    {"id": "small", "design": {"pages": {"text": {"width": 300, "height": 500}}}},
+                    {"id": "large", "design": {"pages": {"text": {"width": 400}}}}]},
+                {"id": "numbers", "options": [
+                    {"id": "foot", "design": {}},
+                    {"id": "none", "design": {"pages": {"text": {"boxes": {"number": null}}}}}]}]});
+        fs::write(resources.join("templates/novel.json"), novel.to_string()).unwrap();
+        let templates = Templates::new(&resources);
+        let chosen = |pairs: &[(&str, &str)]| pairs.iter().map(|(c, o)| (c.to_string(), o.to_string())).collect();
+        let small = templates.design_with("novel", &chosen(&[("page", "small"), ("numbers", "none"), ("gone", "x")]));
+        assert_eq!(small["pages"]["text"]["width"], 300);
+        assert!(small["pages"]["text"]["boxes"]["number"].is_null());
+        assert_eq!(templates.design_with("novel", &chosen(&[("page", "nowhere")])), templates.design_of("novel"));
+        let told = templates.chosen_in("novel", &small);
+        assert_eq!(told, chosen(&[("page", "small"), ("numbers", "none")]));
+        // A design that has neither page has none of that choice; an empty option is had by every design.
+        let told = templates.chosen_in("novel", &templates.design_of("novel"));
+        assert_eq!(told, chosen(&[("numbers", "foot")]));
+        assert!(templates.chosen_in("gone", &small).is_empty());
     }
 
     #[test]

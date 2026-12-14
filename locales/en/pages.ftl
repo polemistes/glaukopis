@@ -180,6 +180,7 @@ pages-contains-heading = Heading
 pages-back-into-text = Back into the text
 pages-style-new = New style…
 pages-style-new-name = Name of the new style
+pages-style-of-type = Of the type
 
 # $length: a number as the language writes it.
 pages-mm = { $length } mm

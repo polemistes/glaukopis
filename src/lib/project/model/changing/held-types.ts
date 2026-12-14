@@ -98,6 +98,8 @@ export function cleanType(value: unknown): Template | null {
         ...(count(requirements.quoteLines) ? { quoteLines: count(requirements.quoteLines) } : {}),
       },
       outputs: outputsOf(given.outputs),
+      ...(Array.isArray(given.choices) && given.choices.length ? { choices: given.choices } : {}),
+      ...(strings(given.fonts).length ? { fonts: strings(given.fonts) } : {}),
     }),
   ) as Template;
 }

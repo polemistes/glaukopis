@@ -118,6 +118,31 @@ export interface Template {
   kindKeys?: Record<string, string>;
   requirements: Requirements;
   outputs: Output[];
+  /** The few choices it names for itself, offered where it is chosen (sketch 1 of the typesetting). */
+  choices?: Choice[];
+  /**
+   * The files of the fonts it carries, by their hashes among the library's
+   * files: those of a type of one's own that its design is set in and that do
+   * not come with Glaukopis. The pictures of its design are named where they are said.
+   */
+  fonts?: string[];
+}
+
+/**
+ * One of the few choices a type names for itself: *Page*, *Chapters begin*.
+ * Each option is a piece of design laid over the type's when it is taken, in
+ * the form of what a type says otherwise than its base. Their words are
+ * `type-choice-<id>` and `type-choice-<id>-<option>`. The option a document
+ * has is the one whose design it has whole; none where it has none.
+ */
+export interface Choice {
+  id: string;
+  options: ChoiceOption[];
+}
+
+export interface ChoiceOption {
+  id: string;
+  design: Record<string, unknown>;
 }
 
 // ---- the catalogue of kinds of elements that make a document ----
@@ -141,3 +166,20 @@ export const templatesList = () => call<TemplateSummary[]>('templates_list');
 export const templatesGet = (id: string) => call<Template>('templates_get', { id });
 /** The design of a type: its own, or that of the nearest it is based on, or the plain one. */
 export const templatesDesign = (id: string) => call<Design>('templates_design', { id });
+/** The design of a type with options of the choices it names taken, by the ids of the choices. */
+export const templatesDesignWith = (id: string, chosen: Record<string, string>) =>
+  call<Design>('templates_design_with', { id, chosen });
+/**
+ * Which option of each choice of a type a design has: the first whose design
+ * it holds whole; a choice of which it has none is not named.
+ */
+export const templatesChosenIn = (id: string, design: Design) =>
+  call<Record<string, string>>('templates_chosen_in', { id, design });
+/**
+ * Saves a type of the writer's own, whole: under its id where it is one of
+ * theirs, else under a new one made of its name. Returns it as the list has it.
+ */
+export const templatesSaveOwn = (template: Template) =>
+  call<TemplateSummary>('templates_save_own', { template });
+/** Takes a type of the writer's own away. */
+export const templatesDeleteOwn = (id: string) => call<void>('templates_delete_own', { id });

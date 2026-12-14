@@ -63,6 +63,8 @@ export interface DesignShown {
   };
   /** Where a formula on a line of its own stands. */
   equations: Stands;
+  /** The styles of the design that a paragraph can be set in, as the text of a box is, by their names. */
+  styles: string[];
 }
 
 /** A number as it is written: before the thing, *Figure 2.*; where it is spoken of, *Figure 2*; and alone, *2*. */

@@ -85,7 +85,10 @@
       <span class="what">{t('adjust-text-style-as-document')}</span>
       {#if !value}<Check size={14} aria-hidden="true" />{/if}
     </button>
-    {#each styles as style (style.name)}
+    {#each styles as style, i (style.name)}
+      {#if style.ofType && !styles[i - 1]?.ofType}
+        <div class="head" data-styles-of-type>{t('pages-style-of-type')}</div>
+      {/if}
       <button
         type="button"
         class="row"
@@ -141,6 +144,8 @@
   .list {
     display: flex;
     flex-direction: column;
+    max-height: min(60vh, 480px);
+    overflow-y: auto;
     padding: 4px 0;
   }
   .head {
