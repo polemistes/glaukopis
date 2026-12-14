@@ -591,6 +591,11 @@
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
+      // The pictures of the document, by the ids that a box can name them by.
+      figures: () =>
+        [...project.nodes.keys()].flatMap((id) =>
+          project.blocksOf(id).flatMap((block) => (block.kind === 'figure' ? [block.id] : [])),
+        ),
       // A page as it is drawn, to be laid over the same page of a file.
       svg: async (n: number) => (await pagesDrawn(key, [n]))[0]?.svg,
       // What the writer says that the elements of a name are in the document, by a name of their own.

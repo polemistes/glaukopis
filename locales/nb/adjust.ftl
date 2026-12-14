@@ -440,6 +440,14 @@ adjust-from-top = Fra toppen
     .also = posisjon
 adjust-from-foot = Fra bunnen
     .also = posisjon
+# How much of the page a box may take that is as high as what is in it. What is more goes on in the next box.
+adjust-box-most = Mest av siden
+    .also = høyst, størst
+# A text goes on from box to box on a page: which of them this is, 1 for the first.
+adjust-text-order = Rekkefølge for teksten
+    .also = tråd, neste boks
+# The order is that in which the boxes lie over each other.
+adjust-text-order-as-drawn = Slik de ligger
 adjust-order = Foran andre
     .also = lag, bak
 adjust-by = Står ved

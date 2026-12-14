@@ -326,7 +326,9 @@ const BOX = [
   place('fromOuter', { names: ['outer'], none: NONE, steps: true }),
   place('fromTop', { names: ['top'], none: NONE, steps: true }),
   place('fromFoot', { names: ['foot'], none: NONE, steps: true }),
+  share('boxMost', { names: ['most'], least: 0.1, most: 1 }),
   count('order', { least: -99, most: 99 }),
+  count('textOrder', { least: 1, most: 99, none: 'adjust-text-order-as-drawn' }),
   choice('by', [
     ['page', 'adjust-by-page'],
     ['line', 'adjust-by-line'],

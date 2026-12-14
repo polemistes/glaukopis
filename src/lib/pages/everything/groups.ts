@@ -22,7 +22,7 @@ import {
   type Taken,
 } from '../adjusting';
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
-import { stepOf, type Step } from '../ways';
+import { isPictureBox, stepOf, type Step } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
 export interface Group {
@@ -165,7 +165,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('place', 'across grid'),
   ],
   'text-box': [
-    group('', 'columns standsInBox'),
+    group('', 'columns standsInBox textOrder'),
     set('columns'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     set('ground'),
@@ -197,7 +197,10 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   box: [
     group('', 'boxWidth boxHeight standsInBox'),
-    group('places', 'from fromInner fromOuter fromTop fromFoot order turn by pace'),
+    group(
+      'places',
+      'from fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by pace',
+    ),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
     set('columns'),
     group('round', 'boxAway around'),
@@ -237,7 +240,7 @@ export function kindOf({ way, there }: Taken): Kind {
   if (step === 'box') return boxKind(there?.box);
   if (step !== 'thing') return kinds[step] ?? (step as Kind);
   const { kind, style, place } = way.thing!;
-  if (kind === 'picture') return there?.box?.carries === 'picture' ? 'boxed-picture' : 'picture';
+  if (kind === 'picture') return isPictureBox(there?.box) ? 'boxed-picture' : 'picture';
   if (kind === 'formula' || kind === 'note') return kind;
   if (place.steps.length === 1 && place.steps[0] === 'name') return 'heading';
   return ENTRIES.test(style) ? 'entry' : 'paragraph';
@@ -247,7 +250,7 @@ const boxKind = (box: MapBox | undefined): Kind =>
     ? 'text-box'
     : box?.carries === 'words'
       ? 'words-box'
-      : box?.carries === 'picture'
+      : isPictureBox(box)
         ? 'picture-box'
         : box?.carries === 'image'
           ? 'image-box'

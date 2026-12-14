@@ -321,6 +321,7 @@ pub fn map(book: &Book, n: usize) -> PageMap {
         let there = boxes.get(&*of.name);
         let said = there.and_then(|there| match &there.carries {
             Carries::Part(said) | Carries::Words(said) => Some(said.clone()),
+            Carries::Element(id) | Carries::Figure(id) => Some(id.clone()),
             Carries::Image(of) => Some(of.alt.trim().to_owned()).filter(|alt| !alt.is_empty()),
             _ => None,
         });

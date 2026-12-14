@@ -149,10 +149,17 @@ export const mmBoth = (width: number, height: number) =>
   t('pages-mm-both', { width: number(width * MM_PER_PT), height: number(height * MM_PER_PT) });
 
 /** What a box carries. */
-function carried(box: MapBox): string {
+function carried(box: MapBox, about: About): string {
   switch (box.carries) {
     case 'part':
       return box.said ?? '';
+    case 'element':
+      return elementName(about, box.said ?? '');
+    case 'figure': {
+      const kind = box.things[0]?.kind;
+      if (kind === 'table') return t('pages-thing-table');
+      return t(kind === 'formula' ? 'pages-thing-formula' : 'pages-thing-picture');
+    }
     case 'words':
       // Words that are the number of the page are that, whatever stands about it.
       return box.said?.includes('{page}') ? t('pages-carries-number') : t('pages-carries-words');
@@ -215,7 +222,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
         ? [
             ...(there.box.carries === 'text' || there.box.carries === 'image'
               ? []
-              : [fact('carries', t('pages-carries'), carried(there.box))]),
+              : [fact('carries', t('pages-carries'), carried(there.box, about))]),
             size(there.box.width, there.box.height),
           ]
         : [];

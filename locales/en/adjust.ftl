@@ -442,6 +442,14 @@ adjust-from-top = From the top
     .also = position
 adjust-from-foot = From the foot
     .also = position
+# How much of the page a box may take that is as high as what is in it. What is more goes on in the next box.
+adjust-box-most = Most of the page
+    .also = maximum, largest
+# A text goes on from box to box on a page: which of them this is, 1 for the first.
+adjust-text-order = Order of the text
+    .also = thread, next box
+# The order is that in which the boxes lie over each other.
+adjust-text-order-as-drawn = As they lie
 adjust-order = In front of others
     .also = layer, stacking, behind
 adjust-by = Stands by

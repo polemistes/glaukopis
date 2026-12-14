@@ -301,14 +301,25 @@ describe('what a document says of its pages', () => {
     const p = project('Top');
     const id = p.addChild(PROJECT)!;
     p.transact(() => writeBody(p.fragment(id, 'body')!, [para('One'), para('Two')]));
-    p.sayDesign(id, { [`uses/#${id}`]: { page: 'opening' }, 'styles/text/size': 9 });
+    const under = p.addChild(id)!;
+    const boxed = (of: string) => ({ small: { carries: { element: of }, width: 80 } });
+    p.sayDesign(id, {
+      [`uses/#${id}`]: { page: 'opening' },
+      'styles/text/size': 9,
+      'pages/opening': { boxes: boxed(under) },
+      'pages/text/boxes/small/carries': { element: under },
+    });
     p.adjust(id, { on: 'line', from: at(1, 1), said: { spaces: 1 } });
 
     const q = project('Other');
     const [made] = makePortable(q, portable(p, [id]), { under: PROJECT });
+    const child = [...q.nodes.keys()].find((of) => q.node(of)?.parent === made)!;
     expect(q.designSaid(made)).toEqual({
       [`uses/#${made}`]: { page: 'opening' },
       'styles/text/size': 9,
+      // A box names the element that came with it, and not the one there.
+      'pages/opening': { boxes: boxed(child) },
+      'pages/text/boxes/small/carries': { element: child },
     });
     expect(q.adjustmentsOf(made)).toMatchObject([
       { on: 'line', from: at(1, 1), said: { spaces: 1 } },

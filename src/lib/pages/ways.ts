@@ -87,6 +87,10 @@ export function stepOf(way: Way): Step {
   return inwards.find((step) => way[step]) ?? 'page';
 }
 
+/** A box that has a picture of the document and nothing else: what is said of pictures says nothing of how large that is. */
+export const isPictureBox = (box: MapBox | undefined): boolean =>
+  box?.carries === 'picture' || (box?.carries === 'figure' && box.things[0]?.kind === 'picture');
+
 /** A way and all that it leads through, from the page inwards. */
 function through(way: Way): Way[] {
   const { page, margin, box, table, cell, thing, line, word, space } = way;

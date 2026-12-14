@@ -32,7 +32,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
 import { elementName, nameOf, type About } from './told';
-import { heldBy, stepOf, type There, type ThingOf, type Way } from './ways';
+import { heldBy, isPictureBox, stepOf, type There, type ThingOf, type Way } from './ways';
 
 export type DialId = string;
 
@@ -341,7 +341,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
           ...(isNameOf(way.thing!) ? numbered() : []),
         ];
       // What stands in a box of its own is as large as that, whatever is said of images.
-      return there?.thing && there.box?.carries !== 'picture'
+      return there?.thing && !isPictureBox(there.box)
         ? [
             dial('width', t('pages-width'), SIZES, {
               value: there.thing.width,

@@ -278,9 +278,20 @@ export interface MapBox {
   /** Its name in the design of its page. */
   name: string;
   carries:
-    'text' | 'beside' | 'part' | 'name' | 'picture' | 'notes' | 'words' | 'image' | 'nothing';
+    | 'text'
+    | 'beside'
+    | 'part'
+    | 'element'
+    | 'figure'
+    | 'name'
+    | 'picture'
+    | 'notes'
+    | 'words'
+    | 'image'
+    | 'nothing';
   /**
-   * Which part, by its name; which words, with their fields, `{page}`, as they
+   * Which part, by its name; which element, or which picture, table or
+   * formula (`figure`), by its id; which words, with their fields, `{page}`, as they
    * are written; of an `image`, a picture that the design holds of its own,
    * what is seen on it.
    */

@@ -132,6 +132,19 @@ const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
+/** The same, where the elements that boxes carry are called what they are here: `is` where it is said itself what one carries. */
+function pointed<T>(value: T, point: (id: string) => string, is = false): T {
+  if (Array.isArray(value)) return value.map((of: unknown) => pointed(of, point)) as T;
+  if (!record(value)) return value;
+  const of = Object.entries(value).map(([name, one]): [string, unknown] => [
+    name,
+    is && name === 'element' && typeof one === 'string'
+      ? point(one)
+      : pointed(one, point, name === 'carries'),
+  ]);
+  return Object.fromEntries(of) as T;
+}
+
 const partsOf = (p: Project, element: string) => ({
   title: p.fragment(element, 'title'),
   body: p.fragment(element, 'body'),
@@ -350,10 +363,10 @@ export const designChanges = {
     for (const [path, value] of Object.entries(said.design ?? {})) {
       // The pages of one element, which are said of it by its id.
       const there = path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id));
-      n.set(DESIGN + there, plain(value));
+      n.set(DESIGN + there, pointed(value, point, path.endsWith('/carries')));
     }
     for (const one of said.adjusted ?? []) {
-      const value = held(this, element, one);
+      const value = held(this, element, { ...one, said: pointed(one.said, point) });
       if (value) n.set(ADJUSTED + newId(), value);
     }
   },
