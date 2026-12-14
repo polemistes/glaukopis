@@ -13,6 +13,7 @@
 //
 //     node e2e/choosing-a-type.mjs           the document of a few chapters
 //     node e2e/choosing-a-type.mjs long      measures how long each type takes with a book of some 200,000 words
+//     node e2e/choosing-a-type.mjs options   each type with pages of its own chosen with other options, a picture of its pages
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,6 +21,26 @@ import { App, sleep } from './harness.mjs';
 import { broughtIn, drawn, until } from './on-pages.mjs';
 
 const long = process.argv[2] === 'long';
+/** Each type with pages of its own chosen with other options, and its pages looked at, a picture of each. */
+const looking = process.argv[2] === 'options';
+const otherwise = {
+  novel: [
+    { page: '6x9in', font: 'literata', begins: 'right', numbers: 'top', head: 'chapter' },
+    { page: '129x198mm', font: 'liberation-serif', numbers: 'none', head: 'title' },
+  ],
+  textbook: [
+    { page: 'letter', font: 'inter', begins: 'right', numbers: 'foot', head: 'chapter' },
+    { page: 'a4', font: 'literata', numbers: 'none', head: 'none' },
+  ],
+  article: [
+    { page: 'letter', font: 'inter', numbers: 'foot', head: 'none' },
+    { font: 'liberation-serif', numbers: 'none' },
+  ],
+  manuscript: [
+    { page: 'letter', font: 'courier-prime', begins: 'next', numbers: 'top', head: 'title' },
+    { font: 'liberation-sans', numbers: 'none' },
+  ],
+};
 const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok: !!ok });
@@ -83,6 +104,46 @@ try {
   await drawn(app);
   check('the document is opened with its pages, a novel of 125 × 195 mm', Math.round(first[0][0]) === 354, JSON.stringify(first.slice(0, 2)));
 
+  if (looking) {
+    const fromSize = async () => {
+      await app.click(await app.exec(`return document.querySelector('[data-pages-zoom]')`));
+      await sleep(300);
+      await app.click(
+        await app.exec(
+          `return [...[...document.querySelectorAll('.menu')].at(-1).querySelectorAll('[role^="menuitem"]')].find((i) => i.querySelector('.label')?.textContent.trim() === 'Document types')`,
+        ),
+      );
+      await app.waitFor('[data-choosing]', 8000);
+    };
+    for (const [type, sets] of Object.entries(otherwise))
+      for (const [n, set] of sets.entries()) {
+        await fromSize();
+        await app.exec(`${typeEl(type)}.scrollIntoView({ block: 'center' })`);
+        await sleep(300);
+        await app.click(await app.exec(`return ${typeEl(type)}`));
+        await until(`the ${type} taken`, async () => (await panel())?.choices.length && (await app.exec(`return window.__glaukopisChoosing.taken()`)) === type);
+        for (const [choice, option] of Object.entries(set))
+          await app.exec(
+            `const s = document.querySelector('[data-choosing-panel] [data-choice="${choice}"] select'); s.value = '${option}'; s.dispatchEvent(new Event('change', { bubbles: true }));`,
+          );
+        await sleep(300);
+        const was = JSON.stringify(await sizes());
+        await app.click(await app.exec(`return document.querySelector('[data-choosing-use]')`));
+        await app.waitGone('[data-choosing]', 15000);
+        await until('the pages made anew', async () => JSON.stringify(await sizes()) !== was || set.page === undefined, 60000);
+        await sleep(1500);
+        await app.click('[data-pages-go]');
+        await app.type('[data-pages-go]', '4');
+        await app.keys(['Enter']);
+        await sleep(800);
+        await drawn(app);
+        await app.screenshot(`choosing-a-type-options-${type}-${n + 1}`);
+        check(`${type} with ${Object.values(set).join(', ')}: its pages are made`, (await sizes()).length > 1);
+        await app.exec(`document.querySelector('.pages-view .scroller').focus()`);
+        await app.keys(['Control', 'z']);
+        await sleep(1500);
+      }
+  } else {
   // ==== opened from Document properties ====
   await app.openChooser();
   await app.click(await app.exec(`return document.querySelector('dialog[open] [data-on-pages]')`));
@@ -239,6 +300,7 @@ try {
   }, 60000).catch(() => null);
   check('a double click on a type is the same as Use this', !!doubled && (await app.whatIs()) === 'Textbook');
 
+  }
   const errors = await app.exec(`return window.__glaukopisErrors ?? []`);
   check('no errors in the page', !errors.length, errors.join(' | '));
 } catch (error) {
