@@ -81,7 +81,9 @@ folds and the spine, for a leaflet and a cover; the language; what is told of it
 the PDF.
 
 **Print and PDF.** The profile of the press; PDF/X; marks for cutting; past the
-edge or not; how sharp the pictures are; that it can be read aloud.
+edge or not; how sharp the pictures are; that it can be read aloud. On one's own
+printer: as a booklet, and whether its inner pages are moved towards the fold, with
+the thickness of the paper.
 
 ## What no single thing has
 

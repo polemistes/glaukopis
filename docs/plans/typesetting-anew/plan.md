@@ -198,9 +198,18 @@ of 9.)
 special inks, black as black ink alone, printed over or cut out, past the edge,
 marks for cutting and folding, PDF/X; and a PDF for archives of the kind that
 needs no marks for reading. Asked for where a document is exported, and nowhere
-before. It touches nothing of B, C or D and may be built beside them. *Done
-when* a printer or Acrobat has checked a file. (9, without the PDFs that can be
-read aloud, which wait.)
+before; and what the document lacks for it is said there: a picture not sharp
+enough, something that reaches the edge of the page and is not printed past
+it. Then a booklet made on one's own printer (the owner, 2026-12-14): the
+pages two to a sheet, on both sides, in the order in which the sheets are
+folded once, one inside the other, and stapled through the fold. An inner
+sheet of a booklet reaches further out at the outer edge than those round it,
+and loses that where the booklet is cut after it is stapled; so there is a
+choice by which the pages of the inner sheets are moved towards the fold, by
+what the thickness of the paper comes to, which is asked for. It touches
+nothing of B, C or D and may be built beside them. *Done when* a printer or
+Acrobat has checked a file, and a booklet has been printed and folded. (9,
+without the PDFs that can be read aloud, which wait.)
 
 **F. Keep the pages.** A paragraph set a line shorter or longer, asked for by
 hand as anything else is; *Keep the pages*, which does the same by itself
@@ -589,3 +598,17 @@ Shown the sketches 18 to 28a, and told of the four things in them that had not b
 - **The sketches are agreed to as they are drawn**, with those four: the number of the page beside the name of an
   element in the list, *Back into the text*, the view of all pages parted into *Laid by hand* and *Not placed yet*,
   and *Copy its boxes to a new page*. Stage B is built by them, from step 19 on.
+
+Asked whether the inner margin at the spine, what is printed past the edge, the size a page is cut to, and the
+moving of a booklet's inner pages are not to be there for those who send something to a printer; told that the first
+three are there or of stage E, that the last is done by the printer where the pages are put on the sheets of a
+press, and that two things could be added (2026-12-14):
+
+> Put 1 and 2 in the appropriate place of the plan. Could we ask for paper thickness and calculate the appropriate creep, as an option?
+
+- **A booklet is made on one's own printer**, the pages two to a sheet to be folded and stapled. It is of stage E,
+  a step of its own, 26a.
+- **The inner pages of a booklet are moved towards the fold as a choice**, by what Glaukopis works out of the
+  thickness of the paper, which it asks for. Nothing is moved unless that is chosen.
+- **What reaches the edge of a page and is not printed past it is said** where a document is exported for print,
+  with what else the document lacks for it (step 26).
