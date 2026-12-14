@@ -12,7 +12,7 @@
   import type { PageOf } from '$lib/api/pages';
   import { t } from '$lib/i18n';
   import { openMenu } from '$lib/ui/menu.svelte';
-  import { barPlace, type Frame } from '../bar-place';
+  import { barPlace, GAP, type Frame } from '../bar-place';
   import { pageName } from '../told';
   import type { Holds, Tie } from './ties';
   import type { Tying } from './tying.svelte';
@@ -44,9 +44,14 @@
   });
 
   let size = $state({ width: 0, height: 0 });
-  const place = $derived(
-    barPlace({ left: mark[0] - 11, top: mark[1] - 11, width: 22, height: 22 }, size, view),
-  );
+  /** Under the mark, as the sketch has it, where there is room: the words it joins stand over it. */
+  const place = $derived.by(() => {
+    const of = { left: mark[0] - 11, top: mark[1] - 11, width: 22, height: 22 };
+    const usual = barPlace(of, size, view);
+    const under = of.top + of.height + GAP.of;
+    const room = under + size.height <= view.top + view.height - GAP.view;
+    return room && under >= view.top ? { ...usual, top: under, side: 'top' as const } : usual;
+  });
 
   function holdsMenu(event: MouseEvent) {
     openMenu(

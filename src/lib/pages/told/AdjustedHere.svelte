@@ -11,6 +11,7 @@
    */
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Link from '@lucide/svelte/icons/link';
   import Pin from '@lucide/svelte/icons/pin';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import Type from '@lucide/svelte/icons/type';
@@ -83,7 +84,9 @@
     onpointerleave={() => point(n, null)}
   >
     <span class="icon" aria-hidden="true">
-      {#if isFixed(one)}<Pin size={14} />{:else}<Type size={14} />{/if}
+      {#if one.on === 'tie'}<Link size={14} />{:else if isFixed(one)}<Pin size={14} />{:else}<Type
+          size={14}
+        />{/if}
     </span>
     <span class="what">
       <span class="of">
