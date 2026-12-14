@@ -6,14 +6,15 @@ try it without touching one's own documents, and what is known not to work or no
 
 ## How
 
-The package is `packaging/arch/glaukopis-0.3.3-8-x86_64.pkg.tar.zst`, made of the branch `typesetting`.
+The package is `packaging/arch/glaukopis-0.3.3-7-x86_64.pkg.tar.zst`, made of the branch `typesetting` on 2026-12-13.
+What is marked *(next package)* below came after it: ask for a package when you want to try that.
 
 **Beside the Glaukopis you work in, on a copy of your documents.** Close Glaukopis first, so that the copy
 is whole:
 
 ```
 mkdir -p ~/glaukopis-try
-bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-8-x86_64.pkg.tar.zst -C ~/glaukopis-try
+bsdtar -xf ~/koding/glaukopis/packaging/arch/glaukopis-0.3.3-7-x86_64.pkg.tar.zst -C ~/glaukopis-try
 rsync -a --exclude=/sync ~/.local/share/glaukopis/ ~/glaukopis-try/data/
 GLAUKOPIS_DATA_DIR=~/glaukopis-try/data ~/glaukopis-try/usr/bin/glaukopis
 ```
@@ -29,7 +30,7 @@ does not bring them back.
 
 ## What to try
 
-The last two are new; the rest was there before, and is said again for whoever begins here.
+The last two are new, and not in that package; the rest was there before, and is said again for whoever begins here.
 
 1. Open a real document, and choose **Novel**, **Textbook** or **Journal article** in *Document properties* ›
    *Document type*. If it has that type already, its pages are those of the type at once.
@@ -48,9 +49,9 @@ The last two are new; the rest was there before, and is said again for whoever b
 10. Click beside the pages with the panel open: it is then of the whole document. Change a colour there, and see
     all that has it follow.
 
-11. **Export…** a document as PDF (**Ctrl+E**), after something was adjusted on its pages, and lay it beside **Pages**: they are to be the
+11. *(next package)* **Export…** a document as PDF (**Ctrl+E**), after something was adjusted on its pages, and lay it beside **Pages**: they are to be the
     same, page for page. Open it in the reader you use, and see its bookmarks: the elements of the document, by number and name.
-12. **Print…** (**Ctrl+P**) some pages of it on your printer.
+12. *(next package)* **Print…** (**Ctrl+P**) some pages of it on your printer.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.

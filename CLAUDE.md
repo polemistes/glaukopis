@@ -372,6 +372,8 @@ said about: what a session only remembers, the other computer never learns.
   a part is done. (Before, from 2026-12-11, the cost was to be said first,
   after one run spent the owner's whole quota by running everything on the
   costliest model: agents are still given theirs by name, as below.)
+- **A package is made only when the owner needs one to test something, or asks
+  for one** (2026-12-14): not at the end of every step or build.
 - **Effort in proportion.** A judgement that was asked for stays small. A
   large build whose design is settled and whose parts are separable goes
   to agents, the main thread designing, reviewing and running the

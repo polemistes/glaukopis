@@ -548,7 +548,8 @@ be built is in `plan.md`, under the stage and the headings that a step names, an
 whole of it. The session may cut its step otherwise; it writes what all parts share first, in one commit, with a page
 for the helpers in `.claude/briefs/`, as the steps before did. Every step ends as those before: its tests, its pages
 and the scripts' pictures looked at, the dice thrown long once where the engine was changed, the guide, `progress.md`,
-`to-be-tried.md` with what the owner is to try, and a package where something is otherwise for the writer.
+`to-be-tried.md` with what the owner can try. A package is made only where the owner has to test something before it
+goes on, or asks for one (the owner, 2026-12-14).
 
 **13. What is seen is what is printed.** Stage A. *Read*: `plan.md`, *What remains* A, *Kept open*; `progress.md`,
 what was left for the stage then called 9 or 10 of the PDF.
