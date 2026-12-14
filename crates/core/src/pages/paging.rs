@@ -307,6 +307,8 @@ pub(super) struct Maker<'a> {
     /// What the pages that are being made looked at.
     looked: RefCell<Vec<(usize, usize)>>,
     missed: RefCell<Vec<Carries>>,
+    /// How wide the narrowest column is of the boxes that carry something.
+    pub narrowest: RefCell<Vec<(Carries, f64)>>,
 }
 
 impl<'a> Maker<'a> {
@@ -321,6 +323,7 @@ impl<'a> Maker<'a> {
             paces: RefCell::default(),
             looked: RefCell::default(),
             missed: RefCell::default(),
+            narrowest: RefCell::default(),
         }
     }
 

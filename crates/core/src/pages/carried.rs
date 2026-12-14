@@ -138,6 +138,11 @@ impl Pages {
         self.boxes.iter().skip((on + 1).min(self.boxes.len() - 1)).flatten().any(carries)
     }
 
+    /// Whether the `nth` of them has a box for something.
+    pub fn has_on(&self, nth: usize, carries: impl Fn(&BoxDesign) -> bool) -> bool {
+        self.boxes.get(nth).into_iter().flatten().any(carries)
+    }
+
     /// Whether any of them has a box for something.
     pub fn any(&self, carries: impl Fn(&BoxDesign) -> bool) -> bool {
         self.boxes.iter().flatten().any(carries)

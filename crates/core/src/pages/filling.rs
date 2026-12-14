@@ -112,6 +112,8 @@ struct Into<'b> {
     passing: bool,
     /// How high the highest column is on the pages that come after this.
     further: f64,
+    /// How wide the narrowest column is of the boxes that it may go on in.
+    narrowest: f64,
 }
 
 impl<'b> Into<'b> {
@@ -119,8 +121,9 @@ impl<'b> Into<'b> {
     fn alone(room: Rect, of: &'b BoxDesign, measure: Measure) -> Into<'b> {
         let (away, sides) = (&[][..], [false; 2]);
         let (pass, tight, later, passing) = (false, false, false, false);
-        let (whole, further) = (0.0, 0.0);
-        Into { room, of, measure, away, sides, goal: None, pass, tight, later, lines: None, whole, passing, further }
+        let (whole, further, narrowest) = (0.0, 0.0, f64::INFINITY);
+        let (goal, lines) = (None, None);
+        Into { room, of, measure, away, sides, goal, pass, tight, later, lines, whole, passing, further, narrowest }
     }
 }
 
@@ -374,12 +377,15 @@ impl Maker<'_> {
         if next.held {
             return;
         }
-        next.begun.clear();
+        // A page of the same may come yet, for a note or a picture of the text that had no room.
+        if self.run(next) != run {
+            next.begun.clear();
+        }
         if self.flow.is_done(&next.at) && !self.holds_text(next) {
             let first = next.waits.iter().position(|rest| self.named(rest).is_some());
             if let Some(rest) = first.map(|n| next.waits.remove(n)) {
                 (next.at, next.beside, next.owed, next.put_off) = (rest.at, rest.beside, rest.owed, rest.put_off);
-                next.begins = Begins::Page;
+                next.begins = Begins::Text;
             }
         }
     }
@@ -566,6 +572,9 @@ impl Maker<'_> {
     ) -> (PageBox, Vec<Rest>) {
         let of = &there.of;
         let pad = of.pad();
+        // A table in it may be divided within a row, which is to have room where it goes on.
+        let has_tables = || loads.iter().filter_map(|rest| self.flow.left_of(rest)).any(|item| self.has_tables(item));
+        let narrowest = if has_tables() { self.narrowest(&of.carries) } else { f64::INFINITY };
         let put = |room: &Rect, away: &[Outline], pass: bool| {
             let mut out = Loaded::default();
             for (n, load) in loads.iter().enumerate() {
@@ -579,7 +588,8 @@ impl Maker<'_> {
                     out.rest.extend(loads[n..].iter().cloned());
                     break;
                 }
-                let into = Into { pass: pass || n > 0, away, ..Into::alone(left, of, self.text) };
+                let alone = Into::alone(left, of, self.text);
+                let into = Into { pass: pass || n > 0, away, narrowest, ..alone };
                 let poured = self.load(sheet, item, load, into);
                 out.down += apart + poured.height;
                 out.lines.extend(poured.lines);
@@ -997,10 +1007,17 @@ impl Maker<'_> {
     fn poured(&self, sheet: &Sheet, into: &Into, from: State, even: &mut Even) -> Poured {
         if into.of.columns <= 1 {
             let before = even.clone();
-            let (room, space, filled) = self.round(sheet, into.room, into, |space| {
-                *even = before.clone();
-                self.column(&from, &space, even)
-            });
+            let mut put = |tables: Option<f64>| {
+                self.round(sheet, into.room, into, |space| {
+                    *even = before.clone();
+                    self.column(&from, &Space { tables, ..space }, even)
+                })
+            };
+            let mut usual = put(None);
+            if self.leaves_a_row(&usual.2.next, into.narrowest, into.of.gap) {
+                usual = put(Some(into.narrowest));
+            }
+            let (room, space, filled) = usual;
             let height = room.y - into.room.y + filled.height;
             let needs = room.y - into.room.y + filled.needs;
             let next = filled.next.clone();
@@ -1179,7 +1196,7 @@ impl Maker<'_> {
     ) -> Poured {
         let all = into.of.columns_in(rest.width);
         let count = all.len();
-        let narrowest = all.iter().map(|column| column.1).fold(f64::INFINITY, f64::min);
+        let narrowest = all.iter().map(|column| column.1).fold(into.narrowest, f64::min);
         let mut out = Poured { next: from.clone(), ..Poured::default() };
         let mut lines = into.lines;
         for (n, &(x, width)) in all.iter().enumerate() {
@@ -1227,6 +1244,35 @@ impl Maker<'_> {
             }
         }
         out
+    }
+
+    /// How wide the narrowest column is of all boxes that carry the same as one.
+    fn narrowest(&self, carries: &Carries) -> f64 {
+        let known = self.narrowest.borrow().iter().find(|known| same_cargo(&known.0, carries)).map(|known| known.1);
+        if let Some(known) = known {
+            return known;
+        }
+        let read = &self.flow.read;
+        let mut least = f64::INFINITY;
+        for pages in [&read.pages].into_iter().chain(read.elements.iter().filter_map(|of| of.pages.as_ref())) {
+            for nth in (0..pages.designs.len()).filter(|&nth| pages.has_on(nth, |of| same_cargo(&of.carries, carries)))
+            {
+                for left in [false, true] {
+                    let sheet = self.sheet(pages, nth, left, None);
+                    for of in sheet.boxes.iter().map(|there| &there.of).filter(|of| same_cargo(&of.carries, carries)) {
+                        let wide = of.place(&sheet.page, left, None).less(&of.pad()).width;
+                        least = of.columns_in(wide).iter().map(|column| column.1).fold(least, f64::min);
+                    }
+                }
+            }
+        }
+        self.narrowest.borrow_mut().push((carries.clone(), least));
+        least
+    }
+
+    /// Something from a thing on, in its own text, is a table.
+    fn has_tables(&self, item: usize) -> bool {
+        std::iter::successors(Some(item), |&n| self.flow.rows.after(n)).any(|n| self.flow.grid(n).is_some())
     }
 
     /// A table was divided within a row, and is wider than the narrowest of the columns that it may go on in.
