@@ -78,6 +78,8 @@ pages-margin-foot = Bottom margin
 pages-box-text = Text
 # Another part of a page with something in it: the number of the page, the notes, a picture.
 pages-box = Box
+# Two places in two texts that are to stand on the same page, or on two that face each other.
+pages-tie = Tie
 pages-thing-paragraph = Paragraph
 pages-thing-heading = Heading
 pages-thing-note = Note

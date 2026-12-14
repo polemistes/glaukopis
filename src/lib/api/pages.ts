@@ -120,7 +120,7 @@ export interface AskedIn {
 export interface AdjustedAt {
   id: string;
   element: string;
-  on: 'paragraph' | 'line' | 'words' | 'space' | 'picture' | 'table' | 'box' | 'page';
+  on: 'paragraph' | 'line' | 'words' | 'space' | 'picture' | 'table' | 'box' | 'page' | 'tie';
   from?: Omit<Spot, 'element'>;
   to?: Omit<Spot, 'element'>;
   box?: string;

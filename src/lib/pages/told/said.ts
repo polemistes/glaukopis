@@ -38,6 +38,7 @@ const WHAT: Readonly<Record<Adjustable, string>> = {
   table: 'pages-thing-table',
   box: 'pages-box',
   page: 'pages-told-page',
+  tie: 'pages-tie',
 };
 
 /** What can be said of each kind of adjustment, as everything about what is taken has it. */
@@ -50,6 +51,7 @@ const KIND: Readonly<Record<Adjustable, Kind>> = {
   table: 'table',
   box: 'box',
   page: 'page',
+  tie: 'word',
 };
 
 /** The name of an element, which is a paragraph of its own: said of it, it is a heading. */

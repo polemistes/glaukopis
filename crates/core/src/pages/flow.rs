@@ -38,6 +38,7 @@ use super::settings::{Align, Begins, Look};
 use super::shapes::{Around, Outline};
 use super::sheet::Rect;
 use super::table::{Grid, Part};
+use super::ties::{Found, Ties};
 use crate::document::BreakKind;
 
 /// No formula is made smaller than this, in parts of its size.
@@ -358,6 +359,8 @@ pub(super) struct Call {
 pub struct Flow {
     pub read: Read,
     pub(super) rows: Rows,
+    /// The places that are to stand on the same pages as others (`ties.rs`).
+    pub(super) ties: Ties,
     blocks: Vec<Arc<Block>>,
     /// Of every thing in the row, the notes it calls that stand at the foot.
     calls: Vec<Vec<Call>>,
@@ -509,6 +512,7 @@ impl Flow {
         let none = HashMap::new();
         let known = blocks::measure(items.chain(notes), before.map_or(&none, |b| &b.known));
         let rows = Rows::of(&read);
+        let ties = Ties::of(&read, &rows);
         let mut calls: Vec<Vec<Call>> = Vec::with_capacity(read.items.len());
         let mut ended: Vec<Vec<usize>> = Vec::with_capacity(read.items.len());
         let mut keys = Vec::with_capacity(read.items.len());
@@ -536,6 +540,7 @@ impl Flow {
             let mut h = DefaultHasher::new();
             (key, &item.kind, item.opens, item.paired).hash(&mut h);
             rows.mark(&read, n, &mut h);
+            ties.mark(n, &mut h);
             for call in &called {
                 (call.at, of_notes[call.note]).hash(&mut h);
             }
@@ -552,7 +557,12 @@ impl Flow {
             *key = h.finish();
         }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();
-        Flow { read, rows, blocks, calls, ended, keys, known }
+        Flow { read, rows, ties, blocks, calls, ended, keys, known }
+    }
+
+    /// What each way of keeping two elements in step all through finds in them, by their ids.
+    pub fn found(&self, a: &str, b: &str) -> Option<Found> {
+        self.ties.found(&self.read, &self.rows, a, b)
     }
 
     /// The state the first page begins in.

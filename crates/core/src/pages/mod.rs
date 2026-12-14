@@ -117,6 +117,7 @@ pub mod sheet;
 pub mod table;
 #[cfg(test)]
 mod table_tests;
+pub mod ties;
 pub mod told;
 mod toned;
 #[cfg(test)]

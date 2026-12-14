@@ -68,9 +68,11 @@ pub struct Rows {
     ended: HashMap<usize, usize>,
 }
 
-/// Tells one text from another.
+/// Tells one text from another: the running text, the other of two that
+/// stand beside each other in one box, which is put in with it, the text
+/// beside the pages of a stretch, and what a box carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-enum Way {
+pub(super) enum Way {
     Text,
     Right(usize),
     Beside(usize),

@@ -76,6 +76,8 @@ pages-margin-foot = Bunnmarg
 pages-box-text = Tekst
 # En annen del av en side med noe i: sidetallet, notene, et bilde.
 pages-box = Boks
+# Two places in two texts that are to stand on the same page, or on two that face each other.
+pages-tie = Knytning
 pages-thing-paragraph = Avsnitt
 pages-thing-heading = Overskrift
 pages-thing-note = Note

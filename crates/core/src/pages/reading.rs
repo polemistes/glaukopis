@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::adjusting::{
-    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, NO_LETTER, Nearer, On, Pin, line_of, said_of_words,
+    Adjusted, Adjusting, AskedLine, DIVIDED, Drawn, Goes, NO_LETTER, Nearer, On, Pin, There, line_of, said_of_words,
 };
 use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, figures, settle};
@@ -37,6 +37,7 @@ use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, 
 use super::shapes::Around;
 use super::sheet::{Carries, TEXT_STYLE};
 use super::table::{Ruled, TABLE};
+use super::ties::Half;
 use super::toned::Toned;
 use super::within::{Holds, Within};
 use crate::document::beside::{self, Piece};
@@ -384,6 +385,8 @@ pub struct Read {
     pub notes: Vec<Note>,
     /// What is said of single pages, by the letters they go with, in the order of the row.
     pub pins: Vec<Pin>,
+    /// The halves of ties, with the places of those that are made at a word (`ties.rs`).
+    pub halves: Vec<Half>,
     /// What boxes name that were drawn on single pages, by its id, and how
     /// many such boxes: it begins on the page of the first of them that comes
     /// (`filling.rs`).
@@ -606,6 +609,7 @@ fn read_counted(
     reader.hold_whole();
     reader.out.asides = reader.asides();
     reader.pin();
+    reader.tie();
     let asleep = reader.adjusting.asleep().collect();
     let things = reader.targets.iter().filter_map(|(id, target)| match target {
         Target::Thing(written) => Some(((*id).to_owned(), written.clone())),
@@ -1941,19 +1945,7 @@ impl<'a> Reader<'a> {
             let Some(said) = Pin::said(one) else { continue };
             let named = one.names().and_then(|drawn| self.named_by(&drawn.carries));
             let is_own = |e: &&Element| e.id.as_deref() == Some(&*one.element);
-            let lettered = one.from.as_ref().and_then(|from| {
-                let mut items = self.out.elements.iter().filter(is_own).flat_map(|e| e.items.clone());
-                let own = items.find(|&item| self.out.items[item].place.steps == from.steps);
-                // A note of the element may stand at the end of what that is in.
-                let is =
-                    |item: &Item| item.place.steps == from.steps && item.place.element.as_ref() == Some(&one.element);
-                let item = own.or_else(|| self.out.items.iter().position(is))?;
-                let at = match &self.out.items[item].what {
-                    What::Text(text) => text.ready.place(from.at),
-                    _ => 0,
-                };
-                Some((item, at))
-            });
+            let lettered = one.from.as_ref().and_then(|from| self.letter_of(&one.element, from));
             let with = |item: usize, id: &Arc<str>| Pin {
                 item,
                 at: NO_LETTER,
@@ -1977,6 +1969,39 @@ impl<'a> Reader<'a> {
         }
         pins.sort_by_key(|pin| (pin.item, pin.at));
         self.out.pins = pins;
+    }
+
+    /// The thing in the row that a place in the text of an element is in, and how far into its text.
+    fn letter_of(&self, element: &Arc<str>, from: &There) -> Option<(usize, usize)> {
+        let is_own = |e: &&Element| e.id.as_ref() == Some(element);
+        let mut items = self.out.elements.iter().filter(is_own).flat_map(|e| e.items.clone());
+        let own = items.find(|&item| self.out.items[item].place.steps == from.steps);
+        // A note of the element may stand at the end of what that is in.
+        let is = |item: &Item| item.place.steps == from.steps && item.place.element.as_ref() == Some(element);
+        let item = own.or_else(|| self.out.items.iter().position(is))?;
+        let at = match &self.out.items[item].what {
+            What::Text(text) => text.ready.place(from.at),
+            _ => 0,
+        };
+        Some((item, at))
+    }
+
+    /// Finds the places of the halves of ties.
+    fn tie(&mut self) {
+        let mut halves = Vec::new();
+        for (n, one) in self.adjusting.of_ties() {
+            let Some(half) = Half::said(one) else { continue };
+            let at = match &one.from {
+                Some(from) => match self.letter_of(&one.element, from) {
+                    Some(at) => Some(at),
+                    None => continue,
+                },
+                None => None,
+            };
+            halves.push(Half { at, ..half });
+            self.adjusting.uses(n);
+        }
+        self.out.halves = halves;
     }
 
     /// What a box names, where that is there: its id, its first thing in the row, and the text it is.
