@@ -58,6 +58,7 @@ import { edgesOf, type Edge } from './dragging';
 import { groupsOf, type Group } from './everything/groups';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
+import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
 import type { About } from './told';
 import { stepOf as fromWay, thereOn, type There, type Way } from './ways';
 
@@ -115,6 +116,8 @@ export class Adjusting {
   #since: { takes: number; dials: Map<DialId, Since> } = { takes: -1, dials: new Map() };
   /** Whether everything about what is taken is shown. */
   whole = $state(false);
+  /** The boxes that the text of the box that is taken runs through, as `through/` has them. */
+  through = $state.raw<BoxesOfText | null>(null);
 
   constructor(taking: Taking, pages: Pages, project: Project, at: string) {
     this.#taking = taking;
@@ -242,6 +245,10 @@ export class Adjusting {
   /** What is said of a dial at a place, and nowhere else. */
   #saying(place: Place, dial: Dial): Saying {
     const names = namesAt(dial, place);
+    if (place.at === 'through') {
+      const taken = this.#takenBox();
+      return { said: taken ? saidOf(this.#project, this.#at, taken, names) : {} };
+    }
     if (isOfDesign(dial, place))
       return { said: only(this.#project.designSaid(place.element), names) };
     const one = this.#made.findLast((a) => names.some((name) => name in a.said));
@@ -353,7 +360,7 @@ export class Adjusting {
     if (!from || keyOf(from) === keyOf(to)) return;
     // A box that was drawn goes whole: it is a box of the design from then on.
     const [drawn, path] = [this.#now?.drawn, this.#now?.there?.box?.path];
-    if (drawn && path && to.at !== 'here') {
+    if (drawn && path && to.at !== 'here' && to.at !== 'through') {
       const design = to.at === 'within' ? this.#now?.map?.design : to.of;
       this.change(() => holdElsewhere(this.#project, drawn, to.element, pathFor(path, design)));
       this.#choose({ dial: this.dial?.id, place: keyOf(to) });
@@ -514,6 +521,10 @@ export class Adjusting {
     const [now, place] = [this.#now, this.place];
     const box = now?.there?.box;
     if (!now || !box || fromWay(now.way) !== 'box') return;
+    if (place?.at === 'through') {
+      this.change(() => sayOfAll(this.#project, this.#at, this.#allThrough(), more));
+      return;
+    }
     if (now.drawn) {
       const drawn = now.drawn;
       this.change(() => sayOfDrawn(this.#project, this.#at, drawn, more, now.map));
@@ -551,14 +562,24 @@ export class Adjusting {
       const drawn = now.drawn;
       this.change(() => letDrawnGo(this.#project, drawn));
     } else if (box.path && place && place.at !== 'here') {
-      const path = pathFor(box.path, place.at === 'within' ? now.map?.design : place.of);
-      this.change(() => letBoxGo(this.#project, place.element, path));
+      // Of all boxes of a text, this one, as the document says it.
+      const [design, element] =
+        place.at === 'through' ? [now.map?.design, this.#at] : [place.of, place.element];
+      const path = pathFor(box.path, place.at === 'within' ? now.map?.design : design);
+      this.change(() => letBoxGo(this.#project, element, path));
     }
   }
 
   /** Says of some dials at a place what is given, and nothing else of them. */
   #write(place: Place, says: readonly Say[]) {
     const project = this.#project;
+    if (place.at === 'through') {
+      const said = says.flatMap(({ dial, saying }) =>
+        namesAt(dial, place).map((name) => [name, saying.said[name]] as const),
+      );
+      sayOfAll(project, this.#at, this.#allThrough(), Object.fromEntries(said));
+      return;
+    }
     const [ofDesign, all] = [true, false].map((of) =>
       says.filter(({ dial }) => isOfDesign(dial, place) === of),
     );
@@ -620,6 +641,20 @@ export class Adjusting {
       ...(asked ? { asked } : {}),
     };
     this.#project.adjust(element, adjustment, before?.id);
+  }
+
+  /** The box that is taken, as it is kept. */
+  #takenBox(): Kept | null {
+    const [map, box] = [this.#now?.map, this.#now?.there?.box];
+    return map && box && fromWay(this.#now!.way) === 'box' ? keptOf(map, box) : null;
+  }
+
+  /** All boxes that the text of the box that is taken runs through, that box among them. */
+  #allThrough(): Kept[] {
+    const taken = this.#takenBox();
+    const all = [...(this.through?.boxes ?? [])];
+    const same = (one: Kept) => one.page === taken?.page && one.name === taken.name;
+    return taken && !all.some(same) ? [taken, ...all] : all;
   }
 
   /** The place after the last letter of a paragraph. */

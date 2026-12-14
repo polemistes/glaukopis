@@ -69,6 +69,7 @@
   import TakenBar from './TakenBar.svelte';
   import { Taking, type Point } from './taking.svelte';
   import { drawBox, drawnIn } from './drawn-boxes';
+  import Through from './through/Through.svelte';
   import { wordsOn } from './testing';
   import { firstUnder } from './under';
   import Coming from './adding/Coming.svelte';
@@ -771,6 +772,19 @@
           />
         {/if}
         <Coming {drawing} {laid} sizes={pages.pages} />
+        <Through
+          {project}
+          {projectId}
+          {at}
+          {key}
+          {pages}
+          {taking}
+          {adjusting}
+          {laid}
+          {scale}
+          drawnPages={near.near}
+          {scroller}
+        />
       </div>
     {:else if pages.failure === null}
       <div class="coming" data-pages-coming><Spinner size={22} /></div>

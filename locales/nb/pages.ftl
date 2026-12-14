@@ -282,3 +282,14 @@ pages-add-shape = Form
 pages-add-picture-choose = Velg et bilde
 # Et bilde ble tegnet på en side som ikke har noe av teksten i dokumentet å sette det inn i.
 pages-add-no-text = Det er ingen tekst på denne siden å sette bildet inn i.
+
+## Boksene som en tekst går gjennom.
+
+# Av boksene som teksten til et element går gjennom, den som er valgt: «Boks 2 av 3». Trykket sies rekkefølgen til boksene på nytt.
+pages-box-of = Boks { $number } av { $count }
+# Hvor en justering av en boks gjelder: i alle bokser som inneholder elementet $name.
+pages-all-boxes-of = Alle bokser med «{ $name }»
+# Mens rekkefølgen til boksene sies på nytt: hva en gjør, ved å trykke på dem etter hverandre.
+pages-order-press = Trykk på boksene i rekkefølge
+# Tar bort rekkefølgen som er sagt for hånd: teksten går gjennom sidene i deres rekkefølge, og på en side gjennom boksene slik de står.
+pages-order-pages = Sidenes rekkefølge

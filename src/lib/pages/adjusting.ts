@@ -32,6 +32,7 @@ import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
 import { elementName, nameOf, type About } from './told';
+import { textOf } from './through/text-of';
 import { heldBy, isPictureBox, stepOf, type There, type ThingOf, type Way } from './ways';
 
 export type DialId = string;
@@ -422,7 +423,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
 // ---- where it can hold ----
 
 export interface Place {
-  at: 'here' | 'within' | 'everywhere';
+  /** `through`: all boxes that the text of an element runs through, each where it is kept (`through/all-boxes.ts`). */
+  at: 'here' | 'through' | 'within' | 'everywhere';
   /**
    * A part of the table that is taken, `row-2`, by what stands before the
    * names of what is said of it; or the design of these pages alone, where
@@ -553,6 +555,13 @@ export function placesOf(taken: Taken, about: About): Place[] {
     return out;
   }
   if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
+  const text = step === 'box' ? textOf(there?.box) : null;
+  if (text)
+    out.push({
+      at: 'through',
+      element: text,
+      name: t('pages-all-boxes-of', { name: elementName(about, text) }),
+    });
 
   const path = !ofPage
     ? step === 'space'
@@ -646,6 +655,8 @@ export const isFixed = ({ said }: Saying): boolean =>
 export function namesAt(dial: Dial, place: Place): readonly string[] {
   const { here, own, at, paths } = dial;
   const { of } = place;
+  // Of all boxes of a text it is said of each as of one alone.
+  if (place.at === 'through') return at ? [] : here;
   if (place.at === 'here') {
     if (!of) return at ? [] : (own ?? here);
     const part = of.slice(0, of.indexOf('-')) as PartOfTable;

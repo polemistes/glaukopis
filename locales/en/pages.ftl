@@ -283,3 +283,14 @@ pages-add-shape = Shape
 pages-add-picture-choose = Choose a picture
 # A picture was drawn on a page that has no text of the document on it to put it into.
 pages-add-no-text = There is no text on this page to put the picture into.
+
+## The boxes that a text runs through.
+
+# Of the boxes that the text of an element runs through, the one that is chosen: "Box 2 of 3". Pressed, the order of the boxes is said anew.
+pages-box-of = Box { $number } of { $count }
+# Where an adjustment of a box holds: in every box that contains the element $name.
+pages-all-boxes-of = All boxes of “{ $name }”
+# While the order of the boxes is said anew: what to do, pressing them one after another.
+pages-order-press = Press the boxes in order
+# Takes away the order said by hand: the text runs through the pages in their order, and on a page through its boxes as they stand.
+pages-order-pages = Order of the pages

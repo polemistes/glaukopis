@@ -40,6 +40,7 @@
   import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
   import type { Taking } from './taking.svelte';
+  import BoxOf from './through/BoxOf.svelte';
   import { ALWAYS_TOLD, factsOf, lengthTold, nameOf, SPACES_TOLD, spacesTold } from './told';
   import { pathOf, stepOf, type Area } from './ways';
 
@@ -346,6 +347,7 @@
             </button>
           {/if}
         {/each}
+        {#if adjusting.through}<BoxOf through={adjusting.through} />{/if}
         {#if holds}
           <span class="rule" role="separator"></span>
           <button
