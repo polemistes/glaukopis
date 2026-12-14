@@ -713,6 +713,11 @@ For the steps that come:
   say it (`notes.again`). Word can begin anew by its sections, Writer by its chapters.
 - In Word and Writer notes at the end are text under their name (`resources/pandoc/notes.lua`), and not the program's own endnotes.
 - A name that is run into its text is words in Word and Writer, and so in no contents there.
+- In LaTeX what is said of a figure stands at the left margin, an SVG image needs Inkscape (a PDF of it beside the file would do: asked of the owner), a title page has the margins of the text,
+  and pdfLaTeX sets in its own letters. Old-style figures are in no file but the pages and the PDF (`Set` does not say them).
+- A book was looked at chapter by chapter in a browser, and in no reader of e-books.
+- To look at every kind of file of every type: `GLAUKOPIS_LOOK_AT=<folder> cargo test -p glaukopis-core --lib -- documents_to_be_looked` writes them, and with `--ignored files_to_look_at`
+  the pages beside them.
 - No file was opened in Word itself, only in LibreOffice: there is no Word on this computer.
 - **Every file for Word and Writer with citations had in it where the reference style is kept on the writer's computer**, with the name of who uses it, also of an
   anonymized document: Pandoc writes into the file whatever it was told that it does not know. Mended here (`word/right.rs`, `writer/mod.rs`, held by `anonymous_tests.rs`), and not on `main`.
