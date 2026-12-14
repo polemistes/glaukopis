@@ -840,3 +840,30 @@ For the steps that come:
 - A break of a page in an element that stands in a box does nothing; so do the notes' own box and the numbers of lines for what boxes carry.
 - A picture in a text that arrives from elsewhere while the pages are shown is seen when something else changes, as before; a font and a picture of the design at once.
 - LaTeX, the web and e-books have none of the pictures of a design, and Word and Writer those at the head and the foot alone. An anonymized document keeps them: anonymizing concerns text alone, since it cannot be known what an image holds (the owner, 2026-12-14).
+
+## Step 19, things added, drawn and moved (2026-12-14)
+
+Built: a box drawn on one page, kept as one adjustment that says all of it (`drawn`), and in the engine what it contains out of the text and begun in it,
+on the page of its letter or where what it contains begins; in the window *Add* (a box, a line, a shape, a picture, drawn and taking hold of the edges of
+what is there), a box moved and made larger, a picture dragged out of its text to a place of its own, how near text may come and the dashed line, what a
+box contains with **Heading** and the style of its text, an element dragged onto the pages or out of the text, the boxes of a text numbered and their order
+said by hand, and *All boxes of* an element. Record 0207. The step was begun on Fable and taken over on Opus at the owner's word; the main thread laid the
+ground (`drawn-boxes.ts`, `snapping.ts`, the engine), four helpers made a part each (`src/lib/pages/adding/`, `moving/`, `boxes/`, `through/`).
+
+**Looked at**: `e2e/drawn-boxes.mjs` (a poster of three elements), `pages-adding`, `pages-moving`, `pages-contains`, `pages-through`, and the pictures of each.
+The dice throw boxes that are drawn: 200 long throws, none failed. **Found by trying**: a second box for a text that another had begun stood on no page;
+a box that the document itself keeps was lost; an empty box over the text could not be clicked, nor a line of one point; the script's hook drew without a step
+of undo.
+
+For the steps that come:
+
+- (20) A box drawn on a page that holds nothing but boxes goes with a letter in one of them, and so may move where that does: such a page is to have a design
+  of its own, and what is drawn there is said in it.
+- (20) The warning at a box that is full, with ways to mend it (sketch 22), and beside what is fixed and no longer fits (sketch 9).
+- (20) `PagesMade.boxed` names what single elements and pictures stand in; a box for a part of every element is not told, so the list has no page for those.
+- A box that is drawn on a page alone, said to hold elsewhere, is a box of the design from then on: that goes one way, and undo takes it back.
+- *All boxes of* an element writes a box of the design at the document, as *Every page like this* does, and that is then the place shown first.
+- A style made by **New style…** is offered among the styles of the box; the type's own styles are not, as some of those are no styles of a paragraph
+  (`title-page`): which of a type's own styles a box may be of is to be said by the types (22, 23).
+- A drawn box with no ground is seen only by the room the text leaves; a line is a box with a line at one side.
+- A placed picture has the number of a figure, also without a caption, as the document numbers its figures.

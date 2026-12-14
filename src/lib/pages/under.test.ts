@@ -143,6 +143,31 @@ describe('what stands under a point of a page', () => {
     expect(under(page(box([paragraph]), ground), 110, 400)?.box.name).toBe('ground');
   });
 
+  it('is an empty box that lies over a text, and not the line beside it; and a line, from near it', () => {
+    const quote = text(1, 200, [line(140, 200, 0, 4)], { x: 140, width: 200 });
+    const drawn = box([], {
+      name: 'drawn',
+      carries: 'nothing',
+      x: 350,
+      y: 190,
+      width: 40,
+      height: 40,
+    });
+    expect(under(page(box([paragraph, quote]), drawn), 370, 206)?.box.name).toBe('drawn');
+    // Where no box is in front, the line beside the text that is set in, as before.
+    expect(under(page(box([paragraph, quote]), drawn), 105, 206)?.thing).toBe(quote);
+    const rule = box([], {
+      name: 'rule',
+      carries: 'nothing',
+      x: 120,
+      y: 450,
+      width: 200,
+      height: 1,
+    });
+    expect(under(page(box([paragraph]), rule), 200, 451.8)?.box.name).toBe('rule');
+    expect(under(page(box([paragraph]), rule), 200, 455)?.box.name).toBe('text');
+  });
+
   it('is found in a box that is turned, and in a thing turned within it', () => {
     // Turned a quarter about its middle, (250, 300): what was at the left end of the first line is at the right.
     const turned = page(box([paragraph], { turn: 90 }));

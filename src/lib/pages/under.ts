@@ -150,9 +150,24 @@ function inThing(box: MapBox, thing: MapThing, p: Point): Under {
   };
 }
 
-function inBox(box: MapBox, point: Point): Under | null {
+/** So near a box that is thinner than this, as a line, it is under the pointer. */
+const THIN = 3;
+
+/** A box as large as it is to be hit: one that is thin, as a line, a little larger. */
+const reach = (box: MapBox) => {
+  const [wide, high] = [Math.max(0, THIN - box.width) / 2, Math.max(0, THIN - box.height) / 2];
+  return {
+    x: box.x - wide,
+    y: box.y - high,
+    width: box.width + 2 * wide,
+    height: box.height + 2 * high,
+  };
+};
+
+/** What is under a point in a box; of what is not right under it, the line at its height, where `near`. */
+function inBox(box: MapBox, point: Point, near = true): Under | null {
   const p = straight(point, box);
-  if (!inside(p, box)) return null;
+  if (!inside(p, reach(box))) return null;
   // What is in front is last. A text that goes round a picture has that within what it takes, and
   // what is said of the picture too: so it is there only where a line of it is, or nothing else.
   const here = box.things.flatMap((thing) => {
@@ -176,6 +191,7 @@ function inBox(box: MapBox, point: Point): Under | null {
     return { box, table, ...(cell ? { cell } : {}) };
   }
   if (found) return inThing(box, found.thing, found.q);
+  if (!near) return { box };
   // Beside a text that is narrower than its box, as a quotation that is set in: the line at that height.
   let nearest: Under | null = null;
   let least = Infinity;
@@ -195,18 +211,19 @@ function inBox(box: MapBox, point: Point): Under | null {
 
 /**
  * What stands under a point of a page, in points from its top left corner:
- * in the box in front that has a thing there, or is itself a picture, or else
- * the box in front.
- * Nothing, in the margins.
+ * in the box in front that has a thing there, or is itself a picture; or
+ * else in the box in front, the line at that height beside a text that is
+ * narrower than it. So an empty box that lies over a text is taken, and not
+ * the line beside it. Nothing, in the margins.
  */
 export function under(map: PageMap, x: number, y: number): Under | null {
-  let empty: Under | null = null;
+  let front: MapBox | null = null;
   for (let i = map.boxes.length - 1; i >= 0; i--) {
-    const way = inBox(map.boxes[i], [x, y]);
+    const way = inBox(map.boxes[i], [x, y], false);
     if (way?.thing || way?.table || way?.box.carries === 'image') return way;
-    empty ??= way;
+    if (way) front ??= way.box;
   }
-  return empty;
+  return front && inBox(front, [x, y]);
 }
 
 /**

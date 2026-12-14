@@ -62,6 +62,15 @@ The last four are new, and not in that package; the rest was there before, and i
 15. *(next package)* In a table on the pages, make a **column** wider and give a cell a ground of its own. Then put in a column before it in the text, move
     nothing back, and see that the same column is the wide one; take a row out, and undo it.
 
+16. *(next package)* **Add** a **Box** at the end of the bar of the pages, and draw it on a page beside the text. Press **Contains** in its bar and
+    choose an element of the document, or drag one from the list at the left onto the box: it moves out of the text into the box, and the list says
+    on which page it stands. Turn **Heading** off, choose a **text style**, drag the box larger and elsewhere, and bring the text nearer to it.
+    Then make a **poster**: a document of a few short elements, each given to a box of its own on one page.
+17. *(next package)* Take a **picture** in the text and drag it to the foot of its page; write something before it, and see it go along. Draw a
+    **Line** and a **Shape**, and **Add** a picture from a file.
+18. *(next package)* Give the same element to a second box on a later page, and take one of them: both are numbered, and **Box 1 of 2** lets you
+    say another order. Choose **All boxes of** the element where something is to hold, and give them a ground.
+
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
 
@@ -69,8 +78,8 @@ and whether anything in the panel is in the way.
 
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- Boxes cannot be drawn, nor moved, nor a page given another design; nothing lists what was adjusted on a page, or
-  warns where what was fixed has no room. (B)
+- A page cannot be given another design, nor pages be added, taken away and moved by hand; nothing lists what was adjusted
+  on a page, or warns where what was fixed or a box has no room. Two texts cannot be tied. (B)
 - Only the novel, the textbook, the article and the manuscript have pages of their own. Those of the journals and the publishers
   are as the manuscript, on A4; all others have the plain ones, in every kind of file; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
 - Colours in the PDF are those of a screen. (E)
@@ -79,6 +88,13 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 ## What is known not to be right
 
 - Words on the pages cannot be selected and copied.
+- A paragraph alone cannot be dragged out of the text into a box: a box contains a whole element.
+- A box that was drawn on a page goes with the first letter of that page, or with the element it contains: where something is taken out of the
+  text before it, it may come to stand on the page before. On a page that holds nothing but boxes it goes with a letter in one of them.
+- A box that contains nothing and has no ground is not seen once it is let go, but for the room the text leaves.
+- A picture that is placed is numbered, *Figure 1.*, also where nothing is said of it, as the document numbers its figures.
+- Text in a box touches its sides, unless room within it is said among everything about the box.
+- Delete takes away a box that is taken; a text style made with **New style…** is the same as the text until something is said of it.
 - Letters that the font you chose does not have are set in another, which is said; where that is a font of your computer, the document does
   not carry it until you choose it for those words.
 - A document does not carry a font whose maker has said in it that it may not be handed on, nor one larger than 50 MB. Both are said.
