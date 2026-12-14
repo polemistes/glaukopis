@@ -410,7 +410,8 @@ impl Pages {
             height: Length::mm(height as f32),
             font: look.font,
             size: look.size as f32,
-            line_spacing: ((look.line_spacing / look.size * 100.0).round() / 100.0) as f32,
+            // As a word processor tells it: in parts of what a font asks for, some 1.15 of its size.
+            line_spacing: ((look.line_spacing / (look.size * 1.15) * 10.0).round() / 10.0) as f32,
             style: None,
         }
     }
@@ -809,7 +810,7 @@ mod tests {
             (p.paper.as_str(), p.width.to_string(), p.height.to_string()),
             ("custom", "125mm".into(), "195mm".into())
         );
-        assert_eq!((p.size, p.line_spacing, l.height.to_string()), (11.0, 1.27, "210mm".into()));
+        assert_eq!((p.size, p.line_spacing, l.height.to_string()), (11.0, 1.1, "210mm".into()));
         assert_eq!(pages("plain").size, DocumentFormat::default().font.size, "by its look, where it says no design");
         // Every type there is has one that can be read.
         let there = Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"));

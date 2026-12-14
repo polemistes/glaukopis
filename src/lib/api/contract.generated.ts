@@ -2038,7 +2038,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
-      "lineSpacing": 1.3300000429153442,
+      "lineSpacing": 1.2000000476837158,
       "paper": "a4",
       "size": 10.5,
       "style": "harvard-cite-them-right",
@@ -2089,7 +2089,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": "297mm",
-      "lineSpacing": 1.2599999904632568,
+      "lineSpacing": 1.100000023841858,
       "paper": "a4",
       "size": 9.5,
       "style": "chicago-notes-bibliography",
@@ -2314,7 +2314,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": "240mm",
-      "lineSpacing": 1.2999999523162842,
+      "lineSpacing": 1.100000023841858,
       "paper": "custom",
       "size": 10.0,
       "style": "chicago-author-date",
@@ -2476,7 +2476,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": "195mm",
-      "lineSpacing": 1.3300000429153442,
+      "lineSpacing": 1.2000000476837158,
       "paper": "custom",
       "size": 10.5,
       "style": "chicago-notes-bibliography",
@@ -2509,7 +2509,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -2542,7 +2542,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -2761,7 +2761,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -2878,7 +2878,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-author-date",
@@ -2929,7 +2929,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-author-date",
@@ -2980,7 +2980,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-author-date-17th-edition",
@@ -3028,7 +3028,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "american-sociological-association",
@@ -3076,7 +3076,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -3127,7 +3127,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -3176,7 +3176,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "society-of-biblical-literature-fullnote-bibliography",
@@ -3228,7 +3228,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "language",
@@ -3280,7 +3280,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "language",
@@ -3329,7 +3329,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -3381,7 +3381,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "nature",
@@ -3429,7 +3429,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "past-and-present",
@@ -3478,7 +3478,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "plos",
@@ -3529,7 +3529,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "apa",
@@ -3581,7 +3581,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "science",
@@ -3632,7 +3632,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography-17th-edition",
@@ -3683,7 +3683,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -3735,7 +3735,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -3786,7 +3786,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "the-journal-of-hellenic-studies",
@@ -3859,7 +3859,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "bloomsbury-academic",
@@ -3932,7 +3932,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -4004,7 +4004,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "apa",
@@ -4077,7 +4077,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-shortened-notes-bibliography",
@@ -4150,7 +4150,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -4222,7 +4222,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "apa",
@@ -4274,7 +4274,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -4346,7 +4346,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "apa",
@@ -4420,7 +4420,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -4492,7 +4492,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -4564,7 +4564,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography",
@@ -4616,7 +4616,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "apa",
@@ -4656,7 +4656,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "apa",
@@ -4696,7 +4696,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "chicago-notes-bibliography-17th-edition",
@@ -4736,7 +4736,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "mhra-notes",
@@ -4776,7 +4776,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "modern-language-association",
@@ -4816,7 +4816,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Liberation Serif",
       "height": "297mm",
-      "lineSpacing": 2.3299999237060547,
+      "lineSpacing": 2.0,
       "paper": "a4",
       "size": 12.0,
       "style": "society-of-biblical-literature-fullnote-bibliography",

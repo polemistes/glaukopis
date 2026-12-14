@@ -111,7 +111,7 @@ try {
   const exportWord = (anonymous, name) =>
     app.execAsync(
       `const invoke = window.__TAURI_INTERNALS__.invoke;
-       const format = await invoke('templates_come_to', { id: 'plain' });
+       const design = await invoke('templates_design', { id: 'plain' });
        const t = (text) => ({ kind: 'text', text, marks: {} });
        const document = {
          title: [t('The harbour')], anonymous: arguments[1], authors: [], keywords: [], references: [],
@@ -121,7 +121,7 @@ try {
              caption: [t('The harbour')], alt: '', width: 50, numbered: true },
          ] }],
        };
-       const request = { document, style: 'chicago-author-date', format, key: 'without-details' };
+       const request = { document, style: 'chicago-author-date', design, key: 'without-details' };
        return await invoke('document_export', { request, target: 'docx', path: arguments[2], options: {} });`,
       harbour.hash,
       anonymous,

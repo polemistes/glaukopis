@@ -177,7 +177,7 @@ try {
   check(
     'a journal lists what it requires too',
     ofQuarterly?.length === 3 &&
-      /^A4 · Times New Roman 12 pt · Line spacing 2 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofQuarterly[1]) &&
+      /^A4 · Liberation Serif 12 pt · Line spacing 2 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofQuarterly[1]) &&
       ofQuarterly[2] === 'Words of text 12,000 · Words of abstract 250 · Keywords 8 · Anonymous',
     JSON.stringify(ofQuarterly),
   );
@@ -334,7 +334,7 @@ try {
         `const invoke = window.__TAURI_INTERNALS__.invoke;
          const template = await invoke('templates_get', { id: 'article' });
          if (!arguments[1]) template.contents = template.contents.filter((item) => item.part !== 'title-page');
-         const format = await invoke('templates_come_to', { id: 'manuscript' });
+         const design = await invoke('templates_design', { id: 'manuscript' });
          const t = (text) => ({ kind: 'text', text, marks: {} });
          const paragraph = (text) => ({ kind: 'paragraph', content: [t(text)] });
          const document = {
@@ -343,7 +343,7 @@ try {
              sections: [{ level: 0, heading: null, element: null, blocks: [paragraph('This study reads the wrath of Achilles as a word of the gods.')] }] }],
            sections: [{ level: 1, heading: [t('The word')], element: null, blocks: [paragraph('It names a wrath that is more than anger.')] }],
          };
-         const request = { document, style: 'chicago-author-date', format, template, output: 'document', key: 'templates' };
+         const request = { document, style: 'chicago-author-date', design, template, output: 'document', key: 'templates' };
          return await invoke('document_export', { request, target: 'docx', path: arguments[0], options: {} });`,
         path,
         titled,

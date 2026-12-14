@@ -125,7 +125,7 @@ try {
   printed = await app.printed();
   check(
     'choosing a document type takes the look and the reference style that go with it',
-    (await app.whatIs()) === 'APA 7 (professional paper)' && /US Letter · Times New Roman 12 pt · Line spacing 2/.test(brings) && /APA Style 7th/.test(brings),
+    (await app.whatIs()) === 'APA 7 (professional paper)' && /A4 · Liberation Serif 12 pt · Line spacing 2/.test(brings) && /APA Style 7th/.test(brings),
     `${await app.whatIs()} | ${brings}`,
   );
   // Its pages are those of the plain document until it has a design of its own.
@@ -182,13 +182,13 @@ try {
   const stoppedAt = join(app.dataDir, 'stopped.docx');
   const stopping = await app.execAsync(`
     const invoke = window.__TAURI_INTERNALS__.invoke;
-    const format = await invoke('templates_come_to', { id: 'manuscript' });
+    const design = await invoke('templates_design', { id: 'manuscript' });
     const document = {
       title: [{ kind: 'text', text: 'Stopped', marks: {} }],
       sections: [{ level: 1, heading: [{ kind: 'text', text: 'One', marks: {} }],
         blocks: Array.from({ length: 8000 }, (_, i) => ({ kind: 'paragraph', content: [{ kind: 'text', text: 'Words of the wrath, sung again. '.repeat(8) + i, marks: {} }] })) }],
     };
-    const request = { document, style: 'chicago-author-date', format, key: 'stopping' };
+    const request = { document, style: 'chicago-author-date', design, key: 'stopping' };
     const making = invoke('document_export', { request, target: 'docx', path: ${JSON.stringify(stoppedAt)}, options: {}, ticket: 'the-ticket' })
       .then(() => 'made', (e) => e?.kind ?? String(e));
     await new Promise((r) => setTimeout(r, 400));

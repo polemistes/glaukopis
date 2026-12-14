@@ -340,7 +340,7 @@ try {
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));
   const made = await app.execAsync(
     `const invoke = window.__TAURI_INTERNALS__.invoke;
-     const format = await invoke('templates_come_to', { id: 'plain' });
+     const design = await invoke('templates_design', { id: 'plain' });
      const t = (text) => ({ kind: 'text', text, marks: {} });
      const document = {
        title: [t('Wrath')], authors: [], keywords: [], references: [],
@@ -351,7 +351,7 @@ try {
            caption: [t('The shield')], alt: '', width: 50, numbered: true },
        ] }],
      };
-     const request = { document, style: 'chicago-author-date', format, key: arguments[0] };
+     const request = { document, style: 'chicago-author-date', design, key: arguments[0] };
      const latex = await invoke('document_export', { request, target: 'latex', path: arguments[2] + '/wrath.tex', options: {} });
      const docx = await invoke('document_export', { request, target: 'docx', path: arguments[2] + '/wrath.docx', options: {} });
      return { latex, docx };`,
