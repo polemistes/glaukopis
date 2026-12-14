@@ -206,7 +206,8 @@ impl Request {
 
     /// The document as it is written, with what is told of each element in
     /// it, and the form it has; and what there is to say of its design.
-    fn formed(&self) -> (Document, Form, Vec<String>) {
+    /// `pictures` is the folder of those that the design holds, where the file can have them at its head and its foot.
+    fn formed(&self, pictures: Option<&Path>) -> (Document, Form, Vec<String>) {
         let mut said = Vec::new();
         let design = self.design.clone().unwrap_or_else(Design::plain_said);
         let (design, left_out) = Design::with(design, &self.changes).unwrap_or_else(|e| {
@@ -216,7 +217,7 @@ impl Request {
         said.extend(left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));
         let nearer = Nearer { within: self.within.clone(), adjusted: self.adjusted.clone() };
         let mut document = self.document.clone();
-        let form = Form::of(&mut document, &design, &nearer);
+        let form = Form::with_pictures(&mut document, &design, &nearer, pictures);
         (document, form, said)
     }
 
@@ -836,7 +837,7 @@ fn identifier_meta(meta: &mut Map<String, Value>, doc: &Document, target: Target
 /// where it is listed.
 fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: bool, placed: Placed) -> Result<Prepared> {
     request.check_output()?;
-    let formed = request.formed();
+    let formed = request.formed(ctx.pictures.filter(|_| matches!(target, Target::Docx | Target::Odt)));
     let (mut document, f) = (formed.0, Arc::new(formed.1));
     // What Glaukopis makes deeper down than the parts is numbered, and the bounds of what each is about marked.
     let heres = made::number(&mut document);

@@ -1,6 +1,8 @@
 //! The design of a document read for the files that have no pages of ours.
 
 use std::collections::{BTreeMap, HashMap};
+use std::path::Path;
+use std::sync::Arc;
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -13,10 +15,11 @@ use crate::pages::colour;
 use crate::pages::counting::Sign;
 use crate::pages::design::{Design, DownTo, TEXT};
 use crate::pages::figure::{CaptionAt, Standing};
+use crate::pages::held::Held;
 use crate::pages::reading::{self, Told};
 use crate::pages::settings::{Look, Said, over, read as read_said};
 use crate::pages::shapes::Around;
-use crate::pages::sheet::{ALL, Carries, in_order, same_name};
+use crate::pages::sheet::{ALL, BoxDesign, Carries, PageDesign, Rect, in_order, same_name};
 use crate::pages::table;
 use crate::templates::kinds as parts;
 
@@ -33,6 +36,8 @@ struct Reading<'a> {
     own: &'a [OwnKind],
     language: Option<&'a str>,
     told: &'a [Told],
+    /// The folder of the pictures that the design holds, for a file that can have them.
+    pictures: Option<&'a Path>,
 }
 
 impl Reading<'_> {
@@ -187,6 +192,10 @@ impl Reading<'_> {
         // What stands at each, from the left.
         let mut found: Vec<(usize, u8, f64, Vec<Item>)> = Vec::new();
         for (_, of) in in_order(page.boxes.clone()) {
+            if let Some((at, held, room)) = picture_at_edge(&of, &page, left, self.pictures) {
+                out[at].sides.pictures.extend(held.flat(&room, of.turn));
+                continue;
+            }
             let Carries::Words(words) = &of.carries else { continue };
             let look = {
                 let mut said = self.said("running", 0);
@@ -195,13 +204,7 @@ impl Reading<'_> {
             };
             let high = look.line_spacing;
             let rect = of.place(&page, left, Some(high));
-            let at = if rect.foot() <= page.top + 0.01 {
-                0
-            } else if rect.y >= page.height - page.foot - 0.01 {
-                1
-            } else {
-                continue;
-            };
+            let Some(at) = at_edge(&rect, &page) else { continue };
             let items = self.items(words, doc);
             if items.is_empty() {
                 continue;
@@ -519,10 +522,15 @@ impl Form {
     /// (`there`) with its name left out where it is not printed. What can be
     /// counted and has no id is given one.
     pub fn of(doc: &mut Document, design: &Design, nearer: &Nearer) -> Form {
+        Form::with_pictures(doc, design, nearer, None)
+    }
+
+    /// The same with the pictures that the design holds of its own, which are in this folder.
+    pub fn with_pictures(doc: &mut Document, design: &Design, nearer: &Nearer, pictures: Option<&Path>) -> Form {
         name_all(doc);
         let (told, things) = reading::told(doc, design, nearer);
-        let form = Form::told(doc, design, &told, things);
-        settle(doc, design, &told);
+        let form = Form::told(doc, design, &told, things, pictures);
+        settle(doc, design, &told, pictures);
         form
     }
 
@@ -537,14 +545,20 @@ impl Form {
         Form::of(&mut Document::default(), &design, &Nearer::default())
     }
 
-    fn told(doc: &Document, design: &Design, told: &[Told], things: HashMap<String, Written>) -> Form {
+    fn told(
+        doc: &Document,
+        design: &Design,
+        told: &[Told],
+        things: HashMap<String, Written>,
+        pictures: Option<&Path>,
+    ) -> Form {
         let language = doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty());
-        let r = Reading { design, own: &doc.kinds, language, told };
+        let r = Reading { design, own: &doc.kinds, language, told, pictures };
         let mut page = r.page();
         let first =
             told.first().and_then(|t| t.pages.first().cloned()).or_else(|| design.pages_of(None).into_iter().next());
         // The chapters and their like, or where there are none whatever else has a page of another design to begin on.
-        let opens = |t: &&Told| t.pages.first().is_some_and(|page| page != TEXT && speaks(design, page));
+        let opens = |t: &&Told| t.pages.first().is_some_and(|page| page != TEXT && speaks(design, page, pictures));
         let opener = told.iter().filter(opens).find(|t| !t.apart).or_else(|| told.iter().find(opens));
         let names = PageNames {
             opener: opener.and_then(|t| t.pages.first().cloned()).filter(|name| name != TEXT),
@@ -698,14 +712,37 @@ fn name_all(doc: &mut Document) {
     doc.sections.iter_mut().for_each(|section| of_section(section, &mut name));
 }
 
-/// Whether pages of a design have words of their own, at their head or their foot.
-fn speaks(design: &Design, page: &str) -> bool {
-    design.boxes_of(page).iter().any(|(_, of)| matches!(of.carries, Carries::Words(_)))
+/// Whether something stands at the head of a page, 0, or at its foot, 1.
+fn at_edge(of: &Rect, page: &PageDesign) -> Option<usize> {
+    if of.foot() <= page.top + 0.01 { Some(0) } else { (of.y >= page.height - page.foot - 0.01).then_some(1) }
+}
+
+/// A picture of the design's own that a box has at the head or at the foot of
+/// a page, and the room of that box.
+fn picture_at_edge(
+    of: &BoxDesign,
+    page: &PageDesign,
+    left: bool,
+    pictures: Option<&Path>,
+) -> Option<(usize, Arc<Held>, Rect)> {
+    let held = Held::of(of, pictures)?;
+    let wide = of.place(page, left, None).width;
+    let room = of.place(page, left, Some(held.high(wide)));
+    Some((at_edge(&room, page)?, held, room))
+}
+
+/// Whether pages of a design have something at their head or their foot: words of their own, or a picture.
+fn speaks(design: &Design, page: &str, pictures: Option<&Path>) -> bool {
+    let of_page = design.page(page, false);
+    design.boxes_of(page).iter().any(|(_, of)| {
+        matches!(of.carries, Carries::Words(_))
+            || pictures.is_some() && picture_at_edge(of, &of_page, false, pictures).is_some()
+    })
 }
 
 /// Writes what is told of every element into it, and leaves out the names that are not printed.
-fn settle(doc: &mut Document, design: &Design, told: &[Told]) {
-    let speaks = |page: &str| speaks(design, page);
+fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&Path>) {
+    let speaks = |page: &str| speaks(design, page, pictures);
     let others = speaks(TEXT);
     let told: HashMap<&str, &Told> = told.iter().rev().filter_map(|t| Some((t.element.as_deref()?, t))).collect();
     let of = |element: &Option<String>| element.as_deref().and_then(|id| told.get(id));

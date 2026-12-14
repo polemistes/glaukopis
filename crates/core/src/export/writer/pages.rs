@@ -8,11 +8,14 @@
 //! that must be at the right, before which Writer leaves a page empty where
 //! it has to; and one with neither, as a title page or a dedication has.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use super::styles::pt;
 use crate::export::form::{Form, Item, Margin, Numbers, Sides};
 use crate::export::package::xml;
+use crate::pages::held::Flat;
+use crate::pages::sheet::Rect;
 
 /// What the pages are called in the file. The first is Writer's name for the usual one.
 const USUAL: &str = "Standard";
@@ -48,6 +51,46 @@ fn numbers(of: Numbers) -> &'static str {
     }
 }
 
+/// The style of a picture that stands where it is said on a page, behind the text.
+const PICTURE: &str = "GkMark";
+
+/// What that style says, among those that are made for the pages.
+fn picture_style(f: &Form) -> String {
+    let all = [&f.header, &f.footer].into_iter().flat_map(|of| [&of.right, &of.left, &of.first, &of.opener]);
+    if all.clone().all(|sides| sides.pictures.is_empty()) {
+        return String::new();
+    }
+    format!(
+        "<style:style style:name=\"{PICTURE}\" style:family=\"graphic\"><style:graphic-properties \
+         style:wrap=\"run-through\" style:run-through=\"background\" style:number-wrapped-paragraphs=\"no-limit\" \
+         style:horizontal-pos=\"from-left\" style:horizontal-rel=\"page\" style:vertical-pos=\"from-top\" \
+         style:vertical-rel=\"page\" style:flow-with-text=\"false\" fo:margin=\"0pt\" fo:padding=\"0pt\" \
+         fo:border=\"none\"/></style:style>"
+    )
+}
+
+/// The files of the pictures at the heads and the feet, each by the name it has in the document.
+pub fn pictures(f: &Form) -> BTreeMap<String, &Flat> {
+    let all = [&f.header, &f.footer].into_iter().flat_map(|of| [&of.right, &of.left, &of.first, &of.opener]);
+    all.flat_map(|sides| &sides.pictures).map(|of| (format!("Pictures/{}", of.name()), of)).collect()
+}
+
+fn picture(n: usize, of: &Flat) -> String {
+    let Rect { x, y, width, height } = of.room;
+    format!(
+        "<draw:frame draw:style-name=\"{PICTURE}\" draw:name=\"{name}-{n}\" text:anchor-type=\"paragraph\" \
+         svg:x=\"{}\" svg:y=\"{}\" svg:width=\"{}\" svg:height=\"{}\" draw:z-index=\"0\"><draw:image \
+         xlink:href=\"Pictures/{name}\" xlink:type=\"simple\" xlink:show=\"embed\" xlink:actuate=\"onLoad\"/>\
+         <svg:desc>{}</svg:desc></draw:frame>",
+        pt(x),
+        pt(y),
+        pt(width),
+        pt(height),
+        xml(&of.alt),
+        name = of.name(),
+    )
+}
+
 /// The three places of a head or a foot, in one paragraph, with a tab between them.
 fn line(sides: &Sides, style: &str, f: &Form) -> String {
     let format = numbers(f.page.numbers);
@@ -63,7 +106,8 @@ fn line(sides: &Sides, style: &str, f: &Form) -> String {
     let all = format!("{}<text:tab/>{}<text:tab/>{}", place(&sides.left), place(&sides.center), place(&sides.right));
     let all = all.strip_suffix("<text:tab/>").unwrap_or(&all);
     let all = all.strip_suffix("<text:tab/>").unwrap_or(all);
-    format!("<text:p text:style-name=\"{style}\">{all}</text:p>")
+    let shown: String = sides.pictures.iter().enumerate().map(|(n, of)| picture(n, of)).collect();
+    format!("<text:p text:style-name=\"{style}\">{shown}{all}</text:p>")
 }
 
 /// Words with the spaces as they stand: of several, Writer reads but one.
@@ -94,8 +138,10 @@ fn space(out: &mut String, many: usize) {
 
 /// What is at the left stands at the right and the other way: at a page at the left, of what is
 /// said for one at the right alone.
-fn turned(sides: &Sides) -> Sides {
-    Sides { left: sides.right.clone(), center: sides.center.clone(), right: sides.left.clone() }
+fn turned(sides: &Sides, wide: f64) -> Sides {
+    let across = |of: &Flat| Flat { room: Rect { x: wide - of.room.x - of.room.width, ..of.room }, ..of.clone() };
+    let pictures = sides.pictures.iter().map(across).collect();
+    Sides { left: sides.right.clone(), center: sides.center.clone(), right: sides.left.clone(), pictures }
 }
 
 /// One page of the file: its name, how its head and foot are at the right and at the left.
@@ -197,7 +243,7 @@ pub fn written(f: &Form) -> (String, String) {
     let outside = |at: &[Item]| at.contains(&Item::Page);
     let mirrored = |margin: &Margin| outside(&margin.right.right) && outside(&margin.left.left);
     let begun = |margin: &Margin, sides: &Sides| {
-        let left = if mirrored(margin) { turned(sides) } else { sides.clone() };
+        let left = if mirrored(margin) { turned(sides, f.page.width) } else { sides.clone() };
         (sides.clone(), left)
     };
     let usual = |margin: &Margin| (margin.right.clone(), margin.left.clone());
@@ -226,5 +272,6 @@ pub fn written(f: &Form) -> (String, String) {
         };
         pages.push(Page { name, shown, next: Some(USUAL), right, header: of(&f.header), footer: of(&f.footer) });
     }
-    (pages.iter().map(|page| page.layout(f)).collect(), pages.iter().map(|page| page.master(f)).collect())
+    let layouts: String = pages.iter().map(|page| page.layout(f)).collect();
+    (picture_style(f) + &layouts, pages.iter().map(|page| page.master(f)).collect())
 }

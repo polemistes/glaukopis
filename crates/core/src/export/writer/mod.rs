@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use super::Particulars;
 use super::after::{self, Properties};
 use super::form::Form;
-use super::package::{put, rewrite, text_of, xml};
+use super::package::{put, put_bytes, rewrite, text_of, xml};
 use crate::error::Result;
 
 /// What begins a page that an element of the first level has, where that has another head or foot than the rest:
@@ -74,8 +74,32 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties) -> Result<Vec<u
             put(files, "meta.xml", properties_of(&meta, properties));
         }
         settings(files);
+        pictures(files, f);
         Ok(())
     })
+}
+
+/// The pictures at the heads and the feet of the pages, among the files of the document.
+fn pictures(files: &mut Vec<(String, Vec<u8>)>, f: &Form) {
+    let Ok(mut listed) = text_of(files, MANIFEST) else { return };
+    for (name, of) in pages::pictures(f) {
+        put_bytes(files, &name, &of.bytes);
+        list(&mut listed, &name, &format!("image/{}", of.extension));
+    }
+    put(files, MANIFEST, listed);
+}
+
+/// The list of the files that the document is made of.
+const MANIFEST: &str = "META-INF/manifest.xml";
+
+/// Names a file in that list, where it is not.
+fn list(listed: &mut String, name: &str, kind: &str) {
+    if !listed.contains(&format!("\"{name}\""))
+        && let Some(at) = listed.find("</manifest:manifest>")
+    {
+        let entry = format!("<manifest:file-entry manifest:media-type=\"{kind}\" manifest:full-path=\"{name}\"/>");
+        listed.insert_str(at, &entry);
+    }
 }
 
 /// The properties of a document of Writer (`meta.xml`) with its title and its makers.
@@ -154,15 +178,8 @@ fn settings(files: &mut Vec<(String, Vec<u8>)>) {
          <config:config-item-set config:name=\"ooo:configuration-settings\">{items}</config:config-item-set>\
          </office:settings></office:document-settings>"
     );
-    let Ok(mut listed) = text_of(files, "META-INF/manifest.xml") else { return };
-    if !listed.contains("\"settings.xml\"")
-        && let Some(at) = listed.find("</manifest:manifest>")
-    {
-        listed.insert_str(
-            at,
-            "<manifest:file-entry manifest:media-type=\"text/xml\" manifest:full-path=\"settings.xml\"/>",
-        );
-        put(files, "META-INF/manifest.xml", listed);
-    }
+    let Ok(mut listed) = text_of(files, MANIFEST) else { return };
+    list(&mut listed, NAME, "text/xml");
+    put(files, MANIFEST, listed);
     put(files, NAME, said);
 }

@@ -51,6 +51,7 @@ export type Kind =
   | 'text-box'
   | 'words-box'
   | 'picture-box'
+  | 'image-box'
   | 'box'
   | 'page'
   | 'element'
@@ -184,6 +185,16 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
+  'image-box': [
+    group('', 'boxWidth boxHeight fit'),
+    group('shown', 'showX showY enlarged'),
+    group('tones', 'tone ink'),
+    group('places', 'from fromInner fromOuter fromTop fromFoot order turn'),
+    group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
+    group('round', 'boxAway around'),
+    group('shapes', 'shape corners'),
+    group('ground', SETS.ground.replace(' corners', '')),
+  ],
   box: [
     group('', 'boxWidth boxHeight standsInBox'),
     group('places', 'from fromInner fromOuter fromTop fromFoot order turn by pace'),
@@ -238,7 +249,9 @@ const boxKind = (box: MapBox | undefined): Kind =>
       ? 'words-box'
       : box?.carries === 'picture'
         ? 'picture-box'
-        : 'box';
+        : box?.carries === 'image'
+          ? 'image-box'
+          : 'box';
 
 // ---- a setting as a dial ----
 

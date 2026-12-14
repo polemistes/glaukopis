@@ -26,6 +26,7 @@ use super::design::Design;
 use super::ends::Ending;
 use super::figure::{FIGURE, Standing};
 use super::formula;
+use super::held::Pictures;
 use super::letters::Shaped;
 use super::order::{Division, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
@@ -392,6 +393,8 @@ pub struct Read {
     pub missing: Vec<String>,
     /// What there is to say of it to the writer.
     pub said: Vec<String>,
+    /// The pictures that its design holds, which stand in no row.
+    pub pictures: Pictures,
 }
 
 impl Read {
@@ -596,6 +599,7 @@ fn read_counted(
     let mut out = reader.out;
     out.asleep = asleep;
     out.designs.clone_from(&within.designs);
+    out.pictures = Pictures::named(pictures, design, &within.designs, &out.pins);
     out.missing = reader.asked.missing;
     out.said = reader.asked.said;
     out.said.extend(within.left_out.iter().map(|path| tr!("core-pages-change-unread", path = path.as_str())));

@@ -82,20 +82,28 @@ export async function carryFonts(project: Project, used: readonly FontUsed[] = [
   }
 }
 
+/** The files that pages are made with beside the texts: the fonts a project carries, and the pictures its designs hold. */
+const madeWith = (project: Project): string[] => [
+  ...project.fonts.map((font) => font.hash),
+  ...project.designPictures().map((picture) => picture.file),
+];
+
 /**
- * The files of the fonts a project carries that are on this computer, in few
- * signs: another where one has arrived, from another computer or with those
- * it is shared with, and pages set without it are then made again. Nothing is
- * known before the files of the library are read, which this asks for.
+ * Those of the fonts a project carries and of the pictures its designs hold
+ * that are on this computer, in few signs: another where one has arrived, from
+ * another computer or with those it is shared with, and pages made without it
+ * are then made again. Nothing is known before the files of the library are
+ * read, which this asks for.
  */
-export function fontsHere(project: Project): string {
-  if (!project.fonts.length) return '';
+export function carriedHere(project: Project): string {
+  const all = madeWith(project);
+  if (!all.length) return '';
   if (!files.loaded) void files.load();
-  const here = project.fonts.map((font) => font.hash).filter((hash) => files.get(hash)?.exists);
-  return here.sort().join(' ');
+  const here = new Set(all.filter((hash) => files.get(hash)?.exists));
+  return [...here].sort().join(' ');
 }
 
 /** The same is known when this is over. */
-export async function fontsLooked(project: Project): Promise<void> {
-  if (project.fonts.length) await files.load();
+export async function carriedLooked(project: Project): Promise<void> {
+  if (madeWith(project).length) await files.load();
 }

@@ -309,7 +309,18 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 16;
+const DESIGNS: usize = 17;
+
+/// The pictures that a design may hold of its own, and the folder they are in.
+fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
+    static THERE: std::sync::OnceLock<(tempfile::TempDir, [(String, &'static str); 4])> = std::sync::OnceLock::new();
+    THERE.get_or_init(super::page_tests::gallery)
+}
+
+/// The same with them there.
+fn read_held(doc: &Document, design: &Design) -> Read {
+    read_whole(doc, design, &Nearer::default(), STYLE, Some(own_pictures().0.path().into()))
+}
 
 /// A box that carries something, with small letters.
 fn boxed(carries: serde_json::Value, mut more: serde_json::Value) -> serde_json::Value {
@@ -591,6 +602,30 @@ fn with_boxes(which: usize) -> Design {
             let used = json!({"page": "laid", "then": ["text"]});
             design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
         }
+        16 => {
+            // The design has pictures of its own: one that the text goes round, one in the margin, where what stands by
+            // its line is clear of it, one behind every page, and one that is on no page but those that elements begin on.
+            let image = |n: usize, more: serde_json::Value| {
+                let (file, extension) = &own_pictures().1[n];
+                let mut all = page(json!({"carries": {"image": {"file": file, "extension": extension}}}));
+                all.extend(page(more));
+                all
+            };
+            let sides = json!({"carries": "notes", "by": "line", "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
+            let boxes = json!({
+                "round": image(3, json!({"inner": 0, "width": 90, "top": 70, "away": 6, "order": -1})),
+                "mark": image(2, json!({"outer": -88, "width": 40, "top": 0, "away": 0, "turn": 20})),
+                "behind": image(1, json!({
+                    "from": "page", "inner": 0, "outer": 0, "top": 0, "foot": 0, "order": -2, "tone": "ink", "ink": "#33445533"
+                })),
+                "notes": sides, "aside": aside,
+                "gone": {"carries": {"image": {"file": "0".repeat(64), "extension": "png"}}, "foot": 0, "outer": 0, "width": 30, "away": 4}
+            });
+            say(&mut design, json!({"boxes": boxes}));
+            let name = image(0, json!({"top": -70, "height": 50, "shape": "round"}));
+            let opening = json!({"top": 90, "boxes": {"round": {"outer": 0, "inner": null}, "name": name}});
+            design.pages.insert("opening".into(), page(opening));
+        }
         _ => {
             // What was written side by side has a box of its own, and so have the notes, under both columns.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
@@ -612,7 +647,7 @@ fn with_boxes(which: usize) -> Design {
     };
     let begins = [
         "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
-        "page", "page", "left",
+        "page", "page", "left", "right",
     ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     design.uses.insert("level-1".into(), used);
@@ -865,7 +900,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut design = with_boxes(which);
         on_one_line(&mut design, which + turn);
         let mut doc = book_of(6);
-        let mut book = made(&doc, &design);
+        let mut book = Book::new(read_held(&doc, &design), design.clone());
         let (mut again, mut all, mut begun) = (0, 0, (0, 0));
         let mut gone = Vec::new();
         let mut stamps = Stamps::default();
@@ -873,7 +908,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(if which > 11 { 11 } else { 8 }) {
+            let what = match dice.next(if (12..16).contains(&which) { 11 } else { 8 }) {
                 8.. => change_named(&mut doc, &mut dice, &mut gone),
                 0 | 1 => change_parts(&mut doc, &mut dice),
                 2 => change_pictures(&mut doc, &mut dice),
@@ -884,7 +919,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             if only.is_some() {
                 eprintln!("{n}: {what}");
             }
-            let read = read_in(&doc, &design, STYLE);
+            // The files of the pictures that the design holds are gone for a while.
+            let away = which == 16 && (40..45).contains(&n);
+            let read = if away { read_in(&doc, &design, STYLE) } else { read_held(&doc, &design) };
             // Now and then nothing is remembered, and all that is told of the pages is held.
             let start = (n % 10 == 0).then(|| Book::new(read.clone(), design.clone()));
             let made = book.follow(read);
@@ -916,8 +953,8 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             if n % 15 == 0 {
                 maps_are_right(&doc, &book);
             }
-            if which == 6 {
-                let names = ["notes", "pictures", "asides", "terms", "there"];
+            if [6, 16].contains(&which) {
+                let names = ["notes", "pictures", "asides", "terms", "there", "mark"];
                 book.pages.iter().for_each(|page| margins_are_clear(page, &names, (0.0, 320.0)));
             }
             again += made.len();
@@ -934,7 +971,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         assert!(*twice > 60, "{twice}");
         // Where two texts keep pace all of an element is made again, and where one goes on in boxes of its own all pages
         // that has them after a change in it: that may come to be most of the document.
-        let most = if [2, 4, 5].contains(&which) || which > 11 { 0.75 } else { 0.5 };
+        let most = if [2, 4, 5, 12, 13, 14, 15].contains(&which) { 0.75 } else { 0.5 };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");
     }
 }
@@ -1372,9 +1409,14 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             };
             say(json!({"element": from.place.element, "from": {"steps": from.place.steps, "at": from.at}}));
             if dice.next(3) == 0 {
-                let of = &page.boxes[dice.next(page.boxes.len())].name;
-                let wider = by(dice, 20);
+                let there = &page.boxes[dice.next(page.boxes.len())];
+                let (of, wider) = (&there.name, by(dice, 20));
                 let said = match n % 4 {
+                    0 if there.carries == "image" => {
+                        let (file, extension) = &own_pictures().1[n % 3];
+                        json!({"carries": {"image": {"file": file, "extension": extension}}, "tone": "grey"})
+                    }
+                    1 if there.carries == "image" => json!({"showX": 0, "enlarged": 1.4, "fit": "whole", "height": 60}),
                     0 => json!({"columns": 2, "widths": [2, 1], "gap": 9}),
                     1 => json!({"insetStart": wider, "insetBottom": 12, "empty": true}),
                     2 => json!({"ground": "linear(45, #ffffff, #ddeeff80)", "width": wider}),
@@ -1394,7 +1436,7 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
 #[test]
 fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_from_the_start() {
     let only = std::env::var("GLAUKOPIS_THROW").ok();
-    const WAYS: usize = 5;
+    const WAYS: usize = 8;
     let all = turns(6_364_136_223).enumerate().flat_map(|(t, d)| (0..WAYS).map(move |which| (t, Dice(d.0), which)));
     let mut slept = 0;
     for (turn, mut dice, which) in all {
@@ -1406,6 +1448,9 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
             1 => (book_of(5), with_boxes(0)),
             2 => (book_of(5), with_boxes(6)),
             3 => divided(0),
+            5 => (book_of(5), with_boxes(16)),
+            6 => (book_of(5), with_boxes(12)),
+            7 => (book_of(5), with_boxes(13)),
             _ => (book_of(4), {
                 let mut design = small(220.0, 300.0, json!({"heading-1": {"begins": "right"}}));
                 say(&mut design, json!({"even": true, "grid": 14}));
@@ -1414,7 +1459,9 @@ fn what_is_said_of_places_and_within_elements_is_followed_as_if_all_were_made_fr
         };
         on_one_line(&mut design, which + turn);
         let mut nearer = Nearer::default();
-        let read = |doc: &Document, nearer: &Nearer| read_whole(doc, &design, nearer, STYLE, None);
+        let read = |doc: &Document, nearer: &Nearer| {
+            read_whole(doc, &design, nearer, STYLE, Some(own_pictures().0.path().into()))
+        };
         let mut book = Book::new(read(&doc, &nearer), design.clone());
         let mut stamps = Stamps::default();
         let mut drawn = Dice(dice.0 ^ 0x3333);
@@ -1641,7 +1688,7 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
             Trouble::Picture { page, place, .. } => {
                 let page = &book.pages[page - 1];
                 let all = page.boxes.iter().flat_map(|b| b.holds.pieces()).flat_map(|p| &p.filled.things);
-                assert!(all.filter_map(|put| book.flow.shown(put.of)).any(|item| item.place == *place));
+                assert!(all.filter_map(|put| book.flow.shown(put.of)).any(|item| Some(&item.place) == place.as_ref()));
                 "picture"
             }
             Trouble::Over { page, name } => {

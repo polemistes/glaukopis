@@ -6539,6 +6539,11 @@ export const pagesMade: pages.PagesMade = {
       }
     },
     {
+      "kind": "picture",
+      "name": "The owl",
+      "page": 1
+    },
+    {
       "box": "aside",
       "kind": "over",
       "page": 1
@@ -8253,7 +8258,10 @@ export const pagesKnown: pages.SettingsKnown = {
         "name",
         "picture",
         "part",
-        "words"
+        "element",
+        "figure",
+        "words",
+        "image"
       ],
       "fit": [
         "fill",
@@ -8273,6 +8281,11 @@ export const pagesKnown: pages.SettingsKnown = {
         "middle",
         "end",
         "justified"
+      ],
+      "tone": [
+        "own",
+        "grey",
+        "ink"
       ]
     },
     "usual": {
@@ -8287,6 +8300,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "columns": 1,
       "corners": 0.0,
       "empty": false,
+      "enlarged": 1.0,
       "even": true,
       "fit": "fill",
       "foot": null,
@@ -8295,6 +8309,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "gapLine": 0.0,
       "ground": null,
       "height": null,
+      "ink": "@text",
       "inner": null,
       "inset": 0.0,
       "insetBottom": null,
@@ -8302,12 +8317,17 @@ export const pagesKnown: pages.SettingsKnown = {
       "insetStart": null,
       "insetTop": null,
       "more": {},
+      "most": 1.0,
       "order": 0.0,
       "outer": null,
       "pace": false,
       "shape": "square",
+      "showX": 0.5,
+      "showY": 0.5,
       "stands": "start",
       "style": {},
+      "textOrder": null,
+      "tone": "own",
       "top": null,
       "turn": 0.0,
       "width": null,

@@ -160,6 +160,21 @@ describe('what stands under a point of a page', () => {
   });
 });
 
+describe('a picture of the design of the pages', () => {
+  const all = { x: 0, y: 0, width: 500, height: 700 };
+  const behind = box([], { name: 'behind', carries: 'image', ...all });
+  const mark = box([], { name: 'mark', carries: 'image', x: 100, y: 100, width: 60, height: 60 });
+  const map = page(behind, box([paragraph]), mark);
+
+  it('is what is there where nothing stands before it', () => {
+    const at = (x: number, y: number) => under(map, x, y)?.box.name;
+    // In the margin, where the text has ended, and before the text.
+    expect([at(20, 300), at(200, 400), at(110, 110)]).toEqual(['behind', 'behind', 'mark']);
+    expect(under(map, 220, 105)?.thing).toBe(paragraph);
+    expect(cameFrom(under(map, 110, 110))).toBeNull();
+  });
+});
+
 describe('a table', () => {
   const things = tableAt(200);
   const caption = text(2, 180, [line(50, 180, 0, 2)], {

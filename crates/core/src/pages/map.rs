@@ -130,7 +130,8 @@ pub struct MapBox {
     pub name: String,
     /// What it carries, as a word.
     pub carries: String,
-    /// Which part, by its name; which words, with their fields as they are written.
+    /// Which part, by its name; which words, with their fields as they are
+    /// written; of a picture of the design's own, what is seen on it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub said: Option<String>,
     /// Where the design says it, for all pages like this, as the path of a change.
@@ -320,6 +321,7 @@ pub fn map(book: &Book, n: usize) -> PageMap {
         let there = boxes.get(&*of.name);
         let said = there.and_then(|there| match &there.carries {
             Carries::Part(said) | Carries::Words(said) => Some(said.clone()),
+            Carries::Image(of) => Some(of.alt.trim().to_owned()).filter(|alt| !alt.is_empty()),
             _ => None,
         });
         let path = Some(design.where_said(name, left, &["boxes", &of.name]));
@@ -642,7 +644,7 @@ fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
         _ if of.stays => true,
         Holds::Carried(pieces) | Holds::Beside(pieces) => !pieces.is_empty(),
         Holds::Words(words) => !page.is_empty() && words.said(&book.flow, page, &book.running[n]).is_some(),
-        Holds::Text(_) | Holds::Nothing => true,
+        Holds::Text(_) | Holds::Nothing | Holds::Image(_) => true,
     }
 }
 

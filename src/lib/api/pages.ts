@@ -156,8 +156,8 @@ export interface PageOf {
 
 /** Something the writer is to know of the pages. */
 export type Trouble =
-  /** The file of a picture is not there, and its place is left grey. */
-  | { kind: 'picture'; page: number; name: string; place: TextPlace }
+  /** The file of a picture is not there, and its place is left grey. One that the design holds has no place in a text. */
+  | { kind: 'picture'; page: number; name: string; place?: TextPlace }
   /** A box has more to carry than it has room for, and nothing after it takes the rest. */
   | { kind: 'over'; page: number; box: string }
   /** A font that is not there, and what is set in its place. */
@@ -277,8 +277,13 @@ export interface MapThing {
 export interface MapBox {
   /** Its name in the design of its page. */
   name: string;
-  carries: 'text' | 'beside' | 'part' | 'name' | 'picture' | 'notes' | 'words' | 'nothing';
-  /** Which part, by its name; which words, with their fields, `{page}`, as they are written. */
+  carries:
+    'text' | 'beside' | 'part' | 'name' | 'picture' | 'notes' | 'words' | 'image' | 'nothing';
+  /**
+   * Which part, by its name; which words, with their fields, `{page}`, as they
+   * are written; of an `image`, a picture that the design holds of its own,
+   * what is seen on it.
+   */
   said?: string;
   /** Where the design says it, for all pages like this: `pages/text/boxes/number`. */
   path?: string;

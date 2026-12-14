@@ -70,8 +70,8 @@ vi.mock('$lib/document/documents.svelte', () => ({
 }));
 const carrying = { here: '' };
 vi.mock('$lib/document/carrying-fonts', () => ({
-  fontsLooked: async () => {},
-  fontsHere: () => carrying.here,
+  carriedLooked: async () => {},
+  carriedHere: () => carrying.here,
   carryFonts: async (project: { keepFonts(of: object[]): void }, used: unknown) => {
     if (used) project.keepFonts([OWN]);
   },

@@ -440,7 +440,7 @@ pub(super) fn margins_are_clear(page: &Page, names: &[&str], (top, foot): (f64, 
     let mut rooms: Vec<Rect> = page
         .boxes
         .iter()
-        .filter(|b| names.contains(&&*b.name) && !b.holds.pieces().is_empty())
+        .filter(|b| names.contains(&&*b.name) && (!b.holds.pieces().is_empty() || b.carries == "image"))
         .map(|b| b.room)
         .collect();
     rooms.sort_by(|a, b| a.y.total_cmp(&b.y));

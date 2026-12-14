@@ -175,6 +175,11 @@ impl Book {
     /// were made for it; the others are as they were, but for their numbers
     /// and what they say of themselves.
     pub fn follow(&mut self, read: Read) -> Vec<usize> {
+        if read.pictures != self.flow.read.pictures {
+            // A picture that the design holds has come, or is gone: any page may have it.
+            *self = Book::after(read, self.design.clone(), Some(self));
+            return (0..self.pages.len()).collect();
+        }
         let flow = Flow::after(read, Some(&self.flow));
         let before = std::mem::replace(&mut self.flow, flow);
         let (old, new) = (&before.keys, &self.flow.keys);

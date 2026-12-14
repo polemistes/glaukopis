@@ -171,7 +171,8 @@ impl Maker<'_> {
     fn thing(&self, sheet: &Sheet, of: usize, load: Load, line: Option<f64>, most: Option<f64>) -> Thing {
         let there = &sheet.boxes[of];
         let design = BoxDesign { top: Some(0.0), foot: None, height: most, ..there.of.clone() };
-        let alone = SheetBox { of: design, name: there.name.clone(), look: there.look.clone(), words: None };
+        let alone =
+            SheetBox { of: design, name: there.name.clone(), look: there.look.clone(), words: None, image: None };
         let (there, rest) = match &load {
             Load::Carried(rest) => {
                 let (there, rest) =
@@ -199,12 +200,15 @@ impl Maker<'_> {
         let high = letters::capital(self.flow.read.asides.text.as_ref());
         things.sort_by(|a, b| a.top(high).total_cmp(&b.top(high)));
         let apart = self.text.line / 2.0;
-        // What else stands there. The text itself is not in a margin.
-        let is_there = |b: &&PageBox| {
+        // What else stands there. The text itself is not in a margin, and a picture of the design that the text takes no
+        // heed of lies behind all else, or over it.
+        let is_there = |(b, of): &(&PageBox, &SheetBox)| {
+            let heeded = of.of.away.is_some() || !matches!(b.holds, Holds::Image(_));
             let held = b.stays || !matches!(&b.holds, Holds::Carried(p) | Holds::Beside(p) if p.is_empty());
-            held && !matches!(b.holds, Holds::Text(_)) && side_by_side(&b.room, room)
+            held && heeded && !matches!(b.holds, Holds::Text(_)) && side_by_side(&b.room, room)
         };
-        let taken: Vec<Range<f64>> = boxes.iter().filter(is_there).map(|b| b.room.y..b.room.foot()).collect();
+        let taken: Vec<Range<f64>> =
+            boxes.iter().zip(&sheet.boxes).filter(is_there).map(|(b, _)| b.room.y..b.room.foot()).collect();
         let within = room.y..room.foot();
         // One that is higher than all there is goes on to the next page, where one has a box for it.
         let later = |load: &Load| match load {

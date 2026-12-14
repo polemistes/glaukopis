@@ -428,6 +428,13 @@ impl Maker<'_> {
                 _ if there.is_beside() => holding(None, Holds::Beside(Vec::new())),
                 (_, Some(words)) => holding(Some(words.height() + pad.top + pad.foot), Holds::Words(words.clone())),
                 (Carries::Nothing, _) => holding(None, Holds::Nothing),
+                (Carries::Image(_), _) => there.image.as_ref().map_or_else(
+                    || holding(nothing, Holds::Nothing),
+                    |image| {
+                        let wide = of.place(&sheet.page, sheet.left, None).width;
+                        holding(Some(image.high(wide)), Holds::Image(image.clone()))
+                    },
+                ),
                 (Carries::Notes, _) => holding(Some(noted), Holds::Carried(Vec::new())),
                 _ => holding(nothing, Holds::Carried(Vec::new())),
             }
@@ -805,8 +812,14 @@ impl Maker<'_> {
             let of = |p: &Piece| self.flow.outlines(&p.filled.things, (p.x, p.y), (of.around, away), about);
             return pieces.flat_map(of).collect();
         }
+        let image = match &there.holds {
+            Holds::Image(image) if of.ground.is_none() && of.border.is_none() => Some(image),
+            _ => None,
+        };
         let shape = if of.around == Around::Shape { of.shape.clone() } else { Shape::Square };
-        let whole = if shape == Shape::Square && of.turn == 0.0 {
+        let whole = if let Some(image) = image {
+            image.outline(room, of.around, away, about)
+        } else if shape == Shape::Square && of.turn == 0.0 {
             Outline::square(room, away)
         } else {
             let mut points = shape.points(room);

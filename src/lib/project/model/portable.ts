@@ -16,7 +16,8 @@
  * is deleted. Pictures are in the store, which all projects share; what the
  * project knows of each file its texts show (what it is called, when it was
  * taken, the words read in it, its source) goes with them, for a project
- * that does not know the file. So do the fonts the project carries, of
+ * that does not know the file, and so with the pictures that their designs
+ * hold of their own. So do the fonts the project carries, of
  * those that the designs of the elements and their kinds name.
  */
 
@@ -29,6 +30,7 @@ import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
 import type { HeldFile } from './files';
 import { isNamed, textsIn, type CarriedFont } from './changing/fonts';
+import { ownPicturesIn } from './changing/design-pictures';
 import { isOfPages, type PagesSaid } from './changing/designs';
 import type { Project } from './project.svelte';
 import { nowIso } from './origins';
@@ -220,6 +222,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
   const look = (list: PortableElement[]) => {
     for (const e of list) {
       filesShown(e.text, shown);
+      for (const one of ownPicturesIn([e.facts.heldType, e.pages])) shown.add(one.file);
       look(e.children);
     }
   };

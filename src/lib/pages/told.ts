@@ -101,6 +101,8 @@ export function nameOf(way: Way, about: About, there?: There): string {
     case 'margin':
       return marginName(way.margin!, single);
     case 'box':
+      // A picture of the design's own is all that its box has.
+      if (there?.box?.carries === 'image') return t('pages-thing-picture');
       return t(there?.box?.carries === 'text' ? 'pages-box-text' : 'pages-box');
     case 'table':
       return t('pages-thing-table');
@@ -211,7 +213,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
     case 'box':
       return there?.box
         ? [
-            ...(there.box.carries === 'text'
+            ...(there.box.carries === 'text' || there.box.carries === 'image'
               ? []
               : [fact('carries', t('pages-carries'), carried(there.box))]),
             size(there.box.width, there.box.height),

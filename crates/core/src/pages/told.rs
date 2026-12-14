@@ -22,6 +22,7 @@ use super::blocks::Pad;
 use super::book::Book;
 use super::flow::{Aside, Flow, Of, Put, Stands};
 use super::fonts::{Whose, fonts};
+use super::held::Held;
 use super::lines::{Line, SAME_ROOM};
 use super::map;
 use super::paging::{Holds, Page, PageBox, Piece};
@@ -53,8 +54,15 @@ pub struct PageOf {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Trouble {
-    /// The file of a picture is not there, or cannot be shown, and its place is left grey.
-    Picture { page: usize, name: String, place: Place },
+    /// The file of a picture is not there, or cannot be shown, and its place
+    /// is left grey. One that the design holds has no place in a text, and is
+    /// told of once, by the first page that has it.
+    Picture {
+        page: usize,
+        name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        place: Option<Place>,
+    },
     /// A box has more to carry than it has room for, and nothing after it takes the rest.
     Over {
         page: usize,
@@ -254,8 +262,15 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
 
 fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble> {
     let mut out = Vec::new();
+    let mut gone = BTreeSet::new();
     for page in &book.pages {
         for of in &page.boxes {
+            if let Holds::Image(image) = &of.holds
+                && image.seen.is_none()
+                && gone.insert(&image.of.file)
+            {
+                out.push(Trouble::Picture { page: page.number, name: image.of.alt.trim().to_owned(), place: None });
+            }
             if of.over {
                 out.push(Trouble::Over { page: page.number, name: of.name.to_string() });
             }
@@ -268,7 +283,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
                     What::Picture(of) if !of.name.trim().is_empty() => of.name.trim().to_owned(),
                     _ => String::new(),
                 };
-                out.push(Trouble::Picture { page: page.number, name, place: item.place.clone() });
+                out.push(Trouble::Picture { page: page.number, name, place: Some(item.place.clone()) });
             }
         }
     }
@@ -309,6 +324,12 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
                 (1u8, key_of(&words.look), said, words.stands as u8).hash(&mut h);
                 let Pad { top, foot, start, end } = words.pad;
                 numbers(&[top, foot, start, end], &mut h);
+            }
+            Holds::Image(image) => {
+                let Held { of, seen, toned, framed, .. } = &**image;
+                (4u8, &of.file, &of.alt, seen.is_some(), toned).hash(&mut h);
+                room_of(&image.within(room), &mut h);
+                framed_of(framed, &mut h);
             }
             // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
             Holds::Text(pieces) => (2u8, pieces.len()).hash(&mut h),
@@ -368,10 +389,9 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
         Stands::Initial => 2u8.hash(h),
         Stands::Whole { scale } => (3u8, scale.to_bits()).hash(h),
         Stands::Picture { width, height, framed } => {
-            let Framed { fit, shape, corners, turn, show, enlarged } = framed;
-            (4u8, *fit == Fit::Fill).hash(h);
-            numbers(&[*width, *height, *corners, *turn, show.0, show.1, *enlarged], h);
-            shape_of(shape, h);
+            4u8.hash(h);
+            numbers(&[*width, *height], h);
+            framed_of(framed, h);
         }
         Stands::Ground { width, height, begins, ends } => {
             (5u8, begins, ends).hash(h);
@@ -406,6 +426,13 @@ fn numbers(of: &[f64], h: &mut DefaultHasher) {
 fn room_of(of: &Rect, h: &mut DefaultHasher) {
     let Rect { x, y, width, height } = *of;
     numbers(&[x, y, width, height], h);
+}
+
+fn framed_of(of: &Framed, h: &mut DefaultHasher) {
+    let Framed { fit, shape, corners, turn, show, enlarged } = of;
+    (*fit == Fit::Fill).hash(h);
+    numbers(&[*corners, *turn, show.0, show.1, *enlarged], h);
+    shape_of(shape, h);
 }
 
 fn shape_of(of: &Shape, h: &mut DefaultHasher) {

@@ -15,7 +15,7 @@ vi.mock('$lib/api/files', async (original) => ({
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { files } = await import('$lib/files/store.svelte');
-const { carryFonts, fontsHere, fontsLooked } = await import('./carrying-fonts');
+const { carriedHere, carriedLooked, carryFonts } = await import('./carrying-fonts');
 const { carriedFonts } = await import('./fonts');
 
 const hash = (n: string) => n.repeat(64);
@@ -116,15 +116,21 @@ describe('the fonts a document carries', () => {
   it('are known to be on this computer when their files have come', async () => {
     const p = book();
     api.list.mockResolvedValue({ folders: [], files: [] });
-    await fontsLooked(p);
+    await carriedLooked(p);
     expect(api.list).not.toHaveBeenCalled();
     p.keepFonts([taken('a', 'Own')]);
-    await fontsLooked(p);
-    expect(fontsHere(p)).toBe('');
+    await carriedLooked(p);
+    expect(carriedHere(p)).toBe('');
     const file = (exists: boolean) => ({ hash: hash('a'), exists, references: [] });
     files.put(file(false) as unknown as FileView);
-    expect(fontsHere(p)).toBe('');
+    expect(carriedHere(p)).toBe('');
     files.put(file(true) as unknown as FileView);
-    expect(fontsHere(p)).toBe(hash('a'));
+    expect(carriedHere(p)).toBe(hash('a'));
+    // And so is a picture that the design holds of its own.
+    const image = { file: hash('b'), extension: 'svg', alt: '' };
+    p.sayDesign(PROJECT, { 'pages/text/boxes/mark': { carries: { image } } });
+    expect(carriedHere(p)).toBe(hash('a'));
+    files.put({ ...file(true), hash: hash('b') } as unknown as FileView);
+    expect(carriedHere(p)).toBe(`${hash('a')} ${hash('b')}`);
   });
 });

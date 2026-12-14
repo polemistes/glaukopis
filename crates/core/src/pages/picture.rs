@@ -12,7 +12,7 @@ use resvg::tiny_skia;
 use typst::foundations::{Bytes, Smart};
 use typst::layout::{Abs, Angle, Frame, FrameItem, GroupItem, Point, Size, Transform};
 use typst::syntax::Span;
-use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterImage};
+use typst::visualize::{ExchangeFormat, Image, ImageKind, RasterFormat, RasterImage};
 
 use super::letters;
 use super::shapes::{Shape, turned};
@@ -239,7 +239,26 @@ impl Framed {
     }
 }
 
+impl Framed {
+    /// All of a picture is seen in a room, and nothing but that.
+    pub fn is_whole(&self, shown: &Shown, room: &Rect) -> bool {
+        let whole = self.within(shown.tall, room);
+        let same = (whole.width - room.width).abs() < 0.5 && (whole.height - room.height).abs() < 0.5;
+        same && self.shape == Shape::Square && self.corners <= 0.0 && self.turn == 0.0
+    }
+}
+
 impl Shown {
+    /// The picture as a file that any program can read, where it is one of those kinds, and what kind.
+    pub fn file(&self) -> Option<(&[u8], &'static str)> {
+        let ImageKind::Raster(image) = self.image.kind() else { return None };
+        match image.format() {
+            RasterFormat::Exchange(ExchangeFormat::Jpg) => Some((image.data(), "jpeg")),
+            RasterFormat::Exchange(ExchangeFormat::Png) => Some((image.data(), "png")),
+            _ => None,
+        }
+    }
+
     /// How many dots to an inch of the page it has in a room; none of a drawing, which has no dots.
     pub fn dots(&self, room: &Rect, framed: &Framed) -> Option<f64> {
         let ImageKind::Raster(image) = self.own.kind() else { return None };

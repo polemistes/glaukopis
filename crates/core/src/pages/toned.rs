@@ -36,11 +36,16 @@ pub enum Toned {
 impl Toned {
     /// As it is said of a picture, whose ink was looked up where it is said by a name.
     pub fn of(stands: &Standing) -> Option<Toned> {
-        match stands.tone {
+        Toned::said(stands.tone, &stands.ink)
+    }
+
+    /// The same of what is said by itself.
+    pub(super) fn said(tone: Tone, ink: &str) -> Option<Toned> {
+        match tone {
             Tone::Own => None,
             Tone::Grey => Some(Toned::Grey),
             Tone::Ink => {
-                let ink = colour::read(&stands.ink).unwrap_or(Color::BLACK).to_rgb();
+                let ink = colour::read(ink).unwrap_or(Color::BLACK).to_rgb();
                 Some(Toned::Ink([ink.red, ink.green, ink.blue, ink.alpha].map(|of| (of * 255.0).round() as u8)))
             }
         }

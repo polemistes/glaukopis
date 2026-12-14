@@ -42,6 +42,9 @@ function kindOfStyle(style: string): Kind {
   return first === 'equation' ? 'formula' : 'paragraph';
 }
 
+/** What may be said of a box that is not the text's, by what it may be. */
+const BOXES: readonly Kind[] = ['box', 'words-box', 'image-box'];
+
 /** What a change is of, and what of that: nothing where there are no words for it. */
 function told(project: Project, path: string): [of: string, what: string] | null {
   const [part, name, ...rest] = path.split('/').map(stepOf);
@@ -62,7 +65,10 @@ function told(project: Project, path: string): [of: string, what: string] | null
         return [t('adjust-group-notes'), settingName('notesAt')];
       if (further.length || setting === undefined) return null;
       if (box === 'text') return pair(of, nameIn('text-box', setting));
-      return pair(t('pages-box'), nameIn('box', setting) ?? nameIn('words-box', setting));
+      return pair(
+        t('pages-box'),
+        BOXES.map((kind) => nameIn(kind, setting)).find((name) => name) ?? null,
+      );
     }
     case 'notes':
     case 'contents':

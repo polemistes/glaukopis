@@ -37,6 +37,7 @@ import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
 import { cleanFont, fontChanges, type CarriedFont } from './changing/fonts';
 import { designChanges, isOfPages } from './changing/designs';
+import { designPictureChanges } from './changing/design-pictures';
 import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
 import {
   FONT_CARRIED,
@@ -228,6 +229,7 @@ type HeldTypeChanges = typeof heldTypeChanges;
 type DesignSaid = typeof designChanges;
 type StyleChanges = typeof styleChanges;
 type FontChanges = typeof fontChanges;
+type DesignPictures = typeof designPictureChanges;
 
 /** Tags as the document holds them: words, each once, sorted as words are sorted. */
 function tagsOf(value: unknown): string[] {
@@ -268,7 +270,8 @@ export interface Project
     HeldTypeChanges,
     DesignSaid,
     StyleChanges,
-    FontChanges {}
+    FontChanges,
+    DesignPictures {}
 
 export class Project {
   readonly doc: Y.Doc;
@@ -1431,11 +1434,13 @@ export class Project {
 
   /**
    * The pictures of the figures of the project, or within one of its
-   * elements, each once, as the project names them.
+   * elements, and those that the designs of its documents hold of their own,
+   * each once, as the project names them.
    */
   usedPictures(within: string = PROJECT): { hash: string; extension: string; name: string }[] {
     const out = new Map<string, { hash: string; extension: string; name: string }>();
-    for (const id of this.tree(within).sequence) {
+    const { sequence } = this.tree(within);
+    for (const id of sequence) {
       const n = this.nodes.get(id);
       if (!n) continue;
       // The cover of an e-book is a figure among them, in an element of the kind `cover`.
@@ -1443,6 +1448,12 @@ export class Project {
         if (s.kind !== 'figure' || !s.file || out.has(s.file)) continue;
         out.set(s.file, { hash: s.file, extension: s.extension ?? '', name: s.name ?? '' });
       }
+    }
+    const ofDesigns = this.designPictures();
+    if (ofDesigns.length) {
+      const inside = new Set(sequence);
+      for (const { at, file, extension, alt } of ofDesigns)
+        if (inside.has(at) && !out.has(file)) out.set(file, { hash: file, extension, name: alt });
     }
     return [...out.values()];
   }
@@ -1718,6 +1729,7 @@ Object.assign(
   designChanges,
   styleChanges,
   fontChanges,
+  designPictureChanges,
 );
 
 /**

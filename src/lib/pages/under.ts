@@ -195,14 +195,15 @@ function inBox(box: MapBox, point: Point): Under | null {
 
 /**
  * What stands under a point of a page, in points from its top left corner:
- * in the box in front that has a thing there, or else the box in front.
+ * in the box in front that has a thing there, or is itself a picture, or else
+ * the box in front.
  * Nothing, in the margins.
  */
 export function under(map: PageMap, x: number, y: number): Under | null {
   let empty: Under | null = null;
   for (let i = map.boxes.length - 1; i >= 0; i--) {
     const way = inBox(map.boxes[i], [x, y]);
-    if (way?.thing || way?.table) return way;
+    if (way?.thing || way?.table || way?.box.carries === 'image') return way;
     empty ??= way;
   }
   return empty;

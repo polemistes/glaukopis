@@ -19,7 +19,7 @@ use super::leads::Where;
 use super::lines::SetLine;
 use super::map::{self, At};
 use super::paging::{Holds, Page, PageBox};
-use super::picture::push_turned;
+use super::picture::{Framed, Shown, push_turned};
 use super::quarter;
 use super::ready::{Ready, To};
 use super::running::Running;
@@ -89,6 +89,11 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
                 lines.iter().for_each(|((x, y), line)| set.set(line).onto(frame, *x, *y));
             }
             return;
+        }
+        Holds::Image(image) => {
+            behind(frame);
+            let room = image.within(&Rect { x, y, width, height });
+            return picture(with, image.seen.as_ref(), &room, &image.framed, frame);
         }
         _ => behind(frame),
     }
@@ -163,17 +168,7 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
         }
         Stands::Picture { width, height, framed } => {
             let room = Rect { x, y, width: *width, height: *height };
-            match flow.picture_of(put.of) {
-                Some(shown) => shown.onto(frame, &room, framed, with.light),
-                // One that is not there leaves its place to be seen.
-                None => {
-                    let mut place = Frame::hard(size(*width, *height));
-                    let shape = Geometry::Curve(framed.shape.curve(*width, *height, framed.corners));
-                    let shape = shape.filled(colour::paint("#d9d9d9"));
-                    place.push(point(0.0, 0.0), FrameItem::Shape(shape, Span::detached()));
-                    push_turned(frame, (x, y), place, framed.turn);
-                }
-            }
+            picture(with, flow.picture_of(put.of), &room, framed, frame);
         }
         Stands::Ground { width, height, begins, ends } => {
             let whole = [x, y, *width, *height];
@@ -207,6 +202,20 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
         // Its lines, its grounds and what is in its cells are put by themselves.
         Stands::Table { .. } => {}
     }
+}
+
+/// A picture in its room. One that is not there leaves its place to be seen.
+fn picture(with: Drawn, shown: Option<&Shown>, room: &Rect, framed: &Framed, frame: &mut Frame) {
+    if let Some(shown) = shown {
+        shown.onto(frame, room, framed, with.light);
+        return;
+    }
+    let Rect { x, y, width, height } = *room;
+    let mut place = Frame::hard(size(width, height));
+    let shape = Geometry::Curve(framed.shape.curve(width, height, framed.corners));
+    let shape = shape.filled(colour::paint("#d9d9d9"));
+    place.push(point(0.0, 0.0), FrameItem::Shape(shape, Span::detached()));
+    push_turned(frame, (x, y), place, framed.turn);
 }
 
 /// Lets the words of a line be pressed that lead somewhere, over all the

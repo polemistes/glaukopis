@@ -19,8 +19,9 @@ use super::carried::Pages;
 use super::cells::Celled;
 use super::colour;
 use super::design::{Contents, Design, DivisionSaid, LineNumbers, Notes, PartSaid, TEXT, step_of};
-use super::figure::Standing;
+use super::figure::{INK, Standing};
 use super::map::{Asked, LookTold, look};
+use super::paging::Holds;
 use super::reading::Element;
 use super::settings::{Look, Said};
 use super::sheet::{ALL, BoxDesign, Carries, PageDesign, Use};
@@ -199,7 +200,16 @@ fn of_box(book: &Book, number: usize, of: &str) -> Option<LookTold> {
         told.paths.insert(setting.clone(), design.where_of_box(name, left, of, &setting));
         told.look.insert(setting, value);
     }
-    said_by_name(&mut told, design, &|setting| design.said_of_page(name, left, &["boxes", of, setting]));
+    let held = page.boxes.iter().find(|there| &*there.name == of).and_then(|there| match &there.holds {
+        Holds::Image(image) => Some((image, image.within(&there.room))),
+        _ => None,
+    });
+    told.dots = held.and_then(|(image, room)| image.seen.as_ref()?.dots(&room, &image.framed)).map(f64::round);
+    // The ink of a picture is that of the text where nobody said it.
+    let usual = Value::from(INK);
+    said_by_name(&mut told, design, &|setting| {
+        design.said_of_page(name, left, &["boxes", of, setting]).or((setting == "ink").then_some(&usual))
+    });
     Some(told)
 }
 
@@ -284,7 +294,7 @@ mod tests {
         let known = known();
         assert_eq!(known["text"]["usual"]["size"], 10.5);
         assert_eq!(known["text"]["options"]["caps"], json!(["none", "small", "upper"]));
-        assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 8);
+        assert_eq!(known["box"]["options"]["carries"].as_array().unwrap().len(), 11);
         assert_eq!(known["picture"]["options"]["tone"], json!(["own", "grey", "ink"]));
         assert!(known["text"]["options"].get("size").is_none());
         assert_eq!(known["cell"]["usual"], json!({"width": null, "height": null, "stands": "start", "point": ""}));

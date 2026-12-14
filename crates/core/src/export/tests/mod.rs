@@ -85,7 +85,7 @@ impl Request {
 
     /// The document as it is written, and its form.
     fn form(&self) -> Form {
-        self.formed().1
+        self.formed(None).1
     }
 }
 

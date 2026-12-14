@@ -21,8 +21,10 @@ use super::table::{Cut, Grid, Set, Width};
 
 /// The style of pictures in the text.
 pub const FIGURE: &str = "figure";
+/// The ink of one that is printed in one, where nobody says which: that of the text.
+pub(super) const INK: &str = "@text";
 /// As high in parts of its width as a picture is thought to be that is not there.
-const TALL: f64 = 0.66;
+pub(super) const TALL: f64 = 0.66;
 /// The least a caption is given, in parts of the size of its letters, where its picture is narrower.
 const CAPTION: f64 = 12.0;
 /// No picture is made lower than this, whatever is said of its height.
@@ -107,7 +109,7 @@ impl Default for Standing {
             show_y: 0.5,
             enlarged: 1.0,
             tone: Tone::Own,
-            ink: "@text".into(),
+            ink: INK.into(),
             sideways: false,
             around: Around::None,
             away: 12.0,

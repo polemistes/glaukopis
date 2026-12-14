@@ -421,11 +421,13 @@ impl Flow {
         let mut top = c.y;
         let mut room = column;
         let least = self.grid(item).map_or(0.0, |grid| grid.least()).min(column.1 * 0.9);
+        // What is left of a row keeps the width that it was divided in, and is to have room for that.
+        let needs = kept.map_or(least + sides, |kept| kept.min(column.1));
         let mut high = space.height - top;
         // A narrower one is higher, and may meet more that is in the way.
         for _ in 0..40 {
             let there = free(&laid.away, column, top, (top + high).min(space.height).max(top + 1.0));
-            if there.1 + 0.01 >= least + sides {
+            if there.1 + 0.01 >= needs {
                 room = there;
                 break;
             }
@@ -435,7 +437,6 @@ impl Flow {
             }
             high = space.height - top;
         }
-        // What is left of a row keeps the width that it was divided in.
         let most =
             space.tables.map_or(f64::INFINITY, |most| if c.pair.is_some() { half(most, space.gap) } else { most });
         let room = (room.0, kept.unwrap_or(room.1.min(most)));

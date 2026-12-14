@@ -576,7 +576,8 @@ fn what_is_sent_is_what_the_interface_declares() {
                 .into(),
             single: false,
             trouble: vec![
-                Trouble::Picture { page: 1, name: "plate.png".into(), place: text_place.clone() },
+                Trouble::Picture { page: 1, name: "plate.png".into(), place: Some(text_place.clone()) },
+                Trouble::Picture { page: 1, name: "The owl".into(), place: None },
                 Trouble::Over { page: 1, name: "aside".into() },
                 Trouble::Font { family: "Brill".into(), instead: "Libertinus Serif".into() },
                 Trouble::Letters {

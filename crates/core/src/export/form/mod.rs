@@ -23,6 +23,7 @@ pub use crate::document::Stand;
 use crate::document::kinds::Family;
 use crate::document::{Inline, Side};
 use crate::pages::counting::Written;
+use crate::pages::held::Flat;
 pub use crate::pages::settings::{Align, Begins, Caps};
 
 /// How a paragraph is set, or words in one.
@@ -393,17 +394,21 @@ impl Margin {
     }
 }
 
-/// The three places of a head or a foot, each with what stands there, one thing after another.
+/// The three places of a head or a foot, each with what stands there, one
+/// thing after another; and the pictures that the design holds there, as a
+/// mark at the head of a letter, each where it stands on the page. Only Word
+/// and Writer can have those.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Sides {
     pub left: Vec<Item>,
     pub center: Vec<Item>,
     pub right: Vec<Item>,
+    pub pictures: Vec<Flat>,
 }
 
 impl Sides {
     pub fn is_empty(&self) -> bool {
-        self.items().next().is_none()
+        self.items().next().is_none() && self.pictures.is_empty()
     }
 
     pub fn items(&self) -> impl Iterator<Item = &Item> {

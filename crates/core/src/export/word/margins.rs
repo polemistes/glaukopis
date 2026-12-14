@@ -18,16 +18,21 @@ use super::right::{is_mark, paragraph};
 use super::{W, style_id, twips};
 use crate::error::Result;
 use crate::export::form::{Form, Item, Margin, Numbers, Sides};
-use crate::export::package::{put, text_of, xml};
+use crate::export::package::{put, put_bytes, text_of, xml};
+use crate::pages::held::Flat;
+use crate::pages::sheet::Rect;
 
 /// The relation of a part of the document to what is in a file of its own.
 const RELATION: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const DRAWING: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
+const DRAWING_PICTURE: &str = "http://schemas.openxmlformats.org/drawingml/2006/picture";
 
 /// A head or a foot, as a file of its own: its name, `header` or `footer`, and what is in it.
 pub struct Part {
     name: String,
     kind: &'static str,
     text: String,
+    pictures: Vec<Flat>,
 }
 
 impl Part {
@@ -58,9 +63,10 @@ impl Parts<'_> {
         out: &mut String,
     ) {
         let text = written(kind, sides, self.f, names);
-        let at = self.made.iter().position(|part| part.kind == kind && part.text == text).unwrap_or_else(|| {
+        let is = |part: &Part| part.kind == kind && part.text == text && part.pictures == sides.pictures;
+        let at = self.made.iter().position(is).unwrap_or_else(|| {
             let n = self.made.iter().filter(|part| part.kind == kind).count() + 1;
-            self.made.push(Part { name: format!("{kind}{n}"), kind, text });
+            self.made.push(Part { name: format!("{kind}{n}"), kind, text, pictures: sides.pictures.clone() });
             self.made.len() - 1
         });
         if self.held.insert((kind, which), at) != Some(at) {
@@ -129,11 +135,41 @@ fn written(kind: &str, sides: &Sides, f: &Form, names: &BTreeMap<u8, String>) ->
             inner
         }
     };
+    let shown: String = sides.pictures.iter().enumerate().map(|(n, of)| picture(n, of)).collect();
     let root = if kind == "header" { "hdr" } else { "ftr" };
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
          <w:{root} xmlns:w=\"{W}\" xmlns:r=\"{RELATION}\">{}</w:{root}>",
-        paragraph(&said, &inner)
+        paragraph(&said, &(shown + &inner))
+    )
+}
+
+/// A picture where it stands on the page, behind the text: what is said of
+/// where a paragraph stands has no part in it.
+fn picture(n: usize, of: &Flat) -> String {
+    /// So many of the parts that Word measures pictures in there are to a point.
+    const TO_A_POINT: f64 = 12_700.0;
+    let length = |points: f64| (points * TO_A_POINT).round() as i64;
+    let Rect { x, y, width, height } = of.room;
+    let (wide, high, number) = (length(width), length(height), n + 1);
+    let alt = xml(&of.alt);
+    let place = |tag: &str, at: f64| {
+        format!("<wp:{tag} relativeFrom=\"page\"><wp:posOffset>{}</wp:posOffset></wp:{tag}>", length(at))
+    };
+    format!(
+        "<w:r><w:drawing><wp:anchor xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" \
+         distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\" simplePos=\"0\" relativeHeight=\"{number}\" behindDoc=\"1\" \
+         locked=\"0\" layoutInCell=\"1\" allowOverlap=\"1\"><wp:simplePos x=\"0\" y=\"0\"/>{}{}\
+         <wp:extent cx=\"{wide}\" cy=\"{high}\"/><wp:effectExtent l=\"0\" t=\"0\" r=\"0\" b=\"0\"/><wp:wrapNone/>\
+         <wp:docPr id=\"{number}\" name=\"Picture {number}\" descr=\"{alt}\"/><wp:cNvGraphicFramePr/>\
+         <a:graphic xmlns:a=\"{DRAWING}\"><a:graphicData uri=\"{DRAWING_PICTURE}\">\
+         <pic:pic xmlns:pic=\"{DRAWING_PICTURE}\"><pic:nvPicPr><pic:cNvPr id=\"{number}\" name=\"Picture {number}\"/>\
+         <pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rIdGk{number}\"/><a:stretch><a:fillRect/></a:stretch>\
+         </pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{wide}\" cy=\"{high}\"/></a:xfrm>\
+         <a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor>\
+         </w:drawing></w:r>",
+        place("positionH", x),
+        place("positionV", y),
     )
 }
 
@@ -386,6 +422,25 @@ pub fn add(files: &mut Vec<(String, Vec<u8>)>, parts: &[Part]) -> Result<()> {
              ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.{kind}+xml\"/></Types>"
         );
         types = types.replacen("</Types>", &of, 1);
+        if part.pictures.is_empty() {
+            continue;
+        }
+        let mut own = String::new();
+        for (n, of) in part.pictures.iter().enumerate() {
+            let file = of.name();
+            let _ =
+                write!(own, "<Relationship Id=\"rIdGk{}\" Type=\"{RELATION}/image\" Target=\"media/{file}\"/>", n + 1);
+            put_bytes(files, &format!("word/media/{file}"), &of.bytes);
+            if !types.contains(&format!("Extension=\"{}\"", of.extension)) {
+                let kind = format!("<Default Extension=\"{0}\" ContentType=\"image/{0}\"/><Override ", of.extension);
+                types = types.replacen("<Override ", &kind, 1);
+            }
+        }
+        let own = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
+             <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">{own}</Relationships>"
+        );
+        put(files, &format!("word/_rels/{name}.xml.rels"), own);
     }
     put(files, "word/_rels/document.xml.rels", relations);
     put(files, "[Content_Types].xml", types);

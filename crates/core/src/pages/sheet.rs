@@ -21,6 +21,7 @@ use serde_json::{Value, json};
 
 use super::blocks::Pad;
 use super::design::{Design, TEXT, step_of};
+use super::figure::{INK, Tone};
 use super::settings::{Align, Begins, Look, Said, asked, more, read};
 use super::shapes::{Around, Shape};
 
@@ -58,6 +59,18 @@ pub enum Carries {
     Figure(String),
     /// Words of its own, with fields such as `{page}` and `{name-1}`.
     Words(String),
+    /// A picture of the design's own, whatever the document has.
+    Image(OwnPicture),
+}
+
+/// A picture that a design holds of its own, by its file among those of the library.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OwnPicture {
+    pub file: String,
+    pub extension: String,
+    /// What is seen on it, for who cannot see it.
+    pub alt: String,
 }
 
 impl Carries {
@@ -74,6 +87,7 @@ impl Carries {
             Carries::Element(_) => "element",
             Carries::Figure(_) => "figure",
             Carries::Words(_) => "words",
+            Carries::Image(_) => "image",
         }
     }
 
@@ -185,6 +199,14 @@ pub struct BoxDesign {
     /// What is said of all text in it, over its styles.
     pub style: Said,
     pub fit: Fit,
+    /// Of a picture of the design's own: which part of it is seen, how much
+    /// larger it is than it must be, and in which colours it is printed, as
+    /// [`Standing`](super::figure::Standing) says it of those in the texts.
+    pub show_x: f64,
+    pub show_y: f64,
+    pub enlarged: f64,
+    pub tone: Tone,
+    pub ink: String,
 
     /// The texts in other boxes give room for it, and keep so far from it;
     /// none where they take no heed of it. Of two with text that both say so,
@@ -235,6 +257,11 @@ impl Default for BoxDesign {
             empty: false,
             style: Said::new(),
             fit: Fit::Fill,
+            show_x: 0.5,
+            show_y: 0.5,
+            enlarged: 1.0,
+            tone: Tone::Own,
+            ink: INK.into(),
             away: None,
             around: Around::Shape,
             ground: None,
@@ -601,6 +628,7 @@ impl Design {
         for of in page.boxes.values_mut() {
             self.name_ground(&mut of.ground);
             self.name_colours(&mut of.border);
+            self.name_colour(&mut of.ink);
         }
         page
     }

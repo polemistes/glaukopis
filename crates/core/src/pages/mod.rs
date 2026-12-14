@@ -15,7 +15,7 @@
 //! their foot (`feet.rs`), beside their lines (`margin.rs`) or at the end (`ends.rs`), page after page
 //! ([`paging`]), and drawn ([`drawing`]) for the window and written as a PDF ([`pdf`]), with what
 //! a page says of itself ([`running`]), with the numbers of pages that the text says, and what words lead to
-//! ([`leads`]). A [`book`] has its pages follow what
+//! ([`leads`]). A design may hold pictures of its own ([`held`]). A [`book`] has its pages follow what
 //! is changed. What the window is told of pages is in [`told`] and [`map`], and
 //! the child that keeps them for it is [`served`]; and what a font has that can be chosen in [`fonts`].
 
@@ -55,6 +55,9 @@ pub mod flow;
 mod flow_tests;
 pub mod fonts;
 pub mod formula;
+pub mod held;
+#[cfg(test)]
+mod held_tests;
 #[cfg(test)]
 mod laid_tests;
 pub mod leads;

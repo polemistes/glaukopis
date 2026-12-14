@@ -17,6 +17,7 @@ use super::around::LEAST;
 use super::carried::Pages;
 use super::design::{Design, Notes, TEXT};
 use super::flow::{At, Filled, Flow, Of, Put, Rest, Space, Stands, State};
+use super::held::Held;
 use super::letters;
 use super::pace::Pace;
 use super::running::Words;
@@ -91,6 +92,8 @@ pub enum Holds {
     /// What of the element it carries.
     Carried(Vec<Piece>),
     Words(Arc<Words>),
+    /// A picture of the design's own.
+    Image(Arc<Held>),
 }
 
 /// Text in a column, from its top left corner on the page.
@@ -106,14 +109,14 @@ impl Holds {
     pub fn pieces(&self) -> &[Piece] {
         match self {
             Holds::Text(pieces) | Holds::Beside(pieces) | Holds::Carried(pieces) => pieces,
-            Holds::Nothing | Holds::Words(_) => &[],
+            Holds::Nothing | Holds::Words(_) | Holds::Image(_) => &[],
         }
     }
 
     pub(super) fn pieces_mut(&mut self) -> &mut [Piece] {
         match self {
             Holds::Text(pieces) | Holds::Beside(pieces) | Holds::Carried(pieces) => pieces,
-            Holds::Nothing | Holds::Words(_) => &mut [],
+            Holds::Nothing | Holds::Words(_) | Holds::Image(_) => &mut [],
         }
     }
 }
@@ -190,6 +193,7 @@ pub(super) struct SheetBox {
     pub of: BoxDesign,
     pub look: Arc<Look>,
     pub words: Option<Arc<Words>>,
+    pub image: Option<Arc<Held>>,
 }
 
 impl SheetBox {
@@ -440,7 +444,8 @@ impl<'a> Maker<'a> {
                 Carries::Words(words) => Some(Words::new(words, design, &of, &self.flow.read.about)),
                 _ => None,
             };
-            SheetBox { name: name.into(), look: Design::box_look(&of), words, of }
+            let image = Held::of(&of, self.flow.read.pictures.folder.as_deref());
+            SheetBox { name: name.into(), look: Design::box_look(&of), words, image, of }
         });
         let sheet = Rc::new(Sheet { name: name.as_str().into(), boxes: boxes.collect(), page, left });
         self.sheets.borrow_mut().insert(key, sheet.clone());

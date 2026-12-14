@@ -45,9 +45,13 @@ pub(crate) fn rewrite(
 }
 
 pub(crate) fn put(files: &mut Vec<(String, Vec<u8>)>, name: &str, content: String) {
+    put_bytes(files, name, content.as_bytes());
+}
+
+pub(crate) fn put_bytes(files: &mut Vec<(String, Vec<u8>)>, name: &str, content: &[u8]) {
     match files.iter_mut().find(|(n, _)| n == name) {
-        Some(f) => f.1 = content.into_bytes(),
-        None => files.push((name.to_owned(), content.into_bytes())),
+        Some(f) => f.1 = content.to_vec(),
+        None => files.push((name.to_owned(), content.to_vec())),
     }
 }
 
