@@ -7,6 +7,18 @@ chooser-none-found = Nothing goes by that name.
 chooser-submission = Writing for a journal, a publisher or a style guide?
 chooser-of-project = Kept in the document: not among the document types on this computer.
 
+## Choosing on the pages (sketch 1 of the typesetting): every type as a page of
+## the document set in it, the one taken with its few choices at the right.
+
+# Over the list of types in Document properties: closes it, and shows the types on the pages of the document.
+chooser-on-pages = See them on the pages
+# At the right, under the choices of the type taken: chooses it for the document.
+chooser-use = Use this
+# The cross at the right: back to the pages, nothing chosen.
+chooser-back = Back to the pages
+# An option of a choice, where the document has none of those the type names: it is left as it is.
+chooser-as-it-is = As it is
+
 ## What the document has of the type in use, under it: the parts that the type
 ## lists, each with a check where the document has it, else with Add.
 

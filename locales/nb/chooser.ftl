@@ -7,6 +7,14 @@ chooser-none-found = Ingenting heter det.
 chooser-submission = Skriver du for et tidsskrift, et forlag eller etter en stilguide?
 chooser-of-project = Lagret i dokumentet: ikke blant dokumenttypene på denne datamaskinen.
 
+## Valg på sidene: hver type som en side av dokumentet satt i den, den som er
+## tatt med sine få valg til høyre.
+
+chooser-on-pages = Se dem på sidene
+chooser-use = Bruk denne
+chooser-back = Tilbake til sidene
+chooser-as-it-is = Som den er
+
 ## Hva dokumentet har av typen som er i bruk, under den: delene typen har, hver
 ## med en hake der dokumentet har den, ellers med Legg til.
 

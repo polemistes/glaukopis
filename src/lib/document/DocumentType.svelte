@@ -8,10 +8,12 @@
   the type itself (`brings.ts`), and nothing that explains; and under the one
   in use what the document has of it (`InDocument.svelte`). That one is in
   view as the tab is opened and when it is chosen. Choosing writes at once, as
-  a step of undo of its own.
+  a step of undo of its own. Over the list, the types are shown on the pages
+  of the document instead, each as a page of it (`pages/choosing/`).
 -->
 <script lang="ts">
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
+  import BookOpen from '@lucide/svelte/icons/book-open';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Search from '@lucide/svelte/icons/search';
   import { tick, untrack } from 'svelte';
@@ -25,9 +27,7 @@
   } from '$lib/api/templates';
   import { has, t } from '$lib/i18n';
   import { styleName } from '$lib/styles/choosing';
-  import { styleChosen } from '$lib/styles/held-styles.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { PROJECT } from '$lib/project/model/types';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { limitsBrought, pagesBrought, partsBrought } from './brings';
   import {
@@ -36,9 +36,7 @@
     PLAIN_TEMPLATE,
     templateName,
     typeAtCached,
-    usualType,
   } from './documents.svelte';
-  import { changesTold } from '$lib/pages/changes-told';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -46,11 +44,11 @@
   import { ownTypeMenu, type OwnTypeListed } from './own-type-menu';
   import { ownTypeNamed, renameOwnType, saveOwnType, typeName } from './own-types';
   import OwnTypeNaming from './OwnTypeNaming.svelte';
-  import { chooseType, goesWith } from './held-types.svelte';
-  import { idleWith } from './idle';
+  import { chooseTypeTold } from './type-chosen';
+  import { chooseOnPages } from '$lib/pages/choosing/asked.svelte';
   import InDocument from './InDocument.svelte';
   import { partsOfType } from './stands';
-  import { confidenceWords, templateGroupWords, typeSaid } from './templates';
+  import { confidenceWords, templateGroupWords } from './templates';
 
   interface Props {
     project: Project;
@@ -237,27 +235,7 @@
     if (!who || who === at) return null;
     return nameOf(who);
   });
-  /** The nearest element over this one that chooses a template itself, whatever this one says; nothing where none does. */
-  function over(): string | null {
-    const way = project.pathTo(at).filter((id) => id !== at);
-    return (
-      [...way].reverse().find((id) => project.node(id)?.document.template !== undefined) ?? null
-    );
-  }
   const nameOf = (id: string) => project.node(id)?.title || t('project-untitled');
-  /**
-   * What the document is where its element says nothing of its own: what
-   * the nearest element over it chooses, else what the top holds, else the
-   * usual.
-   */
-  function unsaid(): string {
-    const setter = over();
-    return (
-      (setter && project.node(setter)?.document.template) ||
-      project.node(PROJECT)?.heldType?.type.id ||
-      usualType()
-    );
-  }
 
   // ---- choosing ----
 
@@ -266,39 +244,10 @@
    * this computer has it now (record 0184), in one step of undo; the type it
    * has already is taken anew. Choosing what the document is without a
    * choice of the element's own, the type of the element over it, leaves the
-   * element saying nothing: it is that type, and follows it. Where what was
-   * adjusted for the whole document goes with the type it had, or something
-   * that was adjusted in an element is of nothing that the new one has, the
-   * writer is told what that is, and asked.
+   * element saying nothing: it is that type, and follows it. What goes with
+   * the type it had is told first (`chooseTypeTold`).
    */
-  async function setTemplate(id: string) {
-    const said = typeSaid(id, own.template, unsaid());
-    const goes = changesTold(project, goesWith(project, at, id, said));
-    const idle = [...(await idleWith(project, at, id, said))].map(([element, changes]) =>
-      t('pages-type-idle-in', {
-        name: nameOf(element),
-        what: changesTold(project, changes).join('; '),
-      }),
-    );
-    if (goes.length || idle.length) {
-      const name = templateName(project, id) || (all.find((s) => s.id === id)?.name ?? id);
-      const message = [
-        ...(goes.length ? [t('pages-type-goes'), goes.join('\n')] : []),
-        ...(idle.length ? [t('pages-type-idle'), idle.join('\n')] : []),
-        t(idle.length ? 'pages-type-rest-stays' : 'pages-type-stays'),
-      ].join('\n\n');
-      const title = t('pages-type-title', { name });
-      if (!(await confirm({ title, message, confirm: t('pages-type-choose') }))) return;
-    }
-    try {
-      await chooseType(project, at, id, said);
-    } catch (error) {
-      notifyError(t('template-save-failed'), error);
-      return;
-    }
-    // The style of the type is the document's, and one no longer named goes (record 0183).
-    void styleChosen(project);
-  }
+  const setTemplate = (id: string) => chooseTypeTold(project, at, id);
 
   // ---- what is in view ----
 
@@ -397,6 +346,14 @@
         >{t('template-own-save')}</Button
       >
     </div>
+    <button
+      type="button"
+      class="link on-pages"
+      data-on-pages
+      onclick={() => {
+        if (chooseOnPages(project, at)) onclose();
+      }}><BookOpen size={13} />{t('chooser-on-pages')}</button
+    >
   </div>
 
   <!-- svelte-ignore a11y_interactive_supports_focus -->
@@ -673,5 +630,8 @@
   }
   .link:hover {
     text-decoration: underline;
+  }
+  .on-pages {
+    margin-top: 8px;
   }
 </style>

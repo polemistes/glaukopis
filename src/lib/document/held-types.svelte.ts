@@ -184,15 +184,17 @@ export function holdChosen(
 /**
  * Chooses a type for the document of `at` (record 0184), as the chooser
  * says what the element is to say (`typeSaid`): a type of its own, which it
- * then holds as this computer has it now; nothing, so that it follows the
- * element over it; or what it says already (`null`), which is taken anew
- * where it is held. One step of undo. The top always says what it holds.
+ * then holds as this computer has it now, with the options of its choices
+ * that are taken (`typeToHold`); nothing, so that it follows the element
+ * over it; or what it says already (`null`), which is taken anew where it is
+ * held. One step of undo. The top always says what it holds.
  */
 export async function chooseType(
   project: Project,
   at: string,
   chosen: string,
   said: string | undefined | null,
+  options: Record<string, string> = {},
 ) {
   if (at === PROJECT) said = chosen;
   if (said === undefined) {
@@ -200,6 +202,6 @@ export async function chooseType(
     return;
   }
   const holder = said === null ? holderOf(project, at).holder : at;
-  const held = await documents.typeToHold(chosen, project).catch(() => null);
+  const held = await documents.typeToHold(chosen, project, options).catch(() => null);
   holdChosen(project, { at, template: said }, holder, held);
 }

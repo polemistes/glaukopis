@@ -86,6 +86,9 @@
   import Words from './told/Words.svelte';
   import Ties from './ties/Ties.svelte';
   import { Tying } from './ties/tying.svelte';
+  import ChoosingTypes from './choosing/Choosing.svelte';
+  import { Choosing } from './choosing/choosing.svelte';
+  import { choosingAsked, choosingTaken } from './choosing/asked.svelte';
 
   interface Props {
     project: Project;
@@ -216,7 +219,7 @@
 
   $effect(() => {
     const { view, near: all } = near;
-    if (room.height && !allPages.shown)
+    if (room.height && !allPages.shown && !choosing.shown)
       untrack(() => {
         pages.look(view, all);
         taking.see(view);
@@ -390,6 +393,7 @@
 
   function zoomTo(next: Zoom) {
     allPages.show(false);
+    showChoosing(false);
     zoom = typeof next === 'number' ? clampZoom(next) : next;
     flushSync();
     stand();
@@ -426,7 +430,7 @@
       'pages-zoom-fit': { run: () => zoomTo(null), when: here },
       'pages-first': { run: () => toPage(1), when: here },
       'pages-last': { run: () => toPage(count), when: here },
-      'pages-all': { run: () => allPages.show(!allPages.shown), when: here },
+      'pages-all': { run: () => showAll(!allPages.shown), when: here },
     }),
   );
 
@@ -519,6 +523,11 @@
   onMount(() => {
     const onkeydown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || !here()) return;
+      if (choosing.shown) {
+        event.preventDefault();
+        showChoosing(false);
+        return;
+      }
       if (!taking.taken && !adjusting.whole) return;
       event.preventDefault();
       // First what is taken, and then what is shown about it.
@@ -712,6 +721,34 @@
   });
   allPages.follow();
 
+  // ---- a document type chosen, each as a page of this document (`choosing/`), over the pages too ----
+
+  // svelte-ignore state_referenced_locally
+  const choosing = new Choosing({ project, at, key });
+  onDestroy(() => choosing.stop());
+  /** Shows the choosing, or the pages again. */
+  function showChoosing(shown: boolean) {
+    if (shown === choosing.shown) return;
+    if (!shown) {
+      choosing.close();
+      void tick().then(focus);
+      return;
+    }
+    taking.letGo();
+    if (adjusting.whole) everything(false);
+    drawing.giveUp();
+    allPages.show(false);
+    void choosing.open();
+  }
+  // Asked for from Document properties.
+  $effect(() => {
+    if (choosingAsked(beside))
+      untrack(() => {
+        choosingTaken(beside);
+        showChoosing(true);
+      });
+  });
+
   // ---- for the bar ----
 
   /** The page in view, counted from one; nought before there are any. */
@@ -733,7 +770,13 @@
     allPages.shown ? allPages.view?.focus() : scroller?.focus({ preventScroll: true });
   /** Whether all pages are shown, small; and they are shown, or not. */
   export const allShown = () => allPages.shown;
-  export const showAll = (shown: boolean) => allPages.show(shown);
+  export function showAll(shown: boolean) {
+    if (shown) showChoosing(false);
+    allPages.show(shown);
+  }
+  /** Whether a document type is being chosen; and it is, or the pages are shown again. */
+  export const choosingShown = () => choosing.shown;
+  export { showChoosing };
   export { toPage, zoomTo, zoomBy, setTwo };
 </script>
 
@@ -754,7 +797,7 @@
   <div
     class="scroller"
     class:empty={!count}
-    style:visibility={allPages.shown ? 'hidden' : null}
+    style:visibility={allPages.shown || choosing.shown ? 'hidden' : null}
     bind:this={scroller}
     {onscroll}
     onclick={outside}
@@ -876,6 +919,9 @@
       ondesign={(n) => allPages.designOf(n)}
       onclose={() => allPages.show(false)}
     />
+  {/if}
+  {#if choosing.shown}
+    <ChoosingTypes {choosing} />
   {/if}
   {#if count && adjusting.now && adjusting.whole}
     <div class="panel">

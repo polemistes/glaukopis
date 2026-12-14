@@ -356,6 +356,8 @@ pages-in-step-told = { $name }: { $ways }
 
 # In the menu of the zoom, and on its button while they are shown.
 pages-all = All pages
+# In the same menu, and on its button while they are shown: every document type, each as a page of the document set in it (sketch 1).
+pages-types = Document types
 # The field over the list of the pages: what is written is the number of a page, or words of the text it is on.
 pages-all-find = A page, or words in the text
 # Where words were found, the one gone to among them: "2 of 9".

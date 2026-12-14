@@ -72,8 +72,9 @@ export async function idleWith(
   at: string,
   chosen: string,
   said: string | undefined | null,
+  options: Record<string, string> = {},
 ): Promise<Map<string, DesignChanges>> {
   if (!isAnother(project, { at, template: at === PROJECT ? chosen : said })) return new Map();
-  const held = await documents.typeToHold(chosen, project).catch(() => null);
+  const held = await documents.typeToHold(chosen, project, options).catch(() => null);
   return held?.design ? idleUnder(project, at, held.design) : new Map();
 }

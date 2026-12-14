@@ -21,6 +21,7 @@ import { designShown, type DesignSaid, type DesignShown } from '$lib/api/design'
 import type { Design } from '$lib/api/pages';
 import {
   templatesDesign,
+  templatesDesignWith,
   templatesGet,
   templatesList,
   type Template,
@@ -157,13 +158,22 @@ class Documents {
 
   /**
    * A type as a document is to hold it (record 0184): as this computer has
-   * it now, the type and the design of its pages; where this computer lacks it,
-   * as an element of the project holds it. Fails where neither has it.
+   * it now, the type and the design of its pages, with the options of the few
+   * choices it names that are taken, by the ids of the choices, laid over
+   * that (sketch 1 of the typesetting); where this computer lacks it, as an
+   * element of the project holds it. Fails where neither has it.
    */
-  async typeToHold(id: string, project?: Project | null): Promise<HeldType> {
+  async typeToHold(
+    id: string,
+    project?: Project | null,
+    options: Record<string, string> = {},
+  ): Promise<HeldType> {
     await this.load();
     if (this.templateSummary(id)) {
-      const [type, design] = await Promise.all([this.templateOf(id), templatesDesign(id)]);
+      const designed = Object.keys(options).length
+        ? templatesDesignWith(id, options)
+        : templatesDesign(id);
+      const [type, design] = await Promise.all([this.templateOf(id), designed]);
       return JSON.parse(JSON.stringify({ type, design })) as HeldType;
     }
     const held = project?.heldType(id);
