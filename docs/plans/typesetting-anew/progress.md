@@ -779,3 +779,29 @@ For the steps that come:
   words, and where their file is under 50 MB.
 - Other programs' font names that stand for one of ours are few (`stands_in`): more can be added there, one line each.
 - `target/` of a worktree that builds the application was 36 GB.
+
+## Step 17, from a file to the document that is printed, and the sketches of stage B (2026-12-14)
+
+Built: the type chosen where a file is brought in; the numbers written into names left out there; what the document has of its type, with
+*Add*; what an element is, seen and changed where it is; the number of an element in its menu. Record 0205. Three helpers, one for each; the main
+thread had the core tell which division each element is and gave it what is said of single names (`export/form/window.rs`), made a document of a file
+that file, and drew the sketches. `e2e/whole-way.mjs` takes the case the plan measures by the whole way, in six steps; `from-a-file`, `what-it-has` and
+`what-it-is` try each part.
+
+The sketches are 18 to 28a in `sketches/`. Their pages are laid by `sketches/src/lay.typ`, which runs a text through boxes and round what is in its way, a line at a
+time (no hyphens, ragged where a line would be stretched too far); what stands where is in `mag.py` and `more.py`. `KEEP=1 sh make.sh 18 18a` draws those named and leaves the pages.
+
+**What is in the sketches and was not agreed** before they were drawn, and so waits for the owner with the rest: the number of the page beside the name of an element in the list (18);
+*Copy its boxes to a new page* (24a); the pages parted into *Laid by hand* and *Not placed yet* in the view of all pages (24); *Back into the text* in the menu of where something holds (20a).
+
+For the steps that come:
+
+- (18) The engine is told by the window what is said of the name of one element in `adjusted`, also where only the numbers are asked for.
+- (19) A box names what it has in it: the bar says *Contains* today, and the sketches keep the word.
+- (22, 23) The plan's case was tried with *Textbook*: *Academic book* has no divisions yet, so what is said of it is its parts alone, and no element is said to be a chapter.
+- (22) In the dialog where a file is brought in the types are a plain list of some fifty in their groups: where choosing a type is made anew, that field can go there.
+- (23) *Introduction*, *Conclusion* and a bibliography that is written are chapters by their place, and have numbers until it is said that they have none. A type can say nothing of that; nor should it be guessed.
+- Chapters without a name are all *Untitled* in the list and the diagram, told apart by nothing: the outline and the text have no number for them either, since a number is shown before a name. On the pages they are right.
+- Several elements are chosen in the diagram alone. *For all rows that are chosen* holds there.
+- Ctrl+Z in the list, after an element was moved there by Alt and the arrows, undoes what was last done to documents and folders, and not that. It was so before.
+- An element of a part that was made *Not printed* is not there for the type, and **Add** makes another beside it.

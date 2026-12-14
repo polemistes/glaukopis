@@ -232,8 +232,8 @@ try {
   await app.waitFor('.text-view .section', 20000);
   await sleep(500);
   check(
-    'the document is made, and the scan is the tree under it',
-    JSON.stringify(await tabs()) === '["The Wrath of Achilles"]',
+    'the document is made, and is the scan: its pages stand right under it',
+    JSON.stringify(await tabs()) === '["1","2"]',
     JSON.stringify(await tabs()),
   );
   await app.home();

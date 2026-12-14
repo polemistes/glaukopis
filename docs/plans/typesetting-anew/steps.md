@@ -50,8 +50,8 @@ session, and the table goes on:
 | 14 | The other files made of the design (stage C, its first half) | done 2026-12-14 |
 | 15 | The old form out (stage C, its second half) | done 2026-12-14 |
 | 16 | The fonts (of stage D) | done 2026-12-14 |
-| 17 | From a file to the document that is printed (of D), and the sketches of stage B | **next**. It ends with the owner judging the sketches |
-| 18 | Every text in every box alike (stage B, the engine) | after 17; it does not wait for the sketches |
+| 17 | From a file to the document that is printed (of D), and the sketches of stage B | done 2026-12-14; now the owner judges the sketches, 18 to 28a |
+| 18 | Every text in every box alike (stage B, the engine) | **next**; it does not wait for the sketches |
 | 19 | Things added, drawn and moved (stage B, the window) | **waits for the owner's word on the sketches of 17** |
 | 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | after 19 |
 | 21 | Texts that are tied (stage B) | after 20 |
@@ -786,7 +786,12 @@ owner before it begins.
   less for the core alone. Read `MemAvailable` and what the disk has first; two compilations of the core at once
   under 8 GB stand still, so few jobs (`CARGO_BUILD_JOBS`), and what is heavy as a capped unit (`./capped.sh`).
 - A worktree whose `node_modules` is a link to the main folder's never runs `pnpm`, which installs through the
-  link: the tools are in `node_modules/.bin`.
+  link: the tools are in `node_modules/.bin`. Sixteen test files do not load there (Vite refuses a font
+  outside the folder): a throwaway configuration with `server.fs.strict: false` runs them.
+- Helpers can build into the main folder's `target` (`CARGO_TARGET_DIR`, `CARGO_INCREMENTAL=0`), where all that the
+  program depends on is built: three of them took some 11 GB of the disk, which is taken away
+  after them (the folders of `target/debug/build/glaukopis*` whose `.d` files name a worktree). Each copies its program away at once and names
+  the copy by `GLAUKOPIS_E2E_BINARY`.
 - Tell helpers never to wait by `pgrep -f`, which finds its own command, and to leave the long dice: those are
   thrown once over everything put together, from a copy of the optimized test program (`cargo test --release
   --no-run`, then the copy run from `crates/core` with `GLAUKOPIS_DICE=20`).
