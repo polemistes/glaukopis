@@ -621,6 +621,27 @@ fn lists_have_the_signs_and_the_room_of_the_design() {
         assert!(levels.iter().any(|l| l == level), "{level}: {levels:?}");
     }
     assert!(levels.iter().any(|l| l.contains("☐")) && levels.iter().any(|l| l.contains("☑")), "{levels:?}");
+
+    // What comes after a list follows on text, and is indented as on the pages; what comes after a name is not.
+    r.document.sections = vec![section(
+        1,
+        "One",
+        "after",
+        vec![
+            Block::paragraph(vec![text("The first of all.")]),
+            Block::of_kind("item", vec![text("A point.")]),
+            Block::paragraph(vec![text("After the list.")]),
+            Block::of_kind("break", vec![]),
+            Block::paragraph(vec![text("Another scene.")]),
+        ],
+    )];
+    r.document.order = None;
+    let m = made(&s, &r, "after-a-list");
+    let tree = Tree::parse(&m.document).unwrap();
+    let style = |words: &str| val(paragraph(&tree, words), "pPr/pStyle", "val").map(str::to_owned);
+    assert_eq!(style("The first of all.").as_deref(), Some("FirstParagraph"));
+    assert_eq!(style("After the list.").as_deref(), Some("BodyText"));
+    assert_eq!(style("Another scene.").as_deref(), Some("FirstParagraph"));
 }
 
 #[test]

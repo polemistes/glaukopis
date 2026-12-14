@@ -236,6 +236,11 @@ fn set_paragraph(
         is_now = if head { "TableHeading" } else { "TableText" }.into();
     } else if matches!(had, "BodyText" | "FirstParagraph") && is_formula(p) {
         is_now = "Equation".into();
+    } else if had == "FirstParagraph" && before(p).is_some_and(|b| is_text(b, known)) {
+        // Pandoc has whatever comes after a list, a quotation or a line of verse begin as after a name; it follows on text.
+        is_now = "BodyText".into();
+    } else if had == "BodyText" && before(p).and_then(style).is_some_and(|of| is_break(of, known)) {
+        is_now = "FirstParagraph".into();
     } else if had.starts_with("Heading") && over_a_list(p) {
         // It is in no list itself: by the style made for that, or by what is said of it where it has another.
         match had["Heading".len()..].parse() {
@@ -289,7 +294,7 @@ fn set_paragraph(
         edits.put(p.range(), verse(p, &said, table.is_some(), text, known));
         return;
     }
-    if let Some(at) = known.indents.get(had).filter(|_| table.is_none()) {
+    if let Some(at) = known.indents.get(is_now.as_str()).or(known.indents.get(had)).filter(|_| table.is_none()) {
         // Where the first line is said to begin otherwise already, it does so beside its number too.
         let at = if said.iter().any(|(tag, _)| *tag == "ind") { (at.0, at.1, 0.0) } else { *at };
         hang_number(p, at, text, known, &mut said, edits);
@@ -305,6 +310,19 @@ fn line_of(known: &Known, id: &str) -> i64 {
     let texts = f.texts.values().map(|text| (style_id(&text.word), &text.set));
     let found = names.chain(kinds).chain(texts).find(|(of, set)| of == id && is_fixed(set)).map(|(_, set)| set.line);
     twips(found.unwrap_or(f.text.set.line))
+}
+
+/// The style is that of a break between two scenes.
+fn is_break(style: &str, known: &Known) -> bool {
+    known.f.kinds.values().any(|kind| kind.base == "break" && style_id(&kind.style) == style)
+}
+
+/// Is a paragraph of text of any kind, after which another is indented: no
+/// name, no break, and nothing of what stands by itself.
+fn is_text(p: Node, known: &Known) -> bool {
+    let Some(had) = style(p).filter(|_| is(p, "p") && !is_formula(p)) else { return false };
+    let alone = ["Figure", "TableCaption", "Title", "HalfTitle", "Subtitle", "Author", "Affiliation", "Role", "Date"];
+    !known.numbers.contains_key(had) && !alone.iter().any(|of| had.starts_with(of)) && !is_break(had, known)
 }
 
 /// A heading over a contents or another list: what is placed after it is that.
