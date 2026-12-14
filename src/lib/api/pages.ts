@@ -169,8 +169,8 @@ export interface BoxSaid {
   foot?: number;
   width?: number;
   height?: number;
-  /** The texts of other boxes give room for it, and keep so far from it. */
-  away?: number;
+  /** The texts of other boxes give room for it, and keep so far from it; nothing where they take no heed of it. */
+  away?: number | null;
   /** Where it comes among the boxes that one text goes through on a page. */
   textOrder?: number;
   /** What is said of all text in it. */

@@ -182,6 +182,34 @@ pages-go-to-page = Gå til side { $number }
 # Det samme, der det er på siden en er på.
 pages-go-there = Gå dit
 
+## Det som er tatt av en side, dratt: en boks til et annet sted eller en annen
+## størrelse, et bilde ut av teksten sin til en plass for seg selv, og hvor
+## nær tekst kan komme.
+
+# Ved en boks mens den dras til et annet sted: hvor langt dens venstre side er
+# fra venstre marg, og dens topp fra toppmargen. $across og $down er lengder,
+# som «12 mm».
+pages-moving-place = { $across } fra venstre, { $down } fra toppen
+# Om et bilde som ble dratt ut av teksten sin og så har en plass for seg selv
+# på siden: foran hvor den er, en av de tre etter.
+pages-place = Plass
+pages-placed-top = Øverst på siden
+pages-placed-middle = Midt på siden
+pages-placed-foot = Nederst på siden
+# Om et bilde eller en boks: hvordan teksten rundt går, valgt blant dem etter.
+pages-text = Tekst
+# Teksten går rundt det; der det har en egen form, rundt den eller rundt et rektangel.
+pages-text-round = Går rundt det
+pages-text-round-shape = Sin egen form
+pages-text-round-square = Et rektangel
+pages-text-above-below = Bare over og under
+# Om en boks: teksten i en annen boks trykkes over den, eller den skjuler den teksten.
+pages-text-over = Trykkes over den
+pages-text-under = Skjules av den
+# Be om at teksten kommer litt nærmere, eller holder seg litt lenger unna.
+pages-nearer = Nærmere
+pages-farther = Lenger unna
+
 ## Hvor en justering gjelder: en meny etter en strek, vist med navnet på det som er valgt.
 
 # Ved dette avsnittet, denne linjen, dette ordet, mellomrommet, bildet, tabellen eller kolonnen, og ikke noe annet sted.

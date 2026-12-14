@@ -184,6 +184,33 @@ pages-go-to-page = Go to page { $number }
 # The same, where it is on the page one is at.
 pages-go-there = Go there
 
+## What is taken of a page, dragged: a box to another place or size, a picture
+## out of its text to a place of its own, and how near text may come.
+
+# Beside a box while it is dragged to another place: how far its left side is
+# from the left margin, and its top from the top margin. $across and $down are
+# lengths, as "12 mm".
+pages-moving-place = { $across } from the left, { $down } from the top
+# Of a picture that was dragged out of its text and so has a place of its own
+# on the page: before where that is, one of the three after it.
+pages-place = Place
+pages-placed-top = Top of the page
+pages-placed-middle = Middle of the page
+pages-placed-foot = Foot of the page
+# Of a picture or a box: how the text about it goes, chosen from those after it.
+pages-text = Text
+# The text goes round it; where it has a shape of its own, round that or round a square.
+pages-text-round = Goes round it
+pages-text-round-shape = Its own shape
+pages-text-round-square = A square
+pages-text-above-below = Above and below only
+# Of a box: the text of another box is printed over it, or it hides that text.
+pages-text-over = Is printed over it
+pages-text-under = Is hidden by it
+# Ask that the text come a little nearer to it, or keep a little farther from it.
+pages-nearer = Nearer
+pages-farther = Farther
+
 ## Where an adjustment holds: a menu after a line, shown by the name of what is chosen.
 
 # At this paragraph, line, word, space, image, table or column and no other.

@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import type { MapBox, MapThing } from '$lib/api/pages';
+import { writeBody } from '$lib/project/model/blocks';
+import { Project } from '$lib/project/model/project.svelte';
+import { paragraph, type Block } from '$lib/project/model/text';
+import { PROJECT } from '$lib/project/model/types';
+import { areaWithCaption, AWAY, isPlacedSaid, placeableOf, placedSaid, standsAt } from './placing';
+
+const figure = (id: string): Block => ({
+  kind: 'figure',
+  id,
+  file: 'a'.repeat(64),
+  extension: 'png',
+  name: '',
+  caption: [],
+  alt: '',
+  width: 100,
+  numbered: true,
+});
+
+/** An element with a paragraph and a picture, which is given an id where it has none. */
+function document() {
+  const project = new Project(null);
+  project.begin('The tides');
+  const element = project.addChild(PROJECT, { title: 'Spring and neap' })!;
+  project.transact(() =>
+    writeBody(project.fragment(element, 'body')!, [paragraph([]), figure('fig-1')]),
+  );
+  return { project, element };
+}
+
+const picture = (element: string, steps: MapThing['place']['steps']) => ({
+  page: 1,
+  box: { name: 'text', nth: 0 },
+  thing: { kind: 'picture' as const, place: { element, steps }, style: 'figure' },
+});
+
+describe('what can be placed', () => {
+  it('is a picture in the text, named by the id of its block, at home where it was written', () => {
+    const { project, element } = document();
+    expect(placeableOf(project, picture(element, [{ block: 1 }]))).toEqual({
+      id: 'fig-1',
+      home: { element, steps: [{ block: 1 }] },
+      kind: 'picture',
+    });
+  });
+
+  it('is not one in a cell or beside another, nor one placed already', () => {
+    const { project, element } = document();
+    expect(placeableOf(project, picture(element, [{ block: 1 }, { of: 0 }]))).toBeNull();
+    const placed = { area: { x: 0, y: 0, width: 1, height: 1 }, box: { carries: 'figure' } };
+    expect(placeableOf(project, picture(element, [{ block: 1 }]), placed as never)).toBeNull();
+  });
+
+  it('is not a paragraph', () => {
+    const { project, element } = document();
+    const way = picture(element, [{ block: 0 }]);
+    expect(placeableOf(project, { ...way, thing: { ...way.thing, kind: 'text' } })).toBeNull();
+  });
+});
+
+describe('a thing placed', () => {
+  const thing = (kind: MapThing['kind'], steps: MapThing['place']['steps'], y: number) =>
+    ({
+      kind,
+      place: { element: 'e', steps },
+      style: '',
+      x: 60,
+      y,
+      width: 200,
+      height: 20,
+    }) as MapThing;
+
+  it('takes what is said of it along', () => {
+    const box = {
+      things: [
+        thing('picture', [{ block: 1 }], 100),
+        thing('caption', [{ block: 1 }, 'caption'], 122),
+        thing('caption', [{ block: 3 }, 'caption'], 400),
+      ],
+    } as MapBox;
+    expect(areaWithCaption(box, box.things[0])).toEqual({ x: 60, y: 100, width: 200, height: 42 });
+  });
+
+  it('is a box that names it, as wide as it was and as high as what is in it, which texts give room', () => {
+    const map = { left: false, margins: { inner: 50, outer: 40, top: 60, foot: 70 } };
+    const rect = { x: 80, y: 100, width: 120, height: 90 };
+    const placed = { id: 'fig-1', home: { element: 'e' }, kind: 'picture' as const };
+    const said = placedSaid(map, { width: 400 }, rect, placed, 8);
+    expect(said).toEqual({ carries: { figure: 'fig-1' }, inner: 30, top: 40, width: 120, away: 8 });
+    expect(placedSaid(map, { width: 400 }, rect, placed).away).toBe(AWAY);
+    expect(isPlacedSaid(said)).toBe(true);
+    expect(isPlacedSaid({ carries: { element: 'e' } })).toBe(false);
+  });
+
+  it('is told where it stands by what it is nearest to', () => {
+    const map = { margins: { inner: 0, outer: 0, top: 60, foot: 70 } };
+    const page = { height: 800 };
+    expect(standsAt(map, page, { x: 0, y: 70, width: 10, height: 100 })).toBe('top');
+    expect(standsAt(map, page, { x: 0, y: 350, width: 10, height: 100 })).toBe('middle');
+    expect(standsAt(map, page, { x: 0, y: 600, width: 10, height: 120 })).toBe('foot');
+  });
+});

@@ -1,8 +1,8 @@
 /**
  * What is taken of a page, taken hold of by an edge and dragged (the plan of
  * the new typesetting, step 10): which edges there are, and what a dial comes
- * to where an edge is moved. A margin is dragged by its edge, a box by its
- * four, an image and a table by the side that stands free, a column of a table
+ * to where an edge is moved. A margin is dragged by its edge, a box as
+ * `moving/sizing.ts` has it, an image and a table by the side that stands free, a column of a table
  * by its end, and the space between two words by its end. What is turned is not dragged. In points of the page, as its map
  * is; tested on its own.
  */
@@ -90,16 +90,9 @@ function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): 
         ? [{ dial: 'width', side: 'right', at: x + width, ...upright, by: 1, most }]
         : [{ dial: 'width', side: 'left', at: x, ...upright, by: -1, most }];
     }
-    case 'box': {
-      const wide = { dial: 'width', ...upright, most: page.width } as const;
-      const high = { dial: 'height', ...lying, most: page.height } as const;
-      return [
-        { ...wide, side: 'left', at: x, by: -1 } as const,
-        { ...wide, side: 'right', at: x + width, by: 1 } as const,
-        { ...high, side: 'top', at: y, by: -1 } as const,
-        { ...high, side: 'foot', at: y + height, by: 1 } as const,
-      ].filter((edge) => has(edge.dial));
-    }
+    case 'box':
+      // A box is moved and made larger by its sides, its corners and its inside (`moving/`).
+      return [];
     case 'cell':
       // However many rows it goes over, the column is as wide.
       return has('width')

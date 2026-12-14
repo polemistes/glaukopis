@@ -33,6 +33,7 @@
   import { barPlace, type Frame } from './bar-place';
   import FontField from './fields/FontField.svelte';
   import type { Laid } from './laid';
+  import Placed from './moving/Placed.svelte';
   import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
   import type { Taking } from './taking.svelte';
@@ -363,6 +364,7 @@
         {/if}
       </div>
     {/if}
+    <Placed {taking} {adjusting} {onkeys} />
     {#if leads}
       {@const where = leadTold(leads, about.pages, taken.page)}
       <button type="button" class="tool leads" data-leads onclick={() => onfollow(leads)}>

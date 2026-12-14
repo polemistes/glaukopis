@@ -61,6 +61,7 @@
     type Zoom,
   } from './laid';
   import Marked from './Marked.svelte';
+  import Dragged from './moving/Dragged.svelte';
   import { Pages } from './pages.svelte';
   import { remarksOf, type Remark } from './remarks';
   import TakenBar from './TakenBar.svelte';
@@ -727,6 +728,7 @@
                   next={taking.next?.page === n ? taking.next : null}
                 />
                 {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
+                {#if taking.taken?.page === n}<Dragged {adjusting} {taking} {scale} />{/if}
               {/if}
             {/if}
             {#if lit?.page === n}

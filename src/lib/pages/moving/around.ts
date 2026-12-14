@@ -1,0 +1,123 @@
+/**
+ * How near text may come (the plan of the new typesetting, step 19, sketches
+ * 16 and 23): how a text goes about a picture in it, or about a box, and how
+ * far it keeps; and the dashed line on the page, which is how near it may
+ * come, by whose edges that is dragged (`Edge` of `dragging.ts`). Plain
+ * functions, tested on their own.
+ *
+ * Of a picture in the text these are settings of its style, `around`
+ * (`none`, `square`, `shape`) and `away`. Of a box the texts of other boxes
+ * give room for it only where it says `away`, and then go round it as
+ * `around` says; where it says no `away`, which of the two is printed over
+ * the other is what is in front, `order`.
+ */
+
+import type { BoxSaid, MapBox, PageMap } from '$lib/api/pages';
+import type { Rect } from '../drawn-boxes';
+import type { Edge } from '../dragging';
+
+/**
+ * How text goes about something: round its own shape, round a square, above
+ * and below it only; or, of a box, printed over it, or hidden by it.
+ */
+export type Going = 'shape' | 'square' | 'none' | 'over' | 'under';
+
+/** How the text goes about a picture in it, as its style says. */
+export const goingOfPicture = (look: Readonly<Record<string, unknown>>): Going =>
+  look.around === 'none' || look.around === 'square' ? look.around : 'shape';
+
+const overlap = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** Whether a box carries a text that runs, which other boxes may be printed over or hide. */
+const runs = (box: MapBox) =>
+  box.carries === 'text' ||
+  box.carries === 'beside' ||
+  box.carries === 'element' ||
+  box.carries === 'part';
+
+/**
+ * How text goes about a box, as it says and as the boxes lie on its page:
+ * where it says no `away`, the text of a box that it reaches is printed over
+ * it where that is in front of it, and hidden by it where it is in front.
+ */
+export function goingOfBox(
+  look: Readonly<Record<string, unknown>>,
+  map: Pick<PageMap, 'boxes'>,
+  name: string,
+): Going {
+  if (typeof look.away === 'number') return goingOfPicture(look);
+  const at = map.boxes.findIndex((box) => box.name === name);
+  const me = map.boxes[at];
+  if (!me) return 'over';
+  // The map has what is in front last.
+  const reached = map.boxes.filter((box, n) => n !== at && runs(box) && overlap(box, me));
+  const behind = reached.filter((box) => map.boxes.indexOf(box) < at);
+  return reached.length && behind.length === reached.length ? 'under' : 'over';
+}
+
+/** Whether what is drawn about a thing is cut to its own shape, which a square is not: a picture, or a box of another shape. */
+export const isShaped = (look: Readonly<Record<string, unknown>>, picture: boolean) =>
+  picture || (!!look.shape && look.shape !== 'square');
+
+/** In front of the boxes of the text of a page, or behind them, of which those say nothing. */
+const IN_FRONT = 1;
+const BEHIND = -1;
+/** As far as other texts keep from a box that is said to have them go round it, where it said nothing before. */
+export const AWAY_OF_BOX = 6;
+
+/**
+ * What a box says, where the text is to go about it so: round it, as far as
+ * it keeps now or else a little; over it or under it, of which no text keeps
+ * any distance from it.
+ */
+export function saidOfBox(going: Going, look: Readonly<Record<string, unknown>>): BoxSaid {
+  if (going === 'over') return { away: null, order: BEHIND };
+  if (going === 'under') return { away: null, order: IN_FRONT };
+  const away = typeof look.away === 'number' ? look.away : AWAY_OF_BOX;
+  return { away, around: going };
+}
+
+/**
+ * Where text keeps away from something: so far about where it stands. Round
+ * where it is round and the text goes along its shape; else a square, which
+ * of what has text above and below it only is its top and its foot.
+ */
+export interface AwayLine {
+  rect: Rect;
+  round: boolean;
+}
+
+export function awayLine(
+  area: Rect,
+  away: number,
+  going: Going,
+  look: Readonly<Record<string, unknown>>,
+): AwayLine | null {
+  if (going === 'over' || going === 'under') return null;
+  const rect = {
+    x: area.x - away,
+    y: area.y - away,
+    width: area.width + 2 * away,
+    height: area.height + 2 * away,
+  };
+  return { rect, round: going === 'shape' && look.shape === 'round' };
+}
+
+/**
+ * The edges of the line by which it is dragged, each turning how far the text
+ * keeps (`dial`): out from where it stands is farther. Of what has text above
+ * and below it alone, its top and its foot.
+ */
+export function awayEdges(line: AwayLine, going: Going, dial: string, most: number): Edge[] {
+  const { x, y, width, height } = line.rect;
+  const upright = { from: y, to: y + height };
+  const lying = { from: x, to: x + width };
+  const all: Edge[] = [
+    { dial, side: 'top', at: y, ...lying, by: -1, most },
+    { dial, side: 'foot', at: y + height, ...lying, by: 1, most },
+    { dial, side: 'left', at: x, ...upright, by: -1, most },
+    { dial, side: 'right', at: x + width, ...upright, by: 1, most },
+  ];
+  return going === 'none' ? all.slice(0, 2) : all;
+}

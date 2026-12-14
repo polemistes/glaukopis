@@ -66,18 +66,10 @@ describe('the edges that something is dragged by', () => {
     expect(edges({ margin: 'outer' }, left)).toEqual([['right', 70, 1]]);
   });
 
-  it('of a box are its four, and of what is turned or cannot be turned there is none', () => {
+  it('of a box are none: it is moved and made larger by its sides, corners and inside', () => {
     const way = { box: { name: 'notes', nth: 0 } };
-    const notes = (more: Partial<MapBox> = {}) =>
-      page({ boxes: [box([], { name: 'notes', carries: 'notes', ...more })] });
-    expect(edges(way, notes())).toEqual([
-      ['left', 50, -1],
-      ['right', 350, 1],
-      ['top', 60, -1],
-      ['foot', 510, 1],
-    ]);
-    expect(edges(way, notes({ turn: 10 }))).toEqual([]);
-    expect(edges(way, notes(), [])).toEqual([]);
+    const notes = page({ boxes: [box([], { name: 'notes', carries: 'notes' })] });
+    expect(edges(way, notes)).toEqual([]);
     expect(edges({})).toEqual([]);
   });
 
