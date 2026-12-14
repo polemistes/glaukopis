@@ -100,13 +100,13 @@ try {
     ofPlain?.length === 3 &&
       ofPlain[0] === 'Generic text.' &&
       ofPlain[1] === 'The text · Notes' &&
-      /^A4 · Libertinus Serif 10\.5 pt · Line spacing 1\.33\b/.test(ofPlain[2]),
+      /^A4 · Libertinus Serif 10\.5 pt · Line spacing 1\.2\b/.test(ofPlain[2]),
     JSON.stringify(ofPlain),
   );
   const ofNovel = await saidOf('Novel');
   check(
     'a novel is not explained: its parts and its pages are listed',
-    ofNovel?.length === 2 && /^Cover · Half title · Title block · /.test(ofNovel[0]) && /^125 × 195 mm · Libertinus Serif 10\.5 pt · Line spacing 1\.33 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofNovel[1]),
+    ofNovel?.length === 2 && /^Cover · Half title · Title block · /.test(ofNovel[0]) && /^125 × 195 mm · Libertinus Serif 10\.5 pt · Line spacing 1\.2 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofNovel[1]),
     JSON.stringify(ofNovel),
   );
   check(
