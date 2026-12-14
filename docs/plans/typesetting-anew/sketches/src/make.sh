@@ -17,4 +17,4 @@ T=../../trial/out; pdftoppm -r 200 -f 2 -l 2 -png $T/magazine.pdf p-mag; magick 
 pdftoppm -r 24 -f 60 -l 115 -png $T/book.pdf bk
 python3 -I -c "import json,subprocess; print(json.dumps([p for p in range(60,116) if 'Picture mentioned' in subprocess.run(['pdftotext','-f',str(p),'-l',str(p),'$T/book.pdf','-'],capture_output=True,text=True).stdout]))" > pics.json
 python3 build.py "$@"
-rm -rf ff bk-*.png pics.json p-*.png th-*.png *.pdf __pycache__
+[ -n "$KEEP" ] || rm -rf ff l-*.json bk-*.png pics.json p-*.png th-*.png *.pdf __pycache__

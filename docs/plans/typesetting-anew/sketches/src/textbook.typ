@@ -1,3 +1,4 @@
+#let out = sys.inputs.at("out", default: "")
 #let moved = sys.inputs.at("moved", default: "")
 #set page(width: 185mm, height: 235mm, margin: 0mm)
 #set text(font: "Libertinus Serif", size: 10.4pt, lang: "en", region: "gb")
@@ -51,8 +52,8 @@
   Most coasts lie between the two. In the north of Norway the range is two to three metres, and in the far south of the country only some twenty centimetres, since the waves of the tide meet there and nearly put each other out.
 
   Where the water is forced through a narrow sound, the tide is felt as a current. At Saltstraumen, outside Bodø, four hundred million tonnes of water pass through a channel that is a hundred and fifty metres wide, four times a day. Boats wait for the quarter of an hour when it stands still.
-  #hd[Reading a tide table]
-  #first[A tide table gives the times of high and low water at one harbour for each day of the year. For other harbours nearby there is a list of how many minutes to add or take away. The wind and the weight of the air are not in the table: a storm from the sea can raise the water by a metre.]
+  #if out == "" { hd[Reading a tide table] }
+  #if out == "" [#first[A tide table gives the times of high and low water at one harbour for each day of the year. For other harbours nearby there is a list of how many minutes to add or take away. The wind and the weight of the air are not in the table: a storm from the sea can raise the water by a metre.]]
   #hd[Spring and neap]
   #if moved == "" [
   #first[The Sun raises tides too, less than half as high as those of the Moon. When Sun and Moon pull along the same line, at new and full moon, the two are added, and the tides are great. These are called spring tides.]
@@ -65,4 +66,8 @@
 #if sys.inputs.at("try", default: "") != "" { at(135mm, 146mm, 30mm)[
   #block(below: 0.8em, text(font: "Libertinus Sans", size: 9pt, weight: "bold", fill: rgb("#9a6a1c"))[Try it yourself])
   #par(first-line-indent: 0pt, justify: false, text(font: "Libertinus Sans", size: 8.4pt)[Find the tide table of the harbour nearest to you.\ \ When is high water today? How much later is it tomorrow?\ \ Was the Moon full, new, or between the two last week?])
+] }
+#if out != "" { at(132mm, 103mm, 36mm)[
+  #block(below: 0.7em, text(font: "Libertinus Sans", size: 10pt, weight: "bold", fill: blue)[Reading a tide table])
+  #par(first-line-indent: 0pt, justify: false, text(font: "Libertinus Sans", size: 8.4pt)[A tide table gives the times of high and low water at one harbour for each day of the year. For other harbours nearby there is a list of how many minutes to add or take away. The wind and the weight of the air are not in the table: a storm from the sea can raise the water by a metre.])
 ] }

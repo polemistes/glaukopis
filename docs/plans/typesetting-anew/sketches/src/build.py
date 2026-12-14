@@ -178,6 +178,8 @@ h=lambda y,t:f'<div class="chh" style="top:{y}px">{t}</div>'
 chips=f'<div class="chips"><span class="on">All</span><span><em></em>Adjusted by hand</span><span>{ic("triangle-alert",13)}Look at these</span></div>'
 sk('long-book','Finding your way in a long book','“All pages”, chosen where the zoom is chosen. The chapters are those of your document. A dot is a page adjusted by hand, a triangle one where something no longer fits. Click a page and you are there. The pages are those of the trial’s book of 507.',
  top('Decline and Fall',zoom='All pages')+out+chips+h(50,'III. The Constitution in the Age of the Antonines')+grid(64,87,84)+h(384,'IV. The Cruelty, Follies and Murder of Commodus')+grid(88,106,418)+h(714,'V. The Sale of the Empire to Didius Julianus')+grid(107,111,746))
+# 18 on -------------------------------------------------------------- texts and boxes (step 17)
+exec(open('more.py').read())
 # ------------------------------------------------------------------- out
 only=sys.argv[1:]; prof=HERE+'/ff'; os.makedirs(prof,exist_ok=True)
 open(prof+'/user.js','w').write('user_pref("layout.css.devPixelsPerPx","1.5");user_pref("browser.shell.checkDefaultBrowser",false);user_pref("datareporting.policy.dataSubmissionEnabled",false);user_pref("toolkit.telemetry.enabled",false);user_pref("app.normandy.enabled",false);user_pref("network.proxy.type",1);user_pref("network.proxy.http","127.0.0.1");user_pref("network.proxy.http_port",9);user_pref("network.proxy.ssl","127.0.0.1");user_pref("network.proxy.ssl_port",9);')
@@ -188,7 +190,7 @@ for name,title,say,inner,no in S:
     n=no or str(c); fn=(n if len(re.sub('[a-z]','',n))>1 else '0'+n)+f'-{name}.png'
     idx+=f'<section><h2>{n}. {title}</h2><p>{say}</p><img src="{fn}"></section>'
     if only and n not in only: continue
-    open('s.html','w').write(f'<!doctype html><meta charset=utf-8><style>{CSS}</style><header><b>{n}</b><div><h1>{title}</h1><p>{say}</p></div></header><div class="win">{inner}</div>')
+    open('s.html','w').write(f'<!doctype html><meta charset=utf-8><style>{CSS}</style><header><b>{n}</b><div><h1>{title}</h1><p>{say}</p></div></header>{inner if inner.startswith('<div class="w2"') else f'<div class="win">{inner}</div>'}')
     env=dict(os.environ,HOME=prof)
     r_=subprocess.run(['timeout','60','firefox','--headless','--no-remote','--profile',prof,'--screenshot',f'{HERE}/../{fn}',f'--window-size={W},{H+CAP}',f'file://{HERE}/s.html'],env=env,capture_output=True,text=True)
     if not os.path.exists('../'+fn): print(r_.stderr[-500:])
