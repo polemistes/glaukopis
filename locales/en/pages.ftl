@@ -328,3 +328,25 @@ pages-all-copy = Copy its boxes to a new page
 pages-all-design = Design…
 # The page goes, with its boxes; never a text, which then stands among what is not placed yet.
 pages-all-away = Take the page away
+
+## The design of a page that is taken, in its bar: pressed, the designs of the document are shown as small pages to choose among.
+
+# What a page is made by: its boxes, their places and how they look.
+pages-design = Design
+# A page whose design is its own alone, laid by hand, and not one of those the document has.
+pages-design-own = Of its own
+# The last of the small pages: a design of the document made of the page as it is.
+pages-design-new = New design
+# The small pages, told to those who cannot see them.
+pages-design-all = Designs
+# Where the design chosen holds, told to those who cannot see it.
+pages-design-holds = Where it holds
+# Where the design chosen holds: for the first page of every element of a division of the document, $division in the document's own word for it, "chapter".
+pages-design-first-of-every = The first page of every { $division }
+# Over the field in which the writer names a design made of the page.
+pages-design-of-page = A design of this page
+# Under that field: what such a design is.
+pages-design-without = Its boxes, without what they contain
+pages-design-make = Make the design
+# In a box on a page that waits to be told what it contains; pressed, it is chosen.
+pages-design-choose-element = Choose an element

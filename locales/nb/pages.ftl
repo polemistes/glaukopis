@@ -327,3 +327,38 @@ pages-all-copy = Kopier boksene til en ny side
 pages-all-design = Utforming …
 # Siden går, med boksene sine; aldri en tekst, som da står blant det som ikke er plassert ennå.
 pages-all-away = Ta bort siden
+
+## Utformingen av en side som er tatt, i linjen ved den: trykket vises utformingene i dokumentet som små sider å velge blant.
+
+# Det en side er laget etter: boksene, hvor de står og hvordan de ser ut.
+pages-design = Utforming
+# En side som har en utforming som er bare dens egen, lagt for hånd, og ikke en av dem dokumentet har.
+pages-design-own = Sin egen
+# Den siste av de små sidene: en utforming i dokumentet laget av siden slik den er.
+pages-design-new = Ny utforming
+# De små sidene, sagt til dem som ikke ser dem.
+pages-design-all = Utforminger
+# Hvor utformingen som velges gjelder, sagt til dem som ikke ser det.
+pages-design-holds = Hvor den gjelder
+# Hvor utformingen som velges gjelder: for den første siden i hvert element av en inndeling av dokumentet, $division med dokumentets eget ord for den, «kapittel». «hvert» for et intetkjønnsord.
+pages-design-first-of-every = Første side i { $division ->
+        [kapittel] hvert
+        [avsnitt] hvert
+        [stykke] hvert
+        [dikt] hvert
+        [brev] hvert
+        [bilag] hvert
+        [vedlegg] hvert
+        [innlegg] hvert
+        [nummer] hvert
+        [hefte] hvert
+        [bind] hvert
+       *[other] hver
+    } { $division }
+# Over feltet der den som skriver gir navn til en utforming laget av siden.
+pages-design-of-page = En utforming av denne siden
+# Under det feltet: hva en slik utforming er.
+pages-design-without = Boksene, uten det de inneholder
+pages-design-make = Lag utformingen
+# I en boks på en side som venter på å få vite hva den skal inneholde; trykket velges det.
+pages-design-choose-element = Velg et element

@@ -26,6 +26,7 @@ use super::adjusting::Nearer;
 use super::asking::Means;
 use super::book::Book;
 use super::design::Design;
+use super::designs::{DesignShown, designs_of};
 use super::drawing;
 use super::everything::{AskedOf, everything};
 use super::laying::{self, Laid, Laying};
@@ -116,6 +117,8 @@ enum Ask {
     Boxes(String),
     /// What is to be said of the design for something to be done to a page.
     Lay(usize, Laying),
+    /// The designs of pages that the document has, to be chosen for a page.
+    Designs,
     /// All the pages as a PDF.
     Pdf,
 }
@@ -134,6 +137,7 @@ enum Answer {
     Look(Option<Box<LookTold>>),
     Boxes(Vec<BoxOn>),
     Laid(Option<Laid>),
+    Designs(Vec<DesignShown>),
     /// The pages as a PDF, in a file.
     Pdf(PathBuf),
     /// Everything asked for has been told.
@@ -241,6 +245,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         Ask::Look(asked) => return Answer::Look(everything(book, &asked).map(Box::new)),
         Ask::Boxes(id) => return Answer::Boxes(map::boxes_of(book, &id)),
         Ask::Lay(page, laying) => return Answer::Laid(laying::lay(book, page, &laying)),
+        Ask::Designs => return Answer::Designs(designs_of(&book.design)),
         Ask::Pdf => {
             let path = job.place.join("pages.pdf");
             let write = |bytes: Vec<u8>| std::fs::write(&path, bytes).context(|| tr!("io-writing", path = &path));
@@ -481,6 +486,19 @@ pub fn lay(work: &Path, key: &str, page: usize, laying: &Laying) -> Result<Optio
     })
 }
 
+/// The designs of pages that the document of a key has, as its pages were made last, to be chosen for a page.
+pub fn designs(work: &Path, key: &str) -> Result<Vec<DesignShown>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = Vec::new();
+        ask(child, &Ask::Designs, ASKING_TIME, &mut |answer| {
+            if let Answer::Designs(designs) = answer {
+                out = designs;
+            }
+        })?;
+        Ok(out)
+    })
+}
+
 /// Writes the pages of a key, as they were made last, as a PDF. It is put
 /// where it is to be once it is written whole.
 pub fn pdf(work: &Path, key: &str, path: &Path) -> Result<()> {
@@ -554,6 +572,10 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             true
         }
         Answer::Made(..) | Answer::Found(_) | Answer::Look(_) | Answer::Boxes(_) | Answer::Laid(_) | Answer::Pdf(_) => {
+            told(answer);
+            true
+        }
+        Answer::Designs(_) => {
             told(answer);
             true
         }

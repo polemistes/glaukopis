@@ -1464,6 +1464,44 @@ with the page and not with the text on it, so a page that holds nothing but boxe
 keeps them where they are. Its head names the first element that begins in its
 boxes.
 
+#### The design of a page
+
+A page is made by a **design**: its boxes, where they stand and how they look.
+Take the page, by **Page 12** in the path of the bar at anything on it, and the
+bar says which design the page has, after **Design**. A page that has
+been laid out by hand, and differs from every design of the document, says **Of
+its own**.
+
+Press the design, and all the designs of the document are shown as small
+pages, each with its name. Point at one, and your page is shown made by it, in
+its place, until the pointer leaves it: the text flows into it by itself.
+Click one, and the page has it. Over the small pages you choose where it holds:
+
+- **Only this page**;
+- **Every page like this**, the pages that come in the same place as this one;
+  or, where the page is the first of an element of a kind your document is
+  divided into, **The first page of every chapter**, in your document's own
+  word for it.
+
+**Ctrl+Z** takes back the design that was chosen.
+
+#### A design made of a page
+
+A page that came out well can be used again. Its design is its boxes and how
+they look, without what they contain. Press the design in its bar, and under
+the small pages of a page that you have laid out by hand is **A design of this
+page**: give it a name and press **Make the design**. For any other page,
+press **New design**, the last of the small pages, to get the same. The page is
+then made by that design, and it stands among the designs of the document from
+then on, for other pages to be made by.
+
+Choose it for another page, and its boxes there wait to be told what they
+contain: each is a dashed frame with **Choose an element** in it. Press that to
+choose the element in the list of the box, or drag an element onto the box
+from the list at the left. A box that you change for **Every page like this**
+is changed on every page of the design; one changed for **Only this page** is
+changed on that page, and stays so.
+
 ### All pages
 
 **All pages**, in the menu of the size of the pages, or **Ctrl+Shift+A**,

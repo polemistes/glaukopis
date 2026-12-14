@@ -37,6 +37,7 @@
   import FontField from './fields/FontField.svelte';
   import type { Laid } from './laid';
   import Placed from './moving/Placed.svelte';
+  import PageDesign from './designs/PageDesign.svelte';
   import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
   import type { Taking } from './taking.svelte';
@@ -318,6 +319,7 @@
         {/if}
       {/each}
     </div>
+    <PageDesign {taking} {adjusting} {onkeys} />
     {#if factsShown.length}
       <dl>
         {#each factsShown as fact (fact.id)}

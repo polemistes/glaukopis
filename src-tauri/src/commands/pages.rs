@@ -16,6 +16,7 @@ use tauri::{AppHandle, Manager};
 use glaukopis_core::document::bibliography;
 use glaukopis_core::library::fonts::{FontFile, take_in};
 use glaukopis_core::pages::adjusting::Nearer;
+use glaukopis_core::pages::designs::DesignShown;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::fonts::{self, FontHas};
 use glaukopis_core::pages::laying::{Laid, Laying};
@@ -126,6 +127,13 @@ pub async fn pages_boxes(app: AppHandle, key: String, id: String) -> CommandResu
 #[tauri::command]
 pub async fn pages_lay(app: AppHandle, key: String, page: usize, laying: Laying) -> CommandResult<Option<Laid>> {
     blocking(move || Ok(served::lay(&app.state::<AppState>().data.work(), &key, page, &laying)?)).await
+}
+
+/// The designs of pages that the document of a key has, as its pages were made last, to be chosen for a page: each with
+/// its boxes at a page at the right, to be drawn as a small page.
+#[tauri::command]
+pub async fn pages_designs(app: AppHandle, key: String) -> CommandResult<Vec<DesignShown>> {
+    blocking(move || Ok(served::designs(&app.state::<AppState>().data.work(), &key)?)).await
 }
 
 /// What a family of fonts has that can be chosen: its weights and widths, whether it has an italic, and the features of

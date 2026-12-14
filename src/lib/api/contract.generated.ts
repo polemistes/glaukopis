@@ -6685,6 +6685,60 @@ export const pagesLayings: pages.Laying[] = [
   }
 ];
 
+export const pagesDesigns: pages.DesignShown[] = [
+  {
+    "boxes": [
+      {
+        "carries": "text",
+        "columns": [
+          [
+            72.0,
+            140.0
+          ],
+          [
+            232.0,
+            140.0
+          ]
+        ],
+        "height": 600.0,
+        "name": "text",
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      }
+    ],
+    "height": 842.0,
+    "name": "text",
+    "width": 595.0
+  },
+  {
+    "boxes": [
+      {
+        "border": true,
+        "carries": "nothing",
+        "columns": [
+          [
+            80.0,
+            100.0
+          ]
+        ],
+        "empty": true,
+        "ground": "#b8ccd2",
+        "height": 600.0,
+        "name": "b1",
+        "width": 300.0,
+        "x": 72.0,
+        "y": 72.0
+      }
+    ],
+    "called": "Two texts and a song",
+    "ground": "#ffffff",
+    "height": 842.0,
+    "name": "design-a1",
+    "width": 595.0
+  }
+];
+
 export const pageMaps: pages.PageMap[] = [
   {
     "boxes": [

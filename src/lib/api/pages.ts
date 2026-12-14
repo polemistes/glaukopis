@@ -628,6 +628,46 @@ export const pagesBoxes = (key: string, id: string) => call<BoxOn[]>('pages_boxe
 export const pagesLay = (key: string, page: number, laying: Laying) =>
   call<Laid | null>('pages_lay', { key, page, laying });
 
+/**
+ * A design of pages that the document has, as it is shown to be chosen for a
+ * page (`crates/core/src/pages/designs.rs`): its boxes at a page at the right,
+ * drawn as a small page with no text set for it. Lengths in points.
+ */
+export interface DesignShown {
+  /** Its name in the design, by which a page is given it. */
+  name: string;
+  /** What the writer called it, where it was made of a page. */
+  called?: string;
+  width: number;
+  height: number;
+  /** The colour of its ground, `#rrggbb`. */
+  ground?: string;
+  /** Its boxes in the order they are drawn in, the last in front. */
+  boxes: BoxShown[];
+}
+
+/** A box of a design, as it is shown on a small page: from the top left corner of the page. */
+export interface BoxShown {
+  name: string;
+  /** What it carries, as a word, as `MapBox.carries` says it. */
+  carries: MapBox['carries'];
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Its columns: where each begins on the page, and how wide it is. */
+  columns: [x: number, width: number][];
+  /** The colour of its ground, `#rrggbb`. */
+  ground?: string;
+  /** It has a line about it, or at some of its sides. */
+  border?: boolean;
+  /** It is there though there is nothing for it. */
+  empty?: boolean;
+}
+
+/** The designs of pages that the document has, but for those that are one page's own, as its pages were made last. */
+export const pagesDesigns = (key: string) => call<DesignShown[]>('pages_designs', { key });
+
 /** What a font has that can be chosen; nothing of one that is not there. */
 export interface FontHas {
   /** The weights it comes in, 400 the usual one, and its widths, in parts of the normal. */

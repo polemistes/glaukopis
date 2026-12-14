@@ -37,6 +37,9 @@ mod cells_tests;
 pub mod colour;
 pub mod counting;
 pub mod design;
+pub mod designs;
+#[cfg(test)]
+mod designs_tests;
 mod down;
 pub mod drawing;
 #[cfg(test)]

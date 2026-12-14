@@ -75,6 +75,8 @@
   import { wordsOn } from './testing';
   import { firstUnder } from './under';
   import Coming from './adding/Coming.svelte';
+  import Designing from './designs/Designing.svelte';
+  import { holdDesigns } from './designs/designs.svelte';
   import { Drawing } from './adding/drawing.svelte';
   import type { Added } from './adding/adding';
   import AllPages from './all/AllPages.svelte';
@@ -138,6 +140,10 @@
       return pages.boxed;
     },
   });
+
+  // The designs of the pages, another chosen for a page and one made of it (`designs/`).
+  // svelte-ignore state_referenced_locally
+  holdDesigns({ key, project, at, pages, taking, adjusting });
 
   // ---- everything about what is taken ----
 
@@ -797,6 +803,7 @@
             {/if}
           </div>
         {/each}
+        <Designing {laid} {scale} drawnPages={near.near} />
         {#if taking.taken && !adjusting.whole}
           <TakenBar
             {taking}

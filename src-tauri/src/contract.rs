@@ -646,6 +646,48 @@ fn what_is_sent_is_what_the_interface_declares() {
             Laying::Make { id: "d1".into(), name: "Two texts and a song".into() },
         ]
     };
+    let pages_designs = {
+        use glaukopis_core::pages::designs::{BoxShown, DesignShown};
+        let text = BoxShown {
+            name: "text".into(),
+            carries: "text".into(),
+            x: 72.0,
+            y: 72.0,
+            width: 300.0,
+            height: 600.0,
+            columns: vec![(72.0, 140.0), (232.0, 140.0)],
+            ground: None,
+            border: false,
+            empty: false,
+        };
+        let waits = BoxShown {
+            name: "b1".into(),
+            carries: "nothing".into(),
+            ground: Some("#b8ccd2".into()),
+            border: true,
+            empty: true,
+            columns: vec![(80.0, 100.0)],
+            ..text.clone()
+        };
+        vec![
+            DesignShown {
+                name: "text".into(),
+                called: None,
+                width: 595.0,
+                height: 842.0,
+                ground: None,
+                boxes: vec![text],
+            },
+            DesignShown {
+                name: "design-a1".into(),
+                called: Some("Two texts and a song".into()),
+                width: 595.0,
+                height: 842.0,
+                ground: Some("#ffffff".into()),
+                boxes: vec![waits],
+            },
+        ]
+    };
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
         use glaukopis_core::pages::map::{Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
@@ -1410,6 +1452,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pagesBoxes", "pages.BoxOn[]", &pages_boxes);
     put("pagesLaid", "pages.Laid", &pages_laid);
     put("pagesLayings", "pages.Laying[]", &pages_layings);
+    put("pagesDesigns", "pages.DesignShown[]", &pages_designs);
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);
