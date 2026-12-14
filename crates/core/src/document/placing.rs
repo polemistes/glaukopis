@@ -11,7 +11,7 @@
 //!   made what they must be by `resources/pandoc/tables.lua`.
 //! - **Word**: tables without lines that hold what stands together, floating
 //!   where the text flows around them; what Pandoc writes is marked, and set
-//!   right after (`export/after.rs`).
+//!   right after (`export/word/right.rs`).
 //! - **Writer**: frames and tables, likewise.
 
 use serde_json::{Value, json};

@@ -808,4 +808,9 @@ fn the_name_over_a_contents_is_in_the_style_of_its_element_and_in_no_list() {
     assert_eq!(val(paragraph(&tree, "Contents"), "pPr/outlineLvl", "val"), Some("9"));
     let entries = tree.descendants().filter(|n| is(*n, "hyperlink")).map(words_in).collect::<Vec<_>>();
     assert_eq!(entries[..2], ["Part\u{a0}I The first part", "1\u{2002}The wrath"]);
+    // A chapter under a part opens its page as one that stands first does, after the quiet page of the part.
+    let sections = sections_of(&m);
+    let part = sections.iter().position(|(begins, ..)| begins == "oddPage").unwrap();
+    let (_, parts, first) = &sections[part + 1];
+    assert!(*first && parts.iter().any(|p| p.starts_with("first=")), "{sections:?}");
 }

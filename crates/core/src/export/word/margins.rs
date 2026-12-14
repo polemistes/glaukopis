@@ -207,6 +207,9 @@ impl Section {
             }
             if has_first {
                 parts.reference(kind, "first", &first, &self.names, &mut s);
+            } else {
+                // One that has no first page of its own hands none on, in other programs than Word.
+                parts.held.remove(&(kind, "first"));
             }
         }
         let format = if lettered { "<w:numFmt w:val=\"lowerLetter\"/>" } else { "" };

@@ -325,7 +325,7 @@ fn rest(s: &Setup) -> Request {
     r
 }
 
-/// Writes a document of several types where `GLAUKOPIS_LOOK_AT` says, to be opened and looked at.
+/// Writes a document of several types as every kind of file where `GLAUKOPIS_LOOK_AT` says, to be opened and looked at.
 #[test]
 fn documents_to_be_looked_at() {
     let Some(to) = std::env::var_os("GLAUKOPIS_LOOK_AT").map(PathBuf::from) else { return };
@@ -334,6 +334,10 @@ fn documents_to_be_looked_at() {
         let r = whole(&s, design);
         fs::write(to.join(format!("{design}.form")), format!("{:#?}", r.form())).unwrap();
         fs::copy(made(&s, &r), to.join(format!("{design}.odt"))).unwrap();
+        for target in [Target::Docx, Target::Html, Target::Epub, Target::Latex, Target::Markdown] {
+            let path = to.join(format!("{design}.{}", target.extension()));
+            export(&s.ctx(), &r, target, &path, &ExportOptions::default()).unwrap();
+        }
     }
     fs::copy(made(&s, &rest(&s)), to.join("rest.odt")).unwrap();
 }

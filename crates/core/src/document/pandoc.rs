@@ -1008,7 +1008,7 @@ impl Converter<'_> {
     /// Words with the colour behind them that their writer gave them (ADR
     /// 0116), about everything else that is said of them. Markdown has the
     /// words alone; Word and Writer are given them in a named style, which
-    /// the pattern document is given (`export/reference.rs`).
+    /// the pattern document is given (`export/word/styles.rs`, `export/writer.rs`).
     fn grounded(&self, current: Vec<Value>, marks: &std::collections::BTreeMap<String, Value>) -> Vec<Value> {
         let Some(hex) = super::grounds::ground_of(marks).filter(|_| !current.is_empty()) else { return current };
         let x = &self.extras;
