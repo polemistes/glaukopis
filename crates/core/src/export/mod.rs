@@ -128,9 +128,13 @@ impl Target {
                 quiet: vec![raw("latex", "\\clearpage\\thispagestyle{empty}")],
                 ..PageBegins::default()
             },
-            Target::Odt => {
-                PageBegins { page, opener: writer::opener(f), right: writer::right(f), ..PageBegins::default() }
-            }
+            Target::Odt => PageBegins {
+                page,
+                opener: writer::opener(f),
+                right: writer::right(f),
+                quiet: writer::quiet(f),
+                quiet_right: writer::quiet_right(f),
+            },
             Target::Markdown | Target::Html | Target::Epub => PageBegins::default(),
         }
     }

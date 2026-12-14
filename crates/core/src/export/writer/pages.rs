@@ -1,0 +1,230 @@
+//! The pages of a document for Writer, and what stands over and under their
+//! text.
+//!
+//! The running text stands on Writer's own usual page. A page that has
+//! another head or foot is one of its own, which the paragraph that begins it
+//! asks for (`content.rs`), and after which the usual ones go on: the first
+//! of the document, one that an element of the first level begins, and one
+//! that must be at the right, before which Writer leaves a page empty where
+//! it has to; and one with neither, as a title page or a dedication has.
+
+use std::fmt::Write as _;
+
+use super::styles::pt;
+use crate::export::form::{Form, Item, Margin, Numbers, Sides};
+use crate::export::package::xml;
+
+/// What the pages are called in the file. The first is Writer's name for the usual one.
+const USUAL: &str = "Standard";
+pub const FIRST: &str = "First_20_Page";
+pub const OPENER: &str = "Opener";
+pub const RIGHT: &str = "Right_20_Page";
+pub const QUIET: &str = "Quiet_20_Page";
+pub const QUIET_RIGHT: &str = "Quiet_20_Right_20_Page";
+
+/// Some page has a head or a foot.
+pub fn speaks(f: &Form) -> bool {
+    !f.header.is_empty() || !f.footer.is_empty()
+}
+
+/// The first page has another head or foot than the rest.
+pub fn first_differs(f: &Form) -> bool {
+    [&f.header, &f.footer].iter().any(|margin| margin.first != margin.right)
+}
+
+/// A page that an element of the first level begins has.
+pub fn opener_differs(f: &Form) -> bool {
+    [&f.header, &f.footer].iter().any(|margin| margin.opener != margin.right)
+}
+
+/// How Writer writes numbers.
+fn numbers(of: Numbers) -> &'static str {
+    match of {
+        Numbers::Arabic => "1",
+        Numbers::Roman => "I",
+        Numbers::RomanLower => "i",
+        Numbers::Letters => "A",
+        Numbers::LettersLower => "a",
+    }
+}
+
+/// The three places of a head or a foot, in one paragraph, with a tab between them.
+fn line(sides: &Sides, style: &str, f: &Form) -> String {
+    let format = numbers(f.page.numbers);
+    let piece = |item: &Item| match item {
+        Item::Page => {
+            format!("<text:page-number text:select-page=\"current\" style:num-format=\"{format}\">1</text:page-number>")
+        }
+        Item::Pages => format!("<text:page-count style:num-format=\"{format}\">1</text:page-count>"),
+        Item::Name(level) => format!("<text:chapter text:display=\"name\" text:outline-level=\"{level}\"/>"),
+        Item::Words(words) => spaced(words),
+    };
+    let place = |items: &[Item]| items.iter().map(piece).collect::<String>();
+    let all = format!("{}<text:tab/>{}<text:tab/>{}", place(&sides.left), place(&sides.center), place(&sides.right));
+    let all = all.strip_suffix("<text:tab/>").unwrap_or(&all);
+    let all = all.strip_suffix("<text:tab/>").unwrap_or(all);
+    format!("<text:p text:style-name=\"{style}\">{all}</text:p>")
+}
+
+/// Words with the spaces as they stand: of several, Writer reads but one.
+fn spaced(words: &str) -> String {
+    let mut out = String::new();
+    let mut spaces = 0;
+    for c in words.chars() {
+        if c == ' ' {
+            spaces += 1;
+            continue;
+        }
+        space(&mut out, std::mem::take(&mut spaces));
+        out.push_str(&xml(&c.to_string()));
+    }
+    space(&mut out, spaces);
+    out
+}
+
+fn space(out: &mut String, many: usize) {
+    match many {
+        0 => {}
+        1 => out.push_str("<text:s/>"),
+        n => {
+            let _ = write!(out, "<text:s text:c=\"{n}\"/>");
+        }
+    }
+}
+
+/// What is at the left stands at the right and the other way: at a page at the left, of what is
+/// said for one at the right alone.
+fn turned(sides: &Sides) -> Sides {
+    Sides { left: sides.right.clone(), center: sides.center.clone(), right: sides.left.clone() }
+}
+
+/// One page of the file: its name, how its head and foot are at the right and at the left.
+struct Page<'a> {
+    name: &'a str,
+    shown: &'a str,
+    next: Option<&'a str>,
+    /// It is always at the right.
+    right: bool,
+    header: (Sides, Sides),
+    footer: (Sides, Sides),
+}
+
+impl Page<'_> {
+    fn layout(&self, f: &Form) -> String {
+        let page = &f.page;
+        // The margin of Writer's page goes to the head where there is one, and what is left to the text is a room
+        // under it.
+        let margin = |margin: &Margin, sides: &(Sides, Sides), whole: f64, which: &str, side: &str| {
+            if sides.0.is_empty() && sides.1.is_empty() {
+                return (whole, format!("<style:{which}-style/>"));
+            }
+            let high = margin.set.line.max(margin.set.size).max(1.0);
+            let away = margin.away.min(whole - high).max(0.0);
+            let room = (whole - away - high).max(0.0);
+            let style = format!(
+                "<style:{which}-style><style:header-footer-properties svg:height=\"{}\" fo:margin-left=\"0pt\" \
+                 fo:margin-right=\"0pt\" fo:margin-{side}=\"{}\" style:dynamic-spacing=\"false\"/></style:{which}-style>",
+                pt(high + room),
+                pt(room)
+            );
+            (away, style)
+        };
+        let (top, header) = margin(&f.header, &self.header, page.top, "header", "bottom");
+        let (foot, footer) = margin(&f.footer, &self.footer, page.foot, "footer", "top");
+        let usage = match (self.right, page.facing) {
+            (true, _) => " style:page-usage=\"right\"",
+            (_, true) => " style:page-usage=\"mirrored\"",
+            _ => "",
+        };
+        let notes = &f.notes;
+        let line = if notes.line > 0.0 && notes.line_width > 0.0 { "solid" } else { "none" };
+        format!(
+            "<style:page-layout style:name=\"{layout}\"{usage}><style:page-layout-properties fo:page-width=\"{}\" \
+             fo:page-height=\"{}\" style:num-format=\"{}\" style:print-orientation=\"{}\" fo:margin-top=\"{}\" \
+             fo:margin-bottom=\"{}\" fo:margin-left=\"{}\" fo:margin-right=\"{}\" style:writing-mode=\"lr-tb\" \
+             style:footnote-max-height=\"0pt\"><style:footnote-sep style:width=\"{}\" style:distance-before-sep=\"{}\" \
+             style:distance-after-sep=\"{}\" style:line-style=\"{line}\" style:adjustment=\"left\" style:rel-width=\"{}%\" \
+             style:color=\"{}\"/></style:page-layout-properties>{header}{footer}</style:page-layout>",
+            pt(page.width),
+            pt(page.height),
+            numbers(page.numbers),
+            if page.width > page.height { "landscape" } else { "portrait" },
+            pt(top),
+            pt(foot),
+            pt(page.inner),
+            pt(page.outer),
+            pt(notes.line_width),
+            pt(notes.before),
+            pt(notes.after),
+            (notes.line / page.text_width() * 100.0).round().clamp(0.0, 100.0),
+            notes.line_colour,
+            layout = self.layout_name(),
+        )
+    }
+
+    fn layout_name(&self) -> String {
+        format!("Gk{}", self.name.replace("_20_", ""))
+    }
+
+    fn master(&self, f: &Form) -> String {
+        let mut s = format!("<style:master-page style:name=\"{}\"", self.name);
+        if self.shown != self.name {
+            let _ = write!(s, " style:display-name=\"{}\"", self.shown);
+        }
+        let _ = write!(s, " style:page-layout-name=\"{}\"", self.layout_name());
+        if let Some(next) = self.next {
+            let _ = write!(s, " style:next-style-name=\"{next}\"");
+        }
+        s.push('>');
+        for ((right, left), which, style) in [(&self.header, "header", "Header"), (&self.footer, "footer", "Footer")] {
+            if right.is_empty() && left.is_empty() {
+                continue;
+            }
+            let _ = write!(s, "<style:{which}>{}</style:{which}>", line(right, style, f));
+            if f.page.facing && !self.right && left != right {
+                let _ = write!(s, "<style:{which}-left>{}</style:{which}-left>", line(left, style, f));
+            }
+        }
+        s.push_str("</style:master-page>");
+        s
+    }
+}
+
+/// How the pages are laid out, and the pages themselves.
+pub fn written(f: &Form) -> (String, String) {
+    // What is said of a page that is begun is said of one at the right. Where the usual pages have their
+    // numbers outermost, at the one side and at the other, so has it.
+    let outside = |at: &[Item]| at.contains(&Item::Page);
+    let mirrored = |margin: &Margin| outside(&margin.right.right) && outside(&margin.left.left);
+    let begun = |margin: &Margin, sides: &Sides| {
+        let left = if mirrored(margin) { turned(sides) } else { sides.clone() };
+        (sides.clone(), left)
+    };
+    let usual = |margin: &Margin| (margin.right.clone(), margin.left.clone());
+    let mut pages = vec![Page {
+        name: USUAL,
+        shown: USUAL,
+        next: None,
+        right: false,
+        header: usual(&f.header),
+        footer: usual(&f.footer),
+    }];
+    for (name, shown, right, differs) in [
+        (FIRST, "First Page", false, first_differs(f)),
+        (OPENER, OPENER, false, opener_differs(f)),
+        (RIGHT, "Right Page", true, true),
+        (QUIET, "Quiet Page", false, speaks(f)),
+        (QUIET_RIGHT, "Quiet Right Page", true, speaks(f)),
+    ] {
+        if !differs {
+            continue;
+        }
+        let of = |margin: &Margin| match name {
+            QUIET | QUIET_RIGHT => Default::default(),
+            FIRST => begun(margin, &margin.first),
+            _ => begun(margin, &margin.opener),
+        };
+        pages.push(Page { name, shown, next: Some(USUAL), right, header: of(&f.header), footer: of(&f.footer) });
+    }
+    (pages.iter().map(|page| page.layout(f)).collect(), pages.iter().map(|page| page.master(f)).collect())
+}

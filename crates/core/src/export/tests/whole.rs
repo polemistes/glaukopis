@@ -111,7 +111,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
     let odt = out.join("parts.odt");
     export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
     let content = unzip(&odt, "content.xml");
-    assert!(content.contains("text:style-name=\"Dedication\"") && content.contains("For the goddess."), "{content}");
+    assert!(content.contains("style-name=\"Dedication\"") && content.contains("For the goddess."), "{content}");
     assert!(unzip(&odt, "styles.xml").contains("style:name=\"Dedication\""));
 
     // The e-book: the parts with their classes, and the cover the
@@ -235,7 +235,7 @@ fn a_part_the_template_does_not_list_is_printed_by_its_place() {
     assert!(xml.contains("Summary") && xml.contains("Zzsummaryzz"), "{xml}");
 }
 
-/// The same in every other kind of file: one break of the page after the
+/// The same in the other kinds of file (of Writer see `writer.rs`): one break of the page after the
 /// text of the part, none before it at the head, and one where two such
 /// parts follow each other.
 #[test]
@@ -253,7 +253,6 @@ fn a_part_on_a_page_of_its_own_is_the_same_in_every_kind_of_file() {
     let title = "Wrath and the hero";
     for (target, name, inner, page, nothing) in [
         (Target::Docx, "alone.docx", "word/document.xml", "<w:pageBreakBefore", "<w:p"),
-        (Target::Odt, "alone.odt", "content.xml", "text:style-name=\"Pagebreak\"", "<text:p"),
         (Target::Latex, "alone.tex", "", "\\clearpage", "\\null"),
         (Target::Html, "alone.html", "", "<div class=\"gk-new-page\">", ""),
     ] {
@@ -327,19 +326,15 @@ fn breaks_of_the_page_and_the_column_in_every_kind_of_document() {
     roxmltree::Document::parse(&document).unwrap();
     assert!(document.contains("w:br w:type=\"column\"") && document.contains("<w:pageBreakBefore"), "{document}");
 
-    // Writer: the breaks are paragraphs in styles that break.
+    // Writer: what comes after breaks it (`writer.rs`).
     let odt = out.join("breaks.odt");
     let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
     assert!(e.warnings.is_empty(), "{:?}", e.warnings);
     let content = unzip(&odt, "content.xml");
-    roxmltree::Document::parse(&content).unwrap();
-    let styles = unzip(&odt, "styles.xml");
-    roxmltree::Document::parse(&styles).unwrap();
-    for (name, what) in [("Page_20_Break", "page"), ("Column_20_Break", "column")] {
-        assert!(content.contains(&format!("text:style-name=\"{name}\"")), "{name}: {content}");
-        let at = styles.find(&format!("style:name=\"{name}\"")).unwrap_or_else(|| panic!("no {name}"));
-        assert!(styles[at..].contains(&format!("fo:break-before=\"{what}\"")), "{styles}");
-    }
+    assert!(
+        ["page", "column"].iter().all(|what| content.contains(&format!("fo:break-before=\"{what}\""))),
+        "{content}"
+    );
 
     // A page of the web is told by its style; Markdown as TeX writes it.
     let html = out.join("breaks.html");

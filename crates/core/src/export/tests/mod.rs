@@ -5,6 +5,7 @@ mod latex;
 mod web;
 mod whole;
 mod word;
+mod writer;
 
 use std::fs;
 use std::path::{Path, PathBuf};
