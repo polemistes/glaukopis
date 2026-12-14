@@ -543,8 +543,8 @@ impl Form {
         let mut page = r.page();
         let first =
             told.first().and_then(|t| t.pages.first().cloned()).or_else(|| design.pages_of(None).into_iter().next());
-        // The chapters and their like, or where there are none whatever else begins pages of its own.
-        let opens = |t: &&Told| t.level == 1 && !t.pages.is_empty() && t.style.is_some();
+        // The chapters and their like, or where there are none whatever else has a page of another design to begin on.
+        let opens = |t: &&Told| t.pages.first().is_some_and(|page| page != TEXT && speaks(design, page));
         let opener = told.iter().filter(opens).find(|t| !t.apart).or_else(|| told.iter().find(opens));
         let names = PageNames {
             opener: opener.and_then(|t| t.pages.first().cloned()).filter(|name| name != TEXT),
@@ -698,12 +698,14 @@ fn name_all(doc: &mut Document) {
     doc.sections.iter_mut().for_each(|section| of_section(section, &mut name));
 }
 
+/// Whether pages of a design have words of their own, at their head or their foot.
+fn speaks(design: &Design, page: &str) -> bool {
+    design.boxes_of(page).iter().any(|(_, of)| matches!(of.carries, Carries::Words(_)))
+}
+
 /// Writes what is told of every element into it, and leaves out the names that are not printed.
 fn settle(doc: &mut Document, design: &Design, told: &[Told]) {
-    let speaks = |page: &str| {
-        let said = |of: &crate::pages::sheet::BoxDesign| matches!(of.carries, Carries::Words(_));
-        design.boxes_of(page).iter().any(|(_, of)| said(of))
-    };
+    let speaks = |page: &str| speaks(design, page);
     let others = speaks(TEXT);
     let told: HashMap<&str, &Told> = told.iter().rev().filter_map(|t| Some((t.element.as_deref()?, t))).collect();
     let of = |element: &Option<String>| element.as_deref().and_then(|id| told.get(id));
@@ -714,6 +716,7 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told]) {
         text: t.text.clone(),
         begins: t.begins,
         quiet: others && t.pages.first().is_some_and(|page| !speaks(page)),
+        opens: t.pages.first().is_some_and(|page| page != TEXT && speaks(page)),
     };
     let one = |section: &mut Section| {
         let Some(t) = of(&section.element) else { return };

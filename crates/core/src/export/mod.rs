@@ -938,7 +938,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             _ => None,
         };
         if let Some(part) = placing {
-            converter.begin(&part.there, 1, &mut blocks);
+            converter.begin(&part.there, &mut blocks);
         }
         let begun = blocks.len();
         match item {

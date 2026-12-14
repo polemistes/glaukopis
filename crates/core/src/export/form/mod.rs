@@ -378,7 +378,7 @@ pub struct Margin {
     pub right: Sides,
     /// On a page at the left, where pages face each other: else as `right`.
     pub left: Sides,
-    /// On the first page of the document, and on one that an element of the first level begins.
+    /// On the first page of the document, and on one that a chapter or its like opens ([`There::opens`]).
     pub first: Sides,
     pub opener: Sides,
     pub set: Set,
@@ -448,6 +448,8 @@ pub struct There {
     pub begins: Option<Begins>,
     /// That page has nothing at its head or its foot, where others have.
     pub quiet: bool,
+    /// That page is an opener: it has a design of its own, with a head and a foot that may be others than the rest have.
+    pub opens: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

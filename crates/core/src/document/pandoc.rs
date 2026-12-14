@@ -214,8 +214,9 @@ pub struct PageBegins {
 }
 
 impl PageBegins {
-    /// What is written before an element so deep that begins so.
-    fn before(&self, begins: Begins, quiet: bool, level: u8) -> &[Value] {
+    /// What is written before an element that begins so.
+    fn before(&self, begins: Begins, there: &There) -> &[Value] {
+        let quiet = there.quiet;
         let opener = if self.opener.is_empty() { &self.page } else { &self.opener };
         match begins {
             Begins::Text | Begins::Column => &[],
@@ -223,7 +224,7 @@ impl PageBegins {
             _ if quiet && !self.quiet.is_empty() => &self.quiet,
             Begins::Right if !self.right.is_empty() => &self.right,
             Begins::Right => opener,
-            Begins::Page | Begins::Left if level <= 1 => opener,
+            Begins::Page | Begins::Left if there.opens => opener,
             Begins::Page | Begins::Left => &self.page,
         }
     }
@@ -525,12 +526,12 @@ impl Converter<'_> {
 
     /// What begins the page of an element, where it begins one. What is
     /// written is settled when the whole document is (`settle_pages`).
-    pub(crate) fn begin(&self, there: &There, level: u8, out: &mut Vec<Value>) {
+    pub(crate) fn begin(&self, there: &There, out: &mut Vec<Value>) {
         let Some(begins) = there.begins.filter(|begins| *begins >= Begins::Page) else { return };
         match self.extras.flavour {
             Flavour::Plain if !self.extras.classes => {}
             _ => {
-                let breaks = self.begins.before(begins, there.quiet, level).to_vec();
+                let breaks = self.begins.before(begins, there).to_vec();
                 out.push(json!({"t": "Div", "c": [["", [PAGE_BEGINS], []], breaks]}));
             }
         }
@@ -560,7 +561,7 @@ impl Converter<'_> {
         match section.bounds.made {
             Some(n) => {
                 self.extras.line_before.borrow_mut().take();
-                self.begin(&section.there, section.level, &mut own);
+                self.begin(&section.there, &mut own);
                 own.extend(self.extras.made.borrow().get(&n).cloned().unwrap_or_default());
                 let mut text = Vec::new();
                 self.blocks(&section.blocks, &mut text);
@@ -587,12 +588,12 @@ impl Converter<'_> {
         if name.is_none() && body.is_empty() {
             // A part that has a page of its own and prints nothing is a page all the same; another element is nothing.
             if section.kind.is_some() && section.there.begins.is_some() {
-                self.begin(&section.there, section.level, out);
+                self.begin(&section.there, out);
                 self.blank(out);
             }
             return;
         }
-        self.begin(&section.there, section.level, out);
+        self.begin(&section.there, out);
         match name {
             Some((_, Some(style), anchor, words)) if style.set.run_in.is_some() => {
                 self.run_in(style, anchor, words, &mut body);
