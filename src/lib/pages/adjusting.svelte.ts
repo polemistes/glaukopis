@@ -55,6 +55,7 @@ import {
 import { asStep, stepOf as fromStep } from './changes-told';
 import { drawnOf, holdElsewhere, letBoxGo, letDrawnGo, pathFor, sayOfDrawn } from './drawn-boxes';
 import { edgesOf, type Edge } from './dragging';
+import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
@@ -169,7 +170,8 @@ export class Adjusting {
     const all = keepersOf(target, now.map).flatMap((id) => [...this.#project.adjustedIn(id)]);
     return madeOf(
       target,
-      all.filter((one) => !this.#pages.asleep.has(one.id)),
+      // Where a page ends is said by a button of its own, apart from what else is said of its line.
+      all.filter((one) => !this.#pages.asleep.has(one.id) && !endsThePage(one)),
       now.map,
     );
   });

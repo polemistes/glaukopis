@@ -84,6 +84,8 @@
   import Marks from './told/Marks.svelte';
   import { Telling } from './told/telling.svelte';
   import Words from './told/Words.svelte';
+  import Ties from './ties/Ties.svelte';
+  import { Tying } from './ties/tying.svelte';
 
   interface Props {
     project: Project;
@@ -678,6 +680,12 @@
   // svelte-ignore state_referenced_locally
   const telling = new Telling(pages, taking, adjusting, drawing, project, (n) => toPage(n));
   telling.follow();
+
+  // ---- texts tied by hand (`ties/`) ----
+
+  // svelte-ignore state_referenced_locally
+  const tying = new Tying(pages, taking, adjusting, telling, project);
+  tying.follow();
   /** What is being drawn; nothing where nothing is. */
   export const adding = () => drawing.added;
   /** Something is to be drawn, or nothing. */
@@ -841,6 +849,16 @@
           {scroller}
         />
         <Words {telling} {pages} about={adjusting.about} {laid} {scale} />
+        <Ties
+          {tying}
+          {pages}
+          {laid}
+          {scale}
+          drawnPages={near.near}
+          {scroller}
+          view={{ left: scrolledLeft, top: scrolled, width: room.width, height: room.height }}
+          onkeys={() => scroller?.focus({ preventScroll: true })}
+        />
       </div>
     {:else if pages.failure === null}
       <div class="coming" data-pages-coming><Spinner size={22} /></div>

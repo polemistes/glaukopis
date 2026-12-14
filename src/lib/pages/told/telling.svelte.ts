@@ -23,6 +23,7 @@ import { isInStep, letInStepGo } from '../in-step/in-step';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Taking } from '../taking.svelte';
+import { isHalf, tieOf, tieWith, untie } from '../ties/ties';
 import { samePlace } from '../under';
 import { stepOf, type Way } from '../ways';
 import { carriesOf, linesIn, pictureSaid, shrinkFor, toTheNext } from './mending';
@@ -137,11 +138,17 @@ export class Telling {
     return out;
   });
 
-  /** What was adjusted by hand and acts on a page. */
+  /** What was adjusted by hand and acts on a page: of a tie whose two words stand there, one half. */
   on(page: number): Adjusted[] {
     const ids = this.#pages.pages[page - 1]?.adjusted ?? [];
-    // Two texts kept in step all through are told by their boxes, each pair once (`in-step/`).
-    return ids.flatMap((id) => this.#all.get(id) ?? []).filter((one) => !isInStep(one));
+    // Two texts kept in step all through are told by their boxes, each pair once (`in-step/`); a tie by hand once.
+    const ties = new Set<string>();
+    return ids.flatMap((id) => {
+      const one = this.#all.get(id);
+      if (!one || isInStep(one) || (isHalf(one) && ties.has(tieOf(one)))) return [];
+      if (isHalf(one)) ties.add(tieOf(one));
+      return [one];
+    });
   }
 
   /** What does nothing now, of the elements that stand on a page. */
@@ -161,7 +168,10 @@ export class Telling {
     const pages = this.#pages.pages.flatMap((page, i) =>
       page.adjusted?.length ? [{ page: i + 1, all: this.on(i + 1) }] : [],
     );
-    const count = new Set(pages.flatMap(({ all }) => all.map((one) => one.id))).size;
+    // A tie is one, though its words stand on two pages.
+    const count = new Set(
+      pages.flatMap(({ all }) => all.map((one) => (isHalf(one) ? tieOf(one) : one.id))),
+    ).size;
     return { pages, count };
   });
 
@@ -185,13 +195,15 @@ export class Telling {
     return id;
   }
 
-  /** Lets an adjustment go: one step of undo, as the bar's arrow does. */
+  /** Lets an adjustment go: one step of undo, as the bar's arrow does. Of a tie, both halves. */
   letGo(one: Adjusted) {
     if (this.pointed?.one.id === one.id) this.pointed = null;
-    // Of two texts in step, both halves go together.
+    // Of a tie, by hand or of two texts in step, both halves go together.
     this.#adjusting.change(() =>
       isInStep(one)
         ? letInStepGo(this.#project, one)
+        : isHalf(one)
+          ? untie(this.#project, tieWith(this.#project, one))
         : this.#project.letAdjustmentGo(one.element, one.id),
     );
   }

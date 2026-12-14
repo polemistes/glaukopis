@@ -38,6 +38,8 @@
   import InStep from './in-step/InStep.svelte';
   import type { Laid } from './laid';
   import Placed from './moving/Placed.svelte';
+  import PageEnds from './ending/PageEnds.svelte';
+  import TieWord from './ties/TieWord.svelte';
   import PageDesign from './designs/PageDesign.svelte';
   import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
@@ -381,6 +383,8 @@
       </div>
     {/if}
     <Placed {taking} {adjusting} {onkeys} />
+    <TieWord {taking} {onkeys} />
+    <PageEnds {adjusting} {onkeys} />
     {#if leads}
       {@const where = leadTold(leads, about.pages, taken.page)}
       <button type="button" class="tool leads" data-leads onclick={() => onfollow(leads)}>

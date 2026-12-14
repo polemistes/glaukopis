@@ -80,6 +80,18 @@ pages-box-text = Text
 pages-box = Box
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Tie
+# In the bar of a word, after Tie is pressed: the next word pressed in another text is tied to it.
+pages-tie-press = Press a word in another text
+# Gives up tying the word, after Tie was pressed.
+pages-tie-give-up = Do not tie
+# In the bar of a tie: where its two words are to stand.
+pages-tie-holds = Holds
+pages-tie-same = On the same page
+pages-tie-facing = On pages that face each other
+# The two pages that a tie's words stand on, in the path of its bar.
+pages-pages-two = Pages { $first } and { $second }
+# In the bar of a line: the page ends after this line, and the text goes on on the next.
+pages-page-ends = The page ends here
 pages-thing-paragraph = Paragraph
 pages-thing-heading = Heading
 pages-thing-note = Note

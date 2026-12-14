@@ -13,6 +13,8 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { sharedAt } from '$lib/project/model/spots';
 import { GROUPS, settingName, type Kind } from '../everything/groups';
 import { namesOf, SETTINGS } from '../everything/settings';
+import { endsThePage } from '../ending/ending';
+import { isHalf, tieWith } from '../ties/ties';
 import { elementName, lengthTold, type About } from '../told';
 
 /** An adjustment in words. */
@@ -99,9 +101,16 @@ export function lettersAt(
   return all.slice(from.at, Math.max(from.at, end)).replaceAll('\u{fffc}', '');
 }
 
-/** The words that an adjustment was made at, shortened; nothing where it is no text. */
+/** The words that an adjustment was made at, shortened; nothing where it is no text. Of a tie, both its words. */
 function wordsOf(about: Pick<About, 'project' | 'called'>, one: Adjusted): string | null {
   if (isName(one)) return elementName(about, one.element);
+  if (isHalf(one)) {
+    // Its own word first, then that of the other half, where that is there.
+    const words = tieWith(about.project, one).halves.map((half) =>
+      half.from ? (lettersAt(about.project, half.element, half.from, half.to)?.trim() ?? '') : '',
+    );
+    return words.filter(Boolean).map(shortened).join(' – ') || null;
+  }
   if (isPlaced(one)) return null;
   if (one.on === 'box')
     return one.drawn ? containsOf(about, one.said.carries as CarriesSaid) : null;
@@ -154,6 +163,8 @@ function valueOf(value: unknown, unit: 'mm' | 'pt' | undefined): string | null {
 function saidOf(one: Adjusted): string {
   const said = one.said;
   if (isPlaced(one)) return t('pages-told-placed');
+  if (isHalf(one)) return t(one.said.pages === 'same' ? 'pages-tie-same' : 'pages-tie-facing');
+  if (endsThePage(one) && Object.keys(said).length === 1) return t('pages-page-ends');
   if (one.on === 'box' && one.drawn) return t('pages-told-drawn');
   const spaces = said.spaces as { over?: number; under?: number } | undefined;
   if (one.on === 'line' && spaces && Object.keys(said).length === 1)

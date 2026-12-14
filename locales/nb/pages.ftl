@@ -78,6 +78,18 @@ pages-box-text = Tekst
 pages-box = Boks
 # Two places in two texts that are to stand on the same page, or on two that face each other.
 pages-tie = Knytning
+# I linjen for et ord, etter at Knytning er trykket: det neste ordet som trykkes i en annen tekst, knyttes til det.
+pages-tie-press = Trykk på et ord i en annen tekst
+# Gir opp å knytte ordet, etter at Knytning ble trykket.
+pages-tie-give-up = Ikke knytt
+# I linjen for en knytning: hvor de to ordene skal stå.
+pages-tie-holds = Gjelder
+pages-tie-same = På samme side
+pages-tie-facing = På sider som står mot hverandre
+# De to sidene ordene i en knytning står på, i stien i linjen for den.
+pages-pages-two = Side { $first } og { $second }
+# I linjen for en linje: siden slutter etter denne linjen, og teksten fortsetter på neste.
+pages-page-ends = Siden slutter her
 pages-thing-paragraph = Avsnitt
 pages-thing-heading = Overskrift
 pages-thing-note = Note
