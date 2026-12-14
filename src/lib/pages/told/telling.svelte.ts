@@ -204,7 +204,7 @@ export class Telling {
         ? letInStepGo(this.#project, one)
         : isHalf(one)
           ? untie(this.#project, tieWith(this.#project, one))
-        : this.#project.letAdjustmentGo(one.element, one.id),
+          : this.#project.letAdjustmentGo(one.element, one.id),
     );
   }
 

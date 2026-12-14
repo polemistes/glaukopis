@@ -900,3 +900,39 @@ For the steps that come:
   goes with it.
 - The remark in the bar names a drawn box by the name the program gave it.
 - What is not placed yet is named by the tree: an element with something in a box under it is passed over, and those under it are named.
+
+## Step 21, texts that are tied (2026-12-14)
+
+Built: a tie as two halves, one in each element, at a word or of two elements all through (`ties.rs`, record 0209); the pages seen together made again
+until the text that is ahead of a place tied to another ends before it there and waits, whichever it is, of one page or of two that face each
+other; two elements in step by their inline numbers, paragraph by paragraph, or evenly between the ties, and what each way finds told before
+(`Flow::found`, the call `pages_in_step`); where a page ends said at a line (`pageEnds`); in the window *Tie* in the bar of a word, the tie shown,
+taken, said to hold on one page or two and let go (`src/lib/pages/ties/`), *The page ends here* in the bar of a line (`ending/`), *In step with* in
+the bar of a box (`in-step/`), and both in the list of what was adjusted on a page. The running text kept in pace by itself with one other is
+gone, and with it the box for the other of two texts written side by side, which now always stand in one box, and the setting *Keeps pace with the
+text*. The step was built on Opus; the main thread laid the ground and made the engine, two helpers made the window, a part each.
+
+**Looked at**: test page 2 made anew of two elements, each in a box of its own on pages that face each other after a title page, tied by their
+inline numbers and at a word by hand (`two-texts.json`); spread after spread the Greek faces the English, and the one that runs ahead ends early.
+`ties_tests.rs` holds ties by hand, by numbers, by paragraphs, evenly, of one page, four texts two over each other on facing pages held in step by
+numbers, and a page ended at a line with what is tied following it. The dice throw ties of both kinds and pages that end at a line.
+`e2e/pages-tied.mjs` and `e2e/pages-in-step.mjs` in the program.
+
+To see why a tie waits: `GLAUKOPIS_TELL_TIES=1` says, for each opening, where each text was told to end and which texts are there.
+
+For the steps that come:
+
+- A tie holds only where the other text has a box on the pages seen together, or stands there: on a first page that faces none, with a box for one
+  text alone, it is let be. A document whose texts are tied begins best with a page that holds neither, as test page 2 does.
+- A text told to end early that has no box on a later page stands after all text, as what has no room does: not tried.
+- What stands in a note or a cell is not looked at for ties; a tie at a word of the other of two texts written side by side is a tie of the text
+  they stand in together.
+- *Evenly* lets the one that is ahead be one and a half of its longest lines further on before it waits (`AHEAD`); less makes the two wait for
+  each other line by line.
+- A box of words, as `{title}`, on a page that holds nothing else prints nothing (found making test page 2): its title page is empty.
+- The count of the whole document in the list of what was adjusted does not count two texts in step.
+- In the pictures of `pages-in-step`, the text of a box laid with no room at its sides runs past its right edge: of the design or of the engine,
+  not looked into.
+- A class named `found` takes the look of a word found by a search (`src/app.css`).
+- (from 20, not done here) A heading is rarely left alone at the foot; whether a page keeps that rule without what was adjusted is not tried;
+  what no longer fits is looked for in the running text alone.

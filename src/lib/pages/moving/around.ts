@@ -31,10 +31,7 @@ const overlap = (a: Rect, b: Rect) =>
 
 /** Whether a box carries a text that runs, which other boxes may be printed over or hide. */
 const runs = (box: MapBox) =>
-  box.carries === 'text' ||
-  box.carries === 'beside' ||
-  box.carries === 'element' ||
-  box.carries === 'part';
+  box.carries === 'text' || box.carries === 'element' || box.carries === 'part';
 
 /**
  * How text goes about a box, as it says and as the boxes lie on its page:

@@ -20,7 +20,7 @@
   const step = $derived(Math.max(design.height / 64, 4));
   const thick = $derived(step * 0.42);
 
-  const TEXT = new Set(['text', 'beside', 'element', 'part', 'notes']);
+  const TEXT = new Set(['text', 'element', 'part', 'notes']);
   const PICTURE = new Set(['picture', 'figure', 'image']);
 
   /** Where the lines of a box of text stand, from its top down. */

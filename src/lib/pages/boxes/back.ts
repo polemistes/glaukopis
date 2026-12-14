@@ -19,14 +19,13 @@ export function boxToLetGo(adjusting: Adjusting): MapBox | null {
   const box = now?.there?.box;
   if (!now || !box || stepOf(now.way) !== 'box') return null;
   if (now.drawn) return box;
-  if (box.carries === 'text' || box.carries === 'beside') return null;
+  if (box.carries === 'text') return null;
   const place = adjusting.place;
   return box.path && place && place.at !== 'here' ? box : null;
 }
 
 /** Whether what a box contains stands somewhere in the text when the box is gone. */
-const fromTheText = (box: MapBox) =>
-  ['element', 'part', 'figure', 'text', 'beside'].includes(box.carries);
+const fromTheText = (box: MapBox) => ['element', 'part', 'figure', 'text'].includes(box.carries);
 
 /** What the menu of where it holds has besides, under a line: back into the text. */
 export function backItems(adjusting: Adjusting): MenuItem[] {

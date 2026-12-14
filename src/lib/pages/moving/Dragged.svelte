@@ -48,7 +48,7 @@
     const there = now?.there;
     if (!now || stepOf(now.way) !== 'box' || !there?.box || there.area.turns?.length) return null;
     const { carries, byLine } = there.box;
-    return carries === 'text' || carries === 'beside' || byLine ? null : there.box;
+    return carries === 'text' || byLine ? null : there.box;
   });
 
   /** A picture, a table or a formula in the text that is taken, which can be dragged out of it. */

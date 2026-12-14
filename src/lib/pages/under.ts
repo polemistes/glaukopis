@@ -248,7 +248,7 @@ export function cameFrom(way: Under | null): { spot: Spot; to: number } | null {
 /** The first letter that stands at or under a height of a page, in the order the page is read; nothing where none does. */
 export function firstUnder(map: PageMap, y: number): Spot | null {
   // The running text before what stands beside it: a box that only carries something for the page is not what is read.
-  const read = (box: MapBox) => box.carries === 'text' || box.carries === 'beside';
+  const read = (box: MapBox) => box.carries === 'text';
   for (const boxes of [map.boxes.filter(read), map.boxes.filter((b) => !read(b))])
     for (const box of boxes)
       for (const thing of box.things) {

@@ -7140,7 +7140,7 @@ export const pageMaps: pages.PageMap[] = [
         "y": 72.0
       },
       {
-        "carries": "beside",
+        "carries": "element",
         "height": 500.0,
         "name": "text",
         "path": "pages/text/boxes/text",
@@ -8476,7 +8476,6 @@ export const pagesKnown: pages.SettingsKnown = {
       "carries": [
         "nothing",
         "text",
-        "beside",
         "notes",
         "name",
         "picture",
@@ -8543,7 +8542,6 @@ export const pagesKnown: pages.SettingsKnown = {
       "most": 1.0,
       "order": 0.0,
       "outer": null,
-      "pace": false,
       "shape": "square",
       "showX": 0.5,
       "showY": 0.5,

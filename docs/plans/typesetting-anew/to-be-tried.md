@@ -81,6 +81,11 @@ The last four are new, and not in that package; the rest was there before, and i
 21. *(next package)* Make a box too small for what it contains: press the triangle at it, and try each way of mending it. Place a picture so
     that something on its page no longer fits. Adjust some lines on a page, take the page, and press its three dots: what was adjusted there
     is listed first.
+22. *(next package)* Give two elements each a box, on two pages that face each other, as a text and its translation. Take a word in one,
+    press **Tie**, and press the word that belongs with it in the other: the two words now stand on those two pages, and the text that ran
+    ahead ends early and waits. Take the tie by its mark, and say that the words are to stand on the same page. Take a box of one of them and
+    press **In step with**: choose the other, and one of the three ways, after reading what each found. Take a line and say **The page ends
+    here**.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -89,7 +94,6 @@ and whether anything in the panel is in the way.
 
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- Two texts cannot be tied. (B)
 - Only the novel, the textbook, the article and the manuscript have pages of their own. Those of the journals and the publishers
   are as the manuscript, on A4; all others have the plain ones, in every kind of file; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
 - Colours in the PDF are those of a screen. (E)
@@ -126,5 +130,8 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 - Where the margins are adjusted in one element, that begins a new page, and so does what comes after it.
 - With a throw of the wheel through many pages at once a page may be white for a moment.
 - The pages of a long book take some 500 MB of memory while they are shown.
+- A tie holds only where both texts have a box on the pages seen together: on a first page that faces none, with a box for one
+  text alone, it is let be.
+- A box of words, as the title, prints nothing on a page that holds nothing else.
 - That the window of the pages comes to the front when it is asked for, and where it stands on the screen, has not
   been tried: the scripts have no desktop. Nor has anything been tried on Windows or macOS.

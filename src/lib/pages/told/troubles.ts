@@ -115,7 +115,7 @@ const canGrow = (box: MapBox | undefined) => !!box && !box.byLine;
 
 /** Whether the text of a box can be made smaller: it carries a text, and not a picture or words of its own. */
 const hasText = (box: MapBox | undefined) =>
-  !!box && ['element', 'part', 'text', 'beside', 'notes'].includes(box.carries);
+  !!box && ['element', 'part', 'text', 'notes'].includes(box.carries);
 
 /** The ways that mend what is told, in the order they are offered; leaving it last. */
 export function mendsOf(one: Told, map: PageMap | undefined, page: { height: number }): Mend[] {

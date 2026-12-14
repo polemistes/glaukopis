@@ -244,7 +244,7 @@ export function kindOf({ way, there }: Taken): Kind {
   return ENTRIES.test(style) ? 'entry' : 'paragraph';
 }
 const boxKind = (box: MapBox | undefined): Kind =>
-  box?.carries === 'text' || box?.carries === 'beside'
+  box?.carries === 'text'
     ? 'text-box'
     : box?.carries === 'words'
       ? 'words-box'

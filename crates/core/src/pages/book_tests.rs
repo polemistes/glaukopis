@@ -643,10 +643,9 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("opening".into(), page(opening));
         }
         _ => {
-            // What was written side by side has a box of its own, and so have the notes, under both columns.
+            // A part has a box of its own beside the columns, and so have the notes, under both.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
-            let beside =
-                json!({"carries": "beside", "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
+            let beside = json!({"carries": {"part": "Other"}, "outer": -88, "width": 80, "style": {"size": 8, "lineSpacing": 10}});
             let boxes = json!({"text": {"columns": 2}, "notes": notes, "beside": beside, "aside": aside});
             say(&mut design, json!({"width": 560, "boxes": boxes}));
             design.pages.insert("opening".into(), page(json!({"boxes": {"notes": null}})));

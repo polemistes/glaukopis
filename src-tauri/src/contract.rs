@@ -750,7 +750,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             thing(Kind::Formula, 0.0, None),
             thing(Kind::Table, 0.0, None),
         ];
-        let boxes = ["text", "beside", "part", "name", "picture", "notes", "words", "nothing"].map(|carries| MapBox {
+        let boxes = ["text", "element", "part", "name", "picture", "notes", "words", "nothing"].map(|carries| MapBox {
             name: "text".into(),
             carries: carries.into(),
             said: (carries == "part").then(|| "Key terms".into()),
