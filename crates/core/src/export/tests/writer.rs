@@ -343,18 +343,18 @@ fn documents_to_be_looked_at() {
 }
 
 /// The text and the styles of a file of Writer, as they are read by whoever opens it.
-struct Read {
-    content: String,
-    styles: String,
+pub(super) struct Read {
+    pub(super) content: String,
+    pub(super) styles: String,
 }
 
 impl Read {
-    fn of(path: &Path) -> Read {
+    pub(super) fn of(path: &Path) -> Read {
         Read { content: unzip(path, "content.xml"), styles: unzip(path, "styles.xml") }
     }
 
     /// What is said of a style of a family, with what it has from those it rests on: without a name, or with one.
-    fn style(&self, family: &str, name: &str) -> BTreeMap<String, String> {
+    pub(super) fn style(&self, family: &str, name: &str) -> BTreeMap<String, String> {
         let mut out = BTreeMap::new();
         let mut next = Some(name.to_owned());
         while let Some(name) = next.take() {
@@ -392,20 +392,20 @@ impl Read {
     }
 
     /// The name of the style of the paragraph that says this, and all that is said of it.
-    fn paragraph(&self, words: &str) -> (String, BTreeMap<String, String>) {
+    pub(super) fn paragraph(&self, words: &str) -> (String, BTreeMap<String, String>) {
         let tree = roxmltree::Document::parse(&self.content).unwrap();
         let says = |n: &roxmltree::Node| {
             let text: String = n.descendants().filter(|n| n.is_text()).filter_map(|n| n.text()).collect();
             matches!(n.tag_name().name(), "p" | "h") && text.contains(words) && !in_index(n)
         };
         let found =
-            tree.descendants().filter(says).last().unwrap_or_else(|| panic!("no “{words}” in {}", self.content));
+            tree.descendants().filter(says).next_back().unwrap_or_else(|| panic!("no “{words}” in {}", self.content));
         let name = found.attributes().find(|a| a.name() == "style-name").unwrap().value();
         (name.to_owned(), self.style("paragraph", name))
     }
 
     /// The text with a sign before every paragraph that begins a page.
-    fn pages(&self) -> String {
+    pub(super) fn pages(&self) -> String {
         let mut out = String::new();
         for (n, piece) in self.content.split("<text:").enumerate() {
             if n > 0 {
