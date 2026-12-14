@@ -209,6 +209,7 @@
       shown: () => tying.shown.map((one) => one.id),
       taken: () => tying.taken,
       waiting: () => tying.waiting,
+      pageEnds: () => tying.pageEnds(),
       drawn: () => drawnTies.map(({ id, line }) => ({ id, line: !!line, cut: !!line?.cut })),
     });
     return () => testHook('__glaukopisTies', undefined);

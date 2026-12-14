@@ -17,6 +17,7 @@ import type { Adjusted } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sameWay } from '$lib/project/model/spots';
 import type { Adjusting } from '../adjusting.svelte';
+import { endsThePage } from '../ending/ending';
 import type { Pages } from '../pages.svelte';
 import type { Point, Taking } from '../taking.svelte';
 import type { Telling } from '../told/telling.svelte';
@@ -96,6 +97,13 @@ export class Tying {
       for (const one of this.#project.adjustedIn(id)) if (one.on === 'tie') all.push(one);
     return tiesOf(all.sort((a, b) => (a.id < b.id ? -1 : 1)));
   });
+
+  /** Where pages are said to end, in the whole document: for the scripts, which read what the bar wrote. */
+  pageEnds(): Adjusted[] {
+    return this.#project
+      .elementsOfPages()
+      .flatMap((id) => this.#project.adjustmentsOf(id).filter(endsThePage));
+  }
 
   /** The tie that is taken. */
   readonly tie = $derived.by(() => this.ties.find((one) => one.id === this.taken) ?? null);
