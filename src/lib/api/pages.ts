@@ -137,6 +137,8 @@ export interface PagesRequest {
   /** The same by elements of the document, by their ids: it holds in each and in all that stands under it. */
   within?: Record<string, DesignChanges>;
   adjusted?: AdjustedAt[];
+  /** The files of the fonts that the document carries, by their hashes. */
+  fonts?: string[];
 }
 
 /** A page, as far as the window must know it before it is drawn. Lengths in points. */
@@ -157,16 +159,41 @@ export type Trouble =
   | { kind: 'picture'; page: number; name: string; place: TextPlace }
   /** A box has more to carry than it has room for, and nothing after it takes the rest. */
   | { kind: 'over'; page: number; box: string }
+  /** A font that is not there, and what is set in its place. */
+  | { kind: 'font'; family: string; instead: string }
+  /** Letters that a font has not, the first of them, and the fonts they are set in. */
+  | { kind: 'letters'; family: string; letters: string; set_in: string[] }
+  /** A font of the computer that the document is set in, and whose maker does not let the document carry it. */
+  | { kind: 'kept'; family: string }
   /** A work that is cited and nothing is known of, by its id. */
   | { kind: 'work'; id: string }
   /** What else was said while the document was read. */
   | { kind: 'said'; words: string };
+
+/** Whose a font is: it comes with Glaukopis on every computer, the document carries its files, or it is installed on this computer. */
+export type Whose = 'glaukopis' | 'document' | 'computer';
+
+/** A family of fonts that can be chosen. */
+export interface FontFamily {
+  name: string;
+  whose: Whose;
+}
+
+/** A font that pages are set in. */
+export interface FontUsed {
+  family: string;
+  whose: Whose;
+  /** The files of it that the document lacks, and is to carry: of a font of the computer. */
+  files?: string[];
+}
 
 export interface PagesMade {
   pages: PageOf[];
   /** No page faces another. Else the first is at the right, and the second and the third face each other. */
   single: boolean;
   trouble: Trouble[];
+  /** The fonts they are set in, by name; not what stands in for one that is not there. */
+  fonts?: FontUsed[];
   /** What was asked for in surroundings that are no more, by its id: it does nothing now. */
   asleep?: string[];
   /** What elements without a name are called, by their ids: the division of the document that each is, a scene. */
@@ -427,7 +454,12 @@ export interface FontHas {
   names: Record<string, string>;
 }
 
-export const pagesFont = (family: string) => call<FontHas | null>('pages_font', { family });
+export const pagesFont = (family: string, carried: readonly string[] = []) =>
+  call<FontHas | null>('pages_font', { family, carried });
+
+/** The file of the upright letters of a family that pages can be set in, for showing them; empty where there is none. */
+export const fontsFile = (family: string, carried: readonly string[] = []) =>
+  call<ArrayBuffer>('fonts_file', { family, carried });
 
 /** A set of settings: what each is where nobody says it, and of those that are one of some words, which. */
 export interface SettingsOf {

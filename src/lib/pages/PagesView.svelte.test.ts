@@ -146,7 +146,10 @@ vi.mock('$lib/api/pages', () => ({
 }));
 vi.mock('$lib/api/documents', async (original) => ({
   ...(await original<object>()),
-  fontsList: async () => ['Libertinus Serif', 'Gentium Plus'],
+  fontsList: async () => [
+    { name: 'Libertinus Serif', whose: 'glaukopis' },
+    { name: 'Gentium Plus', whose: 'computer' },
+  ],
   openPath: async (path: string) => void core.opened.push(path),
 }));
 vi.mock('$lib/document/documents.svelte', async (original) => ({

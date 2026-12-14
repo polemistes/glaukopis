@@ -75,7 +75,6 @@ credits-what-pdf-extract = Čte text souborů PDF. Převzat do Glaukopis jako pd
 credits-what-literata = Písmo textů v rozhraní.
 credits-what-inter = Písmo rozhraní.
 credits-what-stix = Písmo matematiky v rozhraní.
-credits-what-typst-font = Písmo, které se dodává s Typstem, pro stránky dokumentů. V instalátorech pro Windows a macOS; na Linuxu se používá systémové.
 credits-what-foxit = Písma, která zastupují čtrnáct standardních písem PDF, když se vykreslují soubory PDF a když se sázejí obrázky v PDF.
 credits-what-csl-styles = Citační styly, které jsou součástí Glaukopis, a ty, které se stahují z repozitáře.
 credits-what-csl-locales = Slova citací v každém jazyce: „strana“, „kapitola“ a podobně.

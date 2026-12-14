@@ -85,7 +85,6 @@ credits-what-pdf-extract = Lit le texte des fichiers PDF. Repris dans Glaukopis 
 credits-what-literata = La police des textes dans l’interface.
 credits-what-inter = La police de l’interface.
 credits-what-stix = La police des mathématiques dans l’interface.
-credits-what-typst-font = Une police fournie avec Typst, pour les pages des documents. Dans les programmes d’installation pour Windows et macOS ; sous Linux, celle du système.
 credits-what-foxit = Les polices qui remplacent les quatorze polices standard du PDF, quand des fichiers PDF sont dessinés et quand des images en PDF sont composées.
 credits-what-csl-styles = Les styles de référence fournis avec Glaukopis, et ceux récupérés du dépôt.
 credits-what-csl-locales = Les mots des citations dans chaque langue : « page », « chapitre » et ainsi de suite.

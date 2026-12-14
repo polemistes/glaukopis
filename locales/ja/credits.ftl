@@ -85,7 +85,6 @@ credits-what-pdf-extract = PDFファイルのテキストを読み取ります�
 credits-what-literata = インターフェース内のテキストのフォント。
 credits-what-inter = インターフェースのフォント。
 credits-what-stix = インターフェース内の数式のフォント。
-credits-what-typst-font = Typstに付属するフォントで、文書のページ用。WindowsとmacOSのインストーラーに含まれ、Linuxではシステムのもの。
 credits-what-foxit = PDFの標準14フォントの代わりになるフォント。PDFファイルを描画するときと、PDFの画像を組むときに使います。
 credits-what-csl-styles = Glaukopisに付属する引用スタイルと、リポジトリから取得するスタイル。
 credits-what-csl-locales = 各言語での引用の語：「ページ」「章」など。

@@ -11,7 +11,9 @@ vi.mock(
 );
 
 const COMPUTER = ['Zapf', ...Array.from({ length: 900 }, (_, i) => `Font ${i + 1}`), 'Alpha'];
-vi.mock('$lib/api/documents', () => ({ fontsList: vi.fn(async () => COMPUTER) }));
+vi.mock('$lib/api/documents', () => ({
+  fontsList: vi.fn(async () => COMPUTER.map((name) => ({ name, whose: 'computer' }))),
+}));
 const has: Record<string, FontHas | null> = {};
 vi.mock('$lib/api/pages', () => ({
   pagesFont: vi.fn(async (family: string) => {

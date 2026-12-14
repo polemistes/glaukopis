@@ -2,7 +2,7 @@
 
 import type { Block, Inline } from '$lib/project/model/text';
 import { call } from './backend';
-import type { PagesRequest } from './pages';
+import type { FontFamily, PagesRequest } from './pages';
 import type { Template } from './templates';
 
 export interface Tool {
@@ -262,7 +262,8 @@ export interface Exported {
 }
 
 export const toolsInfo = (again = false) => call<ToolsInfo>('tools_info', { again });
-export const fontsList = () => call<string[]>('fonts_list');
+/** The fonts that pages can be set in on this computer, whatever a document carries. */
+export const fontsList = () => call<FontFamily[]>('fonts_list');
 
 export const stylesList = () => call<StyleSummary[]>('styles_list');
 export const stylesSearch = (query: string) => call<StyleFound[]>('styles_search', { query });

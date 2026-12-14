@@ -11,6 +11,10 @@ pub fn passed_over(why: &str) {
     eprintln!("{why}; the test is passed over");
 }
 
+#[path = "../tests/common/own_font.rs"]
+mod own_font;
+pub use own_font::{OWN, renamed};
+
 /// Little documents written for Typst and set by it, where a test needs a
 /// PDF or a page of something, in no way of Glaukopis' own. Nothing of the
 /// application is set so: its pages are made in `pages/`.

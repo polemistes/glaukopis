@@ -566,6 +566,11 @@ impl Flow {
         at.item >= self.blocks.len()
     }
 
+    /// Every text of the document with its letters set.
+    pub(super) fn texts<'a>(&'a self, each: &mut dyn FnMut(&'a Measured)) {
+        self.known.values().for_each(|block| block.texts(each));
+    }
+
     pub(super) fn block(&self, of: Of) -> &Block {
         match of {
             Of::Item(item) | Of::Picture { item, .. } => &self.blocks[item],

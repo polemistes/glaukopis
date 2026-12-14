@@ -1,42 +1,314 @@
-//! The fonts that pages are set with, and what a family of them has that can
-//! be chosen, so that the window offers what there is and nothing else: its
+//! The fonts that pages are set with: those that come with Glaukopis, which
+//! are the same on every computer, those that a document carries, and those of
+//! the computer; what is set in which where a font is not there, or has not
+//! the letters; and what a family of them has that can be chosen, so that the window offers what there is and nothing else: its
 //! weights and its widths, whether it has an italic, and the features of its
 //! letters, with what the font itself calls those that mean another thing in
 //! every font.
 
 use std::collections::{BTreeMap, HashMap};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use serde::{Deserialize, Serialize};
+use ttf_parser::Permissions;
+use typst::foundations::Bytes;
 use typst::layout::Abs;
-use typst::text::{AxisValue, FontInfo, FontStretch, FontStyle, FontVariant, FontWeight, StandardAxes, Tag};
-use typst_kit::fonts::FontStore;
+use typst::text::{
+    AxisValue, Font, FontBook, FontFamily, FontFlags, FontInfo, FontList, FontStretch, FontStyle, FontVariant,
+    FontWeight, StandardAxes, Tag,
+};
+use typst::utils::LazyHash;
+use typst_kit::fonts::{FontPath, FontSource, FontStore};
 
-/// The fonts there are: those of the computer, and those that come with
-/// Typst, in that order. The fonts of Typst are compiled in only with the
-/// feature `embedded-fonts`: on Windows and macOS, where nothing else would
-/// install them; a package of Linux is built without them and depends on the
-/// packages of the fonts instead, so that the application is the smaller and
-/// the fonts are shared and kept up by the system. They are found once.
-pub(crate) fn fonts() -> &'static FontStore {
-    static FONTS: OnceLock<FontStore> = OnceLock::new();
+/// The folder of the fonts that come with Glaukopis, in its resources.
+const FOLDER: &str = "fonts";
+
+/// Whose a font is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Whose {
+    /// It comes with Glaukopis, on every computer.
+    Glaukopis,
+    /// The document carries its files.
+    Document,
+    /// It is installed on this computer.
+    Computer,
+}
+
+/// The fonts that a process sets with. They are the same for as long as it
+/// runs, since everything that is measured is remembered with them: so the
+/// process that makes the pages of a document is begun anew where the
+/// document comes to carry others (`served.rs`).
+pub(crate) struct Fonts {
+    store: FontStore,
+    /// Of each face in the store, whose it is and the file it is in.
+    faces: Vec<(Whose, PathBuf)>,
+    /// What a family is set in, by its name in small letters.
+    set_in: Mutex<HashMap<String, Arc<SetIn>>>,
+}
+
+/// What words are set in that name a family.
+#[derive(Debug)]
+pub(crate) struct SetIn {
+    /// The family itself, or what stands in for one that is not there; and
+    /// after it those that have letters which that lacks.
+    pub families: FontList,
+    /// The first of them, as it is called.
+    pub first: String,
+}
+
+/// Where the fonts are that come with Glaukopis, and the files that the
+/// document carries whose pages this process makes.
+static SETTLED: OnceLock<(PathBuf, Vec<PathBuf>)> = OnceLock::new();
+
+/// Says where the resources of Glaukopis are, and which files of fonts the
+/// document carries whose pages this process makes: before any font is asked
+/// for. What is said first holds.
+pub fn settle(resources: &Path, carried: Vec<PathBuf>) {
+    let _ = SETTLED.set((resources.to_owned(), carried));
+}
+
+/// Where the resources are that were settled on; in what is being developed, those of the repository.
+pub(crate) fn resources() -> PathBuf {
+    match SETTLED.get() {
+        Some((resources, _)) => resources.clone(),
+        // Left out of what is released, which should not know where it was built.
+        #[cfg(any(test, debug_assertions))]
+        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"),
+        #[cfg(not(any(test, debug_assertions)))]
+        None => PathBuf::new(),
+    }
+}
+
+/// The fonts there are, found once: those that come with Glaukopis, those
+/// that the document carries, and those of the computer.
+pub(crate) fn fonts() -> &'static Fonts {
+    static FONTS: OnceLock<Fonts> = OnceLock::new();
     FONTS.get_or_init(|| {
         let began = std::time::Instant::now();
-        let mut store = FontStore::new();
-        store.extend(typst_kit::fonts::system());
-        #[cfg(feature = "embedded-fonts")]
-        store.extend(typst_kit::fonts::embedded());
-        tracing::info!(took = ?began.elapsed(), "the fonts that pages are set with are found");
-        store
+        let carried = SETTLED.get().map(|(_, carried)| carried.as_slice()).unwrap_or_default();
+        let found = Fonts::gathered(&resources().join(FOLDER), carried, typst_kit::fonts::system());
+        tracing::info!(took = ?began.elapsed(), faces = found.faces.len(), "the fonts that pages are set with are found");
+        found
     })
 }
 
-/// The families of the fonts there are, in order, each once.
-pub fn families() -> Vec<String> {
-    let mut out: Vec<String> = fonts().book().families().map(|(name, _)| name.to_owned()).collect();
-    out.sort_by_key(|name| name.to_lowercase());
-    out.dedup();
+impl Fonts {
+    /// The fonts of a folder, of some files and of the computer, found in
+    /// that order.
+    ///
+    /// A family that comes with Glaukopis is set in that alone, so that its
+    /// lines are the same on every computer, whatever version of it is
+    /// installed. Of one that the document carries, the computer's are there
+    /// beside it, for the weights that are not carried yet, and come after it.
+    fn gathered(own: &Path, carried: &[PathBuf], computer: impl Iterator<Item = (FontPath, FontInfo)>) -> Fonts {
+        let mut out = Fonts { store: FontStore::new(), faces: Vec::new(), set_in: Mutex::default() };
+        for (at, info) in in_order(typst_kit::fonts::scan(own)) {
+            out.put(Whose::Glaukopis, at.path.clone(), at, info);
+        }
+        let of_its_own = |info: &FontInfo, fonts: &Fonts| fonts.is_whose(&info.family, Whose::Glaukopis);
+        for path in carried {
+            let Ok(bytes) = std::fs::read(path) else { continue };
+            for font in Font::iter(Bytes::new(bytes)) {
+                let info = font.info().clone();
+                if !of_its_own(&info, &out) {
+                    out.put(Whose::Document, path.clone(), font, info);
+                }
+            }
+        }
+        for (at, mut info) in in_order(computer) {
+            if of_its_own(&info, &out) {
+                continue;
+            }
+            if out.is_whose(&info.family, Whose::Document) {
+                // Of two that are as near, Typst takes one that can be as heavy as one likes before the first.
+                info.flags.remove(FontFlags::VARIABLE);
+            }
+            out.put(Whose::Computer, at.path.clone(), at, info);
+        }
+        out
+    }
+
+    /// Asks something of those that have a family, as they are in the
+    /// process that makes the pages of a document which carries these files.
+    fn nearest<T>(family: &str, carried: &[PathBuf], ask: impl FnOnce(&Fonts) -> T) -> T {
+        if !carried.is_empty() && fonts().whose(family) != Some(Whose::Glaukopis) {
+            let own = Fonts::gathered(Path::new(""), carried, std::iter::empty());
+            if own.whose(family).is_some() {
+                return ask(&own);
+            }
+        }
+        ask(fonts())
+    }
+
+    fn put(&mut self, whose: Whose, path: PathBuf, source: impl FontSource, info: FontInfo) {
+        self.store.push((source, info));
+        self.faces.push((whose, path));
+    }
+
+    pub fn book(&self) -> &LazyHash<FontBook> {
+        self.store.book()
+    }
+
+    pub fn font(&self, index: usize) -> Option<Font> {
+        self.store.font(index)
+    }
+
+    fn of_family(&self, family: &str) -> std::vec::IntoIter<usize> {
+        self.book().select_family(&family.trim().to_lowercase()).collect::<Vec<_>>().into_iter()
+    }
+
+    fn is_whose(&self, family: &str, whose: Whose) -> bool {
+        self.of_family(family).any(|index| self.faces[index].0 == whose)
+    }
+
+    /// Whose a family is, the nearest where it is of several; nothing of one that is not there.
+    pub fn whose(&self, family: &str) -> Option<Whose> {
+        self.of_family(family).map(|index| self.faces[index].0).min()
+    }
+
+    /// What words are set in that name a family.
+    pub fn set_in(&self, family: &str) -> Arc<SetIn> {
+        let name = family.trim().to_lowercase();
+        let mut known = self.set_in.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(of) = known.get(&name) {
+            return of.clone();
+        }
+        let there = self.of_family(&name).next().and_then(|index| self.book().info(index));
+        let (first, kind) = match there {
+            Some(info) => (info.family.as_str(), Kind::of(info)),
+            None => stands_in(&name),
+        };
+        let rest = kind.then().iter().filter(|other| !other.eq_ignore_ascii_case(first));
+        let families = std::iter::once(&first).chain(rest).map(|family| FontFamily::new(family)).collect();
+        let made = Arc::new(SetIn { families: FontList(families), first: first.to_owned() });
+        known.insert(name, made.clone());
+        made
+    }
+
+    /// The files of a family of the computer that a document set in it is to
+    /// carry: those of the faces it was set in, and the upright and the
+    /// italic in the usual weight and the bold, so that words can be
+    /// emphasized where it is not installed. Nothing of one that the document
+    /// carries whole. The other is whether its maker does not let some of it
+    /// be handed on: such a file is left out.
+    pub fn files_of(&self, family: &str, set_in: &[Font]) -> (Vec<PathBuf>, bool) {
+        let name = family.trim().to_lowercase();
+        let usual = [FontStyle::Normal, FontStyle::Italic].into_iter().flat_map(|style| {
+            [FontWeight::REGULAR, FontWeight::BOLD].map(|weight| FontVariant::new(style, weight, FontStretch::NORMAL))
+        });
+        let usual = usual.filter_map(|variant| self.book().select(&name, variant));
+        let used = self.of_family(&name).filter(|index| {
+            let like = |font: &Font| {
+                let (of, info) = (font.info(), self.book().info(*index));
+                info.is_some_and(|info| info.variant == of.variant && info.axes == of.axes)
+            };
+            set_in.iter().any(like)
+        });
+        let (mut files, mut kept_back) = (Vec::new(), false);
+        for index in usual.chain(used) {
+            let (whose, path) = &self.faces[index];
+            if *whose != Whose::Computer || files.contains(path) {
+                continue;
+            }
+            let Some(font) = self.font(index) else { continue };
+            let font = font.instantiate(FontVariant::default(), Abs::pt(10.0), &Default::default());
+            if font.ttf().permissions() == Some(Permissions::Restricted) {
+                kept_back = true;
+            } else {
+                files.push(path.clone());
+            }
+        }
+        files.sort();
+        (files, kept_back)
+    }
+}
+
+/// Fonts as they are found, in an order that is the same every time.
+fn in_order(found: impl Iterator<Item = (FontPath, FontInfo)>) -> Vec<(FontPath, FontInfo)> {
+    let mut found: Vec<_> = found.collect();
+    found.sort_by(|(a, _), (b, _)| (&a.path, a.index).cmp(&(&b.path, b.index)));
+    found
+}
+
+/// What kind of letters a font has.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Kind {
+    Serif,
+    Sans,
+    Mono,
+}
+
+impl Kind {
+    fn of(info: &FontInfo) -> Kind {
+        if info.flags.contains(FontFlags::MONOSPACE) {
+            Kind::Mono
+        } else if info.flags.contains(FontFlags::SERIF) {
+            Kind::Serif
+        } else {
+            Kind::Sans
+        }
+    }
+
+    /// Those that come with Glaukopis whose letters stand for those that a
+    /// font of the kind lacks, so that they too are the same on every
+    /// computer. What none of these has either is set in whatever has it.
+    fn then(self) -> &'static [&'static str] {
+        match self {
+            Kind::Serif => &["Libertinus Serif", "Liberation Serif", "DejaVu Sans Mono", "STIX Two Math"],
+            Kind::Sans => &["Inter", "Liberation Sans", "DejaVu Sans Mono", "STIX Two Math"],
+            Kind::Mono => &["DejaVu Sans Mono", "Liberation Mono", "STIX Two Math"],
+        }
+    }
+}
+
+/// What stands in for a family that is not there, by its name in small
+/// letters: one of the same widths where there is one, or one that is like
+/// what the name says that it is.
+fn stands_in(name: &str) -> (&'static str, Kind) {
+    let says = |words: &[&str]| words.iter().any(|word| name.contains(word));
+    match name {
+        "times" | "times new roman" | "nimbus roman" | "tinos" | "termes" | "tex gyre termes" => {
+            ("Liberation Serif", Kind::Serif)
+        }
+        "arial" | "helvetica" | "helvetica neue" | "nimbus sans" | "arimo" | "tex gyre heros" => {
+            ("Liberation Sans", Kind::Sans)
+        }
+        "courier" | "courier new" | "nimbus mono ps" | "cousine" | "tex gyre cursor" => ("Liberation Mono", Kind::Mono),
+        "courier final draft" | "courier screenplay" => ("Courier Prime", Kind::Mono),
+        _ if says(&["mono", "code", "console", "consolas", "typewriter", "courier"]) => {
+            ("DejaVu Sans Mono", Kind::Mono)
+        }
+        _ if says(&["sans", "gothic", "grotesk", "grotesque", "calibri", "verdana", "tahoma"]) => ("Inter", Kind::Sans),
+        _ => ("Libertinus Serif", Kind::Serif),
+    }
+}
+
+/// A family of fonts that can be chosen.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Family {
+    pub name: String,
+    pub whose: Whose,
+}
+
+/// The families of the fonts there are, in order, each once, with whose it is.
+pub fn families() -> Vec<Family> {
+    let fonts = fonts();
+    let whose = |name: &str| fonts.whose(name).unwrap_or(Whose::Computer);
+    let all = fonts.book().families().map(|(name, _)| Family { name: name.to_owned(), whose: whose(name) });
+    let mut out: Vec<Family> = all.collect();
+    out.sort_by_key(|of| of.name.to_lowercase());
+    out.dedup_by(|a, b| a.name == b.name);
     out
+}
+
+/// The file of the upright letters of a family, for a window that is to show them; nothing of one that is not there.
+pub fn file_with(family: &str, carried: &[PathBuf]) -> Option<PathBuf> {
+    Fonts::nearest(family, carried, |fonts| {
+        let index = fonts.book().select(&family.trim().to_lowercase(), FontVariant::default())?;
+        Some(fonts.faces[index].1.clone())
+    })
 }
 
 /// What can be chosen of a family of fonts.
@@ -59,40 +331,51 @@ const WIDTHS: [f64; 9] = [0.5, 0.625, 0.75, 0.875, 1.0, 1.125, 1.25, 1.5, 2.0];
 /// English as it is written in the United States, which every font has its names in, as Windows counts languages.
 const ENGLISH: u16 = 0x0409;
 
+/// What a family has, with the files of fonts that a document carries beside those that are there for all.
+pub fn has_with(family: &str, carried: &[PathBuf]) -> Option<FontHas> {
+    Fonts::nearest(family, carried, |fonts| fonts.has(family))
+}
+
 /// What a family has; nothing of one that is not there.
 pub fn has(family: &str) -> Option<FontHas> {
-    let family = family.trim().to_lowercase();
-    let book = fonts().book();
-    let faces: Vec<&FontInfo> = book.select_family(&family).filter_map(|index| book.info(index)).collect();
-    let upright = FontVariant::new(FontStyle::Normal, FontWeight::REGULAR, FontStretch::NORMAL);
-    let font = fonts().font(book.select(&family, upright)?)?;
-    let font = font.instantiate(upright, Abs::pt(10.0), &Default::default());
-    let face = font.ttf();
-    let name = |id: u16| {
-        let all = face.names().into_iter().filter(|name| name.name_id == id && name.is_unicode());
-        let name = all.min_by_key(|name| name.language_id != ENGLISH)?.to_string()?;
-        Some(name.trim().to_owned()).filter(|name| !name.is_empty())
-    };
-    let mut out = comes_in(&faces);
-    for table in [b"GSUB", b"GPOS"] {
-        for (tag, named) in features(face.raw_face().table(Tag::from_bytes(table).into()).unwrap_or_default()) {
-            if let Some(name) = named.and_then(name) {
-                out.names.entry(tag.clone()).or_insert(name);
+    fonts().has(family)
+}
+
+impl Fonts {
+    fn has(&self, family: &str) -> Option<FontHas> {
+        let family = family.trim().to_lowercase();
+        let book = self.book();
+        let faces: Vec<&FontInfo> = book.select_family(&family).filter_map(|index| book.info(index)).collect();
+        let upright = FontVariant::new(FontStyle::Normal, FontWeight::REGULAR, FontStretch::NORMAL);
+        let font = self.font(book.select(&family, upright)?)?;
+        let font = font.instantiate(upright, Abs::pt(10.0), &Default::default());
+        let face = font.ttf();
+        let name = |id: u16| {
+            let all = face.names().into_iter().filter(|name| name.name_id == id && name.is_unicode());
+            let name = all.min_by_key(|name| name.language_id != ENGLISH)?.to_string()?;
+            Some(name.trim().to_owned()).filter(|name| !name.is_empty())
+        };
+        let mut out = comes_in(&faces);
+        for table in [b"GSUB", b"GPOS"] {
+            for (tag, named) in features(face.raw_face().table(Tag::from_bytes(table).into()).unwrap_or_default()) {
+                if let Some(name) = named.and_then(name) {
+                    out.names.entry(tag.clone()).or_insert(name);
+                }
+                out.features.push(tag);
             }
-            out.features.push(tag);
         }
+        out.features.sort();
+        out.features.dedup();
+        Some(out)
     }
-    out.features.sort();
-    out.features.dedup();
-    Some(out)
 }
 
 /// Whether a family sets small capitals of its own, by the feature `smcp` of
-/// its upright letters. None where there is no font of the family. Found out
-/// once for each.
+/// its upright letters; of one that is not there, what stands in for it.
+/// Found out once for each.
 pub fn has_small_caps(family: &str) -> Option<bool> {
     static KNOWN: OnceLock<Mutex<HashMap<String, Option<bool>>>> = OnceLock::new();
-    let family = family.trim().to_lowercase();
+    let family = fonts().set_in(family).first.to_lowercase();
     let mut known = KNOWN.get_or_init(Default::default).lock().unwrap_or_else(PoisonError::into_inner);
     *known.entry(family).or_insert_with_key(|family| has(family).map(|of| of.features.iter().any(|tag| tag == "smcp")))
 }
@@ -149,25 +432,88 @@ mod tests {
     use typst::text::FontAxis;
 
     use super::*;
+    use crate::testing::{OWN, renamed};
+
+    /// The fonts of a computer that has those of some files, for which the document carries some.
+    fn gathered(carried: &[PathBuf], computer: &Path) -> Fonts {
+        Fonts::gathered(&resources().join(FOLDER), carried, typst_kit::fonts::scan(computer))
+    }
+
+    fn of_glaukopis(file: &str) -> PathBuf {
+        resources().join(FOLDER).join(file)
+    }
 
     #[test]
     fn the_families_there_are_are_told_each_once() {
         let families = families();
-        // Those that come with Typst are there wherever they are compiled in;
-        // without them, the fonts are the computer's alone, whatever it has.
-        #[cfg(feature = "embedded-fonts")]
-        assert!(families.iter().any(|f| f == "Libertinus Serif"), "{families:?}");
-        let mut lowered: Vec<String> = families.iter().map(|f| f.to_lowercase()).collect();
+        let mut lowered: Vec<String> = families.iter().map(|of| of.name.to_lowercase()).collect();
         lowered.dedup();
         assert_eq!(lowered.len(), families.len(), "each family once");
+        let own = families.iter().filter(|of| of.whose == Whose::Glaukopis).map(|of| of.name.as_str());
+        let all = [
+            "Andika",
+            "Courier Prime",
+            "DejaVu Sans Mono",
+            "Inter",
+            "Liberation Mono",
+            "Liberation Sans",
+            "Liberation Serif",
+            "Libertinus Math",
+            "Libertinus Sans",
+            "Libertinus Serif",
+            "Libertinus Serif Display",
+            "Literata",
+            "New Computer Modern Math",
+            "STIX Two Math",
+        ];
+        assert_eq!(own.collect::<Vec<_>>(), all);
     }
 
     #[test]
-    #[cfg(feature = "embedded-fonts")]
+    fn what_comes_with_glaukopis_is_before_what_is_installed_and_what_the_document_carries_between() {
+        // A computer with another file of a font that comes with Glaukopis, and with one of a writer's own.
+        let computer = tempfile::tempdir().unwrap();
+        std::fs::copy(of_glaukopis("literata/Literata.ttf"), computer.path().join("Literata.ttf")).unwrap();
+        let own = computer.path().join("Own.ttf");
+        std::fs::write(&own, renamed(&of_glaukopis("courier-prime/CourierPrime-Regular.ttf"))).unwrap();
+        let fonts = gathered(&[], computer.path());
+        assert_eq!(fonts.whose("literata"), Some(Whose::Glaukopis));
+        assert!(fonts.of_family("Literata").all(|index| fonts.faces[index].0 == Whose::Glaukopis));
+        assert_eq!((fonts.whose(OWN), fonts.whose("No Such Font")), (Some(Whose::Computer), None));
+        // Its one file is all that a document set in it is to carry.
+        assert_eq!(fonts.files_of(OWN, &[]), (vec![own.clone()], false));
+        assert_eq!(fonts.files_of("Literata", &[]), (vec![], false));
+
+        let carried = gathered(std::slice::from_ref(&own), computer.path());
+        assert_eq!(carried.whose(OWN), Some(Whose::Document));
+        assert_eq!(carried.files_of(OWN, &[]), (vec![], false), "it carries all there is");
+        // The same where it is not installed.
+        let elsewhere = tempfile::tempdir().unwrap();
+        assert_eq!(gathered(&[own], elsewhere.path()).whose(OWN), Some(Whose::Document));
+    }
+
+    #[test]
+    fn what_is_not_there_is_set_in_what_is_like_it() {
+        let nowhere = tempfile::tempdir().unwrap();
+        let fonts = gathered(&[], nowhere.path());
+        assert_eq!(fonts.set_in(" literata ").first, "Literata");
+        for (family, like) in [
+            ("Times New Roman", "Liberation Serif"),
+            ("Helvetica", "Liberation Sans"),
+            ("Courier New", "Liberation Mono"),
+            ("Fira Code", "DejaVu Sans Mono"),
+            ("Gill Sans", "Inter"),
+            ("Brill", "Libertinus Serif"),
+        ] {
+            assert_eq!((fonts.set_in(family).first.as_str(), fonts.whose(family)), (like, None), "{family}");
+        }
+    }
+
+    #[test]
     fn a_family_has_small_capitals_of_its_own_or_has_none() {
         assert_eq!(has_small_caps("DejaVu Sans Mono"), Some(false));
         assert_eq!(has_small_caps(" Libertinus Serif"), Some(true));
-        assert_eq!(has_small_caps("No Such Font"), None);
+        assert_eq!(has_small_caps("No Such Font"), Some(true), "what stands in for it has them");
     }
 
     #[test]
@@ -181,10 +527,8 @@ mod tests {
         assert!(of.names.keys().all(|name| of.features.contains(name)));
         assert_eq!(has(" libertinus SERIF ").as_ref(), Some(&of));
         // One of a single weight, without small capitals or an italic of its own.
-        // It comes with Typst, and is not there where the fonts are those of the computer alone.
-        if let Some(math) = has("New Computer Modern Math") {
-            assert!(!math.italic && !math.features.iter().any(|tag| tag == "smcp"), "{math:?}");
-        }
+        let math = has("New Computer Modern Math").unwrap();
+        assert!(!math.italic && !math.features.iter().any(|tag| tag == "smcp"), "{math:?}");
         assert_eq!(has("No Such Font"), None);
     }
 

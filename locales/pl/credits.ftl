@@ -75,7 +75,6 @@ credits-what-pdf-extract = Czyta tekst plików PDF. Włączony do Glaukopis jako
 credits-what-literata = Czcionka tekstów w interfejsie.
 credits-what-inter = Czcionka interfejsu.
 credits-what-stix = Czcionka matematyki w interfejsie.
-credits-what-typst-font = Czcionka dołączona do Typst, na potrzeby stron dokumentów. W instalatorach dla Windows i macOS; w Linuksie systemowa.
 credits-what-foxit = Czcionki, które zastępują czternaście standardowych czcionek PDF, gdy rysuje się pliki PDF i gdy składa się obrazy w PDF.
 credits-what-csl-styles = Style cytowania dołączone do Glaukopis i te pobierane z repozytorium.
 credits-what-csl-locales = Słowa cytowań w każdym języku: „strona”, „rozdział” i tym podobne.

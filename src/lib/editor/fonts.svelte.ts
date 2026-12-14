@@ -20,7 +20,7 @@ export const USUAL_FONTS: readonly string[] = [
 ];
 
 class Fonts {
-  /** The fonts of this computer, once they have been listed. */
+  /** The fonts there are on this computer, those of Glaukopis among them, once they have been listed. */
   ofComputer = $state.raw<string[]>([]);
   #asked = false;
 
@@ -29,7 +29,7 @@ class Fonts {
     if (this.#asked) return;
     this.#asked = true;
     fontsList()
-      .then((list) => (this.ofComputer = list))
+      .then((list) => (this.ofComputer = list.map((of) => of.name)))
       // The usual fonts are still offered; the log says why the others are not. It is not asked again.
       .catch((error) => console.error('the fonts of this computer could not be listed', error));
   }

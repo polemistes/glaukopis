@@ -75,7 +75,6 @@ credits-what-pdf-extract = Lee el texto de los archivos PDF. Incorporado a Glauk
 credits-what-literata = La fuente de los textos en la interfaz.
 credits-what-inter = La fuente de la interfaz.
 credits-what-stix = La fuente de las matemáticas en la interfaz.
-credits-what-typst-font = Una fuente que trae Typst, para las páginas de los documentos. En los instaladores para Windows y macOS; en Linux, la del sistema.
 credits-what-foxit = Las fuentes que hacen las veces de las catorce fuentes estándar de PDF, cuando se dibujan archivos PDF y cuando se componen imágenes en PDF.
 credits-what-csl-styles = Los estilos de citas que vienen con Glaukopis, y los que se obtienen del repositorio.
 credits-what-csl-locales = Las palabras de las citas en cada idioma: «página», «capítulo» y similares.

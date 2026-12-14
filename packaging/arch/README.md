@@ -24,17 +24,13 @@ ARM* below.
 
 
 What the application needs on Arch comes from the repositories rather than
-with it: Pandoc (`pandoc-cli`) and Libertinus (`otf-libertinus`), the serif
-Typst sets with when a format asks for nothing else, and the font it sets
-mathematics in here, are dependencies; the rest is
+with it: Pandoc (`pandoc-cli`) is a dependency; the rest is
 optional and said by `pacman -Qi glaukopis`. Tesseract, which reads text in
 scans and pictures, is optional (`tesseract`, with `tesseract-data-eng` and
 the data of the other languages); without it, Glaukopis reads no scans and
-says so under *Settings*. The fonts that come with Typst are not compiled
-into this build, as they are into the installers for Windows and macOS, since
-here they are packages (`ttf-dejavu` for code, among the optional ones).
-There is no package of New Computer Modern in the repositories; `otf-latin-modern`
-stands in for it.
+says so under *Settings*. The fonts that documents are set in come with the
+application here as everywhere, in `resources/fonts/`, and are used before those
+of the system, so that a document has the same lines on every computer.
 
 ## On ARM
 

@@ -6,10 +6,11 @@
 //! threads for blocking work, and nothing of the application is held while the
 //! child works: the library only while what the document cites is looked up.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 use serde_json::{Map, Value};
+use tauri::ipc::Response;
 use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
@@ -48,6 +49,18 @@ pub struct PagesRequest {
     /// What is said within elements of it, and of single places.
     #[serde(flatten)]
     pub nearer: Nearer,
+    /// The files of the fonts that it carries, by their hashes.
+    #[serde(default)]
+    pub fonts: Vec<String>,
+}
+
+/// The files of fonts that a document carries, those of them that are on this computer.
+fn carried(state: &AppState, fonts: &[String]) -> Vec<PathBuf> {
+    let library = state.data.library();
+    let mut files: Vec<PathBuf> =
+        fonts.iter().filter_map(|hash| glaukopis_core::library::figures::file_of(&library, hash)).collect();
+    files.sort();
+    files
 }
 
 /// Makes the pages of a document, or has those made before for its key follow what has changed.
@@ -55,10 +68,10 @@ pub struct PagesRequest {
 pub async fn pages_make(app: AppHandle, request: PagesRequest) -> CommandResult<PagesMade> {
     blocking(move || {
         let state = app.state::<AppState>();
-        let PagesRequest { key, document, style, style_xml, design, changes, nearer } = request;
+        let PagesRequest { key, document, style, style_xml, design, changes, nearer, fonts } = request;
         let (mut document, stop) = SENT.whole(&key, document)?;
         // The child finds its fonts while the document is readied for it.
-        let dir = served::begin(&state.data.work(), &key)?;
+        let dir = served::begin(&state.data.work(), &key, &carried(&state, &fonts))?;
         bibliography::carry(&mut document, Some(&state.library()));
         let wanted = Wanted {
             document,
@@ -101,10 +114,23 @@ pub async fn pages_look(app: AppHandle, key: String, asked: AskedOf) -> CommandR
 }
 
 /// What a family of fonts has that can be chosen: its weights and widths, whether it has an italic, and the features of
-/// its letters. Nothing of one that is not there.
+/// its letters. Nothing of one that is not there. `carried` are the files of fonts that the document carries, by their
+/// hashes.
 #[tauri::command]
-pub async fn pages_font(family: String) -> CommandResult<Option<FontHas>> {
-    blocking(move || Ok(fonts::has(&family))).await
+pub async fn pages_font(app: AppHandle, family: String, carried: Vec<String>) -> CommandResult<Option<FontHas>> {
+    blocking(move || Ok(fonts::has_with(&family, &self::carried(&app.state::<AppState>(), &carried)))).await
+}
+
+/// The file of the upright letters of a family that pages can be set in, for a window that is to show them; empty where
+/// there is none.
+#[tauri::command]
+pub async fn fonts_file(app: AppHandle, family: String, carried: Vec<String>) -> CommandResult<Response> {
+    blocking(move || {
+        let carried = self::carried(&app.state::<AppState>(), &carried);
+        let bytes = fonts::file_with(&family, &carried).and_then(|path| std::fs::read(path).ok());
+        Ok(Response::new(bytes.unwrap_or_default()))
+    })
+    .await
 }
 
 /// Writes the pages of a key as a PDF, as they were made last.

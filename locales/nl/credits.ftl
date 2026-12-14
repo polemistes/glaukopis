@@ -75,7 +75,6 @@ credits-what-pdf-extract = Leest de tekst van PDF-bestanden. Als pdf-text in Gla
 credits-what-literata = Het lettertype van teksten in de interface.
 credits-what-inter = Het lettertype van de interface.
 credits-what-stix = Het lettertype van wiskunde in de interface.
-credits-what-typst-font = Een lettertype dat met Typst meekomt, voor de pagina's van documenten. In de installatieprogramma's voor Windows en macOS; op Linux dat van het systeem.
 credits-what-foxit = De lettertypen die in de plaats komen van de veertien standaardlettertypen van PDF, wanneer PDF-bestanden worden getekend en wanneer afbeeldingen in PDF worden gezet.
 credits-what-csl-styles = De citeerstijlen die met Glaukopis meekomen, en die welke uit de verzameling worden opgehaald.
 credits-what-csl-locales = De woorden van verwijzingen in elke taal: ‘pagina’, ‘hoofdstuk’ en dergelijke.

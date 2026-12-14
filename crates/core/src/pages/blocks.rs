@@ -323,6 +323,28 @@ impl Block {
         }
     }
 
+    /// Every text that is set in it: its own, the sign before it, what is said of it, and those in its cells.
+    pub fn texts<'a>(&'a self, each: &mut dyn FnMut(&'a Measured)) {
+        match &self.kind {
+            Kind::Text(paragraph) => {
+                let Paragraph { text, sign, initial } = &**paragraph;
+                each(text);
+                sign.iter().chain(initial.as_ref().map(|initial| &initial.letters)).for_each(|of| each(&of.set));
+            }
+            Kind::Whole { number, .. } => number.iter().for_each(|of| each(&of.set)),
+            Kind::Hung { all, cells, stands: _ } => {
+                for shot in all {
+                    if let Hanging::Formula { number, .. } = &shot.what {
+                        number.iter().for_each(|of| each(&of.set));
+                    }
+                    shot.caption.iter().for_each(|caption| caption.texts(each));
+                }
+                cells.iter().for_each(|cell| cell.block.texts(each));
+            }
+            Kind::Break(_) | Kind::Opening(_) | Kind::Nothing => {}
+        }
+    }
+
     fn formula(of: &Formula) -> (Frame, Option<Box<Single>>) {
         (of.formula.frame.clone(), of.number.clone().map(|number| Box::new(Single::of(number))))
     }

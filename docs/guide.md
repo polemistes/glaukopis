@@ -5179,11 +5179,10 @@ what is to be done by its name, and does it.
 ## What Glaukopis needs
 
 On Windows and macOS, Pandoc and Tesseract come with Glaukopis, Tesseract
-with the data for reading English that it has of its own, and so do the
-fonts that the pages are set in. On Linux these come from the packages of the
-system instead: on Arch, Pandoc and the font Libertinus are installed with
+with the data for reading English that it has of its own. On Linux these come
+from the packages of the system instead: on Arch, Pandoc is installed with
 Glaukopis, and the rest is optional, said by the package. The packages for
-Debian, Ubuntu and Fedora stand between: Pandoc and the fonts come with
+Debian, Ubuntu and Fedora stand between: Pandoc comes with
 them, and Tesseract and the dictionaries of English are recommended from
 the system's packages, so that `apt` and `dnf` install them along. On every
 system the dictionaries of spelling and the data for reading other
@@ -5239,11 +5238,8 @@ the PDF, and makes every other kind of file: Pandoc 3.1.10 or newer. One that
 is older is said to be so under *Settings*. It is installed with Glaukopis
 when Glaukopis is installed as a package, and where it is found is shown under
 *Settings*. The pages that are shown, printed and written as a PDF are made by
-Glaukopis itself, with the fonts of the computer, and on Windows
-and macOS with those it brings along as well. On Arch the same fonts are
-packages: `otf-libertinus`, the serif it falls back on and the font
-mathematics is set in, is installed with Glaukopis, and `ttf-dejavu`, for
-code, is optional.
+Glaukopis itself. The fonts it brings along are the same on every system (see
+*The fonts*).
 
 A drawing (SVG) in a Word file is made into what that can hold by
 `rsvg-convert`, which comes with librsvg and is on most computers.

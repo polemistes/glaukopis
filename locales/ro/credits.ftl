@@ -75,7 +75,6 @@ credits-what-pdf-extract = Citește textul fișierelor PDF. Preluat în Glaukopi
 credits-what-literata = Fontul textelor din interfață.
 credits-what-inter = Fontul interfeței.
 credits-what-stix = Fontul matematicii din interfață.
-credits-what-typst-font = Un font care vine cu Typst, pentru paginile documentelor. În programele de instalare pentru Windows și macOS; pe Linux, cel al sistemului.
 credits-what-foxit = Fonturile care țin locul celor paisprezece fonturi standard ale PDF-ului, când se desenează fișierele PDF și când se așază imagini PDF.
 credits-what-csl-styles = Stilurile de citare care vin cu Glaukopis și cele descărcate din colecția de stiluri CSL.
 credits-what-csl-locales = Cuvintele citărilor în fiecare limbă: „pagina”, „capitolul” și altele asemenea.

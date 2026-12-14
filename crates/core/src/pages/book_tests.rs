@@ -1486,6 +1486,7 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
             }
             Trouble::Work { id } => id,
             Trouble::Said { words } => words,
+            other => panic!("{other:?}"),
         });
     }
     kinds.sort_unstable();

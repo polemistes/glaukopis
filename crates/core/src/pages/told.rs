@@ -11,14 +11,17 @@
 //! [`stamp`]**; what is said of a box or of a thing is taken apart there name
 //! by name, so that something new there cannot be forgotten.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
+use typst::text::Font;
 
 use super::blocks::Pad;
 use super::book::Book;
 use super::flow::{Aside, Flow, Of, Put, Stands};
+use super::fonts::{Whose, fonts};
 use super::lines::{Line, SAME_ROOM};
 use super::map;
 use super::paging::{Holds, Page, PageBox, Piece};
@@ -58,10 +61,26 @@ pub enum Trouble {
         #[serde(rename = "box")]
         name: String,
     },
+    /// A font that is not there, and what is set in its place.
+    Font { family: String, instead: String },
+    /// Letters that a font has not, the first of them, and the fonts they are set in.
+    Letters { family: String, letters: String, set_in: Vec<String> },
+    /// A font of the computer that the document is set in, and whose maker does not let the document carry it.
+    Kept { family: String },
     /// A work that is cited and nothing is known of, by its id.
     Work { id: String },
     /// What else was said while the document was read.
     Said { words: String },
+}
+
+/// A font that pages are set in.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FontUsed {
+    pub family: String,
+    pub whose: Whose,
+    /// The files of it that the document lacks, and is to carry: of a font of the computer.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files: Vec<PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -71,6 +90,9 @@ pub struct PagesMade {
     /// No page faces another.
     pub single: bool,
     pub trouble: Vec<Trouble>,
+    /// The fonts they are set in, by name; not what stands in for one that is not there.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<FontUsed>,
     /// What was asked for in surroundings that are no more, or of what is gone, by its id: it does nothing now.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub asleep: Vec<String>,
@@ -92,10 +114,12 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let pages = book.pages.iter().zip(&book.running).map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
     let called = nameless.filter_map(|e| Some((e.id.as_deref()?.to_owned(), e.division.as_ref()?.word.to_string())));
+    let (fonts, of_fonts) = fonts_of(book);
     PagesMade {
         pages,
         single: book.design.single,
-        trouble: trouble(book, said),
+        trouble: trouble(book, of_fonts, said),
+        fonts,
         asleep: asleep(book),
         called: called.collect(),
     }
@@ -161,7 +185,73 @@ impl<'a> Numbered<'a> {
     }
 }
 
-fn trouble(book: &Book, said: &[String]) -> Vec<Trouble> {
+/// So many letters are told of those that a font has not.
+const LETTERS: usize = 12;
+
+/// The fonts that a book is set in, and what there is to say of them.
+fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
+    /// What was asked for, by its name in small letters: the faces it was set
+    /// in, and the letters it has not with the fonts that they are set in.
+    #[derive(Default)]
+    struct Asked {
+        faces: Vec<Font>,
+        letters: BTreeSet<char>,
+        set_in: BTreeSet<String>,
+    }
+    let there = fonts();
+    let mut all: BTreeMap<String, (String, Asked)> = BTreeMap::new();
+    let named = |family: &str| (family.trim().to_lowercase(), family.trim().to_owned());
+    book.flow.texts(&mut |text| {
+        for (n, face) in text.shaped.faces.iter().enumerate() {
+            let of = face.font.info().family.as_str();
+            let (key, name) = named(face.asked.as_deref().unwrap_or(of));
+            let (_, asked) = all.entry(key).or_insert_with(|| (name, Asked::default()));
+            if face.asked.is_none() {
+                if !asked.faces.contains(face.font.font()) {
+                    asked.faces.push(face.font.font().clone());
+                }
+                continue;
+            }
+            let clusters = text.shaped.clusters.iter().filter(|cluster| usize::from(cluster.face) == n);
+            let letters = clusters.flat_map(|of| text.ready.text.get(of.start..of.end).unwrap_or_default().chars());
+            let before = asked.letters.len();
+            asked.letters.extend(letters.filter(|letter| !letter.is_whitespace()));
+            if asked.letters.len() > before {
+                asked.set_in.insert(of.to_owned());
+            }
+        }
+    });
+    // What pages say of themselves is set as it is drawn: of those words, only what they name is known here.
+    let asides = &book.flow.read.asides;
+    let mut looks = vec![&asides.number, &asides.margin, &asides.note];
+    let boxes = book.pages.iter().flat_map(|page| &page.boxes);
+    looks.retain(|_| asides.lines.is_some() || asides.notes);
+    looks.extend(boxes.filter_map(|of| if let Holds::Words(words) = &of.holds { Some(&words.look) } else { None }));
+    for look in looks {
+        let (key, name) = named(&look.font);
+        all.entry(key).or_insert_with(|| (name, Asked::default()));
+    }
+    let (mut used, mut said) = (Vec::new(), Vec::new());
+    for (family, Asked { faces, letters, set_in }) in all.into_values() {
+        let Some(whose) = there.whose(&family) else {
+            let instead = there.set_in(&family).first.clone();
+            said.push(Trouble::Font { family, instead });
+            continue;
+        };
+        let (files, kept) = there.files_of(&family, &faces);
+        if kept {
+            said.push(Trouble::Kept { family: family.clone() });
+        }
+        if !letters.is_empty() {
+            let letters = letters.iter().take(LETTERS).collect();
+            said.push(Trouble::Letters { family: family.clone(), letters, set_in: set_in.into_iter().collect() });
+        }
+        used.push(FontUsed { family, whose, files });
+    }
+    (used, said)
+}
+
+fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble> {
     let mut out = Vec::new();
     for page in &book.pages {
         for of in &page.boxes {
@@ -181,6 +271,7 @@ fn trouble(book: &Book, said: &[String]) -> Vec<Trouble> {
             }
         }
     }
+    out.extend(of_fonts);
     let read = &book.flow.read;
     out.extend(read.missing.iter().map(|id| Trouble::Work { id: id.clone() }));
     out.extend(read.said.iter().chain(said).map(|words| Trouble::Said { words: words.clone() }));

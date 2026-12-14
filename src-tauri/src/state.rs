@@ -174,6 +174,8 @@ impl AppState {
         }
         let resources = find_resources(installed_resources);
         tracing::info!(resources = %resources.display(), "resources");
+        // Before any font is asked for, by the windows or for what is made.
+        glaukopis_core::pages::fonts::settle(&resources, Vec::new());
         let styles = Styles::new(&resources, &data.styles());
         let templates = Templates::new(&resources);
         let spelling = Spelling::open(&data, &resources);

@@ -26,8 +26,8 @@ use typst::layout::{Abs, Axes, Em, Frame, FrameItem, Point, Ratio, Region, Size}
 use typst::routines::SpanMode;
 use typst::syntax::{FileId, RootedPath, Source, Span, SyntaxMode, VirtualPath, VirtualRoot};
 use typst::text::{
-    Font, FontBook, FontFamily, FontFeatures, FontInstance, FontList, FontStretch, FontStyle, FontWeight, Glyph, Lang,
-    NumberType, NumberWidth, Smallcaps, TextElem, TextSize,
+    Font, FontBook, FontFeatures, FontInstance, FontStretch, FontStyle, FontWeight, Glyph, Lang, NumberType,
+    NumberWidth, Smallcaps, TextElem, TextSize,
 };
 use typst::utils::{LazyHash, Protected};
 use typst::visualize::SvgImage;
@@ -152,7 +152,7 @@ pub fn drawing(written: Vec<u8>) -> Result<SvgImage, String> {
 fn dressed(text: &str, look: &Look, mark: Span) -> Content {
     let mut c = TextElem::packed(text)
         .spanned(mark)
-        .set(TextElem::font, FontList(vec![FontFamily::new(&look.font)]))
+        .set(TextElem::font, fonts().set_in(&look.font).families.clone())
         .set(TextElem::size, TextSize(Abs::pt(look.size.clamp(0.5, 2000.0)).into()))
         .set(TextElem::weight, FontWeight::from_number(look.weight))
         .set(TextElem::style, if look.italic { FontStyle::Italic } else { FontStyle::Normal })
@@ -237,6 +237,9 @@ pub struct Face {
     pub font: FontInstance,
     pub size: f64,
     pub lang: Lang,
+    /// The family that was asked for, where the letters are of another: it is
+    /// not there, or has them not.
+    pub asked: Option<Arc<str>>,
 }
 
 /// A stretch of a text that was set by itself.
@@ -368,7 +371,7 @@ impl Shaped {
     fn take(&mut self, text: &Shaped, stretch: &Stretch, at: usize, piece: usize) {
         for c in &text.clusters[stretch.clusters.clone()] {
             let face = &text.faces[c.face as usize];
-            let face = self.face(&face.font, face.size, face.lang);
+            let face = self.face(&face.font, face.size, face.lang, face.asked.as_ref());
             let from = self.glyphs.len() as u32;
             self.glyphs.extend_from_slice(text.glyphs(c));
             self.put(Cluster {
@@ -412,8 +415,13 @@ impl Shaped {
         collect(&frame, Point::zero(), &mut items);
         items.sort_by_key(|i| i.0.x);
         for (at, item) in items {
-            let face = self.face(&item.font, item.size.to_pt(), item.lang);
             let size = item.size.to_pt();
+            // The text of an item is all of one look.
+            let of = item.glyphs.first().and_then(|glyph| marked(glyph.span.0)).and_then(|n| ready.pieces.get(n));
+            let asked = of.map(|piece| piece.look.font.trim());
+            let is = |family: &str| item.font.info().family.eq_ignore_ascii_case(family);
+            let asked = asked.filter(|family| !is(family)).map(Arc::from);
+            let face = self.face(&item.font, size, item.lang, asked.as_ref());
             let lift = (base - at.y).to_pt();
             let mut i = 0;
             while i < item.glyphs.len() {
@@ -454,13 +462,13 @@ impl Shaped {
         }
     }
 
-    fn face(&mut self, font: &FontInstance, size: f64, lang: Lang) -> u16 {
+    fn face(&mut self, font: &FontInstance, size: f64, lang: Lang, asked: Option<&Arc<str>>) -> u16 {
         // The last is the likeliest.
-        let same = |f: &Face| f.size == size && f.font == *font && f.lang == lang;
+        let same = |f: &Face| f.size == size && f.font == *font && f.lang == lang && f.asked.as_ref() == asked;
         if let Some(n) = self.faces.iter().rposition(same) {
             return n as u16;
         }
-        self.faces.push(Face { font: font.clone(), size, lang });
+        self.faces.push(Face { font: font.clone(), size, lang, asked: asked.cloned() });
         (self.faces.len() - 1) as u16
     }
 }
@@ -538,7 +546,8 @@ fn metrics(look: &Look) -> Metrics {
             FontWeight::from_number(look.weight),
             FontStretch::NORMAL,
         );
-        let font = fonts().book().select(&look.font.to_lowercase(), variant).and_then(|i| fonts().font(i));
+        let family = fonts().set_in(&look.font).first.to_lowercase();
+        let font = fonts().book().select(&family, variant).and_then(|i| fonts().font(i));
         let Some(font) = font else { return Metrics { up: 0.75, down: 0.25, capital: 0.66 } };
         let font = font.instantiate(variant, Abs::pt(10.0), &Default::default());
         let m = font.metrics();

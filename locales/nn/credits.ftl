@@ -85,7 +85,6 @@ credits-what-pdf-extract = Les teksten i PDF-filer. Teken inn i Glaukopis som pd
 credits-what-literata = Skrifta for tekstar i grensesnittet.
 credits-what-inter = Skrifta i grensesnittet.
 credits-what-stix = Skrifta for matematikk i grensesnittet.
-credits-what-typst-font = Ei skrift Typst kjem med, for sidene i dokument. I installasjonsprogramma for Windows og macOS; på Linux den som følgjer med systemet.
 credits-what-foxit = Skriftene som står for dei fjorten standardskriftene i PDF, når PDF-filer blir teikna og når bilete i PDF blir sette.
 credits-what-csl-styles = Referansestilane som kjem med Glaukopis, og dei som blir henta frå samlinga.
 credits-what-csl-locales = Orda i kjeldetilvisingar på kvart språk: «side», «kapittel» og liknande.

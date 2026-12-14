@@ -107,7 +107,7 @@
     pandoc = v.pandocPath ?? '';
     // The chooser then offers only the font of the interface: said, not left to look like the system's fonts.
     fontsList()
-      .then((list) => (fonts = list))
+      .then((list) => (fonts = list.map((of) => of.name)))
       .catch((error) => notifyError(t('settings-error-fonts'), error));
     try {
       [system, tools, templates] = await Promise.all([

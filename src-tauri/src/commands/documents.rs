@@ -26,10 +26,11 @@ pub fn tools_info(state: State<'_, AppState>, again: Option<bool>) -> CommandRes
     Ok(ToolsInfo { tools, resources: state.resources.display().to_string() })
 }
 
-/// The families of the fonts Typst sets with. It asks nothing of the
-/// application's state: the window of a note alone lists them too.
+/// The families of the fonts that pages can be set in, and whose each is. It
+/// asks nothing of the application's state: the window of a note alone lists
+/// them too. Those that a document carries are the document's to list.
 #[tauri::command(async)]
-pub fn fonts_list() -> CommandResult<Vec<String>> {
+pub fn fonts_list() -> CommandResult<Vec<glaukopis_core::pages::fonts::Family>> {
     Ok(glaukopis_core::pages::fonts::families())
 }
 

@@ -35,9 +35,7 @@ build() {
   cd "$srcdir/$pkgbase-$pkgver"
   export CARGO_TARGET_DIR="$srcdir/target"
   pnpm build
-  # Without the fonts that come with Typst: here they are packages, which
-  # the application depends on (otf-libertinus) or may have (ttf-dejavu).
-  cargo build --release --frozen -p glaukopis --no-default-features --features custom-protocol
+  cargo build --release --frozen -p glaukopis --features custom-protocol
   cargo build --release --frozen -p glaukopis-server
 }
 
@@ -45,8 +43,7 @@ check() {
   cd "$srcdir/$pkgbase-$pkgver"
   export CARGO_TARGET_DIR="$srcdir/target"
   pnpm test
-  # The core as it is packaged: without the fonts of Typst.
-  cargo test --release --frozen -p glaukopis-core -p glaukopis-server --no-default-features
+  cargo test --release --frozen -p glaukopis-core -p glaukopis-server
   # The tests build the server once more, together with the core and with
   # what the tests themselves depend on, and leave that program where the
   # one built above stood. The one built above is put back, which builds
@@ -56,19 +53,14 @@ check() {
 
 package_glaukopis() {
   pkgdesc='Writing of every kind, from ideas in mind maps to the finished document'
-  # Libertinus is the serif Typst falls back on, the first that stands in for
-  # a font the format asks for that is not installed, and has a font for
-  # mathematics, which Typst sets no equation without.
-  depends=(webkit2gtk-4.1 gtk3 glib2 openssl sqlite gcc-libs glibc hicolor-icon-theme pandoc-cli fontconfig
-           otf-libertinus)
+  # The fonts that the pages of documents are set in come with the application (resources/fonts).
+  depends=(webkit2gtk-4.1 gtk3 glib2 openssl sqlite gcc-libs glibc hicolor-icon-theme pandoc-cli fontconfig)
   optdepends=(
     'hunspell-en_us: to check the spelling of American English (other languages are imported in the application)'
     'hunspell-en_gb: to check the spelling of British English'
     'tesseract: to read text in scans and pictures'
     'tesseract-data-eng: to read English in scans and pictures'
     'librsvg: for drawings (SVG) in DOCX'
-    'ttf-dejavu: for code set in letters of equal width in the preview and in PDF'
-    'otf-latin-modern: for the font of LaTeX, Computer Modern, in PDF'
     'libreoffice-fresh: to open what is exported as ODT or DOCX'
     'noto-fonts: for the interface in Hindi, Marathi, Bengali, Gujarati, Tamil or Telugu'
     'noto-fonts-cjk: for the interface in Chinese or Japanese'

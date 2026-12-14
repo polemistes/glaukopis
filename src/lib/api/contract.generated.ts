@@ -6468,6 +6468,19 @@ export const pagesMade: pages.PagesMade = {
   "called": {
     "e2": "Scene"
   },
+  "fonts": [
+    {
+      "family": "Literata",
+      "whose": "glaukopis"
+    },
+    {
+      "family": "Brill",
+      "files": [
+        "/fonts/Brill.ttf"
+      ],
+      "whose": "computer"
+    }
+  ],
   "pages": [
     {
       "height": 663.5,
@@ -6522,6 +6535,23 @@ export const pagesMade: pages.PagesMade = {
       "box": "aside",
       "kind": "over",
       "page": 1
+    },
+    {
+      "family": "Brill",
+      "instead": "Libertinus Serif",
+      "kind": "font"
+    },
+    {
+      "family": "Courier Prime",
+      "kind": "letters",
+      "letters": "λש",
+      "set_in": [
+        "Noto Sans"
+      ]
+    },
+    {
+      "family": "Brill",
+      "kind": "kept"
     },
     {
       "id": "gone",

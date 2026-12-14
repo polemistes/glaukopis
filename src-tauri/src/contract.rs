@@ -567,7 +567,8 @@ fn what_is_sent_is_what_the_interface_declares() {
         Place { element: Some("e1".into()), steps }
     };
     let pages_made = {
-        use glaukopis_core::pages::told::{PageOf, PagesMade, Trouble};
+        use glaukopis_core::pages::fonts::Whose;
+        use glaukopis_core::pages::told::{FontUsed, PageOf, PagesMade, Trouble};
         PagesMade {
             pages: [None, Some("e1".into())]
                 .map(|on| PageOf { stamp: (1 << 53) - 1, width: 442.0, height: 663.5, label: "xii".into(), on })
@@ -576,8 +577,19 @@ fn what_is_sent_is_what_the_interface_declares() {
             trouble: vec![
                 Trouble::Picture { page: 1, name: "plate.png".into(), place: text_place.clone() },
                 Trouble::Over { page: 1, name: "aside".into() },
+                Trouble::Font { family: "Brill".into(), instead: "Libertinus Serif".into() },
+                Trouble::Letters {
+                    family: "Courier Prime".into(),
+                    letters: "λש".into(),
+                    set_in: vec!["Noto Sans".into()],
+                },
+                Trouble::Kept { family: "Brill".into() },
                 Trouble::Work { id: "gone".into() },
                 Trouble::Said { words: "A remark.".into() },
+            ],
+            fonts: vec![
+                FontUsed { family: "Literata".into(), whose: Whose::Glaukopis, files: vec![] },
+                FontUsed { family: "Brill".into(), whose: Whose::Computer, files: vec!["/fonts/Brill.ttf".into()] },
             ],
             asleep: vec!["a1".into()],
             called: [("e2".into(), "Scene".into())].into(),

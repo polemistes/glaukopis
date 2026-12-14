@@ -346,9 +346,10 @@ fn folder(work: &Path, key: &str) -> PathBuf {
     work.join(FOLDER).join(format!("{name}-{:016x}", h.finish()))
 }
 
-/// The folder for the pages of a key, made where it is not there. What a run
-/// that was killed left of any document is taken away first.
-pub fn begin(work: &Path, key: &str) -> Result<PathBuf> {
+/// The folder for the pages of a key, made where it is not there, and the
+/// child that is to make them begun, with the files of fonts that the document
+/// carries. What a run that was killed left of any document is taken away first.
+pub fn begin(work: &Path, key: &str, fonts: &[PathBuf]) -> Result<PathBuf> {
     let dir = folder(work, key);
     let mut cleared = CLEARED.lock().unwrap_or_else(|p| p.into_inner());
     if !cleared.iter().any(|done| done == work) {
@@ -357,7 +358,7 @@ pub fn begin(work: &Path, key: &str) -> Result<PathBuf> {
     }
     std::fs::create_dir_all(&dir).context(|| tr!("io-creating", path = &dir))?;
     drop(cleared);
-    SERVED.begin(&dir);
+    SERVED.begin(&dir, fonts);
     Ok(dir)
 }
 

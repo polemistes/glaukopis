@@ -85,7 +85,6 @@ credits-what-pdf-extract = Liest den Text von PDF-Dateien. In Glaukopis als pdf-
 credits-what-literata = Die Schrift der Texte in der Oberfläche.
 credits-what-inter = Die Schrift der Oberfläche.
 credits-what-stix = Die Schrift für Mathematik in der Oberfläche.
-credits-what-typst-font = Eine Schrift, die Typst mitbringt, für die Seiten von Dokumenten. In den Installationsprogrammen für Windows und macOS; unter Linux die des Systems.
 credits-what-foxit = Die Schriften, die für die vierzehn Standardschriften von PDF einspringen, wenn PDF-Dateien gezeichnet und wenn Bilder im PDF-Format gesetzt werden.
 credits-what-csl-styles = Die Zitierstile, die Glaukopis mitbringt, und die aus dem Repository geholten.
 credits-what-csl-locales = Die Wörter der Zitationen in jeder Sprache: „Seite“, „Kapitel“ und dergleichen.

@@ -10,14 +10,18 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard, Once, PoisonError};
 use std::time::{Duration, Instant};
 
+#[path = "common/own_font.rs"]
+mod own_font;
+
 use glaukopis_core::document::bibliography;
 use glaukopis_core::document::{Block, CiteItem, CiteMode, Contributor, Document, Inline, Part, Placed, Section};
 use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::everything::AskedOf;
+use glaukopis_core::pages::fonts::Whose;
 use glaukopis_core::pages::map::{Asked, Spot};
 use glaukopis_core::pages::reading::{Place, Step};
 use glaukopis_core::pages::served::{self, Took, Wanted};
-use glaukopis_core::pages::told::{PagesMade, Trouble};
+use glaukopis_core::pages::told::{FontUsed, PagesMade, Trouble};
 use serde_json::json;
 
 /// The pages that are kept are the process's own: the tests take turns.
@@ -65,7 +69,7 @@ fn wanted(document: Document) -> Wanted {
 static NEVER: AtomicBool = AtomicBool::new(false);
 
 fn make(work: &Path, wanted: &Wanted) -> glaukopis_core::Result<PagesMade> {
-    Ok(served::make(&served::begin(work, "side 1")?, wanted, &NEVER)?.0)
+    Ok(served::make(&served::begin(work, "side 1", &[])?, wanted, &NEVER)?.0)
 }
 
 fn stamps(made: &PagesMade) -> Vec<u64> {
@@ -165,13 +169,52 @@ fn a_document_that_looks_otherwise_has_other_pages() {
 }
 
 #[test]
+fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
+    use own_font::OWN;
+
+    let _turn = one_at_a_time();
+    let work = tempfile::tempdir().unwrap();
+    let own = work.path().join("own.ttf");
+    std::fs::write(&own, own_font::renamed(&resources().join("fonts/courier-prime/CourierPrime-Regular.ttf"))).unwrap();
+    let mut wanted = wanted(written(6));
+    wanted.changes[0].insert("styles/text/font".into(), OWN.into());
+    let make = |wanted: &Wanted, fonts: &[PathBuf]| {
+        let dir = served::begin(work.path(), "side 1", fonts).unwrap();
+        (served::make(&dir, wanted, &NEVER).unwrap().0, served::serving(work.path(), "side 1"))
+    };
+    let used = |made: &PagesMade| made.fonts.iter().map(|of| (of.family.clone(), of.whose)).collect::<Vec<_>>();
+
+    let (without, child) = make(&wanted, &[]);
+    assert_eq!(without.trouble, [Trouble::Font { family: OWN.into(), instead: "Libertinus Serif".into() }]);
+    assert!(used(&without).iter().all(|(family, _)| family != OWN), "{:?}", without.fonts);
+
+    // It comes to carry the font: the pages are made anew, by another process.
+    let carried = std::slice::from_ref(&own);
+    let (with, then) = make(&wanted, carried);
+    assert!(child != then && stamps(&with) != stamps(&without));
+    assert!(with.trouble.is_empty(), "{:?}", with.trouble);
+    assert!(with.fonts.contains(&FontUsed { family: OWN.into(), whose: Whose::Document, files: vec![] }));
+    // Asked for with the same fonts, it is kept; and begun again by itself, it has them still.
+    assert_eq!(make(&wanted, carried), (with.clone(), then));
+    served::let_go_idle(Duration::ZERO);
+    assert_eq!(served::drawn(work.path(), "side 1", &[1]).unwrap()[0].stamp, with.pages[0].stamp);
+
+    // Letters that it has not are of a font that has them, and are said.
+    write_in(&mut wanted.document, 2, "μῆνιν and no more. ");
+    let (lacking, _) = make(&wanted, carried);
+    let [Trouble::Letters { family, letters, set_in }] = &lacking.trouble[..] else { panic!("{:?}", lacking.trouble) };
+    assert_eq!((family.as_str(), letters.as_str()), (OWN, "ινῆ"));
+    assert_eq!(set_in[..], ["DejaVu Sans Mono".to_owned()]);
+}
+
+#[test]
 fn the_pages_that_were_there_stay_where_new_ones_cannot_be_made() {
     let _turn = one_at_a_time();
     let work = tempfile::tempdir().unwrap();
     let mut wanted = wanted(written(20));
     let first = make(work.path(), &wanted).unwrap();
     // One that was sent again before it was its turn is not made.
-    let stopped = served::make(&served::begin(work.path(), "side 1").unwrap(), &wanted, &AtomicBool::new(true));
+    let stopped = served::make(&served::begin(work.path(), "side 1", &[]).unwrap(), &wanted, &AtomicBool::new(true));
     assert_eq!(stopped.unwrap_err().kind(), "stopped");
     // A citation, and no program to ask of it.
     let item = CiteItem { id: "r1".into(), ..Default::default() };
@@ -250,7 +293,7 @@ fn a_long_book_follows_a_change_of_a_word() {
         bibliography::carry(&mut document, None);
         readied.push(begun.elapsed());
         let begun = Instant::now();
-        let dir = served::begin(work.path(), "side 1").unwrap();
+        let dir = served::begin(work.path(), "side 1", &[]).unwrap();
         let (made, took) = served::make(&dir, &wanted, &NEVER).unwrap();
         let took_all = begun.elapsed();
         if n == 0 {
@@ -293,7 +336,7 @@ fn a_long_book_follows_a_change_of_a_word() {
     eprintln!("a letter found in {:?}", begun.elapsed());
     wanted.changes[0].insert("styles/heading/size".into(), 30.into());
     let begun = Instant::now();
-    let (_, took) = served::make(&served::begin(work.path(), "side 1").unwrap(), &wanted, &NEVER).unwrap();
+    let (_, took) = served::make(&served::begin(work.path(), "side 1", &[]).unwrap(), &wanted, &NEVER).unwrap();
     eprintln!("the headings larger in {:?}: {took:?}", begun.elapsed());
 }
 
@@ -347,7 +390,7 @@ fn the_pages_of_no_more_than_the_most_are_kept_and_those_idle_are_let_go() {
     let wanted = wanted(written(1));
     let mut first = None;
     for n in 0..=served::MOST_OPEN {
-        served::make(&served::begin(work.path(), &key(n)).unwrap(), &wanted, &NEVER).unwrap();
+        served::make(&served::begin(work.path(), &key(n), &[]).unwrap(), &wanted, &NEVER).unwrap();
         first = first.or_else(|| served::serving(work.path(), &key(0)));
         std::thread::sleep(Duration::from_millis(20));
     }

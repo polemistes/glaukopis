@@ -36,6 +36,19 @@ pub(crate) struct Job {
     pub place: PathBuf,
     /// The language it speaks in, as the application does.
     pub language: String,
+    /// Where the resources of the application are, and the files of fonts that the document carries.
+    pub resources: PathBuf,
+    pub fonts: Vec<PathBuf>,
+}
+
+/// The files of fonts that the document of a work folder carries are said in
+/// it, so that a child which is begun again has them: they are its own for as
+/// long as it lives.
+const FONTS: &str = "fonts.json";
+
+/// The fonts that a child of a work folder is given.
+fn fonts_in(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read(dir.join(FONTS)).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default()
 }
 
 // ---------------------------------------------------------------------------
@@ -56,6 +69,7 @@ pub(crate) fn serve<Keeps, Asked: DeserializeOwned, Answer: Serialize>(
     crate::i18n::set_language(&job.language);
     let mut keeps: Option<Keeps> = None;
     // The fonts are found while the parent readies what it is to ask.
+    crate::pages::fonts::settle(&job.resources, job.fonts.clone());
     crate::pages::fonts::families();
     for (number, line) in isolated::asked() {
         let tell = |answer: &Answer| {
@@ -183,8 +197,16 @@ impl Children {
     }
 
     /// Starts the child of a work folder, where none is kept for it, so that
-    /// it finds its fonts while what it is to be asked is readied.
-    pub fn begin(&'static self, dir: &Path) {
+    /// it finds its fonts while what it is to be asked is readied. One that
+    /// was given other files of fonts than these is ended first.
+    pub fn begin(&'static self, dir: &Path, fonts: &[PathBuf]) {
+        if fonts_in(dir) != fonts {
+            self.end(dir);
+            let path = dir.join(FONTS);
+            if let Err(e) = serde_json::to_vec(fonts).map_err(Into::into).and_then(|said| std::fs::write(&path, said)) {
+                tracing::warn!(path = %path.display(), %e, "the fonts of a document could not be said to the process that makes its pages");
+            }
+        }
         if let Some(Ok(child)) = self.child(dir) {
             child.done_asking();
         }
@@ -302,7 +324,9 @@ impl Children {
             Err(e) => return Some(Err(e)),
         };
         let language = crate::i18n::language().to_owned();
-        let job = Job { dir: dir.to_owned(), place: place.path().to_owned(), language };
+        let resources = crate::pages::fonts::resources();
+        let job =
+            Job { dir: dir.to_owned(), place: place.path().to_owned(), language, resources, fonts: fonts_in(dir) };
         let input = place.path().join("job.json");
         let written = serde_json::to_vec(&job)
             .map_err(|e| Error::invalid(e.to_string()))

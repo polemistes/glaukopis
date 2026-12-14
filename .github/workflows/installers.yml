@@ -13,9 +13,9 @@
 #
 # Pandoc and Tesseract come with the application, in resources/bin, where it
 # looks for them after the settings and the path, Tesseract with the data it
-# has of its own (English); and Typst is part of it (ADR 0023), with its
-# fonts compiled in (the feature `embedded-fonts`, on unless turned off). On
-# Arch these are packages of the system, which the application's package
+# has of its own (English). Typst is part of it (ADR 0023), and the fonts that
+# documents are set in are in resources/fonts, on every system. On
+# Arch the two are packages of the system, which the application's package
 # depends on or offers; Windows and macOS have no such packages to lean on,
 # so the installers bring them. The deb and the rpm stand between: Pandoc
 # comes along, since the Pandoc of Debian and Ubuntu is older than the

@@ -81,6 +81,9 @@ comemo = "0.5"
 icu_segmenter = "2"
 unicode-segmentation = "1"
 hypher = "0.1"
+# Whether the maker of a font lets its file be handed on, as it says itself
+# (`pages/fonts.rs`). Typst reads fonts with it.
+ttf-parser = { version = "0.25", default-features = false }
 # What can be seen through in a drawn picture, so that text goes along its
 # own outline. It is what Typst puts such a picture into a PDF with.
 resvg = { version = "0.47", default-features = false }
@@ -113,11 +116,7 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [features]
-default = ["embedded-fonts"]
-# The fonts that come with Typst, compiled in: for Windows and macOS, where
-# nothing installs fonts for the application. A package of Linux leaves them
-# out and depends on the packages of the fonts instead.
-embedded-fonts = ["typst-kit/embedded-fonts"]
+default = []
 # Compile SQLite in, where the system has none to link to.
 bundled-sqlite = ["rusqlite/bundled"]
 

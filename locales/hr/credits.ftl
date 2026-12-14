@@ -75,7 +75,6 @@ credits-what-pdf-extract = Čita tekst PDF datoteka. Preuzet je u Glaukopis kao 
 credits-what-literata = Font tekstova u sučelju.
 credits-what-inter = Font sučelja.
 credits-what-stix = Font matematike u sučelju.
-credits-what-typst-font = Font koji dolazi s Typstom, za stranice dokumenata. U instalacijskim programima za Windows i macOS; na Linuxu, onaj sustava.
 credits-what-foxit = Fontovi koji zamjenjuju četrnaest standardnih fontova PDF-a kad se PDF datoteke iscrtavaju i kad se slažu slike u PDF-u.
 credits-what-csl-styles = Citatni stilovi koji dolaze s Glaukopisom i oni dohvaćeni iz repozitorija.
 credits-what-csl-locales = Riječi citata na svakom jeziku: „stranica”, „poglavlje” i slično.
