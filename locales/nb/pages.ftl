@@ -220,3 +220,17 @@ pages-type-choose = Velg
 pages-changed = { $of }: { $what }
 # Sist i en slik liste.
 pages-changed-others = Andre endringer
+
+## Legg til, til slutt i linjen over sidene: en meny med det som kan tegnes på en side.
+
+pages-add = Legg til
+pages-add-box = Boks
+pages-add-picture = Bilde
+# En linje tegnet på en side, liggende eller stående.
+pages-add-line = Linje
+# En boks med bakgrunn, firkantet til å begynne med, som kan gjøres rund eller få en annen form.
+pages-add-shape = Form
+# Tittelen på dialogen der bildet som skal tegnes på en side, velges.
+pages-add-picture-choose = Velg et bilde
+# Et bilde ble tegnet på en side som ikke har noe av teksten i dokumentet å sette det inn i.
+pages-add-no-text = Det er ingen tekst på denne siden å sette bildet inn i.

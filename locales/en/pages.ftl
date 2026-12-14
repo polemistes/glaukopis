@@ -222,3 +222,17 @@ pages-type-choose = Choose
 pages-changed = { $of }: { $what }
 # Last in such a list.
 pages-changed-others = Other changes
+
+## Add, at the end of the bar of the pages: a menu of what can be drawn on a page.
+
+pages-add = Add
+pages-add-box = Box
+pages-add-picture = Picture
+# A line drawn on a page, lying or upright.
+pages-add-line = Line
+# A box with a ground, square at first, which can be made round or cut to another shape.
+pages-add-shape = Shape
+# The title of the dialog in which the picture to be drawn on a page is chosen.
+pages-add-picture-choose = Choose a picture
+# A picture was drawn on a page that has no text of the document on it to put it into.
+pages-add-no-text = There is no text on this page to put the picture into.

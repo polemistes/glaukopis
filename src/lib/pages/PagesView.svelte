@@ -68,6 +68,9 @@
   import { drawBox, drawnIn } from './drawn-boxes';
   import { wordsOn } from './testing';
   import { firstUnder } from './under';
+  import Coming from './adding/Coming.svelte';
+  import { Drawing } from './adding/drawing.svelte';
+  import type { Added } from './adding/adding';
 
   interface Props {
     project: Project;
@@ -626,6 +629,17 @@
     return () => testHook('__glaukopisPages', undefined);
   });
 
+  // ---- what is added, drawn by the pointer (`adding/`) ----
+
+  // svelte-ignore state_referenced_locally
+  const drawing = new Drawing(pages, taking, adjusting, project, at);
+  drawing.follow();
+  /** What is being drawn; nothing where nothing is. */
+  export const adding = () => drawing.added;
+  /** Something is to be drawn, or nothing. */
+  export const add = (added: Added | null) =>
+    added ? void drawing.choose(added) : drawing.giveUp();
+
   // ---- for the bar ----
 
   /** The page in view, counted from one; nought before there are any. */
@@ -739,6 +753,7 @@
             oneverything={() => everything(true)}
           />
         {/if}
+        <Coming {drawing} {laid} sizes={pages.pages} />
       </div>
     {:else if pages.failure === null}
       <div class="coming" data-pages-coming><Spinner size={22} /></div>

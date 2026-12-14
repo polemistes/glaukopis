@@ -26,6 +26,7 @@
   import { percent, ZOOMS } from '$lib/ui/zoom';
   import { pageAsked } from '$lib/viewer/pages';
   import type PagesView from './PagesView.svelte';
+  import AddButton from './adding/AddButton.svelte';
 
   interface Props {
     /** The view of the pages, once it is there. */
@@ -289,6 +290,14 @@
       <span>{lines}</span>
     </button>
   {/if}
+
+  <span class="rule" role="separator"></span>
+  <AddButton
+    adding={view?.adding() ?? null}
+    disabled={!count}
+    {narrow}
+    onadd={(added) => view?.add(added)}
+  />
 </div>
 
 <Popover

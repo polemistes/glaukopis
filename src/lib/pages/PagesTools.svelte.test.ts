@@ -65,6 +65,8 @@ function setUp(
     setTwo: vi.fn(),
     focus: vi.fn(),
     spotInView: async () => null,
+    adding: () => null,
+    add: vi.fn(),
   };
   const target = document.createElement('div');
   document.body.append(target);

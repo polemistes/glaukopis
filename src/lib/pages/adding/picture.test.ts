@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import type { MapThing, PageMap } from '$lib/api/pages';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
+import { drawBox, drawnIn } from '../drawn-boxes';
+import { saidOf } from './adding';
+import { figureInto, nearestText, placeFor } from './picture';
+
+/** A document of two elements, the first of three paragraphs. */
+function document() {
+  const project = new Project(null);
+  project.begin('The North');
+  const a = project.addChild(PROJECT, { title: 'The aurora', body: 'One.\nTwo.\nThree.' })!;
+  const b = project.addChild(PROJECT, { title: 'The bear', body: 'Four.' })!;
+  return { project, a, b };
+}
+
+const text = (element: string | null, steps: MapThing['place']['steps'], y: number): MapThing => ({
+  kind: 'text',
+  place: { element, steps },
+  style: 'text',
+  x: 50,
+  y,
+  width: 300,
+  height: 30,
+  lines: [{ x: 50, y, base: y + 9, width: 300, height: 12, words: [[50, 40, 0, 4]] }],
+});
+
+const page = (things: MapThing[]): PageMap => ({
+  number: 1,
+  stamp: 1,
+  left: false,
+  design: 'text',
+  margins: { inner: 50, outer: 40, top: 60, foot: 70 },
+  boxes: [{ name: 'text', carries: 'text', x: 50, y: 60, width: 300, height: 500, things }],
+});
+
+const picture = { hash: 'h1', name: 'moon.png', extension: 'png', width: 600 };
+
+describe('where a picture that is drawn goes into the text', () => {
+  it('is after the paragraph nearest to where it was drawn', () => {
+    const { project, a } = document();
+    const map = page([
+      text(a, ['name'], 60),
+      text(a, [{ block: 0 }], 100),
+      text(a, [{ block: 1 }], 200),
+    ]);
+    const drawn = { x: 60, y: 190, width: 100, height: 60 };
+    expect(nearestText(map, drawn)?.place.steps).toEqual([{ block: 1 }]);
+    expect(placeFor(project, map, null, drawn)).toEqual({
+      element: a,
+      index: 2,
+      steps: [{ block: 2 }],
+    });
+  });
+
+  it('is before the paragraph where that goes on to the next page', () => {
+    const { project, a } = document();
+    const map = page([text(a, [{ block: 0 }], 100), text(a, [{ block: 1 }], 500)]);
+    const next = page([text(a, [{ block: 1 }], 60), text(a, [{ block: 2 }], 100)]);
+    const drawn = { x: 60, y: 480, width: 100, height: 60 };
+    expect(placeFor(project, map, next, drawn)).toMatchObject({ element: a, index: 1 });
+  });
+
+  it('is at the start of the text where the name of an element is nearest', () => {
+    const { project, b } = document();
+    const map = page([text(b, ['name'], 60)]);
+    expect(placeFor(project, map, null, { x: 60, y: 70, width: 20, height: 20 })).toMatchObject({
+      element: b,
+      index: 0,
+    });
+  });
+
+  it('is nowhere where the page has no text of the writer’s', () => {
+    const { project } = document();
+    const made = text(null, [{ made: 0 }], 100);
+    expect(
+      placeFor(project, page([made]), null, { x: 60, y: 100, width: 20, height: 20 }),
+    ).toBeNull();
+    expect(placeFor(project, page([]), null, { x: 60, y: 100, width: 20, height: 20 })).toBeNull();
+  });
+});
+
+describe('a picture that is added', () => {
+  it('is a figure in the text, and a box on the page that names it and goes with it', () => {
+    const { project, a } = document();
+    const map = page([text(a, [{ block: 0 }], 100)]);
+    const into = placeFor(project, map, null, { x: 60, y: 120, width: 100, height: 60 })!;
+    const figure = figureInto(project, into, picture)!;
+    const blocks = project.blocksOf(a);
+    expect(blocks.map((block) => block.kind)).toEqual([
+      'paragraph',
+      'figure',
+      'paragraph',
+      'paragraph',
+    ]);
+    expect(blocks[1]).toMatchObject({ kind: 'figure', id: figure, file: 'h1', extension: 'png' });
+    const drawn = { rect: { x: 60, y: 120, width: 100, height: 60 } };
+    const said = saidOf('picture', drawn, map, { width: 400 }, figure);
+    const name = drawBox(project, PROJECT, map, said, { element: into.element, steps: into.steps });
+    const [box] = drawnIn(project);
+    expect(box).toMatchObject({ box: name, element: a, said: { carries: { figure } } });
+    // Without a letter of the page: it stands where the text comes to the picture.
+    expect(box.from).toBeUndefined();
+  });
+
+  it('is taken back by one undo, the figure and the box', () => {
+    const { project, a } = document();
+    const map = page([text(a, [{ block: 0 }], 100)]);
+    project.checkpoint();
+    const rect = { x: 60, y: 120, width: 100, height: 60 };
+    project.transact(() => {
+      const into = placeFor(project, map, null, rect)!;
+      const figure = figureInto(project, into, picture)!;
+      const said = saidOf('picture', { rect }, map, { width: 400 }, figure);
+      drawBox(project, PROJECT, map, said, { element: a });
+    });
+    project.checkpoint();
+    expect(drawnIn(project)).toHaveLength(1);
+    project.undo();
+    expect(drawnIn(project)).toHaveLength(0);
+    expect(project.blocksOf(a).map((block) => block.kind)).toEqual([
+      'paragraph',
+      'paragraph',
+      'paragraph',
+    ]);
+  });
+});

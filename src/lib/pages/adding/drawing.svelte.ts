@@ -1,0 +1,201 @@
+/**
+ * Drawing what is added to the pages (the plan of the new typesetting, step
+ * 19, *Add*): what was chosen in the menu Add, the drawing itself while the
+ * pointer is pressed, and what comes of it when it is let go. A picture is
+ * chosen first, and then drawn. One thing is drawn, and then the pointer is
+ * as it was; Escape gives it up. What is drawn is one step of undo, and is
+ * taken as soon as the pages have been made with it, so that its bar stands
+ * at it. What each thing says is in `adding.ts`, and how a picture goes into
+ * the text in `picture.ts`; the overlay that shows it is `Coming.svelte`.
+ */
+
+import { untrack } from 'svelte';
+import { open } from '@tauri-apps/plugin-dialog';
+import type { PageMap } from '$lib/api/pages';
+import { PICTURE_ENDINGS, pictures } from '$lib/figures/pictures.svelte';
+import { t } from '$lib/i18n';
+import type { Project } from '$lib/project/model/project.svelte';
+import { notify } from '$lib/ui/toast.svelte';
+import type { Adjusting } from '../adjusting.svelte';
+import { drawBox } from '../drawn-boxes';
+import type { Pages } from '../pages.svelte';
+import { edgesOn, type Edges } from '../snapping';
+import type { Taking } from '../taking.svelte';
+import { drawnBetween, isDrawn, saidOf, type Added, type At, type Drawn } from './adding';
+import { figureInto, placeFor, type PictureOf } from './picture';
+
+/** So near an edge, in pixels of the window, what is drawn takes hold of it. */
+export const NEAR = 6;
+
+/** What is being drawn: on which page, from where to where, and what comes of it. */
+export interface Underway {
+  page: number;
+  from: At;
+  to: At;
+  drawn: Drawn;
+  /** The edges of the page that it can take hold of. */
+  edges: Edges;
+}
+
+const NONE: Edges = { xs: [], ys: [] };
+
+export class Drawing {
+  /** What is to be drawn, as it was chosen in the menu Add; nothing where nothing is. */
+  added = $state<Added | null>(null);
+  /** Of a picture, which: chosen before it is drawn. */
+  picture = $state.raw<PictureOf | null>(null);
+  /** What the pointer draws while it is pressed. */
+  underway = $state.raw<Underway | null>(null);
+  /** What was drawn, until the pages have been made with it and it is taken. */
+  #drawn = $state.raw<{ name: string; page: number; said: number; figure?: string } | null>(null);
+
+  readonly #pages: Pages;
+  readonly #taking: Taking;
+  readonly #adjusting: Adjusting;
+  readonly #project: Project;
+  readonly #at: string;
+  /** Rises with every choice: a picture that comes after another was chosen is not drawn. */
+  #choice = 0;
+
+  constructor(pages: Pages, taking: Taking, adjusting: Adjusting, project: Project, at: string) {
+    this.#pages = pages;
+    this.#taking = taking;
+    this.#adjusting = adjusting;
+    this.#project = project;
+    this.#at = at;
+  }
+
+  /** Takes what was drawn once the pages have been made with it: called as the view is made. */
+  follow() {
+    $effect(() => {
+      const [made, drawn] = [this.#pages.madeWith, this.#drawn];
+      void this.#pages.pages;
+      if (drawn && made >= drawn.said) untrack(() => void this.#take(drawn));
+    });
+  }
+
+  /**
+   * Something is chosen to be drawn; what is taken is let go of. A picture is
+   * asked for first, among the files of this computer.
+   */
+  async choose(added: Added) {
+    const choice = ++this.#choice;
+    this.giveUp();
+    this.#taking.letGo();
+    if (added !== 'picture') {
+      this.added = added;
+      return;
+    }
+    const chosen = await open({
+      title: t('pages-add-picture-choose'),
+      multiple: false,
+      filters: [{ name: t('figures-picture-files'), extensions: PICTURE_ENDINGS }],
+    });
+    if (typeof chosen === 'string' && choice === this.#choice) await this.pictureFrom(chosen);
+  }
+
+  /** A picture is to be drawn, from a file of this computer: it is taken into the library first. */
+  async pictureFrom(path: string) {
+    const choice = ++this.#choice;
+    this.giveUp();
+    this.#taking.letGo();
+    const picture = await pictures.addFile(path);
+    if (!picture || choice !== this.#choice) return;
+    this.picture = picture;
+    this.added = 'picture';
+  }
+
+  /** Nothing is to be drawn, and what was being drawn is not. */
+  giveUp() {
+    this.added = null;
+    this.picture = null;
+    this.underway = null;
+  }
+
+  // ---- by the pointer ----
+
+  /** The pointer is pressed at a point of a page, in points: the drawing begins there. */
+  begin(page: number, at: At) {
+    if (!this.added) return;
+    const size = this.#pages.pages[page - 1];
+    const map = this.#pages.mapNow(page);
+    if (!size) return;
+    // A map that is not there yet is had while it is drawn: until then nothing is taken hold of.
+    if (!map) void this.#pages.map(page);
+    const edges = map ? edgesOn(map, size) : NONE;
+    const drawn = drawnBetween(this.added, at, at, edges, 0, size);
+    this.underway = { page, from: at, to: at, drawn, edges };
+  }
+
+  /** The pointer is moved to a point of the page that is drawn on; `near` is how near an edge is taken hold of, in points. */
+  move(to: At, near: number) {
+    const now = this.underway;
+    if (!now || !this.added) return;
+    const size = this.#pages.pages[now.page - 1];
+    if (!size) return;
+    const map = this.#pages.mapNow(now.page);
+    const edges = now.edges === NONE && map ? edgesOn(map, size) : now.edges;
+    const drawn = drawnBetween(this.added, now.from, to, edges, near, size);
+    this.underway = { ...now, to, drawn, edges };
+  }
+
+  /**
+   * The pointer is let go of: what was drawn is there, on that page alone.
+   * A press that drew nothing leaves the pointer drawing.
+   */
+  async end() {
+    const [now, added, picture] = [this.underway, this.added, this.picture];
+    this.underway = null;
+    if (!now || !added || !isDrawn(now.drawn)) return;
+    this.giveUp();
+    const map = await this.#pages.map(now.page);
+    const size = this.#pages.pages[now.page - 1];
+    if (!map || !size) return;
+    if (added === 'picture') {
+      if (picture) await this.#picture(now, map, size, picture);
+      return;
+    }
+    const made: { name?: string | null } = {};
+    this.#adjusting.change(() => {
+      made.name = drawBox(this.#project, this.#at, map, saidOf(added, now.drawn, map, size));
+    });
+    if (made.name)
+      this.#drawn = { name: made.name, page: now.page, said: this.#project.pagesChanged };
+  }
+
+  /** A picture is put into the text nearest to where it was drawn, and placed there; where there is no text, it is said. */
+  async #picture(now: Underway, map: PageMap, size: { width: number }, picture: PictureOf) {
+    const count = this.#pages.pages.length;
+    const next = now.page < count ? await this.#pages.map(now.page + 1) : null;
+    const into = placeFor(this.#project, map, next, now.drawn.rect);
+    if (!into) {
+      notify(t('pages-add-no-text'));
+      return;
+    }
+    const made: { name?: string | null; figure?: string | null } = {};
+    this.#adjusting.change(() => {
+      made.figure = figureInto(this.#project, into, picture);
+      if (!made.figure) return;
+      const said = saidOf('picture', now.drawn, map, size, made.figure);
+      const home = { element: into.element, steps: into.steps };
+      made.name = drawBox(this.#project, this.#at, map, said, home);
+    });
+    const { name, figure } = made;
+    if (name && figure)
+      this.#drawn = { name, figure, page: now.page, said: this.#project.pagesChanged };
+  }
+
+  /** Takes what was drawn, on its page or one near it, where the pages have been made with it. */
+  async #take(drawn: { name: string; page: number; figure?: string }) {
+    this.#drawn = null;
+    const count = this.#pages.pages.length;
+    const boxed = drawn.figure ? this.#pages.boxed[drawn.figure]?.[0] : undefined;
+    const near = [boxed ?? drawn.page, drawn.page, drawn.page + 1, drawn.page - 1, drawn.page + 2];
+    for (const n of [...new Set(near)].filter((n) => n >= 1 && n <= count)) {
+      const map = await this.#pages.map(n);
+      if (!map?.boxes.some((box) => box.name === drawn.name)) continue;
+      this.#taking.take({ page: n, box: { name: drawn.name, nth: 0 } });
+      return;
+    }
+  }
+}
