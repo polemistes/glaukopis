@@ -25,6 +25,9 @@ use crate::error::Result;
 
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
+/// The room at each side of what stands in a table that only holds things together, in points.
+pub const LAYOUT_SIDES: f64 = 2.85;
+
 /// What stands in the text where a section begins, in a paragraph that is
 /// taken away again (`margins.rs`): how it does, `nextPage` or `oddPage`,
 /// and what it is, which is no word of Word's own.
@@ -69,11 +72,16 @@ fn unlisted(level: u8) -> String {
     if level <= 1 { "Heading Contents".into() } else { format!("Heading Contents {level}") }
 }
 
-/// The pattern: Pandoc's own with the styles of the design.
+/// The pattern: Pandoc's own with the styles and the page of the design.
 pub fn pattern(default: &[u8], f: &Form, p: &Particulars) -> Result<Vec<u8>> {
     let styles = styles::styles(f, p.language.as_deref(), &p.highlights);
     rewrite(default, |files| {
         put(files, "word/styles.xml", styles.xml.clone());
+        let document = text_of(files, "word/document.xml")?;
+        let begins = document.rfind("<w:sectPr").unwrap_or(document.len());
+        let ends = document[begins..].find("</w:body>").map_or(document.len(), |n| begins + n);
+        let page = format!("<w:sectPr>{}</w:sectPr>", margins::page(f));
+        put(files, "word/document.xml", format!("{}{page}{}", &document[..begins], &document[ends..]));
         Ok(())
     })
 }

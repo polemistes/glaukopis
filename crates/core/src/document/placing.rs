@@ -225,14 +225,19 @@ impl Converter<'_> {
         }
     }
 
-    /// The share of the width that a picture is given in what is written:
-    /// of what it stands in, where the kind of document counts so; of the
-    /// text, where it counts so, as Word does.
-    fn width_shown(&self, width: f64, place: Place) -> f64 {
-        let within = place.around || place.beside;
+    /// The width that a picture is given in what is written: the part it has
+    /// of what it stands in. In Word it is said in points, as Pandoc makes no
+    /// picture larger than it is by itself where a part of the width is asked for.
+    fn width_shown(&self, width: f64, place: Place) -> String {
         match self.extras.flavour {
-            Flavour::Docx if within => (width * place.share).clamp(0.02, 1.0),
-            _ => width.clamp(0.02, 1.0),
+            Flavour::Docx => {
+                let within = place.around || place.beside;
+                let room = self.extras.form.page.text_width() * if within { place.share } else { 1.0 };
+                // What holds it has some room of its own at each side (the style `Layout` of `export/word/`).
+                let room = if within { room - 2.0 * crate::export::word::LAYOUT_SIDES } else { room };
+                format!("{:.2}pt", room * width.clamp(0.02, 1.0))
+            }
+            _ => format!("{:.0}%", width.clamp(0.02, 1.0) * 100.0),
         }
     }
 
@@ -260,7 +265,7 @@ impl Converter<'_> {
             tokens(alt.trim(), &mut described);
             // With the text flowing around it, the picture is as wide as the room it is given.
             let of = if place.around { 1.0 } else { width };
-            let width = format!("{:.0}%", self.width_shown(of, place) * 100.0);
+            let width = self.width_shown(of, place);
             let source = if x.files.is_empty() { stored } else { format!("{}/{stored}", x.files) };
             shown.push(json!({"t": "Image", "c": [["", [], [["width", width]]], described, [source, ""]]}));
         } else {

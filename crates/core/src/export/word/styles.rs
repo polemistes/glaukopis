@@ -285,7 +285,7 @@ fn next_of(name: &str) -> Option<&'static str> {
         "Epigraph",
         "First Paragraph",
     ];
-    let alone = ALONE.contains(&name) || name.contains("Caption") || name.starts_with("Figure");
+    let alone = ALONE.contains(&name) || name == "Equation" || name.contains("Caption") || name.starts_with("Figure");
     alone.then_some("BodyText")
 }
 
@@ -572,6 +572,7 @@ pub fn styles(f: &Form, tag: Option<&str>, highlights: &BTreeSet<String>) -> Sty
 
     m.hung("Figure", &f.figures, true);
     m.hung("Table", &f.tables, false);
+    m.add("Equation", &f.equation);
     let flat = |set: &Set| Set { between: None, ..set.clone() };
     m.add("Table Text", &flat(&f.ruled.cell));
     m.add("Table Heading", &flat(&f.ruled.head_cell));
@@ -697,10 +698,12 @@ fn table_style(f: &Form, out: &mut String) {
         part("firstRow", format!("{under}{}", shade(&r.head_ground))),
         part("band2Horz", shade(&r.other_ground)),
     );
-    out.push_str(
+    let beside = twips(super::LAYOUT_SIDES);
+    let _ = write!(
+        out,
         "<w:style w:type=\"table\" w:customStyle=\"1\" w:styleId=\"Layout\"><w:name w:val=\"Layout\"/><w:qFormat/>\
          <w:tblPr><w:tblInd w:w=\"0\" w:type=\"dxa\"/><w:tblCellMar><w:top w:w=\"0\" w:type=\"dxa\"/>\
-         <w:left w:w=\"57\" w:type=\"dxa\"/><w:bottom w:w=\"0\" w:type=\"dxa\"/><w:right w:w=\"57\" w:type=\"dxa\"/>\
-         </w:tblCellMar></w:tblPr></w:style>",
+         <w:left w:w=\"{beside}\" w:type=\"dxa\"/><w:bottom w:w=\"0\" w:type=\"dxa\"/>\
+         <w:right w:w=\"{beside}\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr></w:style>",
     );
 }

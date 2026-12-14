@@ -215,22 +215,7 @@ impl Section {
             let _ = write!(s, "<w:type w:val=\"{}\"/>", xml(&self.begins));
         }
         let p = &f.page;
-        let turned = if p.width > p.height { " w:orient=\"landscape\"" } else { "" };
-        // No more than the design has, so that as many lines have their room on a page as there.
-        let floor = |points: f64| (points * 20.0 + 0.01).floor() as i64;
-        let _ = write!(
-            s,
-            "<w:pgSz w:w=\"{}\" w:h=\"{}\"{turned}/><w:pgMar w:top=\"{}\" w:right=\"{}\" w:bottom=\"{}\" w:left=\"{}\" \
-             w:header=\"{}\" w:footer=\"{}\" w:gutter=\"0\"/>",
-            twips(p.width),
-            twips(p.height),
-            twips(p.top),
-            twips(p.outer),
-            floor(p.foot),
-            twips(p.inner),
-            twips(f.header.away),
-            twips(f.footer.away),
-        );
+        s.push_str(&page(f));
         if let Some((every, _)) = p.lines {
             let _ = write!(s, "<w:lnNumType w:countBy=\"{every}\" w:restart=\"newPage\"/>");
         }
@@ -243,6 +228,26 @@ impl Section {
         s.push_str("</w:sectPr>");
         s
     }
+}
+
+/// The size of the pages and their margins.
+pub fn page(f: &Form) -> String {
+    let p = &f.page;
+    let turned = if p.width > p.height { " w:orient=\"landscape\"" } else { "" };
+    // No more than the design has, so that as many lines have their room on a page as there.
+    let floor = |points: f64| (points * 20.0 + 0.01).floor() as i64;
+    format!(
+        "<w:pgSz w:w=\"{}\" w:h=\"{}\"{turned}/><w:pgMar w:top=\"{}\" w:right=\"{}\" w:bottom=\"{}\" w:left=\"{}\" \
+         w:header=\"{}\" w:footer=\"{}\" w:gutter=\"0\"/>",
+        twips(p.width),
+        twips(p.height),
+        twips(p.top),
+        twips(p.outer),
+        floor(p.foot),
+        twips(p.inner),
+        twips(f.header.away),
+        twips(f.footer.away),
+    )
 }
 
 /// What a mark in the text begins, and how; nothing for what is no mark (`word::mark`).
@@ -347,7 +352,7 @@ pub fn sections(text: &str, f: &Form, before: &HashMap<String, f64>, lettered: b
         say(&mut edits, *node, text, of);
     }
     let properties = section.properties(&mut parts, lettered);
-    match body.children().filter(|n| is(*n, "sectPr")).last() {
+    match body.children().rfind(|n| is(*n, "sectPr")) {
         Some(of) => edits.put(of.range(), properties),
         None => edits.insert(body.range().end - "</w:body>".len(), properties),
     }

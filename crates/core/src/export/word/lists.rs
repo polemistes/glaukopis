@@ -72,6 +72,8 @@ pub fn filled(text: &str, f: &Form) -> String {
     let all: Vec<Node> = tree.root().descendants().filter(|n| is(*n, "p")).collect();
     let names: Vec<Entry> = all
         .iter()
+        // That over a list is in none.
+        .filter(|p| child(**p, "pPr").and_then(|of| child(of, "outlineLvl")).is_none())
         .filter_map(|p| Some(Entry { at: *p, level: *levels.get(&of(*p))?, said: words(*p).trim().to_owned() }))
         .filter(|entry| !entry.said.is_empty())
         .collect();

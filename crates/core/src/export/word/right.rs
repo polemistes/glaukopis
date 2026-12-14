@@ -14,6 +14,7 @@ use crate::export::form::{Align, Form, Set};
 use crate::export::package::xml;
 
 const M: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+const DRAWING: &str = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
 
 /// The styles that Word is given for what is asked of them here.
 struct Known<'a> {
@@ -127,6 +128,12 @@ fn is_high(paragraph: Node) -> bool {
     paragraph.descendants().any(|n| is(n, "drawing") || is(n, "pict") || n.has_tag_name((M, "oMath")))
 }
 
+/// Is a formula on a line of its own, with no words beside it.
+fn is_formula(paragraph: Node) -> bool {
+    let mut within = paragraph.children().filter(|n| n.is_element() && !is(*n, "pPr") && !is_mark(*n)).peekable();
+    within.peek().is_some() && within.all(|n| n.has_tag_name((M, "oMathPara")))
+}
+
 /// The document with all of that right.
 pub fn document(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
     let Ok(tree) = Document::parse(text) else { return text.to_owned() };
@@ -165,6 +172,11 @@ pub fn document(text: &str, f: &Form, fixed: &HashSet<String>) -> String {
         }
     }
 
+    // A picture of which nothing is said of the room about it has some in other programs than Word.
+    for picture in nodes().filter(|n| n.has_tag_name((DRAWING, "inline")) && n.attribute("distL").is_none()) {
+        let at = inner(picture, text) - 1;
+        edits.insert(at, " distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"");
+    }
     for table in nodes().filter(|node| is(*node, "tbl")) {
         set_table(table, tables.get(&table.id()).copied(), &mut edits);
     }
@@ -222,8 +234,14 @@ fn set_paragraph(
             .and_then(|row| child(row, "trPr"))
             .is_some_and(|of| child(of, "tblHeader").is_some());
         is_now = if head { "TableHeading" } else { "TableText" }.into();
-    } else if let Some(level) = had.strip_prefix("Heading").filter(|_| over_a_list(p)) {
-        is_now = style_id(&super::unlisted(level.parse().unwrap_or(1)));
+    } else if matches!(had, "BodyText" | "FirstParagraph") && is_formula(p) {
+        is_now = "Equation".into();
+    } else if had.starts_with("Heading") && over_a_list(p) {
+        // It is in no list itself: by the style made for that, or by what is said of it where it has another.
+        match had["Heading".len()..].parse() {
+            Ok(level) => is_now = style_id(&super::unlisted(level)),
+            Err(_) => said.push(("outlineLvl", "<w:outlineLvl w:val=\"9\"/>".into())),
+        }
     }
     // What is said of a thing at a side is in one style, by which a list of such things finds it.
     for (side, align) in [("Left", Align::Start), ("Right", Align::End)] {
@@ -344,12 +362,22 @@ impl Aside {
     /// Takes what stands beside a line out of its runs, at the head and at the end.
     fn taken(runs: &mut Vec<Node>, f: &Form) -> Aside {
         let mut out = Aside::default();
-        for side in 0..2 {
+        // Where the lines of the pages are numbered, as here, the text has no numbers of its own beside them.
+        let numbered = f.page.lines.is_some();
+        for (side, beside) in out.sides.iter_mut().enumerate() {
             loop {
                 let run = if side == 0 { runs.first() } else { runs.last() };
                 let Some((run, style)) = run.and_then(|run| Some((*run, aside(*run)?))) else { break };
                 let said = words(run).trim_matches(['\u{a0}', ' ']).to_owned();
-                let same = out.sides[side].last_mut().filter(|(_, of, _)| *of == style);
+                if side == 0 {
+                    runs.remove(0);
+                } else {
+                    runs.pop();
+                }
+                if numbered && style == "VerseNumber" {
+                    continue;
+                }
+                let same = beside.last_mut().filter(|(_, of, _)| *of == style);
                 match same {
                     Some((before, ..)) if side == 0 => *before = format!("{before} {said}").trim().to_owned(),
                     Some((before, ..)) => *before = format!("{said} {before}").trim().to_owned(),
@@ -361,13 +389,8 @@ impl Aside {
                         } else {
                             f.verse.annotations_gap(numbers.other()).max(f.verse.numbers_gap)
                         };
-                        out.sides[side].push((said, style, gap));
+                        beside.push((said, style, gap));
                     }
-                }
-                if side == 0 {
-                    runs.remove(0);
-                } else {
-                    runs.pop();
                 }
             }
         }
@@ -437,11 +460,14 @@ fn hang_number(
     let mut runs: Vec<Node> = p.children().filter(|n| n.is_element() && !is(*n, "pPr")).collect();
     let all = runs.clone();
     let beside = Aside::taken(&mut runs, known.f);
-    if beside.is_empty() || runs.iter().any(|run| aside(*run).is_some()) {
+    if runs.len() == all.len() || runs.iter().any(|run| aside(*run).is_some()) {
         return;
     }
     for run in all.iter().filter(|run| !runs.iter().any(|kept| kept.id() == run.id())) {
         edits.remove(*run);
+    }
+    if beside.is_empty() {
+        return;
     }
     let (hung, head, tail) = beside.hung(start, first, end, known.f);
     said.retain(|(tag, _)| *tag != "ind");

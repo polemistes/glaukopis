@@ -56,8 +56,8 @@ fn words_in(node: Node) -> String {
 
 /// The paragraph of a text that has these words in it, the last of them: a contents has some before.
 fn paragraph<'a, 'i>(tree: &'a Tree<'i>, words: &str) -> Node<'a, 'i> {
-    let of = tree.descendants().filter(|n| is(*n, "p") && words_in(*n).contains(words));
-    of.last().unwrap_or_else(|| panic!("“{words}” is in no paragraph"))
+    let mut of = tree.descendants().filter(|n| is(*n, "p") && words_in(*n).contains(words));
+    of.next_back().unwrap_or_else(|| panic!("“{words}” is in no paragraph"))
 }
 
 const FILLER: &str = "The wrath that the poem names in its first word is not the anger of a man who has been slighted, \
@@ -755,4 +755,57 @@ fn an_anonymized_document_for_word_and_for_e_readers_holds_its_pictures_without_
             }
         }
     }
+}
+
+#[test]
+fn pictures_and_formulas_have_the_room_and_the_width_that_is_said_of_them() {
+    let Some(s) = setup() else { return };
+    let mut r = whole(&s, "novel");
+    r.says(json!({"styles": {"equation": {"before": 9, "after": 8}, "figure": {"before": 20, "after": 18, "captionRoom": 4}}}));
+    let m = made(&s, &r, "pictures");
+    let tree = Tree::parse(&m.document).unwrap();
+    // The first is two fifths as wide as the text of this page, to the thousandth of an inch.
+    let wide = tree.descendants().find(|n| n.tag_name().name() == "extent").unwrap();
+    let wide = wide.attribute("cx").unwrap().parse::<f64>().unwrap() / 12_700.0;
+    assert!((wide - r.form().page.text_width() * 0.4).abs() < 0.1, "{wide}");
+    // Nothing is left to what other programs think is usual.
+    assert!(m.document.contains("distL=\"0\""), "{}", m.document);
+    assert!(m.style("Figure").contains("w:after=\"80\" w:before=\"400\""), "{}", m.style("Figure"));
+    assert!(m.style("FigureCaption").contains("w:after=\"360\" w:before=\"80\""), "{}", m.style("FigureCaption"));
+    assert!(m.style("Equation").contains("w:after=\"160\" w:before=\"180\""), "{}", m.style("Equation"));
+    assert_eq!(m.document.matches("<w:pStyle w:val=\"Equation\"").count(), 3);
+}
+
+#[test]
+fn the_lines_of_the_pages_are_numbered_by_word_itself() {
+    let Some(s) = setup() else { return };
+    let mut r = request("chicago-author-date");
+    r.document.sections[1].blocks = verse(None);
+    r.says(json!({"lines": {"pages": true, "every": 10}}));
+    let m = made(&s, &r, "page-lines");
+    assert!(m.document.contains("<w:lnNumType w:countBy=\"10\" w:restart=\"newPage\"/>"), "{}", m.document);
+    // Verse has no numbers of its own beside those, and what stands in its margin stands there.
+    assert!(!m.document.contains("VerseNumber") && m.document.contains("VerseMargin"), "{}", m.document);
+}
+
+#[test]
+fn the_name_over_a_contents_is_in_the_style_of_its_element_and_in_no_list() {
+    let Some(s) = setup() else { return };
+    let mut r = whole(&s, "textbook");
+    // With a part over the chapters, that of a part is the usual name of the first level.
+    for section in &mut r.document.sections {
+        section.level += 1;
+        section.depth += 1;
+    }
+    r.document
+        .sections
+        .insert(0, Section { kind: Some("part".into()), ..section(1, "The first part", "part", vec![]) });
+    let n = r.document.sections.len();
+    r.document.order = Some(vec![Placed::Part(0), Placed::Part(4), Placed::Sections(0, n)]);
+    let m = made(&s, &r, "parts");
+    let tree = Tree::parse(&m.document).unwrap();
+    assert_eq!(val(paragraph(&tree, "Contents"), "pPr/pStyle", "val"), Some("HeadingPlain"));
+    assert_eq!(val(paragraph(&tree, "Contents"), "pPr/outlineLvl", "val"), Some("9"));
+    let entries = tree.descendants().filter(|n| is(*n, "hyperlink")).map(words_in).collect::<Vec<_>>();
+    assert_eq!(entries[..2], ["Part\u{a0}I The first part", "1\u{2002}The wrath"]);
 }
