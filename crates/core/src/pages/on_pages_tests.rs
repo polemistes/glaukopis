@@ -142,8 +142,8 @@ fn a_box_that_is_full_tells_what_it_contains_and_how_many_lines_are_left_over() 
         .collect();
     let [(name, contains, lines, others)] = over.as_slice() else { panic!("{:?}", made.trouble) };
     assert_eq!((name.as_str(), contains.as_deref()), ("small", Some("c")));
-    // Two hundred words, a few lines of which have room: the rest stands after all text, in its lines there.
-    assert!(*lines > 10, "{lines}");
+    // Two hundred words, a few lines of which have room.
+    assert!(*lines > 20, "{lines}");
     assert_eq!(*others, 0);
     assert_eq!(acts_on(&made, "small"), [page_of(&book, "a60 ")]);
 }

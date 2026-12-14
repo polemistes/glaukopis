@@ -1557,9 +1557,8 @@ after one. Nothing of it is printed.
 A box that has more to contain than it has room for, where no other box takes
 the rest, has the same sign in its corner. Press it, or take the box, and it
 says how much is left over: **This box is full. 78 lines of “The bear” are
-left over.** What is left over is not lost: it stands after all the text, as
-ordinary text from page to page, until a box has room for it. The ways to
-mend it:
+left over.** What is left over is not lost: it is set past the foot of the
+box, over what is there, until the box has room for it. The ways to mend it:
 
 - **Go on in another box**: draw a box, on this page or another, as with
   **Add** › **Box**, and the text goes on in it;

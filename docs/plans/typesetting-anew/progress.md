@@ -883,12 +883,17 @@ page, a moon over the edges of two boxes with both texts round its outline, a sm
 pictures of each. The dice throw a design of pages laid by hand (17), one of them empty, with the text going on after them.
 
 **Found and mended**: a first page made as all the rest are could be taken away; a page that holds nothing but boxes said at its head the name of the last
-element of the running text before it; what a full box that names something had no room for was drawn past its foot over the running text, where sketch 22
-has it stand after all text (and where a box whose text stands at its foot had settled on too little, the second filling found that all of it had room after
-all, as before).
+element of the running text before it; the words of a full box were not said again after a way of mending it was tried and undone.
+
+**Tried and taken back**: what a full box that names something has no room for is drawn past its foot over the running text, where sketch 22 has it stand
+after all text. That was built (97e97b61) and taken back after the long dice: a part that a box carries came to stand twice, in its own box and with the rest
+of the element after all text; and a page kept after a change said its box was full where the same page made anew did not. Where a box whose text stands at
+its foot settles on too little round what is in its way, it is the second filling, without a limit, that finds all of it room: whoever builds it again keeps
+that.
 
 For the steps that come:
 
+- What a full box has no room for, standing after the pages laid as sketch 22 has it, waits for a step: see *Tried and taken back* above.
 - (21) The engine rarely leaves a heading alone at the foot: it ends a box early before one at the cost of some empty lines. So the warning of sketch 9 comes
   where a heading is first on its page, and *Move the heading too* is not offered there; whether a page keeps the rule without what was adjusted is not tried.
 - (21) What no longer fits is looked for in the running text alone, not in the texts of boxes.

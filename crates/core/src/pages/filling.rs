@@ -833,18 +833,9 @@ impl Maker<'_> {
         }
         let Fitted { made: (mut out, mut whole), scale, fits } = found;
         let waits = self.waits(&out.rest);
-        let mut over = (!out.rest.is_empty() && !later && !waits) || !fits;
+        let over = (!out.rest.is_empty() && !later && !waits) || !fits;
         if over && !out.rest.is_empty() && !waits {
-            let again = fill(ANY, (false, scale));
-            // Where all of it has room in the box after all, as it may where it settled on a height round what is in
-            // its way, it is so; else what a box that names something has no room for stands after all text, where
-            // no other box takes it, and what one that carries a part has no room for stands past its end.
-            let reaches = again.0.pieces.iter().map(Piece::foot).fold(f64::MIN, f64::max);
-            let within = reaches <= room.foot() + 0.5;
-            if within || there.named.is_none() {
-                (out, whole) = again;
-                over = !within || !fits;
-            }
+            (out, whole) = fill(ANY, (false, scale));
         }
         (PageBox { lines: out.lines, over, ..there.holding(whole, Holds::Carried(out.pieces)) }, out.rest)
     }

@@ -376,7 +376,6 @@ design that is its own alone (`own`, `page-<id>`); what is said of it alone, a b
 `placesOf`). What is done to a page is worked out in `laying.rs` (`lay`, `laid_of`) as changes of the design, written by `src/lib/pages/laying.ts`. Such pages
 are made though nothing is on them (`Pages::kept`, `hold_for_named`). A design made of a page has the name the writer gave it (`name`); `designs.rs` tells the
 designs as small pages. What acts on each page, a full box and a rule broken where something was adjusted are told after the pages are made (`on_pages.rs`).
-What a box that names something has no room for stands after all text, where no other box takes it.
 
 **What is in the way of a text** is asked of one place, `Maker::in_its_way` (`filling.rs`), for a box on the page, whatever text it has: the other
 boxes that say `away`, and of two with text that both do the one in front. So boxes are filled in an order (`in_filling_order`): what others go

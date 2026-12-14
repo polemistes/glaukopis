@@ -216,8 +216,7 @@ fn holds_all(all: &Said, said: &Said) -> bool {
 
 /// What is told of a box that has no room for all it carries: what it
 /// contains, the element or the picture by its id, and what of that is left
-/// over: past its foot, of one that carries a part, and after all text, of one
-/// that names something.
+/// over, which is set past its foot.
 pub fn over(book: &Book, page: &Page, of: &PageBox) -> Trouble {
     let flow = &book.flow;
     let things = || of.holds.pieces().iter().flat_map(|piece| piece.filled.things.iter().map(move |put| (piece, put)));
@@ -238,33 +237,6 @@ pub fn over(book: &Book, page: &Page, of: &PageBox) -> Trouble {
             Stands::Picture { height, .. } | Stands::Table { height, .. } if y + height * scale > foot => others += 1,
             _ => {}
         }
-    }
-    // What a box that names something has no room for stands after all text, where no other box takes it.
-    if let Some(id) = of.named.as_deref() {
-        let read = &flow.read;
-        let is_of = |item: usize| {
-            let mut at = read.items.get(item).map(|item| item.element);
-            while let Some(n) = at {
-                if read.elements[n].id.as_deref() == Some(id) {
-                    return true;
-                }
-                at = read.elements[n].over;
-            }
-            false
-        };
-        // Its lines are counted as many as they would be in the columns of the box, which may be narrower.
-        let column = of.holds.pieces().iter().map(|piece| piece.space.width).fold(0.0, f64::max);
-        let mut measured = 0.0;
-        let text = book.pages.iter().flat_map(|page| page.text()).flat_map(|piece| &piece.filled.things);
-        for put in text.filter(|put| is_of(put.of.item())) {
-            match &put.what {
-                Stands::Line(line) if column > 0.0 => measured += (line.wide / column).max(1.0),
-                Stands::Line(_) => measured += 1.0,
-                Stands::Picture { .. } | Stands::Table { .. } => others += 1,
-                _ => {}
-            }
-        }
-        lines += measured.ceil() as usize;
     }
     Trouble::Over { page: page.number, name: of.name.to_string(), contains, lines, others, wide }
 }

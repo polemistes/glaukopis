@@ -103,6 +103,7 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 
 - A heading is rarely left alone at the foot of a page: the pages end a little early before one instead. So the warning that something no
   longer fits is said mostly of a heading that begins its page, where moving it changes nothing.
+- What a box has no room for is set past its foot, over what is there; your sketch has it stand after the pages laid. That waits.
 - Pointing at a design makes all the pages again out of sight, once for each design: in a long book that takes a while the first time.
 
 - Words on the pages cannot be selected and copied.
