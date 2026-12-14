@@ -224,6 +224,25 @@ fn the_texts_of_all_boxes_go_round_what_is_in_their_way() {
 }
 
 #[test]
+fn text_that_stands_at_the_foot_of_its_box_goes_round_what_is_there() {
+    let round = carrying(json!("nothing"), json!({"outer": 0, "width": 80, "foot": 20, "height": 60, "away": 6}));
+    // The running text, and what a box carries.
+    for carries in [json!("text"), json!({"element": "a"})] {
+        let boxes =
+            json!({"text": null, "low": carrying(carries, json!({"stands": "end", "top": 0, "foot": 0})), "in": round});
+        let d =
+            design(json!({"pages": {"laid": {"boxes": boxes}}, "uses": {"all": {"page": "laid", "then": ["text"]}}}));
+        let (flow, pages) = made(&doc(vec![told("a", 1, 70)]), &d);
+        assert_eq!(pages.len(), 1);
+        nothing_reaches(&flow, &pages[0], "in", 6.0);
+        let there = the(&pages[0], "low").holds.pieces();
+        let foot = there.iter().map(|p| p.y + p.filled.height).fold(0.0, f64::max);
+        let top = there.iter().map(|p| p.y).fold(400.0, f64::min);
+        assert!(top > 150.0 && foot > 290.0 && foot < 320.1, "{top} {foot}");
+    }
+}
+
+#[test]
 fn of_two_boxes_one_under_the_other_the_lower_is_as_high_as_what_it_holds() {
     let laid = |most: f64| {
         let low = element("b", json!({"foot": 0, "away": 10, "most": most}));

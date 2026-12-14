@@ -744,13 +744,27 @@ impl Maker<'_> {
                 // Boxes of their own are not brought to one height.
                 even.lead = None;
             }
+            let from = state.clone();
             let mut poured = self.poured(sheet, &into, state, even);
             // Where the text ends in it, it may stand in the middle of what it has, or at its foot.
             let by_itself = poured.pieces.iter().any(|piece| piece.filled.turned.is_some());
             if self.ends(&poured.next) && poured.needs <= poured.height && !by_itself {
                 let over = part_of(there.of.stands) * (room.height - poured.height).max(0.0);
-                poured.pieces.iter_mut().for_each(|piece| piece.y += over);
-                poured.lines.iter_mut().for_each(|line| line.y += over);
+                let lower = |over: f64| Rect { y: room.y + over, height: room.height - over, ..room };
+                if over > 0.0 && away.iter().any(|o| o.meets(&lower(over))) {
+                    // What is in its way there takes more of the height: so it begins as much further up as it must.
+                    let further = |n: u32| over - f64::from(n) * into.measure.line;
+                    let tried = (0..TIGHT).map(further).take_while(|over| *over > 0.0).map(|over| {
+                        self.poured(sheet, &Into { room: lower(over), ..into }, from.clone(), &mut Even::default())
+                    });
+                    let mut fits = tried.filter(|again| again.next == poured.next && again.needs <= again.height);
+                    if let Some(again) = fits.next() {
+                        poured = again;
+                    }
+                } else {
+                    poured.pieces.iter_mut().for_each(|piece| piece.y += over);
+                    poured.lines.iter_mut().for_each(|line| line.y += over);
+                }
             }
             lines_before += poured.pieces.iter().map(|p| p.filled.lines).sum::<usize>();
             (state, with.holds, with.lines) = (poured.next, Holds::Text(poured.pieces), poured.lines);
