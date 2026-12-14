@@ -20,7 +20,7 @@ use super::counting::{Sign, Written};
 use super::design::Design;
 use super::made::text_of;
 use super::order::Stretch;
-use super::reading::{Element, Here, Item, Lane, Place, Reader, Stands, Step, Text, What};
+use super::reading::{Element, Here, Item, Place, Reader, Stands, Step, Text, What};
 use super::ready::Ready;
 use crate::document::{Inline, NotePlace, walk};
 use crate::templates::kinds::{Place as Where, place_of};
@@ -123,11 +123,9 @@ impl Reader<'_> {
         if notes.is_empty() {
             return None;
         }
-        // Where the last that was read is of the same box as what they end, they go on in it.
+        // Where what they end is in a box, they go on in that.
         let there = (self.box_, self.lane);
-        if !end.at.checked_sub(1).is_some_and(|last| self.ends_in_box(end.of, last)) {
-            (self.box_, self.lane) = (0, Lane::Text);
-        }
+        self.go_home(end.of.and_then(|n| self.settled.get(n)?.within));
         match end.of {
             Some(n) => self.hold(n),
             None => self.hold_whole(),

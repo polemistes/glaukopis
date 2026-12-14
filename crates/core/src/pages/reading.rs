@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 
 use super::adjusting::{Adjusted, Adjusting, AskedLine, DIVIDED, Nearer, On, Pin, line_of, said_of_words};
 use super::asking::{self, Asked, Means};
-use super::carried::{Pages, Settled, Taken, settle};
+use super::carried::{Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
 use super::design::Design;
@@ -32,6 +32,7 @@ use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
 use super::settings::{Align, Begins, Look, OF_A_WHOLE, Said, asked as asked_by, over, read as read_said};
 use super::shapes::Around;
+use super::sheet::Carries;
 use super::table::{Ruled, TABLE};
 use super::toned::Toned;
 use super::within::{Holds, Within};
@@ -153,6 +154,25 @@ pub enum Cargo {
     Picture,
     /// A part, by the names it has.
     Part(Vec<String>),
+    /// An element that a box names, by its id.
+    Element(String),
+    /// A picture, a table or a formula that a box names.
+    Figure(String),
+}
+
+impl Cargo {
+    /// A box names this one thing, wherever it was written.
+    pub fn is_given(&self) -> bool {
+        matches!(self, Cargo::Element(_) | Cargo::Figure(_))
+    }
+
+    /// Whether what a box carries is this, where it names one thing.
+    pub fn is_named_by(&self, carries: &Carries) -> bool {
+        match (self, carries) {
+            (Cargo::Element(id), Carries::Element(named)) | (Cargo::Figure(id), Carries::Figure(named)) => id == named,
+            _ => false,
+        }
+    }
 }
 
 /// Some things in the row that a box carries.
@@ -161,7 +181,8 @@ pub struct Carried {
     pub cargo: Cargo,
     /// The element on whose pages it is carried; none for those of the document.
     pub of: Option<usize>,
-    /// On which of them; none where the text is to come to it.
+    /// On which of them; none where the text is to come to it, and of what
+    /// a box names, which has its own way through the document (`rows.rs`).
     pub on: Option<usize>,
 }
 
@@ -498,6 +519,7 @@ fn read_counted(
 ) -> (Read, Vec<Option<Written>>, HashMap<String, Written>) {
     let within = Within::of(row, design, &nearer.within);
     let (settled, pages) = settle(row, design, &within);
+    let figures = figures(&settled, &pages);
     let mut reader = Reader {
         doc,
         row,
@@ -509,6 +531,8 @@ fn read_counted(
         marks: 0,
         pictures,
         settled,
+        figures,
+        homes: HashMap::new(),
         given: vec![Said::new()],
         box_: 0,
         lane: Lane::Text,
@@ -692,6 +716,10 @@ pub(super) struct Reader<'a> {
     pictures: Option<&'a std::path::Path>,
     /// What became of each element.
     pub(super) settled: Vec<Settled>,
+    /// The pictures and tables that boxes name, with what those say of them, until they are come to.
+    figures: HashMap<String, Said>,
+    /// The text that each element goes on in which a box carries, with what that says.
+    homes: HashMap<usize, (usize, Lane)>,
     /// What boxes say of the text in them, and which of these holds here: the first is nothing.
     given: Vec<Said>,
     pub(super) box_: usize,
@@ -1044,7 +1072,8 @@ impl<'a> Reader<'a> {
             return None;
         }
         let Some(over) = over else {
-            let carried = self.settled[n].within.is_some();
+            // What a box names is counted where it was written.
+            let carried = self.settled[n].within.is_some_and(|by| !self.settled[by].given);
             let counted = stretch.part.is_none() && !stretch.within_part && !carried;
             return counted.then_some(usize::from(stretch.level));
         };
@@ -1058,21 +1087,28 @@ impl<'a> Reader<'a> {
     /// is under it, one after another, into the same text.
     fn stretch(&mut self, n: usize, stretch: &Stretch<'a>) {
         let here = self.settled[n].clone();
-        if here.within.is_none() {
-            (self.box_, self.lane) = (0, Lane::Text);
-        }
+        self.go_home(here.within);
         match &here.taken {
             Some(taken) => {
-                let cargo = Cargo::Part(stretch.names().map(str::to_owned).collect());
+                let cargo = match stretch.element.filter(|_| here.given) {
+                    Some(id) => Cargo::Element(id.to_owned()),
+                    None => Cargo::Part(stretch.names().map(str::to_owned).collect()),
+                };
                 let lane = self.carry(taken, cargo, here.on, |reader| {
                     reader.own_things(n, stretch, &here);
                     (reader.box_, reader.lane)
                 });
                 // What is under it goes on in it.
-                (self.box_, self.lane) = lane;
+                self.homes.insert(n, lane);
             }
             None => self.own_things(n, stretch, &here),
         }
+    }
+
+    /// From here on what is read goes on in the text of an element that a box
+    /// carries, also where one under that stood in another; or in the running text.
+    pub(super) fn go_home(&mut self, within: Option<usize>) {
+        (self.box_, self.lane) = within.and_then(|n| self.homes.get(&n).copied()).unwrap_or((0, Lane::Text));
     }
 
     /// What an element is called by what the design says of all like it: that
@@ -1202,6 +1238,20 @@ impl<'a> Reader<'a> {
             let place = within.to(Step::Block(n as u32));
             let Block::Paragraph { name, indent, new, done, content, .. } = block else {
                 counted.clear();
+                let named = match block {
+                    Block::Figure { id, .. } | Block::Equation { id, .. } => Some(id),
+                    Block::Table(table) => Some(&table.id),
+                    _ => None,
+                };
+                let named = named.filter(|_| within.steps.is_empty()).and_then(|id| self.figures.remove_entry(id));
+                if let Some((id, style)) = named {
+                    let taken = Taken { on: None, pace: false, style };
+                    let read = |reader: &mut Self| {
+                        reader.thing(block, &place).map(|(style, what)| reader.item(place.clone(), style, what))
+                    };
+                    out.extend(self.carry(&taken, Cargo::Figure(id), None, read));
+                    continue;
+                }
                 match block {
                     Block::Parallel { left, right } => self.beside_each_other(left, right, &place, out),
                     Block::Figure { .. } if self.lane == Lane::Text && within.steps.is_empty() => {

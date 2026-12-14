@@ -10,14 +10,34 @@
 //! where the text comes to it; where only one that comes once has, as the one
 //! the element begins on, that takes it from anywhere in the element. A part
 //! that no page of the element has a box for stands in the text.
+//!
+//! A box may name one element of the document, wherever that stands, or one
+//! picture ([`Carries::given`]). What it names is out of the text it was
+//! written in, with all that is under it, and begins on the first page that
+//! has such a box. Only a box that comes on some page names anything: one on
+//! pages that are no more, since the element that had them is in a box itself,
+//! leaves what it names where it was.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::design::{Design, DownTo};
 use super::order::Stretch;
 use super::settings::{Begins, Said};
 use super::sheet::{BoxDesign, Carries, Use};
 use super::within::Within;
+
+/// How many times it is settled what boxes name, where one that does is on the pages of what another names.
+const AGAIN: usize = 12;
+
+/// A box that names something.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Given {
+    pub carries: Carries,
+    /// What it says of the letters in it.
+    style: Said,
+    /// It is there on a page at the left, and on one at the right.
+    pub sides: [bool; 2],
+}
 
 /// The pages of an element, or of the document itself.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -40,6 +60,8 @@ pub struct Pages {
     pub pictures_after: Option<Said>,
     /// The boxes on each, as they are at either side.
     boxes: Vec<Vec<BoxDesign>>,
+    /// Those of them that name something.
+    given: Vec<Vec<Given>>,
 }
 
 /// How something is carried by a box.
@@ -68,6 +90,8 @@ pub struct Settled {
     pub pages: Option<Pages>,
     /// It is carried by a box with all that is under it.
     pub taken: Option<Taken>,
+    /// That box names it.
+    pub given: bool,
     /// The element it is carried with, itself or one over it.
     pub within: Option<usize>,
     /// Its name is carried by a box of the page it begins on.
@@ -82,6 +106,11 @@ impl Pages {
             let boxes = || design.boxes_of(name).into_iter().map(|b| b.1).collect();
             known.entry(name).or_insert_with(boxes);
         }
+        let mut named: HashMap<&str, Vec<Given>> = HashMap::new();
+        for name in &designs {
+            named.entry(name).or_insert_with(|| given_on(design, name));
+        }
+        let given = designs.iter().map(|name| named[name.as_str()].clone()).collect();
         let boxes: Vec<Vec<BoxDesign>> = designs.iter().map(|name| known[name.as_str()].clone()).collect();
         let pictures = |on: usize| boxes[on].iter().filter(|b| b.carries == Carries::Picture).map(|b| b.style.clone());
         let last = designs.len() - 1;
@@ -95,6 +124,7 @@ impl Pages {
             pictures_after: pictures(last).next(),
             designs,
             boxes,
+            given,
         }
     }
 
@@ -118,6 +148,11 @@ impl Pages {
         self.boxes[..self.boxes.len() - 1].iter().skip(nth).flatten().any(carries)
     }
 
+    /// The boxes on the `nth` of its pages that name something.
+    pub fn given(&self, nth: usize) -> &[Given] {
+        self.given.get(nth).map_or(&[], Vec::as_slice)
+    }
+
     /// The boxes for a part on the pages that come once, and that of the rest.
     fn for_part(&self, names: &[&str]) -> (Vec<(usize, &BoxDesign)>, Option<&BoxDesign>) {
         let on = |on: usize| self.boxes[on].iter().find(|b| b.carries_part(names));
@@ -126,9 +161,89 @@ impl Pages {
     }
 }
 
+/// The boxes of a design of pages that name something, at either side.
+fn given_on(design: &Design, name: &str) -> Vec<Given> {
+    let mut out: Vec<Given> = Vec::new();
+    for left in [false, true].into_iter().filter(|left| !left || !design.single) {
+        let mut boxes: Vec<BoxDesign> = design.page(name, left).boxes.into_values().collect();
+        boxes.retain(|of| of.carries.given().is_some_and(|id| !id.is_empty()));
+        boxes.sort_by(|a, b| a.comes().total_cmp(&b.comes()));
+        for of in boxes {
+            let there = match out.iter_mut().find(|there| there.carries == of.carries) {
+                Some(there) => there,
+                None => {
+                    out.push(Given { carries: of.carries, style: of.style, sides: [false; 2] });
+                    out.last_mut().expect("it was just put in")
+                }
+            };
+            there.sides[usize::from(!left)] = true;
+        }
+    }
+    out
+}
+
+/// What some boxes say of the letters of what they name, the first of those that name it: the
+/// document's own pages first, and then those of the elements in their order.
+fn named<'a>(settled: &'a [Settled], whole: &'a Pages) -> impl Iterator<Item = (Option<usize>, &'a Given)> {
+    let own = settled.iter().enumerate().filter_map(|(n, of)| Some((Some(n), of.pages.as_ref()?)));
+    let all = [(None, whole)].into_iter().chain(own);
+    all.flat_map(|(on, pages)| pages.given.iter().flatten().map(move |of| (on, of)))
+}
+
+/// The pictures and tables that boxes name, by their ids, with what those say of the letters in them.
+pub fn figures(settled: &[Settled], whole: &Pages) -> HashMap<String, Said> {
+    let mut out = HashMap::new();
+    for (_, of) in named(settled, whole) {
+        if let Carries::Figure(id) = &of.carries {
+            out.entry(id.clone()).or_insert_with(|| of.style.clone());
+        }
+    }
+    out
+}
+
 /// Settles what becomes of every element of a document, and the pages of
 /// the document itself.
 pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled>, Pages) {
+    let mut given: HashMap<usize, Said> = HashMap::new();
+    // What was named by a box that went when what had it was put into another.
+    let mut barred: HashSet<usize> = HashSet::new();
+    let mut at: Option<HashMap<&str, usize>> = None;
+    for again in 0.. {
+        let (settled, whole) = settle_with(row, design, within, &given);
+        let mut found: HashMap<usize, Said> = HashMap::new();
+        for (on, of) in named(&settled, &whole) {
+            let Carries::Element(id) = &of.carries else { continue };
+            let at = at.get_or_insert_with(|| {
+                let ids = row.iter().enumerate().rev();
+                ids.filter_map(|(n, stretch)| Some((stretch.element?, n))).collect()
+            });
+            let Some(&n) = at.get(id.as_str()) else { continue };
+            // No element stands in a box on its own pages, nor one that has those in it.
+            let holds_them = std::iter::successors(on, |&on| settled[on].over).any(|on| on == n);
+            if !holds_them && !barred.contains(&n) {
+                found.entry(n).or_insert_with(|| of.style.clone());
+            }
+        }
+        if found == given {
+            return (settled, whole);
+        }
+        barred.extend(given.keys().filter(|n| !found.contains_key(n)));
+        if again >= AGAIN {
+            // What is named still, and has been all the time.
+            found.retain(|n, _| given.contains_key(n) && !barred.contains(n));
+        }
+        given = found;
+    }
+    unreachable!("it comes to an end, as fewer and fewer are named")
+}
+
+/// The same where it is known which elements boxes name.
+fn settle_with(
+    row: &[Stretch],
+    design: &Design,
+    within: &Within,
+    given: &HashMap<usize, Said>,
+) -> (Vec<Settled>, Pages) {
     let whole = Pages::of(design, 0, design.uses.get(super::sheet::ALL));
     let mut out: Vec<Settled> = Vec::with_capacity(row.len());
     // Those that the next may stand under, the nearest last.
@@ -146,6 +261,12 @@ pub fn settle(row: &[Stretch], design: &Design, within: &Within) -> (Vec<Settled
         let division = stretch.division.as_ref().map(|_| n).or(over.and_then(|m| out[m].division));
         let again = deep.at(stretch, over);
         let mut here = Settled { over, division, again, on: over.and_then(|m| out[m].on), ..Settled::default() };
+        if let Some(style) = given.get(&n) {
+            here.taken = Some(Taken { on: None, pace: false, style: style.clone() });
+            (here.given, here.within) = (true, Some(n));
+            out.push(here);
+            continue;
+        }
         here.within = carried_with;
         if carried_with.is_some() {
             out.push(here);

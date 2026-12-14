@@ -14,7 +14,7 @@ use super::carried::Pages;
 use super::filling::carries;
 use super::flow::{Of, Owed, Put, Rest, Stands};
 use super::letters;
-use super::paging::{Holds, Maker, PageBox, Sheet, SheetBox};
+use super::paging::{Holds, Maker, PageBox, Sheet, SheetBox, text_in};
 use super::reading::Lane;
 use super::sheet::{BoxDesign, By, Rect};
 
@@ -102,7 +102,7 @@ impl Maker<'_> {
         loads: Vec<Rest>,
         owed: Option<Owed>,
         pages: &Pages,
-        nth: usize,
+        (run, nth): (Option<usize>, usize),
     ) -> (Vec<PageBox>, Vec<Rest>, Option<Owed>) {
         let by_line = |(n, b): (usize, &SheetBox)| (b.of.by == By::Line).then_some(n);
         let mine: Vec<usize> = sheet.boxes.iter().enumerate().filter_map(by_line).collect();
@@ -144,7 +144,7 @@ impl Maker<'_> {
                 things.into_iter().partition(|t| together.contains(&t.of));
             things = others;
             let room = together.iter().map(|&n| wide(n)).reduce(|a, b| a.with(&b)).unwrap_or_default();
-            let (there, rest) = self.in_margin(sheet, boxes, &mut here, &room, pages, nth);
+            let (there, rest) = self.in_margin(sheet, boxes, &mut here, &room, pages, (run, nth));
             out.extend(there);
             for load in rest {
                 match load {
@@ -174,7 +174,8 @@ impl Maker<'_> {
         let alone = SheetBox { of: design, name: there.name.clone(), look: there.look.clone(), words: None };
         let (there, rest) = match &load {
             Load::Carried(rest) => {
-                let (there, rest) = self.carried(sheet, &alone, std::slice::from_ref(rest), most.is_some());
+                let (there, rest) =
+                    self.carried(sheet, &alone, std::slice::from_ref(rest), (most.is_some(), false), &[]);
                 (there, rest.into_iter().next().map(Load::Carried))
             }
             Load::Note(owed) => {
@@ -193,7 +194,7 @@ impl Maker<'_> {
         things: &mut Vec<Thing>,
         room: &Rect,
         pages: &Pages,
-        nth: usize,
+        (run, nth): (Option<usize>, usize),
     ) -> (Vec<PageBox>, Vec<Load>) {
         let high = letters::capital(self.flow.read.asides.text.as_ref());
         things.sort_by(|a, b| a.top(high).total_cmp(&b.top(high)));
@@ -209,7 +210,7 @@ impl Maker<'_> {
         let later = |load: &Load| match load {
             Load::Carried(rest) => {
                 let cargo = self.flow.left_of(rest).and_then(|item| self.cargo(item));
-                cargo.is_some_and(|cargo| pages.later(nth, |b| carries(b, cargo)))
+                cargo.is_some_and(|cargo| self.goes_on_later(cargo, rest, pages, (run, nth)))
             }
             Load::Note(_) => true,
         };
@@ -289,8 +290,7 @@ impl Maker<'_> {
 
 /// The lines of the running text on a page, each with how far down it stands.
 fn lines_of(boxes: &[PageBox]) -> impl Iterator<Item = (f64, &Put)> + Clone {
-    let pieces = boxes.iter().filter(|b| matches!(b.holds, Holds::Text(_))).flat_map(|b| b.holds.pieces());
-    let lines = pieces.flat_map(|p| p.filled.things.iter().map(move |put| (p.y + put.y, put)));
+    let lines = text_in(boxes).flat_map(|p| p.filled.things.iter().map(move |put| (p.y + put.y, put)));
     lines.filter(|(_, put)| matches!(put.what, Stands::Line(_)) && !matches!(put.of, Of::Note { .. }))
 }
 

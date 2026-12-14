@@ -95,6 +95,7 @@ impl Moved {
         out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
         out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
+        out.begun = state.begun.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
         Some(out)
     }
 

@@ -52,6 +52,10 @@ pub enum Carries {
     Picture,
     /// A part of it, by the name the writer gave that part or the kind it is of.
     Part(String),
+    /// One element, by its id, wherever in the document it stands, with all that is under it.
+    Element(String),
+    /// One picture, table or formula, by its id, out of the text it was written in.
+    Figure(String),
     /// Words of its own, with fields such as `{page}` and `{name-1}`.
     Words(String),
 }
@@ -67,8 +71,23 @@ impl Carries {
             Carries::Name => "name",
             Carries::Picture => "picture",
             Carries::Part(_) => "part",
+            Carries::Element(_) => "element",
+            Carries::Figure(_) => "figure",
             Carries::Words(_) => "words",
         }
+    }
+
+    /// The one element, picture or table that it names.
+    pub fn given(&self) -> Option<&str> {
+        match self {
+            Carries::Element(id) | Carries::Figure(id) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// Text, which goes round what is in its way.
+    pub fn flows(&self) -> bool {
+        matches!(self, Carries::Text | Carries::Beside | Carries::Name | Carries::Part(_) | Carries::Element(_))
     }
 
     /// Words with the number of the page among them.
@@ -131,10 +150,16 @@ pub struct BoxDesign {
     /// Where both sides are said and the width too, the width holds, from the inner side.
     pub width: Option<f64>,
     pub height: Option<f64>,
+    /// Where its height follows from what is in it, it is no more than so
+    /// great a part of what it is placed from, and the rest goes on in the next.
+    pub most: f64,
     /// How much more each of these is than it follows from the rest, by its name.
     pub more: BTreeMap<String, f64>,
-    /// Boxes are filled and drawn in this order, and by their names where it is alike.
+    /// Boxes are drawn in this order, the last in front, and by their names where it is alike.
     pub order: f64,
+    /// A text goes through its boxes on a page in this order; in that in
+    /// which they are drawn where nothing is said.
+    pub text_order: Option<f64>,
 
     /// The room within it, at every side; and at one, where it is another
     /// there. Start and end are the left and the right, as those of a paragraph
@@ -161,8 +186,9 @@ pub struct BoxDesign {
     pub style: Said,
     pub fit: Fit,
 
-    /// The running text gives room for it, and keeps so far from it; none
-    /// where it takes no heed of it.
+    /// The texts in other boxes give room for it, and keep so far from it;
+    /// none where they take no heed of it. Of two with text that both say so,
+    /// the one in front has the room.
     pub away: Option<f64>,
     /// How the text goes about it, where it does.
     pub around: Around,
@@ -191,8 +217,10 @@ impl Default for BoxDesign {
             foot: None,
             width: None,
             height: None,
+            most: 1.0,
             more: BTreeMap::new(),
             order: 0.0,
+            text_order: None,
             inset: 0.0,
             inset_top: None,
             inset_bottom: None,
@@ -400,6 +428,15 @@ impl BoxDesign {
         Rect { x, y, width, height }
     }
 
+    /// The most that it may be high on a page, where that is said.
+    pub fn highest(&self, page: &PageDesign) -> Option<f64> {
+        let of = match self.from {
+            From::Page => page.height,
+            From::Margins => page.height - page.top - page.foot,
+        };
+        (self.most > 0.0 && self.most < 1.0).then_some(of * self.most)
+    }
+
     /// Its height is said, and does not follow from what is in it.
     pub fn is_high(&self) -> bool {
         self.height.is_some() || (self.top.is_some() && self.foot.is_some())
@@ -436,6 +473,11 @@ impl BoxDesign {
             (from, wide)
         };
         (0..count).map(column).collect()
+    }
+
+    /// Where it comes among the boxes that one text goes through on a page.
+    pub fn comes(&self) -> f64 {
+        self.text_order.unwrap_or(self.order)
     }
 
     /// It carries a part that has one of these names.

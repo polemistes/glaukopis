@@ -103,6 +103,12 @@ pub struct State {
     ///
     /// [`Pin`]: super::adjusting::Pin
     pub pinned: Vec<(usize, usize)>,
+    /// The page is left to what boxes name and is still to stand on those of
+    /// the element that the text has ended for, or on those laid before all text.
+    pub held: bool,
+    /// What boxes name that has begun on a page after which all are like it,
+    /// each by its first thing, so that it does not begin again on those.
+    pub begun: Vec<usize>,
 }
 
 /// What is left of a text that boxes of its own carry: from where it goes
@@ -544,9 +550,8 @@ impl Flow {
 
     /// The state the first page begins in.
     pub fn start(&self) -> State {
-        let first = self.read.items.iter().position(|i| i.lane == Lane::Text);
-        let (at, begins) = self.settled(first, Begins::Text);
-        State { at, begins, ..State::default() }
+        let (at, begins) = self.settled(self.rows.first(), Begins::Text);
+        State { at, begins, held: self.rows.begins_laid(), ..State::default() }
     }
 
     /// The end of any text.
@@ -559,6 +564,20 @@ impl Flow {
         let at = [Some(rest.at), rest.beside].into_iter().flatten().find(|at| !self.is_done(at));
         let put_off = || rest.put_off.first().map(|at| at.item);
         at.map(|at| at.item).or_else(put_off).or_else(|| Some(rest.owed.as_ref()?.notes.first()?.item))
+    }
+
+    /// Which of what boxes carry a thing is of, by its number in [`Read::carried`].
+    /// The other of two that stand beside each other there is of what the first is.
+    pub(super) fn carried_by(&self, item: usize) -> Option<usize> {
+        let there = self.read.items.get(item)?;
+        match there.lane {
+            Lane::Box(of) => Some(of),
+            Lane::Right => match self.read.items.get(self.rows.pair(there.pair?)?.0)?.lane {
+                Lane::Box(of) => Some(of),
+                _ => None,
+            },
+            Lane::Text | Lane::Beside => None,
+        }
     }
 
     /// All the text stands before this.

@@ -159,6 +159,15 @@ pub struct Outline {
 }
 
 impl Outline {
+    /// It reaches into a part of the page.
+    pub fn meets(&self, there: &Rect) -> bool {
+        let Rect { x, y, width, height } = self.room;
+        x + 0.01 < there.x + there.width
+            && there.x + 0.01 < x + width
+            && y + 0.01 < there.foot()
+            && there.y + 0.01 < y + height
+    }
+
     /// All of a room, and so much at every side of it.
     pub fn square(room: &Rect, away: f64) -> Outline {
         Outline { room: room.grown(away), step: 0.0, spans: Arc::default() }

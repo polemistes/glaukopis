@@ -62,6 +62,8 @@ pub struct PageBox {
     pub name: Arc<str>,
     /// What its design says that it carries, as a word ([`Carries::name`]).
     pub carries: &'static str,
+    /// Where it comes among those that the text goes through.
+    pub comes: f64,
     pub room: Rect,
     /// Its ground and the lines about it.
     pub look: Arc<Look>,
@@ -115,9 +117,9 @@ impl Holds {
 }
 
 impl Page {
-    /// The running text on it, a piece for each column.
-    pub fn text(&self) -> impl Iterator<Item = &Piece> {
-        self.boxes.iter().filter(|b| matches!(b.holds, Holds::Text(_))).flat_map(|b| b.holds.pieces())
+    /// The running text on it, a piece for each column, in the order that it goes through them.
+    pub fn text(&self) -> impl Iterator<Item = &Piece> + Clone {
+        text_in(&self.boxes)
     }
 
     /// It is left empty, as what comes is to begin at the other side.
@@ -145,6 +147,13 @@ impl Page {
     pub fn is_empty(&self) -> bool {
         self.boxes.iter().all(|b| b.holds.pieces().iter().all(|p| p.filled.things.is_empty()))
     }
+}
+
+/// The running text in some boxes, a piece for each column, in the order that it goes through them.
+pub(super) fn text_in(boxes: &[PageBox]) -> impl Iterator<Item = &Piece> + Clone {
+    let mut all: Vec<&PageBox> = boxes.iter().filter(|b| matches!(b.holds, Holds::Text(_))).collect();
+    all.sort_by(|a, b| a.comes.total_cmp(&b.comes));
+    all.into_iter().flat_map(|b| b.holds.pieces())
 }
 
 /// Makes the pages of a document.
@@ -188,6 +197,7 @@ impl SheetBox {
         PageBox {
             name,
             carries: self.of.carries.name(),
+            comes: self.of.comes(),
             room,
             look,
             shape,
@@ -219,6 +229,13 @@ impl Sheet {
     /// How many of its boxes carry the running text.
     pub fn texts(&self) -> usize {
         self.boxes.iter().filter(|b| b.of.carries == Carries::Text).count()
+    }
+
+    /// Some of its boxes, in the order that a text goes through them.
+    pub fn in_turn(&self, which: impl Fn(&SheetBox) -> bool) -> Vec<usize> {
+        let mut all: Vec<usize> = (0..self.boxes.len()).filter(|&n| which(&self.boxes[n])).collect();
+        all.sort_by(|&a, &b| self.boxes[a].of.comes().total_cmp(&self.boxes[b].of.comes()));
+        all
     }
 }
 
@@ -306,7 +323,7 @@ impl<'a> Maker<'a> {
 
     /// Something that came before a place is still to be printed.
     fn holds(&self, state: &State) -> bool {
-        self.holds_text(state) || self.holds_more(state)
+        self.holds_text(state) || !state.waits.is_empty() || self.holds_parts(state)
     }
 
     /// Notes of the text, pictures it has passed, or the other of two texts in the same box.
@@ -315,9 +332,15 @@ impl<'a> Maker<'a> {
         state.owed.is_some() || !state.put_off.is_empty() || beside
     }
 
-    /// What other boxes carry of the element.
-    fn holds_more(&self, state: &State) -> bool {
-        !state.waits.is_empty() || state.pace.as_ref().is_some_and(|rest| self.flow.left_of(rest).is_some())
+    /// What other boxes carry of the element: not what they name, which may go on elsewhere.
+    fn holds_parts(&self, state: &State) -> bool {
+        self.left_more(state).is_some()
+    }
+
+    /// What a box names that some rest is of, by its number in the row of what boxes carry.
+    pub fn named(&self, rest: &Rest) -> Option<usize> {
+        let of = self.flow.left_of(rest).and_then(|item| self.flow.carried_by(item))?;
+        self.flow.read.carried[of].cargo.is_given().then_some(of)
     }
 
     /// What stands on the pages of an element ends before a place.
@@ -341,18 +364,32 @@ impl<'a> Maker<'a> {
     /// element, on whose pages there is no place for it.
     pub fn is_held(&self, state: &State) -> bool {
         let done = self.flow.is_done(&state.at);
-        ((done || state.begins != Begins::Text) && self.holds_text(state))
-            || (self.holds_more(state) && self.is_past(self.left_more(state).and_then(|n| self.of(n)), &state.at))
+        state.held
+            || ((done || state.begins != Begins::Text) && self.holds_text(state))
+            || (self.holds_parts(state) && self.is_past(self.left_more(state).and_then(|n| self.of(n)), &state.at))
     }
 
     /// The first of what boxes are still to carry.
     fn left_more(&self, state: &State) -> Option<usize> {
-        state.pace.iter().chain(state.waits.first()).find_map(|rest| self.flow.left_of(rest))
+        let parts = state.waits.iter().filter(|rest| self.named(rest).is_none());
+        state.pace.iter().chain(parts).find_map(|rest| self.flow.left_of(rest))
     }
 
     /// The element on whose pages the one stands that begins so.
     pub fn on(&self, state: &State) -> Option<usize> {
+        if state.held {
+            return self.run(state).and_then(|run| self.flow.rows.on_run(run));
+        }
         self.of(self.begins_with(state))
+    }
+
+    /// The stretch of the text on whose pages the one stands that begins so:
+    /// where it is held, that which has ended. None of what stands after all text.
+    pub fn run(&self, state: &State) -> Option<usize> {
+        if state.held || (self.flow.is_done(&state.at) && !self.is_held(state)) {
+            return self.flow.rows.run_before(state.at.item);
+        }
+        self.flow.rows.run(self.begins_with(state))
     }
 
     /// The thing that says on whose pages the one stands that begins so: what
@@ -361,10 +398,7 @@ impl<'a> Maker<'a> {
         // What is left from before it is of the element that it was of there.
         let left = || {
             let text = Rest { at: self.flow.end(), ..state.rest() };
-            [Some(&text), state.pace.as_ref(), state.waits.first()]
-                .into_iter()
-                .flatten()
-                .find_map(|rest| self.flow.left_of(rest))
+            self.flow.left_of(&text).or_else(|| self.left_more(state))
         };
         Some(state).filter(|s| self.is_held(s)).and_then(|_| left()).unwrap_or(state.at.item)
     }
@@ -518,7 +552,7 @@ impl<'a> Maker<'a> {
         let Draft { page, sheet, nth } = draft;
         let mut page = page.clone();
         let pages = self.pages_of(page.on);
-        let run = self.flow.rows.run(self.begins_with(&page.from));
+        let run = self.run(&page.from);
         let Some(run) = run.filter(|_| page.design.is_some() && pages.any(is_beside)) else { return (page, true) };
         let come = come.unwrap_or(&page.next);
         let done = |rest: &Rest| self.flow.left_of(rest).is_none();
@@ -536,13 +570,14 @@ impl<'a> Maker<'a> {
             done(rest) || (whole && goal.is_some_and(|goal| (rest.at.item, rest.at.at) >= goal))
         };
         let last = !pages.later(*nth, is_beside);
-        for (of, there) in sheet.boxes.iter().zip(&mut page.boxes).filter(|(of, _)| of.is_beside()) {
+        for n in sheet.in_turn(SheetBox::is_beside) {
             if reached(&rest) {
                 continue;
             }
-            let (filled, next) = self.beside(sheet, of, &rest, goal, last && !further);
+            let away = self.in_its_way(sheet, &page.boxes, n, false);
+            let (filled, next) = self.beside(sheet, &sheet.boxes[n], &rest, goal, last && !further, &away);
             rest = next;
-            *there = filled;
+            page.boxes[n] = filled;
         }
         // A page that has no box for it leaves it to the one that faces it.
         let kept = reached(&rest) || !sheet.boxes.iter().any(SheetBox::is_beside);
@@ -552,7 +587,7 @@ impl<'a> Maker<'a> {
         let all = done(&rest);
         page.next.pace = Some(rest);
         // Beside the pages of another element stands another text.
-        if all && self.flow.rows.run(self.begins_with(&page.next)) != Some(run) {
+        if all && self.run(&page.next) != Some(run) {
             page.next.pace = None;
         }
         page.next.nth = self.nth_after(page.on, *nth, &page.next);
@@ -586,6 +621,8 @@ impl<'a> Maker<'a> {
         match there == on {
             true => (nth + 1).min(last),
             false if self.flow.rows.comes_back(next.at.item) => last,
+            // What a box was to carry stands after all text on pages as the last are.
+            false if self.flow.carried_by(next.at.item).is_some() => last,
             false => 0,
         }
     }
