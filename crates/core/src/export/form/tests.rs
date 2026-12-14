@@ -82,7 +82,7 @@ fn a_plain_document_is_a_blank_page() {
     let mut doc = Document { sections: vec![section(1, "One")], ..Document::default() };
     let f = form_of(&mut doc, &of_type("plain"));
     assert!(f.header.is_empty() && f.footer.is_empty());
-    assert!(!f.figures.numbered && f.tables.numbered);
+    assert!(!f.figures.numbered && !f.tables.numbered);
     assert_eq!(doc.sections[0].there.begins, None);
     assert_eq!(f.text.set.size, 10.5);
 }

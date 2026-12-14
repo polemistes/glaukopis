@@ -8,7 +8,7 @@
  * nothing more: no kind follows another on Enter, and Tab does the same in
  * every kind (ADR 0041). Also the kinds at hand of a project, and the cues
  * on screen of a kind of the writer's own. The core has the same catalogue
- * (`formats/kinds.rs`); a test holds the two alike.
+ * (`document/kinds.rs`); a test holds the two alike.
  */
 
 import type { KindFamily, Look } from '$lib/api/documents';

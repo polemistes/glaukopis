@@ -5,7 +5,7 @@
  * contents, a bibliography, each printed where an element of its kind
  * stands and nowhere where there is none (ADR 0118). Each has a base and
  * whether a document has one of it or many; the core has the same
- * catalogue with the look of each (`templates/kinds.rs`), and a test holds
+ * catalogue (`templates/kinds.rs`), and a test holds
  * the ids alike. A kind of the writer's own may be based on one of these
  * (`KindRecord.basedOn`), and is then that in the document. Every element
  * is printed where it stands in the tree: `place` says only what is on no

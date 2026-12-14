@@ -18,7 +18,7 @@ const own = [
   { id: 'c2', basedOn: 'c1' },
 ];
 
-// The same cases as the test of `facts` in `crates/core/src/formats/kinds.rs`: the two must agree.
+// The same cases as the test of `facts` in `crates/core/src/document/kinds.rs`: the two must agree.
 describe('the facts of kinds', () => {
   it('follow the catalogue', () => {
     expect(groupingOf('line')).toBe('lines');
