@@ -366,6 +366,32 @@ async fn a_file_on_one_computer_arrives_on_the_other_with_its_record_and_its_byt
     .await;
 }
 
+/// The fonts a document or a type carries are files of the library, by their
+/// hashes: one taken in from the computer for a document, which is entered
+/// as any file taken in is (`library::fonts::take_in`), and one that came with
+/// a document shared or a file (`keep_font`) are on the other computer too,
+/// as fonts.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_fonts_a_document_or_a_type_carries_are_on_every_computer() {
+    use glaukopis_core::library::FileKind;
+    let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/fonts/courier-prime");
+    let regular = std::fs::read(fonts.join("CourierPrime-Regular.ttf")).unwrap();
+    let bold = std::fs::read(fonts.join("CourierPrime-Bold.ttf")).unwrap();
+    with_server(move |address| {
+        let (a, b) = two(&address);
+        let taken = a.take_in("Own-Regular.ttf", &regular);
+        let kept = glaukopis_core::library::attachments::hash_bytes(&bold);
+        assert!(a.lib().keep_font(&kept, "Own-Bold.ttf", &bold).unwrap());
+        a.round();
+        b.round();
+        for (hash, bytes) in [(&taken, &regular), (&kept, &bold)] {
+            assert_eq!(b.bytes(hash).as_ref(), Some(bytes), "the same bytes");
+            assert_eq!(b.lib().file_view(hash).unwrap().kind, FileKind::Font);
+        }
+    })
+    .await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_file_larger_than_the_server_takes_is_said_once_and_holds_nothing_else_up() {
     with_server_set(

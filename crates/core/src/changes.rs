@@ -25,6 +25,8 @@ pub enum Area {
     Languages,
     /// The writer's own words: of the interface and of spelling.
     Words,
+    /// The writer's own document types.
+    Types,
 }
 
 type Heard = Box<dyn Fn(Area) + Send + Sync>;

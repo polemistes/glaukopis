@@ -6,6 +6,10 @@ vi.mock('./library.svelte', () => ({ library: { loaded: false, reload: vi.fn() }
 vi.mock('$lib/files/store.svelte', () => ({ files: { loaded: false, reload: vi.fn() } }));
 vi.mock('./settings.svelte', () => ({ settings: { reload: vi.fn(async () => {}) } }));
 vi.mock('$lib/words/own', () => ({ readOwnWords: vi.fn(async () => []) }));
+const typesReload = vi.fn(async () => {});
+vi.mock('$lib/document/documents.svelte', () => ({
+  documents: { loaded: true, reload: typesReload },
+}));
 
 const { changes, SETTLE_MS } = await import('./changes.svelte');
 
@@ -22,6 +26,14 @@ describe('what another window changed', () => {
     vi.advanceTimersByTime(SETTLE_MS);
     expect(changes.counts.languages).toBe(1);
     expect(projectsLoad).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it("reads the types of the writer's own again where they were saved, renamed or deleted elsewhere", () => {
+    vi.useFakeTimers();
+    changes.heard('types');
+    vi.advanceTimersByTime(SETTLE_MS);
+    expect(typesReload).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 });

@@ -49,7 +49,7 @@ pub const FORMAT: u32 = 3;
 /// What the name of a project file ends in.
 pub const ENDING: &str = "glaukopis";
 
-const MANIFEST: &str = "manifest.json";
+pub(crate) const MANIFEST: &str = "manifest.json";
 const DOCUMENT: &str = "document.bin";
 const PICTURES: &str = "pictures.json";
 const PICTURE_DIR: &str = "pictures/";
@@ -58,7 +58,7 @@ const REFERENCES: &str = "references.bib";
 
 /// The most the document may hold, and what is said of the pictures.
 const MOST_DOCUMENT: u64 = 1 << 30;
-const MOST_SAID: u64 = 64 << 20;
+pub(crate) const MOST_SAID: u64 = 64 << 20;
 
 const BIB_HEADER: &str = "\
 % The works cited in a project of Glaukopis, as BibLaTeX, UTF-8.
@@ -109,12 +109,49 @@ impl Record {
     }
 }
 
-fn zip_error(e: zip::result::ZipError) -> Error {
-    Error::invalid(tr!("core-projectfile-unreadable", error = e.to_string()))
+/// What a file of Glaukopis holds: a document, or a document type of the
+/// writer's own (`templates/file.rs`), which is written by the same means
+/// and said in its own words where it cannot be read or written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Holds {
+    Document,
+    Type,
+}
+
+impl Holds {
+    pub(crate) fn unreadable(self, e: impl std::fmt::Display) -> Error {
+        let error = e.to_string();
+        Error::invalid(match self {
+            Holds::Document => tr!("core-projectfile-unreadable", error = error),
+            Holds::Type => tr!("core-types-file-unreadable", error = error),
+        })
+    }
+
+    pub(crate) fn unwritable(self, e: impl std::fmt::Display) -> Error {
+        let error = e.to_string();
+        Error::invalid(match self {
+            Holds::Document => tr!("core-projectfile-unwritable", error = error),
+            Holds::Type => tr!("core-types-file-unwritable", error = error),
+        })
+    }
+
+    fn too_large(self, name: &str) -> Error {
+        Error::invalid(match self {
+            Holds::Document => tr!("core-projectfile-too-large", name = name),
+            Holds::Type => tr!("core-types-file-too-large", name = name),
+        })
+    }
+
+    fn reading(self) -> String {
+        match self {
+            Holds::Document => tr!("core-projectfile-reading"),
+            Holds::Type => tr!("core-types-file-reading"),
+        }
+    }
 }
 
 fn writing_error(e: impl std::fmt::Display) -> Error {
-    Error::invalid(tr!("core-projectfile-unwritable", error = e.to_string()))
+    Holds::Document.unwritable(e)
 }
 
 /// The works as BibLaTeX: each record as the library would write it, without
@@ -206,22 +243,53 @@ pub fn to_bytes(contents: &Contents<'_>, images: &impl Images, library: Option<&
     let format = contents.manifest.format.clamp(1, FORMAT);
     let manifest = Manifest { format, written: now(), ..contents.manifest.clone() };
     let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
-    let packed = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+    let packed = packed();
+    let holds = Holds::Document;
+    put_part(&mut zip, MANIFEST, serde_json::to_string_pretty(&manifest)?.as_bytes(), packed, holds)?;
+    let large = contents.state.len() as u64 >= u32::MAX as u64;
+    put_part(&mut zip, DOCUMENT, contents.state, packed.large_file(large), holds)?;
+    put_files(&mut zip, contents.pictures, contents.fonts, images, holds)?;
+    put_part(&mut zip, REFERENCES, references_bib(contents.records, library).as_bytes(), packed, holds)?;
+
+    Ok(zip.finish().map_err(writing_error)?.into_inner())
+}
+
+/// How a part of a file is written that is not packed already: packed.
+pub(crate) fn packed() -> zip::write::SimpleFileOptions {
+    zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated)
+}
+
+/// Writes one part of a file.
+pub(crate) fn put_part<W: Write + Seek>(
+    zip: &mut zip::ZipWriter<W>,
+    name: &str,
+    bytes: &[u8],
+    options: zip::write::SimpleFileOptions,
+    holds: Holds,
+) -> Result<()> {
+    zip.start_file(name, options).map_err(|e| holds.unwritable(e))?;
+    zip.write_all(bytes).map_err(|e| holds.unwritable(e))
+}
+
+/// Writes the files of the library that a file carries, the pictures and
+/// the fonts, each once, by its hash; and what the library says of each. One
+/// the library does not have is left out.
+pub(crate) fn put_files<W: Write + Seek>(
+    zip: &mut zip::ZipWriter<W>,
+    pictures: &[String],
+    fonts: &[String],
+    images: &impl Images,
+    holds: Holds,
+) -> Result<()> {
+    let packed = packed();
     // Pictures are packed already.
     let stored =
         zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored).large_file(true);
-    let mut put = |name: &str, bytes: &[u8], options| -> Result<()> {
-        zip.start_file(name, options).map_err(writing_error)?;
-        zip.write_all(bytes).map_err(writing_error)
-    };
-
-    put(MANIFEST, serde_json::to_string_pretty(&manifest)?.as_bytes(), packed)?;
-    put(DOCUMENT, contents.state, packed.large_file(contents.state.len() as u64 >= u32::MAX as u64))?;
-
+    let mut put = |name: &str, bytes: &[u8], options| put_part(zip, name, bytes, options, holds);
     let mut said: Vec<Picture> = Vec::new();
     let mut seen = HashSet::new();
-    let pictures = contents.pictures.iter().map(|hash| (PICTURE_DIR, hash));
-    for (dir, hash) in pictures.chain(contents.fonts.iter().map(|hash| (FONT_DIR, hash))) {
+    let pictures = pictures.iter().map(|hash| (PICTURE_DIR, hash));
+    for (dir, hash) in pictures.chain(fonts.iter().map(|hash| (FONT_DIR, hash))) {
         if !seen.insert(hash.as_str()) {
             continue;
         }
@@ -231,10 +299,7 @@ pub fn to_bytes(contents: &Contents<'_>, images: &impl Images, library: Option<&
         put(&format!("{dir}{}.{}", image.hash, image.extension), &bytes, options)?;
         said.push(Picture::of(&image, bytes.len() as u64));
     }
-    put(PICTURES, serde_json::to_string_pretty(&said)?.as_bytes(), packed)?;
-    put(REFERENCES, references_bib(contents.records, library).as_bytes(), packed)?;
-
-    Ok(zip.finish().map_err(writing_error)?.into_inner())
+    put(PICTURES, serde_json::to_string_pretty(&said)?.as_bytes(), packed)
 }
 
 /// Writes a project file.
@@ -253,18 +318,28 @@ pub struct Opened {
 
 /// Reads one part of the file, no more than `most` bytes of it.
 fn part<R: Read + Seek>(archive: &mut zip::ZipArchive<R>, name: &str, most: u64) -> Result<Option<Vec<u8>>> {
+    part_of(archive, name, most, Holds::Document)
+}
+
+/// Reads one part of a file of what it holds, no more than `most` bytes of it.
+pub(crate) fn part_of<R: Read + Seek>(
+    archive: &mut zip::ZipArchive<R>,
+    name: &str,
+    most: u64,
+    holds: Holds,
+) -> Result<Option<Vec<u8>>> {
     let file = match archive.by_name(name) {
         Ok(file) => file,
         Err(zip::result::ZipError::FileNotFound) => return Ok(None),
-        Err(e) => return Err(zip_error(e)),
+        Err(e) => return Err(holds.unreadable(e)),
     };
     if file.size() > most {
-        return Err(Error::invalid(tr!("core-projectfile-too-large", name = name)));
+        return Err(holds.too_large(name));
     }
     let mut bytes = Vec::with_capacity(file.size() as usize);
-    file.take(most + 1).read_to_end(&mut bytes).context(|| tr!("core-projectfile-reading"))?;
+    file.take(most + 1).read_to_end(&mut bytes).context(|| holds.reading())?;
     if bytes.len() as u64 > most {
-        return Err(Error::invalid(tr!("core-projectfile-too-large", name = name)));
+        return Err(holds.too_large(name));
     }
     Ok(Some(bytes))
 }
@@ -308,27 +383,44 @@ fn read_each<R: Read + Seek>(source: R, mut each: impl FnMut(Picture, Vec<u8>)) 
     let state = part(&mut archive, DOCUMENT, MOST_DOCUMENT)?
         .filter(|s| !s.is_empty())
         .ok_or_else(|| Error::invalid(tr!("core-projectfile-no-document")))?;
+    files_in(&mut archive, Holds::Document, &|_| true, &mut each)?;
+    Ok(Opened { manifest, state, pictures: Vec::new() })
+}
 
+/// Reads the files of the library that a file carries, the pictures and the
+/// fonts, giving each that is `wanted` by its hash to `each` as it is read,
+/// with what the file says of it. Only a part named by a hash is read: no
+/// name of the file is ever a path here.
+pub(crate) fn files_in<R: Read + Seek>(
+    archive: &mut zip::ZipArchive<R>,
+    holds: Holds,
+    wanted: &dyn Fn(&str) -> bool,
+    each: &mut dyn FnMut(Picture, Vec<u8>),
+) -> Result<()> {
     // What the file says of its pictures. When it cannot be read, the
-    // pictures still come, without their names and alt texts,
+    // pictures of a document still come, without their names and alt texts,
     // and the writer is told so: those were written on the other computer.
-    let said: Vec<Picture> = match part(&mut archive, PICTURES, MOST_SAID)? {
-        Some(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|e| {
-            let cause = e.to_string();
-            tracing::warn!(%cause, "what a project file says of its pictures could not be read");
-            notices::tell(move || tr!("core-projectfile-pictures-unreadable", cause = &cause));
-            Vec::new()
-        }),
+    let said: Vec<Picture> = match part_of(archive, PICTURES, MOST_SAID, holds)? {
+        Some(bytes) => match serde_json::from_slice(&bytes) {
+            Ok(said) => said,
+            Err(e) if holds == Holds::Type => return Err(holds.unreadable(e)),
+            Err(e) => {
+                let cause = e.to_string();
+                tracing::warn!(%cause, "what a project file says of its pictures could not be read");
+                notices::tell(move || tr!("core-projectfile-pictures-unreadable", cause = &cause));
+                Vec::new()
+            }
+        },
         None => Vec::new(),
     };
     let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
     for name in names {
         let within = name.strip_prefix(PICTURE_DIR).or_else(|| name.strip_prefix(FONT_DIR));
         let Some((hash, extension)) = within.and_then(|name| name.split_once('.')) else { continue };
-        if !is_hash(hash) {
+        if !is_hash(hash) || !wanted(hash) {
             continue;
         }
-        let Some(bytes) = part(&mut archive, &name, figures::MAX_BYTES)? else { continue };
+        let Some(bytes) = part_of(archive, &name, figures::MAX_BYTES, holds)? else { continue };
         let picture = said.iter().find(|p| p.hash == hash).cloned().unwrap_or_else(|| Picture {
             hash: hash.to_owned(),
             extension: extension.to_owned(),
@@ -336,7 +428,7 @@ fn read_each<R: Read + Seek>(source: R, mut each: impl FnMut(Picture, Vec<u8>)) 
         });
         each(picture, bytes);
     }
-    Ok(Opened { manifest, state, pictures: Vec::new() })
+    Ok(())
 }
 
 pub fn read(path: &Path) -> Result<Opened> {

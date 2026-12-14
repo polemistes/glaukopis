@@ -205,3 +205,21 @@ export interface DesignForType {
   /** Changes by their paths, which give the document's pages as they were where they are laid over the design. */
   kept: DesignChanges;
 }
+
+// ---- a type of one's own as a file ----
+
+/** What the name of a type's file ends in. */
+export const TYPE_ENDING = 'glaukopis-type';
+/**
+ * Writes a type of the writer's own as one file at `path`, with the fonts and
+ * pictures it carries and its reference style where that is one of their own.
+ */
+export const templatesWriteFile = (id: string, path: string) =>
+  call<void>('templates_write_file', { id, path });
+/**
+ * Takes in a type from its file, among the writer's own, with its fonts,
+ * pictures and style; under a new id where one of theirs has its id and is
+ * another. Returns it as the list has it.
+ */
+export const templatesTakeIn = (path: string) =>
+  call<TemplateSummary>('templates_take_in', { path });

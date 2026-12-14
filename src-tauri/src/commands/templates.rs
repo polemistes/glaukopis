@@ -1,8 +1,9 @@
 //! Commands for templates: what a document of a kind consists of (ADR 0038).
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use glaukopis_core::templates::{Template, TemplateSummary};
 
@@ -31,6 +32,23 @@ pub fn templates_save_own(state: State<'_, AppState>, template: Template) -> Com
 #[tauri::command(async)]
 pub fn templates_delete_own(state: State<'_, AppState>, id: String) -> CommandResult<()> {
     Ok(state.templates.delete_own(&id)?)
+}
+
+/// Writes a type of the writer's own as one file at `path`, with the fonts
+/// and pictures it carries and its style where that is one of their own.
+#[tauri::command(async)]
+pub fn templates_write_file(app: AppHandle, state: State<'_, AppState>, id: String, path: String) -> CommandResult<()> {
+    let version = app.package_info().version.to_string();
+    // The library is not held while the file is written: a copy of it is enough.
+    let library = state.library().clone();
+    Ok(state.templates.write_file(&id, Path::new(&path), &state.styles, &library, &version)?)
+}
+
+/// Takes in a type from its file, among the writer's own, with its fonts,
+/// pictures and style. Returns it as the list has it.
+#[tauri::command(async)]
+pub fn templates_take_in(state: State<'_, AppState>, path: String) -> CommandResult<TemplateSummary> {
+    Ok(state.templates.take_in_file(Path::new(&path), &state.styles, state.library_lock())?)
 }
 
 /// The design of a type, how its text looks and its pages are made: its own,

@@ -1,10 +1,10 @@
 //! The small things the writer has made their own, as stores that are
 //! brought to be the same as maps of the home document (`mirror`, record
-//! 0120): the reference styles of their own, the words they added to
-//! spelling, and the words of the interface they changed.
+//! 0120): the reference styles and the document types of their own, the
+//! words they added to spelling, and the words of the interface they changed.
 //!
-//! A style is one file, and one name of its map, holding the file's text:
-//! changed on two computers apart, one of the two stands. The words of spelling are each a name of their own, so that a
+//! A style or a type is one file, and one name of its map, holding the
+//! file's text: changed on two computers apart, one of the two stands. The words of spelling are each a name of their own, so that a
 //! word added on one computer and another added on the other are both in
 //! the list after.
 
@@ -77,13 +77,16 @@ fn put(dir: &Path, name: &str, text: Option<&str>) -> Result<()> {
 }
 
 /// A folder of the writer's own files of one sort: the reference styles
-/// (`styles/`, `.csl`). Each file is a name of the map.
+/// (`styles/`, `.csl`), the document types (`types/`, `.json`). Each file is
+/// a name of the map.
 pub struct Folder {
     /// The name of its map.
     pub map: &'static str,
     pub dir: PathBuf,
     /// What the names of its files end with.
     pub ending: &'static str,
+    /// What the windows are told has changed where a file came from elsewhere.
+    pub told: Option<Area>,
 }
 
 impl Store for Folder {
@@ -96,11 +99,16 @@ impl Store for Folder {
     }
 
     fn write(&self, changes: &BTreeMap<String, Option<String>>) -> Result<()> {
+        let mut wrote = false;
         for (name, text) in changes {
             if !good_name(name) || !name.ends_with(self.ending) {
                 continue;
             }
             put(&self.dir, name, text.as_deref())?;
+            wrote = true;
+        }
+        if wrote && let Some(area) = self.told {
+            changes::changed(area);
         }
         Ok(())
     }
@@ -219,7 +227,7 @@ mod tests {
     fn the_files_of_a_folder_are_read_written_and_taken_away_by_their_names() {
         let tmp = tempfile::tempdir().unwrap();
         let dir = tmp.path().join("styles");
-        let styles = Folder { map: "styles", dir: dir.clone(), ending: ".csl" };
+        let styles = Folder { map: "styles", dir: dir.clone(), ending: ".csl", told: None };
         assert!(styles.read().unwrap().is_empty(), "a folder that is not there holds nothing");
         styles.write(&set(&[("my-style.csl", Some("<style/>")), ("other.csl", Some("<style>2</style>"))])).unwrap();
         fs::write(dir.join("notes.txt"), "not a style").unwrap();

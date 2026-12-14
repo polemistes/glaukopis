@@ -7,7 +7,7 @@
  *
  * What is read again here is what every window holds: the projects, the
  * surfaces, the library, the files, the settings, the own words of the
- * interface. What a
+ * interface, the types of one's own (with the reference styles). What a
  * pane holds of its own (the languages imported, the own words of spelling)
  * is read again by the pane, when `changes.counts` says so.
  */
@@ -19,6 +19,7 @@ import { readOwnWords } from '$lib/words/own';
 import { projects } from './projects.svelte';
 import { surfaces } from '$lib/surfaces/list.svelte';
 import { settings } from './settings.svelte';
+import { documents } from '$lib/document/documents.svelte';
 
 /** How long a run of writes to one area is waited out before it is read again. */
 export const SETTLE_MS = 100;
@@ -33,6 +34,7 @@ class Changes {
     settings: 0,
     languages: 0,
     words: 0,
+    types: 0,
   });
   #timers = new Map<Area, ReturnType<typeof setTimeout>>();
 
@@ -70,6 +72,9 @@ async function readAgain(area: Area) {
       return settings.reload();
     case 'words':
       return readOwnWords();
+    case 'types':
+      // The types of the writer's own, saved, renamed or deleted in another window or on another computer.
+      return documents.loaded ? documents.reload() : undefined;
     case 'languages':
       return;
   }

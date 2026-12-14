@@ -13,6 +13,7 @@ import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { calledName } from './documents.svelte';
 import { deleteOwnType } from './own-types';
+import { typeFileItems } from './type-file';
 
 /** A type of the writer's own, as the list names it. */
 export interface OwnTypeListed {
@@ -46,6 +47,7 @@ export async function deleteAsked(type: OwnTypeListed): Promise<void> {
 export function ownTypeMenu(type: OwnTypeListed, asks: OwnTypeAsks): MenuItem[] {
   return [
     { label: t('template-own-rename'), icon: Pencil, action: () => asks.rename(type) },
+    ...typeFileItems(type),
     { kind: 'separator' },
     {
       label: t('template-own-delete'),

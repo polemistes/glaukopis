@@ -4447,6 +4447,19 @@ you give one of your own types is given those of your kinds of paragraph and of
 words that it has not, and carries its fonts, so that it is set the same on every
 computer.
 
+**A type of your own as a file.** **Save as a file…**, in the menu of a type
+of your own, writes it as one file, its name ending in `.glaukopis-type`, to
+give to others: with it go the fonts it is set in that do not come with
+Glaukopis, the pictures its pages hold of their own, and its reference style
+where that is one you made or fetched. **Take in a type…**, under the list of
+types, takes such a file in: the type is among your own at once, first in the
+list, its fonts and pictures among the files of your library, and its style
+among your own reference styles unless the same is there. A type you have
+already is not taken in twice; where one of yours has its name and is
+another, both are kept. A file that cannot be read, or that names a place
+outside itself, is not taken in, and that is said. Your own types are on all
+your computers (see *Your computers, the same*).
+
 **Writing for a journal, a publisher or a style guide?**, under the
 groups, is the second step: a document type for each journal, publisher and
 style guide, each based on the article, the book or the paper, with its
@@ -4935,12 +4948,14 @@ What follows you from computer to computer:
   document you share is shared from each of your computers, as one and the
   same collaborator.
 - The library: the references, the collections, and the files with their
-  folders, names and bookmarks. The images of the figures of a document and
-  the pictures of the documents are among them.
+  folders, names and bookmarks. The images of the figures of a document, the
+  pictures of the documents and the fonts a document carries are among them.
 - Your settings: your name and details, the languages, the colours, the
   parts you made, the defaults of new documents, how you like to write.
-- What you made your own: reference styles, the words you added to spelling,
-  and the words of the interface you changed.
+- What you made your own: reference styles, document types, the words you
+  added to spelling, and the words of the interface you changed. A type
+  saved, renamed or deleted on one computer is so on the others, and the
+  fonts it is set in come with it.
 
 What stays on each computer:
 

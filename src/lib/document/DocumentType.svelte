@@ -50,6 +50,7 @@
   import InDocument from './InDocument.svelte';
   import { partsOfType } from './stands';
   import { confidenceWords, templateGroupWords } from './templates';
+  import { takeInType } from './type-file';
 
   interface Props {
     project: Project;
@@ -400,6 +401,10 @@
     {#if nothingFound}
       <p class="hint">{t('chooser-none-found')}</p>
     {/if}
+    <!-- A type given as a file, which is then among the writer's own, first in the list. -->
+    <button type="button" class="link take-in" data-take-in onclick={() => void takeInType()}
+      >{t('type-file-take-in')}</button
+    >
   </div>
 </div>
 
@@ -634,5 +639,8 @@
   }
   .on-pages {
     margin-top: 8px;
+  }
+  .take-in {
+    margin: 14px 10px 0;
   }
 </style>

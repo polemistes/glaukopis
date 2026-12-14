@@ -338,6 +338,8 @@ pub fn run() {
             commands::templates::templates_chosen_in,
             commands::templates::templates_delete_own,
             commands::templates::templates_design_for_type,
+            commands::templates::templates_write_file,
+            commands::templates::templates_take_in,
             commands::design::design_shown,
             commands::design::design_numbers,
             commands::documents::document_export,

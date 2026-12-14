@@ -669,6 +669,48 @@ async fn the_writers_own_styles_and_words_are_on_every_computer() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_writers_own_document_types_are_on_every_computer_and_the_windows_are_told() {
+    use glaukopis_core::changes::{self, Area};
+    use glaukopis_core::templates::Templates;
+    static TOLD: Mutex<Vec<Area>> = Mutex::new(Vec::new());
+    changes::on_changed(|area| TOLD.lock().unwrap().push(area));
+    let resources = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+    with_server(move |address, _| {
+        let (a, b) = two(&address);
+        let types = |c: &Computer| Templates::new(&resources).with_own(&c.data.types());
+        let own = |c: &Computer| -> Vec<(String, String)> {
+            let all = types(c).list().into_iter();
+            all.filter(|t| t.group == glaukopis_core::templates::Group::Own).map(|t| (t.id, t.name)).collect()
+        };
+        let mut memoir = types(&a).get("novel").unwrap();
+        memoir.name = "My memoir".into();
+        memoir.design = Some(json!({"styles": {"text": {"size": 12}}}));
+        let id = types(&a).save_own(memoir).unwrap().id;
+        a.round();
+        TOLD.lock().unwrap().clear();
+        b.round();
+        assert_eq!(own(&b), vec![(id.clone(), "My memoir".to_owned())]);
+        assert_eq!(types(&b).design_of(&id), types(&a).design_of(&id));
+        assert!(TOLD.lock().unwrap().contains(&Area::Types), "the windows read the types again");
+
+        // Renamed on the second, as saving it again under its id does, and then deleted on the first.
+        let mut renamed = types(&b).get(&id).unwrap();
+        renamed.name = "Memoirs".into();
+        assert_eq!(types(&b).save_own(renamed).unwrap().id, id);
+        b.round();
+        a.round();
+        assert_eq!(own(&a), vec![(id.clone(), "Memoirs".to_owned())]);
+        types(&a).delete_own(&id).unwrap();
+        a.round();
+        TOLD.lock().unwrap().clear();
+        b.round();
+        assert!(own(&b).is_empty());
+        assert!(TOLD.lock().unwrap().contains(&Area::Types));
+    })
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn what_the_application_writes_by_itself_is_not_writing_apart() {
     with_server(|address, _| {
         let (a, b) = two(&address);

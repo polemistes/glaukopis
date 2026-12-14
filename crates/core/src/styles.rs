@@ -338,6 +338,36 @@ impl Styles {
         self.store(&id, &xml)
     }
 
+    /// Takes in a style that came with something from elsewhere, as a type
+    /// given as a file, under the id it had there: where a style of that id
+    /// is here and is the same, that one is used; where one of that id is
+    /// here and is another, it is kept among the writer's own under a new id;
+    /// else under its own. Gives the id it is used by here.
+    pub fn take_in(&self, id: &str, xml: &str) -> Result<String> {
+        check_style(xml)?;
+        let id = if check_id(id).is_ok() { id.to_owned() } else { slug(&describe(xml).0) };
+        if !id.is_empty()
+            && let Ok(path) = self.path(&id)
+        {
+            if fs::read(&path).is_ok_and(|there| there == xml.as_bytes()) {
+                return Ok(id);
+            }
+            // The same, kept before under another id made of this one.
+            for n in 2..100 {
+                let other = self.own.join(format!("{id}-{n}.csl"));
+                if !other.is_file() {
+                    break;
+                }
+                if fs::read(&other).is_ok_and(|there| there == xml.as_bytes()) {
+                    return Ok(format!("{id}-{n}"));
+                }
+            }
+        }
+        let id = self.free_id(&id);
+        self.store(&id, xml)?;
+        Ok(id)
+    }
+
     /// An id that no style has.
     pub fn free_id(&self, wanted: &str) -> String {
         let base = if wanted.is_empty() { "style".to_owned() } else { wanted.to_owned() };

@@ -8,6 +8,7 @@
 //! own, saved of a document, are in `types/` of the data folder, each whole
 //! (the plan of the typesetting, step 22). See ADR 0038.
 
+pub mod file;
 pub mod kinds;
 
 use std::collections::BTreeMap;
@@ -17,6 +18,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::changes::{self, Area};
 use crate::error::{Error, IoContext, Result};
 use crate::pages::design::{Design, TEXT, laid_over};
 use crate::tr;
@@ -637,22 +639,47 @@ impl Templates {
     /// where that is one of their own, else under a new one made of its name;
     /// and returns it as a list has it. Nothing is filled in from a base when
     /// it is read again but what it does not say.
-    pub fn save_own(&self, mut template: Template) -> Result<TemplateSummary> {
-        let own = self.own.as_deref().ok_or_else(|| Error::invalid(tr!("core-types-no-folder")))?;
+    pub fn save_own(&self, template: Template) -> Result<TemplateSummary> {
+        let template = self.as_own(template)?;
+        let ours = self.own_file(&template.id).is_some_and(|path| path.is_file());
+        self.write_own(template, ours)
+    }
+
+    /// The folder of the writer's own types, or what is said where there is none.
+    fn own_or_said(&self) -> Result<&Path> {
+        self.own.as_deref().ok_or_else(|| Error::invalid(tr!("core-types-no-folder")))
+    }
+
+    /// Where a type of the writer's own of an id is, or would be.
+    fn own_file(&self, id: &str) -> Option<PathBuf> {
+        Some(self.own.as_deref()?.join(format!("{id}.json"))).filter(|_| id_is_good(id))
+    }
+
+    /// A type as one of the writer's own is written: of their own group,
+    /// from no source, within bounds, and with a name.
+    fn as_own(&self, mut template: Template) -> Result<Template> {
         template.group = Group::Own;
         template.source = None;
         template.sanitise();
         if template.name.is_empty() {
             return Err(Error::invalid(tr!("core-types-no-name")));
         }
-        let ours = id_is_good(&template.id) && own.join(format!("{}.json", template.id)).is_file();
-        if !ours {
+        Ok(template)
+    }
+
+    /// Writes a type of the writer's own, as [`Templates::as_own`] made it:
+    /// under its id where `keep_id`, else under a new one made of its name.
+    /// The windows are told.
+    fn write_own(&self, mut template: Template, keep_id: bool) -> Result<TemplateSummary> {
+        let own = self.own_or_said()?;
+        if !keep_id || !id_is_good(&template.id) {
             template.id = self.free_id(&template.name);
         }
         fs::create_dir_all(own).context(|| tr!("io-creating", path = own))?;
         let path = own.join(format!("{}.json", template.id));
         let text = serde_json::to_string_pretty(&template)?;
         crate::fsutil::write_atomic(&path, text.as_bytes())?;
+        changes::changed(Area::Types);
         let whole = self.read_whole(&path, 0)?;
         Ok(self.summary(whole))
     }
@@ -660,10 +687,12 @@ impl Templates {
     /// Takes a type of the writer's own away; one that comes with the
     /// application, or none of that id, is left as it is.
     pub fn delete_own(&self, id: &str) -> Result<()> {
-        let Some(own) = self.own.as_deref().filter(|_| id_is_good(id)) else { return Ok(()) };
-        let path = own.join(format!("{id}.json"));
+        let Some(path) = self.own_file(id) else { return Ok(()) };
         match fs::remove_file(&path) {
-            Ok(()) => Ok(()),
+            Ok(()) => {
+                changes::changed(Area::Types);
+                Ok(())
+            }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
             Err(e) => Err(e).context(|| tr!("io-removing", path = &path)),
         }

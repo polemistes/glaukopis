@@ -183,7 +183,7 @@ In `crates/server/tests/homes.rs`, over HTTP, as `tests/server.rs` tries the roo
 | `whole.rs` | a document from its bytes on disk: the log first and then the state, so that a state saved meanwhile loses nothing; merged; what it holds beyond a state vector; the moment it is at |
 | `home.rs` | the home document, kept in `sync/home.bin`, and its maps |
 | `mirror.rs` | what is not a document brought to be the same as a map of the home document: three ways, with what both agreed on last |
-| `arrangement.rs`, `facts.rs`, `settings.rs`, `shelves.rs` | the mirrors: folders, favourites and the folder of each project; what the list shows of a project, and how it is shared; the settings that follow; the writer's own reference styles, formats, templates and words |
+| `arrangement.rs`, `facts.rs`, `settings.rs`, `shelves.rs` | the mirrors: folders, favourites and the folder of each project; what the list shows of a project, and how it is shared; the settings that follow; the writer's own reference styles, document types and words |
 | `library.rs`, `files.rs` | the library's document and its stores (references, collections, the record of the files, their folders); the files of the store sent, fetched and taken off as their records say, streamed |
 | `wrote.rs` | the mark of a project the writer wrote in since it was last exchanged |
 | `engine.rs` | a round: the home document, the projects, the notebook, the library and its files |
@@ -218,7 +218,7 @@ A Yjs document of maps whose values are strings (JSON). It is made by the core, 
 | `shared` | `<project>` | how it is shared, with the key |
 | `gone` | `<project>` | deleted: when, and the digest the deleter last saw |
 | `settings` | the setting's name | its value |
-| `styles`, `formats`, `templates` | the name of a file of the writer's own | its text |
+| `styles`, `types` | the name of a file of the writer's own: a reference style, a document type (the window is told when one comes; `templates` held the types of an earlier form, and is read no more) | its text |
 | `words` | `<language>/<word>` | a word the writer added to spelling: each a name, so that words added apart are all kept |
 | `interface` | `<language>/<file>.ftl` | the words of the interface the writer changed, a file at a time |
 
