@@ -96,7 +96,9 @@ const pagesAre = async () => {
 const entry = (name) =>
   app.exec(
     `const e = ${app.chooserEntry(name)}; if (!e) return null;
+     const at = e.getBoundingClientRect(), pane = e.closest('.form')?.getBoundingClientRect();
      return { id: e.dataset.template, chosen: e.matches('.chosen'), mine: !!e.querySelector('[data-type-menu]'),
+       inView: !!pane && at.top >= pane.top - 1 && at.top <= pane.bottom - 20,
        group: e.parentElement.querySelector('h4')?.textContent ?? '', said: [...e.querySelectorAll('.description')].map((d) => d.textContent.trim()) };`,
   );
 const ownListed = () =>
@@ -138,12 +140,11 @@ try {
   await app.keys('Liberation Sans');
   await sleep(300);
   await remade(app, () => app.click('[data-font="Liberation Sans"]'));
-  await app.press('Escape').catch(() => {});
-  await sleep(200);
+  await sleep(300);
   await say('size', '11');
   await say('lineSpacing', '22');
   const text = (await thingsOn(app)).find((t) => t.words.startsWith('Paragraph0x3'));
-  check('the text is in Liberation Sans, of 11 points', text?.look.font === 'Liberation Sans' && text.look.size === 11, JSON.stringify(text?.look));
+  check('the text is in Liberation Sans, of 11 points', text?.look.font === 'Liberation Sans' && text.look.size === 11, `${text?.look.font} ${text?.look.size}`);
   check('and its lines are 22 points apart', (await row('lineSpacing'))?.startsWith('22'), await row('lineSpacing'));
 
   // ---- the margins of every page ----
@@ -167,16 +168,21 @@ try {
   await until('the panel to be closed', async () => !(await app.exec(`return !!document.querySelector('${P}')`)));
 
   // ---- the name of the journal at the top of every page ----
-  const head = await hook('draw(arguments[0], arguments[1])', 1, { carries: { words: '{page}' }, top: -40, height: 16, inner: 0, width: 200 });
-  await drawn(app);
+  let head;
+  await remade(app, async () => {
+    head = await hook('draw(arguments[0], arguments[1])', 1, { carries: { words: '{page}' }, top: -40, height: 16, inner: 0, width: 200 });
+  });
+  const named = (await maps(app, [1]))[0].boxes.map((box) => box.name);
+  check('a box is drawn over the text of the first page', named.includes(head), `${head} among ${named.join(', ')}`);
   const headAt = await app.execAsync(
     `const map = await window.__glaukopisPages.map(1); const box = map.boxes.find((b) => b.name === arguments[0]);
      const [word] = await window.__glaukopisPages.word(1, '');
-     const page = document.querySelector('.pages-view [data-page="1"]'); page.scrollIntoView({ block: 'center' });
+     const page = document.querySelector('.pages-view [data-page="1"]'); page.scrollIntoView({ block: 'start' }); document.querySelector('.pages-view .scroller').scrollTop -= 20;
      const r = page.getBoundingClientRect(), k = r.width / word.page.width;
      return { x: Math.round(r.left + (box.x + 10) * k), y: Math.round(r.top + (box.y + box.height / 2) * k) };`,
     head,
   );
+  await drawn(app);
   await click(app, headAt);
   await until('the bar', () => bar(app));
   if ((await bar(app)).is !== 'box') await app.click('[data-taken-bar] button[data-step="box"]');
@@ -189,9 +195,13 @@ try {
   await remade(app, () => app.press('Enter'));
   await hold('All pages', 'Everywhere like this');
   await sleep(500);
-  const heads = (await thingsOn(app)).filter((t) => t.words === NAME);
-  const pages = (await maps(app)).length;
-  check('the name of the journal stands at the top of every page', heads.length === pages && pages > 1, `${heads.length} of ${pages}`);
+  const all = await maps(app);
+  const heads = all.filter((map) => map.boxes.some((box) => box.carries === 'words' && box.said === NAME && box.y < 72));
+  check(
+    'the name of the journal stands at the top of every page',
+    heads.length === all.length && all.length > 1,
+    `${heads.length} of ${all.length}: ${JSON.stringify(all[1].boxes.map((box) => [box.name, box.carries, box.said, Math.round(box.y)]))}`,
+  );
   await app.press('Escape');
   await sleep(300);
 
@@ -225,7 +235,7 @@ try {
   await app.waitGone('[data-type-naming]', 15000);
   await until('the type to be chosen', async () => (await entry(NAME))?.chosen);
   const saved = await entry(NAME);
-  check('saved, it is the type of the document, first among those of one\'s own', saved.chosen && saved.mine && (await ownListed())[0] === NAME, JSON.stringify(saved));
+  check('saved, it is the type of the document, first among those of one\'s own, and in view', saved.chosen && saved.mine && saved.inView && (await ownListed())[0] === NAME, JSON.stringify(saved));
   check('it says what it brings: its pages, its style', saved.said.some((s) => /Liberation Sans 11/.test(s) && /Northern Studies/.test(s)), saved.said.join(' | '));
   await app.screenshot('own-type-4-saved.png');
   await app.closeChooser();
@@ -267,7 +277,8 @@ try {
   await app.screenshot('own-type-7-delete.png');
   await app.clickText('dialog[open] footer button', 'Delete');
   await until('it to be gone from the computer', async () => !(await app.exec(`return !!document.querySelector('dialog[open] [data-type-menu]')`)));
-  const kept = await entry('Northern Studies (2027)');
+  // As the document holds it, by the name it had when it was given to the document.
+  const kept = await entry(NAME);
   check('deleted, the document keeps it, as one this computer has not', kept?.chosen && !kept.mine && kept.said.some((s) => /Kept in the document/.test(s)), JSON.stringify(kept));
   await app.screenshot('own-type-8-kept.png');
   await app.closeChooser();

@@ -356,13 +356,17 @@
       });
       if (!replace) return '';
     }
+    let id: string;
     try {
-      await saveOwnType(project, at, name, other?.id);
+      id = await saveOwnType(project, at, name, other?.id);
     } catch (error) {
       notifyError(t('template-save-failed'), error);
       return '';
     }
     void styleChosen(project);
+    // The type it now is stands among the writer's own, at the top: it is brought into view.
+    await tick();
+    entryOf(id)?.scrollIntoView({ block: 'nearest' });
     return null;
   }
 
