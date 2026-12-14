@@ -1212,6 +1212,63 @@ fn word_and_opendocument_made_of_the_same() {
     }
 }
 
+/// The names of the headings that begin with a number, as they are written and without it.
+fn numbers(read: &Imported) -> Vec<(String, String)> {
+    let numbered = read.sections.iter().filter(|s| s.numbered > 0);
+    let names = numbered.map(|s| (document::plain(&s.heading), s.numbered));
+    names.map(|(name, signs)| (name.clone(), name.chars().skip(signs).collect())).collect()
+}
+
+#[test]
+fn numbers_written_into_the_headings_of_a_book_are_told_and_stay_there() {
+    let Some(s) = setup() else { return };
+    let book = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../e2e/fixtures/tides.docx");
+    let read = s.read(&book).unwrap();
+    let told = numbers(&read);
+    assert_eq!(told.len(), 9, "{told:?}");
+    assert_eq!(told[0], ("1. The sea".into(), "The sea".into()));
+    assert_eq!(told[8], ("9. The machine".into(), "The machine".into()));
+}
+
+#[test]
+fn numbers_a_word_processor_makes_are_not_in_the_headings() {
+    use std::io::{Read, Write};
+    let Some(s) = setup() else { return };
+    let (source, made) = (s.desk().join("tides.md"), s.desk().join("tides.docx"));
+    fs::write(&source, "# The sea\n\nSalt.\n\n## Ebb\n\nOut.\n\n# The moon\n\nFar.\n").unwrap();
+    s.pandoc(&[source.to_str().unwrap(), "-o", made.to_str().unwrap()]);
+    // Each heading numbered as Word numbers one: by a list that it is of, whose numbers stand nowhere in the text.
+    let mut from = zip::ZipArchive::new(fs::File::open(&made).unwrap()).unwrap();
+    let numbered = s.desk().join("numbered.docx");
+    let mut to = zip::ZipWriter::new(fs::File::create(&numbered).unwrap());
+    for nth in 0..from.len() {
+        let mut part = from.by_index(nth).unwrap();
+        let mut bytes = Vec::new();
+        part.read_to_end(&mut bytes).unwrap();
+        if part.name() == "word/document.xml" {
+            let text = String::from_utf8(bytes).unwrap();
+            let number = |level: u8| format!(r#"<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="1"/></w:numPr>"#);
+            let with = [1, 2].iter().fold(text.clone(), |text, level| {
+                let style = format!(r#"<w:pStyle w:val="Heading{level}" />"#);
+                text.replace(&style, &format!("{style}{}", number(level - 1)))
+            });
+            assert_ne!(with, text);
+            bytes = with.into_bytes();
+        }
+        to.start_file(part.name(), zip::write::SimpleFileOptions::default()).unwrap();
+        to.write_all(&bytes).unwrap();
+    }
+    to.finish().unwrap();
+    let read = s.read(&numbered).unwrap();
+    assert_eq!(shape(&read), [(1, "The sea".into()), (2, "Ebb".into()), (1, "The moon".into())]);
+    assert_eq!(numbers(&read), []);
+
+    // Some write them into the text, with a tab after each, as Pandoc does where it numbers the headings.
+    s.pandoc(&[source.to_str().unwrap(), "--number-sections", "-o", made.to_str().unwrap()]);
+    let names = ["The sea", "Ebb", "The moon"];
+    assert_eq!(numbers(&s.read(&made).unwrap()).into_iter().map(|of| of.1).collect::<Vec<_>>(), names);
+}
+
 #[test]
 fn the_other_kinds_are_read() {
     let Some(s) = setup() else { return };

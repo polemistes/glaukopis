@@ -22,7 +22,12 @@
   import ReadStep from '$lib/ocr/ReadStep.svelte';
   import Outline from '$lib/ocr/Outline.svelte';
   import StylesFound from '$lib/ocr/StylesFound.svelte';
+  import { usualType } from '$lib/document/documents.svelte';
   import { keepReferences, type Bringing, type Brought } from './bringing.svelte';
+  import Numbers from './Numbers.svelte';
+  import { mayBeNamelessAt, withoutNumbers } from './numbers';
+  import { giveType, typeMayBeNameless } from './type';
+  import TypeField from './TypeField.svelte';
 
   let { request, onclose }: { request: Bringing; onclose: () => void } = $props();
   /** Whether the reading step shows the workbench of a reading: the dialog is wide and tall for it. */
@@ -45,6 +50,15 @@
   let making = $state(false);
   /** What each style found in a PDF whose shape was kept was said to be, by its number; text where nothing is said. */
   const styles = new SvelteMap<number, StyleChoice>();
+  /** The type the writer chose for a document of its own; nothing while it is to have the usual one. */
+  let chosen = $state<string | null>(null);
+  const type = $derived(chosen ?? usualType());
+  /** Whether the numbers written into names are left out. */
+  let numbersOut = $state(true);
+  /** Whether what the document is divided into may be without a name, and a name that is nothing but its number goes. */
+  let nameless = $state(false);
+  /** What was read, as it is made: with the numbers written into names, or without. */
+  const shown = $derived(read && numbersOut ? withoutNumbers(read, nameless) : read);
   /** The dialog was left while the file was being read: what is read then is not wanted. */
   let left = false;
   /** The reading of a PDF, kept so that what is made of it can be made anew, and how many pages it has. */
@@ -61,6 +75,18 @@
 
   onMount(() => {
     if (!scanned) void begin();
+  });
+
+  // An element is a part of the document it is brought into, which has its type.
+  $effect(() => {
+    if (request.project) {
+      nameless = mayBeNamelessAt(request.project, request.under);
+      return;
+    }
+    const asked = type;
+    void typeMayBeNameless(asked).then((may) => {
+      if (asked === type) nameless = may;
+    });
   });
 
   async function begin() {
@@ -113,14 +139,14 @@
   }
 
   async function make() {
-    if (!read || making) return;
+    if (!read || !shown || making) return;
     making = true;
     failure = null;
     try {
       // What is shown stays while the tree is made.
       await new Promise((resolve) => setTimeout(resolve, 0));
       if (read.pictures.length) await pictures.reload();
-      const text = await withCitations(read);
+      const text = await withCitations(shown);
       // Those that are left are gone through when the tree is made, if the writer has said so.
       const goThrough = text.counts.found > 0 && settings.value.found.goThrough;
       if (request.project) {
@@ -135,7 +161,10 @@
       const info = await projects.create(name);
       const opened = await openProject(info.id);
       const made = makeImported(opened.project, PROJECT, text, title, styles);
-      if (made) await keepReferences(opened.project, made.cited);
+      if (made) {
+        await keepReferences(opened.project, made.cited);
+        await giveType(opened.project, type);
+      }
       await opened.project.close();
       if (!made) throw new Error(t('documents-failed'));
       done({ top: made.top, project: info, goThrough });
@@ -234,6 +263,9 @@
           : t('documents-title-hint-project')}
         data-autofocus
       />
+      {#if !request.project}
+        <TypeField bind:value={() => type, (id) => (chosen = id)} disabled={making} />
+      {/if}
     </form>
 
     <dl class="facts">
@@ -255,8 +287,9 @@
         onmade={(made) => (read = made)}
       />
     {/if}
-    {#if read.structured}
-      <Outline imported={read} {title} />
+    <Numbers imported={read} {nameless} bind:out={numbersOut} disabled={making} />
+    {#if shown?.structured}
+      <Outline imported={shown} {title} />
     {/if}
     {#if read.styles.length}
       <StylesFound styles={read.styles} choices={styles} disabled={making} />
@@ -326,6 +359,11 @@
 </Dialog>
 
 <style>
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
   .reading {
     display: flex;
     align-items: center;

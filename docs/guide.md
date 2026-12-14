@@ -3306,6 +3306,24 @@ can change, how many parts, words, notes, figures, tables and citations, and
 under **To know** what could not be brought in as it was. **Cancel** leaves
 everything as it was; **Undo** takes the elements away again as one step.
 
+Where the file becomes a document of its own, **Document type** says what it
+is to be, a *Novel*, a *Thesis*: your default type until you choose another.
+It can be chosen again later in *Document properties* (see *What you are
+writing*), where more is told of each. A file brought into a document is a
+part of it, and is of its type.
+
+**Numbers written into names** are left out, since Glaukopis numbers what it
+prints: *3. The sea* becomes *The sea*, *2.1 Tides* becomes *Tides* and
+*Chapter 4: Spring* becomes *Spring*. You are told how many there are, with
+one of each kind as it was and as it will be; take the tick away, and every
+name stays as it is written. A number is taken for one where it counts: where
+the headings of one level are numbered one after another, or where *2.1* stands
+in *2*. So *1984*, *39 Steps* and *1 Samuel* keep theirs. A heading that is
+nothing but its number, *Chapter 4*, keeps it too, unless the document type
+has chapters without a name, as the *Novel* has. Where the text says *see
+chapter 3*, that stays text as it was written; put a cross-reference in its
+place if the number is to follow.
+
 | Kind of file | Endings |
 | --- | --- |
 | Word | `.docx` |
@@ -3401,7 +3419,8 @@ reads text in images, in four places.
   under it, as an edition cited by its pages may want; it is what is made
   where no heading is found. Each choice there makes the elements anew from
   what was read, in a moment, without reading the pages again, and the
-  window shows the title and the headings as they will nest. The text of an
+  window shows the title and the headings as they will nest, without the
+  numbers written into them unless you want them (see *A file brought in*). The text of an
   image becomes the text of the one element made of it.
 - **A PDF of the library is made searchable.** In the files of a reference,
   or in the pane of a file among the files of the library, **Make
@@ -3415,7 +3434,7 @@ reads text in images, in four places.
   the file, **Import its text as a map…** reads the PDF where it is stored, and makes elements of what
   is read, as of a PDF brought in, **into the document** you choose, under
   the element in view where that document is open, or into **a new document,
-  named after it**. The file stays in the library as it was.
+  named after it**, whose type you choose there. The file stays in the library as it was.
 - **The text of an image is read.** **Read the text…**, in the pane of an
   image among the files, shows the text, to be copied. From the images of a
   document, in the menu of a row, **Make an element of it** makes an element

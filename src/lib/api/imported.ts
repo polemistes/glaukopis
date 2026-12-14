@@ -10,6 +10,8 @@ export interface ImportedSection {
   /** 1 for the parts directly under the title; 0 for what stands before the first heading. */
   level: number;
   heading: Inline[];
+  /** How many of the signs its heading begins with are a number written into it, with what ends it; not said where it has none. */
+  numbered?: number;
   blocks: Block[];
 }
 

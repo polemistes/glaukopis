@@ -274,11 +274,11 @@ pub fn mend_across(pages: &mut [Vec<Shaped>], is_word: Option<&IsWord>) {
 /// heading opens a section under the page, one level deeper for each level.
 /// The title is a heading here as the others are.
 pub fn sections(label: String, pieces: Vec<Shaped>) -> Vec<Section> {
-    let mut out = vec![Section { level: 1, heading: vec![text_inline(label, Marks::default())], blocks: Vec::new() }];
+    let mut out = vec![Section { level: 1, heading: vec![text_inline(label, Marks::default())], ..Default::default() }];
     for piece in pieces {
         match piece {
             Shaped::Heading { level, content } => {
-                out.push(Section { level: 1 + level.clamp(1, 3), heading: content, blocks: Vec::new() })
+                out.push(Section { level: 1 + level.clamp(1, 3), heading: content, ..Default::default() })
             }
             other => out.last_mut().expect("the page's section").blocks.push(block_of(other)),
         }
@@ -470,13 +470,13 @@ fn cut(row: Vec<Item>) -> Vec<Section> {
         })
         .min()
         .unwrap_or(1);
-    let mut out = vec![Section { level: 0, heading: Vec::new(), blocks: Vec::new() }];
+    let mut out = vec![Section::default()];
     let mut waiting: Vec<Inline> = Vec::new();
     for item in row {
         match item {
             Item::Page(label) => waiting.push(Inline::RefMark { label }),
             Item::Piece(Shaped::Heading { level, content }) => {
-                out.push(Section { level: level + 1 - least, heading: content, blocks: Vec::new() })
+                out.push(Section { level: level + 1 - least, heading: content, ..Default::default() })
             }
             Item::Piece(piece) => {
                 let mut block = block_of(piece);

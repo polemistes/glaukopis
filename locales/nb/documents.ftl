@@ -15,6 +15,18 @@ documents-title-hint-element = Navnet på elementet filen blir, under elementet 
 documents-title-hint-project = Navnet på dokumentet, og på elementet øverst i det.
 documents-untitled = Uten navn
 
+# Typen et dokument av en fil skal ha, over feltet der den velges.
+documents-type = Dokumenttype
+
+## Tallene som er skrevet inn i navnene, «3. Havet», «Kapittel 4: Vår»: en avkrysning, med noen av dem under, slik de er skrevet og slik de blir.
+
+documents-numbers = { $count ->
+    [one] Utelat tallet som er skrevet inn i { $count } navn
+   *[other] Utelat tallene som er skrevet inn i { $count } navn
+}
+# I stedet for navnet som blir igjen, der navnet ikke var annet enn tallet sitt: «Kapittel 4 → uten navn».
+documents-numbers-no-name = uten navn
+
 ## Det filen har, under antallet av hvert.
 
 documents-parts = { $count ->

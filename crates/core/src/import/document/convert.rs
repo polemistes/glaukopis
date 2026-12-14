@@ -1546,7 +1546,7 @@ pub(super) fn convert_with(
         }
         if part.level == 0 {
             if !part.blocks.is_empty() {
-                sections.push(Section { level: 0, heading: Vec::new(), blocks: part.blocks });
+                sections.push(Section { blocks: part.blocks, ..Default::default() });
             }
             continue;
         }
@@ -1558,8 +1558,10 @@ pub(super) fn convert_with(
         if bibliography.is_none() && !part.blocks.is_empty() && is_bibliography(&said) {
             bibliography = Some(said);
         }
-        sections.push(Section { level: above.len().min(12) as u8, heading: part.heading, blocks: part.blocks });
+        let level = above.len().min(12) as u8;
+        sections.push(Section { level, heading: part.heading, blocks: part.blocks, ..Default::default() });
     }
+    numbered::tell(&mut sections);
 
     let tally = reading.tally;
     let mut remarks: Vec<String> = Vec::new();

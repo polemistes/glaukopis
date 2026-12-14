@@ -869,9 +869,9 @@ try {
     `return Array.from(document.querySelectorAll('dialog [data-outline] li')).map((l) => l.dataset.outlineLevel + ' ' + l.textContent.trim())`,
   );
   check(
-    'its outline nests the headings as the file and their numbers say',
+    'its outline nests the headings as the file and their numbers say, without the numbers',
     JSON.stringify(treatise) ===
-      JSON.stringify(['0 A Short Treatise', '1 1 Beginnings', '2 1.1 The First Part', '2 1.2 The Second Part', '1 2 Endings']),
+      JSON.stringify(['0 A Short Treatise', '1 Beginnings', '2 The First Part', '2 The Second Part', '1 Endings']),
     JSON.stringify(treatise),
   );
   const titleField = () => app.exec(`return document.querySelector('dialog form input').value`);
@@ -896,12 +896,12 @@ try {
   check(
     'the map has the document’s structure',
     JSON.stringify(tree.filter((s) => s.level !== '0').map((s) => [s.level, s.name])) ===
-      JSON.stringify([['1', '1 Beginnings'], ['2', '1.1 The First Part'], ['2', '1.2 The Second Part'], ['1', '2 Endings']]),
+      JSON.stringify([['1', 'Beginnings'], ['2', 'The First Part'], ['2', 'The Second Part'], ['1', 'Endings']]),
     JSON.stringify(tree.map((s) => [s.level, s.name])),
   );
   check('what stood before the first heading is the document’s own', /Anna Lind/.test(tree[0]?.text ?? ''), tree[0]?.text);
   const beginnings = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading .prose.title')?.textContent.trim() === '1 Beginnings');
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading .prose.title')?.textContent.trim() === 'Beginnings');
      return Array.from(s.querySelectorAll('.prose.body p')).map((p) => p.querySelectorAll('.refmark').length)`,
   );
   check(
@@ -1165,6 +1165,7 @@ try {
     (await app.exec(`return document.querySelector('dialog [data-ocr-into] option')?.textContent.trim()`)) ===
       'A new document, named after it',
   );
+  check('and what type that is to be of', await app.exists('dialog [data-ocr-into] [data-type] select'));
   await app.waitFor('dialog [data-workbench]', 15000);
   await app.screenshot('ocr-6-picture');
   const projectsBefore = (await invoke('project_list')).length;

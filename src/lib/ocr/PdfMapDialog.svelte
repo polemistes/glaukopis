@@ -25,6 +25,11 @@
   import Select from '$lib/ui/Select.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
+  import { usualType } from '$lib/document/documents.svelte';
+  import Numbers from '$lib/documents/Numbers.svelte';
+  import { mayBeNamelessAt, withoutNumbers } from '$lib/documents/numbers';
+  import { giveType, typeMayBeNameless } from '$lib/documents/type';
+  import TypeField from '$lib/documents/TypeField.svelte';
   import MadeOf from './MadeOf.svelte';
   import ReadStep from './ReadStep.svelte';
   import Outline from './Outline.svelte';
@@ -63,6 +68,15 @@
   let read = $state.raw<Imported | null>(null);
   /** What each style found was said to be, by its number; text where nothing is said. */
   const styles = new SvelteMap<number, StyleChoice>();
+  /** The type the writer chose for a new document; nothing while it is to have the usual one. */
+  let chosen = $state<string | null>(null);
+  const type = $derived(chosen ?? usualType());
+  /** Whether the numbers written into the names of its headings are left out. */
+  let numbersOut = $state(true);
+  /** Whether a name that is nothing but its number goes, since what the document is divided into may be without one. */
+  let nameless = $state(false);
+  /** What was read, as it is made: with the numbers written into names, or without. */
+  const shown = $derived(read && numbersOut ? withoutNumbers(read, nameless) : read);
   /** Whether the workbench takes the dialog's room. */
   const bench = $derived(showing && !making && !read);
 
@@ -79,6 +93,16 @@
       ocrForget(kept).catch((error) =>
         console.error('the reading kept could not be let go', error),
       );
+  });
+
+  $effect(() => {
+    // Of a document that is not open it is not known, and such a name stays.
+    nameless = !!project && into === projectId && mayBeNamelessAt(project, at ?? PROJECT);
+    if (into !== NEW) return;
+    const asked = type;
+    void typeMayBeNameless(asked).then((may) => {
+      if (into === NEW && asked === type) nameless = may;
+    });
   });
 
   const options = $derived([
@@ -118,6 +142,7 @@
         const opened = await openProject(id);
         try {
           made = makeImported(opened.project, PROJECT, imported, title, styles);
+          if (made && fresh) await giveType(opened.project, type);
         } finally {
           // Closed whether or not the elements were made: an instance left
           // open would go on following and saving the project.
@@ -157,6 +182,9 @@
   <div class="body" class:bench>
     <div data-ocr-into>
       <Select bind:value={into} label={t('ocr-map-into')} {options} disabled={making} />
+      {#if into === NEW}
+        <TypeField bind:value={() => type, (id) => (chosen = id)} disabled={making} />
+      {/if}
     </div>
     {#if making}
       <div class="working" aria-live="polite">
@@ -173,8 +201,9 @@
           onmade={(next) => (read = next)}
         />
       {/if}
-      {#if read.structured}
-        <Outline imported={read} title={titleOf(read) || bare} />
+      <Numbers imported={read} {nameless} bind:out={numbersOut} />
+      {#if shown?.structured}
+        <Outline imported={shown} title={titleOf(shown) || bare} />
       {/if}
       {#if read.styles.length}
         <StylesFound styles={read.styles} choices={styles} />
@@ -202,7 +231,7 @@
   {#snippet footer()}
     <Button variant="ghost" disabled={making} onclick={onclose}>{t('common-cancel')}</Button>
     {#if read}
-      <Button variant="primary" disabled={making} onclick={() => read && made(read)}>
+      <Button variant="primary" disabled={making} onclick={() => shown && made(shown)}>
         {t('ocr-map-make')}
       </Button>
     {:else if action && !making}
@@ -215,6 +244,11 @@
 
 <style>
   .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  [data-ocr-into] {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);

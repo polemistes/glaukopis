@@ -112,7 +112,7 @@ pub(super) fn label(text: &str, by_style: bool) -> Option<usize> {
 }
 
 /// The text a line begins with, as far as it is text.
-fn beginning(line: &[Inline]) -> String {
+pub(super) fn beginning(line: &[Inline]) -> String {
     let mut out = String::new();
     for i in line {
         match i {

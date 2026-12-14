@@ -24,7 +24,9 @@
 //! where Pandoc would lose something of it, Pandoc reads a copy that is
 //! made for it (`lifting.rs`). What is said of figures and tables, which
 //! such files have as paragraphs beside them, is given to them
-//! (`captions.rs`).
+//! (`captions.rs`). Of the numbers that are written into the names of headings
+//! it is told how much of each they are (`numbered.rs`); the names have them
+//! still.
 //!
 //! A citation that cannot be made a citation of the application at once
 //! stands as the text it was in the file, under the mark `found`, which
@@ -44,6 +46,7 @@ mod includes;
 mod lifting;
 mod locating;
 mod made;
+pub(crate) mod numbered;
 mod pandoc;
 mod pictures;
 mod plain;
@@ -252,7 +255,17 @@ pub struct Section {
     /// 1 for the parts directly under the title; 0 for what stands before the first heading.
     pub level: u8,
     pub heading: Vec<Inline>,
+    /// How many of the signs the heading begins with are a number written
+    /// into it, with what ends it: three of *1. The sea* (see
+    /// `numbered.rs`). The heading has them; whoever makes the map leaves
+    /// them out, or does not.
+    #[serde(skip_serializing_if = "is_none")]
+    pub numbered: usize,
     pub blocks: Vec<Block>,
+}
+
+fn is_none(signs: &usize) -> bool {
+    *signs == 0
 }
 
 /// A style found beside the body, as the one who brings the document in is shown it.

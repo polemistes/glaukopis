@@ -16,6 +16,18 @@ documents-title-hint-project = The name of the document, and of the element at i
 # What a document made of a file is called when the file has no title.
 documents-untitled = Untitled
 
+# The type that a document made of a file is to have, over the field where it is chosen.
+documents-type = Document type
+
+## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”: a check, with a few of them under it, as they are written and as they will be.
+
+documents-numbers = { $count ->
+    [one] Leave out the number written into { $count } name
+   *[other] Leave out the numbers written into { $count } names
+}
+# In place of the name that is left, where the name was nothing but its number: “Chapter 4 → no name”.
+documents-numbers-no-name = no name
+
 ## What the file holds, under the number of each.
 
 documents-parts = { $count ->

@@ -52,7 +52,7 @@ use crate::document::{Block, Inline};
 use crate::error::{Error, IoContext, Result};
 use crate::export::Tools;
 use crate::export::tools::{self, Tool};
-use crate::import::document::{Counts, Imported, Section, count_words};
+use crate::import::document::{Counts, Imported, Section, count_words, numbered};
 use crate::tr;
 
 use child::Seen;
@@ -1488,7 +1488,11 @@ pub fn imported_pdf(file: &str, title: &str, read: &ReadPdf, making: Making) -> 
     let by_headings = shaped && headed && making.structure == Structure::Headings;
     let sections: Vec<Section> = if by_headings {
         let marks = making.page_marks;
-        shaped::structure(read.pages.iter().map(|p| (p.label.clone(), p.pieces.clone())).collect(), marks)
+        let mut sections =
+            shaped::structure(read.pages.iter().map(|p| (p.label.clone(), p.pieces.clone())).collect(), marks);
+        // The headings of the document itself may have their numbers written in them; those of pages are none.
+        numbered::tell(&mut sections);
+        sections
     } else {
         read.pages
             .iter()
@@ -1500,6 +1504,7 @@ pub fn imported_pdf(file: &str, title: &str, read: &ReadPdf, making: Making) -> 
                         level: 1,
                         heading: vec![Inline::Text { text: page.label.clone(), marks: BTreeMap::new() }],
                         blocks: page.paragraphs.iter().cloned().map(paragraph).collect(),
+                        ..Default::default()
                     }]
                 }
             })
@@ -1526,7 +1531,7 @@ pub fn imported_picture(file: &str, title: &str, paragraphs: Vec<String>) -> Imp
     let sections = if paragraphs.is_empty() {
         Vec::new()
     } else {
-        vec![Section { level: 0, heading: Vec::new(), blocks: paragraphs.into_iter().map(paragraph).collect() }]
+        vec![Section { blocks: paragraphs.into_iter().map(paragraph).collect(), ..Default::default() }]
     };
     Imported {
         file: file.to_owned(),

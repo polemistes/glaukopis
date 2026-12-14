@@ -49,7 +49,7 @@ pub(super) fn plain(text: &str, stem: &str) -> Imported {
             Block::paragraph(content)
         })
         .collect();
-    let sections = if blocks.is_empty() { Vec::new() } else { vec![Section { level: 0, heading: Vec::new(), blocks }] };
+    let sections = if blocks.is_empty() { Vec::new() } else { vec![Section { blocks, ..Default::default() }] };
     let counts = count(&sections, 0, 0);
     Imported { title: vec![text_of(stem)], sections, counts, ..Default::default() }
 }
