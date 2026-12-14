@@ -13,7 +13,7 @@ use crate::document::{Block, Document, Section};
 const STYLE: &str = super::page_tests::STYLE;
 
 /// An element so deep, with so many words that tell it from every other.
-fn told(id: &str, level: u8, words: usize) -> Section {
+pub(super) fn told(id: &str, level: u8, words: usize) -> Section {
     let said: Vec<String> = (0..words).map(|n| format!("{id}{n}")).collect();
     let blocks = said.chunks(60).map(|words| para(vec![text(&words.join(" "))])).collect();
     let mut of = section(id, level, &format!("Of {id}"), blocks);
@@ -21,11 +21,11 @@ fn told(id: &str, level: u8, words: usize) -> Section {
     of
 }
 
-fn doc(sections: Vec<Section>) -> Document {
+pub(super) fn doc(sections: Vec<Section>) -> Document {
     Document { language: Some("en".into()), sections, ..Default::default() }
 }
 
-fn element(id: &str, more: Value) -> Value {
+pub(super) fn element(id: &str, more: Value) -> Value {
     carrying(json!({"element": id}), more)
 }
 
@@ -35,12 +35,12 @@ fn carrying(carries: Value, mut more: Value) -> Value {
     more
 }
 
-fn the<'a>(page: &'a Page, name: &str) -> &'a PageBox {
+pub(super) fn the<'a>(page: &'a Page, name: &str) -> &'a PageBox {
     page.boxes.iter().find(|b| &*b.name == name).unwrap()
 }
 
 /// In which boxes some words stand, as `page.name`, in the order of their pages and the boxes there.
-fn stands_in(flow: &Flow, pages: &[Page], word: &str) -> Vec<String> {
+pub(super) fn stands_in(flow: &Flow, pages: &[Page], word: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for page in pages {
         for (of, _) in pieces(page) {
@@ -54,7 +54,7 @@ fn stands_in(flow: &Flow, pages: &[Page], word: &str) -> Vec<String> {
 }
 
 /// Holds that no line of a text in another box stands where a box is, but as far from it as it says.
-fn nothing_reaches(flow: &Flow, page: &Page, name: &str, away: f64) {
+pub(super) fn nothing_reaches(flow: &Flow, page: &Page, name: &str, away: f64) {
     let there = the(page, name);
     let about = there.room;
     for (of, piece) in pieces(page).filter(|(of, _)| &*of.name != name) {
@@ -63,8 +63,9 @@ fn nothing_reaches(flow: &Flow, page: &Page, name: &str, away: f64) {
             if matches!(put.of, Of::Note { .. }) {
                 continue;
             }
-            let (x, y) = (piece.x + put.x, piece.y + put.y);
-            let beside = x + line.room.width <= about.x - away + 0.1 || x >= about.x + about.width + away - 0.1;
+            let (x, y) = piece.at(put);
+            let beside =
+                x + line.room.width * piece.scale() <= about.x - away + 0.1 || x >= about.x + about.width + away - 0.1;
             let clear = y - 8.0 >= about.foot() + away - 3.0 || y + 1.0 <= about.y - away + 3.0;
             let words = &flow.text(put.of).unwrap().ready.text[line.start..line.end];
             assert!(beside || clear, "{words:?} of {} at {x} {y} stands on {name}, {about:?}", of.name);
@@ -211,7 +212,7 @@ fn the_texts_of_all_boxes_go_round_what_is_in_their_way() {
         // Both stand beside it, and go on under it.
         for name in ["left", "right"] {
             let ys =
-                the(page, name).holds.pieces().iter().flat_map(|p| p.filled.things.iter().map(move |put| p.y + put.y));
+                the(page, name).holds.pieces().iter().flat_map(|p| p.filled.things.iter().map(move |put| p.at(put).1));
             let ys: Vec<f64> = ys.collect();
             let about = the(page, "over").room;
             assert!(
@@ -236,8 +237,8 @@ fn text_that_stands_at_the_foot_of_its_box_goes_round_what_is_there() {
         assert_eq!(pages.len(), 1);
         nothing_reaches(&flow, &pages[0], "in", 6.0);
         let there = the(&pages[0], "low").holds.pieces();
-        let foot = there.iter().map(|p| p.y + p.filled.height).fold(0.0, f64::max);
-        let top = there.iter().map(|p| p.y).fold(400.0, f64::min);
+        let foot = there.iter().map(|p| p.foot()).fold(0.0, f64::max);
+        let top = there.iter().map(|p| p.corner().1).fold(400.0, f64::min);
         assert!(top > 150.0 && foot > 290.0 && foot < 320.1, "{top} {foot}");
     }
 }
@@ -256,7 +257,7 @@ fn of_two_boxes_one_under_the_other_the_lower_is_as_high_as_what_it_holds() {
         let (flow, pages) = made(&doc(vec![told("a", 1, 300), told("b", 1, words)]), &laid(0.5));
         let (high, low) = (the(&pages[0], "high"), the(&pages[0], "low"));
         assert!((low.room.foot() - 320.0).abs() < 0.01 && low.room.height < 150.1, "{:?}", low.room);
-        let deep = high.holds.pieces().iter().map(|p| p.y + p.filled.height).fold(0.0, f64::max);
+        let deep = high.holds.pieces().iter().map(super::paging::Piece::foot).fold(0.0, f64::max);
         assert!(deep < low.room.y - 9.0 && deep > low.room.y - 30.0, "{deep} {:?}", low.room);
         nothing_reaches(&flow, &pages[0], "low", 10.0);
         // More than half of the page has no room here, and goes on in the same box of the next.
@@ -264,6 +265,27 @@ fn of_two_boxes_one_under_the_other_the_lower_is_as_high_as_what_it_holds() {
         highs.push(low.room.height);
     }
     assert!(highs[0] < highs[1] && highs[1] < highs[2], "{highs:?}");
+}
+
+#[test]
+fn a_box_on_pages_that_are_all_alike_makes_its_text_smaller_before_another_page_comes_for_it() {
+    // A poster has one design, and so the same box on every page after the first.
+    let poster = |shrink: f64| {
+        let small = element("a", json!({"top": 0, "height": 60, "shrink": shrink}));
+        design(json!({"pages": {"text": {"boxes": {"text": null, "small": small}}}}))
+    };
+    let on = |words: usize, shrink: f64| {
+        let (flow, pages) = made(&doc(vec![told("a", 1, words)]), &poster(shrink));
+        let sizes: Vec<f64> =
+            pages.iter().flat_map(|page| the(page, "small").holds.pieces()).map(|p| p.scale()).collect();
+        (stands_in(&flow, &pages, "a").len(), sizes)
+    };
+    let (count, sizes) = on(90, 0.4);
+    assert!(count == 1 && sizes.len() == 1 && sizes[0] < 0.95 && sizes[0] > 0.4, "{count} {sizes:?}");
+    // What has no room even so goes on as large as it is, as it does where nothing is said.
+    let (count, sizes) = on(400, 0.8);
+    assert!(count > 1 && sizes.iter().all(|size| *size == 1.0), "{count} {sizes:?}");
+    assert_eq!(on(400, 1.0).0, count);
 }
 
 #[test]
@@ -356,7 +378,7 @@ fn a_magazine_that_is_laid_page_by_page() {
     for (of, piece) in pieces(&pages[1]).filter(|(of, _)| &*of.name != "moon") {
         for put in &piece.filled.things {
             let Stands::Line(line) = &put.what else { continue };
-            let (from, base) = (piece.x + put.x, piece.y + put.y - 3.0);
+            let (from, base) = (piece.at(put).0, piece.at(put).1 - 3.0);
             let nearest = x.clamp(from, from + line.room.width);
             let off = (nearest - x).hypot(base - y);
             assert!(off > far - 3.0, "{off} of {far} in {}", of.name);

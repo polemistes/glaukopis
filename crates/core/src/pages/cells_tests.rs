@@ -64,7 +64,7 @@ fn set(book: &Book, row: u32, nth: u32) -> (Arc<Look>, f64, f64) {
     let (piece, put) = puts.find(|(_, put)| is(put)).unwrap();
     let Stands::Line(line) = &put.what else { unreachable!() };
     let set = book.flow.text(put.of).unwrap().set(line);
-    (book.flow.block(put.of).look.clone(), piece.x + put.x + set.start, set.width)
+    (book.flow.block(put.of).look.clone(), piece.at(put).0 + set.start, set.width)
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn a_cell_has_a_ground_a_border_and_room_of_its_own_and_they_are_not_of_its_text
     assert!((high(&now, 1) - high(&usual, 1) - 6.5).abs() < 0.02 && high(&now, 2) == high(&usual, 2));
     let things = pieces(&book.pages[0]).flat_map(|(_, piece)| piece.filled.things.iter().map(move |put| (piece, put)));
     let panels = things.filter_map(|(piece, put)| match &put.what {
-        Stands::Panel { width, look, .. } => Some(((piece.x + put.x, piece.y + put.y, *width), look)),
+        Stands::Panel { width, look, .. } => Some(((piece.at(put).0, piece.at(put).1, *width), look)),
         _ => None,
     });
     let near = |a: f64, b: f64| (a - b).abs() < 0.3;

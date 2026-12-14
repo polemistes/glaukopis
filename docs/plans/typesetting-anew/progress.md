@@ -805,3 +805,38 @@ For the steps that come:
 - Several elements are chosen in the diagram alone. *For all rows that are chosen* holds there.
 - Ctrl+Z in the list, after an element was moved there by Alt and the arrows, undoes what was last done to documents and folders, and not that. It was so before.
 - An element of a part that was made *Not printed* is not there for the type, and **Add** makes another beside it.
+
+## Step 18, every text in every box alike (2026-12-14)
+
+Built: a box that names one element or one picture; every text round what is in its way, and on in the next box for it, on any page; pages that are laid
+one by one, with the rest of the document after them; a box no higher than a part of the page; text made smaller until it fits its box; pictures that a
+design holds of its own, in the document, on its pages and in the heads of Word and Writer; what is said of a column, a row or a cell of one table kept by its
+place. Record 0206. Three helpers made the last three; the main thread had the engine, the window's words for it and the dice.
+
+**Looked at**: `magazine-laid` (`crates/core/src/pages/tried/magazine-laid.json`, `laid_tests.rs`), a cover, two pages that face each other and one more, three texts in boxes
+over all of them, a moon over the edges of two, a small text between two others, and what has no box yet on the page after; `festival`, a poster whose words all fit. In the
+program `e2e/laid-pages.mjs`, `held-pictures.mjs`, `tables-adjusted.mjs` and, for text that is made smaller, `everything.mjs`.
+
+All pages that were tried before look as they did, dot for dot, and the book of 591 pages follows a change as quickly. The dice have five designs more, 12 to 16, and two ways
+more of adjusting. **Long throws found eight faults that one throw did not**, each in one of some hundred: the last came at the 187th turn. Four were older than this step, and are mended: a table divided beside
+something in its way, or into a narrower column of another box, stood past its side; a line of a cell over two rows was lost; a head higher than a page's room stood again on every page; and what stands by its
+line lay over something else in the margin where it could have gone on. To throw: build the tests with
+`CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_DEV_DEBUG=0 cargo test -p glaukopis-core --lib --no-run`, copy the program, and run it from `crates/core`, eight at a time, with `GLAUKOPIS_THROW=<turn>.<design>` and
+`GLAUKOPIS_DICE=<more than the turn>`; `GLAUKOPIS_TELL="<design> <change>"` says what stands where, with `GLAUKOPIS_THINGS=1` each thing.
+
+For the steps that come:
+
+- (19) **Nothing in the window lays a box yet.** A change of the design by its path does: `pages/<design>/boxes/<name>` with `{"carries": {"element": "<id>"}, …}`, and `uses/all` with the designs of the pages in their order.
+  A box that is drawn *on one page alone* is said of that page (`adjusted`, on a page), and there `page_with` leaves out what is said of a box that the design has not: that is to be let in, and what it names to be
+  counted in `carried.rs` (`named`) before anything is read, with a stop in `rows.rs`.
+- (19) A box says of all letters in it what it says: a size said of the box makes headings as small as the text. Where a whole article stands in a box, a style that is chosen for the box, or `lineScale` and `scale`, serves better.
+- (19) When a picture of a text is dragged out of it, the box names it by the id of the figure (`{"figure": "<id>"}`), which every figure has. One in a cell, or beside something, cannot be named.
+- (19) A box cannot be said to stand in the middle of the page; a mark on a title page needs it.
+- (19) When a picture that the writer adds is the design's and not the text's (`{"image": …}`) is to be settled in the sketches.
+- (19) *Add* for a picture of the design, and the words *Contains* for an element and a picture, are told by `carried` in `told.ts`.
+- (20) `uses/all` says which pages come first and in what order: a page that is added, taken away or moved is a change of that list, and a design of its own for each page that is laid.
+- (20) The number and the names at the head of a page are of the running text (`running.rs`): a page with nothing but boxes says the name of the document's last element before it.
+- (21) The other of two texts (`pace`, `beside`) goes round what is in its way too, and is still tied as it was.
+- A break of a page in an element that stands in a box does nothing; so do the notes' own box and the numbers of lines for what boxes carry.
+- A picture in a text that arrives from elsewhere while the pages are shown is seen when something else changes, as before; a font and a picture of the design at once.
+- LaTeX, the web and e-books have none of the pictures of a design, and Word and Writer those at the head and the foot alone. An anonymized document keeps them, though a mark may name an institution: asked of the owner.

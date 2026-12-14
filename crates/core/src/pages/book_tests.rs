@@ -10,6 +10,7 @@ use super::design::Design;
 use super::drawing::svg;
 use super::feet_tests::{gibbon, note, noted};
 use super::figure_tests::{margins_are_clear, nothing_stands_on_a_picture, shot};
+use super::fitted_tests::the_map_is_as_it_is_drawn;
 use super::flow::{Flow, Of, Put, Stands};
 use super::flow_tests::{look_at, prose, say, small, sound, with};
 use super::map;
@@ -527,6 +528,7 @@ fn with_boxes(which: usize) -> Design {
             design.pages.insert("opening".into(), page(json!({"top": 160, "boxes": {"there": null}})));
         }
         12 => {
+            // Where an element ends in its box, some make it smaller until it has room.
             // The first pages are laid: each box has an element, which goes on in the next for it, in an order that is
             // said, round a picture that stands over the edges of two of them, and one is as high as what is in it.
             let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
@@ -540,8 +542,8 @@ fn with_boxes(which: usize) -> Design {
             }});
             let further = json!({"boxes": {
                 "text": {"height": 120},
-                "e3": given("e3", json!({"foot": 0, "height": 160, "columns": 2})),
-                "g1": given("g1", json!({"outer": -88, "width": 80, "top": 0, "away": 5})),
+                "e3": given("e3", json!({"foot": 0, "height": 160, "columns": 2, "shrink": 0.5})),
+                "g1": given("g1", json!({"outer": -88, "width": 80, "top": 0, "away": 5, "most": 0.2, "shrink": 0.4})),
                 "e1": given("e1", json!({"outer": -88, "width": 80, "top": 100, "foot": 0})),
             }, "left": {"boxes": {"e1": null}}});
             design.pages.insert("laid".into(), page(laid));
@@ -556,13 +558,13 @@ fn with_boxes(which: usize) -> Design {
             say(&mut design, json!({"boxes": {"aside": aside, "terms": terms}}));
             let opening = json!({"top": 70, "boxes": {
                 "name": {"carries": "name", "top": -50},
-                "g1": given("g1", json!({"inner": 0, "width": 120, "foot": 0, "height": 100, "away": 6})),
+                "g1": given("g1", json!({"inner": 0, "width": 120, "foot": 0, "height": 100, "away": 6, "shrink": 0.3})),
                 "e4": given("e4", json!({"inner": 60, "width": 130, "foot": 40, "height": 120, "away": 6, "stands": "middle"})),
                 "g2": boxed(json!({"figure": "g2"}), json!({"outer": -88, "width": 80, "foot": 0})),
             }});
             let second = json!({"boxes": {
                 "e4": given("e4", json!({"top": 0, "height": 110, "away": 7, "columns": 2})),
-                "e0": given("e0", json!({"foot": 0, "height": 80, "away": 7})),
+                "e0": given("e0", json!({"foot": 0, "height": 80, "away": 7, "shrink": 0.2, "stands": "end"})),
             }});
             design.pages.insert("opening".into(), page(opening));
             design.pages.insert("second".into(), page(second));
@@ -901,7 +903,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         on_one_line(&mut design, which + turn);
         let mut doc = book_of(6);
         let mut book = Book::new(read_held(&doc, &design), design.clone());
-        let (mut again, mut all, mut begun) = (0, 0, (0, 0));
+        let (mut again, mut all, mut begun, mut smaller) = (0, 0, (0, 0), 0);
         let mut gone = Vec::new();
         let mut stamps = Stamps::default();
         // A throw of its own, so that the changes are those they were.
@@ -950,8 +952,11 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             nothing_stands_on_a_picture(&book.flow, &book.pages);
             let now = begun_on_lines(&book);
             begun = (begun.0 + now.0, begun.1 + now.1);
+            let texts = book.pages.iter().flat_map(|page| &page.boxes).filter(|of| !of.over);
+            smaller += texts.filter(|of| of.holds.pieces().iter().any(|piece| piece.scale() < 1.0)).count();
             if n % 15 == 0 {
                 maps_are_right(&doc, &book);
+                the_map_is_as_it_is_drawn(&book);
             }
             if [6, 16].contains(&which) {
                 let names = ["notes", "pictures", "asides", "terms", "there", "mark"];
@@ -969,6 +974,8 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         // The fifth has so narrow a text that there is no room after a name.
         assert!(which == 4 || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
         assert!(*twice > 60, "{twice}");
+        eprintln!("{which}: {smaller} were made smaller until they had room");
+        assert!(if which == 13 { smaller > 5 || turn > 0 } else { smaller == 0 || which == 12 }, "{smaller}");
         // Where two texts keep pace all of an element is made again, and where one goes on in boxes of its own all pages
         // that has them after a change in it: that may come to be most of the document.
         let most = if [2, 4, 5, 12, 13, 14, 15].contains(&which) { 0.75 } else { 0.5 };

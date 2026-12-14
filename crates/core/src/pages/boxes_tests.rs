@@ -44,8 +44,8 @@ fn apart(page: &Page, name: &str) -> [f64; 4] {
     let pieces: Vec<_> = pieces(page).filter(|(of, _)| &*of.name == name).map(|(_, piece)| piece).collect();
     let least = |of: &dyn Fn(&super::paging::Piece) -> f64| pieces.iter().map(|p| of(p)).fold(f64::INFINITY, f64::min);
     let most = |of: &dyn Fn(&super::paging::Piece) -> f64| pieces.iter().map(|p| of(p)).fold(0.0, f64::max);
-    let (left, right) = (least(&|p| p.x), most(&|p| p.x + p.space.width));
-    let (top, foot) = (least(&|p| p.y), most(&|p| p.y + p.filled.height));
+    let (left, right) = (least(&|p| p.corner().0), most(&|p| p.on_page((p.space.width, 0.0)).0));
+    let (top, foot) = (least(&|p| p.corner().1), most(&super::paging::Piece::foot));
     [left - x, top - y, x + width - right, y + height - foot].map(|n| (n * 100.0).round() / 100.0)
 }
 
@@ -103,9 +103,10 @@ fn words_of_a_box_stand_within_the_room_of_its_sides() {
         let there = there(&pages[0], "head");
         let super::paging::Holds::Words(words) = &there.holds else { panic!() };
         let running = &running::of(&flow, &pages, &d)[0];
-        let (_, lines) = words.set(&flow, &pages[0], running, &there.room).unwrap();
+        let set = words.set(&flow, &pages[0], running, &there.room).unwrap();
         let (up, down) = super::letters::reach(&words.look);
-        let ((x, y), _) = lines[0];
+        let ((left, over), _) = set.lines[0];
+        let (x, y) = (set.corner.0 + left, set.corner.1 + over);
         (x - there.room.x, y - up - there.room.y, there.room.foot() - y - down)
     };
     let near = |a: (f64, f64, f64), b: (f64, f64, f64)| {
@@ -160,12 +161,12 @@ fn a_text_goes_through_columns_that_are_not_alike() {
             let all: Vec<_> = of.holds.pieces().iter().collect();
             for piece in &all {
                 let is_column = given.iter().any(|(x, width)| {
-                    (piece.x - of.room.x - x).abs() < 0.01 && (piece.space.width - width).abs() < 0.01
+                    (piece.corner().0 - of.room.x - x).abs() < 0.01 && (piece.space.width - width).abs() < 0.01
                 });
                 assert!(
                     is_column || piece.space.width == 400.0,
                     "{} {} on {}",
-                    piece.x,
+                    piece.corner().0,
                     piece.space.width,
                     page.number
                 );
@@ -178,7 +179,7 @@ fn a_text_goes_through_columns_that_are_not_alike() {
             // What stands over something that goes over all of them is of one height.
             let over = all.iter().position(|piece| piece.space.width == 400.0).filter(|n| *n > 0);
             if let Some(over) = over.filter(|_| all[..all.len()].iter().all(|p| p.space.width > 0.0)) {
-                let ends: Vec<f64> = all[..over].iter().map(|piece| piece.y + piece.filled.end).collect();
+                let ends: Vec<f64> = all[..over].iter().map(|piece| piece.on_page((0.0, piece.filled.end)).1).collect();
                 let (least, most) =
                     (ends.iter().copied().fold(f64::MAX, f64::min), ends.iter().copied().fold(0.0, f64::max));
                 bands += 1;
@@ -244,7 +245,7 @@ fn a_box_is_there_with_its_ground_though_nothing_is_where_it_is_to_be() {
     assert_eq!(grounds(&a, &without), [false; 4]);
     assert_eq!(grounds(&b, &with), [true, true, true, false]);
     // The text gives room for it as it does for one with something in it.
-    let foot = |book: &Book| book.pages[0].text().map(|p| p.y + p.filled.height).fold(0.0, f64::max);
+    let foot = |book: &Book| book.pages[0].text().map(super::paging::Piece::foot).fold(0.0, f64::max);
     assert!(foot(&a) > 300.0 && foot(&b) < 240.0 + 0.1, "{} {}", foot(&a), foot(&b));
     assert_ne!(stamp_of(&a, 0), stamp_of(&b, 0));
     look_at(&b.flow, &b.pages, &with, "boxes-empty");

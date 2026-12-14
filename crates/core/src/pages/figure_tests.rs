@@ -39,7 +39,8 @@ fn plain(more: Value) -> Design {
 fn pictures(page: &Page) -> Vec<(Of, Rect)> {
     let room = |piece: &Piece, put: &Put| match put.what {
         Stands::Picture { width, height, .. } => {
-            Some((put.of, Rect { x: piece.x + put.x, y: piece.y + put.y, width, height }))
+            let (x, y) = piece.at(put);
+            Some((put.of, Rect { x, y, width, height }))
         }
         _ => None,
     };
@@ -197,7 +198,7 @@ fn a_picture_over_all_columns_that_has_no_room_leaves_no_hole() {
         assert_eq!((room.x, room.width), (20.0, 480.0));
         over += usize::from(room.y > 20.1);
         for page in &pages[..pages.len() - 1] {
-            let foot = page.text().map(|p| p.y + p.filled.height).fold(0.0, f64::max);
+            let foot = page.text().map(Piece::foot).fold(0.0, f64::max);
             assert!(foot > 420.0 - 4.0 * 14.0, "{before}: {foot} on {}", page.number);
             // The text goes down one column and then the other, over the picture and under it.
             let items = page.text().flat_map(|p| &p.filled.things).map(|p| p.of.item());
@@ -363,7 +364,7 @@ fn a_box_in_the_way_has_the_text_go_round_it() {
                 for of in page.boxes.iter().filter(|b| matches!(&*b.name, "round" | "low")) {
                     let points = of.shape.points(&of.room);
                     for piece in page.text() {
-                        let about = Outline::of(&points, 5.5).moved(-piece.x, -piece.y);
+                        let about = Outline::of(&points, 5.5).moved(-piece.corner().0, -piece.corner().1);
                         stands_clear(&flow, piece, &[about], page.number, None);
                         let full = piece.space.width;
                         let narrow = |p: &&Put| matches!(p.what, Stands::Line(line) if line.room.width < full - 20.0);
@@ -475,7 +476,7 @@ fn notes_stand_beside_the_lines_that_call_them() {
                     |p| matches!(p.what, Stands::Line(l) if p.of == Of::Item(item) && l.start <= at && at < l.next),
                 );
                 // At the height of its line, where others leave it room there.
-                near += usize::from(line.is_some_and(|l| (l.y + text.y - piece.y - first.y).abs() < 0.01));
+                near += usize::from(line.is_some_and(|l| (text.at(l).1 - piece.at(first).1).abs() < 0.01));
             }
         }
         assert!(near * 2 > flow.read.notes.len(), "{near}");
@@ -547,7 +548,7 @@ fn long_words_in_the_margin_stand_on_more_lines_under_each_other() {
         .iter()
         .filter_map(|p| match &p.what {
             Stands::Aside { words, what, width: Some(width), align } => {
-                assert!(p.x > piece.space.width && piece.x + p.x + width < 340.0 - 11.0);
+                assert!(p.x > piece.space.width && piece.at(p).0 + width < 340.0 - 11.0);
                 Some((flow.aside_in(words, *what, *width, *align).1.len(), p.y))
             }
             Stands::Aside { words, .. } => {

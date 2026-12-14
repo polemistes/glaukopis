@@ -9,7 +9,7 @@
 
 import type { MapBox, MapLine, MapThing } from '$lib/api/pages';
 import { PT_PER, rounded, type Dial, type DialId, type Taken } from './adjusting';
-import { stepOf } from './ways';
+import { stepOf, type There } from './ways';
 import { inTable } from './under';
 
 export interface Edge {
@@ -50,8 +50,21 @@ const backwards = ({ words }: MapLine): boolean => {
   return own.length > 1 && own[0][2] > own[own.length - 1][2];
 };
 
+/**
+ * An edge of something whose text was made smaller to have room in its box: what is said of it
+ * grows by more than the edge is moved.
+ */
+const inItsMeasure = (edge: Edge, { thing }: There): Edge => {
+  const { scale = 1 } = thing ?? {};
+  return { ...edge, by: edge.by / scale, most: edge.most / scale };
+};
+
 /** The edges that what is taken can be dragged by, where its dials can be turned. */
-export function edgesOf({ way, page, map, there }: Taken, dials: readonly Dial[]): Edge[] {
+export function edgesOf(taken: Taken, dials: readonly Dial[]): Edge[] {
+  return edgesOnPage(taken, dials).map((edge) => inItsMeasure(edge, taken.there!));
+}
+
+function edgesOnPage({ way, page, map, there }: Taken, dials: readonly Dial[]): Edge[] {
   if (!page || !map || !there || there.area.turns?.length) return [];
   const { x, y, width, height } = there.area;
   const has = (id: DialId) => dials.some((dial) => dial.id === id && dial.of === 'length');

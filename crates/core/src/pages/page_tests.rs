@@ -55,7 +55,7 @@ pub(super) fn tell(flow: &Flow, pages: &[Page]) {
             }
             let (from, to) = (things.clone().min(), things.max());
             let next = piece.filled.next.at;
-            let (x, y, lines) = (piece.x, piece.y, said.len());
+            let ((x, y), lines) = (piece.corner(), said.len());
             eprintln!(
                 "    {} at {x:.0} {y:.0}: {lines} lines from {first:?}, {from:?} to {to:?}, next {} {}",
                 b.name, next.item, next.at
@@ -169,7 +169,7 @@ pub(super) fn nothing_stands_over_another(pages: &[Page], boxes: &[&str]) {
     for page in pages {
         let rooms: Vec<(&str, [f64; 4])> = pieces(page)
             .filter(|(b, p)| boxes.contains(&&*b.name) && !p.filled.things.is_empty())
-            .map(|(b, p)| (&*b.name, [p.x, p.y, p.x + p.space.width, p.y + p.filled.height]))
+            .map(|(b, p)| (&*b.name, [p.corner().0, p.corner().1, p.on_page((p.space.width, 0.0)).0, p.foot()]))
             .collect();
         for (n, (name, a)) in rooms.iter().enumerate() {
             for (other, b) in &rooms[n + 1..] {
@@ -188,7 +188,7 @@ fn running(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
 fn words_in(flow: &Flow, page: &Page, running: &Running, name: &str) -> Option<String> {
     let of = page.boxes.iter().find(|b| &*b.name == name)?;
     let Holds::Words(words) = &of.holds else { return None };
-    words.set(flow, page, running, &Rect { width: 400.0, ..of.room }).map(|(set, _)| set.ready.text.clone())
+    words.set(flow, page, running, &Rect { width: 400.0, ..of.room }).map(|words| words.set.ready.text.clone())
 }
 
 /// A page of 280 by 340, with a box in the outer margin for a part, and others as said.
@@ -224,7 +224,7 @@ fn the_text_goes_through_its_columns_and_on_to_the_next_page() {
             assert!(pages.len() > 3);
             for page in &pages[..pages.len() - 1] {
                 let [left, right] = page.text().collect::<Vec<_>>()[..] else { panic!() };
-                assert_eq!((left.space.width, right.x - left.x), (194.0, 206.0));
+                assert_eq!((left.space.width, right.corner().0 - left.corner().0), (194.0, 206.0));
                 all += 1;
                 apart += usize::from((left.filled.height - right.filled.height).abs() > 1.0);
                 assert!(left.filled.height > 300.0 - 5.0 * 14.0);
@@ -261,9 +261,9 @@ fn what_goes_over_all_columns_stands_between_them_at_one_height() {
                 // What stands under it begins a line further down, and not alone.
                 let under: Vec<&&Piece> = all[n + 1..].iter().take_while(|p| p.space.width < 300.0).collect();
                 assert!(!under.is_empty(), "{words:?} is alone at the foot of {}", page.number);
-                assert!(under.iter().all(|p| (p.y - under[0].y).abs() < 0.01));
+                assert!(under.iter().all(|p| (p.corner().1 - under[0].corner().1).abs() < 0.01));
                 let over: Vec<&&Piece> = all[..n].iter().rev().take_while(|p| p.space.width < 300.0).collect();
-                let deep = |p: &&&Piece| p.y + p.filled.height;
+                let deep = |p: &&&Piece| p.foot();
                 if let [a, b] = over[..] {
                     assert!((deep(&a) - deep(&b)).abs() < 2.5 * 14.0, "{} {}", deep(&a), deep(&b));
                 }
@@ -503,7 +503,7 @@ fn a_box_that_is_in_the_way_takes_its_room_from_the_text() {
             // It stands on the foot of the margins, and the text ends over it.
             assert!((there.room.foot() - 320.0).abs() < 0.01 && !there.over);
             let text = page.text().next().unwrap();
-            assert!((text.y + text.space.height - (there.room.y - 10.0)).abs() < 0.01);
+            assert!((text.corner().1 + text.space.height - (there.room.y - 10.0)).abs() < 0.01);
             assert!(text.filled.height > text.space.height - 5.0 * 14.0 || page.number == pages.len());
         }
     }
@@ -702,7 +702,7 @@ fn pages_that_face_no_other_are_all_alike() {
     let (_, pages) = made(&textbook(3), &d);
     for page in &pages {
         assert!(page.design.is_some(), "{} is left empty", page.number);
-        assert_eq!(page.text().next().unwrap().x, 20.0);
+        assert_eq!(page.text().next().unwrap().corner().0, 20.0);
     }
 }
 

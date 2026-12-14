@@ -340,6 +340,7 @@ const BOX = [
   ]),
   choice('standsInBox', STANDS, { names: ['stands'] }),
   on('empty'),
+  share('shrink', { least: 0.2, most: 1 }),
   length('boxAway', { names: ['away'], none: 'adjust-away-none', steps: true }),
   of('fields', 'says', { names: ['carries'] }),
 ] as const;

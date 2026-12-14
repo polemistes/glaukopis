@@ -9,6 +9,7 @@
 import type { AllTold, MapBox } from '$lib/api/pages';
 import { has, languageName, t, term, TEXT_LANGUAGES } from '$lib/i18n';
 import {
+  asSaid,
   dialsOf,
   LEAST,
   lookOf,
@@ -171,7 +172,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     set('ground'),
   ],
   'words-box': [
-    group('', 'says boxWidth boxHeight'),
+    group('', 'says boxWidth boxHeight shrink'),
     group('places', 'from fromInner fromOuter fromTop fromFoot order turn'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     group('round', 'boxAway around'),
@@ -196,7 +197,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   box: [
-    group('', 'boxWidth boxHeight standsInBox'),
+    group('', 'boxWidth boxHeight standsInBox shrink'),
     group(
       'places',
       'from fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by pace',
@@ -366,6 +367,10 @@ export const designsOf = (whole: AllTold | null | undefined): Choice[] =>
 /** The room between notes that are put into the margin and the text, and the edge of the page. */
 const BESIDE = 4 * PT_PER.mm;
 
+/** How wide something is on its page, as that is said of it. */
+const widthSaid = ({ there }: Taken, of: { width: number } | undefined) =>
+  there && of ? asSaid(there, of.width) : null;
+
 /** What some settings come to that say several things with one choice, or are said otherwise than they are shown. */
 function special(
   id: string,
@@ -429,14 +434,14 @@ function special(
       };
     // What comes to stand so wide though nobody said how wide it is to be.
     case 'hungWidth':
-      return { value: look.width ?? taken.there?.thing?.width ?? null };
+      return { value: look.width ?? widthSaid(taken, taken.there?.thing) };
     case 'boxWidth':
     case 'boxHeight': {
       const side = id === 'boxWidth' ? 'width' : 'height';
       return { value: look[side] ?? taken.there?.box?.[side] ?? null };
     }
     case 'columnWidth':
-      return { value: look.width ?? taken.there?.cell?.width ?? null };
+      return { value: look.width ?? widthSaid(taken, taken.there?.cell) };
     case 'notesTitle': {
       const title = String(look['notes/title'] ?? '');
       const own = wordOf(title, about);

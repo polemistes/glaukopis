@@ -140,6 +140,17 @@ describe('the edges that something is dragged by', () => {
     expect(at(line([50, 40, 0, 5], [95, 40, 6, 11]))).toEqual([['right', 95, 1]]);
     expect(at(line([50, 40, 6, 11], [95, 40, 0, 5]))).toEqual([['left', 90, -1]]);
   });
+
+  it('of what was made smaller with its text grows by as much more than it is moved', () => {
+    const picture = thing({ kind: 'picture', style: 'figure', width: 100, scale: 0.5 });
+    const { kind, place, style } = picture;
+    const way = { box: { name: 'text', nth: 0 }, thing: { kind, place, style } };
+    const [edge] = edgesOf(taken(way, page({ boxes: [box([picture])] })), [dial('width', 200)]);
+    expect([edge.at, edge.by]).toEqual([150, 2]);
+    const to = draggedTo(edge, dial('width', 200, 'pt'), 10);
+    // Twenty points more of it are ten on the page, where its edge is then.
+    expect([to, edgeAt(edge, 200, to)]).toEqual([220, 160]);
+  });
 });
 
 describe('a length that is dragged', () => {

@@ -22,7 +22,7 @@ use super::paging::{Holds, Page, PageBox};
 use super::picture::{Framed, Shown, push_turned};
 use super::quarter;
 use super::ready::{Ready, To};
-use super::running::Running;
+use super::running::{Running, SetWords};
 use super::settings::Look;
 use super::shapes::{Shape, turned};
 use super::sheet::Rect;
@@ -85,8 +85,11 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
             if set.is_some() || of.stays {
                 behind(frame);
             }
-            if let Some((set, lines)) = set {
-                lines.iter().for_each(|((x, y), line)| set.set(line).onto(frame, *x, *y));
+            if let Some(SetWords { set, lines, corner, scale }) = set {
+                let lines = |(left, up): (f64, f64), frame: &mut Frame| {
+                    lines.iter().for_each(|((x, y), line)| set.set(line).onto(frame, left + x, up + y));
+                };
+                measured(frame, corner, scale, lines);
             }
             return;
         }
@@ -105,23 +108,42 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
         // What is behind comes first.
         let (grounds, rest): (Vec<&Put>, Vec<&Put>) =
             piece.filled.things.iter().partition(|p| matches!(p.what, Stands::Ground { .. }));
-        // What stands sideways is drawn upright by itself, and turned as it is put on the page.
-        let mut aside = Frame::soft(size(width, height));
-        for put in grounds.into_iter().chain(rest) {
-            let (x, y) = (piece.x + put.x - left, piece.y + put.y - up);
-            if piece.filled.is_turned(put) {
-                let (x, y) = quarter::upright((x, y));
-                thing(with, put, x, y, &mut aside);
-            } else {
-                thing(with, put, x, y, frame);
+        let (x, y) = piece.corner();
+        measured(frame, (x - left, y - up), piece.scale(), |(x, y), frame| {
+            // What stands sideways is drawn upright by itself, and turned as it is put on the page.
+            let mut aside = Frame::soft(size(width, height));
+            for put in grounds.into_iter().chain(rest) {
+                let (x, y) = (x + put.x, y + put.y);
+                if piece.filled.is_turned(put) {
+                    let (x, y) = quarter::upright((x, y));
+                    thing(with, put, x, y, &mut aside);
+                } else {
+                    thing(with, put, x, y, frame);
+                }
             }
-        }
-        if !aside.is_empty() {
-            let mut group = GroupItem::new(aside);
-            group.transform = Transform::rotate(Angle::deg(quarter::QUARTER));
-            frame.push(point(0.0, 0.0), FrameItem::Group(group));
-        }
+            if !aside.is_empty() {
+                push_by(frame, (0.0, 0.0), aside, Transform::rotate(Angle::deg(quarter::QUARTER)));
+            }
+        });
     }
+}
+
+/// Draws what has its places in a measure of its own, from a corner on: told
+/// where that corner is in the frame that it is to draw in. What is smaller
+/// than it is said to be is drawn as it is said by itself, and put there so much smaller.
+fn measured(frame: &mut Frame, corner: (f64, f64), scale: f64, draw: impl FnOnce((f64, f64), &mut Frame)) {
+    if scale == 1.0 {
+        return draw(corner, frame);
+    }
+    let mut alone = Frame::soft(frame.size());
+    draw((0.0, 0.0), &mut alone);
+    push_by(frame, corner, alone, Transform::scale(Ratio::new(scale), Ratio::new(scale)));
+}
+
+fn push_by(frame: &mut Frame, (x, y): (f64, f64), of: Frame, by: Transform) {
+    let mut group = GroupItem::new(of);
+    group.transform = by;
+    frame.push(point(x, y), FrameItem::Group(group));
 }
 
 fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
@@ -248,13 +270,14 @@ pub(super) fn destination(leads: &Where, to: &To) -> Option<Destination> {
 
 /// The top left corner of something on its page, as it is seen.
 fn corner(leads: &Where, at: &At) -> (f64, f64) {
-    let (x, y) = (at.piece.x + at.put.x, at.piece.y + at.put.y);
+    let (x, y) = at.piece.at(at.put);
     let flow = leads.flow;
     let up = match &at.put.what {
         Stands::Line(line) => flow.text(at.put.of).map_or(0.0, |text| text.reach(line).0),
         Stands::Whole { scale } => flow.whole(at.put.of).map_or(0.0, |whole| whole.ascent().to_pt() * scale),
         _ => 0.0,
     };
+    let up = up * at.piece.scale();
     let Rect { x: left, y: top, width, height } = at.of.room;
     let (across, up) = if at.piece.filled.is_turned(at.put) { quarter::turned((0.0, -up)) } else { (0.0, -up) };
     let mut points = [(x + across, y + up)];

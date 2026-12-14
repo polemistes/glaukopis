@@ -54,7 +54,8 @@ pub struct MapLine {
     /// the closest. Nothing where they are as wide as they are in the font.
     #[serde(default, skip_serializing_if = "is_nought")]
     pub spaces: f64,
-    /// How wide the room is that it was set in, where that is another than its own width.
+    /// How wide the room is that it was set in, where that is another than its own width. This and what is
+    /// said of it, as how much more room it has over it, are in the measure of its text ([`MapThing::scale`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub room: Option<f64>,
     /// How much more room was asked for over it than it would have, or less,
@@ -95,6 +96,14 @@ fn one() -> u32 {
     1
 }
 
+fn whole() -> f64 {
+    1.0
+}
+
+fn is_whole(scale: &f64) -> bool {
+    *scale == 1.0
+}
+
 fn is_one(n: &u32) -> bool {
     *n == 1
 }
@@ -114,6 +123,11 @@ pub struct MapThing {
     /// By how many degrees it is turned about its middle.
     #[serde(default, skip_serializing_if = "is_nought")]
     pub turn: f64,
+    /// How large it is on the page of what it is said to be, where its text
+    /// was made smaller to have room in its box. A length that is said of it
+    /// is so much less there.
+    #[serde(default = "whole", skip_serializing_if = "is_whole")]
+    pub scale: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lines: Option<Vec<MapLine>>,
     /// Of a table: those of its cells that stand here, what is printed again
@@ -575,7 +589,8 @@ fn dots(book: &Book, of: Of) -> Option<f64> {
     let shown = book.flow.picture_of(of)?;
     all_put(&book.pages).filter(|at| at.put.of == of).find_map(|at| match &at.put.what {
         Stands::Picture { width, height, framed } => {
-            shown.dots(&Rect { x: 0.0, y: 0.0, width: *width, height: *height }, framed).map(f64::round)
+            let room = Rect { x: 0.0, y: 0.0, width: *width, height: *height }.times(at.piece.scale(), (0.0, 0.0));
+            shown.dots(&room, framed).map(f64::round)
         }
         _ => None,
     })
@@ -676,8 +691,11 @@ fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
 /// each thing about its own middle, as any that is turned is told of.
 fn in_piece<'a>(flow: &'a Flow, numbers: &Numbers, piece: &Piece, which: &dyn Fn(&Put) -> bool) -> Vec<Standing<'a>> {
     let (mut sideways, mut here) = (Vec::new(), Vec::new());
+    let (corner, scale) = (piece.corner(), piece.scale());
+    // What was made smaller is told of as it is said to be, and that is then made as much smaller as it is on the page.
+    let (left, top) = if scale == 1.0 { corner } else { (0.0, 0.0) };
     for put in piece.filled.things.iter().filter(|put| which(put)) {
-        let (x, y) = (piece.x + put.x, piece.y + put.y);
+        let (x, y) = (left + put.x, top + put.y);
         if piece.filled.is_turned(put) {
             let (x, y) = quarter::upright((x, y));
             thing(flow, numbers, put, x, y, &mut sideways);
@@ -690,6 +708,9 @@ fn in_piece<'a>(flow: &'a Flow, numbers: &Numbers, piece: &Piece, which: &dyn Fn
     }
     sideways.iter_mut().for_each(Standing::turn);
     sideways.extend(here);
+    if scale != 1.0 {
+        sideways.iter_mut().for_each(|there| there.made_smaller(scale, corner));
+    }
     sideways
 }
 
@@ -720,6 +741,7 @@ struct Standing<'a> {
     /// The rooms of its lines, each by its number among them, until they are settled ([`settle`]).
     rooms: Vec<(usize, Rect)>,
     turn: f64,
+    scale: f64,
     lines: Vec<MapLine>,
     /// What stands before its first line, and is put on the page before that.
     sign: Option<MapWord>,
@@ -730,8 +752,8 @@ struct Standing<'a> {
 impl<'a> Standing<'a> {
     fn new(of: Of, kind: Kind, place: Place, style: &'a str) -> Standing<'a> {
         let (lines, initial) = (Vec::new(), Vec::new());
-        let rooms = Vec::new();
-        Standing { of, kind, place, style, room: None, rooms, turn: 0.0, lines, sign: None, initial, cells: None }
+        let (rooms, turn, scale) = (Vec::new(), 0.0, 1.0);
+        Standing { of, kind, place, style, room: None, rooms, turn, scale, lines, sign: None, initial, cells: None }
     }
 
     fn takes(&mut self, room: Rect) {
@@ -755,12 +777,34 @@ impl<'a> Standing<'a> {
         }
     }
 
+    /// Puts it on the page from a corner on, where it is so much smaller than it is said to be.
+    fn made_smaller(&mut self, scale: f64, (x, y): (f64, f64)) {
+        let (across, down) = (|at: f64| near(x + at * scale), |at: f64| near(y + at * scale));
+        let long = |of: f64| near(of * scale);
+        self.scale = scale;
+        self.room = self.room.map(|room| {
+            let room = room.times(scale, (0.0, 0.0));
+            Rect { x: x + room.x, y: y + room.y, ..room }
+        });
+        for line in &mut self.lines {
+            // What is asked of a line goes by the room that it was set in, which is told as that was.
+            line.room.get_or_insert(line.width);
+            (line.x, line.base, line.y) = (across(line.x), down(line.base), down(line.y));
+            (line.width, line.height) = (long(line.width), long(line.height));
+            line.words.iter_mut().for_each(|word| (word.0, word.1) = (across(word.0), long(word.1)));
+        }
+        for cell in self.cells.iter_mut().flatten() {
+            (cell.x, cell.y) = (across(cell.x), down(cell.y));
+            (cell.width, cell.height) = (long(cell.width), long(cell.height));
+        }
+    }
+
     fn told(self) -> Option<MapThing> {
-        let Standing { kind, place, style, room, turn, lines, cells, .. } = self;
+        let Standing { kind, place, style, room, turn, scale, lines, cells, .. } = self;
         let Rect { x, y, width, height } = room?;
         let lines = matches!(kind, Kind::Text | Kind::Note | Kind::Caption).then_some(lines);
         let (x, y, width, height) = (near(x), near(y), near(width), near(height));
-        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, lines, cells })
+        Some(MapThing { kind, place, style: style.to_owned(), x, y, width, height, turn, scale, lines, cells })
     }
 }
 

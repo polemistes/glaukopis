@@ -1,0 +1,42 @@
+{
+  "fonts": { "sans": "Libertinus Sans", "display": "Libertinus Serif Display" },
+  "colours": { "ink": "#14304a", "warm": "#c2543a", "pale": "#e8eef2", "white": "#ffffff" },
+  "single": true,
+  "pages": {
+    "text": { "width": 595, "height": 842, "top": 48, "foot": 48, "inner": 48, "outer": 48, "boxes": { "number": null } },
+    "poster": {
+      "boxes": {
+        "text": null,
+        "title": {
+          "carries": { "words": "{title}" }, "top": 0, "height": 76, "shrink": 0.2,
+          "style": { "font": "@display", "size": 120, "lineSpacing": 120, "colour": "@ink", "align": "start" }
+        },
+        "word": {
+          "carries": { "element": "word" }, "top": 84, "height": 70, "shrink": 0.2,
+          "style": { "font": "@display", "size": 90, "lineSpacing": 92, "colour": "@warm", "align": "start", "hyphenate": false, "indentFirst": 0, "before": 0 }
+        },
+        "told": {
+          "carries": { "element": "told" }, "top": 170, "height": 300, "columns": 2, "gap": 18, "shrink": 0.4,
+          "style": { "size": 15, "lineSpacing": 19 }
+        },
+        "moon": { "carries": { "figure": "moon" }, "shape": "round", "away": 12, "order": -1, "inner": 175, "width": 150, "top": 240, "height": 150 },
+        "programme": {
+          "carries": { "element": "programme" }, "inner": 0, "width": 300, "top": 490, "foot": 0, "shrink": 0.4, "inset": 14, "ground": "@pale",
+          "style": { "font": "@sans", "size": 19, "lineSpacing": 26, "align": "start", "indentFirst": 0 }
+        },
+        "advertisement": {
+          "carries": { "element": "advertisement" }, "outer": 0, "width": 170, "top": 560, "height": 130, "shrink": 0.3, "inset": 10, "turn": -8,
+          "ground": "@warm", "stands": "middle",
+          "style": { "font": "@sans", "size": 20, "lineSpacing": 24, "colour": "@white", "align": "middle", "indentFirst": 0, "hyphenate": false }
+        }
+      }
+    }
+  },
+  "uses": { "all": { "page": "poster", "then": ["text"] } },
+  "styles": {
+    "text": { "size": 10, "lineSpacing": 13, "indentFirst": 10 },
+    "heading-1": { "font": "@display", "size": 28, "lineSpacing": 30, "weight": 400, "after": 8, "align": "start", "begins": "text", "hyphenate": false },
+    "text-after-heading-1": { "dropLines": 3, "dropColour": "@warm", "dropFont": "@display" },
+    "note": { "size": 11, "lineSpacing": 13 }
+  }
+}

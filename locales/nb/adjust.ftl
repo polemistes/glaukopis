@@ -462,6 +462,9 @@ adjust-fit-whole = Vises helt
 adjust-stands-in-box = Tekst i den
     .also = loddrett justering
 adjust-empty = Der selv om den er tom
+# En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
+adjust-shrink = Krymp ved behov, ned til
+    .also = tilpass tekst, skaler tekst
 adjust-box-away = Teksten holder avstand
     .also = tekstflyt, luft
 adjust-away-none = Over teksten

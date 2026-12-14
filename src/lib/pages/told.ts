@@ -184,6 +184,9 @@ export const SPACES_TOLD = ['pages-tight', 'pages-normal', 'pages-open'] as cons
 export const spacesTold = (spaces: number) =>
   SPACES_TOLD[spaces < -APART ? 0 : spaces > APART ? 2 : 1];
 
+/** What is told also of what can be adjusted, by its id: what a box has in it, how small its text was made, and which pages are an element's. */
+export const ALWAYS_TOLD: readonly string[] = ['carries', 'shrunk', 'pages'];
+
 /**
  * The few things most asked of what is taken, as they are, where they are only told and not
  * adjusted (`adjusting.ts`). `look` is how its text is set,
@@ -199,6 +202,17 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
     look
       ? [fact('font', t('pages-font'), look.font), fact('size', t('pages-size'), pt(look.size))]
       : [];
+  /** How small a text was made to have room in its box. */
+  const shrunk = (scale = there?.thing?.scale) =>
+    scale === undefined
+      ? []
+      : [
+          fact(
+            'shrunk',
+            t('pages-shrunk'),
+            t('adjust-percent', { percent: number(Math.round(scale * 100)) }),
+          ),
+        ];
   switch (stepOf(way)) {
     case 'document':
       return [fact('pages', t('pages-title'), number(pages.length))];
@@ -224,6 +238,7 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
               ? []
               : [fact('carries', t('pages-carries'), carried(there.box, about))]),
             size(there.box.width, there.box.height),
+            ...shrunk(there.box.things.find((thing) => thing.scale)?.scale),
           ]
         : [];
     case 'table':
@@ -233,16 +248,20 @@ export function factsOf(way: Way, about: About, there?: There, look?: TextLook |
       if (way.thing?.kind === 'picture')
         return there ? [size(there.area.width, there.area.height)] : [];
       if (way.thing?.kind === 'formula') return letters();
-      return look
-        ? [...letters(), fact('spacing', t('pages-line-spacing'), pt(look.lineSpacing))]
-        : [];
+      return [
+        ...letters(),
+        ...(look ? [fact('spacing', t('pages-line-spacing'), pt(look.lineSpacing))] : []),
+        ...shrunk(),
+      ];
     case 'line': {
       if (!there?.line) return [];
       return [fact('spaces', t('pages-spaces'), t(spacesTold(there.line.spaces ?? 0)))];
     }
     case 'word':
-      return letters();
+      return [...letters(), ...shrunk()];
     case 'space':
-      return there ? [fact('width', t('pages-width'), pt(there.area.width))] : [];
+      return there
+        ? [fact('width', t('pages-width'), pt(there.area.width / (there.thing?.scale ?? 1)))]
+        : [];
   }
 }

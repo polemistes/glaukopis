@@ -53,7 +53,7 @@ fn lines(book: &Book, place: &Place) -> Vec<(MapLine, String)> {
             Some((set, line)) => set.ready.text[line.start..line.end].to_owned(),
             None => source.text.ready.text[line.start..line.end].to_owned(),
         };
-        let y = at.piece.y + at.put.y;
+        let y = at.piece.at(at.put).1;
         let things = map::map(book, at.page).boxes.into_iter().flat_map(|of| of.things);
         let of = things.filter(|thing| thing.place == *place).flat_map(|thing| thing.lines.unwrap_or_default());
         out.push((of.into_iter().find(|line| (line.base - y).abs() < 0.02).unwrap(), said));

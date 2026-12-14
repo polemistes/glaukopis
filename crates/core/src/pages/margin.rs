@@ -11,12 +11,15 @@
 use std::ops::Range;
 
 use super::carried::Pages;
-use super::filling::carries;
+use super::filling::{GoesOn, carries};
 use super::flow::{Of, Owed, Put, Rest, Stands};
 use super::letters;
 use super::paging::{Holds, Maker, PageBox, Sheet, SheetBox, text_in};
 use super::reading::Lane;
 use super::sheet::{BoxDesign, By, Rect};
+
+/// Nothing is divided to stand where fewer lines are free than these.
+const LEAST: f64 = 3.0;
 
 /// What is to stand beside a line.
 #[derive(Debug, Clone)]
@@ -48,9 +51,9 @@ impl Thing {
         let first = first.and_then(|p| p.filled.things.iter().find(|put| !is_ground(put)).map(|put| (p, put)));
         match first {
             Some((piece, put)) if matches!(put.what, Stands::Picture { .. }) => {
-                line - high - (piece.y + put.y - self.there.room.y)
+                line - high - (piece.at(put).1 - self.there.room.y)
             }
-            Some((piece, put)) => line - (piece.y + put.y - self.there.room.y),
+            Some((piece, put)) => line - (piece.at(put).1 - self.there.room.y),
             None => line - high,
         }
     }
@@ -58,6 +61,18 @@ impl Thing {
 
 fn is_ground(put: &Put) -> bool {
     matches!(put.what, Stands::Ground { .. } | Stands::Panel { .. } | Stands::Rule { .. })
+}
+
+/// The most of a margin that is free in one piece, clear by so much of what stands there.
+fn widest(room: &Range<f64>, taken: &[Range<f64>], apart: f64) -> f64 {
+    let mut all: Vec<Range<f64>> = taken.iter().map(|of| of.start - apart..of.end + apart).collect();
+    all.sort_by(|a, b| a.start.total_cmp(&b.start));
+    let (mut most, mut from) = (0.0f64, room.start);
+    for of in all.iter().chain([&(room.end..room.end)]) {
+        most = most.max(of.start.min(room.end) - from);
+        from = from.max(of.end);
+    }
+    most
 }
 
 /// Where things so high stand, one under another with so much between them,
@@ -175,8 +190,8 @@ impl Maker<'_> {
             SheetBox { of: design, name: there.name.clone(), look: there.look.clone(), words: None, image: None };
         let (there, rest) = match &load {
             Load::Carried(rest) => {
-                let (there, rest) =
-                    self.carried(sheet, &alone, std::slice::from_ref(rest), (most.is_some(), false), &[]);
+                let goes_on = if most.is_some() { GoesOn::There } else { GoesOn::Not };
+                let (there, rest) = self.carried(sheet, &alone, std::slice::from_ref(rest), (goes_on, false), &[]);
                 (there, rest.into_iter().next().map(Load::Carried))
             }
             Load::Note(owed) => {
@@ -214,13 +229,16 @@ impl Maker<'_> {
         let later = |load: &Load| match load {
             Load::Carried(rest) => {
                 let cargo = self.flow.left_of(rest).and_then(|item| self.cargo(item));
-                cargo.is_some_and(|cargo| self.goes_on_later(cargo, rest, pages, (run, nth)))
+                cargo.is_some_and(|cargo| self.goes_on_where(cargo, rest, pages, (run, nth)) != GoesOn::Not)
             }
             Load::Note(_) => true,
         };
+        // It stands in one piece clear of what is there: no higher than the most that is free.
+        let most = widest(&within, &taken, apart);
+        let most = if most > LEAST * self.text.line { most } else { room.height };
         for thing in things.iter_mut() {
-            if thing.there.room.height > room.height + 0.01 && later(&thing.load) {
-                *thing = self.thing(sheet, thing.of, thing.load.clone(), thing.line, Some(room.height));
+            if thing.there.room.height > most + 0.01 && later(&thing.load) {
+                *thing = self.thing(sheet, thing.of, thing.load.clone(), thing.line, Some(most));
             }
         }
         let mut left: Vec<Load> = Vec::new();
@@ -250,7 +268,7 @@ impl Maker<'_> {
             let put = |(thing, y): (Thing, f64)| {
                 let mut there = thing.there;
                 let by = y - there.room.y;
-                there.holds.pieces_mut().iter_mut().for_each(|piece| piece.y += by);
+                there.holds.pieces_mut().iter_mut().for_each(|piece| piece.move_down(by));
                 there.lines.iter_mut().for_each(|line| line.y += by);
                 there.room.y = y;
                 there.over |= over && there.room.foot() > room.foot() + 0.01;
@@ -294,7 +312,7 @@ impl Maker<'_> {
 
 /// The lines of the running text on a page, each with how far down it stands.
 fn lines_of(boxes: &[PageBox]) -> impl Iterator<Item = (f64, &Put)> + Clone {
-    let lines = text_in(boxes).flat_map(|p| p.filled.things.iter().map(move |put| (p.y + put.y, put)));
+    let lines = text_in(boxes).flat_map(|p| p.filled.things.iter().map(move |put| (p.at(put).1, put)));
     lines.filter(|(_, put)| matches!(put.what, Stands::Line(_)) && !matches!(put.of, Of::Note { .. }))
 }
 
@@ -323,5 +341,9 @@ mod tests {
         assert_eq!(at(&[(0.0, 60.0), (0.0, 50.0)], &[]), None);
         assert_eq!(at(&[(f64::NEG_INFINITY, 10.0)], &[]), Some(vec![0.0]));
         assert_eq!(at(&[], &[]), Some(vec![]));
+        // So much is free in one piece: over what stands there, between two, and nothing.
+        let free = |taken: &[Range<f64>]| widest(&room, taken, 5.0);
+        assert_eq!((free(&[]), free(&[60.0..80.0]), free(&[10.0..20.0, 60.0..120.0])), (100.0, 55.0, 30.0));
+        assert_eq!(free(&[-10.0..200.0]), 0.0);
     }
 }

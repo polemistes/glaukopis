@@ -363,6 +363,10 @@ boxes that say `away`, and of two with text that both do the one in front. So bo
 round first, but each text through its own in their order; and once more where what was in the way of one came out otherwise than it was when
 that was filled. A box that is as high as what is in it, or whose text stands at its foot, is filled until it stands still (`carried`).
 
+**A piece has a size** (`Piece::scale`, `fitted.rs`): what stands in it is in the text's own measure, and where that is on the page is asked of the
+piece (`at`, `on_page`, `corner`, `foot`), never put together by hand. The map has the size as `scale` of a thing, and the window reckons with it
+wherever it measures or drags (`asSaid`).
+
 **What a box takes**: where the pages that go on have a box for a part, it stands on the
 page where the text comes to it. Where only a page that comes once has one, as the one
 the element begins on, that takes it from anywhere in the element. (First settled

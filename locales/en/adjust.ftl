@@ -464,6 +464,9 @@ adjust-fit-whole = All of it is seen
 adjust-stands-in-box = Text in it
     .also = vertical alignment
 adjust-empty = There though empty
+# A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
+adjust-shrink = Shrink to fit, down to
+    .also = copyfitting, autofit, scale text
 adjust-box-away = Text keeps away
     .also = wrap, runaround, offset
 adjust-away-none = Over the text

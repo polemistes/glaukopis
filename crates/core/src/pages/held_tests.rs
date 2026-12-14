@@ -52,9 +52,8 @@ fn carries((file, extension): &(String, &str), more: Value) -> Value {
 /// Where the lines of the running text of a page begin and end, each by the height it stands at.
 fn lines(page: &Page) -> Vec<(f64, f64, f64)> {
     let of = |piece: &super::paging::Piece| {
-        let (x, y) = (piece.x, piece.y);
         let line = move |put: &super::flow::Put| match &put.what {
-            Stands::Line(line) => Some((y + put.y, x + put.x, x + put.x + line.room.width)),
+            Stands::Line(line) => Some((piece.at(put).1, piece.at(put).0, piece.at(put).0 + line.room.width)),
             _ => None,
         };
         piece.filled.things.iter().filter_map(line).collect::<Vec<_>>()

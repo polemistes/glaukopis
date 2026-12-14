@@ -196,6 +196,10 @@ pub struct BoxDesign {
     pub even: bool,
     /// It is there, with its ground and its lines, though there is nothing for it.
     pub empty: bool,
+    /// Where what it carries is to end in it and has no room, all of that is
+    /// made smaller until it has: to so small a part of its size at most, and
+    /// no smaller than it must be. 1 where it is not made smaller.
+    pub shrink: f64,
     /// What is said of all text in it, over its styles.
     pub style: Said,
     pub fit: Fit,
@@ -255,6 +259,7 @@ impl Default for BoxDesign {
             gap_line: 0.0,
             even: true,
             empty: false,
+            shrink: 1.0,
             style: Said::new(),
             fit: Fit::Fill,
             show_x: 0.5,
@@ -374,6 +379,11 @@ impl Rect {
     pub fn grown(&self, by: f64) -> Rect {
         let Rect { x, y, width, height } = *self;
         Rect { x: x - by, y: y - by, width: (width + 2.0 * by).max(0.0), height: (height + 2.0 * by).max(0.0) }
+    }
+
+    /// The same, so many times as large about a point.
+    pub fn times(&self, by: f64, (x, y): (f64, f64)) -> Rect {
+        Rect { x: x + (self.x - x) * by, y: y + (self.y - y) * by, width: self.width * by, height: self.height * by }
     }
 
     /// The least that holds this and another.

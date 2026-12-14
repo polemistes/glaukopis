@@ -117,6 +117,8 @@ pages-font = Skrift
 # Hvor store bokstavene, en side, en boks eller et bilde er.
 pages-size = Størrelse
 pages-line-spacing = Linjeavstand
+# Ved størrelsen på en tekst som er gjort mindre for å få plass i boksen sin: «Krympet til 62 %».
+pages-shrunk = Krympet til
 # Hvordan et element er nummerert, ved navnet på det: etter står et eksempel, som «1.1» eller «Kapittel I».
 pages-number = Nummer
 # Det har ikke noe nummer.

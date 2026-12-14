@@ -40,7 +40,7 @@ fn book(doc: &Document, design: &Design, adjusted: Value, folder: &Path) -> Book
 fn pictures(page: &Page) -> Vec<(Of, Rect, Framed)> {
     let of = |at: map::At| match &at.put.what {
         Stands::Picture { width, height, framed } => {
-            let (x, y) = (at.piece.x + at.put.x, at.piece.y + at.put.y);
+            let (x, y) = at.piece.at(at.put);
             Some((at.put.of, Rect { x, y, width: *width, height: *height }, framed.clone()))
         }
         _ => None,
@@ -308,8 +308,8 @@ fn a_table_that_is_too_high_sideways_goes_on_so_on_the_next_page_with_its_notes(
         for (on, _, room) in there {
             assert!(room.x > 19.9 && room.x + room.width < 280.1 && room.y > 19.9, "{room:?}");
             // The notes of a row stand on its page, under it.
-            let notes = book.pages[on].text().flat_map(|p| p.filled.things.iter().map(move |put| (p.y, put)));
-            let first = notes.filter(|(_, put)| matches!(put.of, Of::Note { .. })).map(|(y, put)| y + put.y);
+            let notes = book.pages[on].text().flat_map(|p| p.filled.things.iter().map(move |put| (p.at(put).1, put)));
+            let first = notes.filter(|(_, put)| matches!(put.of, Of::Note { .. })).map(|(y, _)| y);
             assert!(room.foot() < first.fold(421.0, f64::min), "{room:?}");
         }
     }

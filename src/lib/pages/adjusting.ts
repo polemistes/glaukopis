@@ -166,6 +166,13 @@ export function lengthRead(written: string, unit: 'mm' | 'pt'): number | null {
   return Number.isFinite(points) ? rounded(points) : null;
 }
 
+/**
+ * A length as it stands on the page, as it is said of what stands there: the same, but of a text
+ * that was made smaller to have room in its box as much more.
+ */
+export const asSaid = (there: There, length: number): number =>
+  rounded(length / (there.thing?.scale ?? 1));
+
 /** Whether a dial can be turned to a value. */
 export const within = ({ least = -Infinity, most = Infinity }: Dial, value: number) =>
   Number.isFinite(value) && value >= least && value <= most;
@@ -344,7 +351,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       return there?.thing && !isPictureBox(there.box)
         ? [
             dial('width', t('pages-width'), SIZES, {
-              value: there.thing.width,
+              value: asSaid(there, there.thing.width),
               step: 5 * PT_PER.mm,
               here: ['width'],
               paths: paths('width'),
@@ -355,7 +362,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       return there?.thing
         ? [
             dial('width', t('pages-width'), ACROSS, {
-              value: there.thing.width,
+              value: asSaid(there, there.thing.width),
               step: 5 * PT_PER.mm,
               here: ['width'],
               paths: paths('width'),
@@ -368,7 +375,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       return cell && (cell.columns ?? 1) === 1
         ? [
             dial('width', t('pages-column-width'), ACROSS, {
-              value: cell.width,
+              value: asSaid(there, cell.width),
               step: PT_PER.mm,
               here: ['width'],
               at: ['column'],
@@ -397,7 +404,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       return there
         ? [
             dial('width', t('pages-space'), SIZES, {
-              value: there.area.width,
+              value: asSaid(there, there.area.width),
               unit: 'pt',
               step: 0.25,
               here: ['width'],

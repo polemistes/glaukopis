@@ -188,6 +188,21 @@ describe('what can be adjusted', () => {
     expect([space.name, space.value, space.unit, space.paths]).toEqual(['Space', 10, 'pt', null]);
   });
 
+  it('of a text that was made smaller to have room is as it is said, and how small it is is told', () => {
+    const small = page({ boxes: [box([thing({ scale: 0.625 })])] });
+    const [, size] = dials(onPage(textOf(), small));
+    expect(size.value).toBe(10.5);
+    const way = onPage({ ...inLine, space: { from: 17, to: 18, nth: 0 } }, small);
+    expect(dials(way)[0].value).toBe(16);
+    const shrunk = (taken: Taken) =>
+      factsOf(taken.way, about(), taken.there, told.look).find((one) => one.id === 'shrunk')?.value;
+    expect([shrunk(onPage(textOf(), small)), shrunk(onPage(textOf()))]).toEqual([
+      '63 %',
+      undefined,
+    ]);
+    expect(shrunk(onPage({ box: { name: 'text', nth: 0 } }, small))).toBe('63 %');
+  });
+
   it('of a page and a box how wide and high they are, and of a margin how wide', () => {
     const both = (all: Dial[]) => all.map((d) => [d.name, d.value, d.less, d.more, d.paths![0]]);
     expect(both(dials(onPage({})))).toEqual([

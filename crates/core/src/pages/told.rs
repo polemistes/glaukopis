@@ -25,7 +25,7 @@ use super::fonts::{Whose, fonts};
 use super::held::Held;
 use super::lines::{Line, SAME_ROOM};
 use super::map;
-use super::paging::{Holds, Page, PageBox, Piece};
+use super::paging::{Holds, Page, PageBox};
 use super::picture::Framed;
 use super::reading::{Place, What};
 use super::running::Running;
@@ -323,7 +323,7 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
                 let said = words.said(flow, page, running).filter(|_| !empty);
                 (1u8, key_of(&words.look), said, words.stands as u8).hash(&mut h);
                 let Pad { top, foot, start, end } = words.pad;
-                numbers(&[top, foot, start, end], &mut h);
+                numbers(&[top, foot, start, end, words.shrink], &mut h);
             }
             Holds::Image(image) => {
                 let Held { of, seen, toned, framed, .. } = &**image;
@@ -335,8 +335,9 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
             Holds::Text(pieces) => (2u8, pieces.len()).hash(&mut h),
             Holds::Beside(pieces) | Holds::Carried(pieces) => (3u8, pieces.len()).hash(&mut h),
         }
-        for Piece { x, y, space: _, filled } in holds.pieces() {
-            numbers(&[*x, *y], &mut h);
+        for piece in holds.pieces() {
+            let filled = &piece.filled;
+            numbers(&[piece.corner().0, piece.corner().1, piece.scale()], &mut h);
             filled.things.len().hash(&mut h);
             filled.things.iter().for_each(|put| {
                 filled.is_turned(put).hash(&mut h);

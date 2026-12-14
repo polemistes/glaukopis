@@ -243,6 +243,12 @@ impl Outline {
         Outline { room: Rect { x: self.room.x + x, y: self.room.y + y, ..self.room }, ..self.clone() }
     }
 
+    /// The same, so many times as large about a point.
+    pub fn times(&self, by: f64, about: (f64, f64)) -> Outline {
+        let spans = self.spans.iter().map(|span| span.map(|(l, r)| (l * by, r * by)));
+        Outline { room: self.room.times(by, about), step: self.step * by, spans: spans.collect() }
+    }
+
     /// What it takes of the width between two heights; none where it is not there.
     pub fn between(&self, top: f64, foot: f64) -> Option<(f64, f64)> {
         let room = &self.room;

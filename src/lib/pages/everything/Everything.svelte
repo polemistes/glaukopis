@@ -28,7 +28,7 @@
   import type { Adjusting } from '../adjusting.svelte';
   import { leadsOf, leadTold } from '../leading';
   import type { Taking } from '../taking.svelte';
-  import { factsOf, nameOf } from '../told';
+  import { ALWAYS_TOLD, factsOf, nameOf } from '../told';
   import { pathOf, same, stepOf, type Way } from '../ways';
   import { found, kindOf, settingName, type Found } from './groups';
   import Row from './Row.svelte';
@@ -54,7 +54,7 @@
   const rest = $derived(groups.filter((group) => group.id));
   /** What is told of it and cannot be turned: what a box has in it, which pages are an element's, how sharp an image is. */
   const facts = $derived(
-    factsOf(now.way, about, now.there).filter((fact) => ['carries', 'pages'].includes(fact.id)),
+    factsOf(now.way, about, now.there).filter((fact) => ALWAYS_TOLD.includes(fact.id)),
   );
   const dots = $derived(now.told?.dots ?? null);
   const leads = $derived(taking.taken ? leadsOf(taking.taken, taking.look) : null);

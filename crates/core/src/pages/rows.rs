@@ -216,10 +216,10 @@ impl Rows {
         self.stops.get(&of)?.first().copied()
     }
 
-    /// A page has a box for something named that comes after the `nth` of a stretch.
-    pub fn stops_after(&self, of: usize, run: usize, nth: usize) -> bool {
-        let after = |stop: &Stop| (stop.run, stop.nth) > (run, nth) || (stop.run == run && stop.goes_on);
-        self.stops.get(&of).is_some_and(|all| all.iter().any(after))
+    /// The pages that have a box for something named and come after the `nth` of a stretch.
+    pub fn stops_after(&self, of: usize, run: usize, nth: usize) -> impl Iterator<Item = &Stop> {
+        let after = move |stop: &&Stop| (stop.run, stop.nth) > (run, nth) || (stop.run == run && stop.goes_on);
+        self.stops.get(&of).into_iter().flatten().filter(after)
     }
 
     /// Pages of a stretch are made for something named when the text of that

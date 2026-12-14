@@ -621,6 +621,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             width: 300.0,
             height: 12.0,
             turn,
+            scale: if kind == Kind::Note { 0.75 } else { 1.0 },
             lines,
             cells: (kind == Kind::Table).then(|| {
                 let cell = |columns: u32| MapCell {

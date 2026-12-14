@@ -6712,6 +6712,7 @@ export const pageMaps: pages.PageMap[] = [
                 }
               ]
             },
+            "scale": 0.75,
             "style": "text",
             "width": 300.0,
             "x": 72.0,
@@ -8324,6 +8325,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "shape": "square",
       "showX": 0.5,
       "showY": 0.5,
+      "shrink": 1.0,
       "stands": "start",
       "style": {},
       "textOrder": null,

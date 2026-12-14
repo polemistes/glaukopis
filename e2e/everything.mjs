@@ -322,6 +322,36 @@ try {
   check('a table is turned on its side, and stays taken', (await panel()).name === 'Table' && (await row('sideways')).value === true);
   await remade(app, () => app.keys(['Control', 'z']));
 
+  // ---- a box whose text has no room ----
+  const heading = (await maps(app)).flatMap((map) => map.boxes.flatMap((box) => box.things)).filter((one) => one.place.steps[0] === 'name').at(-1);
+  const box = { carries: { element: heading.place.element }, top: 0, height: 330, columns: 2, shrink: 0.3, away: 12, inset: 10, ground: '#e8eef2' };
+  await remade(app, () =>
+    app.exec(
+      `window.__glaukopisPages.design({ 'pages/laid': { boxes: { one: arguments[0] } }, 'uses/all': { page: 'laid', then: ['text'] } })`,
+      box,
+    ),
+  );
+  const shrunkOn = async () => (await maps(app, [1]))[0].boxes.find((box) => box.name === 'one').things.map((one) => one.scale ?? 1);
+  let scales = await shrunkOn();
+  check('a text that has no room in its box is made smaller, all of it alike', scales.length > 3 && scales[0] < 0.9 && scales[0] > 0.3 && new Set(scales).size === 1, scales[0]);
+  await app.exec(`document.querySelector('.pages-view .scroller').scrollTop = 0`);
+  now = await take('Paragraph1x1');
+  const painted = await app.exec(`return document.querySelector('[data-page="1"] canvas').dataset.drawn ?? ''`);
+  const told = () => app.exec(`return document.querySelector('${P} [data-fact="shrunk"]')?.textContent.trim() ?? ''`);
+  check('its size is as it is said, and how small it became is told beside it', now.rows.find((one) => one.id === 'size').value === '10.5 pt' && (await told()) === `Shrunk to ${Math.round(scales[0] * 100)} %`, `${now.rows.find((one) => one.id === 'size').value}, ${await told()}, drawn ${painted}`);
+  await app.screenshot('everything-10b-shrunk.png');
+  await app.click(`${P} [data-step="box"]`);
+  await sleep(500);
+  now = await panel();
+  check('the box says how small it may be made', now.rows.find((one) => one.id === 'shrink')?.value === '30 %', now.rows.map((one) => one.name).join(', '));
+  await say('shrink', '90 %');
+  scales = await shrunkOn();
+  check('it is made no smaller than is said', scales[0] === 0.9, scales[0]);
+  await app.screenshot('everything-10c-shrunk-less.png');
+  await remade(app, () => app.keys(['Control', 'z']));
+  await remade(app, () => app.keys(['Control', 'z']));
+  await take('Paragraph0x1');
+
   // ---- nothing taken: the document ----
   await app.press('Escape');
   await until('the document', async () => (await panel())?.is === 'document');

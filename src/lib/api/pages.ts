@@ -230,7 +230,10 @@ export interface MapLine {
    * the closest. Nothing where they are as wide as they are in the font.
    */
   spaces?: number;
-  /** How wide the room is that it was set in, where that is another than its own width. */
+  /**
+   * How wide the room is that it was set in, where that is another than its own width. This and
+   * `over` are in the measure of its text, which may have been made smaller on the page (`scale`).
+   */
   room?: number;
   /** How much more room there is over it than it would have, where that was said of it. */
   over?: number;
@@ -268,6 +271,11 @@ export interface MapThing {
   height: number;
   /** By how many degrees it is turned about its middle. */
   turn?: number;
+  /**
+   * How large it is on the page of what it is said to be, where its text was made smaller to have
+   * room in its box: a length that is said of it is so much less there.
+   */
+  scale?: number;
   /** Of a text: those of its lines that stand here. */
   lines?: MapLine[];
   /** Of a table: those of its cells that stand here, what is printed again at the head of a page among them. */

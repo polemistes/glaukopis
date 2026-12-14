@@ -119,6 +119,8 @@ pages-font = Font
 # How large the letters, a page, a box or an image is.
 pages-size = Size
 pages-line-spacing = Line spacing
+# Beside the size of a text that was made smaller to have room in its box: "Shrunk to 62 %".
+pages-shrunk = Shrunk to
 # How an element is numbered, at its name: after it stands an example, as "1.1" or "Chapter I".
 pages-number = Number
 # It has no number.

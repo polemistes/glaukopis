@@ -1253,6 +1253,11 @@ press it to go there.
   stand on and how its number is written. Where its design is another than that of
   the other pages, as of those that a chapter opens with, you choose between
   **Every page like this** and **All pages**.
+- **A box** can make what stands in it smaller when there is too little room:
+  **Shrink to fit, down to** is how small it may become, such as *60 %*, and at *100 %*
+  it stays as it is. Everything in it is made smaller alike, and no more than it must.
+  What goes on in another box is not made smaller. A text keeps the size you gave it,
+  and the bar says beside it how it is seen: **Shrunk to** *72 %*.
 - **An element**, taken by the path from its page and out, has the pages it begins with and
   those after, and the side it begins on.
 - **The document** has its colours and its fonts, by names that everything on the pages

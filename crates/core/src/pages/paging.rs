@@ -96,13 +96,60 @@ pub enum Holds {
     Image(Arc<Held>),
 }
 
-/// Text in a column, from its top left corner on the page.
+/// Text in a column, from its top left corner on the page. What is in it has
+/// its place from there in a measure of its own: where the text was made
+/// smaller to have room in its box (`fitted.rs`), that of the page is so much
+/// less. So where something stands on the page is asked of the piece, and
+/// never put together by anyone else.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Piece {
-    pub x: f64,
-    pub y: f64,
+    x: f64,
+    y: f64,
+    scale: f64,
+    /// The room that it was set in, and what stands there, both in its own measure.
     pub space: Space,
     pub filled: Filled,
+}
+
+impl Piece {
+    /// Text as large as it is said to be.
+    pub(super) fn new((x, y): (f64, f64), space: Space, filled: Filled) -> Piece {
+        Piece { x, y, scale: 1.0, space, filled }
+    }
+
+    /// Its top left corner on the page.
+    pub fn corner(&self) -> (f64, f64) {
+        (self.x, self.y)
+    }
+
+    /// How large it is on the page, of what its text is said to be.
+    pub fn scale(&self) -> f64 {
+        self.scale
+    }
+
+    /// Where something that was put in it stands on the page.
+    pub fn at(&self, put: &Put) -> (f64, f64) {
+        self.on_page((put.x, put.y))
+    }
+
+    /// Where a point in it is on the page.
+    pub fn on_page(&self, (x, y): (f64, f64)) -> (f64, f64) {
+        (self.x + x * self.scale, self.y + y * self.scale)
+    }
+
+    /// How far down the page its last line reaches.
+    pub fn foot(&self) -> f64 {
+        self.on_page((0.0, self.filled.height)).1
+    }
+
+    pub(super) fn move_down(&mut self, by: f64) {
+        self.y += by;
+    }
+
+    /// The same, drawn so many times as large about a point of the page.
+    pub(super) fn times(self, by: f64, (x, y): (f64, f64)) -> Piece {
+        Piece { x: x + (self.x - x) * by, y: y + (self.y - y) * by, scale: self.scale * by, ..self }
+    }
 }
 
 impl Holds {

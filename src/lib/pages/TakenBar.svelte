@@ -36,7 +36,7 @@
   import { leadsOf, leadTold } from './leading';
   import LengthField from './LengthField.svelte';
   import type { Taking } from './taking.svelte';
-  import { factsOf, lengthTold, nameOf, SPACES_TOLD, spacesTold } from './told';
+  import { ALWAYS_TOLD, factsOf, lengthTold, nameOf, SPACES_TOLD, spacesTold } from './told';
   import { pathOf, stepOf, type Area } from './ways';
 
   interface Props {
@@ -61,10 +61,9 @@
   const there = $derived(adjusting.there);
   const path = $derived(pathOf(taken, about.pages[taken.page - 1]?.on));
   const dials = $derived(adjusting.dials);
-  /** What is only told: of what can be adjusted, nothing but what a box has in it, and which pages are an element's. */
   const facts = $derived(
     factsOf(taken, about, there, adjusting.now && lookOf(adjusting.now)).filter(
-      (fact) => !dials.length || fact.id === 'carries' || fact.id === 'pages',
+      (fact) => !dials.length || ALWAYS_TOLD.includes(fact.id),
     ),
   );
 

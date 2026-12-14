@@ -21,6 +21,7 @@ use super::blocks::Pad;
 use super::counting::Sign;
 use super::design::Design;
 use super::filling::part_of;
+use super::fitted::fitted;
 use super::flow::Flow;
 use super::leads::Numbers;
 use super::lines::{Line, Measured, Room, Want};
@@ -69,10 +70,19 @@ pub struct Words {
     /// The room between them and the edges of their box, and where they stand in what is left.
     pub pad: Pad,
     pub stands: Align,
+    /// To so small a part of their size they are made smaller, where they have no room in their box.
+    pub shrink: f64,
 }
 
-/// A line, and where it stands.
-pub type SetAt = ((f64, f64), Line);
+/// The words of a box as they stand on a page.
+pub struct SetWords {
+    pub set: Measured,
+    /// Each with where it stands from the corner, in the measure of the words.
+    pub lines: Vec<((f64, f64), Line)>,
+    /// Where they stand on the page, and how large they are there of what they are said to be.
+    pub corner: (f64, f64),
+    pub scale: f64,
+}
 
 /// What one page says of itself.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -129,7 +139,7 @@ impl Words {
             parts.push(words(rest));
         }
         let (look, lines) = (Arc::new(design.look(&style)), said.lines().count().max(1));
-        Arc::new(Words { parts, look, lines, pad: of.pad(), stands: of.stands })
+        Arc::new(Words { parts, look, lines, pad: of.pad(), stands: of.stands, shrink: of.shrink })
     }
 
     /// How high they are, a line for each that was written.
@@ -175,29 +185,34 @@ impl Words {
     }
 
     /// The words on a page with their lines, each with where it stands in the
-    /// box that has that room.
-    pub fn set(&self, flow: &Flow, page: &Page, running: &Running, room: &Rect) -> Option<(Measured, Vec<SetAt>)> {
+    /// box that has that room; made as much smaller as they must be to have
+    /// it, where the box says so.
+    pub fn set(&self, flow: &Flow, page: &Page, running: &Running, room: &Rect) -> Option<SetWords> {
         let said = self.said(flow, page, running)?;
         let mut ready = Ready::new(self.look.clone());
         ready.words(&said, &self.look, 0);
         let set = Measured::new(ready.done());
         let room = room.less(&self.pad);
-        let rooms = [Room { x: 0.0, width: room.width }];
-        let want = Want {
-            start: 0,
-            first: Some(0.0),
-            beside: (0.0, 0.0),
-            carry: Default::default(),
-            rooms: &rooms,
-            whole: &[],
-        };
-        let lines = set.lines(&want);
         let (up, down) = letters::reach(&self.look);
-        let high = up + down + lines.len().saturating_sub(1) as f64 * self.look.line_spacing;
-        let y = room.y + up + (room.height - high).max(0.0) * part_of(self.stands);
-        let at = |n: usize, line: &Line| (room.x + line.room.x, y + n as f64 * self.look.line_spacing);
-        let lines = lines.iter().enumerate().map(|(n, line)| (at(n, line), *line)).collect();
-        Some((set, lines))
+        let found = fitted(self.shrink, |scale| {
+            let (width, height) = (room.width / scale, room.height / scale);
+            let rooms = [Room { x: 0.0, width }];
+            let want = Want {
+                start: 0,
+                first: Some(0.0),
+                beside: (0.0, 0.0),
+                carry: Default::default(),
+                rooms: &rooms,
+                whole: &[],
+            };
+            let lines = set.lines(&want);
+            let high = up + down + lines.len().saturating_sub(1) as f64 * self.look.line_spacing;
+            let fits = high <= height + 0.01 && !lines.iter().any(Line::too_full);
+            let y = up + (height - high).max(0.0) * part_of(self.stands);
+            let at = |n: usize, line: &Line| (line.room.x, y + n as f64 * self.look.line_spacing);
+            (lines.iter().enumerate().map(|(n, line)| (at(n, line), *line)).collect(), fits)
+        });
+        Some(SetWords { set, lines: found.made, corner: (room.x, room.y), scale: found.scale })
     }
 }
 
