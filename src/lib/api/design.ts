@@ -1,0 +1,95 @@
+/**
+ * What the window shows of the design of a document where its text is
+ * written: how tables and figures stand there, and the numbers of its
+ * headings, figures, tables and formulas, told by what makes its pages.
+ * Mirrors `commands/design.rs` and `crates/core/src/export/form/window.rs`.
+ */
+
+import { call } from './backend';
+import type { ExportDocument } from './documents';
+import type { Design, DesignChanges } from './pages';
+import type { TemplatePages } from './templates';
+
+/** Where something stands across the page of which nothing is said. */
+export type Stands = 'left' | 'center' | 'right';
+
+/** A design as it is asked with: the plain one where none is given, and what is said otherwise, one laid on the other. */
+export interface DesignSaid {
+  design?: Design;
+  changes?: DesignChanges[];
+}
+
+/** How pictures stand, or tables, of which nothing is said. */
+export interface ShownThings {
+  stand: Stands;
+  /** The text goes round one that stands at a side. */
+  around: boolean;
+  numbered: boolean;
+  captionOver: boolean;
+}
+
+/** The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise. */
+export interface ShownVerse {
+  every: number;
+  side: 'left' | 'right';
+  /** The side the words in the margin stand at; nothing for the other side than the numbers. */
+  annotations?: 'left' | 'right';
+  /** How far from the text the numbers stand, and the words: across from the numbers, and at their side. */
+  numbersGap: number;
+  acrossGap: number;
+  besideGap: number;
+}
+
+/** What a text shows of the design of its document. Lengths are in points. */
+export interface DesignShown {
+  /** The pages, as a list tells of them. */
+  pages: TemplatePages;
+  /** About how many letters there are in a line of the running text. */
+  letters: number;
+  /** How far each step of Tab sets a paragraph in. */
+  step: number;
+  verse: ShownVerse;
+  figures: ShownThings;
+  tables: ShownThings;
+  /** Which lines a table has, and whether its headings are bold. */
+  lines: {
+    top: boolean;
+    head: boolean;
+    foot: boolean;
+    rows: boolean;
+    columns: boolean;
+    sides: boolean;
+    bold: boolean;
+  };
+  /** Where a formula on a line of its own stands. */
+  equations: Stands;
+}
+
+/** A number as it is written: before the thing, *Figure 2.*; where it is spoken of, *Figure 2*; and alone, *2*. */
+export interface Written {
+  whole: string;
+  called: string;
+  number: string;
+}
+
+/** The numbers of a document as its pages print them. */
+export interface DesignNumbers {
+  /** Of every element that has one, by its id. */
+  elements: Record<string, Written>;
+  /** Of every figure, table and formula, by its id; one without a number has what such things are called. */
+  things: Record<string, Written>;
+}
+
+/** A document of which the numbers are asked for, without its texts, and the design it has. */
+export interface NumbersAsked extends DesignSaid {
+  document: ExportDocument;
+  /** What is said of the design within elements of it, by their ids. */
+  within?: Record<string, DesignChanges>;
+}
+
+/** What a text shows of a design. */
+export const designShown = (said: DesignSaid) => call<DesignShown>('design_shown', { said });
+
+/** The numbers of a document. */
+export const designNumbers = (asked: NumbersAsked) =>
+  call<DesignNumbers>('design_numbers', { asked });

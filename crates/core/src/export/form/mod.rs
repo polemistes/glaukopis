@@ -14,6 +14,7 @@
 mod read;
 #[cfg(test)]
 mod tests;
+pub mod window;
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;

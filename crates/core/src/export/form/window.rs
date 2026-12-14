@@ -1,0 +1,252 @@
+//! What the window shows of the design of a document where its text is
+//! written: not how it looks, which is on the pages, but the few things that
+//! a text cannot be written without, the same as they are there.
+//!
+//! [`Shown`] is of the design alone. [`Numbers`] is of the document: the
+//! number of every heading, figure, table and formula, told by the engine of
+//! the pages, so that the list, the diagram and the text call a chapter what
+//! the pages call it, and nothing is counted by two rules.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use super::{Form, Hung, Ruled};
+use crate::document::{Document, Side};
+use crate::formats::Stand;
+use crate::pages::adjusting::Nearer;
+use crate::pages::counting::Written;
+use crate::pages::design::Design;
+use crate::pages::reading;
+use crate::pages::settings::Said;
+use crate::templates::Pages;
+
+/// A design as it is asked with: as the document holds it, the plain one
+/// where it holds none, and what is said otherwise, one laid on the other.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DesignSaid {
+    pub design: Option<Value>,
+    pub changes: Vec<Said>,
+}
+
+impl DesignSaid {
+    /// What cannot be read is passed over: the pages say it.
+    fn read(self) -> Design {
+        let said = self.design.unwrap_or_else(Design::plain_said);
+        Design::with(said, &self.changes).map_or_else(|_| Design::plain(), |(design, _)| design)
+    }
+}
+
+/// What a text shows of the design of its document. Lengths are in points.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Shown {
+    /// The pages, as a list tells of them.
+    pub pages: Pages,
+    /// About how many letters there are in a line of the running text: its width over half
+    /// the size of the type, which is near the width of a letter of a book face.
+    pub letters: f64,
+    /// How far each step of Tab sets a paragraph in.
+    pub step: f64,
+    pub verse: ShownVerse,
+    pub figures: ShownThings,
+    pub tables: ShownThings,
+    pub lines: ShownLines,
+    /// Where a formula on a line of its own stands.
+    pub equations: Stand,
+}
+
+/// The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShownVerse {
+    pub every: u32,
+    pub side: Side,
+    /// The side the words in the margin stand at; nothing for the other side than the numbers.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub annotations: Option<Side>,
+    /// How far from the text the numbers stand, and the words: across from the numbers, and at their side.
+    pub numbers_gap: f64,
+    pub across_gap: f64,
+    pub beside_gap: f64,
+}
+
+/// How pictures stand, or tables, of which nothing is said.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShownThings {
+    pub stand: Stand,
+    pub around: bool,
+    pub numbered: bool,
+    pub caption_over: bool,
+}
+
+/// Which lines a table has, and whether its headings are bold.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShownLines {
+    pub top: bool,
+    pub head: bool,
+    pub foot: bool,
+    pub rows: bool,
+    pub columns: bool,
+    pub sides: bool,
+    pub bold: bool,
+}
+
+impl From<&Hung> for ShownThings {
+    fn from(of: &Hung) -> Self {
+        ShownThings { stand: of.stand, around: of.around, numbered: of.numbered, caption_over: of.caption_over }
+    }
+}
+
+impl From<&Ruled> for ShownLines {
+    fn from(of: &Ruled) -> Self {
+        let Ruled { top, head, foot, rows, columns, sides, .. } = *of;
+        ShownLines { top, head, foot, rows, columns, sides, bold: of.head_cell.bold }
+    }
+}
+
+/// What a text shows of a design.
+pub fn shown(said: DesignSaid) -> Shown {
+    let design = said.read();
+    let form = Form::of(&mut Document::default(), &design, &Nearer::default());
+    let side = form.verse.side;
+    let gap = |at: Side| super::Verse { annotations: Some(at), ..form.verse.clone() }.annotations_gap(side);
+    Shown {
+        pages: Pages::of_design(&design),
+        letters: (form.page.text_width() / (0.5 * form.text.set.size.max(1.0))).max(10.0),
+        step: form.text.step,
+        verse: ShownVerse {
+            every: form.verse.every,
+            side,
+            annotations: form.verse.annotations,
+            numbers_gap: form.verse.numbers_gap,
+            across_gap: gap(side.other()),
+            beside_gap: gap(side),
+        },
+        figures: (&form.figures).into(),
+        tables: (&form.tables).into(),
+        lines: (&form.ruled).into(),
+        equations: form.equations,
+    }
+}
+
+/// A document of which the numbers are asked for. Its texts need not be in
+/// it: the elements are, each with a name where it has one, and of what
+/// stands in their texts whatever may be numbered, with an id.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct NumbersAsked {
+    pub document: Document,
+    #[serde(flatten)]
+    pub said: DesignSaid,
+    /// What is said within elements of it.
+    pub within: BTreeMap<String, Said>,
+}
+
+/// The numbers of a document as its pages print them.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct Numbers {
+    /// Of every element that has one, by its id; of one that stands twice, as it stands first.
+    pub elements: BTreeMap<String, Written>,
+    /// Of every figure, table and formula, by its id. One without a number
+    /// has what such things are called.
+    pub things: BTreeMap<String, Written>,
+}
+
+/// Tells the numbers of a document.
+pub fn numbers(asked: NumbersAsked) -> Numbers {
+    let nearer = Nearer { within: asked.within, ..Nearer::default() };
+    let (told, things) = reading::told(&asked.document, &asked.said.read(), &nearer);
+    let mut elements = BTreeMap::new();
+    for of in told {
+        if let (Some(id), Some(number)) = (of.element, of.number) {
+            elements.entry(id).or_insert(number);
+        }
+    }
+    Numbers { elements, things: things.into_iter().collect() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn asked(value: Value) -> NumbersAsked {
+        serde_json::from_value(value).unwrap()
+    }
+
+    fn called(of: &BTreeMap<String, Written>) -> Vec<(&str, &str, &str)> {
+        of.iter().map(|(id, w)| (id.as_str(), w.called.as_str(), w.number.as_str())).collect()
+    }
+
+    /// The example of the numbers: two chapters, the second with a figure
+    /// in a section of it, a table that is to have none and a formula, and an appendix.
+    fn document() -> Value {
+        let named = |element: &str, level: u8, blocks: Value| json!({"element": element, "level": level, "heading": [{"kind": "text", "text": "x"}], "blocks": blocks});
+        let picture = |id: &str| json!({"kind": "figure", "id": id, "file": ""});
+        let table = json!({"kind": "table", "id": "t", "numbered": false});
+        json!({
+            "language": "nb",
+            "sections": [
+                named("one", 1, json!([picture("f1")])),
+                named("two", 1, json!([])),
+                named("deep", 2, json!([picture("f2"), table, {"kind": "equation", "id": "e", "tex": "x", "numbered": true}, {"kind": "equation", "id": "e0", "tex": "x"}])),
+            ],
+            "parts": [{"kind": "appendix", "element": "last", "title": [{"kind": "text", "text": "x"}], "sections": []}],
+            "order": [{"sections": [0, 3]}, {"part": 0}],
+        })
+    }
+
+    #[test]
+    fn the_numbers_are_those_of_the_pages() {
+        let changes = json!([{
+            "styles/heading/numbered": true,
+            "styles/caption-figure/sign": "@figure 1.1.",
+        }]);
+        let now = numbers(asked(json!({"document": document(), "changes": changes})));
+        assert_eq!(
+            called(&now.elements),
+            [("deep", "2.1", "2.1"), ("last", "A", "A"), ("one", "1", "1"), ("two", "2", "2")]
+        );
+        assert_eq!(
+            called(&now.things),
+            [
+                ("e", "(1)", "1"),
+                ("e0", "", ""),
+                ("f1", "Figur 1.1", "1.1"),
+                ("f2", "Figur 2.1", "2.1"),
+                ("t", "Tabell", "")
+            ]
+        );
+        assert_eq!(now.things["f2"].whole, "Figur 2.1.");
+    }
+
+    #[test]
+    fn a_design_of_no_numbers_has_none() {
+        let changes = json!([{"styles/caption-figure/numbered": false, "styles/equation/numbered": true}]);
+        let now = numbers(asked(json!({"document": document(), "changes": changes})));
+        assert_eq!(called(&now.things)[2], ("f1", "Figur", ""));
+        assert!(!now.elements.contains_key("one"), "the names of the plain design have no numbers");
+    }
+
+    #[test]
+    fn a_text_is_shown_what_it_is_written_with() {
+        let plain = shown(DesignSaid::default());
+        assert!((40.0..120.0).contains(&plain.letters), "{}", plain.letters);
+        assert_eq!(plain.equations, Stand::Center);
+        assert!(plain.tables.caption_over && !plain.figures.caption_over);
+        let said = json!([
+            {"lines/every": 10, "lines/side": "right", "styles/table/lines": "rows columns"},
+            {"styles/figure/align": "end", "styles/figure/around": "square", "styles/figure/captionAt": "over"},
+        ]);
+        let now = shown(serde_json::from_value(json!({"changes": said})).unwrap());
+        assert_eq!((now.verse.every, now.verse.side), (10, Side::Right));
+        assert!(now.verse.beside_gap > now.verse.across_gap && now.verse.across_gap == now.verse.numbers_gap);
+        assert!(now.lines.rows && now.lines.columns && !now.lines.top);
+        assert!(now.figures.caption_over && now.figures.stand == Stand::Right && now.figures.around);
+    }
+}

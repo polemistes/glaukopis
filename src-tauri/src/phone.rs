@@ -212,6 +212,9 @@ pub fn run() {
             commands::files::file_path,
             commands::files::file_small,
             commands::files::files_add_image,
+            // What a text shows of the design of its document, and its numbers.
+            commands::design::design_shown,
+            commands::design::design_numbers,
             // Of the server, looked at before a home is started or joined.
             commands::sharing::sharing_server,
             // Of the synchronization.
@@ -375,6 +378,8 @@ mod tests {
             "file_path",
             "file_small",
             "files_add_image",
+            "design_shown",
+            "design_numbers",
         ]
         .map(str::to_owned)
         .to_vec();

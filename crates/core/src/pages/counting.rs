@@ -12,6 +12,8 @@
 
 use std::collections::HashMap;
 
+use serde::Serialize;
+
 use super::design::DivisionSaid;
 use crate::document::term;
 use crate::written::roman;
@@ -143,7 +145,7 @@ enum Part {
 pub struct Sign(Vec<Part>);
 
 /// What a sign comes to for one thing.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Written {
     /// As it stands before the thing: `Figure 2.`.
     pub whole: String,

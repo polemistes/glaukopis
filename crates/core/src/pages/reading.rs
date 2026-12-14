@@ -1006,8 +1006,10 @@ impl<'a> Reader<'a> {
                         self.numbers.insert(std::ptr::from_ref(block), written.clone());
                         written
                     } else {
-                        // One without a number is called by what such things are called.
-                        Written { number: String::new(), ..sign.write(&[]) }
+                        // One without a number is called by what such things are called, where that is a word.
+                        let bare = sign.write(&[]);
+                        let called = bare.called.chars().any(char::is_alphabetic);
+                        Written { number: String::new(), ..if called { bare } else { Written::default() } }
                     };
                     if !id.is_empty() {
                         self.targets.entry(id).or_insert(Target::Thing(written));

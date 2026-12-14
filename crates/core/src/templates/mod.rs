@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, IoContext, Result};
-use crate::formats::{DocumentFormat, Length, Source};
+use crate::formats::{DocumentFormat, Source};
 use crate::pages::design::{Design, TEXT, laid_over};
 use crate::tr;
 
@@ -356,33 +356,19 @@ pub struct TemplateSummary {
 }
 
 /// What a list says of the pages of a type: the paper (a4, letter, a5, b5,
-/// legal, or custom, with its width and height), the font and its size in
-/// points, the line spacing, and the reference style.
+/// legal, or custom) with its width and height in millimetres, the font and
+/// its size in points, the line spacing, and the reference style.
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Pages {
     pub paper: String,
-    pub width: Length,
-    pub height: Length,
+    pub width: f64,
+    pub height: f64,
     pub font: String,
-    pub size: f32,
-    pub line_spacing: f32,
+    pub size: f64,
+    pub line_spacing: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<String>,
-}
-
-impl Pages {
-    fn of(format: &DocumentFormat) -> Self {
-        Pages {
-            paper: format.page.size.clone(),
-            width: format.page.width,
-            height: format.page.height,
-            font: format.font.family.clone(),
-            size: format.font.size,
-            line_spacing: format.text.line_spacing,
-            style: format.style.clone(),
-        }
-    }
 }
 
 /// The papers that have a name, in millimetres.
@@ -396,8 +382,8 @@ const PAPERS: [(&str, f64, f64); 5] = [
 const MM_PER_PT: f64 = 25.4 / 72.0;
 
 impl Pages {
-    /// The same of a design: of the pages its running text stands on.
-    fn of_design(design: &Design) -> Self {
+    /// Those of a design: the pages its running text stands on.
+    pub(crate) fn of_design(design: &Design) -> Self {
         let page = design.page(TEXT, false);
         let look = design.look(&design.paragraph(TEXT, 0, &[]));
         // As near as a size that was said in whole points comes to one in millimetres.
@@ -406,12 +392,12 @@ impl Pages {
         let near = |(_, w, h): &&(&str, f64, f64)| (w - width).abs() < 0.6 && (h - height).abs() < 0.6;
         Pages {
             paper: PAPERS.iter().find(near).map_or("custom", |paper| paper.0).into(),
-            width: Length::mm(width as f32),
-            height: Length::mm(height as f32),
+            width,
+            height,
             font: look.font,
-            size: look.size as f32,
+            size: look.size,
             // As a word processor tells it: in parts of what a font asks for, some 1.15 of its size.
-            line_spacing: ((look.line_spacing / (look.size * 1.15) * 10.0).round() / 10.0) as f32,
+            line_spacing: (look.line_spacing / (look.size * 1.15) * 10.0).round() / 10.0,
             style: None,
         }
     }
@@ -642,14 +628,10 @@ impl Templates {
         Ok(format)
     }
 
-    /// What a list says of the pages of a type: as its design has them, where
-    /// it has one, and else as its look has.
+    /// What a list says of the pages of a type, as its design has them.
     fn pages_of(&self, t: &Template) -> Pages {
-        let look = Pages::of(&self.comes_to(&t.id).unwrap_or_default());
-        match (!self.designed(t.clone()).is_empty()).then(|| Design::deserialize(&self.design_of(&t.id))) {
-            Some(Ok(design)) => Pages { style: look.style, ..Pages::of_design(&design) },
-            _ => look,
-        }
+        let design = Design::deserialize(&self.design_of(&t.id)).unwrap_or_else(|_| Design::plain());
+        Pages { style: t.style.clone(), ..Pages::of_design(&design) }
     }
 
     pub fn list(&self) -> Vec<TemplateSummary> {
@@ -806,12 +788,9 @@ mod tests {
         let listed = templates.list();
         let pages = |id: &str| &listed.iter().find(|t| t.id == id).unwrap().pages;
         let (p, l) = (pages("novel"), pages("letters"));
-        assert_eq!(
-            (p.paper.as_str(), p.width.to_string(), p.height.to_string()),
-            ("custom", "125mm".into(), "195mm".into())
-        );
-        assert_eq!((p.size, p.line_spacing, l.height.to_string()), (11.0, 1.1, "210mm".into()));
-        assert_eq!(pages("plain").size, DocumentFormat::default().font.size, "by its look, where it says no design");
+        assert_eq!((p.paper.as_str(), p.width, p.height), ("custom", 125.0, 195.0));
+        assert_eq!((p.size, p.line_spacing, l.height), (11.0, 1.1, 210.0));
+        assert_eq!(pages("plain").size, 10.5, "that of the plain design");
         // Every type there is has one that can be read.
         let there = Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"));
         for t in there.all() {

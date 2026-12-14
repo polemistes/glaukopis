@@ -1262,7 +1262,13 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("project", "projects.ProjectInfo", &project);
     put("folder", "projects.Folder", &folder);
     put("tools", "documents.ToolsInfo", &tools);
-    put("format", "documents.DocumentFormat", &templates.comes_to("manuscript").unwrap());
+    let shown = glaukopis_core::export::form::window::shown(serde_json::from_value(serde_json::json!({})).unwrap());
+    put("designShown", "design.DesignShown", &shown);
+    let numbers = serde_json::json!({"document": {"sections": [{"element": "e", "level": 1, "heading":
+        [{"kind": "text", "text": "x"}], "blocks": [{"kind": "figure", "id": "f", "file": ""}]}]},
+        "changes": [{"styles/heading/numbered": true}]});
+    let numbers = glaukopis_core::export::form::window::numbers(serde_json::from_value(numbers).unwrap());
+    put("designNumbers", "design.DesignNumbers", &numbers);
     put("styles", "documents.StyleSummary[]", &styles.list());
     put("kinds", "documents.KindEntry[]", &glaukopis_core::formats::kinds::catalogue());
     put("template", "templates.Template", &templates.get("plain").unwrap());
