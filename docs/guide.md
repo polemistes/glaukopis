@@ -1399,7 +1399,9 @@ element alone: those under it keep theirs. It is the same as **Name as a
 heading** in the menu of the element, so it holds in every kind of file.
 
 The button beside it chooses the style of the text in the box: **As in the
-document**, one of the kinds of paragraph, or one of your own. **New style…**
+document**, one of the kinds of paragraph, or one of your own; and under
+**Of the type**, the styles the document type has for paragraphs, as a
+standfirst or an abstract. **New style…**
 asks for a name, and makes a style of that name, at first as the text is,
 which the box is then of. What you adjust of that text for everything like
 it is said of the style, and so of every box that has it. The same list is

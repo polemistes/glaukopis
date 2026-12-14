@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { DesignShown } from '$lib/api/design';
+import { documents } from '$lib/document/documents.svelte';
 import type { MapBox, PageOf } from '$lib/api/pages';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
@@ -164,6 +166,35 @@ describe('the style of the text in a box', () => {
     expect(newStyle(project, PROJECT, 'quotation')).toBe('quote');
     expect(newStyle(project, PROJECT, '   ')).toBeNull();
     expect(Object.keys(project.designSaid(PROJECT))).toEqual([]);
+  });
+
+  it('may be one of the type, of those the core says a paragraph can be set in, named as the pages name them', () => {
+    const { project } = document();
+    const told = ['text', 'standfirst', 'quote', 'heading-1', 'heading-chapter', 'caption', 'pull'];
+    const shown = vi
+      .spyOn(documents, 'shownAt')
+      .mockReturnValue({ styles: told } as unknown as DesignShown);
+    try {
+      const rows = textStylesOf(project, PROJECT);
+      const ofType = rows.filter((row) => row.ofType);
+      // The text is never one; a kind of paragraph at hand is offered as such, once.
+      expect(rows.filter((row) => row.name === 'quote')).toEqual([
+        { name: 'quote', label: 'Quotation' },
+      ]);
+      expect(ofType.map((row) => row.name)).not.toContain('text');
+      expect(ofType.find((row) => row.name === 'standfirst')?.label).toBe('Standfirst');
+      expect(ofType.find((row) => row.name === 'caption')?.label).toBe('Caption');
+      // Two that the pages call by one name are told apart by their own.
+      expect(ofType.find((row) => row.name === 'heading-chapter')?.label).toBe(
+        'Heading · heading-chapter',
+      );
+      expect(ofType.find((row) => row.name === 'pull')?.label).toBe('pull');
+      expect(rows.indexOf(ofType[0])).toBeGreaterThan(
+        rows.findIndex((row) => row.name === 'quote'),
+      );
+    } finally {
+      shown.mockRestore();
+    }
   });
 
   it('is offered as it is said, where it is none of the others', () => {
