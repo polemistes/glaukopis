@@ -37,6 +37,8 @@ pub const TABLE: &str = "table";
 const NARROW: f64 = 6.0;
 /// Two lines that end so near each other end at one height.
 const SAME: f64 = 0.6;
+/// So many lines high a head is at most that stands again.
+const HEAD_AGAIN: f64 = 10.0;
 /// So many empty lines it is worth that a row is not divided, and that no
 /// line of one stands alone, nor one row of a table.
 const ROW_DIVIDED: f64 = 8.0;
@@ -265,6 +267,13 @@ impl Cut {
 }
 
 impl Grid {
+    /// The head stands again over what goes on in another box, where that is
+    /// said and it is no higher than some lines: in narrow columns it might
+    /// else leave no room for what it is the head of.
+    fn says_head_again(&self, set: &Set) -> bool {
+        self.ruled.head_again && set.high[..self.heads].iter().sum::<f64>() <= HEAD_AGAIN * self.empty.max(1.0)
+    }
+
     /// Takes the cells of a table, of which what is in them is measured already.
     pub fn of(table: &reading::Table, inner: &[Inner], from: usize) -> Grid {
         let mut cells = Vec::new();
@@ -574,7 +583,7 @@ impl Flow {
         let mut out = Vec::new();
         let begins = from == Cut::default();
         let mut high = over;
-        if !begins && grid.ruled.head_again && from.row >= grid.heads {
+        if !begins && grid.says_head_again(set) && from.row >= grid.heads {
             high += set.high[..grid.heads].iter().sum::<f64>();
         }
         // The rows that are no head, of those that stand whole in this part.
@@ -629,7 +638,7 @@ impl Flow {
         }
         let item = of.item();
         let mut stacks: Vec<Stack> = Vec::new();
-        if from != Cut::default() && grid.ruled.head_again && from.row >= grid.heads && grid.heads > 0 {
+        if from != Cut::default() && grid.says_head_again(set) && from.row >= grid.heads && grid.heads > 0 {
             let whole = |n: usize| Stack { again: true, ..stack(grid, set, n, 0, set.groups[n].1.len() + 1) };
             stacks.extend((0..=set.group(grid.heads - 1)).map(whole));
         }
@@ -841,15 +850,22 @@ fn stack(grid: &Grid, set: &Set, n: usize, from: usize, to: usize) -> Stack {
         from.checked_sub(1).map_or(f64::NEG_INFINITY, |n| ends[n]),
         ends.get(to.wrapping_sub(1)).copied().unwrap_or(f64::INFINITY),
     );
-    // The rows that any of it stands in.
-    let mut top = 0.0;
-    let mut here: Vec<usize> = Vec::new();
-    for row in rows.clone() {
-        let foot = top + set.high[row];
-        if top + set.content[row] > between.0 + SAME && top < between.1 - SAME {
-            here.push(row);
+    // The rows that any of it stands in; and where there is nothing but a line of a cell that goes over more than one,
+    // beside what has ended, those that it is in by their height.
+    let standing = |by: &[f64]| {
+        let mut top = 0.0;
+        let mut here: Vec<usize> = Vec::new();
+        for row in rows.clone() {
+            if top + by[row] > between.0 + SAME && top < between.1 - SAME {
+                here.push(row);
+            }
+            top += set.high[row];
         }
-        top = foot;
+        here
+    };
+    let mut here = standing(&set.content);
+    if here.is_empty() {
+        here = standing(&set.high);
     }
     let Some((&first, &last)) = here.first().zip(here.last()) else { return out };
     let part = Stack { between: Some(between), ..Stack::default() };

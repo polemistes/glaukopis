@@ -168,6 +168,36 @@ fn a_row_is_divided_only_where_it_is_high() {
 }
 
 #[test]
+fn no_line_of_a_cell_over_two_rows_is_lost_where_the_table_is_divided_beside_it() {
+    // In boxes so low that the table is divided at every line, with more room under what is in a row than a line is high.
+    let d = design(json!({"cellRoom": 17}));
+    for (high, count) in (20..70).step_by(9).flat_map(|high| (1..9).map(move |n| (f64::from(high), n * 7))) {
+        let mut d = d.clone();
+        super::flow_tests::say(&mut d, json!({"height": 40.0 + high, "width": 180}));
+        let mut high =
+            table(3, 3, |r, c| vec![text(&words(if c == 0 { count } else { 1 + (r * 4 + c * 3) % 9 }, r + c))]);
+        high.rows[1][0].rowspan = 2;
+        high.rows[2].remove(0);
+        // Nothing is lost, which every making of pages in a test is held to.
+        made(&of(vec![Block::Table(high)]), &d);
+    }
+}
+
+#[test]
+fn a_head_that_takes_most_of_the_room_does_not_stand_again() {
+    let d = design(json!({}));
+    for (head, again) in [(3, true), (150, false)] {
+        let long = table(60, 2, |r, c| vec![text(&words(if r == 0 { head } else { 4 }, r + c))]);
+        let (flow, pages) = made(&of(vec![Block::Table(long)]), &d);
+        let first = |put: &&Put| matches!(put.of, Of::Cell { nth: 0, .. }) && flow.text(put.of).is_some();
+        let is_there = |page: &Page| pieces(page).flat_map(|(_, piece)| &piece.filled.things).any(|put| first(&put));
+        let begins = pages.iter().position(is_there).unwrap();
+        assert!(begins + 2 < pages.len());
+        assert_eq!(is_there(&pages[begins + 1]), again, "{head}");
+    }
+}
+
+#[test]
 fn cells_go_over_rows_and_columns_and_notes_in_them_stand_at_the_foot() {
     let d = design(json!({"lines": "top head foot rows columns sides", "headGround": "#dddddd"}));
     let mut of_all = table(30, 4, |r, c| {
