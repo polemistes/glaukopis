@@ -581,3 +581,11 @@ soon since the owner had said *Let us try it*:
   step, and it does that one and stops.
 - **The five changes of the way from a file to print are of the plan**, in their place in it (step 17), and nothing
   to be hurried.
+
+Shown the sketches 18 to 28a, and told of the four things in them that had not been agreed before (2026-12-14):
+
+> The sketches look fine.
+
+- **The sketches are agreed to as they are drawn**, with those four: the number of the page beside the name of an
+  element in the list, *Back into the text*, the view of all pages parted into *Laid by hand* and *Not placed yet*,
+  and *Copy its boxes to a new page*. Stage B is built by them, from step 19 on.

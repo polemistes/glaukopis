@@ -791,7 +791,7 @@ that file, and drew the sketches. `e2e/whole-way.mjs` takes the case the plan me
 The sketches are 18 to 28a in `sketches/`. Their pages are laid by `sketches/src/lay.typ`, which runs a text through boxes and round what is in its way, a line at a
 time (no hyphens, ragged where a line would be stretched too far); what stands where is in `mag.py` and `more.py`. `KEEP=1 sh make.sh 18 18a` draws those named and leaves the pages.
 
-**What is in the sketches and was not agreed** before they were drawn, and so waits for the owner with the rest: the number of the page beside the name of an element in the list (18);
+**What is in the sketches and was not agreed** before they were drawn, and is agreed with the rest since the owner saw them (2026-12-14): the number of the page beside the name of an element in the list (18);
 *Copy its boxes to a new page* (24a); the pages parted into *Laid by hand* and *Not placed yet* in the view of all pages (24); *Back into the text* in the menu of where something holds (20a).
 
 For the steps that come:

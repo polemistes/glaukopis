@@ -50,9 +50,9 @@ session, and the table goes on:
 | 14 | The other files made of the design (stage C, its first half) | done 2026-12-14 |
 | 15 | The old form out (stage C, its second half) | done 2026-12-14 |
 | 16 | The fonts (of stage D) | done 2026-12-14 |
-| 17 | From a file to the document that is printed (of D), and the sketches of stage B | done 2026-12-14; now the owner judges the sketches, 18 to 28a |
+| 17 | From a file to the document that is printed (of D), and the sketches of stage B | done 2026-12-14; the owner agreed to the sketches, 18 to 28a, the same day |
 | 18 | Every text in every box alike (stage B, the engine) | done 2026-12-14 |
-| 19 | Things added, drawn and moved (stage B, the window) | **waits for the owner's word on the sketches of 17** |
+| 19 | Things added, drawn and moved (stage B, the window) | **next**, when the last of 18 is in; the owner agreed to the sketches 2026-12-14 |
 | 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | after 19 |
 | 21 | Texts that are tied (stage B) | after 20 |
 | 22 | Choosing a type, and a type of one's own (stage D) | after 21 |
