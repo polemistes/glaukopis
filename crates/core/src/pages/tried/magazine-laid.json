@@ -1,0 +1,57 @@
+{
+  "fonts": { "sans": "Libertinus Sans", "display": "Libertinus Serif Display" },
+  "colours": { "ink": "cmyk(100, 70, 20, 30)", "warm": "cmyk(0, 60, 90, 0)", "pale": "cmyk(12, 4, 4, 0)", "white": "#ffffff" },
+  "pages": {
+    "text": {
+      "width": 595, "height": 794, "top": 62, "foot": 48, "inner": 48, "outer": 48, "past": 8.5,
+      "boxes": {
+        "text": { "columns": 3, "gap": 15.5 },
+        "number": { "carries": { "words": "{page}" }, "foot": -24, "style": { "font": "@sans", "weight": 700, "size": 8, "align": "end" } }
+      },
+      "left": { "boxes": { "number": { "style": { "align": "start" } } } }
+    },
+    "cover": {
+      "boxes": {
+        "text": null, "number": null,
+        "sky": { "carries": { "figure": "sky" }, "from": "page", "inner": -8.5, "outer": -8.5, "top": -8.5, "foot": -8.5, "order": -1 },
+        "title": {
+          "carries": { "words": "{title}" }, "top": 20, "height": 120,
+          "style": { "font": "@display", "size": 110, "lineSpacing": 110, "colour": "@white", "align": "middle" }
+        }
+      }
+    },
+    "left": {
+      "boxes": {
+        "text": null,
+        "night": { "carries": { "element": "night" }, "inner": 171.5, "outer": 0, "top": 0, "foot": 0, "columns": 2, "gap": 15.5 },
+        "letters": { "carries": { "element": "letters" }, "inner": 0, "width": 156, "top": 0, "foot": 0, "style": { "font": "@sans", "size": 8.6, "align": "start" } },
+        "moon": { "carries": { "figure": "moon" }, "shape": "round", "away": 10, "order": -1, "inner": 80, "width": 170, "top": 260, "height": 170 }
+      }
+    },
+    "right": {
+      "boxes": {
+        "text": null,
+        "owls": { "carries": { "element": "owls" }, "inner": 0, "outer": 0, "top": 0, "height": 300, "columns": 3, "gap": 15.5 },
+        "night": { "carries": { "element": "night" }, "inner": 0, "outer": 0, "top": 330, "foot": 0, "columns": 3, "gap": 15.5 },
+        "small": {
+          "carries": { "element": "small" }, "inner": 130, "width": 240, "top": 270, "away": 10, "inset": 12, "ground": "@pale", "order": 1,
+          "style": { "font": "@sans", "size": 11, "lineSpacing": 15, "align": "middle", "colour": "@ink", "indentFirst": 0, "hyphenate": false }
+        }
+      }
+    },
+    "last": {
+      "boxes": {
+        "text": null,
+        "owls": { "carries": { "element": "owls" }, "inner": 0, "width": 240, "top": 0, "foot": 0 },
+        "letters": { "carries": { "element": "letters" }, "outer": 0, "width": 240, "top": 0, "height": 240, "ground": "@pale", "inset": 10, "away": 12 },
+        "night": { "carries": { "element": "night" }, "outer": 0, "width": 240, "top": 252, "foot": 0 }
+      }
+    }
+  },
+  "uses": { "all": { "page": "cover", "then": ["left", "right", "last", "text"] } },
+  "styles": {
+    "text": { "size": 9.4, "lineSpacing": 12, "indentFirst": 10 },
+    "heading-1": { "font": "@display", "size": 26, "lineSpacing": 28, "weight": 400, "after": 10, "align": "start", "begins": "text", "hyphenate": false },
+    "text-after-heading-1": { "dropLines": 3, "dropColour": "@warm", "dropFont": "@display" }
+  }
+}

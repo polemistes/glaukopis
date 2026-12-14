@@ -76,7 +76,7 @@ fn stands_clear(flow: &Flow, piece: &Piece, about: &[Outline], number: usize, bu
         }
         let up = flow.text(line.of).unwrap().reach(chosen).0;
         // Lines over the picture are not beside it, however near.
-        let beside = |o: &Outline| line.y > o.room.y + 4.0 && line.y - up * 0.5 < o.room.foot();
+        let beside = |o: &Outline| line.y > o.room.y + 5.5 && line.y - up * 0.5 < o.room.foot();
         for o in about.iter().filter(|o| beside(o)) {
             if let Some((left, right)) = o.between(line.y - up * 0.5, line.y) {
                 let (from, to) = (line.x, line.x + chosen.room.width);

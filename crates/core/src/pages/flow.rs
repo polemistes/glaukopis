@@ -107,8 +107,9 @@ pub struct State {
     /// the element that the text has ended for, or on those laid before all text.
     pub held: bool,
     /// What boxes name that has begun on a page after which all are like it,
-    /// each by its first thing, so that it does not begin again on those.
-    pub begun: Vec<usize>,
+    /// so that it does not begin again on those: by its id, so that what is
+    /// written in it changes nothing of the pages after it has ended.
+    pub begun: Vec<String>,
 }
 
 /// What is left of a text that boxes of its own carry: from where it goes

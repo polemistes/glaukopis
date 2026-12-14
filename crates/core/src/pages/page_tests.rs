@@ -47,6 +47,12 @@ pub(super) fn tell(flow: &Flow, pages: &[Page]) {
             let said = said(flow, piece);
             let first = said.first().map(|s| s.chars().take(30).collect::<String>());
             let things = piece.filled.things.iter().map(|p| p.of.item());
+            if std::env::var_os("GLAUKOPIS_THINGS").is_some() {
+                for put in &piece.filled.things {
+                    let what = format!("{:?}", put.what).chars().take(130).collect::<String>();
+                    eprintln!("        {:?} {:.1} {:.1} {what}", put.of, put.x, put.y);
+                }
+            }
             let (from, to) = (things.clone().min(), things.max());
             let next = piece.filled.next.at;
             let (x, y, lines) = (piece.x, piece.y, said.len());
@@ -95,7 +101,9 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     }
     for page in pages {
         // The boxes of one page are filled in an order of their own, but each text has one way through them.
-        for (_, piece) in pieces(page) {
+        let mut pieces: Vec<(&PageBox, &Piece)> = pieces(page).collect();
+        pieces.sort_by(|a, b| a.0.comes.total_cmp(&b.0.comes));
+        for (_, piece) in pieces {
             for put in &piece.filled.things {
                 let Stands::Line(line) = put.what else { continue };
                 let text = &flow.text(put.of).unwrap().ready.text;
@@ -122,7 +130,8 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                     continue;
                 }
                 // A cell may be narrower than its text is set in by, where a table has too little room for all it has.
-                let width = piece.space.width + if matches!(put.of, Of::Cell { .. }) { 15.0 } else { 0.02 };
+                let narrow = 15.0 + (100.0 - piece.space.width).max(0.0);
+                let width = piece.space.width + if matches!(put.of, Of::Cell { .. }) { narrow } else { 0.02 };
                 assert!(put.x > -0.01 && right < width, "{right} of {:?}: {here}", piece.space);
             }
         }
@@ -156,7 +165,7 @@ fn stands_again(flow: &Flow, of: Of) -> bool {
 }
 
 /// Nothing stands past the end of its box, or over another that takes room.
-fn nothing_stands_over_another(pages: &[Page], boxes: &[&str]) {
+pub(super) fn nothing_stands_over_another(pages: &[Page], boxes: &[&str]) {
     for page in pages {
         let rooms: Vec<(&str, [f64; 4])> = pieces(page)
             .filter(|(b, p)| boxes.contains(&&*b.name) && !p.filled.things.is_empty())

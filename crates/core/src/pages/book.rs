@@ -95,7 +95,6 @@ impl Moved {
         out.waits = state.waits.iter().map(|rest| self.rest(rest)).collect::<Option<_>>()?;
         out.pinned = state.pinned.iter().map(|&(item, at)| Some((self.item(item)?, at))).collect::<Option<_>>()?;
         out.ahead = state.ahead.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
-        out.begun = state.begun.iter().map(|&item| self.item(item)).collect::<Option<_>>()?;
         Some(out)
     }
 
@@ -202,6 +201,7 @@ impl Book {
                     let same = (number > 1) == (page.number > 1)
                         && maker.at_left(page.number) == maker.at_left(number)
                         && page.looked.iter().all(|l| moved.keeps(l))
+                        && page.missed.iter().all(|of| maker.named_by(of).is_none())
                         && moved.state(&page.from).as_ref() == Some(&state);
                     if same {
                         kept = Some(page);

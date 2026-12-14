@@ -55,6 +55,8 @@ pub mod flow;
 mod flow_tests;
 pub mod fonts;
 pub mod formula;
+#[cfg(test)]
+mod laid_tests;
 pub mod leads;
 #[cfg(test)]
 mod leads_tests;

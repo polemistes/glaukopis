@@ -54,6 +54,8 @@ pub struct Page {
     /// seen together came out, also where something else was tried first:
     /// the first and the last of each.
     pub looked: Arc<[(usize, usize)]>,
+    /// What boxes of theirs name, and is not there.
+    pub missed: Arc<[Carries]>,
 }
 
 /// A box of a page.
@@ -300,6 +302,7 @@ pub(super) struct Maker<'a> {
     paces: RefCell<HashMap<usize, Rc<Pace>>>,
     /// What the pages that are being made looked at.
     looked: RefCell<Vec<(usize, usize)>>,
+    missed: RefCell<Vec<Carries>>,
 }
 
 impl<'a> Maker<'a> {
@@ -313,6 +316,7 @@ impl<'a> Maker<'a> {
             sheets: RefCell::default(),
             paces: RefCell::default(),
             looked: RefCell::default(),
+            missed: RefCell::default(),
         }
     }
 
@@ -448,10 +452,29 @@ impl<'a> Maker<'a> {
         self.looked.borrow_mut().push((first, last));
     }
 
+    /// What a box names, by its first thing in the row; none where it is not there.
+    pub fn named_by(&self, carries: &Carries) -> Option<usize> {
+        let (rows, read) = (&self.flow.rows, &self.flow.read);
+        let of = rows.given().iter().find(|&&of| read.carried[of].cargo.is_named_by(carries))?;
+        rows.carried(*of)
+    }
+
+    /// Remembers that what some boxes name had a part in what is being made,
+    /// or that it is not there.
+    pub fn look_at_named<'b>(&self, all: impl Iterator<Item = &'b Carries>) {
+        for carries in all {
+            match self.named_by(carries) {
+                Some(item) => self.look(item, item),
+                None => self.missed.borrow_mut().push(carries.clone()),
+            }
+        }
+    }
+
     /// The pages that are seen together from a state on: one at the right
     /// alone, or one at the left and that which faces it.
     pub fn opening(&self, number: usize, from: &State) -> Vec<Page> {
         self.looked.borrow_mut().clear();
+        self.missed.borrow_mut().clear();
         let (mut pages, kept) = self.evened(number, from, 0.0);
         let most = pages.iter().flat_map(Page::text).filter(|p| !p.filled.things.is_empty());
         let most = most.map(|p| p.space.height).fold(0.0, f64::max);
@@ -475,7 +498,13 @@ impl<'a> Maker<'a> {
             pages = best.or_else(most).unwrap_or(pages);
         }
         let looked: Arc<[(usize, usize)]> = together(&self.looked.borrow()).into();
-        pages.iter_mut().for_each(|page| page.looked = looked.clone());
+        let mut missed = std::mem::take(&mut *self.missed.borrow_mut());
+        missed.sort_by(|a, b| a.given().cmp(&b.given()));
+        missed.dedup();
+        let missed: Arc<[Carries]> = missed.into();
+        for page in &mut pages {
+            (page.looked, page.missed) = (looked.clone(), missed.clone());
+        }
         pages
     }
 

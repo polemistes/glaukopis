@@ -174,6 +174,7 @@ impl Maker<'_> {
             next: from.clone(),
             boxes: Vec::new(),
             looked: [].into(),
+            missed: [].into(),
         };
         self.look(self.flow.decides(&from.at), from.at.item);
         // What is to begin at the other side leaves this page empty.
@@ -318,19 +319,6 @@ impl Maker<'_> {
         Some(&self.flow.read.carried.get(self.flow.carried_by(item)?)?.cargo)
     }
 
-    /// Remembers that what is named by the boxes on some pages had a part in
-    /// this: also that it is not there, where anything put in may come to be it.
-    fn look_at_named(&self, pages: &Pages, nths: std::ops::Range<usize>) {
-        let rows = &self.flow.rows;
-        for of in nths.flat_map(|nth| pages.given(nth)) {
-            let is = |n: &&usize| self.flow.read.carried[**n].cargo.is_named_by(&of.carries);
-            match rows.given().iter().find(is).and_then(|&n| rows.carried(n)) {
-                Some(item) => self.look(item, item),
-                None => self.look(0, self.flow.read.items.len()),
-            }
-        }
-    }
-
     /// Adds what boxes name that begins on the `nth` page of a stretch to
     /// what is to stand in them. Gives back what has begun of that where all
     /// the pages after it are alike.
@@ -339,20 +327,21 @@ impl Maker<'_> {
         loads: &mut Vec<Rest>,
         pages: &Pages,
         (run, nth): (Option<usize>, usize),
-        before: &[usize],
-    ) -> Vec<usize> {
+        before: &[String],
+    ) -> Vec<String> {
         let mut begun = before.to_vec();
         let nth = pages.nth(nth);
-        self.look_at_named(pages, nth..nth + 1);
+        self.look_at_named(pages.given(nth).iter().map(|of| &of.carries));
         let rows = &self.flow.rows;
         for &of in rows.given() {
             let here = rows.first_stop(of).filter(|stop| Some(stop.run) == run && stop.nth == nth);
             let Some((stop, item)) = here.zip(rows.carried(of)) else { continue };
-            if begun.contains(&item) {
+            let id = self.flow.read.carried[of].cargo.id().unwrap_or_default();
+            if begun.iter().any(|begun| begun == id) {
                 continue;
             }
             if stop.goes_on {
-                begun.push(item);
+                begun.push(id.to_owned());
             }
             if loads.iter().all(|rest| self.named(rest) != Some(of)) {
                 loads.push(Rest::start(item));
@@ -368,7 +357,7 @@ impl Maker<'_> {
     /// stands in the running text after it.
     fn hold_for_named(&self, next: &mut State, pages: &Pages, (run, nth): (Option<usize>, usize)) {
         let nth = pages.nth(nth);
-        self.look_at_named(pages, nth + 1..pages.designs.len());
+        self.look_at_named((nth + 1..pages.designs.len()).flat_map(|nth| pages.given(nth)).map(|of| &of.carries));
         let rows = &self.flow.rows;
         if let Some(run) = run {
             for &of in rows.given() {

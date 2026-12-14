@@ -309,7 +309,87 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 12;
+const DESIGNS: usize = 16;
+
+/// A box that carries something, with small letters.
+fn boxed(carries: serde_json::Value, mut more: serde_json::Value) -> serde_json::Value {
+    let said = more.as_object_mut().unwrap();
+    said.insert("carries".into(), carries);
+    said.insert("style".into(), json!({"size": 8, "lineSpacing": 10}));
+    more
+}
+
+/// What boxes name is put in, moved, taken out and put back, and written in: elements that were chapters of the
+/// text, one that is there for its box alone, and a picture in any text.
+fn change_named(doc: &mut Document, dice: &mut Dice, gone: &mut Vec<Section>) -> &'static str {
+    let is = |of: &Section, id: &str| of.element.as_deref() == Some(id);
+    let picture =
+        |of: &Section| of.blocks.iter().position(|block| matches!(block, Block::Figure { id, .. } if id == "g2"));
+    let n = dice.next(doc.sections.len());
+    match dice.next(7) {
+        0 | 1 => match doc.sections.iter().position(|of| is(of, "g1")) {
+            Some(at) if dice.next(2) == 0 => {
+                doc.sections.remove(at);
+                "what stands in a box alone taken out"
+            }
+            Some(at) => {
+                let blocks = (0..1 + dice.next(3)).map(|k| noted(4 + dice.next(60), k, &[(3, 6)])).collect();
+                doc.sections[at].blocks = blocks;
+                "other words in a box"
+            }
+            None => {
+                let name = ["", "A name there"][dice.next(2)];
+                let of = section("g1", 1 + dice.next(2) as u8, name, vec![prose(4 + dice.next(90), n)]);
+                doc.sections.insert(n, of);
+                "something put in that stands in a box"
+            }
+        },
+        2 | 3 => {
+            let there = doc.sections.iter_mut().find_map(|of| Some((picture(of)?, of)));
+            if let Some((at, of)) = there {
+                of.blocks.remove(at);
+                return "the picture of a box taken out";
+            }
+            let caption = ["", "It is said."][dice.next(2)];
+            let mut of = shot([100, 40][dice.next(2)], None, None, caption);
+            if let Block::Figure { id, .. } = &mut of {
+                *id = "g2".into();
+            }
+            let blocks = &mut doc.sections[n].blocks;
+            blocks.insert(dice.next(blocks.len() + 1), of);
+            "a picture put in that stands in a box"
+        }
+        4 => match gone.pop() {
+            Some(of) => {
+                doc.sections.insert(n, of);
+                "an element put back elsewhere"
+            }
+            None => {
+                let id = format!("e{}", dice.next(5));
+                let Some(at) = doc.sections.iter().position(|of| is(of, &id)) else { return "nothing" };
+                gone.push(doc.sections.remove(at));
+                "an element taken out that a box may have"
+            }
+        },
+        5 => {
+            let id = format!("e{}", dice.next(5));
+            let Some(of) = doc.sections.iter_mut().find(|of| is(of, &id)) else { return "nothing" };
+            if of.blocks.len() > 4 {
+                of.blocks.truncate(4);
+            } else {
+                of.blocks.extend((0..9).map(|k| prose(30 + dice.next(60), k)));
+            }
+            "much more or less in an element"
+        }
+        _ => {
+            if n > 0 {
+                let of = doc.sections.remove(n);
+                doc.sections.insert(n - 1, of);
+            }
+            "an element moved"
+        }
+    }
+}
 
 /// Pages with boxes of every kind, by how the elements are used.
 fn with_boxes(which: usize) -> Design {
@@ -435,6 +515,82 @@ fn with_boxes(which: usize) -> Design {
             say(&mut design, json!({"boxes": {"there": there, "aside": aside}}));
             design.pages.insert("opening".into(), page(json!({"top": 160, "boxes": {"there": null}})));
         }
+        12 => {
+            // The first pages are laid: each box has an element, which goes on in the next for it, in an order that is
+            // said, round a picture that stands over the edges of two of them, and one is as high as what is in it.
+            let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
+            let laid = json!({"boxes": {
+                "text": null,
+                "a": given("e1", json!({"inner": 0, "width": 100, "top": 0, "foot": 0, "textOrder": 2})),
+                "b": given("e1", json!({"inner": 110, "width": 110, "top": 0, "height": 150, "textOrder": 1})),
+                "c": given("e3", json!({"inner": 110, "width": 110, "top": 160, "foot": 0})),
+                "low": given("g1", json!({"inner": 110, "width": 110, "foot": 0, "away": 8, "most": 0.3})),
+                "over": boxed(json!({"figure": "g2"}), json!({"inner": 60, "width": 90, "top": 60, "height": 70, "away": 6, "order": -1})),
+            }});
+            let further = json!({"boxes": {
+                "text": {"height": 120},
+                "e3": given("e3", json!({"foot": 0, "height": 160, "columns": 2})),
+                "g1": given("g1", json!({"outer": -88, "width": 80, "top": 0, "away": 5})),
+                "e1": given("e1", json!({"outer": -88, "width": 80, "top": 100, "foot": 0})),
+            }, "left": {"boxes": {"e1": null}}});
+            design.pages.insert("laid".into(), page(laid));
+            design.pages.insert("further".into(), page(further));
+            let used = json!({"page": "laid", "then": ["further", "laid", "further", "text"]});
+            design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+            design.pages.insert("opening".into(), page(json!({"top": 60})));
+        }
+        13 => {
+            // Elements stand on the pages of others, over each other, and one goes on through all that come after.
+            let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
+            say(&mut design, json!({"boxes": {"aside": aside, "terms": terms}}));
+            let opening = json!({"top": 70, "boxes": {
+                "name": {"carries": "name", "top": -50},
+                "g1": given("g1", json!({"inner": 0, "width": 120, "foot": 0, "height": 100, "away": 6})),
+                "e4": given("e4", json!({"inner": 60, "width": 130, "foot": 40, "height": 120, "away": 6, "stands": "middle"})),
+                "g2": boxed(json!({"figure": "g2"}), json!({"outer": -88, "width": 80, "foot": 0})),
+            }});
+            let second = json!({"boxes": {
+                "e4": given("e4", json!({"top": 0, "height": 110, "away": 7, "columns": 2})),
+                "e0": given("e0", json!({"foot": 0, "height": 80, "away": 7})),
+            }});
+            design.pages.insert("opening".into(), page(opening));
+            design.pages.insert("second".into(), page(second));
+        }
+        14 => {
+            // All that has a box has it on every page, on one side or on both, and the notes have one under them.
+            let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
+            let notes = json!({"carries": "notes", "foot": 0, "away": 8});
+            let boxes = json!({
+                "notes": notes, "aside": aside,
+                "e2": given("e2", json!({"outer": -88, "width": 80, "top": 0, "height": 120})),
+                "g1": given("g1", json!({"top": 0, "away": 5, "most": 0.25})),
+                "g2": boxed(json!({"figure": "g2"}), json!({"outer": 0, "width": 70, "top": 120, "away": 5})),
+            });
+            let left = json!({"boxes": {
+                "e2": null, "e3": given("e3", json!({"outer": -88, "width": 80, "top": 0, "height": 160}))
+            }});
+            say(&mut design, json!({"boxes": boxes, "left": left}));
+            design.pages.insert("opening".into(), page(json!({"top": 60, "boxes": {"g1": null}})));
+        }
+        15 => {
+            // Two texts keep pace, round what another element stands in; and nothing but boxes is on the document's own.
+            let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
+            let between = given("g1", json!({"inner": 60, "width": 90, "top": 80, "away": 6, "most": 0.4}));
+            say(
+                &mut design,
+                json!({"even": false, "boxes": {
+                    "text": {"width": 105, "inner": 0}, "between": between,
+                    "other": {"carries": {"part": "Other"}, "pace": true, "width": 105, "outer": 0, "style": {"size": 8, "lineSpacing": 10}}
+                }}),
+            );
+            let laid = json!({"boxes": {
+                "other": null, "text": null, "between": null, "e2": given("e2", json!({"top": 0, "foot": 0, "stands": "end"})),
+            }});
+            design.pages.insert("laid".into(), page(laid));
+            design.pages.insert("opening".into(), page(json!({"top": 60})));
+            let used = json!({"page": "laid", "then": ["text"]});
+            design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        }
         _ => {
             // What was written side by side has a box of its own, and so have the notes, under both columns.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
@@ -449,10 +605,15 @@ fn with_boxes(which: usize) -> Design {
     let then = match which {
         2 => json!(["opening"]),
         3 => json!(["second", "third", "text"]),
+        13 => json!(["second", "second", "text"]),
+        // After the first of the document's own come those that go on.
+        12 | 15 => json!(["text"]),
         _ => json!([]),
     };
-    let begins =
-        ["page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page"][which];
+    let begins = [
+        "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
+        "page", "page", "left",
+    ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     design.uses.insert("level-1".into(), used);
     design
@@ -706,12 +867,14 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut doc = book_of(6);
         let mut book = made(&doc, &design);
         let (mut again, mut all, mut begun) = (0, 0, (0, 0));
+        let mut gone = Vec::new();
         let mut stamps = Stamps::default();
         // A throw of its own, so that the changes are those they were.
         let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(8) {
+            let what = match dice.next(if which > 11 { 11 } else { 8 }) {
+                8.. => change_named(&mut doc, &mut dice, &mut gone),
                 0 | 1 => change_parts(&mut doc, &mut dice),
                 2 => change_pictures(&mut doc, &mut dice),
                 3 => change_tables(&mut doc, &mut dice),
@@ -769,8 +932,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         // The fifth has so narrow a text that there is no room after a name.
         assert!(which == 4 || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
         assert!(*twice > 60, "{twice}");
-        // Where two texts keep pace all of an element is made again, and that may come to be most of the document.
-        let most = if [2, 4, 5].contains(&which) { 0.75 } else { 0.5 };
+        // Where two texts keep pace all of an element is made again, and where one goes on in boxes of its own all pages
+        // that has them after a change in it: that may come to be most of the document.
+        let most = if [2, 4, 5].contains(&which) || which > 11 { 0.75 } else { 0.5 };
         assert!((again as f64) < all as f64 * most, "{which}: {again} of {all}");
     }
 }

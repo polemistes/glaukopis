@@ -166,6 +166,14 @@ impl Cargo {
         matches!(self, Cargo::Element(_) | Cargo::Figure(_))
     }
 
+    /// The id of what a box names.
+    pub fn id(&self) -> Option<&str> {
+        match self {
+            Cargo::Element(id) | Cargo::Figure(id) => Some(id),
+            _ => None,
+        }
+    }
+
     /// Whether what a box carries is this, where it names one thing.
     pub fn is_named_by(&self, carries: &Carries) -> bool {
         match (self, carries) {
