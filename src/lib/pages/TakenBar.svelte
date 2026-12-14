@@ -30,6 +30,9 @@
   import { tooltip } from '$lib/ui/tooltip';
   import { isChosen, keyOf, lookOf, type Dial } from './adjusting';
   import type { Adjusting } from './adjusting.svelte';
+  import { backItems } from './boxes/back';
+  import BoxContains from './boxes/BoxContains.svelte';
+  import { offersContains } from './boxes/contained';
   import { barPlace, type Frame } from './bar-place';
   import FontField from './fields/FontField.svelte';
   import type { Laid } from './laid';
@@ -67,6 +70,12 @@
       (fact) => !dials.length || ALWAYS_TOLD.includes(fact.id),
     ),
   );
+  // What a box contains is chosen in the bar where it can be, and not told besides.
+  const factsShown = $derived(facts.filter((fact) => fact.id !== 'carries' || !contains));
+  /** The box that is taken, where what it contains is chosen in the bar. */
+  const contains = $derived(
+    stepOf(taken) === 'box' && offersContains(there?.box) ? there!.box! : null,
+  );
 
   const leads = $derived(leadsOf(taken, taking.look));
 
@@ -92,14 +101,14 @@
 
   function whereMenu(event: MouseEvent) {
     const now = holds;
-    openMenu(
-      event.currentTarget as HTMLElement,
-      adjusting.places.map((place) => ({
+    openMenu(event.currentTarget as HTMLElement, [
+      ...adjusting.places.map((place) => ({
         label: place.name,
         checked: !!now && keyOf(place) === keyOf(now),
         action: () => adjusting.choose(place),
       })),
-    );
+      ...backItems(adjusting),
+    ]);
   }
 
   /** A press on a button leaves the keys with the pages. */
@@ -308,9 +317,9 @@
         {/if}
       {/each}
     </div>
-    {#if facts.length}
+    {#if factsShown.length}
       <dl>
-        {#each facts as fact (fact.id)}
+        {#each factsShown as fact (fact.id)}
           <div data-fact={fact.id}>
             <dt>{fact.name}</dt>
             <dd>{fact.value}</dd>
@@ -320,6 +329,7 @@
     {/if}
     {#if dials.length || adjusting.places.length}
       <div class="dials">
+        {#if contains}<BoxContains {adjusting} box={contains} {onkeys} />{/if}
         {#each dials as dial (dial.id)}
           {#if dial.id === adjusting.dial?.id}
             {@render turned(dial)}

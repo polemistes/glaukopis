@@ -145,6 +145,26 @@ pages-carries-number = Sidetall
 # Ord som står likt på mange sider, som tittelen på boken øverst.
 pages-carries-words = Egne ord
 pages-carries-nothing = Ingenting
+
+## Hva en boks inneholder, valgt i linjen dens: «Inneholder [Nordlyset]»,
+## fra en liste over elementene i dokumentet; om navnet skrives ut som
+## overskrift; stilen på teksten.
+
+# Om en boks, i listen over hva den kan inneholde: teksten som ikke står i en egen boks, og som da fortsetter i denne.
+pages-contains-text = Teksten som går fra side til side
+pages-contains-find = Finn et element
+pages-contains-none-found = Ikke noe slikt element
+# Ved navnet på et element, siden der det har en boks: «s. 4», i listen over dokumenter og i listen til en boks. $page: tallet slik siden har det.
+pages-contains-on = s. { $page }
+# Det samme der det fortsetter gjennom bokser på flere sider.
+pages-contains-from-to = s. { $first }–{ $last }
+# En bryter: om navnet på elementet i boksen skrives ut som overskrift.
+pages-contains-heading = Overskrift
+# Sist i menyen over hvor noe gjelder: boksen tas bort, og det den inneholdt, står i teksten igjen.
+pages-back-into-text = Tilbake i teksten
+pages-style-new = Ny stil …
+pages-style-new-name = Navnet på den nye stilen
+
 # $length: et tall slik språket skriver det.
 pages-mm = { $length } mm
 pages-pt = { $length } pt

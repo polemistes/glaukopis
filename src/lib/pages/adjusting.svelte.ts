@@ -132,6 +132,7 @@ export class Adjusting {
     pages: this.#pages.pages,
     single: this.#pages.single,
     called: this.#pages.called,
+    boxed: this.#pages.boxed,
   }));
   readonly #now = $derived.by((): Taken | null => {
     const whole = this.#taking.document;

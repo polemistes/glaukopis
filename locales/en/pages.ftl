@@ -147,6 +147,26 @@ pages-carries-number = Page number
 # Words that stand alike on many pages, as the title of the book at their top.
 pages-carries-words = Words of its own
 pages-carries-nothing = Nothing
+
+## What a box contains, chosen in its bar: "Contains [The aurora]", from a
+## list of the elements of the document; whether its name is printed as a
+## heading; the style of its text.
+
+# Of a box, in the list of what it can contain: the text that is not in a box of its own, which then goes on in this one.
+pages-contains-text = The text that runs from page to page
+pages-contains-find = Find an element
+pages-contains-none-found = No such element
+# Beside the name of an element, the page where it has a box: "p. 4", in the list of documents and in that of a box. $page: the number as the page has it.
+pages-contains-on = p. { $page }
+# The same where it goes on through boxes on several pages.
+pages-contains-from-to = p. { $first }–{ $last }
+# A switch: whether the name of the element in the box is printed as its heading.
+pages-contains-heading = Heading
+# Last in the menu of where something holds: the box is taken away, and what it contained stands in the text again.
+pages-back-into-text = Back into the text
+pages-style-new = New style…
+pages-style-new-name = Name of the new style
+
 # $length: a number as the language writes it.
 pages-mm = { $length } mm
 pages-pt = { $length } pt

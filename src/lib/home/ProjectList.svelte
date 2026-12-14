@@ -29,6 +29,7 @@
   import { t } from '$lib/i18n';
   import { whatTheyAre } from '$lib/document/what-they-are.svelte';
   import PartWord from '$lib/project/PartWord.svelte';
+  import { boxedPages } from '$lib/pages/boxes/in-the-list.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import type { Tree } from '$lib/project/model/tree';
   import { viewing, type ShownSide } from '$lib/project/ProjectView.svelte';
@@ -457,6 +458,10 @@
     new Map(choose ? [] : sides.map((side) => [side.id, whatTheyAre(side.project ?? null)])),
   );
   const saysOf = (src: Shown, id: string) => said.get(src.project)?.(id) ?? null;
+  /** On which page an element has its box, while the pages of its document are shown. */
+  const boxed = $derived(
+    new Map(choose ? [] : sides.map((side) => [side.id, boxedPages(side.project ?? null)])),
+  );
   /** The menu of what an element of a project shown is, where that is said. What is chosen in it is undone in the list too. */
   function partMenu(src: Shown, id: string): MenuItem[] | null {
     const project = src.live;
@@ -1205,6 +1210,7 @@
     {@const holds = (src.tree.children.get(id)?.length ?? 0) > 0}
     {@const open = holds && isUnfolded(src, id)}
     {@const says = saysOf(src, id)}
+    {@const boxedOn = boxed.get(src.project)?.(id)}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
       class="row element"
@@ -1272,6 +1278,7 @@
           at="row"
           menu={() => partMenu(src, id) ?? []}
         />{/if}
+      {#if boxedOn}<span class="boxed-on" data-boxed-on={boxedOn}>{boxedOn}</span>{/if}
     </div>
     {#if open}
       {@render branch(src, src.tree.children.get(id) ?? [], depth + 1, indent)}
@@ -1361,6 +1368,13 @@
   .name {
     flex: 1;
     min-width: 0;
+  }
+  /* The page on which an element has its box. */
+  .boxed-on {
+    flex: none;
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
   }
   /* The folder that receives what comes from outside: its tray on the colour of what is marked, and a word beside its name. */
   .receives {

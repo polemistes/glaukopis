@@ -321,8 +321,8 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     case 'page':
       return page ? sides(page, (side) => map?.paths?.[side]) : [];
     case 'box':
-      // That of the running text is as large as the margins let it be.
-      return there?.box && there.box.carries !== 'text'
+      // That of the running text is as large as the margins let it be; one that was drawn for it, as it was drawn.
+      return there?.box && (there.box.carries !== 'text' || there.box.drawn)
         ? sides(
             there.box,
             (side) => told?.paths?.[side] ?? (there.box!.path && `${there.box!.path}/${side}`),

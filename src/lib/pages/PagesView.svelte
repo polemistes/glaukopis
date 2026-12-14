@@ -43,6 +43,8 @@
   import { clampZoom, PX_PER_PT, stepped } from '$lib/ui/zoom';
   import { newId } from '$lib/util/id';
   import { Adjusting } from './adjusting.svelte';
+  import { letGoByKeys } from './boxes/back';
+  import { tellTheList } from './boxes/in-the-list.svelte';
   import { drawn } from './drawn';
   import Edges from './Edges.svelte';
   import Everything from './everything/Everything.svelte';
@@ -120,6 +122,17 @@
   taking.follow();
   // svelte-ignore state_referenced_locally
   const adjusting = new Adjusting(taking, pages, project, at);
+  // The list of documents is told on which pages elements have their boxes.
+  // svelte-ignore state_referenced_locally
+  tellTheList({
+    project,
+    get pages() {
+      return pages.pages;
+    },
+    get boxed() {
+      return pages.boxed;
+    },
+  });
 
   // ---- everything about what is taken ----
 
@@ -496,6 +509,8 @@
     window.addEventListener('keydown', onkeydown);
     return () => window.removeEventListener('keydown', onkeydown);
   });
+  // Delete and Backspace take away a box that is taken, and what it contained is in the text again.
+  onMount(() => letGoByKeys(adjusting, here));
 
   /** Where a letter that was asked for stands, lit for a moment. */
   let lit = $state.raw<Found | null>(null);

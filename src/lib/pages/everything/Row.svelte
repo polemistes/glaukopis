@@ -36,6 +36,8 @@
   import TabsField from '../fields/TabsField.svelte';
   import WeightField from '../fields/WeightField.svelte';
   import WidthsField from '../fields/WidthsField.svelte';
+  import { newStyle } from '../boxes/contained';
+  import TextStyleField from '../boxes/TextStyleField.svelte';
   import Written from '../fields/Written.svelte';
   import { t } from '$lib/i18n';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -283,6 +285,19 @@
           </span>
         {/each}
       </span>
+    {:else if dial.id === 'textStyle'}
+      <TextStyleField
+        {label}
+        value={(dial.value as string | null) || null}
+        project={adjusting.about.project}
+        at={adjusting.about.at}
+        onchange={(name) => fix(name)}
+        onnew={(written) =>
+          adjusting.change(() => {
+            const name = newStyle(adjusting.about.project, adjusting.about.at, written);
+            if (name) fix(name);
+          })}
+      />
     {:else if dial.of === 'words'}
       <Written
         {label}

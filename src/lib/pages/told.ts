@@ -21,6 +21,8 @@ export interface About {
   single: boolean;
   /** What elements without a name are called, by their ids. */
   called: Readonly<Record<string, string>>;
+  /** The elements that boxes contain, by their ids: the first and the last page that each stands on in such a box. */
+  boxed?: Readonly<Record<string, readonly [number, number]>>;
 }
 
 /** A page by its number as it is printed, or its count where it has none. */
@@ -149,7 +151,7 @@ export const mmBoth = (width: number, height: number) =>
   t('pages-mm-both', { width: number(width * MM_PER_PT), height: number(height * MM_PER_PT) });
 
 /** What a box carries. */
-function carried(box: MapBox, about: About): string {
+export function carried(box: MapBox, about: About): string {
   switch (box.carries) {
     case 'part':
       return box.said ?? '';
