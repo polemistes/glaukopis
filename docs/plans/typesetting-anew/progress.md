@@ -939,5 +939,7 @@ For the steps that come:
 - In the pictures of `pages-in-step`, the text of a box laid with no room at its sides runs past its right edge: of the design or of the engine,
   not looked into.
 - A class named `found` takes the look of a word found by a search (`src/app.css`).
+- Ties that do not agree, two places of one text tied to one of another too far apart to share an opening, cannot all hold: the
+  texts wait for each other until nothing comes further, and one tie is let be. Nothing tells the writer so yet.
 - (from 20, not done here) A heading is rarely left alone at the foot; whether a page keeps that rule without what was adjusted is not tried;
   what no longer fits is looked for in the running text alone.

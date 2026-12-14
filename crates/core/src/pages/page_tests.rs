@@ -959,11 +959,15 @@ pub(super) mod tried {
             }
             one
         };
+        // A word tied by hand where the inline numbers agree: in the books the thirty-first paragraph of the Greek and the
+        // twenty-second of the English; where they are not here, those of one number, which answer each other one by one.
+        // Ties that do not agree cannot all hold, and one is let be.
+        let english = if super::super::reading_tests::book("greek.txt", "grc").is_some() { 21 } else { 30 };
         let nearer = super::super::adjusting_tests::adjusted(json!([
             half("n1", "g", "t", None),
             half("n2", "t", "g", None),
             half("w1", "g", "t", Some(30)),
-            half("w2", "t", "g", Some(21)),
+            half("w2", "t", "g", Some(english)),
         ]));
         let read = super::super::reading_tests::read_whole(&doc, &design, &nearer, STYLE, None);
         assert_eq!(read.halves.len(), 4);
