@@ -19,6 +19,11 @@
  *   page does;
  * - *the document*, where the page has no letter: the first page.
  *
+ * **On a page laid by hand** (`PageMap.own`, step 20) it is no adjustment: the
+ * page has a design of its own, and the box is said there, as a box of the
+ * design, `pages/<its design>/boxes/<name>` (`laying.ts`). Such a page may hold
+ * nothing but boxes, whose letters move where those do.
+ *
  * **Said to hold elsewhere**, in an element or everywhere, it is no
  * adjustment any more: each thing that was said of it is a change of the
  * design by its path, `pages/<design>/boxes/<name>/<setting>`, kept by the
@@ -35,6 +40,7 @@ import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { asStep } from './changes-told';
+import { designPath } from './laying';
 
 /** A part of a page, in points from its top left corner. */
 export interface Rect {
@@ -152,6 +158,10 @@ export function drawBox(
   home?: Home,
 ): string | null {
   const name = `b${newId().slice(0, 8)}`;
+  if (map.own && map.design) {
+    project.sayDesign(at, { [`${designPath(map.design)}/boxes/${name}`]: said });
+    return name;
+  }
   const by = keptBy(project, at, map, said.carries, home);
   const kept = project.adjust(by.element, asAdjustment(name, said, by.from));
   return kept === null ? null : name;

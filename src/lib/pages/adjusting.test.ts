@@ -387,6 +387,20 @@ describe('where it can hold', () => {
     ]);
   });
 
+  it('of a page laid by hand is in its own design, and of every page like it in that which its own is made on', () => {
+    const laid = page({ design: 'page-x', own: true, within: [], paths: paths('text') });
+    const taken: Taken = {
+      ...onPage({ margin: 'top' }, laid),
+      page: { ...size, laid: { design: 'page-x', own: true, based: 'two-texts' } },
+    };
+    const places = placesOf(taken, about());
+    expect(places.map((x) => [x.name, x.at, x.of])).toEqual([
+      ['Only this page', 'everywhere', 'page-x'],
+      ['Every page like this', 'everywhere', 'two-texts'],
+      ['All pages', 'everywhere', undefined],
+    ]);
+  });
+
   it('is not in an element that has a design of its own, and an element without a name is called by its division', () => {
     const own = p.addChild(tides, { title: '', body: 'Alone' })!;
     const place: TextPlace = { element: own, steps: [{ block: 0 }] };

@@ -310,7 +310,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 17;
+const DESIGNS: usize = 18;
 
 /// The pictures that a design may hold of its own, and the folder they are in.
 fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
@@ -604,6 +604,20 @@ fn with_boxes(which: usize) -> Design {
             let used = json!({"page": "laid", "then": ["text"]});
             design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
         }
+        17 => {
+            // The first pages are laid by hand, each with a design of its own, one of them empty, and the text goes on after them.
+            let given = |id: &str, more: serde_json::Value| boxed(json!({"element": id}), more);
+            let own = |boxes: serde_json::Value| page(json!({"own": true, "based": "text", "boxes": boxes}));
+            design
+                .pages
+                .insert("page-a".into(), own(json!({"text": null, "e2": given("e2", json!({"top": 0, "foot": 0}))})));
+            design.pages.insert("page-b".into(), own(json!({"text": null})));
+            let c = json!({"text": null, "g1": given("g1", json!({"top": 0, "height": 120, "away": 6})),
+                "e4": given("e4", json!({"top": 130, "foot": 0, "columns": 2}))});
+            design.pages.insert("page-c".into(), own(c));
+            let used = json!({"page": "page-a", "then": ["page-b", "page-c", "text"]});
+            design.uses.insert("all".into(), serde_json::from_value(used).unwrap());
+        }
         16 => {
             // The design has pictures of its own: one that the text goes round, one in the margin, where what stands by
             // its line is clear of it, one behind every page, and one that is on no page but those that elements begin on.
@@ -649,10 +663,13 @@ fn with_boxes(which: usize) -> Design {
     };
     let begins = [
         "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
-        "page", "page", "left", "right",
+        "page", "page", "left", "right", "page",
     ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
-    design.uses.insert("level-1".into(), used);
+    // Of the pages laid by hand all are the document's own, and the text goes through them.
+    if which != 17 {
+        design.uses.insert("level-1".into(), used);
+    }
     design
 }
 
@@ -910,7 +927,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut drawn = Dice(dice.0 ^ 0x5555);
         for n in 0..90 {
             stamps.hold(&book, &mut drawn);
-            let what = match dice.next(if (12..16).contains(&which) { 11 } else { 8 }) {
+            let what = match dice.next(if (12..16).contains(&which) || which == 17 { 11 } else { 8 }) {
                 8.. => change_named(&mut doc, &mut dice, &mut gone),
                 0 | 1 => change_parts(&mut doc, &mut dice),
                 2 => change_pictures(&mut doc, &mut dice),

@@ -104,7 +104,8 @@ pub struct State {
     /// [`Pin`]: super::adjusting::Pin
     pub pinned: Vec<(usize, usize)>,
     /// The page is left to what boxes name and is still to stand on those of
-    /// the element that the text has ended for, or on those laid before all text.
+    /// the element that the text has ended for, or on those laid before all text;
+    /// or to one of its pages that was laid by hand and is still to come.
     pub held: bool,
     /// What boxes name that has begun on a page after which all are like it,
     /// so that it does not begin again on those: by its id, so that what is

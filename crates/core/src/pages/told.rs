@@ -23,6 +23,7 @@ use super::book::Book;
 use super::flow::{Aside, Flow, Of, Put, Stands};
 use super::fonts::{Whose, fonts};
 use super::held::Held;
+use super::laying::{PageLaid, laid_of};
 use super::lines::{Line, SAME_ROOM};
 use super::map;
 use super::paging::{Holds, Page, PageBox};
@@ -48,6 +49,12 @@ pub struct PageOf {
     /// The element whose pages these are, where that has pages of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub on: Option<String>,
+    /// What it is among the pages it is one of, where it can be laid by hand (`laying.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub laid: Option<PageLaid>,
+    /// What was adjusted by hand and acts on it, by the ids of the adjustments.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub adjusted: Vec<String>,
 }
 
 /// Something the writer is to know of the pages.
@@ -116,14 +123,16 @@ pub struct PagesMade {
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
 pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let numbered = Numbered::of(book);
-    let one = |(page, running): (&Page, &Running)| PageOf {
+    let one = |(n, (page, running)): (usize, (&Page, &Running))| PageOf {
         stamp: stamp(&book.flow, page, running),
         width: page.width,
         height: page.height,
         label: if numbered.is(page) { running.page.clone() } else { String::new() },
         on: page.on.and_then(|n| book.flow.read.elements[n].id.as_deref().map(str::to_owned)),
+        laid: laid_of(book, n),
+        adjusted: Vec::new(),
     };
-    let pages = book.pages.iter().zip(&book.running).map(one).collect();
+    let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
     let called = nameless.filter_map(|e| Some((e.id.as_deref()?.to_owned(), e.division.as_ref()?.word.to_string())));
     let (fonts, of_fonts) = fonts_of(book);

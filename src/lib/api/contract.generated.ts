@@ -6496,14 +6496,34 @@ export const pagesMade: pages.PagesMade = {
   ],
   "pages": [
     {
+      "adjusted": [
+        "a1"
+      ],
       "height": 663.5,
       "label": "xii",
+      "laid": {
+        "based": "design-d1",
+        "design": "page-a1",
+        "once": true,
+        "own": true
+      },
       "stamp": 9007199254740991,
       "width": 442.0
     },
     {
+      "adjusted": [
+        "a1"
+      ],
       "height": 663.5,
       "label": "xii",
+      "laid": {
+        "based": "design-d1",
+        "called": "Two texts and a song",
+        "design": "page-a1",
+        "every": "chapter",
+        "once": true,
+        "own": true
+      },
       "on": "e1",
       "stamp": 9007199254740991,
       "width": 442.0
@@ -6608,6 +6628,60 @@ export const pagesBoxes: pages.BoxOn[] = [
     "width": 140.0,
     "x": 72.0,
     "y": 72.0
+  }
+];
+
+export const pagesLaid: pages.Laid = {
+  "letGo": [
+    "page-a1"
+  ],
+  "page": 3,
+  "say": {
+    "pages/page-b2": {
+      "based": "text",
+      "boxes": {
+        "text": null
+      },
+      "own": true
+    },
+    "uses/all/then": [
+      "page-b2",
+      "text"
+    ]
+  }
+};
+
+export const pagesLayings: pages.Laying[] = [
+  {
+    "do": "after",
+    "id": "b2"
+  },
+  {
+    "do": "before",
+    "id": "b3"
+  },
+  {
+    "do": "copy",
+    "id": "b4"
+  },
+  {
+    "do": "away"
+  },
+  {
+    "count": 2,
+    "do": "move",
+    "to": 5
+  },
+  {
+    "do": "design",
+    "every": true,
+    "id": "b5",
+    "name": "opening"
+  },
+  {
+    "do": "make",
+    "id": "d1",
+    "name": "Two texts and a song"
   }
 ];
 
@@ -7031,7 +7105,7 @@ export const pageMaps: pages.PageMap[] = [
         "y": 72.0
       }
     ],
-    "design": "text",
+    "design": "page-a1",
     "from": {
       "at": 4,
       "element": "e1",
@@ -7069,6 +7143,7 @@ export const pageMaps: pages.PageMap[] = [
       "top": 72.0
     },
     "number": 1,
+    "own": true,
     "paths": {
       "foot": "pages/text/foot",
       "height": "pages/text/height",

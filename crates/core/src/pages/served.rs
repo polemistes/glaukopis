@@ -28,6 +28,7 @@ use super::book::Book;
 use super::design::Design;
 use super::drawing;
 use super::everything::{AskedOf, everything};
+use super::laying::{self, Laid, Laying};
 use super::letters;
 use super::map::{self, BoxOn, Found, LookTold, PageMap, Spot};
 use super::pdf::{self, About};
@@ -113,6 +114,8 @@ enum Ask {
     Look(AskedOf),
     /// The boxes that name an element or a picture, by its id.
     Boxes(String),
+    /// What is to be said of the design for something to be done to a page.
+    Lay(usize, Laying),
     /// All the pages as a PDF.
     Pdf,
 }
@@ -130,6 +133,7 @@ enum Answer {
     Found(Option<Found>),
     Look(Option<Box<LookTold>>),
     Boxes(Vec<BoxOn>),
+    Laid(Option<Laid>),
     /// The pages as a PDF, in a file.
     Pdf(PathBuf),
     /// Everything asked for has been told.
@@ -236,6 +240,7 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
         Ask::Find(spot, from) => return Answer::Found(map::find(book, &spot, from)),
         Ask::Look(asked) => return Answer::Look(everything(book, &asked).map(Box::new)),
         Ask::Boxes(id) => return Answer::Boxes(map::boxes_of(book, &id)),
+        Ask::Lay(page, laying) => return Answer::Laid(laying::lay(book, page, &laying)),
         Ask::Pdf => {
             let path = job.place.join("pages.pdf");
             let write = |bytes: Vec<u8>| std::fs::write(&path, bytes).context(|| tr!("io-writing", path = &path));
@@ -462,6 +467,20 @@ pub fn boxes(work: &Path, key: &str, id: &str) -> Result<Vec<BoxOn>> {
     })
 }
 
+/// What is to be said of the design for something to be done to a page of a
+/// key, counted from 1, as its pages were made last; none where it cannot be done there.
+pub fn lay(work: &Path, key: &str, page: usize, laying: &Laying) -> Result<Option<Laid>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = None;
+        ask(child, &Ask::Lay(page, laying.clone()), ASKING_TIME, &mut |answer| {
+            if let Answer::Laid(laid) = answer {
+                out = laid.clone();
+            }
+        })?;
+        Ok(out)
+    })
+}
+
 /// Writes the pages of a key, as they were made last, as a PDF. It is put
 /// where it is to be once it is written whole.
 pub fn pdf(work: &Path, key: &str, path: &Path) -> Result<()> {
@@ -534,7 +553,7 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             failed = Some(failure);
             true
         }
-        Answer::Made(..) | Answer::Found(_) | Answer::Look(_) | Answer::Boxes(_) | Answer::Pdf(_) => {
+        Answer::Made(..) | Answer::Found(_) | Answer::Look(_) | Answer::Boxes(_) | Answer::Laid(_) | Answer::Pdf(_) => {
             told(answer);
             true
         }

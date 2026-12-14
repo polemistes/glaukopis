@@ -63,6 +63,9 @@ pub struct Pages {
     boxes: Vec<Vec<BoxDesign>>,
     /// Those of them that name something.
     given: Vec<Vec<Given>>,
+    /// How many of them come before the last that was laid by hand, with it: a design of
+    /// one page's own (`own` in `sheet.rs`), which is made though nothing is put on it.
+    pub kept: usize,
 }
 
 /// How something is carried by a box.
@@ -115,8 +118,10 @@ impl Pages {
         let boxes: Vec<Vec<BoxDesign>> = designs.iter().map(|name| known[name.as_str()].clone()).collect();
         let pictures = |on: usize| boxes[on].iter().filter(|b| b.carries == Carries::Picture).map(|b| b.style.clone());
         let last = designs.len() - 1;
+        let kept = designs[..last].iter().rposition(|name| design.is_own(name)).map_or(0, |n| n + 1);
         Pages {
             by,
+            kept,
             begins: of.and_then(|u| u.begins),
             count: of.and_then(|u| u.count),
             numbers: of.and_then(|u| u.numbers.clone()),

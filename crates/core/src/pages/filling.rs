@@ -487,6 +487,8 @@ impl Maker<'_> {
             let coming = pages.nth(nth + 1);
             let mut named = next.waits.iter().filter_map(|rest| self.named(rest));
             next.held = named.any(|of| rows.asks_for_pages(of, run, coming));
+            // A page that was laid by hand is made, though its text has ended before it and nothing is on it.
+            next.held |= pages.kept > nth + 1 && self.is_past(rows.on_run(run), &next.at);
         }
         if next.held {
             return;

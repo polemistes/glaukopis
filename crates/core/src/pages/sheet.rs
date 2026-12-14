@@ -30,9 +30,13 @@ use super::shapes::{Around, Shape};
 pub const TEXT_STYLE: &str = "textStyle";
 
 /// What is said of pages by a set that is not read into [`PageDesign`].
-const BASED: &str = "based";
+pub(super) const BASED: &str = "based";
 const LEFT: &str = "left";
-const BOXES: &str = "boxes";
+pub(super) const BOXES: &str = "boxes";
+/// A design of pages that is one page's own, laid by hand: what is said of that page alone is said in it (`laying.rs`).
+pub const OWN: &str = "own";
+/// What the writer calls a design of pages that was made of a page.
+pub const NAME: &str = "name";
 /// No page is less wide or high than this.
 const LEAST: f64 = 10.0;
 /// A box has no more columns than this, whatever is said.
@@ -663,6 +667,11 @@ impl Design {
             self.name_colour(&mut of.ink);
         }
         page
+    }
+
+    /// Whether a design of pages is one page's own, laid by hand.
+    pub fn is_own(&self, name: &str) -> bool {
+        self.pages.get(name).and_then(|said| said.get(OWN)).and_then(Value::as_bool).unwrap_or(false)
     }
 
     /// The boxes of a design in their order, as they are at either side.

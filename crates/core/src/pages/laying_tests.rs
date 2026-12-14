@@ -1,0 +1,219 @@
+//! Pages laid one by one, by hand: added, taken away, moved, copied, and made by another design.
+
+use serde_json::{Value, json};
+
+use super::adjusting::Nearer;
+use super::book::Book;
+use super::design::Design;
+use super::laid_tests::{doc, element, stands_in, told};
+use super::laying::{Laid, Laying, laid_of, lay};
+use super::page_tests::{STYLE, design, nothing_is_lost};
+use super::reading_tests::read_whole;
+use super::settings::Said;
+use crate::document::Document;
+
+fn book(doc: &Document, design: &Design) -> Book {
+    let book = Book::new(read_whole(doc, design, &Nearer::default(), STYLE, None), design.clone());
+    nothing_is_lost(&book.flow, &book.pages);
+    book
+}
+
+/// The design with what was laid written into it, as the window writes it: all
+/// that is said of the designs that are let go first, then what is said.
+fn written(design: &Design, laid: &Laid) -> Design {
+    let mut said = serde_json::to_value(design).unwrap();
+    for name in &laid.let_go {
+        said["pages"].as_object_mut().unwrap().remove(name);
+    }
+    let changes: Said = laid.say.clone().into_iter().collect();
+    let (out, gone) = Design::changed(said, &changes).unwrap();
+    assert!(gone.is_empty(), "{gone:?} of {laid:?}");
+    out
+}
+
+/// Lays a page of a document and makes it again: the design and the book after it.
+fn lay_on(doc: &Document, design: &Design, page: usize, laying: Laying) -> (Design, Book, Laid) {
+    let before = book(doc, design);
+    let laid = lay(&before, page, &laying).unwrap_or_else(|| panic!("{laying:?} on page {page}"));
+    let design = written(design, &laid);
+    let after = book(doc, &design);
+    (design, after, laid)
+}
+
+fn names(book: &Book) -> Vec<String> {
+    book.pages.iter().map(|p| p.design.as_deref().unwrap_or("-").to_owned()).collect()
+}
+
+fn own(n: &str) -> String {
+    format!("page-{n}")
+}
+
+fn three() -> Document {
+    doc(vec![told("a", 1, 400), told("b", 1, 200), told("c", 1, 200)])
+}
+
+#[test]
+fn a_page_that_is_added_is_empty_and_the_text_goes_on_after_it() {
+    let d = design(json!({}));
+    let before = book(&three(), &d);
+    let (d, after, laid) = lay_on(&three(), &d, 1, Laying::After { id: "x".into() });
+    assert_eq!(laid.page, 2);
+    assert_eq!(names(&after)[..3], ["text".to_owned(), own("x"), "text".into()]);
+    assert!(after.pages[1].is_empty());
+    assert_eq!(after.pages.len(), before.pages.len() + 1);
+    // The text stands on the pages as it did, one page on.
+    assert_eq!(after.pages[2].from.at, before.pages[1].from.at);
+    let told = laid_of(&after, 1).unwrap();
+    assert!(told.own && told.once && !told.first, "{told:?}");
+    // Taken away, it is as it was.
+    let (_, again, _) = lay_on(&three(), &d, 2, Laying::Away);
+    assert_eq!(names(&again), names(&before));
+    // A page made as all the rest are cannot be taken away, nor moved.
+    assert!(lay(&before, 2, &Laying::Away).is_none());
+    assert!(lay(&before, 2, &Laying::Move { count: 1, to: 1 }).is_none());
+}
+
+#[test]
+fn a_page_laid_by_hand_is_made_though_nothing_is_on_it_and_all_text_has_ended() {
+    let d = design(json!({}));
+    let short = doc(vec![told("a", 1, 30)]);
+    let (d, after, _) = lay_on(&short, &d, 1, Laying::After { id: "x".into() });
+    assert_eq!(names(&after), ["text".to_owned(), own("x")]);
+    let (_, after, _) = lay_on(&short, &d, 2, Laying::After { id: "y".into() });
+    assert_eq!(names(&after), ["text".to_owned(), own("x"), own("y")]);
+    // So also before all text, where everything stands in boxes.
+    let d = design(json!({}));
+    let (d, after, _) = lay_on(&short, &d, 1, Laying::Before { id: "x".into() });
+    assert_eq!(names(&after), [own("x"), "text".to_owned()]);
+    let path = format!("pages/{}/boxes/one", own("x"));
+    let d =
+        written(&d, &Laid { say: [(path, element("a", json!({"top": 0, "height": 200})))].into(), ..Laid::default() });
+    let after = book(&short, &d);
+    assert_eq!(names(&after), [own("x")]);
+    assert_eq!(stands_in(&after.flow, &after.pages, "a1"), ["1.one"]);
+}
+
+#[test]
+fn a_page_whose_boxes_are_copied_has_them_waiting_for_what_they_carry() {
+    let d = design(json!({}));
+    let short = doc(vec![told("a", 1, 30), told("b", 1, 30)]);
+    let (d, _, _) = lay_on(&short, &d, 1, Laying::Before { id: "x".into() });
+    let path = format!("pages/{}/boxes/one", own("x"));
+    let one = element("a", json!({"top": 0, "height": 200, "ground": "#eeeeee"}));
+    let d = written(&d, &Laid { say: [(path, one)].into(), ..Laid::default() });
+    let (d, after, laid) = lay_on(&short, &d, 1, Laying::Copy { id: "y".into() });
+    assert_eq!(laid.page, 2);
+    assert_eq!(names(&after)[..2], [own("x"), own("y")]);
+    let copied = after.pages[1].boxes.iter().find(|b| &*b.name == "one").expect("the box is copied");
+    assert_eq!((copied.carries, copied.named.as_deref(), copied.stays), ("nothing", None, true));
+    assert_eq!(copied.look.ground, Some("#eeeeee".into()));
+    // Given another element, that stands there.
+    let path = format!("pages/{}/boxes/one/carries", own("y"));
+    let d = written(&d, &Laid { say: [(path, json!({"element": "b"}))].into(), ..Laid::default() });
+    let after = book(&short, &d);
+    assert_eq!(stands_in(&after.flow, &after.pages, "b1"), ["2.one"]);
+    assert_eq!(names(&after), [own("x"), own("y")]);
+}
+
+#[test]
+fn a_page_and_two_that_face_each_other_are_moved() {
+    let d = design(json!({}));
+    let all = three();
+    let mut d = d;
+    for (page, id) in [(1, "p"), (2, "q"), (3, "r")] {
+        d = lay_on(&all, &d, page, Laying::Before { id: id.into() }).0;
+    }
+    let before = book(&all, &d);
+    assert_eq!(names(&before)[..4], [own("p"), own("q"), own("r"), "text".into()]);
+    let (_, after, laid) = lay_on(&all, &d, 3, Laying::Move { count: 1, to: 1 });
+    assert_eq!((names(&after)[..3].to_vec(), laid.page), (vec![own("r"), own("p"), own("q")], 1));
+    let (_, after, laid) = lay_on(&all, &d, 1, Laying::Move { count: 2, to: 4 });
+    assert_eq!((names(&after)[..3].to_vec(), laid.page), (vec![own("r"), own("p"), own("q")], 2));
+    // Past the last that is laid: before what has no box yet.
+    let (_, after, _) = lay_on(&all, &d, 1, Laying::Move { count: 1, to: 4 });
+    assert_eq!(names(&after)[..4], [own("q"), own("r"), own("p"), "text".into()]);
+    // Not onto itself.
+    assert!(lay(&before, 2, &Laying::Move { count: 1, to: 2 }).is_none());
+}
+
+#[test]
+fn a_design_made_of_a_page_is_its_boxes_without_what_they_carry_and_is_chosen_for_another() {
+    let d = design(json!({}));
+    let all = doc(vec![told("a", 1, 30), told("b", 1, 30), told("c", 1, 30), told("d", 1, 30)]);
+    let (d, _, _) = lay_on(&all, &d, 1, Laying::Before { id: "x".into() });
+    let (d, _, _) = lay_on(&all, &d, 1, Laying::After { id: "y".into() });
+    let boxes = [
+        ("one", element("a", json!({"top": 0, "height": 100, "ground": "#eeeeee"}))),
+        ("two", element("b", json!({"top": 120, "height": 100}))),
+    ];
+    let say = boxes.map(|(name, of)| (format!("pages/{}/boxes/{name}", own("x")), of));
+    let d = written(&d, &Laid { say: say.into(), ..Laid::default() });
+    let before = book(&all, &d);
+    let (d, after, laid) = lay_on(&all, &d, 1, Laying::Make { id: "m".into(), name: "Two texts".into() });
+    assert_eq!(laid.let_go, [own("x")]);
+    // The page looks as it did.
+    assert_eq!(after.pages[0].boxes, before.pages[0].boxes);
+    let told = laid_of(&after, 0).unwrap();
+    assert!(told.own);
+    let made = &d.pages["design-m"];
+    assert_eq!(made["name"], json!("Two texts"));
+    assert_eq!(made["boxes"]["one"]["carries"], json!("nothing"));
+    // Chosen for the other page, its boxes are there and wait for what they carry; the first page keeps its.
+    let (_, after, _) = lay_on(&all, &d, 2, Laying::Design { name: "design-m".into(), every: false, id: "z".into() });
+    let waits: Vec<(&str, &str)> = after.pages[1].boxes.iter().map(|b| (&*b.name, b.carries)).collect();
+    assert!(waits.contains(&("one", "nothing")) && waits.contains(&("two", "nothing")), "{waits:?}");
+    assert_eq!(stands_in(&after.flow, &after.pages, "a1"), ["1.one"]);
+}
+
+#[test]
+fn another_design_for_every_page_like_one_is_said_where_those_have_theirs() {
+    let d = design(
+        json!({"pages": {"opening": {"top": 90}, "wide": {"top": 40}}, "uses": {"level-1": {"page": "opening"}}}),
+    );
+    let all = three();
+    let before = book(&all, &d);
+    let n = before.pages.iter().position(|p| p.opens && p.on == Some(1)).unwrap();
+    let told = laid_of(&before, n).unwrap();
+    assert!(told.first && !told.own, "{told:?}");
+    let (_, after, laid) =
+        lay_on(&all, &d, n + 1, Laying::Design { name: "wide".into(), every: true, id: String::new() });
+    assert_eq!(laid.say.keys().collect::<Vec<_>>(), ["uses/level-1/page"]);
+    let openings: Vec<&str> = after.pages.iter().filter(|p| p.opens).map(|p| p.design.as_deref().unwrap()).collect();
+    assert_eq!(openings, ["wide", "wide", "wide"]);
+    // For it alone, the others keep theirs.
+    let (_, after, _) = lay_on(&all, &d, n + 1, Laying::Design { name: "wide".into(), every: false, id: "w".into() });
+    let openings: Vec<&str> = after.pages.iter().filter(|p| p.opens).map(|p| p.design.as_deref().unwrap()).collect();
+    assert_eq!(openings, ["opening", &own("w"), "opening"]);
+}
+
+#[test]
+fn the_pages_of_elements_keep_theirs_when_those_of_the_document_are_laid() {
+    let d = design(json!({"pages": {"opening": {"top": 90}}, "uses": {"level-1": {"page": "opening"}}}));
+    let all = doc(vec![told("front", 2, 300), told("a", 1, 400), told("b", 1, 200)]);
+    let before = book(&all, &d);
+    assert_eq!(before.pages[0].on, None);
+    let (_, after, laid) = lay_on(&all, &d, 1, Laying::After { id: "x".into() });
+    assert_eq!(laid.say.get("uses/level-1/then"), Some(&json!(["text"])), "{laid:?}");
+    let of = |book: &Book| -> Vec<String> {
+        book.pages.iter().filter(|p| p.on.is_some()).map(|p| p.design.as_deref().unwrap_or("-").to_owned()).collect()
+    };
+    assert_eq!(of(&after), of(&before));
+}
+
+#[test]
+fn what_cannot_be_laid_is_said_so() {
+    let d = design(json!({}));
+    let before = book(&three(), &d);
+    let none: Vec<Laying> = vec![
+        Laying::After { id: "a b".into() },
+        Laying::After { id: String::new() },
+        Laying::Design { name: "nowhere".into(), every: false, id: "w".into() },
+        Laying::Move { count: 1, to: 99 },
+    ];
+    for laying in none {
+        assert!(lay(&before, 1, &laying).is_none(), "{laying:?}");
+    }
+    assert!(lay(&before, 0, &Laying::Away).is_none());
+    assert!(lay(&before, 99, &Laying::Away).is_none());
+    let _: Value = serde_json::to_value(Laying::Away).unwrap();
+}

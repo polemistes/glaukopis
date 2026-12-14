@@ -25,6 +25,7 @@
     type BoxSaid,
     type DesignChanges,
     type Found,
+    type Laying,
     type Leads,
     type MapThing,
     type Spot,
@@ -69,6 +70,7 @@
   import TakenBar from './TakenBar.svelte';
   import { Taking, type Point } from './taking.svelte';
   import { drawBox, drawnIn } from './drawn-boxes';
+  import { layPage } from './laying';
   import Through from './through/Through.svelte';
   import { wordsOn } from './testing';
   import { firstUnder } from './under';
@@ -625,6 +627,10 @@
         return name;
       },
       drawn: () => drawnIn(project),
+      // Something done to a page by hand, as its menu does it (`laying.ts`); and what each page is among its pages.
+      lay: (n: number, what: Laying) => layPage(project, at, key, n, what),
+      laid: () => pages.pages.map((page) => page.laid ?? null),
+      sizes: () => pages.pages.map((page) => [page.width, page.height]),
       boxes: (id: string) => pagesBoxes(key, id),
       boxed: () => pages.boxed,
       // The pictures of the document, by the ids that a box can name them by.

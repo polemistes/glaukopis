@@ -227,6 +227,59 @@ export interface PageOf {
   label: string;
   /** The element whose pages these are, where that has pages of its own. */
   on?: string;
+  /** What it is among the pages it is one of, where it can be laid by hand. */
+  laid?: PageLaid;
+  /** What was adjusted by hand and acts on it, by the ids of the adjustments (`AdjustedAt.id`). */
+  adjusted?: string[];
+}
+
+/**
+ * What a page is among the pages it is one of: those of the document, or of
+ * an element that has pages of its own (`crates/core/src/pages/laying.rs`).
+ */
+export interface PageLaid {
+  /** The name of its design. */
+  design: string;
+  /** What the writer called that, where it was made of a page. */
+  called?: string;
+  /** Its design is its own alone, laid by hand: what is said of this page alone is said there, `pages/<design>/…`. */
+  own?: boolean;
+  /** The design that its own is made on, where it has one: what is said of every page like it is said there. */
+  based?: string;
+  /** It has a place of its own among its pages, and is not one of those that come after all of them: it can be taken away and moved. */
+  once?: boolean;
+  /** It is the first of its pages. */
+  first?: boolean;
+  /** Where another design is said for every page like it, and those are of every element of a division: what that is called in the document's words. */
+  every?: string;
+}
+
+/** What is done to a page by hand. An `id` names a design that is made, and is new: `newId()`. */
+export type Laying =
+  /** An empty page after it, or before it. */
+  | { do: 'after' | 'before'; id: string }
+  /** A page after it with the same boxes, each that named something waiting to be told what it carries. */
+  | { do: 'copy'; id: string }
+  /** It is taken away with its boxes, and never a text. */
+  | { do: 'away' }
+  /** It, or it and the page after it (`count` 2), stands before the page `to`, or after the last of its pages where `to` is one past that. */
+  | { do: 'move'; count: number; to: number }
+  /** Another of the document's designs for it: for it alone, or for every page like it. */
+  | { do: 'design'; name: string; every: boolean; id: string }
+  /** A design of the document made of it, its boxes and how they look without what they carry, by the name the writer gives. */
+  | { do: 'make'; id: string; name: string };
+
+/**
+ * What is to be said of the design for a page to be laid so: written by
+ * `layPages` (`src/lib/pages/laying.ts`) as one step of undo.
+ */
+export interface Laid {
+  /** The designs of pages of which all that the document says is let go first: every path `pages/<name>` and under it. */
+  letGo?: string[];
+  /** Changes of the design, by their paths. */
+  say: Record<string, unknown>;
+  /** The page, counted from 1, on which what was done is to be seen. */
+  page: number;
 }
 
 /** Something the writer is to know of the pages. */
@@ -413,6 +466,12 @@ export interface PageMap {
   left: boolean;
   /** The name of its design; none of a page that is left empty. */
   design?: string;
+  /**
+   * Its design is its own alone, laid by hand (`PageLaid.own`): what is said of
+   * this page alone, a box drawn on it among it, is said there, `pages/<design>/…`,
+   * and not as an adjustment that goes with a letter.
+   */
+  own?: boolean;
   /** How wide its margins are, the inner being that at the spine. None of a page that is left empty. */
   margins?: Record<Margin, number>;
   /** Where the design says its size and its margins, each by its path: `pages/text/inner`. Those of `pages/text/` hold for all pages that say nothing else. */
@@ -560,6 +619,14 @@ export const pagesAll = (key: string, asked: AllAsked) =>
  * id, on all pages, in the order in which it goes through them.
  */
 export const pagesBoxes = (key: string, id: string) => call<BoxOn[]>('pages_boxes', { key, id });
+
+/**
+ * What is to be said of the design for something to be done to a page,
+ * counted from 1, as the pages of a key were made last; nothing where it
+ * cannot be done there.
+ */
+export const pagesLay = (key: string, page: number, laying: Laying) =>
+  call<Laid | null>('pages_lay', { key, page, laying });
 
 /** What a font has that can be chosen; nothing of one that is not there. */
 export interface FontHas {

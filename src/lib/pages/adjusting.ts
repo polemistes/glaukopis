@@ -554,7 +554,10 @@ export function placesOf(taken: Taken, about: About): Place[] {
       here('pages-column-of-it', `column-${column.column + 1}`);
     return out;
   }
-  if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
+  // A page laid by hand has a design of its own, where what is said of it alone is said (`laying.ts`).
+  const own = ofPage && map?.own && map.design ? map.design : null;
+  if (own) out.push(everywhere('pages-only-this-page', own));
+  else if (target) here(ofPage ? 'pages-only-this-page' : 'pages-only-here');
   const text = step === 'box' ? textOf(there?.box) : null;
   if (text)
     out.push({
@@ -589,7 +592,9 @@ export function placesOf(taken: Taken, about: About): Place[] {
   if (!ofPage) out.push(everywhere('pages-everywhere'));
   else {
     // The pages that are made as this one, where not all are; and all, where something is said of those.
-    const design = map?.design ?? (path.startsWith(OF_TEXT) ? TEXT : path.split('/')[1]);
+    const design = own
+      ? (taken.page?.laid?.based ?? TEXT)
+      : (map?.design ?? (path.startsWith(OF_TEXT) ? TEXT : path.split('/')[1]));
     const said = [path, ...Object.values(map?.paths ?? {})];
     if (design !== TEXT) out.push(everywhere('pages-every-page', design));
     if (said.some((one) => one.startsWith(OF_TEXT))) out.push(everywhere('pages-all-pages'));

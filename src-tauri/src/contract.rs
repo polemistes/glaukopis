@@ -569,10 +569,27 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let pages_made = {
         use glaukopis_core::pages::fonts::Whose;
+        use glaukopis_core::pages::laying::PageLaid;
         use glaukopis_core::pages::told::{FontUsed, PageOf, PagesMade, Trouble};
         PagesMade {
             pages: [None, Some("e1".into())]
-                .map(|on| PageOf { stamp: (1 << 53) - 1, width: 442.0, height: 663.5, label: "xii".into(), on })
+                .map(|on| PageOf {
+                    stamp: (1 << 53) - 1,
+                    width: 442.0,
+                    height: 663.5,
+                    label: "xii".into(),
+                    laid: Some(PageLaid {
+                        design: "page-a1".into(),
+                        called: on.as_ref().map(|_| "Two texts and a song".into()),
+                        own: true,
+                        based: Some("design-d1".into()),
+                        once: true,
+                        first: false,
+                        every: on.as_ref().map(|_| "chapter".into()),
+                    }),
+                    on,
+                    adjusted: vec!["a1".into()],
+                })
                 .into(),
             single: false,
             trouble: vec![
@@ -608,6 +625,27 @@ fn what_is_sent_is_what_the_interface_declares() {
         drawn: last,
         empty: last,
     });
+    let pages_laid = glaukopis_core::pages::laying::Laid {
+        let_go: vec!["page-a1".into()],
+        say: [
+            ("uses/all/then".into(), serde_json::json!(["page-b2", "text"])),
+            ("pages/page-b2".into(), serde_json::json!({"own": true, "based": "text", "boxes": {"text": null}})),
+        ]
+        .into(),
+        page: 3,
+    };
+    let pages_layings = {
+        use glaukopis_core::pages::laying::Laying;
+        vec![
+            Laying::After { id: "b2".into() },
+            Laying::Before { id: "b3".into() },
+            Laying::Copy { id: "b4".into() },
+            Laying::Away,
+            Laying::Move { count: 2, to: 5 },
+            Laying::Design { name: "opening".into(), every: true, id: "b5".into() },
+            Laying::Make { id: "d1".into(), name: "Two texts and a song".into() },
+        ]
+    };
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
         use glaukopis_core::pages::map::{Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
@@ -676,7 +714,8 @@ fn what_is_sent_is_what_the_interface_declares() {
                 number: 1,
                 stamp: 7,
                 left: false,
-                design: Some("text".into()),
+                design: Some("page-a1".into()),
+                own: true,
                 margins: Some(margins),
                 paths: ["width", "height", "inner", "outer", "top", "foot"]
                     .map(|of| (of.into(), format!("pages/text/{of}")))
@@ -690,6 +729,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 stamp: 8,
                 left: true,
                 design: None,
+                own: false,
                 margins: None,
                 paths: Default::default(),
                 within: Vec::new(),
@@ -1368,6 +1408,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pagesMade", "pages.PagesMade", &pages_made);
     put("pagesDrawn", "pages.PageDrawn[]", &pages_drawn);
     put("pagesBoxes", "pages.BoxOn[]", &pages_boxes);
+    put("pagesLaid", "pages.Laid", &pages_laid);
+    put("pagesLayings", "pages.Laying[]", &pages_layings);
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);

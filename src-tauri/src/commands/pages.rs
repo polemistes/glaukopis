@@ -18,6 +18,7 @@ use glaukopis_core::library::fonts::{FontFile, take_in};
 use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::fonts::{self, FontHas};
+use glaukopis_core::pages::laying::{Laid, Laying};
 use glaukopis_core::pages::map::{BoxOn, Found, LookTold, PageMap, Spot};
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
 use glaukopis_core::pages::told::PagesMade;
@@ -118,6 +119,13 @@ pub async fn pages_look(app: AppHandle, key: String, asked: AskedOf) -> CommandR
 #[tauri::command]
 pub async fn pages_boxes(app: AppHandle, key: String, id: String) -> CommandResult<Vec<BoxOn>> {
     blocking(move || Ok(served::boxes(&app.state::<AppState>().data.work(), &key, &id)?)).await
+}
+
+/// What is to be said of the design for something to be done to a page, counted from 1, as the pages of a key were made
+/// last: a page added, taken away or moved, another design for it, a design made of it. None where it cannot be done there.
+#[tauri::command]
+pub async fn pages_lay(app: AppHandle, key: String, page: usize, laying: Laying) -> CommandResult<Option<Laid>> {
+    blocking(move || Ok(served::lay(&app.state::<AppState>().data.work(), &key, page, &laying)?)).await
 }
 
 /// What a family of fonts has that can be chosen: its weights and widths, whether it has an italic, and the features of

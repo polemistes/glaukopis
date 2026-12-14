@@ -421,7 +421,7 @@ impl<'a> Maker<'a> {
 
     /// All of the document stands before this.
     pub fn is_done(&self, state: &State) -> bool {
-        self.flow.is_done(&state.at) && !self.holds(state)
+        self.flow.is_done(&state.at) && !self.holds(state) && !state.held
     }
 
     /// The page that begins so is left to what is still to be printed from

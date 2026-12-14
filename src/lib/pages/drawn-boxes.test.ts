@@ -154,6 +154,14 @@ describe('a box that is drawn', () => {
     expect(namedBy(box.said.carries)).toBeNull();
   });
 
+  it('on a page laid by hand is a box of its own design, and no adjustment', () => {
+    const { project, a } = document();
+    const map = page([text(a, 0, 60)], { design: 'page-x', own: true });
+    const name = drawBox(project, PROJECT, map, said)!;
+    expect(drawnIn(project)).toHaveLength(0);
+    expect(project.designSaid(PROJECT)).toEqual({ [`pages/page-x/boxes/${name}`]: said });
+  });
+
   it('is kept by another when it is given something else to name', () => {
     const { project, a, b } = document();
     const map = page([text(a, 0, 60), text(b, 'name', 80)]);
