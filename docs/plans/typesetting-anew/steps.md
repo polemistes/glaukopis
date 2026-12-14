@@ -49,8 +49,8 @@ session, and the table goes on:
 | 13 | What is seen is what is printed (stage A) | done 2026-12-14 |
 | 14 | The other files made of the design (stage C, its first half) | done 2026-12-14 |
 | 15 | The old form out (stage C, its second half) | done 2026-12-14 |
-| 16 | The fonts (of stage D) | **next** |
-| 17 | From a file to the document that is printed (of D), and the sketches of stage B | after 16. It ends with the owner judging the sketches |
+| 16 | The fonts (of stage D) | done 2026-12-14 |
+| 17 | From a file to the document that is printed (of D), and the sketches of stage B | **next**. It ends with the owner judging the sketches |
 | 18 | Every text in every box alike (stage B, the engine) | after 17; it does not wait for the sketches |
 | 19 | Things added, drawn and moved (stage B, the window) | **waits for the owner's word on the sketches of 17** |
 | 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | after 19 |
