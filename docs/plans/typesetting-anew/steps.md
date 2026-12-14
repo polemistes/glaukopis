@@ -599,9 +599,20 @@ it is of use to. What is to
 be built is in `plan.md`, under the stage and the headings that a step names, and a session reads those and not the
 whole of it. The session may cut its step otherwise; it writes what all parts share first, in one commit, with a page
 for the helpers in `.claude/briefs/`, as the steps before did. Every step ends as those before: its tests, its pages
-and the scripts' pictures looked at, the dice thrown long once where the engine was changed, the guide, `progress.md`,
-`to-be-tried.md` with what the owner can try. A package is made only where the owner has to test something before it
-goes on, or asks for one (the owner, 2026-12-14).
+and the scripts' pictures looked at, the guide, `progress.md`, `to-be-tried.md` with what the owner can try. A
+package is made only where the owner has to test something before it goes on, or asks for one (the owner,
+2026-12-14).
+
+**How much is checked in a step** (the owner, 2026-12-15): nothing twice, and nothing that the step did not reach.
+
+- A helper runs the quick checks (`pnpm check`, `pnpm test`, clippy), the Rust tests of the modules it changed,
+  and its own scripts. Not the whole of `cargo test --workspace`.
+- The main thread, when the helpers' work is put together: the quick checks, `cargo test --workspace` once, and
+  the new scripts of what was built, with their pictures looked at. An older script runs only where the step changed
+  what it covers; one a helper ran is not run again unless putting the work together touched its part.
+- GitHub runs the tests on every push; a session looks once at how the last push went, as it begins.
+- The long dice are thrown once at the end of each stage of `plan.md` (after its last step: 24 for stage D, 26a for
+  E, and so on), and before a package the owner is to try; not after every step.
 
 **13. What is seen is what is printed.** Stage A. *Read*: `plan.md`, *What remains* A, *Kept open*; `progress.md`,
 what was left for the stage then called 9 or 10 of the PDF.
@@ -860,7 +871,7 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
   after them (the folders of `target/debug/build/glaukopis*` whose `.d` files name a worktree). Each copies its program away at once and names
   the copy by `GLAUKOPIS_E2E_BINARY`.
 - Tell helpers never to wait by `pgrep -f`, which finds its own command, and to leave the long dice: those are
-  thrown once over everything put together, from a copy of the optimized test program (`cargo test --release
+  thrown at the end of a stage over everything put together (see *How much is checked in a step*), from a copy of the optimized test program (`cargo test --release
   --no-run`, then the copy run from `crates/core` with `GLAUKOPIS_DICE=20`).
 - `cargo test` builds the program without its window's files: `pnpm e2e:build` again before any script.
 - Look at the pages and at the scripts' pictures, also where every check passes: in each step so far something was
