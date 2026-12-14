@@ -112,9 +112,6 @@ struct Words {
     messages: HashMap<&'static str, Bundle>,
     /// What documents print, by language.
     terms: HashMap<&'static str, Bundle>,
-    /// The words of the formats in English, with the names of their terms:
-    /// "Notes" is `document-notes`. Those built in, whatever own words say.
-    english: HashMap<String, String>,
     /// The languages that have own words laid over those built in.
     own: Vec<String>,
 }
@@ -165,7 +162,7 @@ pub fn own_languages() -> Vec<String> {
 /// The words built in, and over them the own words of a folder, if there is
 /// one; with what of those was left out.
 fn make_words(own: Option<&Path>) -> (Words, Vec<LeftOut>) {
-    let mut words = Words { messages: HashMap::new(), terms: HashMap::new(), english: HashMap::new(), own: Vec::new() };
+    let mut words = Words { messages: HashMap::new(), terms: HashMap::new(), own: Vec::new() };
     for &(tag, name, text) in files::FILES {
         let resource = FluentResource::try_new(text.to_owned()).unwrap_or_else(|(resource, errors)| {
             tracing::warn!(language = tag, file = name, ?errors, "a file of words has faults");
@@ -176,18 +173,6 @@ fn make_words(own: Option<&Path>) -> (Words, Vec<LeftOut>) {
         // A name given twice is kept as it was first given.
         if let Err(errors) = bundle.add_resource(resource) {
             tracing::warn!(language = tag, file = name, ?errors, "a file of words gives names twice");
-        }
-    }
-    if let Some(english) = words.terms.get(ENGLISH) {
-        for &(tag, name, text) in files::FILES {
-            if tag != ENGLISH || name != "document.ftl" {
-                continue;
-            }
-            for id in names(text) {
-                if let Some(word) = format(english, &id, None) {
-                    words.english.insert(word.to_lowercase(), id);
-                }
-            }
         }
     }
     let mut left_out = Vec::new();
@@ -710,29 +695,6 @@ fn term_in(words: &Words, language: Option<&str>, id: &str) -> Option<String> {
     words.terms.get(found).and_then(|bundle| format(bundle, id, None))
 }
 
-/// A word of a format in the language of the document. The formats have
-/// their words in English; one that is among the words of documents
-/// ("Notes", "Bibliography", "[{} about here]") is given in the language of
-/// the document, with its capitals as they were; one of the format's own is
-/// kept as it is.
-pub fn in_language(language: Option<&str>, word: &str) -> String {
-    let trimmed = word.trim();
-    let words = words();
-    let Some(id) = words.english.get(&trimmed.to_lowercase()) else { return word.to_owned() };
-    let Some(said) = term_in(&words, language, id) else { return word.to_owned() };
-    let letters = || trimmed.chars().filter(|c| c.is_alphabetic());
-    if letters().count() > 1 && !letters().any(char::is_lowercase) {
-        // NOTES
-        said.to_uppercase()
-    } else if letters().next().is_some_and(char::is_lowercase) {
-        // fig., where the text points to a figure
-        let mut chars = said.chars();
-        chars.next().map(|first| first.to_lowercase().chain(chars).collect()).unwrap_or(said)
-    } else {
-        said
-    }
-}
-
 /// What can be given to a message: words, numbers and paths.
 pub trait Arg {
     fn value(self) -> FluentValue<'static>;
@@ -1107,8 +1069,6 @@ mod tests {
         assert_eq!(term_in(&words, Some("nb-NO"), "document-notes").as_deref(), Some("Sluttnoter"));
         assert_eq!(term_in(&words, Some("en-GB"), "document-notes").as_deref(), Some("Endnotes"));
         assert_eq!(term_in(&words, Some("nb"), "document-figure").as_deref(), Some("Figur"));
-        // The words of the formats are known by the English built in.
-        assert_eq!(words.english.get("notes").map(String::as_str), Some("document-notes"));
         assert_eq!(words.own, ["en", "nb"]);
 
         let mut left: Vec<&str> = left_out.iter().map(|l| l.id.as_str()).collect();
@@ -1126,23 +1086,5 @@ mod tests {
             say(&words, "nb", "program-missing", Some(&args)),
             "Tesseract er ikke installert, eller ble ikke funnet"
         );
-    }
-
-    #[test]
-    fn the_words_of_a_format_are_given_in_the_language_of_the_document() {
-        assert_eq!(in_language(Some("nb"), "Notes"), "Noter");
-        assert_eq!(in_language(Some("nb-NO"), "NOTES"), "NOTER");
-        assert_eq!(in_language(Some("nb"), "Bibliography"), "Litteratur");
-        assert_eq!(in_language(Some("nn"), "Abstract"), "Samandrag");
-        assert_eq!(in_language(Some("nb"), "[{} about here]"), "[{} omtrent her]");
-        assert_eq!(in_language(Some("nb"), "fig."), "fig.");
-        assert_eq!(in_language(Some("nb"), "Tables"), "Tabeller");
-        assert_eq!(in_language(Some("nb"), "table"), "tabell");
-        // A word of the format's own, and a language documents have no words in.
-        assert_eq!(in_language(Some("nb"), "Endnoter i boka"), "Endnoter i boka");
-        assert_eq!(in_language(Some("de"), "Notes"), "Anmerkungen");
-        assert_eq!(in_language(Some("xx"), "Notes"), "Notes");
-        assert_eq!(in_language(None, "Notes"), "Notes");
-        assert_eq!(term(Some("en-GB"), "document-figure").as_deref(), Some("Figure"));
     }
 }

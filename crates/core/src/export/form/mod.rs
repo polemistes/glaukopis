@@ -19,9 +19,9 @@ pub mod window;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
+pub use crate::document::Stand;
+use crate::document::kinds::Family;
 use crate::document::{Inline, Side};
-pub use crate::formats::Stand;
-use crate::formats::kinds::Family;
 use crate::pages::counting::Written;
 pub use crate::pages::settings::{Align, Begins, Caps};
 
@@ -235,7 +235,7 @@ pub struct TextStyle {
 }
 
 /// What is known of a kind of paragraph or of words where a document is
-/// written: how its paragraphs are put together (`formats/kinds.rs` has the
+/// written: how its paragraphs are put together (`document/kinds.rs` has the
 /// catalogue), what its style is called in Word and Writer, and how it is set.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Kind {

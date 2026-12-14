@@ -13,8 +13,7 @@ use super::reading_tests::{IN_PARTS, book, in_parts, of, read_in, read_with_pict
 use super::running::{self, Running};
 use super::sheet::Rect;
 use crate::document::fixtures::{kind, para, text};
-use crate::document::{Block, Document, Inline, Section};
-use crate::formats::Stand;
+use crate::document::{Block, Document, Inline, Section, Stand};
 
 pub(super) const STYLE: &str = "chicago-author-date";
 

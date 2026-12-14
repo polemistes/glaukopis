@@ -47,10 +47,6 @@ core-export-the-reference-style = stilul de citare „{ $id }”
 core-export-any-reference-style = vreun stil de citare
 core-export-the-style = stilul „{ $id }”
 
-## Document formats.
-
-core-export-not-a-length = „{ $length }” nu este o lungime
-
 ## Templates.
 
 core-export-template-bad-id = „{ $id }” nu poate fi identificatorul unui șablon

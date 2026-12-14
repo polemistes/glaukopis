@@ -5,7 +5,7 @@
 //! groups them in the text itself: the document does, here. The paragraphs
 //! that stand together are cut into stretches, runs of paragraphs with the
 //! same numbering settings, and within a stretch, and outside any, into
-//! runs by how their kind is grouped (`formats/kinds.rs`), a paragraph that
+//! runs by how their kind is grouped (`document/kinds.rs`), a paragraph that
 //! says it is new beginning a run of its own:
 //!
 //! - **Lines**: the lines of verse as one block. A paragraph of verse is a
@@ -85,7 +85,7 @@ pub(super) struct Numbers<'a> {
 }
 
 /// What stands beside a line: its number on its side, and the words in the
-/// margin, the annotation, on the side the layout says, across from the
+/// margin, the annotation, on the side the design says, across from the
 /// numbers unless it says otherwise. And what sets the line in, after what
 /// hangs in its margin and before its words: its steps, and the room of
 /// the line before where it begins where that ended.
@@ -658,14 +658,14 @@ impl Converter<'_> {
     }
 
     /// Puts what stands beside a line into it: the number on its side, the
-    /// words in the margin on the side the layout says, across from the
+    /// words in the margin on the side the design says, across from the
     /// numbers unless it says otherwise. In LaTeX they are placed in the
-    /// margin, each at the layout's length from the text, the
-    /// annotations outside the numbers where both stand on one side, by the
-    /// length the design gives them there (ADR 0076); in Word, Writer and the formats made from a
-    /// line block they stand at the head of the line or at its end. What
-    /// sets the line in stands after what hangs at its left, before its
-    /// words: in LaTeX after the command that begins the line too.
+    /// margin, each at the design's length from the text, the annotations
+    /// outside the numbers where both stand on one side, by the length the
+    /// design gives them there (ADR 0076); in Word, Writer and the kinds of
+    /// file made from a line block they stand at the head of the line or at
+    /// its end. What sets the line in stands after what hangs at its left,
+    /// before its words: in LaTeX after the command that begins the line too.
     pub(super) fn beside(&self, inner: &mut Vec<Value>, beside: &Beside) {
         // After what begins the line, before its words: found before anything is put at its end.
         let begun = if self.extras.flavour == Flavour::Latex {
@@ -917,7 +917,7 @@ impl Converter<'_> {
             return;
         }
         let mut inner = if info.base == "break" {
-            // A break holds no text of its own: the layout says what stands in it.
+            // A break holds no text of its own: the design says what stands in it.
             let sign = set.sign.trim();
             words(if sign.is_empty() { "\u{a0}" } else { sign })
         } else {
@@ -1352,7 +1352,7 @@ mod tests {
         let prose = numbered(1, None, vec![Block::paragraph(vec![marked(), text("Sing.")])]);
         let verse = numbered(1, None, vec![lines("line", vec![(Some(marked()), "Sing")])]);
         let latex = |c: &Converter| flat(&Value::Array(written(c, &prose)));
-        // Across from the numbers, as the layouts that ship have it, as far from the text as they.
+        // Across from the numbers, as the plain design has it, as far from the text as they.
         let said = latex(&converter(&keys, Flavour::Latex));
         assert!(said.contains("\\linenumberleft{1}Sing.\\linemarginright{ia.}"), "{said}");
         // On the numbers' side, outside them.
@@ -1535,12 +1535,11 @@ mod tests {
     fn code_and_a_kind_of_the_writers_own() {
         let keys = HashMap::new();
         let mut c = converter(&keys, Flavour::Docx);
-        let own = vec![crate::formats::kinds::OwnKind {
+        let own = vec![crate::document::kinds::OwnKind {
             id: "k1".into(),
             name: "Letter".into(),
-            family: crate::formats::kinds::Family::Paragraph,
+            family: crate::document::kinds::Family::Paragraph,
             based_on: "text".into(),
-            look: Default::default(),
         }];
         let mut doc = crate::document::Document { kinds: own, ..Default::default() };
         let design = crate::pages::design::Design::plain();

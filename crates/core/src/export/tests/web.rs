@@ -58,7 +58,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
     let mut table = poems("t-poems", "The poems and how long they are");
     table.rows.push(vec![
         Cell { content: vec![kind("text", "Hymns")], ..Cell::default() },
-        Cell { content: vec![kind("text", "2 342")], align: Some(crate::formats::Stand::Right), ..Cell::default() },
+        Cell { content: vec![kind("text", "2 342")], align: Some(crate::document::Stand::Right), ..Cell::default() },
     ]);
     let chapter = (of != "article" && of != "manuscript" && of != "plain").then_some("chapter");
     let mut kinds = vec![
@@ -139,7 +139,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
                 alt,
                 width,
                 numbered,
-                align: Some(crate::formats::Stand::Right),
+                align: Some(crate::document::Stand::Right),
                 wrap: Some(true),
             },
             other => other,

@@ -7,7 +7,7 @@ use super::pictures::{name_of, width_for};
 use super::plain::{clean, text_of};
 use super::*;
 use crate::document::BreakKind;
-use crate::formats::kinds;
+use crate::document::kinds;
 
 // =========================================================================
 // From the shapes of Pandoc to ours
@@ -401,7 +401,7 @@ fn break_of(attr: &Value) -> Option<BreakKind> {
 /// The kind of the catalogue whose style in Word and Writer a name is.
 fn kind_of_style(name: &str) -> Option<&'static kinds::Entry> {
     let name = name.trim();
-    kinds::catalogue().iter().find(|e| !e.style.is_empty() && e.style.eq_ignore_ascii_case(name))
+    kinds::CATALOGUE.iter().find(|e| !e.style.is_empty() && e.style.eq_ignore_ascii_case(name))
 }
 
 /// A width in hundredths, where the file gives one so.

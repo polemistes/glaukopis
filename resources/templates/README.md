@@ -3,8 +3,9 @@
 A document type says what a document of its kind consists of: the parts in
 their order, the kinds of elements and of passages it puts in hand, what it
 requires, and the files it makes (ADR 0038); and how it looks otherwise than
-the type it is based on (record 0149). One JSON file each, named by its id;
-the fields are those of `src/lib/api/templates.ts`.
+the type it is based on. One JSON file each, named by its id; the fields are
+those of `src/lib/api/templates.ts`. The types are these alone: the writer
+makes none of their own.
 
 What a type says of the document and not of how it looks stands under names
 of its own, and is as its base has it where it says nothing: `style`, the
@@ -13,12 +14,6 @@ of the pages has its number; `called`, what it calls the `bibliography` and the
 `notes`; and in `requirements`, beside the lengths, `quoteWords` and `quoteLines`:
 from how many words or lines a quotation stands by itself, of which the writer
 is reminded.
-
-`look` is the old form of how it looks, path by path (`DocumentFormat`), which
-the window still reads of a few things (the checklist, the tables and the
-figures in the text), and no file that is made. It goes with the next step of
-`docs/plans/typesetting-anew/steps.md`: write nothing new in it. The types are
-these alone: the writer makes none of their own.
 
 `design` is how it looks: the pages that Glaukopis makes itself, and every other
 kind of file
@@ -37,14 +32,12 @@ come with Glaukopis: Libertinus Serif, DejaVu Sans Mono for code, and for the
 manuscript Liberation Serif, as wide letter for letter as Times New Roman. `pages/types_tests.rs` makes whole documents with each, to be looked at.
 
 `plain.json` is the root: the text and the notes, and no other part, no
-kinds, no requirements, the document output with every target, and in
-`look` everything that differs from the bare settings of the core
-(`DocumentFormat::default()`), among it a footer that shows nothing: a
-plain page has no number (record 0181). The parts a type lists are suggested: none is
-printed where no element of its kind stands, the title page as the others.
-Every other type names the one it is
-based on in `basedOn`, and what a file leaves out is as its base has it,
-except `look` and `design`, which are never filled in; the core fills the chain in on
+kinds, no requirements, the document output with every target, and in its
+`design` the number of the page taken away: a plain page has none (record
+0181). The parts a type lists are suggested: none is printed where no element
+of its kind stands, the title page as the others. Every other type names the
+one it is based on in `basedOn`, and what a file leaves out is as its base has
+it, except `design`, which is never filled in; the core fills the chain in on
 reading. The files here are written whole all the same, so that each can be
 read on its own.
 
@@ -70,22 +63,22 @@ as, then the generic ones by their groups; the journals, the publishers and
 the style guides are its second step, narrowed to those based on the type
 chosen, and found by its search whatever is chosen. No file here has a
 description: under the name of each the chooser lists what it brings, its
-parts, its pages and its limits, worked out from what it comes to (ADR
+parts, its pages and its limits, the pages as its design has them (ADR
 0117); what is said in words of one, where its name does not say what it
 is, is a message of the interface, `template-described-<id>`.
 
-The types of the journals, the publishers and the style guides were made
-from looks of their own, kept apart until record 0149, and are written by
-hand now like the others: their `look` holds what the journal asks for,
-otherwise than the type they are based on (`article`, `book` or `paper`).
-Where the research notes in `docs/research/` say what a journal wants, the
-type says it.
+The types of the journals, the publishers and the style guides are written
+by hand like the others, and say what is asked for otherwise than in the type
+they are based on (`article`, `book` or `paper`). What was read of how their
+pages are to look is told in the `notes` of their `source`, and is in no type
+until it is given a design. Where the research notes in `docs/research/` say
+what else a journal wants, the type says it.
 
     node scripts/check-templates.mjs
 
 checks every file here: that it reads, that it uses only the fields there
 are, only the generated parts and the kinds of the catalogue, only the kinds
-of passage of ADR 0029, that its base exists, and that the reference style
-its look names exists. The core's tests hold every path of a look to be a
-setting there is, and every type to come to what it came to before the
-chain (`crates/core/src/templates/chain.rs`).
+of passage of ADR 0029, that its design is an object, that its base exists,
+and that the reference style it names exists. The core's tests
+(`crates/core/src/templates/mod.rs`) hold every design to be one that can be
+read, and every type to name a reference style of the index.

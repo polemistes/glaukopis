@@ -251,7 +251,7 @@ fn rest(s: &Setup) -> Request {
         }
     }));
     let vase = add_picture(&s.pictures, "vase.png", &PNG);
-    let around = |align: crate::formats::Stand| Block::Figure {
+    let around = |align: crate::document::Stand| Block::Figure {
         id: String::new(),
         align: Some(align),
         wrap: Some(true),
@@ -293,13 +293,13 @@ fn rest(s: &Setup) -> Request {
             1,
             "A chapter",
             vec![
-                around(crate::formats::Stand::Left),
+                around(crate::document::Stand::Left),
                 para(vec![
                     text(LONG),
                     text(LONG),
                     Inline::Footnote { content: vec![text("At the end.")], place: None },
                 ]),
-                around(crate::formats::Stand::Right),
+                around(crate::document::Stand::Right),
                 para(vec![
                     text(LONG),
                     text(LONG),

@@ -46,7 +46,3 @@ core-export-style-own-only = Mogu se izbrisati samo vlastiti stilovi.
 core-export-the-reference-style = stil citiranja „{ $id }“
 core-export-any-reference-style = bilo koji stil citiranja
 core-export-the-style = stil „{ $id }“
-
-## Document formats.
-
-core-export-not-a-length = „{ $length }“ nije dužina

@@ -5,10 +5,10 @@
 // kinds of passage only those of ADR 0029, the keys of its kinds digits that
 // give kinds of paragraph of the catalogue or of its own (0 only text,
 // ADR 0066), its group one of the groups, its
-// outputs only the targets there are, that what it is based on exists, and
-// that the reference style it names exists, and that its look is an object
-// (record 0149; the core's tests hold every path of it to be a setting of a look). The
-// root, plain, is valid as a base whether or not its file is present.
+// outputs only the targets there are, that what it is based on exists, that
+// the reference style it names exists, and that its design is an object (the
+// core's tests hold every design to be one that can be read). The root,
+// plain, is valid as a base whether or not its file is present.
 //
 //   node scripts/check-templates.mjs
 //
@@ -24,7 +24,7 @@ const cslDir = join(root, 'csl');
 
 const ROOT = 'plain';
 const FIELDS = new Set([
-  'id', 'name', 'group', 'source', 'basedOn', 'style', 'lineNumbers', 'called', 'look', 'design',
+  'id', 'name', 'group', 'source', 'basedOn', 'style', 'lineNumbers', 'called', 'design',
   'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
 ]);
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];
@@ -116,8 +116,8 @@ for (const file of files) {
   } else if (template.id !== ROOT) {
     fault(file, `is based on nothing, and only ${ROOT} is`);
   }
-  if (template.look !== undefined && (!template.look || typeof template.look !== 'object' || Array.isArray(template.look))) {
-    fault(file, 'the look is not an object');
+  if (template.design !== undefined && (!template.design || typeof template.design !== 'object' || Array.isArray(template.design))) {
+    fault(file, 'the design is not an object');
   }
   if (template.style !== undefined && !STYLES.has(template.style)) {
     fault(file, `names a reference style that is neither bundled nor in the index: ${template.style}`);

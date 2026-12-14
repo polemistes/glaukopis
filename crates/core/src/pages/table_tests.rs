@@ -11,8 +11,7 @@ use super::reading::Step;
 use super::reading_tests::of as of_blocks;
 use super::reading_tests::{of, pandoc};
 use crate::document::fixtures::{para, text};
-use crate::document::{Block, Cell, Inline, Table};
-use crate::formats::Stand;
+use crate::document::{Block, Cell, Inline, Stand, Table};
 
 /// A table of so many rows under one of headings, each cell with what is said of it by its row and column.
 pub(super) fn table(rows: usize, columns: usize, cell: impl Fn(usize, usize) -> Vec<Inline>) -> Table {

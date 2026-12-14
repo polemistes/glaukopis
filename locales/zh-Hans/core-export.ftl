@@ -40,7 +40,3 @@ core-export-style-own-only = 只能删除你自己的引用样式。
 core-export-the-reference-style = 引用样式“{ $id }”
 core-export-any-reference-style = 任何引用样式
 core-export-the-style = 样式“{ $id }”
-
-## Document formats.
-
-core-export-not-a-length = “{ $length }”不是一个长度

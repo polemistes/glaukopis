@@ -42,10 +42,6 @@ core-export-the-reference-style = de citeerstijl ‘{ $id }’
 core-export-any-reference-style = enige citeerstijl
 core-export-the-style = de stijl ‘{ $id }’
 
-## Document formats.
-
-core-export-not-a-length = ‘{ $length }’ is geen lengte
-
 ## Templates.
 
 core-export-template-bad-id = ‘{ $id }’ kan niet het id van een sjabloon zijn

@@ -46,7 +46,3 @@ core-export-style-own-only = Odstrániť možno len vlastné štýly.
 core-export-the-reference-style = citačný štýl „{ $id }“
 core-export-any-reference-style = nijaký citačný štýl
 core-export-the-style = štýl „{ $id }“
-
-## Document formats.
-
-core-export-not-a-length = „{ $length }“ nie je dĺžka

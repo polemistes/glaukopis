@@ -46,7 +46,3 @@ core-export-style-own-only = Só os seus próprios estilos podem ser excluídos.
 core-export-the-reference-style = o estilo de citação “{ $id }”
 core-export-any-reference-style = algum estilo de citação
 core-export-the-style = o estilo “{ $id }”
-
-## Document formats.
-
-core-export-not-a-length = “{ $length }” não é um comprimento

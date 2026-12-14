@@ -14,8 +14,7 @@ use super::reading::{Place, Step};
 use super::reading_tests::{of, pandoc, read_in, section, written_at};
 use super::ready::{Came, Ready};
 use crate::document::fixtures::{cite, kind, mark, marked, para, reference, text};
-use crate::document::{Block, Document, Inline};
-use crate::formats::Stand;
+use crate::document::{Block, Document, Inline, Stand};
 
 /// What a thing in the text is told by, where its letters are gone through.
 const THING: u16 = 0xfffc;

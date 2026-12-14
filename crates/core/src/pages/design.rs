@@ -29,8 +29,8 @@ use serde_json::Value;
 use super::colour;
 use super::settings::{Look, Said, asked, more, over, scale_of};
 use super::sheet::{Use, same_name};
+use crate::document::kinds::{self, OwnKind};
 use crate::document::{NotePlace, Side};
-use crate::formats::kinds::{self, OwnKind};
 use crate::templates::kinds as parts;
 
 /// What a style is based on when nothing else is said.

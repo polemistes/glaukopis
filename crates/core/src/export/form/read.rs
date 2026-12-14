@@ -6,8 +6,8 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::*;
+use crate::document::kinds::{self, OwnKind, facts};
 use crate::document::{Block, Document, NotePlace, Section, term};
-use crate::formats::kinds::{self, OwnKind, facts};
 use crate::pages::adjusting::Nearer;
 use crate::pages::colour;
 use crate::pages::counting::Sign;
@@ -377,12 +377,12 @@ impl Reading<'_> {
 
     fn kinds(&self) -> HashMap<String, Kind> {
         let mut out = HashMap::new();
-        let mut taken: Vec<String> = kinds::catalogue().iter().map(|e| e.style.to_lowercase()).collect();
+        let mut taken: Vec<String> = kinds::CATALOGUE.iter().map(|e| e.style.to_lowercase()).collect();
         let set = |id: &str, family: Family| match family {
             Family::Paragraph => self.set(id),
             Family::Words => self.words(id),
         };
-        for e in kinds::catalogue() {
+        for e in kinds::CATALOGUE {
             let kind = Kind {
                 family: e.family,
                 group: e.group,

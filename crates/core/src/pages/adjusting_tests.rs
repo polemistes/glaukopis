@@ -16,8 +16,7 @@ use super::reading_tests::{of, read_whole, section};
 use super::table_tests::table;
 use super::told::told;
 use crate::document::fixtures::{marked, para, text};
-use crate::document::{Block, Document, Inline};
-use crate::formats::Stand;
+use crate::document::{Block, Document, Inline, Stand};
 
 pub(super) fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
     let book = Book::new(read_whole(doc, design, nearer, "chicago-author-date", None), design.clone());

@@ -10,7 +10,6 @@ pub mod document;
 pub mod duplicates;
 pub mod error;
 pub mod export;
-pub mod formats;
 pub mod found;
 pub mod fsutil;
 pub mod history;

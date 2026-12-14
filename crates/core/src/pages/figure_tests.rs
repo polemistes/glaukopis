@@ -10,8 +10,7 @@ use super::reading_tests::{of, read_with_pictures, section};
 use super::shapes::{Around, Outline};
 use super::sheet::Rect;
 use crate::document::fixtures::{kind, para, text};
-use crate::document::{Block, Document, Inline};
-use crate::formats::Stand;
+use crate::document::{Block, Document, Inline, Stand};
 
 /// A picture that is not there, so wide, at a side or in the middle, with or without text beside it.
 pub(super) fn shot(width: u8, align: Option<Stand>, wrap: Option<bool>, caption: &str) -> Block {

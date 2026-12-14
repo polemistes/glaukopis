@@ -48,7 +48,3 @@ core-export-style-own-only = Удалять можно только свои с�
 core-export-the-reference-style = стиль цитирования «{ $id }»
 core-export-any-reference-style = хоть какой-нибудь стиль цитирования
 core-export-the-style = стиль «{ $id }»
-
-## Document formats.
-
-core-export-not-a-length = «{ $length }» — не длина

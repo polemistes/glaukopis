@@ -52,14 +52,9 @@ core-export-any-reference-style = irgendein Zitierstil
 core-export-a-reference-cited = eine zitierte Quelle
 core-export-the-style = der Stil „{ $id }“
 
-## Document formats.
-
-core-export-not-a-length = „{ $length }“ ist keine Länge
-
 ## Templates.
 
 core-export-template-bad-id = „{ $id }“ kann nicht die Kennung eines Dokumenttyps sein
-core-export-template-bad-look = Das Aussehen des Dokumenttyps „{ $id }“ kann nicht gelesen werden: { $message }
 core-export-the-template = der Dokumenttyp „{ $id }“
 core-export-output-not-yet = Die Ausgabe „{ $id }“ des Dokumenttyps kann noch nicht erzeugt werden, nur das Dokument.
 core-export-output-unknown = Der Dokumenttyp hat keine Ausgabe „{ $id }“.

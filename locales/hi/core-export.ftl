@@ -41,7 +41,3 @@ core-export-style-own-only = केवल आपकी अपनी शैलि
 core-export-the-reference-style = संदर्भ शैली “{ $id }”
 core-export-any-reference-style = कोई भी संदर्भ शैली
 core-export-the-style = शैली “{ $id }”
-
-## Document formats.
-
-core-export-not-a-length = “{ $length }” कोई लंबाई नहीं है

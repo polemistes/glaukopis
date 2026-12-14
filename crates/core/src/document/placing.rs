@@ -4,7 +4,7 @@
 //!
 //! They are put together here, and not left to what each kind of document
 //! has for figures and tables: so the number, the words and the order are
-//! the same in all of them, and are what the format says. Each kind of
+//! the same in all of them, and are what the design says. Each kind of
 //! document has its own means of placing, which is what most of this is.
 //!
 //! - **LaTeX**: `wrapfigure` and `minipage`; tables are written by Pandoc and
@@ -116,7 +116,7 @@ impl Converter<'_> {
         }
     }
 
-    /// Where something stands: as is said of it, and as the format has it
+    /// Where something stands: as is said of it, and as the design has it
     /// where nothing is said. The text flows around what stands at a side.
     pub(super) fn place(&self, kind: Option<Kind>, stand: Option<Stand>, wrap: Option<bool>, share: f64) -> Place {
         let (usual, around) = match kind {
@@ -872,7 +872,7 @@ impl Converter<'_> {
         match kind {
             Some(kind) if self.at_end(Some(kind)) => {
                 out.extend(self.belongs_here(kind, label, &which));
-                // At the end they stand one under the other, where the format has them.
+                // At the end they stand one under the other, where the design has them.
                 let alone = Place { around: false, ..place };
                 let whole = self.stand(kind, parts, alone);
                 match kind {

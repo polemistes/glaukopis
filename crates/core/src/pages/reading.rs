@@ -37,14 +37,13 @@ use super::toned::Toned;
 use super::within::{Holds, Within};
 use crate::document::beside::{self, Piece};
 use crate::document::grounds::ground_of;
+use crate::document::kinds::{self, OwnKind};
 use crate::document::pandoc::safe_href;
 use crate::document::{
-    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, plain, stretch_numbers,
-    stretches, term, walk,
+    Block, BreakKind, Document, Inline, Mark, NotePlace, Numbering, RefForm, Shown, Side, Stand, plain,
+    stretch_numbers, stretches, term, walk,
 };
 use crate::error::Result;
-use crate::formats::Stand;
-use crate::formats::kinds::{self, OwnKind};
 use crate::tr;
 
 /// How much of the width of the text a picture has that the text goes beside, where nothing is said of it.

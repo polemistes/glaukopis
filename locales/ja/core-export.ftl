@@ -52,14 +52,9 @@ core-export-any-reference-style = 引用スタイル
 core-export-a-reference-cited = 引用されている文献
 core-export-the-style = スタイル「{ $id }」
 
-## 文書のレイアウト。
-
-core-export-not-a-length = 「{ $length }」は長さではありません
-
 ## テンプレート。
 
 core-export-template-bad-id = 「{ $id }」は文書種別のIDにできません
-core-export-template-bad-look = 文書種別「{ $id }」の見た目を読み取れませんでした：{ $message }
 core-export-the-template = 文書種別「{ $id }」
 core-export-output-not-yet = 文書種別の出力「{ $id }」はまだ作成できません。作成できるのは文書だけです。
 core-export-output-unknown = 文書種別に出力「{ $id }」はありません。

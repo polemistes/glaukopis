@@ -41,7 +41,3 @@ core-export-style-own-only = Yalnızca kendi stilleriniz silinebilir.
 core-export-the-reference-style = “{ $id }” atıf stili
 core-export-any-reference-style = herhangi bir atıf stili
 core-export-the-style = “{ $id }” stili
-
-## Document formats.
-
-core-export-not-a-length = “{ $length }” bir uzunluk değil

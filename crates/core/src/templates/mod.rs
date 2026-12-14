@@ -1,13 +1,12 @@
 //! Templates: what a document of a kind consists of.
 //!
 //! A template says which parts a document has and in what order, which
-//! kinds of elements and of passages it puts in hand, which layout and
-//! citation style it brings, what it requires, and which files it produces.
+//! kinds of elements and of passages it puts in hand, which design and
+//! reference style it brings, what it requires, and which files it produces.
 //! It is a delta on the template it is based on, as kinds of passage are.
 //! They come with the application, in `resources/templates/`: the writer makes
 //! none of their own. See ADR 0038.
 
-pub mod chain;
 pub mod kinds;
 
 use std::collections::BTreeMap;
@@ -18,11 +17,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, IoContext, Result};
-use crate::formats::{DocumentFormat, Source};
 use crate::pages::design::{Design, TEXT, laid_over};
 use crate::tr;
 
-pub use kinds::{PartLook, Place};
+pub use kinds::Place;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -178,6 +176,22 @@ impl Output {
     }
 }
 
+/// Where a template has from what it asks: the requirements of a journal, a
+/// publisher or a style guide.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Source {
+    /// Whose requirements these are, and in which document.
+    pub name: String,
+    pub url: String,
+    /// The day the requirements were read: 2026-09-27.
+    pub checked: String,
+    /// high, medium or low: how sure the values are.
+    pub confidence: String,
+    /// What the source leaves open, and what was chosen for it here.
+    pub notes: String,
+}
+
 /// A template whole: what a built-in one leaves to its base is filled in on
 /// reading.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -202,11 +216,6 @@ pub struct Template {
     /// `notes`: the name of the part, and the words.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub called: BTreeMap<String, String>,
-    /// What it has otherwise than its base in how it looks, path by path;
-    /// the plain document says everything (record 0149).
-    /// Nothing where it has nothing otherwise. Never filled in from the base.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub look: Option<serde_json::Value>,
     /// How its text looks and its pages are made, otherwise than its base has
     /// it, name by name, in the form of a `Design` (`pages/design.rs`): the
     /// plain design is under all. Nothing where it has nothing otherwise.
@@ -239,7 +248,7 @@ pub const KEY_ZERO: &str = "text";
 
 /// The fields of a file that are its own: every other is inherited from
 /// the template it is based on.
-const OWN_FIELDS: [&str; 8] = ["id", "name", "group", "description", "source", "basedOn", "look", "design"];
+const OWN_FIELDS: [&str; 7] = ["id", "name", "group", "description", "source", "basedOn", "design"];
 
 impl Template {
     /// The root template: title page, body, notes, bibliography; no kinds;
@@ -291,11 +300,7 @@ impl Template {
     pub fn sanitise(&mut self) {
         let id_ok = |id: &String| !id.trim().is_empty() && id.len() <= 80;
         self.name = self.name.split_whitespace().collect::<Vec<_>>().join(" ");
-        for of in [&mut self.look, &mut self.design] {
-            if of.as_ref().is_some_and(|said| !said.is_object()) {
-                *of = None;
-            }
-        }
+        self.design = self.design.take().filter(Value::is_object);
         self.contents.retain(|item| match item {
             ContentsItem::Part { .. } => true,
             ContentsItem::Kind { kind } => id_ok(kind),
@@ -348,8 +353,8 @@ pub struct TemplateSummary {
     /// made for.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub based_on: Option<String>,
-    /// What it brings, for a list to say of each: its pages, as what it
-    /// comes to has them; its parts in their order; and what it requires.
+    /// What it brings, for a list to say of each: its pages, as its design
+    /// has them; its parts in their order; and what it requires.
     pub pages: Pages,
     pub contents: Vec<ContentsItem>,
     pub requirements: Requirements,
@@ -596,38 +601,6 @@ impl Templates {
         chain.into_iter().filter(|t| t.design.is_some() && of_it(t)).collect()
     }
 
-    /// What a type comes to: the bare look with the looks of its chain laid
-    /// over it, from the plain document down to it (record 0149). A base
-    /// that cannot be found is the plain document; the type itself must be
-    /// there.
-    pub fn comes_to(&self, id: &str) -> Result<DocumentFormat> {
-        let first = self.get(id)?;
-        let whole = first.clone();
-        let (id, name) = (first.id.clone(), first.name.clone());
-        let chain: Vec<Option<Value>> = self.chain(first)?.into_iter().map(|t| t.look).collect();
-        let mut look = serde_json::to_value(DocumentFormat::default())?;
-        for over in chain.iter().rev().flatten() {
-            chain::laid_over(&mut look, over);
-        }
-        let mut format: DocumentFormat = serde_json::from_value(look).map_err(|e| {
-            Error::invalid(tr!("core-export-template-bad-look", id = id.as_str(), message = e.to_string()))
-        })?;
-        format.id = id;
-        format.name = name;
-        // What the type says of the document, under names of its own.
-        format.style = whole.style;
-        format.line_numbers = whole.line_numbers;
-        (format.quote.from_words, format.quote.from_lines) =
-            (whole.requirements.quote_words, whole.requirements.quote_lines);
-        for (part, title) in [("bibliography", &mut format.bibliography.title), ("notes", &mut format.notes.title)] {
-            if let Some(called) = whole.called.get(part) {
-                title.clone_from(called);
-            }
-        }
-        format.sanitise();
-        Ok(format)
-    }
-
     /// What a list says of the pages of a type, as its design has them.
     fn pages_of(&self, t: &Template) -> Pages {
         let design = Design::deserialize(&self.design_of(&t.id)).unwrap_or_else(|_| Design::plain());
@@ -815,7 +788,7 @@ mod tests {
         .unwrap();
         fs::write(
             resources.join("templates/journal.json"),
-            r#"{"id":"journal","name":"A Journal","group":"journal","basedOn":"article","look":{"font":{"size":13}},
+            r#"{"id":"journal","name":"A Journal","group":"journal","basedOn":"article","design":{"styles":{"text":{"size":13}}},
                 "source":{"name":"The journal","url":"https://example.org","checked":"2026-10-11","confidence":"high","notes":""},
                 "requirements":{"words":8000}}"#,
         )
@@ -825,7 +798,11 @@ mod tests {
         let templates = Templates::new(&resources);
 
         let journal = templates.get("journal").unwrap();
-        assert_eq!(journal.look, Some(serde_json::json!({"font": {"size": 13}})), "its own look, not filled in");
+        assert_eq!(
+            journal.design,
+            Some(serde_json::json!({"styles": {"text": {"size": 13}}})),
+            "its own design, not filled in"
+        );
         assert_eq!(journal.contents.len(), 4, "the contents of the article");
         assert_eq!(journal.kinds, vec!["abstract"]);
         assert_eq!(journal.requirements.words, Some(8000), "its own");
@@ -864,37 +841,15 @@ mod tests {
 mod bundled {
     use super::*;
 
-    /// A thesis numbers its pictures in whatever layout it is written, and
-    /// a type based on another takes what that says of it (record 0133).
-    #[test]
-    fn a_thesis_numbers_its_pictures_and_its_tables() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-        let templates = Templates::new(&root);
-        let thesis = templates.get("thesis").unwrap();
-        assert_eq!(
-            thesis.look,
-            Some(serde_json::json!({
-                "figures": { "numbered": true },
-                "footer": { "center": [{ "kind": "page-number" }], "shown": true },
-                "tables": { "numbered": true }
-            }))
-        );
-        assert_eq!(
-            templates.get("article").unwrap().look,
-            Some(serde_json::json!({
-                "footer": { "center": [{ "kind": "page-number" }], "shown": true }
-            })),
-            "a look is not filled in from the base: the article says only its page number"
-        );
-    }
-
     /// Every template that comes with the application must be readable, be
     /// named as its file is, name only kinds that are known, and ask for a
-    /// layout and a reference style that exist.
+    /// reference style that exists.
     #[test]
     fn the_templates_that_come_with_the_application() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
         let templates = Templates::new(&root);
+        let styles: Vec<Value> =
+            serde_json::from_str(&fs::read_to_string(root.join("csl/index.json")).unwrap()).unwrap();
         let mut count = 0;
         for entry in fs::read_dir(root.join("templates")).unwrap().flatten() {
             let path = entry.path();
@@ -924,19 +879,21 @@ mod bundled {
             }
             for kind in &t.passage_kinds {
                 assert!(
-                    crate::formats::kinds::entry_of(kind).is_some(),
+                    crate::document::kinds::entry_of(kind).is_some(),
                     "{name}: there is no kind of passage “{kind}”"
                 );
             }
             for (digit, kind) in &t.kind_keys {
-                let entry = crate::formats::kinds::entry_of(kind);
+                let entry = crate::document::kinds::entry_of(kind);
                 assert!(
-                    entry.is_some_and(|e| e.family == crate::formats::kinds::Family::Paragraph),
+                    entry.is_some_and(|e| e.family == crate::document::kinds::Family::Paragraph),
                     "{name}: Ctrl+Alt+{digit} gives “{kind}”, which is no kind of paragraph"
                 );
             }
             assert!(t.output(Output::DOCUMENT).is_some(), "{name}: no document output");
             assert!(!t.contents.is_empty(), "{name}: no contents");
+            let style = t.style.as_deref().unwrap_or_else(|| panic!("{name}: no reference style"));
+            assert!(styles.iter().any(|listed| listed["i"] == style), "{name}: there is no reference style “{style}”");
             // Nothing in it is changed by being put within bounds.
             let mut clean = t.clone();
             clean.sanitise();
@@ -950,9 +907,18 @@ mod bundled {
         }
         assert!(count >= 1);
         assert_eq!(
-            Template { look: None, design: None, ..templates.get(PLAIN).unwrap() },
+            Template { design: None, ..templates.get(PLAIN).unwrap() },
             Template::plain(),
             "plain.json is the root template as the code has it"
         );
+    }
+
+    /// A presentation is a type among the others, based on the plain document (ADR 0155).
+    #[test]
+    fn a_presentation_is_a_type_among_the_others() {
+        let templates = Templates::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources"));
+        let t = templates.list().into_iter().find(|t| t.id == "presentation").unwrap();
+        assert_eq!(t.based_on.as_deref(), Some(PLAIN));
+        assert!(!t.contents.is_empty());
     }
 }

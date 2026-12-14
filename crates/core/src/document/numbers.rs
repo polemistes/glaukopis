@@ -74,7 +74,7 @@ pub struct Counted<'a> {
 }
 
 /// What each line of a stretch shows in the margin: its number, or
-/// nothing. `every` is the stretch's, or the layout's; nought counts as
+/// nothing. `every` is the stretch's, or the design's; nought counts as
 /// one. `from` is the number the stretch's count begins from, where it
 /// says one. See the head of this file for which numbers stand on the page.
 pub fn numbers(numbering: Numbering, every: u32, from: Option<&str>, lines: &[Counted]) -> Vec<Option<Shown>> {
@@ -233,7 +233,7 @@ pub fn stretches(blocks: &[Block]) -> Vec<Stretch<'_>> {
 /// What each line of a stretch shows on the page, paragraph by paragraph
 /// and line by line: the paragraphs of the stretch as their kind and their
 /// content, how it is numbered, every how many (the stretch's, else the
-/// layout's), the number its count begins from, where it says one, and
+/// design's), the number its count begins from, where it says one, and
 /// whether the lines of a kind are counted, as `facts` says of it and the
 /// stretch's one kind (`only`) allows. A line marked hidden shows nothing.
 pub fn stretch_numbers(
@@ -470,7 +470,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        let counted = |name: &str| crate::formats::kinds::facts(name, &[]).counted;
+        let counted = |name: &str| crate::document::kinds::facts(name, &[]).counted;
         shown_of(stretch_numbers(&paras, numbering, every, only, None, &counted))
     }
 
@@ -488,7 +488,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        let counted = |name: &str| crate::formats::kinds::facts(name, &[]).counted;
+        let counted = |name: &str| crate::document::kinds::facts(name, &[]).counted;
         assert_eq!(
             shown_of(stretch_numbers(&paras, Numbering::Counted, 2, None, Some("1"), &counted)),
             ["-", "- 2 -", "4 40! -"]

@@ -503,7 +503,7 @@ fn change_parts(doc: &mut Document, dice: &mut Dice) -> &'static str {
 
 /// Pictures are put in, of every width and at every side, and taken out again.
 fn change_pictures(doc: &mut Document, dice: &mut Dice) -> &'static str {
-    use crate::formats::Stand;
+    use crate::document::Stand;
     let (section, block) = somewhere(doc, dice);
     let is_shown = |b: &Block| matches!(b, Block::Figure { .. } | Block::Row { .. });
     let shown: Vec<(usize, usize)> = doc
@@ -618,8 +618,7 @@ fn change_leads(doc: &mut Document, dice: &mut Dice) -> &'static str {
 /// cells that go over others; something is written in one, a row is put in or
 /// taken out; and they are taken out again.
 fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
-    use crate::document::{Cell, Table};
-    use crate::formats::Stand;
+    use crate::document::{Cell, Stand, Table};
     let there: Vec<(usize, usize)> = doc
         .sections
         .iter()

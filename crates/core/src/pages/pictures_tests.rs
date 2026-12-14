@@ -23,8 +23,7 @@ use super::sheet::Rect;
 use super::table_tests::table;
 use super::told::told;
 use crate::document::fixtures::text;
-use crate::document::{Block, Document};
-use crate::formats::Stand;
+use crate::document::{Block, Document, Stand};
 
 /// A page of 260 by 400 within its margins, where pictures are as this says.
 fn plain(figure: Value) -> Design {

@@ -11,22 +11,6 @@
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
-  "look": {
-    "footer": {
-      "center": [
-        {
-          "kind": "page-number"
-        }
-      ],
-      "shown": true
-    },
-    "figures": {
-      "numbered": true
-    },
-    "tables": {
-      "numbered": true
-    }
-  },
   "contents": [
     {
       "part": "title-page"

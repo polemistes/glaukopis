@@ -421,8 +421,7 @@ fn para_text(text: &str) -> Value {
 }
 
 /// What a file says of itself outside its pages (ADR 0055): its title, and
-/// who made it, every author with a name, whether the layout shows them on
-/// the title page or not.
+/// who made it, every author with a name, whether a title page names them or not.
 fn properties(doc: &Document) -> after::Properties {
     after::Properties { title: doc.title_plain(), creators: doc.authors().map(|a| a.name.trim().to_owned()).collect() }
 }
@@ -678,9 +677,9 @@ fn order_of_tree<'a>(doc: &'a Document, placed: &[crate::document::Placed]) -> V
 }
 
 /// The order of a document made elsewhere than of a tree, as the template's
-/// contents say: the sample pages of a layout, a document of a test. A kind item
-/// stands for every element of that kind, in tree order; of a kind a
-/// document has one of, the first is used and the rest passed over. A part
+/// contents say: a document of a test. A kind item stands for every element
+/// of that kind, in tree order; of a kind a document has one of, the first
+/// is used and the rest passed over. A part
 /// of a kind the template does not list is printed by its place, after what
 /// is listed there: a front kind before the body, a back kind at the end,
 /// and one of place `here` with the back matter, since where it stood among
@@ -1178,7 +1177,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let mut json = json!({ "pandoc-api-version": ctx.tools.pandoc_api, "meta": meta, "blocks": blocks });
     let blocks = json["blocks"].as_array_mut().expect("a document has blocks");
 
-    // The figures, where the format has them at the end.
+    // The figures, where the design has them at the end.
     let held = converter.extras.held();
     if !held.is_empty() {
         if let Some(b) = target.page_break() {
@@ -1489,7 +1488,7 @@ pub fn export_until(
         }
         Target::Epub => {
             // A reader sets the text; the book says of the parts what the
-            // format says, and begins each chapter on a page of its own.
+            // design says, and begins each chapter on a page of its own.
             let css = dir.join("book.css");
             write_atomic(&css, web::book_styles(f).as_bytes())?;
             args.push("--css".into());

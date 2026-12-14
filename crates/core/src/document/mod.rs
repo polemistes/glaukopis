@@ -9,6 +9,7 @@
 pub mod beside;
 pub mod bibliography;
 pub mod grounds;
+pub mod kinds;
 mod numbers;
 pub mod pandoc;
 mod passages;
@@ -20,8 +21,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::bib::names::Person;
-use crate::formats::Stand;
-pub use crate::formats::kinds::OwnKind;
+pub use kinds::OwnKind;
 pub use numbers::{Counted, Line, Mark, Shown, Stretch, lines_of, numbers, stretch_numbers, stretches};
 
 /// A word the document prints, in the language of the document; in English
@@ -74,13 +74,13 @@ pub enum Inline {
     },
     Footnote {
         content: Vec<Inline>,
-        /// Where the note stands, when it is not where the format has notes.
+        /// Where the note stands, when it is not where the design has notes.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         place: Option<NotePlace>,
     },
     Break,
     /// A reference mark: a verse of the Bible, a page of Stephanus, a
-    /// number of Bekker. No part of the words; the format says how it is
+    /// number of Bekker. No part of the words; the design says how it is
     /// set (ADR 0039).
     RefMark {
         label: String,
@@ -154,7 +154,7 @@ pub enum CiteMode {
 pub enum Block {
     /// A paragraph of a kind: text, a line of verse, a speaker, an item of
     /// a list, the heading of a scene, or a kind of the writer's own. `name`
-    /// is the id of the kind (`formats/kinds.rs`), `text` where nothing is
+    /// is the id of the kind (`document/kinds.rs`), `text` where nothing is
     /// said. A paragraph is lines, parted by line breaks; what is said of
     /// one line by hand stands in a line mark at its start. `numbering`,
     /// `every`, `side` and `only` are the settings of the stretch it stands
@@ -170,10 +170,10 @@ pub enum Block {
         indent: u32,
         #[serde(default, skip_serializing_if = "Numbering::is_none")]
         numbering: Numbering,
-        /// Every how many the numbers are shown; nothing for the layout's.
+        /// Every how many the numbers are shown; nothing for the design's.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         every: Option<u32>,
-        /// The side the numbers stand on; nothing for the layout's.
+        /// The side the numbers stand on; nothing for the design's.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         side: Option<Side>,
         /// The one kind whose lines are counted, by its id; nothing for
@@ -206,7 +206,7 @@ pub enum Block {
         tex: String,
         #[serde(default)]
         numbered: bool,
-        /// Where it stands, when not where the format has equations.
+        /// Where it stands, when not where the design has equations.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,
     },
@@ -235,14 +235,14 @@ pub enum Block {
         /// In hundredths of the width of the text.
         #[serde(default = "full_width")]
         width: u8,
-        /// Numbered as a figure, or not; nothing where it is as the format
+        /// Numbered as a figure, or not; nothing where it is as the design
         /// says (record 0133).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         numbered: Option<bool>,
-        /// Where it stands, when not where the format has figures.
+        /// Where it stands, when not where the design has figures.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,
-        /// Whether the text flows around it, when not as the format says.
+        /// Whether the text flows around it, when not as the design says.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         wrap: Option<bool>,
     },
@@ -255,7 +255,7 @@ pub struct Table {
     pub id: String,
     pub caption: Vec<Inline>,
     pub rows: Vec<Vec<Cell>>,
-    /// Numbered as a table, or not; nothing where it is as the format says
+    /// Numbered as a table, or not; nothing where it is as the design says
     /// (record 0140).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub numbered: Option<bool>,
@@ -420,6 +420,16 @@ impl Side {
             Side::Right => "right",
         }
     }
+}
+
+/// Where something that stands by itself stands: a figure, a table, an equation.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Stand {
+    Left,
+    #[default]
+    Center,
+    Right,
 }
 
 fn text_kind() -> String {
@@ -859,7 +869,7 @@ impl Document {
         self.parts.iter().flat_map(|p| p.sections.iter()).chain(self.sections.iter())
     }
 
-    /// Whether the text flows around something, where the format has
+    /// Whether the text flows around something, where the design has
     /// figures and tables as `figures` and `tables` say; and whether there
     /// are tables.
     pub fn flows_and_tables(&self, figures: (Stand, bool), tables: (Stand, bool)) -> (bool, bool) {

@@ -47,10 +47,6 @@ core-export-the-reference-style = o estilo de citação «{ $id }»
 core-export-any-reference-style = estilo de citação nenhum
 core-export-the-style = o estilo «{ $id }»
 
-## Document formats.
-
-core-export-not-a-length = «{ $length }» não é uma medida
-
 ## Templates.
 
 core-export-template-bad-id = «{ $id }» não pode ser o identificador de um modelo

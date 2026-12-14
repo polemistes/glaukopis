@@ -11,19 +11,6 @@
   },
   "basedOn": "plain",
   "style": "chicago-author-date",
-  "look": {
-    "footer": {
-      "center": [
-        {
-          "kind": "page-number"
-        }
-      ],
-      "shown": true
-    },
-    "parts": { "title-page": { "ownPage": true } },
-    "figures": { "numbered": true },
-    "tables": { "numbered": true }
-  },
   "design": {
     "colours": { "accent": "#1d5c7c", "pale": "#e8f0f2" },
     "divisions": [{ "name": "part", "said": true }, { "name": "chapter", "through": true }, "section"],

@@ -303,8 +303,7 @@ fn cite_of(id: &str) -> Inline {
 /// A table of poems.
 fn poems(id: &str, said: &str) -> crate::document::Table {
     use crate::document::fixtures::text;
-    use crate::document::{Block, Cell, Table};
-    use crate::formats::Stand;
+    use crate::document::{Block, Cell, Stand, Table};
     let cell = |words: &str, header: bool, to: Option<Stand>| Cell {
         content: vec![Block::paragraph(vec![text(words)])],
         header,
@@ -330,8 +329,8 @@ fn poems(id: &str, said: &str) -> crate::document::Table {
 /// break, a note to oneself, a passage of code, and words of every kind.
 fn with_kinds(language: &str) -> Request {
     use crate::document::fixtures::text;
+    use crate::document::kinds::Family;
     use crate::document::{Block, Section};
-    use crate::formats::kinds::{Family, Look};
     use std::collections::BTreeMap;
     let mut r = request("chicago-author-date");
     r.document.language = Some(language.into());
@@ -340,7 +339,6 @@ fn with_kinds(language: &str) -> Request {
         name: "Letter".into(),
         family: Family::Paragraph,
         based_on: "epigraph".into(),
-        look: Look { italic: Some(true), ..Default::default() },
     }];
     let kind = |name: &str, words: &str| Block::of_kind(name, vec![text(words)]);
     let marked = |words: &str, mark: &str, value: Value| Inline::Text {

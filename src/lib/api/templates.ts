@@ -4,7 +4,6 @@
  */
 
 import { call } from './backend';
-import type { Look } from './documents';
 import type { Design } from './pages';
 
 export type TemplateGroup =
@@ -126,16 +125,6 @@ export interface Template {
 export type PartPlace = 'front' | 'back' | 'here' | 'cover' | 'none';
 export type PartGroup = 'front' | 'back' | 'cover';
 
-/** How a part kind differs from the kind it is based on: how it looks, in the one form, and what is its own; what is not said is as the base has it. */
-export interface PartLook extends Look {
-  /** Whether the element's name is printed as a heading. */
-  heading?: boolean;
-  /** On a page of its own. */
-  ownPage?: boolean;
-  /** Numbered by letters, as appendices are. */
-  lettered?: boolean;
-}
-
 /** A kind of element of the catalogue, as the core has it: see `templates/kinds.rs`. */
 export interface PartKindEntry {
   id: string;
@@ -146,7 +135,6 @@ export interface PartKindEntry {
   one: boolean;
   /** The name of its style in Word and Writer. */
   style: string;
-  look: PartLook;
 }
 
 export const templatesList = () => call<TemplateSummary[]>('templates_list');

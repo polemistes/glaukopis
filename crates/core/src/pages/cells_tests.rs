@@ -19,8 +19,7 @@ use super::settings::Look;
 use super::table_tests::table;
 use super::told::told;
 use crate::document::fixtures::text;
-use crate::document::{Block, Document, Table};
-use crate::formats::Stand;
+use crate::document::{Block, Document, Stand, Table};
 
 fn design(of_table: Value) -> Design {
     let styles = json!({"text": {"size": 10, "lineSpacing": 14}, "cell": {"size": 8, "lineSpacing": 10}});

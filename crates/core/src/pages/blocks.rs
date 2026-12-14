@@ -22,8 +22,7 @@ use super::reading::{self, Formula, Item, Text, What};
 use super::ready::{Ready, THING};
 use super::settings::{Align, Begins, Look, key_of};
 use super::table::Grid;
-use crate::document::{BreakKind, Side};
-use crate::formats::Stand;
+use crate::document::{BreakKind, Side, Stand};
 
 /// A thing of the row or a note, with what is known of it.
 #[derive(Debug)]

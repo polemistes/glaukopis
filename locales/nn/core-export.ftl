@@ -55,14 +55,9 @@ core-export-any-reference-style = nokon referansestil
 core-export-a-reference-cited = ein referanse som er sitert
 core-export-the-style = stilen «{ $id }»
 
-## Document formats.
-
-core-export-not-a-length = «{ $length }» er ikkje ei lengd
-
 ## Templates.
 
 core-export-template-bad-id = «{ $id }» kan ikkje vere id-en til ein dokumenttype
-core-export-template-bad-look = Utsjånaden til dokumenttypen «{ $id }» kan ikkje lesast: { $message }
 core-export-the-template = dokumenttypen «{ $id }»
 core-export-output-not-yet = Dokumenttypen kan ikkje lage fila «{ $id }» enno: berre dokumentet.
 core-export-output-unknown = Dokumenttypen har inga fil «{ $id }».

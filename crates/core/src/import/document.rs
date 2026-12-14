@@ -66,11 +66,10 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::document::{self, Block, Cell, CiteItem, CiteMode, Contributor as Author, Inline, Table};
+use crate::document::{self, Block, Cell, CiteItem, CiteMode, Contributor as Author, Inline, Stand, Table};
 use crate::error::{Error, IoContext, Result};
 use crate::export::Tools;
 use crate::export::tools;
-use crate::formats::Stand;
 use crate::found::{self, By, FoundItem};
 use crate::library::Library;
 use crate::library::figures::Image;

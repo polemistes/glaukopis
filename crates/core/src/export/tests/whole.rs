@@ -1583,8 +1583,7 @@ fn figures_and_equations() {
 #[test]
 fn tables_and_where_things_stand() {
     use crate::document::fixtures::text;
-    use crate::document::{Block, RefForm, Table};
-    use crate::formats::Stand;
+    use crate::document::{Block, RefForm, Stand, Table};
     let Some(s) = setup() else { return };
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();

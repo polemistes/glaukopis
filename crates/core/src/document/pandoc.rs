@@ -12,9 +12,8 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section};
+use super::{Block, CiteItem, CiteMode, Document, Inline, NotePlace, RefForm, Section, kinds};
 use crate::export::form::{Begins, Caps, Form, Kind, Name, Set, There};
-use crate::formats::kinds;
 use crate::written::locators::{locale_for, terms};
 
 /// The locator of a citation as Pandoc wants it: in braces, which says that

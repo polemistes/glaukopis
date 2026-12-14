@@ -46,7 +46,3 @@ core-export-style-own-only = Могу се обрисати само сопст�
 core-export-the-reference-style = стил цитирања „{ $id }“
 core-export-any-reference-style = иједан стил цитирања
 core-export-the-style = стил „{ $id }“
-
-## Document formats.
-
-core-export-not-a-length = „{ $length }“ није дужина

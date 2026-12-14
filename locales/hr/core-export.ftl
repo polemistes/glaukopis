@@ -48,10 +48,6 @@ core-export-the-reference-style = citatni stil „{ $id }”
 core-export-any-reference-style = nijedan citatni stil
 core-export-the-style = stil „{ $id }”
 
-## Document formats.
-
-core-export-not-a-length = „{ $length }” nije duljina
-
 ## Templates.
 
 core-export-template-bad-id = „{ $id }” ne može biti oznaka predloška

@@ -1731,8 +1731,10 @@ export const template: templates.Template = {
     },
     "styles": {
       "caption-figure": {
-        "numbered": false,
-        "sign": ""
+        "numbered": false
+      },
+      "caption-table": {
+        "numbered": false
       },
       "heading-1": {
         "after": 10,
@@ -1767,101 +1769,6 @@ export const template: templates.Template = {
     "7": "attribution"
   },
   "kinds": [],
-  "look": {
-    "bibliography": {
-      "entrySpacing": "3pt",
-      "hangingIndent": "0.8cm",
-      "lineSpacing": 1.2,
-      "size": 10.5
-    },
-    "font": {
-      "family": "Libertinus Serif",
-      "size": 11.5
-    },
-    "footer": {
-      "center": [],
-      "firstPage": false,
-      "shown": false
-    },
-    "header": {
-      "firstPage": false
-    },
-    "headings": {
-      "levels": [
-        {
-          "align": "left",
-          "begins": "text",
-          "bold": true,
-          "case": "none",
-          "counted": "under",
-          "indent": false,
-          "italic": false,
-          "numbering": "as-above",
-          "runIn": false,
-          "size": 15,
-          "spaceAfter": "10pt",
-          "spaceBefore": "26pt"
-        },
-        {
-          "align": "left",
-          "begins": "text",
-          "bold": true,
-          "case": "none",
-          "counted": "under",
-          "indent": false,
-          "italic": false,
-          "numbering": "as-above",
-          "runIn": false,
-          "size": 12.5,
-          "spaceAfter": "6pt",
-          "spaceBefore": "18pt"
-        },
-        {
-          "align": "left",
-          "begins": "text",
-          "bold": false,
-          "case": "none",
-          "counted": "under",
-          "indent": false,
-          "italic": true,
-          "numbering": "as-above",
-          "runIn": false,
-          "size": 11.5,
-          "spaceAfter": "4pt",
-          "spaceBefore": "12pt"
-        }
-      ]
-    },
-    "notes": {
-      "lineSpacing": 1.1,
-      "size": 9.5
-    },
-    "page": {
-      "marginBottom": "3.2cm",
-      "marginLeft": "3.4cm",
-      "marginRight": "3.4cm",
-      "marginTop": "3cm"
-    },
-    "quote": {
-      "indentLeft": "0.8cm",
-      "indentRight": "0.8cm",
-      "lineSpacing": 1.2,
-      "size": 10.5
-    },
-    "text": {
-      "align": "justified",
-      "hyphenate": true,
-      "indent": "0.5cm",
-      "indentFirst": false,
-      "lineSpacing": 1.25
-    },
-    "title": {
-      "align": "left",
-      "showAffiliations": false,
-      "showDate": true,
-      "size": 22
-    }
-  },
   "name": "Plain document",
   "outputs": [
     {
@@ -4707,7 +4614,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "front-section",
-    "look": {},
     "one": false,
     "place": "front",
     "style": "Front Section"
@@ -4716,7 +4622,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "back",
     "id": "back-section",
-    "look": {},
     "one": false,
     "place": "back",
     "style": "Back Section"
@@ -4725,11 +4630,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "own-page",
-    "look": {
-      "align": "center",
-      "heading": false,
-      "ownPage": true
-    },
     "one": false,
     "place": "front",
     "style": "Own Page"
@@ -4738,9 +4638,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "cover",
     "id": "cover",
-    "look": {
-      "heading": false
-    },
     "one": true,
     "place": "cover",
     "style": "Cover"
@@ -4749,7 +4646,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "front-section",
     "group": "front",
     "id": "abstract",
-    "look": {},
     "one": true,
     "place": "front",
     "style": "Abstract"
@@ -4758,9 +4654,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "own-page",
     "group": "front",
     "id": "dedication",
-    "look": {
-      "italic": true
-    },
     "one": false,
     "place": "front",
     "style": "Dedication"
@@ -4769,7 +4662,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "own-page",
     "group": "front",
     "id": "epigraph",
-    "look": {},
     "one": false,
     "place": "front",
     "style": "Epigraph Page"
@@ -4778,10 +4670,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "own-page",
     "group": "front",
     "id": "copyright",
-    "look": {
-      "align": "left",
-      "size": 9.0
-    },
     "one": true,
     "place": "front",
     "style": "Copyright"
@@ -4790,7 +4678,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "front-section",
     "group": "front",
     "id": "foreword",
-    "look": {},
     "one": false,
     "place": "front",
     "style": "Foreword"
@@ -4799,7 +4686,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "front-section",
     "group": "front",
     "id": "preface",
-    "look": {},
     "one": false,
     "place": "front",
     "style": "Preface"
@@ -4808,7 +4694,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "front-section",
     "group": "front",
     "id": "cast",
-    "look": {},
     "one": false,
     "place": "front",
     "style": "Cast"
@@ -4817,7 +4702,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "front-section",
     "group": "front",
     "id": "setting",
-    "look": {},
     "one": false,
     "place": "front",
     "style": "Setting"
@@ -4826,10 +4710,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "front-section",
     "group": "front",
     "id": "standfirst",
-    "look": {
-      "heading": false,
-      "italic": true
-    },
     "one": true,
     "place": "front",
     "style": "Standfirst"
@@ -4838,7 +4718,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "back-section",
     "group": "back",
     "id": "acknowledgements",
-    "look": {},
     "one": false,
     "place": "back",
     "style": "Acknowledgements"
@@ -4847,9 +4726,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "back-section",
     "group": "back",
     "id": "appendix",
-    "look": {
-      "lettered": true
-    },
     "one": false,
     "place": "back",
     "style": "Appendix"
@@ -4858,7 +4734,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "back-section",
     "group": "back",
     "id": "afterword",
-    "look": {},
     "one": false,
     "place": "back",
     "style": "Afterword"
@@ -4867,7 +4742,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "back-section",
     "group": "back",
     "id": "glossary",
-    "look": {},
     "one": false,
     "place": "back",
     "style": "Glossary"
@@ -4876,7 +4750,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "back-section",
     "group": "back",
     "id": "about-the-author",
-    "look": {},
     "one": true,
     "place": "back",
     "style": "About the Author"
@@ -4885,9 +4758,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "back-section",
     "group": "back",
     "id": "signature",
-    "look": {
-      "heading": false
-    },
     "one": true,
     "place": "back",
     "style": "Signature"
@@ -4896,9 +4766,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": "cover",
     "group": "cover",
     "id": "blurb",
-    "look": {
-      "heading": false
-    },
     "one": true,
     "place": "cover",
     "style": "Blurb"
@@ -4907,9 +4774,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "title-page",
-    "look": {
-      "heading": false
-    },
     "one": true,
     "place": "here",
     "style": "Title Page Text"
@@ -4918,9 +4782,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "half-title",
-    "look": {
-      "heading": false
-    },
     "one": true,
     "place": "here",
     "style": "Half Title Text"
@@ -4929,9 +4790,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "keywords",
-    "look": {
-      "heading": false
-    },
     "one": true,
     "place": "here",
     "style": "Keywords Text"
@@ -4940,7 +4798,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "contents",
-    "look": {},
     "one": true,
     "place": "here",
     "style": "Contents Text"
@@ -4949,7 +4806,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "list-of-figures",
-    "look": {},
     "one": true,
     "place": "here",
     "style": "List of Figures Text"
@@ -4958,7 +4814,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "front",
     "id": "list-of-tables",
-    "look": {},
     "one": true,
     "place": "here",
     "style": "List of Tables Text"
@@ -4967,7 +4822,6 @@ export const partKinds: templates.PartKindEntry[] = [
     "basedOn": null,
     "group": "back",
     "id": "bibliography",
-    "look": {},
     "one": true,
     "place": "here",
     "style": "Bibliography Text"

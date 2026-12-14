@@ -334,7 +334,7 @@ impl Styles {
         let xml = fs::read_to_string(file).context(|| tr!("io-reading", path = file))?;
         check_style(&xml)?;
         let stem = file.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-        let id = self.free_id(&crate::formats::slug(&stem));
+        let id = self.free_id(&slug(&stem));
         self.store(&id, &xml)
     }
 
@@ -357,7 +357,7 @@ impl Styles {
             return Err(Error::invalid(tr!("core-export-style-needs-name")));
         }
         let own_already = !id.is_empty() && self.own.join(format!("{id}.csl")).is_file();
-        let id = if own_already { id.to_owned() } else { self.free_id(&crate::formats::slug(&title)) };
+        let id = if own_already { id.to_owned() } else { self.free_id(&slug(&title)) };
         self.store(&id, &rename(xml, &id, &title))
     }
 
@@ -369,6 +369,20 @@ impl Styles {
         }
         fs::remove_file(&path).context(|| tr!("io-removing", path = &path))
     }
+}
+
+/// A name as an id: small letters and digits with a hyphen between the words;
+/// nothing where the name has none of them.
+fn slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in fold(name).chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c);
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    out.trim_matches('-').chars().take(60).collect()
 }
 
 fn parent_of(xml: &str) -> Option<String> {

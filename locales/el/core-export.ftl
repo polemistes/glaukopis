@@ -41,7 +41,3 @@ core-export-style-own-only = Μόνο τα δικά σας στυλ μπορού
 core-export-the-reference-style = το στυλ παραπομπών «{ $id }»
 core-export-any-reference-style = ούτε ένα στυλ παραπομπών
 core-export-the-style = το στυλ «{ $id }»
-
-## Document formats.
-
-core-export-not-a-length = Το «{ $length }» δεν είναι μήκος

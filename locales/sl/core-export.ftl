@@ -48,7 +48,3 @@ core-export-style-own-only = Izbrisati je mogoče le lastne sloge.
 core-export-the-reference-style = slog navajanja »{ $id }«
 core-export-any-reference-style = kateri koli slog navajanja
 core-export-the-style = slog »{ $id }«
-
-## Document formats.
-
-core-export-not-a-length = »{ $length }« ni dolžina

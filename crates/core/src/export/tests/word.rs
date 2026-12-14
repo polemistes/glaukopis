@@ -680,7 +680,7 @@ fn a_table_has_the_lines_and_the_grounds_of_the_design() {
         "cell": {"size": 8}, "cell-head": {"italic": true}
     }}));
     let mut table = poems("t", "The poems");
-    table.align = Some(crate::formats::Stand::Right);
+    table.align = Some(crate::document::Stand::Right);
     r.document.sections[1].blocks.push(Block::Table(table));
     r.document.sections[1].blocks.push(Block::Parallel { left: filler(1), right: filler(1) });
     let m = made(&s, &r, "table");

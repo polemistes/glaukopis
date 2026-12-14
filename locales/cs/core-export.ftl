@@ -47,10 +47,6 @@ core-export-the-reference-style = citační styl „{ $id }“
 core-export-any-reference-style = žádný citační styl
 core-export-the-style = styl „{ $id }“
 
-## Document formats.
-
-core-export-not-a-length = „{ $length }“ není délka
-
 ## Templates.
 
 core-export-template-bad-id = „{ $id }“ nemůže být identifikátorem šablony

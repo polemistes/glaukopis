@@ -12,8 +12,9 @@ use super::reading::Step;
 use super::reading_tests::{of, pandoc, read_whole, section};
 use super::table_tests::table;
 use crate::document::fixtures::{cite, kind, marked, para, reference, text};
-use crate::document::{Block, CarriedReference, Contributor, Document, Inline, Part, Placed, RefForm, Section, Table};
-use crate::formats::Stand;
+use crate::document::{
+    Block, CarriedReference, Contributor, Document, Inline, Part, Placed, RefForm, Section, Stand, Table,
+};
 
 pub(super) fn works() -> Vec<CarriedReference> {
     [

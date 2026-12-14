@@ -13,8 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{Form, Hung, Ruled};
-use crate::document::{Document, Side};
-use crate::formats::Stand;
+use crate::document::{Document, Side, Stand};
 use crate::pages::adjusting::Nearer;
 use crate::pages::counting::Written;
 use crate::pages::design::Design;
@@ -231,6 +230,25 @@ mod tests {
         let now = numbers(asked(json!({"document": document(), "changes": changes})));
         assert_eq!(called(&now.things)[2], ("f1", "Figur", ""));
         assert!(!now.elements.contains_key("one"), "the names of the plain design have no numbers");
+    }
+
+    /// Neither an image nor a table has a number in a plain document, but one that says itself that it has (0133, 0140).
+    #[test]
+    fn a_plain_document_numbers_what_says_itself_that_it_has_a_number() {
+        let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let design = crate::templates::Templates::new(&resources).design_of("plain");
+        let things = json!([
+            {"kind": "figure", "id": "f1", "file": ""},
+            {"kind": "figure", "id": "f2", "file": "", "numbered": true},
+            {"kind": "table", "id": "t1"},
+            {"kind": "table", "id": "t2", "numbered": true},
+        ]);
+        let document = json!({"sections": [{"element": "e", "level": 0, "blocks": things}]});
+        let now = numbers(asked(json!({"document": document, "design": design})));
+        assert_eq!(
+            called(&now.things),
+            [("f1", "Figure", ""), ("f2", "Figure 1", "1"), ("t1", "Table", ""), ("t2", "Table 1", "1")]
+        );
     }
 
     #[test]
