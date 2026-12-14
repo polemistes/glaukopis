@@ -51,7 +51,7 @@ session, and the table goes on:
 | 15 | The old form out (stage C, its second half) | done 2026-12-14 |
 | 16 | The fonts (of stage D) | done 2026-12-14 |
 | 17 | From a file to the document that is printed (of D), and the sketches of stage B | done 2026-12-14; now the owner judges the sketches, 18 to 28a |
-| 18 | Every text in every box alike (stage B, the engine) | **next**; it does not wait for the sketches |
+| 18 | Every text in every box alike (stage B, the engine) | done 2026-12-14 |
 | 19 | Things added, drawn and moved (stage B, the window) | **waits for the owner's word on the sketches of 17** |
 | 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | after 19 |
 | 21 | Texts that are tied (stage B) | after 20 |
@@ -126,7 +126,7 @@ then says so here.
   the letters that the box says.
 - `rows.rs`: the texts of the document, each a way through the one row of its
   things: the running text, the other of two that stand beside each other, and what
-  each box carries. A thing keeps its number in the row whatever text it is of, and
+  each box carries. What a box names has the pages it stops at besides (`Stop`), found once for all of the document. A thing keeps its number in the row whatever text it is of, and
   so a change is found where it was made.
 - `adjusting.rs`: what is said of one place alone, by the element it is in (`Adjusted`),
   found as the text there is read; what was asked in surroundings that are no more sleeps.
@@ -326,11 +326,13 @@ rest or from what is in it, and the inner and outer change sides with the page),
 what it carries: the running `text`; a `part`, by the name the writer gave it or the
 kind it is of; the `name` of the element; a `picture` of it; the other of two texts
 (`beside`); the `notes`; `words` of its own with fields (`{page}`, `{name-1}`,
-`{title}`); nothing. It has columns, alike or as wide beside each other as its `widths` say
+`{title}`); an `image` that the design holds of its own (`held.rs`); one `element` or one `figure` of the
+document, by its id; nothing. It may be no higher than a part of the page (`most`), and says which of the boxes of a text it is
+(`textOrder`). It has columns, alike or as wide beside each other as its `widths` say
 (`BoxDesign::columns_in`), room at each of its sides (`BoxDesign::pad`, start and end being left and right),
 a ground and lines, and may say something of all text in it (`style`). One for which nothing is there is
 not seen, but where it is `empty`: then it is there with its ground and its lines, and the text gives
-room for it (`PageBox::stays`). With `away` the running text gives room for it, and
+room for it (`PageBox::stays`). With `away` the texts of all other boxes give room for it, and
 goes `around` it as it does round a picture: along its `shape` (`square`, `round`, or
 `points` in parts of its width and height), or that of the picture in it. It may have round
 `corners`, its lines a `borderDash`, and be turned with all that is in it (`turn`, degrees).
@@ -347,6 +349,19 @@ the ground as it stands on the page, each part of one that is divided by itself.
 one of its own at the height of the line it belongs to. Its place says only the margin it
 stands in and how far up and down that goes. All that share a margin are placed together,
 clear of each other and of any other box there, and what is too much goes on to the next page.
+
+**What a box names** (step 18, record 0206): `{"element": id}` and `{"figure": id}` beside `{"part": name}`. `carried.rs` settles which are
+named by a box on some page that comes, and those are out of the text (`Settled::given`, `Lane::Box`); `rows.rs` has the pages each stops at: a
+stretch of the text that stands on the pages of one element (*run*), and the how manyeth of its designs. A page takes what begins there
+(`begin_named`), and what is left goes with `State::waits` to the next that has a box. When the text of a stretch has ended, `hold_for_named`
+says whether more of its pages are made (`State::held`). The pages of the document that name something come before an element with pages of its
+own (`Rows::begins_laid`). What a page sought and did not find is `Page::missed`. **Whoever lets something else name an element, as a box that is drawn on
+one page (19), must have it counted in `carried.rs` before anything is read, and give it a stop.**
+
+**What is in the way of a text** is asked of one place, `Maker::in_its_way` (`filling.rs`), for a box on the page, whatever text it has: the other
+boxes that say `away`, and of two with text that both do the one in front. So boxes are filled in an order (`in_filling_order`): what others go
+round first, but each text through its own in their order; and once more where what was in the way of one came out otherwise than it was when
+that was filled. A box that is as high as what is in it, or whose text stands at its foot, is filled until it stands still (`carried`).
 
 **What a box takes**: where the pages that go on have a box for a part, it stands on the
 page where the text comes to it. Where only a page that comes once has one, as the one

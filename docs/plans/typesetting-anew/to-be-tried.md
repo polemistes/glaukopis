@@ -59,6 +59,9 @@ The last four are new, and not in that package; the rest was there before, and i
     own computer, and see its files under **Fonts** in the files of the library. Open the document on your other computer, where the font is not
     installed: its pages are to be the same.
 
+15. *(next package)* In a table on the pages, make a **column** wider and give a cell a ground of its own. Then put in a column before it in the text, move
+    nothing back, and see that the same column is the wide one; take a row out, and undo it.
+
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
 
@@ -87,6 +90,7 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 - A formula that is too wide is made smaller, and never broken in two.
 - A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.
 - What is asked of the width of one image among several beside each other does nothing.
+- What was said on the pages of a table, or of a part of it, is lost where the whole table is dragged elsewhere in the text, or cut and pasted.
 - A cell much too narrow for what is in it has its text a little past its side.
 - Front matter is numbered on with the rest, and not with i, ii, iii.
 - Where the margins are adjusted in one element, that begins a new page, and so does what comes after it.
