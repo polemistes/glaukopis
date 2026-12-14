@@ -1591,6 +1591,34 @@ It needs nothing from you; let it go if you like.
 Last, **The whole document: 14 on 9 pages** lists all that was adjusted by
 hand, page by page. Press a page to go there.
 
+#### Two texts tied at a word
+
+Two texts that run beside each other, as a text and its translation, come out
+of step where one is longer than the other. Take a word in one of them, press
+**Tie** in its bar, and press the word that belongs with it in the other text.
+Until you do, the bar says **Press a word in another text**; a word of the
+same text does nothing, and **×** or **Escape** gives it up.
+
+The two words now stand on the same page, or on two pages that face each
+other. The tie is of the texts, and not of a page: it holds when the letters,
+the margins or the words before it change. While a box of either text is
+taken, or a tied word, its words are outlined and joined by a line with the
+mark of the tie on it; where one word is on a page out of view, the line goes
+to the edge of the view. Press the mark to take the tie: its bar says where
+the two words are to stand, **On the same page** or **On pages that face each
+other**, and **Let go** takes the tie away.
+
+A tie is listed with what was adjusted on the pages its words stand on, by its
+two words: **Tie: “δικαστήριον – court”**. Point at it and it is shown; its
+arrow lets it go.
+
+#### Where a page ends
+
+Take a line, and press **The page ends here** in its bar: the text goes on on
+the next page after that line, wherever the line comes to stand, and what is
+tied to it follows. Press it again, or the arrow beside it, and the page ends
+where it would. It is listed with what was adjusted on the page.
+
 ### All pages
 
 **All pages**, in the menu of the size of the pages, or **Ctrl+Shift+A**,
