@@ -864,6 +864,6 @@ For the steps that come:
 - A box that is drawn on a page alone, said to hold elsewhere, is a box of the design from then on: that goes one way, and undo takes it back.
 - *All boxes of* an element writes a box of the design at the document, as *Every page like this* does, and that is then the place shown first.
 - A style made by **New style…** is offered among the styles of the box; the type's own styles are not, as some of those are no styles of a paragraph
-  (`title-page`): which of a type's own styles a box may be of is to be said by the types (22, 23).
+  (`title-page`). (22) The owner, 2026-12-14: those of a type that a box can take are to be offered; `steps.md`, step 22, says it.
 - A drawn box with no ground is seen only by the room the text leaves; a line is a box with a line at one side.
 - A placed picture has the number of a figure, also without a caption, as the document numbers its figures.

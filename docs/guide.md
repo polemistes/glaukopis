@@ -1445,6 +1445,23 @@ takes the whole order back at once.
 What you say of a box that contains an element, its size or its ground, can
 hold for all its boxes: choose **All boxes of “The aurora”** where it holds.
 
+### Pages laid one by one
+
+A magazine, a picture book or a poster is laid page by page. All of the document
+is on the pages from the start, one element after another. Page by page you add
+pages, draw boxes on them and give each box an element. What has no box yet stands
+after the pages you have laid, as ordinary text from page to page, so that the end
+of the document always shows what is left. When everything has a box, nothing is
+there.
+
+A page that you add is laid by hand. It is empty, and the text goes on after it.
+It stays where you put it among the pages, whatever is written before it, and it
+is there even when nothing stands on it yet. What you draw on such a page, and
+what you say there of **Only this page**, belongs to that page alone. It stays
+with the page and not with the text on it, so a page that holds nothing but boxes
+keeps them where they are. Its head names the first element that begins in its
+boxes.
+
 ### The fonts
 
 These come with Glaukopis and are the same on every computer, whatever is

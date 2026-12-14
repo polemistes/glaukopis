@@ -756,8 +756,14 @@ one by one*; sketches 9, 11, 15, 17 and those of step 17.
 - *A helper*: a type of one's own, what a document has of design, divisions, parts and requirements saved by a name,
   with the fonts it carries and the pictures of its design.
 - *A helper*: a type given to others as a file and taken in from one, and the same on the writer's computers.
+- *The main thread*: the styles of a type that a box can take are offered for the text of a box, beside the kinds of
+  paragraph and the writer's own (the owner, 2026-12-14: *we should be able to add styles from types when they can be
+  taken by a box*). Today the list of the style of a box (`src/lib/pages/boxes/contained.ts`, `textStylesOf`) leaves
+  out all of a type's own styles, since some are none of a paragraph, as `title-page`; which can be taken is to be
+  known of each style, by the core or by the type, and not guessed by its name.
 - *Done when* sketch 1, and a type as a journal asks for it is made of the general manuscript in the window alone,
-  nothing written by hand in a file.
+  nothing written by hand in a file; and a box in a document of the textbook can be given a style of that type, as its
+  standfirst.
 
 **23. The types of books and of what is handed in.** Stage D. *Read*: `plan.md`, *The fonts and the types*;
 `progress.md`, step 12.
