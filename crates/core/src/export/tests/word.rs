@@ -19,12 +19,38 @@ struct Made {
     styles: String,
 }
 
+/// With the attributes of every tag in the order of their names: one Pandoc writes them so, and another as it made them.
+fn ordered(xml: &str) -> String {
+    let tag = |tag: &str| {
+        let (inner, end) = tag.strip_suffix('/').map_or((tag, ""), |inner| (inner, "/"));
+        let space = if inner.ends_with(' ') { " " } else { "" };
+        let Some((name, rest)) = inner.trim_end().split_once(' ') else { return tag.to_owned() };
+        // An attribute ends where its second quotation mark does.
+        let mut all: Vec<String> = rest.split('"').collect::<Vec<_>>().chunks(2).map(|one| one.join("\"")).collect();
+        all.retain(|one| !one.trim().is_empty());
+        all.sort_by(|a, b| a.trim().cmp(b.trim()));
+        let all: Vec<String> = all.iter().map(|one| format!("{}\"", one.trim())).collect();
+        format!("{name} {}{space}{end}", all.join(" "))
+    };
+    let mut out = String::new();
+    let mut rest = xml;
+    while let Some((before, after)) = rest.split_once('<') {
+        let (inside, left) = after.split_once('>').unwrap_or((after, ""));
+        out.push_str(before);
+        let as_it_is = inside.starts_with(['?', '!', '/']) || !inside.contains('"');
+        out.push_str(&format!("<{}>", if as_it_is { inside.to_owned() } else { tag(inside) }));
+        rest = left;
+    }
+    out + rest
+}
+
 fn made(s: &Setup, r: &Request, name: &str) -> Made {
     fs::create_dir_all(s.work.join("out")).unwrap();
     let path = s.work.join("out").join(format!("{name}.docx"));
     let done = export(&s.ctx(), r, Target::Docx, &path, &ExportOptions::default()).unwrap();
     assert!(done.warnings.is_empty(), "{name}: {:?}", done.warnings);
-    let (document, styles) = (unzip(&path, "word/document.xml"), unzip(&path, "word/styles.xml"));
+    let read = |name: &str| ordered(&unzip(&path, name));
+    let (document, styles) = (read("word/document.xml"), read("word/styles.xml"));
     assert!(!document.contains("gk:"), "a remark is left: {document}");
     // Where it is said, it is kept to be looked at.
     if let Some(to) = std::env::var_os("GLAUKOPIS_LOOK") {
