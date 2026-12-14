@@ -168,8 +168,9 @@ impl Maker<'_> {
                 }
             }
         }
-        // Those that are left are the last of them, in their order.
-        owed.sort_by_key(|o| (o.notes[0].item, o.notes[0].nth));
+        // Those that are left are the last of them, in their order; but what has begun goes on first, also where one
+        // that was written before it is called later, as what had no room where it was written.
+        owed.sort_by_key(|o| (o.at == 0, o.notes[0].item, o.notes[0].nth));
         let owed = owed.into_iter().reduce(|mut first, next| {
             first.notes.extend(next.notes);
             first
@@ -236,9 +237,23 @@ impl Maker<'_> {
         // It stands in one piece clear of what is there: no higher than the most that is free.
         let most = widest(&within, &taken, apart);
         let most = if most > LEAST * self.text.line { most } else { room.height };
-        for thing in things.iter_mut() {
-            if thing.there.room.height > most + 0.01 && later(&thing.load) {
-                *thing = self.thing(sheet, thing.of, thing.load.clone(), thing.line, Some(most));
+        // One is divided at most, as the next page goes on with one: others that are so high wait for it whole.
+        let mut divided = false;
+        let mut waits: Vec<Load> = Vec::new();
+        // A picture is made less and not divided, and only where it is higher than all there is.
+        let is_picture = |load: &Load| match load {
+            Load::Carried(rest) => self.flow.left_of(rest).is_some_and(|item| self.is_picture(item)),
+            Load::Note(_) => false,
+        };
+        for thing in std::mem::take(things) {
+            let most = if is_picture(&thing.load) { room.height } else { most };
+            if thing.there.room.height <= most + 0.01 || !later(&thing.load) {
+                things.push(thing);
+            } else if divided {
+                waits.push(thing.load);
+            } else {
+                divided = true;
+                things.push(self.thing(sheet, thing.of, thing.load.clone(), thing.line, Some(most)));
             }
         }
         let mut left: Vec<Load> = Vec::new();
@@ -265,6 +280,7 @@ impl Maker<'_> {
             });
             left.reverse();
             left.extend(things.iter_mut().filter_map(|t| t.rest.take()));
+            left.append(&mut waits);
             let put = |(thing, y): (Thing, f64)| {
                 let mut there = thing.there;
                 let by = y - there.room.y;

@@ -753,7 +753,7 @@ impl Maker<'_> {
     }
 
     /// What a box carries is a picture, with what is said of it.
-    fn is_picture(&self, item: usize) -> bool {
+    pub(super) fn is_picture(&self, item: usize) -> bool {
         match self.cargo(item) {
             Some(Cargo::Picture) => true,
             Some(Cargo::Figure(_)) => matches!(self.flow.read.items[item].what, What::Picture(_)),
