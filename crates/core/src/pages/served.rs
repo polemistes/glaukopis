@@ -32,6 +32,7 @@ use super::everything::{AskedOf, everything};
 use super::laying::{self, Laid, Laying};
 use super::letters;
 use super::map::{self, BoxOn, Found, LookTold, PageMap, Spot};
+use super::on_pages;
 use super::pdf::{self, About};
 use super::reading::{self, Read};
 use super::settings::Said;
@@ -300,7 +301,8 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     letters::let_go();
     took.making = lap();
     let Some(Kept { book, .. }) = kept else { return Err(none()) };
-    let made = told::told(book, &said);
+    let mut made = told::told(book, &said);
+    on_pages::tell(&mut made, book, &wanted.nearer.adjusted);
     took.telling = lap();
     Ok((made, took))
 }

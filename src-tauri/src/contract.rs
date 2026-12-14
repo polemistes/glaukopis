@@ -595,7 +595,21 @@ fn what_is_sent_is_what_the_interface_declares() {
             trouble: vec![
                 Trouble::Picture { page: 1, name: "plate.png".into(), place: Some(text_place.clone()) },
                 Trouble::Picture { page: 1, name: "The owl".into(), place: None },
-                Trouble::Over { page: 1, name: "aside".into() },
+                Trouble::Over { page: 1, name: "aside".into(), contains: None, lines: 0, others: 0, wide: false },
+                Trouble::Over {
+                    page: 2,
+                    name: "b7".into(),
+                    contains: Some("e3".into()),
+                    lines: 78,
+                    others: 1,
+                    wide: true,
+                },
+                Trouble::Broken {
+                    page: 2,
+                    rule: glaukopis_core::pages::on_pages::Rule::Heading,
+                    place: text_place.clone(),
+                    room: Some(24.0),
+                },
                 Trouble::Font { family: "Brill".into(), instead: "Libertinus Serif".into() },
                 Trouble::Letters {
                     family: "Courier Prime".into(),

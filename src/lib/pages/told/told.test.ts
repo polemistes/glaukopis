@@ -1,0 +1,341 @@
+import { describe, expect, it } from 'vitest';
+import type { MapBox, MapThing, PageMap, Trouble } from '$lib/api/pages';
+import type { Adjusted } from '$lib/project/model/changing/designs';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
+import { lineOf } from '../fixtures';
+import { adjustedArea, troubleArea } from './areas';
+import { carriesOf, linesIn, pictureSaid, shrinkFor, toTheNext } from './mending';
+import { lettersAt, shortened, told } from './said';
+import { keyOf, mendsOf, pictureMend, toldOf, wordsOf, type Told } from './troubles';
+
+/** A document of two elements, the first with a paragraph of words. */
+function document() {
+  const project = new Project(null);
+  project.begin('Pride and Prejudice');
+  const add = (title: string, body: string) => project.addChild(PROJECT, { title, body })!;
+  const a = add('Chapter one', 'likely that he may fall in love with one of them, and therefore');
+  const b = add('The tides', 'Twice a day the sea rises.');
+  return { project, a, b, about: { project, called: {} } };
+}
+
+const adjusted = (more: Partial<Adjusted> & Pick<Adjusted, 'on' | 'said'>): Adjusted => ({
+  id: 'x',
+  element: 'a',
+  ...more,
+});
+
+describe('what was adjusted by hand, in words', () => {
+  it('is what it was made at, the words that stand there, and what was said', () => {
+    const { project, a, about } = document();
+    const at = (n: number) => ({ steps: [{ block: 0 }], at: n });
+    const line = adjusted({
+      element: a,
+      on: 'line',
+      from: at(0),
+      to: at(40),
+      said: { spaces: { over: 0.2 } },
+      asked: {
+        words: 'likely that he may fall in love with one of',
+        width: 300,
+        font: 'Literata',
+        size: 10,
+      },
+    });
+    expect(told(about, line)).toEqual({
+      what: 'Line',
+      words: 'likely that he may fall in…',
+      said: 'Looser',
+    });
+    expect(told(about, { ...line, said: { spaces: { under: 0.1 } } }).said).toBe('Tighter');
+    // A space that was fixed: what a space is, is its width.
+    const space = adjusted({ element: a, on: 'space', from: at(6), said: { width: 1.9 } });
+    expect(told(about, space)).toEqual({
+      what: 'Space',
+      words: 'likely that',
+      said: 'Fixed at 1.9 pt',
+    });
+    // Words are read in the text where nothing was asked in surroundings.
+    const words = adjusted({
+      element: a,
+      on: 'words',
+      from: at(0),
+      to: at(11),
+      said: { size: 12 },
+    });
+    expect(told(about, words)).toEqual({ what: 'Word', words: 'likely that', said: 'Size: 12 pt' });
+    expect(told(about, { ...words, said: { size: { by: 1 } } }).said).toBe('Size: more');
+    expect(told(about, { ...words, said: { size: 12, font: 'Alpha' } }).said).toBe('Size, Font');
+    // The name of an element is a heading, called by its name.
+    const name = adjusted({
+      element: a,
+      on: 'paragraph',
+      from: { steps: ['name'], at: 0 },
+      said: { begins: 'page' },
+    });
+    expect(told(about, name)).toMatchObject({ what: 'Heading', words: 'Chapter one' });
+    // A page, and a box that was drawn, by what it contains.
+    expect(
+      told(about, adjusted({ element: a, on: 'page', from: at(0), said: { top: 30 } })),
+    ).toMatchObject({
+      what: 'Page',
+      words: null,
+      said: 'Top margin: 10.6 mm',
+    });
+    const box = adjusted({
+      element: a,
+      on: 'box',
+      box: 'b1',
+      drawn: true,
+      said: { carries: { element: a } },
+    });
+    expect(told(about, box)).toEqual({
+      what: 'Box',
+      words: 'Chapter one',
+      said: 'Drawn on this page',
+    });
+    // A picture placed on a page is told as that, whatever letter keeps its box.
+    const placed = {
+      ...box,
+      from: { steps: ['name' as const], at: 0 },
+      said: { carries: { figure: 'f1' } },
+    };
+    expect(told(about, placed)).toEqual({
+      what: 'Image',
+      words: null,
+      said: 'Placed on this page',
+    });
+    expect(lettersAt(project, a, at(7), at(14))).toBe('that he');
+  });
+
+  it('is shortened at a space where it is long', () => {
+    expect(shortened('a few words')).toBe('a few words');
+    expect(shortened('likely that he may fall in love with one of them')).toBe(
+      'likely that he may fall in…',
+    );
+  });
+});
+
+/** A page of a text box and a box drawn with a picture in it, at the foot. */
+function page(): PageMap {
+  const text = (
+    steps: MapThing['place']['steps'],
+    y: number,
+    lines: number,
+    from = 0,
+  ): MapThing => ({
+    kind: 'text',
+    place: { element: 'a', steps },
+    style: 'text',
+    x: 50,
+    y,
+    width: 300,
+    height: lines * 12,
+    lines: Array.from({ length: lines }, (_, i) => lineOf(50, y + i * 12, from + i * 36, 6)),
+  });
+  const running: MapBox = {
+    name: 'text',
+    carries: 'text',
+    x: 50,
+    y: 50,
+    width: 300,
+    height: 300,
+    things: [text([{ block: 0 }], 50, 5), text([{ block: 1 }], 120, 3), text(['name'], 170, 1)],
+  };
+  const picture: MapBox = {
+    name: 'b1',
+    carries: 'figure',
+    said: 'f1',
+    drawn: true,
+    x: 50,
+    y: 260,
+    width: 300,
+    height: 90,
+    things: [
+      {
+        kind: 'picture',
+        place: { element: 'a', steps: [{ block: 3 }] },
+        style: 'figure',
+        x: 50,
+        y: 260,
+        width: 300,
+        height: 80,
+      },
+    ],
+  };
+  const full: MapBox = {
+    name: 'small',
+    carries: 'element',
+    said: 'c',
+    drawn: true,
+    x: 360,
+    y: 50,
+    width: 80,
+    height: 30,
+    things: [text([{ block: 0 }], 50, 6)].map((thing) => ({
+      ...thing,
+      place: { element: 'c', steps: [{ block: 0 }] },
+    })),
+  };
+  return {
+    number: 3,
+    stamp: 1,
+    left: false,
+    margins: { inner: 50, outer: 50, top: 50, foot: 30 },
+    boxes: [running, picture, full],
+  };
+}
+const SIZE = { width: 400, height: 400 };
+
+describe('where what is told of stands on a page', () => {
+  it('is the lines, the words, the space, the paragraphs, the picture, the box or the page that was adjusted', () => {
+    const map = page();
+    const at = (block: number, n: number) => ({ steps: [{ block }], at: n });
+    const area = (more: Partial<Adjusted> & Pick<Adjusted, 'on'>) =>
+      adjustedArea(map, SIZE, adjusted({ said: {}, ...more }));
+    // The second line of the first paragraph begins at the 36th letter.
+    expect(area({ on: 'line', from: at(0, 36), to: at(0, 71) })).toEqual({
+      x: 50,
+      y: 62,
+      width: 290,
+      height: 12,
+    });
+    expect(area({ on: 'words', from: at(0, 0), to: at(0, 11) })).toEqual({
+      x: 50,
+      y: 50,
+      width: 90,
+      height: 12,
+    });
+    expect(area({ on: 'space', from: at(0, 5) })).toEqual({ x: 90, y: 50, width: 10, height: 12 });
+    expect(area({ on: 'paragraph', from: at(0, 0), to: at(1, 0) })).toEqual({
+      x: 50,
+      y: 50,
+      width: 300,
+      height: 106,
+    });
+    expect(area({ on: 'picture', from: at(3, 0) })).toMatchObject({ y: 260, height: 80 });
+    expect(area({ on: 'box', box: 'b1' })).toMatchObject({ y: 260, height: 90 });
+    expect(area({ on: 'page', from: at(0, 0) })).toEqual({ x: 0, y: 0, ...SIZE });
+    expect(area({ on: 'words', element: 'gone', from: at(0, 0), to: at(0, 4) })).toBeNull();
+  });
+
+  it('is the box that is full, and the heading or the lines that are left alone', () => {
+    const map = page();
+    const over: Trouble = {
+      kind: 'over',
+      page: 3,
+      box: 'small',
+      contains: 'c',
+      lines: 12,
+      others: 0,
+      wide: false,
+    };
+    expect(troubleArea(map, over)).toMatchObject({ x: 360, y: 50, width: 80, height: 30 });
+    const broken = (
+      rule: 'heading' | 'foot' | 'head',
+      steps: MapThing['place']['steps'],
+    ): Trouble => ({
+      kind: 'broken',
+      page: 3,
+      rule,
+      place: { element: 'a', steps },
+      room: 24,
+    });
+    expect(troubleArea(map, broken('heading', ['name']))).toMatchObject({ y: 170, height: 12 });
+    // Of a paragraph of five lines, those at the foot, and those at the head.
+    expect(troubleArea(map, broken('foot', [{ block: 0 }]))).toMatchObject({ y: 74, height: 36 });
+    expect(troubleArea(map, broken('head', [{ block: 0 }]))).toMatchObject({ y: 50, height: 36 });
+  });
+});
+
+describe('what is told beside a place, and the ways that mend it', () => {
+  const heading: Told = {
+    kind: 'broken',
+    page: 3,
+    rule: 'heading',
+    place: { element: 'a', steps: ['name'] },
+    room: 24,
+  };
+  const full: Told = {
+    kind: 'over',
+    page: 3,
+    box: 'small',
+    contains: 'c',
+    lines: 12,
+    others: 0,
+    wide: false,
+  };
+
+  it('is in words, by what it is of', () => {
+    const { a, about } = document();
+    expect(wordsOf(about, { ...heading, place: { element: a, steps: ['name'] } })).toBe(
+      'The heading “Chapter one” now stands alone, with its text on the next page.',
+    );
+    expect(wordsOf(about, { ...full, contains: a })).toBe(
+      'This box is full. 12 lines of “Chapter one” are left over.',
+    );
+    expect(wordsOf(about, { ...full, contains: undefined, lines: 1 })).toBe(
+      'This box is full. One line is left over.',
+    );
+    expect(wordsOf(about, { ...full, lines: 0, others: 1 })).toBe(
+      'This box is full: a picture or a table in it has no room.',
+    );
+    expect(wordsOf(about, { ...full, lines: 0, wide: true })).toBe(
+      'This box is full: a word in it is wider than its line.',
+    );
+  });
+
+  it('is only what is told beside its place, each told from the others', () => {
+    const all: Trouble[] = [
+      full,
+      { kind: 'said', words: 'A remark.' },
+      heading,
+      { ...heading, page: 4 },
+    ];
+    expect(toldOf(all)).toEqual([full, heading, { ...heading, page: 4 }]);
+    expect(new Set(toldOf(all).map(keyOf)).size).toBe(3);
+  });
+
+  it('offers the ways that would mend it, and leaving it last', () => {
+    const map = page();
+    expect(mendsOf(full, map, SIZE)).toEqual(['another-box', 'larger', 'smaller-text', 'leave']);
+    // The picture at the foot has no room under it to go lower, and is high enough to be smaller.
+    expect(mendsOf(heading, map, SIZE)).toEqual(['heading-too', 'picture-smaller', 'leave']);
+    // A heading that begins its page already would not be mended by beginning the next.
+    const first = {
+      ...map,
+      boxes: [
+        { ...map.boxes[0], things: [...map.boxes[0].things].reverse() },
+        ...map.boxes.slice(1),
+      ],
+    };
+    expect(mendsOf(heading, first, SIZE)).toEqual(['picture-smaller', 'leave']);
+    expect(pictureMend(map, SIZE, 10)).toBe('picture-lower');
+    expect(pictureMend(map, SIZE, 60)).toBe(null);
+    expect(mendsOf({ ...heading, rule: 'foot' }, map, SIZE)[0]).toBe('line-too');
+    expect(mendsOf({ ...heading, rule: 'later', room: undefined }, map, SIZE)).toEqual(['leave']);
+  });
+
+  it('says what each way does', () => {
+    const map = page();
+    const small = map.boxes[2];
+    expect(carriesOf(small)).toEqual({ element: 'c' });
+    expect(carriesOf({ ...small, carries: 'part', said: 'Key terms' })).toEqual({
+      part: 'Key terms',
+    });
+    expect(carriesOf({ ...small, carries: 'words', said: '{page}' })).toBeNull();
+    // Two of its six lines stand within it.
+    expect(linesIn(small)).toBe(2);
+    expect(shrinkFor(2, 10)).toBe(0.35);
+    expect(shrinkFor(0, 10)).toBe(0.2);
+    expect(pictureSaid(map, 10, 'picture-lower')).toEqual({ box: 'b1', said: { top: 220 } });
+    expect(pictureSaid(map, 20, 'picture-smaller')).toEqual({
+      box: 'b1',
+      said: { top: 230, width: 225, height: 70 },
+    });
+    expect(toTheNext({ element: 'a', steps: ['name'] })).toEqual({
+      element: 'a',
+      adjustment: { on: 'paragraph', from: { steps: ['name'], at: 0 }, said: { begins: 'page' } },
+    });
+  });
+});

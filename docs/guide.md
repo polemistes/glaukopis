@@ -1502,6 +1502,66 @@ from the list at the left. A box that you change for **Every page like this**
 is changed on every page of the design; one changed for **Only this page** is
 changed on that page, and stays so.
 
+#### What no longer fits
+
+Something you place or adjust by hand can make a page worse elsewhere: a
+picture placed under a heading leaves the heading alone at the foot of the
+page, with its text on the next. Where that happens it is said at once,
+beside the place, in a small panel with the ways to mend it that are plain:
+
+- **Move the heading too**, where the heading does not begin its page
+  already: it then begins the next page;
+- **Move the line too**, of a line of a paragraph left alone at the foot: all
+  of the paragraph begins the next page; **Move all of it to the next page**,
+  of a paragraph that is to be kept together and is divided, or one that
+  leaves too few lines at the head of the next page;
+- **Make the picture lower**, where a picture you placed has room under it,
+  and **Make the picture smaller**, which keeps its foot where it is; offered
+  only where that would give the room that is wanted;
+- **Leave it**.
+
+**Leave it** takes the words away; a small sign stays beside the place, in
+the colour of a warning, and pressing it says them again. The same is said of
+a line of a paragraph alone at the head of a page, and of a picture or a table
+that had no room where it is written and stands on a later page. It is said
+only of pages where something was placed or adjusted by hand, or of the page
+after one. Nothing of it is printed.
+
+#### A box that is full
+
+A box that has more to contain than it has room for, where no other box takes
+the rest, has the same sign in its corner. Press it, or take the box, and it
+says how much is left over: **This box is full. 78 lines of “The bear” are
+left over.** What is left over is not lost: it stands after all the text, as
+ordinary text from page to page, until a box has room for it. The ways to
+mend it:
+
+- **Go on in another box**: draw a box, on this page or another, as with
+  **Add** › **Box**, and the text goes on in it;
+- **Make the box larger**: the box is taken, so that its sides and corners
+  can be dragged;
+- **Make the text smaller**: the text in the box is made smaller until it has
+  room, as **Shrink to fit, down to** among everything about the box says it;
+- **Leave it**.
+
+#### What was adjusted on a page
+
+Take a page, by **Page** at the start of the path over what is taken, and
+press its three dots. Everything about the page begins with what was
+adjusted on it by hand, each by what it is and the words that stand there,
+and what was said of it: **Line: “likely that he may fall in love…” Looser**,
+**Space: “so! But” Fixed at 1.9 pt**. Point at one and it is shown on the
+page; the arrow beside it lets it go, as the arrow in the bar of what is taken
+does, and **Ctrl+Z** brings it back.
+
+Under them, **Not in use now** lists what was asked of the elements on the
+page and does nothing now, with why where that is known: a line asked to be
+looser in words that have since been changed, or in another size of letters.
+It needs nothing from you; let it go if you like.
+
+Last, **The whole document: 14 on 9 pages** lists all that was adjusted by
+hand, page by page. Press a page to go there.
+
 ### All pages
 
 **All pages**, in the menu of the size of the pages, or **Ctrl+Shift+A**,

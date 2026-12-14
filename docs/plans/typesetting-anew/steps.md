@@ -53,8 +53,8 @@ session, and the table goes on:
 | 17 | From a file to the document that is printed (of D), and the sketches of stage B | done 2026-12-14; the owner agreed to the sketches, 18 to 28a, the same day |
 | 18 | Every text in every box alike (stage B, the engine) | done 2026-12-14 |
 | 19 | Things added, drawn and moved (stage B, the window) | done 2026-12-14 |
-| 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | **next** |
-| 21 | Texts that are tied (stage B) | after 20 |
+| 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | done 2026-12-14 |
+| 21 | Texts that are tied (stage B) | **next** |
 | 22 | Choosing a type, and a type of one's own (stage D) | after 21 |
 | 23 | The types of books and of what is handed in (stage D) | after 22 |
 | 24 | The types that are laid page by page (stage D) | after 23 |
@@ -369,6 +369,13 @@ the place of the element that keeps it, where it names nothing and has no letter
 is left, and what never came to a box stands after all text (`left_of_drawn`). A page keeps what was said of it alone (`Page::alone`), and where something goes
 with a place it has looked at all that the text passes on it. A box says which style its text is of (`textStyle`, `BoxDesign::of_text`). In the window:
 `src/lib/pages/drawn-boxes.ts`, whose head says how a box is kept there, for its page and when it is said to hold elsewhere.
+
+**A page laid by hand** (step 20, record 0208) has a place of its own in the list of designs of its pages (`uses`, made as long as to reach it) and a
+design that is its own alone (`own`, `page-<id>`); what is said of it alone, a box drawn on it among it, is said there (`PageMap.own`, `drawBox`,
+`placesOf`). What is done to a page is worked out in `laying.rs` (`lay`, `laid_of`) as changes of the design, written by `src/lib/pages/laying.ts`. Such pages
+are made though nothing is on them (`Pages::kept`, `hold_for_named`). A design made of a page has the name the writer gave it (`name`); `designs.rs` tells the
+designs as small pages. What acts on each page, a full box and a rule broken where something was adjusted are told after the pages are made (`on_pages.rs`).
+What a box that names something has no room for stands after all text, where no other box takes it.
 
 **What is in the way of a text** is asked of one place, `Maker::in_its_way` (`filling.rs`), for a box on the page, whatever text it has: the other
 boxes that say `away`, and of two with text that both do the one in front. So boxes are filled in an order (`in_filling_order`): what others go

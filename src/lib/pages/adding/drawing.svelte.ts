@@ -11,7 +11,7 @@
 
 import { untrack } from 'svelte';
 import { open } from '@tauri-apps/plugin-dialog';
-import type { PageMap } from '$lib/api/pages';
+import type { CarriesSaid, PageMap } from '$lib/api/pages';
 import { PICTURE_ENDINGS, pictures } from '$lib/figures/pictures.svelte';
 import { t } from '$lib/i18n';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -46,6 +46,8 @@ export class Drawing {
   picture = $state.raw<PictureOf | null>(null);
   /** What the pointer draws while it is pressed. */
   underway = $state.raw<Underway | null>(null);
+  /** What a box that is drawn contains, where that was said before (`told/`): it goes on with what another had no room for. */
+  carries = $state.raw<CarriesSaid | null>(null);
   /** What was drawn, until the pages have been made with it and it is taken. */
   #drawn = $state.raw<{ name: string; page: number; said: number; figure?: string } | null>(null);
 
@@ -110,6 +112,7 @@ export class Drawing {
     this.added = null;
     this.picture = null;
     this.underway = null;
+    this.carries = null;
   }
 
   // ---- by the pointer ----
@@ -144,7 +147,7 @@ export class Drawing {
    * A press that drew nothing leaves the pointer drawing.
    */
   async end() {
-    const [now, added, picture] = [this.underway, this.added, this.picture];
+    const [now, added, picture, carries] = [this.underway, this.added, this.picture, this.carries];
     this.underway = null;
     if (!now || !added || !isDrawn(now.drawn)) return;
     this.giveUp();
@@ -157,7 +160,8 @@ export class Drawing {
     }
     const made: { name?: string | null } = {};
     this.#adjusting.change(() => {
-      made.name = drawBox(this.#project, this.#at, map, saidOf(added, now.drawn, map, size));
+      const said = saidOf(added, now.drawn, map, size);
+      made.name = drawBox(this.#project, this.#at, map, carries ? { ...said, carries } : said);
     });
     if (made.name)
       this.#drawn = { name: made.name, page: now.page, said: this.#project.pagesChanged };

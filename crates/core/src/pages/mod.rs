@@ -85,6 +85,9 @@ pub mod map;
 #[cfg(test)]
 mod map_tests;
 mod margin;
+pub mod on_pages;
+#[cfg(test)]
+mod on_pages_tests;
 pub mod order;
 pub mod pace;
 #[cfg(test)]

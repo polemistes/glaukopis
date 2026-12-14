@@ -177,9 +177,9 @@ fn what_has_no_room_goes_on_in_the_next_box_that_is_drawn_for_it() {
     // On a page the text goes through its boxes in the order in which they lie, here by their names.
     assert!(words("more").starts_with("Of b b0") && words("one").starts_with('b'), "{}", words("one"));
     assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{goes_on}.two")]);
-    // With one box alone it stands there whole, and the box says that it is too much.
+    // With one box alone what it has no room for stands after all text, and the box says that it is too much.
     let book = made(&all, &d, &adjusted(json!([first])));
-    assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{begins}.one")]);
+    assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{}.text", book.pages.len())]);
     assert!(the(&book.pages[begins - 1], "one").over);
 }
 

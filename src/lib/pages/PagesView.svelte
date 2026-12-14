@@ -81,6 +81,9 @@
   import type { Added } from './adding/adding';
   import AllPages from './all/AllPages.svelte';
   import { AllShown } from './all/shown.svelte';
+  import Marks from './told/Marks.svelte';
+  import { Telling } from './told/telling.svelte';
+  import Words from './told/Words.svelte';
 
   interface Props {
     project: Project;
@@ -669,6 +672,12 @@
   // svelte-ignore state_referenced_locally
   const drawing = new Drawing(pages, taking, adjusting, project, at);
   drawing.follow();
+
+  // ---- what is told beside the pages, and what was adjusted on one (`told/`) ----
+
+  // svelte-ignore state_referenced_locally
+  const telling = new Telling(pages, taking, adjusting, drawing, project, (n) => toPage(n));
+  telling.follow();
   /** What is being drawn; nothing where nothing is. */
   export const adding = () => drawing.added;
   /** Something is to be drawn, or nothing. */
@@ -801,6 +810,7 @@
                 style:height="{lit.height * scale + 4}px"
               ></div>
             {/if}
+            <Marks {telling} {pages} about={adjusting.about} {n} size={pages.pages[i]} {scale} />
           </div>
         {/each}
         <Designing {laid} {scale} drawnPages={near.near} />
@@ -830,6 +840,7 @@
           drawnPages={near.near}
           {scroller}
         />
+        <Words {telling} {pages} about={adjusting.about} {laid} {scale} />
       </div>
     {:else if pages.failure === null}
       <div class="coming" data-pages-coming><Spinner size={22} /></div>

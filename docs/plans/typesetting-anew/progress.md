@@ -867,3 +867,36 @@ For the steps that come:
   (`title-page`). (22) The owner, 2026-12-14: those of a type that a box can take are to be offered; `steps.md`, step 22, says it.
 - A drawn box with no ground is seen only by the room the text leaves; a line is a box with a line at one side.
 - A placed picture has the number of a figure, also without a caption, as the document numbers its figures.
+
+## Step 20, pages laid one by one, designs of pages, and what is told of a page (2026-12-14)
+
+Built: pages laid by hand, each with a place of its own in the list of designs of its pages and a design that is its own alone (`laying.rs`); a page added,
+its boxes copied to a new page, taken away, moved, given another design for itself or for every page like it, and a design made of it, each worked out by
+the core as changes of the design and written as one step of undo (`pages_lay`, `src/lib/pages/laying.ts`); what is drawn or said of such a page alone said
+in its design; the view of all pages with the menu of a page and pages dragged (`src/lib/pages/all/`); the design of a page in its bar, the designs as small
+pages, shown on the page while pointed at, and the boxes of a design chosen for another page waiting as dashed frames (`designs.rs`, `src/lib/pages/designs/`);
+what was adjusted on a page, a box that is full, and what no longer fits, with ways to mend each (`on_pages.rs`, `src/lib/pages/told/`). Record 0208. The step
+was built on Opus; the main thread laid the ground (the engine, the window's keeping) and made the magazine, three helpers made a part each.
+
+**Looked at**: `e2e/magazine-by-hand.mjs` (two pages of a magazine facing each other, laid by hand: three texts beginning on them and going on on a later
+page, a moon over the edges of two boxes with both texts round its outline, a small text between), `pages-all`, `pages-designs`, `pages-told`, and the
+pictures of each. The dice throw a design of pages laid by hand (17), one of them empty, with the text going on after them.
+
+**Found and mended**: a first page made as all the rest are could be taken away; a page that holds nothing but boxes said at its head the name of the last
+element of the running text before it; what a full box that names something had no room for was drawn past its foot over the running text, where sketch 22
+has it stand after all text (and where a box whose text stands at its foot had settled on too little, the second filling found that all of it had room after
+all, as before).
+
+For the steps that come:
+
+- (21) The engine rarely leaves a heading alone at the foot: it ends a box early before one at the cost of some empty lines. So the warning of sketch 9 comes
+  where a heading is first on its page, and *Move the heading too* is not offered there; whether a page keeps the rule without what was adjusted is not tried.
+- (21) What no longer fits is looked for in the running text alone, not in the texts of boxes.
+- (22) The names of the type's designs are shown by the words that there are (`adjust-design-*`), else as the name is.
+- *Every page like this* on a page made by a writer's design means every page of that design; *Every page of “Two texts and a song”* may say it better.
+- Pointing at a design makes the whole document again under a key of its own, once for each design while the panel is open.
+- *Choose an element* opens what a box contains by pressing its button in the bar.
+- A box drawn on a page that was not laid by hand goes with the first letter of its page (0207): where that letter comes back to the page before, the box
+  goes with it.
+- The remark in the bar names a drawn box by the name the program gave it.
+- What is not placed yet is named by the tree: an element with something in a box under it is passed over, and those under it are named.

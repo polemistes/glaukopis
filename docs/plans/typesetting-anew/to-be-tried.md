@@ -71,6 +71,17 @@ The last four are new, and not in that package; the rest was there before, and i
 18. *(next package)* Give the same element to a second box on a later page, and take one of them: both are numbered, and **Box 1 of 2** lets you
     say another order. Choose **All boxes of** the element where something is to hold, and give them a ground.
 
+19. *(next package)* Choose **All pages** in the menu of the size (or **Ctrl+Shift+A**). In the menu of a page, **Add a page before it**:
+    the page is empty and the text goes on after it. Draw boxes on it and give them elements, then **Copy its boxes to a new page** and give
+    those boxes others. Drag a page to another place, and take one away. Make a magazine of two pages that face each other, three texts
+    beginning on them and going on on a later page.
+20. *(next package)* Take a page by **Page** in the path, and press its **Design**: point at the small pages, and choose one for this page or for
+    every page like it. On a page laid by hand, give its design a name with **Make the design**, and choose it for another page: its boxes wait
+    as dashed frames for what they contain.
+21. *(next package)* Make a box too small for what it contains: press the triangle at it, and try each way of mending it. Place a picture so
+    that something on its page no longer fits. Adjust some lines on a page, take the page, and press its three dots: what was adjusted there
+    is listed first.
+
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
 
@@ -78,14 +89,17 @@ and whether anything in the panel is in the way.
 
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- A page cannot be given another design, nor pages be added, taken away and moved by hand; nothing lists what was adjusted
-  on a page, or warns where what was fixed or a box has no room. Two texts cannot be tied. (B)
+- Two texts cannot be tied. (B)
 - Only the novel, the textbook, the article and the manuscript have pages of their own. Those of the journals and the publishers
   are as the manuscript, on A4; all others have the plain ones, in every kind of file; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
 - Colours in the PDF are those of a screen. (E)
 - *Keep the pages* is not there. (F)
 
 ## What is known not to be right
+
+- A heading is rarely left alone at the foot of a page: the pages end a little early before one instead. So the warning that something no
+  longer fits is said mostly of a heading that begins its page, where moving it changes nothing.
+- Pointing at a design makes all the pages again out of sight, once for each design: in a long book that takes a while the first time.
 
 - Words on the pages cannot be selected and copied.
 - A paragraph alone cannot be dragged out of the text into a box: a box contains a whole element.

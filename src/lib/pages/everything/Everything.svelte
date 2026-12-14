@@ -33,6 +33,8 @@
   import { found, kindOf, settingName, type Found } from './groups';
   import Row from './Row.svelte';
   import { UNDER } from './rows';
+  import AdjustedHere from '../told/AdjustedHere.svelte';
+  import { tellingOf } from '../told/telling.svelte';
 
   interface Props {
     taking: Taking;
@@ -43,6 +45,8 @@
   }
 
   let { taking, adjusting, onclose, onfollow }: Props = $props();
+  /** What is told of the pages: of a page, what was adjusted on it by hand comes first. */
+  const telling = tellingOf();
 
   const now = $derived(adjusting.now!);
   const about = $derived(adjusting.about);
@@ -256,6 +260,7 @@
       {/each}
       {#if !here.length && !beyond.length}<p class="none">{t('adjust-find-none')}</p>{/if}
     {:else}
+      {#if telling && stepOf(now.way) === 'page'}<AdjustedHere page={now.way.page} {about} />{/if}
       {#each first as group (group.id)}
         <div data-group="">
           {#each group.dials as dial (dial.id)}<Row {adjusting} {dial} />{/each}

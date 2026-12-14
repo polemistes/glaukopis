@@ -6572,7 +6572,53 @@ export const pagesMade: pages.PagesMade = {
     {
       "box": "aside",
       "kind": "over",
-      "page": 1
+      "lines": 0,
+      "others": 0,
+      "page": 1,
+      "wide": false
+    },
+    {
+      "box": "b7",
+      "contains": "e3",
+      "kind": "over",
+      "lines": 78,
+      "others": 1,
+      "page": 2,
+      "wide": true
+    },
+    {
+      "kind": "broken",
+      "page": 2,
+      "place": {
+        "element": "e1",
+        "steps": [
+          "name",
+          {
+            "block": 2
+          },
+          "caption",
+          {
+            "cell": [
+              0,
+              1
+            ]
+          },
+          {
+            "side": 1
+          },
+          {
+            "of": 0
+          },
+          {
+            "note": 7
+          },
+          {
+            "made": 3
+          }
+        ]
+      },
+      "room": 24.0,
+      "rule": "heading"
     },
     {
       "family": "Brill",

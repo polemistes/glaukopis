@@ -350,3 +350,74 @@ pages-design-without = Its boxes, without what they contain
 pages-design-make = Make the design
 # In a box on a page that waits to be told what it contains; pressed, it is chosen.
 pages-design-choose-element = Choose an element
+
+## What is told of a page: what was adjusted on it by hand, a box that is full, and what no longer fits.
+
+# What an adjustment was made at, where it was said of a whole page.
+pages-told-page = Page
+# An adjustment in the list of those of a page: what it was made at, and the words that stand there. "Line: “likely that he may fall in love…”"
+pages-told-of = { $what }: “{ $words }”
+# Of a box in the list: it was drawn on this page by hand.
+pages-told-drawn = Drawn on this page
+# Of a picture placed on a page by hand, in the list of what was adjusted on it.
+pages-told-placed = Placed on this page
+# What was said of an adjustment: a setting was asked to be more, or less, than the design has it.
+pages-told-more = { $setting }: more
+pages-told-less = { $setting }: less
+# What was said of a space: its width was fixed. $value is a length, "1.9 pt".
+pages-told-fixed = Fixed at { $value }
+# What was said of an adjustment: a setting and what it was set to.
+pages-told-set = { $setting }: { $value }
+# The heading of the list of what was adjusted by hand on a page, or in the whole document.
+pages-told-adjusted = Adjusted by hand
+# The heading of those adjustments of the elements on a page that do nothing now, as the line they were asked of has other words or another width.
+pages-told-asleep = Not in use now
+# Why one does nothing now.
+pages-told-asleep-words = The words have changed since.
+pages-told-asleep-font = The font has changed since.
+pages-told-asleep-size = The font size has changed since.
+pages-told-asleep-width = The line is of another width now.
+# Under the list of a page: how many adjustments by hand act on the pages of the whole document, and on how many pages. Pressed, they are all listed, by page.
+pages-told-whole = The whole document: { $count } on { $pages ->
+    [one] one page
+   *[other] { $pages } pages
+}
+# Back from the whole document to the list of the page that is taken.
+pages-told-this-page = This page
+pages-told-none = Nothing on this page was adjusted by hand.
+pages-told-none-whole = Nothing in the document was adjusted by hand.
+# Beside a box that has more to carry than it has room for. $name is the element it contains.
+pages-told-full-lines = This box is full. { $count ->
+    [one] One line of “{ $name }” is left over.
+   *[other] { $count } lines of “{ $name }” are left over.
+}
+pages-told-full-lines-plain = This box is full. { $count ->
+    [one] One line is left over.
+   *[other] { $count } lines are left over.
+}
+pages-told-full-others = This box is full: { $count ->
+    [one] a picture or a table in it has no room.
+   *[other] { $count } pictures or tables in it have no room.
+}
+pages-told-full-wide = This box is full: a word in it is wider than its line.
+pages-told-full = This box is full.
+# The ways to mend a box that is full. "Go on in another box" lets the next box be drawn there and then, on this page or another.
+pages-told-another-box = Go on in another box
+pages-told-larger = Make the box larger
+pages-told-smaller-text = Make the text smaller
+# Leaves what is told as it is: the words go, and the mark stays.
+pages-told-leave = Leave it
+# Beside a heading that something adjusted by hand has left alone at the foot of a page.
+pages-told-heading = The heading “{ $name }” now stands alone, with its text on the next page.
+# The same, of a paragraph that is to stand with the next and is no heading.
+pages-told-with-next = This is to stand with what follows it, and now stands alone, with that on the next page.
+pages-told-foot = Too few lines of this paragraph stand at the foot of the page, the rest on the next.
+pages-told-head = Too few lines of this paragraph stand at the head of the page, the rest on the page before.
+pages-told-divided = This paragraph is to be kept together, and is now divided between two pages.
+pages-told-later = A picture or a table written here had no room, and stands on a later page.
+# The ways to mend what no longer fits.
+pages-told-heading-too = Move the heading too
+pages-told-line-too = Move the line too
+pages-told-all-next = Move all of it to the next page
+pages-told-picture-lower = Make the picture lower
+pages-told-picture-smaller = Make the picture smaller

@@ -1,0 +1,193 @@
+/**
+ * What was adjusted by hand, in words (step 20 of the typesetting anew, sketch
+ * 11): what it was made at, the words that stand there, and what was said of
+ * them. "Line", "likely that he may fall in love…", "Looser". Plain functions
+ * over the project and an adjustment, tested on their own.
+ */
+
+import * as Y from 'yjs';
+import type { CarriesSaid, Spot } from '$lib/api/pages';
+import { t } from '$lib/i18n';
+import type { Adjustable, Adjusted } from '$lib/project/model/changing/designs';
+import type { Project } from '$lib/project/model/project.svelte';
+import { sharedAt } from '$lib/project/model/spots';
+import { GROUPS, settingName, type Kind } from '../everything/groups';
+import { namesOf, SETTINGS } from '../everything/settings';
+import { elementName, lengthTold, type About } from '../told';
+
+/** An adjustment in words. */
+export interface SaidTold {
+  /** What it was made at: a line, a space, a paragraph. */
+  what: string;
+  /** The words that stand there, as many as are shown; nothing where it is no text. */
+  words: string | null;
+  /** What was said of it. */
+  said: string;
+}
+
+/** So many letters of the words that stand there are shown, and then that there are more. */
+const SHOWN = 30;
+
+/** What each kind of adjustment is called. */
+const WHAT: Readonly<Record<Adjustable, string>> = {
+  paragraph: 'pages-thing-paragraph',
+  line: 'pages-line',
+  words: 'pages-word',
+  space: 'pages-space',
+  picture: 'pages-thing-picture',
+  table: 'pages-thing-table',
+  box: 'pages-box',
+  page: 'pages-told-page',
+};
+
+/** What can be said of each kind of adjustment, as everything about what is taken has it. */
+const KIND: Readonly<Record<Adjustable, Kind>> = {
+  paragraph: 'paragraph',
+  line: 'line',
+  words: 'word',
+  space: 'space',
+  picture: 'picture',
+  table: 'table',
+  box: 'box',
+  page: 'page',
+};
+
+/** The name of an element, which is a paragraph of its own: said of it, it is a heading. */
+const isName = (one: Pick<Adjusted, 'on' | 'from'>) =>
+  one.on === 'paragraph' && one.from?.steps.length === 1 && one.from.steps[0] === 'name';
+
+/** A box drawn by hand that has a picture, a table or a formula of the writer's: it was placed. */
+const isPlaced = (one: Adjusted) =>
+  one.on === 'box' &&
+  !!one.drawn &&
+  typeof one.said.carries === 'object' &&
+  !!one.said.carries &&
+  'figure' in one.said.carries;
+
+/** Words shortened where they are long, at a space, with a sign that there are more. */
+export function shortened(words: string): string {
+  const plain = words.replace(/\s+/g, ' ').trim();
+  if (plain.length <= SHOWN) return plain;
+  const cut = plain.slice(0, SHOWN);
+  const at = cut.lastIndexOf(' ');
+  return `${(at > SHOWN / 2 ? cut.slice(0, at) : cut).trimEnd()}…`;
+}
+
+/** The letters of a text of an element from one place to another, as the core counts them: what is no letter counts one, and is left out. */
+export function lettersAt(
+  project: Project,
+  element: string,
+  from: Omit<Spot, 'element'>,
+  to?: Omit<Spot, 'element'>,
+): string | null {
+  const parts = {
+    title: project.fragment(element, 'title'),
+    body: project.fragment(element, 'body'),
+  };
+  const node = sharedAt(parts, from)?.node;
+  if (!node || node instanceof Y.XmlText) return null;
+  let all = '';
+  for (const part of node.toArray()) {
+    if (part instanceof Y.XmlText)
+      for (const { insert } of part.toDelta() as { insert: unknown }[])
+        all += typeof insert === 'string' ? insert : '\u{fffc}';
+    else all += '\u{fffc}';
+  }
+  const end = to && JSON.stringify(to.steps) === JSON.stringify(from.steps) ? to.at : all.length;
+  return all.slice(from.at, Math.max(from.at, end)).replaceAll('\u{fffc}', '');
+}
+
+/** The words that an adjustment was made at, shortened; nothing where it is no text. */
+function wordsOf(about: Pick<About, 'project' | 'called'>, one: Adjusted): string | null {
+  if (isName(one)) return elementName(about, one.element);
+  if (isPlaced(one)) return null;
+  if (one.on === 'box')
+    return one.drawn ? containsOf(about, one.said.carries as CarriesSaid) : null;
+  if (one.on === 'page' || one.on === 'picture' || one.on === 'table' || !one.from) return null;
+  // What was asked of a line or a space has the words it was asked in, as they were printed.
+  const words =
+    one.asked?.words ??
+    (one.on === 'space'
+      ? aboutSpace(lettersAt(about.project, one.element, { ...one.from, at: 0 }), one.from.at)
+      : lettersAt(about.project, one.element, one.from, one.to));
+  return words?.trim() ? shortened(words) : null;
+}
+
+/** Of the space at a place in a text, the words at its sides, as the core tells them (`words_of`). */
+function aboutSpace(text: string | null, at: number): string | null {
+  if (text === null) return null;
+  const before = /\S+\s*$/.exec(text.slice(0, at))?.[0] ?? '';
+  const after = /^\s*\S+/.exec(text.slice(at))?.[0] ?? '';
+  return `${before}${after}`;
+}
+
+/** What a box that was drawn contains, in a word. */
+function containsOf(
+  about: Pick<About, 'project' | 'called'>,
+  carries: CarriesSaid | undefined,
+): string | null {
+  if (carries && typeof carries === 'object') {
+    if ('element' in carries) return elementName(about, carries.element);
+    if ('figure' in carries) return t('pages-thing-picture');
+    if ('part' in carries) return carries.part;
+  }
+  return carries === 'text' ? t('pages-carries-text') : null;
+}
+
+/** The setting that a name of the core's is, among those that a kind of thing has. */
+function settingOf(kind: Kind, name: string) {
+  const of = new Set(GROUPS[kind].flatMap(([, ...settings]) => settings));
+  const all = Object.values(SETTINGS).filter((one) => namesOf(one).includes(name));
+  return all.find((one) => of.has(one.id)) ?? all[0];
+}
+
+/** A value of a setting in words, where it is said as a number or a word. */
+function valueOf(value: unknown, unit: 'mm' | 'pt' | undefined): string | null {
+  if (typeof value === 'number') return unit ? lengthTold(value, unit) : String(value);
+  if (typeof value === 'string' && value.trim()) return value;
+  return null;
+}
+
+/** What was said: of a line its spaces, looser or tighter; of one setting, what it was fixed at or asked to be; of more, their names. */
+function saidOf(one: Adjusted): string {
+  const said = one.said;
+  if (isPlaced(one)) return t('pages-told-placed');
+  if (one.on === 'box' && one.drawn) return t('pages-told-drawn');
+  const spaces = said.spaces as { over?: number; under?: number } | undefined;
+  if (one.on === 'line' && spaces && Object.keys(said).length === 1)
+    return t(spaces.under !== undefined ? 'pages-tighter' : 'pages-looser');
+  const kind: Kind = isName(one) ? 'heading' : KIND[one.on];
+  const names = Object.keys(said).filter((name) => name !== 'parts');
+  if (names.length === 1) {
+    const [name] = names;
+    const setting = settingOf(kind, name);
+    const value = said[name];
+    const called = setting ? settingName(setting.id, kind) : name;
+    if (value && typeof value === 'object' && 'by' in value) {
+      const by = Number((value as { by: unknown }).by);
+      return t(by < 0 ? 'pages-told-less' : 'pages-told-more', { setting: called });
+    }
+    const told = valueOf(value, setting?.unit ?? (one.on === 'space' ? 'pt' : undefined));
+    // What a space is, is its width: that is not said.
+    if (told && one.on === 'space' && name === 'width')
+      return t('pages-told-fixed', { value: told });
+    if (told) return t('pages-told-set', { setting: called, value: told });
+    return called;
+  }
+  const settings = names.map((name) => {
+    const setting = settingOf(kind, name);
+    return setting ? settingName(setting.id, kind) : name;
+  });
+  return [...new Set(settings)].join(', ');
+}
+
+/** An adjustment in words. */
+export function told(about: Pick<About, 'project' | 'called'>, one: Adjusted): SaidTold {
+  return {
+    what: t(
+      isName(one) ? 'pages-thing-heading' : isPlaced(one) ? 'pages-thing-picture' : WHAT[one.on],
+    ),
+    words: wordsOf(about, one),
+    said: saidOf(one),
+  };
+}

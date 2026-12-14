@@ -127,7 +127,8 @@ fn a_text_goes_on_in_the_next_box_that_carries_it() {
     let words = |flow: &Flow, page: &Page, name: &str| in_box(flow, page, name).chars().take(5).collect::<String>();
     let all = doc(vec![told("a", 1, 160), told("b", 1, 150)]);
     let (flow, pages) = made(&all, &laid([None, None]));
-    assert_eq!(stands_in(&flow, &pages, "a"), ["1.one", "1.two", "3.more"]);
+    // What the last box has no room for stands after all text.
+    assert_eq!(stands_in(&flow, &pages, "a"), ["1.one", "1.two", "3.more", "4.text"]);
     assert_eq!(words(&flow, &pages[0], "one"), "Of a ");
     // In the order that is said; the pages after that go on as the text does.
     let (flow, pages) = made(&all, &laid([Some(2.0), Some(1.0)]));

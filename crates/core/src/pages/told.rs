@@ -75,6 +75,26 @@ pub enum Trouble {
         page: usize,
         #[serde(rename = "box")]
         name: String,
+        /// What it contains, the element or the picture, by its id (`on_pages.rs`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        contains: Option<String>,
+        /// So many lines of that are left over, and so many pictures and tables; a word is wider than its line.
+        #[serde(default)]
+        lines: usize,
+        #[serde(default)]
+        others: usize,
+        #[serde(default)]
+        wide: bool,
+    },
+    /// Something adjusted by hand on a page, or on the one before or after it, has it break a rule of how
+    /// pages end that it keeps otherwise, at a place in the text; `room` is how much more the page would need
+    /// for it to be kept, where that is known (`on_pages.rs`).
+    Broken {
+        page: usize,
+        rule: super::on_pages::Rule,
+        place: Place,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        room: Option<f64>,
     },
     /// A font that is not there, and what is set in its place.
     Font { family: String, instead: String },
@@ -298,7 +318,7 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
                 out.push(Trouble::Picture { page: page.number, name: image.of.alt.trim().to_owned(), place: None });
             }
             if of.over {
-                out.push(Trouble::Over { page: page.number, name: of.name.to_string() });
+                out.push(super::on_pages::over(book, page, of));
             }
             for put in of.holds.pieces().iter().flat_map(|piece| &piece.filled.things) {
                 if !matches!(put.what, Stands::Picture { .. }) || book.flow.picture_of(put.of).is_some() {

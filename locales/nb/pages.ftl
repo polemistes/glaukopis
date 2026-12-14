@@ -362,3 +362,74 @@ pages-design-without = Boksene, uten det de inneholder
 pages-design-make = Lag utformingen
 # I en boks på en side som venter på å få vite hva den skal inneholde; trykket velges det.
 pages-design-choose-element = Velg et element
+
+## Hva som sies om en side: hva som er justert for hånd på den, en boks som er full, og hva som ikke lenger passer.
+
+# Hva en justering ble gjort på, der den ble sagt om en hel side.
+pages-told-page = Side
+# En justering i listen over dem på en side: hva den ble gjort på, og ordene som står der. «Linje: «likely that he may fall in love…»»
+pages-told-of = { $what }: «{ $words }»
+# Om en boks i listen: den ble tegnet på denne siden for hånd.
+pages-told-drawn = Tegnet på denne siden
+# Om et bilde som er plassert på en side for hånd, i listen over det som er justert på den.
+pages-told-placed = Plassert på denne siden
+# Hva som ble sagt i en justering: en innstilling ble bedt om å være mer, eller mindre, enn designet har den.
+pages-told-more = { $setting }: mer
+pages-told-less = { $setting }: mindre
+# Hva som ble sagt om et mellomrom: bredden ble festet. $value er en lengde, «1,9 pt».
+pages-told-fixed = Festet til { $value }
+# Hva som ble sagt i en justering: en innstilling og hva den ble satt til.
+pages-told-set = { $setting }: { $value }
+# Overskriften til listen over det som er justert for hånd på en side, eller i hele dokumentet.
+pages-told-adjusted = Justert for hånd
+# Overskriften til de justeringene av elementene på en side som ikke gjør noe nå, fordi linjen de ble bedt om for har andre ord eller en annen bredde.
+pages-told-asleep = Ikke i bruk nå
+# Hvorfor en ikke gjør noe nå.
+pages-told-asleep-words = Ordene er endret siden.
+pages-told-asleep-font = Skriften er endret siden.
+pages-told-asleep-size = Skriftstørrelsen er endret siden.
+pages-told-asleep-width = Linjen har en annen bredde nå.
+# Under listen for en side: hvor mange justeringer for hånd som virker på sidene i hele dokumentet, og på hvor mange sider. Trykket vises alle, side for side.
+pages-told-whole = Hele dokumentet: { $count } på { $pages ->
+    [one] én side
+   *[other] { $pages } sider
+}
+# Tilbake fra hele dokumentet til listen for siden som er valgt.
+pages-told-this-page = Denne siden
+pages-told-none = Ingenting på denne siden er justert for hånd.
+pages-told-none-whole = Ingenting i dokumentet er justert for hånd.
+# Ved en boks som har mer å bære enn den har plass til. $name er elementet den inneholder.
+pages-told-full-lines = Denne boksen er full. { $count ->
+    [one] Én linje av «{ $name }» er til overs.
+   *[other] { $count } linjer av «{ $name }» er til overs.
+}
+pages-told-full-lines-plain = Denne boksen er full. { $count ->
+    [one] Én linje er til overs.
+   *[other] { $count } linjer er til overs.
+}
+pages-told-full-others = Denne boksen er full: { $count ->
+    [one] et bilde eller en tabell i den har ikke plass.
+   *[other] { $count } bilder eller tabeller i den har ikke plass.
+}
+pages-told-full-wide = Denne boksen er full: et ord i den er bredere enn linjen sin.
+pages-told-full = Denne boksen er full.
+# Måtene å bøte på en boks som er full. «Fortsett i en annen boks» lar den neste boksen tegnes der og da, på denne siden eller en annen.
+pages-told-another-box = Fortsett i en annen boks
+pages-told-larger = Gjør boksen større
+pages-told-smaller-text = Gjør teksten mindre
+# Lar det som er sagt være som det er: ordene går, og merket blir.
+pages-told-leave = La det være
+# Ved en overskrift som noe justert for hånd har latt stå alene nederst på en side.
+pages-told-heading = Overskriften «{ $name }» står nå alene, med teksten sin på neste side.
+# Det samme, om et avsnitt som skal stå sammen med det neste og ikke er en overskrift.
+pages-told-with-next = Dette skal stå sammen med det som følger, og står nå alene, med det på neste side.
+pages-told-foot = For få linjer av dette avsnittet står nederst på siden, resten på den neste.
+pages-told-head = For få linjer av dette avsnittet står øverst på siden, resten på siden før.
+pages-told-divided = Dette avsnittet skal holdes samlet, og er nå delt mellom to sider.
+pages-told-later = Et bilde eller en tabell som er skrevet her hadde ikke plass, og står på en senere side.
+# Måtene å bøte på det som ikke lenger passer.
+pages-told-heading-too = Flytt overskriften også
+pages-told-line-too = Flytt linjen også
+pages-told-all-next = Flytt alt til neste side
+pages-told-picture-lower = Gjør bildet lavere
+pages-told-picture-smaller = Gjør bildet mindre

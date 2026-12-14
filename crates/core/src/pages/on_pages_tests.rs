@@ -1,0 +1,189 @@
+//! What is told of each page: what was adjusted by hand and acts on it, a box
+//! that is full, and a rule that something adjusted has a page break.
+
+use std::time::Instant;
+
+use serde_json::{Value, json};
+
+use super::adjusting::Nearer;
+use super::adjusting_tests::{adjusted, made};
+use super::book::Book;
+use super::flow_tests::{chapter, small};
+use super::laid_tests::{doc, told as words};
+use super::on_pages::{Rule, tell};
+use super::page_tests::{design, in_box};
+use super::reading::{Place, Step};
+use super::reading_tests::section;
+use super::told::{PagesMade, Trouble, told};
+use crate::document::Document;
+
+/// What is told of the pages of a book, with what acts on each.
+fn telling(book: &Book, nearer: &Nearer) -> PagesMade {
+    let mut made = told(book, &[]);
+    tell(&mut made, book, &nearer.adjusted);
+    made
+}
+
+/// The pages, counted from 1, that an adjustment acts on.
+fn acts_on(made: &PagesMade, id: &str) -> Vec<usize> {
+    let has = |(_, page): &(usize, &super::told::PageOf)| page.adjusted.iter().any(|one| one == id);
+    made.pages.iter().enumerate().filter(has).map(|(n, _)| n + 1).collect()
+}
+
+/// The page on which some words stand, counted from 1.
+fn page_of(book: &Book, word: &str) -> usize {
+    let has =
+        |n: &usize| book.pages[*n].boxes.iter().any(|of| in_box(&book.flow, &book.pages[*n], &of.name).contains(word));
+    (0..book.pages.len()).find(has).map(|n| n + 1).unwrap_or_else(|| panic!("{word} stands nowhere"))
+}
+
+fn three() -> Document {
+    doc(vec![words("a", 1, 400), words("b", 1, 9), words("c", 1, 200)])
+}
+
+/// A place in the text of an element: its paragraph, and how far into it.
+fn at(block: u32, at: u32) -> Value {
+    json!({"steps": [{"block": block}], "at": at})
+}
+
+fn one(id: &str, element: &str, on: &str, from: Value, to: Option<Value>, said: Value) -> Value {
+    let mut out = json!({"id": id, "element": element, "on": on, "from": from, "said": said});
+    if let Some(to) = to {
+        out["to"] = to;
+    }
+    out
+}
+
+#[test]
+fn what_was_said_of_a_text_acts_on_the_pages_where_that_stands() {
+    let d = design(json!({}));
+    let all = adjusted(json!([
+        // Some words of the sixth paragraph of the first element, whose first word is a300.
+        one("words", "a", "words", at(5, 0), Some(at(5, 4)), json!({"size": 12})),
+        // The space after it.
+        one("space", "a", "space", at(5, 4), None, json!({"width": 4})),
+        // The first paragraph, and the second to the fourth.
+        one("first", "a", "paragraph", at(0, 0), None, json!({"size": 11})),
+        one("more", "a", "paragraph", at(1, 0), Some(at(3, 9)), json!({"size": {"by": 1}})),
+        // A line that was asked of in other words than stand there sleeps, and acts nowhere.
+        json!({
+            "id": "asleep", "element": "a", "on": "line", "from": at(5, 0), "to": at(5, 30),
+            "said": {"spaces": {"over": 0.2}},
+            "asked": {"words": "nothing of the kind", "width": 220, "font": "Literata", "size": 10}
+        }),
+        // Of an element that is not there.
+        one("gone", "x", "words", at(0, 0), Some(at(0, 4)), json!({"size": 12})),
+    ]));
+    let book = made(&three(), &d, &all);
+    let made = telling(&book, &all);
+    let page = page_of(&book, "a300 ");
+    assert!(page > 1);
+    assert_eq!(acts_on(&made, "words"), [page]);
+    assert_eq!(acts_on(&made, "space"), [page]);
+    assert_eq!(acts_on(&made, "first"), [1]);
+    let (from, to) = (page_of(&book, "a60 "), page_of(&book, "a239"));
+    assert_eq!(acts_on(&made, "more"), (from..=to).collect::<Vec<_>>());
+    assert!(acts_on(&made, "asleep").is_empty() && made.asleep.contains(&"asleep".to_owned()));
+    assert!(acts_on(&made, "gone").is_empty());
+    // In the order they were said in, each once.
+    assert_eq!(made.pages[page - 1].adjusted.iter().filter(|id| *id == "words").count(), 1);
+}
+
+#[test]
+fn what_was_said_of_a_page_or_a_box_drawn_on_it_acts_on_that_page_alone() {
+    let d = design(json!({}));
+    let drawn = json!({
+        "id": "drawn", "element": "a", "on": "box", "box": "drawn", "drawn": true, "from": at(5, 0),
+        "said": {"carries": "nothing", "empty": true, "outer": -90, "width": 80, "top": 0, "height": 40}
+    });
+    let all = adjusted(json!([one("page", "a", "page", at(5, 0), None, json!({"top": 40})), drawn]));
+    let book = made(&three(), &d, &all);
+    let made = telling(&book, &all);
+    let page = page_of(&book, "a300 ");
+    assert_eq!(acts_on(&made, "page"), [page]);
+    assert_eq!(acts_on(&made, "drawn"), [page]);
+    // Nothing is told where nothing is adjusted.
+    let plain = made_plain(&book);
+    assert!(plain.pages.iter().all(|page| page.adjusted.is_empty()));
+}
+
+#[test]
+fn a_box_that_is_full_tells_what_it_contains_and_how_many_lines_are_left_over() {
+    let d = design(json!({}));
+    let drawn = json!({
+        "id": "small", "element": "a", "on": "box", "box": "small", "drawn": true, "from": at(1, 0),
+        "said": {"carries": {"element": "c"}, "outer": -90, "width": 80, "top": 0, "height": 40,
+                 "style": {"size": 8, "lineSpacing": 10}}
+    });
+    let all = adjusted(json!([drawn]));
+    let book = made(&three(), &d, &all);
+    let made = telling(&book, &all);
+    let over: Vec<_> = made
+        .trouble
+        .iter()
+        .filter_map(|t| match t {
+            Trouble::Over { name, contains, lines, others, .. } => Some((name, contains, *lines, *others)),
+            _ => None,
+        })
+        .collect();
+    let [(name, contains, lines, others)] = over.as_slice() else { panic!("{:?}", made.trouble) };
+    assert_eq!((name.as_str(), contains.as_deref()), ("small", Some("c")));
+    // Two hundred words, a few lines of which have room: the rest stands after all text, in its lines there.
+    assert!(*lines > 10, "{lines}");
+    assert_eq!(*others, 0);
+    assert_eq!(acts_on(&made, "small"), [page_of(&book, "a60 ")]);
+}
+
+/// A page with so little room that only the name of an element has room on it: the name stands alone.
+#[test]
+fn a_heading_left_alone_by_what_was_said_of_its_page_is_told_with_its_place_and_the_room_it_wants() {
+    let d = design(json!({"styles": {"heading-1": {"begins": "page"}}}));
+    let all =
+        adjusted(json!([one("low", "c", "page", json!({"steps": ["name"], "at": 0}), None, json!({"foot": 296}))]));
+    let book = made(&three(), &d, &all);
+    let made = telling(&book, &all);
+    let page = page_of(&book, "Of c");
+    assert_eq!(acts_on(&made, "low"), [page]);
+    let broken: Vec<_> = made.trouble.iter().filter(|t| matches!(t, Trouble::Broken { .. })).collect();
+    let [Trouble::Broken { page: at, rule, place, room }] = broken.as_slice() else { panic!("{:?}", made.trouble) };
+    assert_eq!((*at, *rule), (page, Rule::Heading));
+    assert_eq!(*place, Place { element: Some("c".into()), steps: vec![Step::Name] });
+    assert!(room.is_some_and(|room| room > 10.0), "{room:?}");
+    // Without it the page keeps the rule, and nothing is told.
+    let plain = made_plain(&made_of_plain(&d));
+    assert!(!plain.trouble.iter().any(|t| matches!(t, Trouble::Broken { .. })));
+}
+
+fn made_of_plain(d: &super::design::Design) -> Book {
+    made(&three(), d, &Nearer::default())
+}
+
+fn made_plain(book: &Book) -> PagesMade {
+    telling(book, &Nearer::default())
+}
+
+/// Told at every making: of a book of some six hundred pages with adjustments all through, how long it takes.
+#[test]
+fn what_acts_on_each_page_of_a_long_book_is_told_at_once() {
+    let d = small(220.0, 300.0, json!({"heading-1": {"begins": "page"}}));
+    let sections: Vec<_> = (0..60).map(|n| section(&format!("e{n}"), 1, &format!("Part {n}"), chapter(n))).collect();
+    let document = doc(sections);
+    let mut said = Vec::new();
+    for n in 0..60 {
+        let element = format!("e{n}");
+        said.push(one(&format!("w{n}"), &element, "words", at(3, 0), Some(at(3, 8)), json!({"size": 11})));
+        said.push(one(&format!("p{n}"), &element, "paragraph", at(5, 0), Some(at(9, 0)), json!({"before": 4})));
+        said.push(one(&format!("g{n}"), &element, "page", at(12, 0), None, json!({"top": 24})));
+    }
+    let all = adjusted(Value::Array(said));
+    let book = made(&document, &d, &all);
+    let begun = Instant::now();
+    let made = telling(&book, &all);
+    let took = begun.elapsed();
+    eprintln!("{} pages, {} adjusted: told in {took:?}", made.pages.len(), all.adjusted.len());
+    assert!(made.pages.len() > 400, "{}", made.pages.len());
+    assert!((0..60).all(|n| !acts_on(&made, &format!("w{n}")).is_empty()));
+    assert!((0..60).all(|n| acts_on(&made, &format!("g{n}")).len() == 1));
+    // A thousandth of a second a page, also as the tests are built, which is many times slower.
+    assert!(took.as_secs_f64() < made.pages.len() as f64 / 1000.0, "{took:?}");
+}
