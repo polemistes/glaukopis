@@ -92,19 +92,18 @@
 
   const name = (id: string) => elementName(about, id);
 
-  // The scripts read what the window wrote, both halves as the document has them, and what the core finds.
+  // The scripts read what the window wrote, the halves as the document has them, and what the core finds.
   onMount(() => {
     testHook('__glaukopisInStep', {
       element: () => element,
+      // All of the document, which a script has few elements in.
       halves: () =>
-        element
-          ? [element, ...now.map((one) => one.with)].flatMap((id) =>
-              about.project
-                .adjustmentsOf(id)
-                .filter((one) => one.on === 'tie' && !one.from)
-                .map(({ id: half, element: of, said }) => ({ id: half, element: of, said })),
-            )
-          : [],
+        about.project.tree(about.at).sequence.flatMap((id) =>
+          about.project
+            .adjustmentsOf(id)
+            .filter((one) => one.on === 'tie' && !one.from)
+            .map(({ id: half, element: of, said }) => ({ id: half, element: of, said })),
+        ),
       found: (other: string) => (element ? adjusting.inStepFound(element, other) : null),
     });
     return () => testHook('__glaukopisInStep', undefined);
