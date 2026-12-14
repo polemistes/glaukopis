@@ -708,4 +708,13 @@ For the steps that come:
 - (15) A writer's own kind carries a look (`OwnKind::look`), which neither the pages nor the files read: both have it as what it is based on, with what the design says of it by its id.
 - (18 or 23) *Number every line* holds for a whole document: `lines` of a design that holds within an element is not read.
 - (23) Types of American journals are on A4, as the manuscript is. The old form gave them US Letter: it is in `look` (`page.size`) until step 15.
+- (15) `formats/particulars.rs` and `formats/looks.rs` are asked by no one but the old form's own tests.
+- (23) Notes that are counted from 1 again in each chapter, as in the novel and the textbook, are counted on through the whole document in Word, Writer and LaTeX: `Form` does not
+  say it (`notes.again`). Word can begin anew by its sections, Writer by its chapters.
+- In Word and Writer notes at the end are text under their name (`resources/pandoc/notes.lua`), and not the program's own endnotes.
+- A name that is run into its text is words in Word and Writer, and so in no contents there.
+- No file was opened in Word itself, only in LibreOffice: there is no Word on this computer.
+- **Every file for Word and Writer with citations had in it where the reference style is kept on the writer's computer**, with the name of who uses it, also of an
+  anonymized document: Pandoc writes into the file whatever it was told that it does not know. Mended here (`word/right.rs`, `writer/mod.rs`, held by `anonymous_tests.rs`), and not on `main`.
+- Found by looking, as before: the names of chapters set in the size of their depth and in their own at once; pictures half as wide again as said; no chapter with the head of a chapter's page.
 - Figures and tables gathered at the end can be written by the converter (`Hung::gathered`), and no design can ask for it.
