@@ -1,8 +1,11 @@
 //! Configuring PDF version and export mode.
 
+mod pdfx;
 pub mod validate;
 mod version;
 
+// A file of PDF/X-4 (a change of Glaukopis).
+pub use pdfx::PdfX;
 pub use validate::{Accessibility, Archival, ValidationError, Validator, Validators};
 pub use version::PdfVersion;
 

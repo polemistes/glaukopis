@@ -153,6 +153,7 @@ impl ChunkContainer {
                 &mut remapped_ref,
                 &mut pdf,
                 sc.serialize_settings().configuration,
+                sc.pdfx.is_some(),
             );
         }
 
@@ -192,7 +193,14 @@ impl ChunkContainer {
             instance_id.as_bytes().to_vec(),
         ));
 
-        xmp.rendition_class(RenditionClass::Proof);
+        // A file of PDF/X-4 is the one that is printed, the first version of
+        // it (a change of Glaukopis).
+        if sc.pdfx.is_some() {
+            xmp.rendition_class(RenditionClass::Default);
+            xmp.version_id("1");
+        } else {
+            xmp.rendition_class(RenditionClass::Proof);
+        }
         sc.serialize_settings().pdf_version().write_xmp(&mut xmp);
 
         let named_destinations = sc.global_objects.named_destinations.take();

@@ -71,7 +71,9 @@ impl Font {
         }))))
     }
 
-    pub(crate) fn postscript_name(&self) -> Option<&str> {
+    /// The name that the font gives itself, as a PDF has it (public: a change
+    /// of Glaukopis, to name a font in what is said of it).
+    pub fn postscript_name(&self) -> Option<&str> {
         self.0.font_info.postscript_name.as_deref()
     }
 

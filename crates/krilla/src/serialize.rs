@@ -277,6 +277,9 @@ pub(crate) struct SerializeContext {
     /// a file that has nothing else; none where they stay as they are (a
     /// change of Glaukopis).
     pub(crate) inks: Option<Arc<dyn crate::inks::Inks>>,
+    /// The press that a file of PDF/X-4 is printed by; none where the file
+    /// is of no such standard (a change of Glaukopis).
+    pub(crate) pdfx: Option<crate::configure::PdfX>,
 }
 
 impl SerializeContext {
@@ -311,6 +314,7 @@ impl SerializeContext {
             limits: Limits::new(),
             validation_store: ValidationStore::new(),
             inks: None,
+            pdfx: None,
         }
     }
 
@@ -695,6 +699,37 @@ impl SerializeContext {
 /// All methods are supposed to only be called once in `SerializeContext::finish`!
 impl SerializeContext {
     fn serialize_destination_profiles(&mut self, chunk_container: &mut ChunkContainer) {
+        // A file of PDF/X-4 is printed by the press that it says (a change
+        // of Glaukopis).
+        if let Some(pdfx) = self.pdfx.clone() {
+            let root_ref = self.new_ref();
+            let mut chunk = self.new_chunk();
+
+            let oi_ref = self.new_ref();
+            let profile = self.register_cacheable(chunk_container, pdfx.profile.clone());
+            let mut oi = chunk.indirect(oi_ref).start::<OutputIntent>();
+            oi.subtype(pdf_writer::types::OutputIntentSubtype::PDFX)
+                .output_condition_identifier(TextStr(&pdfx.identifier))
+                .dest_output_profile(profile);
+            if let Some(registry) = &pdfx.registry {
+                oi.registry_name(TextStr(registry));
+            }
+            if let Some(condition) = &pdfx.condition {
+                oi.output_condition(TextStr(condition));
+            }
+            if let Some(info) = &pdfx.info {
+                oi.info(TextStr(info));
+            }
+            oi.finish();
+
+            let mut array = chunk.indirect(root_ref).array();
+            array.item(oi_ref);
+            array.finish();
+
+            chunk_container.non_stream.destination_profiles = Some((root_ref, chunk));
+            return;
+        }
+
         let validators = self.serialize_settings.validators();
         chunk_container.non_stream.destination_profiles =
             validators.output_intent().map(|subtype| {

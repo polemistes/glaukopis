@@ -24,3 +24,23 @@ core-pages-font-too-large = The font file “{ $name }” is larger than { $most
 core-pages-press-unread = The profile of the press “{ $name }” could not be read: { $message }
 # The profile is of a screen or a scanner, not of a press that prints in inks.
 core-pages-press-not-inks = “{ $name }” is no profile of a printing press.
+# A file for a printing press names the profile of the press in it, which must be of a version that its standard (PDF/X-4) knows. $version: as 4.3.
+core-pages-press-too-new = The profile of the press “{ $name }” is of version { $version }, which is newer than a PDF for print may have: 4.2 at the most.
+# The title of a PDF for print, where the document has none.
+core-pages-untitled = Untitled
+# A PDF for an archive (PDF/A) has every letter drawn in a font that is in it. $letters: the letters; $page: the number of the page, or 0 where it is not known.
+core-pages-archive-letters = { $page ->
+    [0] A PDF for an archive cannot be made: the letters “{ $letters }” are in no font that is there.
+   *[other] A PDF for an archive cannot be made: the letters “{ $letters }” on page { $page } are in no font that is there.
+}
+# $font: the name of the font, as it names itself.
+core-pages-archive-licence = A PDF for an archive cannot be made: the licence of the font “{ $font }” does not let it be put into a file.
+# A shading that repeats or goes round, as a drawing may have, is not allowed in a PDF for an archive. $page as above.
+core-pages-archive-shading = { $page ->
+    [0] A PDF for an archive cannot be made: a picture has a shading that repeats or goes round, which such a file cannot have.
+   *[other] A PDF for an archive cannot be made: a picture on page { $page } has a shading that repeats or goes round, which such a file cannot have.
+}
+# A special ink is an ink of its own, printed by its name. $name: its name.
+core-pages-archive-ink = A PDF for an archive cannot be made: the special ink “{ $name }” is said to look in two ways.
+core-pages-archive-too-large = A PDF for an archive cannot be made: the document is larger than such a file can be.
+core-pages-archive-not-made = A PDF for an archive could not be made of this document.

@@ -564,9 +564,11 @@ impl ContentBuilder {
             if glyph.glyph_id() == GlyphId::new(0)
                 || pdf_font.font().postscript_name() == Some("LastResort")
             {
+                // Where the glyph says nothing of where it is, it is where
+                // what is drawn now is (a change of Glaukopis).
                 sc.register_validation_error(ValidationError::ContainsNotDefGlyph(
                     pdf_font.font(),
-                    glyph.location(),
+                    glyph.location().or(sc.location),
                     text[glyph.text_range()].to_string(),
                 ));
             }

@@ -13,7 +13,8 @@ Why: a PDF for a printing press has nothing in it but inks, and parts of it are
 printed over what is under them rather than cut out of it. krilla can write
 inks, special inks and a profile for them, but it cannot print over, and what
 is drawn by its own SVG step comes in the red, green and blue of a screen
-(step 25 of `docs/plans/typesetting-anew/steps.md`; record 0213).
+(step 25 of `docs/plans/typesetting-anew/steps.md`; record 0213). Nor can it
+write a file of PDF/X, the standard that presses ask for (step 26).
 
 What is changed from 0.8.2 (see the history of this folder; the first commit
 is the crate as it was, with its examples and what only its tests use left
@@ -59,3 +60,20 @@ out of the manifest):
   What is drawn into a mask is drawn as anything else is, and its colours are
   made inks too: krilla cannot tell, as it is drawn, that it is to be a mask.
   A page of another PDF that is drawn (the feature `pdf`) is not made inks.
+- A file of PDF/X-4 (`configure::PdfX`, `src/configure/pdfx.rs`), asked for by
+  `Document::set_pdfx` and kept by the serializer (`SerializeContext::pdfx`):
+  - its output intent, of the kind `GTS_PDFX`, with the profile of the press
+    and the name of what it prints by, written in the stead of one of PDF/A
+    (`SerializeContext::serialize_destination_profiles`, `src/serialize.rs`);
+  - `GTS_PDFXVersion` and `Trapped` (`False`) in the document's info
+    (`Metadata::serialize_document_info`, which is told whether the file is
+    of PDF/X-4, `src/interchange/metadata.rs`), and `pdfxid:GTS_PDFXVersion`,
+    `pdf:Trapped` and `xmp:MetadataDate` in its XMP
+    (`Metadata::serialize_xmp_metadata`);
+  - `xmpMM:VersionID`, and `xmpMM:RenditionClass` as `default` rather than
+    `proof` (`ChunkContainer::finish`, `src/chunk_container.rs`).
+- `Font::postscript_name` is public (`src/text/font.rs`), so that a font that
+  a standard refuses can be named.
+- A letter that is in no font, which a standard refuses, is said to be where
+  what is drawn now is (`Surface::set_location`) where the glyph itself says
+  nothing of where it is (`ContentBuilder`, `src/content.rs`).

@@ -107,6 +107,12 @@ impl Document {
         self.serializer_context.inks = Some(inks);
     }
 
+    /// Make the file one of PDF/X-4, printed by the press that is given
+    /// (a change of Glaukopis).
+    pub fn set_pdfx(&mut self, pdfx: crate::configure::PdfX) {
+        self.serializer_context.pdfx = Some(pdfx);
+    }
+
     /// Set the outline of the document.
     pub fn set_outline(&mut self, outline: Outline) {
         self.serializer_context.set_outline(outline);

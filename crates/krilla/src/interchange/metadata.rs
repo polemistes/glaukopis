@@ -195,9 +195,21 @@ impl Metadata {
             xmp.language([LangId(lang)]);
         }
 
+        // A file of PDF/X-4 says so, and that it is not trapped, as its
+        // info does (a change of Glaukopis).
+        if sc.pdfx.is_some() {
+            xmp.pdfx_version(crate::configure::PdfX::VERSION);
+            xmp.trapped(false);
+        }
+
         if let Some(date) = self.creation_date.map(xmp_date) {
             xmp.modify_date(date);
             xmp.create_date(date);
+            // When what is said of it was said, as a file of PDF/X-4 has it
+            // (a change of Glaukopis).
+            if sc.pdfx.is_some() {
+                xmp.metadata_date(date);
+            }
 
             if sc
                 .serialize_settings()
@@ -249,6 +261,7 @@ impl Metadata {
         ref_: &mut Ref,
         pdf: &mut Pdf,
         config: Configuration,
+        pdfx: bool,
     ) {
         if config.validators().prohibits_info_dict() {
             return;
@@ -291,6 +304,16 @@ impl Metadata {
             if let Some(date_time) = self.creation_date {
                 document_info.modified_date(pdf_date(date_time));
                 document_info.creation_date(pdf_date(date_time));
+            }
+
+            // A file of PDF/X-4 says so, and that it is not trapped (a change
+            // of Glaukopis).
+            if pdfx {
+                document_info.pair(
+                    pdf_writer::Name(b"GTS_PDFXVersion"),
+                    TextStr(crate::configure::PdfX::VERSION),
+                );
+                document_info.trapped(pdf_writer::types::TrappingStatus::NotTrapped);
             }
         }
     }

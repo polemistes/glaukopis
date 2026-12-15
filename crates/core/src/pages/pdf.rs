@@ -34,10 +34,13 @@ mod pictures_in_inks_tests;
 pub mod press;
 #[cfg(test)]
 mod specials_tests;
+mod standard;
+#[cfg(test)]
+mod standard_tests;
 #[cfg(test)]
 pub(super) mod tests;
 
-use std::num::NonZeroU32;
+use std::num::{NonZeroU32, NonZeroU64};
 use std::sync::Arc;
 
 use krilla::SerializeSettings;
@@ -194,21 +197,24 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
         Kind::Print { press, .. } => Some(*press),
         Kind::Screen | Kind::Archive => None,
     };
-    let mut file = krilla::Document::new_with(SerializeSettings {
+    let mut settings = SerializeSettings {
         // A colour says which red it means, and not only so much red.
         no_device_cs: true,
         // Inks are written as they are, the amount of each, as a file for print says them: what is printed over
         // keeps what is under it where an ink is nought only so (`OPM` 1). The profile they are for is said of
-        // the file as a whole, where a file for print is asked for (step 26).
+        // the file as a whole, by its standard (`standard.rs`).
         cmyk_profile: None,
         // The marks that let it be read aloud are to be made.
         enable_tagging: false,
         // A letter may be a drawing of its own, as an emoji is.
         render_svg_glyph_fn: krilla_svg::render_svg_glyph,
         ..Default::default()
-    });
+    };
+    standard::settle(&mut settings, kind);
+    let mut file = krilla::Document::new_with(settings);
     if let Some(press) = press {
         file.set_inks(press.clone());
+        file.set_pdfx(standard::pdfx(press)?);
     }
     let leads = Where::of(flow, pages);
     let marks = match kind {
@@ -220,7 +226,7 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
     drawing.further = laid.iter().zip(pages).map(|(laid, page)| laid.at - page.past).collect();
     // A reader numbers pages from 1 by itself.
     let numbered = running.iter().enumerate().any(|(n, running)| running.page != (n + 1).to_string());
-    for ((page, running), laid) in pages.iter().zip(running).zip(&laid) {
+    for (n, ((page, running), laid)) in pages.iter().zip(running).zip(&laid).enumerate() {
         let mut sheet = sheet(laid, press.is_some())?;
         if numbered {
             sheet = sheet.with_page_label(label(&running.page));
@@ -229,6 +235,8 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
         let frame = drawing::leading(page, running, &leads);
         let at = Abs::pt(laid.at);
         let mut surface = sheet.surface();
+        // What cannot be in the file says on which page it is.
+        surface.set_location(NonZeroU64::new(n as u64 + 1).unwrap_or(NonZeroU64::MIN));
         let clipped = laid.clip(&mut surface);
         let pressed = drawing.page(&frame, Transform::translate(at, at), &mut surface);
         if clipped {
@@ -237,12 +245,14 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
         let pressed = pressed?;
         laid.draw(&mut surface);
         surface.finish();
-        pressed.into_iter().for_each(|of| sheet.add_annotation(of));
+        if standard::links(kind) {
+            pressed.into_iter().for_each(|of| sheet.add_annotation(of));
+        }
         sheet.finish();
     }
     file.set_outline(bookmarks::of(&leads, &drawing.further));
-    file.set_metadata(about.told(OffsetDateTime::now_utc()));
-    file.finish().map_err(failed)
+    file.set_metadata(standard::about(about, kind).told(OffsetDateTime::now_utc()));
+    file.finish().map_err(|why| standard::refused(why, kind))
 }
 
 fn failed(why: impl std::fmt::Display) -> Error {
