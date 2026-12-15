@@ -1032,6 +1032,38 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
     assert_eq!(read.said.len(), 1);
 }
 
+#[test]
+fn a_formula_that_may_break_is_read_in_its_parts() {
+    if !pandoc() {
+        return;
+    }
+    let equation = |tex: &str| Block::Equation { id: "q".into(), tex: tex.into(), numbered: true, align: None };
+    let doc = of(vec![
+        para(vec![text("So "), Inline::Math { tex: "a + b \\allowbreak = c \\allowbreak + d".into() }, text(".")]),
+        equation("x^2 + y^2 \\allowbreak = \\frac{1 \\allowbreak + z}{2}"),
+        // A part that cannot be read by itself: it is set whole, and nothing is said of it.
+        para(vec![Inline::Math { tex: "a ^ \\allowbreak b".into() }]),
+        equation("a = b"),
+    ]);
+    let read = read_plain(&doc);
+    let What::Text(t) = &read.items[1].what else { panic!() };
+    assert_eq!(t.ready.text, format!("So {THING}{THING}{THING}."));
+    assert_eq!(t.ready.places.close, [3..3 + 3 * THING.len_utf8()]);
+    let rooms: Vec<[f64; 2]> = t.ready.things.values().map(|thing| thing.room).collect();
+    assert!(rooms[0][0] == 0.0 && rooms[1][0] > 2.0 && rooms[2][0] > 1.5 && rooms[2][1] == 0.0, "{rooms:?}");
+    // Every part is of the place of the formula.
+    assert!(t.ready.things.keys().all(|&at| t.ready.source(at) == 3));
+    let What::Formula(q) = &read.items[2].what else { panic!() };
+    // Not within a fraction.
+    assert_eq!(q.parts.len(), 2);
+    let wide: f64 = q.parts.iter().map(|part| part.frame.width().to_pt()).sum();
+    assert!((wide - q.formula.frame.width().to_pt()).abs() < 0.01);
+    let What::Text(t) = &read.items[3].what else { panic!() };
+    assert_eq!((t.ready.things.len(), t.ready.places.close.len()), (1, 0));
+    assert!(matches!(&read.items[4].what, What::Formula(f) if f.parts.is_empty()));
+    assert!(read.said.is_empty(), "{:?}", read.said);
+}
+
 /// A book for trying it on, as the trial of the engine has it: a chapter, a
 /// paragraph, a break or a note on each line. It is not in git.
 pub(super) fn book(name: &str, language: &str) -> Option<Document> {

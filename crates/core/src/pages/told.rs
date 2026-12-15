@@ -544,7 +544,7 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
         }
         Stands::Sign => 1u8.hash(h),
         Stands::Initial => 2u8.hash(h),
-        Stands::Whole { scale } => (3u8, scale.to_bits()).hash(h),
+        Stands::Whole { scale, broken } => (3u8, scale.to_bits(), broken.map(f64::to_bits)).hash(h),
         Stands::Picture { width, height, framed } => {
             4u8.hash(h);
             numbers(&[*width, *height], h);

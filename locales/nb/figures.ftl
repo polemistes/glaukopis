@@ -105,6 +105,8 @@ figures-sign-plus-or-minus = Pluss eller minus
 figures-sign-arrow = Pil
 figures-sign-infinity = Uendelig
 figures-sign-words = Ord i en formel
+figures-may-break = Kan brytes her
+figures-may-break-not-here = En formel kan ikke brytes inne i en brøk, klammer eller parenteser som vokser.
 
 ## Kryssreferanser til en figur, en tabell, en ligning eller en del.
 

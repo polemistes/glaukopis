@@ -276,6 +276,13 @@ type Printed<'a> = (u8, Option<&'a Name>, Option<Value>, Vec<Value>);
 pub const DEEPEST: u8 = 6;
 
 impl Converter<'_> {
+    /// A formula as the file has it: with the places where the writer said it
+    /// may break for LaTeX, which breaks it there, and without them for every
+    /// other kind of file, which sets it whole.
+    pub(crate) fn formula<'t>(&self, tex: &'t str) -> std::borrow::Cow<'t, str> {
+        if self.extras.flavour == Flavour::Latex { tex.into() } else { super::breaks::unmarked(tex) }
+    }
+
     /// What can be pointed to in a document, called as it is on the pages.
     pub fn targets(&self, doc: &Document) -> HashMap<String, Pointed> {
         fn pointed_to(list: &[Inline], to: &mut HashSet<String>) {
@@ -473,7 +480,7 @@ impl Converter<'_> {
                 },
                 Inline::Math { tex } => {
                     if !tex.trim().is_empty() {
-                        out.push(json!({"t": "Math", "c": [{"t": "InlineMath"}, tex.trim()]}));
+                        out.push(json!({"t": "Math", "c": [{"t": "InlineMath"}, self.formula(tex.trim())]}));
                     }
                 }
                 Inline::CrossRef { target, form } => out.extend(self.pointer(target, *form)),

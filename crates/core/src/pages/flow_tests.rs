@@ -539,11 +539,80 @@ fn formulas_stand_in_the_middle_with_their_numbers_at_the_side() {
         Block::Equation { id: "q".into(), tex: "\\sum_{i=1}^n i".into(), label: Some("equation".into()), align: None };
     let (flow, pages) = set(&of(vec![prose(20, 1), equation, prose(20, 2)]), &small(240.0, 300.0, json!({})));
     let of = |what: Stands| put(&pages[0]).iter().find(|p| p.what == what).unwrap();
-    let (whole, number) = (of(Stands::Whole { scale: 1.0 }), of(Stands::Sign));
+    let (whole, number) = (of(Stands::Whole { scale: 1.0, broken: None }), of(Stands::Sign));
     let width = flow.whole(whole.of).unwrap().width().to_pt();
     assert!((whole.x + width / 2.0 - 120.0).abs() < 0.01);
     assert_eq!(whole.y, number.y);
     assert!((number.x + flow.sign(number.of).unwrap().width - 240.0).abs() < 0.01);
+}
+
+/// A paragraph with a formula in it that may break, and one on a line of its own that may, with its number.
+fn formulas_that_may_break() -> Document {
+    let inline = "a + b + c + d \\allowbreak = e + f + g + h \\allowbreak = i + j + k + l \\allowbreak = m + n";
+    let display = "x_1 + x_2 + x_3 + x_4 \\allowbreak = y_1 + y_2 + y_3 \\allowbreak = \\frac{z_1 + z_2}{2} + z_3";
+    of(vec![
+        para(vec![
+            text("When the owl looked out it saw that "),
+            Inline::Math { tex: inline.into() },
+            text(", and flew."),
+        ]),
+        Block::Equation { id: "q".into(), tex: display.into(), numbered: true, align: None },
+        prose(30, 2),
+    ])
+}
+
+#[test]
+fn formulas_break_where_the_writer_said_they_may_and_only_where_they_have_no_room() {
+    if !pandoc() {
+        return;
+    }
+    let doc = formulas_that_may_break();
+    let (flow, _) = set(&doc, &small(1000.0, 400.0, json!({})));
+    let text = flow.text(Of::Item(1)).unwrap();
+    let inline: f64 = text.ready.things.values().map(|t| t.frame.width().to_pt()).sum();
+    assert_eq!(text.ready.things.len(), 4);
+    let What::Formula(q) = &flow.read.items[2].what else { panic!() };
+    let display = q.formula.frame.width().to_pt();
+    let mut seen = [false; 2];
+    for width in [1.6, 1.2, 0.8, 0.55] {
+        let room = inline.max(display) * width;
+        let design = small(room, 600.0, json!({}));
+        let (flow, pages) = set(&doc, &design);
+        let text = flow.text(Of::Item(1)).unwrap();
+        // The lines that have its parts.
+        let lines: Vec<Line> = lines_of(&pages[0]).into_iter().filter(|l| l.0 == 1).map(|l| l.2).collect();
+        let with = |line: &Line| text.ready.things.range(line.start..line.end).count();
+        let parted: Vec<usize> = lines.iter().map(with).filter(|&n| n > 0).collect();
+        if inline <= room {
+            assert_eq!(parted, [4], "{room}: as whole as it has room for");
+        } else {
+            assert!(parted.len() > 1 && parted.iter().sum::<usize>() == 4, "{room}: {parted:?}");
+        }
+        assert!(lines.iter().all(|line| !line.too_full()), "{room}");
+        // On a line of its own: whole where it has room with its number, else broken, and smaller only where a part is too wide.
+        let whole = put(&pages[0]).iter().find(|p| matches!(p.what, Stands::Whole { .. })).unwrap();
+        let Stands::Whole { scale, broken: at } = whole.what else { unreachable!() };
+        let takes = flow.sign(whole.of).unwrap().width + flow.look(whole.of).sign_room;
+        let broken = display > room - takes;
+        assert_eq!(at.is_some(), broken, "{room}");
+        seen[usize::from(broken)] = true;
+        let frame = flow.whole_as(whole.of, at).unwrap();
+        let number = put(&pages[0]).iter().find(|p| p.what == Stands::Sign && p.of == whole.of).unwrap();
+        assert!(whole.x + frame.width().to_pt() * scale <= number.x + 0.01, "{room}");
+        if broken {
+            assert_eq!(scale, 1.0, "{room}");
+            assert!(frame.height() > q.formula.frame.height() * 1.5);
+            // The number stands beside its last line, and what comes after it below all of it.
+            let after = lines_of(&pages[0]).into_iter().find(|l| l.0 == 3).unwrap();
+            assert!(after.1 > whole.y + frame.descent().to_pt());
+        } else {
+            assert!(frame.width().to_pt() <= room);
+        }
+        if width == 0.55 {
+            look_at(&flow, &pages, &design, "formulas-broken");
+        }
+    }
+    assert_eq!(seen, [true, true]);
 }
 
 #[test]

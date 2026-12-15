@@ -1109,9 +1109,9 @@ fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: 
             let standing = text(of, &source, out);
             standing.initial = letters.into_iter().map(|of| Placed { x: x + of.x, ..of }).collect();
         }
-        Stands::Whole { scale } => {
+        Stands::Whole { scale, broken } => {
             let item = flow.shown(of).or_else(|| flow.in_cell_of(of)).or_else(|| flow.read.items.get(of.item()));
-            let Some((frame, item)) = flow.whole(of).zip(item) else { return };
+            let Some((frame, item)) = flow.whole_as(of, *broken).zip(item) else { return };
             let mut standing = Standing::new(of, Kind::Formula, item.place.clone(), &item.style);
             let (width, height) = (frame.width().to_pt() * scale, frame.height().to_pt() * scale);
             standing.takes(Rect { x, y: y - frame.ascent().to_pt() * scale, width, height });

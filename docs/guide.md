@@ -1062,6 +1062,17 @@ numbered (see *Labels*), **As for all formulas** is first. What stands around
 the number, as in (1), is said by the document type. Pressing either opens it
 again.
 
+A formula is set whole where a line has room for it. Where it may break when
+a line has none, put the cursor there and press the button with the broken
+line, at the end of the symbols: it writes `\allowbreak`, as TeX has it. It
+can stand between two parts of the formula, not within a fraction, braces or
+brackets that grow; the panel says so when you try. A formula in the line then
+goes on in the next line where it has no room in one, and an equation goes on
+in a line under it, set in a little, each part as it is in the whole. A
+formula with no such place is made smaller where it is too wide. In LaTeX the
+mark is kept for LaTeX to break at; in the other kinds of file the formula
+stands whole.
+
 ### Where things stand
 
 An image, a table and an equation each stand to the left, in the middle or

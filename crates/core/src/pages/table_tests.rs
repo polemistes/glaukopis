@@ -253,7 +253,7 @@ fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_n
     let things: Vec<&Put> = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things).collect();
     let mut scales = Vec::new();
     for put in &things {
-        let Stands::Whole { scale } = put.what else { continue };
+        let Stands::Whole { scale, .. } = put.what else { continue };
         let number = things.iter().find(|of| of.of == put.of && of.what == Stands::Sign).unwrap();
         let wide = flow.whole(put.of).unwrap().width().to_pt() * scale;
         assert!(put.x > -0.01 && put.x + wide < number.x, "{} {wide} {}", put.x, number.x);

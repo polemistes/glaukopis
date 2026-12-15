@@ -20,6 +20,7 @@ use serde_json::{Map, Value, json};
 use super::made::Details;
 use super::order::Stretch;
 use crate::document::bibliography::{Bibliography, gather};
+use crate::document::breaks;
 use crate::document::kinds;
 use crate::document::pandoc::{Converter, meta_bool, meta_string};
 use crate::document::{Block, Document, Inline, walk};
@@ -89,9 +90,26 @@ impl Asked {
 
     /// A formula as Typst writes it; nothing where it could not be read.
     pub fn formula(&self, display: bool, tex: &str) -> Option<&str> {
-        let (typst, problem) = self.formulas.get(&(display, tex.trim().to_owned()))?;
+        let (typst, problem) = self.formulas.get(&(display, asked_as(tex)))?;
         problem.is_none().then_some(typst.as_str())
     }
+
+    /// The parts of a formula between the places where the writer said that
+    /// it may break, each as Typst writes it: nothing where it has no such
+    /// places, or one of its parts could not be read by itself.
+    pub fn parts(&self, display: bool, tex: &str) -> Option<Vec<&str>> {
+        let parts = breaks::parts(tex);
+        if parts.len() < 2 {
+            return None;
+        }
+        parts.into_iter().map(|part| self.formula(display, part)).collect()
+    }
+}
+
+/// What is asked of a formula: what was written, without the places where it may break, which Pandoc does not read
+/// everywhere and which the formula is set by apart.
+fn asked_as(tex: &str) -> String {
+    breaks::unmarked(tex).trim().to_owned()
 }
 
 /// Goes through what is printed of an element, every line of text and every
@@ -143,10 +161,22 @@ pub fn ask(doc: &Document, stretches: &[Stretch], means: &Means) -> Result<Asked
         lines.push(here);
     }
     wanted.extend(display);
+    // Those that may break, as they were written; and all as they are asked for.
+    let marked: Vec<(bool, String)> = wanted.iter().filter(|(_, tex)| tex.contains(breaks::MARK)).cloned().collect();
+    wanted.iter_mut().for_each(|(_, tex)| *tex = asked_as(tex));
     wanted.retain(|(_, tex)| !tex.is_empty());
     let mut seen = HashSet::new();
     wanted.retain(|w| seen.insert(w.clone()));
-    let formulas = asked::turned(means.tools, means.resources, &wanted, means.stop)?;
+    // The parts of a formula that may break are set each by itself: what keeps one of them from being read is
+    // nothing to say to the writer, as the formula is then set whole.
+    let parts = marked.iter().flat_map(|(display, tex)| {
+        let parts = breaks::parts(tex);
+        let parts = if parts.len() > 1 { parts } else { Vec::new() };
+        parts.into_iter().map(|part| (*display, asked_as(part)))
+    });
+    let parts: Vec<(bool, String)> = parts.filter(|part| seen.insert(part.clone())).collect();
+    let all = [&wanted[..], &parts[..]].concat();
+    let formulas = asked::turned(means.tools, means.resources, &all, means.stop)?;
     let mut out = Asked { said: asked::unread(&wanted, &formulas), formulas, ..Default::default() };
     citations(doc, stretches, &lines, means, &mut out)?;
     Ok(out)

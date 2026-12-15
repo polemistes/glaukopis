@@ -22,6 +22,7 @@
 //! picture that has no room where it was written is put off: the text goes
 //! on, and it stands at the top of the next box.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
@@ -29,6 +30,7 @@ use std::sync::Arc;
 use typst::layout::Frame;
 
 use super::blocks::{self, Block, Hanging, Initial, Inner, Job, Kind, Paragraph, Shot, Single, hung_in};
+use super::formula;
 use super::lines::{Bounds, Carry, Line, Measured, Room, Want};
 use super::picture::{Framed, Shown};
 use super::reading::{Item, Lane, Read, Text, What};
@@ -253,9 +255,11 @@ pub enum Stands {
     Sign,
     /// The first letters of a paragraph, made larger.
     Initial,
-    /// A formula, made so much smaller where it is wider than its room: 1 for one that is as it was set.
+    /// A formula, made so much smaller where it is wider than its room: 1 for one that is as it was set. One
+    /// that the writer said may break and that has no room whole is broken in a room so wide.
     Whole {
         scale: f64,
+        broken: Option<f64>,
     },
     /// A table, or a part of it: what it takes, whether it begins here, and
     /// its cells. What is seen of it is put by itself.
@@ -758,16 +762,35 @@ impl Flow {
         }
     }
 
-    /// How much smaller a formula is made that stands in a room so wide, with
-    /// the room that is to be at its sides and its number after it. Nothing
-    /// else can be done with one that is wider: where it may be broken is the
-    /// writer's to say.
-    pub(super) fn made_less(&self, of: Of, width: f64) -> f64 {
-        let Some(frame) = self.whole(of) else { return 1.0 };
+    /// A formula as it stands in a room so wide, with the room that is to be
+    /// at its sides and its number after it: whole where it has room; else
+    /// broken where the writer said that it may be, with the width it was
+    /// broken in; and made so much smaller where it is still wider, which is
+    /// all that can be done with one that the writer did not say may break.
+    /// Nothing for what is no formula.
+    pub(super) fn formula_in(&self, of: Of, width: f64) -> Option<(Cow<'_, Frame>, Option<f64>, f64)> {
+        let frame = self.whole(of)?;
         let (look, pad) = (self.look(of), self.block(of).pad);
         let number = self.sign(of).map_or(0.0, |number| number.width + look.sign_room);
         let room = width - look.indent_start - look.indent_end - pad.start - pad.end - number;
-        (room / frame.width().to_pt().max(0.01)).clamp(LEAST_FORMULA, 1.0)
+        let broken = match &self.block(of).kind {
+            Kind::Whole { parts, .. } => formula::broken(frame, parts, room, look),
+            _ => None,
+        };
+        let (frame, at) = match broken {
+            Some(broken) => (Cow::Owned(broken), Some(width)),
+            None => (Cow::Borrowed(frame), None),
+        };
+        let scale = (room / frame.width().to_pt().max(0.01)).clamp(LEAST_FORMULA, 1.0);
+        Some((frame, at, scale))
+    }
+
+    /// A formula as it stands: whole, or broken in a room so wide.
+    pub fn whole_as(&self, of: Of, broken: Option<f64>) -> Option<Cow<'_, Frame>> {
+        match broken {
+            Some(width) => self.formula_in(of, width).map(|(frame, _, _)| frame),
+            None => self.whole(of).map(Cow::Borrowed),
+        }
     }
 
     /// The picture a thing is, where it could be read.

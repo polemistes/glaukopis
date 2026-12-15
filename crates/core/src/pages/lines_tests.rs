@@ -377,7 +377,7 @@ fn capitals_lines_under_words_and_things_stand_in_the_line() {
     r.words(" and ", &plain, 13);
     let mut frame = typst::layout::Frame::soft(typst::layout::Size::splat(typst::layout::Abs::pt(30.0)));
     frame.set_baseline(typst::layout::Abs::pt(20.0));
-    r.thing(Thing { frame, key: 1 }, &plain, 18);
+    r.thing(Thing { frame, key: 1, room: [0.0; 2] }, &plain, 18);
     r.words(" after.", &plain, 19);
     let m = Measured::new(r.done());
     let lines = whole(&m, 400.0);

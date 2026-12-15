@@ -570,6 +570,7 @@ impl Converter<'_> {
             return out;
         }
         let x = &self.extras;
+        let tex = &*self.formula(tex);
         // Its place, for what points to it, is in the paragraph the equation stands in, since a
         // paragraph of its own would be a line of its own.
         let anchor = x.anchor(id);

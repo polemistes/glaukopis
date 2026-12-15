@@ -268,7 +268,7 @@ impl Flow {
                     let scale = ((share - number_wide) / frame.width().to_pt().max(0.01)).clamp(0.2, 1.0);
                     let (wide, up) = (frame.width().to_pt() * scale, frame.ascent().to_pt() * scale);
                     let before = if *first { number_wide } else { 0.0 };
-                    let mut things = vec![Put { of, x: before, y: up, what: Stands::Whole { scale } }];
+                    let mut things = vec![Put { of, x: before, y: up, what: Stands::Whole { scale, broken: None } }];
                     let mut width = before + wide;
                     if let Some(number) = number {
                         // Its number stands at the side of its share, or after it where that is no wider; or before it.

@@ -1931,3 +1931,95 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
     let without = super::told::told(&made(&doc, &design), &[]);
     assert!(without.pages.iter().all(|page| page.label.is_empty()));
 }
+
+/// Formulas that the writer said may break, small and large.
+const MAY_BREAK: [&str; 4] = [
+    "a + b \\allowbreak = c",
+    "x_1 + x_2 + x_3 + x_4 \\allowbreak = y_1 + y_2 + y_3 \\allowbreak = z_1 + z_2 \\allowbreak - \\frac{1}{2}",
+    "\\sum_{i=1}^n i^2 + \\sum_{i=1}^n i \\allowbreak = \\frac{n(n+1)(2n+1)}{6} + \\frac{n(n+1)}{2}",
+    "\\left( p + q \\right) \\allowbreak \\cdot \\left( r + s \\right) \\allowbreak \\cdot t \\allowbreak \\cdot u \\allowbreak \\cdot v",
+];
+
+/// Puts formulas that may break into a document by throws: in the line, and on lines of their own.
+fn with_formulas(doc: &mut Document, dice: &mut Dice) {
+    for n in 0..10 {
+        let (section, block) = somewhere(doc, dice);
+        let tex = MAY_BREAK[dice.next(MAY_BREAK.len())].to_owned();
+        let blocks = &mut doc.sections[section].blocks;
+        if n % 3 == 2 {
+            let (id, numbered) = (format!("q{n}"), dice.next(2) == 0);
+            blocks.insert(block + 1, Block::Equation { id, tex, numbered, align: None });
+        } else if let Block::Paragraph { content, .. } = &mut blocks[block] {
+            content.extend([text(" so that "), Inline::Math { tex }, text(" holds")]);
+        }
+    }
+}
+
+/// A formula in the line is broken only where it has no room whole in any line of its paragraph, and one on a line
+/// of its own only where it has none there.
+fn broken_only_where_there_is_no_room(book: &Book) {
+    let mut rooms: HashMap<usize, f64> = HashMap::new();
+    let mut lines: Vec<(usize, super::lines::Line)> = Vec::new();
+    for at in map::all_put(&book.pages) {
+        match &at.put.what {
+            Stands::Line(line) if matches!(at.put.of, Of::Item(_)) => {
+                let item = at.put.of.item();
+                let room = rooms.entry(item).or_default();
+                *room = room.max(line.room.width);
+                lines.push((item, *line));
+            }
+            Stands::Whole { scale, broken: Some(width) } => {
+                let (whole, frame) = (book.flow.whole(at.put.of).unwrap(), book.flow.whole_as(at.put.of, Some(*width)));
+                let frame = frame.unwrap();
+                assert!(frame.width() < whole.width() && frame.height() > whole.height(), "{width}");
+                assert!(*scale > 0.99 || frame.width().to_pt() * scale < *width, "{width}");
+            }
+            _ => {}
+        }
+    }
+    for (item, room) in rooms {
+        let Some(text) = book.flow.text(Of::Item(item)) else { continue };
+        for range in &text.ready.places.close {
+            let things = text.ready.things.range(range.clone());
+            let wide: f64 = things.map(|(_, thing)| thing.frame.width().to_pt()).sum();
+            let on: Vec<_> =
+                lines.iter().filter(|(i, l)| *i == item && l.start < range.end && range.start < l.end).collect();
+            if wide <= room && !on.is_empty() {
+                assert_eq!(on.len(), 1, "a formula {wide} wide broken in lines {room} wide");
+            }
+        }
+    }
+}
+
+#[test]
+fn formulas_that_may_break_are_broken_only_where_they_have_no_room_in_boxes_of_many_widths() {
+    if !pandoc() {
+        return;
+    }
+    for mut dice in turns(31_415_926_535_897) {
+        for _ in 0..5 {
+            let width = 110.0 + dice.next(380) as f64;
+            let mut doc = chapters(2);
+            with_formulas(&mut doc, &mut dice);
+            let mut design = small(width, 260.0 + dice.next(200) as f64, json!({}));
+            if dice.next(2) == 0 {
+                say(&mut design, json!({"boxes": {"text": {"columns": 2, "gap": 12}}}));
+            }
+            let mut book = made(&doc, &design);
+            broken_only_where_there_is_no_room(&book);
+            for n in 0..6 {
+                let what = change(&mut doc, &mut dice);
+                let read = read_in(&doc, &design, STYLE);
+                let start = Flow::new(read.clone());
+                book.follow(read);
+                let from_start = pages(&start, &design);
+                assert_eq!(book.pages.len(), from_start.len(), "{width}: {n}: {what}");
+                for (a, b) in book.pages.iter().zip(&from_start) {
+                    assert!(a == b, "{width}: {n}: {what}: page {}", a.number);
+                }
+                broken_only_where_there_is_no_room(&book);
+            }
+            sound(&book.flow, &book.pages);
+        }
+    }
+}

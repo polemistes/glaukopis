@@ -287,6 +287,8 @@ pub struct Formula {
     pub id: String,
     pub look: Arc<Look>,
     pub formula: Thing,
+    /// Its parts, each set by itself, where the writer said it may break; none else.
+    pub parts: Vec<Thing>,
     pub number: Option<Arc<Ready>>,
     pub align: Option<Stand>,
 }
@@ -1578,10 +1580,10 @@ impl<'a> Reader<'a> {
                     return Some(("equation".into(), What::Text(text)));
                 };
                 let number = written.map(|w| self.apart(&under, "equation", &w.whole));
-                (
-                    "equation".into(),
-                    What::Formula(Formula { id: id.clone(), look: under.look.clone(), formula, number, align: *align }),
-                )
+                let parts = self.asked.parts(true, tex).and_then(|parts| formula::parts(&parts, &under.look, true));
+                let (id, look, align) = (id.clone(), under.look.clone(), *align);
+                let parts = parts.unwrap_or_default();
+                ("equation".into(), What::Formula(Formula { id, look, formula, parts, number, align }))
             }
             Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
                 let of = place.to(Step::Caption);
@@ -1912,12 +1914,22 @@ impl<'a> Reader<'a> {
                 },
                 Inline::Math { tex } => {
                     let look = self.named_look(under, "formula");
-                    match self.asked.formula(false, tex).and_then(|typst| formula::set(typst, &look, false)) {
-                        Some(thing) => {
+                    let parts = self.asked.parts(false, tex).and_then(|parts| formula::parts(&parts, &look, false));
+                    let whole = || self.asked.formula(false, tex).and_then(|typst| formula::set(typst, &look, false));
+                    match (parts, whole()) {
+                        // Its parts, where the writer said it may break: a line ends between two of them only where
+                        // no line has room for it whole.
+                        (Some(parts), Some(_)) => {
+                            let begin = ready.text.len();
+                            parts.into_iter().for_each(|part| ready.thing(part, &look, here.source));
+                            ready.places.close.push(begin..ready.text.len());
+                            here.fresh = false;
+                        }
+                        (_, Some(thing)) => {
                             ready.thing(thing, &look, here.source);
                             here.fresh = false;
                         }
-                        None => self.made(ready, tex.trim(), &look, here),
+                        (_, None) => self.made(ready, tex.trim(), &look, here),
                     }
                 }
                 Inline::CrossRef { target, form } => self.pointer(ready, under, target, *form, here),

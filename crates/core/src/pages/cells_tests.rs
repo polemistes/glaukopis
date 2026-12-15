@@ -335,7 +335,7 @@ fn the_number_of_a_formula_stands_where_the_line_begins_where_that_is_said() {
         let puts: Vec<&Put> = pieces(&book.pages[0]).flat_map(|(_, piece)| &piece.filled.things).collect();
         let mut seen = Vec::new();
         for put in &puts {
-            let Stands::Whole { scale } = put.what else { continue };
+            let Stands::Whole { scale, .. } = put.what else { continue };
             let number = puts.iter().find(|of| of.of == put.of && of.what == Stands::Sign).unwrap();
             let wide = book.flow.sign(put.of).unwrap().width;
             assert!(number.x + wide < put.x, "{align}: {} {wide} {}", number.x, put.x);

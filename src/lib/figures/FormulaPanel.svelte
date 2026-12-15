@@ -4,11 +4,13 @@
    * like shown beneath while it is written.
    */
   import { untrack } from 'svelte';
+  import TextWrap from '@lucide/svelte/icons/text-wrap';
   import type { Stand } from '$lib/editor/schema';
   import { t } from '$lib/i18n';
   import { labelChoices, labelChosen } from './labels';
   import { mathematics } from './math.svelte';
   import Placing from './Placing.svelte';
+  import { markBreak } from './breaking';
   import type { Usual } from './placing';
   import { keyOf } from '$lib/shell/keys.svelte';
 
@@ -54,9 +56,12 @@
   /** What is shown follows what is written, a moment behind. */
   let settled = $state(untrack(() => tex));
   let field = $state<HTMLTextAreaElement>();
+  /** The mark of where it may break was not put in, as it cannot break there; until it is written in again. */
+  let refused = $state(false);
 
   $effect(() => {
     const value = draft;
+    refused = false;
     const timer = setTimeout(() => (settled = value), 220);
     return () => clearTimeout(timer);
   });
@@ -104,6 +109,23 @@
     requestAnimationFrame(() => {
       el.focus();
       el.setSelectionRange(at, at);
+    });
+  }
+
+  /** Says where the cursor is that the formula may break there. */
+  function mayBreak() {
+    const el = field;
+    if (!el) return;
+    const marked = markBreak(draft, el.selectionStart ?? draft.length);
+    if (!marked) {
+      refused = true;
+      el.focus();
+      return;
+    }
+    draft = marked.tex;
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(marked.at, marked.at);
     });
   }
 
@@ -167,7 +189,19 @@
       {sign.label}
     </button>
   {/each}
+  <button
+    type="button"
+    class="break"
+    title={t('figures-may-break')}
+    aria-label={t('figures-may-break')}
+    onclick={mayBreak}
+  >
+    <TextWrap size={14} />
+  </button>
 </div>
+{#if refused}
+  <div class="refused" role="status">{t('figures-may-break-not-here')}</div>
+{/if}
 
 <div class="shown" class:display aria-live="polite">
   {#if !settled.trim()}
@@ -262,6 +296,17 @@
   .signs button:hover {
     background: var(--paper-hover);
     color: var(--ink);
+  }
+  .signs .break {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .refused {
+    margin-top: 4px;
+    color: var(--danger);
+    font-family: var(--font-ui);
+    font-size: var(--text-xs);
   }
   .shown {
     min-height: 2.2em;

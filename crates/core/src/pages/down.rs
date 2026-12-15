@@ -425,9 +425,12 @@ impl Flow {
         }
         // That line was counted with what stands there, where that was counted.
         let number = on.and(c.row).and_then(|n| laid.rows[n].number);
-        let scale = self.made_less(of, width);
-        if scale < 1.0 {
-            let (up, down) = (base.up * scale, base.down * scale);
+        // A formula made smaller, or broken into lines, is as high as it is then.
+        if let Some((frame, broken, scale)) = self.formula_in(of, width).filter(|f| f.1.is_some() || f.2 < 1.0) {
+            let (up, down) = match broken {
+                Some(_) => (frame.ascent().to_pt() * scale, frame.descent().to_pt() * scale),
+                None => (base.up * scale, base.down * scale),
+            };
             base = Base { y: y + up, up, down, deep: down, on_grid: None };
         }
         // Large letters need their lines, however few the paragraph has.

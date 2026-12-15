@@ -195,9 +195,9 @@ fn thing(with: Drawn, put: &Put, x: f64, y: f64, frame: &mut Frame) {
                 press(leads, &read.ready, &set, letters.set.reach(&letters.line), (x, y), frame);
             }
         }
-        Stands::Whole { scale } => {
-            if let Some(whole) = flow.whole(put.of) {
-                let mut drawn = whole.clone();
+        Stands::Whole { scale, broken } => {
+            if let Some(whole) = flow.whole_as(put.of, *broken) {
+                let mut drawn = whole.clone().into_owned();
                 if *scale != 1.0 {
                     drawn.transform(Transform::scale(Ratio::new(*scale), Ratio::new(*scale)));
                 }
@@ -290,7 +290,9 @@ fn corner(leads: &Where, at: &At) -> (f64, f64) {
     let flow = leads.flow;
     let up = match &at.put.what {
         Stands::Line(line) => flow.text(at.put.of).map_or(0.0, |text| text.reach(line).0),
-        Stands::Whole { scale } => flow.whole(at.put.of).map_or(0.0, |whole| whole.ascent().to_pt() * scale),
+        Stands::Whole { scale, broken } => {
+            flow.whole_as(at.put.of, *broken).map_or(0.0, |whole| whole.ascent().to_pt() * scale)
+        }
         _ => 0.0,
     };
     let up = up * at.piece.scale();

@@ -54,6 +54,10 @@ struct Origin {
 pub struct Thing {
     pub frame: Frame,
     pub key: u64,
+    /// The room at its start and at its end that stands outside a line it
+    /// begins or ends: of a part of a formula, the room about the sign it is
+    /// broken at, which it has from the part beside it in the whole.
+    pub room: [f64; 2],
 }
 
 /// What was said of a line of the text by hand, told by the words that stood on it.
@@ -290,7 +294,7 @@ impl Ready {
     /// Room in the line, so wide, which nothing in the writer's text stands for.
     pub fn room(&mut self, width: f64, look: &Arc<Look>, source: u32) {
         let frame = Frame::soft(Size::new(Abs::pt(width), Abs::zero()));
-        self.things.insert(self.text.len(), Thing { frame, key: width.to_bits() });
+        self.things.insert(self.text.len(), Thing { frame, key: width.to_bits(), room: [0.0; 2] });
         self.given("\u{fffc}", look, source);
     }
 

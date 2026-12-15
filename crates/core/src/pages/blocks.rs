@@ -19,9 +19,10 @@ use super::letters;
 use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
 use super::reading::{self, Formula, Item, Text, What};
-use super::ready::{Ready, THING};
+use super::ready::{Ready, THING, Thing};
 use super::settings::{Align, Begins, Look, key_of};
 use super::table::Grid;
+use super::{formula, letters};
 use crate::document::{BreakKind, Side, Stand};
 
 /// A thing of the row or a note, with what is known of it.
@@ -55,6 +56,8 @@ pub enum Kind {
         frame: Frame,
         align: Align,
         number: Option<Box<Single>>,
+        /// Of a formula that the writer said may break, its parts; none else.
+        parts: Vec<Thing>,
     },
     Break(BreakKind),
     /// The pages of an element begin here.
@@ -115,7 +118,15 @@ impl Inner {
         let sides = look.indent_start + look.indent_end + pad.start + pad.end;
         let (least, most) = match kind {
             Kind::Text(paragraph) => paragraph.text.wants(),
-            Kind::Whole { frame, .. } => (frame.width().to_pt(), frame.width().to_pt()),
+            // One that may break is as narrow as its widest part, set in where it is not the first.
+            Kind::Whole { frame, parts, .. } => {
+                let set_in = formula::SET_IN * look.size;
+                let part = |(n, part): (usize, &Thing)| {
+                    part.frame.width().to_pt() - part.room[0] - part.room[1] + if n > 0 { set_in } else { 0.0 }
+                };
+                let least = parts.iter().enumerate().map(part).reduce(f64::max);
+                (least.unwrap_or(frame.width().to_pt()), frame.width().to_pt())
+            }
             _ => (0.0, 0.0),
         };
         // A hair more, or a line that just has room has none.
@@ -177,6 +188,7 @@ impl Job<'_> {
             Job::What(What::Text(of)) => text(of, &mut h),
             Job::What(What::Formula(f)) => {
                 (1u8, key_of(&f.look), f.formula.key, f.number.as_ref().map(|n| n.key)).hash(&mut h);
+                f.parts.iter().for_each(|part| part.key.hash(&mut h));
                 std::mem::discriminant(&formula_stands(f.align, &f.look)).hash(&mut h);
             }
             Job::What(What::Break(kind)) => (2u8, *kind == BreakKind::Page).hash(&mut h),
@@ -319,7 +331,8 @@ impl Block {
             What::Formula(formula) => {
                 let (frame, number) = Block::formula(formula);
                 let align = formula_stands(formula.align, &formula.look);
-                Block::with(formula.look.clone(), Kind::Whole { frame, align, number })
+                let parts = formula.parts.clone();
+                Block::with(formula.look.clone(), Kind::Whole { frame, align, number, parts })
             }
             What::Break(kind) => Block::with(Arc::default(), Kind::Break(*kind)),
             What::Opening(begins) => Block::with(Arc::default(), Kind::Opening(*begins)),

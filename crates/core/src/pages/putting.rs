@@ -207,8 +207,8 @@ impl Flow {
                     self.put_asides(row, &line, space, beneath, out);
                 }
             }
-            Kind::Whole { frame, align, number } => {
-                let scale = self.made_less(row.of, row.width);
+            Kind::Whole { align, number, .. } => {
+                let Some((frame, broken, scale)) = self.formula_in(row.of, row.width) else { return };
                 let left = row.width - x - look.indent_end - block.pad.end - frame.width().to_pt() * scale;
                 // It keeps clear of its number, at the one side or the other.
                 let takes = number.as_ref().map_or(0.0, |number| number.width + look.sign_room);
@@ -218,7 +218,7 @@ impl Flow {
                     Align::End => most.max(least),
                     Align::Start | Align::Justified => least,
                 };
-                out.push(put(x + by, row.y, Stands::Whole { scale }));
+                out.push(put(x + by, row.y, Stands::Whole { scale, broken }));
                 if let Some(number) = number {
                     let end = row.width - look.indent_end - block.pad.end - number.width;
                     out.push(put(if look.sign_first { x } else { end }, row.y, Stands::Sign));

@@ -106,6 +106,8 @@ figures-sign-plus-or-minus = Plus or minus
 figures-sign-arrow = Arrow
 figures-sign-infinity = Without end
 figures-sign-words = Words within a formula
+figures-may-break = May break here
+figures-may-break-not-here = A formula cannot break within a fraction, braces or brackets that grow.
 
 ## Cross-references to a figure, a table, an equation or a part.
 

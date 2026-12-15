@@ -342,8 +342,12 @@ impl Measured {
         h.finish()
     }
 
-    /// How much of a sign hangs outside the line it begins or ends.
+    /// How much of a sign hangs outside the line it begins or ends; of a
+    /// thing, the room at that side that stands outside a line.
     fn hangs(&self, c: &Cluster, before: bool) -> f64 {
+        if c.kind == Kind::Thing {
+            return self.ready.things.get(&c.start).map_or(0.0, |t| t.room[usize::from(!before)]);
+        }
         let look = self.look(c);
         let mut chars = self.ready.text.get(c.start..c.end).unwrap_or("").chars();
         match (chars.next(), chars.next()) {
