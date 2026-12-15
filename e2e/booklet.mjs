@@ -75,17 +75,44 @@ function beginnings(app, file) {
 const named = (list) => [...new Set(list.map((w) => /^Paragraph\d+/.exec(w.word)[0]))].sort().join(' ');
 
 /** A side of a PDF as a picture in grey, a byte a dot, at few dots to an inch. */
-function grey(file, page, dpi = 24) {
+function grey(file, page, dpi = 48) {
   const out = execFileSync('pdftoppm', ['-r', String(dpi), '-gray', '-f', String(page), '-l', String(page), file], { maxBuffer: 1 << 26 });
   const head = /^P5\s+(\d+)\s+(\d+)\s+255\s/.exec(out.subarray(0, 40).toString('latin1'));
   return { width: Number(head[1]), height: Number(head[2]), dots: out.subarray(head[0].length) };
 }
-/** How unlike two pictures are: the mean difference of their dots, or 255 where they are of other sizes. */
+/**
+ * Where each band of ten rows of dots of a side has ink, in each half: its first and its last dot. Lines that end
+ * short and those that are indented make it the side's own, and it is the same whether the letters are drawn or
+ * written, a little bolder or not.
+ */
+function inked({ width, height, dots }, band = 10) {
+  const half = Math.floor(width / 2);
+  const out = [];
+  for (let top = 0; top + band <= height; top += band) {
+    for (const [from, to] of [[0, half], [half, width]]) {
+      let first = -1, last = -1;
+      for (let y = top; y < top + band; y++)
+        for (let x = from; x < to; x++)
+          if (dots[y * width + x] < 160) {
+            if (first < 0 || x < first) first = x;
+            if (x > last) last = x;
+          }
+      out.push([first, last]);
+    }
+  }
+  return out;
+}
+/** How unlike two sides are, in dots: how far apart their bands' ink begins and ends, on average; much where one has ink and the other none. */
 function unlike(a, b) {
   if (a.width !== b.width || a.height !== b.height) return 255;
+  const [x, y] = [inked(a), inked(b)];
   let sum = 0;
-  for (let i = 0; i < a.dots.length; i++) sum += Math.abs(a.dots[i] - b.dots[i]);
-  return sum / a.dots.length;
+  for (let i = 0; i < x.length; i++) {
+    const [[f1, l1], [f2, l2]] = [x[i], y[i]];
+    if ((f1 < 0) !== (f2 < 0)) sum += 20;
+    else if (f1 >= 0) sum += Math.min(20, Math.abs(f1 - f2) + Math.abs(l1 - l2));
+  }
+  return sum / x.length;
 }
 
 /** Renders the sheets of a file to look at. */
@@ -273,10 +300,12 @@ try {
   check('the first page stands at the right of the first side, from the fold', firstFront.length > 0 && Math.min(...firstFront.map((w) => w.left)) > half, `${firstFront.map((w) => w.word).join(' ')}`);
 
   // The printed sides, held to the file by how they look.
+  // Each printed side is held to every side of the file: most like its own, and much less like any other.
+  const fileSides = Array.from({ length: 2 * sheets }, (_, i) => grey(exported, i + 1));
   const printedLike = (file, nth, side) => {
-    const was = grey(exported, side);
-    const own = unlike(grey(file, nth), was);
-    const other = unlike(grey(file, nth), grey(exported, side % (2 * sheets) + 1));
+    const printed = grey(file, nth);
+    const own = unlike(printed, fileSides[side - 1]);
+    const other = Math.min(...fileSides.filter((_, i) => i !== side - 1).map((one) => unlike(printed, one)));
     return { own, other };
   };
   const looks = [];
@@ -285,11 +314,11 @@ try {
     looks.push({ side: 2 * sheet - 1, ...printedLike(fronts, sheet, 2 * sheet - 1) });
     looks.push({ side: 2 * sheet, ...printedLike(backs, sheet, 2 * sheet) });
   }
-  const unlikeOnes = looks.filter((l) => !(l.own < 6 && l.other > 2 * l.own));
+  const unlikeOnes = looks.filter((l) => !(l.own < 1.5 && l.other > 2 * l.own));
   check(
-    'every side printed, on both sides and the fronts and the backs alone, looks as that side of the file does, and not as the next',
+    'every side printed, on both sides and the fronts and the backs alone, looks as that side of the file does, and as no other',
     !unlikeOnes.length,
-    looks.map((l) => `${l.side}: ${l.own.toFixed(1)}/${l.other.toFixed(1)}`).join(' '),
+    looks.map((l) => `${l.side}: ${l.own.toFixed(2)}/${l.other.toFixed(2)}`).join(' '),
   );
   await app.clickText('dialog footer button', 'Export another');
 
@@ -304,10 +333,10 @@ try {
   await app.exec(`const g = document.querySelector('dialog [data-booklet-grams]'); g.value = '160'; g.dispatchEvent(new Event('input', { bubbles: true }));`);
   const step = 0.2;
   const inmost = Math.round((sheets - 1) * step * 10) / 10;
-  said = await until('the moving to be said', async () => {
+  said = await until('the moving by that weight to be said', async () => {
     const lines = await told(app);
-    return lines.some((l) => l.includes('moved')) ? lines : null;
-  });
+    return lines.some((l) => l.includes(`moved ${inmost} mm`)) ? lines : null;
+  }).catch(() => told(app));
   check('how far the innermost pages are moved is said', said.includes(`The innermost pages are moved ${inmost} mm towards the fold.`), said.join(' | '));
   await app.screenshot('booklet-4-export-moved');
   const moved = join(desk, 'moved.pdf');
@@ -354,7 +383,7 @@ try {
   await fromMore('Skriv ut som hefte …');
   await app.waitFor('dialog[open] [data-booklet]', 10000);
   await told(app);
-  const english = /\b(the|and|of|on|to|with|page|pages|sheet|sheets|fold|paper|Paper|Weight|Thickness|Move|Print|printer|prints|sides?|empty|Cancel|booklet)\b/;
+  const english = /\b(the|and|of|on|to|with|page|pages|sheet|sheets|fold|paper|Paper|Weight|Thickness|Move|Print|printer|prints|empty|Cancel|booklet)\b/;
   let shown = await app.exec(`return document.querySelector('dialog[open]').innerText`);
   check('the booklet’s dialog is in Norwegian, with no English in it', !english.test(shown.replace(/A4|US Letter|US Legal|A5|B5|g\/m²|mm/g, '')), shown.match(english)?.[0] ?? '');
   await app.screenshot('booklet-5-norwegian');
