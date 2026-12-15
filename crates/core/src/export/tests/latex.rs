@@ -182,8 +182,6 @@ fn heads_and_feet_follow_the_names_of_the_pages() {
 fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
     let Some(s) = setup() else { return };
     let mut r = something_of_everything(&s, "textbook");
-    // The engine takes an element of a kind for one that is no part of the text, a chapter too: here none has a kind.
-    r.document.sections.iter_mut().for_each(|section| section.kind = None);
     let first = r.document.sections[0].heading.clone().unwrap();
     let first = crate::document::plain(&first);
     assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
