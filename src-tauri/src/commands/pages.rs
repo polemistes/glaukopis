@@ -15,6 +15,7 @@ use tauri::{AppHandle, Manager};
 
 use glaukopis_core::document::bibliography;
 use glaukopis_core::library::fonts::{FontFile, of_library, take_in};
+use glaukopis_core::library::profiles::{self, ProfileFile};
 use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::designs::DesignShown;
 use glaukopis_core::pages::everything::AskedOf;
@@ -184,6 +185,13 @@ pub async fn fonts_carry(app: AppHandle, files: Vec<PathBuf>) -> CommandResult<V
 #[tauri::command]
 pub async fn fonts_of_library(app: AppHandle, hashes: Vec<String>) -> CommandResult<Vec<FontFile>> {
     blocking(move || Ok(of_library(app.state::<AppState>().library_lock(), &hashes))).await
+}
+
+/// Takes a file into the library as the profile of a printing press, for a document to carry: what it says that it is,
+/// or what is wrong with it where it is no profile of a press that prints in four inks.
+#[tauri::command]
+pub async fn press_profile_take_in(app: AppHandle, path: PathBuf) -> CommandResult<ProfileFile> {
+    blocking(move || Ok(profiles::take_in(app.state::<AppState>().library_lock(), &path)?)).await
 }
 
 /// Writes the pages of a key as a PDF, as they were made last, made for what is asked: a screen where nothing is.

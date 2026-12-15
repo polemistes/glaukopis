@@ -578,6 +578,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     width: 442.0,
                     height: 663.5,
                     folds: vec![147.4, 294.7],
+                    past: 8.5,
                     label: "xii".into(),
                     laid: Some(PageLaid {
                         design: "page-a1".into(),
@@ -842,6 +843,12 @@ fn what_is_sent_is_what_the_interface_declares() {
         name: "Brill.ttf".into(),
         extension: "ttf".into(),
         families: vec!["Brill".into()],
+    };
+    let profile_file = glaukopis_core::library::profiles::ProfileFile {
+        hash: "0".repeat(64),
+        name: "From the printer.icc".into(),
+        extension: "icc".into(),
+        said: "Coated FOGRA39 (ISO 12647-2:2004)".into(),
     };
     let font_has = glaukopis_core::pages::fonts::FontHas {
         weights: vec![400, 600, 700],
@@ -1505,6 +1512,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("lookLeading", "pages.LookTold", &look_leading);
     put("fontHas", "pages.FontHas", &font_has);
     put("fontFile", "pages.FontFile", &font_file);
+    put("profileFile", "pages.ProfileFile", &profile_file);
     put("exportedDocument", "documents.Exported", &exported_document);
     put("styleFound", "documents.StyleFound[]", &style_found);
     put("wordsFiles", "words.WordsFile[]", &words_files);

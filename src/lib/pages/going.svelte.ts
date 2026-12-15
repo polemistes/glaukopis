@@ -5,7 +5,7 @@
  * that is shown and takes it.
  */
 
-import type { Spot } from '$lib/api/pages';
+import type { Found, Spot } from '$lib/api/pages';
 import { documentOf } from '$lib/project/layout';
 import type { Project } from '$lib/project/model/project.svelte';
 import { sideApis } from '$lib/project/side-api.svelte';
@@ -15,13 +15,15 @@ import { pagesApart } from './window/apart.svelte';
 
 // ---- to the pages ----
 
-/** Where the pages of a document are to go: to the page a letter stands on, which is marked there for a moment. */
-export interface Wanted {
+/**
+ * Where the pages of a document are to go: to the page a letter stands on, or
+ * to a part of a page (`found`), which is marked there for a moment.
+ */
+export type Wanted = {
   project: string;
   /** The side whose pages are meant, or their own window. */
   side: string;
-  spot: Spot;
-}
+} & ({ spot: Spot } | { found: Found });
 
 let wanted = $state.raw<Wanted | null>(null);
 
@@ -67,6 +69,18 @@ export function showOnPage(side: string, spot: Spot): void {
   const pages = shown ? other : from;
   wanted = { project: pages.project, side: pages.key, spot };
   if (pages.mode !== 'pages') sides.setMode(pages.key, 'pages');
+}
+
+/**
+ * Shows a part of a page in the pages of a side, which turns to them, marked
+ * there for a moment: what is said of a page elsewhere, as what it lacks for
+ * a press where its document is exported.
+ */
+export function showPagePart(side: string, found: Found): void {
+  const pages = sides.byKey(side);
+  if (!isMap(pages)) return;
+  wanted = { project: pages.project, side, found };
+  if (pages.mode !== 'pages') sides.setMode(side, 'pages');
 }
 
 /** Turns a side from its text to its pages, where it was read; where that is on none of them, to where they were left. */

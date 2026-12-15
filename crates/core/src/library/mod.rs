@@ -11,6 +11,7 @@ pub mod fonts;
 pub mod keys;
 pub mod migration;
 mod notebook;
+pub mod profiles;
 pub mod schema;
 pub mod small;
 

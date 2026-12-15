@@ -47,6 +47,9 @@ pub struct PageOf {
     /// Where it is folded, from its left edge.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub folds: Vec<f64>,
+    /// So far past its edges it is printed, to be cut; nothing where it is not.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub past: f64,
     /// Its number as it is printed; empty where its pages have none.
     pub label: String,
     /// The element whose pages these are, where that has pages of its own.
@@ -143,6 +146,10 @@ pub struct PagesMade {
     pub boxed: BTreeMap<String, (usize, usize)>,
 }
 
+fn is_nought(length: &f64) -> bool {
+    *length == 0.0
+}
+
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
 pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let numbered = Numbered::of(book);
@@ -151,6 +158,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         width: page.width,
         height: page.height,
         folds: page.folds.clone(),
+        past: page.past,
         label: if numbered.is(page) { running.page.clone() } else { String::new() },
         on: page.on.and_then(|n| book.flow.read.elements[n].id.as_deref().map(str::to_owned)),
         laid: laid_of(book, n),

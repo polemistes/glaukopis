@@ -38,3 +38,63 @@ export-print-preparing = { $count ->
    *[other] Preparing { $count } pages for printing…
 }
 export-print-failed = The pages could not be printed
+
+# What a PDF is made for, asked where it is exported. Three to choose from:
+export-pdf-for = Made for
+# to be read on a screen and printed on one's own printer;
+export-pdf-screen = A screen
+# to be printed on a printing press, in its inks;
+export-pdf-press = A printing press
+# to be kept in an archive, unchanged for years.
+export-pdf-archive = An archive
+# The printing press a PDF is made for: each by what it prints on, with the name of its standard after it in brackets.
+export-press = Press
+# Offset on coated paper, the usual in Europe.
+export-press-coated = Coated paper
+export-press-coated-older = Coated paper, older standard
+export-press-uncoated = Uncoated paper
+export-press-uncoated-older = Uncoated paper, older standard
+export-press-yellowish = Uncoated yellowish paper
+# Web offset, a press that prints from a roll, as magazines are printed.
+export-press-web = Web offset, coated paper
+export-press-lightweight = Web offset, lightweight coated paper
+# Rotogravure on supercalendered paper, as magazines are printed.
+export-press-supercalendered = Gravure, magazine paper
+export-press-newsprint = Newsprint
+export-press-newsprint-america = Newsprint, North America
+export-press-coated-america = Coated paper, North America
+export-press-web-america = Web offset, North America
+export-press-web-america-lower = Web offset, lower grade, North America
+# Over the presses that come with Glaukopis, where profiles of presses have been added.
+export-press-included = With Glaukopis
+# Over the profiles of presses the writer added, which the document carries.
+export-press-added = Added
+# A profile is the file in which a printer says how their press prints.
+export-press-add = Add a profile…
+export-press-add-title = Add the profile of a press
+# The kind of file in the dialog that asks for one.
+export-press-filter = Colour profiles
+export-press-add-failed = The profile could not be added.
+export-marks-cut = Marks for cutting
+export-marks-folds = Marks for folding
+export-black-over = Black printed over what is under it
+# $mm: how far, in millimetres, as the design of the pages has it.
+export-past = Printed past the edge: { $mm } mm
+export-past-none = The pages are not printed past their edge.
+export-lacks-looking = Looking at the pages…
+export-lacks-failed = The pages could not be looked at.
+# What a document lacks for a press, a line each, beginning with the pages it is on; $pages: their numbers, "4, 7–9".
+export-lack-pages = { $count ->
+    [one] Page { $pages }
+   *[other] Pages { $pages }
+}
+# $pages: "Page 4"; $name: the name of the picture's file; $dots: how many dots to an inch it is printed with; $asked: how many a press asks for.
+export-lack-not-sharp = { $pages }: a picture, { $name }, has { $dots } dots to an inch, and a press asks for { $asked }.
+export-lack-not-sharp-nameless = { $pages }: a picture has { $dots } dots to an inch, and a press asks for { $asked }.
+# $sides: the edges it reaches, "the foot", "the top, the left side".
+export-lack-edge = { $pages }: something reaches { $sides } of the page and is not printed past it.
+export-lack-edge-nowhere = { $pages }: something reaches { $sides } of the page, and the pages are not printed past their edge.
+export-side-top = the top
+export-side-foot = the foot
+export-side-left = the left side
+export-side-right = the right side

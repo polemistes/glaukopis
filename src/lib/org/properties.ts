@@ -9,7 +9,7 @@
  *
  * A value is written bare where it can be read back so, and as a string of
  * JSON where it holds spaces or signs: `alt="A drawing of a hull"`. `WHEN`,
- * `TIMELINE`, `LOOK` and `COMPOSITION` are written as one line of JSON for
+ * `TIMELINE`, `LOOK`, `COMPOSITION` and `PRINT` are written as one line of JSON for
  * now: the words the program writes for a placement in time are not yet a
  * form that reads back.
  *
@@ -39,6 +39,7 @@ import {
   type PassageKindRecord,
   type Person,
   type Position,
+  type PrintAsked,
   type Role,
   type Status,
   type TimelineSettings,
@@ -382,6 +383,7 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ],
     ['LINE_NUMBERS', d.lineNumbers === undefined ? undefined : d.lineNumbers ? 't' : 'nil'],
     ['ANONYMOUS', d.anonymous === undefined ? undefined : d.anonymous ? 't' : 'nil'],
+    ['PRINT', d.print && Object.keys(d.print).length ? JSON.stringify(d.print) : undefined],
     [
       'COMPOSITION',
       d.composition && Object.keys(d.composition).length
@@ -547,6 +549,13 @@ export function readProperties(lines: string[]): ReadProperties {
         // How a document was made to look, as files written before say it: of it the reference style alone is the document's.
         const look = jsonOf(raw) as { style?: unknown } | null;
         if (look && typeof look.style === 'string' && look.style) d.style ??= look.style;
+        break;
+      }
+      case 'PRINT': {
+        const print = jsonOf(raw);
+        if (print && typeof print === 'object' && !Array.isArray(print))
+          d.print = print as PrintAsked;
+        else if (raw) out.unknown.push(line.trim());
         break;
       }
       case 'COMPOSITION': {

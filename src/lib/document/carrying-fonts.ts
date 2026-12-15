@@ -20,6 +20,7 @@ import { isOfPages } from '$lib/project/model/changing/designs';
 import { isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
+import { letGoProfiles } from '$lib/print/profiles';
 import { heldBy } from './documents.svelte';
 
 /**
@@ -77,6 +78,8 @@ export async function carryFonts(project: Project, used: readonly FontUsed[] = [
       project.keepFonts(taken);
     }
     letGo(project, used);
+    // And the profiles of presses the project carries, as late as its fonts.
+    letGoProfiles(project);
   } catch (error) {
     console.warn('the fonts of a document could not be taken in', error);
   }

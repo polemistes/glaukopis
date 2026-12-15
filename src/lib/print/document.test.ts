@@ -216,7 +216,7 @@ describe('a document exported', () => {
     const done = await exportDocument(project, 'p1', 'e1', 'pdf', '/out.pdf');
     const key = api.pagesRequest.mock.calls[0][0];
     expect(key).not.toBe('p1-print');
-    expect(api.pdf.mock.calls).toEqual([[key, '/out.pdf']]);
+    expect(api.pdf.mock.calls).toEqual([[key, '/out.pdf', undefined]]);
     expect(api.log).toEqual(['make', 'pdf', `stop ${key}`]);
     expect(done).toEqual({
       path: '/out.pdf',
@@ -228,6 +228,18 @@ describe('a document exported', () => {
       missing: [],
     });
     expect(api.exported).not.toHaveBeenCalled();
+  });
+
+  it('as a PDF for a press is written of the pages made for it, which are kept by whoever made them', async () => {
+    const made = {
+      for: 'print' as const,
+      press: { profile: { included: 'FOGRA39L_coated' }, blackOver: true },
+      marks: { cut: true, folds: false },
+    };
+    await exportDocument(project, 'p1', 'e1', 'pdf', '/out.pdf', { made, key: 'k-export' });
+    expect(api.pagesRequest.mock.calls[0][0]).toBe('k-export');
+    expect(api.pdf.mock.calls).toEqual([['k-export', '/out.pdf', made]]);
+    expect(api.stop).not.toHaveBeenCalled();
   });
 
   it('as a PDF writes nothing once it was stopped', async () => {

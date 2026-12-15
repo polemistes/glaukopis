@@ -67,11 +67,33 @@ export interface DocumentSettings {
    */
   anonymous?: boolean;
   /**
+   * What a PDF of the document was last made for where it was exported, so
+   * that it is asked the same the next time, on any computer.
+   */
+  print?: PrintAsked;
+  /**
    * What the document requires otherwise than its template, laid over what
    * the elements above it say (ADR 0054). The name is kept in projects:
    * never change it.
    */
   composition?: CompositionChanges;
+}
+
+/**
+ * What a PDF of a document is made for where it is exported: a screen, a
+ * printing press, or an archive; and for a press, which, and what is printed
+ * outside its pages. What is not said is as `print/made.ts` has it.
+ */
+export interface PrintAsked {
+  for?: 'screen' | 'print' | 'archive';
+  /** One of the presses that come with Glaukopis, by its name; or one of the writer's own that the project carries, by its hash. */
+  press?: { included: string } | { own: string };
+  /** Marks where the pages are cut. */
+  cut?: boolean;
+  /** Marks where they are folded, where any is. */
+  folds?: boolean;
+  /** What is black ink alone is printed over what is under it. */
+  blackOver?: boolean;
 }
 
 /** The settings an element has of its own, never from one over it: a chapter printed alone is not titled as the book. */

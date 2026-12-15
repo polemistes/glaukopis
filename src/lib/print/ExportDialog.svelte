@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { save } from '@tauri-apps/plugin-dialog';
   import CircleCheck from '@lucide/svelte/icons/circle-check';
   import { openPath, type Exported, type Target } from '$lib/api/documents';
@@ -9,7 +10,21 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { safeFileName } from '$lib/util/file-name';
+  import { filePath } from '$lib/api/files';
+  import type { Project } from '$lib/project/model/project.svelte';
   import type { ExportAsked } from './document';
+  import { asked as askedByScript } from './export.svelte';
+  import { PagesForPrint } from './for-print.svelte';
+  import { anyFolded, askedOf, madeOf, type Asked, type LackSaid } from './made';
+  import PdfFor from './PdfFor.svelte';
+
+  /** The document whose PDF is asked for: what it is made for is asked of it, and kept with it. */
+  interface PdfOf {
+    project: Project;
+    at: string;
+    /** Takes the writer to where something lacks; nothing where the pages cannot be shown. */
+    ongo?: (lack: LackSaid) => void;
+  }
 
   interface Props {
     /** Makes the file, from the project as it is now. */
@@ -18,10 +33,39 @@
     name: string;
     /** The kinds of file the template makes the document as (ADR 0038); every kind where nothing is said. */
     targets?: OutputTarget[];
+    /** The document, where a PDF is asked what it is made for. */
+    pdf?: PdfOf;
     onclose: () => void;
   }
 
-  let { make, name, targets, onclose }: Props = $props();
+  let { make, name, targets, pdf, onclose }: Props = $props();
+
+  /** What the document said the last time; what is asked begins there. */
+  const saidBefore = (of: PdfOf) =>
+    askedOf(
+      of.project.documentOf(of.at).settings.print,
+      of.project.profiles.map((profile) => profile.hash),
+    );
+  // svelte-ignore state_referenced_locally
+  let asked = $state<Asked>(pdf ? saidBefore(pdf) : askedOf(undefined));
+  // svelte-ignore state_referenced_locally
+  const forPrint = pdf ? new PagesForPrint(pdf.project, pdf.at) : null;
+  onDestroy(() => void forPrint?.letGo());
+
+  /** Keeps what is asked with the document, where it is other than it was. */
+  function keepAsked(of: PdfOf) {
+    if (JSON.stringify(saidBefore(of)) === JSON.stringify(asked)) return;
+    of.project.setDocument(of.at, { print: $state.snapshot(asked) });
+  }
+
+  /** What a PDF is asked with: what it is made for, and the pages made for a press. */
+  async function pdfAsked(of: PdfOf): Promise<Pick<ExportAsked, 'made' | 'key'>> {
+    const folded = !!forPrint?.pages && anyFolded(forPrint.pages);
+    const own = 'own' in asked.press ? await filePath(asked.press.own) : '';
+    const made = madeOf(asked, () => own, folded);
+    keepAsked(of);
+    return asked.for === 'print' && forPrint ? { made, key: forPrint.key } : { made };
+  }
 
   /** The kinds of file the template makes; nothing for every kind. */
   const allowed = $derived(targets?.length ? new Set<string>(targets) : null);
@@ -104,17 +148,22 @@
     error = null;
     done = null;
     stopped = false;
-    const path = await save({
-      title: t('export-as', { kind: kind.label }),
-      defaultPath: `${safeFileName(name, t('export-file-name'))}.${kind.extension}`,
-      filters: [{ name: kind.label, extensions: [kind.extension] }],
-    });
+    const byScript = askedByScript.path;
+    askedByScript.path = null;
+    const path =
+      byScript ??
+      (await save({
+        title: t('export-as', { kind: kind.label }),
+        defaultPath: `${safeFileName(name, t('export-file-name'))}.${kind.extension}`,
+        filters: [{ name: kind.label, extensions: [kind.extension] }],
+      }));
     if (!path) return;
     working = true;
     making = new AbortController();
     const { signal } = making;
     try {
-      done = await make(chosen, path, { biblatex, signal });
+      const ofPdf = chosen === 'pdf' && pdf ? await pdfAsked(pdf) : {};
+      done = await make(chosen, path, { biblatex, signal, ...ofPdf });
     } catch (e) {
       if (signal.aborted) stopped = true;
       else error = describeError(e) ?? t('export-failed');
@@ -172,6 +221,9 @@
       {/each}
     </div>
 
+    {#if chosen === 'pdf' && pdf && forPrint}
+      <PdfFor project={pdf.project} bind:asked {forPrint} disabled={working} ongo={pdf.ongo} />
+    {/if}
     {#if chosen === 'latex'}
       <label class="option">
         <input type="checkbox" bind:checked={biblatex} disabled={working} />

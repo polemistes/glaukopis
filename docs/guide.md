@@ -4797,6 +4797,48 @@ with their roles, and a Markdown file at its head, which has no page to place
 a title block on. In Word and Writer the lines of the editors and the
 translators are in the paragraph style *Role*, beside *Author*.
 
+#### A PDF for a printing press, or for an archive
+
+When PDF is chosen, the window asks what it is **Made for**: **A screen**, as
+it always was, to be read and printed on your own printer; **A printing
+press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
+or **An archive**, a file of the standard for keeping (PDF/A-2b), which holds
+all it needs and is read the same in many years.
+
+For a press, choose the **Press** that prints it, by what it prints on, with
+the name of its standard after it: **Coated paper (FOGRA39)** is the usual in
+Europe, and there are uncoated and yellowish paper, web offset, magazine
+paper, newsprint, and the American standards. The colours of the document are
+then made the inks of that press (see *The pages*). Ask your
+printer which: a printer may send a profile of their own, a file that says
+how their press prints. **Add a profile…** takes it (a file ending in `.icc`
+or `.icm`) and chooses it; a file that is no profile of a press that prints in
+four inks is not taken, and the window says why. The document carries the
+profile as it carries its fonts: it goes with it to your other computers and
+to those you share it with, and is let go when no document chooses it any
+more.
+
+**Marks for cutting** are printed outside each corner of the page, where it is
+to be cut; **Marks for folding** outside each fold, where a page of the
+document is folded, as a cover with its spine. **Black printed over what is
+under it** prints black ink on top of what is under it rather than leaving a
+hole for it, so that no white shows at the edge of a black letter if the inks
+are laid a little apart; it is on from the start, as presses ask. How far the
+pages are printed past their edge is said under these, as the pages have it:
+it is set on the pages, **Printed past the edge**.
+
+Below, before the file is written, the window says what the document lacks
+for a press: a picture with fewer dots to an inch than a press wants, *Page 4:
+a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300*; and
+something that reaches the edge of a page and is not printed past it, which
+shows as a thin white edge where the page is cut a little off. The same on
+many pages is said once, with all of them. Press a line to go to its page:
+the side turns to its pages, and the place is marked there for a moment.
+Nothing is held back: the file is written whatever is said.
+
+What you chose is kept with the document, and the window asks the same the
+next time, also on another computer.
+
 #### The other kinds of file
 
 Word, Writer, LaTeX, a web page and an e-book are made of the same design as

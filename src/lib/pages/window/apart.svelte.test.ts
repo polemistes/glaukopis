@@ -178,7 +178,7 @@ describe('the window of the pages, as the window it belongs to has it', () => {
     drawn();
     showOnPage(key, spot(one));
     expect(since()).toEqual([]);
-    expect(wantedOnPages(sides.maps[1].key)?.spot).toEqual(spot(one));
+    expect(wantedOnPages(sides.maps[1].key)).toMatchObject({ spot: spot(one) });
   });
 });
 

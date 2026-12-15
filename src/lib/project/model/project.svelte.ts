@@ -36,11 +36,13 @@ import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
 import { cleanFont, fontChanges, type CarriedFont } from './changing/fonts';
+import { cleanProfile, profileChanges, type CarriedProfile } from './changing/profiles';
 import { designChanges, isOfPages } from './changing/designs';
 import { designPictureChanges } from './changing/design-pictures';
 import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
 import {
   FONT_CARRIED,
+  PROFILE_CARRIED,
   HISTORY,
   LOAD,
   LOCAL,
@@ -229,6 +231,7 @@ type HeldTypeChanges = typeof heldTypeChanges;
 type DesignSaid = typeof designChanges;
 type StyleChanges = typeof styleChanges;
 type FontChanges = typeof fontChanges;
+type ProfileChanges = typeof profileChanges;
 type DesignPictures = typeof designPictureChanges;
 
 /** Tags as the document holds them: words, each once, sorted as words are sorted. */
@@ -271,6 +274,7 @@ export interface Project
     DesignSaid,
     StyleChanges,
     FontChanges,
+    ProfileChanges,
     DesignPictures {}
 
 export class Project {
@@ -321,6 +325,7 @@ export class Project {
   readonly yStyles: Y.Map<unknown>;
   /** The fonts the project carries, as plain records by the hashes of their files. See `changing/fonts.ts`. Not in the scope of undo. */
   readonly yFonts: Y.Map<unknown>;
+  readonly yProfiles: Y.Map<unknown>;
   /**
    * The people of a project whose history is on, as Yjs's
    * `PermanentUserData` keeps them: by person, the copies that are theirs
@@ -359,6 +364,8 @@ export class Project {
   styles = $state.raw<HeldStyle[]>([]);
   /** The files of fonts the project carries, by their hashes. */
   fonts = $state.raw<CarriedFont[]>([]);
+  /** The files of profiles of printing presses the project carries, by their hashes. */
+  profiles = $state.raw<CarriedProfile[]>([]);
   /** Rises when the shape of any tree changes. */
   structure = $state(0);
   /**
@@ -431,6 +438,7 @@ export class Project {
     this.yPassageKinds = this.doc.getMap('passageKinds');
     this.yStyles = this.doc.getMap('styles');
     this.yFonts = this.doc.getMap('fonts');
+    this.yProfiles = this.doc.getMap('profiles');
     this.yUsers = this.doc.getMap('users');
     this.#presence = new Presence(this.doc);
     this.#people = new People(this.doc, this.yUsers, () => this.history.on);
@@ -503,6 +511,7 @@ export class Project {
     this.yPassageKinds.observeDeep(() => this.#readPassageKinds());
     this.yStyles.observe(() => this.#readStyles());
     this.yFonts.observe(() => this.#readFonts());
+    this.yProfiles.observe(() => this.#readProfiles());
     // Read when the chat changes, and only then: never on a keystroke in the text.
     this.yChat.observe(() => this.#readChat());
     this.yChatRead.observe(() => this.#readChatReaders());
@@ -536,7 +545,8 @@ export class Project {
             origin === TIDY ||
             origin === STYLE_COPY ||
             origin === TYPE_HELD ||
-            origin === FONT_CARRIED,
+            origin === FONT_CARRIED ||
+            origin === PROFILE_CARRIED,
         );
       },
     );
@@ -723,6 +733,7 @@ export class Project {
     this.#readKinds();
     this.#readStyles();
     this.#readFonts();
+    this.#readProfiles();
     this.#readChat();
     this.#readChatReaders();
     this.#readChatReactions();
@@ -808,6 +819,15 @@ export class Project {
     }
     list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     this.styles = list;
+  }
+
+  #readProfiles() {
+    const list: CarriedProfile[] = [];
+    for (const [hash, value] of this.yProfiles) {
+      const profile = cleanProfile(value, hash);
+      if (profile) list.push(profile);
+    }
+    this.profiles = list.sort((a, b) => (a.hash < b.hash ? -1 : 1));
   }
 
   #readFonts() {
@@ -1458,10 +1478,17 @@ export class Project {
     return [...out.values()];
   }
 
-  /** The files of the library that go with the project to those it is shared with: the pictures it shows and the fonts it carries. */
+  /**
+   * The files of the library that go with the project to those it is shared with: the pictures it shows, the fonts
+   * it carries, and the profiles of presses.
+   */
   usedFiles(): { hash: string; extension: string; name: string }[] {
-    const fonts = this.fonts.map(({ hash, extension, name }) => ({ hash, extension, name }));
-    return [...this.usedPictures(), ...fonts];
+    const carried = [...this.fonts, ...this.profiles].map(({ hash, extension, name }) => ({
+      hash,
+      extension,
+      name,
+    }));
+    return [...this.usedPictures(), ...carried];
   }
 
   #readNotes() {
@@ -1729,6 +1756,7 @@ Object.assign(
   designChanges,
   styleChanges,
   fontChanges,
+  profileChanges,
   designPictureChanges,
 );
 

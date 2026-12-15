@@ -974,7 +974,12 @@
       export: {
         run: () => {
           if (active && project)
-            exportUi.open({ project, projectId: active.project, at: activeDocument });
+            exportUi.open({
+              project,
+              projectId: active.project,
+              at: activeDocument,
+              side: active.key,
+            });
         },
         when: onMap,
       },

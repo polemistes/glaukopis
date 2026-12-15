@@ -598,7 +598,8 @@
     const what = wantedOnPages(beside);
     if (!what || what.project !== projectId) return;
     untrack(() => {
-      void show(what.spot).finally(() => {
+      const shown = 'found' in what ? showAt(what.found, ++asking) : show(what.spot);
+      void shown.finally(() => {
         if (!gone) taken(what);
       });
     });

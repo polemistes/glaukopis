@@ -28,8 +28,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use moxcms::{
-    CmsError, ColorProfile, DataColorSpace, Layout, RenderingIntent, ToneReprCurve, Transform8BitExecutor,
-    TransformOptions,
+    CmsError, ColorProfile, DataColorSpace, Layout, ProfileClass, ProfileText, RenderingIntent, ToneReprCurve,
+    Transform8BitExecutor, TransformOptions,
 };
 use serde::{Deserialize, Serialize};
 
@@ -179,6 +179,34 @@ impl Press {
         names.sort();
         names
     }
+}
+
+/// What a profile says of itself, where it is that of a press that prints
+/// in four inks and can be printed by; else what is wrong with it, as the
+/// writer is told it. `name` is the file's, for what is said, and for what
+/// the profile is called where it says nothing of itself.
+pub fn said_of(name: &str, profile: &[u8]) -> Result<String> {
+    let press = Press::of(name, profile.to_vec())?;
+    if !matches!(press.read.profile_class, ProfileClass::OutputDevice | ProfileClass::ColorSpace) {
+        return Err(Error::Invalid(tr!("core-pages-press-not-inks", name = name)));
+    }
+    Ok(described(&press.read).unwrap_or_else(|| name.to_owned()))
+}
+
+/// What a profile says that it is, in English where it says it in more
+/// languages than one; none where it says nothing.
+fn described(profile: &ColorProfile) -> Option<String> {
+    let said = match profile.description.as_ref()? {
+        ProfileText::PlainString(said) => said.clone(),
+        ProfileText::Localizable(each) => {
+            let english = each.iter().find(|said| said.language.eq_ignore_ascii_case("en"));
+            english.or(each.first())?.value.clone()
+        }
+        ProfileText::Description(said) if !said.unicode_string.trim().is_empty() => said.unicode_string.clone(),
+        ProfileText::Description(said) => said.ascii_string.clone(),
+    };
+    let said: String = said.chars().filter(|of| !of.is_control()).collect();
+    Some(said.trim().to_owned()).filter(|said| !said.is_empty())
 }
 
 /// Where a profile that comes with Glaukopis is.
@@ -477,5 +505,26 @@ mod greys_tests {
         // A profile that is not of greys is passed over.
         let colours = ColorProfile::new_srgb().encode().unwrap();
         assert_eq!(press.grey_dots(&[0, 128, 255], Some(&colours)), plain);
+    }
+}
+
+#[cfg(test)]
+mod said_tests {
+    use super::*;
+
+    #[test]
+    fn a_profile_of_a_press_says_what_it_is_and_one_of_a_screen_is_refused() {
+        for name in Press::included() {
+            let bytes = std::fs::read(included(&name)).unwrap();
+            let said = said_of(&name, &bytes).unwrap();
+            assert!(!said.is_empty() && !said.contains('\0'), "{name} says {said:?}");
+        }
+        let coated = std::fs::read(included("FOGRA39L_coated")).unwrap();
+        assert!(said_of("coated.icc", &coated).unwrap().contains("FOGRA39"));
+
+        let screen = ColorProfile::new_srgb().encode().unwrap();
+        let refused = said_of("screen.icc", &screen).unwrap_err().to_string();
+        assert!(refused.contains("screen.icc"), "{refused}");
+        assert!(said_of("words.icc", b"no profile at all").is_err());
     }
 }

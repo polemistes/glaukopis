@@ -12,7 +12,7 @@ import {
   type Exported,
   type Target,
 } from '$lib/api/documents';
-import { pagesDrawn, pagesMake, pagesPdf, pagesStop, type PageOf } from '$lib/api/pages';
+import { pagesDrawn, pagesMake, pagesPdf, pagesStop, type Made, type PageOf } from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import { carryFonts } from '$lib/document/carrying-fonts';
 import { documentRequest, documents } from '$lib/document/documents.svelte';
@@ -154,20 +154,28 @@ export interface ExportAsked {
   biblatex?: boolean;
   /** The making ends when this is aborted: it then fails, and nothing is written. */
   signal?: AbortSignal;
+  /** For a PDF: what it is made for; a screen where nothing is said. */
+  made?: Made;
+  /**
+   * For a PDF: the key of pages that were made of the document already, and
+   * are kept by whoever made them (`PagesForPrint`): they are brought up to
+   * date and written, and not let go of here.
+   */
+  key?: string;
 }
 
 /**
- * Writes the document of an element as a PDF: its pages, as they are shown.
- * What there is to know of them comes with it.
+ * Writes the document of an element as a PDF: its pages, as they are shown,
+ * made for what is asked. What there is to know of them comes with it.
  */
 async function exportPages(
   project: Project,
   at: string,
   path: string,
-  signal?: AbortSignal,
+  { signal, made, key: kept }: ExportAsked,
 ): Promise<Exported> {
   // Two may be written at the same time, each from pages of its own.
-  const key = `${newId()}-export`;
+  const key = kept ?? `${newId()}-export`;
   const request = await pagesRequest(key, project, at);
   const stop = () => pagesStop(key).catch(() => {});
   try {
@@ -175,13 +183,13 @@ async function exportPages(
     signal?.addEventListener('abort', stop, { once: true });
     const { pages, trouble, fonts } = await pagesMake(request);
     signal?.throwIfAborted();
-    await pagesPdf(key, path);
+    await pagesPdf(key, path, made);
     await carryFonts(project, fonts);
     const remarks = remarksOf(pages, trouble);
     return { path, also: [], warnings: remarks.map((remark) => remark.words), missing: [] };
   } finally {
     signal?.removeEventListener('abort', stop);
-    await stop();
+    if (!kept) await stop();
   }
 }
 
@@ -192,9 +200,10 @@ export async function exportDocument(
   at: string,
   target: Target,
   path: string,
-  { biblatex = false, signal }: ExportAsked = {},
+  asked: ExportAsked = {},
 ): Promise<Exported> {
-  if (target === 'pdf') return exportPages(project, at, path, signal);
+  const { biblatex = false, signal } = asked;
+  if (target === 'pdf') return exportPages(project, at, path, asked);
   const ticket = newId();
   const stop = () => void documentExportStop(ticket).catch(() => {});
   const request = await requestOf(project, projectId, at);

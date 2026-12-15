@@ -249,6 +249,16 @@ try {
   await app.waitFor('dialog .kinds', 10000);
   await sleep(300);
   await english('the kinds of file a document is made as');
+  // A PDF is asked what it is made for, and for a press which, and what the document lacks for it.
+  await app.exec(
+    `const pdf = document.querySelector('dialog .kinds input[value="pdf"]'); pdf.checked = true; pdf.dispatchEvent(new Event('change', { bubbles: true }));`,
+  );
+  await app.waitFor('dialog [data-pdf-for]', 5000);
+  await app.clickText('dialog [data-pdf-for] [role="radio"]', 'Et trykkeri');
+  await app.waitFor('dialog [data-past]', 30000);
+  await sleep(300);
+  await english('a PDF made for a printing press');
+  await app.screenshot('languages-3b-for-a-press');
   await app.press('Escape');
   await app.waitGone('dialog[open]', 3000);
   // Document properties is a window, opened by its key.

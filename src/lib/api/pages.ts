@@ -11,6 +11,7 @@
 import { call } from './backend';
 import type { LeanDocument } from './documents';
 import type { CarriedFont } from '$lib/project/model/changing/fonts';
+import type { CarriedProfile } from '$lib/project/model/changing/profiles';
 import type { Shown } from '$lib/pages/window/between';
 
 /** One step of the way to a text within an element: see `Step` in `crates/core/src/pages/reading.rs`. */
@@ -224,6 +225,8 @@ export interface PageOf {
   height: number;
   /** Where it is folded, in points from its left edge; none where it is not. */
   folds?: number[];
+  /** So far past its edges it is printed, to be cut; nothing where it is not. */
+  past?: number;
   /** Its number as it is printed, in roman where they are so; empty where its pages are not numbered. */
   label: string;
   /** The element whose pages these are, where that has pages of its own. */
@@ -759,6 +762,19 @@ export const fontsCarry = (files: readonly string[]) => call<FontFile[]>('fonts_
  */
 export const fontsOfLibrary = (hashes: readonly string[]) =>
   call<FontFile[]>('fonts_of_library', { hashes });
+
+/**
+ * A profile of a printing press that was taken among the files of the library, for a document to carry
+ * (`project/model/changing/profiles.ts`): what it says that it is beside its file.
+ */
+export type ProfileFile = CarriedProfile;
+
+/**
+ * Takes a file among the files of the library as the profile of a printing press, for a document to carry.
+ * Fails with what is wrong where it is no profile of a press that prints in four inks.
+ */
+export const pressProfileTakeIn = (path: string) =>
+  call<ProfileFile>('press_profile_take_in', { path });
 
 /** A set of settings: what each is where nobody says it, and of those that are one of some words, which. */
 export interface SettingsOf {

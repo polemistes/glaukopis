@@ -11,17 +11,28 @@
   import { documents, templateUsed } from '$lib/document/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { exportDocument } from './document';
+  import { showPagePart } from '$lib/pages/going.svelte';
   import ExportDialog from './ExportDialog.svelte';
+  import type { LackSaid } from './made';
 
   interface Props {
     project: Project;
     projectId: string;
     /** The element whose branch is the document. */
     at: string;
+    /** The side that asked, whose pages a page of the document is shown in. */
+    side?: string;
     onclose: () => void;
   }
 
-  let { project, projectId, at, onclose }: Props = $props();
+  let { project, projectId, at, side, onclose }: Props = $props();
+
+  /** Shows where something lacks for a press on its page, in the pages of the side, and closes. */
+  function goTo(side: string, { first }: LackSaid) {
+    const [x, y, width, height] = first.at;
+    showPagePart(side, { page: first.page, x, y, width, height });
+    onclose();
+  }
 
   /** The kinds of file the template of the document makes; every kind where it cannot be read. */
   let targets = $state.raw<OutputTarget[] | undefined>();
@@ -47,6 +58,7 @@
   <ExportDialog
     make={(target, path, asked) => exportDocument(project, projectId, at, target, path, asked)}
     {targets}
+    pdf={{ project, at, ongo: side ? (lack) => goTo(side, lack) : undefined }}
     name={project.node(at)?.title || t('export-file-name')}
     {onclose}
   />

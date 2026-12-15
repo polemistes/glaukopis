@@ -60,6 +60,9 @@ export const STYLE_COPY = 'style-copy';
  */
 export const FONT_CARRIED = 'font-carried';
 
+/** Origin of what a project says of the profiles of presses it carries: saved, but not undone, as its fonts are. */
+export const PROFILE_CARRIED = 'profile-carried';
+
 /**
  * Origin of what a project records of itself, which is saved and not undone:
  * that an element was looked at, what was read in a picture, a file a text

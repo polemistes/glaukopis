@@ -228,7 +228,8 @@
         shortcut: focused ? keysFor('export') : undefined,
         disabled: !documented,
         action: () =>
-          project && exportUi.open({ project, projectId: spec.project, at: documentAt }),
+          project &&
+          exportUi.open({ project, projectId: spec.project, at: documentAt, side: spec.key }),
       },
     ];
   }

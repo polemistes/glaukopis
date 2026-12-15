@@ -6918,6 +6918,7 @@ export const pagesMade: pages.PagesMade = {
         "once": true,
         "own": true
       },
+      "past": 8.5,
       "stamp": 9007199254740991,
       "width": 442.0
     },
@@ -6940,6 +6941,7 @@ export const pagesMade: pages.PagesMade = {
         "own": true
       },
       "on": "e1",
+      "past": 8.5,
       "stamp": 9007199254740991,
       "width": 442.0
     }
@@ -8117,6 +8119,13 @@ export const fontFile: pages.FontFile = {
   "from": "/fonts/Brill.ttf",
   "hash": "0000000000000000000000000000000000000000000000000000000000000000",
   "name": "Brill.ttf"
+};
+
+export const profileFile: pages.ProfileFile = {
+  "extension": "icc",
+  "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "name": "From the printer.icc",
+  "said": "Coated FOGRA39 (ISO 12647-2:2004)"
 };
 
 export const exportedDocument: documents.Exported = {

@@ -93,6 +93,7 @@
       project={asked.project}
       projectId={asked.projectId}
       at={asked.at}
+      side={asked.side}
       onclose={() => exportUi.close()}
     />
   {/key}

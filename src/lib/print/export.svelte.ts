@@ -6,6 +6,7 @@
  */
 
 import type { Project } from '$lib/project/model/project.svelte';
+import { testHook } from '$lib/shell/testing';
 
 export interface ExportRequest {
   /** The project the document is of: that of the side that asked. */
@@ -14,6 +15,8 @@ export interface ExportRequest {
   projectId: string;
   /** The element whose branch is the document: that of the side (record 0081). */
   at: string;
+  /** The side that asked, whose pages a page of the document is shown in. */
+  side?: string;
 }
 
 class ExportUi {
@@ -30,3 +33,12 @@ class ExportUi {
 }
 
 export const exportUi = new ExportUi();
+
+/**
+ * Where the dialog is to write the next file it is asked for without asking
+ * the system: the e2e scripts say so, where the system's dialog cannot be
+ * answered. Taken once.
+ */
+export const asked = { path: null as string | null };
+
+testHook('__glaukopisExportTo', (path: string) => (asked.path = path));

@@ -1,0 +1,229 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Lack, PageOf } from '$lib/api/pages';
+
+// The dialog is mounted and pressed, so with the browser's Svelte: the tests
+// otherwise run with the server's, in which nothing is followed.
+vi.mock(
+  'svelte',
+  // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
+  () => import('../../../node_modules/svelte/src/index-client.js'),
+);
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+
+const api = vi.hoisted(() => ({
+  make: vi.fn(),
+  lacks: vi.fn(),
+  stop: vi.fn(),
+  takeIn: vi.fn(),
+  request: vi.fn(),
+  save: vi.fn(),
+  open: vi.fn(),
+  filePath: vi.fn(),
+}));
+vi.mock('$lib/api/pages', async (original) => ({
+  ...(await original<object>()),
+  pagesMake: api.make,
+  pagesLacks: api.lacks,
+  pagesStop: api.stop,
+  pressProfileTakeIn: api.takeIn,
+}));
+vi.mock('$lib/api/files', async (original) => ({
+  ...(await original<object>()),
+  filePath: api.filePath,
+}));
+vi.mock('$lib/pages/request', () => ({ pagesRequest: api.request }));
+vi.mock('$lib/document/carrying-fonts', () => ({ carryFonts: vi.fn() }));
+vi.mock('@tauri-apps/plugin-dialog', () => ({ save: api.save, open: api.open }));
+
+const { flushSync, mount, unmount, tick } = await import('svelte');
+const { Project } = await import('$lib/project/model/project.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
+const { asked: askedByScript } = await import('./export.svelte');
+const { default: ExportDialog } = await import('./ExportDialog.svelte');
+
+const hash = 'd'.repeat(64);
+const pages: PageOf[] = [
+  { stamp: 1, width: 400, height: 600, label: '1', past: 8.5039 },
+  { stamp: 2, width: 800, height: 600, label: '2', past: 8.5039, folds: [400] },
+];
+const lacks: Lack[] = [
+  { page: 2, at: [10, 20, 30, 40], what: { kind: 'notSharp', dots: 143, name: 'sea.jpg' } },
+  { page: 1, at: [0, 500, 400, 100], what: { kind: 'atTheEdge', sides: ['foot'], past: true } },
+];
+
+/** Lets what was asked of the core come back. */
+async function settle() {
+  for (let i = 0; i < 6; i++) {
+    await tick();
+    await Promise.resolve();
+  }
+  flushSync();
+}
+
+function press(target: HTMLElement, words: string) {
+  const button = [...target.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === words,
+  );
+  if (!button) throw new Error(`no button “${words}”`);
+  button.click();
+  flushSync();
+}
+
+function choosePdf(target: HTMLElement) {
+  const pdf = target.querySelector<HTMLInputElement>('.kinds input[value="pdf"]')!;
+  pdf.checked = true;
+  pdf.dispatchEvent(new Event('change', { bubbles: true }));
+  flushSync();
+}
+
+function open(project: InstanceType<typeof Project>, make = vi.fn(), ongo = vi.fn()) {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  const target = document.createElement('div');
+  document.body.append(target);
+  const dialog = mount(ExportDialog, {
+    target,
+    props: { make, name: 'Iliad', pdf: { project, at: PROJECT, ongo }, onclose: () => {} },
+  });
+  flushSync();
+  return { target, dialog, make, ongo };
+}
+
+beforeEach(() => {
+  api.make.mockReset().mockResolvedValue({ pages, single: false, trouble: [] });
+  api.lacks.mockReset().mockResolvedValue(lacks);
+  api.stop.mockReset().mockResolvedValue(undefined);
+  api.request.mockReset().mockImplementation(async (key: string) => ({ key }));
+  api.filePath.mockReset().mockImplementation(async (h: string) => `/library/${h}/Press.icc`);
+  api.takeIn.mockReset().mockResolvedValue({
+    hash,
+    name: 'Press.icc',
+    extension: 'icc',
+    said: 'The printer’s own',
+  });
+  api.save.mockReset().mockResolvedValue(null);
+  api.open.mockReset().mockResolvedValue('/from/the/printer/Press.icc');
+});
+
+describe('a PDF where a document is exported', () => {
+  it('is made for a screen unless something else is asked, and nothing is kept of it', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    const make = vi
+      .fn()
+      .mockResolvedValue({ path: '/out.pdf', also: [], warnings: [], missing: [] });
+    const { target, dialog } = open(project, make);
+    choosePdf(target);
+    expect(target.querySelector('[data-press]')).toBeNull();
+    askedByScript.path = '/out.pdf';
+    press(target, 'Export…');
+    await settle();
+    expect(make.mock.calls[0][0]).toBe('pdf');
+    expect(make.mock.calls[0][2]).toMatchObject({ made: { for: 'screen' } });
+    expect(make.mock.calls[0][2].key).toBeUndefined();
+    expect(project.documentOf(PROJECT).settings.print).toBeUndefined();
+    expect(api.make).not.toHaveBeenCalled();
+    unmount(dialog);
+  });
+
+  it('for a press says what the document lacks before it is written, and is written of those pages', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    const make = vi
+      .fn()
+      .mockResolvedValue({ path: '/out.pdf', also: [], warnings: [], missing: [] });
+    const { target, dialog, ongo } = open(project, make);
+    choosePdf(target);
+    press(target, 'A printing press');
+    await settle();
+    expect(api.make).toHaveBeenCalledTimes(1);
+    const key = api.request.mock.calls[0][0];
+    expect(api.lacks.mock.calls).toEqual([[key]]);
+    const said = [...target.querySelectorAll('[data-lacks] li')].map((li) =>
+      li.textContent?.trim(),
+    );
+    expect(said).toEqual([
+      'Page 1: something reaches the foot of the page and is not printed past it.',
+      'Page 2: a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300.',
+    ]);
+    expect(target.querySelector('[data-past]')?.textContent?.trim()).toBe(
+      'Printed past the edge: 3 mm',
+    );
+    // A page is folded: its marks are asked about.
+    expect(target.textContent).toContain('Marks for folding');
+    // A line takes the writer to its page.
+    target.querySelector<HTMLButtonElement>('[data-lacks] li:last-child button')!.click();
+    expect(ongo.mock.calls[0][0].first).toEqual({ page: 2, at: [10, 20, 30, 40] });
+
+    // Black printed over is let be; the marks of cutting are not wanted.
+    const cut = [...target.querySelectorAll<HTMLLabelElement>('label.option')].find((l) =>
+      l.textContent?.includes('Marks for cutting'),
+    )!;
+    cut.querySelector('input')!.click();
+    flushSync();
+    askedByScript.path = '/out.pdf';
+    press(target, 'Export…');
+    await settle();
+    expect(make.mock.calls[0][2]).toMatchObject({
+      key,
+      made: {
+        for: 'print',
+        press: { profile: { included: 'FOGRA39L_coated' }, blackOver: true },
+        marks: { cut: false, folds: true },
+      },
+    });
+    expect(project.documentOf(PROJECT).settings.print).toEqual({
+      for: 'print',
+      press: { included: 'FOGRA39L_coated' },
+      cut: false,
+      folds: true,
+      blackOver: true,
+    });
+    unmount(dialog);
+    await settle();
+    expect(api.stop.mock.calls).toEqual([[key]]);
+  });
+
+  it('for a press of the writer’s own has the document carry it, and asks the same the next time', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    const make = vi
+      .fn()
+      .mockResolvedValue({ path: '/out.pdf', also: [], warnings: [], missing: [] });
+    const first = open(project, make);
+    choosePdf(first.target);
+    press(first.target, 'A printing press');
+    await settle();
+    press(first.target, 'Add a profile…');
+    await settle();
+    expect(api.open).toHaveBeenCalledTimes(1);
+    expect(api.takeIn.mock.calls).toEqual([['/from/the/printer/Press.icc']]);
+    expect(project.profiles.map((p) => p.hash)).toEqual([hash]);
+    const field = first.target.querySelector<HTMLSelectElement>('[data-press] select')!;
+    expect(field.value).toBe(`own:${hash}`);
+    expect(field.selectedOptions[0].textContent).toBe('The printer’s own');
+    askedByScript.path = '/out.pdf';
+    press(first.target, 'Export…');
+    await settle();
+    expect(make.mock.calls[0][2].made.press.profile).toEqual({
+      own: `/library/${hash}/Press.icc`,
+    });
+    unmount(first.dialog);
+
+    const next = open(project);
+    choosePdf(next.target);
+    await settle();
+    expect(
+      next.target.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.trim(),
+    ).toBe('A printing press');
+    expect(next.target.querySelector<HTMLSelectElement>('[data-press] select')!.value).toBe(
+      `own:${hash}`,
+    );
+    unmount(next.dialog);
+  });
+});

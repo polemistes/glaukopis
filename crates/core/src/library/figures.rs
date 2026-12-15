@@ -112,7 +112,13 @@ impl KeepImages for Mutex<Library> {
     fn keep(&self, image: &Image, bytes: &[u8]) -> Result<bool> {
         let is_font = crate::pages::fonts::ending_of(bytes).is_some();
         let mut library = self.lock().unwrap_or_else(PoisonError::into_inner);
-        if is_font { library.keep_font(&image.hash, &image.name, bytes) } else { library.keep_image(image, bytes) }
+        if is_font {
+            library.keep_font(&image.hash, &image.name, bytes)
+        } else if super::profiles::is_profile(bytes) {
+            library.keep_profile(&image.hash, &image.name, bytes)
+        } else {
+            library.keep_image(image, bytes)
+        }
     }
 }
 

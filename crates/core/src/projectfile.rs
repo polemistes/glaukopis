@@ -8,7 +8,7 @@
 //! document.bin             the document as it is now, as one state of Yjs
 //! pictures.json            what the library says of each picture that comes with it
 //! pictures/<hash>.<ext>    the pictures its figures show
-//! fonts/<hash>.<ext>       the fonts it carries, which pictures.json says the names of as well
+//! fonts/<hash>.<ext>       the fonts it carries, and the profiles of presses, which pictures.json says the names of as well
 //! references.bib           the works it cites, as BibLaTeX, for anyone who would read them
 //! ```
 //!
@@ -32,6 +32,7 @@ use crate::import::{CertaintyWord, ReasonWord, SummaryLite, fill_missing};
 use crate::library::attachments::is_hash;
 use crate::library::figures::{self, Image, Images, KeepImages};
 use crate::library::files::{FileKind, kind_of};
+use crate::library::profiles::is_profile;
 use crate::library::{Draft, Entry, Library, now};
 use crate::notices;
 use crate::tr;
@@ -230,7 +231,8 @@ pub struct Contents<'a> {
     pub state: &'a [u8],
     /// The pictures the figures show, by their hash.
     pub pictures: &'a [String],
-    /// The files of the fonts that the document carries, by their hash.
+    /// The files that the document carries beside its pictures, by their hashes: its fonts, and the profiles of
+    /// printing presses.
     pub fonts: &'a [String],
     /// The works cited, as the document keeps them.
     pub records: &'a [Record],
@@ -360,9 +362,10 @@ pub fn read_into(path: &Path, store: &impl KeepImages) -> Result<(Opened, usize)
     let file = std::fs::File::open(path).context(|| tr!("io-opening", path = path))?;
     let mut added = 0;
     let opened = read_each(std::io::BufReader::new(file), |picture, bytes| {
-        let is_font = kind_of(&format!("x.{}", picture.extension)) == FileKind::Font;
+        // A font, or a profile of a press, is no picture.
+        let carried = kind_of(&format!("x.{}", picture.extension)) == FileKind::Font || is_profile(&bytes);
         let new = take_pictures(store, &[(picture, bytes)]);
-        added += if is_font { 0 } else { new };
+        added += if carried { 0 } else { new };
     })?;
     Ok((opened, added))
 }

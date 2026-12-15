@@ -356,6 +356,7 @@ pub fn run() {
             commands::pages::pages_font,
             commands::pages::pages_pdf,
             commands::pages::pages_lacks,
+            commands::pages::press_profile_take_in,
             commands::pages::pages_stop,
             commands::pages::pages_window,
             commands::documents::open_path,

@@ -44,3 +44,5 @@ core-pages-archive-shading = { $page ->
 core-pages-archive-ink = A PDF for an archive cannot be made: the special ink “{ $name }” is said to look in two ways.
 core-pages-archive-too-large = A PDF for an archive cannot be made: the document is larger than such a file can be.
 core-pages-archive-not-made = A PDF for an archive could not be made of this document.
+# A file that was to be the profile of a press is far larger than any such is.
+core-pages-press-too-large = “{ $name }” is too large to be the profile of a press.
