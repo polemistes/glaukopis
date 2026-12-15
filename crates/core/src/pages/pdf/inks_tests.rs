@@ -293,7 +293,10 @@ impl<'a> Reading<'a> {
 pub(super) const SPECIAL: &str = "ink(PANTONE 185 C, cmyk(0, 91, 76, 0))";
 
 /// A page with pictures of every kind, shadings, a special ink, black and
-/// grey, and colours of a screen; with the folder its pictures are in.
+/// grey, and colours of a screen; with the folder its pictures are in. Among
+/// the pictures are one whose colours are said by a profile of its own (Adobe
+/// RGB), and a JPEG in inks (`tests/fixtures/images/inks.jpg`, made by Little
+/// CMS's `jpgicc` for FOGRA39).
 pub(super) fn colourful() -> (tempfile::TempDir, Book) {
     use sha2::Digest;
     let folder = tempfile::tempdir().unwrap();
@@ -313,6 +316,11 @@ pub(super) fn colourful() -> (tempfile::TempDir, Book) {
     };
     let grey = image::GrayImage::from_fn(200, 200, |x, y| image::Luma([((x + y) / 2) as u8]));
     let seen = image::RgbaImage::from_fn(120, 120, |x, y| image::Rgba([40, 160, 90, ((x * 2 + y) % 256) as u8]));
+    let wide = image::RgbImage::from_fn(160, 100, |x, y| image::Rgb([(x * 3 / 2) as u8, 230, (y * 2) as u8]));
+    let mut own = std::io::Cursor::new(Vec::new());
+    let mut encoder = image::codecs::png::PngEncoder::new(&mut own);
+    image::ImageEncoder::set_icc_profile(&mut encoder, adobe_rgb()).unwrap();
+    image::ImageEncoder::write_image(encoder, wide.as_raw(), 160, 100, image::ExtendedColorType::Rgb8).unwrap();
     let drawing = r##"<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><defs><linearGradient id="g"><stop offset="0" stop-color="#0a6"/><stop offset="1" stop-color="#fc0"/></linearGradient></defs><rect width="300" height="200" fill="url(#g)"/><circle cx="150" cy="100" r="70" fill="#c2543a" stroke="#000" stroke-width="4"/><text x="20" y="190" fill="#336">Owls</text></svg>"##;
     let pictures = [
         keep(encoded(sky.clone().into(), image::ImageFormat::Png), "png"),
@@ -320,6 +328,8 @@ pub(super) fn colourful() -> (tempfile::TempDir, Book) {
         keep(encoded(grey.into(), image::ImageFormat::Png), "png"),
         keep(encoded(seen.into(), image::ImageFormat::Png), "png"),
         keep(drawing.into(), "svg"),
+        keep(own.into_inner(), "png"),
+        keep(IN_INKS.to_vec(), "jpg"),
     ];
     let styles = json!({
         "text": {"colour": "#203040", "size": 10, "lineSpacing": 13},
@@ -340,6 +350,14 @@ pub(super) fn colourful() -> (tempfile::TempDir, Book) {
     let doc: Document = of_blocks(blocks);
     let book = Book::new(read_with_pictures(&doc, &design, "chicago-author-date", Some(folder.path().into())), design);
     (folder, book)
+}
+
+/// A JPEG in inks, a hundred and twenty dots wide and eighty high.
+pub(super) const IN_INKS: &[u8] = include_bytes!("../../../tests/fixtures/images/inks.jpg");
+
+/// The profile of Adobe RGB, which says its colours otherwise than the web does.
+pub(super) fn adobe_rgb() -> Vec<u8> {
+    moxcms::ColorProfile::new_adobe_rgb().encode().unwrap()
 }
 
 pub(super) fn coated() -> Arc<Press> {
@@ -372,7 +390,6 @@ fn what_is_made_for_a_screen_is_found_to_be_of_a_screen() {
 /// What step 25 is done by: a page with pictures, shadings and a special ink
 /// has nothing in it but inks, read in the file.
 #[test]
-#[ignore = "until the inks of step 25 are put together"]
 fn a_page_for_a_press_has_nothing_but_inks() {
     let (_folder, book) = colourful();
     let pdf = for_press(&book, &About::default(), &coated()).unwrap();

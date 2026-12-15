@@ -231,11 +231,103 @@ fn shaded(shading: &Gradient, over: &Over) -> Option<krilla::paint::Paint> {
 /// The colours of a shading with their places. They are all said in the red,
 /// green and blue of the screen, all in inks, or all amounts of one special
 /// ink (`colour::ground`), and a reader mixes what is between two of them in
-/// the same.
+/// the same; for a press, those of a screen are made inks ([`in_inks`]).
 fn stops(stops: &[(Color, Ratio)], over: &Over) -> Vec<Stop> {
+    if let Some(press) = over.press
+        && let Some(screen) = of_screen(stops)
+    {
+        return in_inks(&screen, press);
+    }
     let stop = |(colour, at): &(Color, Ratio)| {
         let (color, opacity) = said(colour, over);
         Stop { offset: part(at.get()), color, opacity }
     };
     stops.iter().map(stop).collect()
+}
+
+/// A colour of a screen as red, green and blue from 0 to 1, how much of it
+/// shows, and where it stands.
+pub(super) type Mixed = ([f64; 3], f64, f64);
+
+/// The stops of a shading in the colours of a screen; none where it is in
+/// inks or has a special ink.
+fn of_screen(stops: &[(Color, Ratio)]) -> Option<Vec<Mixed>> {
+    let screen = |(colour, at): &(Color, Ratio)| match colour {
+        Color::Process(ProcessColor::Cmyk(_)) | Color::Spot(_) => None,
+        Color::Process(colour) => {
+            let [r, g, b, shows] = colour.to_space(ProcessColorSpace::Srgb).to_vec4();
+            Some(([r, g, b].map(f64::from), f64::from(shows), at.get()))
+        }
+    };
+    stops.iter().map(screen).collect()
+}
+
+/// The most that what is printed of a shading may be from what a screen
+/// mixes, made inks, in any one ink (of 255): just over one part in a hundred.
+pub(super) const NEAR: u8 = 3;
+
+/// The stops of a shading of a screen, made inks for a press ([`inked`]).
+fn in_inks(stops: &[Mixed], press: &Press) -> Vec<Stop> {
+    let stop = |(at, shows, [c, m, y, k]): (f64, f64, [u8; 4])| Stop {
+        offset: part(at),
+        color: cmyk::Color::new(c, m, y, k).into(),
+        opacity: part(shows),
+    };
+    inked(stops, press).into_iter().map(stop).collect()
+}
+
+/// The stops of a shading of a screen in inks, each where it stands, how
+/// much of it shows, and its inks. A screen mixes red, green and blue between
+/// two stops, and a reader mixes inks, which is not the same: so stops are
+/// put between them, halving each part until what is mixed in inks at its
+/// eighths is within [`NEAR`] of what the screen mixes made inks, or until
+/// it is a five-hundredth of the whole. A shading of greys alone is black ink,
+/// as each grey is; any other is made inks by the profile throughout, greys
+/// too, so that it is mixed alike.
+pub(super) fn inked(stops: &[Mixed], press: &Press) -> Vec<(f64, f64, [u8; 4])> {
+    use krilla::inks::Inks;
+    let greys = stops.iter().all(|([r, g, b], _, _)| r == g && g == b);
+    let inks = |rgb: [f64; 3]| {
+        let rgb = rgb.map(|of| (of.clamp(0.0, 1.0) * 255.0).round() as u8);
+        if greys { press.grey(rgb[0]) } else { press.of_screen(rgb) }
+    };
+    let mixed = |from: &Mixed, to: &Mixed, at: f64| -> Mixed {
+        let between = |a: f64, b: f64| a + (b - a) * at;
+        let rgb = [0, 1, 2].map(|n| between(from.0[n], to.0[n]));
+        (rgb, between(from.1, to.1), between(from.2, to.2))
+    };
+    let mut made = Vec::with_capacity(stops.len());
+    let mut add = |(_, shows, at): Mixed, inks: [u8; 4]| made.push((at, shows, inks));
+    if let Some(first) = stops.first() {
+        add(*first, inks(first.0));
+    }
+    for pair in stops.windows(2) {
+        halved(&pair[0], &pair[1], &inks, &mixed, &mut add);
+    }
+    made
+}
+
+/// What is between two stops, made of as many stops as it takes, each given
+/// as it is made, the last of them `to`.
+fn halved(
+    from: &Mixed,
+    to: &Mixed,
+    inks: &dyn Fn([f64; 3]) -> [u8; 4],
+    mixed: &dyn Fn(&Mixed, &Mixed, f64) -> Mixed,
+    made: &mut dyn FnMut(Mixed, [u8; 4]),
+) {
+    let (first, last) = (inks(from.0), inks(to.0));
+    let near = (1..8).map(|eighth| f64::from(eighth) / 8.0).all(|at| {
+        let printed = inks(mixed(from, to, at).0);
+        (0..4).all(|n| {
+            let between = f64::from(first[n]) + (f64::from(last[n]) - f64::from(first[n])) * at;
+            (f64::from(printed[n]) - between).abs() <= f64::from(NEAR)
+        })
+    });
+    if near || to.2 - from.2 < 1.0 / 500.0 {
+        return made(*to, last);
+    }
+    let middle = mixed(from, to, 0.5);
+    halved(from, &middle, inks, mixed, made);
+    halved(&middle, to, inks, mixed, made);
 }

@@ -21,6 +21,8 @@ mod inks_tests;
 mod over_tests;
 mod paints;
 mod pictures;
+#[cfg(test)]
+mod pictures_in_inks_tests;
 pub mod press;
 #[cfg(test)]
 mod specials_tests;

@@ -8,12 +8,29 @@
 //! of the press ([`krilla::inks::Inks`]) and asks it of every colour of a
 //! screen and every grey, and of the dots of every picture. What is said in
 //! inks already is not asked about, nor is a special ink.
+//!
+//! A colour is made the inks that print it as it is, where the press can
+//! print it, and else as near as it can (*relative colorimetric*): the
+//! profiles that come with Glaukopis are made from measurements and have
+//! that one way only, which they give for every other that is asked of them.
+//! The darkest of a screen is made the darkest that the press prints, and all
+//! else in proportion (*black point compensation*), so that the darks of a
+//! photograph that differ stay apart: without it, all that is darker than
+//! the press can print is the same ink, and on newsprint that is everything
+//! darker than a middle grey. Colours and pictures are made so alike, so that
+//! a picture and the ground that it stands on print the same where they are
+//! the same on a screen. It is what Little CMS does when it is asked for the
+//! same, and is held to it in the tests.
 
+use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
-use moxcms::{ColorProfile, DataColorSpace, Layout, RenderingIntent, Transform8BitExecutor, TransformOptions};
+use moxcms::{
+    CmsError, ColorProfile, DataColorSpace, Layout, RenderingIntent, ToneReprCurve, Transform8BitExecutor,
+    TransformOptions,
+};
 use serde::{Deserialize, Serialize};
 
 use super::super::fonts::resources;
@@ -50,10 +67,16 @@ pub struct Press {
     /// The profile, as it is put into the file.
     profile: Arc<Vec<u8>>,
     pub black_over: bool,
+    /// The press as it is read, for the profiles that pictures have.
+    read: ColorProfile,
+    /// How much light the darkest that the press prints gives back, of what its paper does.
+    darkest: f64,
     /// The colours of a screen, as the web means them (sRGB), made inks.
     screen: Arc<Transform8BitExecutor>,
     /// How light each amount of black ink alone prints, from none to all (`Lightness`).
     black: [f32; 256],
+    /// The same of each profile that a picture has, by the profile; none where it is no profile of a screen.
+    pictures: Mutex<HashMap<u128, Option<Arc<Transform8BitExecutor>>>>,
     /// Each grey of a screen, as black ink alone.
     greys: [[u8; 4]; 256],
 }
@@ -84,14 +107,15 @@ impl Press {
         if read.color_space != DataColorSpace::Cmyk {
             return Err(Error::Invalid(tr!("core-pages-press-not-inks", name = name)));
         }
+        let darkest = darkest(&read).map_err(|e| unread(e.to_string()))?;
+        let screen = made(&ColorProfile::new_srgb(), &read, darkest).map_err(|e| unread(e.to_string()))?;
         let options =
             TransformOptions { rendering_intent: RenderingIntent::RelativeColorimetric, ..Default::default() };
-        let screen = ColorProfile::new_srgb()
-            .create_transform_8bit(Layout::Rgb, &read, Layout::Rgba, options)
-            .map_err(|e| unread(e.to_string()))?;
         let black = black_alone(&read, options).map_err(unread)?;
         let greys = std::array::from_fn(|luma| [0, 0, 0, black_for(screen_lightness(luma as f32 / 255.0), &black)]);
-        Ok(Press { name: name.to_owned(), profile: Arc::new(profile), black_over: true, screen, black, greys })
+        let pictures = Mutex::new(HashMap::new());
+        let profile = Arc::new(profile);
+        Ok(Press { name: name.to_owned(), profile, black_over: true, read, darkest, screen, black, pictures, greys })
     }
 
     /// Each of the 256 greys of a picture that has a profile of its own, as
@@ -106,6 +130,36 @@ impl Press {
         let mut shown = vec![0f32; 256 * 3];
         to_screen.transform(&greys, &mut shown).ok()?;
         Some(std::array::from_fn(|of| black_for(lightness(&shown[of * 3..of * 3 + 3]), &self.black)))
+    }
+
+    /// A colour of a screen made inks by the profile, also where it is a grey:
+    /// as what is mixed from colours is, so that it is mixed alike throughout.
+    pub fn of_screen(&self, rgb: [u8; 3]) -> [u8; 4] {
+        let mut inks = [0u8; 4];
+        let _ = self.screen.transform(&rgb, &mut inks);
+        inks
+    }
+
+    /// How many profiles of pictures it has been asked about.
+    #[cfg(test)]
+    pub(super) fn profiles_asked(&self) -> usize {
+        self.pictures.lock().unwrap().len()
+    }
+
+    /// How the colours of a picture with this profile are made inks; none
+    /// where it is no profile of red, green and blue that can be read. Each is
+    /// made once.
+    fn picture(&self, profile: &[u8]) -> Option<Arc<Transform8BitExecutor>> {
+        let key = typst::utils::hash128(profile);
+        let mut pictures = self.pictures.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        pictures
+            .entry(key)
+            .or_insert_with(|| {
+                let own = ColorProfile::new_from_slice(profile).ok()?;
+                (own.color_space == DataColorSpace::Rgb).then_some(())?;
+                made(&own, &self.read, self.darkest).ok()
+            })
+            .clone()
     }
 
     /// The profile, as the file has it.
@@ -138,18 +192,18 @@ impl krilla::inks::Inks for Press {
         if rgb[0] == rgb[1] && rgb[1] == rgb[2] {
             return self.grey(rgb[0]);
         }
-        let mut inks = [0u8; 4];
-        let _ = self.screen.transform(&rgb, &mut inks);
-        inks
+        self.of_screen(rgb)
     }
 
     fn grey(&self, luma: u8) -> [u8; 4] {
         self.greys[usize::from(luma)]
     }
 
-    fn dots(&self, rgb: &[u8], _profile: Option<&[u8]>) -> Vec<u8> {
+    fn dots(&self, rgb: &[u8], profile: Option<&[u8]>) -> Vec<u8> {
+        let made = profile.and_then(|profile| self.picture(profile));
+        let made = made.as_ref().unwrap_or(&self.screen);
         let mut inks = vec![0u8; rgb.len() / 3 * 4];
-        let _ = self.screen.transform(&rgb[..rgb.len() / 3 * 3], &mut inks);
+        let _ = made.transform(&rgb[..rgb.len() / 3 * 3], &mut inks);
         inks
     }
 
@@ -276,4 +330,152 @@ mod greys_tests {
         let colours = ColorProfile::new_srgb().encode().unwrap();
         assert_eq!(press.grey_dots(&[0, 128, 255], Some(&colours)), plain);
     }
+}
+
+/// The way that every colour is made inks (see the head of this file).
+fn options() -> TransformOptions {
+    TransformOptions { rendering_intent: RenderingIntent::RelativeColorimetric, ..Default::default() }
+}
+
+/// How the colours said by a profile of red, green and blue are made the
+/// inks of a press, with the darkest of them made the darkest it prints.
+fn made(
+    source: &ColorProfile,
+    press: &ColorProfile,
+    darkest: f64,
+) -> std::result::Result<Arc<Transform8BitExecutor>, CmsError> {
+    let source = lifted(source, darkest).unwrap_or_else(|| source.clone());
+    source.create_transform_8bit(Layout::Rgb, press, Layout::Rgba, options())
+}
+
+/// How many steps the curves of a profile are made of, where they are lifted.
+const STEPS: usize = 4096;
+
+/// A profile of red, green and blue whose black gives back as much light as
+/// the darkest of the press does, and all else in proportion. Its light is
+/// what its curves give, which its matrix makes the colours that are mixed:
+/// so to lift the curves is to lift every colour towards white alike, as
+/// Little CMS does it. None where a profile says its colours by tables, as
+/// few of pictures do: those are made inks as they are.
+fn lifted(source: &ColorProfile, darkest: f64) -> Option<ColorProfile> {
+    let tables = [&source.lut_a_to_b_perceptual, &source.lut_a_to_b_colorimetric, &source.lut_a_to_b_saturation];
+    if source.color_space != DataColorSpace::Rgb || tables.iter().any(|table| table.is_some()) {
+        return None;
+    }
+    let lift = |curve: &Option<ToneReprCurve>| {
+        let light = curve.as_ref()?.make_linear_evaluator().ok()?;
+        let step = |n: usize| {
+            let light = f64::from(light.evaluate_value(n as f32 / (STEPS - 1) as f32)).clamp(0.0, 1.0);
+            ((darkest + (1.0 - darkest) * light) * 65535.0).round() as u16
+        };
+        Some(ToneReprCurve::Lut((0..STEPS).map(step).collect()))
+    };
+    let mut lifted = source.clone();
+    // Its curves, not what it says of itself otherwise, are what is used.
+    lifted.cicp = None;
+    lifted.red_trc = Some(lift(&source.red_trc)?);
+    lifted.green_trc = Some(lift(&source.green_trc)?);
+    lifted.blue_trc = Some(lift(&source.blue_trc)?);
+    Some(lifted)
+}
+
+/// How much light the darkest that a press prints gives back, of what its
+/// paper does, found as Little CMS finds it for this way
+/// (`cmsDetectDestinationBlackPoint`): each grey is made inks and those read
+/// back as what they print. Where the greys come back as they were asked
+/// for, but for the darkest, which are as dark as the press prints, that is
+/// its black; where its darks bend away from what is asked, the black is
+/// where the straight part of them would come to none.
+fn darkest(press: &ColorProfile) -> std::result::Result<f64, CmsError> {
+    let screen = ColorProfile::new_srgb();
+    let perceptual = TransformOptions { rendering_intent: RenderingIntent::Perceptual, ..Default::default() };
+    let first = screen.create_transform_f64(Layout::Rgb, press, Layout::Rgba, perceptual)?;
+    let to = screen.create_transform_f64(Layout::Rgb, press, Layout::Rgba, options())?;
+    let back = press.create_transform_f64(Layout::Rgba, &screen, Layout::Rgb, options())?;
+    // The grey of a screen that is so light (L*, 0 to 100), and how light it is again when it has been printed.
+    let printed = |by: &Arc<moxcms::TransformF64Executor>, light: f64| {
+        let grey = encoded(lightness_to_light(light));
+        let (mut inks, mut seen) = ([0.0; 4], [0.0; 3]);
+        let _ = by.transform(&[grey; 3], &mut inks);
+        let _ = back.transform(&inks, &mut seen);
+        let [r, g, b] = seen.map(decoded);
+        light_to_lightness(0.2225045 * r + 0.7168786 * g + 0.0606169 * b)
+    };
+    let first = printed(&first, 0.0).clamp(0.0, 50.0);
+    let asked: Vec<f64> = (0..256).map(|n| f64::from(n) * 100.0 / 255.0).collect();
+    let mut came: Vec<f64> = asked.iter().map(|light| printed(&to, *light)).collect();
+    for n in (1..255).rev() {
+        came[n] = came[n].min(came[n + 1]);
+    }
+    let (least, most) = (came[0], came[255]);
+    if least >= most {
+        return Ok(lightness_to_light(first));
+    }
+    let straight = asked
+        .iter()
+        .zip(&came)
+        .all(|(asked, came)| *asked <= least + 0.2 * (most - least) || (asked - came).abs() < 4.0);
+    if straight {
+        return Ok(lightness_to_light(first));
+    }
+    // The darks between a tenth and half of the way, fitted with a curve of the second degree, and where that is nought.
+    let darks: Vec<(f64, f64)> = asked
+        .iter()
+        .zip(&came)
+        .map(|(asked, came)| (*asked, (came - least) / (most - least)))
+        .filter(|(_, part)| (0.1..0.5).contains(part))
+        .collect();
+    Ok(lightness_to_light(nought_of_fitted(&darks).unwrap_or(first)))
+}
+
+/// Where the curve of the second degree that is nearest to the points comes
+/// to nought, from 0 to 50; none where there is no such curve.
+fn nought_of_fitted(points: &[(f64, f64)]) -> Option<f64> {
+    if points.len() < 4 {
+        return None;
+    }
+    let sum = |of: &dyn Fn(f64, f64) -> f64| points.iter().map(|(x, y)| of(*x, *y)).sum::<f64>();
+    let (x1, x2, x3, x4) = (sum(&|x, _| x), sum(&|x, _| x * x), sum(&|x, _| x.powi(3)), sum(&|x, _| x.powi(4)));
+    let (y, yx, yx2) = (sum(&|_, y| y), sum(&|x, y| y * x), sum(&|x, y| y * x * x));
+    let m = [[points.len() as f64, x1, x2], [x1, x2, x3], [x2, x3, x4]];
+    let determinant = |m: [[f64; 3]; 3]| {
+        m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+            + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+    };
+    let whole = determinant(m);
+    if whole.abs() < 1e-12 {
+        return None;
+    }
+    let solved = |column: usize| {
+        let mut with = m;
+        for (row, value) in [y, yx, yx2].into_iter().enumerate() {
+            with[row][column] = value;
+        }
+        determinant(with) / whole
+    };
+    let (c, b, a) = (solved(0), solved(1), solved(2));
+    if a.abs() < 1e-10 {
+        return (b.abs() >= 1e-10).then(|| (-c / b).clamp(0.0, 50.0));
+    }
+    let d = b * b - 4.0 * a * c;
+    (d > 0.0).then(|| ((-b + d.sqrt()) / (2.0 * a)).clamp(0.0, 50.0))
+}
+
+/// How light a colour looks (L*, 0 to 100), of how much light it gives back (Y, 0 to 1), and the other way.
+fn light_to_lightness(light: f64) -> f64 {
+    if light > 216.0 / 24389.0 { 116.0 * light.cbrt() - 16.0 } else { light * 24389.0 / 27.0 }
+}
+
+fn lightness_to_light(lightness: f64) -> f64 {
+    let f = (lightness + 16.0) / 116.0;
+    if f > 6.0 / 29.0 { f.powi(3) } else { 3.0 * (6.0f64 / 29.0).powi(2) * (f - 4.0 / 29.0) }
+}
+
+/// A part of red, green or blue as the web says it (sRGB), of the light that it gives, and the other way.
+fn encoded(light: f64) -> f64 {
+    if light <= 0.0031308 { light * 12.92 } else { 1.055 * light.powf(1.0 / 2.4) - 0.055 }
+}
+
+fn decoded(said: f64) -> f64 {
+    if said <= 0.04045 { said / 12.92 } else { ((said + 0.055) / 1.055).powf(2.4) }
 }
