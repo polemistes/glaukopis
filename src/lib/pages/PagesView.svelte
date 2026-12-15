@@ -29,6 +29,7 @@
     type Leads,
     type MapThing,
     type Spot,
+    type TextPlace,
   } from '$lib/api/pages';
   import { holderOf } from '$lib/document/documents.svelte';
   import { t } from '$lib/i18n';
@@ -73,7 +74,12 @@
   import { drawBox, drawnIn } from './drawn-boxes';
   import { layPage } from './laying';
   import Through from './through/Through.svelte';
-  import { wordsOn } from './testing';
+  import { lettersAt, wordsOn } from './testing';
+  import Selected from './selecting/Selected.svelte';
+  import { Selecting } from './selecting/selecting.svelte';
+  import { elementTaken } from './through/dropping';
+  import { thereOn } from './ways';
+  import { keyOf } from '$lib/shell/keys.svelte';
   import { firstUnder } from './under';
   import Coming from './adding/Coming.svelte';
   import Designing from './designs/Designing.svelte';
@@ -329,6 +335,8 @@
     untrack(() => {
       if (standing) place = { ...place, page: followed(were, now, place.page, pages.readOn) };
       were = now;
+      // What was selected was of the pages as they were.
+      selecting.clear();
       stand();
       pages.read = null;
       void hold();
@@ -482,10 +490,77 @@
   function onpointermove(event: PointerEvent, n: number) {
     // The maps of the pages in view are had ready once the pointer is over one.
     void pages.maps(near.view);
-    void taking.over(pointAt(event, n));
+    // While words are selected, nothing that a click would take is outlined.
+    if (selecting.dragging) taking.out();
+    else void taking.over(pointAt(event, n));
   }
 
+  // ---- words selected (`selecting/`) ----
+
+  let sheet = $state<HTMLDivElement>();
+  // svelte-ignore state_referenced_locally
+  const selecting = new Selecting(pages, project, at, {
+    pointAt: (clientX, clientY) => {
+      const box = sheet?.getBoundingClientRect();
+      if (!box || !count) return null;
+      const place = placeAt(laid, clientX - box.left, clientY - box.top);
+      const size = pages.pages[place.page - 1];
+      return size && { page: place.page, x: place.x * size.width, y: place.y * size.height };
+    },
+    scroller: () => scroller,
+    begins: () => taking.letGo(),
+  });
+  onDestroy(() => selecting.destroy());
+
+  /** A press on a page selects where it is dragged; one at an element that is taken drags that out of its text. */
+  function onpointerdown(event: PointerEvent, n: number) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+    if ((event.target as Element).closest('[data-taken-bar], [data-edge], button, input')) return;
+    const point = pointAt(event, n);
+    const way = taking.taken;
+    const map = pages.mapNow(n);
+    if (way && map && elementTaken(way)) {
+      const at = thereOn(way, map, pages.pages[n - 1]).some(
+        ({ area }) =>
+          point.x >= area.x &&
+          point.x <= area.x + area.width &&
+          point.y >= area.y &&
+          point.y <= area.y + area.height,
+      );
+      if (at) return;
+    }
+    selecting.press(event, point);
+  }
+
+  // The click that ends a drag that selected is none, wherever the pointer was let go of.
+  onMount(() => {
+    const onclick = (event: MouseEvent) => {
+      if (!selecting.swallowed()) return;
+      event.stopPropagation();
+      event.preventDefault();
+    };
+    window.addEventListener('click', onclick, true);
+    return () => window.removeEventListener('click', onclick, true);
+  });
+
+  // Ctrl+C copies the words selected, where the pages have the keys and no field in them has.
+  onMount(() => {
+    const onkeydown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+      if (keyOf(event) !== 'c' || !selecting.has || event.defaultPrevented || !here()) return;
+      const on = document.activeElement as HTMLElement | null;
+      if (on?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      selecting.copy();
+    };
+    window.addEventListener('keydown', onkeydown);
+    return () => window.removeEventListener('keydown', onkeydown);
+  });
+
   function onclick(event: MouseEvent, n: number) {
+    // A click lets go of the words selected, and does what it does besides.
+    selecting.clear();
     // The second of two that follow at once is of a double click, which goes to the text.
     if (event.detail >= 2) return;
     const point = pointAt(event, n);
@@ -526,7 +601,9 @@
 
   /** A click beside the pages lets go of what is taken. */
   function outside(event: MouseEvent) {
-    if (!(event.target as Element).closest('[data-page], [data-taken-bar]')) taking.letGo();
+    if ((event.target as Element).closest('[data-page], [data-taken-bar]')) return;
+    taking.letGo();
+    selecting.clear();
   }
 
   // Escape lets go of what is taken: heard by the window, since a step of the path that was
@@ -534,6 +611,12 @@
   onMount(() => {
     const onkeydown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || !here()) return;
+      // First the words selected.
+      if (selecting.has) {
+        event.preventDefault();
+        selecting.clear();
+        return;
+      }
       if (choosing.shown) {
         event.preventDefault();
         showChoosing(false);
@@ -654,6 +737,9 @@
       // No document type has a design of its own yet: what is tried is said here.
       design: (changes: DesignChanges) => project.sayDesign(holderOf(project, at).holder, changes),
       map: (n: number) => pages.map(n),
+      // The letters of a text of the writer's, a sign for each thing that is no letter; and the words selected, as they are copied.
+      letters: (place: TextPlace) => lettersAt(project, place),
+      selected: () => selecting.copied(),
       // A box drawn on a page, as the pointer draws one; those that there are; and where what one names stands.
       draw: async (n: number, said: BoxSaid) => {
         const map = await pages.map(n);
@@ -852,7 +938,12 @@
     data-pages-scroller
   >
     {#if count}
-      <div class="sheet" style:width="{laid.width}px" style:height="{laid.height}px">
+      <div
+        class="sheet"
+        style:width="{laid.width}px"
+        style:height="{laid.height}px"
+        bind:this={sheet}
+      >
         {#each near.near as n (n)}
           {@const i = n - 1}
           {@const facing = laid.two && (n % 2 === 0 ? n < count : n > 1)}
@@ -868,6 +959,7 @@
             style:top="{laid.tops[i]}px"
             style:width="{laid.widths[i]}px"
             style:height="{laid.heights[i]}px"
+            onpointerdown={(event) => onpointerdown(event, n)}
             onpointermove={(event) => onpointermove(event, n)}
             onpointerleave={() => taking.out()}
             onclick={(event) => onclick(event, n)}
@@ -883,6 +975,10 @@
               }}
             ></canvas>
             <Folds folds={pages.pages[i].folds} {scale} />
+            {#if selecting.has}
+              {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
+              {#if map}<Selected lit={selecting.litOn(map)} size={pages.pages[i]} />{/if}
+            {/if}
             {#if taking.taken || taking.next}
               {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
               {#if map}

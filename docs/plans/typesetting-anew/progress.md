@@ -1173,3 +1173,32 @@ For the steps that come:
 - A page with nothing but notes is not mended (`progress.md`, step 4).
 - The other languages get the new words in a round.
 
+
+## Step 27a, copying text, and words selected on the pages (2026-12-15)
+
+**Built**: what is copied of a text is the words as they are seen, and no longer Org (`seenText` in `editor/clipboard.ts`): a line break
+a new line, a blank line between paragraphs and none between points of a list, lines of code, or a character, a parenthetical and a speech;
+no signs for marks; citations as shown; a note's words in brackets; points with •, numbers or ☐/☑, set in four spaces a step; a row of a
+table a line with tabs. The HTML (`copiedHtml`) has nested `ul`/`ol` and `blockquote`, every paragraph keeping its attributes, so that
+ProseMirror reads it back as it was; `copiedOf` gives both and the mark of an editor's own copy, for the pages. On the pages
+(`pages/selecting/`): a drag that does not begin at something taken selects words through lines, columns and pages, in the order of the
+document within one stream (the running text with its boxes; the notes; a head or a number on its own page); the slice is made from the
+element texts by the places of the words, so a word divided at a line's or a page's end is whole; what the program makes is copied by
+the words the core tells (`LookTold.printed`, with the numbers of pages a contents shows: `words` keeps its noughts, since an adjustment
+is known again by them). Addenda to records 0041 and 0090. On Opus: the main thread made the copy of the text; one helper made the
+selection on the pages.
+
+**Looked at**: `e2e/copied-as-seen.mjs` (a break, italics, a citation, a note, a list within a list, a table, a quotation, copied by
+Ctrl+C through the system's clipboard, the HTML read by Pandoc as a bullet list holding an ordered list, a table and a block quote, and
+pasted into another element as it was) and `e2e/pages-selecting.mjs` (over two pages, a word divided at a line and one at a page whole,
+pasted back with its italics), with their pictures; `org`, `copying` and `paste` changed to the copy as it is seen.
+
+- **ProseMirror's own reading of a paste** finds the mark `data-pm-slice` anywhere in what is pasted, and passes over `ul`, `li` and
+  `blockquote`, which the schema has no rule for: so wrapping the paragraphs costs nothing when pasted back. The test pastes through
+  `EditorView.pasteHTML`.
+- **No word is divided between two pages by the designs that come with Glaukopis** (`hyphenLast` is off); the script turns it on.
+
+For the steps that come:
+
+- Shift and a click do not make a selection on the pages longer.
+- The other languages get the new words in a round (there were none in this step).

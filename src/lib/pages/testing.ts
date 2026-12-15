@@ -5,7 +5,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { isMade, shared, sharedAt } from '$lib/project/model/spots';
 
 /** The letters of a text of the writer's, with a sign for each thing that is no letter; none where there is no such text. */
-function lettersAt(project: Project, { element, steps }: TextPlace): string {
+export function lettersAt(project: Project, { element, steps }: TextPlace): string {
   if (!element) return '';
   const parts = {
     title: project.fragment(element, 'title'),

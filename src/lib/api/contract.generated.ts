@@ -8193,7 +8193,8 @@ export const lookTold: pages.LookTold = {
   "paths": {
     "size": "pages/text/boxes/terms/style/size"
   },
-  "words": "likely that"
+  "printed": "Owls 12",
+  "words": "Owls 00"
 };
 
 export const lookLeading: pages.LookTold = {
@@ -8296,7 +8297,8 @@ export const lookLeading: pages.LookTold = {
   "paths": {
     "size": "pages/text/boxes/terms/style/size"
   },
-  "words": "likely that"
+  "printed": "Owls 12",
+  "words": "Owls 00"
 };
 
 export const fontHas: pages.FontHas = {

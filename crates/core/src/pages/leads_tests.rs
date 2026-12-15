@@ -354,3 +354,18 @@ fn a_number_is_no_large_first_letter() {
     assert!(!large && said.starts_with(char::is_numeric) && !said.starts_with('0'), "{said}");
     assert!(first(vec![text("The owl is on page "), page_of("owl"), text(".")]).0);
 }
+
+#[test]
+fn words_are_copied_with_the_numbers_of_pages_they_show() {
+    let doc = pointing();
+    let book = made(&doc, &pages_of("1"));
+    let owl = map::find(&book, &Spot { place: at("e1", &[Step::Block(2)]), at: 0 }, 1).unwrap();
+    let owl = book.running[owl.page - 1].page.clone();
+    let spot = Spot { place: at("e1", &[Step::Block(0)]), at: 0 };
+    let asked = map::Asked { kind: Kind::Text, style: "text".into(), spot, letter: true, to: Some(40), cell: None };
+    let told = map::look(&book, &asked).unwrap();
+    let printed = told.printed.expect("the words have a number of a page in them");
+    assert!(printed.starts_with(&format!("The owl is on page {owl},")), "{printed}");
+    // What is kept to know a line again has the noughts still.
+    assert!(!told.words.unwrap().contains(&format!("page {owl},")));
+}

@@ -30,7 +30,7 @@ does not bring them back.
 
 ## What to try
 
-The last four are new, and not in that package; the rest was there before, and is said again for whoever begins here.
+The last five are new, and not in that package; the rest was there before, and is said again for whoever begins here.
 
 1. Open a real document, and choose **Novel**, **Textbook** or **Journal article** in *Document properties* ›
    *Document type*. If it has that type already, its pages are those of the type at once.
@@ -116,6 +116,11 @@ The last four are new, and not in that package; the rest was there before, and i
     inner pages towards the fold** on a thicker booklet that you cut after stapling. A document of A4 pages is made smaller to fit. Export
     one as a PDF, choosing **A booklet**.
 
+32. *(next package)* Copy some text with a list in it, a citation and a note, and paste it into a plain text editor and into a word
+    processor: the first should have the words as you see them, with bullets and numbers and no signs, the second the lists as lists.
+    Paste it into another text in Glaukopis too: it should be as it was. Then drag over words on the pages, across the end of a page,
+    and copy them with **Ctrl+C**: a word divided at the end of a line or a page should come whole. **Escape** lets go.
+
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
 
@@ -136,7 +141,6 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
 - What a box has no room for is set past its foot, over what is there.
 - Pointing at a design makes all the pages again out of sight, once for each design: in a long book that takes a while the first time.
 
-- Words on the pages cannot be selected and copied.
 - A box that was drawn on a page goes with the first letter of that page, or with the element it contains: where something is taken out of the
   text before it, it may come to stand on the page before. On a page that holds nothing but boxes it goes with a letter in one of them.
 - A box that contains nothing and has no ground is not seen once it is let go, but for the room the text leaves.

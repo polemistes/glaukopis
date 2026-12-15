@@ -258,6 +258,11 @@ pub struct LookTold {
     /// [`AskedIn`]: super::adjusting::AskedIn
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub words: Option<String>,
+    /// The same words with the numbers of pages in them as the page shows
+    /// them, where some stand in them, as in a line of a contents: what is
+    /// copied of them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub printed: Option<String>,
     /// Of the name of an element: which division of the document that is, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub division: Option<String>,
@@ -560,6 +565,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         }
         let ready = &text.ready;
         let words = to.map(|to| words_of(ready, spot.at, to));
+        let printed = to.and_then(|to| printed_words(book, ready, spot.at, to));
         let leads = || {
             // All of a note that was made of a citation came from that.
             let from = if made.is_some() { 0 } else { spot.at };
@@ -570,7 +576,7 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
         if !letter || made.is_some() {
             let mut told = told(&ready.look, path(style));
             told.paths.extend(nearer(book, of, there));
-            return Some(LookTold { words, leads, ..told });
+            return Some(LookTold { words, printed, leads, ..told });
         }
         let at = ready.place(spot.at);
         let piece = ready.pieces.iter().find(|piece| piece.range.contains(&at));
@@ -582,9 +588,20 @@ fn look_there(book: &Book, asked: &Asked) -> Option<LookTold> {
             let nothing = said_of(&Look::default());
             told.look.extend(OF_A_WHOLE.map(|name| (name.to_owned(), nothing[name].clone())));
         }
-        return Some(LookTold { words, leads, ..told });
+        return Some(LookTold { words, printed, leads, ..told });
     }
     None
+}
+
+/// The words of a stretch of a text with the numbers of pages in it as they
+/// are printed, in place of their noughts; none where it has no such numbers.
+fn printed_words(book: &Book, ready: &Ready, from: u32, to: u32) -> Option<String> {
+    let numbers = &book.running.first()?.numbers;
+    if ready.fields.is_empty() {
+        return None;
+    }
+    let (with, _) = ready.with_numbers(&(0..ready.text.len()), |of| numbers.say(of));
+    Some(words_of(&with, from, to))
 }
 
 /// How a cell of a table is: the text in it, or a text that would stand there,

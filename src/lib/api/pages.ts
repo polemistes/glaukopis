@@ -625,6 +625,8 @@ export interface LookTold extends AllTold {
    * same whatever page that comes to be.
    */
   words?: string;
+  /** The same words with the numbers of pages in them as the page shows them, where some stand in them: what is copied of them. */
+  printed?: string;
   /** Of the name of an element: which division of the document that is, by its name. */
   division?: string;
   /** Where the letter that is asked about leads when it is pressed. */

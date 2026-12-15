@@ -1328,6 +1328,15 @@ where the place is lit for a moment. **Ctrl+T** opens the pages where you were
 reading in the text, and the text where you were reading in the pages. Their
 size, and whether one page or two, are remembered with the document.
 
+**Drag over words** on the pages to select them, through lines, columns and
+pages, and **Ctrl+C** copies them as they are in the text: a word divided at the
+end of a line or a page is copied whole, without its hyphen, and the lines of a
+paragraph are one paragraph. Pasted into a text they are what they were, with
+their paragraphs and their italics. What Glaukopis prints by itself, a contents
+or the number of a page, is copied as the words it shows. A drag that begins at
+something you have taken moves that instead. **Escape** or a click lets go of
+the words.
+
 **In a window of its own**, in the bar over the pages, opens them in a second
 window, where you were reading, and the side turns to its text. So the text can
 have the whole of one screen and the pages another. That window has the pages

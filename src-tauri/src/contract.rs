@@ -849,7 +849,8 @@ fn what_is_sent_is_what_the_interface_declares() {
         paths: [("size".into(), "pages/text/boxes/terms/style/size".into())].into(),
         dots: Some(212.0),
         named: [("colour".into(), "@accent".into())].into(),
-        words: Some("likely that".into()),
+        words: Some("Owls 00".into()),
+        printed: Some("Owls 12".into()),
         division: Some("Chapter".into()),
         leads: Some(glaukopis_core::pages::map::Leads::There {
             spot: glaukopis_core::pages::map::Spot { place: text_place.clone(), at: 4 },
