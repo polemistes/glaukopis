@@ -203,6 +203,9 @@ adjust-together = All of it on one page
     .also = keep, do not break, do not divide
 adjust-with-next = On the same page as the next
     .also = keep with next
+# So many lines more than the paragraph would have, or fewer when it is below nought: its words are set a little wider or closer to come to them, as far as that does not make it look worse.
+adjust-more-lines = Lines more or fewer
+    .also = one line more, one line less, tighten, loosen, fit
 adjust-begins = Begins
     .also = page break, new page, recto
 adjust-begins-text = Where the text has come to

@@ -90,6 +90,9 @@
   import ChoosingTypes from './choosing/Choosing.svelte';
   import { Choosing } from './choosing/choosing.svelte';
   import { choosingAsked, choosingTaken } from './choosing/asked.svelte';
+  import Kept from './keeping/Kept.svelte';
+  import KeptMarks from './keeping/KeptMarks.svelte';
+  import { arePagesKept, keepPages, keptTold, letPagesGo, type KeptLine } from './keeping/kept';
 
   interface Props {
     project: Project;
@@ -751,6 +754,27 @@
       });
   });
 
+  // ---- the pages kept (`keeping/`) ----
+
+  /** Whether the pages are kept: where each began is remembered. */
+  const kept = $derived(arePagesKept(project, document_));
+  /** What is told since they were kept. */
+  const keptLines = $derived(kept ? keptTold(pages.pages) : []);
+  /** The line of it that is pointed at. */
+  let keptPointed = $state.raw<KeptLine | null>(null);
+  /** Keeps the pages as they are now, or lets them flow again: one step of undo. */
+  function setKept(on: boolean) {
+    keptPointed = null;
+    adjusting.change(() =>
+      on ? keepPages(project, document_, pages.pages) : letPagesGo(project, document_),
+    );
+  }
+  /** Goes to what a line tells of: the paragraph, which is lit, or the first page that moved. */
+  function toKept(line: KeptLine) {
+    if (line.kind === 'given') void show(line.at);
+    else if (line.kind === 'moved') toPage(line.page);
+  }
+
   // ---- for the bar ----
 
   /** The page in view, counted from one; nought before there are any. */
@@ -765,6 +789,9 @@
   export const factor = () => scale / PX_PER_PT;
   /** Whether two pages are shown beside each other; nothing where no page faces another. */
   export const twoShown = () => (faces ? paired : null);
+  /** Whether the pages are kept; and they are kept as they are now, or let flow. */
+  export const keptShown = () => kept;
+  export { setKept };
   /** What the writer is to know of the pages. */
   export const remarks = (): Remark[] => remarksOf(pages.pages, pages.trouble);
   /** Gives the pages the keys. */
@@ -865,6 +892,17 @@
               ></div>
             {/if}
             <Marks {telling} {pages} about={adjusting.about} {n} size={pages.pages[i]} {scale} />
+            {#if kept && pages.pages[i].given?.length}
+              <KeptMarks
+                {pages}
+                {n}
+                given={pages.pages[i].given!}
+                pointed={keptPointed?.kind === 'given' && keptPointed.page === n
+                  ? keptPointed.at
+                  : null}
+                {scale}
+              />
+            {/if}
           </div>
         {/each}
         <Designing {laid} {scale} drawnPages={near.near} />
@@ -926,6 +964,11 @@
   {#if choosing.shown}
     <ChoosingTypes {choosing} />
   {/if}
+  {#if count && kept && !(adjusting.now && adjusting.whole) && !allPages.shown && !choosing.shown}
+    <div class="kept">
+      <Kept lines={keptLines} onpress={toKept} onpoint={(line) => (keptPointed = line)} />
+    </div>
+  {/if}
   {#if count && adjusting.now && adjusting.whole}
     <div class="panel">
       <Everything {taking} {adjusting} onclose={() => everything(false)} onfollow={follow} />
@@ -970,6 +1013,15 @@
     bottom: 0;
     z-index: 3;
     width: min(var(--panel), 100%);
+  }
+  /* What was done since the pages were kept stands over them at the right, clear of the scroll bar. */
+  .kept {
+    position: absolute;
+    top: 12px;
+    right: 22px;
+    z-index: 2;
+    display: flex;
+    max-height: calc(100% - 24px);
   }
   .pages-view:not(.beside) .panel {
     box-shadow: var(--shadow-3);

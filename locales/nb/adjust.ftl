@@ -203,6 +203,9 @@ adjust-together = Alt på én side
     .also = hold samlet, ikke del
 adjust-with-next = På samme side som det neste
     .also = hold sammen med neste
+# Så mange linjer flere enn avsnittet ville fått, eller færre når det er under null: ordene settes litt videre eller tettere for å komme dit, så langt det ikke ser verre ut av det.
+adjust-more-lines = Linjer flere eller færre
+    .also = én linje mer, én linje mindre, stramme, løse opp, få plass
 adjust-begins = Begynner
     .also = sideskift, ny side, høyreside
 adjust-begins-text = Der teksten er kommet

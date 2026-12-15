@@ -480,3 +480,24 @@ pages-told-line-too = Move the line too
 pages-told-all-next = Move all of it to the next page
 pages-told-picture-lower = Make the picture lower
 pages-told-picture-smaller = Make the picture smaller
+
+## Keep the pages, a switch at the end of the bar of the pages: where each page
+## begins is kept as it is, and what is changed later is made up for nearby, by
+## setting a paragraph a line shorter or longer where that does not make it look
+## worse. Where it cannot, the pages after it move. While the pages are kept, a
+## list beside them says what was done.
+
+pages-keep = Keep the pages
+# The title of that list.
+pages-kept-since = Since the pages were kept
+# The words of a paragraph on a page were set a little closer together, so that it has one line less and the page ends where it did.
+pages-kept-closer = Page { $page }: a paragraph set very slightly closer, one line less
+# The same, a little further apart, so that it has one line more.
+pages-kept-wider = Page { $page }: a paragraph set very slightly wider, one line more
+# The same two, done so that a line or two at the end of a chapter, or of what else ends before a new page, are not left alone at the top of the next page.
+pages-kept-closer-end = Page { $page }: a paragraph set very slightly closer, one line less, so that no line is left alone on the next page
+pages-kept-wider-end = Page { $page }: a paragraph set very slightly wider, one line more, so that no line is left alone on the next page
+# The pages could not be held where they were: they now begin elsewhere in the text.
+pages-kept-moved = Pages { $first } to { $last } have moved
+pages-kept-moved-one = Page { $page } has moved
+pages-kept-still = No page has moved

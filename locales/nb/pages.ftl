@@ -492,3 +492,24 @@ pages-told-line-too = Flytt linjen også
 pages-told-all-next = Flytt alt til neste side
 pages-told-picture-lower = Gjør bildet lavere
 pages-told-picture-smaller = Gjør bildet mindre
+
+## Behold sidene, en bryter ytterst i linja over sidene: der hver side begynner,
+## holdes som det er, og det som endres senere, tas igjen like ved, ved å sette
+## et avsnitt en linje kortere eller lengre der det ikke ser verre ut av det. Der
+## det ikke går, flytter sidene etter seg. Mens sidene beholdes, sier en liste
+## ved siden av dem hva som ble gjort.
+
+pages-keep = Behold sidene
+# Tittelen på den lista.
+pages-kept-since = Siden sidene ble beholdt
+# Ordene i et avsnitt på en side ble satt litt tettere, så det har én linje mindre og siden slutter der den gjorde.
+pages-kept-closer = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre
+# Det samme, litt lenger fra hverandre, så det har én linje mer.
+pages-kept-wider = Side { $page }: et avsnitt satt ørlite videre, én linje mer
+# De samme to, gjort for at en linje eller to på slutten av et kapittel, eller av noe annet som slutter før en ny side, ikke blir stående alene øverst på neste side.
+pages-kept-closer-end = Side { $page }: et avsnitt satt ørlite tettere, én linje mindre, så ingen linje står alene på neste side
+pages-kept-wider-end = Side { $page }: et avsnitt satt ørlite videre, én linje mer, så ingen linje står alene på neste side
+# Sidene kunne ikke holdes der de var: nå begynner de et annet sted i teksten.
+pages-kept-moved = Side { $first } til { $last } har flyttet seg
+pages-kept-moved-one = Side { $page } har flyttet seg
+pages-kept-still = Ingen side har flyttet seg

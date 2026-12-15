@@ -20,6 +20,7 @@ import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Drawing } from '../adding/drawing.svelte';
 import { isInStep, letInStepGo } from '../in-step/in-step';
+import { isKept } from '../keeping/kept';
 import type { Adjusting } from '../adjusting.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Taking } from '../taking.svelte';
@@ -130,11 +131,11 @@ export class Telling {
 
   // ---- what was adjusted ----
 
-  /** Every adjustment of the document, by its id. */
+  /** Every adjustment of the document made by hand, by its id: not where pages began when they were kept (`keeping/`). */
   readonly #all = $derived.by(() => {
     const out = new Map<string, Adjusted>();
     for (const id of this.#project.elementsOfPages())
-      for (const one of this.#project.adjustedIn(id)) out.set(one.id, one);
+      for (const one of this.#project.adjustedIn(id)) if (!isKept(one)) out.set(one.id, one);
     return out;
   });
 

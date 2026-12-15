@@ -3,8 +3,9 @@
    * What the bar of a side has while its pages are shown, in the place of
    * the writing tools: the page in view, which can be written in to go to
    * another; how large the pages are; one page or two beside each other; the
-   * pages taken out into a window of their own; and
-   * what there is to know of the pages, where there is anything. It reads the
+   * pages taken out into a window of their own;
+   * what there is to know of the pages, where there is anything; and whether
+   * the pages are kept as they are (`keeping/`). It reads the
    * view of the pages and acts on it. What the bar has no room for goes into
    * its menu More (`tuckedItems`, `project/bar-fit.ts`). The window of the pages
    * has the same in its row (`window/PagesWindow.svelte`).
@@ -12,6 +13,7 @@
   import type { Snippet } from 'svelte';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Columns2 from '@lucide/svelte/icons/columns-2';
+  import Lock from '@lucide/svelte/icons/lock';
   import Minus from '@lucide/svelte/icons/minus';
   import PictureInPicture2 from '@lucide/svelte/icons/picture-in-picture-2';
   import Plus from '@lucide/svelte/icons/plus';
@@ -124,6 +126,10 @@
       })),
     ]);
   }
+
+  // ---- the pages kept ----
+
+  const kept = $derived(view?.keptShown() ?? false);
 
   // ---- what there is to know ----
 
@@ -320,6 +326,23 @@
     {narrow}
     onadd={(added) => view?.add(added)}
   />
+
+  <span class="rule" role="separator"></span>
+  <button
+    type="button"
+    class="keep"
+    role="switch"
+    aria-checked={kept}
+    aria-label={t('pages-keep')}
+    disabled={!count}
+    data-pages-keep={kept ? 'on' : 'off'}
+    use:tooltip={narrow ? { text: t('pages-keep'), side: 'bottom' } : null}
+    onclick={() => view?.setKept(!kept)}
+  >
+    <Lock size={14} />
+    {#if !narrow}<span>{t('pages-keep')}</span>{/if}
+    <span class="track" class:on={kept} aria-hidden="true"><span class="knob"></span></span>
+  </button>
 </div>
 
 <Popover
@@ -401,6 +424,57 @@
   .zoom:disabled {
     opacity: 0.4;
     cursor: default;
+  }
+  .keep {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 6px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .keep:hover:not(:disabled) {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  .keep:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .keep:focus-visible {
+    box-shadow: 0 0 0 2px var(--focus-ring);
+    outline: none;
+  }
+  .track {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--line-strong);
+    transition: background var(--fast) var(--ease);
+  }
+  .track.on {
+    background: var(--accent);
+  }
+  .knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--paper-raised);
+    transition: transform var(--fast) var(--ease);
+  }
+  .track.on .knob {
+    transform: translateX(12px);
   }
   .rule {
     flex: none;

@@ -183,6 +183,8 @@ const PARAGRAPH = [
   on('together'),
   on('withNext'),
   choice('begins', BEGINS),
+  // So many lines more than the paragraph would have, or fewer, as far as its spaces and letters may give: of one place alone.
+  count('moreLines', { least: -3, most: 3, zero: 'adjust-as-it-is', only: 'here' }),
 
   count('dropLines', { zero: NONE, most: 12 }),
   count('dropLetters', { least: 1, most: 12 }),
