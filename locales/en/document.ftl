@@ -72,3 +72,6 @@ document-details = Details
 document-front = Front
 document-back = Back
 document-flap = Flap
+# The two pages that face each other in a picture book, and the articles of a magazine.
+document-spread = Spread
+document-article = Article

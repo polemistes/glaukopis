@@ -594,3 +594,15 @@ adjust-spine-width = Width of the spine
 adjust-by-the-pages = By the pages
 # The weight of paper, in grams to a square metre.
 adjust-grams = { $grams } g/m²
+
+## What the designs of pages are called that the picture book and the magazine bring.
+
+adjust-design-across = Picture across two pages
+adjust-design-words = Words at the foot
+adjust-design-picture = Picture
+adjust-design-over = Words over the picture
+adjust-design-spot = Picture and words
+adjust-design-around = Round a picture
+# A page of three columns with a quotation from the text in large letters over them.
+adjust-design-quote = Pull quote
+adjust-design-contents = Contents

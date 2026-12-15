@@ -45,3 +45,5 @@ document-details = Detaljar
 document-front = Framside
 document-back = Bakside
 document-flap = Klaff
+document-spread = Oppslag
+document-article = Artikkel

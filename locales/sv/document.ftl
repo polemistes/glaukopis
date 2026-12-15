@@ -51,3 +51,5 @@ document-names-last = {" "}och{" "}
 document-poem = Dikt
 document-act = Akt
 document-scene = Scen
+document-spread = Uppslag
+document-article = Artikel

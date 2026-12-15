@@ -138,3 +138,30 @@ type-choice-colours-blue = Blue
 type-choice-colours-red = Red
 type-choice-colours-green = Green
 type-choice-colours-black = Black
+## Laid page by page: Picture book and Magazine.
+
+# The shape of a picture book's pages.
+type-choice-page-square = Square, 216 × 216 mm
+type-choice-page-landscape = Landscape, 280 × 216 mm
+type-choice-page-portrait = Portrait, 216 × 280 mm
+# How each picture of a picture book stands with its words: across the two
+# pages that face each other with the words over it, on the page at the left
+# with the words on the page facing it, or on a page of its own with the
+# words over it.
+type-choice-spread = Each picture
+type-choice-spread-across = Across both pages
+type-choice-spread-facing = With the words facing it
+type-choice-spread-over = A page each, the words over it
+# How large the words of a picture book are.
+type-choice-size = Size of the words
+type-choice-size-large = Large
+type-choice-size-larger = Larger
+type-choice-page-210x280mm = 210 × 280 mm
+type-choice-page-230x300mm = 230 × 300 mm
+# The colour that a magazine marks things with: the first letter of an
+# article, its crossheads, its pull quotes and who wrote it.
+type-choice-accent = Colour
+type-choice-accent-red = Red
+type-choice-accent-blue = Blue
+type-choice-accent-green = Green
+type-choice-accent-black = Black

@@ -586,3 +586,14 @@ adjust-spine-width = Ryggbredde
     .also = rygg
 adjust-by-the-pages = Etter sidetallet
 adjust-grams = { $grams } g/m²
+
+## Det designene av sider heter som bildeboken og magasinet har med seg.
+
+adjust-design-across = Bilde over to sider
+adjust-design-words = Ord nederst
+adjust-design-picture = Bilde
+adjust-design-over = Ord over bildet
+adjust-design-spot = Bilde og ord
+adjust-design-around = Rundt et bilde
+adjust-design-quote = Uttrekkssitat
+adjust-design-contents = Innhold

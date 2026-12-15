@@ -106,3 +106,22 @@ type-choice-colours-blue = Blå
 type-choice-colours-red = Rød
 type-choice-colours-green = Grønn
 type-choice-colours-black = Svart
+## Lagt side for side: Bildebok og Magasin.
+
+type-choice-page-square = Kvadratisk, 216 × 216 mm
+type-choice-page-landscape = Liggende, 280 × 216 mm
+type-choice-page-portrait = Stående, 216 × 280 mm
+type-choice-spread = Hvert bilde
+type-choice-spread-across = Over begge sidene
+type-choice-spread-facing = Med ordene på motsatt side
+type-choice-spread-over = En side hver, ordene over bildet
+type-choice-size = Størrelse på ordene
+type-choice-size-large = Store
+type-choice-size-larger = Større
+type-choice-page-210x280mm = 210 × 280 mm
+type-choice-page-230x300mm = 230 × 300 mm
+type-choice-accent = Farge
+type-choice-accent-red = Rød
+type-choice-accent-blue = Blå
+type-choice-accent-green = Grønn
+type-choice-accent-black = Svart

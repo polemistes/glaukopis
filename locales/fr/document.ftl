@@ -54,3 +54,5 @@ document-names-last = {" "}et{" "}
 document-poem = Poème
 document-act = Acte
 document-scene = Scène
+document-spread = Double page
+document-article = Article

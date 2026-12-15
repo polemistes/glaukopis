@@ -54,3 +54,5 @@ document-names-last = ・
 document-poem = 詩
 document-act = 幕
 document-scene = 場
+document-spread = 見開き
+document-article = 記事

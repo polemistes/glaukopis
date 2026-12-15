@@ -1,0 +1,482 @@
+{
+  "id": "picture-book",
+  "name": "Picture book",
+  "group": "book",
+  "source": {
+    "name": "A picture book for children, as it is printed: few words to a page, large, and pictures to the edge of the page",
+    "url": "",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "notes": "Each element under the document is a spread: its picture across both pages that face each other, to their edges and past them as far as is cut away, and its words over it at the foot of the page at the right, on a light band, in Andika, which is made for those who learn to read. The name of a spread is not printed. Words too many for the band are made smaller, to three fifths at most; a spread with more pictures has each of the others across the two pages after it. The pages are not numbered. A writer may instead have each picture on the page at the left and the words on the page facing it, or a page each with the words over its picture; and a page can be given another of the designs by hand: the picture on one page, the words over it, a picture in the middle of the page with the words under it. Square, 216 by 216 mm, with three millimetres past each edge to be cut, and room at the fold."
+  },
+  "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "design": {
+    "fonts": {
+      "text": "Andika",
+      "heading": "Andika"
+    },
+    "colours": {
+      "veil": "#ffffffe0"
+    },
+    "divisions": [
+      {
+        "name": "spread",
+        "nameless": true
+      }
+    ],
+    "pages": {
+      "text": {
+        "width": 612,
+        "height": 612,
+        "top": 54,
+        "foot": 54,
+        "inner": 72,
+        "outer": 54,
+        "past": 9,
+        "boxes": {
+          "text": {
+            "stands": "middle"
+          },
+          "number": null
+        }
+      },
+      "across": {
+        "boxes": {
+          "text": null,
+          "picture": {
+            "carries": "picture",
+            "from": "page",
+            "inner": -621,
+            "outer": -9,
+            "top": -9,
+            "foot": -9,
+            "order": -1
+          }
+        }
+      },
+      "words": {
+        "boxes": {
+          "band": {
+            "foot": 0,
+            "height": 162,
+            "ground": "@veil",
+            "corners": 16,
+            "empty": true,
+            "order": -0.5
+          },
+          "text": {
+            "inner": 20,
+            "outer": 20,
+            "foot": 18,
+            "height": 126,
+            "stands": "middle",
+            "shrink": 0.6
+          }
+        }
+      },
+      "picture": {
+        "boxes": {
+          "text": null,
+          "picture": {
+            "carries": "picture",
+            "from": "page",
+            "inner": 0,
+            "outer": -9,
+            "top": -9,
+            "foot": -9,
+            "order": -1
+          }
+        }
+      },
+      "over": {
+        "boxes": {
+          "picture": {
+            "carries": "picture",
+            "from": "page",
+            "inner": 0,
+            "outer": -9,
+            "top": -9,
+            "foot": -9,
+            "order": -1
+          },
+          "band": {
+            "foot": 0,
+            "height": 162,
+            "ground": "@veil",
+            "corners": 16,
+            "empty": true,
+            "order": -0.5
+          },
+          "text": {
+            "inner": 20,
+            "outer": 20,
+            "foot": 18,
+            "height": 126,
+            "stands": "middle"
+          }
+        }
+      },
+      "spot": {
+        "boxes": {
+          "picture": {
+            "carries": "picture",
+            "fit": "whole",
+            "top": 0,
+            "height": 300
+          },
+          "text": {
+            "top": 318,
+            "stands": "start"
+          }
+        }
+      },
+      "quiet": {},
+      "copyright": {
+        "boxes": {
+          "text": {
+            "stands": "end"
+          }
+        }
+      }
+    },
+    "uses": {
+      "spread": {
+        "page": "across",
+        "then": [
+          "words",
+          "across"
+        ],
+        "begins": "left"
+      },
+      "title-page": {
+        "page": "quiet",
+        "then": [
+          "quiet"
+        ],
+        "begins": "right"
+      },
+      "half-title": {
+        "page": "quiet",
+        "then": [
+          "quiet"
+        ],
+        "begins": "right"
+      },
+      "copyright": {
+        "page": "copyright",
+        "then": [
+          "copyright"
+        ]
+      },
+      "dedication": {
+        "page": "quiet",
+        "then": [
+          "quiet"
+        ]
+      },
+      "own-page": {
+        "page": "quiet",
+        "then": [
+          "quiet"
+        ]
+      },
+      "front-section": {
+        "page": "quiet",
+        "then": [
+          "quiet"
+        ]
+      },
+      "back-section": {
+        "page": "quiet",
+        "then": [
+          "quiet"
+        ]
+      }
+    },
+    "styles": {
+      "text": {
+        "size": 20,
+        "lineSpacing": 30,
+        "align": "start",
+        "hyphenate": false,
+        "indentFirst": 0,
+        "between": 15,
+        "letterMin": 0,
+        "letterMax": 0
+      },
+      "heading": {
+        "weight": 700,
+        "align": "middle",
+        "before": 0,
+        "after": 15
+      },
+      "heading-1": {
+        "scale": 1.4,
+        "lineScale": 1.3333,
+        "before": 0,
+        "begins": "text"
+      },
+      "heading-spread": {
+        "based": "heading-1"
+      },
+      "figure": {
+        "before": 15,
+        "after": 15,
+        "wide": 0.7
+      },
+      "caption": {
+        "align": "middle"
+      },
+      "caption-figure": {
+        "numbered": false
+      },
+      "title-page": {
+        "align": "middle"
+      },
+      "title-page-title": {
+        "scale": 2.2,
+        "lineScale": 1.8,
+        "weight": 700,
+        "before": 0,
+        "after": 24,
+        "begins": "text"
+      },
+      "title-page-subtitle": {
+        "scale": 1.1,
+        "lineScale": 1.1,
+        "weight": 400
+      },
+      "title-page-authors": {
+        "scale": 1,
+        "lineScale": 1,
+        "before": 48
+      },
+      "title-page-roles": {
+        "scale": 0.8,
+        "lineScale": 0.8,
+        "before": 12
+      },
+      "title-page-date": {
+        "scale": 0.7,
+        "lineScale": 0.7,
+        "before": 24
+      },
+      "half-title": {
+        "scale": 1.6,
+        "lineScale": 1.4,
+        "weight": 700,
+        "before": 0,
+        "begins": "text"
+      },
+      "dedication": {
+        "italic": true,
+        "scale": 0.9,
+        "lineScale": 0.9
+      },
+      "copyright": {
+        "scale": 0.55,
+        "lineScale": 0.5,
+        "between": 4
+      },
+      "own-page": {
+        "align": "middle"
+      },
+      "back-section": {
+        "align": "start"
+      }
+    },
+    "parts": {
+      "spread": {
+        "named": false
+      },
+      "front-section": {
+        "named": false
+      },
+      "back-section": {
+        "named": false
+      }
+    }
+  },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "square",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 612,
+                "height": 612
+              }
+            }
+          }
+        },
+        {
+          "id": "landscape",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 792,
+                "height": 612
+              }
+            }
+          }
+        },
+        {
+          "id": "portrait",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 612,
+                "height": 792
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "spread",
+      "options": [
+        {
+          "id": "across",
+          "design": {}
+        },
+        {
+          "id": "facing",
+          "design": {
+            "uses": {
+              "spread": {
+                "page": "picture",
+                "then": [
+                  "text"
+                ],
+                "begins": "left"
+              }
+            }
+          }
+        },
+        {
+          "id": "over",
+          "design": {
+            "uses": {
+              "spread": {
+                "page": "over",
+                "then": [
+                  "over"
+                ],
+                "begins": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "options": [
+        {
+          "id": "large",
+          "design": {}
+        },
+        {
+          "id": "larger",
+          "design": {
+            "styles": {
+              "text": {
+                "size": 26,
+                "lineSpacing": 38,
+                "between": 19
+              }
+            },
+            "pages": {
+              "words": {
+                "boxes": {
+                  "band": {
+                    "height": 200
+                  },
+                  "text": {
+                    "height": 164
+                  }
+                }
+              },
+              "over": {
+                "boxes": {
+                  "band": {
+                    "height": 200
+                  },
+                  "text": {
+                    "height": 164
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contents": [
+    {
+      "kind": "cover"
+    },
+    {
+      "part": "half-title"
+    },
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "copyright"
+    },
+    {
+      "kind": "dedication"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "about-the-author"
+    }
+  ],
+  "kinds": [
+    "cover",
+    "blurb",
+    "copyright",
+    "dedication",
+    "about-the-author"
+  ],
+  "passageKinds": [],
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
+  "outputs": [
+    {
+      "id": "document",
+      "targets": [
+        "pdf",
+        "docx",
+        "odt",
+        "latex",
+        "markdown",
+        "html",
+        "epub"
+      ]
+    }
+  ]
+}
