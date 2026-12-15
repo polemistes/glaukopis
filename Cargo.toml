@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/core", "crates/pdf-text", "crates/server", "src-tauri", "src-phone"]
 # The trial of how each system gives a program its screen, with a lock of
 # its own (stage 1 of docs/plans/a-part-of-the-screen-cut.md).
-exclude = ["scripts/try-screen"]
+exclude = ["scripts/try-screen", "crates/krilla"]
 
 [workspace.package]
 version = "0.3.3"
@@ -21,6 +21,10 @@ time = { version = "0.3", features = ["formatting", "parsing", "macros", "serde"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tempfile = "3"
+
+# What writes the PDF of the pages, changed for print (crates/krilla/README.md).
+[patch.crates-io]
+krilla = { path = "crates/krilla" }
 
 [profile.release]
 lto = "thin"

@@ -637,8 +637,9 @@ European papers and of the American SWOP, and that the newer European ones (PSO 
 Color Initiative's, which may not be passed on without its written permission; and asked whether a writer can add a
 profile of their own, as a printer sends one (2026-12-15):
 
-- **The profiles of presses that come with Glaukopis are colord's**, as they are, under CC0: coated paper (FOGRA39),
-  uncoated (FOGRA47 and FOGRA29), web offset (FOGRA28), magazine paper (FOGRA40), the older coated (FOGRA27) and SWOP
-  (TR003 and TR005).
+- **The profiles of presses that come with Glaukopis are colord's**, all thirteen as they are, under CC0: European
+  coated paper (FOGRA39, and the older FOGRA27), uncoated (FOGRA47 and FOGRA29, and yellowish FOGRA30), web offset
+  (FOGRA28), lightweight coated (FOGRA45), magazine paper (FOGRA40), newsprint (IFRA26 and SNAP TR002), and the American
+  sheet-fed (GRACoL TR006) and web (SWOP TR003 and TR005).
 - **A writer can add a profile of their own**, which the document carries as it carries its fonts, and which can be
   chosen beside those that come with Glaukopis.
