@@ -310,7 +310,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 19;
+const DESIGNS: usize = 20;
 
 /// The pictures that a design may hold of its own, and the folder they are in.
 fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
@@ -656,6 +656,12 @@ fn with_boxes(which: usize) -> Design {
                 "boxes": {"text": {"panel": 3}, "terms": spine, "aside": null, "text-2": null}});
             design.pages.insert("opening".into(), page(cover));
         }
+        19 => {
+            // Each element is a page, as a slide, its text made smaller there until it has room, and none goes on.
+            let slide = json!({"top": 40, "boxes": {"text": {"top": 0, "foot": 0, "shrink": 0.3}, "name": {"carries": "name", "top": -30}}});
+            design.pages.insert("opening".into(), page(slide));
+            design.pages.insert("more".into(), page(json!({"boxes": {"text": null}})));
+        }
         _ => {
             // A part has a box of its own beside the columns, and so have the notes, under both.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
@@ -672,11 +678,12 @@ fn with_boxes(which: usize) -> Design {
         13 => json!(["second", "second", "text"]),
         // After the first of the document's own come those that go on.
         12 | 15 => json!(["text"]),
+        19 => json!(["more"]),
         _ => json!([]),
     };
     let begins = [
         "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
-        "page", "page", "left", "right", "page", "right",
+        "page", "page", "left", "right", "page", "right", "page",
     ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     // Of the pages laid by hand all are the document's own, and the text goes through them.

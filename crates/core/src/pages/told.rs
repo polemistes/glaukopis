@@ -358,14 +358,14 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     numbers(&[page.width, page.height, page.past], &mut h);
     numbers(&page.folds, &mut h);
     page.ground.hash(&mut h);
-    let empty = page.is_empty();
-    page.boxes.iter().for_each(|of| box_stamp(flow, (page, running), of, empty, &mut h));
-    // What the page that faces it has past the spine, and so is drawn on this one too.
+    // What the page that faces it has past the spine, and so is drawn on this one too, under its own.
     if let Some(facing) = &running.facing {
         numbers(&[facing.left], &mut h);
         let empty = facing.page.is_empty();
         facing.page.boxes.iter().for_each(|of| box_stamp(flow, (&facing.page, &facing.running), of, empty, &mut h));
     }
+    let empty = page.is_empty();
+    page.boxes.iter().for_each(|of| box_stamp(flow, (page, running), of, empty, &mut h));
     h.finish() & WHOLE
 }
 

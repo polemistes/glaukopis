@@ -404,7 +404,11 @@ impl PageDesign {
         let Some((x, wide)) = panel else { return (at_left, at_right) };
         let fold = self.fold.unwrap_or(self.outer);
         const NEAR: f64 = 0.01;
-        (if x <= NEAR { at_left } else { fold }, if x + wide >= self.width - NEAR { at_right } else { fold })
+        let sides =
+            (if x <= NEAR { at_left } else { fold }, if x + wide >= self.width - NEAR { at_right } else { fold });
+        // A panel narrower than its margins keeps what is placed in it within itself, its margins as much less.
+        let both = sides.0 + sides.1;
+        if both <= wide || both <= 0.0 { sides } else { (sides.0 * wide / both, sides.1 * wide / both) }
     }
 }
 
@@ -980,6 +984,11 @@ mod tests {
         );
         // A panel that is not there is the whole page.
         assert_eq!(at(json!({"panel": 9}), &right, false), at(json!({}), &right, false));
+        // In a panel narrower than its margins it stands within the panel.
+        let narrow =
+            design(json!({"pages": {"text": {"inner": 30, "outer": 20, "fold": 30, "panels": [200, 40, 200]}}}));
+        let r = of(json!({"panel": 2})).place(&narrow.page("text", false), false, None);
+        assert_eq!((r.x, r.width), (220.0, 0.0));
         // Without a fold's own margin, it is the outer.
         let d = design(json!({"pages": {"text": {"outer": 20, "panels": [100, 100]}}}));
         assert_eq!(at(json!({"panel": 2, "inner": 0, "outer": 0}), &d.page("text", false), false).0, 120.0);

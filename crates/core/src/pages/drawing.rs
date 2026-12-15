@@ -57,17 +57,17 @@ fn drawn(with: Drawn) -> Frame {
         let whole = [-past, -past, page.width + 2.0 * past, page.height + 2.0 * past];
         laid(&mut frame, whole, of);
     }
-    // On a page with nothing of the document on it there is nothing to say.
-    let empty = page.is_empty();
-    for of in &page.boxes {
-        put_box(with, of, empty, 0.0, &mut frame);
-    }
-    // What the page that faces it has past the spine is on this one too.
+    // What the page that faces it has past the spine is on this one too, under all of its own.
     if let Some(facing) = &with.running.facing {
         let there = Drawn { page: &facing.page, running: &facing.running, ..with };
         for of in &facing.page.boxes {
             put_box(there, of, facing.page.is_empty(), facing.left, &mut frame);
         }
+    }
+    // On a page with nothing of the document on it there is nothing to say.
+    let empty = page.is_empty();
+    for of in &page.boxes {
+        put_box(with, of, empty, 0.0, &mut frame);
     }
     frame
 }
