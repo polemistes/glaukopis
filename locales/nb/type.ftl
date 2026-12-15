@@ -69,3 +69,23 @@ type-choice-page-156x234mm = 156 × 234 mm
 type-choice-page-135x215mm = 135 × 215 mm
 type-choice-page-170x240mm = 170 × 240 mm
 type-choice-head-title-chapter = Tittelen og kapittelet
+
+## Lagt side for side: presentasjonen og bokomslaget.
+
+type-choice-page-16x9 = 16 : 9
+type-choice-page-4x3 = 4 : 3
+type-choice-font-libertinus-sans = Libertinus Sans
+type-choice-ground = Bakgrunn
+type-choice-ground-light = Lys
+type-choice-ground-dark = Mørk
+type-choice-ground-blue = Blå
+type-choice-ground-green = Grønn
+type-choice-ground-red = Rød
+type-choice-ground-black = Svart
+type-choice-ground-white = Hvit
+type-choice-spine = Ryggen leses
+type-choice-spine-top = Ovenfra
+type-choice-spine-foot = Nedenfra
+type-choice-picture = Bilde på forsiden
+type-choice-picture-framed = Innenfor margene
+type-choice-picture-whole = Ut til kantene

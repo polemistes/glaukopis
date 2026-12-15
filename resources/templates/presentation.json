@@ -11,7 +11,386 @@
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
-  "contents": [{ "part": "title-page" }, { "part": "body" }],
+  "design": {
+    "single": true,
+    "colours": {
+      "text": "#1d1f23",
+      "accent": "#1f4e6e",
+      "soft": "#646b75"
+    },
+    "fonts": {
+      "text": "Inter",
+      "heading": "Inter"
+    },
+    "pages": {
+      "text": {
+        "width": 960,
+        "height": 540,
+        "top": 136,
+        "foot": 52,
+        "inner": 64,
+        "outer": 64,
+        "boxes": {
+          "text": {
+            "top": 0,
+            "foot": 0,
+            "shrink": 0.5
+          },
+          "number": {
+            "carries": {
+              "words": "{page}"
+            },
+            "from": "page",
+            "foot": 22,
+            "outer": 32,
+            "width": 80,
+            "style": {
+              "align": "end",
+              "colour": "@soft"
+            }
+          }
+        }
+      },
+      "slide": {
+        "boxes": {
+          "name": {
+            "carries": "name",
+            "from": "page",
+            "top": 36,
+            "height": 84,
+            "inner": 64,
+            "outer": 64,
+            "stands": "end",
+            "shrink": 0.6
+          }
+        }
+      },
+      "title": {
+        "top": 64,
+        "foot": 64,
+        "boxes": {
+          "number": null,
+          "text": {
+            "stands": "middle",
+            "shrink": 0.5
+          }
+        }
+      },
+      "more": {
+        "boxes": {
+          "text": null
+        }
+      }
+    },
+    "uses": {
+      "title-page": {
+        "page": "title",
+        "then": [
+          "more"
+        ]
+      },
+      "level-1": {
+        "page": "slide",
+        "then": [
+          "more"
+        ]
+      },
+      "level-2": {
+        "page": "slide",
+        "then": [
+          "more"
+        ]
+      },
+      "level-3": {
+        "page": "slide",
+        "then": [
+          "more"
+        ]
+      },
+      "level-4": {
+        "page": "slide",
+        "then": [
+          "more"
+        ]
+      },
+      "level-5": {
+        "page": "slide",
+        "then": [
+          "more"
+        ]
+      },
+      "level-6": {
+        "page": "slide",
+        "then": [
+          "more"
+        ]
+      }
+    },
+    "styles": {
+      "text": {
+        "size": 28,
+        "lineSpacing": 36,
+        "indentFirst": 0,
+        "align": "start",
+        "hyphenate": false,
+        "between": 14,
+        "letterMin": 0,
+        "letterMax": 0
+      },
+      "heading": {
+        "weight": 700,
+        "colour": "@accent",
+        "before": 18,
+        "after": 6
+      },
+      "heading-1": {
+        "scale": 1.4286,
+        "lineScale": 1.2778,
+        "before": 0,
+        "after": 0,
+        "begins": "text"
+      },
+      "heading-2": {
+        "scale": 1.4286,
+        "lineScale": 1.2778,
+        "before": 0,
+        "after": 0
+      },
+      "heading-3": {
+        "scale": 1.0714,
+        "lineScale": 1,
+        "before": 16,
+        "after": 4
+      },
+      "heading-4": {
+        "scale": 1,
+        "lineScale": 1,
+        "italic": false,
+        "weight": 600,
+        "before": 12,
+        "after": 2
+      },
+      "item": {
+        "indentStart": 36,
+        "signRoom": 16,
+        "before": 8,
+        "after": 8,
+        "between": 8
+      },
+      "item-2": {
+        "scale": 0.8571,
+        "lineScale": 0.8889
+      },
+      "numbered": {
+        "indentStart": 40
+      },
+      "quote": {
+        "scale": 1,
+        "lineScale": 1,
+        "italic": true,
+        "indentStart": 32,
+        "indentEnd": 32,
+        "before": 12,
+        "after": 12
+      },
+      "figure": {
+        "before": 16,
+        "after": 8
+      },
+      "table": {
+        "before": 16,
+        "after": 8
+      },
+      "caption": {
+        "scale": 0.6429,
+        "lineScale": 0.6667,
+        "colour": "@soft",
+        "align": "middle"
+      },
+      "cell": {
+        "scale": 0.7143,
+        "lineScale": 0.7222
+      },
+      "note": {
+        "scale": 0.5714,
+        "lineScale": 0.5556
+      },
+      "running": {
+        "scale": 0.5,
+        "lineScale": 0.5
+      },
+      "title-page": {
+        "align": "start"
+      },
+      "title-page-title": {
+        "font": "@heading",
+        "scale": 2,
+        "lineScale": 1.7778,
+        "weight": 700,
+        "colour": "@accent",
+        "before": 0,
+        "after": 10
+      },
+      "title-page-subtitle": {
+        "scale": 1.0714,
+        "lineScale": 1.0556,
+        "colour": "@soft"
+      },
+      "title-page-authors": {
+        "scale": 0.9286,
+        "lineScale": 0.9444,
+        "before": 44
+      },
+      "title-page-affiliation": {
+        "scale": 0.7857,
+        "lineScale": 0.7778,
+        "colour": "@soft",
+        "before": 2
+      },
+      "title-page-date": {
+        "scale": 0.7857,
+        "lineScale": 0.7778,
+        "colour": "@soft",
+        "before": 8
+      },
+      "caption-figure": {
+        "numbered": false
+      },
+      "caption-table": {
+        "numbered": false
+      }
+    }
+  },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "16x9",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 960,
+                "height": 540
+              }
+            }
+          }
+        },
+        {
+          "id": "4x3",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 720,
+                "height": 540
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ground",
+      "options": [
+        {
+          "id": "light",
+          "design": {
+            "colours": {
+              "text": "#1d1f23",
+              "accent": "#1f4e6e",
+              "soft": "#646b75"
+            }
+          }
+        },
+        {
+          "id": "dark",
+          "design": {
+            "colours": {
+              "text": "#eceef1",
+              "accent": "#8fc6ea",
+              "soft": "#9da6b2"
+            },
+            "pages": {
+              "text": {
+                "ground": "#161a20"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "options": [
+        {
+          "id": "inter",
+          "design": {
+            "fonts": {
+              "text": "Inter",
+              "heading": "Inter"
+            }
+          }
+        },
+        {
+          "id": "libertinus-sans",
+          "design": {
+            "fonts": {
+              "text": "Libertinus Sans",
+              "heading": "Libertinus Sans"
+            }
+          }
+        },
+        {
+          "id": "liberation-sans",
+          "design": {
+            "fonts": {
+              "text": "Liberation Sans",
+              "heading": "Liberation Sans"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "options": [
+        {
+          "id": "foot",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": {
+                    "foot": 22
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "none",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": null
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contents": [
+    {
+      "part": "title-page"
+    },
+    {
+      "part": "body"
+    }
+  ],
   "kinds": [],
   "passageKinds": [],
   "kindKeys": {
@@ -33,7 +412,15 @@
   "outputs": [
     {
       "id": "document",
-      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
+      "targets": [
+        "pdf",
+        "docx",
+        "odt",
+        "latex",
+        "markdown",
+        "html",
+        "epub"
+      ]
     }
   ]
 }

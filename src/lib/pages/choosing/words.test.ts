@@ -29,6 +29,7 @@ describe('the choices that the types name for themselves', () => {
     expect(named.map((t) => t.id).sort()).toEqual([
       'article',
       'book',
+      'book-cover',
       'letter',
       'manuscript',
       'non-fiction',
@@ -36,6 +37,7 @@ describe('the choices that the types name for themselves', () => {
       'paper',
       'play',
       'poems',
+      'presentation',
       'report',
       'screenplay',
       'textbook',

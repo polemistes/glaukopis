@@ -1,0 +1,511 @@
+{
+  "id": "book-cover",
+  "name": "Book cover",
+  "group": "other",
+  "source": {
+    "name": "The cover of a printed book, as one sheet: the back, the spine and the front",
+    "url": "",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "notes": "One sheet printed past its edges: the back at the left with the blurb and what is said of the author, the spine in the middle with the title and the author turned to run along it, the front at the right with the title, the subtitle, the author and the first picture of the document. How wide the spine is follows from the number of pages of the book and its paper, said in the design's spine. Which way the spine reads is a choice: from the top, as in English, or from the foot, as often in Scandinavia."
+  },
+  "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "design": {
+    "single": true,
+    "colours": {
+      "ground": "#20384b",
+      "text": "#f5f0e6",
+      "accent": "#e6c886"
+    },
+    "fonts": {
+      "text": "Libertinus Serif",
+      "heading": "Libertinus Serif Display"
+    },
+    "spine": {
+      "pages": 240,
+      "paper": 80
+    },
+    "pages": {
+      "text": {
+        "width": 742.66,
+        "height": 552.76,
+        "panels": [
+          354.33,
+          "spine",
+          354.33
+        ],
+        "top": 42,
+        "foot": 42,
+        "inner": 36,
+        "outer": 36,
+        "fold": 30,
+        "past": 8.5,
+        "ground": "@ground",
+        "boxes": {
+          "text": null,
+          "number": null,
+          "blurb": {
+            "carries": {
+              "part": "blurb"
+            },
+            "panel": 1,
+            "top": 22,
+            "foot": 0,
+            "shrink": 0.7
+          },
+          "about": {
+            "carries": {
+              "part": "about-the-author"
+            },
+            "panel": 1,
+            "foot": 0,
+            "away": 18,
+            "shrink": 0.7,
+            "most": 0.4
+          },
+          "spine-title": {
+            "carries": {
+              "words": "{title}"
+            },
+            "panel": 2,
+            "from": "page",
+            "top": 30,
+            "foot": 30,
+            "inner": 0,
+            "outer": 0,
+            "turn": 90,
+            "stands": "middle",
+            "shrink": 0.4,
+            "style": {
+              "font": "@heading",
+              "size": 15,
+              "lineSpacing": 18,
+              "align": "start",
+              "colour": "@accent"
+            }
+          },
+          "spine-author": {
+            "carries": {
+              "words": "{author}"
+            },
+            "panel": 2,
+            "from": "page",
+            "top": 30,
+            "foot": 30,
+            "inner": 0,
+            "outer": 0,
+            "turn": 90,
+            "stands": "middle",
+            "shrink": 0.4,
+            "style": {
+              "size": 11,
+              "lineSpacing": 14,
+              "align": "end",
+              "caps": "small",
+              "tracking": 0.06
+            }
+          },
+          "title": {
+            "carries": {
+              "words": "{title}"
+            },
+            "panel": 3,
+            "top": 14,
+            "height": 112,
+            "stands": "end",
+            "shrink": 0.45,
+            "style": {
+              "font": "@heading",
+              "size": 34,
+              "lineSpacing": 38,
+              "align": "middle",
+              "colour": "@accent",
+              "hyphenate": false
+            }
+          },
+          "subtitle": {
+            "carries": {
+              "words": "{subtitle}"
+            },
+            "panel": 3,
+            "top": 134,
+            "height": 40,
+            "shrink": 0.6,
+            "style": {
+              "size": 13,
+              "lineSpacing": 16,
+              "align": "middle",
+              "italic": true,
+              "hyphenate": false
+            }
+          },
+          "author": {
+            "carries": {
+              "words": "{author}"
+            },
+            "panel": 3,
+            "foot": 0,
+            "height": 28,
+            "stands": "end",
+            "shrink": 0.5,
+            "style": {
+              "size": 16,
+              "lineSpacing": 19,
+              "align": "middle",
+              "caps": "small",
+              "tracking": 0.08,
+              "hyphenate": false
+            }
+          },
+          "picture": {
+            "carries": "picture",
+            "panel": 3,
+            "top": 186,
+            "foot": 50
+          }
+        }
+      },
+      "more": {
+        "boxes": {
+          "text": {
+            "carries": "text",
+            "panel": 1
+          }
+        }
+      }
+    },
+    "uses": {
+      "all": {
+        "page": "text",
+        "then": [
+          "more"
+        ]
+      }
+    },
+    "styles": {
+      "text": {
+        "size": 11,
+        "lineSpacing": 15,
+        "indentFirst": 0,
+        "between": 7,
+        "align": "start",
+        "hyphenate": false
+      },
+      "blurb": {
+        "scale": 1.0909,
+        "lineScale": 1.0667,
+        "indentFirst": 0,
+        "align": "start",
+        "between": 8
+      },
+      "about-the-author": {
+        "scale": 0.8182,
+        "lineScale": 0.8,
+        "indentFirst": 0,
+        "align": "start",
+        "between": 4
+      },
+      "caption-figure": {
+        "numbered": false
+      },
+      "caption-table": {
+        "numbered": false
+      }
+    },
+    "parts": {
+      "blurb": {
+        "named": false,
+        "text": "blurb"
+      },
+      "about-the-author": {
+        "named": false,
+        "text": "about-the-author"
+      }
+    }
+  },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "125x195mm",
+          "design": {
+            "pages": {
+              "text": {
+                "height": 552.76,
+                "panels": [
+                  354.33,
+                  "spine",
+                  354.33
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "135x215mm",
+          "design": {
+            "pages": {
+              "text": {
+                "height": 609.45,
+                "panels": [
+                  382.68,
+                  "spine",
+                  382.68
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "156x234mm",
+          "design": {
+            "pages": {
+              "text": {
+                "height": 663.31,
+                "panels": [
+                  442.2,
+                  "spine",
+                  442.2
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "5x8in",
+          "design": {
+            "pages": {
+              "text": {
+                "height": 576,
+                "panels": [
+                  360,
+                  "spine",
+                  360
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "6x9in",
+          "design": {
+            "pages": {
+              "text": {
+                "height": 648,
+                "panels": [
+                  432,
+                  "spine",
+                  432
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "spine",
+      "options": [
+        {
+          "id": "top",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "spine-title": {
+                    "turn": 90
+                  },
+                  "spine-author": {
+                    "turn": 90
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "foot",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "spine-title": {
+                    "turn": -90
+                  },
+                  "spine-author": {
+                    "turn": -90
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "picture",
+      "options": [
+        {
+          "id": "framed",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "picture": {
+                    "top": 186,
+                    "foot": 50
+                  },
+                  "author": {
+                    "foot": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "whole",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "picture": {
+                    "from": "page",
+                    "top": 262,
+                    "foot": -8.5,
+                    "inner": 0,
+                    "outer": -8.5
+                  },
+                  "author": {
+                    "top": 178,
+                    "foot": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ground",
+      "options": [
+        {
+          "id": "blue",
+          "design": {
+            "colours": {
+              "ground": "#20384b",
+              "text": "#f5f0e6",
+              "accent": "#e6c886"
+            }
+          }
+        },
+        {
+          "id": "green",
+          "design": {
+            "colours": {
+              "ground": "#2c4436",
+              "text": "#f3efe2",
+              "accent": "#e8d39a"
+            }
+          }
+        },
+        {
+          "id": "red",
+          "design": {
+            "colours": {
+              "ground": "#7a2b24",
+              "text": "#fbf3e8",
+              "accent": "#f1d7a6"
+            }
+          }
+        },
+        {
+          "id": "black",
+          "design": {
+            "colours": {
+              "ground": "#1b1b1b",
+              "text": "#f2f2f2",
+              "accent": "#d9b46a"
+            }
+          }
+        },
+        {
+          "id": "white",
+          "design": {
+            "colours": {
+              "ground": "#fbfaf6",
+              "text": "#1d1d1d",
+              "accent": "#8a2b1f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "options": [
+        {
+          "id": "libertinus-serif",
+          "design": {
+            "fonts": {
+              "text": "Libertinus Serif",
+              "heading": "Libertinus Serif Display"
+            }
+          }
+        },
+        {
+          "id": "inter",
+          "design": {
+            "fonts": {
+              "text": "Inter",
+              "heading": "Inter"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contents": [
+    {
+      "kind": "blurb"
+    },
+    {
+      "kind": "about-the-author"
+    }
+  ],
+  "kinds": [
+    "blurb",
+    "about-the-author"
+  ],
+  "passageKinds": [],
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
+  "outputs": [
+    {
+      "id": "document",
+      "targets": [
+        "pdf"
+      ],
+      "places": [
+        "cover"
+      ]
+    }
+  ]
+}

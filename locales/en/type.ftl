@@ -90,3 +90,29 @@ type-choice-page-135x215mm = 135 × 215 mm
 type-choice-page-170x240mm = 170 × 240 mm
 # The title of the book on pages at the left, and the name of the chapter on those at the right.
 type-choice-head-title-chapter = The title and the chapter
+
+## Laid page by page: the presentation and the book cover.
+
+# The shape of the pages of a presentation, as wide as they are high: that of most screens, and an older one.
+type-choice-page-16x9 = 16 : 9
+type-choice-page-4x3 = 4 : 3
+type-choice-font-libertinus-sans = Libertinus Sans
+# The colour of the pages, behind all that is on them.
+type-choice-ground = Background
+type-choice-ground-light = Light
+type-choice-ground-dark = Dark
+type-choice-ground-blue = Blue
+type-choice-ground-green = Green
+type-choice-ground-red = Red
+type-choice-ground-black = Black
+type-choice-ground-white = White
+# Which way the title and the author on the spine of a book are read: from the
+# top down, as in English, or from the foot up, as often in Scandinavia.
+type-choice-spine = Spine reads
+type-choice-spine-top = From the top
+type-choice-spine-foot = From the foot
+# How large the picture on the front of a cover is: within the margins, or to
+# the edges and past them.
+type-choice-picture = Picture on the front
+type-choice-picture-framed = Within the margins
+type-choice-picture-whole = To the edges
