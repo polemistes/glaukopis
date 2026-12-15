@@ -152,7 +152,9 @@ fn what_is_counted_is_known_by_its_id_also_where_it_had_none() {
         sections: vec![Section { blocks: vec![figure("f"), figure("")], ..section(1, "One") }],
         ..Document::default()
     };
-    let f = form_of(&mut doc, &of_type("textbook"));
+    let mut design = of_type("textbook");
+    design["labels"] = serde_json::json!({"figure": "figure"});
+    let f = form_of(&mut doc, &design);
     let Block::Figure { id, .. } = &doc.sections[0].blocks[1] else { panic!() };
     assert!(!id.is_empty());
     assert_eq!((f.things["f"].whole.as_str(), f.things[id].called.as_str()), ("Figure 1.1.", "Figure 1.2"));

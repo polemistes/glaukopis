@@ -356,6 +356,8 @@ pub struct Hung {
     pub label: Set,
     pub label_room: f64,
     pub label_over: bool,
+    /// The example its number is written by, `@figure 1.`: of which a word processor is told the form of the number.
+    pub sign: String,
     /// The label of one that says none of its own: `figure`, a label of the writer's own, or empty for none.
     pub labelled: String,
     /// What such things are called, *Figure*, where one that has no number is pointed to.

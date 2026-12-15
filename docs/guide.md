@@ -3875,7 +3875,12 @@ What becomes of what is in the file:
   the table, or as a paragraph beside it, as Word and LibreOffice write
   them, also where the image stands in a frame. *Figure 1:* before the
   words is left out, since Glaukopis numbers the figures and tables
-  itself.
+  itself, and gives the image the label *Figure*; *Table 1.* gives a
+  table the label *Table*. Another word in that place, *Map 3:* or
+  *Plate IV.*, gives a label of your own by that word, and a caption
+  that Word or Writer counted itself has the label it was counted by.
+  An image or a table with no such words before its caption, or with no
+  caption, has no label.
   Where the running text says *see Figure 1*, that stays text as it was
   written; put a cross-reference in its place if the number is to follow.
 - **Mathematics** is kept as it is written, in the line or as equations.
@@ -4966,6 +4971,12 @@ and *Section Break*; the character styles *Speaker*, *Stage Direction*,
 style of its name; and for the text of a dedication, an abstract and their like
 a paragraph style of its name as well. The contents, the lists, the notes and
 the numbers of the pages are the program's own, and follow what is changed there.
+So are the numbers of what has a label: each label is counted by Word's or
+Writer's own field for it, *Figure*, *Table* or *Map* as you named it, with
+the numbers the pages have, so that a caption added there is counted with
+the others. The list of figures has what has the label *Figure* and nothing
+else, and the list of tables what has the label *Table*; in **LaTeX** a
+label of your own is a kind of float of its own, with a list of its own.
 
 A **web page** stands in a column of a width that is good to read, and an **e-book**
 leaves the font and the size of the text to the reader, and says of everything

@@ -1,6 +1,7 @@
 //! Documents made as every kind of file but a PDF, and looked into. What is
 //! of all of them, or of none, is in `whole.rs`.
 
+mod labels;
 mod latex;
 mod web;
 mod whole;

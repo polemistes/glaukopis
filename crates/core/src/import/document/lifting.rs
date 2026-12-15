@@ -8,9 +8,11 @@
 //!   made so by LibreOffice, and by Word where the two are to be moved as
 //!   one; other text in frames is text all the same.
 //! - **Paragraphs that say something of a figure or a table** are known by
-//!   their style, whatever it is called in the language of the writer. They
+//!   their style, whatever it is called in the language of the writer, or by
+//!   the field of Word or the sequence of Writer that counts them. They
 //!   are marked, by signs at their beginning that no text has, so that they
-//!   are known again when Pandoc has read them. See `captions.rs`.
+//!   are known again when Pandoc has read them, with the name of what counts
+//!   them, which is their label. See `captions.rs`.
 //! - **Headings written as paragraphs**, as LibreOffice has them in what it
 //!   took from HTML, are made headings.
 //! - **Citations made by a program that keeps references** are set between
@@ -36,6 +38,24 @@ use crate::tr;
 /// What marks a paragraph that says something of a figure or a table: two
 /// signs that are kept for the use of programs, and stand in no text.
 pub(super) const MARK: &str = "\u{F0000}\u{10FFFD}";
+
+/// What stands on each side of the name of the field or the sequence that
+/// counts such a paragraph, after its mark: `SEQ Map` in Word, a sequence
+/// `Map` in Writer. The name has `_` for a space.
+pub(super) const SEQUENCE: char = '\u{F0001}';
+
+/// The mark of a paragraph that says something of a figure or a table, with
+/// the name of what counts it where something does.
+fn mark_with(counted: Option<&str>) -> String {
+    match counted {
+        Some(name) => {
+            let name = name.trim().replace(char::is_whitespace, "_");
+            let name = name.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+            format!("{MARK}{SEQUENCE}{name}{SEQUENCE}")
+        }
+        None => MARK.to_owned(),
+    }
+}
 
 /// The most that one part of a file may hold when it is unpacked.
 const MOST: u64 = 6 * MAX_BYTES;
@@ -475,10 +495,11 @@ fn odt_text(content: &str, styles: Option<&str>) -> Option<String> {
         }
         let Some(style) = attribute(&node, "style-name") else { continue };
         let (caption, outline) = odt_style(&styles, style);
+        let counted = node.descendants().find(|n| is(n, TEXT, "sequence")).and_then(|n| attribute(&n, "name"));
         let Some((begun, ended)) = opening(now, &node) else { continue };
-        if caption {
+        if caption || counted.is_some() {
             if !ended {
-                changes.push(Change { at: begun..begun, with: MARK.to_owned() });
+                changes.push(Change { at: begun..begun, with: mark_with(counted) });
             }
         } else if let Some(level) = outline
             && node.parent().is_some_and(|p| is(&p, OFFICE, "text") || is(&p, TEXT, "section"))
@@ -578,6 +599,26 @@ fn docx_boxes(source: &str, document: &Document) -> Vec<Lift> {
         .collect()
 }
 
+/// The name of the field that counts a paragraph of Word, as Word writes one
+/// in a caption: `SEQ Figure \* ARABIC`, whole or in pieces, or a field of one piece.
+fn docx_sequence(paragraph: &Node) -> Option<String> {
+    let mut said = String::new();
+    for node in paragraph.descendants() {
+        if is(&node, WORD, "instrText") {
+            said.push_str(node.text().unwrap_or(""));
+        } else if is(&node, WORD, "fldSimple") {
+            said.push(' ');
+            said.push_str(attribute(&node, "instr").unwrap_or(""));
+            said.push(' ');
+        } else if is(&node, WORD, "fldChar") && attribute(&node, "fldCharType") == Some("end") {
+            said.push(' ');
+        }
+    }
+    let mut words = said.split_whitespace();
+    words.find(|word| *word == "SEQ")?;
+    words.next().filter(|name| !name.starts_with('\\')).map(str::to_owned)
+}
+
 /// The text of a DOCX as Pandoc is to read it. Nothing, where that is the
 /// text as it is.
 fn docx_text(written: &str, styles: Option<&str>) -> Option<String> {
@@ -585,7 +626,7 @@ fn docx_text(written: &str, styles: Option<&str>) -> Option<String> {
     let now = lifted.as_deref().unwrap_or(written);
 
     let captions = styles.map(docx_captions).unwrap_or_default();
-    if captions.is_empty() {
+    if captions.is_empty() && !now.contains("SEQ") {
         return lifted;
     }
     let document = parse(now)?;
@@ -594,7 +635,8 @@ fn docx_text(written: &str, styles: Option<&str>) -> Option<String> {
         let properties = node.children().find(|c| is(c, WORD, "pPr"));
         let style =
             properties.and_then(|p| p.children().find(|c| is(c, WORD, "pStyle"))).and_then(|s| attribute(&s, "val"));
-        if !style.is_some_and(|s| captions.contains(s)) {
+        let counted = docx_sequence(&node);
+        if !style.is_some_and(|s| captions.contains(s)) && counted.is_none() {
             continue;
         }
         let Some((begun, ended)) = opening(now, &node) else { continue };
@@ -604,7 +646,8 @@ fn docx_text(written: &str, styles: Option<&str>) -> Option<String> {
         let at = properties.map_or(begun, |p| p.range().end);
         let name = called(now, &node);
         let before = name.rsplit_once(':').map(|(before, _)| format!("{before}:")).unwrap_or_default();
-        changes.push(Change { at: at..at, with: format!("<{before}r><{before}t>{MARK}</{before}t></{before}r>") });
+        let mark = mark_with(counted.as_deref());
+        changes.push(Change { at: at..at, with: format!("<{before}r><{before}t>{mark}</{before}t></{before}r>") });
     }
     if changes.is_empty() {
         return lifted;

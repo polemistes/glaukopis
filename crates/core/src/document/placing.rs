@@ -19,6 +19,7 @@ use serde_json::{Value, json};
 use super::pandoc::{Converter, Flavour, attr, tokens};
 use super::{Block, Inline, Table};
 use crate::export::form::{Align, Caps, Hung, Stand};
+use crate::export::package::xml;
 
 /// What has a caption.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -141,27 +142,58 @@ impl Converter<'_> {
 
     /// The label of a figure or a table, as it stands before what is said of
     /// it: `Figure 1.`, set as the design has it. Nothing for one without a number.
+    ///
+    /// In a word processor the thing's own number in it is a field that counts
+    /// it, of its label alone, as one that the writer makes there is: `SEQ
+    /// Figure` in Word, a sequence in Writer. So the program counts it on as
+    /// the pages do, and lists what has the label by it.
     fn label(&self, kind: Kind, id: &str) -> Vec<Value> {
         let written = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
         let Some(written) = written else { return Vec::new() };
         let set = &self.hung(kind).label;
-        let mut label = Vec::new();
+        let upper = |mut words: Vec<Value>| {
+            if set.caps == Caps::Upper {
+                super::pandoc::upper(&mut words);
+            }
+            words
+        };
         // It is on one line, however narrow the room.
-        tokens(&written.whole.trim().replace(' ', "\u{a0}"), &mut label);
-        if set.caps == Caps::Upper {
-            super::pandoc::upper(&mut label);
-        }
+        let on_one_line = |said: &str| {
+            let mut words = Vec::new();
+            tokens(&said.replace(' ', "\u{a0}"), &mut words);
+            upper(words)
+        };
+        let whole = written.whole.trim();
         let name = match kind {
             Kind::Figure => "Figure Label",
             Kind::Table => "Table Label",
         };
         match self.extras.flavour {
             // All that is said of it is in a style of words.
-            Flavour::Docx | Flavour::Odt => {
+            flavour @ (Flavour::Docx | Flavour::Odt) => {
+                let label = match self.counting(kind, written) {
+                    Some(counting) => {
+                        let (before, after) = counting.around;
+                        let mut label = on_one_line(before);
+                        let own =
+                            if set.caps == Caps::Upper { counting.own.to_uppercase() } else { counting.own.clone() };
+                        let field = if flavour == Flavour::Docx {
+                            counting.word_field(&own, &name.replace(' ', ""))
+                        } else {
+                            counting.writer_sequence(&own, id)
+                        };
+                        let format = if flavour == Flavour::Docx { "openxml" } else { "opendocument" };
+                        label.push(json!({"t": "RawInline", "c": [format, field]}));
+                        label.extend(on_one_line(after));
+                        label
+                    }
+                    None => on_one_line(whole),
+                };
                 vec![json!({"t": "Span", "c": [["", [], [["custom-style", name]]], label]})]
             }
             // By a command of the preamble, which says the room after it too.
             Flavour::Latex => {
+                let mut label = on_one_line(whole);
                 let tex = |tex: String| json!({"t": "RawInline", "c": ["latex", tex]});
                 label.insert(0, tex(format!("\\{}label{{", kind.name())));
                 label.push(tex("}".into()));
@@ -169,10 +201,47 @@ impl Converter<'_> {
             }
             _ if self.extras.classes => {
                 let class = format!("gk-{}-label", kind.name());
-                vec![json!({"t": "Span", "c": [["", [class], []], label]})]
+                vec![json!({"t": "Span", "c": [["", [class], []], on_one_line(whole)]})]
             }
-            _ => super::pandoc::looked(label, set),
+            _ => super::pandoc::looked(on_one_line(whole), set),
         }
+    }
+
+    /// The label of a figure or a table as words alone, as a line that says where it belongs has it.
+    fn label_words(&self, kind: Kind, id: &str) -> Vec<Value> {
+        let written = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
+        let Some(written) = written else { return Vec::new() };
+        let mut label = Vec::new();
+        tokens(&written.whole.trim().replace(' ', "\u{a0}"), &mut label);
+        if self.hung(kind).label.caps == Caps::Upper {
+            super::pandoc::upper(&mut label);
+        }
+        label
+    }
+
+    /// How the number of a label is counted in a word processor, where it can be: not where it is a sign, `*`.
+    fn counting<'w>(&self, kind: Kind, written: &'w crate::pages::counting::Written) -> Option<Counting<'w>> {
+        let whole = written.whole.trim();
+        let number = written.number.trim();
+        let at = whole.rfind(number)?;
+        // The thing's own number is the last in it; those before are of what it stands under, words to the program.
+        let own_from =
+            number.char_indices().rev().find(|(_, c)| !c.is_alphanumeric()).map_or(0, |(n, c)| n + c.len_utf8());
+        let own = &number[own_from..];
+        let form = form_of(&self.hung(kind).sign)?;
+        let value = value_of(own, form)?;
+        let label = written.label.as_str();
+        let mut counted = self.extras.counted.borrow_mut();
+        let last = counted.insert(label.to_owned(), value);
+        Some(Counting {
+            around: (&whole[..at + own_from], &whole[at + number.len()..]),
+            own: own.to_owned(),
+            form,
+            value,
+            anew: last.map_or(value != 1, |last| value != last + 1),
+            word: sequence_name(label, self.language, true),
+            writer: sequence_name(label, self.language, false),
+        })
     }
 
     /// What is said of a figure or a table, as the design has it: its label and the words.
@@ -198,7 +267,7 @@ impl Converter<'_> {
         };
         let mut words: Vec<Value> = anchor.into_iter().collect();
         if x.flavour == Flavour::Latex {
-            words.extend(self.listed(kind, said, listed));
+            words.extend(self.listed(said, listed));
         }
         let mut said = self.inlines(said);
         if x.flavour == Flavour::Latex || !x.classes && x.flavour == Flavour::Plain {
@@ -222,6 +291,7 @@ impl Converter<'_> {
             return Vec::new();
         }
         let line = json!({"t": "Para", "c": words});
+        let labelled = x.form.things.get(listed).map_or("", |written| written.label.as_str());
         match x.flavour {
             Flavour::Latex => {
                 let (open, close) = crate::export::latex::around(kind.caption_style());
@@ -237,32 +307,41 @@ impl Converter<'_> {
             }
             Flavour::Docx | Flavour::Odt => {
                 let style = format!("{}{}", kind.caption_style(), side.map(|s| s.1).unwrap_or_default());
-                vec![styled(&style, vec![line])]
+                vec![with_label(styled(&style, vec![line]), labelled)]
             }
-            Flavour::Plain => vec![classed(&[&format!("gk-{}-caption", kind.name())], vec![line])],
+            Flavour::Plain => {
+                vec![with_label(classed(&[&format!("gk-{}-caption", kind.name())], vec![line]), labelled)]
+            }
         }
     }
 
     /// For LaTeX: what a list of the figures or of the tables says of one, its name and number and the
-    /// words, without what stands in them of notes and works.
-    fn listed(&self, kind: Kind, said: &[Inline], id: &str) -> Vec<Value> {
+    /// words, without what stands in them of notes and works. What has the label `figure` is in the list of the
+    /// figures, `table` in that of the tables, whatever it is; one of the writer's own in a list of its own
+    /// (`export/latex.rs`, `own_float`); and what has none in none.
+    fn listed(&self, said: &[Inline], id: &str) -> Vec<Value> {
         let plain: Vec<Inline> =
             said.iter().filter(|i| matches!(i, Inline::Text { .. } | Inline::Math { .. })).cloned().collect();
-        let called = self.extras.form.things.get(id).filter(|written| !written.number.is_empty());
+        let Some(called) = self.extras.form.things.get(id).filter(|written| !written.number.is_empty()) else {
+            return Vec::new();
+        };
         let mut words = Vec::new();
-        if let Some(called) = called {
-            tokens(&called.called.replace(' ', "\u{a0}"), &mut words);
-        }
+        tokens(&called.called.replace(' ', "\u{a0}"), &mut words);
         let words_said = self.inlines(&plain);
-        if words.is_empty() && words_said.is_empty() {
-            return words;
-        }
         let tex = |tex: String| json!({"t": "RawInline", "c": ["latex", tex]});
         if !words.is_empty() && !words_said.is_empty() {
             words.push(tex("\\enspace ".into()));
         }
         words.extend(words_said);
-        words.insert(0, tex(format!("\\{}listed{{", kind.name())));
+        let listed = match called.label.as_str() {
+            "figure" => "\\figurelisted{".to_owned(),
+            "table" => "\\tablelisted{".to_owned(),
+            own => {
+                let float = crate::export::latex::own_float(own);
+                format!("\\phantomsection\\addcontentsline{{l{float}}}{{{float}}}{{")
+            }
+        };
+        words.insert(0, tex(listed));
         words.push(tex("}".into()));
         words
     }
@@ -777,7 +856,7 @@ impl Converter<'_> {
 
     /// A line in the text that says where something belongs that stands at
     /// the end of the document.
-    fn belongs_here(&self, kind: Kind, label: Vec<Value>, which: &str) -> Vec<Value> {
+    fn belongs_here(&self, kind: Kind, label: Vec<Value>, which: &str, id: &str) -> Vec<Value> {
         let mut line = Vec::new();
         let here = super::term(self.language, "document-about-here");
         let (before, after) = here.split_once("{}").unwrap_or(("[", "]"));
@@ -793,10 +872,14 @@ impl Converter<'_> {
         }
         tokens(after, &mut line);
         let line = json!({"t": "Para", "c": line});
+        // A list of the web that is made before the things are put at the end has the line in their place.
+        let labelled = self.extras.form.things.get(id).map_or("", |written| written.label.as_str());
         match self.extras.flavour {
             Flavour::Latex => vec![raw("latex", "\\begin{center}"), line, raw("latex", "\\end{center}")],
             Flavour::Docx | Flavour::Odt => vec![styled(kind.caption_style(), vec![line])],
-            Flavour::Plain => vec![classed(&[&format!("gk-{}-caption", kind.name())], vec![line])],
+            Flavour::Plain => {
+                vec![with_label(classed(&[&format!("gk-{}-caption", kind.name())], vec![line]), labelled)]
+            }
         }
     }
 
@@ -871,7 +954,10 @@ impl Converter<'_> {
         let Some((kind, parts, place, label, which)) = self.item(block, None) else { return };
         match kind {
             Some(kind) if self.at_end(Some(kind)) => {
-                out.extend(self.belongs_here(kind, label, &which));
+                // In a word processor words alone: what counts the thing is in what is said of it, where it stands.
+                let counts = matches!(x.flavour, Flavour::Docx | Flavour::Odt) && !label.is_empty();
+                let label = if counts { self.label_words(kind, thing_id(block)) } else { label };
+                out.extend(self.belongs_here(kind, label, &which, thing_id(block)));
                 // At the end they stand one under the other, where the design has them.
                 let alone = Place { around: false, ..place };
                 let whole = self.stand(kind, parts, alone);
@@ -891,6 +977,119 @@ impl Converter<'_> {
 /// that says where it belongs when it stands at the end, its label, or
 /// what else it is called.
 type Item = (Option<Kind>, Parts, Place, Vec<Value>, String);
+
+/// How the number of a label is counted in a word processor.
+struct Counting<'w> {
+    /// What stands before the thing's own number, and after it.
+    around: (&'w str, &'w str),
+    /// That number, as it is written.
+    own: String,
+    /// Its form: `1`, `a`, `A`, `i` or `I`.
+    form: char,
+    value: u32,
+    /// It does not follow on from the last of its label, and is counted anew from itself.
+    anew: bool,
+    /// What counts it is called in Word, and in Writer.
+    word: String,
+    writer: String,
+}
+
+impl Counting<'_> {
+    /// A field of Word, as Word writes one in a caption: `SEQ Figure \* ARABIC`, told where it begins anew (`\r`).
+    fn word_field(&self, shown: &str, style: &str) -> String {
+        let format = match self.form {
+            'a' => "alphabetic",
+            'A' => "ALPHABETIC",
+            'i' => "roman",
+            'I' => "ROMAN",
+            _ => "ARABIC",
+        };
+        let anew = if self.anew { format!(" \\r {}", self.value) } else { String::new() };
+        format!(
+            "<w:fldSimple w:instr=\" SEQ {} \\* {format}{anew} \"><w:r><w:rPr><w:rStyle w:val=\"{style}\"/><w:noProof/></w:rPr>\
+             <w:t xml:space=\"preserve\">{}</w:t></w:r></w:fldSimple>",
+            xml(&self.word),
+            xml(shown)
+        )
+    }
+
+    /// A sequence of Writer, as Writer writes one: counted on from the last of it, or anew from itself.
+    fn writer_sequence(&self, shown: &str, id: &str) -> String {
+        let name = xml(&self.writer);
+        let formula = if self.anew { format!("ooow:{}", self.value) } else { format!("ooow:{name}+1") };
+        let letters = if matches!(self.form, 'a' | 'A') { " style:num-letter-sync=\"true\"" } else { "" };
+        format!(
+            "<text:sequence text:ref-name=\"ref{}\" text:name=\"{name}\" text:formula=\"{formula}\" \
+             style:num-format=\"{}\"{letters}>{}</text:sequence>",
+            xml(id),
+            self.form,
+            xml(shown)
+        )
+    }
+}
+
+/// The form of the number of a thing itself in its sign, `@figure 1.1.`, where a word processor can count in it.
+fn form_of(sign: &str) -> Option<char> {
+    let sign = crate::pages::counting::Sign::read(sign, None);
+    let numbers = sign.numbers();
+    let written = sign.write(&vec![1; numbers]);
+    written.number.chars().last().filter(|form| matches!(form, '1' | 'a' | 'A' | 'i' | 'I'))
+}
+
+/// The value of a number written in a form.
+fn value_of(own: &str, form: char) -> Option<u32> {
+    match form {
+        '1' => own.parse().ok(),
+        'i' | 'I' => crate::written::roman::value(&own.chars().collect::<Vec<_>>()),
+        'a' | 'A' => {
+            // a … z, aa, bb …
+            let first = own.chars().next()?;
+            let at = u32::from(first).checked_sub(u32::from(form)).filter(|at| *at < 26)?;
+            let times = u32::try_from(own.chars().count()).ok()?;
+            own.chars().all(|c| c == first).then_some((times - 1) * 26 + at + 1)
+        }
+        _ => None,
+    }
+}
+
+/// What counts a label in a word processor: in Word what it is called in the language of the document, as Word
+/// names the field of a caption that the writer makes there (`SEQ Figur`); in Writer its own names of the
+/// program's (`Figure`, `Table`). One of the writer's own is called by its name. A space is `_`.
+pub(crate) fn sequence_name(label: &str, language: Option<&str>, word: bool) -> String {
+    let called = match (label, word) {
+        ("figure", true) => super::term(language, "document-figure"),
+        ("table", true) => super::term(language, "document-table"),
+        ("figure", false) => "Figure".into(),
+        ("table", false) => "Table".into(),
+        (own, _) => own.to_owned(),
+    };
+    let name: String = called
+        .trim()
+        .chars()
+        .map(|c| if c.is_whitespace() { '_' } else { c })
+        .filter(|c| c.is_alphanumeric() || *c == '_')
+        .collect();
+    if name.is_empty() { "Label".into() } else { name }
+}
+
+/// The id of a figure or a table.
+fn thing_id(block: &Block) -> &str {
+    match block {
+        Block::Figure { id, .. } => id,
+        Block::Table(table) => &table.id,
+        _ => "",
+    }
+}
+
+/// What is said of a thing, told which label it has, by which a list finds what has its own (`export/made.rs`).
+fn with_label(mut div: Value, label: &str) -> Value {
+    if !label.is_empty()
+        && let Some(attributes) = div["c"][0][2].as_array_mut()
+    {
+        attributes.push(json!(["label", label]));
+    }
+    div
+}
 
 /// The share of the width that each of several has that stand beside each other.
 fn share_beside(n: usize) -> f64 {

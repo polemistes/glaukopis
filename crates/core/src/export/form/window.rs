@@ -202,13 +202,13 @@ mod tests {
     fn document() -> Value {
         let named = |element: &str, level: u8, blocks: Value| json!({"element": element, "level": level, "heading": [{"kind": "text", "text": "x"}], "blocks": blocks});
         let picture = |id: &str| json!({"kind": "figure", "id": id, "file": ""});
-        let table = json!({"kind": "table", "id": "t", "numbered": false});
+        let table = json!({"kind": "table", "id": "t", "label": ""});
         json!({
             "language": "nb",
             "sections": [
                 named("one", 1, json!([picture("f1")])),
                 named("two", 1, json!([])),
-                named("deep", 2, json!([picture("f2"), table, {"kind": "equation", "id": "e", "tex": "x", "numbered": true}, {"kind": "equation", "id": "e0", "tex": "x"}])),
+                named("deep", 2, json!([picture("f2"), table, {"kind": "equation", "id": "e", "tex": "x", "label": "equation"}, {"kind": "equation", "id": "e0", "tex": "x"}])),
             ],
             "parts": [{"kind": "appendix", "element": "last", "title": [{"kind": "text", "text": "x"}], "sections": []}],
             "order": [{"sections": [0, 3]}, {"part": 0}],
@@ -220,6 +220,7 @@ mod tests {
         let changes = json!([{
             "styles/heading/numbered": true,
             "styles/caption-figure/sign": "@figure 1.1.",
+            "labels/figure": "figure",
         }]);
         let now = numbers(asked(json!({"document": document(), "changes": changes})));
         assert_eq!(
@@ -281,23 +282,23 @@ mod tests {
     }
 
     #[test]
-    fn a_design_of_no_numbers_has_none() {
-        let changes = json!([{"styles/caption-figure/numbered": false, "styles/equation/numbered": true}]);
-        let now = numbers(asked(json!({"document": document(), "changes": changes})));
+    fn a_design_of_no_labels_has_no_numbers() {
+        let now = numbers(asked(json!({"document": document()})));
         assert_eq!(called(&now.things)[2], ("f1", "Figur", ""));
+        assert_eq!(now.things.get("f1").map(|w| w.label.as_str()), Some(""));
         assert!(!now.elements.contains_key("one"), "the names of the plain design have no numbers");
     }
 
-    /// Neither an image nor a table has a number in a plain document, but one that says itself that it has (0133, 0140).
+    /// Neither an image nor a table has a label in a plain document, but one that says itself that it has.
     #[test]
-    fn a_plain_document_numbers_what_says_itself_that_it_has_a_number() {
+    fn a_plain_document_numbers_what_says_itself_that_it_has_a_label() {
         let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
         let design = crate::templates::Templates::new(&resources).design_of("plain");
         let things = json!([
             {"kind": "figure", "id": "f1", "file": ""},
-            {"kind": "figure", "id": "f2", "file": "", "numbered": true},
+            {"kind": "figure", "id": "f2", "file": "", "label": "figure"},
             {"kind": "table", "id": "t1"},
-            {"kind": "table", "id": "t2", "numbered": true},
+            {"kind": "table", "id": "t2", "label": "table"},
         ]);
         let document = json!({"sections": [{"element": "e", "level": 0, "blocks": things}]});
         let now = numbers(asked(json!({"document": document, "design": design})));

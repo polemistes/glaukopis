@@ -510,7 +510,8 @@ fn pictures_become_figures() {
                 caption: vec![text("The shield of Achilles")],
                 alt: "A round shield".into(),
                 width: 50,
-                label: Some("figure".into()),
+                // What is said of it has no word and number before it: it has no label.
+                label: Some(String::new()),
                 align: None,
                 wrap: None,
             },
@@ -600,7 +601,8 @@ fn tables_with_headings_and_spans() {
     let read = read_json(&doc("{}", &[table]), &none);
     let Block::Table(table) = &read.sections[0].blocks[0] else { panic!("{:?}", read.sections[0].blocks) };
     assert_eq!(table.caption, vec![text("Forms of the word")]);
-    assert_eq!(table.label.as_deref(), Some("table"));
+    // Nothing before what is said of it gives it a label.
+    assert_eq!(table.label.as_deref(), Some(""));
     assert_eq!(table.width, 80);
     type Shape = (String, u16, u16, bool, Option<Stand>);
     let shape: Vec<Vec<Shape>> = table
@@ -1117,7 +1119,7 @@ fn markdown_with_everything_in_it() {
         panic!()
     };
     assert_eq!(caption, &vec![text("The shield of Achilles")]);
-    assert_eq!((alt.as_str(), *width, label.as_deref()), ("", 50, Some("figure")));
+    assert_eq!((alt.as_str(), *width, label.as_deref()), ("", 50, Some("")));
     assert_eq!(name, "shield.png");
     assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension);
     assert_eq!(read.pictures, vec![file.clone()]);
@@ -1710,6 +1712,74 @@ Text between.
     let Block::Table(table) = &blocks[1] else { panic!() };
     assert_eq!((document::plain(&table.caption).as_str(), table.label.as_deref()), ("Ringene", Some("table")));
     assert_eq!(blocks[2], paragraph(vec![text("Tabell 1 viser ringene.")]));
+}
+
+/// A Word document with the three kinds of caption: those that say *Figure* or *Table*, one that says a word of the
+/// writer's own, as *Map*, and none; and the captions that Word itself makes, counted by a field, which says the label.
+#[test]
+fn the_labels_of_figures_and_tables_as_word_has_them() {
+    let Some(s) = setup() else { return };
+    let desk = s.desk();
+    fs::write(desk.join("shield.png"), PNG).unwrap();
+    let field = |name: &str, n: u32| {
+        format!(
+            r#"`<w:fldSimple w:instr=" SEQ {name} \* ARABIC "><w:r><w:t>{n}</w:t></w:r></w:fldSimple>`{{=openxml}}"#
+        )
+    };
+    let caption = |words: &str| format!("::: {{custom-style=\"Caption\"}}\n{words}\n:::\n");
+    let table = "| Ring  | Shows |\n|-------|-------|\n| first | stars |\n";
+    let picture = "![](shield.png)\\\n";
+    let parts = [
+        picture.to_owned(),
+        caption("Figure 1: The shield"),
+        picture.to_owned(),
+        caption("Map 1: The coast"),
+        picture.to_owned(),
+        caption("Of the shield, with nothing before it"),
+        picture.to_owned(),
+        "Text between.\n".to_owned(),
+        caption("Table 1: Rings"),
+        table.to_owned(),
+        caption("Of the rings, with nothing before it"),
+        table.to_owned(),
+        // As Word writes them, in the language of the writer.
+        picture.to_owned(),
+        caption(&format!("Figur {}: Skjoldet", field("Figur", 2))),
+        picture.to_owned(),
+        caption(&format!("Kart {}: Kysten", field("Kart", 1))),
+        caption(&format!("Tabell {}: Ringene", field("Tabell", 2))),
+        table.to_owned(),
+    ];
+    fs::write(desk.join("labels.md"), parts.join("\n")).unwrap();
+    s.pandoc(&["labels.md", "-o", "labels.docx"]);
+    let read = s.read(&desk.join("labels.docx")).unwrap();
+    let blocks = &read.sections[0].blocks;
+    let said: Vec<(&str, String, Option<&str>)> = blocks
+        .iter()
+        .filter_map(|b| match b {
+            Block::Figure { caption, label, .. } => Some(("figure", document::plain(caption), label.as_deref())),
+            Block::Table(table) => Some(("table", document::plain(&table.caption), table.label.as_deref())),
+            _ => None,
+        })
+        .collect();
+    let of = |kind, said: &str, label| (kind, said.to_owned(), Some(label));
+    assert_eq!(
+        said,
+        vec![
+            of("figure", "The shield", "figure"),
+            of("figure", "The coast", "Map"),
+            of("figure", "Of the shield, with nothing before it", ""),
+            // Without a caption it has no label either.
+            of("figure", "", ""),
+            of("table", "Rings", "table"),
+            of("table", "Of the rings, with nothing before it", ""),
+            of("figure", "Skjoldet", "figure"),
+            of("figure", "Kysten", "Kart"),
+            of("table", "Ringene", "table"),
+        ],
+        "{blocks:?}"
+    );
+    assert!(!all_text(&read).contains(lifting::MARK) && !all_text(&read).contains(lifting::SEQUENCE));
 }
 
 // ---- citations that programs made ----

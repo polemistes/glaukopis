@@ -15,8 +15,10 @@ use crate::export::package::xml;
 /// the document, moved to the marks where they are to stand
 /// (`<!--gk:toc-->`, `<!--gk:lof-->`, `<!--gk:lot-->`), without the names
 /// that Pandoc gives them: the document has its own over them. Each is a
-/// block of content, told apart by the field it holds.
-pub fn placed(text: &str) -> String {
+/// block of content, told apart by the field it holds. The figures and the
+/// tables are those that the field of their label counts, as Word lists them
+/// (`TOC \c "Figure"`): what has another label, or none, is not in them.
+pub fn placed(text: &str, language: Option<&str>) -> String {
     let Ok(tree) = Document::parse(text) else { return text.to_owned() };
     let mut edits = Edits::default();
     let mut lists: HashMap<&str, String> = HashMap::new();
@@ -39,7 +41,23 @@ pub fn placed(text: &str) -> String {
         whole = without.done(&whole);
         let from = list.range().start;
         let to = whole[from..].find("</w:sdt>").map_or(whole.len(), |n| from + n + "</w:sdt>".len());
-        lists.entry(name).or_insert_with(|| whole[from..to].replace("Image Caption", "Figure Caption"));
+        lists.entry(name).or_insert_with(|| {
+            let list = &whole[from..to];
+            let label = match name {
+                "lof" => "figure",
+                "lot" => "table",
+                _ => return list.to_owned(),
+            };
+            let counted = crate::document::placing::sequence_name(label, language, true);
+            let field = format!(" TOC \\h \\z \\c &quot;{}&quot; ", xml(&counted));
+            match list
+                .find("<w:instrText")
+                .and_then(|at| Some((list[at..].find('>')? + at + 1, list.find("</w:instrText>")?)))
+            {
+                Some((begins, ends)) if begins <= ends => format!("{}{field}{}", &list[..begins], &list[ends..]),
+                _ => list.to_owned(),
+            }
+        });
         edits.remove(list);
     }
     for mark in tree.root().descendants().filter(Node::is_comment) {
@@ -81,6 +99,24 @@ pub fn filled(text: &str, f: &Form) -> String {
         let all = all.iter().filter(|p| of(**p) == style);
         all.map(|p| Entry { at: *p, level: 0, said: words(*p).trim().to_owned() }).collect()
     };
+    // Those that a field counts, of a label: `SEQ Figure`.
+    let counted = |name: &str| -> Vec<Entry> {
+        let counts = |p: &Node| {
+            p.descendants().any(|n| {
+                let field = if is(n, "fldSimple") {
+                    value(n, "instr")
+                } else if is(n, "instrText") {
+                    n.text()
+                } else {
+                    None
+                };
+                let mut words = field.unwrap_or("").split_whitespace();
+                words.next() == Some("SEQ") && words.next() == Some(name)
+            })
+        };
+        let all = all.iter().filter(|p| counts(p));
+        all.map(|p| Entry { at: *p, level: 0, said: words(*p).trim().to_owned() }).collect()
+    };
     let mut edits = Edits::default();
     // The places that the lists lead to, each marked once.
     let mut marked: HashMap<usize, String> = HashMap::new();
@@ -101,9 +137,10 @@ pub fn filled(text: &str, f: &Form) -> String {
             Some((start.range().start, end.range().start))
         });
         let depth = quoted("\\o").and_then(|of| of.rsplit('-').next()?.parse::<u8>().ok()).unwrap_or(9);
-        let list = match quoted("\\t") {
-            Some(style) => captions(&style_id(style)),
-            None => names.iter().map(|e| Entry { at: e.at, level: e.level, said: e.said.clone() }).collect(),
+        let list = match (quoted("\\c"), quoted("\\t")) {
+            (Some(name), _) => counted(name),
+            (None, Some(style)) => captions(&style_id(style)),
+            (None, None) => names.iter().map(|e| Entry { at: e.at, level: e.level, said: e.said.clone() }).collect(),
         };
         let list = list.into_iter().filter(|entry| {
             let at = entry.at.range().start;

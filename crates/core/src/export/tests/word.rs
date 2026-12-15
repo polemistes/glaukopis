@@ -149,6 +149,8 @@ fn whole(s: &Setup, of: &str) -> Request {
     let mut r = with_figures(s);
     r.key = format!("whole-{of}");
     r.design = Some(of_type(s, of));
+    // All images are figures and all tables tables, as the writer may say of them all.
+    r.says(json!({"labels": {"figure": "figure", "table": "table"}}));
     let figures = std::mem::take(&mut r.document.sections[1].blocks);
     // The photograph that is not there is said to be missing.
     let figures: Vec<Block> =
@@ -510,11 +512,11 @@ fn the_contents_stand_where_the_template_puts_them_with_what_is_in_them() {
     assert!(m.style("TOC1").contains(&wide) && !m.style("TOC1").contains("leader"), "{}", m.style("TOC1"));
     assert!(m.style("TOC2").contains("w:leader=\"dot\""), "{}", m.style("TOC2"));
 
-    // The figures and the tables are found by the style of what is said of them, whichever side they stand at.
+    // The figures and the tables are found by the field of their label, whichever side they stand at.
     let mut r = whole(&s, "textbook");
     r.says(json!({"styles": {"figure": {"align": "start"}}}));
     let m = made(&s, &r, "figures");
-    assert!(m.document.contains("TOC \\h \\z \\t &quot;Figure Caption&quot; \\c"), "{}", m.document);
+    assert!(m.document.contains("TOC \\h \\z \\c &quot;Figure&quot;"), "{}", m.document);
     let tree = Tree::parse(&m.document).unwrap();
     assert_eq!(val(paragraph(&tree, "A vase"), "pPr/pStyle", "val"), Some("FigureCaption"));
     assert_eq!(m.document.matches("w:val=\"TableofFigures\"").count(), 3, "two figures and a table");

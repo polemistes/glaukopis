@@ -554,10 +554,10 @@ impl Reading<'_, '_> {
                                 Piece::Block(_) => None,
                             })
                             .collect();
-                        let line = captions::said(line, &mut self.tally.said);
+                        let (line, labelled) = captions::said(line, &mut self.tally.said);
                         if let Some(mut figure) = self.figure(&c[0], title.trim(), named) {
                             if let Block::Figure { caption, label, .. } = &mut figure {
-                                *label = Some(if line.is_empty() { "" } else { "figure" }.into());
+                                *label = Some(labelled.unwrap_or_default());
                                 *caption = line;
                             }
                             out.push(Piece::Block(figure));
@@ -945,8 +945,9 @@ impl Reading<'_, '_> {
     }
 
     /// What is said of a figure or a table: a line, in which no note
-    /// stands, and without a word and a number before it.
-    fn said(&mut self, blocks: &[Value]) -> Vec<Inline> {
+    /// stands, and without a word and a number before it; and the label that
+    /// those give, where they stand.
+    fn said(&mut self, blocks: &[Value]) -> (Vec<Inline>, Option<String>) {
         let converted = self.blocks(blocks);
         let line = line_of(converted, &mut self.hoisted);
         captions::said(line, &mut self.tally.said)
@@ -954,7 +955,7 @@ impl Reading<'_, '_> {
 
     /// What Pandoc calls a figure: something with a caption, most often a picture.
     fn pandoc_figure(&mut self, c: &Value, out: &mut Vec<Block>) {
-        let caption = self.said(list(&c[1][1]));
+        let (caption, labelled) = self.said(list(&c[1][1]));
         let mut within = self.blocks(list(&c[2]));
         let figures = within.iter().filter(|b| matches!(b, Block::Figure { .. })).count();
         if figures == 1 {
@@ -964,7 +965,7 @@ impl Reading<'_, '_> {
                     if captions::said_twice(alt, &document::plain(&caption)) {
                         alt.clear();
                     }
-                    *label = Some(if caption.is_empty() { "" } else { "figure" }.into());
+                    *label = Some(labelled.clone().unwrap_or_default());
                     *said = caption.clone();
                 }
             }
@@ -975,7 +976,7 @@ impl Reading<'_, '_> {
     }
 
     fn table(&mut self, c: &Value, out: &mut Vec<Block>) {
-        let caption = self.said(list(&c[1][1]));
+        let (caption, labelled) = self.said(list(&c[1][1]));
         let columns: Vec<Option<Stand>> = list(&c[2]).iter().map(|spec| stand_of(&spec[0])).collect();
         let shares: f64 = list(&c[2]).iter().filter_map(|spec| inner(&spec[1]).as_f64()).sum();
         let mut rows: Vec<Vec<Cell>> = Vec::new();
@@ -994,7 +995,7 @@ impl Reading<'_, '_> {
         }
         out.push(Block::Table(Table {
             id: String::new(),
-            label: Some(if caption.is_empty() { "" } else { "table" }.into()),
+            label: Some(labelled.unwrap_or_default()),
             caption,
             rows,
             align: None,

@@ -33,6 +33,8 @@ fn whole(s: &Setup, design: &str) -> Request {
     let mut r = request("chicago-author-date");
     r.key = format!("writer-{design}");
     r.design = Some(design_of(design));
+    // All images are figures and all tables tables, as the writer may say of them all.
+    r.says(json!({"labels": {"figure": "figure", "table": "table"}}));
     let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
     let vase = add_picture(&s.pictures, "vase.png", &PNG);
     let figure = |id: &str, picture: &crate::library::FileView, extension: &str, said: &str, width: u8| Block::Figure {
@@ -609,9 +611,12 @@ fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
     let Some(s) = setup() else { return };
     let read = Read::of(&made(&s, &whole(&s, "textbook")));
     let c = &read.content;
-    assert_eq!(c.matches("<text:table-of-content ").count(), 3, "{c}");
+    assert_eq!(c.matches("<text:table-of-content ").count(), 1, "{c}");
+    assert_eq!(c.matches("<text:illustration-index ").count() + c.matches("<text:table-index ").count(), 2, "{c}");
     let tree = roxmltree::Document::parse(c).unwrap();
-    let mut lists = tree.descendants().filter(|n| n.has_tag_name((TEXT, "table-of-content")));
+    let mut lists = tree.descendants().filter(|n| {
+        ["table-of-content", "illustration-index", "table-index"].iter().any(|of| n.has_tag_name((TEXT, *of)))
+    });
     let lines = |list: &roxmltree::Node| -> Vec<(String, String)> {
         let body = list.children().find(|n| n.has_tag_name((TEXT, "index-body"))).unwrap();
         let of = |n: roxmltree::Node| -> String {
@@ -654,7 +659,11 @@ fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
     assert!(!tree.descendants().any(|n| n.has_tag_name((TEXT, "h")) && c[n.range()].contains(">Contents<")), "{c}");
     let figures = lines(&lists.next().unwrap());
     assert_eq!(figures[1].1.trim_end_matches('1'), "Figure\u{a0}1.1. The shield of Achilles, as the poem has it");
-    assert!(c.contains("<text:index-source-style text:style-name=\"Table_20_Caption\"/>"), "{c}");
+    // The lists of figures and of tables are Writer's own, of the sequence of the label.
+    assert!(
+        c.contains("<text:table-index-source text:use-caption=\"true\" text:caption-sequence-name=\"Table\""),
+        "{c}"
+    );
 }
 
 #[test]

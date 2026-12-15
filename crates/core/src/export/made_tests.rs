@@ -340,7 +340,7 @@ fn every_kind_of_file_makes_what_is_made_under_a_chapter_the_chapters() {
     assert!(e.warnings.is_empty(), "{:?}", e.warnings);
     let d = unzip(&docx, "word/document.xml");
     assert!(d.contains("TOC \\o &quot;1-9&quot; \\h \\z \\u \\b gk_made_1"), "{d}");
-    assert!(d.contains("TOC \\h \\z \\t &quot;Table Caption&quot; \\c \\b gk_made_2"), "{d}");
+    assert!(d.contains("TOC \\h \\z \\c &quot;Table&quot; \\b gk_made_2"), "{d}");
     let (open, close) = (at(&d, "w:name=\"gk_made_1\""), at(&d, "<w:bookmarkEnd w:id=\"900001\""));
     assert!(open < at(&d, "Alpha cites") && at(&d, "Beta says") < close && close < at(&d, "Zephyr"), "{d}");
     assert_eq!(count(&d, "Johns Hopkins"), 3, "three lists: {d}");

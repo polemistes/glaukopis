@@ -141,8 +141,9 @@ struct Reading<'a> {
     numbered: Vec<String>,
     /// Where each list goes.
     lists: Vec<(List, (usize, usize), Option<usize>)>,
-    /// What is said of the figures and of the tables, with a name to go to it by.
-    said: [Vec<(String, String)>; 2],
+    /// What is said of the figures and of the tables, with a name to go to it by and the sequence that counts it, which
+    /// is of its label: those of `Figure` are listed as figures, those of `Table` as tables, whatever they are said of.
+    said: Vec<(String, String, String)>,
     /// The name of a block that the next paragraph is to have.
     anchor: Option<&'a str>,
     anchors: usize,
@@ -373,10 +374,11 @@ impl<'a> Reading<'a> {
             .into_iter()
             .find(|(style, _)| par.style.starts_with(style))
             .map(|(_, of)| of);
-        if let Some(of) = caption {
+        let counted = node.descendants().find(|n| is(n, "sequence")).and_then(|n| attribute(&n, "name"));
+        if let Some(counted) = counted.filter(|_| caption.is_some()) {
             let words = words_in(node);
             let anchor = self.anchored(node, "gk-said");
-            self.said[of].push((words, anchor));
+            self.said.push((words, anchor, counted.to_owned()));
         }
         let known = self.styles.get(&par.style).cloned();
         if let Some(style) = &known {
@@ -1013,7 +1015,7 @@ pub fn written(source: &str, f: &Form, formulas: &HashMap<String, String>) -> cr
         formulas,
         numbered: Vec::new(),
         lists: Vec::new(),
-        said: [Vec::new(), Vec::new()],
+        said: Vec::new(),
         anchor: None,
         anchors: 0,
         cells: Cells::default(),
@@ -1030,10 +1032,42 @@ pub fn written(source: &str, f: &Form, formulas: &HashMap<String, String>) -> cr
     let mut flow = Flow::new(true);
     flow.wide = true;
     r.blocks(body, &mut flow);
+    r.declare(&body);
     Ok(r.finished())
 }
 
 impl Reading<'_> {
+    /// The sequences that count what is said of figures and tables, declared as Writer declares them, at the head of
+    /// the text: those of a label of the writer's own are made as Writer makes one when it is asked for.
+    fn declare(&mut self, body: &Node) {
+        let mut names: BTreeSet<&str> =
+            body.descendants().filter(|n| is(n, "sequence")).filter_map(|n| attribute(&n, "name")).collect();
+        let declared = body.children().find(|n| is(n, "sequence-decls"));
+        for said in declared.iter().flat_map(|d| d.children()).filter(|n| is(n, "sequence-decl")) {
+            if let Some(name) = attribute(&said, "name") {
+                names.remove(name);
+            }
+        }
+        if names.is_empty() {
+            return;
+        }
+        let said: String = names
+            .iter()
+            .map(|name| format!("<text:sequence-decl text:display-outline-level=\"0\" text:name=\"{}\"/>", xml(name)))
+            .collect();
+        match declared {
+            Some(declared) if declared.has_children() => {
+                let at = declared.range().end - "</text:sequence-decls>".len();
+                self.edit((at, at), said);
+            }
+            Some(declared) => self.edit(range(&declared), format!("<text:sequence-decls>{said}</text:sequence-decls>")),
+            None => {
+                let at = inside(body);
+                self.edit((at, at), format!("<text:sequence-decls>{said}</text:sequence-decls>"));
+            }
+        }
+    }
+
     fn finished(mut self) -> Written {
         let mut titles: Vec<(&'static str, String)> = Vec::new();
         let mut unlisted = BTreeSet::new();
@@ -1119,42 +1153,50 @@ impl Reading<'_> {
                 List::Tables => (stored(TABLES_ENTRY), self.f.lists_fill.as_str()),
             };
             let leader = fill.chars().next().map(|c| format!(" style:leader-char=\"{}\"", xml(&c.to_string())));
-            format!(
-                "<text:table-of-content-entry-template text:outline-level=\"{level}\" text:style-name=\"{style}\">\
-                 <text:index-entry-link-start/><text:index-entry-text/><text:index-entry-tab-stop style:type=\"right\"{}/>\
-                 <text:index-entry-page-number/><text:index-entry-link-end/>\
-                 </text:table-of-content-entry-template>",
-                leader.unwrap_or_default()
-            )
-        };
-        let (attributes, sources) = match list {
-            List::Contents => (
-                format!("text:outline-level=\"{}\" text:use-index-marks=\"false\"", self.f.contents_depth),
-                String::new(),
-            ),
-            _ => {
-                let kind = if list == List::Figures { "Figure" } else { "Table" };
-                let styles: String = ["", "_20_Left", "_20_Right"]
-                    .iter()
-                    .map(|side| format!("<text:index-source-style text:style-name=\"{kind}_20_Caption{side}\"/>"))
-                    .collect();
-                (
-                    "text:outline-level=\"1\" text:use-outline-level=\"false\" text:use-index-marks=\"false\" \
-                     text:use-index-source-styles=\"true\""
-                        .to_owned(),
-                    format!("<text:index-source-styles text:outline-level=\"1\">{styles}</text:index-source-styles>"),
-                )
+            let leader = leader.unwrap_or_default();
+            match list {
+                List::Contents => format!(
+                    "<text:table-of-content-entry-template text:outline-level=\"{level}\" text:style-name=\"{style}\">\
+                     <text:index-entry-link-start/><text:index-entry-text/><text:index-entry-tab-stop style:type=\"right\"{leader}/>\
+                     <text:index-entry-page-number/><text:index-entry-link-end/>\
+                     </text:table-of-content-entry-template>"
+                ),
+                // Such a list has one kind of entry, without the link, which its entries in the body have all the same.
+                _ => {
+                    let index = if list == List::Figures { "illustration-index" } else { "table-index" };
+                    format!(
+                        "<text:{index}-entry-template text:style-name=\"{style}\"><text:index-entry-text/>\
+                         <text:index-entry-tab-stop style:type=\"right\"{leader}/><text:index-entry-page-number/>\
+                         </text:{index}-entry-template>"
+                    )
+                }
             }
+        };
+        // The figures and the tables are Writer's own lists of what a sequence counts, of their label.
+        let (index, counted) = match list {
+            List::Contents => ("table-of-content", ""),
+            List::Figures => ("illustration-index", "Figure"),
+            List::Tables => ("table-index", "Table"),
+        };
+        let attributes = match list {
+            List::Contents => {
+                format!("text:outline-level=\"{}\" text:use-index-marks=\"false\"", self.f.contents_depth)
+            }
+            _ => format!(
+                "text:use-caption=\"true\" text:caption-sequence-name=\"{counted}\" text:caption-sequence-format=\"text\""
+            ),
         };
         let words = shown.as_ref().map(|(_, words)| xml(words)).unwrap_or_default();
         let mut s = format!(
-            "<text:table-of-content text:name=\"gk-list-{nth}\" text:protected=\"true\"><text:table-of-content-source \
+            "<text:{index} text:name=\"gk-list-{nth}\" text:protected=\"true\"><text:{index}-source \
              {attributes}><text:index-title-template text:style-name=\"{}\">{words}</text:index-title-template>",
             stored(title)
         );
-        (1..=10).for_each(|level| s.push_str(&entry(level)));
-        s.push_str(&sources);
-        s.push_str("</text:table-of-content-source><text:index-body>");
+        match list {
+            List::Contents => (1..=10).for_each(|level| s.push_str(&entry(level))),
+            _ => s.push_str(&entry(1)),
+        }
+        let _ = write!(s, "</text:{index}-source><text:index-body>");
         if let Some((style, words)) = shown {
             let _ = write!(
                 s,
@@ -1180,14 +1222,13 @@ impl Reading<'_> {
                     line(&format!("Contents_20_{}", head.level), &head.words, &head.anchor);
                 }
             }
-            List::Figures => {
-                self.said[0].iter().for_each(|(words, anchor)| line(&stored(FIGURES_ENTRY), words, anchor));
-            }
-            List::Tables => {
-                self.said[1].iter().for_each(|(words, anchor)| line(&stored(TABLES_ENTRY), words, anchor));
+            List::Figures | List::Tables => {
+                let style = stored(if list == List::Figures { FIGURES_ENTRY } else { TABLES_ENTRY });
+                let listed = self.said.iter().filter(|(.., by)| by == counted);
+                listed.for_each(|(words, anchor, _)| line(&style, words, anchor));
             }
         }
-        s.push_str("</text:index-body></text:table-of-content>");
+        let _ = write!(s, "</text:index-body></text:{index}>");
         s
     }
 

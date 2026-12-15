@@ -97,7 +97,7 @@ pub fn finished(bytes: &[u8], f: &Form, properties: &Properties, p: &Particulars
     let styles = styles::styles(f, None, &p.highlights);
     rewrite(bytes, |files| {
         let document = text_of(files, "word/document.xml")?;
-        let document = right::document(&lists::placed(&document), f, &styles.fixed);
+        let document = right::document(&lists::placed(&document, p.language.as_deref()), f, &styles.fixed);
         let document = lists::filled(&document, f);
         let (document, parts) = margins::sections(&document, f, &styles.before, p.lettered_footnotes);
         put(files, "word/document.xml", document);

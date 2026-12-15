@@ -340,6 +340,7 @@ impl Reading<'_> {
             label: self.sign(caption),
             label_room: label.sign_room,
             label_over: label.sign_over,
+            sign: label.sign.clone(),
             labelled: labelled.to_owned(),
             called: term(self.language, word),
             gathered: false,

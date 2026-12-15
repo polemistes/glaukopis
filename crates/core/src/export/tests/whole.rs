@@ -1482,17 +1482,21 @@ fn the_editors_and_the_translators_stand_on_the_title_page_in_lines_of_their_own
 }
 
 #[test]
-fn a_picture_is_no_figure_where_the_design_does_not_number_pictures() {
+fn a_picture_is_no_figure_where_the_design_gives_pictures_no_label() {
     let Some(s) = setup() else { return };
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
     let mut r = with_figures(&s);
-    r.says(json!({"styles": {"caption-figure": {"numbered": false}}}));
     let tex = out.join("unnumbered.tex");
     export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
     let text = fs::read_to_string(&tex).unwrap();
-    assert!(!text.contains("Figure~"), "{text}");
+    assert!(!text.contains("figurelabel{Figure~1") && !text.contains("figurelabel{Figure~2"), "{text}");
     assert!(text.contains("The shield, as"), "what is said under it stays: {text}");
+    // All images said to be figures: those that say nothing of themselves are.
+    r.says(json!({"labels": {"figure": "figure"}}));
+    export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+    let text = fs::read_to_string(&tex).unwrap();
+    assert!(text.contains("\\figurelabel{Figure~1.} The shield, as"), "{text}");
 }
 
 #[test]
@@ -1510,12 +1514,12 @@ fn a_table_is_numbered_as_the_design_says_where_it_says_nothing() {
         export(&s.ctx(), r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         fs::read_to_string(&tex).unwrap()
     };
-    r.says(json!({"styles": {"caption-table": {"numbered": false}}}));
+    r.says(json!({"labels": {"table": ""}}));
     let text = latex(&r, "tables-unnumbered.tex");
     assert!(!text.contains("\\tablelabel{Table~1.} As the document says"), "{text}");
     assert!(text.contains("As the document says"), "what is said of it stays: {text}");
     assert!(text.contains("\\tablelabel{Table~1.} Numbered"), "one that says so is counted alone: {text}");
-    r.says(json!({"styles": {"caption-table": {"numbered": true}}}));
+    r.says(json!({"labels": {"table": "table"}}));
     let text = latex(&r, "tables-numbered.tex");
     assert!(text.contains("\\tablelabel{Table~1.} As the document says"), "{text}");
     assert!(text.contains("\\tablelabel{Table~2.} Numbered"), "{text}");

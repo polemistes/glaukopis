@@ -214,7 +214,10 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
     order.extend([Placed::Part(6), Placed::Part(7)]);
     document.order = Some(order);
     let design = Templates::new(&s.resources).design_of(of);
-    Request::new(document, "chicago-author-date", Some(design), of)
+    let mut r = Request::new(document, "chicago-author-date", Some(design), of);
+    // All images are figures and all tables tables, as the writer may say of them all.
+    r.says(json!({"labels": {"figure": "figure", "table": "table"}}));
+    r
 }
 
 /// Writes the files that a person looks at, into `GLAUKOPIS_LOOK_AT`.

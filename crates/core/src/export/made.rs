@@ -294,10 +294,10 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
     match here.part {
         GeneratedPart::Contents | GeneratedPart::ListOfFigures | GeneratedPart::ListOfTables => {
             out.extend(heading(here, m, true));
-            let (list, caption) = match here.part {
+            let (list, label) = match here.part {
                 GeneratedPart::Contents => ("toc", ""),
-                GeneratedPart::ListOfFigures => ("lof", "Figure Caption"),
-                _ => ("lot", "Table Caption"),
+                GeneratedPart::ListOfFigures => ("lof", "figure"),
+                _ => ("lot", "table"),
             };
             if latex {
                 let name = mark_name(n);
@@ -315,7 +315,9 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                 out.push(docx_field(&if list == "toc" {
                     format!("TOC \\o \"1-9\" \\h \\z \\u \\b {name}")
                 } else {
-                    format!("TOC \\h \\z \\t \"{caption}\" \\c \\b {name}")
+                    // What the field of its label counts, as Word makes a list of figures.
+                    let counted = crate::document::placing::sequence_name(label, m.converter.language, true);
+                    format!("TOC \\h \\z \\c \"{counted}\" \\b {name}")
                 }));
             } else {
                 out.push(list_place(n, list));
@@ -475,19 +477,22 @@ fn line_of(block: &Value) -> Vec<Value> {
     }
 }
 
-/// Whether a block is what is said of a figure or a table: by its class on
-/// the web, the e-book and in Markdown, by its style in Writer.
+/// Whether a block is what is said of a figure or a table that a list has: by its class on the web, the e-book and
+/// in Markdown, by its style in Writer; and by its label, `figure` for the list of figures and `table` for that of
+/// tables, whatever it is said of.
 fn caption_of(block: &Value, of: &str) -> bool {
     if block["t"] != "Div" {
         return false;
     }
     let attr = &block["c"][0];
-    let class = format!("gk-{}-caption", if of == "lof" { "figure" } else { "table" });
-    let style = if of == "lof" { "Figure Caption" } else { "Table Caption" };
-    attr[1].as_array().is_some_and(|c| c.iter().any(|c| c == class.as_str()))
-        || attr[2].as_array().is_some_and(|a| {
-            a.iter().any(|kv| kv[0] == "custom-style" && kv[1].as_str().is_some_and(|s| s.starts_with(style)))
-        })
+    let labelled = if of == "lof" { "figure" } else { "table" };
+    let said =
+        |name: &str| attr[2].as_array().and_then(|a| a.iter().find(|kv| kv[0] == name)).and_then(|kv| kv[1].as_str());
+    let caption = attr[1]
+        .as_array()
+        .is_some_and(|c| c.iter().any(|c| matches!(c.as_str(), Some("gk-figure-caption" | "gk-table-caption"))))
+        || said("custom-style").is_some_and(|s| s.starts_with("Figure Caption") || s.starts_with("Table Caption"));
+    caption && said("label") == Some(labelled)
 }
 
 /// What a list finds between its marks, in order, each with its level and

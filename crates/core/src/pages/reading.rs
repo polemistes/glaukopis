@@ -1114,10 +1114,11 @@ impl<'a> Reader<'a> {
                     let look = self.under(Stands::of(style)).look.clone();
                     let sign = Sign::read_as(&look.sign, self.language, own);
                     let written = if label.is_empty() {
-                        // One without a label is called by what such things are called, where that is a word.
+                        // One without a label is called by what such things are called, where that is a word, and
+                        // has nothing before it.
                         let bare = sign.write(&[]);
                         let called = bare.called.chars().any(char::is_alphabetic);
-                        Written { number: String::new(), ..if called { bare } else { Written::default() } }
+                        Written { called: if called { bare.called } else { String::new() }, ..Written::default() }
                     } else {
                         let here = self.settled[n].division;
                         let (of, mut numbers) = counted.over_a_figure(here, sign.numbers().saturating_sub(1));

@@ -851,6 +851,13 @@ fn contents(f: &Form, has: &dyn Fn(&str) -> bool) -> String {
     out
 }
 
+/// The kind of float of a label of the writer's own, `Map`: its letters, after the program's own sign so that it is
+/// none that LaTeX has already.
+pub(crate) fn own_float(label: &str) -> String {
+    let letters: String = label.chars().filter(char::is_ascii_alphabetic).map(|c| c.to_ascii_lowercase()).collect();
+    format!("gk{}", if letters.is_empty() { "label" } else { &letters })
+}
+
 /// Figures and tables, and what is said of them.
 fn things(f: &Form, p: &Particulars) -> String {
     let mut out = String::from("\\usepackage{float}\n\\usepackage{graphicx}\n\\usepackage{needspace}\n");
@@ -882,6 +889,20 @@ fn things(f: &Form, p: &Particulars) -> String {
             out,
             "\\newcommand{{\\{of}listed}}[1]{{\\phantomsection\\addcontentsline{{{list}}}{{{of}}}{{#1}}}}"
         );
+    }
+    // A label of the writer's own is a kind of float of its own, as one would make it in LaTeX: with its own list,
+    // which `\listof` writes, and its name.
+    // Two that have the same letters are one.
+    let mut own: std::collections::BTreeMap<String, &str> = std::collections::BTreeMap::new();
+    for written in f.things.values() {
+        let label = written.label.as_str();
+        if !matches!(label, "" | "figure" | "table" | "equation") {
+            let at = own.entry(own_float(label)).or_insert(label);
+            *at = (*at).min(label);
+        }
+    }
+    for (float, label) in own {
+        let _ = writeln!(out, "\\newfloat{{{float}}}{{htbp}}{{l{float}}}\\floatname{{{float}}}{{{}}}", escape(label));
     }
     if p.tables {
         let ruled = &f.ruled;

@@ -124,6 +124,9 @@ pub struct Extras {
     /// What is made of each part made deeper down than the parts, by its
     /// number (record 0182, `export/made.rs`): written in its section's place.
     pub made: RefCell<HashMap<u32, Vec<Value>>>,
+    /// Of each label, the number that a word processor last counted it to, so that where the next does not follow
+    /// on, it is told to begin again from it (`placing.rs`).
+    pub(super) counted: RefCell<HashMap<String, u32>>,
 }
 
 impl Extras {
