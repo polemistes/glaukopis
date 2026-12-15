@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::book::Book;
 use super::booklet::{Booklet, Paper, Placed, Thickness, impose};
-use super::flow_tests::small;
+use super::flow_tests::{say, small};
 use super::pdf::{About, Made, asked, written};
 use super::reading_tests::{of as of_blocks, read_with_pictures};
 use crate::document::fixtures::{para, text};
@@ -149,7 +149,7 @@ fn words_on(file: &lopdf::Document, page: u32) -> String {
 fn the_sheets_of_a_booklet_in_its_pdf_have_the_right_pages_beside_each_other_and_back_to_back() {
     let book = a_book(24);
     let count = book.pages.len();
-    assert!(count > 4 && count % 4 != 0, "{count} pages");
+    assert!(count > 4 && !count.is_multiple_of(4), "{count} pages");
     let pages = lopdf::Document::load_mem(&written(&book, &About::default()).unwrap()).unwrap();
     let paper = Paper { width: 400.0, height: 300.0 };
     let booklet = Booklet { paper, moved: None };
@@ -178,4 +178,28 @@ fn the_sheets_of_a_booklet_in_its_pdf_have_the_right_pages_beside_each_other_and
     assert_eq!(imposed.sides[0][1].as_ref().map(|of| of.page), Some(0));
     assert_eq!(imposed.sides[0][0].as_ref().map(|of| of.page), (count == last).then_some(last - 1));
     assert_eq!(imposed.sides[1][0].as_ref().map(|of| of.page), Some(1));
+}
+
+/// A booklet of three sheets on paper as thick as card, its pages grey so that where each stands is seen, the
+/// inner moved towards the fold, to be looked at: `GLAUKOPIS_PAGES=<folder>` says where it is put.
+#[test]
+fn a_booklet_to_be_looked_at() {
+    let mut design = small(200.0, 280.0, json!({}));
+    say(&mut design, json!({"ground": "#d8d8d8"}));
+    let blocks = (0..24).map(|n| para(vec![text(&format!("Mark{n:02} {}", WORDS.repeat(2 + n % 4)))])).collect();
+    let book = Book::new(read_with_pictures(&of_blocks(blocks), &design, "chicago-author-date", None), design);
+    let booklet =
+        Booklet { paper: Paper { width: 300.0, height: 420.0 }, moved: Some(Thickness::Said { millimetres: 1.5 }) };
+    let bytes = asked(&book, &About::default(), &Made::Booklet(booklet.clone())).unwrap();
+    let imposed = book.imposed(&booklet);
+    assert!(imposed.told.sheets >= 2, "{} sheets", imposed.told.sheets);
+    if let Some(to) = std::env::var_os("GLAUKOPIS_PAGES").filter(|to| !to.is_empty()) {
+        std::fs::write(std::path::Path::new(&to).join("booklet.pdf"), &bytes).unwrap();
+        for (n, side) in imposed.sides.iter().enumerate() {
+            let svg = super::booklet::svg(&book, &imposed, n).unwrap();
+            std::fs::write(std::path::Path::new(&to).join(format!("booklet-side-{}.svg", n + 1)), svg).unwrap();
+            let pages = side.iter().map(|of| of.as_ref().map_or("-".into(), |of| (of.page + 1).to_string()));
+            println!("side {}: {}", n + 1, pages.collect::<Vec<_>>().join(" "));
+        }
+    }
 }
