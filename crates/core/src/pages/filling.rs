@@ -28,6 +28,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::adjusting::{DRAWN, Goes, Pin};
+use super::blocks::Pad;
 use super::carried::Pages;
 use super::down::half;
 use super::figure::Wall;
@@ -406,7 +407,10 @@ impl Maker<'_> {
         let highest = |nth: usize, left: bool| {
             let sheet = self.sheet(pages, nth, left, None);
             let texts = sheet.boxes.iter().filter(|b| b.of.carries == Carries::Text);
-            let high = |b: &SheetBox| b.of.place(&sheet.page, left, None).less(&b.of.pad()).height;
+            let high = |b: &SheetBox| {
+                let whole = b.of.place(&sheet.page, left, None);
+                whole.less(&b.of.pad_on(&sheet.page, left, &whole)).height
+            };
             texts.map(high).fold(0.0, f64::max)
         };
         let after = pages.nth(nth) + 1..pages.designs.len();
@@ -619,7 +623,10 @@ impl Maker<'_> {
             match (&of.carries, &there.words) {
                 _ if of.by == By::Line => holding(Some(0.0), Holds::Carried(Vec::new())),
                 (Carries::Text, _) => holding(None, Holds::Text(Vec::new())),
-                (_, Some(words)) => holding(Some(words.height() + pad.top + pad.foot), Holds::Words(words.clone())),
+                (_, Some(words)) => {
+                    let high = words.height() + words.pad.top + words.pad.foot;
+                    holding(Some(high), Holds::Words(words.clone()))
+                }
                 (Carries::Nothing, _) => holding(None, Holds::Nothing),
                 (Carries::Image(_), _) => there.image.as_ref().map_or_else(
                     || holding(nothing, Holds::Nothing),
@@ -783,7 +790,17 @@ impl Maker<'_> {
         away: &[Outline],
     ) -> (PageBox, Vec<Rest>) {
         let of = &there.of;
-        let pad = of.pad();
+        let (page, at_left) = (&sheet.page, sheet.left);
+        // What is written in it is kept off the edges of the page that it reaches; a picture in it is not, and reaches
+        // so much further at each side.
+        let pad = of.pad_on(page, at_left, &of.place(page, at_left, None));
+        let own = of.pad();
+        let beyond = Pad {
+            top: pad.top - own.top,
+            foot: pad.foot - own.foot,
+            start: pad.start - own.start,
+            end: pad.end - own.end,
+        };
         // A table in it may be divided within a row, which is to have room where it goes on.
         let has_tables = || loads.iter().filter_map(|rest| self.flow.left_of(rest)).any(|item| self.has_tables(item));
         let narrowest = if has_tables() { self.narrowest(&of.carries) } else { f64::INFINITY };
@@ -812,7 +829,16 @@ impl Maker<'_> {
                 let alone = Into::alone(left, of, self.text);
                 let goal = self.limit_of(item);
                 let into = Into { pass: pass || n > 0, away, narrowest, goal, ..alone };
-                let poured = self.load(sheet, item, load, into);
+                // Only what stands first in it reaches up to its top.
+                let top = if out.down + apart > 0.0 { 0.0 } else { beyond.top };
+                let reach = Pad { top, ..beyond };
+                let reach = Pad {
+                    top: reach.top / scale,
+                    foot: reach.foot / scale,
+                    start: reach.start / scale,
+                    end: reach.end / scale,
+                };
+                let poured = self.load(sheet, item, load, into, &reach);
                 out.down += apart + poured.height;
                 out.lines.extend(poured.lines);
                 out.pieces.extend(poured.pieces);
@@ -832,22 +858,19 @@ impl Maker<'_> {
         };
         // Where the box stands when what is in it goes so far down, and where that stands in it.
         let at = |down: f64| {
-            let whole = of.place(&sheet.page, sheet.left, Some(down + pad.top + pad.foot));
+            let (whole, pad) = of.placed(page, at_left, down);
             let inner = whole.less(&pad);
             let by = (inner.height - down).max(0.0) * part_of(of.stands);
             (whole, Rect { y: inner.y + by, height: inner.height - by, ..inner })
         };
-        let room = of.place(&sheet.page, sheet.left, None).less(&pad);
-        let most = if of.is_high() {
-            Some(room.height)
-        } else {
-            of.highest(&sheet.page).map(|most| most - pad.top - pad.foot)
-        };
+        let room = of.place(page, at_left, None).less(&pad);
+        let most =
+            if of.is_high() { Some(room.height) } else { of.highest(page).map(|most| most - pad.top - pad.foot) };
         let fill = |most: f64, how: (bool, f64)| {
             let mut out = put(&Rect { height: most, ..room }, &[], how);
             let (whole, inner) = at(out.down);
             // It is known how high it is when nothing is in its way, and so what is.
-            if !away.iter().any(|o| o.meets(&whole.less(&pad))) {
+            if !away.iter().any(|o| o.meets(&whole.less(&of.pad_on(page, at_left, &whole)))) {
                 let by = inner.y - room.y;
                 out.pieces.iter_mut().for_each(|piece| piece.move_down(by));
                 out.lines.iter_mut().for_each(|line| line.y += by);
@@ -857,7 +880,8 @@ impl Maker<'_> {
             for again in 0..AGAIN_HIGH {
                 let (whole, inner) = at(down);
                 // What is moved down in a box so high has the less of it.
-                let left = if of.is_high() { most - (inner.y - whole.y - pad.top) } else { most };
+                let left =
+                    if of.is_high() { most - (inner.y - whole.y - of.pad_on(page, at_left, &whole).top) } else { most };
                 out = put(&Rect { height: left, ..inner }, away, how);
                 let stands = at(out.down);
                 if (stands.1.y - inner.y).abs() < 0.5 || again + 1 == AGAIN_HIGH {
@@ -908,7 +932,8 @@ impl Maker<'_> {
         if most < ANY && out.down > most + 0.01 {
             whole = at(most).0;
         }
-        left = left.and(cut(&mut out.pieces, whole.less(&pad).foot()));
+        // A picture reaches as far as the box itself goes, where that is the edge of the page.
+        left = left.and(cut(&mut out.pieces, whole.less(&own).foot()));
         let over = left != Left::default() || !fits;
         (PageBox { lines: out.lines, over, left, ..there.holding(whole, Holds::Carried(out.pieces)) }, out.rest)
     }
@@ -928,14 +953,20 @@ impl Maker<'_> {
     }
 
     /// One thing that a box carries, or what is left of it, put into the room that it has there.
-    fn load(&self, sheet: &Sheet, item: usize, load: &Rest, into: Into) -> Poured {
+    /// A picture reaches so much further at each side than the room (`reach`), which is kept off the edges of the
+    /// page; what is said of it is kept in.
+    fn load(&self, sheet: &Sheet, item: usize, load: &Rest, into: Into, reach: &Pad) -> Poured {
         let room = into.room;
         if self.is_picture(item) {
-            let filled = self.picture(item, into.of, &room);
+            // Only one that is as high as its box reaches its foot.
+            let reach = if into.of.is_high() { *reach } else { Pad { foot: 0.0, ..*reach } };
+            let whole = room.more(&reach);
+            let filled = self.picture(item, into.of, &whole, &reach);
             let (next, height) = (filled.next.clone(), filled.height);
             self.look(item, filled.seen);
-            let space = Space { width: room.width, height, ..Space::default() };
-            let pieces = vec![Piece::new((room.x, room.y), space, filled)];
+            let space = Space { width: whole.width, height, ..Space::default() };
+            let pieces = vec![Piece::new((whole.x, whole.y), space, filled)];
+            let height = (height - reach.top - reach.foot).max(0.0);
             return Poured { pieces, next, height, needs: height, lines: Vec::new() };
         }
         let into = Into { measure: Measure::of(self.flow.look(Of::Item(item))), ..into };
@@ -962,22 +993,27 @@ impl Maker<'_> {
         }
     }
 
-    /// A picture in a box, with the notes that are called in what is said of it under that.
-    fn picture(&self, item: usize, of: &BoxDesign, room: &Rect) -> Filled {
+    /// A picture in a box, with the notes that are called in what is said of it under that; those words kept so far
+    /// within the room at each side.
+    fn picture(&self, item: usize, of: &BoxDesign, room: &Rect, kept: &Pad) -> Filled {
         let notes = (0..self.flow.calls(item).len()).map(|nth| Called { item, nth, line: None }).collect::<Vec<_>>();
         let notes = (!notes.is_empty()).then(|| {
-            let space = Space { width: room.width, height: ANY, ..Space::default() };
+            let width = (room.width - kept.start - kept.end).max(1.0);
+            let space = Space { width, height: ANY, ..Space::default() };
             self.flow.notes_alone(&Owed { notes, ..Owed::default() }, &space, &self.notes).0
         });
         let under = notes.as_ref().map_or(0.0, |notes| self.notes.before + notes.height);
+        // Where notes stand under what is said of it, they are what is kept off the foot.
+        let (foot, kept) = if notes.is_some() { (kept.foot, Pad { foot: 0.0, ..*kept }) } else { (0.0, *kept) };
         let framed = Framed { fit: of.fit, shape: of.shape.clone(), corners: of.corners, ..Framed::default() };
-        let high = of.is_high().then_some((room.height - under).max(0.0));
-        let hung = self.flow.hung(item, &Wall { width: room.width, most: ANY, boxed: Some(high), framed, part: None });
+        let high = of.is_high().then_some((room.height - under - foot).max(0.0));
+        let wall = Wall { width: room.width, most: ANY, boxed: Some(high), framed, part: None, kept };
+        let hung = self.flow.hung(item, &wall);
         let (mut things, mut height) = (hung.things, hung.height);
         if let Some(notes) = notes {
             let y = height + self.notes.before;
-            things.extend(notes.things.into_iter().map(|put| Put { y: put.y + y, ..put }));
-            height += under;
+            things.extend(notes.things.into_iter().map(|put| Put { x: put.x + kept.start, y: put.y + y, ..put }));
+            height += under + foot;
         }
         let next = State { at: self.flow.end(), ..State::default() };
         let (end, needs, last) = (height, height, Some(item));
@@ -987,14 +1023,15 @@ impl Maker<'_> {
     /// The box for the notes with as many of them as have room, and the rest.
     pub(super) fn notes_in(&self, sheet: &Sheet, there: &SheetBox, owed: &Owed) -> (PageBox, Option<Owed>) {
         let of = &there.of;
-        let pad = of.pad();
-        let room = of.place(&sheet.page, sheet.left, None).less(&pad);
+        let (page, left) = (&sheet.page, sheet.left);
+        let whole = of.place(page, left, None);
+        let room = whole.less(&of.pad_on(page, left, &whole));
         let first = owed.notes[0];
         let measure = Measure::of(self.flow.look(Of::Note { item: first.item, nth: first.nth }));
         let into = Into::alone(room, of, measure);
         let space = self.space(sheet, &room, &into, &[]);
         let (filled, rest) = self.flow.notes_alone(owed, &space, &self.notes);
-        let room = of.place(&sheet.page, sheet.left, Some(filled.height + pad.top + pad.foot));
+        let (room, pad) = of.placed(page, left, filled.height);
         let within = room.less(&pad);
         let y = within.y + part_of(of.stands) * (within.height - filled.height).max(0.0);
         (there.holding(room, Holds::Carried(vec![Piece::new((within.x, y), space, filled)])), rest)
@@ -1026,8 +1063,8 @@ impl Maker<'_> {
             }
             let away = self.in_its_way(sheet, boxes, n, noted);
             let (there, with) = (&sheet.boxes[n], &mut boxes[n]);
-            let room = with.room.less(&there.of.pad());
             let of = &there.of;
+            let room = with.room.less(&of.pad_on(&sheet.page, sheet.left, &with.room));
             let lines = counted.then_some(lines_before);
             let pass = !first;
             let further = further();
@@ -1595,7 +1632,8 @@ impl Maker<'_> {
                 for left in [false, true] {
                     let sheet = self.sheet(pages, nth, left, None);
                     for of in sheet.boxes.iter().map(|there| &there.of).filter(|of| same_cargo(&of.carries, carries)) {
-                        let wide = of.place(&sheet.page, left, None).less(&of.pad()).width;
+                        let whole = of.place(&sheet.page, left, None);
+                        let wide = whole.less(&of.pad_on(&sheet.page, left, &whole)).width;
                         least = of.columns_in(wide).iter().map(|column| column.1).fold(least, f64::min);
                     }
                 }

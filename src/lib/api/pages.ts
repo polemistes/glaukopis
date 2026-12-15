@@ -548,6 +548,12 @@ export interface PageMap {
   /** The first letter of the text that stands on it, with which what is said of this page alone goes. */
   from?: Spot;
   boxes: MapBox[];
+  /**
+   * What of the page that faces it reaches onto it past the spine, which is drawn on it too, under its own: the boxes
+   * as the map of their own page has them, which on this one stand so much further to the left (`left`). What lies
+   * across both is taken as the one thing it is, on its own page, wherever it is clicked.
+   */
+  facing?: { page: number; left: number; boxes: MapBox[] };
 }
 
 export type Margin = 'inner' | 'outer' | 'top' | 'foot';
@@ -935,6 +941,11 @@ export interface Lack {
         sides: Side[];
         /** Whether the page is printed past its edges at all. */
         past: boolean;
+      }
+    | {
+        /** Words that stand past these edges of the page, or so near them that they may be cut off. */
+        kind: 'words';
+        sides: Side[];
       };
 }
 

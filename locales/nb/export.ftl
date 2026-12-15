@@ -93,6 +93,8 @@ export-lack-not-sharp-nameless = { $pages }: et bilde har { $dots } punkter per 
 # $sides: kantene det når, «foten», «toppen, venstre side».
 export-lack-edge = { $pages }: noe når { $sides } av siden og trykkes ikke ut over den.
 export-lack-edge-nowhere = { $pages }: noe når { $sides } av siden, og sidene trykkes ikke ut over kanten.
+# Ord står ut over en kant av siden der den skjæres, eller nærmere den enn $mm millimeter; $sides som over.
+export-lack-words = { $pages }: ord står nærmere enn { $mm } mm fra { $sides } av siden, der den skjæres, og kan bli skåret av.
 # En boks på sidene som ikke har plass til alt som er i den, en linje hver, sagt før et dokument skrives ut eller skrives som PDF; $page: sidens nummer slik det trykkes; $name: elementet i boksen, eller det et bilde, en tabell eller en formel er skrevet i.
 export-short-element = Side { $page }: boksen med «{ $name }» viser ikke all teksten sin.
 export-short-element-things = Side { $page }: boksen med «{ $name }» viser ikke alt som er i den.

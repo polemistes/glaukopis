@@ -16,7 +16,7 @@ import { isMade } from '$lib/project/model/spots';
 import { followed } from './laid';
 import { followable } from './leading';
 import type { Pages } from './pages.svelte';
-import { cameFrom, under } from './under';
+import { cameFrom, facingAt, under } from './under';
 import { heldBy, inwards, renewed, same, stepOf, wayAt, type Way } from './ways';
 
 /** A point of a page, in points from its top left corner. */
@@ -96,13 +96,25 @@ export class Taking {
     return map && size ? wayAt(map, size, x, y) : null;
   }
 
+  /**
+   * A point of a page, or where it is on the page that faces it where what is
+   * there lies across both and is of that page (`facingAt`): what is said of
+   * it is then said of the one thing, whichever page it was taken on.
+   */
+  async #own(point: Point): Promise<Point | null> {
+    const map = this.#pages.mapNow(point.page) ?? (await this.#pages.map(point.page));
+    if (!map) return null;
+    const there = facingAt(map, point.x, point.y);
+    if (!there) return point;
+    const theirs = this.#pages.mapNow(there.page) ?? (await this.#pages.map(there.page));
+    return theirs ? there : point;
+  }
+
   /** The pointer is over a point of a page. */
-  async over(point: Point) {
-    if (!this.#pages.mapNow(point.page)) {
-      const turn = this.#turn;
-      await this.#pages.map(point.page);
-      if (turn !== this.#turn) return;
-    }
+  async over(over: Point) {
+    const turn = this.#turn;
+    const point = await this.#own(over);
+    if (!point || turn !== this.#turn) return;
     const to = this.#at(point);
     const next = to && inwards(this.taken, to);
     if (same(next, this.next) && next?.page === this.next?.page) return;
@@ -115,9 +127,10 @@ export class Taking {
   }
 
   /** A point of a page was clicked: what is there is taken, or what is a step further in. */
-  async press(point: Point) {
+  async press(pressed: Point) {
     const turn = ++this.#turn;
-    if (!(await this.#pages.map(point.page)) || turn !== this.#turn) return;
+    const point = await this.#own(pressed);
+    if (!point || turn !== this.#turn) return;
     const to = this.#at(point);
     if (!to) return;
     this.point = point;
@@ -125,13 +138,15 @@ export class Taking {
   }
 
   /** The letters of the text that what is under a point came from; nothing where none are. */
-  async letters({ page, x, y }: Point): Promise<{ spot: Spot; to: number } | null> {
+  async letters(point: Point): Promise<{ spot: Spot; to: number } | null> {
+    const { page, x, y } = (await this.#own(point)) ?? point;
     const map = await this.#pages.map(page);
     return map && cameFrom(under(map, x, y));
   }
 
   /** Where the words under a point lead when they are followed. */
-  async leads({ page, x, y }: Point): Promise<Leads | null> {
+  async leads(point: Point): Promise<Leads | null> {
+    const { page, x, y } = (await this.#own(point)) ?? point;
     const map = await this.#pages.map(page);
     const way = map && under(map, x, y);
     const from = cameFrom(way);

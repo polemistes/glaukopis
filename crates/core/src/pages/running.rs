@@ -31,7 +31,7 @@ use super::reading::{About, Element, Lane};
 use super::ready::Ready;
 use super::settings::{Align, Look};
 use super::shapes::turned;
-use super::sheet::{BoxDesign, Rect};
+use super::sheet::{BoxDesign, PageDesign, Rect};
 use super::{letters, sheet::ALL};
 
 /// The style of words in a box of their own.
@@ -161,6 +161,12 @@ impl Words {
         }
         let (look, lines) = (Arc::new(design.look(&style)), said.lines().count().max(1));
         Arc::new(Words { parts, look, lines, pad: of.pad(), stands: of.stands, shrink: of.shrink })
+    }
+
+    /// The same, kept off the edges of a page that their box reaches, where it stands so ([`BoxDesign::pad_on`]).
+    pub fn kept_on(self: Arc<Words>, of: &BoxDesign, page: &PageDesign, left: bool) -> Arc<Words> {
+        let (_, pad) = of.placed(page, left, self.height());
+        if pad == self.pad { self } else { Arc::new(Words { pad, ..(*self).clone() }) }
     }
 
     /// How high they are, a line for each that was written.

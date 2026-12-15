@@ -94,6 +94,8 @@ export-lack-not-sharp-nameless = { $pages }: a picture has { $dots } dots to an 
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: something reaches { $sides } of the page and is not printed past it.
 export-lack-edge-nowhere = { $pages }: something reaches { $sides } of the page, and the pages are not printed past their edge.
+# Words stand past an edge of the page where it is cut, or nearer to it than $mm millimetres; $sides as above.
+export-lack-words = { $pages }: words stand within { $mm } mm of { $sides } of the page, where it is cut, and may be cut off.
 # A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
 export-short-element = Page { $page }: the box of “{ $name }” does not show all its text.
 export-short-element-things = Page { $page }: the box of “{ $name }” does not show all that is in it.

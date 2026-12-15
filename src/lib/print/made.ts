@@ -159,7 +159,9 @@ export function lacksSaid(lacks: readonly Lack[]): LackSaid[] {
     const same =
       what.kind === 'notSharp'
         ? `sharp ${what.file ?? what.name ?? ''} ${Math.round(what.dots)}`
-        : `edge ${SIDES.filter((side) => what.sides.includes(side)).join(' ')} ${what.past}`;
+        : what.kind === 'words'
+          ? `words ${sidesOf(what).join(' ')}`
+          : `edge ${sidesOf(what).join(' ')} ${what.past}`;
     const had = out.get(same);
     if (had) {
       if (!had.pages.includes(lack.page)) had.pages.push(lack.page);
@@ -171,6 +173,9 @@ export function lacksSaid(lacks: readonly Lack[]): LackSaid[] {
 /** The edges a lack reaches, in the order they are said. */
 export const sidesOf = (what: { sides: readonly Side[] }) =>
   SIDES.filter((side) => what.sides.includes(side));
+
+/** So near to the edge where a page is cut, in millimetres, words may be cut off (`SAFE` of `pages/lacks.rs`). */
+export const SAFE_MM = 3;
 
 /** So many dots to an inch a press asks of a picture. */
 export const ASKED_DOTS = 300;
@@ -187,6 +192,7 @@ export function lackWords({ pages, what }: LackSaid): string {
       : t('export-lack-not-sharp-nameless', { pages: on, dots, asked: ASKED_DOTS });
   }
   const sides = listed(sidesOf(what).map(sideWords));
+  if (what.kind === 'words') return t('export-lack-words', { pages: on, sides, mm: SAFE_MM });
   return what.past
     ? t('export-lack-edge', { pages: on, sides })
     : t('export-lack-edge-nowhere', { pages: on, sides });

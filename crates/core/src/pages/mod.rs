@@ -47,6 +47,8 @@ mod down;
 pub mod drawing;
 #[cfg(test)]
 mod drawn_tests;
+#[cfg(test)]
+mod edge_tests;
 mod ends;
 #[cfg(test)]
 mod ends_tests;

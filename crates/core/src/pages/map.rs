@@ -209,6 +209,20 @@ pub struct PageMap {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<Spot>,
     pub boxes: Vec<MapBox>,
+    /// What of the page that faces it reaches onto it past the spine, which is drawn on it too, under its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facing: Option<FacingMap>,
+}
+
+/// The boxes of the page that faces another that reach onto that one past the spine, as the map of their own page has
+/// them: on that one they stand so much further to the left (`left`) than on their own. So what lies across both is
+/// found on either, and is the one thing that it is on its own page.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FacingMap {
+    /// The number of their own page.
+    pub page: usize,
+    pub left: f64,
+    pub boxes: Vec<MapBox>,
 }
 
 /// A text on a page, or a word of it, whose look is asked for.
@@ -323,8 +337,31 @@ fn near(n: f64) -> f64 {
     (n * 100.0).round() / 100.0
 }
 
-/// The map of one page of a book, by its place among them.
+/// The map of one page of a book, by its place among them, with what the page that faces it has on it.
 pub fn map(book: &Book, n: usize) -> PageMap {
+    PageMap { facing: facing_of(book, n), ..alone(book, n) }
+}
+
+/// What of the page that faces one reaches onto it, as the map of that page has it.
+fn facing_of(book: &Book, n: usize) -> Option<FacingMap> {
+    let facing = book.running[n].facing.as_ref()?;
+    let other = [n + 1, n.wrapping_sub(1)]
+        .into_iter()
+        .find(|&m| book.pages.get(m).is_some_and(|p| p.number == facing.page.number))?;
+    // The boxes that reach, by their names and where they stand: of several of one name, as notes by their lines, those.
+    let reaches = |of: &MapBox| {
+        facing.page.boxes.iter().any(|there| {
+            *there.name == *of.name
+                && (near(there.room.x) - of.x).abs() < 0.02
+                && (near(there.room.y) - of.y).abs() < 0.02
+        })
+    };
+    let boxes: Vec<MapBox> = alone(book, other).boxes.into_iter().filter(reaches).collect();
+    (!boxes.is_empty()).then(|| FacingMap { page: facing.page.number, left: facing.left, boxes })
+}
+
+/// The map of one page of a book alone.
+fn alone(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
     let left = book.at_left(page);
@@ -344,10 +381,12 @@ pub fn map(book: &Book, n: usize) -> PageMap {
             within,
             from: None,
             boxes,
+            facing: None,
         };
     };
     let alone = page.alone.as_deref();
-    let boxes = design.page_with(name, left, alone).boxes;
+    let shape = design.page_with(name, left, alone);
+    let boxes = &shape.boxes;
     let is_drawn = |of: &str| alone.and_then(|said| said.get(DRAWN)?.get(of)).is_some();
     let of_design = |of: &PageBox| {
         let there = boxes.get(&*of.name);
@@ -365,7 +404,7 @@ pub fn map(book: &Book, n: usize) -> PageMap {
         });
         let by_line = there.is_some_and(|there| there.by == By::Line);
         let columns = there.filter(|there| there.columns > 1 && !by_line).map(|there| {
-            let room = of.room.less(&there.pad());
+            let room = of.room.less(&there.pad_on(&shape, left, &of.room));
             there.columns_in(room.width).into_iter().map(|(x, wide)| (near(room.x + x), near(wide))).collect()
         });
         let columns = columns.unwrap_or_default();
@@ -384,6 +423,7 @@ pub fn map(book: &Book, n: usize) -> PageMap {
         within: within(book, n),
         from: first_on(&book.flow, page),
         boxes: drawn.map(of_design).collect(),
+        facing: None,
     }
 }
 

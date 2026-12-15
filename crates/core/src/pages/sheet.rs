@@ -319,6 +319,9 @@ pub struct PageDesign {
     /// How wide a panel that is the spine is, as the design's spine comes to: of the design, not of the page.
     #[serde(skip)]
     pub spine: f64,
+    /// It faces another page across the spine, as the design's pages do where they do not stand alone.
+    #[serde(skip)]
+    pub facing: bool,
 }
 
 /// A part of a page between its edges and its folds: so wide, or the spine of a book, as wide as the design's
@@ -355,6 +358,7 @@ impl Default for PageDesign {
             fold: None,
             boxes: BTreeMap::new(),
             spine: 0.0,
+            facing: false,
         }
     }
 }
@@ -466,6 +470,13 @@ impl Rect {
         let Rect { x, y, width, height } = *self;
         let (width, height) = (width - pad.start - pad.end, height - pad.top - pad.foot);
         Rect { x: x + pad.start, y: y + pad.top, width: width.max(0.0), height: height.max(0.0) }
+    }
+
+    /// The same with so much more room at its sides, as [`Rect::less`] is with less.
+    pub fn more(&self, pad: &Pad) -> Rect {
+        let Rect { x, y, width, height } = *self;
+        let (width, height) = (width + pad.start + pad.end, height + pad.top + pad.foot);
+        Rect { x: x - pad.start, y: y - pad.top, width, height }
     }
 
     /// The same, so much larger at every side.
@@ -603,6 +614,78 @@ impl BoxDesign {
             start: side("start", self.inset_start),
             end: side("end", self.inset_end),
         }
+    }
+
+    /// Between its edges and the words in it where it stands so on a page: its own room within it ([`pad`]), and at
+    /// a side where it reaches to an edge of the page that is cut, or past it, so much more that its words begin no
+    /// further out than the margin of the text there. So nothing that is written stands where it may be cut off. Its
+    /// ground and a picture in it stay where the box is: only words are kept in.
+    ///
+    /// The spine is no edge that is cut where pages face each other, but what stands at it is lost in the binding, and
+    /// so it is kept from as well, also by a box that reaches past it no further than a page is printed past its edge;
+    /// one that reaches further onto the page that faces this one is kept from the edge of that page instead, and its
+    /// words may go across. A box that is turned is as it is said.
+    ///
+    /// [`pad`]: BoxDesign::pad
+    pub fn pad_on(&self, page: &PageDesign, left: bool, whole: &Rect) -> Pad {
+        let mut pad = self.pad();
+        if self.turn != 0.0 {
+            return pad;
+        }
+        const EDGE: f64 = 0.01;
+        let (wide, (at_left, at_right)) =
+            (page.width, if left { (page.outer, page.inner) } else { (page.inner, page.outer) });
+        let (from, to) = (whole.x, whole.x + whole.width);
+        let over = page.past.max(0.0) + EDGE;
+        // Where its left side is kept to, and its right, where they reach an edge.
+        let start = if page.facing && !left && from < -over {
+            (from <= -wide + EDGE).then_some(-wide + page.outer)
+        } else {
+            (from <= EDGE).then_some(at_left)
+        };
+        let end = if page.facing && left && to > wide + over {
+            (to >= 2.0 * wide - EDGE).then_some(2.0 * wide - page.outer)
+        } else {
+            (to >= wide - EDGE).then_some(wide - at_right)
+        };
+        if let Some(at) = start {
+            pad.start = pad.start.max(at - from);
+        }
+        if let Some(at) = end {
+            pad.end = pad.end.max(to - at);
+        }
+        // A side that stands where what is in the box ends is not kept: it is where the words end, wherever that is.
+        let (top, foot) = (
+            self.top.is_some() || self.height.is_some() || self.foot.is_none(),
+            self.foot.is_some() || self.height.is_some(),
+        );
+        if top && whole.y <= EDGE {
+            pad.top = pad.top.max(page.top - whole.y);
+        }
+        if foot && whole.foot() >= page.height - EDGE {
+            pad.foot = pad.foot.max(whole.foot() - (page.height - page.foot));
+        }
+        // A box that does not reach the margins at all has no room for words, and nothing more is kept of it than it is.
+        pad.top = pad.top.min((whole.height - pad.foot).max(0.0));
+        pad.start = pad.start.min((whole.width - pad.end).max(0.0));
+        pad
+    }
+
+    /// Where it stands on a page with what it carries so high, and the room between its edges and that
+    /// ([`BoxDesign::pad_on`]), which may make it higher.
+    pub fn placed(&self, page: &PageDesign, left: bool, high: f64) -> (Rect, Pad) {
+        let mut pad = self.pad();
+        let mut whole = self.place(page, left, Some(high + pad.top + pad.foot));
+        // Kept off an edge it may come to stand otherwise, and so off another; twice is as far as that goes.
+        for _ in 0..2 {
+            let kept = self.pad_on(page, left, &whole);
+            if kept == pad {
+                break;
+            }
+            pad = kept;
+            whole = self.place(page, left, Some(high + pad.top + pad.foot));
+        }
+        (whole, self.pad_on(page, left, &whole))
     }
 
     /// Where each of its columns begins in a room so wide, and how wide it is.
@@ -756,6 +839,7 @@ impl Design {
         };
         let mut page: PageDesign = read(&all);
         page.spine = self.spine.width();
+        page.facing = !self.single;
         if !page.panels.is_empty() {
             page.width = page.panel_widths().iter().sum();
         }

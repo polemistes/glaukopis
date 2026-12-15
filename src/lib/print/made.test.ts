@@ -101,12 +101,15 @@ describe('what is said of the pages for a press', () => {
       lack(6, foot),
       lack(9, { ...foot, sides: ['left', 'top'], past: false }),
       lack(2, { kind: 'notSharp', dots: 90, file: null, name: null }),
+      lack(10, { kind: 'words', sides: ['top', 'outer'] }),
+      lack(11, { kind: 'words', sides: ['outer', 'top'] }),
     ]);
     expect(said.map(lackWords)).toEqual([
       'Page 2: a picture has 90 dots to an inch, and a press asks for 300.',
       'Pages 4, 7: a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300.',
       'Pages 5, 6: something reaches the foot of the page and is not printed past it.',
       'Page 9: something reaches the top, the left side of the page, and the pages are not printed past their edge.',
+      'Pages 10, 11: words stand within 3 mm of the top, the outer side of the page, where it is cut, and may be cut off.',
     ]);
     expect(said[1].first).toEqual({ page: 4, at: [0, 0, 10, 10] });
   });

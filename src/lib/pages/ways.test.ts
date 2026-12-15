@@ -141,6 +141,34 @@ describe('where it stands', () => {
     expect(thereOn({ ...taken, thing: undefined }, page(2, box([first])), size)).toEqual([]);
   });
 
+  it('what of the page that faces it reaches onto a page, there too', () => {
+    const picture = {
+      ...text(0, -9, []),
+      kind: 'picture' as const,
+      x: -9,
+      width: 618,
+      height: 160,
+    };
+    const across = box([picture], {
+      name: 'picture',
+      carries: 'picture',
+      x: -9,
+      y: -9,
+      width: 618,
+      height: 160,
+    });
+    const left = page(4, across);
+    const taken = clicks(left, [100, 40]);
+    expect(taken.page).toBe(4);
+    const right = { ...page(5, box([first])), facing: { page: 4, left: 300, boxes: [across] } };
+    expect(thereOn(taken, right, size).map((there) => there.area.x)).toEqual([-309]);
+    expect(
+      thereOn({ page: 4, box: { name: 'picture', nth: 0 } }, right, size)[0].area,
+    ).toMatchObject({ x: -309, width: 618 });
+    // Found again after a change on its own page alone.
+    expect(renewed(taken, right, size)).toBeNull();
+  });
+
   it('an element on its own pages alone, and the document on all', () => {
     const on = (way: Way) =>
       ['a', 'b', undefined].map((on) => thereOn(way, one, { ...size, on }).length);

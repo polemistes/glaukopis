@@ -217,13 +217,44 @@ function inBox(box: MapBox, point: Point, near = true): Under | null {
  * the line beside it. Nothing, in the margins.
  */
 export function under(map: PageMap, x: number, y: number): Under | null {
-  let front: MapBox | null = null;
-  for (let i = map.boxes.length - 1; i >= 0; i--) {
-    const way = inBox(map.boxes[i], [x, y], false);
+  return rightUnder(map.boxes, [x, y]) ?? frontAt(map.boxes, [x, y]);
+}
+
+/** What stands right under a point in the box in front that has a thing there, or is itself a picture. */
+function rightUnder(boxes: readonly MapBox[], p: Point): Under | null {
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const way = inBox(boxes[i], p, false);
     if (way?.thing || way?.table || way?.box.carries === 'image') return way;
-    if (way) front ??= way.box;
   }
-  return front && inBox(front, [x, y]);
+  return null;
+}
+
+/** In the box in front at a point, the line at that height beside a text that is narrower than it. */
+function frontAt(boxes: readonly MapBox[], p: Point): Under | null {
+  const front = boxes.findLast((box) => inside(straight(p, box), reach(box)));
+  return front ? inBox(front, p) : null;
+}
+
+/**
+ * Where a point of a page is on the page that faces it, where what stands
+ * there is of that page and reaches onto this one past the spine: something
+ * of it right under the point, with nothing of this page's own there, which
+ * is in front; or the box itself where no box of this page is there. So what
+ * lies across both is taken on its own page, as the one thing it is,
+ * wherever it is clicked. Nothing where the point is this page's.
+ */
+export function facingAt(
+  map: PageMap,
+  x: number,
+  y: number,
+): { page: number; x: number; y: number } | null {
+  const facing = map.facing;
+  if (!facing || rightUnder(map.boxes, [x, y])) return null;
+  const there: Point = [x + facing.left, y];
+  const theirs =
+    rightUnder(facing.boxes, there) ??
+    (frontAt(map.boxes, [x, y]) ? null : frontAt(facing.boxes, there));
+  return theirs ? { page: facing.page, x: there[0], y } : null;
 }
 
 /**

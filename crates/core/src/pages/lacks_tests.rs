@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use super::book::Book;
 use super::design::Design;
 use super::feet_tests::gibbon;
-use super::lacks::{Lack, Lacking, SHARP, Side, of};
+use super::lacks::{Lack, Lacking, SAFE, SHARP, Side, of};
 use super::page_tests::{STYLE, design, figure};
 use super::reading_tests::{of as of_blocks, read_in, read_with_pictures};
 use crate::document::fixtures::{para, text};
@@ -309,4 +309,49 @@ fn a_long_book_is_gone_through_quickly() {
     let took = begun.elapsed();
     eprintln!("gibbon.txt: {} pages gone through for what they lack in {took:?}", book.pages.len());
     assert!(lacks.is_empty(), "{:?}", &lacks[..lacks.len().min(5)]);
+}
+
+/// The words near an edge on a page, by the edges, and where they stand.
+fn words_near(lacks: &[Lack], page: usize) -> Vec<(Vec<Side>, [f64; 4])> {
+    let on = lacks.iter().filter(|of| of.page == page);
+    on.filter_map(|of| match &of.what {
+        Lacking::Words { sides } => Some((sides.clone(), of.at)),
+        _ => None,
+    })
+    .collect()
+}
+
+#[test]
+fn words_near_where_the_page_is_cut_are_said_and_words_well_within_it_are_not() {
+    let words = |said: &str, place: Value| {
+        let mut all = json!({"carries": {"words": said}, "from": "page", "width": 300, "height": 24});
+        all.as_object_mut().unwrap().extend(place.as_object().unwrap().clone());
+        all
+    };
+    let d = pages(
+        9.0,
+        true,
+        json!({
+            // Two points from the top, and so near the right edge that their last letters are within three millimetres.
+            "top": words("Near the top", json!({"top": 2, "inner": 100})),
+            "right": words("Near the right", json!({"top": 200, "outer": 4, "style": {"align": "end"}})),
+            // Well within the page.
+            "within": words("Well within", json!({"top": 300, "inner": 100})),
+            // In a box past the edge of the page, and so kept within the margins.
+            "bled": words("In a box past the edge", json!({"top": 400, "inner": -9, "height": 60, "ground": "#ddeeff"})),
+        }),
+    );
+    let book = book(vec![para(vec![text("A page.")])], &d, None);
+    let lacks = of(&book);
+    shown(&book, "words", &lacks);
+    let near = words_near(&lacks, 1);
+    assert_eq!(
+        near.iter().map(|(sides, _)| sides.clone()).collect::<Vec<_>>(),
+        [vec![Side::Top], vec![Side::Right]],
+        "{lacks:?}"
+    );
+    // Where the words stand, which a lack leads to.
+    let [top, right] = [near[0].1, near[1].1];
+    assert!(top[1] >= 2.0 && top[1] < SAFE && top[0] > 100.0 && top[0] < 400.0, "{top:?}");
+    assert!(right[0] + right[2] > 600.0 - SAFE && right[1] > 200.0 && right[1] < 224.0, "{right:?}");
 }

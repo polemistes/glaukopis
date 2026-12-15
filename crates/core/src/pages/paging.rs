@@ -546,7 +546,9 @@ impl<'a> Maker<'a> {
         }
         let boxes = in_order(std::mem::take(&mut page.boxes)).into_iter().map(|(name, of)| {
             let words = match &of.carries {
-                Carries::Words(words) => Some(Words::new(words, design, &of, &self.flow.read.about)),
+                Carries::Words(words) => {
+                    Some(Words::new(words, design, &of, &self.flow.read.about).kept_on(&of, &page, left))
+                }
                 _ => None,
             };
             let image = Held::of(&of, self.flow.read.pictures.folder.as_deref());

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MapBox, MapLine, MapThing, PageMap } from '$lib/api/pages';
 import { tableAt } from './fixtures';
-import { cameFrom, firstUnder, inTable, under } from './under';
+import { cameFrom, facingAt, firstUnder, inTable, under } from './under';
 
 /** A line of words of 40 points with a space of 10 between them, from a place in the text. */
 const line = (x: number, y: number, from: number, words: number): MapLine => ({
@@ -253,5 +253,41 @@ describe('where one reads', () => {
     expect(firstUnder(map, 113)).toEqual({ element: 'a', steps: [{ block: 0 }], at: 36 });
     expect(firstUnder(map, 135)).toEqual({ element: 'a', steps: [{ block: 1 }], at: 0 });
     expect(firstUnder(map, 600)).toBeNull();
+  });
+});
+
+describe('what lies across two pages that face each other', () => {
+  // A picture of the page at the left, from its left edge past the spine to the edge of this page, which is 300 wide.
+  const picture = {
+    ...text(1, 0, []),
+    place: { element: 'f', steps: [{ block: 0 }] },
+    kind: 'picture' as const,
+    x: -9,
+    y: -9,
+    width: 618,
+    height: 160,
+  };
+  const across = box([picture], {
+    name: 'picture',
+    carries: 'picture',
+    x: -9,
+    y: -9,
+    width: 618,
+    height: 160,
+  });
+  const map: PageMap = {
+    ...page(box([text(0, 200, [line(30, 200, 0, 4)])], { x: 30, y: 200, width: 240, height: 70 })),
+    number: 5,
+    facing: { page: 4, left: 300, boxes: [across] },
+  };
+
+  it('is found on its own page by where it stands there', () => {
+    expect(facingAt(map, 100, 50)).toEqual({ page: 4, x: 400, y: 50 });
+  });
+
+  it('and not where this page has something of its own', () => {
+    expect(facingAt(map, 40, 205)).toBeNull();
+    expect(facingAt(map, 100, 180)).toBeNull();
+    expect(facingAt({ ...map, facing: undefined }, 100, 50)).toBeNull();
   });
 });

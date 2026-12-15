@@ -316,9 +316,28 @@ const plain = ({ x, y, width, height }: Turned) => ({ x, y, width, height });
 /**
  * Where what a way leads to stands on a page: in several places where it
  * stands in two columns, or is printed more than once; nowhere where it is
- * not on that page.
+ * not on that page. What of the page that faces it reaches onto it is there
+ * too, where it stands on this one: what lies across both is marked on both.
  */
 export function thereOn(way: Way, map: PageMap, page: PageSize): There[] {
+  const own = thereOnOwn(way, map, page);
+  const facing = map.facing;
+  if (!facing || way.over || way.margin || !way.box) return own;
+  const theirs = { ...map, number: facing.page, boxes: facing.boxes, facing: undefined };
+  const moved = (area: Area): Area => ({
+    ...area,
+    x: area.x - facing.left,
+    ...(area.turns
+      ? { turns: area.turns.map((turn) => ({ ...turn, x: turn.x - facing.left })) }
+      : {}),
+  });
+  return [
+    ...own,
+    ...thereOnOwn(way, theirs, page).map((there) => ({ ...there, area: moved(there.area) })),
+  ];
+}
+
+function thereOnOwn(way: Way, map: PageMap, page: PageSize): There[] {
   const whole: Area = { x: 0, y: 0, width: page.width, height: page.height };
   if (way.over) return way.over === 'document' || page.on === way.element ? [{ area: whole }] : [];
   if (way.margin) {
@@ -402,7 +421,8 @@ export function renewed(way: Way, map: PageMap, page: PageSize): Way | null {
   const least = way.thing ? 'thing' : stepOf(way);
   for (const one of way.over ? [way] : through(way).reverse()) {
     const at: Way = { ...one, page: map.number };
-    const there = thereOn(at, map, page)[0];
+    // Found again on its own page, and not where it reaches onto another.
+    const there = thereOnOwn(at, map, page)[0];
     if (there) {
       if (there.box) at.box = boxOf(map, there.box);
       if (there.thing && there.line) at.line = lineOf(there.thing, there.line);

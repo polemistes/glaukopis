@@ -1409,6 +1409,13 @@ Beside it is how far the text keeps from it, with **Nearer** and **Farther**, an
 to write a distance in. On the page a dashed line is how near the text may come: drag it
 out or in.
 
+A box that reaches to the edge of the page, or past it, keeps its words within the margins
+of the text on that side, so that none stand where the page is cut: the caption under a
+picture that fills the page to its edges begins where the text of the page would. The box
+itself, its colour and an image in it reach as far as you placed them. At the spine, where
+pages face each other, the words keep to the margin there too; a box that goes on across the
+spine onto the page facing it keeps them from the far edge of that page instead.
+
 #### What a box contains
 
 Take a box on a page, and its bar says what it contains, after **Contains**.
@@ -1717,7 +1724,9 @@ with the book. A box turned a quarter stands in the room you give it, so that a 
 runs along the spine.
 
 Where two pages face each other, whatever reaches past the spine on one is printed on
-the other too, under what stands there: a picture can lie across a spread.
+the other too, under what stands there: a picture can lie across a spread. It can be
+taken on either page, and is marked on both: what you adjust is said of the one picture,
+whichever page you took it on.
 
 ### All pages
 
@@ -4896,7 +4905,10 @@ Below, before the file is written, the window says what the document lacks
 for a press: a picture with fewer dots to an inch than a press wants, *Page 4:
 a picture, sea.jpg, has 143 dots to an inch, and a press asks for 300*; and
 something that reaches the edge of a page and is not printed past it, which
-shows as a thin white edge where the page is cut a little off. The same on
+shows as a thin white edge where the page is cut a little off; and words that
+stand past the edge of a page, or nearer to it than 3 mm, where they may be cut
+off, as printers ask that nothing to be read come nearer the edge than that. The
+same on
 many pages is said once, with all of them. Press a line to go to its page:
 the side turns to its pages, and the place is marked there for a moment.
 Nothing is held back: the file is written whatever is said.

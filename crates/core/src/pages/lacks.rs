@@ -1,8 +1,9 @@
 //! What a document lacks to be printed on a press, said where it is exported
 //! for one and nowhere before: a picture that is not sharp enough as large as
-//! it is printed, and something that reaches the edge of a page and is not
+//! it is printed, something that reaches the edge of a page and is not
 //! printed past it, which a page cut a little off where it is to be cut shows
-//! as a white edge. Nothing is mended here, and nothing is held back: it is
+//! as a white edge, and words that stand past the edge or so near it that
+//! they may be cut off. Nothing is mended here, and nothing is held back: it is
 //! said, and the writer mends it on the pages or leaves it.
 //!
 //! Found in the pages as they are drawn (`drawing.rs`), as the PDF is
@@ -29,6 +30,13 @@ use super::sheet::Rect;
 /// design; what stops further in than that leaves paper on purpose, however
 /// little, and is no lack for a press.
 const NEAR: f64 = 0.5;
+
+/// Words are kept so far within the edge where a page is cut, three millimetres: a press cuts a little off where it
+/// is to be cut, or a little within, and those who print ask that nothing that must be read come nearer than that.
+pub const SAFE: f64 = 3.0 * 72.0 / 25.4;
+
+/// Words near the edge that stand no further apart than this, about two lines, are said as one.
+const TOGETHER: f64 = 24.0;
 
 /// A picture printed with fewer dots to an inch than this is not sharp enough
 /// for a press: those who print ask for 300, and under 200 it shows.
@@ -58,6 +66,8 @@ pub enum Lacking {
     /// Something reaches these edges of the page and is not printed past
     /// them; `past` says whether the page is printed past its edges at all.
     AtTheEdge { sides: Vec<Side>, past: bool },
+    /// Words stand past these edges of the page, or nearer to them than [`SAFE`], where they may be cut off.
+    Words { sides: Vec<Side> },
 }
 
 /// An edge of a page.
@@ -130,6 +140,8 @@ fn names(book: &Book) -> Names {
 struct Found {
     sides: [f64; 4],
     picture: Option<Pictured>,
+    /// It is words, as wide and high as their letters are.
+    words: bool,
 }
 
 /// A picture as it is printed.
@@ -140,7 +152,7 @@ struct Pictured {
 }
 
 /// Everything in a frame that prints ink, from the top left corner where the
-/// page is cut, turned and cut as it is drawn; letters are passed over.
+/// page is cut, turned and cut as it is drawn; words by their letters.
 fn things(frame: &Frame, by: Transform, cut: [f64; 4], out: &mut Vec<Found>) {
     for (place, item) in frame.items() {
         let by = by.pre_concat(Transform::translate(place.x, place.y));
@@ -165,15 +177,28 @@ fn things(frame: &Frame, by: Transform, cut: [f64; 4], out: &mut Vec<Found>) {
                 }
                 let room = shape.bbox(line);
                 if let Some(sides) = within(cut, around(by, room.min, room.size())) {
-                    out.push(Found { sides, picture: None });
+                    out.push(Found { sides, picture: None, words: false });
                 }
             }
             FrameItem::Image(image, size, _) => {
                 let Some(sides) = within(cut, around(by, Point::zero(), *size)) else { continue };
                 let picture = Pictured { image: typst::utils::hash128(image), dots: dots(image, *size, by) };
-                out.push(Found { sides, picture: Some(picture) });
+                out.push(Found { sides, picture: Some(picture), words: false });
             }
-            FrameItem::Text(_) | FrameItem::Link(..) | FrameItem::Tag(_) => {}
+            FrameItem::Text(text) => {
+                // Up is less in a frame than in a font.
+                let room = text.bbox();
+                let (top, foot) = (room.min.y.min(room.max.y), room.min.y.max(room.max.y));
+                let from = Point::new(room.min.x, top);
+                let size = Size::new(room.max.x - room.min.x, foot - top);
+                if !size.x.to_pt().is_finite() || !size.y.to_pt().is_finite() || !prints(&text.fill) {
+                    continue;
+                }
+                if let Some(sides) = within(cut, around(by, from, size)) {
+                    out.push(Found { sides, picture: None, words: true });
+                }
+            }
+            FrameItem::Link(..) | FrameItem::Tag(_) => {}
         }
     }
 }
@@ -253,8 +278,28 @@ fn on_page(book: &Book, page: &Page, found: Vec<Found>, names: &Names) -> Vec<La
     // Where each thing that reaches an edge stands, the edges, and whether it is a picture.
     let mut edges: Vec<([f64; 4], Vec<Side>, bool)> = Vec::new();
     let mut pictures: HashMap<String, usize> = HashMap::new();
+    // Where words stand near an edge, and which.
+    let mut words: Vec<([f64; 4], Vec<Side>)> = Vec::new();
+    let outer =
+        |side: Side| if spine.is_some() && matches!(side, Side::Left | Side::Right) { Side::Outer } else { side };
     for of in &found {
         let [left, top, right, foot] = of.sides;
+        if of.words {
+            // Words printed past the edge are cut off however far past it they are.
+            let reach =
+                [(Side::Top, -top), (Side::Foot, foot - height), (Side::Left, -left), (Side::Right, right - width)];
+            let near = reach.into_iter().filter(|&(side, past_it)| Some(side) != spine && past_it > -SAFE + NEAR);
+            let sides: Vec<Side> = near.map(|(side, _)| outer(side)).collect();
+            if !sides.is_empty() {
+                let close =
+                    |(at, theirs): &&mut ([f64; 4], Vec<Side>)| *theirs == sides && apart(at, &of.sides) < TOGETHER;
+                match words.iter_mut().find(|there| close(there)) {
+                    Some((at, _)) => *at = [at[0].min(left), at[1].min(top), at[2].max(right), at[3].max(foot)],
+                    None => words.push((of.sides, sides)),
+                }
+            }
+            continue;
+        }
         // Only what is seen on the page as it is cut can be cut off.
         if right <= 0.0 || left >= width || foot <= 0.0 || top >= height {
             continue;
@@ -264,11 +309,7 @@ fn on_page(book: &Book, page: &Page, found: Vec<Found>, names: &Names) -> Vec<La
         let sides: Vec<Side> = reach
             .into_iter()
             .filter(|&(side, past_it)| Some(side) != spine && past_it > -NEAR && (past == 0.0 || past_it < past - NEAR))
-            .map(
-                |(side, _)| {
-                    if spine.is_some() && matches!(side, Side::Left | Side::Right) { Side::Outer } else { side }
-                },
-            )
+            .map(|(side, _)| outer(side))
             .collect();
         if !sides.is_empty() {
             edges.push((of.sides, sides, of.picture.is_some()));
@@ -318,8 +359,18 @@ fn on_page(book: &Book, page: &Page, found: Vec<Found>, names: &Names) -> Vec<La
             lacks.push(Lack { page: page.number, at: at(edge.0), what });
         }
     }
+    for (sides_of, sides) in words {
+        lacks.push(Lack { page: page.number, at: at(sides_of), what: Lacking::Words { sides } });
+    }
     lacks.sort_by(|a, b| a.at[1].total_cmp(&b.at[1]).then(a.at[0].total_cmp(&b.at[0])));
     lacks
+}
+
+/// How far apart two rectangles are, given by their sides: nought where they meet.
+fn apart(a: &[f64; 4], b: &[f64; 4]) -> f64 {
+    let across = (a[0] - b[2]).max(b[0] - a[2]).max(0.0);
+    let down = (a[1] - b[3]).max(b[1] - a[3]).max(0.0);
+    across.max(down)
 }
 
 /// Where the boxes of a page stand on it, turned as they are: as wide and high as all of each is.

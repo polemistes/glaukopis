@@ -747,6 +747,11 @@ fn what_is_sent_is_what_the_interface_declares() {
                 at: [-9.0, 500.0, 200.0, 304.0],
                 what: Lacking::AtTheEdge { sides: vec![Side::Foot], past: true },
             },
+            Lack {
+                page: 6,
+                at: [12.0, 700.0, 180.0, 24.0],
+                what: Lacking::Words { sides: vec![Side::Foot, Side::Outer] },
+            },
         ]
     };
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
@@ -825,7 +830,8 @@ fn what_is_sent_is_what_the_interface_declares() {
                     .into(),
                 within: vec!["e1".into()],
                 from: Some(glaukopis_core::pages::map::Spot { place: text_place.clone(), at: 4 }),
-                boxes: boxes.into(),
+                boxes: boxes.clone().into(),
+                facing: None,
             },
             PageMap {
                 number: 2,
@@ -838,6 +844,11 @@ fn what_is_sent_is_what_the_interface_declares() {
                 within: Vec::new(),
                 from: None,
                 boxes: Vec::new(),
+                facing: Some(glaukopis_core::pages::map::FacingMap {
+                    page: 3,
+                    left: -419.53,
+                    boxes: vec![boxes[4].clone()],
+                }),
             },
         ]
     };
