@@ -943,3 +943,33 @@ For the steps that come:
   texts wait for each other until nothing comes further, and one tie is let be. Nothing tells the writer so yet.
 - (from 20, not done here) A heading is rarely left alone at the foot; whether a page keeps that rule without what was adjusted is not tried;
   what no longer fits is looked for in the running text alone.
+
+## Step 22, choosing a type, and a type of one's own (2026-12-15)
+
+Built: every type shown as one page of the document's own text, the one taken made first, with the few choices a type names at the right
+and *Use this* (`src/lib/pages/choosing/`, opened by *See them on the pages* in *Document type* and *Document types* in the menu of the size);
+`choices` in the files of the novel, the textbook, the article and the manuscript, laid over by `Templates::design_with` and told again by
+`chosen_in`; a type of one's own kept whole in `types/` of the data folder (`Templates::with_own`, `save_own`, `delete_own`), saved from a
+document with its own kinds and fonts (`Design::for_type`, `src/lib/document/own-types.ts`), renamed and deleted in its menu
+(`own-type-menu.ts`); a type as a file, `.glaukopis-type`, written and taken in with its fonts, pictures and own reference style
+(`templates/file.rs`, sharing the means of a project's file in `projectfile.rs`; `src/lib/document/type-file.ts`), and the map `types` of the
+home, so that one's own types are on every computer (`Area::Types` tells the windows); the paragraph styles of a type offered for a box's text
+under *Of the type* (`Design::text_styles`, `styles` of what a design shows). Record 0210. On Opus: the main thread laid the ground and made the
+styles of a box; three helpers made choosing, a type of one's own, and the file and the computers.
+
+**Looked at**: the types as pages of a novel of four chapters with a title block, the textbook taken on A4 with its title at the top; each
+type with other options; a journal's type made of the manuscript in the window alone (Liberation Sans, numbered lines) and given to a second
+document; the menu of one's own type; a box in a textbook document given *Standfirst* of the type. Scripts: `choosing-a-type` (and its modes
+`long`, some 190 000 words: 1 to 3 s a type, all nineteen in 31 s; and `options`), `type-of-ones-own`, `type-as-a-file` (two programs, the
+second without the font), `pages-type-styles`.
+
+For the steps that come:
+
+- The types shown are not made again when the text is written in while they are open.
+- The title at the top of pages is not seen on the page that stands for a type where that is a chapter's first page.
+- A style of a type that the words of the pages do not name is listed by its name in the file (`attribution-after-epigraph`, `cell`).
+- The dialog that brings in a document of its own from a file chooses a type from a list, as before, and not on the pages.
+- A reference style that comes alone from another computer does not tell the windows.
+- A font taken in from the computer keeps its path there in the library's record (`origin`), which goes with the library to the other
+  computers: of a kind with the fault of file paths noted on `main`.
+- The text of a box laid with no room inside its edges touches them (seen again in `pages-type-styles`).

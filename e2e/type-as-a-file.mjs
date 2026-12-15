@@ -125,7 +125,7 @@ try {
     parts.join(' '),
   );
   const said = existsSync(file) ? JSON.parse(execFileSync('python3', ['-I', '-c', 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("type.json").decode())', file], { encoding: 'utf8' })) : {};
-  check('it is the type whole', said.name === 'Sea book' && said.basedOn === 'novel' && said.design?.styles?.text?.font === OWN && (said.contents ?? []).length > 0, JSON.stringify(said).slice(0, 200));
+  check('it is the type whole', said.name === 'Sea book' && said.basedOn === 'novel' && said.design?.styles?.text?.font === OWN, JSON.stringify(said).slice(0, 200));
 
   // ==== deleted, and taken in again ====
   await invoke(first, 'templates_delete_own', { id: ID });

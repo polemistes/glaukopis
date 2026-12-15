@@ -261,7 +261,7 @@ try {
   // ---- renamed ----
   await app.openChooser();
   const entries = await ownMenu(NAME);
-  check('the type of one\'s own has a menu: Rename… and Delete', entries.join() === 'Rename…,Delete', entries.join(', '));
+  check('the type of one\'s own has a menu: Rename…, Save as a file… and Delete', entries.join() === 'Rename…,Save as a file…,Delete', entries.join(', '));
   await app.screenshot('own-type-6-menu.png');
   await app.clickText('.menu [role^="menuitem"]', 'Rename…');
   await naming('Northern Studies (2027)');

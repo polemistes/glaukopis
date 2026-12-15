@@ -4440,7 +4440,8 @@ of your own types has asks whether that one is replaced; documents that have it
 keep it as it was.
 
 Your own types stand first, under **Your own**, each with a menu, by the three
-dots at its right or a right click: **Rename…** and **Delete**, which asks first.
+dots at its right or a right click: **Rename…**, **Save as a file…** (below)
+and **Delete**, which asks first.
 A document that has a type you delete keeps it as it was, and its pages do not
 change; the chooser then shows it first, as *Kept in the document*. A document
 you give one of your own types is given those of your kinds of paragraph and of

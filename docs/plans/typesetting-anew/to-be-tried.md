@@ -87,6 +87,13 @@ The last four are new, and not in that package; the rest was there before, and i
     press **In step with**: choose the other, and one of the three ways, after reading what each found. Take a line and say **The page ends
     here**.
 
+23. *(next package)* In *Document properties* › *Document type*, press **See them on the pages**: every type is a page of your own text.
+    Take one, try its choices at the right, and press **Use this**.
+24. *(next package)* Choose **Manuscript**, change its pages as a journal asks, and press **Save as a type of your own…**. Give another
+    document that type. In the type's menu (the three dots at it), **Save as a file…**, and on your other computer **Take in a type…** under
+    the list; or just see it there, since your own types follow you.
+25. *(next package)* Give a box in a **Textbook** document a text, and choose its style under **Of the type**, as *Standfirst*.
+
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
 
@@ -95,7 +102,7 @@ and whether anything in the panel is in the way.
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
 - Only the novel, the textbook, the article and the manuscript have pages of their own. Those of the journals and the publishers
-  are as the manuscript, on A4; all others have the plain ones, in every kind of file; a type of one's own cannot be saved. (D; those of the journals and the publishers wait)
+  are as the manuscript, on A4; all others have the plain ones, in every kind of file. (D; those of the journals and the publishers wait)
 - Colours in the PDF are those of a screen. (E)
 - *Keep the pages* is not there. (F)
 
