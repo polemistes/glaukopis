@@ -3,6 +3,8 @@
 document-notes = Noter
 document-abstract = Sammendrag
 document-keywords = Nøkkelord
+# Foran navnet på den som skrev det, på en tittelside, slik et filmmanus har det.
+document-written-by = Skrevet av
 document-bibliography = Litteratur
 document-references = Referanser
 document-works-cited = Siterte verk

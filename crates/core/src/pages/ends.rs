@@ -15,19 +15,24 @@
 //!
 //! [`Notes`]: super::design::Notes
 
-use super::carried::{AsDeep, Settled};
+use std::sync::Arc;
+
+use super::carried::{AsDeep, Pages, Settled};
 use super::counting::{Sign, Written};
 use super::design::Design;
 use super::made::text_of;
 use super::order::Stretch;
 use super::reading::{Element, Here, Item, Place, Reader, Stands, Step, Text, What};
 use super::ready::Ready;
+use super::settings::Begins;
 use crate::document::{Inline, NotePlace, walk};
 use crate::templates::kinds::{Place as Where, place_of};
 
 /// The style of the words over them, and of the names within them.
 const TITLE: &str = "notes-title";
 const NAME: &str = "notes-name";
+/// What they are called as a part, by which the design gives them pages and a contents its style for them.
+pub(super) const NOTES: &str = "notes";
 
 /// Where some of the notes stand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,7 +85,9 @@ pub(super) fn ends(
 
 impl Reader<'_> {
     /// Where the notes at the end of the document or of its divisions stand.
-    pub(super) fn ends(&self) -> Vec<End> {
+    /// Each with the element its notes will be, by its number among all, where any are called before it: so a
+    /// contents, made before they are, can list them.
+    pub(super) fn ends(&self) -> Vec<(End, Option<usize>)> {
         let calls = |stretch: &Stretch| {
             let mut found = false;
             let mut look = |line: &[Inline]| found |= line.iter().any(|inline| self.calls_at_end(inline));
@@ -88,7 +95,16 @@ impl Reader<'_> {
             walk(stretch.blocks, &mut |_| {}, &mut look);
             found
         };
-        ends(self.row, &self.settled, self.whole, &calls)
+        let all = ends(self.row, &self.settled, self.whole, &calls);
+        let (mut from, mut made) = (0, self.row.len());
+        let mut out = Vec::with_capacity(all.len());
+        for end in all {
+            // The notes called since the last end stand at this one.
+            let called = self.row[from.min(end.at)..end.at].iter().any(calls);
+            from = from.max(end.at);
+            out.push((end, called.then(|| (made, made += 1).0)));
+        }
+        out
     }
 
     /// Some words call a note that stands at the end: one that was written there, or one in it, or what the
@@ -135,7 +151,16 @@ impl Reader<'_> {
         let over = end.of.map(|n| &self.out.elements[n]);
         let place = Place { element: over.and_then(|over| over.id.clone()), steps: Vec::new() };
         let (level, depth) = over.map_or((1, 1), |over| (over.level.max(1) + 1, over.depth + 1));
-        let on = over.and_then(|over| over.on);
+        let mut on = over.and_then(|over| over.on);
+        // They have pages of their own where the design says which, as a part named `notes`.
+        let whole = self.whole;
+        let pages = whole.use_of(None, [NOTES], None).map(|used| {
+            let begins = used.begins.unwrap_or_default().max(Begins::Page);
+            let item = self.item(place.clone(), "opening".into(), What::Opening(begins));
+            self.out.items.push(item);
+            on = Some(element);
+            Arc::new(Pages::of(whole, 0, Some(&used)))
+        });
         let words = Sign::words(&self.whole.notes.title, self.language);
         let deep = u32::from(level.min(9));
         let mut made = 0;
@@ -170,6 +195,7 @@ impl Reader<'_> {
             items,
             over: end.of,
             on,
+            pages,
             notes: true,
             ..Element::default()
         })

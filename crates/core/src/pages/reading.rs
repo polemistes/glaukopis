@@ -25,7 +25,7 @@ use super::carried::{Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
 use super::design::Design;
-use super::ends::Ending;
+use super::ends::{End, Ending};
 use super::figure::{FIGURE, Standing};
 use super::formula;
 use super::held::Pictures;
@@ -578,6 +578,7 @@ fn read_counted(
         counted: None,
         ending: Vec::new(),
         ends_boxed: false,
+        ends: Rc::from([]),
         out: Read {
             pages: Arc::new(pages),
             about: about(doc),
@@ -589,8 +590,9 @@ fn read_counted(
         },
     };
     reader.count(row);
-    let ends = reader.ends();
-    let mut ends = ends.iter().peekable();
+    reader.ends = reader.ends().into();
+    let ends = reader.ends.clone();
+    let mut ends = ends.iter().map(|(end, _)| end).peekable();
     let mut notes = Vec::new();
     for (n, stretch) in row.iter().enumerate() {
         while let Some(end) = ends.next_if(|end| end.at <= n) {
@@ -789,6 +791,8 @@ pub(super) struct Reader<'a> {
     /// The notes that are to stand at the next end, and whether that is in the box that what is read now is in.
     pub(super) ending: Vec<Ending>,
     ends_boxed: bool,
+    /// Where notes stand at the end, each with the element they will be where any are called before it.
+    pub(super) ends: Rc<[(End, Option<usize>)]>,
     pub(super) out: Read,
 }
 

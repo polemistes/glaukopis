@@ -110,7 +110,7 @@ pub struct Settled {
 }
 
 impl Pages {
-    fn of(design: &Design, by: usize, of: Option<&Use>) -> Pages {
+    pub(super) fn of(design: &Design, by: usize, of: Option<&Use>) -> Pages {
         let designs = design.pages_of(of);
         let mut known: HashMap<&str, Vec<BoxDesign>> = HashMap::new();
         for name in &designs {
@@ -314,7 +314,8 @@ fn settle_with(
         let one_of = |part: &str| {
             matches!(GeneratedPart::of_kind(part), Some(GeneratedPart::TitlePage | GeneratedPart::HalfTitle))
         };
-        let names: Vec<&str> = match over.is_some() && stretch.part.is_some_and(one_of) {
+        let about_one = stretch.made.is_some_and(|made| made.about.is_some());
+        let names: Vec<&str> = match about_one && stretch.part.is_some_and(one_of) {
             true => Vec::new(),
             false => stretch.names().collect(),
         };
@@ -371,9 +372,10 @@ fn settle_with(
 }
 
 /// Whether the document's own text begins with an element: it is no part of another kind than the text, as a preface or
-/// a contents is, nor stands in one, and has something to print.
+/// a contents is, nor stands in one, and has something to print. A chapter that is one by its kind is of the text.
 fn begins_the_text(stretch: &Stretch) -> bool {
-    stretch.part.is_none() && !stretch.within_part && (stretch.name.is_some() || !stretch.blocks.is_empty())
+    let apart = stretch.part.is_some_and(|part| crate::templates::kinds::entry_of(part).is_some());
+    !apart && !stretch.within_part && (stretch.name.is_some() || !stretch.blocks.is_empty())
 }
 
 /// Which elements are as deep as something goes, as one goes through them.

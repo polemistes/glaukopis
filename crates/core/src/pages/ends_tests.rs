@@ -264,6 +264,35 @@ fn a_note_at_the_end_is_found_and_taken_and_adjusted_as_one_at_the_foot() {
     assert!(of.ready.look.size == 20.0 && read.asleep.is_empty());
 }
 
+/// The notes at the end of a document are in its contents, where they stand, and have the pages its design gives
+/// them as a part named `notes`: so a book can open them as it opens a chapter.
+#[test]
+fn the_notes_at_the_end_are_in_the_contents_and_have_pages_of_their_own() {
+    let written = "Contents : contents\nOne\n  In it\nTwo\nThree\nMore of it : appendix\nWorks : bibliography\n";
+    let doc = tree(written, |n| match n {
+        1..5 => vec![calls(&format!("Note {n}."), None)],
+        5 => vec![para(vec![text("The tables")])],
+        0 => vec![],
+        _ => vec![para(vec![text("A work")])],
+    });
+    let mut design = at_end(json!({"uses": {"notes": {"page": "opening", "then": ["text"]}}}));
+    say(&mut design, json!({"boxes": {"number": {"carries": {"words": "{page}"}, "foot": -12}}}));
+    design.pages.insert("opening".into(), serde_json::from_value(json!({"top": 60})).unwrap());
+    let read = read_in(&doc, &design, STYLE);
+    let listed: Vec<String> = row(&read).into_iter().filter(|line| line.starts_with("contents")).collect();
+    let names: Vec<&str> =
+        listed.iter().map(|line| line.split(": ").nth(1).unwrap().split('\t').next().unwrap()).collect();
+    assert_eq!(names, ["One", "In it", "Two", "Three", "Notes", "A\u{2002}More of it", "Works"], "{listed:?}");
+    let notes = read.elements.iter().position(|e| e.notes).unwrap();
+    assert!(read.elements[notes].pages.is_some());
+    let book = Book::new(read, design.clone());
+    let first = book.pages.iter().position(|page| page.on == Some(notes)).unwrap();
+    assert!(book.pages[first].opens && book.pages[first].design.as_deref() == Some("opening"));
+    // What the entry leads to is that page.
+    let leads = super::leads::Where::of(&book.flow, &book.pages);
+    assert_eq!(leads.page(&super::ready::To::Element(notes)), Some(first));
+}
+
 #[test]
 fn a_page_of_notes_stands_under_their_name_and_not_under_the_last_chapter() {
     let mut design = small(200.0, 200.0, json!({"heading-1": {"begins": "page"}, "heading-2": {"begins": "page"}}));

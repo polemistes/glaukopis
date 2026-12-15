@@ -6,6 +6,8 @@
 document-notes = Notes
 document-abstract = Abstract
 document-keywords = Keywords
+# Before the name of whoever wrote it, on a title page, as a screenplay has it.
+document-written-by = Written by
 document-bibliography = Bibliography
 document-references = References
 document-works-cited = Works Cited

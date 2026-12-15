@@ -135,8 +135,10 @@ impl<'a> Reader<'a> {
             Some(GeneratedPart::ListOfFigures) => self.list_of(n, "list-of-figures", place, items),
             Some(GeneratedPart::ListOfTables) => self.list_of(n, "list-of-tables", place, items),
             Some(GeneratedPart::TitlePage) => {
-                // Under an element whose name is printed, that name is its title already.
-                let titled = self.settled[n].over.is_none_or(|m| self.row[m].heading.is_none());
+                // About an element whose name is printed over it, that name is its title already.
+                let about_one = stretch.made.is_some_and(|made| made.about.is_some());
+                let named = self.settled[n].over.is_some_and(|m| self.row[m].heading.is_some());
+                let titled = !(about_one && named);
                 self.title_page(&Details::of(stretch, self.doc), titled, place, items)
             }
             Some(GeneratedPart::HalfTitle) => {
@@ -218,7 +220,26 @@ impl<'a> Reader<'a> {
         let mut deep = AsDeep::of(&upto, self.whole);
         let over = self.settled[n].over;
         let about = self.about(n);
-        for (m, stretch) in self.row.iter().enumerate().take(about.end) {
+        // The notes at the end of all of it stand where they come, under the name over them.
+        let title = Sign::words(&self.whole.notes.title, self.language).trim().to_owned();
+        let named = !title.is_empty();
+        let title = [Inline::Text { text: title, marks: Default::default() }];
+        let ends = self.ends.clone();
+        let mut ends = ends.iter().filter(|(end, _)| named && over.is_none() && end.of.is_none());
+        let mut ends = ends.by_ref().filter_map(|(end, made)| Some((end.at, (*made)?))).peekable();
+        let mut end_here = |reader: &mut Self, at: usize, items: &mut Vec<Item>| {
+            while let Some((_, made)) = ends.next_if(|(end, _)| *end <= at) {
+                let style = reader
+                    .design
+                    .style_named("contents-notes")
+                    .map_or_else(|| reader.design.at_depth(CONTENTS, 1), str::to_owned);
+                let entry = Entry { style, kind: CONTENTS, number: "", name: &title, to: To::Element(made) };
+                reader.entry(entry, place, items);
+            }
+        };
+        let row = self.row;
+        for (m, stretch) in row.iter().enumerate().take(about.end) {
+            end_here(self, m, items);
             let deep = deep.at(stretch, self.settled[m].over);
             let Some((number, name)) = self.listed(m) else { continue };
             if !deep || !about.contains(&m) || Some(m) == over {
@@ -229,6 +250,7 @@ impl<'a> Reader<'a> {
             let entry = Entry { style, kind: CONTENTS, number: &number, name, to: To::Element(m) };
             self.entry(entry, place, items);
         }
+        end_here(self, usize::MAX, items);
     }
 
     /// The style of an entry: by what its element is as a part or a division,
@@ -356,15 +378,16 @@ impl<'a> Reader<'a> {
         self.one_more(style.to_owned(), style, text_of(ready), place, items);
     }
 
-    /// Words that stand by themselves; nothing where there are none.
+    /// Words that stand by themselves, after the sign their style has, as `Written by`; nothing where there are none.
     fn line(&mut self, style: &str, words: &str, place: &Place, items: &mut Vec<Item>) {
         if words.trim().is_empty() {
             return;
         }
         let under = self.under(Stands::of(style));
         let mut ready = Ready::new(under.look.clone());
+        let sign = self.worded(&mut ready, &under, style, &Sign::words(&under.look.sign, self.language));
         self.words(&mut ready, words.trim(), &under.look, &mut Here::made(place));
-        self.one_more(style.to_owned(), style, text_of(ready), place, items);
+        self.one_more(style.to_owned(), style, Text { sign, ..text_of(ready) }, place, items);
     }
 
     fn keywords(&mut self, keywords: &[String], place: &Place, items: &mut Vec<Item>) {

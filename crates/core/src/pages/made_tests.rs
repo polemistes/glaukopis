@@ -327,6 +327,10 @@ fn a_title_page_tells_what_the_details_have_each_in_its_style() {
     let doc = Document { language: Some("nb".into()), subtitle: None, date: None, ..doc };
     let read = read_in(&doc, &Design::plain(), STYLE);
     assert_eq!(lines(&read, "Title")[1], "title-page-authors| Ann Owl, Bo Wren og Cy Rook");
+    // A line has the sign its style says, as a screenplay's names are written by someone.
+    let design = with(json!({"styles": {"title-page-authors": {"sign": "@written-by", "signOver": true}}}));
+    let authors = lines(&read_in(&doc, &design, STYLE), "Title")[1].clone();
+    assert_eq!(authors, "title-page-authors| Skrevet av\nAnn Owl, Bo Wren og Cy Rook");
     let doc = Document { title: vec![], keywords: vec![], ..doc };
     let read = read_in(&doc, &Design::plain(), STYLE);
     assert!(lines(&read, "Half").is_empty() && lines(&read, "Words").is_empty());

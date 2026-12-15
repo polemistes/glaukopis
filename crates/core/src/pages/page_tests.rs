@@ -421,6 +421,13 @@ fn the_pages_before_the_text_are_numbered_by_themselves() {
     let first = pages.iter().position(|p| text(&flow, p)).unwrap();
     assert_eq!((first, says[0].as_str(), says[first].as_str(), says[first + 1].as_str()), (1, "i", "I", "II"));
 
+    // A chapter that is one by its kind is of the text as well.
+    let mut kinded = doc.clone();
+    kinded.sections.iter_mut().filter(|s| s.level == 1).for_each(|s| s.kind = Some("chapter".into()));
+    let (flow, _) = made(&kinded, &d);
+    let front = flow.read.pages.front.as_ref().map(|front| flow.read.elements[front.text].name.as_str());
+    assert_eq!(front, Some("Chapter 0"));
+
     // With nothing before it, nothing is numbered by itself.
     let (flow, pages) = made(&textbook(1), &d);
     assert_eq!(flow.read.pages.front, None);
