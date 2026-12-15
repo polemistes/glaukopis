@@ -290,11 +290,11 @@ impl<'a> Reading<'a> {
 // ---------------------------------------------------------------------------
 
 /// The special ink of the page.
-const SPECIAL: &str = "ink(PANTONE 185 C, cmyk(0, 91, 76, 0))";
+pub(super) const SPECIAL: &str = "ink(PANTONE 185 C, cmyk(0, 91, 76, 0))";
 
 /// A page with pictures of every kind, shadings, a special ink, black and
 /// grey, and colours of a screen; with the folder its pictures are in.
-fn colourful() -> (tempfile::TempDir, Book) {
+pub(super) fn colourful() -> (tempfile::TempDir, Book) {
     use sha2::Digest;
     let folder = tempfile::tempdir().unwrap();
     let keep = |bytes: Vec<u8>, extension: &'static str| {
@@ -326,12 +326,14 @@ fn colourful() -> (tempfile::TempDir, Book) {
         "heading-1": {"colour": "#555555", "ground": "linear(90, #aa0000, #ffffff)", "size": 16, "lineSpacing": 20},
         "heading-2": {"colour": "ink(PANTONE 185 C, cmyk(0, 91, 76, 0), 60%)", "ground": "round(#ffffff, #224488)"},
         "quote": {"colour": "#ffffff", "ground": SPECIAL, "border": "#000000", "borderWidth": 1},
+        "heading-3": {"ground": "linear(0, ink(PANTONE 185 C, cmyk(0, 91, 76, 0)), #ffffff)", "size": 12},
     });
     let mut blocks: Vec<Block> = vec![
         kind("heading-1", vec![text("Colours of every kind")]),
         para(vec![text("Black and blue and every other colour, set on a press in its inks.")]),
         kind("quote", vec![text("White on a special ink, which is printed as an ink of its own.")]),
         kind("heading-2", vec![text("A special ink laid thinly")]),
+        kind("heading-3", vec![text("A special ink shaded to nothing")]),
     ];
     blocks.extend(pictures.iter().map(|picture| figure(picture, "")));
     let design: Design = small(500.0, 1400.0, styles);
@@ -340,7 +342,7 @@ fn colourful() -> (tempfile::TempDir, Book) {
     (folder, book)
 }
 
-fn coated() -> Arc<Press> {
+pub(super) fn coated() -> Arc<Press> {
     let pressed = Pressed { profile: Profile::Included("FOGRA39L_coated".into()), black_over: true };
     Arc::new(Press::asked(&pressed).unwrap())
 }

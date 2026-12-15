@@ -117,11 +117,90 @@ describe('a colour', () => {
   });
 });
 
+describe('a special ink', () => {
+  it('is told by its name, with how much of it is laid, and how it is printed', () => {
+    const told = (value: string) => {
+      clear();
+      show(ColourField, { value, colours });
+      return face();
+    };
+    expect(told('ink(PANTONE 185 C, cmyk(0, 91, 76, 0))')).toBe('Field PANTONE 185 C');
+    expect(told('ink(Gold, #c9a227, 40%)')).toBe('Field Gold 40 %');
+    expect(told('over(#b0322a)')).toBe('Field Red, Printed over');
+    expect(told('out(ink(Gold, #c9a227))')).toBe('Field Gold, Cut out');
+  });
+
+  it('is named, laid more thinly, keeps its name as its look is chosen, and is left', async () => {
+    const { told } = show(ColourField, { value: '#c9a227', colours });
+    await open();
+    expect(all('[aria-label="Amount"]')).toEqual([]);
+    say(named('Special ink'), 'All');
+    expect(named('Special ink').getAttribute('aria-invalid')).toBe('true');
+    say(named('Special ink'), 'Gold');
+    expect(all('[aria-label="Opacity"]')).toEqual([]);
+    say(named('Amount'), '40');
+    press(colour('#b0322a'));
+    expect(colour('#b0322a').getAttribute('aria-pressed')).toBe('true');
+    say(named('Magenta'), '100');
+    say(named('Special ink'), 'PANTONE 185 C');
+    say(named('Special ink'), '');
+    expect(told).toEqual([
+      'ink(Gold, #c9a227)',
+      'ink(Gold, #c9a227, 40%)',
+      'ink(Gold, #b0322a, 40%)',
+      'ink(Gold, cmyk(0, 100, 0, 0), 40%)',
+      'ink(PANTONE 185 C, cmyk(0, 100, 0, 0), 40%)',
+      'cmyk(0, 100, 0, 0)',
+    ]);
+  });
+
+  it('may be the colour of a shading', async () => {
+    const { told } = show(ColourField, {
+      value: 'linear(0, ink(Gold, #c9a227), #ffffff)',
+      colours,
+      shades: true,
+    });
+    await open();
+    expect(named('Special ink').value).toBe('Gold');
+    say(named('Amount'), '50');
+    expect(told).toEqual(['linear(0, ink(Gold, #c9a227, 50%), #ffffff)']);
+  });
+});
+
+describe('how a colour is printed', () => {
+  it('is over what is under it, cut out of it or as usual, and stays so as the colour is chosen', async () => {
+    const { told } = show(ColourField, { value: '#1d5c7c', colours });
+    await open();
+    press(named('Printed over'));
+    press(colour('#b0322a'));
+    press(colour('@accent'));
+    press(named('Cut out'));
+    press(named('As usual'));
+    expect(told).toEqual([
+      'over(#1d5c7c)',
+      'over(#b0322a)',
+      'over(@accent)',
+      'out(@accent)',
+      '@accent',
+    ]);
+  });
+
+  it('is not said of a shading, nor of no colour', async () => {
+    show(ColourField, { value: 'linear(0, #fff, #000)', colours, shades: true });
+    await open();
+    expect(all('[aria-label="Where it meets other colours"]')).toEqual([]);
+    clear();
+    show(ColourField, { value: null, colours, none: 'None' });
+    await open();
+    expect(all('[aria-label="Where it meets other colours"]')).toEqual([]);
+  });
+});
+
 describe('a shading', () => {
   it('is offered only where there can be one', async () => {
     show(ColourField, { value: '#1d5c7c', colours });
     await open();
-    expect(all('[role="radiogroup"]')).toEqual([]);
+    expect(all('[aria-label="Linear"]')).toEqual([]);
   });
 
   it('begins from the colour there was, and ends in its first', async () => {

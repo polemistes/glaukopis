@@ -46,6 +46,23 @@ dials-ink-black = Svart
 # Hvor mye fargen dekker av det som er bak den, i prosent.
 dials-shows = Dekkevne
 dials-colour-add = Legg til en farge
+# En spesialfarge: en egen trykkfarge som trykkeriet blander, som en Pantone-farge eller gull, skrevet med navnet trykkeriet bruker («PANTONE 185 C»). Ellers vises den som fargen som er valgt over.
+dials-special = Spesialfarge
+# I feltet for navnet på en spesialfarge, når fargen ikke er det.
+dials-special-none = Ingen
+# Vises når pekeren hviler på «Spesialfarge».
+dials-special-about = En egen trykkfarge som trykkeriet blander, som en Pantone-farge eller gull, angitt med navnet. Ellers ser den ut som fargen som er valgt her.
+# Hvor mye av spesialfargen som legges på, i prosent: mindre ser lysere ut.
+dials-special-amount = Mengde
+# Hvordan fargen trykkes der den møter det som er under. Tre å velge mellom:
+dials-printed = Der den møter andre farger
+dials-printed-usual = Som vanlig
+# trykt oppå det som er under, så begge ses der de møtes;
+dials-printed-over = Overtrykk
+# eller det som er under, trykkes ikke der den står.
+dials-printed-out = Utsparing
+# Vises når pekeren hviler på «Der den møter andre farger».
+dials-printed-about = Overtrykk: oppå det som er under, så begge ses der de møtes. Utsparing: det som er under, trykkes ikke der den står. Som vanlig trykkes svart over og alt annet spares ut.
 # Tre å velge mellom: én farge alene, en overgang som går rett fra én farge til en annen,
 dials-shade-none = Én farge
 dials-shade-linear = Lineær

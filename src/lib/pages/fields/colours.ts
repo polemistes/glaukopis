@@ -1,7 +1,11 @@
 /**
  * Colours and shadings as a design says them, read and written. A colour is
  * `#1a2b3c`, with how much of it shows after it, `#1a2b3c80`; inks in per cent,
- * `cmyk(0, 100, 80, 10)`; or one of the document's by its name, `@accent`. A
+ * `cmyk(0, 100, 80, 10)`; one of the document's by its name, `@accent`; or a
+ * special ink, which a press prints as an ink of its own, by its name, how it
+ * looks where it is not printed so, and how much of it is laid:
+ * `ink(PANTONE 185 C, cmyk(0, 91, 76, 0), 40%)`. Any colour may be printed
+ * over what is under it, `over(…)`, or cut out of it, `out(…)`. A
  * shading goes from one colour to another, and on to others: `linear(90,
  * @accent, #ffffff)`, by the angle in degrees clockwise from left to right, or
  * `round(#fff, @accent 80%, #000)`, from the middle outwards, each colour with
@@ -11,12 +15,21 @@
 /** Cyan, magenta, yellow and black, each in per cent. */
 export type Inks = readonly [number, number, number, number];
 
-export type Colour =
+/** A colour of the screen or of inks, which a special ink can look like. */
+export type Look =
   /** Of the screen, `#rrggbb`, and how much of it shows, 1 for all. */
-  | { of: 'screen'; hex: string; shows: number }
-  | { of: 'inks'; inks: Inks }
+  { of: 'screen'; hex: string; shows: number } | { of: 'inks'; inks: Inks };
+
+/** How a colour is printed where it meets what is under it, where that is said: over it, or cut out of it. */
+export type Printed = 'over' | 'out';
+
+export type Colour = (
+  | Look
   /** One of the document's. */
-  | { of: 'name'; name: string };
+  | { of: 'name'; name: string }
+  /** A special ink, and how much of it is laid, 1 for all. */
+  | { of: 'special'; name: string; look: Look; tint: number }
+) & { printed?: Printed };
 
 /** The document's colours, by their names. */
 export type Colours = Readonly<Record<string, string>>;
@@ -45,9 +58,27 @@ const hexOf = (share: number) =>
     .toString(16)
     .padStart(2, '0');
 
+/** What is said within `word(…)`, where that is what is said. */
+const within = (text: string, word: string) =>
+  new RegExp(`^${word}\\s*\\((.*)\\)$`, 'is').exec(text)?.[1] ?? null;
+
+/** What a special ink can be named: no comma or bracket, and not what a PDF means all inks or none by. */
+export function inkNamed(name: string): boolean {
+  const text = name.trim();
+  return text !== '' && !/[,()@]/.test(text) && !['all', 'none'].includes(text.toLowerCase());
+}
+
 /** A colour that is said; nothing where it is none, or is a shading. */
 export function colourRead(said: string): Colour | null {
   const text = said.trim();
+  for (const printed of ['over', 'out'] as const) {
+    const inner = within(text, printed);
+    if (inner === null) continue;
+    const colour = colourRead(inner);
+    return colour && { ...colour, printed };
+  }
+  const ink = within(text, 'ink');
+  if (ink !== null) return special(ink);
   const name = NAME.exec(text);
   if (name) return { of: 'name', name: name[1] };
   if (/^#[0-9a-f]+$/i.test(text)) {
@@ -67,16 +98,55 @@ export function colourRead(said: string): Colour | null {
   return { of: 'inks', inks: [read[0], read[1], read[2], read[3]] };
 }
 
+/** A special ink, of what is said within `ink(…)`, as the core reads it. */
+function special(said: string): Colour | null {
+  const comma = said.indexOf(',');
+  if (comma < 0) return null;
+  const name = said.slice(0, comma).trim();
+  let rest = said.slice(comma + 1);
+  let tint = 1;
+  const last = rest.lastIndexOf(',');
+  const amount = last < 0 ? null : /^\s*(\d+(?:\.\d+)?)\s*%\s*$/.exec(rest.slice(last + 1));
+  if (amount) {
+    tint = limited(Number(amount[1]) / 100, 0, 1);
+    rest = rest.slice(0, last);
+  }
+  const look = colourRead(rest);
+  if (!inkNamed(name) || (look?.of !== 'screen' && look?.of !== 'inks') || look.printed)
+    return null;
+  return { of: 'special', name, look, tint };
+}
+
 /** A colour as a design says it. */
 export function colourWritten(colour: Colour): string {
-  switch (colour.of) {
-    case 'screen':
-      return colour.shows < 1 ? `${colour.hex}${hexOf(colour.shows)}` : colour.hex;
-    case 'inks':
-      return `cmyk(${colour.inks.map(short).join(', ')})`;
-    case 'name':
-      return `@${colour.name}`;
-  }
+  const said = (() => {
+    switch (colour.of) {
+      case 'screen':
+        return colour.shows < 1 ? `${colour.hex}${hexOf(colour.shows)}` : colour.hex;
+      case 'inks':
+        return `cmyk(${colour.inks.map(short).join(', ')})`;
+      case 'name':
+        return `@${colour.name}`;
+      case 'special': {
+        const tint = colour.tint < 1 ? `, ${short(colour.tint * 100)}%` : '';
+        return `ink(${colour.name.trim()}, ${colourWritten(colour.look)}${tint})`;
+      }
+    }
+  })();
+  return colour.printed ? `${colour.printed}(${said})` : said;
+}
+
+/**
+ * Another colour where there was one: a special ink stays one, with what is
+ * chosen as its look, where that can be one; and how it is printed is kept.
+ */
+export function colourKept(was: Colour | null, next: Colour): Colour {
+  const { printed, ...bare } = next;
+  let colour: Colour = bare;
+  if (was?.of === 'special' && (bare.of === 'screen' || bare.of === 'inks'))
+    colour = { ...was, look: bare, printed: undefined };
+  const kept = printed ?? was?.printed;
+  return kept ? { ...colour, printed: kept } : colour;
 }
 
 /** A colour as someone writes it by hand, as it is kept: the sign before its number may be left out. */
@@ -145,11 +215,20 @@ export function shadingWritten({ of, angle, stops }: Shading): string {
 /** A colour as the window draws it; nothing where what it is cannot be told. */
 function drawn(said: string, colours: Colours): string | null {
   const colour = colourMeant(said, colours);
-  if (!colour) return null;
-  if (colour.of === 'screen') return colourWritten(colour);
-  if (colour.of === 'name') return null;
+  if (!colour || colour.of === 'name') return null;
+  return colour.of === 'special' ? looked(colour.look, colour.tint) : looked(colour, 1);
+}
+
+/** A colour of the screen or of inks as the window draws it, laid as thinly as is said: so much nearer white. */
+function looked(look: Look, laid: number): string {
+  if (look.of === 'screen') {
+    const thin = (at: number) =>
+      hexOf(1 - (1 - parseInt(look.hex.slice(at, at + 2), 16) / 255) * laid);
+    const hex = laid < 1 ? `#${thin(1)}${thin(3)}${thin(5)}` : look.hex;
+    return colourWritten({ ...look, hex });
+  }
   // Near enough for a small square: how inks look is another thing on every paper.
-  const [c, m, y, k] = colour.inks.map((ink) => 1 - ink / 100);
+  const [c, m, y, k] = look.inks.map((ink) => 1 - (ink / 100) * laid);
   return `#${hexOf(c * k)}${hexOf(m * k)}${hexOf(y * k)}`;
 }
 

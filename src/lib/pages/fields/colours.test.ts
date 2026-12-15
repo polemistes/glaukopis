@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  colourKept,
   colourMeant,
   colourRead,
   colourSaid,
   colourWritten,
   groundDrawn,
+  inkNamed,
   shadingRead,
   shadingWritten,
 } from './colours';
@@ -51,6 +53,77 @@ describe('a colour', () => {
     expect(colourMeant('@toString', colours)).toBeNull();
     // One name does not lead to another.
     expect(colourMeant('@round', colours)).toBeNull();
+  });
+});
+
+describe('a special ink', () => {
+  it('is read and written by its name, its look and how much of it is laid', () => {
+    expect(colourRead(' ink( PANTONE 185 C , cmyk(0, 91, 76, 0) ) ')).toEqual({
+      of: 'special',
+      name: 'PANTONE 185 C',
+      look: { of: 'inks', inks: [0, 91, 76, 0] },
+      tint: 1,
+    });
+    expect(colourRead('ink(Gold, #c9a227, 40%)')).toMatchObject({
+      look: { of: 'screen', hex: '#c9a227' },
+      tint: 0.4,
+    });
+    for (const said of ['ink(PANTONE 185 C, cmyk(0, 91, 76, 0))', 'ink(Gold, #c9a22780, 40%)'])
+      expect(colourWritten(colourRead(said)!), said).toBe(said);
+    for (const none of [
+      'ink()',
+      'ink(Gold)',
+      'ink(, #fff)',
+      'ink(Gold, red)',
+      'ink(Gold, @accent)',
+      'ink(All, #fff)',
+      'ink(none, #000)',
+      'ink(Gold, over(#fff))',
+    ])
+      expect(colourRead(none), none).toBeNull();
+  });
+
+  it('is named with no comma or bracket, and never all or none', () => {
+    expect(['PANTONE 185 C', 'Gold', 'Allure'].map(inkNamed)).toEqual([true, true, true]);
+    expect(['', ' ', 'a, b', 'a(b)', 'All', 'NONE'].map(inkNamed)).toEqual(Array(6).fill(false));
+  });
+
+  it('is drawn by its look, lighter where less of it is laid', () => {
+    expect(groundDrawn('ink(Gold, #c9a227)', colours)).toBe('#c9a227');
+    expect(groundDrawn('ink(Gold, #000000, 50%)', colours)).toBe('#808080');
+    expect(groundDrawn('ink(Red, cmyk(0, 100, 100, 0), 50%)', colours)).toBe('#ff8080');
+    expect(groundDrawn('linear(0, ink(Gold, #000000), #fff)', colours)).toBe(
+      'linear-gradient(90deg, #000000, #ffffff)',
+    );
+  });
+});
+
+describe('how a colour is printed', () => {
+  it('is over what is under it or cut out of it, the last that is said holding', () => {
+    expect(colourRead('over(#123456)')).toEqual({
+      of: 'screen',
+      hex: '#123456',
+      shows: 1,
+      printed: 'over',
+    });
+    expect(colourRead('out(ink(Gold, #c9a227, 50%))')).toMatchObject({
+      of: 'special',
+      printed: 'out',
+    });
+    expect(colourRead('over(out(@accent))')).toMatchObject({ of: 'name', printed: 'over' });
+    for (const said of ['over(#123456)', 'out(ink(Gold, #c9a227, 50%))', 'over(@accent)'])
+      expect(colourWritten(colourRead(said)!), said).toBe(said);
+    expect(colourRead('over(nothing)')).toBeNull();
+    expect(groundDrawn('over(@accent)', colours)).toBe('#1d5c7c');
+  });
+
+  it('is kept, and a special ink stays one, where another colour is chosen', () => {
+    const gold = colourRead('over(ink(Gold, #c9a227, 40%))');
+    const kept = (said: string) => colourWritten(colourKept(gold, colourRead(said)!));
+    expect(kept('#ffffff')).toBe('over(ink(Gold, #ffffff, 40%))');
+    expect(kept('cmyk(0, 20, 90, 10)')).toBe('over(ink(Gold, cmyk(0, 20, 90, 10), 40%))');
+    expect(kept('@accent')).toBe('over(@accent)');
+    expect(colourWritten(colourKept(colourRead('#000'), colourRead('#fff')!))).toBe('#ffffff');
   });
 });
 

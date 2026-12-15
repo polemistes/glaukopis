@@ -22,7 +22,7 @@ use typst::model::Destination;
 use typst::text::{FontInstance, Glyph, TextItem};
 use typst::visualize::{Curve, CurveItem, FillRule as Rule, Geometry, Paint, Shape};
 
-use super::paints::{self, Over};
+use super::paints::{self, Over, Specials};
 use super::press::Press;
 use super::{failed, pictures};
 use crate::error::Result;
@@ -36,6 +36,8 @@ pub(super) struct Drawing {
     pub(super) anonymous: bool,
     /// The press that it is drawn for, in its inks; none for a screen.
     pub(super) press: Option<Arc<Press>>,
+    /// The special inks that it has, each with its one look.
+    specials: Specials,
 }
 
 /// Where something stands on its page.
@@ -54,7 +56,7 @@ impl At {
 
 impl Drawing {
     pub fn new(anonymous: bool, press: Option<Arc<Press>>) -> Drawing {
-        Drawing { fonts: HashMap::new(), pictures: HashMap::new(), anonymous, press }
+        Drawing { fonts: HashMap::new(), pictures: HashMap::new(), anonymous, press, specials: Specials::default() }
     }
 
     /// Draws a page as far in on its sheet as is said, and gives back what can be pressed on it.
@@ -73,7 +75,7 @@ impl Drawing {
             match item {
                 FrameItem::Group(group) => self.group(group, at, on, pressed)?,
                 FrameItem::Text(text) => self.letters(text, at, on)?,
-                FrameItem::Shape(of, _) => shape(of, at, self.press.as_deref(), on),
+                FrameItem::Shape(of, _) => shape(of, at, self.press.as_deref(), &self.specials, on),
                 FrameItem::Image(image, size, _) => {
                     on.push_transform(&matrix(&at.by));
                     let drawn = self.picture(image, *size, on);
@@ -103,7 +105,8 @@ impl Drawing {
         let font = self.font(&text.font)?;
         let Some(back) = at.by.invert() else { return Ok(()) };
         let (by, size) = at.within;
-        let over = Over { by: back.pre_concat(by), from: Point::zero(), size, press: self.press.as_deref() };
+        let (press, specials) = (self.press.as_deref(), &self.specials);
+        let over = Over { by: back.pre_concat(by), from: Point::zero(), size, press, specials };
         let fill = paints::fill(&text.fill, Rule::NonZero, &over);
         let stroke = text.stroke.as_ref().and_then(|stroke| paints::stroke(stroke, &over));
         if fill.is_none() && stroke.is_none() {
@@ -171,12 +174,12 @@ impl text::Glyph for Letter<'_> {
     }
 }
 
-fn shape(shape: &Shape, at: At, press: Option<&Press>, on: &mut Surface) {
+fn shape(shape: &Shape, at: At, press: Option<&Press>, specials: &Specials, on: &mut Surface) {
     let Some(path) = outline(&shape.geometry) else { return };
     // A shading goes over the shape alone, and that of its line over the line too.
     let over = |line: bool| {
         let room = shape.bbox(line);
-        Over { by: Transform::identity(), from: room.min, size: room.size(), press }
+        Over { by: Transform::identity(), from: room.min, size: room.size(), press, specials }
     };
     let fill = shape.fill.as_ref().and_then(|paint| paints::fill(paint, shape.fill_rule, &over(false)));
     let stroke = shape.stroke.as_ref().and_then(|stroke| paints::stroke(stroke, &over(true)));

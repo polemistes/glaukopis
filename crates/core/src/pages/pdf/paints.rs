@@ -1,16 +1,24 @@
 //! Colours and shadings as a PDF has them, the same that the window shows
 //! (`colour.rs`): those of the screen by their red, green and blue, black as
-//! black alone, and inks as inks. In a file for a press (`Over::press`) all
-//! are inks; how each is printed, over what is under it or cut out of it,
-//! is told by [`printed_over`].
+//! black alone, inks as inks, and a special ink as an ink of its own, whose
+//! look is said beside it for whatever has not got it. In a file for a press
+//! (`Over::press`) all are inks, and a grey is black ink alone; how each is
+//! printed, over what is under it or cut out of it, is told by [`printed_over`].
 
-use krilla::color::{Color as Said, cmyk, luma, rgb};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+use krilla::color::separation::{self, SeparationColorant, SeparationSpace};
+use krilla::color::{Color as Said, RegularColor, cmyk, luma, rgb};
+use krilla::inks::Inks;
 use krilla::num::NormalizedF32;
 use krilla::paint::{
     Fill, FillRule, LineCap, LineJoin, LinearGradient, RadialGradient, SpreadMethod, Stop, Stroke, StrokeDash,
 };
 use typst::layout::{Abs, Point, Ratio, Size, Transform};
-use typst::visualize::{self as drawn, Color, FixedStroke, Gradient, Paint, ProcessColor, ProcessColorSpace};
+use typst::visualize::{
+    self as drawn, Color, FixedStroke, Gradient, Paint, ProcessColor, ProcessColorSpace, SpotColor, SpotColorantName,
+};
 
 use super::super::colour::{self, Printed};
 use super::drawn::matrix;
@@ -24,8 +32,23 @@ pub(super) struct Over<'a> {
     pub by: Transform,
     pub from: Point,
     pub size: Size,
-    #[expect(dead_code, reason = "the shadings and the special inks of a press are made in step 25")]
     pub press: Option<&'a Press>,
+    /// The special inks of the file, each with its one look.
+    pub specials: &'a Specials,
+}
+
+/// The special inks of a file, each by its name with the one look that it has
+/// there: the first that is said of it. A press is given one look for each
+/// of its inks, and a file for archives may have no more; so where a design
+/// gives a name two, the second is printed as the first, and seen so where
+/// the ink is not printed as one.
+#[derive(Debug, Default)]
+pub(super) struct Specials(RefCell<HashMap<String, RegularColor>>);
+
+impl Specials {
+    fn look(&self, name: &str, said: impl FnOnce() -> RegularColor) -> RegularColor {
+        *self.0.borrow_mut().entry(name.to_owned()).or_insert_with(said)
+    }
 }
 
 /// How what is painted with this is printed, as it was said; as usual where it
@@ -102,7 +125,7 @@ pub(super) fn stroke(stroke: &FixedStroke, over: &Over) -> Option<Stroke> {
 fn painted(paint: &Paint, over: &Over) -> Option<(krilla::paint::Paint, NormalizedF32)> {
     match paint {
         Paint::Solid(colour) => {
-            let (colour, opacity) = said(colour);
+            let (colour, opacity) = said(colour, over);
             Some((colour.into(), opacity))
         }
         Paint::Gradient(shading) => Some((shaded(shading, over)?, NormalizedF32::ONE)),
@@ -110,27 +133,55 @@ fn painted(paint: &Paint, over: &Over) -> Option<(krilla::paint::Paint, Normaliz
     }
 }
 
-/// A colour, and how much of it shows.
-fn said(colour: &Color) -> (Said, NormalizedF32) {
-    let (colour, _) = colour::printed_as(colour);
-    let colour = match &colour {
-        Color::Process(colour) => *colour,
-        Color::Spot(spot) => spot.fallback(),
-    };
-    match colour {
-        ProcessColor::Cmyk(_) => {
-            let [c, m, y, k] = colour.to_vec4_u8();
-            (cmyk::Color::new(c, m, y, k).into(), NormalizedF32::ONE)
+/// A colour, and how much of it shows: in a file for a press in its inks.
+fn said(colour: &Color, over: &Over) -> (Said, NormalizedF32) {
+    match &colour::printed_as(colour).0 {
+        Color::Process(colour) => {
+            let (colour, shows) = process(*colour, over.press);
+            (colour.into(), shows)
         }
+        Color::Spot(ink) => special(ink, over),
+    }
+}
+
+/// A colour of a screen, of inks, or a grey; for a press in its inks, where
+/// a grey, black among them, is black ink alone.
+fn process(colour: ProcessColor, press: Option<&Press>) -> (RegularColor, NormalizedF32) {
+    let inks = |[c, m, y, k]: [u8; 4]| cmyk::Color::new(c, m, y, k).into();
+    match colour {
+        ProcessColor::Cmyk(_) => (inks(colour.to_vec4_u8()), NormalizedF32::ONE),
         ProcessColor::Luma(_) => {
             let [grey, _, _, shows] = colour.to_vec4_u8();
-            (luma::Color::new(grey).into(), part(f64::from(shows) / 255.0))
+            let said = match press {
+                Some(press) => inks(Inks::grey(press, grey)),
+                None => luma::Color::new(grey).into(),
+            };
+            (said, part(f64::from(shows) / 255.0))
         }
         _ => {
             let [r, g, b, shows] = colour.to_space(ProcessColorSpace::Srgb).to_vec4_u8();
-            (rgb::Color::new(r, g, b).into(), part(f64::from(shows) / 255.0))
+            let said = match press {
+                Some(press) => inks(Inks::colour(press, [r, g, b])),
+                None => rgb::Color::new(r, g, b).into(),
+            };
+            (said, part(f64::from(shows) / 255.0))
         }
     }
+}
+
+/// A special ink, by its name, with its look and how much of it is laid. Its
+/// look is said as it was, of a screen or in inks, and for a press in inks.
+/// One that has no name of its own is no special ink, but its look.
+fn special(ink: &SpotColor, over: &Over) -> (Said, NormalizedF32) {
+    let Some(SpotColorantName::Custom(name)) = &ink.colorant.name else {
+        let (colour, shows) = process(ink.fallback(), over.press);
+        return (colour.into(), shows);
+    };
+    let (look, shows) = process(ink.colorant.fallback, over.press);
+    let look = over.specials.look(name, || look);
+    let space = SeparationSpace::new(SeparationColorant::Custom(name.to_string()), look);
+    let tint = (ink.tint.get().clamp(0.0, 1.0) * 255.0).round() as u8;
+    (separation::Color::new(tint, space).into(), shows)
 }
 
 fn part(of: f64) -> NormalizedF32 {
@@ -155,7 +206,7 @@ fn shaded(shading: &Gradient, over: &Over) -> Option<krilla::paint::Paint> {
             let begins = |way: f64| if way < -1e-9 { 1.0 } else { 0.0 };
             let (x1, y1) = (begins(across), begins(down));
             let (x2, y2) = ((x1 + across * far) as f32, (y1 + down * far) as f32);
-            let (stops, anti_alias) = (stops(&along.stops), along.anti_alias);
+            let (stops, anti_alias) = (stops(&along.stops, over), along.anti_alias);
             let (x1, y1) = (x1 as f32, y1 as f32);
             LinearGradient { x1, y1, x2, y2, transform, spread_method, stops, anti_alias }.into()
         }
@@ -168,7 +219,7 @@ fn shaded(shading: &Gradient, over: &Over) -> Option<krilla::paint::Paint> {
             cr: of(out.radius),
             transform,
             spread_method,
-            stops: stops(&out.stops),
+            stops: stops(&out.stops, over),
             anti_alias: out.anti_alias,
         }
         .into(),
@@ -178,11 +229,12 @@ fn shaded(shading: &Gradient, over: &Over) -> Option<krilla::paint::Paint> {
 }
 
 /// The colours of a shading with their places. They are all said in the red,
-/// green and blue of the screen or all in inks, and a reader mixes what is
-/// between two of them in the same.
-fn stops(stops: &[(Color, Ratio)]) -> Vec<Stop> {
+/// green and blue of the screen, all in inks, or all amounts of one special
+/// ink (`colour::ground`), and a reader mixes what is between two of them in
+/// the same.
+fn stops(stops: &[(Color, Ratio)], over: &Over) -> Vec<Stop> {
     let stop = |(colour, at): &(Color, Ratio)| {
-        let (color, opacity) = said(colour);
+        let (color, opacity) = said(colour, over);
         Stop { offset: part(at.get()), color, opacity }
     };
     stops.iter().map(stop).collect()

@@ -47,6 +47,23 @@ dials-ink-black = Black
 # How much the colour covers of what is behind it, in per cent.
 dials-shows = Opacity
 dials-colour-add = Add a colour
+# A special ink: an ink of its own that the printer mixes, such as a Pantone colour or gold, written by its name as the printer has it ("PANTONE 185 C"). Elsewhere it is shown as the colour chosen above it.
+dials-special = Special ink
+# In the field of the name of a special ink, where the colour is none.
+dials-special-none = None
+# Told when the pointer rests on "Special ink".
+dials-special-about = An ink of its own that the printer mixes, such as a Pantone colour or gold, by its name. Elsewhere it looks like the colour chosen here.
+# How much of the special ink is laid, in per cent: less looks lighter.
+dials-special-amount = Amount
+# How the colour is printed where it meets what is under it. Three to choose from:
+dials-printed = Where it meets other colours
+dials-printed-usual = As usual
+# printed on top of what is under it, so that both are seen where they meet;
+dials-printed-over = Printed over
+# or what is under it is left unprinted where it stands.
+dials-printed-out = Cut out
+# Told when the pointer rests on "Where it meets other colours".
+dials-printed-about = Printed over: on top of what is under it, so that both are seen where they meet. Cut out: what is under it is not printed where it stands. As usual, black is printed over and all else cut out.
 # Three to choose from: a colour alone, a shading that goes straight from one colour to another,
 dials-shade-none = One colour
 dials-shade-linear = Linear

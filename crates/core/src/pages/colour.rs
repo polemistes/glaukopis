@@ -17,7 +17,10 @@
 //! middle outwards, to the furthest that the ground reaches. A colour may have
 //! its place said after it; those without stand evenly between the others.
 //! What is shaded is the ground as it stands there: where a paragraph goes
-//! over the end of a page, each part of it is shaded from end to end.
+//! over the end of a page, each part of it is shaded from end to end. One that
+//! goes from a special ink to white, or between amounts of one, is a shading
+//! of that ink alone, and is printed with it; any other shades between the
+//! looks of its colours.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -52,7 +55,8 @@ fn called<'a>(said: &'a str, word: &str) -> Option<&'a str> {
 }
 
 /// A special ink, of what is said within `ink(…)`: its name, how it looks,
-/// and how much of it is laid. A name has no comma of its own.
+/// and how much of it is laid. A name has no comma of its own; and `All` and
+/// `None`, which mean all inks and none to a PDF, are no names of an ink.
 fn special(said: &str) -> Option<Color> {
     let (name, rest) = said.split_once(',')?;
     let name = name.trim();
@@ -65,7 +69,7 @@ fn special(said: &str) -> Option<Color> {
         _ => (rest, 1.0),
     };
     let Some(Color::Process(look)) = process(look.trim()) else { return None };
-    if name.is_empty() || name.starts_with(MARK) {
+    if name.is_empty() || name.starts_with(MARK) || ["all", "none"].iter().any(|of| name.eq_ignore_ascii_case(of)) {
         return None;
     }
     let name = Some(SpotColorantName::Custom(EcoString::from(name)));
@@ -168,12 +172,30 @@ type Stop = (Color, Option<f64>);
 /// what is said is no ground.
 pub fn ground(said: &str, shape: &Shape) -> Option<Paint> {
     let Some((way, stops)) = shading(said) else { return read(said).map(|_| paint(said)) };
-    let stops = placed(&stops);
-    // Inks stay inks where there is nothing else. All else is mixed as a screen does it, and as the window does.
-    let inks = stops.iter().all(|(colour, _)| matches!(colour, Color::Process(ProcessColor::Cmyk(_))));
-    let space = if inks { ProcessColorSpace::Cmyk } else { ProcessColorSpace::Srgb };
-    let stops = stops.into_iter().map(|(colour, at)| (colour.to_process_space(space), Ratio::new(at))).collect();
-    let (space, relative, anti_alias) = (ColorSpace::Process(space), Smart::Auto, true);
+    // How a colour is printed, over or cut out, is of no account in a shading.
+    let stops: Vec<(Color, f64)> = placed(&stops).into_iter().map(|(colour, at)| (printed_as(&colour).0, at)).collect();
+    let (space, stops) = match one_ink(&stops) {
+        Some(ink) => {
+            let tint = |colour: &Color| match colour {
+                Color::Spot(of) => of.tint,
+                _ => Ratio::zero(),
+            };
+            let of =
+                |(colour, at): (Color, f64)| (Color::Spot(SpotColor::new(ink.clone(), tint(&colour))), Ratio::new(at));
+            (ColorSpace::Spot(ink.as_ref().clone()), stops.into_iter().map(of).collect())
+        }
+        None => {
+            // Inks stay inks where there is nothing else. All else is mixed as a screen does it, and as the window does.
+            let inks = stops.iter().all(|(colour, _)| match colour {
+                Color::Process(colour) => matches!(colour, ProcessColor::Cmyk(_)),
+                Color::Spot(ink) => matches!(ink.colorant.fallback, ProcessColor::Cmyk(_)),
+            });
+            let space = if inks { ProcessColorSpace::Cmyk } else { ProcessColorSpace::Srgb };
+            let of = |(colour, at): (Color, f64)| (colour.to_process_space(space), Ratio::new(at));
+            (ColorSpace::Process(space), stops.into_iter().map(of).collect())
+        }
+    };
+    let (relative, anti_alias) = (Smart::Auto, true);
     let middle = Axes::splat(Ratio::new(0.5));
     Some(Paint::Gradient(match way {
         Way::Along(angle) => {
@@ -190,6 +212,22 @@ pub fn ground(said: &str, shape: &Shape) -> Option<Paint> {
             anti_alias,
         })),
     }))
+}
+
+/// The special ink of a shading that is of nothing else: every colour of it
+/// that special ink, by its name, or white, which is none of it. Each is
+/// given the look of the first, which is the one look that it has.
+fn one_ink(stops: &[(Color, f64)]) -> Option<Arc<SpotColorant>> {
+    let ink = stops.iter().find_map(|(colour, _)| match colour {
+        Color::Spot(ink) if matches!(ink.colorant.name, Some(SpotColorantName::Custom(_))) => Some(&ink.colorant),
+        _ => None,
+    })?;
+    let white = |colour: &ProcessColor| Color::from(colour.to_rgb()).to_vec4_u8() == [255; 4];
+    let of_it = |(colour, _): &(Color, f64)| match colour {
+        Color::Spot(other) => other.colorant.name == ink.name,
+        Color::Process(colour) => white(colour),
+    };
+    stops.iter().all(of_it).then(|| ink.clone())
 }
 
 /// A ground with the colours that it names looked up; none where it names one
@@ -320,6 +358,56 @@ mod tests {
         for none in ["ink()", "ink(Gold)", "ink(, #fff)", "ink(Gold, red)", "ink(Gold, linear(0, #fff, #000))"] {
             assert_eq!(read(none), None, "{none}");
         }
+    }
+
+    #[test]
+    fn all_and_none_are_no_names_of_a_special_ink() {
+        for none in ["ink(All, #fff)", "ink(None, cmyk(0, 0, 0, 100))", "ink(all, #c9a227, 50%)", "ink( NONE , #000)"] {
+            assert_eq!(read(none), None, "{none}");
+        }
+        assert!(read("ink(Allure, #c9a227)").is_some());
+    }
+
+    /// The special ink that a ground is a shading of, with how much of it is laid at each place, in hundredths.
+    fn shaded_with(said: &str) -> Option<(String, Vec<u32>)> {
+        let Some(Paint::Gradient(Gradient::Linear(shading))) = ground(said, &Shape::Square) else { panic!("{said}") };
+        let ColorSpace::Spot(ink) = &shading.space else { return None };
+        let Some(SpotColorantName::Custom(name)) = &ink.name else { panic!("{said}") };
+        let tints = shading.stops.iter().map(|(colour, _)| match colour {
+            Color::Spot(of) if of.colorant.as_ref() == ink => (of.tint.get() * 100.0).round() as u32,
+            other => panic!("{other:?} in a shading of {name}"),
+        });
+        Some((name.to_string(), tints.collect()))
+    }
+
+    #[test]
+    fn a_shading_of_one_special_ink_is_of_that_ink_alone() {
+        let gold = |tints: &[u32]| Some(("Gold".to_owned(), tints.to_vec()));
+        assert_eq!(shaded_with("linear(0, ink(Gold, cmyk(0, 20, 90, 10)), #ffffff)"), gold(&[100, 0]));
+        assert_eq!(shaded_with("linear(0, cmyk(0,0,0,0), ink(Gold, #c9a227, 40%), #fff)"), gold(&[0, 40, 0]));
+        // Between amounts of it, the look of the first holding for all.
+        assert_eq!(shaded_with("linear(0, ink(Gold, #c9a227, 20%), ink(Gold, #000080, 90%))"), gold(&[20, 90]));
+        // How it is printed is of no account in a shading.
+        assert_eq!(shaded_with("linear(0, over(ink(Gold, #c9a227)), #fff)"), gold(&[100, 0]));
+        // With any other colour it shades between the looks.
+        for other in [
+            "linear(0, ink(Gold, #c9a227), #000000)",
+            "linear(0, ink(Gold, #c9a227), #ffffff80)",
+            "linear(0, ink(Gold, #c9a227), ink(Silver, #c0c0c0))",
+            "linear(0, #fff, #ffffff)",
+        ] {
+            assert_eq!(shaded_with(other), None, "{other}");
+        }
+        let looks = |said: &str| match ground(said, &Shape::Square) {
+            Some(Paint::Gradient(of)) => of.space(),
+            other => panic!("{other:?}"),
+        };
+        let space = |of| ColorSpace::Process(of);
+        assert_eq!(
+            looks("linear(0, ink(Gold, cmyk(0, 20, 90, 10)), cmyk(0, 0, 0, 100))"),
+            space(ProcessColorSpace::Cmyk)
+        );
+        assert_eq!(looks("linear(0, ink(Gold, #c9a227), cmyk(0, 0, 0, 100))"), space(ProcessColorSpace::Srgb));
     }
 
     #[test]
