@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use typst::layout::Frame;
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::figure::Standing;
+use super::figure::{OwnWidth, Standing};
 use super::letters;
 use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
@@ -81,6 +81,8 @@ pub struct Shot {
     pub wide: Option<f64>,
     /// How it stands by itself: what is said of a picture alone that stands beside others.
     pub stands: Option<Arc<Standing>>,
+    /// How wide it was asked to be on the pages, where it stands beside others.
+    pub own: Option<OwnWidth>,
 }
 
 #[derive(Debug)]
@@ -178,6 +180,7 @@ impl Job<'_> {
             Job::What(What::Opening(begins)) => (4u8, *begins as u8).hash(&mut h),
             Job::What(What::Picture(of)) => {
                 (5u8, &of.file, &of.alt, of.seen.is_some(), key_of(&of.look), of.wide.map(f64::to_bits)).hash(&mut h);
+                of.own.map(OwnWidth::key).hash(&mut h);
                 serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
                 if let Some(of) = &of.caption {
                     text(of, &mut h);
@@ -185,6 +188,7 @@ impl Job<'_> {
             }
             Job::What(What::Table(of)) => {
                 (7u8, key_of(&of.look), of.wide.map(f64::to_bits), of.ruled.told(), of.empty.to_bits()).hash(&mut h);
+                of.own.map(OwnWidth::key).hash(&mut h);
                 serde_json::to_string(&*of.stands).unwrap_or_default().hash(&mut h);
                 of.caption.is_some().hash(&mut h);
                 if let Some(of) = &of.caption {
@@ -356,7 +360,7 @@ impl Block {
         let shot = |what: &&What| match what {
             What::Picture(of) => {
                 let (what, stands) = (Hanging::Picture(of.seen.clone()), Some(of.stands.clone()));
-                Shot { what, caption: said(&of.caption), wide: of.wide, stands }
+                Shot { what, caption: said(&of.caption), wide: of.wide, stands, own: of.own }
             }
             What::Table(of) => {
                 let from = cells.len();
@@ -364,18 +368,19 @@ impl Block {
                     cells.extend(Inner::of_cell(cell, kept));
                 }
                 let grid = Grid::of(of, &cells, from);
-                Shot { what: Hanging::Table(Box::new(grid)), caption: said(&of.caption), wide: of.wide, stands: None }
+                let caption = said(&of.caption);
+                Shot { what: Hanging::Table(Box::new(grid)), caption, wide: of.wide, stands: None, own: of.own }
             }
             What::Formula(of) => {
                 let (frame, number) = Block::formula(of);
                 let what = Hanging::Formula { frame, number, first: of.look.sign_first };
-                Shot { what, caption: None, wide: None, stands: None }
+                Shot { what, caption: None, wide: None, stands: None, own: None }
             }
             What::Text(of) => {
                 let caption = Some(Arc::new(Block::text(of, kept)));
-                Shot { what: Hanging::Words, caption, wide: None, stands: None }
+                Shot { what: Hanging::Words, caption, wide: None, stands: None, own: None }
             }
-            _ => Shot { what: Hanging::Words, caption: None, wide: None, stands: None },
+            _ => Shot { what: Hanging::Words, caption: None, wide: None, stands: None, own: None },
         };
         let all = of.iter().map(shot).collect();
         let stands = of.iter().find_map(|what| match what {

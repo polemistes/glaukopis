@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use super::blocks::{Block, Hanging, Kind, Pad, Shot};
 use super::flow::{Flow, Of, Put, Row, Space, Stands};
 use super::picture::Framed;
-use super::settings::Align;
+use super::settings::{Align, Said};
 use super::shapes::{Around, Outline, Shape, turned, turned_size};
 use super::sheet::Rect;
 use super::table::{Cut, Grid, Set, Width};
@@ -27,6 +27,9 @@ pub(super) const INK: &str = "@text";
 pub(super) const TALL: f64 = 0.66;
 /// The least a caption is given, in parts of the size of its letters, where its picture is narrower.
 const CAPTION: f64 = 12.0;
+/// Where one of several beside each other is asked to be wider than there is room for, each of the others keeps
+/// so much of the room at the least, or an even share where that is less.
+const LEAST_BESIDE: f64 = 0.1;
 /// No picture is made lower than this, whatever is said of its height.
 const LEAST: f64 = 4.0;
 /// A picture that is turned keeps so much of its width at the least where its height is said, if it is not all but on its side.
@@ -144,6 +147,39 @@ impl Standing {
     }
 }
 
+/// How wide one of several that stand beside each other was asked to be on the
+/// pages, by itself: so wide, or so much of the width of the text, and so much
+/// more than that, or than it would else be. What the text says of its width
+/// holds where nothing was asked there.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct OwnWidth {
+    pub width: Option<f64>,
+    pub wide: Option<f64>,
+    pub more: f64,
+}
+
+impl OwnWidth {
+    /// What was asked of the width of a picture or a table on the pages, by
+    /// what was said there by hand, and what it came to with all else said of it.
+    pub(super) fn of(by_hand: &[&Said], stands: &Standing) -> Option<OwnWidth> {
+        let says = |name: &str| by_hand.iter().any(|said| said.get(name).is_some_and(|value| !value.is_null()));
+        if !says("width") && !says("wide") {
+            return None;
+        }
+        let more = stands.more.get("width").copied().unwrap_or(0.0);
+        Some(OwnWidth { width: stands.width, wide: says("wide").then_some(stands.wide), more })
+    }
+
+    /// How wide that comes to, where it would else be so wide, of a text so wide.
+    fn in_room(self, usual: f64, text: f64) -> f64 {
+        self.width.or(self.wide.map(|wide| wide * text)).unwrap_or(usual) + self.more
+    }
+
+    pub(super) fn key(self) -> (Option<u64>, Option<u64>, u64) {
+        (self.width.map(f64::to_bits), self.wide.map(f64::to_bits), self.more.to_bits())
+    }
+}
+
 /// The room that pictures are given.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Wall {
@@ -219,7 +255,7 @@ impl Flow {
                     self.one(item, nth, shot, stands, &Wall { width: room, ..within.clone() }, share)
                 }
                 Hanging::Table(grid) => {
-                    let said = (!alone && shot.wide.is_some()).then_some(share);
+                    let said = (!alone && (shot.wide.is_some() || shot.own.is_some())).then_some(share);
                     let width = if alone { table_width(shot, stands, room) } else { Width { room, said, more: 0.0 } };
                     let part = within.part.filter(|_| alone);
                     self.one_table((item, nth), shot, grid, stands, &width, part)
@@ -497,14 +533,21 @@ fn table_width(shot: &Shot, stands: &Standing, room: f64) -> Width {
 
 /// How wide each of some pictures is: as the writer said, or else as high as
 /// each other, and all of them no wider than there is room for. A table or a
-/// formula among them has what it needs, up to an even share.
+/// formula among them has what it needs, up to an even share. One that was
+/// asked on the pages to be so wide is that, and the others share what is left.
 fn shares(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
     if let [one] = all {
         let usual = stands.width.unwrap_or(width * one.wide.unwrap_or(stands.wide));
         let more = stands.more.get("width").unwrap_or(&0.0);
         return vec![(usual + more).clamp((width * 0.01).min(1.0), width)];
     }
+    let text = width;
     let width = (width - stands.apart * (all.len() as f64 - 1.0)).max(1.0);
+    as_asked(all, as_written(all, stands, width), width, text)
+}
+
+/// How wide each of several beside each other is by what the text says, in a room so wide.
+fn as_written(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
     let needs = |shot: &Shot| match &shot.what {
         Hanging::Picture(_) | Hanging::Words => None,
         Hanging::Table(grid) => Some(grid.most()),
@@ -529,4 +572,46 @@ fn shares(all: &[Shot], stands: &Standing, width: f64) -> Vec<f64> {
     let sum: f64 = shares.iter().sum();
     let said = all.iter().all(|shot| shot.wide.is_some()) && sum <= 1.0;
     shares.into_iter().map(|share| width * if said { share } else { share / sum }).collect()
+}
+
+/// The shares of several beside each other where some were asked on the pages
+/// to be so wide, of a room so wide and a text so wide: those are as wide as
+/// asked, and the others share what is left, as they shared the room before.
+/// Where they filled it they fill what is left; where the text said that they
+/// are narrower, they are so as long as there is room. Those asked for are
+/// never so wide that the others have less than a least share each, and none
+/// of the others is made narrower than that for them.
+fn as_asked(all: &[Shot], written: Vec<f64>, width: f64, text: f64) -> Vec<f64> {
+    if all.iter().all(|shot| shot.own.is_none()) {
+        return written;
+    }
+    let others = all.iter().filter(|shot| shot.own.is_none()).count() as f64;
+    let least = (width * LEAST_BESIDE).min(width / all.len() as f64);
+    let thinnest = (width * 0.01).min(1.0);
+    let asked: Vec<Option<f64>> = all
+        .iter()
+        .zip(&written)
+        .map(|(shot, usual)| shot.own.map(|own| own.in_room(*usual, text).max(thinnest)))
+        .collect();
+    let room = (width - least * others).max(thinnest);
+    let wanted: f64 = asked.iter().flatten().sum();
+    let less = (room / wanted).min(1.0);
+    let left = width - wanted * less;
+    let before: f64 = written.iter().zip(&asked).filter(|(_, asked)| asked.is_none()).map(|(usual, _)| usual).sum();
+    let filled = written.iter().sum::<f64>() >= width - 0.5;
+    let by = if filled { left / before.max(0.01) } else { (left / before.max(0.01)).min(1.0) };
+    let mut shares: Vec<f64> =
+        written.iter().zip(&asked).map(|(usual, asked)| asked.map_or(usual * by, |asked| asked * less)).collect();
+    // None of the others is made narrower than the least by what was asked: what that one
+    // is given more is taken from those that are wider than theirs.
+    let others: Vec<usize> = (0..all.len()).filter(|n| asked[*n].is_none()).collect();
+    let floor = |n: usize| least.min(written[n]);
+    let raised: f64 = others.iter().map(|&n| (floor(n) - shares[n]).max(0.0)).sum();
+    let over: f64 = others.iter().map(|&n| (shares[n] - floor(n)).max(0.0)).sum();
+    let free = left - others.iter().map(|&n| shares[n]).sum::<f64>();
+    let take = if over > 0.0 { ((raised - free).max(0.0) / over).min(1.0) } else { 0.0 };
+    for n in others {
+        shares[n] = if shares[n] < floor(n) { floor(n) } else { shares[n] - (shares[n] - floor(n)) * take };
+    }
+    shares
 }

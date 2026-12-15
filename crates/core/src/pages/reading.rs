@@ -26,7 +26,7 @@ use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
 use super::design::Design;
 use super::ends::{End, Ending};
-use super::figure::{FIGURE, Standing};
+use super::figure::{FIGURE, OwnWidth, Standing};
 use super::formula;
 use super::held::Pictures;
 use super::keeping::Kept;
@@ -282,6 +282,8 @@ pub struct Picture {
     pub alt: String,
     /// How much of the width of the text it takes, where the writer said; in parts of one.
     pub wide: Option<f64>,
+    /// How wide it was asked to be on the pages, where it stands beside others.
+    pub own: Option<OwnWidth>,
     /// What is about it, and between which sides it stands.
     pub look: Arc<Look>,
     pub stands: Arc<Standing>,
@@ -297,6 +299,8 @@ pub struct Table {
     pub rows: Vec<Vec<Cell>>,
     /// How much of the width of the text it takes, where the writer said; in parts of one.
     pub wide: Option<f64>,
+    /// How wide it was asked to be on the pages, where it stands beside others.
+    pub own: Option<OwnWidth>,
     /// What is about it, and between which sides it stands.
     pub look: Arc<Look>,
     pub stands: Arc<Standing>,
@@ -1499,6 +1503,7 @@ impl<'a> Reader<'a> {
                 let by_hand = self.adjusting.whole(On::Picture, place);
                 let (look, stands, _) = self.standing(FIGURE, (*align, *wrap, &mut wide), &by_hand);
                 let toned = Toned::of(&stands);
+                let own = OwnWidth::of(&by_hand, &stands);
                 let picture = Picture {
                     id: id.clone(),
                     file: file.clone(),
@@ -1507,6 +1512,7 @@ impl<'a> Reader<'a> {
                     name: name.clone(),
                     alt: alt.clone(),
                     wide,
+                    own,
                     look,
                     stands,
                     caption,
@@ -1522,6 +1528,7 @@ impl<'a> Reader<'a> {
                 let (look, stands, under) = self.standing(TABLE, (table.align, table.wrap, &mut wide), &by_hand);
                 // Where nobody says how much of the width of the text it takes, it is as wide as it needs.
                 let wide = wide.or_else(|| under.said.get("wide").and_then(Value::as_f64));
+                let own = OwnWidth::of(&by_hand, &stands);
                 let parts = Parts::read(&under.said);
                 let mut ruled = Ruled::read(&under.said, &parts);
                 self.design.name_colour(&mut ruled.line_colour);
@@ -1533,7 +1540,7 @@ impl<'a> Reader<'a> {
                 let id = table.id.clone();
                 (
                     TABLE.into(),
-                    What::Table(Table { id, caption, rows, wide, look, stands, ruled: Arc::new(ruled), empty }),
+                    What::Table(Table { id, caption, rows, wide, own, look, stands, ruled: Arc::new(ruled), empty }),
                 )
             }
         })

@@ -1,12 +1,15 @@
 use serde_json::{Value, json};
 
+use super::adjusting::Nearer;
+use super::adjusting_tests::{adjusted, made as made_with};
+use super::book::Book;
 use super::design::Design;
 use super::feet_tests::noted;
 use super::flow::*;
-use super::flow_tests::{chapter, prose};
+use super::flow_tests::{chapter, prose, small};
 use super::page_tests::{STYLE, design, figure, gallery, in_box, made, made_of, part, pieces, quoted};
 use super::paging::{Page, Piece};
-use super::reading_tests::{of, read_with_pictures, section};
+use super::reading_tests::{of, read_whole, read_with_pictures, section};
 use super::shapes::{Around, Outline};
 use super::sheet::Rect;
 use crate::document::fixtures::{kind, para, text};
@@ -311,6 +314,83 @@ fn pictures_beside_each_other_are_as_high_as_each_other() {
     assert!(
         (left.width + 12.0 + right.width - 260.0).abs() < 0.01 && (right.x - left.x - left.width - 12.0).abs() < 0.01
     );
+}
+
+/// Three pictures beside each other between two paragraphs, of which the text says how wide each is.
+fn three_beside(widths: [u8; 3]) -> Document {
+    let row = Block::Row { items: widths.iter().map(|width| shot(*width, None, None, "")).collect() };
+    of(vec![prose(20, 1), row, prose(20, 2)])
+}
+
+/// What was asked on the pages of the width of the second of three beside each other, as the window says it.
+fn asked_of_the_second(said: Value) -> Nearer {
+    let from = json!({"steps": [{"block": 1}, {"of": 1}], "at": 0});
+    adjusted(json!([{"id": "a", "element": "e1", "on": "picture", "from": from, "said": said}]))
+}
+
+/// How wide the pictures of a book are, in their order; and that they stand on one line, apart as they are to be.
+fn widths_of(book: &Book) -> Vec<f64> {
+    let all = pictures(&book.pages[0]);
+    for pair in all.windows(2) {
+        let ((_, left), (_, right)) = (&pair[0], &pair[1]);
+        assert!((right.x - left.x - left.width - 12.0).abs() < 0.01, "{all:?}");
+    }
+    all.iter().map(|(_, at)| (at.width * 100.0).round() / 100.0).collect()
+}
+
+#[test]
+fn one_of_several_beside_each_other_is_as_wide_as_it_was_asked_and_the_others_share_what_is_left() {
+    // A text of 280, and twice 12 between the three: 256 to share.
+    let design = small(280.0, 400.0, json!({}));
+    let doc = three_beside([100, 100, 100]);
+    let wide = |said: Value| widths_of(&made_with(&doc, &design, &asked_of_the_second(said)));
+    assert_eq!(widths_of(&made_with(&doc, &design, &Nearer::default())), [85.33, 85.33, 85.33]);
+    // Wider, and narrower, than it would be; and so wide.
+    assert_eq!(wide(json!({"width": {"by": 40}})), [65.33, 125.33, 65.33]);
+    assert_eq!(wide(json!({"width": {"by": -40}})), [105.33, 45.33, 105.33]);
+    assert_eq!(wide(json!({"width": 40})), [108.0, 40.0, 108.0]);
+    assert_eq!(wide(json!({"wide": 0.5})), [58.0, 140.0, 58.0]);
+    // As wide as all of them: the others keep a tenth of the room each.
+    assert_eq!(wide(json!({"width": 280})), [25.6, 204.8, 25.6]);
+    assert_eq!(wide(json!({"wide": 1})), [25.6, 204.8, 25.6]);
+}
+
+#[test]
+fn what_the_text_says_of_the_others_holds_beside_one_asked_on_the_pages() {
+    let design = small(280.0, 400.0, json!({}));
+    // The first is said to be half as wide as the others: they share the rest as they did.
+    let doc = three_beside([50, 100, 100]);
+    assert_eq!(widths_of(&made_with(&doc, &design, &Nearer::default())), [51.2, 102.4, 102.4]);
+    assert_eq!(widths_of(&made_with(&doc, &design, &asked_of_the_second(json!({"width": 100})))), [52.0, 100.0, 104.0]);
+    // Each is said to take a fifth of the text: they keep that where there is room, and fill no more of it.
+    let doc = three_beside([20, 20, 20]);
+    assert_eq!(widths_of(&made_with(&doc, &design, &Nearer::default())), [51.2, 51.2, 51.2]);
+    assert_eq!(widths_of(&made_with(&doc, &design, &asked_of_the_second(json!({"width": 100})))), [51.2, 100.0, 51.2]);
+    assert_eq!(widths_of(&made_with(&doc, &design, &asked_of_the_second(json!({"width": 200})))), [28.0, 200.0, 28.0]);
+    // One that is narrower than the others keeps the least as they do, where one is asked to be as wide as all.
+    let doc = three_beside([30, 100, 100]);
+    assert_eq!(widths_of(&made_with(&doc, &design, &asked_of_the_second(json!({"width": 280})))), [25.6, 204.8, 25.6]);
+}
+
+#[test]
+fn the_width_asked_of_one_beside_others_holds_when_the_pages_follow_a_change() {
+    let design = small(280.0, 400.0, json!({}));
+    let mut doc = three_beside([100, 100, 100]);
+    let read = |doc: &Document, nearer: &Nearer| read_whole(doc, &design, nearer, "chicago-author-date", None);
+    let wider = asked_of_the_second(json!({"width": {"by": 40}}));
+    // The width asked is followed, as the text that is written after it is.
+    let mut book = made_with(&doc, &design, &Nearer::default());
+    book.follow(read(&doc, &wider));
+    assert_eq!(widths_of(&book), [65.33, 125.33, 65.33]);
+    doc.sections[0].blocks[2] = prose(60, 7);
+    let made = book.follow(read(&doc, &wider));
+    assert!(!made.is_empty());
+    assert_eq!(widths_of(&book), [65.33, 125.33, 65.33]);
+    doc.sections[0].blocks[0] = prose(30, 4);
+    book.follow(read(&doc, &wider));
+    assert_eq!(widths_of(&book), [65.33, 125.33, 65.33]);
+    book.follow(read(&doc, &Nearer::default()));
+    assert_eq!(widths_of(&book), [85.33, 85.33, 85.33]);
 }
 
 #[test]
