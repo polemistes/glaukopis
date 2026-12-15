@@ -77,6 +77,8 @@ adjust-group-numbers = Sidetall
 adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
 adjust-group-divisions = Inndelinger
+adjust-group-folds = Falser
+adjust-group-spine = Rygg
 
 ## Bokstaver.
 
@@ -427,6 +429,14 @@ adjust-facing-even = Motstående sider slutter likt
     .also = register
 adjust-single = Enkeltsider
     .also = oppslag, motstående sider
+adjust-panels = Felt
+    .also = falser, brosjyre, folder, omslag, rygg
+adjust-fold = Marg ved en fals
+    .also = fals, brett
+adjust-as-outer = Som ytre marg
+adjust-panel = Felt
+    .also = fals, brosjyre, folder
+adjust-panel-whole = Hele siden
 
 ## En boks på en side, og spaltene i den.
 
@@ -556,3 +566,16 @@ adjust-design-opening = Åpning
 adjust-design-quiet = Stille
 adjust-design-copyright = Kolofon
 adjust-design-cover = Omslag
+
+## Ryggen på boka som et omslag er til.
+
+adjust-spine-pages = Sider i boka
+    .also = sidetall, omfang
+adjust-spine-paper = Papirvekt, g/m²
+    .also = gram, gramvekt
+adjust-spine-thickness = Tykkelse på et blad
+    .also = papirtykkelse, volum
+adjust-by-the-paper = Etter papirvekten
+adjust-spine-width = Ryggbredde
+    .also = rygg
+adjust-by-the-pages = Etter sidetallet

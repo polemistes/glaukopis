@@ -79,6 +79,11 @@ template-called-letter = Brev
 template-called-blog-post = Blogginnlegg
 template-called-news-article = Nyhetsartikkel
 template-called-presentation = Presentasjon
+template-called-picture-book = Bildebok
+template-called-magazine = Magasin
+template-called-poster = Plakat
+template-called-leaflet = Brosjyre
+template-called-book-cover = Bokomslag
 
 ## Fewer words, stage 3: the requirement of anonymity, in Look and in the editor of a document type.
 

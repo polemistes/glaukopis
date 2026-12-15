@@ -222,6 +222,8 @@ export interface PageOf {
   stamp: number;
   width: number;
   height: number;
+  /** Where it is folded, in points from its left edge; none where it is not. */
+  folds?: number[];
   /** Its number as it is printed, in roman where they are so; empty where its pages are not numbered. */
   label: string;
   /** The element whose pages these are, where that has pages of its own. */
@@ -776,6 +778,7 @@ export type SettingsKnown = Record<
   | 'contents'
   | 'lines'
   | 'uses'
+  | 'spine'
   | 'parts'
   | 'divisions',
   SettingsOf

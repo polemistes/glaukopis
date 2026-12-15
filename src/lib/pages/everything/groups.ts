@@ -173,7 +173,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   'words-box': [
     group('', 'says boxWidth boxHeight shrink'),
-    group('places', 'from fromInner fromOuter fromTop fromFoot order turn'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
@@ -181,7 +181,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   'picture-box': [
     group('', 'boxWidth boxHeight fit'),
-    group('places', 'from fromInner fromOuter fromTop fromFoot order turn'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
     group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
@@ -190,7 +190,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('', 'boxWidth boxHeight fit'),
     group('shown', 'showX showY enlarged'),
     group('tones', 'tone ink'),
-    group('places', 'from fromInner fromOuter fromTop fromFoot order turn'),
+    group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
@@ -198,7 +198,10 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   box: [
     group('', 'boxWidth boxHeight standsInBox shrink textStyle'),
-    group('places', 'from fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by'),
+    group(
+      'places',
+      'from panel fromInner fromOuter fromTop fromFoot boxMost order textOrder turn by',
+    ),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd empty'),
     set('columns'),
     group('round', 'boxAway around'),
@@ -209,6 +212,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('', 'paper lying inner outer top foot'),
     group('sizes', 'pageWidth pageHeight past'),
     set('columns'),
+    group('folds', 'panels fold'),
     group('grid', 'lineOfGrid facingEven'),
     group('ground', 'ground'),
     group('numbers', 'usesNumbers usesFront usesCount single'),
@@ -225,6 +229,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     set('notes'),
     set('contents'),
     set('lines'),
+    group('spine', 'spinePages spinePaper spineThickness spineWidth'),
   ],
 };
 

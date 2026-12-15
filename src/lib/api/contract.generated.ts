@@ -4805,6 +4805,12 @@ export const designForType: templates.DesignForType = {
     "pages": {},
     "parts": {},
     "single": false,
+    "spine": {
+      "pages": 0,
+      "paper": 80.0,
+      "thickness": null,
+      "width": null
+    },
     "styles": {},
     "uses": {
       "all": {
@@ -6726,6 +6732,10 @@ export const pagesMade: pages.PagesMade = {
       "adjusted": [
         "a1"
       ],
+      "folds": [
+        147.4,
+        294.7
+      ],
       "height": 663.5,
       "label": "xii",
       "laid": {
@@ -6740,6 +6750,10 @@ export const pagesMade: pages.PagesMade = {
     {
       "adjusted": [
         "a1"
+      ],
+      "folds": [
+        147.4,
+        294.7
       ],
       "height": 663.5,
       "label": "xii",
@@ -8769,6 +8783,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "most": 1.0,
       "order": 0.0,
       "outer": null,
+      "panel": 0,
       "shape": "square",
       "showX": 0.5,
       "showY": 0.5,
@@ -8855,12 +8870,14 @@ export const pagesKnown: pages.SettingsKnown = {
     "usual": {
       "boxes": {},
       "even": false,
+      "fold": null,
       "foot": 99.0,
       "grid": null,
       "ground": null,
       "height": 841.89,
       "inner": 113.0,
       "outer": 113.0,
+      "panels": [],
       "past": 0.0,
       "top": 85.0,
       "width": 595.28
@@ -8916,6 +8933,15 @@ export const pagesKnown: pages.SettingsKnown = {
       "tone": "own",
       "turn": 0.0,
       "wide": 1.0,
+      "width": null
+    }
+  },
+  "spine": {
+    "options": {},
+    "usual": {
+      "pages": 0,
+      "paper": 80.0,
+      "thickness": null,
       "width": null
     }
   },

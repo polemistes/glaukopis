@@ -577,6 +577,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     stamp: (1 << 53) - 1,
                     width: 442.0,
                     height: 663.5,
+                    folds: vec![147.4, 294.7],
                     label: "xii".into(),
                     laid: Some(PageLaid {
                         design: "page-a1".into(),

@@ -68,6 +68,29 @@ pub struct Design {
     pub lines: LineNumbers,
     pub notes: Notes,
     pub contents: Contents,
+    /// The spine of the book that a cover is for, which a panel of its pages can be.
+    pub spine: Spine,
+}
+
+/// How wide the spine of a book is: as said, or of the leaves of its pages, each as thick as said or as paper of its
+/// weight is. Lengths in points.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Spine {
+    /// How many pages the book has.
+    pub pages: u32,
+    /// The weight of its paper, in grams to a square metre.
+    pub paper: f64,
+    /// How thick one leaf is, where that is known.
+    pub thickness: Option<f64>,
+    /// How wide the spine is, whatever the pages come to.
+    pub width: Option<f64>,
+}
+
+impl Default for Spine {
+    fn default() -> Self {
+        Spine { pages: 0, paper: 80.0, thickness: None, width: None }
+    }
 }
 
 /// A design as a type of the writer's own holds it, and what of the

@@ -44,6 +44,9 @@ pub struct PageOf {
     pub stamp: u64,
     pub width: f64,
     pub height: f64,
+    /// Where it is folded, from its left edge.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub folds: Vec<f64>,
     /// Its number as it is printed; empty where its pages have none.
     pub label: String,
     /// The element whose pages these are, where that has pages of its own.
@@ -147,6 +150,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         stamp: stamp(&book.flow, page, running),
         width: page.width,
         height: page.height,
+        folds: page.folds.clone(),
         label: if numbered.is(page) { running.page.clone() } else { String::new() },
         on: page.on.and_then(|n| book.flow.read.elements[n].id.as_deref().map(str::to_owned)),
         laid: laid_of(book, n),
@@ -352,6 +356,7 @@ const WHOLE: u64 = (1 << 53) - 1;
 fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     let mut h = DefaultHasher::new();
     numbers(&[page.width, page.height, page.past], &mut h);
+    numbers(&page.folds, &mut h);
     page.ground.hash(&mut h);
     let empty = page.is_empty();
     for of in &page.boxes {

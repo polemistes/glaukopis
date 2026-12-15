@@ -34,6 +34,7 @@ const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = 
   contents: { kinds: ['entry', 'document'], as: (name) => `contents/${name}` },
   lines: { kinds: ['document'], as: (name) => `lines/${name}` },
   uses: { kinds: ['element', 'document'], as: (name) => `uses/${name}` },
+  spine: { kinds: ['document'], as: (name) => `spine/${name}` },
 };
 const settingsOf = (kind: Kind) => GROUPS[kind].flatMap(([, ...settings]) => settings);
 
@@ -422,6 +423,7 @@ describe('finding a setting', () => {
     expect(names('paragraph', 'line sp')).toEqual(['Line spacing']);
     expect(names('paragraph', 'drop')).toContain('Lines high');
     expect(names('page', 'margin')).toEqual([
+      'Margin at a fold',
       'Inner margin',
       'Outer margin',
       'Top margin',

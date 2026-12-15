@@ -124,7 +124,13 @@ mod toned;
 #[cfg(test)]
 mod types_books_tests;
 #[cfg(test)]
+mod types_covers_tests;
+#[cfg(test)]
 mod types_handed_tests;
+#[cfg(test)]
+mod types_pictures_tests;
+#[cfg(test)]
+mod types_sheets_tests;
 #[cfg(test)]
 mod types_stage_tests;
 #[cfg(test)]

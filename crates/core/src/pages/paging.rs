@@ -42,6 +42,8 @@ pub struct Page {
     pub design: Option<Arc<str>>,
     /// How wide its margins are: the inner, the outer, the top and the foot.
     pub margins: [f64; 4],
+    /// Where it is folded, from its left edge.
+    pub folds: Vec<f64>,
     /// The element whose pages these are.
     pub on: Option<usize>,
     /// That element begins here.

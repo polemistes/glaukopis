@@ -77,6 +77,8 @@ adjust-group-numbers = Page numbers
 adjust-group-pages = Pages
 adjust-group-fonts = Fonts
 adjust-group-divisions = Divisions
+adjust-group-folds = Folds
+adjust-group-spine = Spine
 
 ## Letters.
 
@@ -429,6 +431,16 @@ adjust-facing-even = Facing pages end alike
     .also = vertical justification, balance
 adjust-single = Single pages
     .also = spread, facing pages
+# The parts of a page between its edges and where it is folded, each with its width, from the inner edge.
+adjust-panels = Panels
+    .also = folds, leaflet, tri-fold, gatefold, cover, spine
+adjust-fold = Margin at a fold
+    .also = fold, crease
+adjust-as-outer = As the outer margin
+# Which of the panels of a page a box stands in.
+adjust-panel = Panel
+    .also = fold, leaflet
+adjust-panel-whole = The whole page
 
 ## A box on a page, and its columns.
 
@@ -558,3 +570,16 @@ adjust-design-opening = Opening
 adjust-design-quiet = Quiet
 adjust-design-copyright = Copyright
 adjust-design-cover = Cover
+
+## The spine of the book that a cover is for.
+
+adjust-spine-pages = Pages in the book
+    .also = page count, extent
+adjust-spine-paper = Paper weight, g/m²
+    .also = gsm, grammage
+adjust-spine-thickness = Thickness of a leaf
+    .also = caliper, bulk
+adjust-by-the-paper = By the paper weight
+adjust-spine-width = Width of the spine
+    .also = spine, backbone
+adjust-by-the-pages = By the pages

@@ -158,6 +158,9 @@ pub struct BoxDesign {
 
     pub by: By,
     pub from: From,
+    /// The panel of the page it stands in, counted from the inner edge, which its place is then said from as from a
+    /// page of its own; the whole page where it is nought, or where the page has no such panel.
+    pub panel: u32,
     /// How far its sides are from those: the inner at the spine.
     pub inner: Option<f64>,
     pub outer: Option<f64>,
@@ -241,6 +244,7 @@ impl Default for BoxDesign {
             carries: Carries::Nothing,
             by: By::Page,
             from: From::Margins,
+            panel: 0,
             inner: None,
             outer: None,
             top: None,
@@ -306,7 +310,28 @@ pub struct PageDesign {
     /// line or two higher than it might where it must.
     pub even: bool,
     pub ground: Option<String>,
+    /// Where it is folded: the parts between its edges and its folds, each by its width, from its inner edge. The page
+    /// is as wide as they are together, where any is said.
+    pub panels: Vec<Panel>,
+    /// The margin at each side of a fold; as the outer where nothing is said.
+    pub fold: Option<f64>,
     pub boxes: BTreeMap<String, BoxDesign>,
+}
+
+/// A part of a page between its edges and its folds: so wide, or the spine of a book, as wide as the design's
+/// [`Spine`](super::design::Spine) comes to.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Panel {
+    Wide(f64),
+    Spine(SpineWord),
+}
+
+/// The word that says a panel is the spine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpineWord {
+    Spine,
 }
 
 impl Default for PageDesign {
@@ -323,6 +348,8 @@ impl Default for PageDesign {
             grid: None,
             even: false,
             ground: None,
+            panels: Vec::new(),
+            fold: None,
             boxes: BTreeMap::new(),
         }
     }

@@ -313,6 +313,8 @@ const PAGE = [
   length('past'),
   points('lineOfGrid', { names: ['grid'], least: 1, none: NONE, steps: true }),
   on('facingEven', { names: ['even'] }),
+  of('widths', 'panels'),
+  length('fold', { step: MM, none: 'adjust-as-outer', steps: true }),
 ] as const;
 
 const BOX = [
@@ -328,6 +330,7 @@ const BOX = [
   place('fromFoot', { names: ['foot'], none: NONE, steps: true }),
   share('boxMost', { names: ['most'], least: 0.1, most: 1 }),
   count('order', { least: -99, most: 99 }),
+  count('panel', { most: 12, zero: 'adjust-panel-whole' }),
   count('textOrder', { least: 1, most: 99, none: 'adjust-text-order-as-drawn' }),
   choice('by', [
     ['page', 'adjust-by-page'],
@@ -378,6 +381,15 @@ const WHOLE = [
   colour('notesLineColour', { names: ['notes/lineColour'] }),
   length('notesAfter', { names: ['notes/after'] }),
   share('notesMost', { names: ['notes/most'], least: 0.1, most: 1 }),
+  count('spinePages', { names: ['spine/pages'], step: 2 }),
+  count('spinePaper', { names: ['spine/paper'], least: 1, step: 5 }),
+  length('spineThickness', {
+    names: ['spine/thickness'],
+    step: MM / 100,
+    none: 'adjust-by-the-paper',
+    steps: true,
+  }),
+  length('spineWidth', { names: ['spine/width'], none: 'adjust-by-the-pages', steps: true }),
   on('single'),
   of('divisions', 'divisions'),
   of('colours', 'colours'),
