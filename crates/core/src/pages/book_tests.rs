@@ -1026,7 +1026,7 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// The types that have pages of their own, each of which the first of the divided documents is made by.
-const TYPES: [&str; 14] = [
+const TYPES: [&str; 20] = [
     "novel",
     "textbook",
     "article",
@@ -1041,6 +1041,12 @@ const TYPES: [&str; 14] = [
     "report",
     "letter",
     "story-collection",
+    "presentation",
+    "poster",
+    "leaflet",
+    "book-cover",
+    "picture-book",
+    "magazine",
 ];
 
 /// So many documents there are that are divided each in its own way.

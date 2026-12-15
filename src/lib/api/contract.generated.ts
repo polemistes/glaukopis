@@ -2197,6 +2197,54 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "contents": [
+      {
+        "kind": "cover"
+      },
+      {
+        "part": "half-title"
+      },
+      {
+        "part": "title-page"
+      },
+      {
+        "kind": "copyright"
+      },
+      {
+        "kind": "dedication"
+      },
+      {
+        "part": "body"
+      },
+      {
+        "kind": "about-the-author"
+      }
+    ],
+    "description": "",
+    "group": "book",
+    "id": "picture-book",
+    "name": "Picture book",
+    "pages": {
+      "font": "Andika",
+      "height": 216.0,
+      "lineSpacing": 1.3,
+      "paper": "custom",
+      "size": 20.0,
+      "style": "chicago-notes-bibliography",
+      "width": 216.0
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
     "checked": "2026-12-13",
     "confidence": "medium",
     "contents": [
@@ -2644,6 +2692,69 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "contents": [
+      {
+        "kind": "blurb"
+      },
+      {
+        "kind": "about-the-author"
+      }
+    ],
+    "description": "",
+    "group": "other",
+    "id": "book-cover",
+    "name": "Book cover",
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": 195.0,
+      "lineSpacing": 1.2,
+      "paper": "custom",
+      "size": 11.0,
+      "style": "chicago-notes-bibliography",
+      "width": 262.0
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "contents": [
+      {
+        "part": "body"
+      }
+    ],
+    "description": "",
+    "group": "other",
+    "id": "leaflet",
+    "name": "Leaflet",
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": 210.0,
+      "lineSpacing": 1.2,
+      "paper": "custom",
+      "size": 10.0,
+      "style": "chicago-notes-bibliography",
+      "width": 297.0
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
     "checked": "2026-10-11",
     "confidence": "medium",
     "contents": [
@@ -2667,6 +2778,39 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "lineSpacing": 1.2,
       "paper": "a4",
       "size": 11.0,
+      "style": "chicago-notes-bibliography",
+      "width": 210.0
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "contents": [
+      {
+        "part": "contents"
+      },
+      {
+        "part": "body"
+      }
+    ],
+    "description": "",
+    "group": "other",
+    "id": "magazine",
+    "name": "Magazine",
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": 280.0,
+      "lineSpacing": 1.1,
+      "paper": "custom",
+      "size": 9.5,
       "style": "chicago-notes-bibliography",
       "width": 210.0
     },
@@ -2752,6 +2896,36 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "contents": [
+      {
+        "part": "body"
+      }
+    ],
+    "description": "",
+    "group": "other",
+    "id": "poster",
+    "name": "Poster",
+    "pages": {
+      "font": "Inter",
+      "height": 420.0,
+      "lineSpacing": 1.1,
+      "paper": "custom",
+      "size": 24.0,
+      "style": "chicago-notes-bibliography",
+      "width": 297.0
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
     "checked": "2026-11-30",
     "confidence": "medium",
     "contents": [
@@ -2767,13 +2941,13 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "presentation",
     "name": "Presentation",
     "pages": {
-      "font": "Libertinus Serif",
-      "height": 297.0,
-      "lineSpacing": 1.2,
-      "paper": "a4",
-      "size": 10.5,
+      "font": "Inter",
+      "height": 190.5,
+      "lineSpacing": 1.1,
+      "paper": "custom",
+      "size": 28.0,
       "style": "chicago-notes-bibliography",
-      "width": 210.0
+      "width": 338.5
     },
     "requirements": {
       "abstractWords": null,

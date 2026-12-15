@@ -1631,6 +1631,28 @@ the next page after that line, wherever the line comes to stand, and what is
 tied to it follows. Press it again, or the arrow beside it, and the page ends
 where it would. It is listed with what was adjusted on the page.
 
+### Folds and a spine
+
+A page can be folded, as a leaflet is. Take the page, open everything about it,
+and under **Folds** add panels: the parts of the page between its edges and its
+folds, each with its width, counted from the inner edge. The page is as wide as its
+panels together, and the field says how wide that is. The folds show on the pages as
+thin dashed lines, which are never printed.
+
+A box can be put in a panel: under **Place**, **Panel** is the number of it, and the
+box is then placed as on a page of its own, with the **Margin at a fold** beside each
+fold. A text goes through a box in each panel as through columns.
+
+One panel can be the spine of a book, as on a cover: press the book beside it. Its
+width follows from the **Spine** of the document: the pages in the book and the paper
+weight, or the thickness of a leaf where you know it, or a width said outright. A book
+of 240 pages on paper of 80 g/m² has a spine of 12 millimetres, and the cover grows
+with the book. A box turned a quarter stands in the room you give it, so that a title
+runs along the spine.
+
+Where two pages face each other, whatever reaches past the spine on one is printed on
+the other too, under what stands there: a picture can lie across a spread.
+
 ### All pages
 
 **All pages**, in the menu of the size of the pages, or **Ctrl+Shift+A**,
@@ -4336,9 +4358,10 @@ in their groups:
   preface and acknowledgements, the chapters, then appendices, glossary,
   notes, bibliography and a note on the author; a **textbook**, with the same
   parts, numbered chapters and sections, and its notes in a wide margin, each
-  beside the line it belongs to; and a **thesis**, with its
+  beside the line it belongs to; a **thesis**, with its
   abstract and acknowledgements, the contents with the lists of figures and
-  tables, the chapters, then appendices and bibliography.
+  tables, the chapters, then appendices and bibliography; and a **picture
+  book**, each element a spread with its picture and its words.
 - **Fiction**: a **novel**, as a printed book or an e-book, with its cover,
   its front matter and its chapters, set as a novel is in a book; a
   **novel manuscript**, a title on a page of its own and the chapters set as a manuscript is
@@ -4353,8 +4376,10 @@ in their groups:
 - **Other**: a **news article**, with a standfirst over the text; a **blog
   post**, the text alone, as a web page or as Markdown for a site that makes
   its own pages; a **letter**, whom it goes to, the text and a signature; a **manuscript**, as it
-  is sent to whoever asks for one; and a **presentation**, whose pages are to be
-  shaped as a screen, and are those of the plain document so far.
+  is sent to whoever asks for one; a **presentation**, pages for a screen; a
+  **magazine**, each element an article; a **poster**; a **leaflet**, a sheet
+  printed on both sides and folded; and a **book cover**, the back, the spine
+  and the front of a book on one sheet.
 
 Under the name of each stands what it brings, and nothing else: its parts in
 their order; the paper, the font with its size and the line spacing of its
@@ -4423,13 +4448,43 @@ in every kind of file (see *The pages*):
   from *Document properties* at the top, the element that is the part **Recipient** where the
   window is, the date as you wrote it there, then the text and the signature; a letter of one
   page has no number;
-- the **journal article**, in two columns on A4; and
+- the **journal article**, in two columns on A4;
 - the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
-  short story and every type for a journal, a publisher or a style guide have too.
+  short story and every type for a journal, a publisher or a style guide have too;
+- the **picture book**, square or lying or standing, its pages unnumbered and its words
+  in Andika: each element is a spread, its picture across both pages and its words at the
+  foot of the right one, made smaller where they are many; a second picture has a spread
+  of its own. **Each picture** offers the words facing the picture instead, or a page each
+  with the words over it. A page can be laid by **Picture across two pages**, **Words at
+  the foot**, **Picture**, **Words over the picture** or **Picture and words**;
+- the **magazine**, in three columns: its own first picture is the cover with its title
+  over it, and its own text follows; each element is an article, its first picture across
+  the top of its opening page, its standfirst under its name, and the byline from a title
+  block put first under it. For lines on the cover, make an element and give it to the
+  cover's box. A page can be laid by **Round a picture**, **Pull quote**, **Picture**,
+  **Contents** or plain columns;
+- the **presentation**, of pages for a screen, 16:9 or 4:3: a title page from the title
+  block, then each element a page with its name at the top. Text that has no room on its
+  page is made smaller there, to half its size at most; past that the page says the box
+  is full, and nothing goes on to another page;
+- the **poster**, A3 by default: the document's name as large as it fits, its first
+  picture over the upper half, its own text under the name, made smaller where it is
+  long, and the elements marked **When**, **Where** and **Details** with **Part** in a band
+  at the foot;
+- the **leaflet**, a sheet of A4 lying, printed on both sides and folded in three: outside
+  the elements marked **Flap** and **Back**, and the front with the first picture, the title
+  and what is marked **Front**; inside the rest of the text, through the three panels. It
+  can be folded as a zigzag or in two. Print it on both sides, turning on the short edge;
+- the **book cover**, one sheet with the back, the spine and the front, printed past its
+  edges: the title, subtitle and author of *Document properties* and the first picture on
+  the front, the title and the author along the spine, and on the back the elements marked
+  **Blurb** and **About the author**. The spine is as wide as the book: say its pages and
+  its paper under **Spine**, in everything about the document (see *Folds and a spine*). The
+  spine reads from the top down; **Spine reads** turns it to read from the foot up. A bar code
+  or the publisher's mark is a box or a picture you add to the page with **Add**.
 
-The presentation, the news article and the blog post have plain pages until their own
-are made: A4, the page numbered at its foot, an element that stands first beginning a
-page, images and tables numbered. The academic book, the textbook, non-fiction and the
+The news article and the blog post have plain pages: A4, the page numbered at its foot,
+an element that stands first beginning a page, images and tables numbered. The academic book, the textbook, non-fiction and the
 thesis number the pages before the text by themselves, *i, ii, iii*, and the text from 1.
 
 **A chapter by another hand**, in an academic book: write who wrote it in the chapter's

@@ -97,6 +97,12 @@ The last four are new, and not in that package; the rest was there before, and i
     **Screenplay**, **Paper**, **Thesis**, **Report** and **Letter**, and look at each. A book's pages before the text are numbered i, ii,
     iii: try **Pages before the text** beside *Page numbers* in the three dots of the document. For a letter, fill in your name, address
     under *Affiliation*, e-mail and date in *Document properties*, and make an element whose part is **Recipient**.
+27. *(next package)* Choose **Presentation**, **Poster**, **Leaflet**, **Book cover**, **Picture book** and **Magazine** for a document of
+    your own and look at each. Give a presentation too much text on one page: it is made smaller there. Mark elements of a poster **When**,
+    **Where** and **Details** with **Part**, and of a leaflet **Front**, **Back** and **Flap**. Make a book cover, mark an element **Blurb**,
+    and change the pages of the book under **Spine**, in everything about the document: the spine grows, and the cover with it.
+28. *(next package)* Take a page, and under **Folds** give it three panels; put a box in the second. Make one panel the spine. Lay a picture
+    across two pages that face each other.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -105,9 +111,8 @@ and whether anything in the panel is in the way.
 
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- The presentation, the news article, the blog post, and the types laid page by page (picture book, magazine, poster, leaflet, book
-  cover) have plain pages. Those of the journals and the publishers are as the manuscript, on A4. (D; those of the journals and the
-  publishers wait)
+- The news article and the blog post have plain pages. Those of the journals and the publishers are as the manuscript, on A4. (those of
+  the journals and the publishers wait)
 - Colours in the PDF are those of a screen. (E)
 - *Keep the pages* is not there. (F)
 
@@ -138,6 +143,8 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 - A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.
 - What is asked of the width of one image among several beside each other does nothing.
 - What was said on the pages of a table, or of a part of it, is lost where the whole table is dragged elsewhere in the text, or cut and pasted.
+- Nothing marks the folds or the edges of the cut in a PDF for print yet. (E)
+- What lies across a spread can be taken on the page it was placed on, and not on the other.
 - A cell much too narrow for what is in it has its text a little past its side.
 - A chapter by another hand has its names under its name only where its text is in an element after the title block.
 - A screenplay does not write (MORE) and (CONT'D) where a speech goes on over a page.

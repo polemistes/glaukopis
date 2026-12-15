@@ -107,7 +107,7 @@ type-choice-ground-red = Red
 type-choice-ground-black = Black
 type-choice-ground-white = White
 # Which way the title and the author on the spine of a book are read: from the
-# top down, as in English, or from the foot up, as often in Scandinavia.
+# top down, or from the foot up.
 type-choice-spine = Spine reads
 type-choice-spine-top = From the top
 type-choice-spine-foot = From the foot

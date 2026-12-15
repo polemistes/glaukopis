@@ -52,7 +52,14 @@ fn every_document_type_makes_its_pages_and_a_pdf_of_them() {
         nothing_is_lost(&flow, &pages);
         assert!(!pages.is_empty(), "{}", of.id);
         assert!(flow.read.said.is_empty() && flow.read.missing.is_empty(), "{}: {:?}", of.id, flow.read.said);
-        assert!(!pages.iter().flat_map(|page| &page.boxes).any(|of| of.over), "{}", of.id);
+        // A box whose text is made smaller to have room holds one element and sends nothing on: it says that it is
+        // full where the text of this document, which is none of its kind, is too long for it. No other box is full.
+        for page in &pages {
+            let laid = page.design.as_deref().map(|name| design.page(name, page.number % 2 == 0));
+            let fitted = |name: &str| laid.as_ref().and_then(|d| d.boxes.get(name)).is_some_and(|b| b.shrink < 1.0);
+            let full: Vec<&str> = page.boxes.iter().filter(|b| b.over && !fitted(&b.name)).map(|b| &*b.name).collect();
+            assert!(full.is_empty(), "{}: {full:?} on page {}", of.id, page.number);
+        }
     }
 }
 

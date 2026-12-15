@@ -24,16 +24,20 @@ base, name by name, with the plain design (`pages/plain.json`) under all. A
 null lets go of a box, or of what a style is based on says. The core lays them
 together (`Templates::design_of`). The novel, non-fiction, the academic book,
 the textbook, poems, the play, the screenplay, the paper, the thesis, the report,
-the letter, the article and the manuscript have one, and what is based on them
-has theirs; the presentation and what stands on the plain document have the
-plain design until they are given theirs. What is sent to a journal, a publisher or a teacher has nothing of the
+the letter, the article, the manuscript, the presentation, the poster, the
+leaflet, the book cover, the picture book and the magazine have one, and what is
+based on them has theirs; the news article and the blog post have the plain
+design. A folded sheet says its panels and a cover its spine (`panels`, `fold`,
+the design's `spine`); the poster and the leaflet are written by
+`scripts/templates/` where each size of paper and each fold has numbers of its own. What is sent to a journal, a publisher or a teacher has nothing of the
 design of the type it is based on, but that of the manuscript: an article is
 printed in two columns, and the manuscript that a journal asks for is not. Sizes that are to follow the text are said as a part of its
 size (`scale`, `lineScale`), and only the text's own in points. The fonts that are named come with
 Glaukopis (`resources/fonts/README.md`): Libertinus Serif and Sans, DejaVu Sans
 Mono for code, Liberation Serif for the manuscript, as wide letter for letter as
 Times New Roman, and Courier Prime for the screenplay. `pages/types_tests.rs` and its neighbours `types_books_tests.rs`,
-`types_stage_tests.rs` and `types_handed_tests.rs` make whole documents with
+`types_stage_tests.rs`, `types_handed_tests.rs`, `types_pictures_tests.rs`,
+`types_sheets_tests.rs` and `types_covers_tests.rs` make whole documents with
 each, in English and Norwegian, to be looked at.
 
 `choices` are the few choices a type names for itself, offered where it is

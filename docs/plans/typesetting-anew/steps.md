@@ -57,8 +57,8 @@ session, and the table goes on:
 | 21 | Texts that are tied (stage B) | done 2026-12-14; with it stage B is done |
 | 22 | Choosing a type, and a type of one's own (stage D) | done 2026-12-15 |
 | 23 | The types of books and of what is handed in (stage D) | done 2026-12-15 |
-| 24 | The types that are laid page by page (stage D) | **next** |
-| 25 | Print: inks (stage E) | after 24; it needs only 13, and may be asked for earlier |
+| 24 | The types that are laid page by page (stage D) | done 2026-12-15; with it stage D is done |
+| 25 | Print: inks (stage E) | **next**, once the owner has said which profiles of presses come with Glaukopis, and under what licence |
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | after 25. A printer or someone with Acrobat checks a file |
 | 26a | Print: a booklet on one's own printer (stage E) | after 26; it needs only 13, and may be asked for earlier |
 | 27 | Keep the pages (stage F) | after 26; it needs only 21 |
@@ -385,6 +385,13 @@ that was filled. A box that is as high as what is in it, or whose text stands at
 **A piece has a size** (`Piece::scale`, `fitted.rs`): what stands in it is in the text's own measure, and where that is on the page is asked of the
 piece (`at`, `on_page`, `corner`, `foot`), never put together by hand. The map has the size as `scale` of a thing, and the window reckons with it
 wherever it measures or drags (`asSaid`).
+
+**Folds and a spine** (step 24, record 0212): a design of pages says its `panels`, from the inner edge, the page as wide as they are
+together, and `fold`, the margin at a fold; a box's `panel` is placed in as a page of its own (`BoxDesign::place`, `margins_across`). A
+panel that is `"spine"` is as wide as the design's `spine` comes to (`Spine::width`), given to the page as it is read (`page_with`). A box
+turned a quarter whose height is known stands in the room said for it. Where pages face each other, what a box reaches past the spine is
+drawn on the facing page under its own: `running.rs` finds it once all pages are made (`Running::facing`), and `drawing.rs` and the stamp
+take it from there; **whatever a step lets reach over a page's edge must be found there too**.
 
 **What a box takes**: where the pages that go on have a box for a part, it stands on the
 page where the text comes to it. Where only a page that comes once has one, as the one

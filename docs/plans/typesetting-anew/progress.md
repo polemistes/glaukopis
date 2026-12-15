@@ -1007,3 +1007,36 @@ For the steps that come:
 - `over_notes` gives the notes' title the depth styles: a design that bases `notes-title` on a chapter's style gets its size twice.
 - Two parts with the same element id break `maps_are_right` (`whole_tests::part` uses the kind as the id).
 - The long dice are thrown after step 24, at the end of stage D, with the fourteen types among them.
+
+## Step 24, the types that are laid page by page (2026-12-15)
+
+Built: the folds and the spine in the engine (`sheet.rs`: `panels`, `fold`, a box's `panel`, `PageDesign::panel`, `folds`,
+`margins_across`; `design.rs`: `Spine`, its `width` and `leaf`; `Page::folds` and `PageOf::folds` to the window, in the stamp); a box
+turned a quarter in the room said for it (`BoxDesign::place`, `is_quarter`); what reaches past the spine drawn on the facing page under
+its own (`Running::facing`, `Facing`, `drawing.rs`, the stamp in `told.rs`); running text made smaller where it is to end (`made_smaller`
+in `filling.rs`, `Into::pictures`, by the helper Covers); the window's field for panels, the spine's settings, a box's panel and the
+folds drawn (`src/lib/pages/fields/PanelsField.svelte`, `Folds.svelte`, `e2e/pages-folds.mjs`); and the picture book, the magazine, the
+presentation, the poster, the leaflet and the book cover (`resources/templates/`, the tests `types_pictures_tests.rs`,
+`types_sheets_tests.rs`, `types_covers_tests.rs`; the poster and the leaflet written by `scripts/templates/`). Test pages 8 (the leaflet),
+9 (the cover) and 10 (the presentation) are those tests. The dice throw a folded design with a cover, slides whose text is made smaller,
+and the six types (`with_boxes` 18 and 19, `TYPES`). Record 0212. On Opus: the main thread laid the ground and made the engine, four
+helpers made the window and the three pairs of types.
+
+**Looked at**: every page of each type in both languages and with its choices, by the helpers; the main thread looked again at the
+leaflet, the poster, the cover and a chosen cover, the dark presentation, the picture book's spreads and the magazine. What looking found
+and mended: what reached over from the facing page hid the page's own words; a box in a panel narrower than its margins stood in the next
+panel; a cover inherited the boxes of the text pages into its spine.
+
+For the steps that come:
+
+- A text that goes on from a wide box into a narrower one on the same page can stand past the narrower one with a table set for the
+  wider; the dice of the folded design were given boxes of one width (`with_boxes` 18). To be looked into.
+- The words of a box take no `textStyle` of their own; the running text's box takes neither `style` nor a height that follows from what is
+  in it (the picture book's band of words is of a fixed height, and stands where there are no words).
+- What lies across a spread is taken only on the page it was placed on; the map of the other page has nothing of it.
+- The small pages of *All pages* show no folds. Marks for folding and cutting in a PDF for print are step 26.
+- A leaflet's or a poster's numbers are in `scripts/templates/make_*.py`: change the script and run it, not the JSON.
+- No illustrator among the contributors. Text round a round picture breaks into narrow pieces beside it.
+- The owner answered (2026-12-15): a cover has no frame for a bar code or place for a publisher's mark, which are boxes added with **Add**;
+  its spine reads from the top whatever the language, from the foot being a choice.
+- The long dice are thrown at the end of this step, the end of stage D.
