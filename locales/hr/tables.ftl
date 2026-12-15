@@ -44,7 +44,6 @@ tables-middle-hint = Sadržaj ćelije stoji u sredini
 tables-right = Desno
 tables-right-hint = Sadržaj ćelije stoji desno
 tables-table-hint = Je li numerirana, koliko je široka; ukloni je
-tables-numbered = Numerirana
 tables-the-table = Tablica…
 tables-remove = Ukloni tablicu
 
@@ -57,7 +56,6 @@ tables-width-three-quarters = Tri četvrtine
 tables-width-whole = Cijela
 tables-width-of-text = Od širine teksta, u dokumentu.
 tables-width-as-needed = Široka koliko njezin sadržaj traži.
-tables-numbered-as = Numerirana, kao „Tablica 1”
 
 ## A table asked for by its size.
 

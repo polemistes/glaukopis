@@ -25,7 +25,6 @@ const figure = (said: string): Block => ({
   caption: [t(said)],
   alt: '',
   width: 100,
-  numbered: null,
 });
 const cell = (...content: Block[]) => ({ content, colspan: 1, rowspan: 1, header: false });
 
@@ -44,7 +43,7 @@ const TEXT: Block[] = [
     t(' two'),
     note(t('A note')),
   ),
-  { kind: 'equation', id: 'e', tex: '', numbered: false },
+  { kind: 'equation', id: 'e', tex: '' },
   figure('Said of it'),
   { kind: 'row', items: [figure('Left'), figure('Right')] },
   { kind: 'parallel', left: [para(t('Greek'))], right: [para(t('English'))] },
@@ -53,7 +52,6 @@ const TEXT: Block[] = [
     id: 't',
     caption: [t('A table')],
     rows: [[cell(para(t('a'))), cell(para(t('b')), para(t('c')))]],
-    numbered: null,
     width: 0,
   } as Block,
   para(t('The last')),

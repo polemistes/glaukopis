@@ -1,11 +1,12 @@
 <script lang="ts">
   /**
-   * What can be said of a table as a whole: whether it is numbered, how
-   * wide it is, where it stands.
+   * What can be said of a table as a whole: how wide it is, its label, where
+   * it stands.
    */
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { untrack } from 'svelte';
   import type { Flow, Stand } from '$lib/editor/schema';
+  import LabelChoice from '$lib/figures/LabelChoice.svelte';
   import Placing from '$lib/figures/Placing.svelte';
   import { t } from '$lib/i18n';
   import type { TableTools } from './views.svelte';
@@ -13,11 +14,13 @@
 
   interface Props {
     tools: TableTools;
+    /** A new label is written at once. */
+    write?: boolean;
     /** While the width is being set: shown, and not yet kept. */
     ontry: (width: number) => void;
     onchange: (change: {
       width?: number;
-      numbered?: boolean | null;
+      label?: string | null;
       align?: Stand;
       flow?: Flow;
     }) => void;
@@ -28,18 +31,23 @@
     onclose: () => void;
   }
 
-  let { tools, ontry, onchange, onbeside, onalone, onremove, onclose }: Props = $props();
+  let {
+    tools,
+    write = false,
+    ontry,
+    onchange,
+    onbeside,
+    onalone,
+    onremove,
+    onclose,
+  }: Props = $props();
 
   const now = $derived(tools.now);
   const usual = $derived(tools.usual());
 
   /** Nought for as wide as it needs to be. */
   let wide = $state(untrack(() => tools.now?.width ?? 0));
-  /** The choice of the number, as the select has it: as the document says, or said of it (record 0140). */
-  const numberChoice = (n: boolean | null | undefined) =>
-    n === true ? 'yes' : n === false ? 'no' : 'usual';
-  let counted = $state(untrack(() => numberChoice(tools.now?.numbered)));
-  const counts = $derived(now ? tools.counts() : false);
+  const labels = $derived(now ? tools.labels() : { usually: '', own: [] });
   /** What the bar stands at while the table is as wide as it needs to be. */
   let share = $state(untrack(() => tools.now?.width || 100));
 
@@ -47,9 +55,6 @@
   $effect(() => {
     wide = now?.width ?? 0;
     if (now?.width) share = now.width;
-  });
-  $effect(() => {
-    counted = numberChoice(now?.numbered);
   });
 
   const WIDTHS = $derived([
@@ -120,18 +125,14 @@
     {/if}
   </div>
 
-  <div class="row">
-    <label for="table-number">{t('tables-number')}</label>
-    <select
-      id="table-number"
-      bind:value={counted}
-      onchange={() => onchange({ numbered: counted === 'usual' ? null : counted === 'yes' })}
-    >
-      <option value="usual">{t('tables-number-usual', { numbered: counts ? 'yes' : 'no' })}</option>
-      <option value="yes">{t('tables-numbered-as')}</option>
-      <option value="no">{t('tables-number-not')}</option>
-    </select>
-  </div>
+  <LabelChoice
+    kind="table"
+    label={now?.label ?? null}
+    usually={labels.usually}
+    own={labels.own}
+    {write}
+    onchange={(label) => onchange({ label })}
+  />
 
   <Placing
     kind="table"
@@ -195,21 +196,6 @@
   input[type='range'] {
     width: 100%;
     accent-color: var(--accent);
-  }
-  select {
-    grid-column: 2 / 4;
-    height: 28px;
-    padding: 0 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-  }
-  select:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   .widths {
     margin-top: 2px;

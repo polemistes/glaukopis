@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Илустрација
 figures-width = Ширина
 figures-width-third = Трећина
 figures-width-half = Половина
@@ -13,7 +12,6 @@ figures-width-of-row = Од простора који има у низу.
 figures-width-of-text = Од ширине текста, у документу.
 figures-shows = Приказује
 figures-shows-placeholder = Речима, за оне који је не виде
-figures-numbered = Нумерисана, као „Слика 1“
 figures-another-picture = Друга слика…
 figures-remove = Уклони илустрацију
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Стави је поред претходне
 
 figures-formula = Формула
 figures-equation = Једначина
-figures-equation-numbered = Нумерисана
 figures-formula-field = Формула, у нотацији TeX-а
 figures-formula-empty = Написано се овде приказује онако како ће стајати.
 figures-formula-hint = Пише се као у TeX-у. Enter кад завршите, Esc да остане како је било.

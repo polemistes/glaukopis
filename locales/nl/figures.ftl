@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Figuur
 figures-width = Breedte
 figures-width-third = Een derde
 figures-width-half = De helft
@@ -13,7 +12,6 @@ figures-width-of-row = Van de ruimte die ze in de rij heeft.
 figures-width-of-text = Van de breedte van de tekst, in het document.
 figures-shows = Toont
 figures-shows-placeholder = In woorden, voor wie ze niet kan zien
-figures-numbered = Genummerd, als ‘Figuur 1’
 figures-another-picture = Een andere afbeelding…
 figures-remove = De figuur verwijderen
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Naast de vorige zetten
 
 figures-formula = Formule
 figures-equation = Vergelijking
-figures-equation-numbered = Genummerd
 figures-formula-field = De formule, in de notatie van TeX
 figures-formula-empty = Wat wordt geschreven, wordt hier getoond zoals het komt te staan.
 figures-formula-hint = Geschreven als in TeX. Enter als het klaar is, Esc om het te laten zoals het was.

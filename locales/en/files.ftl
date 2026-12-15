@@ -425,7 +425,7 @@ files-open-with-system = The system’s own program
 
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Add images…
-# After images were taken in to be figures; $name is the first of them.
+# After images were taken in to stand in texts; $name is the first of them.
 files-images-taken-in = { $count ->
     [one] “{ $name }” is in the library
    *[other] { $count } images are in the library
@@ -440,10 +440,10 @@ files-size-medium = Medium
 files-size-large = Large
 files-include-subfolders = Include subfolders
 files-sort-kind = By type
-# Where a file is used, where it belongs to no reference: as a figure.
+# Where a file is used, where it belongs to no reference: as an image in a text.
 files-column-used = Used in
-files-used-figure = A figure in { $project }
-files-used-figures = A figure in { $count } documents
+files-used-figure = An image in { $project }
+files-used-figures = An image in { $count } documents
 files-used-font = A font in { $project }
 files-used-fonts = A font in { $count } documents
 files-used-nowhere = Not used yet
@@ -452,12 +452,12 @@ files-pixels = { $width } × { $height }
 # Of an image, for those who cannot see it.
 files-alt = Description
 files-preview-none = No preview for this type of file
-# Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
+# Before the name of the file a copy was made from, to stand in a text, by editing or to be smaller; the name is a link.
 files-made-from = Made from
-# Said when a file that is a figure in documents is to be removed.
+# Said when a file that is an image in documents is to be removed.
 files-remove-used = { $count ->
-    [one] It is a figure in a document, which will show nothing in its place.
-   *[other] It is a figure in { $count } documents, which will show nothing in its place.
+    [one] It is an image in a document, which will show nothing in its place.
+   *[other] It is an image in { $count } documents, which will show nothing in its place.
 }
 # Said when a font that documents are set in is to be removed.
 files-remove-used-font = { $count ->

@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = 插图
 figures-width = 宽度
 figures-width-third = 三分之一
 figures-width-half = 一半
@@ -13,7 +12,6 @@ figures-width-of-row = 占它在这一排中所得的空间。
 figures-width-of-text = 占文档中文本宽度。
 figures-shows = 内容
 figures-shows-placeholder = 用文字描述，供看不到图的人阅读
-figures-numbered = 编号，如“图 1”
 figures-another-picture = 换一张图片…
 figures-remove = 移除插图
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = 与前一个并排
 
 figures-formula = 公式
 figures-equation = 公式块
-figures-equation-numbered = 编号
 figures-formula-field = 公式，用 TeX 记法
 figures-formula-empty = 所写的内容会在这里按最终效果显示。
 figures-formula-hint = 按 TeX 的写法输入。完成后按 Enter，按 Esc 恢复原样。

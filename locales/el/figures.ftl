@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Σχήμα
 figures-width = Πλάτος
 figures-width-third = Ένα τρίτο
 figures-width-half = Μισό
@@ -13,7 +12,6 @@ figures-width-of-row = Του χώρου που έχει στη σειρά.
 figures-width-of-text = Του πλάτους του κειμένου, στο έγγραφο.
 figures-shows = Δείχνει
 figures-shows-placeholder = Με λόγια, για όσους δεν μπορούν να το δουν
-figures-numbered = Αριθμημένο, ως «Σχήμα 1»
 figures-another-picture = Άλλη εικόνα…
 figures-remove = Αφαίρεση του σχήματος
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Να μπει δίπλα στο προηγούμενο
 
 figures-formula = Τύπος
 figures-equation = Εξίσωση
-figures-equation-numbered = Αριθμημένη
 figures-formula-field = Ο τύπος, στον συμβολισμό του TeX
 figures-formula-empty = Ό,τι γράφεται εμφανίζεται εδώ όπως θα τυπωθεί.
 figures-formula-hint = Γράφεται όπως στο TeX. Enter όταν τελειώσετε, Esc για να μείνει όπως ήταν.

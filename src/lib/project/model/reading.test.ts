@@ -42,7 +42,7 @@ function long(paragraphs = 200) {
       caption: [t('The shield')],
       alt: '',
       width: 100,
-      numbered: true,
+      label: 'figure',
     },
     {
       kind: 'table',
@@ -54,10 +54,10 @@ function long(paragraphs = 200) {
           { content: [p(t('b'), cite('r9'))], colspan: 1, rowspan: 1, header: false },
         ],
       ],
-      numbered: true,
+      label: 'table',
       width: 0,
     },
-    { kind: 'equation', id: 'e1', tex: 'x', numbered: false },
+    { kind: 'equation', id: 'e1', tex: 'x' },
     p(),
     p(),
   );

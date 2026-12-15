@@ -20,6 +20,7 @@
 
 import * as Y from 'yjs';
 import type { AskedIn, DesignChanges, Spot } from '$lib/api/pages';
+import { labelOf, type Labelled } from '$lib/editor/schema';
 import { newId } from '$lib/util/id';
 import type { Project } from '../project.svelte';
 import type { NodeRecord } from '../types';
@@ -163,6 +164,25 @@ function pointed<T>(value: T, point: (id: string) => string, is = false): T {
 const partsOf = (p: Project, element: string) => ({
   title: p.fragment(element, 'title'),
   body: p.fragment(element, 'body'),
+});
+
+/** What has a label, by the name of its node in the text. */
+const LABELLED: Record<string, Labelled> = {
+  figure: 'figure',
+  tabular: 'table',
+  equation: 'equation',
+};
+
+/** The image, the table or the formula at the end of a way in the text of an element; nothing where there is none. */
+function labelledAt(p: Project, element: string, steps: Spot['steps']): Y.XmlElement | null {
+  const there = sharedAt(partsOf(p, element), { steps });
+  const node = there && !there.text ? there.node : null;
+  return node instanceof Y.XmlElement && Object.hasOwn(LABELLED, node.nodeName) ? node : null;
+}
+
+const attributesOf = (node: Y.XmlElement) => ({
+  label: node.getAttribute('label') as unknown,
+  numbered: node.getAttribute('numbered') as unknown,
 });
 
 /** An adjustment as the document is to hold it, part of the change that puts it there; nothing where its place is not there. */
@@ -360,6 +380,30 @@ export const designChanges = {
         };
         keepOfName(this, id, now, last?.id);
       }
+    });
+  },
+
+  /**
+   * The label that an image, a table or a formula of an element says of itself, found by the way to
+   * it as the pages have it: null where it is as is said for all of its kind, empty for none, and
+   * undefined where there is none such there. It is kept in the text, as the panel of it in the
+   * text says it, and not as an adjustment.
+   */
+  labelSaid(this: Project, element: string, steps: Spot['steps']): string | null | undefined {
+    void this.nodes.get(element);
+    const node = labelledAt(this, element, steps);
+    return node ? labelOf(attributesOf(node), LABELLED[node.nodeName]) : undefined;
+  },
+
+  /** Says the label of an image, a table or a formula of an element, found as `labelSaid` finds it; with null it is as for all. */
+  sayLabel(this: Project, element: string, steps: Spot['steps'], label: string | null) {
+    const node = labelledAt(this, element, steps);
+    if (!node || labelOf(attributesOf(node), LABELLED[node.nodeName]) === label) return;
+    this.transact(() => {
+      if (label === null) node.removeAttribute('label');
+      else node.setAttribute('label', label);
+      // How an earlier version said it is said no more.
+      node.removeAttribute('numbered');
     });
   },
 

@@ -79,6 +79,7 @@ adjust-group-fonts = Fonts
 adjust-group-divisions = Divisions
 adjust-group-folds = Folds
 adjust-group-spine = Spine
+adjust-group-labels = Labels
 
 ## Letters.
 
@@ -237,8 +238,17 @@ adjust-heading-number = Number
     .also = numbering, counter
 adjust-element-number = Number
     .also = numbering, counter
-adjust-formula-number = Number
+adjust-formula-number = Form of the number
     .also = equation number
+# The label of an image or a table: Figure, Table, one of the writer's own, or none; of a formula, its number or none.
+adjust-label = Label
+    .also = caption, figure, table
+adjust-formula-label = Number
+    .also = equation number
+# Of the whole document: the label of all images, all tables and all formulas that say none of their own.
+adjust-label-figure = Images
+adjust-label-table = Tables
+adjust-label-equation = Formulas
 adjust-sign-room = Room after it
     .also = bullet
 adjust-sign-apart = Outside the text

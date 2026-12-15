@@ -83,7 +83,7 @@ const figure = (file: string, name: string): Block => ({
   caption: [],
   alt: '',
   width: 100,
-  numbered: true,
+  label: 'figure',
 });
 
 /** A library of three images, of which a figure of the project shows one, unless it has none. */

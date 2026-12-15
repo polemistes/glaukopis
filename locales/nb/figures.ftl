@@ -1,9 +1,9 @@
 # Figurer, formler og ligninger i teksten, og kryssreferanser til dem.
 # Se locales/README.md.
 
-## En figur, og panelet med det som kan sies om den.
+## Et bilde i teksten, og panelet med det som kan sies om det.
 
-figures-figure = Figur
+figures-image = Bilde
 figures-width = Bredde
 figures-width-third = En tredel
 figures-width-half = Halv
@@ -13,9 +13,8 @@ figures-width-of-row = Av plassen den har i raden.
 figures-width-of-text = Av tekstbredden i dokumentet.
 figures-shows = Viser
 figures-shows-placeholder = Med ord, for dem som ikke kan se det
-figures-numbered = Nummerert, som «Figur 1»
 figures-another-picture = Et annet bilde …
-figures-remove = Fjern figuren
+figures-remove = Fjern bildet
 # Tittelen på vinduet der et bilde velges blant filene på datamaskinen.
 figures-choose-picture = Et bilde
 # Hva filene som kan velges der, kalles.
@@ -72,7 +71,6 @@ figures-beside = Sett den ved siden av den foran
 
 figures-formula = Formel
 figures-equation = Ligning
-figures-equation-numbered = Nummerert
 figures-formula-field = Formelen, skrevet som i TeX
 figures-formula-empty = Det som skrives, vises her slik det vil stå.
 figures-formula-hint = Skrives som i TeX. Enter når du er ferdig, Escape for å la den være som den var.
@@ -127,17 +125,17 @@ figures-point-elsewhere = Vis til noe annet …
 ## Å velge hva det skal vises til.
 
 figures-targets = Velg hva det skal vises til
-figures-targets-placeholder = Vis til en figur, en tabell, en ligning, en del
+figures-targets-placeholder = Vis til et bilde, en tabell, en ligning, en del
 figures-targets-search = Søk i det som kan vises til
 figures-targets-results = Det som kan vises til
-figures-targets-figures = Figurer
+figures-targets-figures = Bilder
 figures-targets-tables = Tabeller
 figures-targets-equations = Ligninger
 figures-targets-parts = Deler av dokumentet
-figures-targets-figure-unsaid = En figur uten bildetekst
+figures-targets-figure-unsaid = Et bilde uten bildetekst
 figures-targets-table-unsaid = En tabell uten tabelltekst
 figures-targets-no-match = Ingenting i dokumentet svarer til disse ordene.
-figures-targets-none = Det er ingenting å vise til ennå: ingen figur, ingen tabell, ingen nummerert ligning, ingen del med navn.
+figures-targets-none = Det er ingenting å vise til ennå: ikke noe bilde, ingen tabell, ingen nummerert ligning, ingen del med navn.
 # En boks å krysse av i: det som velges, vises det til med nummeret på siden det står på.
 figures-targets-by-page = Med sidetallet
 figures-targets-hint = Ordene følger det de viser til: nummeret, og hva dokumenttypen kaller det.
@@ -156,10 +154,20 @@ figures-versions = Versjoner
 # Størrelsen på en versjon, etter navnet i menyen.
 figures-version-size = { $width } × { $height }
 
-# Nummeret på et bilde: slik dokumentet sier, eller sagt om bildet (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 1).
+## Etiketten til et bilde eller en tabell, som skrives ut foran bildeteksten med nummeret: «Figur 1», «Kart 2».
+
+figures-label = Etikett
+figures-label-none = Ingen etikett
+figures-label-figure = Figur
+figures-label-table = Tabell
+figures-label-new = Ny etikett …
+figures-label-new-placeholder = En egen etikett, som «Kart»
+figures-label-as-for-all = Som for alle { $kind ->
+        [figure] bilder
+        [table] tabeller
+       *[equation] formler
+    }: { $label }
+# Nummeret på en ligning, som er etiketten dens.
 figures-number = Nummer
-figures-number-usual = { $numbered ->
-    [yes] Slik dokumentet sier: nummerert
-   *[no] Slik dokumentet sier: ikke nummerert
-}
-figures-number-not = Ikke nummerert
+figures-number-it = Nummerert
+figures-number-none = Ikke nummerert

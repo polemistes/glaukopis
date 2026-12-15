@@ -36,7 +36,7 @@ const { numbering } = await import('./numbering.svelte');
 const { paragraph, figure } = bodySchema.nodes;
 const fig = (id: string, said: string) =>
   figure.create(
-    { id, file: 'a'.repeat(64), extension: 'png', name: `${id}.png`, numbered: true },
+    { id, file: 'a'.repeat(64), extension: 'png', name: `${id}.png`, label: 'figure' },
     bodySchema.text(said),
   );
 const text = (words: string) => paragraph.create(null, bodySchema.text(words));

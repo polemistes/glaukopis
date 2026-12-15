@@ -88,7 +88,8 @@ function fill(root: HTMLElement, shown: Shown) {
   });
   root.querySelectorAll<HTMLElement>('.equation').forEach((equation, i) => {
     const number = within?.equation[i];
-    if (number && equation.hasAttribute('data-numbered')) equation.dataset.number = number.whole;
+    // The core gives a number only to what has a label, its own or that of all formulas.
+    if (number) equation.dataset.number = number.whole;
     else delete equation.dataset.number;
   });
   for (const el of root.querySelectorAll<HTMLElement>('[data-crossref]')) {

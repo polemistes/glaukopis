@@ -412,6 +412,13 @@ const DESIGN = [
   on('linesPages', { names: ['lines/pages'] }),
 ] as const;
 
+/** The label of all images, all tables and all formulas that say none of their own; chosen among what the document has (`groups.ts`). */
+const LABELS = [
+  choice('labelFigure', [], { names: ['labels/figure'] }),
+  choice('labelTable', [], { names: ['labels/table'] }),
+  choice('labelEquation', [], { names: ['labels/equation'] }),
+] as const;
+
 /** Which pages an element has, or the document. */
 const USES = [
   choice('usesPage', [], { names: ['uses/page'] }),
@@ -456,7 +463,10 @@ const ALL: readonly Setting[] = [
   ...COLUMNS,
   ...WHOLE.map((one): Setting => ({ ...one, only: 'whole' })),
   ...DESIGN,
+  ...LABELS.map((one): Setting => ({ ...one, only: 'whole' })),
   ...USES,
+  // The label of an image, a table or a formula: said of it alone in its text, or of all of them (`labelDial`).
+  { id: 'label', of: 'choice' },
   // How it is numbered or which sign it has, as the bar has it of a name.
   { id: 'number', of: 'number', names: ['numbered', 'sign'] },
   // The size of a page by its name, and which way it stands.

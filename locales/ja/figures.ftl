@@ -3,7 +3,6 @@
 
 ## 図と、それについて決めるパネル。
 
-figures-figure = 図
 figures-width = 幅
 figures-width-third = 3分の1
 figures-width-half = 半分
@@ -13,7 +12,6 @@ figures-width-of-row = 行の中で割り当てられた幅に対して。
 figures-width-of-text = 文書のテキストの幅に対して。
 figures-shows = 内容
 figures-shows-placeholder = 見ることのできない人のための説明
-figures-numbered = 「図1」のように番号を振る
 figures-another-picture = 別の画像…
 figures-remove = 図を外す
 # コンピューターのファイルの中から画像を選ぶ窓の題。
@@ -55,7 +53,6 @@ figures-beside = 前のものと横に並べる
 
 figures-formula = 数式
 figures-equation = 別行立ての数式
-figures-equation-numbered = 番号を振る
 figures-formula-field = TeXの記法による数式
 figures-formula-empty = 書いたものが、組まれる姿でここに表示されます。
 figures-formula-hint = TeXのように書きます。Enterで確定、Escで元のまま。
@@ -136,8 +133,3 @@ figures-version-size = { $width } × { $height }
 
 # A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
 figures-number = 番号
-figures-number-usual = { $numbered ->
-    [yes] 文書のとおり：番号あり
-   *[no] 文書のとおり：番号なし
-}
-figures-number-not = 番号なし

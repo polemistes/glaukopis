@@ -103,7 +103,6 @@ describe('Snippets made elements', () => {
         extension: 'jpg',
         name: 'scan.jpg',
         alt: 'A scan',
-        numbered: null,
       },
     ]);
     expect(p.node(image)!.set).toMatchObject([{ kind: 'figure', file: HASH }]);

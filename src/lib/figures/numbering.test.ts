@@ -45,7 +45,7 @@ function tell({ sections, parts }: NumbersAsked['document']): DesignNumbers {
       if (block.kind !== 'figure' && block.kind !== 'table' && block.kind !== 'equation') continue;
       if (told.things[block.id]) continue;
       const word = { figure: 'Figure', table: 'Table', equation: '' }[block.kind];
-      if (block.numbered === false) told.things[block.id] = written(word, '');
+      if (block.label === '') told.things[block.id] = written(word, '');
       else {
         const n = `${++counted[block.kind]}`;
         told.things[block.id] = written(word ? `${word} ${n}.` : `(${n})`, n);
@@ -61,12 +61,13 @@ const count = (p: Project, at: string) => numbersOf(p, at, tell(outlineDocument(
 const { paragraph, figure, equation, crossref, footnote } = bodySchema.nodes;
 const HASH = (c: string) => c.repeat(64);
 
-const fig = (id: string, file: string, said = '', numbered: boolean | null = null) =>
+const fig = (id: string, file: string, said = '', label: string | null = null) =>
   figure.create(
-    { id, file: HASH(file), extension: 'png', name: `${id}.png`, numbered },
+    { id, file: HASH(file), extension: 'png', name: `${id}.png`, label },
     said ? bodySchema.text(said) : undefined,
   );
-const eq = (id: string, tex: string, numbered = true) => equation.create({ id, tex, numbered });
+const eq = (id: string, tex: string, label: string | null = 'equation') =>
+  equation.create({ id, tex, label });
 const text = (words: string) => paragraph.create(null, bodySchema.text(words));
 
 function write(p: Project, element: string, ...blocks: ReturnType<typeof text>[]) {
@@ -86,8 +87,8 @@ function sample() {
   const a1 = p.addChild(a, { title: 'In Homer' })!;
   const b = p.addChild(top, { title: 'The shield' })!;
   write(p, top, text('Before the first part.'), fig('f0', 'a', 'A map'));
-  write(p, a, text('Text.'), eq('q1', 'a = b'), fig('f1', 'b', 'A vase'), eq('q2', 'c = d', false));
-  write(p, a1, fig('f2', 'c', '', false), eq('q3', 'e = f'), eq('q4', '  '));
+  write(p, a, text('Text.'), eq('q1', 'a = b'), fig('f1', 'b', 'A vase'), eq('q2', 'c = d', ''));
+  write(p, a1, fig('f2', 'c', '', ''), eq('q3', 'e = f'), eq('q4', '  '));
   write(p, b, fig('f3', 'd', 'The shield'), text('After.'));
   return { p, top, a, a1, b };
 }
@@ -107,10 +108,15 @@ describe('the numbers of a document', () => {
       [a1, 2, ['figure', 'equation']],
       [b, 1, ['figure']],
     ]);
-    expect(outline.sections[1].blocks).toMatchObject([
-      { id: `${a}#0`, numbered: true },
-      { id: `${a}#1`, numbered: null },
-      { id: `${a}#2`, numbered: false },
+    expect(
+      outline.sections[1].blocks.map((block) => [
+        'id' in block ? block.id : '',
+        'label' in block ? block.label : null,
+      ]),
+    ).toEqual([
+      [`${a}#0`, 'equation'],
+      [`${a}#1`, null],
+      [`${a}#2`, ''],
     ]);
     // Neither a word written nor another name makes it another.
     const before = JSON.stringify(outline);

@@ -28,7 +28,7 @@ import {
 } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import { placeForBlock } from '$lib/editor/commands';
-import { flow, numberedOf, stand, tableWidth, type Flow, type Stand } from '$lib/editor/schema';
+import { flow, labelOf, stand, tableWidth, type Flow, type Stand } from '$lib/editor/schema';
 import { canStandBeside, inRow } from '$lib/figures/placing';
 import { newId } from '$lib/util/id';
 
@@ -223,8 +223,8 @@ export interface TableNow {
   headerColumn: boolean;
   /** Where what the cells that are selected hold stands; nothing, where they differ. */
   align: Stand | 'left' | null;
-  /** Whether it is numbered: null as the document says (record 0140). */
-  numbered: boolean | null;
+  /** Its label: null as for all tables, empty for none (`figures/labels.ts`). */
+  label: string | null;
   width: number;
   /** Where the table stands, and whether the text flows around it, where that is said of it. */
   stands: Stand;
@@ -258,7 +258,7 @@ export function tableNow(state: EditorState): TableNow | null {
     headerRow: rowIsHeader(map, inner.table, 0),
     headerColumn: columnIsHeader(map, inner.table, 0),
     align,
-    numbered: numberedOf(around.node.attrs.numbered),
+    label: labelOf(around.node.attrs, 'table'),
     width: tableWidth(around.node.attrs.width),
     stands: stand(around.node.attrs.align),
     flow: flow(around.node.attrs.flow),
@@ -320,13 +320,20 @@ export function alignCells(to: Stand | 'left'): Command {
   };
 }
 
-/** Says something of the table the cursor is in: whether it is numbered, how wide it is. */
+/** Says something of the table the cursor is in: its label, how wide it is. A label is said in place of how an earlier version said it. */
 export function setTable(change: Record<string, unknown>): Command {
   return (state, dispatch) => {
     const around = tableAround(state);
     if (!around) return false;
+    const labelled = 'label' in change ? { numbered: null } : {};
     if (dispatch)
-      dispatch(state.tr.setNodeMarkup(around.pos, undefined, { ...around.node.attrs, ...change }));
+      dispatch(
+        state.tr.setNodeMarkup(around.pos, undefined, {
+          ...around.node.attrs,
+          ...change,
+          ...labelled,
+        }),
+      );
     return true;
   };
 }

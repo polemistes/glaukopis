@@ -7,7 +7,16 @@ import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount, untrack } from 'svelte';
 import { currentProject } from '$lib/editor/references.svelte';
 import type { DesignShown, Written as NumberWritten } from '$lib/api/design';
-import { figureWidth, flow, numberedOf, stand, tableWidth } from '$lib/editor/schema';
+import { labelsAt } from '$lib/document/designs';
+import {
+  figureWidth,
+  flow,
+  labelOf,
+  stand,
+  tableWidth,
+  withLabel,
+  type Labelled,
+} from '$lib/editor/schema';
 import { hooksOf, OPEN, passing } from '$lib/editor/ui.svelte';
 import type { FigureOf } from '$lib/editor/commands';
 import { t } from '$lib/i18n';
@@ -39,14 +48,14 @@ import {
 
 /** What the panel of a formula can be asked. */
 interface Written {
-  written: () => { tex: string; numbered: boolean };
+  written: () => { tex: string; label: string | null };
   focus: () => void;
 }
 
 /** The numbers of the document the text of an editor is part of, and what the document calls things. */
 function documentOf(
   view: EditorView,
-): { numbers: Numbers; element: string; shown?: DesignShown } | null {
+): { numbers: Numbers; element: string; at: string; shown?: DesignShown } | null {
   const hooks = hooksOf.get(view);
   const element = hooks?.element;
   const project = currentProject();
@@ -60,6 +69,7 @@ function documentOf(
   return {
     numbers: numbering.of(project, at),
     element,
+    at,
     shown: numbering.shown(project, at),
   };
 }
@@ -138,9 +148,17 @@ export function numberOf(
   return of.numbers.within.get(of.element)?.[kind][index] ?? null;
 }
 
-/** Whether the document gives things of a kind a label, where one says nothing of it. */
-export const numbersUsually = (view: EditorView, kind: 'figure' | 'table'): boolean =>
-  !!documentOf(view)?.shown?.[kind === 'figure' ? 'figures' : 'tables'].labelled;
+/**
+ * What the labels of the document are, for a thing of a kind in the text of an
+ * editor: that of all of the kind that say none of their own, and those of the
+ * writer's own that the document has. Nothing of what is no part of a document.
+ */
+export function labelsIn(view: EditorView, kind: Labelled): { usually: string; own: string[] } {
+  const of = documentOf(view);
+  const project = currentProject();
+  if (!of || !project) return { usually: '', own: [] };
+  return { usually: labelsAt(project, of.at)[kind], own: of.numbers.labels };
+}
 
 /** Puts the cursor after a block, in a paragraph that is made if there is none. */
 function cursorAfter(view: EditorView, pos: number) {
@@ -210,8 +228,9 @@ export class FormulaView implements NodeView {
         });
         $effect(() => {
           void this.#moved;
+          // Only what has a label, its own or that of all formulas, is given a number.
           const number = numberOf(this.#view, 'equation', this.#getPos());
-          const shown = (this.#node.attrs.numbered && number?.whole) || '';
+          const shown = number?.whole ?? '';
           if (!shown) delete this.dom.dataset.number;
           else if (this.dom.dataset.number !== shown) this.dom.dataset.number = shown;
         });
@@ -221,7 +240,6 @@ export class FormulaView implements NodeView {
 
   #read() {
     this.#tex = String(this.#node.attrs.tex ?? '');
-    if (this.#display) this.dom.toggleAttribute('data-numbered', !!this.#node.attrs.numbered);
     this.#moved++;
   }
 
@@ -254,15 +272,16 @@ export class FormulaView implements NodeView {
       props: {
         tex: this.#tex,
         display: this.#display,
-        numbered: !!this.#node.attrs.numbered,
+        label: labelOf(this.#node.attrs, 'equation'),
+        usually: labelsIn(this.#view, 'equation').usually,
         align: stand(this.#node.attrs.align),
         usual: usualIn(this.#view, 'equation'),
         beside: besideAt(this.#view, this.#getPos()),
         onplace: (change: { align?: string }) => this.#place(change),
         onbeside: () => this.#move(standBeside),
         onalone: () => this.#move(standAlone),
-        ondone: (tex: string, numbered: boolean) => this.#leave(tex, numbered),
-        oncancel: () => this.#leave(this.#tex, !!this.#node.attrs.numbered),
+        ondone: (tex: string, label: string | null) => this.#leave(tex, label),
+        oncancel: () => this.#leave(this.#tex, labelOf(this.#node.attrs, 'equation')),
       },
     });
     this.#mounted = mounted;
@@ -283,7 +302,7 @@ export class FormulaView implements NodeView {
     if (!node || node.type !== this.#node.type) return;
     const tr = view.state.tr.setNodeMarkup(pos, undefined, {
       ...node.attrs,
-      ...(written?.tex ? { tex: written.tex, numbered: written.numbered } : {}),
+      ...(written?.tex ? { tex: written.tex, ...this.#labelled(node, written.label) } : {}),
       ...change,
     });
     // The equation stays the one that is selected, and its panel open.
@@ -295,7 +314,7 @@ export class FormulaView implements NodeView {
     const written = this.#written?.written();
     const view = this.#view;
     this.#close();
-    if (written && !this.#keep(written.tex, written.numbered)) return;
+    if (written && !this.#keep(written.tex, written.label)) return;
     const pos = this.#getPos();
     if (pos !== undefined) how(pos)(view.state, view.dispatch);
   }
@@ -306,11 +325,16 @@ export class FormulaView implements NodeView {
     // What was written is kept; the cursor goes where the pointer puts it.
     const written = this.#written?.written();
     this.#close();
-    if (written) this.#keep(written.tex, written.numbered);
+    if (written) this.#keep(written.tex, written.label);
   };
 
+  /** What is said of an equation's label where it is kept: nothing where that is as it was, which keeps how an earlier version said it. */
+  #labelled(node: Node, label: string | null) {
+    return this.#display && label !== labelOf(node.attrs, 'equation') ? withLabel(label) : {};
+  }
+
   /** Keeps what was written. A formula left empty was not wanted. Returns whether it is still there. */
-  #keep(tex: string, numbered: boolean): boolean {
+  #keep(tex: string, label: string | null): boolean {
     const pos = this.#getPos();
     if (pos === undefined) return false;
     const view = this.#view;
@@ -320,18 +344,19 @@ export class FormulaView implements NodeView {
       view.dispatch(view.state.tr.delete(pos, pos + node.nodeSize));
       return false;
     }
-    if (tex !== node.attrs.tex || (this.#display && numbered !== !!node.attrs.numbered)) {
-      const attrs = this.#display ? { ...node.attrs, tex, numbered } : { tex };
+    const labelled = this.#labelled(node, label);
+    if (tex !== node.attrs.tex || Object.keys(labelled).length) {
+      const attrs = this.#display ? { ...node.attrs, tex, ...labelled } : { tex };
       view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs));
     }
     return true;
   }
 
   /** Closes the panel and goes on writing after the formula. */
-  #leave(tex: string, numbered: boolean) {
+  #leave(tex: string, label: string | null) {
     const view = this.#view;
     this.#close();
-    const there = this.#keep(tex, numbered);
+    const there = this.#keep(tex, label);
     const pos = this.#getPos();
     if (there && pos !== undefined) {
       if (this.#display) cursorAfter(view, pos);
@@ -463,8 +488,6 @@ export class FigureView implements NodeView {
     this.#picture.style.width = `${figureWidth(a.width)}%`;
     this.#picture.dataset.name = String(a.name ?? '');
     this.#img.alt = String(a.alt ?? '');
-    this.dom.toggleAttribute('data-numbered', a.numbered === true);
-    this.dom.toggleAttribute('data-unnumbered', a.numbered === false);
     this.dom.classList.toggle('uncaptioned', this.#node.content.size === 0);
     this.#moved++;
   }
@@ -510,7 +533,7 @@ export class FigureView implements NodeView {
   }
 
   #open() {
-    const panel = new Panel(this.#picture, t('figures-figure'), 'figure-panel', this.dom);
+    const panel = new Panel(this.#picture, t('figures-image'), 'figure-panel', this.dom);
     this.#panel = panel;
     const a = this.#node.attrs;
     this.#mounted = mount(FigurePanel, {
@@ -520,8 +543,8 @@ export class FigureView implements NodeView {
         name: String(a.name ?? ''),
         alt: String(a.alt ?? ''),
         width: figureWidth(a.width),
-        numbered: numberedOf(a.numbered),
-        counts: numbersUsually(this.#view, 'figure'),
+        label: labelOf(a, 'figure'),
+        ...labelsIn(this.#view, 'figure'),
         align: stand(a.align),
         flow: flow(a.flow),
         usual: usualIn(this.#view, 'figure'),
@@ -533,7 +556,11 @@ export class FigureView implements NodeView {
         ontry: (width: number) => {
           this.#picture.style.width = `${figureWidth(width)}%`;
         },
-        onchange: (change) => this.#change(change),
+        // A label said is said in place of how an earlier version said it.
+        onchange: (change) =>
+          this.#change(
+            'label' in change ? { ...change, ...withLabel(change.label ?? null) } : change,
+          ),
         onreplace: () => void this.#replace(),
         onversion: (f) => {
           this.#change({ file: f.hash, extension: fileEnding(f.name), name: f.name });

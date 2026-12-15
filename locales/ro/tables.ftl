@@ -44,7 +44,6 @@ tables-middle-hint = Ce cuprinde celula stă la mijloc
 tables-right = La dreapta
 tables-right-hint = Ce cuprinde celula stă la dreapta
 tables-table-hint = Dacă este numerotat, cât de lat este; scoate-l
-tables-numbered = Numerotat
 tables-the-table = Tabelul…
 tables-remove = Scoate tabelul
 
@@ -57,7 +56,6 @@ tables-width-three-quarters = Trei sferturi
 tables-width-whole = Întreagă
 tables-width-of-text = Din lățimea textului, în document.
 tables-width-as-needed = Atât de lat cât are nevoie ce cuprinde.
-tables-numbered-as = Numerotat, ca „Tabelul 1”
 
 ## A table asked for by its size.
 

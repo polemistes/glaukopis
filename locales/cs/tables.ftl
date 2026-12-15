@@ -44,7 +44,6 @@ tables-middle-hint = Obsah buňky stojí uprostřed
 tables-right = Vpravo
 tables-right-hint = Obsah buňky stojí vpravo
 tables-table-hint = Zda je číslovaná, jak je široká; odstranit ji
-tables-numbered = Číslovaná
 tables-the-table = Tabulka…
 tables-remove = Odstranit tabulku
 
@@ -57,7 +56,6 @@ tables-width-three-quarters = Tři čtvrtiny
 tables-width-whole = Celá
 tables-width-of-text = Ze šířky textu v dokumentu.
 tables-width-as-needed = Tak široká, jak to vyžaduje její obsah.
-tables-numbered-as = Číslovaná, jako „Tabulka 1“
 
 ## A table asked for by its size.
 

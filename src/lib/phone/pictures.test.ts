@@ -16,7 +16,6 @@ const picture = (file: string): FigureBlock => ({
   caption: [],
   alt: '',
   width: 100,
-  numbered: null,
 });
 
 /** A document with a text for its top and one for each part, the parts named by the order they come in. */

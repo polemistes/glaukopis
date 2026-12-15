@@ -86,20 +86,25 @@
 
   // ---- turning a dial ----
 
-  const told = ({ of, value, unit }: Dial) =>
+  const told = ({ of, value, unit, choices }: Dial) =>
     of === 'length'
       ? lengthTold(value as number, unit)
       : of === 'spaces'
         ? t(spacesTold(value as number))
         : of === 'number'
           ? String(value) || t('pages-number-none')
-          : String(value ?? '');
+          : of === 'choice'
+            ? (choices?.find((one) => one.value === value)?.label ?? String(value ?? ''))
+            : String(value ?? '');
 
-  /** What the number of a heading is chosen from: its forms, and none. */
-  const forms = (dial: Dial) => [
-    { value: '', label: t('pages-number-none') },
-    ...(dial.options ?? []).map((form) => ({ value: form, label: form })),
-  ];
+  /** What a dial is chosen from: its choices, as the label of an image; the number of a heading from its forms, and none. */
+  const forms = (dial: Dial) =>
+    dial.choices
+      ? [...dial.choices]
+      : [
+          { value: '', label: t('pages-number-none') },
+          ...(dial.options ?? []).map((form) => ({ value: form, label: form })),
+        ];
 
   /** Where what is asked of the dial holds. */
   const holds = $derived(adjusting.dial && adjusting.stands(adjusting.dial).place);

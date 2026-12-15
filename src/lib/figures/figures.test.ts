@@ -105,7 +105,7 @@ describe('figures and formulas in the text', () => {
     const { paragraph, math, equation, figure, citation } = bodySchema.nodes;
     const doc = bodySchema.node('doc', null, [
       paragraph.create(null, [bodySchema.text('Where '), math.create({ tex: 'x_i' })]),
-      equation.create({ tex: 'a = b', numbered: true }),
+      equation.create({ tex: 'a = b', label: 'equation' }),
       equation.create({ tex: '  ' }),
       figure.create(
         { file: HASH, extension: 'png', name: 'vase.png', width: 50, alt: 'A "vase"' },
@@ -116,7 +116,7 @@ describe('figures and formulas in the text', () => {
 
     const blocks = readBody(p.fragment(a, 'body')!);
     expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'equation', 'figure']);
-    expect(blocks[1]).toEqual({ kind: 'equation', id: '', tex: 'a = b', numbered: true });
+    expect(blocks[1]).toEqual({ kind: 'equation', id: '', tex: 'a = b', label: 'equation' });
     expect(blocks[2]).toMatchObject({
       kind: 'figure',
       file: HASH,
@@ -124,7 +124,6 @@ describe('figures and formulas in the text', () => {
       name: 'vase.png',
       alt: 'A "vase"',
       width: 50,
-      numbered: null,
     });
 
     const facts = bodyFacts(blocks);
@@ -137,7 +136,7 @@ describe('figures and formulas in the text', () => {
 
     const html = blocksHtml(blocks);
     expect(html).toContain('<span class="math" data-math="x_i">x_i</span>');
-    expect(html).toContain('<div class="equation" data-numbered>');
+    expect(html).toContain('<div class="equation" data-label="equation">');
     expect(html).toContain(`<img data-picture="${HASH}.png" alt="A &quot;vase&quot;"`);
     expect(html).toContain('style="width: 50%"');
     expect(html).toContain('<figcaption>A vase, after ');
@@ -157,11 +156,11 @@ describe('figures and formulas in the text', () => {
         caption: [],
         alt: '',
         width: 400,
-        numbered: false,
+        label: '',
       },
     ]);
     expect(html).not.toContain('<img');
-    expect(html).toContain('data-unnumbered');
+    expect(html).toContain('data-label=""');
     expect(html).toContain('width: 100%');
   });
 
@@ -185,7 +184,6 @@ describe('figures and formulas in the text', () => {
     expect(blocks[1]).toMatchObject({
       file: HASH,
       width: 50,
-      numbered: null,
       alt: 'A vase',
       caption: [],
     });

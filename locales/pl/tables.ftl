@@ -46,7 +46,6 @@ tables-middle-hint = Zawartość komórki stoi pośrodku
 tables-right = Z prawej
 tables-right-hint = Zawartość komórki stoi z prawej
 tables-table-hint = Czy jest numerowana, jak szeroka; usuń ją
-tables-numbered = Numerowana
 tables-the-table = Tabela…
 tables-remove = Usuń tabelę
 
@@ -59,7 +58,6 @@ tables-width-three-quarters = Trzy czwarte
 tables-width-whole = Cała
 tables-width-of-text = Szerokości tekstu w dokumencie.
 tables-width-as-needed = Tak szeroka, jak potrzebuje jej zawartość.
-tables-numbered-as = Numerowana, jako „Tabela 1”
 
 ## A table asked for by its size.
 

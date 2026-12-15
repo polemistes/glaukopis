@@ -174,13 +174,14 @@ try {
   await app.keys(' i = \\frac{n(n+1)}{2}');
   const written = await app.exec(`return document.querySelector('.formula-panel textarea').value`);
   check('signs can be put in by pressing them', written === '\\sum_{i=1}^{} i = \\frac{n(n+1)}{2}', written);
-  await app.click('.formula-panel .counted input');
+  // Numbered, which a new equation is not, since no document type gives formulas a label.
+  await app.exec(`const s = document.querySelector('.formula-panel select.counted'); s.value = 'equation'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
   await until('the equation to be shown', () => app.exists('.formula-panel .shown math'));
   await app.screenshot('figures-3-equation');
   await app.exec(`document.querySelector('.formula-panel textarea').focus()`);
   await app.press('Enter');
   await app.waitGone('.formula-panel');
-  await until('the equation in the text', () => app.exists('.box .text .equation[data-numbered] math'));
+  await until('the equation in the text', () => app.exists('.box .text .equation math'));
   const number = await until('the number of the equation', () =>
     app.exec(`return document.querySelector('.box .text .equation').dataset.number || null`),
   );
@@ -196,9 +197,9 @@ try {
   await app.waitFor('.formula-panel textarea', 3000);
   await sleep(200);
   const again = await app.exec(
-    `return document.querySelector('.formula-panel textarea').value + '|' + document.querySelector('.formula-panel .counted input').checked`,
+    `return document.querySelector('.formula-panel textarea').value + '|' + document.querySelector('.formula-panel select.counted').value`,
   );
-  check('opened again, it holds what was written', again === '\\sum_{i=1}^{} i = \\frac{n(n+1)}{2}|true', again);
+  check('opened again, it holds what was written', again === '\\sum_{i=1}^{} i = \\frac{n(n+1)}{2}|equation', again);
   await app.press('Escape');
   await app.waitGone('.formula-panel');
 
@@ -222,7 +223,7 @@ try {
   // What is typeset of a new document numbers no pictures: no word and no number before it.
   await sleep(500);
   const label = await app.exec(`return document.querySelector('.box .text figure figcaption').dataset.label || null`);
-  check('before which stand no word and no number: the document numbers no pictures', label === null, JSON.stringify(label));
+  check('before which stand no word and no number: an image has no label', label === null, JSON.stringify(label));
   await app.press('Enter');
   await app.keys('After the figure.');
   const under = await app.exec(
@@ -315,7 +316,7 @@ try {
   const counted = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view figure figcaption')).map((f) => (f.dataset.label || '').replace(/\u00a0/g, ' ').trim()).join('|')`,
   );
-  check('the figures are not numbered where the document does not number pictures', counted === '||', counted);
+  check('the images have no number, since none has a label', counted === '||', counted);
   await sleep(400);
   await app.screenshot('figures-6-text');
 
@@ -346,9 +347,9 @@ try {
        title: [t('Wrath')], authors: [], keywords: [], references: [],
        sections: [{ level: 1, heading: [t('Forms')], element: null, blocks: [
          { kind: 'paragraph', content: [t('Where '), { kind: 'math', tex: 'x_i \\\\leq \\\\alpha' }, t(' holds.')] },
-         { kind: 'equation', tex: 'a^2 + b^2 = c^2', numbered: true },
+         { kind: 'equation', tex: 'a^2 + b^2 = c^2', label: 'equation' },
          { kind: 'figure', file: arguments[1].split('.')[0], extension: 'png', name: 'shield.png',
-           caption: [t('The shield')], alt: '', width: 50, numbered: true },
+           caption: [t('The shield')], alt: '', width: 50, label: 'figure' },
        ] }],
      };
      const request = { document, style: 'chicago-author-date', design, key: arguments[0] };

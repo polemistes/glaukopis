@@ -35,6 +35,7 @@ const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = 
   lines: { kinds: ['document'], as: (name) => `lines/${name}` },
   uses: { kinds: ['element', 'document'], as: (name) => `uses/${name}` },
   spine: { kinds: ['document'], as: (name) => `spine/${name}` },
+  labels: { kinds: ['document'], as: (name) => `labels/${name}` },
 };
 const settingsOf = (kind: Kind) => GROUPS[kind].flatMap(([, ...settings]) => settings);
 

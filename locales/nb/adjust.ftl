@@ -79,6 +79,7 @@ adjust-group-fonts = Skrifter
 adjust-group-divisions = Inndelinger
 adjust-group-folds = Falser
 adjust-group-spine = Rygg
+adjust-group-labels = Etiketter
 
 ## Bokstaver.
 
@@ -236,8 +237,15 @@ adjust-heading-number = Nummer
     .also = nummerering
 adjust-element-number = Nummer
     .also = nummerering
-adjust-formula-number = Nummer
+adjust-formula-number = Nummerets form
     .also = formelnummer
+adjust-label = Etikett
+    .also = bildetekst, figur, tabell
+adjust-formula-label = Nummer
+    .also = formelnummer
+adjust-label-figure = Bilder
+adjust-label-table = Tabeller
+adjust-label-equation = Formler
 adjust-sign-room = Luft etter
     .also = kulepunkt
 adjust-sign-apart = Utenfor teksten

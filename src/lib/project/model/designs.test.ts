@@ -211,9 +211,8 @@ describe('what a document says of its pages', () => {
           caption: [{ kind: 'text', text: 'The sea', marks: {} }],
           alt: '',
           width: 100,
-          numbered: null,
         },
-        { kind: 'equation', id: 'e', tex: 'a^2', numbered: false },
+        { kind: 'equation', id: 'e', tex: 'a^2' },
       ]),
     );
     const caption: Spot['steps'] = [{ block: 1 }, 'caption'];
@@ -255,7 +254,6 @@ describe('what a document says of its pages', () => {
       id: 't',
       caption: [],
       rows: [[cell('a'), cell('b')]],
-      numbered: null,
       width: 0,
     } as Block;
     p.transact(() => writeBody(p.fragment(PROJECT, 'body')!, [para('One'), table]));

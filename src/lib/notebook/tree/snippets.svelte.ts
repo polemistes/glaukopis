@@ -1028,7 +1028,6 @@ export class SnippetTree {
           caption: [],
           alt: image.alt ?? '',
           width: widthFor(image),
-          numbered: null,
         },
       ]),
     );
@@ -1164,7 +1163,6 @@ export class SnippetTree {
         name: file.name,
         alt: file.alt ?? '',
         width: widthFor(file),
-        numbered: null,
         align: '',
         flow: '',
       };

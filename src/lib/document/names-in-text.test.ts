@@ -80,7 +80,7 @@ describe('where the contributors are named in a document', () => {
           caption: [said('Photo: '), name],
           alt: '',
           width: 50,
-          numbered: true,
+          label: 'figure',
         } as Block,
       ],
       Table: [
@@ -89,7 +89,6 @@ describe('where the contributors are named in a document', () => {
           id: 't',
           caption: [],
           rows: [[{ content: [paragraph(name)], colspan: 1, rowspan: 1 }]],
-          numbered: null,
           width: 0,
         } as unknown as Block,
       ],

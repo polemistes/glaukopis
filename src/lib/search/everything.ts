@@ -242,14 +242,15 @@ export function documentsOf(project: ProjectRead): ReadDocument[] {
 /**
  * What words that point say in the document of an element. A document that
  * is searched is not open, and the numbers it is printed with are not known
- * here: what says itself that it has a number is counted one by one from the
- * beginning, and nothing else has one. The document is walked from `top`:
+ * here: what says itself that it has a label is counted one by one from the
+ * beginning, each label by itself, and nothing else has a number. The document is walked from `top`:
  * the tree under the project that is the document, or the project itself,
  * for the whole of it.
  */
 function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map<string, Pointed> {
   const out = new Map<string, Pointed>();
-  const counted: Record<string, number> = { figure: 0, table: 0, equation: 0 };
+  // Each label is counted by itself.
+  const counted = new Map<string, number>();
   const walkBranch = (branch: string, within: Set<string>) => {
     const walk = (id: string, root: boolean) => {
       const e = project.byId.get(id);
@@ -257,12 +258,22 @@ function pointersOf(project: ProjectRead, words: PointerWords, top: string): Map
       if (!root && e.name && !out.has(id))
         out.set(id, { kind: 'part', number: null, called: '', words: e.name });
       for (const s of e.set) {
-        const number = s.numbered ? String(++counted[s.kind]) : null;
+        const label = s.label;
+        const number = label
+          ? String(counted.set(label, (counted.get(label) ?? 0) + 1).get(label))
+          : null;
+        // What a label is called: the word of the document for one of the program's own, else its name.
+        const word =
+          label === 'figure' || label === 'table'
+            ? words[label]
+            : label || words[s.kind === 'table' ? 'table' : 'figure'];
         // A space that does not break: "Figure" and its number stay on one line.
         const called =
           s.kind === 'equation'
-            ? `(${number})`
-            : [words[s.kind], number].filter(Boolean).join('\u00a0');
+            ? number
+              ? `(${number})`
+              : ''
+            : [word, number].filter(Boolean).join('\u00a0');
         if (s.id && !out.has(s.id)) out.set(s.id, { kind: s.kind, number, called, words: s.words });
       }
       if (!root && e.include && !within.has(e.include))

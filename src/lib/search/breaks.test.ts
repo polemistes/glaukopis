@@ -147,7 +147,7 @@ const text: Block[] = [
     caption: [t('Said of it.')],
     alt: '',
     width: 100,
-    numbered: true,
+    label: 'figure',
   },
   p(t('Third.')),
   {
@@ -155,10 +155,10 @@ const text: Block[] = [
     id: 't1',
     caption: [t('Said of the table.')],
     rows: [[cell(t('Cell one.')), cell(t('Cell two.'))]],
-    numbered: true,
+    label: 'table',
     width: 0,
   },
-  { kind: 'equation', id: 'e1', tex: 'E = mc^2', numbered: true },
+  { kind: 'equation', id: 'e1', tex: 'E = mc^2', label: 'equation' },
   p(t('Last.')),
 ];
 

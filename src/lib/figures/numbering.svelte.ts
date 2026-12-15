@@ -32,6 +32,7 @@ import type { RefForm } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import type { NotesBefore } from '$lib/editor/notes';
 import { pointerText as pointerWords, type PointedKind } from '$lib/editor/labels';
+import { isOwnLabel } from './labels';
 
 export type { PointedKind };
 
@@ -70,6 +71,8 @@ export interface Numbers {
   divisions: Record<string, string>;
   /** The divisions the design had when they were told: while the document has others, those of its elements are still to be told. */
   divided?: string[];
+  /** The labels of the writer's own that images and tables of the document have, in the order they first stand in. */
+  labels: string[];
 }
 
 /** The numbers of a document of which nothing has been told yet. */
@@ -109,6 +112,7 @@ export function numbersOf(
     equation: '',
   };
   const notes = { notes: 0, placed: 0 };
+  const labels = new Set<string>();
 
   walkDocument(project, at, (placed) => {
     const node = project.node(placed.id);
@@ -136,6 +140,7 @@ export function numbersOf(
       notes.placed += node.placedNotes;
     }
     node.set.forEach((s, nth) => {
+      if (isOwnLabel(s.label)) labels.add(s.label);
       const written = told.things[numberedId(placed.id, nth)];
       numbers[s.kind].push(written?.number ? written : null);
       put({
@@ -151,7 +156,7 @@ export function numbersOf(
     });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within, divisions: told.divisions, divided };
+  return { all, byId, within, divisions: told.divisions, divided, labels: [...labels] };
 }
 
 /** What stands before what is said of a figure or a table, or for it where nothing is said: nothing of one without a number. */
@@ -221,6 +226,7 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
     if (x.notes.notes !== y?.notes.notes || x.notes.placed !== y.notes.placed) return false;
   }
   if (a.divided?.join('\n') !== b.divided?.join('\n')) return false;
+  if (a.labels.join('\n') !== b.labels.join('\n')) return false;
   if (a.divisions === b.divisions) return true;
   const divisions = Object.entries(a.divisions);
   return (

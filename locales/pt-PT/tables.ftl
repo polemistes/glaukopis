@@ -44,7 +44,6 @@ tables-middle-hint = O que a célula contém fica ao meio
 tables-right = À direita
 tables-right-hint = O que a célula contém fica à direita
 tables-table-hint = Se é numerada, que largura tem; removê-la
-tables-numbered = Numerada
 tables-the-table = A tabela…
 tables-remove = Remover a tabela
 
@@ -57,7 +56,6 @@ tables-width-three-quarters = Três quartos
 tables-width-whole = Inteira
 tables-width-of-text = Da largura do texto, no documento.
 tables-width-as-needed = Tão larga quanto o que contém precisar.
-tables-numbered-as = Numerada, como «Tabela 1»
 
 ## A table asked for by its size.
 

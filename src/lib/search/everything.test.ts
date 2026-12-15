@@ -246,7 +246,7 @@ describe('what stands outside the text, as each document of a project says it', 
     caption: [t('The shield')],
     alt: '',
     width: 100,
-    numbered: true,
+    label: 'figure',
   });
   /** Two documents, each with a figure; the second points to its own and cites a chapter. */
   function two() {

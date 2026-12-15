@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Şekil
 figures-width = Genişlik
 figures-width-third = Üçte bir
 figures-width-half = Yarım
@@ -13,7 +12,6 @@ figures-width-of-row = Sırada kendisine düşen yerin.
 figures-width-of-text = Belgede metnin genişliğinin.
 figures-shows = Gösterdiği
 figures-shows-placeholder = Göremeyenler için sözle
-figures-numbered = “Şekil 1” gibi numaralı
 figures-another-picture = Başka bir resim…
 figures-remove = Şekli kaldır
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Öncekinin yanına koy
 
 figures-formula = Formül
 figures-equation = Denklem
-figures-equation-numbered = Numaralı
 figures-formula-field = Formül, TeX gösterimiyle
 figures-formula-empty = Yazılan, duracağı gibi burada gösterilir.
 figures-formula-hint = TeX’teki gibi yazılır. Bitince Enter, olduğu gibi bırakmak için Esc.

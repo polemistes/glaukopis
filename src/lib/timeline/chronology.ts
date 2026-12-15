@@ -47,7 +47,7 @@ export function addChronology(project: Project, at: string): string | null {
     id: newId(),
     caption: [],
     rows,
-    numbered: false,
+    label: '',
     width: 0,
   };
   project.checkpoint();

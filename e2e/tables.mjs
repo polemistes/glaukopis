@@ -91,6 +91,12 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu button')).map((b) => b.textContent.replace(/\\s+/g, ' ').trim())`,
     );
+  /** Gives a table the label Table, in the menu on a cell of it: no table has one unless it is given it. */
+  const labelTable = async (n, cell = 'td') => {
+    await app.rightClick(`${text} figure.tabular:nth-of-type(${n}) ${cell}`);
+    await choose('Table');
+    await sleep(250);
+  };
   const choose = async (words) => {
     await app.waitFor('.menu');
     await sleep(120);
@@ -182,7 +188,7 @@ try {
   await until('the table', () => app.exists(`${text} figure.tabular table`));
   check(
     'the table stands after the paragraph',
-    (await tables(text)).join('') === 'Table 1 [*,*,* / ,, / ,,]',
+    (await tables(text)).join('') === '[*,*,* / ,, / ,,]',
     (await tables(text)).join(''),
   );
   check(
@@ -195,6 +201,14 @@ try {
   );
   await until('the tools of the table', () => app.exists('.table-bar .bar'));
   check('the tools of the table are shown while the cursor is in it', true);
+  await labelTable(1, 'th');
+  await app.click(`${text} th`);
+  await sleep(150);
+  check(
+    'given the label Table, it is Table 1',
+    (await tables(text)).join('') === 'Table 1 [*,*,* / ,, / ,,]',
+    (await tables(text)).join(''),
+  );
 
   // ---- writing in cells ----
   for (const word of ['Work', 'Lines', 'Books', 'Iliad', '15693', '24', 'Odyssey', '12109', '24']) {
@@ -429,7 +443,7 @@ try {
   check(
     'the menu on a cell has the same',
     offered ===
-      'A row above | A row below | Remove the row | A column before | A column after | Remove the column | Join the cells | Split the cell | The first row is headings | The first column is headings | To the left | In the middle | To the right | As the document says: numbered | Numbered | Not numbered | The table… | Remove the table',
+      'A row above | A row below | Remove the row | A column before | A column after | Remove the column | Join the cells | Split the cell | The first row is headings | The first column is headings | To the left | In the middle | To the right | No label | Figure | Table | New label… | The table… | Remove the table',
     offered,
   );
   await app.screenshot('tables-4-menu');
@@ -507,22 +521,23 @@ try {
     text,
   );
   check('how wide it is, as a share of the width of the text', wide === '75:75', wide);
-  await app.exec(`const s = document.querySelector('#table-number'); s.value = 'no'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
-  await sleep(250);
+  const labelled = (value) =>
+    app.exec(`const s = document.querySelector('#table-label'); s.value = arguments[0]; s.dispatchEvent(new Event('change', { bubbles: true }));`, value);
   check(
-    'whether it is numbered: as the document says, numbered, or not',
-    (await app.exec(`return Array.from(document.querySelectorAll('#table-number option')).map((o) => o.textContent.trim()).join(' | ')`)) ===
-      'As the document says: numbered | Numbered, as “Table 1” | Not numbered',
+    'its label: none, Figure, Table, or a new one',
+    (await app.exec(`return Array.from(document.querySelectorAll('#table-label option')).map((o) => o.textContent.trim()).join(' | ')`)) ===
+      'No label | Figure | Table | New label…',
   );
-  check(
-    'not numbered',
-    await app.exec(
-      `const f = document.querySelector(arguments[0] + ' figure.tabular'); return f.hasAttribute('data-unnumbered') && !f.querySelector('figcaption').dataset.label`,
-      text,
-    ),
+  await labelled('table');
+  const said = await until('the table to have its label', () =>
+    app.exec(`return document.querySelector(arguments[0] + ' figure.tabular figcaption').dataset.label || null`, text),
   );
+  check('with the label Table it is Table 1', said.replace(/\u00a0/g, ' ').trim() === 'Table 1', said);
   await app.screenshot('tables-5-panel');
-  await app.exec(`const s = document.querySelector('#table-number'); s.value = 'usual'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
+  await labelled('');
+  await until('the label to be gone', () =>
+    app.exec(`return !document.querySelector(arguments[0] + ' figure.tabular figcaption').dataset.label`, text),
+  );
   await app.clickText('.table-panel .choices button', 'As it needs');
   await sleep(250);
   const within = await app.exec(
@@ -600,6 +615,7 @@ try {
     text,
   );
   await until('the pasted table', async () => (await app.count(`${text} figure.tabular`)) === 2);
+  await labelTable(2);
   const pasted = await until('its number', async () => {
     const all = await tables(text);
     return all[1]?.startsWith('Table 2') ? all[1] : null;
@@ -699,6 +715,7 @@ try {
     'the table from the file',
     async () => (await app.count(`${text} figure.tabular`)) === 3,
   );
+  await labelTable(1);
   const ships = await until('the numbers anew', async () => {
     const all = await tables(text);
     return all[0]?.startsWith('Table 1') && all[2]?.startsWith('Table 3') ? all : null;

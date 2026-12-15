@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** What can be said of a figure besides its caption: how wide it is, whether it is numbered, what it shows. */
+  /** What can be said of an image besides what is said under it: how wide it is, what it shows, its label. */
   import ImageUp from '@lucide/svelte/icons/image-up';
   import Layers from '@lucide/svelte/icons/layers';
   import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -10,6 +10,7 @@
   import { versionsOf } from '$lib/files/versions';
   import { openMenu } from '$lib/ui/menu.svelte';
   import { t } from '$lib/i18n';
+  import LabelChoice from './LabelChoice.svelte';
   import Placing from './Placing.svelte';
   import type { Usual } from './placing';
   import { keyOf } from '$lib/shell/keys.svelte';
@@ -20,10 +21,12 @@
     name: string;
     alt: string;
     width: number;
-    /** Numbered as a figure, or not; null as the document says (record 0133). */
-    numbered: boolean | null;
-    /** Whether the document numbers pictures. */
-    counts: boolean;
+    /** Its label: null as for all images, empty for none (`labels.ts`). */
+    label: string | null;
+    /** The label of all images that say none; empty for none. */
+    usually: string;
+    /** The labels of the writer's own that the document has. */
+    own: readonly string[];
     /** Where it stands, and whether the text flows around it, where that is said of it. */
     align: Stand;
     flow: Flow;
@@ -37,7 +40,7 @@
     onchange: (change: {
       alt?: string;
       width?: number;
-      numbered?: boolean | null;
+      label?: string | null;
       align?: Stand;
       flow?: Flow;
     }) => void;
@@ -53,8 +56,9 @@
     name,
     alt,
     width,
-    numbered,
-    counts,
+    label,
+    usually,
+    own,
     align,
     flow,
     usual,
@@ -97,16 +101,10 @@
 
   let wide = $state(untrack(() => width));
   let described = $state(untrack(() => alt));
-  /** The choice of the number, as the select has it. */
-  const numberChoice = (n: boolean | null) => (n === null ? 'usual' : n ? 'yes' : 'no');
-  let counted = $state(untrack(() => numberChoice(numbered)));
 
   // What another changes meanwhile is shown here as well.
   $effect(() => {
     wide = width;
-  });
-  $effect(() => {
-    counted = numberChoice(numbered);
   });
 
   const WIDTHS = $derived([
@@ -131,7 +129,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="figure-settings" {onkeydown}>
   <div class="head">
-    <div class="note-number">{t('figures-figure')}</div>
+    <div class="note-number">{t('figures-image')}</div>
     <span class="name truncate" title={name}>{name}</span>
   </div>
 
@@ -183,19 +181,7 @@
     />
   </div>
 
-  <div class="row">
-    <label for="figure-number">{t('figures-number')}</label>
-    <select
-      id="figure-number"
-      bind:value={counted}
-      onchange={() => onchange({ numbered: counted === 'usual' ? null : counted === 'yes' })}
-    >
-      <option value="usual">{t('figures-number-usual', { numbered: counts ? 'yes' : 'no' })}</option
-      >
-      <option value="yes">{t('figures-numbered')}</option>
-      <option value="no">{t('figures-number-not')}</option>
-    </select>
-  </div>
+  <LabelChoice kind="figure" {label} {usually} {own} onchange={(to) => onchange({ label: to })} />
 
   <div class="actions">
     <button type="button" onclick={onreplace}>
@@ -258,8 +244,7 @@
     width: 100%;
     accent-color: var(--accent);
   }
-  input[type='text'],
-  select {
+  input[type='text'] {
     grid-column: 2 / 4;
     height: 28px;
     padding: 0 8px;
@@ -269,8 +254,7 @@
     color: var(--ink);
     font: inherit;
   }
-  input[type='text']:focus,
-  select:focus {
+  input[type='text']:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 2px var(--accent-soft);

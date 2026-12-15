@@ -79,7 +79,7 @@ home-map-names = Only the names
 home-map-names-hint = An element for each document, with its description as its text.
 home-map-everything = With everything in them
 home-map-everything-hint = Under each document all its elements, with their names and texts.
-home-map-note = The citations keep their references. A cross-reference to a figure or a part points at nothing in the new document, and comments stay behind.
+home-map-note = The citations keep their references. A cross-reference to an image, a table or a part points at nothing in the new document, and comments stay behind.
 home-map-reading = Reading “{ $name }”…
 home-map-working = Making the map…
 home-map-make = Make the map
@@ -322,8 +322,8 @@ home-mindmap-left-out-associations = { $count ->
    *[other] { $count } associations to topics that are not there
 }
 home-mindmap-left-out-references = { $count ->
-    [one] One reference to a figure or a part, which has nothing to point to there
-   *[other] { $count } references to figures or parts, which have nothing to point to there
+    [one] One reference to an image, a table or a part, which has nothing to point to there
+   *[other] { $count } references to images, tables or parts, which have nothing to point to there
 }
 
 ## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)

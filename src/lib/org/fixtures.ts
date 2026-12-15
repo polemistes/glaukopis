@@ -416,7 +416,7 @@ const figureFull: Block = {
   caption: [t('The hull of the '), t('Argo', { em: true })],
   alt: 'A drawing of a "hull"',
   width: 60,
-  numbered: false,
+  label: '',
 };
 
 const figurePlain: Block = {
@@ -428,7 +428,7 @@ const figurePlain: Block = {
   caption: [],
   alt: '',
   width: 100,
-  numbered: true,
+  label: 'figure',
 };
 
 const simpleTable: Block = {
@@ -444,7 +444,7 @@ const simpleTable: Block = {
     ],
     [cell([]), cell([p([t('Orpheus', { em: true })])], { align: 'center' })],
   ],
-  numbered: true,
+  label: 'table',
   width: 0,
 };
 
@@ -456,7 +456,7 @@ const columnTable: Block = {
     [cell([p([t('Port')])], { header: true }), cell([p([t('left')])])],
     [cell([p([t('Starboard')])], { header: true }), cell([p([t('right')])])],
   ],
-  numbered: false,
+  label: '',
   align: 'left',
   wrap: false,
   width: 50,
@@ -488,17 +488,17 @@ const gridTable: Block = {
       cell([p([mark({ indent: 1 }), t('verse')], 'line')], { header: true }),
     ],
   ],
-  numbered: true,
+  label: 'table',
   width: 80,
 };
 
 const blocks: Block[] = [
   figureFull,
   figurePlain,
-  { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0', numbered: true, align: 'center' },
-  { kind: 'equation', id: '', tex: 'a^2 + b^2\n= c^2', numbered: false },
-  { kind: 'equation', id: 'sum', tex: '\\sum_{i=1}^n i\n= \\frac{n(n+1)}{2}', numbered: true },
-  { kind: 'equation', id: 'plain', tex: 'x = 1', numbered: false },
+  { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0', label: 'equation', align: 'center' },
+  { kind: 'equation', id: '', tex: 'a^2 + b^2\n= c^2' },
+  { kind: 'equation', id: 'sum', tex: '\\sum_{i=1}^n i\n= \\frac{n(n+1)}{2}', label: 'equation' },
+  { kind: 'equation', id: 'plain', tex: 'x = 1' },
   simpleTable,
   columnTable,
   gridTable,

@@ -17,11 +17,12 @@ import {
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount } from 'svelte';
 import { currentProject } from '$lib/editor/references.svelte';
-import { numberedOf, tableWidth, type Stand } from '$lib/editor/schema';
+import { tableWidth, type Stand } from '$lib/editor/schema';
 import { hooksOf } from '$lib/editor/ui.svelte';
 import { captionLabel, numbering, topOf } from '$lib/figures/numbering.svelte';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';
-import { numberOf, numbersUsually, showPlacing } from '$lib/figures/views.svelte';
+import { labelChoices, labelChosen, NEW_LABEL } from '$lib/figures/labels';
+import { labelsIn, numberOf, showPlacing } from '$lib/figures/views.svelte';
 import { t } from '$lib/i18n';
 import { place, type RectLike } from '$lib/ui/floating';
 import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -118,8 +119,6 @@ export class TabularView implements NodeView {
     const a = this.#node.attrs;
     const width = tableWidth(a.width);
     say(this.dom, 'data-id', a.id ? String(a.id) : null);
-    say(this.dom, 'data-numbered', a.numbered === true ? '' : null);
-    say(this.dom, 'data-unnumbered', a.numbered === false ? '' : null);
     say(this.dom, 'data-width', width ? String(width) : null);
     wide(this.dom, width);
     this.#stand();
@@ -339,7 +338,8 @@ export class TableTools {
     return !!this.#panel;
   }
 
-  openPanel() {
+  /** Opens the panel of the table; `write` to write a new label in it at once. */
+  openPanel(write = false) {
     if (this.#panel || !this.now) return;
     // Beside the table where there is room, and under it otherwise; the
     // table is found anew each time, since it is drawn anew as it changes.
@@ -350,6 +350,7 @@ export class TableTools {
       target: panel.el,
       props: {
         tools: this,
+        write,
         ontry: (width: number) => this.#try(width),
         onchange: (change: Record<string, unknown>) => {
           setTable(change)(this.view.state, this.view.dispatch);
@@ -379,9 +380,9 @@ export class TableTools {
     this.#follow();
   }
 
-  /** Whether the document numbers tables, where a table says nothing of it (record 0140). */
-  counts(): boolean {
-    return numbersUsually(this.view, 'table');
+  /** The label of all tables that say none, and the labels of the writer's own that the document has. */
+  labels(): { usually: string; own: string[] } {
+    return labelsIn(this.view, 'table');
   }
 
   /** What the design of the document says of where tables stand. */
@@ -499,28 +500,29 @@ export class TableTools {
       { label: t('tables-middle'), checked: at === 'center', action: () => this.align('center') },
       { label: t('tables-right'), checked: at === 'right', action: () => this.align('right') },
       { kind: 'separator' },
-      { kind: 'heading', label: t('tables-number') },
-      {
-        label: t('tables-number-usual', { numbered: this.counts() ? 'yes' : 'no' }),
-        checked: now?.numbered === null,
-        action: () => this.run(setTable({ numbered: null })),
-      },
-      {
-        label: t('tables-numbered'),
-        checked: now?.numbered === true,
-        action: () => this.run(setTable({ numbered: true })),
-      },
-      {
-        label: t('tables-number-not'),
-        checked: now?.numbered === false,
-        action: () => this.run(setTable({ numbered: false })),
-      },
+      { kind: 'heading', label: t('figures-label') },
+      ...this.#labels(now),
+      { kind: 'separator' },
       {
         label: t('tables-the-table'),
         action: () => this.openPanel(),
       },
       { label: t('tables-remove'), danger: true, action: () => this.run(removeTable) },
     ];
+  }
+
+  /** The labels the table can be given, as its panel has them: a new one is written there. */
+  #labels(now: TableNow | null): MenuItem[] {
+    const { usually, own } = this.labels();
+    const { options, chosen } = labelChoices('table', now?.label ?? null, usually, own);
+    return options.map((option) => ({
+      label: option.label,
+      ...(option.value === NEW_LABEL ? {} : { checked: chosen === option.value }),
+      action: () =>
+        option.value === NEW_LABEL
+          ? this.openPanel(true)
+          : this.run(setTable({ label: labelChosen(option.value) })),
+    }));
   }
 
   /**

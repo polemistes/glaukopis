@@ -40,6 +40,7 @@ import type {
   TableBlock,
   TableCell,
 } from '$lib/project/model/text';
+import { labelOf, type Labelled } from '$lib/editor/schema';
 import {
   groupingOf,
   KIND_FACTS,
@@ -443,6 +444,20 @@ function glossaryLines(ps: ParagraphBlock[], ctx: TextContext): string[] {
 
 const STAND: readonly string[] = ['left', 'center', 'right'];
 
+/** A label as it is written on the line of settings: none is an empty string, so that a label of one's own may be called anything. */
+const labelValue = (label: string | null | undefined): Value | undefined =>
+  label === '' ? { json: '' } : (label ?? undefined);
+
+/** A label read from the line of settings, or from `numbered` as an earlier version wrote it (`labelOf`). */
+function labelRead(said: Map<string, unknown>, kind: Labelled): { label?: string } {
+  const named = said.get('label');
+  const label =
+    named !== undefined
+      ? (str(named) ?? null)
+      : labelOf({ numbered: bool(said.get('numbered')) }, kind);
+  return label === null ? {} : { label };
+}
+
 function figureLines(f: FigureBlock, ctx: TextContext): string[] {
   const caption = f.caption.length ? prose(f.caption, ctx) : [];
   const file = `pictures/${f.file}${f.extension ? `.${f.extension}` : ''}`;
@@ -455,7 +470,7 @@ function figureLines(f: FigureBlock, ctx: TextContext): string[] {
       ['wrap', f.wrap],
       ['alt', f.alt],
       ['file-name', f.name],
-      ['numbered', f.numbered ?? undefined],
+      ['label', labelValue(f.label)],
     ]),
     `[[file:${file.replace(/[\\[\]]/g, (c) => `\\${c}`)}]]`,
   ];
@@ -464,10 +479,12 @@ function figureLines(f: FigureBlock, ctx: TextContext): string[] {
 function equationLines(e: EquationBlock): string[] {
   const tex = e.tex.trim();
   const multi = tex.includes('\n');
-  const body = e.numbered
+  // With a number it is an equation of LaTeX, and with none one without; as for all formulas it is a display.
+  const env = e.label === 'equation' ? 'equation' : e.label === '' ? 'equation*' : null;
+  const body = env
     ? multi
-      ? ['\\begin{equation}', ...tex.split('\n'), '\\end{equation}']
-      : [`\\begin{equation} ${tex} \\end{equation}`]
+      ? [`\\begin{${env}}`, ...tex.split('\n'), `\\end{${env}}`]
+      : [`\\begin{${env}} ${tex} \\end{${env}}`]
     : multi
       ? ['\\[', ...tex.split('\n'), '\\]']
       : [`\\[ ${tex} \\]`];
@@ -520,7 +537,7 @@ function tableLines(t: TableBlock, ctx: TextContext): string[] {
       ['width', t.width || undefined],
       ['align', t.align],
       ['wrap', t.wrap],
-      ['numbered', t.numbered ?? undefined],
+      ['label', labelValue(t.label)],
       ['header-columns', model.column ? 1 : undefined],
       ['headers', model.cells ? { json: model.cells } : undefined],
       ['aligns', aligns.length ? { json: aligns } : undefined],
@@ -911,7 +928,7 @@ function figureOf(path: string, p: Pending, ctx: TextContext): FigureBlock {
     caption: captionOf(p, ctx),
     alt: str(said.get('alt')) ?? '',
     width: width !== undefined && width > 0 ? Math.min(100, Math.max(10, Math.round(width))) : 100,
-    numbered: bool(said.get('numbered')) ?? null,
+    ...labelRead(said, 'figure'),
   };
 }
 
@@ -999,7 +1016,7 @@ function tableOf(lines: string[], grid: boolean, p: Pending, ctx: TextContext): 
         ...(c.align ? { align: c.align } : {}),
       })),
     ),
-    numbered: bool(said.get('numbered')) ?? null,
+    ...labelRead(said, 'table'),
     ...(align ? { align } : {}),
     ...(wrap !== undefined ? { wrap } : {}),
     width: width !== undefined && width > 0 ? Math.min(100, Math.max(10, Math.round(width))) : 0,
@@ -1438,7 +1455,8 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
     }
 
     if (construct && /^\\begin\{equation\*?\}/.test(t)) {
-      const numbered = !/^\\begin\{equation\*\}/.test(t);
+      // An equation of LaTeX has a number, and one with a star none.
+      const label = /^\\begin\{equation\*\}/.test(t) ? '' : 'equation';
       let j = i;
       while (j < all.length && !/\\end\{equation\*?\}/.test(all[j])) j++;
       const text = all
@@ -1457,7 +1475,7 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
                 kind: 'equation',
                 id,
                 tex,
-                numbered,
+                label,
                 ...(align ? { align } : {}),
               } satisfies EquationBlock,
             ]
@@ -1486,7 +1504,6 @@ export function readBody(lines: readonly string[], ctx: TextContext): Block[] {
                 kind: 'equation',
                 id,
                 tex,
-                numbered: false,
                 ...(align ? { align } : {}),
               } satisfies EquationBlock,
             ]

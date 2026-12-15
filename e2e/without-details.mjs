@@ -118,7 +118,7 @@ try {
          sections: [{ level: 1, heading: [t('Seen')], element: null, blocks: [
            { kind: 'paragraph', content: [t('The quay at dawn.')] },
            { kind: 'figure', file: arguments[0], extension: 'jpg', name: 'Harbour.jpg',
-             caption: [t('The harbour')], alt: '', width: 50, numbered: true },
+             caption: [t('The harbour')], alt: '', width: 50, label: 'figure' },
          ] }],
        };
        const request = { document, style: 'chicago-author-date', design, key: 'without-details' };

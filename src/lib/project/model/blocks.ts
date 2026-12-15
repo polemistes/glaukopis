@@ -263,7 +263,7 @@ function setOff(block: Block): Y.XmlElement | null {
       return element('equation', {
         id: block.id || newId(),
         tex: block.tex.trim(),
-        numbered: !!block.numbered,
+        label: block.label ?? null,
         align: block.align ?? '',
       });
     case 'figure':
@@ -276,7 +276,7 @@ function setOff(block: Block): Y.XmlElement | null {
           name: block.name,
           alt: block.alt,
           width: figureWidth(block.width),
-          numbered: block.numbered ?? null,
+          label: block.label ?? null,
           align: block.align ?? '',
           flow: flowOf(block.wrap),
         },
@@ -291,7 +291,7 @@ function setOff(block: Block): Y.XmlElement | null {
         'tabular',
         {
           id: block.id || newId(),
-          numbered: block.numbered ?? null,
+          label: block.label ?? null,
           align: block.align ?? '',
           flow: flowOf(block.wrap),
           width: tableWidth(block.width),

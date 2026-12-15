@@ -52,7 +52,6 @@ function project(rows: string[][]): Project {
     rows: rows.map((row, r) =>
       row.map((text) => ({ content: [para(text)], colspan: 1, rowspan: 1, header: r === 0 })),
     ),
-    numbered: null,
     width: 0,
   };
   p.transact(() => writeBody(p.fragment(PROJECT, 'body')!, [para('One'), table, para('Two')]));

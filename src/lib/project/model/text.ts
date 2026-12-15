@@ -18,12 +18,13 @@
 import * as Y from 'yjs';
 import {
   figureWidth,
-  numberedOf,
+  labelOf,
   flow,
   stand,
   tableWidth,
   type CiteItem,
   type CiteMode,
+  type Labelled,
 } from '$lib/editor/schema';
 import {
   factsOf,
@@ -173,15 +174,16 @@ export interface FigureBlock {
   alt: string;
   /** In hundredths of the width of the text. */
   width: number;
-  /** Numbered as a figure, or not; null as the document says (record 0133). */
-  numbered: boolean | null;
+  /** Its label: `figure`, `table` or a name of the writer's own; empty for none, and nothing where it is as is said for all images. */
+  label?: string | null;
 }
 
 export interface EquationBlock {
   kind: 'equation';
   id: string;
   tex: string;
-  numbered: boolean;
+  /** Its label, `equation` for a number; empty for none, and nothing where it is as is said for all formulas. */
+  label?: string | null;
   align?: Stand;
 }
 
@@ -217,8 +219,8 @@ export interface TableBlock {
   id: string;
   caption: Inline[];
   rows: TableCell[][];
-  /** Numbered as a table, or not; null as the document says (record 0140). */
-  numbered: boolean | null;
+  /** Its label, as a figure's is. */
+  label?: string | null;
   align?: Stand;
   wrap?: boolean;
   /** In hundredths of the width of the text; nought for as wide as it needs to be. */
@@ -233,8 +235,8 @@ export interface TableBlock {
 export interface SetOff {
   kind: 'figure' | 'equation' | 'table';
   id: string;
-  /** Of a figure or a table, null where it is numbered as the document says. */
-  numbered: boolean | null;
+  /** Its label: null where it is as is said for all of its kind, empty for none. */
+  label: string | null;
   /** What tells it from the others, in words: what is said of a figure, the formula of an equation. */
   words: string;
   /** Of a figure: its picture. */
@@ -439,6 +441,18 @@ function paragraphOf(el: Y.XmlElement): ParagraphBlock {
   });
 }
 
+/** The label of an image, a table or a formula kept, where it says one, as an earlier version wrote it too (`labelOf`). */
+function labelled(child: Y.XmlElement, kind: Labelled): { label?: string } {
+  const label = labelOf(
+    {
+      label: child.getAttribute('label') as unknown,
+      numbered: child.getAttribute('numbered') as unknown,
+    },
+    kind,
+  );
+  return label === null ? {} : { label };
+}
+
 /** The blocks an element of a text stands for. */
 export function blocksOfElement(child: Y.XmlElement): Block[] {
   switch (child.nodeName) {
@@ -474,7 +488,7 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
           kind: 'equation',
           id: text(child.getAttribute('id') as unknown),
           tex,
-          numbered: !!child.getAttribute('numbered'),
+          ...labelled(child, 'equation'),
           ...(to ? { align: to } : {}),
         },
       ];
@@ -507,7 +521,7 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
           id: text(child.getAttribute('id') as unknown),
           caption: said ? inlinesOf(said).filter((i) => i.kind !== 'footnote') : [],
           rows,
-          numbered: numberedOf(child.getAttribute('numbered') as unknown),
+          ...labelled(child, 'table'),
           width: tableWidth(child.getAttribute('width') as unknown),
           ...(to ? { align: to } : {}),
           ...(around ? { wrap: around === 'around' } : {}),
@@ -536,7 +550,7 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
           caption: inlinesOf(child).filter((i) => i.kind !== 'footnote'),
           alt: text(child.getAttribute('alt') as unknown),
           width: figureWidth(child.getAttribute('width') as unknown),
-          numbered: numberedOf(child.getAttribute('numbered') as unknown),
+          ...labelled(child, 'figure'),
         },
       ];
     }
@@ -817,7 +831,7 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
         setOff.push({
           kind: 'figure',
           id: b.id,
-          numbered: b.numbered,
+          label: b.label ?? null,
           words: inlineText(b.caption).trim(),
           file: b.file,
           extension: b.extension,
@@ -826,13 +840,13 @@ export function bodyFacts(blocks: Block[]): BodyFacts {
         visitInlines(b.caption);
       } else if (b.kind === 'equation') {
         set++;
-        setOff.push({ kind: 'equation', id: b.id, numbered: b.numbered, words: b.tex });
+        setOff.push({ kind: 'equation', id: b.id, label: b.label ?? null, words: b.tex });
       } else if (b.kind === 'table') {
         set++;
         setOff.push({
           kind: 'table',
           id: b.id,
-          numbered: b.numbered,
+          label: b.label ?? null,
           words: inlineText(b.caption).trim(),
         });
         visitInlines(b.caption);

@@ -96,7 +96,6 @@ export function intoElements(nb: Notebook, p: Project, name: string) {
             caption: [],
             alt: s.image.alt ?? '',
             width: 100,
-            numbered: null,
           },
         ]);
       } else {

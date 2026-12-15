@@ -15,7 +15,7 @@ const figure = (id: string): Block => ({
   caption: [],
   alt: '',
   width: 100,
-  numbered: true,
+  label: 'figure',
 });
 
 /** An element with a paragraph and a picture, which is given an id where it has none. */

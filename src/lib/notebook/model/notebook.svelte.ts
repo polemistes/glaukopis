@@ -214,7 +214,6 @@ function imagePiece(id: string, image: SnippetImage): Piece {
         caption: [],
         alt: image.alt ?? '',
         width: widthFor(image),
-        numbered: null,
       },
     ],
     hash: image.hash,
@@ -1407,7 +1406,6 @@ export class Notebook {
         name: file.name,
         alt: file.alt ?? '',
         width: widthFor(file),
-        numbered: null,
         align: '',
         flow: '',
       };

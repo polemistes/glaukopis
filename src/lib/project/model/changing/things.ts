@@ -159,7 +159,6 @@ function figureBlock(id: string, picture: ElementPicture) {
     caption: [],
     alt: picture.alt ?? '',
     width: widthFor(picture),
-    numbered: null,
   };
 }
 

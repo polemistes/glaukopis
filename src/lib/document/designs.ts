@@ -9,6 +9,7 @@
  */
 
 import type { DesignChanges, PagesRequest } from '$lib/api/pages';
+import type { Labelled } from '$lib/editor/schema';
 import type { Project } from '$lib/project/model/project.svelte';
 import { heldBy, holderOf } from './documents.svelte';
 
@@ -86,4 +87,21 @@ export function designAt(project: Project, at: string, document: Elements): Desi
     ...(Object.keys(within).length ? { within } : {}),
     ...(adjusted.length ? { adjusted } : {}),
   };
+}
+
+/**
+ * The label of all images, all tables and all formulas of the document of an
+ * element that say none of their own, as the design has them with what is
+ * said of it (`labels/figure` and the others); empty for none, as every type
+ * has it. It is of the whole document, and nothing within one element says it.
+ */
+export function labelsAt(project: Project, at: string): Record<Labelled, string> {
+  const { design, changes } = designOf(project, at);
+  const held = (design?.labels ?? {}) as Record<string, unknown>;
+  const of = (kind: Labelled): string => {
+    let value = held[kind];
+    for (const said of changes ?? []) if (`labels/${kind}` in said) value = said[`labels/${kind}`];
+    return typeof value === 'string' ? value : '';
+  };
+  return { figure: of('figure'), table: of('table'), equation: of('equation') };
 }

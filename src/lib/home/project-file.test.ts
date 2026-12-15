@@ -129,7 +129,7 @@ function state(): Uint8Array {
         caption: [],
         alt: '',
         width: 50,
-        numbered: true,
+        label: 'figure',
       },
     ]),
   );

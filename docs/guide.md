@@ -530,11 +530,11 @@ indents and numbers, its citations and its notes.
 What a sign has done is undone by **Backspace**, should the sign have been
 meant as a sign.
 
-Notes, citations, formulas, figures and cross-references each have a box of
+Notes, citations, formulas, images and cross-references each have a box of
 their own, which opens when they are pressed. The arrows go through the
 text without opening them: what the cursor comes to is selected, and
-**Enter** opens it. **Backspace** at the beginning of a paragraph selects a
-figure or a table that stands before it, and a second **Backspace** takes it
+**Enter** opens it. **Backspace** at the beginning of a paragraph selects an
+image or a table that stands before it, and a second **Backspace** takes it
 away.
 
 Associations are shown as narrow lines in the left margin, between the
@@ -622,52 +622,63 @@ single note can be set to stand at the other place, in the panel it is written
 in. Such notes are lettered, *a*, *b*, *c*, in the text and in the document,
 so that they are told from the numbered ones.
 
-### Figures
+### Images in the text
 
-An *image* is a file: a photograph, a drawing. A *figure* is an image as
-it stands in a text, with what is said of it there, its caption, and its
-number in the document. The same image can be a figure in many texts.
+An *image* is a file: a photograph, a drawing. Put in a text, it stands there
+with what is said of it, its caption, and nothing before that. The same image
+can stand in many texts.
 
-Put a figure in with **Insert** › **Image**, from the images of the document or of the library, or a new one from a file;
+Put an image in with **Insert** › **Image**, from the images of the document or of the library, or a new one from a file;
 by dropping a file on the text where it is to stand; by pasting an image
 that was copied; or by dragging an image from the images in the document
 pane (see *Images* below). An image dropped
-on an element in the diagram becomes a figure at the end of its text.
+on an element in the diagram stands at the end of its text.
 
-What is said of the figure is written under the image, where the cursor is
-when the figure has been put in. It can hold citations and formulas. **Enter**
-leaves the figure, and the writing goes on under it.
+What is said of the image is written under it, where the cursor is when the
+image has been put in. It can hold citations and formulas. **Enter** leaves
+the image, and the writing goes on under it.
 
 Pressing the image opens the rest that can be said of it:
 
 - **How wide it is**, as a share of the width of the text in the document.
   On the pages a picture is never higher than the room it stands in: one
   that would be is made smaller, keeping its shape.
-- **Where it stands**: to the left, in the middle or to the right; and, of a
-  figure at a side, whether **the text flows around it**. See *Where things
+- **Where it stands**: to the left, in the middle or to the right; and, of an
+  image at a side, whether **the text flows around it**. See *Where things
   stand* below.
 - **What it shows**, in words, for those who cannot see it. This goes into
   the kinds of file that can hold it.
-- Its **number**: as the document says, numbered, or not numbered. The
-  figures are numbered through the document, or in a textbook through each
-  chapter, *Figure 2.1*: the number shown where you write is the one the figure
-  has on the pages.
-- **Another image** in its place, or the figure removed.
+- Its **label**: **No label**, **Figure**, **Table**, a label of your own that
+  the document has already, or **New label…**, where you write one, such as
+  *Map* or *Plate*, which is then in the list for the rest of the document. See
+  *Labels* below.
+- **Another image** in its place, or the image removed.
 - **Versions**, where the image has been edited or copied: the image it was
   first made from and every copy made from it, each with its size in pixels,
-  the one shown marked. Choosing one makes this figure show it, in this
-  document alone; every other figure goes on showing the one it names. See
-  *Editing an image*.
+  the one shown marked. Choosing one makes this image show it, in this
+  document alone; every other place it stands goes on showing the one it
+  names. See *Editing an image*.
 
-A picture is a picture: it has no number and no word before what is said under
-it, unless the document type numbers the pictures, as most do and the plain
-document does not. Whatever the
-document type says, one picture can be numbered or left without its number by
-its own **Number**.
+#### Labels
 
-The word before the number, where what is said of the figure stands and how it
-is set, are said by the document type: *Figure 1.* under the image in one,
-**Figure 1** over it in another.
+An image is an image: it has no number and no word before what is said under
+it. Give it a **label**, and it has: *Figure 1* before what is said of it, or
+*Map 1* where the label is one of your own. Each label is counted by itself,
+so that *Figure 2* comes after *Figure 1* whatever maps stand between them, and
+each can be referred to (see *Cross-references* below). A table is given a label
+in the same way, and a numbered equation has its number as its label.
+
+No document type gives anything a label. Where all images, all tables or all
+formulas of a document are to have one, say so on the pages: take one of them,
+choose **Label** in the bar, and as where it holds **All images**, **All
+tables** or **All formulas**; or show everything about the document, and choose
+under **Labels**. One by itself can still have none, or another: its own label
+is said in its panel, or on the pages with **Only here**. Its panel then has
+**As for all images** first, with the label they have.
+
+How a label looks and is counted is said by the document type: *Figure 1.*
+under the image in one, **Fig. 1.1** over it in another, counted through each
+chapter. A label of your own looks as *Figure* does, with its own word.
 
 PNG, JPEG and SVG are kept as they are. GIF, WebP, TIFF and BMP are made
 into PNG when they are put in, since not every kind of file can hold
@@ -691,16 +702,15 @@ headings. The cursor then stands in the first cell.
   same is in the menu that opens by the right button of the mouse.
 - **Table** in the bar opens what can be said of the whole table: how wide
   it is, as wide as it needs or a share of the width of the text; its
-  **number**, as the document says, numbered, or not numbered; where it stands and whether the text flows around it
+  **label**, as an image has (see *Labels* above), which the menu of a cell has
+  too; where it stands and whether the text flows around it
   (see *Where things stand* below); and the table removed.
 - **Backspace** at the beginning of a table in which nothing is written
   takes the table away.
 
-A table has no number and no word before what is said of it, unless the
-document type numbers the tables, as it does the pictures. Whatever the
-document type says, one table can be numbered or left without its number by
-its own **Number**. Where tables are numbered they are numbered as the
-figures are, and can be pointed to. The word before the number, whether what is
+A table has no number and no word before what is said of it, unless it is
+given a label, *Table* or one of your own; then it is counted, and can be
+referred to. How the label looks, whether what is
 said of the table stands over or under it, the lines of the table and the size
 of its type are said by the document type: most have a line over the table,
 one under its headings and one under the table, and no lines between the
@@ -1046,23 +1056,26 @@ often wanted are in the panel, to be put in by pressing them; what is
 selected goes into what is put in.
 
 A **formula** stands in the line, among the words. An **equation** stands on a
-line of its own, and can be numbered; what stands around the number, as in
-(1), is said by the document type. Pressing either opens it again.
+line of its own, and can be numbered: choose **Numbered** at the head of its
+panel, or **Not numbered**; where all formulas of the document are said to be
+numbered (see *Labels*), **As for all formulas** is first. What stands around
+the number, as in (1), is said by the document type. Pressing either opens it
+again.
 
 ### Where things stand
 
-A figure, a table and an equation each stand to the left, in the middle or
-to the right. The text can flow around a figure or a table that stands at a
+An image, a table and an equation each stand to the left, in the middle or
+to the right. The text can flow around an image or a table that stands at a
 side, as it does in books; in the middle, nothing flows around it.
 
-What the document type says holds for all of them: one may have its figures in
+What the document type says holds for all of them: one may have its images in
 the middle and its tables at the left margin. Of any one of them you can say
 something else, in the panel that opens when it is pressed; **As the document
 type** takes what you said back. The panel tells what the document type says.
 
 Several can stand **beside each other**: open the panel of the second, and
 choose **Put it beside the one before it**. A third and a fourth can join
-them. Each has its share of the width, its own caption and its own number;
+them. Each has its share of the width, its own caption and its own label;
 the images stand with their feet on one line. **By itself again** takes
 one out of the row. On the pages one of them can be made wider or narrower
 by itself, by clicking it there (see *The pages*): it is then as wide as you
@@ -1070,22 +1083,23 @@ asked, and the others share what is left, each keeping at least a tenth of
 the row. Where you write, the row stays as it was.
 
 Where you write, things stand as they will on the pages. How the text breaks
-around a figure differs a little between the kinds of file, as each has its
+around an image differs a little between the kinds of file, as each has its
 own way of doing it.
 
-### Cross-references to figures, tables, equations and parts
+### Cross-references to images, tables, equations and parts
 
-Where the text says *see figure 2*, the number should follow the figure: if
-another figure is put in before it, the text is to say *figure 3*. Make such
-a cross-reference with **Insert › Cross-reference…**, or **Ctrl+Alt+R**, and
-choose what it refers to: a figure, a table, a numbered equation, or a part
-of the document, which is an element, by its name.
+Where the text says *see figure 2*, the number should follow the image: if
+another image with the label *Figure* is put in before it, the text is to say
+*figure 3*. Make such a cross-reference with **Insert › Cross-reference…**, or
+**Ctrl+Alt+R**, and choose what it refers to: an image, a table, a numbered
+equation, or a part of the document, which is an element, by its name.
 They can be found by what is said of them.
 
 The cross-reference then says what the document calls the thing:
 
-- a **figure** or a **table** by the word the document type has for it and its
-  number, *Figure 2*, *Table 1*, or by the number alone;
+- an **image** or a **table** with a label by its label and its number,
+  *Figure 2*, *Table 1*, *Map 3*, or by the number alone; one without a label
+  by the word the document has for such things, or by the number of its page;
 - an **equation** by its number as it stands beside it, *(1)*, or by the
   number alone;
 - a **part** by its number where the headings are numbered, *2.1* or *Chapter
@@ -1094,7 +1108,7 @@ The cross-reference then says what the document calls the thing:
 - any of them by **the number of the page** it stands on, for *see page 47*:
   tick **By its page number** as you put it in, or choose **Its page
   number** afterwards. In the text, which has no pages, it is shown as *page of
-  Figure 2*. On the pages it is the number, and follows the figure when that
+  Figure 2*. On the pages it is the number, and follows the image when that
   comes to another page.
 
 Words like *see*, *page* and *section* you write yourself. Press the cross-reference
@@ -1216,7 +1230,8 @@ Where there are several, press the one you want to change.
 - The arrow back, **Let go**, takes away what you said there.
 - Last in the bar is **where it holds**: **Only here**, or **Only this page**; in
   each element it stands in, by its own name, such as *In The tides*, and then it
-  holds in that and in all under it; or **Everywhere like this**, and for a
+  holds in that and in all under it; or **Everywhere like this**, which is
+  **All images**, **All tables** or **All formulas** of those, and for a
   margin **All pages**. What you have just adjusted goes along when you choose
   another. What Glaukopis makes, as an entry in the contents, is adjusted in an
   element or everywhere, and not alone.
@@ -1993,33 +2008,33 @@ same file in all of them, and is kept once.
 
 In a document, **Insert** › **Image** or **Ctrl+Shift+P** opens the images in
 the document pane (see *The document pane*). **Used** lists the images the
-figures of the document show, wherever they stand in it; **All** lists every
+texts of the document show, wherever they stand in it; **All** lists every
 image of the library. New ones are added there with the **+**, from a file,
 or dropped on the list, and go into the library at the top of its files, in
 no folder, found under **Images** in Files; they are then shown under
 **All**, the new image chosen. An image pasted into a text, dropped on it or
 in a file brought in goes there too, and its document says it uses it. Drag one
 into a text, onto an element of the diagram or onto a part of the text to
-make a figure of it there; **Open…** in the menu of a row shows it among the
+put it there; **Open…** in the menu of a row shows it among the
 files.
 
-**What is said of a figure**, its caption, is written where the figure
+**What is said of an image** in a text, its caption, is written where the image
 stands, and is the document's: the same image may have another caption, or
 none, in another text. **What an image shows**, in words, for those who
 cannot see it, is said of the image, in its pane among the files, and every
-new figure of it begins with those words; a figure's own panel can say it
-otherwise for that figure.
+text it is put into begins with those words; its own panel there can say it
+otherwise for that place.
 
 **Images of other kinds.** Every kind of file Glaukopis makes can hold PNG, JPEG and SVG.
-A figure of an image of another kind, GIF, WebP, TIFF or BMP, shows a PNG made
+An image of another kind, GIF, WebP, TIFF or BMP, shows a PNG made
 of it, and a photograph that is on its side shows a copy turned upright; the
 copy is made once, stands beside the image in its folder, and says what it
 was made from. The image itself is never changed.
 
 Images have no notes: notes belong to works, and what there is to say of a
 picture is said in the notes of the work it belongs to. An image that is
-removed from the library leaves the figures made with it without an image;
-before it goes you are told in how many documents it is a figure.
+removed from the library leaves the places it stood in texts without an image;
+before it goes you are told in how many documents it stands.
 
 Earlier versions kept images in a store of their own. They are taken into the
 library once, at the start, at the top of its files, with their names and
@@ -2424,16 +2439,16 @@ the top down:
 - the file small, an image as it is and a PDF by its first page; a press on
   it shows the file (see *Viewing a file*);
 - of an image, its **Description**: what it shows, in words, for those who
-  cannot see it, the same wherever it is a figure;
+  cannot see it, the same wherever it stands in a text;
 - what can be done with it, in rows, a line between the groups (below);
-- **Used in**: the documents in which it is a figure, those that are set in
+- **Used in**: the documents in whose texts it stands, those that are set in
   the font it is, and those that have it in their tabs, each a link;
 - **References**: the references it belongs to, with **Find its
   reference…** and **Assign to a reference…** (see *Files and references*);
 - **File details**: its **File type**, its **File size**, of an image its
   **Resolution** in pixels, of a PDF its **Pages**, when it was **Added**,
   where it **Came from**, what a copy was **Made from** (the image it was
-  edited from, made smaller from, or made from to be a figure), and the
+  edited from, made smaller from, or made from to stand in a text), and the
   **Copies made from it**. Each file is a link.
 
 The folder a file is in is not said: it is the folder chosen at the left.
@@ -2683,7 +2698,7 @@ staying.
 
 **Files stay.** A file leaves the library only when you remove the file
 itself, and you are told first which references it belongs to, and in how
-many documents it is a figure. Where
+many documents it stands. Where
 removing files leaves folders empty, you are asked whether those folders go
 with them; folders that were empty already are not asked about, and stay. Taking a file
 from a reference keeps it among the files. When references are removed,
@@ -3324,9 +3339,9 @@ image itself, at its full size. **Start again** undoes everything.
 beside the one edited in its folder, named after it: *plate.jpg* becomes
 *plate (edited).jpg*, and that edited again *plate (edited 2).jpg*. A JPEG is
 kept as a JPEG, everything else as PNG. The tab then shows the new file.
-The image edited is never changed, and **no figure changes by itself**: an
-image may be a figure in many documents, and what was done for one would be
-wrong in another. A figure is given the edited image in its own panel, under
+The image edited is never changed, and **no image in a text changes by itself**: an
+image may stand in many documents, and what was done for one would be
+wrong in another. Where it stands, it is given the edited image in its own panel, under
 **Versions**. A copy says what it was made from, the image that was in view,
 whether that was itself a copy or not.
 
@@ -3339,7 +3354,7 @@ picture under it the same edit.
 **Cancel**, or **Escape**, leaves the editing; where something was changed,
 you are asked first, as you are before another tab is shown. An edit that
 is not kept is lost when the view is closed. A drawing (SVG) has no pixels and cannot be edited. An image larger
-than 50 MB, the most a figure may hold, cannot be edited as it is; you are
+than 50 MB, the most an image in a text may hold, cannot be edited as it is; you are
 offered **Make a smaller copy**, whose longer side is 4000 pixels, and that
 copy is edited instead.
 
@@ -3814,7 +3829,7 @@ abstract becomes an element that is the part **Abstract**, first under the top
 (see *What is printed*).
 
 Before anything is made you are shown what was found: the title, which you
-can change, how many parts, words, notes, figures, tables and citations, and
+can change, how many parts, words, notes, images, tables and citations, and
 under **To know** what could not be brought in as it was. **Cancel** leaves
 everything as it was; **Undo** takes the elements away again as one step.
 
@@ -4376,8 +4391,8 @@ under**, and is printed where it stands, in the book as when the
 typesetting starts at the chapter:
 
 - a **table of contents** under chapter three lists the headings in
-  chapter three, and a **list of figures** or **of tables** the figures or
-  the tables there;
+  chapter three, and a **list of figures** or **of tables** the images with
+  the label *Figure* or the tables with the label *Table* there;
 - a **bibliography** under chapter three lists the works cited in chapter
   three. The citations there are set for that chapter alone: in a style of
   numbers the first work cited in the chapter is 1, in a style of notes the
@@ -4520,9 +4535,9 @@ in every kind of file (see *The pages*):
 - the **novel**, of 125 by 195 millimetres, whose pages the collection of stories has too;
 - **non-fiction**, of 156 by 234, its chapters numbered over their names, its notes
   together at the end of the book under the name of each chapter, opening as a chapter
-  does and in the contents, its pictures captioned without a number;
+  does and in the contents;
 - the **academic book**, of 156 by 234, its chapters and sections numbered, its notes at
-  the foot counted anew in each chapter, its figures and tables numbered by chapter;
+  the foot counted anew in each chapter, its labels counted by chapter;
 - the **textbook**, of 180 by 240, its notes in a wide margin;
 - **poems**, of 138 by 216, each poem beginning a page of its own a little way down, its
   title the poem's name; a part of the collection is numbered on a page of its own. Write
@@ -4576,7 +4591,7 @@ in every kind of file (see *The pages*):
   or the publisher's mark is a box or a picture you add to the page with **Add**.
 
 The news article and the blog post have plain pages: A4, the page numbered at its foot,
-an element that stands first beginning a page, images and tables numbered. The academic book, the textbook, non-fiction and the
+an element that stands first beginning a page. The academic book, the textbook, non-fiction and the
 thesis number the pages before the text by themselves, *i, ii, iii*, and the text from 1.
 
 **A chapter by another hand**, in an academic book: write who wrote it in the chapter's
@@ -5118,7 +5133,7 @@ you have. A version up to 0.2.13 says only that the server is not within
 reach.
 
 The files of the library are not shared; the references themselves are.
-The images of the figures of the document are shared: they are sent to the
+The images in the texts of the document are shared: they are sent to the
 server when they are put in, and fetched by the others from there, into
 their own stores. No other image of your store is sent. An image that
 has not arrived yet is shown as an empty frame until it has. The fonts that
@@ -5257,7 +5272,7 @@ What follows you from computer to computer:
   document you share is shared from each of your computers, as one and the
   same collaborator.
 - The library: the references, the collections, and the files with their
-  folders, names and bookmarks. The images of the figures of a document, the
+  folders, names and bookmarks. The images in the texts of a document, the
   pictures of the documents and the fonts a document carries are among them.
 - Your settings: your name and details, the languages, the colours, the
   parts you made, the defaults of new documents, how you like to write.
@@ -5600,9 +5615,9 @@ What is one change:
 - **An element** added, deleted, moved, no longer printed or printed again.
   An element added with its text is one
   change.
-- **A figure, an equation or a table** put in or taken out, and a citation, a
+- **An image, an equation or a table** put in or taken out, and a citation, a
   formula or a note put into a sentence where nothing else of it changed. The
-  text of a note, of what is said of a figure, and of a cell is gone through
+  text of a note, of what is said of an image, and of a cell is gone through
   sentence by sentence.
 
 **By paragraph**, at the top of the panel, makes each paragraph that changed
@@ -5618,7 +5633,7 @@ one change: for a quick look at text much rewritten.
 
 Rejecting is a change of yours like any other: the others see it, and
 **Ctrl+Z** takes it back. It counts as reviewed, so what you rejected is
-not put before you again. An element that was deleted, and a figure or a
+not put before you again. An element that was deleted, and an image or a
 table taken out, are brought back from the history instead.
 
 You can write in the text while you review it. The change you write in is
@@ -5819,7 +5834,7 @@ on a desk of another shade, so that where the text goes is seen.
 - **Deleted documents** can be brought back, from the **⋯** at the head of the list of documents.
 - **A document as one file.** Right-click a document in the list of documents,
   and choose **Export as a file…**: a `.glaukopis` file holds
-  the document, its comments, the images its figures show, the fonts it is set
+  the document, its comments, the images its texts show, the fonts it is set
   in that do not come with Glaukopis, and the works it cites, to keep, to
   move to another computer, or to send. **Import a document file…**, in the **+** at the head of the list of documents, makes a
   new document of one, never in the place of one you have. The works it cites
@@ -5882,7 +5897,7 @@ what Glaukopis works from:
   the first headline, each in a block of its own.
 - `references.bib`: the works the document cites, by the keys the citations
   use.
-- `pictures/`: the images its figures show.
+- `pictures/`: the images its texts show.
 
 It is written anew a few seconds after the document is saved, and Glaukopis
 never reads it back: it cannot get your document wrong, and nothing is lost
@@ -5930,8 +5945,8 @@ The document's own element is the topic in the middle, and every element under
 it a topic, in its order. What crosses: each name, with its italics, small
 capitals, raised and lowered letters in Freeplane; each text, as the topic's
 note, with its paragraphs, lists, quotations, marks and tables, citations as
-their words, *(Nagy 1979, 12)*, notes in square brackets where they stand, a
-figure as its caption and an equation as its source; what is folded; how far
+their words, *(Nagy 1979, 12)*, notes in square brackets where they stand, an
+image as its caption and an equation as its source; what is folded; how far
 the writing has come, as Freeplane's icons of an idea, a pencil and a tick,
 and as XMind's task markers; its part, the time and whether it is not printed,
 as attributes named *Kind*, *Time* and *Left out* in Freeplane and as labels
@@ -6007,7 +6022,7 @@ what is to be done by its name, and does it.
 | **Ctrl+Alt+P** | In the text: an image |
 | **Ctrl+Alt+T** | In the text: a table |
 | **Ctrl+Alt+M**, **Ctrl+Alt+E** | In the text: a formula in the line, an equation |
-| **Ctrl+Alt+R** | In the text: a cross-reference to a figure, a table, an equation, a part |
+| **Ctrl+Alt+R** | In the text: a cross-reference to an image, a table, an equation, a part |
 | **Ctrl+Alt+K** | In the text: an inline number, a verse or a page of an edition |
 | **Ctrl+F**, **Ctrl+H** | In the text and in the edit box of an element: search; search and replace |
 | **Enter**, **Shift+Enter** | In the search: the next that is found, the one before; **F3** and **Shift+F3** as well |

@@ -63,6 +63,18 @@ try {
       scope,
     );
 
+  /** Gives an image the label Figure in its panel: an image has none unless it is given one. */
+  const labelled = async (figure) => {
+    await sleep(300);
+    await app.click(`${figure} .picture`);
+    await app.waitFor('.figure-panel #figure-label', 3000);
+    await app.exec(`const s = document.querySelector('.figure-panel #figure-label'); s.value = 'figure'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
+    await sleep(250);
+    await app.press('Escape');
+    await app.waitGone('.figure-panel');
+    await sleep(200);
+  };
+
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
@@ -89,7 +101,7 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
   await mark();
-  // A new document numbers no pictures (record 0133): a thesis does, so that the words say a number.
+  // A thesis counts its labels by chapter, and gives nothing a label: each image is given the label Figure below.
   await app.chooseWhat('Thesis');
   await sleep(300);
 
@@ -102,12 +114,15 @@ try {
   await until('the figure', () => app.exists(`${section('The word')} figure img[src^="blob:"]`), 10000);
   await sleep(200);
   await app.keys('The shield of Achilles');
+  await labelled(`${section('The word')} figure`);
+  await app.click(`${section('The word')} figure figcaption`);
+  await app.press('End');
   await app.press('Enter');
   await app.keys(['Control', 'Alt', 'e']);
   await app.waitFor('.formula-panel textarea', 3000);
   await sleep(200);
   await app.keys('a^2 + b^2 = c^2');
-  await app.click('.formula-panel .counted input');
+  await app.exec(`const s = document.querySelector('.formula-panel select.counted'); s.value = 'equation'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
   await app.exec(`document.querySelector('.formula-panel textarea').focus()`);
   await app.press('Enter');
   await app.waitGone('.formula-panel');
@@ -171,6 +186,7 @@ try {
   where = await at('.text-view .section .ProseMirror.body');
   await drop([join(desk, 'A vase.svg')], where.x, where.y);
   await until('the second figure', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 2, 10000);
+  await labelled('.text-view figure');
   await until('the words to follow', async () => (await pointers())[0] === 'Figure 2');
   check('a figure put before it, and the words say its new number', true);
   const labels = await app.exec(

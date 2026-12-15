@@ -41,15 +41,7 @@ tables-middle = In the middle
 tables-middle-hint = What the cell holds stands in the middle
 tables-right = To the right
 tables-right-hint = What the cell holds stands to the right
-tables-table-hint = Whether it is numbered, how wide it is; remove it
-tables-numbered = Numbered
-# A table's number: as the document says, or said of it (record 0140).
-tables-number = Number
-tables-number-usual = { $numbered ->
-    [yes] As the document says: numbered
-   *[no] As the document says: not numbered
-}
-tables-number-not = Not numbered
+tables-table-hint = Its label, how wide it is; remove it
 tables-the-table = The table…
 tables-remove = Remove the table
 
@@ -62,7 +54,6 @@ tables-width-three-quarters = Three quarters
 tables-width-whole = Whole
 tables-width-of-text = Of the width of the text, in the document.
 tables-width-as-needed = As wide as what it holds needs it to be.
-tables-numbered-as = Numbered, as “Table 1”
 
 ## A table asked for by its size.
 

@@ -290,18 +290,19 @@ export const numberedId = (element: string, nth: number) => `${element}#${nth}`;
  */
 export function outlineDocument(project: Project, id: string): OutlineDocument {
   const named: Inline[] = [{ kind: 'text', text: '-', marks: {} }];
-  const none = { caption: [], numbered: null, width: 0 };
+  const none = { caption: [], width: 0 };
   const whole = built(project, id, {
     blocks: (element) =>
-      (project.node(element)?.set ?? []).map(({ kind, numbered }, nth): Block => {
+      (project.node(element)?.set ?? []).map(({ kind, label }, nth): Block => {
         const id = numberedId(element, nth);
+        const labelled = label === null ? {} : { label };
         switch (kind) {
           case 'figure':
-            return { ...none, kind, id, numbered, file: '', extension: '', name: '', alt: '' };
+            return { ...none, ...labelled, kind, id, file: '', extension: '', name: '', alt: '' };
           case 'table':
-            return { ...none, kind, id, numbered, rows: [] };
+            return { ...none, ...labelled, kind, id, rows: [] };
           case 'equation':
-            return { kind, id, numbered: !!numbered, tex: 'x' };
+            return { ...labelled, kind, id, tex: 'x' };
         }
       }),
     name: (element) => (project.node(element)?.titleHtml.length ? named : []),

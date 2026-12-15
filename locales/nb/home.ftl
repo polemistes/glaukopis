@@ -69,7 +69,7 @@ home-map-names = Bare navnene
 home-map-names-hint = Ett element for hvert dokument, med beskrivelsen som tekst.
 home-map-everything = Med alt de rommer
 home-map-everything-hint = Under hvert dokument alle elementene i det, med navn og tekster.
-home-map-note = Siteringene beholder referansene sine. En kryssreferanse til en figur eller en del peker på ingenting i det nye dokumentet, og kommentarene blir igjen.
+home-map-note = Siteringene beholder referansene sine. En kryssreferanse til et bilde, en tabell eller en del peker på ingenting i det nye dokumentet, og kommentarene blir igjen.
 home-map-reading = Leser «{ $name }» …
 home-map-working = Lager kartet …
 home-map-make = Lag kartet
@@ -305,8 +305,8 @@ home-mindmap-left-out-associations = { $count ->
    *[other] { $count } assosiasjoner til emner som ikke er der
 }
 home-mindmap-left-out-references = { $count ->
-    [one] Én henvisning til en figur eller en del, som ikke har noe å vise til der
-   *[other] { $count } henvisninger til figurer eller deler, som ikke har noe å vise til der
+    [one] Én henvisning til et bilde, en tabell eller en del, som ikke har noe å vise til der
+   *[other] { $count } henvisninger til bilder, tabeller eller deler, som ikke har noe å vise til der
 }
 
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)

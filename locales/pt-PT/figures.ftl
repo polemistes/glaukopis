@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Figura
 figures-width = Largura
 figures-width-third = Um terço
 figures-width-half = Metade
@@ -13,7 +12,6 @@ figures-width-of-row = Do espaço que tem na fila.
 figures-width-of-text = Da largura do texto, no documento.
 figures-shows = Mostra
 figures-shows-placeholder = Por palavras, para quem não a pode ver
-figures-numbered = Numerada, como «Figura 1»
 figures-another-picture = Outra imagem…
 figures-remove = Remover a figura
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Pô-la ao lado da anterior
 
 figures-formula = Fórmula
 figures-equation = Equação
-figures-equation-numbered = Numerada
 figures-formula-field = A fórmula, na notação do TeX
 figures-formula-empty = O que se escreve mostra-se aqui como vai ficar.
 figures-formula-hint = Escrita como em TeX. Enter quando estiver pronta, Esc para a deixar como estava.

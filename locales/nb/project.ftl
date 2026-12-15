@@ -174,7 +174,7 @@ project-left-out-of-document = Skrives ikke ut
 
 # De to valgene for referansene: de dokumentet viser til hvor som helst i det, eller alle i biblioteket.
 project-references-cited = Sitert
-# De to valgene for bildene: de figurene i dokumentet viser, eller alle i biblioteket.
+# De to valgene for bildene: de tekstene i dokumentet viser, eller alle i biblioteket.
 project-pictures-used = Brukt
 # Det andre valget i begge listene.
 project-all = Alle
@@ -201,8 +201,8 @@ project-a-picture = Et bilde
 project-not-on-computer = Ikke på denne datamaskinen
 project-nothing-said = Ingenting er skrevet om det ennå
 project-no-pictures = Ingen bilder ennå
-project-no-pictures-hint = Bildene i figurene i dokumentet står her. Alle bildene i biblioteket står under Alle.
-project-pictures-drag = Dra et bilde inn i en tekst for å lage en figur av det der, eller til et element for å sette det inn på slutten av teksten.
+project-no-pictures-hint = Bildene i tekstene i dokumentet står her. Alle bildene i biblioteket står under Alle.
+project-pictures-drag = Dra et bilde inn i en tekst for å sette det inn der, eller til et element for å sette det inn på slutten av teksten.
 project-pictures-absent-project = { $count } i dette dokumentet er ikke på denne datamaskinen.
 
 ## Felles for diagrammet og teksten

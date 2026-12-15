@@ -424,8 +424,8 @@ files-size-large = Store
 files-include-subfolders = Ta med undermapper
 files-sort-kind = Etter type
 files-column-used = Brukt i
-files-used-figure = En figur i { $project }
-files-used-figures = En figur i { $count } dokumenter
+files-used-figure = Et bilde i { $project }
+files-used-figures = Et bilde i { $count } dokumenter
 files-used-font = En skrift i { $project }
 files-used-fonts = En skrift i { $count } dokumenter
 files-used-nowhere = Ikke brukt ennå
@@ -436,8 +436,8 @@ files-alt = Beskrivelse
 files-preview-none = Ingen forhåndsvisning for denne filtypen
 files-made-from = Laget av
 files-remove-used = { $count ->
-    [one] Den er en figur i et dokument, som da vil vise ingenting der.
-   *[other] Den er en figur i { $count } dokumenter, som da vil vise ingenting der.
+    [one] Den er et bilde i et dokument, som da vil vise ingenting der.
+   *[other] Den er et bilde i { $count } dokumenter, som da vil vise ingenting der.
 }
 files-remove-used-font = { $count ->
     [one] Et dokument er satt i den, og vil se annerledes ut der skriften ikke er installert.

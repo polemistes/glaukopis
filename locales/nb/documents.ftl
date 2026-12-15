@@ -41,8 +41,8 @@ documents-notes = { $count ->
    *[other] Noter
 }
 documents-figures = { $count ->
-    [one] Figur
-   *[other] Figurer
+    [one] Bilde
+   *[other] Bilder
 }
 documents-tables = { $count ->
     [one] Tabell

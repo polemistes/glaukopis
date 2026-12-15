@@ -42,14 +42,6 @@ tables-middle-hint = Cellens indhold står i midten
 tables-right = Til højre
 tables-right-hint = Cellens indhold står til højre
 tables-table-hint = Om den er nummereret, hvor bred den er; fjern den
-tables-numbered = Nummereret
-# A table's number: as the document says, or said of it (record 0140).
-tables-number = Nummer
-tables-number-usual = { $numbered ->
-    [yes] Som dokumentet siger: nummereret
-   *[no] Som dokumentet siger: ikke nummereret
-}
-tables-number-not = Ikke nummereret
 tables-the-table = Tabellen…
 tables-remove = Fjern tabellen
 
@@ -62,7 +54,6 @@ tables-width-three-quarters = Tre fjerdedele
 tables-width-whole = Hel
 tables-width-of-text = Af tekstens bredde i dokumentet.
 tables-width-as-needed = Så bred, som dens indhold behøver.
-tables-numbered-as = Nummereret, som »Tabel 1«
 
 ## A table asked for by its size.
 

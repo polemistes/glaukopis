@@ -234,7 +234,7 @@ describe('citations are made at once of what was read', () => {
         id: 't1',
         caption: [t('Forms '), t('(Nagy 1979, 73)', { found: found(4) })],
         rows: [[cell(t('(Nagy 1979, 73)', { found: found(5) }))]],
-        numbered: true,
+        label: 'table',
         width: 0,
       },
       {
@@ -249,9 +249,9 @@ describe('citations are made at once of what was read', () => {
             caption: [t('(Nagy 1979, 73)', { found: found(6) })],
             alt: '',
             width: 100,
-            numbered: true,
+            label: 'figure',
           },
-          { kind: 'equation', id: 'e1', tex: 'x', numbered: false },
+          { kind: 'equation', id: 'e1', tex: 'x' },
         ],
       },
     ];

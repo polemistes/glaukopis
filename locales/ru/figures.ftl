@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Рисунок
 figures-width = Ширина
 figures-width-third = Треть
 figures-width-half = Половина
@@ -13,7 +12,6 @@ figures-width-of-row = От места, которое у него есть в �
 figures-width-of-text = От ширины текста в документе.
 figures-shows = Показывает
 figures-shows-placeholder = Словами, для тех, кто не может его увидеть
-figures-numbered = Нумеруется, как «Рисунок 1»
 figures-another-picture = Другое изображение…
 figures-remove = Убрать рисунок
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Поставить рядом с предыдущим
 
 figures-formula = Формула
 figures-equation = Уравнение
-figures-equation-numbered = С номером
 figures-formula-field = Формула в записи TeX
 figures-formula-empty = Написанное показывается здесь так, как будет стоять.
 figures-formula-hint = Записывается как в TeX. Enter — готово, Esc — оставить как было.

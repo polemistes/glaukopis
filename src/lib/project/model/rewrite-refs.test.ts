@@ -49,7 +49,7 @@ function written(): Uint8Array {
       caption: [t('The shield, after '), cite('r3')],
       alt: '',
       width: 50,
-      numbered: true,
+      label: 'figure',
     },
   ];
   p.transact(() => {

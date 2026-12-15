@@ -27,7 +27,9 @@ import type {
   Spot,
   Step,
 } from '$lib/api/pages';
-import { hasDesignOfItsOwn } from '$lib/document/designs';
+import { hasDesignOfItsOwn, labelsAt } from '$lib/document/designs';
+import type { Labelled } from '$lib/editor/schema';
+import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
 import { t } from '$lib/i18n';
 import type { Adjusted, Adjustment } from '$lib/project/model/changing/designs';
 import { isMade, sameWay } from '$lib/project/model/spots';
@@ -123,6 +125,8 @@ export interface Dial {
   at?: readonly PartOfTable[];
   /** It is of the whole document or of nothing: where notes stand, and how they are counted. */
   whole?: boolean;
+  /** At one place alone it is said in the text itself, as the label of an image is, and not as an adjustment. */
+  inText?: Labelled;
   /** Where the design says it, each by its path; nothing where it is said at its place alone. */
   paths: readonly string[] | null;
 }
@@ -305,6 +309,11 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       }),
     ];
   };
+  /** The label of an image, a table or a formula. */
+  const labelled = (): Dial[] => {
+    const dial = labelDial(taken, about);
+    return dial ? [dial] : [];
+  };
   /** The two sides of a page or a box. */
   const sides = (
     of: { width: number; height: number },
@@ -347,34 +356,40 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       ];
     }
     case 'thing':
-      if (way.thing!.kind === 'formula') return letters(['size']);
+      if (way.thing!.kind === 'formula') return [...letters(['size']), ...labelled()];
       if (way.thing!.kind !== 'picture')
         return [
           ...letters(['font', 'size', 'spacing']),
           ...(isNameOf(way.thing!) ? numbered() : []),
         ];
       // What stands in a box of its own is as large as that, whatever is said of images.
-      return there?.thing && !isPictureBox(there.box)
-        ? [
-            dial('width', t('pages-width'), SIZES, {
-              value: asSaid(there, there.thing.width),
-              step: 5 * PT_PER.mm,
-              here: ['width'],
-              paths: paths('width'),
-            }),
-          ]
-        : [];
+      return [
+        ...(there?.thing && !isPictureBox(there.box)
+          ? [
+              dial('width', t('pages-width'), SIZES, {
+                value: asSaid(there, there.thing.width),
+                step: 5 * PT_PER.mm,
+                here: ['width'],
+                paths: paths('width'),
+              }),
+            ]
+          : []),
+        ...labelled(),
+      ];
     case 'table':
-      return there?.thing
-        ? [
-            dial('width', t('pages-width'), ACROSS, {
-              value: asSaid(there, there.thing.width),
-              step: 5 * PT_PER.mm,
-              here: ['width'],
-              paths: paths('width'),
-            }),
-          ]
-        : [];
+      return [
+        ...(there?.thing
+          ? [
+              dial('width', t('pages-width'), ACROSS, {
+                value: asSaid(there, there.thing.width),
+                step: 5 * PT_PER.mm,
+                here: ['width'],
+                paths: paths('width'),
+              }),
+            ]
+          : []),
+        ...labelled(),
+      ];
     case 'cell': {
       // That of its column, which is said of the table. One that goes over several has none of its own.
       const cell = there?.cell;
@@ -421,6 +436,58 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
     default:
       return [];
   }
+}
+
+// ---- the label of an image, a table or a formula ----
+
+/** What has a label, of what is taken: an image, a table, a formula on a line of its own, with the way to it in its element. */
+export function labelledOf({
+  way,
+}: Taken): { kind: Labelled; element: string; steps: Step[] } | null {
+  const step = stepOf(way);
+  const of = step === 'table' ? way.table : step === 'thing' ? way.thing : undefined;
+  const kind =
+    step === 'table'
+      ? 'table'
+      : of?.kind === 'picture'
+        ? 'figure'
+        : of?.kind === 'formula'
+          ? 'equation'
+          : null;
+  const element = of?.place.element;
+  if (!of || !kind || !element || isMade(of.place.steps)) return null;
+  return { kind, element, steps: of.place.steps };
+}
+
+/**
+ * The label of what is taken: said of it alone in the text, as its panel there
+ * says it; everywhere it is that of all images, all tables or all formulas
+ * of the document (`labels/figure` and the others), which one by itself can
+ * still say otherwise. Nothing of what has none.
+ */
+export function labelDial(taken: Taken, { project, at }: About): Dial | null {
+  const of = labelledOf(taken);
+  if (!of) return null;
+  const own = project.labelSaid(of.element, of.steps);
+  if (own === undefined) return null;
+  const usually = labelsAt(project, at)[of.kind];
+  const value = own ?? usually;
+  const { options } = labelChoices(of.kind, value, '', ownLabelsIn(project, at));
+  return {
+    id: 'label',
+    name: t(of.kind === 'equation' ? 'adjust-formula-label' : 'adjust-label'),
+    of: 'choice',
+    value,
+    choices: options.filter((option) => option.value !== NEW_LABEL),
+    unit: 'mm',
+    step: 0,
+    less: '',
+    more: '',
+    here: ['label'],
+    inText: of.kind,
+    paths: [`labels/${of.kind}`],
+    whole: true,
+  };
 }
 
 // ---- where it can hold ----
@@ -524,6 +591,15 @@ function standsIn({ project, at }: About, element: string): string[] {
 const TEXT = 'text';
 const OF_TEXT = `pages/${TEXT}/`;
 
+/** What everywhere is called of an image, a table and a formula: all of them in the document. */
+const EVERYWHERE: Record<string, string> = {
+  picture: 'pages-all-images',
+  table: 'pages-all-tables',
+  formula: 'pages-all-formulas',
+};
+const thingOf = (way: Way): string =>
+  stepOf(way) === 'table' ? 'table' : stepOf(way) === 'thing' ? (way.thing?.kind ?? '') : '';
+
 /** The places where an adjustment of what is taken can hold, from here alone outwards. */
 export function placesOf(taken: Taken, about: About): Place[] {
   const { way, map, there, told } = taken;
@@ -592,7 +668,7 @@ export function placesOf(taken: Taken, about: About): Place[] {
   }
   for (const id of elements)
     out.push({ at: 'within', element: id, name: t('pages-in', { name: elementName(about, id) }) });
-  if (!ofPage) out.push(everywhere('pages-everywhere'));
+  if (!ofPage) out.push(everywhere(EVERYWHERE[thingOf(way)] ?? 'pages-everywhere'));
   else {
     // The pages that are made as this one, where not all are; and all, where something is said of those.
     const design = own

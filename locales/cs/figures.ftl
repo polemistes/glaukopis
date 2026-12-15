@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Vyobrazení
 figures-width = Šířka
 figures-width-third = Třetina
 figures-width-half = Polovina
@@ -13,7 +12,6 @@ figures-width-of-row = Z místa, které má v řadě.
 figures-width-of-text = Ze šířky textu v dokumentu.
 figures-shows = Zobrazuje
 figures-shows-placeholder = Slovy, pro ty, kdo je nevidí
-figures-numbered = Číslováno, jako „Obrázek 1“
 figures-another-picture = Jiný obrázek…
 figures-remove = Odstranit vyobrazení
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Postavit vedle předchozího
 
 figures-formula = Vzorec
 figures-equation = Rovnice
-figures-equation-numbered = Číslovaná
 figures-formula-field = Vzorec v zápisu TeXu
 figures-formula-empty = Co je napsáno, se zde zobrazí tak, jak bude stát.
 figures-formula-hint = Zapsáno jako v TeXu. Enter po dokončení, Esc ponechá vše, jak bylo.

@@ -12,6 +12,7 @@ import {
   asSaid,
   dialsOf,
   LEAST,
+  labelDial,
   lookOf,
   numberForms,
   numberSaid,
@@ -24,6 +25,7 @@ import {
 } from '../adjusting';
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
 import { panelsOf } from '../fields/panels';
+import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
 import { isPictureBox, stepOf, type Step } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
@@ -129,7 +131,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   line: [group('', 'spaces over')],
   space: [group('', 'space')],
   picture: [
-    group('', 'hungWidth stands around captionAt'),
+    group('', 'hungWidth stands around captionAt label'),
     group('sizes', 'hungWidth wide hungHeight'),
     group('shown', 'showX showY enlarged shape corners turn'),
     group('tones', 'tone ink'),
@@ -141,7 +143,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   ],
   'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink')],
   table: [
-    group('', 'hungWidth stands lines'),
+    group('', 'hungWidth stands lines label'),
     group('sizes', 'hungWidth wide stretch'),
     group('ruled', 'lines lineWidth outerWidth lineColour'),
     group('cells', 'cellRoom cellSides cellStands headGround otherGround'),
@@ -160,7 +162,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('point', 'point'),
   ],
   formula: [
-    group('', 'size stands number'),
+    group('', 'size stands label number'),
     group('signs', 'number signRoom signFirst'),
     group('letters', 'colour'),
     group('room', 'before after'),
@@ -230,6 +232,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     set('notes'),
     set('contents'),
     set('lines'),
+    group('labels', 'labelFigure labelTable labelEquation'),
     group('spine', 'spinePages spinePaper spineThickness spineWidth'),
   ],
 };
@@ -349,6 +352,19 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return depths(about, whole, '').slice(1);
     case 'usesPage':
       return designsOf(whole);
+    case 'labelFigure':
+    case 'labelTable':
+    case 'labelEquation': {
+      const kind = id === 'labelFigure' ? 'figure' : id === 'labelTable' ? 'table' : 'equation';
+      const now = whole?.look[`labels/${kind}`];
+      const { options } = labelChoices(
+        kind,
+        typeof now === 'string' ? now : '',
+        '',
+        ownLabelsIn(about.project, about.at),
+      );
+      return options.filter((option) => option.value !== NEW_LABEL);
+    }
     case 'paper': {
       const { width, height } = (told?.look ?? {}) as Record<string, number>;
       const own = paperOf(width, height) ? [] : [{ value: '', label: t('adjust-paper-own') }];
@@ -481,13 +497,14 @@ const panelsOn = ({ page }: Taken) => (page?.folds?.length ?? 0) + 1;
 /** Whether a page is said to be folded: it is then as wide as its panels together, and not as it says. */
 const folded = (look: Record<string, unknown> | undefined) => panelsOf(look?.panels).length > 0;
 
-/** Whether the sign of something is its number, which it may be without: of a name, a caption, a formula; not of an item, which has its sign. */
+/**
+ * Whether the sign of something is its number, which it may be without: of a name; not of an item,
+ * which has its sign. Whether an image, a table or a formula has a number is its label, and its sign
+ * says only how that is written.
+ */
 function numbersIt({ way }: Taken): boolean {
   if (way.over) return true;
-  const { kind, style, place } = way.thing ?? {};
-  return (
-    kind === 'formula' || kind === 'caption' || place?.steps.at(-1) === 'name' || style === 'table'
-  );
+  return way.thing?.place.steps.at(-1) === 'name';
 }
 
 /**
@@ -664,6 +681,8 @@ function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
       return told('notesAt');
     case 'contents':
       return told('contentsUpto');
+    case 'labels':
+      return [told('labelFigure'), told('labelTable')].join(', ');
     case 'lines':
       return told('linesEvery');
     case 'columns':
@@ -726,6 +745,7 @@ export function groupsOf(taken: Taken, about: About): Group[] {
     if (id === 'spaces') return bar.find((dial) => dial.id === 'spaces') ?? null;
     if (id === 'space') return bar.find((dial) => dial.id === 'width') ?? null;
     if (id === 'over') return lineOver(taken);
+    if (id === 'label') return labelDial(taken, about);
     return dialFrom(SETTINGS[id], taken, about);
   };
   return GROUPS[kindOf(taken)].flatMap(([id, ...settings]) => {

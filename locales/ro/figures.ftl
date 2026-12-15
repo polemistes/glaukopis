@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Figură
 figures-width = Lățime
 figures-width-third = O treime
 figures-width-half = Jumătate
@@ -13,7 +12,6 @@ figures-width-of-row = Din locul pe care îl are în rând.
 figures-width-of-text = Din lățimea textului, în document.
 figures-shows = Arată
 figures-shows-placeholder = În cuvinte, pentru cei care nu o pot vedea
-figures-numbered = Numerotată, ca „Figura 1”
 figures-another-picture = Altă imagine…
 figures-remove = Scoate figura
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Pune-o alături de cea dinainte
 
 figures-formula = Formulă
 figures-equation = Ecuație
-figures-equation-numbered = Numerotată
 figures-formula-field = Formula, în notația TeX
 figures-formula-empty = Ce se scrie se arată aici așa cum va sta.
 figures-formula-hint = Scrisă ca în TeX. Enter când e gata, Esc ca să rămână cum era.

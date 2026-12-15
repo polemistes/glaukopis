@@ -46,7 +46,6 @@ tables-middle-hint = Содержимое ячейки стоит посеред
 tables-right = Справа
 tables-right-hint = Содержимое ячейки стоит справа
 tables-table-hint = Нумеруется ли, какой ширины; убрать её
-tables-numbered = С номером
 tables-the-table = Таблица…
 tables-remove = Убрать таблицу
 
@@ -59,7 +58,6 @@ tables-width-three-quarters = Три четверти
 tables-width-whole = Вся
 tables-width-of-text = От ширины текста в документе.
 tables-width-as-needed = Столько, сколько нужно её содержимому.
-tables-numbered-as = Нумеруется, как «Таблица 1»
 
 ## A table asked for by its size.
 

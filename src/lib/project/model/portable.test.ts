@@ -55,7 +55,7 @@ function text(own: { passage: string; words: string }, pointsTo: string): Block[
     ),
     paragraph([t('In a kind of my own.')], own.passage),
     paragraph([t('Sing, goddess.')], 'epigraph'),
-    { kind: 'equation', id: 'e1', tex: 'a^2 + b^2 = c^2', numbered: true },
+    { kind: 'equation', id: 'e1', tex: 'a^2 + b^2 = c^2', label: 'equation' },
     paragraph([t('Nurse')], 'speaker', { indent: 0, numbering: 'counted' }),
     paragraph([linemark({ number: '1' }), t('If only the Argo')], 'line', {
       indent: 1,
@@ -71,7 +71,7 @@ function text(own: { passage: string; words: string }, pointsTo: string): Block[
       caption: [t('The shield, '), t('in words', { kind: { name: own.words, lang: '' } })],
       alt: 'A shield',
       width: 50,
-      numbered: true,
+      label: 'figure',
     },
     {
       kind: 'table',
@@ -87,7 +87,7 @@ function text(own: { passage: string; words: string }, pointsTo: string): Block[
           { content: [para(t('Iliad 1.1'))], colspan: 1, rowspan: 1, header: false },
         ],
       ],
-      numbered: true,
+      label: 'table',
       width: 0,
     },
   ];
@@ -507,7 +507,6 @@ describe('what a project knows of the files its texts show', () => {
     caption: [],
     alt: '',
     width: 100,
-    numbered: null,
   });
 
   it('goes with the elements to a project that does not know the file', () => {

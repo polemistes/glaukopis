@@ -338,7 +338,7 @@ describe('the tools of a table', () => {
       headerColumn: false,
       canJoin: false,
       canSplit: false,
-      numbered: null,
+      label: null,
       width: 0,
       align: null,
     });
@@ -434,16 +434,16 @@ describe('the tools of a table', () => {
     expect(rows(v.state.doc.firstChild!)).toMatch(/^h>right:Work,h>right:Lines,h>right:Share \//);
   });
 
-  it('it is numbered or not, as wide as it needs to be or a share of the text', () => {
+  it('it has a label or none, as wide as it needs to be or a share of the text', () => {
     const v = editor();
     insertTable(POEMS)(v.state, v.dispatch);
-    expect(setTable({ numbered: false, width: 75 })(v.state, v.dispatch)).toBe(true);
-    expect(v.state.doc.firstChild!.attrs).toMatchObject({ numbered: false, width: 75 });
-    expect(tableNow(v.state)).toMatchObject({ numbered: false, width: 75 });
+    expect(setTable({ label: '', width: 75 })(v.state, v.dispatch)).toBe(true);
+    expect(v.state.doc.firstChild!.attrs).toMatchObject({ label: '', width: 75 });
+    expect(tableNow(v.state)).toMatchObject({ label: '', width: 75 });
     const dom = v.dom.querySelector<HTMLElement>('figure.tabular')!;
     expect(dom.dataset.width).toBe('75');
     expect(dom.style.getPropertyValue('--table-width')).toBe('75%');
-    expect(dom.hasAttribute('data-unnumbered')).toBe(true);
+    expect(dom.dataset.label).toBeUndefined();
     expect(dom.classList.contains('uncaptioned')).toBe(false);
     expect(dom.querySelector('figcaption')?.textContent).toBe('The poems');
     expect(dom.querySelectorAll('th').length).toBe(3);
@@ -693,7 +693,8 @@ describe('a table in the project', () => {
     const blocks = readBody(p.fragment(a, 'body')!);
     expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'table', 'paragraph']);
     const table = blocks[1] as TableBlock;
-    expect(table).toMatchObject({ kind: 'table', numbered: null, width: 60 });
+    expect(table).toMatchObject({ kind: 'table', width: 60 });
+    expect('label' in table).toBe(false);
     expect(table.id).toMatch(/^[0-9A-Za-z]{12}$/);
     expect(table.caption).toEqual([{ kind: 'text', text: 'The poems', marks: {} }]);
     expect(
@@ -716,7 +717,7 @@ describe('a table in the project', () => {
     ]);
 
     expect(p.node(a)?.set).toMatchObject([
-      { kind: 'table', id: table.id, numbered: null, words: 'The poems' },
+      { kind: 'table', id: table.id, label: null, words: 'The poems' },
     ]);
     expect(p.node(a)?.cited).toEqual(['r1']);
 

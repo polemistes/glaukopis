@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Figur
 figures-width = Breidd
 figures-width-third = Ein tredel
 figures-width-half = Halv
@@ -13,7 +12,6 @@ figures-width-of-row = Av plassen den har i rada.
 figures-width-of-text = Av tekstbreidda i dokumentet.
 figures-shows = Viser
 figures-shows-placeholder = Med ord, for dei som ikkje kan sjå det
-figures-numbered = Nummerert, som «Figur 1»
 figures-another-picture = Eit anna bilete …
 figures-remove = Fjern figuren
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Set den ved sida av den framfor
 
 figures-formula = Formel
 figures-equation = Likning
-figures-equation-numbered = Nummerert
 figures-formula-field = Formelen, skriven som i TeX
 figures-formula-empty = Det som blir skrive, blir vist her slik det vil stå.
 figures-formula-hint = Skriv som i TeX. Enter når du er ferdig, Escape for å la den vere som den var.
@@ -136,8 +133,3 @@ figures-version-size = { $width } × { $height }
 
 # A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
 figures-number = Nummer
-figures-number-usual = { $numbered ->
-    [yes] Som dokumentet seier: nummerert
-   *[no] Som dokumentet seier: ikkje nummerert
-}
-figures-number-not = Ikkje nummerert

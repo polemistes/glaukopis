@@ -172,7 +172,7 @@ language would use, not a transliteration of the English.
 - **marks** — italics, bold, small capitals, underline, superscript,
   subscript, struck through, code: how letters look, as against kinds.
 
-## Pictures, figures, tables and formulas
+## Pictures, labels, tables and formulas
 
 - **image** — a picture kept as a file of the library, like every other
   file of it, at the top of the files unless it is moved to a folder: no
@@ -180,14 +180,25 @@ language would use, not a transliteration of the English.
   the library under *Images*, a row of its type over the folders, and, in
   a document, under *Images* in the document pane. The names of the messages
   say `picture` for it.
-- **figure** — an image as it stands in a text, with a caption, a width
-  and a number of its own. An image and a figure are two things.
-- **caption** — the text under a figure or over a table.
-- **pointer** — a reference from one place in a text to another: to a
-  figure, a table, an element, a page.
+- **image in a text** — an image as it stands in a text, with what is said of
+  it there, a width and a place of its own. It is called an *image* there too,
+  never a *figure* (2026-12-15): the message names still say `figure` for it.
+- **label** — what an image or a table may be given, printed with its number
+  before its caption: *Figure*, *Table*, or one of the writer's own, *Map*,
+  *Plate*. Each label is counted by itself. A numbered equation has its number
+  as its label. Nothing has a label unless the writer gives it one, of it alone
+  or of all images, all tables or all formulas of a document. In Bokmål
+  *etikett*: the word the Norwegian Word has for the same thing in its dialog
+  of captions (*Etikett: Figur*, *Ny etikett…*), and so the one most writers
+  know; *figurtekst* and *bildetekst* are the caption, not the label.
+- **figure** — said only of an image that has the label *Figure*, as in the
+  list of figures. In Bokmål *figur*.
+- **caption** — the text under an image or over a table.
+- **pointer** — a reference from one place in a text to another: to an
+  image, a table, an element, a page.
 - **table** — a table in the text.
 - **formula** — mathematics set in the text, in a line or on its own.
-- **placing** — where a figure or table stands on the page: here, at the
+- **placing** — where an image or table stands on the page: here, at the
   top, at the side, floating.
 
 ## Time, comments, history

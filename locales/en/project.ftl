@@ -198,7 +198,7 @@ project-left-out-of-document = Not printed
 
 # The two choices of the references: those the document cites anywhere in it, or every one of the library.
 project-references-cited = Cited
-# The two choices of the images: those the figures of the document show, or every one of the library.
+# The two choices of the images: those the texts of the document show, or every one of the library.
 project-pictures-used = Used
 # The second choice of both lists.
 project-all = All
@@ -229,8 +229,8 @@ project-a-picture = An image
 project-not-on-computer = Not on this computer
 project-nothing-said = Nothing is said of it yet
 project-no-pictures = No images yet
-project-no-pictures-hint = The images of the figures of the document are listed here. Every image of the library is under All.
-project-pictures-drag = Drag an image into a text to make a figure of it there, or onto an element to put it at the end of its text.
+project-no-pictures-hint = The images in the texts of the document are listed here. Every image of the library is under All.
+project-pictures-drag = Drag an image into a text to put it there, or onto an element to put it at the end of its text.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } in this document is not on this computer.

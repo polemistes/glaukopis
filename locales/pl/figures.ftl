@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Rycina
 figures-width = Szerokość
 figures-width-third = Jedna trzecia
 figures-width-half = Połowa
@@ -13,7 +12,6 @@ figures-width-of-row = Miejsca, jakie ma w rzędzie.
 figures-width-of-text = Szerokości tekstu w dokumencie.
 figures-shows = Przedstawia
 figures-shows-placeholder = Słowami, dla tych, którzy nie mogą jej zobaczyć
-figures-numbered = Numerowana, jako „Rycina 1”
 figures-another-picture = Inny obraz…
 figures-remove = Usuń rycinę
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Postaw obok poprzedniego
 
 figures-formula = Wzór
 figures-equation = Równanie
-figures-equation-numbered = Numerowane
 figures-formula-field = Wzór w zapisie TeX
 figures-formula-empty = To, co napiszesz, pokaże się tu tak, jak będzie stało.
 figures-formula-hint = Pisany jak w TeX-u. Enter, gdy gotowe; Esc zostawia, jak było.

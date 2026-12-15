@@ -13,7 +13,6 @@ const figure: FigureBlock = {
   caption: [{ kind: 'text', text: 'said', marks: { taken: { passage: 'p3' } } }],
   alt: '',
   width: 100,
-  numbered: null,
 };
 
 const blocks: Block[] = [

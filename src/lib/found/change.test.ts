@@ -180,7 +180,7 @@ describe('a citation is made of what was found', () => {
         id: 't1',
         caption: [t('Forms '), t('(Nagy 1979)', { found: A })],
         rows: [[cell(t('a')), cell(t('See '), t('(Lord 1960)', { found: B }))]],
-        numbered: true,
+        label: 'table',
         width: 0,
       },
       {
@@ -192,7 +192,7 @@ describe('a citation is made of what was found', () => {
         caption: [t('The shield '), t('(Parry 1971)', { found: zotero('c1b2c3d4e5f6') })],
         alt: '',
         width: 100,
-        numbered: true,
+        label: 'figure',
       },
     ]);
     const all = gather(pr, at).marked;

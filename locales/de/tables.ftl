@@ -42,14 +42,6 @@ tables-middle-hint = Der Inhalt der Zelle steht in der Mitte
 tables-right = Rechts
 tables-right-hint = Der Inhalt der Zelle steht rechts
 tables-table-hint = Ob sie nummeriert ist, wie breit sie ist; sie entfernen
-tables-numbered = Nummeriert
-# A table's number: as the document says, or said of it (record 0140).
-tables-number = Nummer
-tables-number-usual = { $numbered ->
-    [yes] Wie das Dokument es sagt: nummeriert
-   *[no] Wie das Dokument es sagt: nicht nummeriert
-}
-tables-number-not = Nicht nummeriert
 tables-the-table = Die Tabelle…
 tables-remove = Tabelle entfernen
 
@@ -62,7 +54,6 @@ tables-width-three-quarters = Drei Viertel
 tables-width-whole = Ganz
 tables-width-of-text = Der Breite des Textes, im Dokument.
 tables-width-as-needed = So breit, wie ihr Inhalt es braucht.
-tables-numbered-as = Nummeriert, als „Tabelle 1“
 
 ## A table asked for by its size.
 

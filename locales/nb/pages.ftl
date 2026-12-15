@@ -256,6 +256,9 @@ pages-only-this-page = Bare denne siden
 pages-in = I { $name }
 # Om et avsnitt, en overskrift, en linje, et ord, et bilde eller en tabell: for alle av samme slag i dokumentet.
 pages-everywhere = Alle steder som dette
+pages-all-images = Alle bilder
+pages-all-tables = Alle tabeller
+pages-all-formulas = Alle formler
 pages-all-pages = Alle sider
 # Der dokumentet har sider av flere utforminger: alle med samme utforming som denne.
 pages-every-page = Alle sider som denne

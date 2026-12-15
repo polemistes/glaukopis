@@ -632,13 +632,13 @@ describe('the Org form of a text', () => {
       caption: [t('The hull of the Argo')],
       alt: 'A drawing of a hull',
       width: 60,
-      numbered: false,
+      label: '',
     };
     expect(
       written([
         figure,
-        { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0', numbered: true },
-        { kind: 'equation', id: '', tex: 'x = 1', numbered: false, align: 'left' },
+        { kind: 'equation', id: 'euler', tex: 'e^{i\\pi} + 1 = 0', label: 'equation' },
+        { kind: 'equation', id: '', tex: 'x = 1', align: 'left' },
         {
           kind: 'table',
           id: 'crew',
@@ -653,14 +653,13 @@ describe('the Org form of a text', () => {
               { content: [p([t('Tiphys')])], colspan: 1, rowspan: 1, header: false },
             ],
           ],
-          numbered: null,
           width: 0,
         },
         {
           kind: 'row',
           items: [
             { ...figure, id: 'a', caption: [] },
-            { kind: 'equation', id: 'b', tex: 'y', numbered: true },
+            { kind: 'equation', id: 'b', tex: 'y', label: 'equation' },
           ],
         },
         { kind: 'break', what: 'page' },
@@ -675,7 +674,7 @@ describe('the Org form of a text', () => {
       lines(
         '#+CAPTION: The hull of the Argo',
         '#+NAME: fig:hull',
-        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png :numbered nil',
+        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png :label ""',
         '[[file:pictures/3f9ac2.png]]',
         '',
         '#+NAME: eq:euler',
@@ -692,7 +691,7 @@ describe('the Org form of a text', () => {
         '',
         '#+BEGIN_row',
         '#+NAME: fig:a',
-        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png :numbered nil',
+        '#+ATTR_GLAUKOPIS: :width 60 :align right :wrap t :alt "A drawing of a hull" :file-name hull.png :label ""',
         '[[file:pictures/3f9ac2.png]]',
         '',
         '#+NAME: eq:b',
@@ -740,7 +739,6 @@ describe('the Org form of a text', () => {
         [c([p([t('another')])])],
         [c([p([t('across both')])], { colspan: 2 })],
       ],
-      numbered: null,
       width: 0,
     };
     expect(written([table])).toBe(
@@ -1025,5 +1023,52 @@ describe('reading an Org file written by hand', () => {
     expect(
       growth((n) => readBlocks(writeBlocks(blocks.slice(0, n))), blocks.length / 8),
     ).toBeLessThan(8);
+  });
+});
+
+describe('the labels of images, tables and formulas in Org', () => {
+  const image = (id: string, label?: string): Block => ({
+    kind: 'figure',
+    id,
+    file: '3f9ac2',
+    extension: 'png',
+    name: '',
+    caption: [t('Said of it')],
+    alt: '',
+    width: 100,
+    ...(label === undefined ? {} : { label }),
+  });
+
+  it('are written as they are said, and read back: as for all, none, the program’s, the writer’s own', () => {
+    const text = written([
+      image('a'),
+      image('b', ''),
+      image('c', 'figure'),
+      image('d', 'Map'),
+      image('e', 'Plate of the sea'),
+      { kind: 'equation', id: 'f', tex: 'x = 1' },
+      { kind: 'equation', id: 'g', tex: 'x = 2', label: '' },
+      { kind: 'equation', id: 'h', tex: 'x = 3', label: 'equation' },
+    ]);
+    expect(text).toContain(':label ""');
+    expect(text).toContain(':label figure');
+    expect(text).toContain(':label Map');
+    expect(text).toContain(':label "Plate of the sea"');
+    expect(text).toContain('\\[ x = 1 \\]');
+    expect(text).toContain('\\begin{equation*} x = 2 \\end{equation*}');
+    expect(text).toContain('\\begin{equation} x = 3 \\end{equation}');
+  });
+
+  it('are read from numbered, as an earlier version wrote it', () => {
+    const read = readBlocks(
+      [
+        '#+ATTR_GLAUKOPIS: :numbered t',
+        '[[file:pictures/3f9ac2.png]]',
+        '',
+        '#+ATTR_GLAUKOPIS: :numbered nil',
+        '[[file:pictures/3f9ac2.png]]',
+      ].join('\n'),
+    );
+    expect(read.map((b) => ('label' in b ? b.label : null))).toEqual(['figure', '']);
   });
 });

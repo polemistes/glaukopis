@@ -68,7 +68,7 @@ const figure: Block = {
   caption: [],
   alt: 'An owl',
   width: 50,
-  numbered: true,
+  label: 'figure',
 };
 
 const note = (over: Partial<ReadNote>): ReadNote => ({

@@ -42,7 +42,6 @@ tables-middle-hint = Wat de cel bevat, staat in het midden
 tables-right = Rechts
 tables-right-hint = Wat de cel bevat, staat rechts
 tables-table-hint = Of ze genummerd is, hoe breed ze is; haar verwijderen
-tables-numbered = Genummerd
 tables-the-table = De tabel…
 tables-remove = De tabel verwijderen
 
@@ -55,7 +54,6 @@ tables-width-three-quarters = Driekwart
 tables-width-whole = Volledig
 tables-width-of-text = Van de breedte van de tekst, in het document.
 tables-width-as-needed = Zo breed als de inhoud nodig heeft.
-tables-numbered-as = Genummerd, als ‘Tabel 1’
 
 ## A table asked for by its size.
 

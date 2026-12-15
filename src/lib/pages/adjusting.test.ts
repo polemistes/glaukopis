@@ -284,12 +284,7 @@ describe('of a table', () => {
       ['styles/table/width'],
       [],
     ]);
-    expect(names(whole)).toEqual([
-      'Only here',
-      'In The tides',
-      'In Part One',
-      'Everywhere like this',
-    ]);
+    expect(names(whole)).toEqual(['Only here', 'In The tides', 'In Part One', 'All tables']);
     const places = placesOf(whole, about());
     expect(firstPlace(whole, places, () => false)?.name).toBe('Only here');
     const target = { on: 'table', element: tides, from: { steps: place.steps, at: 0 } };

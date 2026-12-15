@@ -1,9 +1,9 @@
 # Figures, formulas and equations in the text, and the cross-references to
 # them. See locales/README.md.
 
-## A figure, and the panel of what can be said of it.
+## An image in the text, and the panel of what can be said of it.
 
-figures-figure = Figure
+figures-image = Image
 figures-width = Width
 figures-width-third = A third
 figures-width-half = Half
@@ -13,9 +13,8 @@ figures-width-of-row = Of the room it has in the row.
 figures-width-of-text = Of the width of the text, in the document.
 figures-shows = Shows
 figures-shows-placeholder = In words, for those who cannot see it
-figures-numbered = Numbered, as “Figure 1”
 figures-another-picture = Another image…
-figures-remove = Remove the figure
+figures-remove = Remove the image
 # The title of the window in which a picture is chosen among the files of the computer.
 figures-choose-picture = An image
 # What the files that can be chosen there are called.
@@ -72,7 +71,6 @@ figures-beside = Put it beside the one before it
 
 figures-formula = Formula
 figures-equation = Equation
-figures-equation-numbered = Numbered
 figures-formula-field = The formula, in the notation of TeX
 figures-formula-empty = What is written is shown here as it will stand.
 figures-formula-hint = Written as in TeX. Enter when done, Escape to leave it as it was.
@@ -128,17 +126,17 @@ figures-point-elsewhere = Refer to something else…
 ## Choosing what a cross-reference refers to.
 
 figures-targets = Choose what to refer to
-figures-targets-placeholder = Refer to a figure, a table, an equation, a part
+figures-targets-placeholder = Refer to an image, a table, an equation, a part
 figures-targets-search = Search what can be referred to
 figures-targets-results = What can be referred to
-figures-targets-figures = Figures
+figures-targets-figures = Images
 figures-targets-tables = Tables
 figures-targets-equations = Equations
 figures-targets-parts = Parts of the document
-figures-targets-figure-unsaid = A figure of which nothing is said
+figures-targets-figure-unsaid = An image of which nothing is said
 figures-targets-table-unsaid = A table of which nothing is said
 figures-targets-no-match = Nothing in the document answers to these words.
-figures-targets-none = There is nothing to refer to yet: no figure, no table, no numbered equation, no part with a name.
+figures-targets-none = There is nothing to refer to yet: no image, no table, no numbered equation, no part with a name.
 # A box to tick: what is chosen is referred to by the number of the page it stands on.
 figures-targets-by-page = By its page number
 figures-targets-hint = A cross-reference follows what it refers to: its number, and what the document type calls it.
@@ -158,10 +156,22 @@ figures-versions = Versions
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
 
-# A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+## The label of an image or a table, which is printed before what is said of it with its number: “Figure 1”, “Map 2”.
+
+figures-label = Label
+figures-label-none = No label
+figures-label-figure = Figure
+figures-label-table = Table
+# A label of one's own is written, and is then among the labels of the document.
+figures-label-new = New label…
+figures-label-new-placeholder = A label of your own, as “Map”
+# The first choice, where all of a kind are said to have a label: $kind is figure (images), table or equation (formulas); $label is that label.
+figures-label-as-for-all = As for all { $kind ->
+        [figure] images
+        [table] tables
+       *[equation] formulas
+    }: { $label }
+# The number of an equation, which is its label.
 figures-number = Number
-figures-number-usual = { $numbered ->
-    [yes] As the document says: numbered
-   *[no] As the document says: not numbered
-}
-figures-number-not = Not numbered
+figures-number-it = Numbered
+figures-number-none = Not numbered

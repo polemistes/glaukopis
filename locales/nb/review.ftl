@@ -33,7 +33,7 @@ review-kind-added = Ny tekst
 review-kind-removed = Slettet tekst
 review-kind-moved = Flyttet
 review-kind-object = { $what ->
-    [figure] Figur
+    [figure] Bilde
     [table] Tabell
     [equation] Ligning
     [citation] Kildehenvisning
@@ -71,7 +71,7 @@ review-accept = Godta
 review-reject = Avvis
 review-later = Senere
 review-previous = Den forrige
-review-reject-cannot = Det som er slettet fra kartet, eller en figur som er tatt ut, hentes tilbake fra historikken.
+review-reject-cannot = Det som er slettet fra kartet, eller et bilde som er tatt ut, hentes tilbake fra historikken.
 review-versions = Historikken
 review-versions-count = { $count ->
     [one] Én versjon

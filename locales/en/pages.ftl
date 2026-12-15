@@ -257,6 +257,10 @@ pages-only-this-page = Only this page
 pages-in = In { $name }
 # Of a paragraph, a heading, a line, a word, an image or a table: for all of the same kind in the document.
 pages-everywhere = Everywhere like this
+# Of an image, a table and a formula: all of them in the document.
+pages-all-images = All images
+pages-all-tables = All tables
+pages-all-formulas = All formulas
 pages-all-pages = All pages
 # Where the document has pages of several designs: all of the same design as this one.
 pages-every-page = Every page like this

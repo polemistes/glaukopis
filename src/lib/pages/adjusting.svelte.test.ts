@@ -363,7 +363,7 @@ describe('a table', () => {
       header: false,
     });
     const rows = [0, 1, 2].map(() => [cell('three'), cell('cells'), cell('here')]);
-    const table = { kind: 'table' as const, id: 't', caption: [], rows, numbered: null, width: 0 };
+    const table = { kind: 'table' as const, id: 't', caption: [], rows, width: 0 };
     project.transact(() =>
       writeBody(project.fragment(tides, 'body')!, [para('One'), para('Two'), table]),
     );
@@ -394,7 +394,7 @@ describe('a table', () => {
     const columns = { 'column-2:width': { by }, 'column-3:width': 80 };
     expect(all()).toEqual({ here: [{ on: 'table', from, said: { ...columns, width } }] });
     // For all tables it is a change of the design, and the columns stay what they are here.
-    to('Everywhere like this');
+    to('All tables');
     expect(all()).toEqual({
       everywhere: { 'styles/table/width': width },
       here: [{ on: 'table', from, said: columns }],
@@ -402,6 +402,62 @@ describe('a table', () => {
     await settled();
     await take({ ...of, cell: [0, 1] });
     expect(adjusting.said).toBe(true);
+  });
+});
+
+describe('the label of a table', () => {
+  it('is said of it alone in its text, and of all tables in the design, where one by itself can still have another', async () => {
+    const { project, tides, adjusting, take, to, settled, all } = await setUp();
+    const para = (text: string) => ({
+      kind: 'paragraph' as const,
+      name: 'text',
+      indent: 0,
+      content: [{ kind: 'text' as const, text, marks: {} }],
+    });
+    const rows = [[{ content: [para('a')], colspan: 1, rowspan: 1, header: false }]];
+    const table = { kind: 'table' as const, id: 't', caption: [], rows, width: 0 };
+    project.transact(() =>
+      writeBody(project.fragment(tides, 'body')!, [para('One'), para('Two'), table]),
+    );
+    const [whole] = tableAt(50).map((one) => ({ ...one, place: { ...one.place, element: tides } }));
+    core.things = [whole];
+    await settled();
+    await vi.advanceTimersByTimeAsync(3000);
+    await settled();
+    const { kind, place, style } = whole;
+    await take({ box: { name: 'text', nth: 0 }, table: { kind, place, style } });
+    const label = () => adjusting.dials.find((dial) => dial.id === 'label')!;
+    expect(label().value).toBe('');
+    expect(label().choices?.map((one) => one.label)).toEqual(['No label', 'Figure', 'Table']);
+    expect(adjusting.places.map((one) => one.name)).toEqual([
+      'Only here',
+      'In The tides',
+      'In Part One',
+      'All tables',
+    ]);
+    adjusting.chooseDial('label');
+    // Of it alone, it is said in the text, and is no adjustment.
+    adjusting.fix('table');
+    expect(project.labelSaid(tides, place.steps)).toBe('table');
+    expect(all()).toEqual({});
+    // Said of all tables, it is a change of the design, and the table says nothing of its own.
+    to('All tables');
+    expect(project.labelSaid(tides, place.steps)).toBeNull();
+    expect(all()).toEqual({ everywhere: { 'labels/table': 'table' } });
+    // Taken again once the pages are made anew, it has the label of all tables.
+    await settled();
+    const of = { box: { name: 'text', nth: 0 }, table: { kind, place, style } };
+    await take(of);
+    expect(label().value).toBe('table');
+    // One by itself can still have none.
+    adjusting.chooseDial('label');
+    to('Only here');
+    adjusting.fix('');
+    expect(project.labelSaid(tides, place.steps)).toBe('');
+    expect(all()).toEqual({ everywhere: { 'labels/table': 'table' } });
+    // And it is undone as anything else is.
+    project.undo();
+    expect(project.labelSaid(tides, place.steps)).toBeNull();
   });
 });
 

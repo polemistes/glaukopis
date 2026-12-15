@@ -234,7 +234,7 @@ describe('a document made into a branch', () => {
               content: [{ kind: 'citation', items: [{ id: 'r2' }, { id: 'r1' }], mode: 'normal' }],
             },
           ),
-          { kind: 'equation', id: '', tex: 'x', numbered: false },
+          { kind: 'equation', id: '', tex: 'x' },
           {
             kind: 'figure',
             id: '',
@@ -244,7 +244,7 @@ describe('a document made into a branch', () => {
             caption: [t('The shield')],
             alt: '',
             width: 50,
-            numbered: true,
+            label: 'figure',
           },
         ),
       ]),
@@ -353,7 +353,7 @@ describe('the styles found in a PDF, named by the writer', () => {
               rows: [
                 [{ content: [styled(1, 'In a cell')], colspan: 1, rowspan: 1, header: false }],
               ],
-              numbered: false,
+              label: '',
               width: 0,
             },
           ),

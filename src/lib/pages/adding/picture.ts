@@ -123,7 +123,6 @@ export function figureInto(project: Project, into: Into, picture: PictureOf): st
     caption: [],
     alt: picture.alt ?? '',
     width: widthFor(picture),
-    numbered: null,
   };
   const elements = blockElements([figure]);
   project.transact(() => {

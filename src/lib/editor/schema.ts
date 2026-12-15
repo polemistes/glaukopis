@@ -682,7 +682,10 @@ const figureNodes: Record<string, NodeSpec> = {
     attrs: {
       id: { default: '' },
       tex: { default: '' },
-      numbered: { default: false },
+      /** Its label, `equation` for a number, as `labelOf` reads it: null as is said for all formulas, empty for none. */
+      label: { default: null },
+      /** Whether it was numbered, as an earlier version wrote it: read by `labelOf`, and never written. */
+      numbered: { default: null },
       align: { default: '' },
     },
     parseDOM: [
@@ -691,7 +694,7 @@ const figureNodes: Record<string, NodeSpec> = {
         getAttrs: (el) => ({
           id: (el as HTMLElement).getAttribute('data-id') ?? '',
           tex: (el as HTMLElement).getAttribute('data-equation') ?? '',
-          numbered: (el as HTMLElement).hasAttribute('data-numbered'),
+          label: labelShown(el as HTMLElement, 'equation'),
           align: stand((el as HTMLElement).getAttribute('data-align')),
         }),
       },
@@ -701,7 +704,7 @@ const figureNodes: Record<string, NodeSpec> = {
       {
         'data-id': node.attrs.id || null,
         'data-equation': node.attrs.tex,
-        'data-numbered': node.attrs.numbered ? '' : null,
+        'data-label': labelOf(node.attrs, 'equation'),
         'data-align': node.attrs.align || null,
         class: 'equation',
       },
@@ -744,7 +747,9 @@ const figureNodes: Record<string, NodeSpec> = {
       name: { default: '' },
       alt: { default: '' },
       width: { default: 100 },
-      /** Whether it is numbered as a figure: null as the document says (record 0133), or said of it. */
+      /** Its label, as `labelOf` reads it: null as is said for all images, empty for none, else `figure`, `table` or a name of the writer's own. */
+      label: { default: null },
+      /** Whether it was numbered, as an earlier version wrote it: read by `labelOf`, and never written. */
       numbered: { default: null },
       align: { default: '' },
       flow: { default: '' },
@@ -764,7 +769,7 @@ const figureNodes: Record<string, NodeSpec> = {
             name: el.getAttribute('data-name') ?? '',
             alt: el.getAttribute('data-alt') ?? '',
             width: figureWidth(el.getAttribute('data-width')),
-            numbered: figureNumbered(el),
+            label: labelShown(el, 'figure'),
             align: stand(el.getAttribute('data-align')),
             flow: flow(el.getAttribute('data-flow')),
           };
@@ -779,8 +784,7 @@ const figureNodes: Record<string, NodeSpec> = {
         'data-name': node.attrs.name || null,
         'data-alt': node.attrs.alt || null,
         'data-width': String(figureWidth(node.attrs.width)),
-        'data-numbered': node.attrs.numbered === true ? '' : null,
-        'data-unnumbered': node.attrs.numbered === false ? '' : null,
+        'data-label': labelOf(node.attrs, 'figure'),
         'data-align': node.attrs.align || null,
         'data-flow': node.attrs.flow || null,
         class: 'figure',
@@ -790,16 +794,46 @@ const figureNodes: Record<string, NodeSpec> = {
   },
 };
 
-/** Whether a figure or a table shown says it is numbered: null where it leaves it to the document (records 0133, 0140). */
-export function figureNumbered(el: HTMLElement): boolean | null {
-  if (el.hasAttribute('data-unnumbered')) return false;
-  return el.hasAttribute('data-numbered') ? true : null;
+/** What has a label: an image, a table, a formula on a line of its own. */
+export type Labelled = 'figure' | 'table' | 'equation';
+
+/** The labels that are the program's own, written in the language of the document: *Figure*, *Table*, a formula's number. */
+export const OWN_LABELS: readonly string[] = ['figure', 'table', 'equation'];
+
+/**
+ * The label of an image, a table or a formula, from what it says: null where
+ * it is as is said for all of them, empty for none, else the name of a label.
+ * `numbered`, as an earlier version wrote it, is read where nothing else is:
+ * yes is the label of its kind, no is none; of a formula, which had no number
+ * from the design then, no is as for all.
+ */
+export function labelOf(
+  attrs: { label?: unknown; numbered?: unknown },
+  kind: Labelled,
+): string | null {
+  if (typeof attrs.label === 'string') return attrs.label;
+  const was = attrs.numbered;
+  if (was === true || was === 'true') return kind;
+  if (was === false || was === 'false') return kind === 'equation' ? null : '';
+  return null;
 }
 
-/** Whether a figure or a table kept says it is numbered, as a value read from the project: null where it leaves it to the document. */
-export function numberedOf(value: unknown): boolean | null {
-  if (value === true || value === 'true') return true;
-  return value === false || value === 'false' ? false : null;
+/** What a node is given where its label is said: the label, and nothing of how an earlier version said it. */
+export const withLabel = (label: string | null) => ({ label, numbered: null });
+
+/** The label that an image, a table or a formula shown in HTML says it has, as `labelOf` reads it; as an earlier version wrote it too. */
+export function labelShown(el: HTMLElement, kind: Labelled): string | null {
+  if (el.hasAttribute('data-label')) return el.getAttribute('data-label') ?? '';
+  return labelOf(
+    {
+      numbered: el.hasAttribute('data-numbered')
+        ? true
+        : el.hasAttribute('data-unnumbered')
+          ? false
+          : null,
+    },
+    kind,
+  );
 }
 
 /**
@@ -842,7 +876,9 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
     defining: true,
     attrs: {
       id: { default: '' },
-      /** Whether it is numbered as a table: null as the document says (record 0140), or said of it. */
+      /** Its label, as a figure's is. */
+      label: { default: null },
+      /** Whether it was numbered, as an earlier version wrote it: read by `labelOf`, and never written. */
       numbered: { default: null },
       align: { default: '' },
       flow: { default: '' },
@@ -856,7 +892,7 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
           const el = node as HTMLElement;
           return {
             id: el.getAttribute('data-id') ?? '',
-            numbered: figureNumbered(el),
+            label: labelShown(el, 'table'),
             align: stand(el.getAttribute('data-align')),
             flow: flow(el.getAttribute('data-flow')),
             width: tableWidth(el.getAttribute('data-width')),
@@ -869,8 +905,7 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
       {
         'data-table': '',
         'data-id': node.attrs.id || null,
-        'data-numbered': node.attrs.numbered === true ? '' : null,
-        'data-unnumbered': node.attrs.numbered === false ? '' : null,
+        'data-label': labelOf(node.attrs, 'table'),
         'data-align': node.attrs.align || null,
         'data-flow': node.attrs.flow || null,
         'data-width': tableWidth(node.attrs.width) ? String(tableWidth(node.attrs.width)) : null,

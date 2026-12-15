@@ -27,6 +27,10 @@ const BREAK = '<span class="hard-break"><br></span>';
 /** A hard space, ringed as the editor rings it. */
 const HARD_SPACE_HTML = '<span class="hard-space">\u00a0</span>';
 
+/** The label of an image, a table or a formula, said where it says one: empty for none (`labelShown`). */
+const labelled = (label: string | null | undefined) =>
+  typeof label === 'string' ? ` data-label="${escape(label)}"` : '';
+
 function escape(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -288,7 +292,7 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[]): string 
         const said = inlines(b.caption, notes);
         const width = tableWidth(b.width);
         out +=
-          `<figure class="tabular${said ? '' : ' uncaptioned'}" data-table${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${b.numbered === true ? ' data-numbered' : b.numbered === false ? ' data-unnumbered' : ''}${width ? ` data-width="${width}" style="--table-width: ${width}%"` : ''}>` +
+          `<figure class="tabular${said ? '' : ' uncaptioned'}" data-table${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${labelled(b.label)}${width ? ` data-width="${width}" style="--table-width: ${width}%"` : ''}>` +
           `<figcaption>${said}</figcaption><table><tbody>` +
           b.rows
             .map(
@@ -308,13 +312,13 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[]): string 
         break;
       }
       case 'equation':
-        out += `<div class="equation"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${b.numbered ? ' data-numbered' : ''}><span class="equation-body math" data-math="${escape(b.tex)}" data-display>${escape(b.tex)}</span></div>`;
+        out += `<div class="equation"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${labelled(b.label)}><span class="equation-body math" data-math="${escape(b.tex)}" data-display>${escape(b.tex)}</span></div>`;
         break;
       case 'figure': {
         const said = inlines(b.caption, notes);
         const named = isPictureName(b.file, b.extension);
         out +=
-          `<figure class="figure${said ? '' : ' uncaptioned'}"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${b.numbered === true ? ' data-numbered' : b.numbered === false ? ' data-unnumbered' : ''}>` +
+          `<figure class="figure${said ? '' : ' uncaptioned'}"${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${labelled(b.label)}>` +
           `<div class="picture" style="width: ${figureWidth(b.width)}%" data-width="${figureWidth(b.width)}">` +
           (named
             ? `<img data-picture="${b.file}.${b.extension}" alt="${escape(b.alt)}" draggable="false">`

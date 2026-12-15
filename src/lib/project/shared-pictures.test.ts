@@ -15,7 +15,7 @@ const figure = (file: string): Block => ({
   caption: [],
   alt: '',
   width: 100,
-  numbered: true,
+  label: 'figure',
 });
 
 const A = 'a'.repeat(64);

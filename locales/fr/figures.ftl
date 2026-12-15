@@ -3,7 +3,6 @@
 
 ## A figure, and the panel of what can be said of it.
 
-figures-figure = Figure
 figures-width = Largeur
 figures-width-third = Un tiers
 figures-width-half = La moitié
@@ -13,7 +12,6 @@ figures-width-of-row = De la place qu’elle a dans la rangée.
 figures-width-of-text = De la largeur du texte, dans le document.
 figures-shows = Montre
 figures-shows-placeholder = En mots, pour qui ne peut pas la voir
-figures-numbered = Numérotée, comme « Figure 1 »
 figures-another-picture = Une autre image…
 figures-remove = Retirer la figure
 # The title of the window in which a picture is chosen among the files of the computer.
@@ -55,7 +53,6 @@ figures-beside = Placer à côté de ce qui précède
 
 figures-formula = Formule
 figures-equation = Équation
-figures-equation-numbered = Numérotée
 figures-formula-field = La formule, en notation TeX
 figures-formula-empty = Ce qui est écrit s’affiche ici tel qu’il se présentera.
 figures-formula-hint = Écrite comme en TeX. Entrée quand c’est fini, Échap pour la laisser comme elle était.
@@ -136,8 +133,3 @@ figures-version-size = { $width } × { $height }
 
 # A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
 figures-number = Numéro
-figures-number-usual = { $numbered ->
-    [yes] Selon le document : numérotée
-   *[no] Selon le document : non numérotée
-}
-figures-number-not = Non numérotée

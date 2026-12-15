@@ -6,6 +6,7 @@
   import { untrack } from 'svelte';
   import type { Stand } from '$lib/editor/schema';
   import { t } from '$lib/i18n';
+  import { labelChoices, labelChosen } from './labels';
   import { mathematics } from './math.svelte';
   import Placing from './Placing.svelte';
   import type { Usual } from './placing';
@@ -15,7 +16,10 @@
     tex: string;
     /** On a line of its own, and not in the line. */
     display: boolean;
-    numbered: boolean;
+    /** Of an equation, its label: `equation` for a number, empty for none, null as for all formulas. */
+    label?: string | null;
+    /** The label of all formulas that say none; empty for none. */
+    usually?: string;
     /** Of an equation: where it stands, where that is said of it; what the format says; the row. */
     align?: Stand;
     usual?: Usual;
@@ -24,14 +28,15 @@
     onbeside?: () => void;
     onalone?: () => void;
     /** With what was written, when it is to be kept. */
-    ondone: (tex: string, numbered: boolean) => void;
+    ondone: (tex: string, label: string | null) => void;
     oncancel: () => void;
   }
 
   let {
     tex,
     display,
-    numbered,
+    label = null,
+    usually = '',
     align = '',
     usual = { align: 'center', wrap: false },
     beside = 'no',
@@ -43,7 +48,9 @@
   }: Props = $props();
 
   let draft = $state(untrack(() => tex));
-  let counted = $state(untrack(() => numbered));
+  /** Its label as it is chosen here; as it was until another is chosen. */
+  let labelled = $state(untrack(() => label));
+  const choices = $derived(labelChoices('equation', labelled, usually, []));
   /** What is shown follows what is written, a moment behind. */
   let settled = $state(untrack(() => tex));
   let field = $state<HTMLTextAreaElement>();
@@ -104,7 +111,7 @@
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       event.stopPropagation();
-      ondone(draft.trim(), counted);
+      ondone(draft.trim(), labelled);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -121,18 +128,25 @@
   }
 
   /** What has been written, for when the panel is left without a key. */
-  export function written(): { tex: string; numbered: boolean } {
-    return { tex: draft.trim(), numbered: counted };
+  export function written(): { tex: string; label: string | null } {
+    return { tex: draft.trim(), label: labelled };
   }
 </script>
 
 <div class="head">
   <div class="note-number">{display ? t('figures-equation') : t('figures-formula')}</div>
   {#if display}
-    <label class="counted">
-      <input type="checkbox" bind:checked={counted} />
-      {t('figures-equation-numbered')}
-    </label>
+    <select
+      class="counted"
+      data-label-choice
+      aria-label={t('figures-number')}
+      value={choices.chosen}
+      onchange={(event) => (labelled = labelChosen(event.currentTarget.value))}
+    >
+      {#each choices.options as option (option.value)}
+        <option value={option.value}>{option.label}</option>
+      {/each}
+    </select>
   {/if}
 </div>
 
@@ -199,16 +213,14 @@
     margin-bottom: 0;
   }
   .counted {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--ink-3);
+    height: 22px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    color: var(--ink-2);
     font-family: var(--font-ui);
     font-size: var(--text-xs);
-    cursor: pointer;
-  }
-  .counted input {
-    accent-color: var(--accent);
   }
   textarea {
     display: block;
