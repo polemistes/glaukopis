@@ -6906,9 +6906,106 @@ export const pagesMade: pages.PagesMade = {
       "adjusted": [
         "a1"
       ],
+      "begins": {
+        "at": 12,
+        "element": "e1",
+        "steps": [
+          "name",
+          {
+            "block": 2
+          },
+          "caption",
+          {
+            "cell": [
+              0,
+              1
+            ]
+          },
+          {
+            "side": 1
+          },
+          {
+            "of": 0
+          },
+          {
+            "note": 7
+          },
+          {
+            "made": 3
+          }
+        ]
+      },
       "folds": [
         147.4,
         294.7
+      ],
+      "given": [
+        {
+          "at": {
+            "at": 0,
+            "element": "e1",
+            "steps": [
+              "name",
+              {
+                "block": 2
+              },
+              "caption",
+              {
+                "cell": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "side": 1
+              },
+              {
+                "of": 0
+              },
+              {
+                "note": 7
+              },
+              {
+                "made": 3
+              }
+            ]
+          },
+          "lines": -1,
+          "why": "kept"
+        },
+        {
+          "at": {
+            "at": 0,
+            "element": "e1",
+            "steps": [
+              "name",
+              {
+                "block": 2
+              },
+              "caption",
+              {
+                "cell": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "side": 1
+              },
+              {
+                "of": 0
+              },
+              {
+                "note": 7
+              },
+              {
+                "made": 3
+              }
+            ]
+          },
+          "lines": 1,
+          "why": "end"
+        }
       ],
       "height": 663.5,
       "label": "xii",
@@ -6918,6 +7015,7 @@ export const pagesMade: pages.PagesMade = {
         "once": true,
         "own": true
       },
+      "moved": true,
       "past": 8.5,
       "stamp": 9007199254740991,
       "width": 442.0
@@ -6926,9 +7024,106 @@ export const pagesMade: pages.PagesMade = {
       "adjusted": [
         "a1"
       ],
+      "begins": {
+        "at": 12,
+        "element": "e1",
+        "steps": [
+          "name",
+          {
+            "block": 2
+          },
+          "caption",
+          {
+            "cell": [
+              0,
+              1
+            ]
+          },
+          {
+            "side": 1
+          },
+          {
+            "of": 0
+          },
+          {
+            "note": 7
+          },
+          {
+            "made": 3
+          }
+        ]
+      },
       "folds": [
         147.4,
         294.7
+      ],
+      "given": [
+        {
+          "at": {
+            "at": 0,
+            "element": "e1",
+            "steps": [
+              "name",
+              {
+                "block": 2
+              },
+              "caption",
+              {
+                "cell": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "side": 1
+              },
+              {
+                "of": 0
+              },
+              {
+                "note": 7
+              },
+              {
+                "made": 3
+              }
+            ]
+          },
+          "lines": -1,
+          "why": "kept"
+        },
+        {
+          "at": {
+            "at": 0,
+            "element": "e1",
+            "steps": [
+              "name",
+              {
+                "block": 2
+              },
+              "caption",
+              {
+                "cell": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "side": 1
+              },
+              {
+                "of": 0
+              },
+              {
+                "note": 7
+              },
+              {
+                "made": 3
+              }
+            ]
+          },
+          "lines": 1,
+          "why": "end"
+        }
       ],
       "height": 663.5,
       "label": "xii",
@@ -6940,6 +7135,7 @@ export const pagesMade: pages.PagesMade = {
         "once": true,
         "own": true
       },
+      "moved": true,
       "on": "e1",
       "past": 8.5,
       "stamp": 9007199254740991,
@@ -7831,6 +8027,7 @@ export const textLook: pages.TextLook = {
   "ligatures": true,
   "lineSpacing": 14.0,
   "linesApart": false,
+  "moreLines": 0,
   "numbered": false,
   "oldLigatures": false,
   "orphans": 2,
@@ -7959,6 +8156,7 @@ export const lookTold: pages.LookTold = {
     "ligatures": true,
     "lineSpacing": 14.0,
     "linesApart": false,
+    "moreLines": 0,
     "numbered": false,
     "oldLigatures": false,
     "orphans": 2,
@@ -8061,6 +8259,7 @@ export const lookLeading: pages.LookTold = {
     "ligatures": true,
     "lineSpacing": 14.0,
     "linesApart": false,
+    "moreLines": 0,
     "numbered": false,
     "oldLigatures": false,
     "orphans": 2,
@@ -9315,6 +9514,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "ligatures": true,
       "lineSpacing": 14.0,
       "linesApart": false,
+      "moreLines": 0,
       "numbered": false,
       "oldLigatures": false,
       "orphans": 2,
