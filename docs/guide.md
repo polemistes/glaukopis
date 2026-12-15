@@ -4839,6 +4839,11 @@ Nothing is held back: the file is written whatever is said.
 What you chose is kept with the document, and the window asks the same the
 next time, also on another computer.
 
+A file for a press has no links in it, as its standard asks; its bookmarks
+are there. Where a document has something that a file for an archive cannot
+hold, a letter in no font or a font that may not be put into a file, the
+window says what, and on which page.
+
 #### The other kinds of file
 
 Word, Writer, LaTeX, a web page and an e-book are made of the same design as

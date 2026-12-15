@@ -59,9 +59,9 @@ session, and the table goes on:
 | 23 | The types of books and of what is handed in (stage D) | done 2026-12-15 |
 | 24 | The types that are laid page by page (stage D) | done 2026-12-15; with it stage D is done |
 | 25 | Print: inks (stage E) | done 2026-12-15 |
-| 26 | Print: the standard, the marks, and where it is asked for (stage E) | **next**. A printer or someone with Acrobat checks a file |
-| 26a | Print: a booklet on one's own printer (stage E) | after 26; it needs only 13, and may be asked for earlier |
-| 27 | Keep the pages (stage F) | after 26; it needs only 21 |
+| 26 | Print: the standard, the marks, and where it is asked for (stage E) | done 2026-12-15; a printer or someone with Acrobat checks a file after the plan (step 28) |
+| 26a | Print: a booklet on one's own printer (stage E) | **next** |
+| 27 | Keep the pages (stage F) | after 26a; it needs only 21 |
 | 28 | The change-over (stage G) | last; into `main` only on the owner's word |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
@@ -203,6 +203,10 @@ then says so here.
   `pictures.rs`), with bookmarks (`bookmarks.rs`), the boxes of a page, the numbers of pages, and what the
   document says of itself (`About`). `Element::listed` (`made.rs`) is what a contents says of an element, and the
   bookmarks with it. Whatever `drawing.rs` comes to draw is held to Typst's own step by `look_at` in the tests.
+  What it is made for is `Made`: a screen, a press or an archive. For a press it is in inks (`press.rs`, step 25),
+  of PDF/X-4 (`pdf/standard.rs`, which also makes one for an archive PDF/A-2b and says in its words what such a file
+  cannot have), and each page stands on its sheet with where it is cut, how far past that it is printed, and the
+  marks asked for (`pdf/marks.rs`, `Laid`). `lacks.rs`: what the pages lack for a press, found as they are drawn.
 - `colour.rs`: colours and inks as they are said, and the grounds that shade from one to
   another. `fonts.rs`: what a family of fonts has that can be chosen.
 - `book.rs`: a document with its pages (`Book`). `follow` takes the document as it
@@ -835,7 +839,10 @@ How that is added and carried is of step 26, where a file for print is asked for
   reaches the edge of the page and is not printed past it, where the page is printed past its edge. There the press is
   chosen among the profiles that come with Glaukopis, or a profile of the writer's own is added, which the document
   carries as it carries its fonts (the owner, 2026-12-15).
-- *Done when* a printer or someone with Acrobat has checked a file: the owner's to have done.
+- *Done when* its own checks pass: a file for a press and one for an archive read in the file as their standards ask,
+  the marks and the boxes of a page, what a document lacks, and the script `export-for-print`. A printer or someone
+  with Acrobat checks a file after the whole plan is ready (the owner, 2026-12-15: *We will not have a chance to check
+  any files by a printer or Acrobat. It will be something that we do after this whole plan is ready.*), in step 28.
 
 **26a. Print: a booklet on one's own printer.** Stage E (the owner, 2026-12-14). *Read*: `plan.md`, *What remains*
 E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/`, and `pdf.rs` of the pages).
@@ -872,6 +879,8 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
   of one's own between two computers and with someone a document is shared with, by scripts with a server.
 - *The main thread*: every script; what is known not to work, for the owner; the installers for Windows and macOS
   only when the owner asks, and tried by them.
+- *The owner*: a file for a press checked by a printer or with Acrobat, and one for an archive (step 26, record 0214,
+  *Consequences*, says what only that can tell); what it finds is mended here.
 - *Done when* the owner says so. Nothing goes into `main` before.
 
 *How the steps with helpers went*, which no session on another computer remembers:

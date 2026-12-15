@@ -105,7 +105,11 @@ The last four are new, and not in that package; the rest was there before, and i
     across two pages that face each other.
 29. *(next package)* In everything about a heading or a box, give a colour **Special ink**: a name such as *PANTONE 185 C*, with the colour it
     looks like and an **Amount**. Give a ground a shading from that ink to white. Under **Where it meets other colours**, choose **Printed
-    over** and **Cut out**. The pages show each as it looks; a file for a press, which is asked for in a later step, prints it with that ink.
+    over** and **Cut out**. The pages show each as it looks; a file for a press prints it with that ink.
+30. *(next package)* Export a document as PDF, and choose **A printing press**: choose the press, or press **Add a profile…** and give it a
+    profile that a printer has sent, which the document then carries. Look at what it says the document lacks, and press a line to be taken
+    to the place. Give a page of a poster or a leaflet **Printed past the edge** on the pages, and export it again with **Marks for cutting**
+    and **Marks for folding**: open the file and look at the marks and at what goes past the edge. Choose **An archive** too.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -116,7 +120,8 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 
 - The news article and the blog post have plain pages. Those of the journals and the publishers are as the manuscript, on A4. (those of
   the journals and the publishers wait)
-- A PDF for a printing press, in its inks, is made by the engine and cannot yet be asked for where a document is exported. (E)
+- A booklet made on one's own printer. (E, step 26a)
+- A file for a press or for an archive has not been checked by a printer or with Acrobat: that is done when the plan is ready. (G)
 - *Keep the pages* is not there. (F)
 
 ## What is known not to be right
@@ -146,7 +151,11 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 - A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.
 - What is asked of the width of one image among several beside each other does nothing.
 - What was said on the pages of a table, or of a part of it, is lost where the whole table is dragged elsewhere in the text, or cut and pasted.
-- Nothing marks the folds or the edges of the cut in a PDF for print yet. (E)
+- A caption that begins at the edge of a picture printed past the edge of the page begins past where it is cut, in the magazine's
+  picture page, and is not said among what a document lacks for a press, which says nothing of letters.
+- A profile of one's own is not among what the library's view says a project uses, and an element copied with its document's settings
+  into another document does not bring it.
+- A file for a press has no links in it, as its standard asks.
 - What lies across a spread can be taken on the page it was placed on, and not on the other.
 - A cell much too narrow for what is in it has its text a little past its side.
 - A chapter by another hand has its names under its name only where its text is in an element after the title block.

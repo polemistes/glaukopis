@@ -1073,3 +1073,40 @@ For the steps that come:
   gives; the window can show a special ink in two looks where a design gives its name two.
 - **Each helper builds in a target of its own.** A shared `CARGO_TARGET_DIR` mixes the helpers' code: Cargo names `crates/core` and
   `crates/krilla` by their place in the tree, the same in every worktree, so what another built after one's last edit counts as fresh.
+
+## Step 26, print: the standard, the marks, and where it is asked for (2026-12-15)
+
+Built: a PDF is asked for as made for a screen, a press or an archive (`pages::pdf::Made`, `pdf::asked`; the child's
+`Ask::Pdf(Made)`, the command `pages_pdf`). A file for a press is PDF/X-4 (`pdf/standard.rs`, and in the copy of krilla
+`configure/pdfx.rs`, the output intent and the keys of the version, listed in its README), one for an archive PDF/A-2b, saying in
+words of its own what such a file cannot have. Every page of a file for a press stands on its sheet with a `TrimBox`, a `BleedBox`
+where it is printed past its edge, and marks for cutting and folding where they are asked (`pdf/marks.rs`), in the colour that
+prints in every ink. What the pages lack for a press (`lacks.rs`: a picture under 200 dots to an inch, what reaches an edge and
+is not printed past it), asked by `pages_lacks`. In the window, the dialog of the export (`print/PdfFor.svelte`, `made.ts`,
+`for-print.svelte.ts`): what a PDF is for, the press, a profile of one's own (`library/profiles.rs`, `press_profile_take_in`,
+the project's map `profiles`, carried as the fonts are), the marks, and what is lacking, each line leading to its place
+(`going.svelte.ts`, `showPagePart`); what is chosen kept in `DocumentSettings.print`. Record 0214. On Opus: the main thread laid
+the ground, put the parts together and mended what was found; four helpers, Standard, Marks, Lacks and Window, made the parts.
+The network went down twice while they worked; each was taken up where it stopped.
+
+**Looked at**: the pages of every type laid page by page, for a press with marks, drawn whole with what is past the cut (Marks);
+the files for a screen, a press and an archive side by side, emoji and drawings among the letters (Standard); the pages of each
+test of what is lacking beside what was said (Lacks); the dialog in English and Norwegian, and a line of what is lacking taken to
+its page, by `e2e/export-for-print.mjs` (18 checks), `e2e/export.mjs` and `e2e/languages.mjs`.
+
+**Mended when put together**: a picture that a design holds of its own was said without a name (the core now says which file it
+is, and the window names it from the library); a ground to the edges of every page of a book was said twice, for the pages at the
+left and at the right (the edge away from the spine is said as the outer side); a special ink named `All` or `None` would have
+been the colour of every plate or of none.
+
+For the steps that come:
+
+- (28) **A printer or someone with Acrobat checks a file** for a press and one for an archive, after the plan (the owner,
+  2026-12-15). Record 0214, *Consequences*, lists what only that can tell.
+- A caption that begins at the edge of a picture printed past the edge of the page begins past where it is cut (the magazine's
+  picture page, in Marks' test): words in a box that reaches past the edge should begin no further out than the cut. Letters are
+  not said among what is lacking.
+- A profile is not in what the library's view says a project uses (`fonts` of a project's info has the fonts alone), and
+  `model/portable.ts` does not bring a profile with an element copied with its document's settings.
+- A page with marks has what it draws cut at what is printed past its edge: a picture across a spread is cut there.
+- Gibbon (`trial/text/`) is not in git; the test of how fast the lacks are found is passed over where it is not there.
