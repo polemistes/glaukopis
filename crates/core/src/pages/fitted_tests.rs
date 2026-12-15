@@ -10,7 +10,7 @@ use super::flow_tests::prose;
 use super::laid_tests::{doc, element, nothing_reaches, stands_in, the, told};
 use super::map::{Kind, MapThing, map};
 use super::map_tests::maps_are_right;
-use super::page_tests::{design, figure, gallery, nothing_is_lost, pieces};
+use super::page_tests::{design, figure, gallery, in_box, nothing_is_lost, pieces};
 use super::paging::{Holds, Page, PageBox};
 use super::reading_tests::{read_in, section};
 use super::told::stamp_of;
@@ -281,7 +281,9 @@ fn the_name_of_an_element_and_what_stands_by_its_line_are_made_smaller_too() {
     };
     let (small, high, over) = beside(0.3);
     assert!(small < 0.9 && !over && high < 60.1 && high > 45.0, "{small} {high}");
-    assert!(beside(1.0).0 == 1.0 && beside(1.0).1 > 60.1);
+    // Where it may not be made smaller, it is no higher than it may be, and what has no room is left out.
+    let (size, high, over) = beside(1.0);
+    assert!(size == 1.0 && high < 60.1 && over, "{size} {high}");
 }
 
 #[test]
@@ -389,9 +391,12 @@ fn the_text_of_an_element_that_has_one_page_for_it_is_made_smaller_there_and_wha
     assert!(scale(long) < 1.0 && scale(long) > 0.4 && !long.over, "{}", scale(long));
     let deepest = |b: &PageBox| b.holds.pieces().iter().map(super::paging::Piece::foot).fold(0.0, f64::max);
     assert!(deepest(long) <= long.room.foot() + 0.5, "{} {:?}", deepest(long), long.room);
-    // What has no room even at the least size stands past the foot of its box, which says so, and is never sent on.
-    assert!((scale(past) - 0.4).abs() < 0.01 && past.over, "{}", scale(past));
-    assert!(deepest(past) > past.room.foot());
+    // What has no room even at the least size is left out, which the box says, and is never sent on: nothing is
+    // printed past its foot, and what comes after it begins where it would have.
+    assert!((scale(past) - 0.4).abs() < 0.01 && past.over && past.left.lines > 0, "{} {:?}", scale(past), past.left);
+    assert!(deepest(past) <= past.room.foot() + 0.5, "{} {:?}", deepest(past), past.room);
+    let shown = in_box(&flow, &pages[2], "text");
+    assert!(shown.starts_with("Of past past0") && !shown.contains("past1499"), "{shown}");
     assert!(!before.over && !after.over);
     // The same text where a page after it has a box for it goes on there as large as it is.
     let goes_on = design(json!({

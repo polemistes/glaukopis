@@ -459,16 +459,16 @@ pages-told-none = Ingenting på denne siden er justert for hånd.
 pages-told-none-whole = Ingenting i dokumentet er justert for hånd.
 # Ved en boks som har mer å bære enn den har plass til. $name er elementet den inneholder.
 pages-told-full-lines = Denne boksen er full. { $count ->
-    [one] Én linje av «{ $name }» er til overs.
-   *[other] { $count } linjer av «{ $name }» er til overs.
+    [one] Én linje av «{ $name }» er til overs og skrives ikke ut.
+   *[other] { $count } linjer av «{ $name }» er til overs og skrives ikke ut.
 }
 pages-told-full-lines-plain = Denne boksen er full. { $count ->
-    [one] Én linje er til overs.
-   *[other] { $count } linjer er til overs.
+    [one] Én linje er til overs og skrives ikke ut.
+   *[other] { $count } linjer er til overs og skrives ikke ut.
 }
 pages-told-full-others = Denne boksen er full: { $count ->
-    [one] et bilde eller en tabell i den har ikke plass.
-   *[other] { $count } bilder eller tabeller i den har ikke plass.
+    [one] et bilde eller en tabell i den har ikke plass og skrives ikke ut.
+   *[other] { $count } bilder eller tabeller i den har ikke plass og skrives ikke ut.
 }
 pages-told-full-wide = Denne boksen er full: et ord i den er bredere enn linjen sin.
 pages-told-full = Denne boksen er full.

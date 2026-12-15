@@ -59,7 +59,7 @@ fn a_page_that_is_added_is_empty_and_the_text_goes_on_after_it() {
     let (d, after, laid) = lay_on(&three(), &d, 1, Laying::After { id: "x".into() });
     assert_eq!(laid.page, 2);
     assert_eq!(names(&after)[..3], ["text".to_owned(), own("x"), "text".into()]);
-    assert!(after.pages[1].is_empty());
+    assert!(after.pages[1].holds_nothing());
     assert_eq!(after.pages.len(), before.pages.len() + 1);
     // The text stands on the pages as it did, one page on.
     assert_eq!(after.pages[2].from.at, before.pages[1].from.at);
@@ -201,6 +201,24 @@ fn the_pages_of_elements_keep_theirs_when_those_of_the_document_are_laid() {
 }
 
 #[test]
+fn the_words_of_a_page_laid_by_hand_are_printed_though_nothing_else_is_on_it() {
+    let number = json!({"carries": {"words": "{page}"}, "foot": -15, "width": 40});
+    let d = design(json!({"pages": {"text": {"boxes": {"number": number}}}}));
+    let (_, after, _) = lay_on(&three(), &d, 1, Laying::After { id: "x".into() });
+    let page = &after.pages[1];
+    assert!(page.holds_nothing() && !page.shows_no_words());
+    let maps = super::adjusting_tests::maps(&after);
+    assert!(maps[1].boxes.iter().any(|of| of.name == "number"), "{:?}", maps[1].boxes);
+    // The first page shows its words though nothing else is on it, and so does one with a box drawn on it.
+    let first = super::paging::Page { number: 1, ..page.clone() };
+    assert!(!first.shows_no_words());
+    let other = super::paging::Page { number: 3, laid: false, ..page.clone() };
+    assert!(other.shows_no_words());
+    let drawn = json!({"drawn": {"x": {"carries": "nothing"}}}).as_object().cloned().unwrap();
+    assert!(!super::paging::Page { alone: Some(drawn.into()), ..other }.shows_no_words());
+}
+
+#[test]
 fn a_page_laid_after_the_last_of_an_element_is_made_before_the_next_begins() {
     let d = design(json!({"pages": {"opening": {"top": 90}}, "uses": {"level-1": {"page": "opening"}}}));
     let all = doc(vec![told("a", 1, 120), told("b", 1, 120)]);
@@ -210,7 +228,7 @@ fn a_page_laid_after_the_last_of_an_element_is_made_before_the_next_begins() {
     assert_eq!(laid.page, last + 2);
     assert!(laid.say.contains_key(&format!("uses/#{}/then", "a")), "{laid:?}");
     let page = &after.pages[last + 1];
-    assert_eq!((page.design.as_deref(), page.on, page.is_empty()), (Some(own("x").as_str()), Some(0), true));
+    assert_eq!((page.design.as_deref(), page.on, page.holds_nothing()), (Some(own("x").as_str()), Some(0), true));
     assert_eq!(after.pages.len(), before.pages.len() + 1);
     // The next element begins as it did, on the page after it.
     assert_eq!(after.pages[last + 2].on, Some(1));

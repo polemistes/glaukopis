@@ -1271,7 +1271,8 @@ press it to go there.
   **Every page like this** and **All pages**.
 - **A box** can make what stands in it smaller when there is too little room:
   **Shrink to fit, down to** is how small it may become, such as *60 %*, and at *100 %*
-  it stays as it is. Everything in it is made smaller alike, and no more than it must.
+  it stays as it is. Everything in it is made smaller alike, and no more than it must;
+  what has no room even at that size is not printed.
   What goes on in another box is not made smaller. A text keeps the size you gave it,
   and the bar says beside it how it is seen: **Shrunk to** *72 %*.
 - **An element**, taken by the path from its page and out, has the pages it begins with and
@@ -1375,7 +1376,8 @@ The text goes round all of them. **Ctrl+Z** takes back what was drawn, and a pic
 with it out of the text.
 
 What is drawn stands on that page alone, and goes with the text of that page if
-that comes to another. Choose another place in **where it holds**, **Every page
+that comes to another: where most of that text stands after something was
+written or taken out before it, there it stands too. Choose another place in **where it holds**, **Every page
 like this**, **All pages** or an element, and it is a box of the document's design
 from then on, on all those pages.
 
@@ -1600,8 +1602,11 @@ after one. Nothing of it is printed.
 A box that has more to contain than it has room for, where no other box takes
 the rest, has the same sign in its corner. Press it, or take the box, and it
 says how much is left over: **This box is full. 78 lines of “The bear” are
-left over.** What is left over is not lost: it is set past the foot of the
-box, over what is there, until the box has room for it. The ways to mend it:
+left over and not printed.** Nothing is printed past the foot of a box: a line,
+a picture or a row of a table that has no room is left out whole, and what
+comes after it on the pages goes on as if all of it had been there. Nothing is
+lost from the document: it is all in the text, and in every kind of file that
+is not made of the pages. The ways to mend it:
 
 - **Go on in another box**: draw a box, on this page or another, as with
   **Add** › **Box**, and the text goes on in it;

@@ -22,15 +22,18 @@
 //! stands in them, which is brought to one height where something over all
 //! comes after it, and at its end where the design says so.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
-use super::adjusting::{Goes, Pin};
+use serde_json::Value;
+
+use super::adjusting::{DRAWN, Goes, Pin};
 use super::carried::Pages;
 use super::down::half;
 use super::figure::Wall;
 use super::fitted::{Fitted, fitted};
 use super::flow::{At, Called, Filled, Of, Owed, Put, Rest, Space, Stands, State};
-use super::paging::{Draft, Even, Holds, Lead, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
+use super::paging::{Draft, Even, Holds, Lead, Left, Maker, Measure, Page, PageBox, Piece, Sheet, SheetBox};
 use super::picture::Framed;
 use super::reading::{Cargo, Carried, What};
 use super::rows::Way;
@@ -251,6 +254,7 @@ impl Maker<'_> {
         let pages = self.pages_of(on);
         let nth = if opens { 0 } else { from.nth };
         let sheet = self.sheet(&pages, nth, left, alone);
+        self.drawn_later.replace(self.drawn_later(from, alone));
         let mut page = Page {
             alone: alone.map(|said| Arc::new(said.clone())),
             number,
@@ -259,6 +263,7 @@ impl Maker<'_> {
             past: sheet.page.past,
             ground: None,
             design: None,
+            laid: false,
             margins: [sheet.page.inner, sheet.page.outer, sheet.page.top, sheet.page.foot],
             folds: sheet.page.folds(left),
             on,
@@ -282,6 +287,7 @@ impl Maker<'_> {
             return Draft { page, sheet };
         }
         page.design = Some(sheet.name.clone());
+        page.laid = self.design.is_own(&sheet.name);
         page.ground.clone_from(&sheet.page.ground);
 
         // The text as it begins here, and whether there is any for this page.
@@ -496,10 +502,35 @@ impl Maker<'_> {
         }
     }
 
-    /// Whether another box that was drawn may come for what is left of something named.
-    fn drawn_again(&self, of: usize) -> bool {
+    /// What boxes that were drawn name, by its id, for which another such box is still to come on a page after
+    /// this one: so many of them go with letters, places or what they name that are still to come as are more than
+    /// those drawn on this page. One whose page was made before, and whose letter did not stay there, never comes.
+    fn drawn_later(&self, from: &State, alone: Option<&Said>) -> Vec<String> {
         let read = &self.flow.read;
-        read.carried[of].cargo.id().and_then(|id| read.drawn.get(id)).is_some_and(|boxes| *boxes > 1)
+        if read.drawn.values().all(|boxes| *boxes < 2) {
+            return Vec::new();
+        }
+        let start = self.passed(&from.at, &from.at).start;
+        let comes = |pin: &Pin| {
+            !from.pinned.contains(&(pin.item, pin.at))
+                && match &pin.goes {
+                    Goes::Letter => (pin.item, pin.at) >= (from.at.item, from.at.at),
+                    Goes::Place => pin.item >= start,
+                    Goes::Named(id) => !from.placed.iter().any(|placed| **placed == **id),
+                }
+        };
+        let mut to_come: HashMap<String, isize> = HashMap::new();
+        for pin in read.pins.iter().filter(|pin| comes(pin)) {
+            drawn_ids(&pin.said).for_each(|id| *to_come.entry(id).or_default() += 1);
+        }
+        alone.into_iter().flat_map(drawn_ids).for_each(|id| *to_come.entry(id).or_default() -= 1);
+        to_come.into_iter().filter(|(_, more)| *more > 0).map(|(id, _)| id).collect()
+    }
+
+    /// Whether another box that was drawn comes on a later page for what is left of something named.
+    fn drawn_again(&self, of: usize) -> bool {
+        let id = self.flow.read.carried[of].cargo.id();
+        id.is_some_and(|id| self.drawn_later.borrow().iter().any(|later| later == id))
     }
 
     /// The text of a stretch has ended with its `nth` page. Says whether more
@@ -866,11 +897,20 @@ impl Maker<'_> {
         }
         let Fitted { made: (mut out, mut whole), scale, fits } = found;
         let waits = self.waits(&out.rest);
-        let over = (!out.rest.is_empty() && !later && !waits) || !fits;
-        if over && !out.rest.is_empty() && !waits {
-            (out, whole) = fill(ANY, (false, scale));
+        let mut left = Left::default();
+        if !out.rest.is_empty() && !later && !waits {
+            // What has no room is not printed, nor does it go on anywhere: it is counted as all of it would be set.
+            let (all, _) = fill(ANY, (false, scale));
+            left = Left::of(&all.pieces).less(Left::of(&out.pieces));
+            out.rest.clear();
         }
-        (PageBox { lines: out.lines, over, ..there.holding(whole, Holds::Carried(out.pieces)) }, out.rest)
+        // No higher than it may be, and what stands past its foot, as a picture higher than that, is left out whole.
+        if most < ANY && out.down > most + 0.01 {
+            whole = at(most).0;
+        }
+        left = left.and(cut(&mut out.pieces, whole.less(&pad).foot()));
+        let over = left != Left::default() || !fits;
+        (PageBox { lines: out.lines, over, left, ..there.holding(whole, Holds::Carried(out.pieces)) }, out.rest)
     }
 
     /// All that a box carries has room in it, where it may be so high, and no word is wider than its line.
@@ -1008,10 +1048,10 @@ impl Maker<'_> {
             let from = state.clone();
             let mut poured = self.poured(sheet, &into, state, even);
             // Where no box comes after this for the text of the element, what has no room is made smaller here.
-            let mut over = false;
+            let mut left = None;
             let last = turn + 1 == turns.len() && !goes_on;
             if last && of.shrink < 1.0 && !self.ends_in(&poured) {
-                (poured, over) = self.made_smaller(sheet, &into, &from, of.shrink, even);
+                (poured, left) = self.made_smaller(sheet, &into, &from, of.shrink, even);
             }
             // Where the text ends in it, it may stand in the middle of what it has, or at its foot.
             let by_itself = poured.pieces.iter().any(|piece| piece.filled.turned.is_some());
@@ -1035,7 +1075,7 @@ impl Maker<'_> {
             }
             lines_before += poured.pieces.iter().map(|p| p.filled.lines).sum::<usize>();
             (state, with.holds, with.lines) = (poured.next, Holds::Text(poured.pieces), poured.lines);
-            with.over = over;
+            (with.over, with.left) = (left.is_some(), left.unwrap_or_default());
             first = false;
             if by_itself {
                 // It has the page, whatever other boxes there are for the text.
@@ -1056,9 +1096,17 @@ impl Maker<'_> {
     }
 
     /// The running text of a box, made as much smaller as it must be to end in it, and no smaller than `least` of its
-    /// size: set in a room as much larger, and what came of that drawn so much smaller. What has no room even so stands
-    /// past the foot of the box at the least size, which is said; it is never sent on.
-    fn made_smaller(&self, sheet: &Sheet, into: &Into, from: &State, least: f64, even: &mut Even) -> (Poured, bool) {
+    /// size: set in a room as much larger, and what came of that drawn so much smaller. What has no room even so is
+    /// left out at the least size, and what that is is said; it is never sent on, and what comes after it begins
+    /// where it would have if all had been set.
+    fn made_smaller(
+        &self,
+        sheet: &Sheet,
+        into: &Into,
+        from: &State,
+        least: f64,
+        even: &mut Even,
+    ) -> (Poured, Option<Left>) {
         let start = even.clone();
         let corner = (into.room.x, into.room.y);
         let at = |scale: f64, room: Rect| {
@@ -1077,12 +1125,16 @@ impl Maker<'_> {
             let fits = self.ends_in(&made.0);
             (made, fits)
         });
-        let ((poured, then), fits) = match found.fits {
-            true => (found.made, true),
-            false => (at(found.scale, Rect { height: ANY, ..into.room }), false),
-        };
+        let ((mut poured, then), fits) = (found.made, found.fits);
         *even = then;
-        (poured, !fits)
+        if fits {
+            return (poured, None);
+        }
+        let (all, _) = at(found.scale, Rect { height: ANY, ..into.room });
+        let mut left = Left::of(&all.pieces).less(Left::of(&poured.pieces));
+        left = left.and(cut(&mut poured.pieces, into.room.foot()));
+        poured.next = all.next;
+        (poured, Some(left))
     }
 
     /// Nothing more of the text stands on the page where it has come to this.
@@ -1635,4 +1687,55 @@ pub(super) fn carries(of: &BoxDesign, cargo: &Cargo) -> bool {
         Cargo::Part(names) => of.carries_part(&names.iter().map(String::as_str).collect::<Vec<_>>()),
         Cargo::Element(_) | Cargo::Figure(_) => cargo.is_named_by(&of.carries),
     }
+}
+
+/// The ids of what the boxes name that are drawn in what is said of one page.
+fn drawn_ids(said: &Said) -> impl Iterator<Item = String> + '_ {
+    let boxes = said.get(DRAWN).and_then(Value::as_object).into_iter().flat_map(|boxes| boxes.values());
+    boxes.filter_map(|of| {
+        let carries: Carries = serde_json::from_value(of.get("carries")?.clone()).ok()?;
+        carries.given().filter(|id| !id.is_empty()).map(str::to_owned)
+    })
+}
+
+/// Leaves out what stands past the foot of a box: a line, or what stands with it, where its letters stand past it;
+/// a picture, a table or a part of one where its foot does. A ground, or what is behind a cell or the lines of a
+/// table, ends at the foot. Gives back what was left out.
+fn cut(pieces: &mut [Piece], foot: f64) -> Left {
+    let foot = foot + 0.5;
+    let mut left = Left::default();
+    for piece in pieces.iter_mut() {
+        let (top, scale) = (piece.on_page((0.0, 0.0)).1, piece.scale());
+        let y = |put: &Put| top + put.y * scale;
+        let past = |put: &Put| match &put.what {
+            Stands::Table { height, .. } | Stands::Picture { height, .. } => y(put) + height * scale > foot,
+            _ => y(put) > foot,
+        };
+        // What stands in the cells of a table that is left out, and what is behind them, goes with it.
+        let tables: Vec<(usize, f64)> = piece
+            .filled
+            .things
+            .iter()
+            .filter(|put| past(put))
+            .filter_map(|put| match put.what {
+                Stands::Table { .. } => Some((put.of.item(), put.y)),
+                _ => None,
+            })
+            .collect();
+        let gone =
+            |put: &Put| past(put) || tables.iter().any(|&(item, top)| put.of.item() == item && put.y >= top - 0.01);
+        left = left.and(Left::of_things(piece.filled.things.iter().filter(|put| gone(put))));
+        piece.filled.things.retain(|put| !gone(put));
+        for put in &mut piece.filled.things {
+            let room = (foot - y(put)) / scale;
+            match &mut put.what {
+                Stands::Ground { height, ends, .. } | Stands::Panel { height, ends, .. } if *height > room => {
+                    (*height, *ends) = (room, false);
+                }
+                Stands::Rule { height, .. } if *height > room => *height = room,
+                _ => {}
+            }
+        }
+    }
+    left
 }

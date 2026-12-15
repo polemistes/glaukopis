@@ -447,16 +447,16 @@ pages-told-none = Nothing on this page was adjusted by hand.
 pages-told-none-whole = Nothing in the document was adjusted by hand.
 # Beside a box that has more to carry than it has room for. $name is the element it contains.
 pages-told-full-lines = This box is full. { $count ->
-    [one] One line of “{ $name }” is left over.
-   *[other] { $count } lines of “{ $name }” are left over.
+    [one] One line of “{ $name }” is left over and not printed.
+   *[other] { $count } lines of “{ $name }” are left over and not printed.
 }
 pages-told-full-lines-plain = This box is full. { $count ->
-    [one] One line is left over.
-   *[other] { $count } lines are left over.
+    [one] One line is left over and not printed.
+   *[other] { $count } lines are left over and not printed.
 }
 pages-told-full-others = This box is full: { $count ->
-    [one] a picture or a table in it has no room.
-   *[other] { $count } pictures or tables in it have no room.
+    [one] a picture or a table in it has no room and is not printed.
+   *[other] { $count } pictures or tables in it have no room and are not printed.
 }
 pages-told-full-wide = This box is full: a word in it is wider than its line.
 pages-told-full = This box is full.

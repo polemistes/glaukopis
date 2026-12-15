@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use super::adjusting_tests::{adjusted, made, maps};
 use super::book::Book;
 use super::laid_tests::{doc, stands_in, the, told};
-use super::page_tests::{design, in_box};
+use super::page_tests::{design, in_box, nothing_past_a_box};
 use super::reading::{Item, What};
 use super::reading_tests::{read_whole, section};
 use crate::document::Document;
@@ -177,10 +177,39 @@ fn what_has_no_room_goes_on_in_the_next_box_that_is_drawn_for_it() {
     // On a page the text goes through its boxes in the order in which they lie, here by their names.
     assert!(words("more").starts_with("Of b b0") && words("one").starts_with('b'), "{}", words("one"));
     assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{goes_on}.two")]);
-    // With one box alone it stands there whole, and the box says that it is too much.
+    // With one box alone what has no room is left out, and the box says that it is too much, and how much.
     let book = made(&all, &d, &adjusted(json!([first])));
-    assert_eq!(stands_in(&book.flow, &book.pages, "b79"), [format!("{begins}.one")]);
-    assert!(the(&book.pages[begins - 1], "one").over);
+    assert!(stands_in(&book.flow, &book.pages, "b79").is_empty());
+    let one = the(&book.pages[begins - 1], "one");
+    assert!(one.over && one.left.lines > 5, "{:?}", one.left);
+    nothing_past_a_box(&book.pages);
+}
+
+#[test]
+fn what_the_last_box_drawn_for_it_has_no_room_for_is_left_out_and_never_comes_after_all_text() {
+    let d = design(json!({}));
+    let all = doc(vec![told("a", 1, 600), told("b", 1, 200), told("c", 1, 50)]);
+    let first = drawn("one", "a", Some(1), beside(json!({"element": "b"}), 0.0, 60.0));
+    let second = drawn("two", "a", Some(8), beside(json!({"element": "b"}), 40.0, 60.0));
+    let book = made(&all, &d, &adjusted(json!([first, second])));
+    let (begins, goes_on) = (page_of(&book, "a60 "), page_of(&book, "a480 "));
+    assert_eq!(stands_in(&book.flow, &book.pages, "b0 "), [format!("{begins}.one")]);
+    assert!(!the(&book.pages[begins - 1], "one").over);
+    let two = the(&book.pages[goes_on - 1], "two");
+    assert!(two.over && two.left.lines > 20, "{:?}", two.left);
+    // Nothing of it stands after all the text, nor anywhere else.
+    assert!(stands_in(&book.flow, &book.pages, "b199").is_empty());
+    let last = book.pages.last().unwrap();
+    assert!(!in_box(&book.flow, last, "text").contains("Of b"), "{}", in_box(&book.flow, last, "text"));
+    assert!(in_box(&book.flow, last, "text").contains("c49"));
+    nothing_past_a_box(&book.pages);
+    // What is told of the box says how much was left out.
+    let said = super::told::told(&book, &[]).trouble;
+    let over = said.iter().find_map(|t| match t {
+        super::told::Trouble::Over { page, lines, .. } if *page == goes_on => Some(*lines),
+        _ => None,
+    });
+    assert_eq!(over, Some(two.left.lines));
 }
 
 /// A change of the document, or of what is said of its pages.

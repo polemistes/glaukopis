@@ -34,7 +34,7 @@ use super::book::Book;
 use super::flow::{Flow, Of, Stands};
 use super::lines::Line;
 use super::map::source_of;
-use super::paging::{Holds, Page, PageBox};
+use super::paging::{Holds, Left, Page, PageBox};
 use super::reading::What;
 use super::settings::{Begins, Said};
 use super::told::{PagesMade, Trouble};
@@ -216,28 +216,16 @@ fn holds_all(all: &Said, said: &Said) -> bool {
 
 /// What is told of a box that has no room for all it carries: what it
 /// contains, the element or the picture by its id, and what of that is left
-/// over, which is set past its foot.
+/// over, which is not printed.
 pub fn over(book: &Book, page: &Page, of: &PageBox) -> Trouble {
     let flow = &book.flow;
-    let things = || of.holds.pieces().iter().flat_map(|piece| piece.filled.things.iter().map(move |put| (piece, put)));
+    let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
     let contains = of.named.as_deref().map(str::to_owned).or_else(|| {
         let first = things().next()?;
-        flow.read.items.get(first.1.of.item())?.place.element.as_deref().map(str::to_owned)
+        flow.read.items.get(first.of.item())?.place.element.as_deref().map(str::to_owned)
     });
-    let foot = of.room.y + of.room.height + 0.5;
-    let (mut lines, mut others, mut wide) = (0, 0, false);
-    for (piece, put) in things() {
-        let (_, y) = piece.at(put);
-        let scale = piece.scale();
-        match &put.what {
-            Stands::Line(line) => {
-                lines += usize::from(y > foot);
-                wide |= line.too_full();
-            }
-            Stands::Picture { height, .. } | Stands::Table { height, .. } if y + height * scale > foot => others += 1,
-            _ => {}
-        }
-    }
+    let wide = things().any(|put| matches!(&put.what, Stands::Line(line) if line.too_full()));
+    let Left { lines, others } = of.left;
     Trouble::Over { page: page.number, name: of.name.to_string(), contains, lines, others, wide }
 }
 

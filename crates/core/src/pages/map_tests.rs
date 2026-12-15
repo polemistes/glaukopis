@@ -137,17 +137,21 @@ pub(super) fn maps_are_right(doc: &Document, book: &Book) {
     // The head of a table stands again on every page that the table goes on to.
     let stands_again = |place: &Place| place.steps.iter().any(|step| matches!(step, Step::Cell(0, _)));
     for (place, text) in printed.into_iter().filter(|(place, _)| !is_made(place)) {
-        // What no box is made for yet is in no map.
+        // What a box had no room for is left out, which it says, and in no map; nor is what no box is made for yet.
+        let elements = &book.flow.read.elements;
+        let element = elements.iter().position(|e| e.id == place.element);
+        let left = element.is_some_and(|e| super::page_tests::may_be_left_out(&book.flow, &book.pages, e));
         let Some((written, seen)) = come.get(&place) else {
             let made = book.flow.read.notes.iter().any(|note| note.made && note.place == place);
-            assert!(made, "{place:?} is in no map");
+            assert!(made || left, "{place:?} is in no map");
             continue;
         };
         for (at, unit) in written.iter().enumerate() {
             let is_space = char::from_u32(u32::from(*unit)).is_some_and(|c| c.is_whitespace() || c == '\u{ad}');
             if !is_space && *unit != THING {
                 letters += 1;
-                assert!(seen[at] == 1 || (seen[at] > 1 && stands_again(&place)), "{at} of {place:?}: {text}");
+                let once = seen[at] == 1 || (seen[at] == 0 && left);
+                assert!(once || (seen[at] > 1 && stands_again(&place)), "{at} of {place:?}: {text}");
             }
         }
     }

@@ -66,11 +66,11 @@ fn drawn(with: Drawn) -> Frame {
     if let Some(facing) = &with.running.facing {
         let there = Drawn { page: &facing.page, running: &facing.running, ..with };
         for of in &facing.page.boxes {
-            put_box(there, of, facing.page.is_empty(), facing.left, &mut frame);
+            put_box(there, of, facing.page.shows_no_words(), facing.left, &mut frame);
         }
     }
     // On a page with nothing of the document on it there is nothing to say.
-    let empty = page.is_empty();
+    let empty = page.shows_no_words();
     for of in &page.boxes {
         put_box(with, of, empty, 0.0, &mut frame);
     }

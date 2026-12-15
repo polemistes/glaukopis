@@ -272,13 +272,13 @@ describe('what is told beside a place, and the ways that mend it', () => {
       'The heading “Chapter one” now stands alone, with its text on the next page.',
     );
     expect(wordsOf(about, { ...full, contains: a })).toBe(
-      'This box is full. 12 lines of “Chapter one” are left over.',
+      'This box is full. 12 lines of “Chapter one” are left over and not printed.',
     );
     expect(wordsOf(about, { ...full, contains: undefined, lines: 1 })).toBe(
-      'This box is full. One line is left over.',
+      'This box is full. One line is left over and not printed.',
     );
     expect(wordsOf(about, { ...full, lines: 0, others: 1 })).toBe(
-      'This box is full: a picture or a table in it has no room.',
+      'This box is full: a picture or a table in it has no room and is not printed.',
     );
     expect(wordsOf(about, { ...full, lines: 0, wide: true })).toBe(
       'This box is full: a word in it is wider than its line.',

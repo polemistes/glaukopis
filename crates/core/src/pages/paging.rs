@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use super::adjusting::DRAWN;
 use super::around::LEAST;
 use super::carried::Pages;
 use super::design::{Design, Notes, TEXT};
@@ -42,6 +43,8 @@ pub struct Page {
     pub ground: Option<String>,
     /// The name of its design; none of a page that is left empty.
     pub design: Option<Arc<str>>,
+    /// That design is its own, laid by hand.
+    pub laid: bool,
     /// How wide its margins are: the inner, the outer, the top and the foot.
     pub margins: [f64; 4],
     /// Where it is folded, from its left edge.
@@ -100,6 +103,34 @@ pub struct PageBox {
 pub struct Left {
     pub lines: usize,
     pub others: usize,
+}
+
+impl Left {
+    /// What there is of lines and of other things among what was put in boxes.
+    pub fn of(pieces: &[Piece]) -> Left {
+        Left::of_things(pieces.iter().flat_map(|piece| &piece.filled.things))
+    }
+
+    pub fn of_things<'a>(things: impl Iterator<Item = &'a Put>) -> Left {
+        let mut left = Left::default();
+        for put in things {
+            match put.what {
+                Stands::Line(_) => left.lines += 1,
+                Stands::Picture { .. } | Stands::Table { .. } => left.others += 1,
+                _ => {}
+            }
+        }
+        left
+    }
+
+    /// So much less, and never less than nothing.
+    pub fn less(self, than: Left) -> Left {
+        Left { lines: self.lines.saturating_sub(than.lines), others: self.others.saturating_sub(than.others) }
+    }
+
+    pub fn and(self, more: Left) -> Left {
+        Left { lines: self.lines + more.lines, others: self.others + more.others }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -214,8 +245,16 @@ impl Page {
     }
 
     /// Nothing of the document stands on it.
-    pub fn is_empty(&self) -> bool {
+    pub fn holds_nothing(&self) -> bool {
         self.boxes.iter().all(|b| b.holds.pieces().iter().all(|p| p.filled.things.is_empty()))
+    }
+
+    /// No words of its design are printed on it, as on a page left empty before what is to begin on the page after
+    /// it: nothing of the document stands on it, and it is neither the first page nor one with a box of its own,
+    /// drawn on it or of a design that is its own, laid by hand.
+    pub fn shows_no_words(&self) -> bool {
+        let drawn = self.alone.as_deref().and_then(|said| said.get(DRAWN)?.as_object()).is_some_and(|b| !b.is_empty());
+        self.number > 1 && !self.laid && !drawn && self.holds_nothing()
     }
 }
 
@@ -366,6 +405,8 @@ pub(super) struct Maker<'a> {
     /// What the pages that are being made looked at.
     looked: RefCell<Vec<(usize, usize)>>,
     missed: RefCell<Vec<Carries>>,
+    /// What boxes that were drawn name, for which another such box comes after the page that is being made.
+    pub(super) drawn_later: RefCell<Vec<String>>,
     /// How wide the narrowest column is of the boxes that carry something.
     pub narrowest: RefCell<Vec<(Carries, f64)>>,
 }
@@ -383,6 +424,7 @@ impl<'a> Maker<'a> {
             making: Cell::default(),
             looked: RefCell::default(),
             missed: RefCell::default(),
+            drawn_later: RefCell::default(),
             narrowest: RefCell::default(),
         }
     }

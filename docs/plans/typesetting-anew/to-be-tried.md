@@ -121,6 +121,10 @@ The last five are new, and not in that package; the rest was there before, and i
     Paste it into another text in Glaukopis too: it should be as it was. Then drag over words on the pages, across the end of a page,
     and copy them with **Ctrl+C**: a word divided at the end of a line or a page should come whole. **Escape** lets go.
 
+33. *(next package)* Make a box too small for its text: nothing stands past its foot, and the sign at it says how many lines are left over and
+    not printed. Draw a box beside the text in the middle of a page, then write a long paragraph on the page before: the box goes with the
+    page that has most of the text it was drawn beside. Lay a page by hand with nothing but a title on it: the title is printed.
+
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
 
@@ -138,11 +142,8 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
 
 - A heading is rarely left alone at the foot of a page: the pages end a little early before one instead. So the warning that something no
   longer fits is said mostly of a heading that begins its page, where moving it changes nothing.
-- What a box has no room for is set past its foot, over what is there.
 - Pointing at a design makes all the pages again out of sight, once for each design: in a long book that takes a while the first time.
 
-- A box that was drawn on a page goes with the first letter of that page, or with the element it contains: where something is taken out of the
-  text before it, it may come to stand on the page before. On a page that holds nothing but boxes it goes with a letter in one of them.
 - A box that contains nothing and has no ground is not seen once it is let go, but for the room the text leaves.
 - A picture that is placed is numbered, *Figure 1.*, also where nothing is said of it, as the document numbers its figures.
 - Text in a box touches its sides, unless room within it is said among everything about the box.
@@ -176,6 +177,5 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
 - The pages of a long book take some 500 MB of memory while they are shown.
 - A tie holds only where both texts have a box on the pages seen together: on a first page that faces none, with a box for one
   text alone, it is let be.
-- A box of words, as the title, prints nothing on a page that holds nothing else.
 - That the window of the pages comes to the front when it is asked for, and where it stands on the screen, has not
   been tried: the scripts have no desktop. Nor has anything been tried on Windows or macOS.

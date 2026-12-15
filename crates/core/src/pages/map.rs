@@ -739,7 +739,7 @@ fn is_drawn(book: &Book, n: usize, page: &Page, of: &PageBox) -> bool {
     match &of.holds {
         _ if of.stays => true,
         Holds::Carried(pieces) => !pieces.is_empty(),
-        Holds::Words(words) => !page.is_empty() && words.said(&book.flow, page, &book.running[n]).is_some(),
+        Holds::Words(words) => !page.shows_no_words() && words.said(&book.flow, page, &book.running[n]).is_some(),
         Holds::Text(_) | Holds::Nothing | Holds::Image(_) => true,
     }
 }

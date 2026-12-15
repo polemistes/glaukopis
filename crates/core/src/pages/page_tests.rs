@@ -85,6 +85,7 @@ pub(super) fn in_box(flow: &Flow, page: &Page, name: &str) -> String {
 /// Holds that every letter of every text and every note stands on some page,
 /// once and in its order, and every picture with what is said of it.
 pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
+    nothing_past_a_box(pages);
     let mut come: std::collections::HashMap<Of, usize> = Default::default();
     let put = pages.iter().flat_map(pieces).flat_map(|(_, piece)| &piece.filled.things);
     let mut shown: Vec<Of> = put.filter(|put| matches!(put.what, Stands::Picture { .. })).map(|put| put.of).collect();
@@ -94,7 +95,10 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
         let all = flow.shots(item).iter().enumerate().filter(|(_, shot)| is_picture(shot));
         all.map(move |(nth, _)| Of::Picture { item, nth }).collect::<Vec<_>>()
     };
-    let all: Vec<Of> = (0..flow.read.items.len()).flat_map(shots).collect();
+    // What a box had no room for is left out, which it says.
+    let may_be_left = |item: usize| may_be_left_out(flow, pages, flow.read.items[item].element);
+    let mut all: Vec<Of> = (0..flow.read.items.len()).flat_map(shots).collect();
+    all.retain(|of| shown.contains(of) || !may_be_left(of.item()));
     if shown != all {
         tell(flow, pages);
         panic!("of the pictures {all:?} there are {shown:?}");
@@ -146,12 +150,75 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
     for of in items.map(Of::Item).chain(notes).chain(captions).chain(cells).filter(|of| flow.text(*of).is_some()) {
         let text = &flow.text(of).unwrap().ready.text;
         let come = come.get(&of).copied().unwrap_or_default();
-        if come != text.len() {
+        if come != text.len() && !may_be_left(of.item()) {
             let item = of.item();
             let near = |p: &&Page| p.from.at.item <= item + 8 && p.next.at.item + 8 >= item;
             tell(flow, &pages.iter().filter(near).cloned().collect::<Vec<_>>());
             let item = &flow.read.items[item];
             panic!("{come} of {of:?}, {:?} of {:?}: {text}", item.lane, item.pair);
+        }
+    }
+}
+
+/// Whether something of an element may be left out of the pages, as what a box had no room for is, which the box
+/// says: of all that the box carries, also where that is a part that several elements are, and of what is under them;
+/// and where it is the running text, of all that its page was to hold.
+pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bool {
+    let (items, elements, carried) = (&flow.read.items, &flow.read.elements, &flow.read.carried);
+    let mut left_out: Vec<usize> = Vec::new();
+    for page in pages {
+        for of in page.boxes.iter().filter(|of| of.left != super::paging::Left::default()) {
+            let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
+            if matches!(of.holds, Holds::Text(_)) {
+                let from = things().last().map_or(page.from.at.item, |put| put.of.item());
+                let end = if flow.is_done(&page.next.at) { items.len() } else { page.next.at.item + 1 };
+                left_out.extend(items[from.min(items.len())..end.min(items.len())].iter().map(|item| item.element));
+                continue;
+            }
+            let by_name = carried.iter().position(|c| c.cargo.id().is_some() && c.cargo.id() == of.named.as_deref());
+            let by_last = things().last().and_then(|put| flow.carried_by(put.of.item()));
+            left_out.extend(things().map(|put| items[put.of.item()].element));
+            for n in by_name.into_iter().chain(by_last) {
+                let alike = (0..carried.len()).filter(|&m| carried[m].cargo == carried[n].cargo);
+                left_out.extend(alike.filter_map(|m| Some(items[flow.rows.carried(m)?].element)));
+            }
+        }
+    }
+    std::iter::successors(Some(element), |&e| elements[e].over).any(|e| left_out.contains(&e))
+}
+
+/// Holds that nothing stands past the foot of the box it is in, as a box has nothing printed past it: no line, by
+/// where its letters stand, and no picture or table. Of the boxes that carry something, and of the running text where
+/// it left something out: what the running text cannot have anywhere but past its foot is another thing.
+pub(super) fn nothing_past_a_box(pages: &[Page]) {
+    let held = |of: &&PageBox| {
+        of.turn == 0.0
+            && match of.holds {
+                Holds::Carried(_) => true,
+                Holds::Text(_) => of.left != super::paging::Left::default(),
+                _ => false,
+            }
+    };
+    for page in pages {
+        for of in page.boxes.iter().filter(held) {
+            let foot = of.room.foot() + 0.6;
+            for piece in of.holds.pieces() {
+                for put in piece.filled.things.iter().filter(|put| !piece.filled.is_turned(put)) {
+                    let (_, y) = piece.at(put);
+                    let low = match &put.what {
+                        Stands::Picture { height, .. } | Stands::Table { height, .. } => y + height * piece.scale(),
+                        Stands::Line(_) => y,
+                        _ => continue,
+                    };
+                    assert!(
+                        low <= foot,
+                        "{:?} in {} on page {} reaches {low}, past {foot}",
+                        put.of,
+                        of.name,
+                        page.number
+                    );
+                }
+            }
         }
     }
 }
@@ -559,7 +626,7 @@ fn a_box_that_is_in_the_way_takes_its_room_from_the_text() {
 }
 
 #[test]
-fn what_has_no_room_in_a_box_goes_on_in_the_next_or_stands_past_its_end() {
+fn what_has_no_room_in_a_box_goes_on_in_the_next_or_is_left_out() {
     let with = |then: Value| {
         design(json!({
             "pages": {
@@ -579,11 +646,13 @@ fn what_has_no_room_in_a_box_goes_on_in_the_next_or_stands_past_its_end() {
     // It begins where the text comes to it, and goes on from page to page.
     assert!(on.len() > 2 && on[0] > 1 && on.windows(2).all(|w| w[1] == w[0] + 1), "{on:?}");
     assert!(pages.iter().all(|p| p.boxes.iter().all(|b| !b.over)));
-    // Where no other page has a box for it, it is all there, and the box says that it is too much.
+    // Where no other page has a box for it, what has no room is left out, and the box says that it is too much.
     let (flow, pages) = made(&doc, &with(json!(["text"])));
     let over: Vec<bool> = pages.iter().map(|p| p.boxes.iter().any(|b| b.over)).collect();
     assert!(over[0] && over[1..].iter().all(|o| !o), "{over:?}");
-    assert!(in_box(&flow, &pages[0], "terms").len() > 300);
+    let terms = pages[0].boxes.iter().find(|b| &*b.name == "terms").unwrap();
+    assert!(terms.left.lines > 5 && in_box(&flow, &pages[0], "terms").len() < 300, "{:?}", terms.left);
+    assert!(pages[1..].iter().all(|p| in_box(&flow, p, "terms").is_empty()));
 }
 
 #[test]
@@ -1069,7 +1138,7 @@ pub(super) mod tried {
         let mut doc = Document { sections: (0..4).map(one).collect(), ..Default::default() };
         doc.title = vec![text("The Owl Who Was Awake")];
         let (_, pages) = show(&doc, &read("picture-book.json"), "picture-book", Some(folder.path()));
-        assert_eq!(pages.iter().filter(|p| !p.is_empty()).count(), 8);
+        assert_eq!(pages.iter().filter(|p| !p.holds_nothing()).count(), 8);
     }
 
     /// A textbook, whose chapters have their terms beside them.

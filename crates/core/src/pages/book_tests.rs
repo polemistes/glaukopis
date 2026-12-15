@@ -1008,8 +1008,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             seen.len() + twice
         );
         eprintln!("{which}: {} texts and {} notes began on the line of another", begun.0 - begun.1, begun.1);
-        // The fifth has so narrow a text that there is no room after a name.
-        assert!(which == 4 || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
+        // The fifth has so narrow a text that there is no room after a name; in the sixteenth an element and all
+        // under it stand in one box of the first page, which leaves out what it has no room for.
+        assert!(which == 4 || which == 15 || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
         assert!(*twice > 60, "{twice}");
         eprintln!("{which}: {smaller} were made smaller until they had room");
         // The thirteenth makes text smaller in every turn; the twelfth, and the slides of the twentieth, where a throw has made one long.
@@ -1348,6 +1349,17 @@ fn of_table(dice: &mut Dice) -> serde_json::Value {
 
 /// Says something of a place that stands on the pages, as one does who takes
 /// it there, or within an element; or lets go of what was said. Says what was done.
+/// The letter in the middle of the running text of a page, by which the window keeps a box that is drawn there.
+fn middle_of(page: &map::PageMap) -> Option<serde_json::Value> {
+    let things = page.boxes.iter().filter(|of| of.carries == "text").flat_map(|of| &of.things);
+    let mut words = Vec::new();
+    for thing in things.filter(|t| t.place.element.is_some()) {
+        words.extend(thing.lines.iter().flatten().flat_map(|line| &line.words).map(|w| (thing, w.2)));
+    }
+    let (thing, at) = words.get(words.len() / 2)?;
+    Some(json!({"element": thing.place.element, "from": {"steps": thing.place.steps, "at": at}}))
+}
+
 fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String {
     let all = &mut nearer.adjusted;
     if all.len() + nearer.within.len() > 14 || (dice.next(4) == 0 && !all.is_empty()) {
@@ -1494,6 +1506,10 @@ fn adjust(nearer: &mut Nearer, book: &Book, dice: &mut Dice, n: usize) -> String
             };
             say(json!({"element": from.place.element, "from": {"steps": from.place.steps, "at": from.at}}));
             if dice.next(4) == 0 {
+                // It goes with the letter in the middle of the text of the page, as the window has it.
+                if let Some(middle) = middle_of(&page) {
+                    say(middle);
+                }
                 // A box is drawn on the page, which names an element, has the text go on in it, or carries nothing.
                 let ids: Vec<&str> = book.flow.read.elements.iter().filter_map(|e| e.id.as_deref()).collect();
                 let id = ids[dice.next(ids.len())];
@@ -1848,7 +1864,8 @@ fn what_the_writer_is_to_know_of_is_told_with_its_page() {
         });
     }
     kinds.sort_unstable();
-    assert_eq!(kinds, ["Something else.", "gone", "over", "picture", "picture", "picture"]);
+    // The two pictures beside each other that the box has no room for are left out, and so not told of as pictures.
+    assert_eq!(kinds, ["Something else.", "gone", "over", "picture"]);
     let labels: Vec<&str> = told.pages.iter().map(|page| page.label.as_str()).collect();
     assert!(labels.starts_with(&["i", "ii"]), "{labels:?}");
     // Where no page of them has a box for its number, they have none.

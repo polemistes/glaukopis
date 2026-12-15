@@ -124,7 +124,7 @@ try {
   check('and its words wait until it is pressed', !(await wordsShown()));
   await app.screenshot('told-full-mark');
   let words = await openMark('over');
-  check('pressed, the mark says so in words', /^This box is full\. \d+ lines of “The bear” are left over\.$/.test(words), words);
+  check('pressed, the mark says so in words', /^This box is full\. \d+ lines of “The bear” are left over and not printed\.$/.test(words), words);
   check('with the four ways to mend it', JSON.stringify(await telling('mends()')) === JSON.stringify(['another-box', 'larger', 'smaller-text', 'leave']));
   await app.screenshot('told-full');
 

@@ -441,10 +441,10 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     // What the page that faces it has past the spine, and so is drawn on this one too, under its own.
     if let Some(facing) = &running.facing {
         numbers(&[facing.left], &mut h);
-        let empty = facing.page.is_empty();
+        let empty = facing.page.shows_no_words();
         facing.page.boxes.iter().for_each(|of| box_stamp(flow, (&facing.page, &facing.running), of, empty, &mut h));
     }
-    let empty = page.is_empty();
+    let empty = page.shows_no_words();
     page.boxes.iter().for_each(|of| box_stamp(flow, (page, running), of, empty, &mut h));
     h.finish() & WHOLE
 }
