@@ -19,9 +19,10 @@ use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::designs::DesignShown;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::fonts::{self, FontHas};
+use glaukopis_core::pages::lacks::Lack;
 use glaukopis_core::pages::laying::{Laid, Laying};
 use glaukopis_core::pages::map::{BoxOn, Found, LookTold, PageMap, Spot};
-use glaukopis_core::pages::pdf::Pressed;
+use glaukopis_core::pages::pdf::Made;
 use glaukopis_core::pages::served::{self, PageDrawn, Wanted};
 use glaukopis_core::pages::ties::Found as InStep;
 use glaukopis_core::pages::told::PagesMade;
@@ -185,11 +186,18 @@ pub async fn fonts_of_library(app: AppHandle, hashes: Vec<String>) -> CommandRes
     blocking(move || Ok(of_library(app.state::<AppState>().library_lock(), &hashes))).await
 }
 
-/// Writes the pages of a key as a PDF, as they were made last: for a screen, or in the inks of a press.
+/// Writes the pages of a key as a PDF, as they were made last, made for what is asked: a screen where nothing is.
 #[tauri::command]
-pub async fn pages_pdf(app: AppHandle, key: String, path: String, press: Option<Pressed>) -> CommandResult<()> {
+pub async fn pages_pdf(app: AppHandle, key: String, path: String, made: Option<Made>) -> CommandResult<()> {
     let work = app.state::<AppState>().data.work();
-    blocking(move || Ok(served::pdf(&work, &key, Path::new(&path), press.as_ref())?)).await
+    blocking(move || Ok(served::pdf(&work, &key, Path::new(&path), &made.unwrap_or_default())?)).await
+}
+
+/// What the pages of a key, as they were made last, lack to be printed on a press.
+#[tauri::command]
+pub async fn pages_lacks(app: AppHandle, key: String) -> CommandResult<Vec<Lack>> {
+    let work = app.state::<AppState>().data.work();
+    blocking(move || Ok(served::lacks(&work, &key)?)).await
 }
 
 /// Lets go of the pages of a key, which are no longer shown.

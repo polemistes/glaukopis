@@ -19,6 +19,7 @@ use glaukopis_core::pages::adjusting::Nearer;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::fonts::Whose;
 use glaukopis_core::pages::map::{Asked, Spot};
+use glaukopis_core::pages::pdf::Made;
 use glaukopis_core::pages::reading::{Place, Step};
 use glaukopis_core::pages::served::{self, Took, Wanted};
 use glaukopis_core::pages::told::{FontUsed, PagesMade, Trouble};
@@ -420,7 +421,7 @@ fn the_pages_are_written_as_a_pdf_that_says_what_the_document_is() {
     document.title = vec![text("A book")];
     let made = make(tmp.path(), &wanted(document)).unwrap();
     let path = tmp.path().join("out.pdf");
-    served::pdf(tmp.path(), "side 1", &path, None).unwrap();
+    served::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
     let pdf = lopdf::Document::load(&path).unwrap();
     assert_eq!(pdf.get_pages().len(), made.pages.len());
     let info = pdf.trailer.get(b"Info").and_then(|of| pdf.dereference(of)).unwrap().1.as_dict().unwrap().clone();
@@ -428,9 +429,9 @@ fn the_pages_are_written_as_a_pdf_that_says_what_the_document_is() {
     // One that was ended meanwhile makes them again; pages that were never made are none.
     served::let_go_idle(Duration::ZERO);
     std::fs::remove_file(&path).unwrap();
-    served::pdf(tmp.path(), "side 1", &path, None).unwrap();
+    served::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
     assert!(path.is_file());
-    assert!(served::pdf(tmp.path(), "side 2", &path, None).is_err());
+    assert!(served::pdf(tmp.path(), "side 2", &path, &Made::Screen).is_err());
 }
 
 /// Whether the process of this number lives, and is not only left to be
@@ -489,7 +490,7 @@ fn an_anonymized_document_names_nobody_on_its_pages_nor_in_its_pdf() {
         document.order = Some(vec![Placed::Part(0), Placed::Sections(0, 1)]);
         make(tmp.path(), &wanted(document)).unwrap();
         let path = tmp.path().join("out.pdf");
-        served::pdf(tmp.path(), "side 1", &path, None).unwrap();
+        served::pdf(tmp.path(), "side 1", &path, &Made::Screen).unwrap();
         let pdf = lopdf::Document::load(&path).unwrap();
         let info = pdf.trailer.get(b"Info").and_then(|of| pdf.dereference(of)).unwrap().1.as_dict().unwrap().clone();
         let pages = pdf_text::extract_text_from_mem_by_pages(&std::fs::read(&path).unwrap()).unwrap().join(" ");

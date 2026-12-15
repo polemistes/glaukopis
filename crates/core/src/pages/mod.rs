@@ -66,6 +66,7 @@ pub mod formula;
 pub mod held;
 #[cfg(test)]
 mod held_tests;
+pub mod lacks;
 #[cfg(test)]
 mod laid_tests;
 pub mod laying;

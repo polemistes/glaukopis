@@ -794,9 +794,50 @@ export interface Pressed {
   blackOver: boolean;
 }
 
-/** Writes the pages of a key as a PDF at a path, as they were made last: for a screen, or in the inks of a press. */
-export const pagesPdf = (key: string, path: string, press?: Pressed) =>
-  call<void>('pages_pdf', { key, path, press: press ?? null });
+/** The marks printed outside a page, past what is printed past its edge: where it is cut, and where it is folded. */
+export interface Marks {
+  cut: boolean;
+  folds: boolean;
+}
+
+/**
+ * What a PDF is made for (`Made` of `pages/pdf.rs`): a screen and one's own printer, in the colours of a screen; a
+ * printing press, in its inks, as PDF/X-4, with the marks asked for; or an archive, as PDF/A-2b.
+ */
+export type Made =
+  { for: 'screen' } | { for: 'print'; press: Pressed; marks: Marks } | { for: 'archive' };
+
+/** Writes the pages of a key as a PDF at a path, as they were made last, made for what is asked: a screen where nothing is. */
+export const pagesPdf = (key: string, path: string, made?: Made) =>
+  call<void>('pages_pdf', { key, path, made: made ?? null });
+
+/** An edge of a page. */
+export type Side = 'top' | 'foot' | 'left' | 'right';
+
+/** Something that a page lacks to be printed on a press (`pages/lacks.rs`). */
+export interface Lack {
+  /** The page, counted from 1. */
+  page: number;
+  /** Where on the page what lacks it stands, in points from the top left corner where it is cut: x, y, width, height. */
+  at: [number, number, number, number];
+  what:
+    | {
+        /** A picture printed with so few dots to an inch, fewer than a press wants; with the name of its file. */
+        kind: 'notSharp';
+        dots: number;
+        name: string | null;
+      }
+    | {
+        /** Something that reaches these edges of the page and is not printed past them. */
+        kind: 'atTheEdge';
+        sides: Side[];
+        /** Whether the page is printed past its edges at all. */
+        past: boolean;
+      };
+}
+
+/** What the pages of a key, as they were made last, lack to be printed on a press. */
+export const pagesLacks = (key: string) => call<Lack[]>('pages_lacks', { key });
 
 /** Lets go of the pages of a key, which are no longer shown. */
 export const pagesStop = (key: string) => call<void>('pages_stop', { key });

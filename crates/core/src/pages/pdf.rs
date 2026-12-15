@@ -11,7 +11,12 @@
 //!
 //! A PDF for a printing press ([`for_press`]) has nothing in it but the inks
 //! of the press, by its profile (`press.rs`), and special inks; and what is
-//! said to be printed over what is under it is so.
+//! said to be printed over what is under it is so. It is a file of the
+//! standard that presses ask for, PDF/X-4, which says the press's profile of
+//! the whole file, with marks for cutting and folding where they are asked
+//! for, outside what is printed past the edge. A PDF for archives
+//! ([`Made::Archive`]) is of the standard for those, PDF/A-2b. What is asked
+//! of a file where a document is exported is [`Made`].
 
 mod bookmarks;
 mod drawn;
@@ -37,6 +42,7 @@ use krilla::destination::XyzDestination;
 use krilla::geom::{Point, Rect};
 use krilla::metadata::{DateTime, Metadata};
 use krilla::page::{NumberingStyle, PageLabel, PageSettings};
+use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use typst::layout::{Abs, Transform};
 use typst::model::Destination;
@@ -58,6 +64,49 @@ const MADE_BY: &str = "Glaukopis";
 const LEAST: f64 = 3.0;
 /// A reader is shown a place from so much over it.
 const OVER: f64 = 10.0;
+
+/// What a PDF is made for, as it is asked where a document is exported.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(tag = "for", rename_all = "camelCase")]
+pub enum Made {
+    /// To be read on a screen and printed on one's own printer: the colours of a screen.
+    #[default]
+    Screen,
+    /// To be printed on a press: its inks, PDF/X-4, and the marks asked for.
+    Print(ForPrint),
+    /// To be kept in an archive: PDF/A-2b.
+    Archive,
+}
+
+/// What a file for a press is asked with.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ForPrint {
+    pub press: Pressed,
+    pub marks: Marks,
+}
+
+/// The marks printed outside a page, past what is printed past its edge, for those who cut and fold it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Marks {
+    /// At each corner, where the page is cut.
+    pub cut: bool,
+    /// At each end of every fold of the page (`Page::folds`).
+    pub folds: bool,
+}
+
+/// What a file is made for, as it is written.
+enum Kind<'a> {
+    Screen,
+    Print {
+        press: &'a Arc<Press>,
+        // Read by the marks, which step 26 is making.
+        #[allow(dead_code)]
+        marks: Marks,
+    },
+    Archive,
+}
 
 /// What a file says of itself outside its pages.
 #[derive(Debug, Clone, Default)]
@@ -116,23 +165,36 @@ pub fn written(book: &Book, about: &About) -> Result<Vec<u8>> {
     of(&book.flow, &book.pages, &book.running, about)
 }
 
-/// The pages of a book as a PDF for a printing press, in its inks.
+/// The pages of a book as a PDF for a printing press, in its inks, with no marks.
 pub fn for_press(book: &Book, about: &About, press: &Arc<Press>) -> Result<Vec<u8>> {
-    made(&book.flow, &book.pages, &book.running, about, Some(press))
+    let kind = Kind::Print { press, marks: Marks::default() };
+    made(&book.flow, &book.pages, &book.running, about, &kind)
+}
+
+/// The pages of a book as a PDF made for what is asked.
+pub fn asked(book: &Book, about: &About, asked: &Made) -> Result<Vec<u8>> {
+    let press;
+    let kind = match asked {
+        Made::Screen => Kind::Screen,
+        Made::Print(print) => {
+            press = Arc::new(Press::asked(&print.press)?);
+            Kind::Print { press: &press, marks: print.marks }
+        }
+        Made::Archive => Kind::Archive,
+    };
+    made(&book.flow, &book.pages, &book.running, about, &kind)
 }
 
 /// The same of pages that are in no book.
 pub(super) fn of(flow: &Flow, pages: &[Page], running: &[Running], about: &About) -> Result<Vec<u8>> {
-    made(flow, pages, running, about, None)
+    made(flow, pages, running, about, &Kind::Screen)
 }
 
-fn made(
-    flow: &Flow,
-    pages: &[Page],
-    running: &[Running],
-    about: &About,
-    press: Option<&Arc<Press>>,
-) -> Result<Vec<u8>> {
+fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &Kind) -> Result<Vec<u8>> {
+    let press = match kind {
+        Kind::Print { press, .. } => Some(*press),
+        Kind::Screen | Kind::Archive => None,
+    };
     let mut file = krilla::Document::new_with(SerializeSettings {
         // A colour says which red it means, and not only so much red.
         no_device_cs: true,

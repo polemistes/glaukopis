@@ -704,6 +704,27 @@ fn what_is_sent_is_what_the_interface_declares() {
         ]
     };
     let pages_in_step = glaukopis_core::pages::ties::Found { numbers: 125, paragraphs: [73, 39], by_hand: 3 };
+    let pages_lacks = {
+        use glaukopis_core::pages::lacks::{Lack, Lacking, Side};
+        vec![
+            Lack {
+                page: 3,
+                at: [72.0, 90.0, 200.0, 140.0],
+                what: Lacking::NotSharp { dots: 143.5, name: Some("sea.jpg".into()) },
+            },
+            Lack { page: 4, at: [0.0, 0.0, 420.0, 300.0], what: Lacking::NotSharp { dots: 96.0, name: None } },
+            Lack {
+                page: 4,
+                at: [0.0, 0.0, 420.0, 300.0],
+                what: Lacking::AtTheEdge { sides: vec![Side::Top, Side::Left, Side::Right], past: false },
+            },
+            Lack {
+                page: 5,
+                at: [-9.0, 500.0, 200.0, 304.0],
+                what: Lacking::AtTheEdge { sides: vec![Side::Foot], past: true },
+            },
+        ]
+    };
     let pages_drawn = vec![glaukopis_core::pages::served::PageDrawn { number: 1, stamp: 7, svg: "<svg/>".into() }];
     let page_maps = {
         use glaukopis_core::pages::map::{Kind, MapBox, MapCell, MapLine, MapThing, Margins, PageMap};
@@ -1476,6 +1497,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pagesLayings", "pages.Laying[]", &pages_layings);
     put("pagesDesigns", "pages.DesignShown[]", &pages_designs);
     put("pagesInStep", "pages.InStepFound", &pages_in_step);
+    put("pagesLacks", "pages.Lack[]", &pages_lacks);
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);

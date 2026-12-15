@@ -7209,6 +7209,71 @@ export const pagesInStep: pages.InStepFound = {
   ]
 };
 
+export const pagesLacks: pages.Lack[] = [
+  {
+    "at": [
+      72.0,
+      90.0,
+      200.0,
+      140.0
+    ],
+    "page": 3,
+    "what": {
+      "dots": 143.5,
+      "kind": "notSharp",
+      "name": "sea.jpg"
+    }
+  },
+  {
+    "at": [
+      0.0,
+      0.0,
+      420.0,
+      300.0
+    ],
+    "page": 4,
+    "what": {
+      "dots": 96.0,
+      "kind": "notSharp",
+      "name": null
+    }
+  },
+  {
+    "at": [
+      0.0,
+      0.0,
+      420.0,
+      300.0
+    ],
+    "page": 4,
+    "what": {
+      "kind": "atTheEdge",
+      "past": false,
+      "sides": [
+        "top",
+        "left",
+        "right"
+      ]
+    }
+  },
+  {
+    "at": [
+      -9.0,
+      500.0,
+      200.0,
+      304.0
+    ],
+    "page": 5,
+    "what": {
+      "kind": "atTheEdge",
+      "past": true,
+      "sides": [
+        "foot"
+      ]
+    }
+  }
+];
+
 export const pageMaps: pages.PageMap[] = [
   {
     "boxes": [
