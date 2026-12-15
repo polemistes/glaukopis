@@ -24,10 +24,12 @@ guide, vitest, e2e/keeping-the-pages.mjs). The engine is the main thread's (28b4
 - The whole vitest passes (the 17 files that do not load in a worktree run with
   `server.fs.strict: false`).
 
+- e2e/keeping-the-pages.mjs: 17 of 18 checks pass; the one that fails is the engine's:
+  after the pages are let go, page 2 is still told to have a paragraph given a line
+  `why: 'kept'` (stamps unchanged, no kept adjustment left). e2e/languages.mjs 19 of 19.
+
 ## Now / next
-- `pnpm e2e:build` equivalent in a capped unit (run-e2ebuild.log), then
-  `timeout 300 node e2e/keeping-the-pages.mjs`, screenshots e2e/output/keeping-*.png;
-  then e2e/languages.mjs.
+- Done; reported to the main thread.
 
 ## Decisions
 - `moreLines` is `only: 'here'` (of one place alone), -3..3, 0 called "As it comes",
