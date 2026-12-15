@@ -87,7 +87,7 @@ try {
   // ---- for a screen, as before ----
   await exportDialog(app);
   const fors = await app.exec(`return [...document.querySelectorAll('dialog [data-pdf-for] [role="radio"]')].map((b) => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : ''))`);
-  check('a PDF is asked what it is made for, a screen first and chosen', fors.join() === 'A screen*,A printing press,An archive', fors.join());
+  check('a PDF is asked what it is made for, a screen first and chosen', fors.join() === 'A screen*,A printing press,An archive,A booklet', fors.join());
   check('nothing of a press is asked for a screen', !(await app.exec(`return !!document.querySelector('dialog [data-press]')`)));
 
   // ---- for a press ----
