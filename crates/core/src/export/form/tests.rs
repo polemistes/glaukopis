@@ -59,7 +59,8 @@ fn names_have_the_styles_of_their_divisions_and_the_numbers_of_the_pages() {
         let number = s.there.number.as_ref().map_or("", |n| n.whole.as_str()).to_owned();
         (s.there.style.clone().unwrap_or_default(), number, s.there.begins)
     };
-    assert_eq!(there(&doc.sections[0]), ("heading-chapter".into(), "1".into(), Some(Begins::Page)));
+    // The first chapter begins the text of a textbook, which is at the right.
+    assert_eq!(there(&doc.sections[0]), ("heading-chapter".into(), "1".into(), Some(Begins::Right)));
     assert_eq!(there(&doc.sections[1]), ("heading-section".into(), "1.1".into(), None));
     assert_eq!(there(&doc.sections[2]).1, "2");
     assert_eq!(doc.parts[0].there.style.as_deref(), Some("heading-appendix"));

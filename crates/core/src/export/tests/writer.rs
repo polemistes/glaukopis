@@ -537,9 +537,11 @@ fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
     assert!(!quiet.contains("<text:p"), "{quiet}");
 
     let begins = |words: &str| read.paragraph(words).1.get("master-page-name").cloned().unwrap_or_default();
-    assert_eq!(begins("The word"), "Opener");
+    // The text begins at the right, and its pages before are numbered by themselves (below).
+    assert_eq!(begins("The word"), "Right_20_Page");
+    assert_eq!(begins("The matter"), "Opener");
     assert_eq!(begins("On the first word of the Iliad"), "", "the title begins the page, not what is under it");
-    assert_eq!(begins("For the goddess."), "Quiet_20_Page");
+    assert_eq!(begins("For the goddess."), "Front_20_Quiet_20_Page");
     assert_eq!(begins("What it is not"), "");
     // No empty paragraph stands for a new page.
     assert!(!read.content.contains("Pagebreak"), "{}", read.content);
@@ -565,7 +567,8 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
     let tree = roxmltree::Document::parse(&read.styles).unwrap();
     let masters: Vec<roxmltree::Node> = tree.descendants().filter(|n| n.has_tag_name((STYLE, "master-page"))).collect();
     let layout = |name: &str| {
-        let is = |n: &roxmltree::Node| n.has_tag_name((STYLE, "page-layout")) && n.attribute((STYLE, "name")) == Some(name);
+        let is =
+            |n: &roxmltree::Node| n.has_tag_name((STYLE, "page-layout")) && n.attribute((STYLE, "name")) == Some(name);
         let found = tree.descendants().find(is).unwrap_or_else(|| panic!("no layout {name}"));
         let properties = found.children().find(|n| n.tag_name().name() == "page-layout-properties").unwrap();
         properties.attribute((STYLE, "num-format")).unwrap().to_owned()
@@ -578,11 +581,12 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
         let numbers = if front { "i" } else { "1" };
         assert_eq!(layout(master.attribute((STYLE, "page-layout-name")).unwrap()), numbers, "{name}");
         let shown = master.descendants().filter(|n| n.tag_name().name() == "page-number");
-        assert!(shown.clone().count() > 0 || name.contains("Quiet"), "{name}");
+        let usual = name == "Standard" || name == "Front_20_Standard";
+        assert!(shown.clone().count() > 0 || !usual, "the usual pages have their numbers: {name}");
         assert!(shown.into_iter().all(|n| n.attribute((STYLE, "num-format")) == Some(numbers)), "{name}");
         let next = master.attribute((STYLE, "next-style-name"));
-        let usual = if front { "Front_20_Standard" } else { "Standard" };
-        assert!(next.is_none_or(|next| next == usual), "{name} is followed by {next:?}");
+        let then = if front { "Front_20_Standard" } else { "Standard" };
+        assert!(next.is_none_or(|next| next == then), "{name} is followed by {next:?}");
     }
 
     let begins = |words: &str| read.paragraph(words).1;

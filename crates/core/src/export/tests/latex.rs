@@ -182,6 +182,8 @@ fn heads_and_feet_follow_the_names_of_the_pages() {
 fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
     let Some(s) = setup() else { return };
     let mut r = something_of_everything(&s, "textbook");
+    // The engine takes an element of a kind for one that is no part of the text, a chapter too: here none has a kind.
+    r.document.sections.iter_mut().for_each(|section| section.kind = None);
     let first = r.document.sections[0].heading.clone().unwrap();
     let first = crate::document::plain(&first);
     assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
@@ -191,13 +193,25 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
     let text = at(&l, &format!("{first}}}"));
     let anew = at(&l, "\\pagenumbering{arabic}");
     assert!(begin < anew && anew < text && l.matches("\\pagenumbering{arabic}").count() == 1, "{l}");
-    assert!(l[..anew].trim_end().ends_with(&format!("\\cleardoublepage\\thispagestyle{{opener}}{}", latex::PAGE_HEAD)), "{}", &l[..anew]);
+    assert!(
+        l[..anew]
+            .trim_end()
+            .ends_with(&format!("\\cleardoublepage\\thispagestyle{{opener}}{}", crate::export::latex::PAGE_HEAD)),
+        "{}",
+        &l[..anew]
+    );
 
     // Where no page faces another, on the next page, in the form said.
     r.says(json!({"single": true, "uses": {"all": {"numbers": "a"}}}));
     let l = latex(&s, &r);
     let anew = at(&l, "\\pagenumbering{alph}");
-    assert!(l[..anew].trim_end().ends_with(&format!("\\clearpage\\thispagestyle{{opener}}{}", latex::PAGE_HEAD)), "{}", &l[..anew]);
+    assert!(
+        l[..anew]
+            .trim_end()
+            .ends_with(&format!("\\clearpage\\thispagestyle{{opener}}{}", crate::export::latex::PAGE_HEAD)),
+        "{}",
+        &l[..anew]
+    );
 
     // A design that says nothing of it numbers the pages as ever.
     let l = latex(&s, &something_of_everything(&s, "novel"));

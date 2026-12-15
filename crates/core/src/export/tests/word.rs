@@ -441,7 +441,6 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_word() {
             && val(*n, "pPr/pStyle", "val").is_some_and(|style| style.starts_with("Heading"))
     };
     let text = tree.descendants().find(named).expect("the name the text begins with");
-    let numbered = |n: &Node| (val(*n, "pgNumType", "fmt"), val(*n, "pgNumType", "start"));
     let (before, after): (Vec<Node>, Vec<Node>) =
         tree.descendants().filter(|n| is(*n, "sectPr")).partition(|n| n.range().start < text.range().start);
     assert!(before.len() >= 2, "the title page and the dedication have pages of their own: {}", m.document);
@@ -457,12 +456,20 @@ fn the_pages_before_the_text_are_numbered_by_themselves_in_word() {
     let text = tree.descendants().find(named).expect("the name the text begins with");
     let after: Vec<Node> =
         tree.descendants().filter(|n| is(*n, "sectPr") && n.range().start > text.range().start).collect();
-    assert_eq!((val(after[0], "type", "val"), numbered(&after[0])), (Some("nextPage"), (Some("upperRoman"), Some("1"))));
+    assert_eq!(
+        (val(after[0], "type", "val"), numbered(&after[0])),
+        (Some("nextPage"), (Some("upperRoman"), Some("1")))
+    );
     assert!(after[1..].iter().all(|n| numbered(n) == (Some("upperRoman"), None)), "{}", m.document);
 
     // A document whose design says nothing of it has none.
     let m = made(&s, &whole(&s, "novel"), "no-front");
     assert!(!m.document.contains("w:start="), "{}", m.document);
+}
+
+/// How a section numbers its pages, and from what, where it says so.
+fn numbered<'a>(n: &Node<'a, '_>) -> (Option<&'a str>, Option<&'a str>) {
+    (val(*n, "pgNumType", "fmt"), val(*n, "pgNumType", "start"))
 }
 
 /// Something is said of a paragraph, whatever it is.

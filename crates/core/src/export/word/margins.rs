@@ -392,7 +392,7 @@ pub fn sections(text: &str, f: &Form, before: &HashMap<String, f64>, lettered: b
                     front = None;
                 }
                 section = Section::new(what, &how, front.unwrap_or(f.page.numbers));
-                section.anew = text && f.page.front.is_some();
+                section.anew = text;
                 opened = false;
             }
         }
