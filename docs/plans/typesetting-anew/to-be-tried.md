@@ -93,6 +93,10 @@ The last four are new, and not in that package; the rest was there before, and i
     document that type. In the type's menu (the three dots at it), **Save as a file…**, and on your other computer **Take in a type…** under
     the list; or just see it there, since your own types follow you.
 25. *(next package)* Give a box in a **Textbook** document a text, and choose its style under **Of the type**, as *Standfirst*.
+26. *(next package)* Choose for a document of your own, on the pages, **Non-fiction**, **Academic book**, **Poems**, **Play**,
+    **Screenplay**, **Paper**, **Thesis**, **Report** and **Letter**, and look at each. A book's pages before the text are numbered i, ii,
+    iii: try **Pages before the text** beside *Page numbers* in the three dots of the document. For a letter, fill in your name, address
+    under *Affiliation*, e-mail and date in *Document properties*, and make an element whose part is **Recipient**.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -101,8 +105,9 @@ and whether anything in the panel is in the way.
 
 By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md`, *What remains*):
 
-- Only the novel, the textbook, the article and the manuscript have pages of their own. Those of the journals and the publishers
-  are as the manuscript, on A4; all others have the plain ones, in every kind of file. (D; those of the journals and the publishers wait)
+- The presentation, the news article, the blog post, and the types laid page by page (picture book, magazine, poster, leaflet, book
+  cover) have plain pages. Those of the journals and the publishers are as the manuscript, on A4. (D; those of the journals and the
+  publishers wait)
 - Colours in the PDF are those of a screen. (E)
 - *Keep the pages* is not there. (F)
 
@@ -134,7 +139,10 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 - What is asked of the width of one image among several beside each other does nothing.
 - What was said on the pages of a table, or of a part of it, is lost where the whole table is dragged elsewhere in the text, or cut and pasted.
 - A cell much too narrow for what is in it has its text a little past its side.
-- Front matter is numbered on with the rest, and not with i, ii, iii.
+- A chapter by another hand has its names under its name only where its text is in an element after the title block.
+- A screenplay does not write (MORE) and (CONT'D) where a speech goes on over a page.
+- In a Writer file the contents gives the numbers of the pages before the text as 5, 10 where the pages say v, x.
+- A poem without a title is not in the contents.
 - Where the margins are adjusted in one element, that begins a new page, and so does what comes after it.
 - With a throw of the wheel through many pages at once a page may be white for a moment.
 - The pages of a long book take some 500 MB of memory while they are shown.

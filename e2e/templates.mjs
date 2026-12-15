@@ -159,7 +159,7 @@ try {
   );
   check(
     'chosen, it offers no way back but the choosing of another',
-    !(await app.exec(`return Array.from(document.querySelectorAll('dialog[open] .chooser .top button:not([data-save-type])')).length`)),
+    !(await app.exec(`return Array.from(document.querySelectorAll('dialog[open] .chooser .top button:not([data-save-type]):not([data-on-pages])')).length`)),
   );
   // The second step, narrowed to what is made for an article.
   await app.exec(`document.querySelector('dialog[open] .chooser details[data-step]').open = true;`);

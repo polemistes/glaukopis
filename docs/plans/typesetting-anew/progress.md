@@ -973,3 +973,37 @@ For the steps that come:
 - A font taken in from the computer keeps its path there in the library's record (`origin`), which goes with the library to the other
   computers: of a kind with the fault of file paths noted on `main`.
 - The text of a box laid with no room inside its edges touches them (seen again in `pages-type-styles`).
+
+## Step 23, the types of books and of what is handed in (2026-12-15)
+
+Built: pages of their own and choices for *Non-fiction* (a new type), the *Academic book*, *Poems*, the *Play*, the *Screenplay*, the
+*Paper*, the *Thesis*, the *Report* and the *Letter* (`resources/templates/`), each with a test that makes a whole document of its kind in
+English and Norwegian (`pages/types_books_tests.rs`, `types_stage_tests.rs` with its texts in `pages/tried/stage/`, `types_handed_tests.rs`);
+the collection of stories on the novel; front matter numbered by itself (`uses.all.front`, `Pages::front` in `carried.rs`, `running.rs`;
+*Pages before the text* in the panel), and in Word, Writer and LaTeX (`Told::front`, `form::Page::front`, `PageBegins::text`); a title page
+about an element none of the document's, without its title under a printed name, its lines taking `-after-` styles and signs (`made.rs`); the
+notes at the end in the contents and with pages by `uses.notes` (`ends.rs`, `Reader::ends`); a null in `uses` letting go of pages
+(`design.rs`); the part *Recipient* and the fields `{date}`, `{place}`, `{affiliation}`, `{email}`; a word of the map never over a printed
+thing (`map.rs`). All types with pages of their own are among what the dice throw (`TYPES` in `book_tests.rs`). Record 0211. On Opus: the
+main thread made the engine's parts and took in four helpers: books, what is spoken, what is handed in, and the other files' front matter.
+
+**Looked at**: every page of each type in both languages, and of each option, by the helpers; the main thread looked again at the poems, the
+play in Norwegian, the screenplay, the letter, the paper and the thesis. What looking found and mended: a title block under a chapter took
+the title page's pages and printed the title again; the notes at the end had no place in the contents and no pages to open with; the
+notes' title took the size of `heading-1`; a byline could not look otherwise than the book's title page; an option could not take an
+element's pages away. Script: `choosing-a-type` sees every type with pages of its own otherwise than the plain document, and with
+`options` takes every type that names choices with others.
+
+For the steps that come:
+
+- (owner) A byline under a chapter whose own text is written in the chapter itself stands after that text: the chapter's text must be in
+  an element after the title block. Whether a title block about an element should stand before its text is the owner's to say.
+- A screenplay has no *(MORE)* and *(CONT'D)* where a speech goes on over a page: words that the engine puts where a paragraph breaks.
+- Writer's contents gives the front's page numbers in ordinary figures.
+- A poem without a title is not in the contents, and gets no room before it where poems run on. A stanza ending at a page's foot cannot be
+  told from one going on.
+- The words of a box cannot leave out what stands between an empty field and the next; a words box has one look for all its lines.
+- An entry of a contents cannot name a chapter's authors; the running head over the notes at the end says *Notes*, not the pages they are to.
+- `over_notes` gives the notes' title the depth styles: a design that bases `notes-title` on a chapter's style gets its size twice.
+- Two parts with the same element id break `maps_are_right` (`whole_tests::part` uses the kind as the id).
+- The long dice are thrown after step 24, at the end of stage D, with the fourteen types among them.

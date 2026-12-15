@@ -2063,6 +2063,12 @@ export const templateSummaries: templates.TemplateSummary[] = [
         "part": "contents"
       },
       {
+        "part": "list-of-figures"
+      },
+      {
+        "part": "list-of-tables"
+      },
+      {
         "kind": "foreword"
       },
       {
@@ -2096,12 +2102,90 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "name": "Academic book",
     "pages": {
       "font": "Libertinus Serif",
-      "height": 297.0,
-      "lineSpacing": 1.2,
-      "paper": "a4",
+      "height": 234.0,
+      "lineSpacing": 1.1,
+      "paper": "custom",
       "size": 10.5,
       "style": "chicago-notes-bibliography",
-      "width": 210.0
+      "width": 156.0
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "contents": [
+      {
+        "kind": "cover"
+      },
+      {
+        "part": "half-title"
+      },
+      {
+        "part": "title-page"
+      },
+      {
+        "kind": "copyright"
+      },
+      {
+        "kind": "dedication"
+      },
+      {
+        "kind": "epigraph"
+      },
+      {
+        "part": "contents"
+      },
+      {
+        "part": "list-of-figures"
+      },
+      {
+        "kind": "foreword"
+      },
+      {
+        "kind": "preface"
+      },
+      {
+        "part": "body"
+      },
+      {
+        "kind": "afterword"
+      },
+      {
+        "kind": "appendix"
+      },
+      {
+        "kind": "acknowledgements"
+      },
+      {
+        "part": "notes"
+      },
+      {
+        "part": "bibliography"
+      },
+      {
+        "kind": "about-the-author"
+      }
+    ],
+    "description": "",
+    "group": "book",
+    "id": "non-fiction",
+    "name": "Non-fiction",
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": 234.0,
+      "lineSpacing": 1.2,
+      "paper": "custom",
+      "size": 11.0,
+      "style": "chicago-notes-bibliography",
+      "width": 156.0
     },
     "requirements": {
       "abstractWords": null,
@@ -2235,7 +2319,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
     }
   },
   {
-    "basedOn": "plain",
+    "basedOn": "novel",
     "checked": "2026-10-11",
     "confidence": "medium",
     "contents": [
@@ -2270,12 +2354,12 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "name": "Collection of stories",
     "pages": {
       "font": "Libertinus Serif",
-      "height": 297.0,
+      "height": 195.0,
       "lineSpacing": 1.2,
-      "paper": "a4",
+      "paper": "custom",
       "size": 10.5,
       "style": "chicago-notes-bibliography",
-      "width": 210.0
+      "width": 125.0
     },
     "requirements": {
       "abstractWords": null,
@@ -2410,8 +2494,8 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-10-11",
-    "confidence": "low",
+    "checked": "2026-12-15",
+    "confidence": "medium",
     "contents": [
       {
         "part": "title-page"
@@ -2432,12 +2516,12 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "name": "Play",
     "pages": {
       "font": "Libertinus Serif",
-      "height": 297.0,
-      "lineSpacing": 1.2,
-      "paper": "a4",
+      "height": 198.0,
+      "lineSpacing": 1.1,
+      "paper": "custom",
       "size": 10.5,
       "style": "chicago-notes-bibliography",
-      "width": 210.0
+      "width": 129.0
     },
     "requirements": {
       "abstractWords": null,
@@ -2449,8 +2533,8 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-10-11",
-    "confidence": "low",
+    "checked": "2026-12-15",
+    "confidence": "medium",
     "contents": [
       {
         "part": "title-page"
@@ -2464,13 +2548,13 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "screenplay",
     "name": "Screenplay",
     "pages": {
-      "font": "Libertinus Serif",
-      "height": 297.0,
-      "lineSpacing": 1.2,
-      "paper": "a4",
-      "size": 10.5,
+      "font": "Courier Prime",
+      "height": 279.5,
+      "lineSpacing": 0.9,
+      "paper": "letter",
+      "size": 12.0,
       "style": "chicago-notes-bibliography",
-      "width": 210.0
+      "width": 216.0
     },
     "requirements": {
       "abstractWords": null,
@@ -2482,11 +2566,14 @@ export const templateSummaries: templates.TemplateSummary[] = [
   },
   {
     "basedOn": "plain",
-    "checked": "2026-10-11",
-    "confidence": "low",
+    "checked": "2026-12-15",
+    "confidence": "medium",
     "contents": [
       {
         "part": "title-page"
+      },
+      {
+        "kind": "copyright"
       },
       {
         "kind": "dedication"
@@ -2510,12 +2597,12 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "name": "Poems",
     "pages": {
       "font": "Libertinus Serif",
-      "height": 297.0,
+      "height": 216.0,
       "lineSpacing": 1.2,
-      "paper": "a4",
-      "size": 10.5,
+      "paper": "custom",
+      "size": 11.0,
       "style": "chicago-notes-bibliography",
-      "width": 210.0
+      "width": 138.0
     },
     "requirements": {
       "abstractWords": null,

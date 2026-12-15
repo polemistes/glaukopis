@@ -8,13 +8,14 @@
 // the pages of the side then those of the textbook with the options taken, and
 // the choosing opened anew from the menu of the size telling them again;
 // Escape back to the pages, nothing chosen; undone, the novel's pages again;
-// and a double click on a type, which chooses it.
+// and a double click on a type, which chooses it. Every type with pages of its own looks
+// otherwise than the plain document; with `options`, every type that names its choices is taken with other options.
 // Screenshots in e2e/output/choosing-a-type-<n>-<what>.png.
 //
 //     node e2e/choosing-a-type.mjs           the document of a few chapters
 //     node e2e/choosing-a-type.mjs long      measures how long each type takes with a book of some 200,000 words
 //     node e2e/choosing-a-type.mjs options   each type with pages of its own chosen with other options, a picture of its pages
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
@@ -41,6 +42,15 @@ const otherwise = {
     { font: 'liberation-sans', numbers: 'none' },
   ],
 };
+// Every other type that names its own choices is taken once with the second option of each (step 23).
+for (const file of readdirSync(join(import.meta.dirname, '../resources/templates'))) {
+  if (!file.endsWith('.json')) continue;
+  const type = JSON.parse(readFileSync(join(import.meta.dirname, '../resources/templates', file), 'utf8'));
+  if (otherwise[type.id] || !type.choices?.length) continue;
+  otherwise[type.id] = [Object.fromEntries(type.choices.map((choice) => [choice.id, choice.options.at(1)?.id ?? choice.options[0].id]))];
+}
+/** The general types that have pages of their own, each of which looks otherwise than the plain document. */
+const designed = ['novel', 'textbook', 'article', 'manuscript', 'non-fiction', 'book', 'poems', 'play', 'screenplay', 'paper', 'thesis', 'report', 'letter', 'story-collection'];
 const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok: !!ok });
@@ -192,7 +202,7 @@ try {
   check('the type taken is made first', order[0][0] === 'novel', order[0][0]);
   check('the novel is stood for by the first page of its text, and not by its title page', all.novel.page > 1, `page ${all.novel.page}`);
   check('the article has its text on its first page, under the title', all.article.page === 1, `page ${all.article.page}`);
-  check('the four types with pages of their own each look otherwise than the plain document', ['novel', 'textbook', 'article', 'manuscript'].every((id) => all[id].sum !== all.plain.sum));
+  check('the types with pages of their own each look otherwise than the plain document', designed.every((id) => all[id].sum !== all.plain.sum), designed.filter((id) => all[id].sum === all.plain.sum).join(' '));
   await app.exec(`${typeEl('plain')}.scrollIntoView({ block: 'start' })`);
   await sleep(600);
   await app.screenshot('choosing-a-type-1-opened');

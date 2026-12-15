@@ -1270,7 +1270,7 @@ press it to go there.
 - **Page numbers** can be counted apart for **Pages before the text**: the title page,
   the contents, a preface. Choose *i, ii, iii* there, and those pages are numbered so,
   while the text itself begins at 1 on a right-hand page. **With the text** numbers them
-  all on together. The academic book, the textbook and the thesis begin so.
+  all on together. The academic book, non-fiction, the textbook and the thesis begin so.
 
 A colour is chosen among those of the document, the plain ones or any other, also
 in inks, with how much shows through it; the ground of something can go from one colour to
@@ -1386,6 +1386,11 @@ an element that has a box stands the page it is on, **p. 4**, or **p. 4–5**
 where it goes on through boxes on several pages; the one the box contains is
 marked. Under the elements stand **The text that runs from page to page**,
 which then goes on in this box, and **Page number**.
+
+A box of words of its own, as the head or the foot of a page, can have among them
+the page number, the number of pages, the name of what the page stands in, and of the
+document its title, its author, its date and its place, and the affiliation and e-mail
+of its first author, as *Document properties* has them.
 
 An element that is given to a box is taken out of the running text, and the
 text after it closes up. It is still where it was in the document: only its
@@ -4324,8 +4329,10 @@ in their groups:
   student's or a conference paper; and a
   **report**, with abstract, contents,
   text, appendices and bibliography.
-- **Books and theses**: an **academic book**, with half-title, a title
-  block on a page of its own, copyright page, dedication and epigraph, the contents, foreword,
+- **Books and theses**: **non-fiction**, a book that tells of something to any
+  reader, a history, a biography or popular science; an **academic book**, with half-title, a title
+  block on a page of its own, copyright page, dedication and epigraph, the contents and the lists
+  of figures and tables, foreword,
   preface and acknowledgements, the chapters, then appendices, glossary,
   notes, bibliography and a note on the author; a **textbook**, with the same
   parts, numbered chapters and sections, and its notes in a wide margin, each
@@ -4345,7 +4352,7 @@ in their groups:
   directions; and a **screenplay**, the script on the standard page.
 - **Other**: a **news article**, with a standfirst over the text; a **blog
   post**, the text alone, as a web page or as Markdown for a site that makes
-  its own pages; a **letter**, the text and a signature; a **manuscript**, as it
+  its own pages; a **letter**, whom it goes to, the text and a signature; a **manuscript**, as it
   is sent to whoever asks for one; and a **presentation**, whose pages are to be
   shaped as a screen, and are those of the plain document so far.
 
@@ -4390,14 +4397,45 @@ that and no chapter. In
 a novel a chapter without a name has its number over it, and one with a name has
 that alone.
 
-Four document types have pages of their own, the same on the screen, in print and
-in every kind of file (see *The pages*): the **novel**, of 125 by 195 millimetres;
-the **textbook**, of 180 by 240; the **journal article**, in two columns on A4; and
-the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
-short story and every type for a journal, a publisher or a style guide have too.
-The others have plain pages until their own are made: A4, the page numbered at its
-foot, an element that stands first beginning a page, images and tables numbered.
-What they bring besides is their parts, their reference style and what they require.
+The document types have pages of their own, the same on the screen, in print and
+in every kind of file (see *The pages*):
+
+- the **novel**, of 125 by 195 millimetres, whose pages the collection of stories has too;
+- **non-fiction**, of 156 by 234, its chapters numbered over their names, its notes
+  together at the end of the book under the name of each chapter, opening as a chapter
+  does and in the contents, its pictures captioned without a number;
+- the **academic book**, of 156 by 234, its chapters and sections numbered, its notes at
+  the foot counted anew in each chapter, its figures and tables numbered by chapter;
+- the **textbook**, of 180 by 240, its notes in a wide margin;
+- **poems**, of 138 by 216, each poem beginning a page of its own a little way down, its
+  title the poem's name; a part of the collection is numbered on a page of its own. Write
+  the lines as verse, a stanza a paragraph; a line too long for the page turns over, set in;
+- the **play**, of 129 by 198, each act beginning a page, a scene within it; the speaker,
+  written as such, stands in small capitals before the speech, and the directions in italics;
+- the **screenplay**, on the standard page in Courier Prime, its scene headings, action,
+  characters, dialogue and transitions where studios want them; the name of an element is
+  printed as a scene heading. It does not yet write *(MORE)* and *(CONT'D)* where a speech
+  goes on over a page;
+- the **paper**, on A4, its title at the head of its first page, with room to mark;
+- the **thesis**, on A4, its chapters beginning pages and its appendices lettered;
+- the **report**, its sections numbered and its headings in a colour of their own;
+- the **letter**, set as the window of an envelope wants it: your name, address and e-mail
+  from *Document properties* at the top, the element that is the part **Recipient** where the
+  window is, the date as you wrote it there, then the text and the signature; a letter of one
+  page has no number;
+- the **journal article**, in two columns on A4; and
+- the **manuscript**, on A4 in double spacing, whose pages the novel manuscript, the
+  short story and every type for a journal, a publisher or a style guide have too.
+
+The presentation, the news article and the blog post have plain pages until their own
+are made: A4, the page numbered at its foot, an element that stands first beginning a
+page, images and tables numbered. The academic book, the textbook, non-fiction and the
+thesis number the pages before the text by themselves, *i, ii, iii*, and the text from 1.
+
+**A chapter by another hand**, in an academic book: write who wrote it in the chapter's
+own *Document properties*, and put a title block first under the chapter, with the
+chapter's text in an element after it. The names stand in italics under the chapter's
+name, which is not printed again.
 
 **The document types can be seen on the pages.** **See them on the pages**, over
 the list of the tab, closes *Document properties* and shows every document type in
@@ -4409,10 +4447,11 @@ whose pages are those of the manuscript, are chosen in the tab. The page shown o
 each is the first on which the text of the document stands, so that a title page
 does not stand for a type alone, and they come one after another, those in view
 first. The one the document has is marked as they open. Click one, and at the right
-stand its name, the few choices it offers and **Use this**. The novel, the
-textbook, the article and the manuscript offer the **page**, in the sizes usual for
-them, the **font**, where **chapters begin**, where the **page numbers** stand, and
-the **title at the top of pages**; each is set to what the document has, and for
+stand its name, the few choices it offers and **Use this**. Most offer the **page**,
+in the sizes usual for them, and the **font**; a book where **chapters begin**, where
+the **page numbers** stand, and the **title at the top of pages**; others what makes
+sense for them, as whether poems begin a page, where a play's speaker stands, or the
+colour of a report's headings. Each is set to what the document has, and for
 another type to what that type has. A choice changed sets the page of that type
 again with it. **Use this**, or a double click on a page, chooses that type for the
 document with what was chosen, as choosing in the tab does: what goes with the type

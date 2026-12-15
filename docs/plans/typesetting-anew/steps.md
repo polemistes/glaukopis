@@ -56,8 +56,8 @@ session, and the table goes on:
 | 20 | Pages laid one by one, designs of pages, and what is told of a page (stage B) | done 2026-12-14 |
 | 21 | Texts that are tied (stage B) | done 2026-12-14; with it stage B is done |
 | 22 | Choosing a type, and a type of one's own (stage D) | done 2026-12-15 |
-| 23 | The types of books and of what is handed in (stage D) | **next** |
-| 24 | The types that are laid page by page (stage D) | after 23 |
+| 23 | The types of books and of what is handed in (stage D) | done 2026-12-15 |
+| 24 | The types that are laid page by page (stage D) | **next** |
 | 25 | Print: inks (stage E) | after 24; it needs only 13, and may be asked for earlier |
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | after 25. A printer or someone with Acrobat checks a file |
 | 26a | Print: a booklet on one's own printer (stage E) | after 26; it needs only 13, and may be asked for earlier |
