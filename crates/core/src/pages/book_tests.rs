@@ -1012,7 +1012,11 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
         assert!(which == 4 || (which + turn) % 4 == 1 || begun.0 > begun.1, "nothing was run in");
         assert!(*twice > 60, "{twice}");
         eprintln!("{which}: {smaller} were made smaller until they had room");
-        assert!(if which == 13 { smaller > 5 || turn > 0 } else { smaller == 0 || which == 12 }, "{smaller}");
+        // The thirteenth makes text smaller in every turn; the twelfth, and the slides of the twentieth, where a throw has made one long.
+        assert!(
+            if which == 13 { smaller > 5 || turn > 0 } else { smaller == 0 || [12, 19].contains(&which) },
+            "{smaller}"
+        );
         // Where two texts keep pace all of an element is made again, and where one goes on in boxes of its own all pages
         // that has them after a change in it: that may come to be most of the document. So on the pages laid by hand, whose
         // boxes carry elements.
