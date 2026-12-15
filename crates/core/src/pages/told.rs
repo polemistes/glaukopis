@@ -453,7 +453,21 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
 fn box_stamp(flow: &Flow, (page, running): (&Page, &Running), of: &PageBox, empty: bool, h: &mut DefaultHasher) {
     // What is over in a box is told of, and not seen; nor are its name and what it was to carry. What
     // it names is told with its map, which is asked for with this.
-    let PageBox { name: _, carries: _, named, comes: _, room, look, shape, turn, holds, lines, over: _, stays } = of;
+    let PageBox {
+        name: _,
+        carries: _,
+        named,
+        comes: _,
+        room,
+        look,
+        shape,
+        turn,
+        holds,
+        lines,
+        over: _,
+        left: _,
+        stays,
+    } = of;
     named.hash(h);
     room_of(room, h);
     key_of(look).hash(h);

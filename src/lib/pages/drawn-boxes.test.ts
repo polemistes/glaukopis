@@ -85,12 +85,12 @@ describe('where a box is said to stand', () => {
 });
 
 describe('what a box that is drawn is kept by', () => {
-  it('is the first letter of its page, where it names nothing', () => {
+  it('is the letter in the middle of the text of its page, where it names nothing', () => {
     const { project, a } = document();
-    const map = page([text(a, 2, 60, 14), text(a, 3, 80)]);
+    const map = page([text(a, 2, 60, 14), text(a, 3, 80, 5), text(a, 4, 100)]);
     expect(keptBy(project, PROJECT, map, 'nothing')).toEqual({
       element: a,
-      from: { steps: [{ block: 2 }], at: 0 },
+      from: { steps: [{ block: 3 }], at: 5 },
     });
     expect(keptBy(project, PROJECT, map, undefined).element).toBe(a);
   });
@@ -110,7 +110,7 @@ describe('what a box that is drawn is kept by', () => {
     const elsewhere = page([text(a, 4, 60), text(a, 5, 80)]);
     expect(keptBy(project, PROJECT, elsewhere, { element: c })).toMatchObject({
       element: a,
-      from: { steps: [{ block: 4 }] },
+      from: { steps: [{ block: 5 }] },
     });
     const goesOn = page([text(b, 3, 60), text(c, 'name', 80)]);
     expect(keptBy(project, PROJECT, goesOn, { element: b })).toEqual({

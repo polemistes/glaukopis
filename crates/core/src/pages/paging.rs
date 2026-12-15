@@ -89,8 +89,17 @@ pub struct PageBox {
     pub lines: Vec<Rect>,
     /// It has no room for all that it carries, and nothing after it has.
     pub over: bool,
+    /// What it had no room for, which is not printed: nothing is printed past a box.
+    pub left: Left,
     /// It is there, with its ground and its lines, though nothing stands in it.
     pub stays: bool,
+}
+
+/// What a box had no room for and leaves out: so many lines, and so many pictures, tables or parts of them.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Left {
+    pub lines: usize,
+    pub others: usize,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -270,6 +279,7 @@ impl SheetBox {
             holds,
             lines: Vec::new(),
             over: false,
+            left: Left::default(),
             stays: self.stays(),
         }
     }

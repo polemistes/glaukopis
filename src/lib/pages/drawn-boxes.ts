@@ -14,9 +14,10 @@
  *   and the box stands on the page where the text comes to where that was
  *   written. So a text that is taken out of the text it stood in, and a
  *   picture that is placed, go with what is about them;
- * - *a letter of the page*, the first that is not in what the box names: the
- *   box stands on the page that has that letter, as all that is said of one
- *   page does;
+ * - *a letter of the page*, that in the middle of its text, of what is not in
+ *   what the box names: the box stands on the page that has that letter, as
+ *   all that is said of one page does, and so on the page that has the greater
+ *   part of the text it was drawn beside (`letterOf`);
  * - *the document*, where the page has no letter: the first page.
  *
  * **On a page laid by hand** (`PageMap.own`, step 20) it is no adjustment: the
@@ -101,6 +102,31 @@ const isIn = (project: Project, id: string | null, over: string) =>
 
 const things = (map: PageMap) => map.boxes.flatMap((box) => box.things);
 const firstLetter = (thing: MapThing) => thing.lines?.[0]?.words[0]?.[2] ?? 0;
+
+/**
+ * The letter in the middle of the text of a page, of what is `outside` what a
+ * box names: of the running text where there is some, else of all that stands
+ * on the page. A box that goes with it stands on the page that has the greater
+ * part of that text, whatever comes before it. Nothing where no word is there.
+ */
+export function letterOf(
+  map: PageMap,
+  outside: (element: string | null) => boolean = () => true,
+): (Spot & { element: string }) | null {
+  const words = (boxes: PageMap['boxes']) =>
+    boxes
+      .flatMap((box) => box.things)
+      .filter((thing) => thing.place.element && outside(thing.place.element))
+      .flatMap((thing) =>
+        (thing.lines ?? []).flatMap((line) => line.words.map((word) => ({ thing, word }))),
+      );
+  const running = words(map.boxes.filter((box) => box.carries === 'text'));
+  const all = running.length ? running : words(map.boxes);
+  const middle = all[Math.floor(all.length / 2)];
+  if (!middle?.thing.place.element) return null;
+  const { element, steps } = middle.thing.place;
+  return { element, steps, at: middle.word[2] };
+}
 const begins = (thing: MapThing, element: string) => {
   const [first] = thing.place.steps;
   if (thing.place.element !== element || thing.place.steps.length !== 1) return false;
@@ -126,6 +152,8 @@ export function keptBy(
   if (named && !element && home) return { element: home.element };
   // A letter of the page that is not in what the box names, which stands wherever the box does.
   const outside = (id: string | null) => !element || !isIn(project, id, element);
+  const middle = letterOf(map, outside);
+  if (middle) return { element: middle.element, from: { steps: middle.steps, at: middle.at } };
   const { from } = map;
   if (from?.element && outside(from.element))
     return { element: from.element, from: { steps: from.steps, at: from.at } };
