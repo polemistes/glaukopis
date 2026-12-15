@@ -70,6 +70,8 @@ pub mod held;
 #[cfg(test)]
 mod held_tests;
 pub mod keeping;
+#[cfg(test)]
+mod keeping_tests;
 pub mod lacks;
 #[cfg(test)]
 mod lacks_tests;

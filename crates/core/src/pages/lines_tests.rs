@@ -510,3 +510,34 @@ fn a_space_can_be_so_much_wider_than_it_would_be() {
     assert!((set(1.5)[0] - usual[0] - 1.5).abs() < 1e-9 && set(1.5)[1] == usual[1]);
     assert!(set(-50.0)[0] > 0.0);
 }
+
+#[test]
+fn a_paragraph_comes_to_a_line_more_or_fewer_where_it_can_give() {
+    // Over many widths, a paragraph is asked for a line fewer and a line more: where it comes to that, its spaces are
+    // no further from their best than they may be, and it is no more than one part in a hundred closer or wider.
+    let m = measured(&format!("{ENGLISH} {ENGLISH}"), Look { align: Align::Justified, ..look() });
+    let (mut fewer, mut more, mut widths) = (0, 0, 0);
+    for width in (220..=340).step_by(6).map(f64::from) {
+        widths += 1;
+        let rooms = wide(width);
+        let as_it_is = m.lines(&want(&rooms)).to_vec();
+        for by in [-1, 1] {
+            let given = m.lines(&Want { more: by, ..want(&rooms) }).to_vec();
+            covers(&m, &given);
+            if given.len() == as_it_is.len() {
+                // It could not be done, and the paragraph is as it would be.
+                assert_eq!(given, as_it_is, "at {width}");
+                continue;
+            }
+            assert_eq!(given.len() as i32, as_it_is.len() as i32 + by, "at {width}");
+            let worst = |lines: &[Line]| lines.iter().filter(|l| !l.last).map(|l| l.ratio.abs()).fold(0.0, f64::max);
+            assert!(worst(&given) <= worst(&as_it_is).max(1.0) + 1e-6, "at {width}");
+            assert!(given.iter().all(|l| !l.too_full() && l.gives <= 0.012 + 1e-9), "at {width}");
+            if by < 0 { fewer += 1 } else { more += 1 }
+        }
+    }
+    // Most paragraphs of some length can give a line one way or the other, as the trial found.
+    assert!(fewer + more >= widths / 2, "{fewer} fewer and {more} more of {widths}");
+    // A paragraph that is not asked for more is as it was.
+    assert_eq!(m.lines(&Want { more: 0, ..want(&wide(300.0)) }).to_vec(), whole(&m, 300.0));
+}

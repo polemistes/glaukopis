@@ -109,6 +109,10 @@ impl Moved {
         state(&mut page.from);
         state(&mut page.next);
         page.looked = page.looked.iter().map(|&(a, b)| (self.to(a), self.to(b))).collect();
+        if let Some(aim) = &mut page.aimed {
+            aim.item = self.to(aim.item);
+        }
+        page.given.iter_mut().for_each(|given| given.0 = self.to(given.0));
         for piece in page.boxes.iter_mut().flat_map(|b: &mut PageBox| b.holds.pieces_mut()) {
             let filled = &mut piece.filled;
             state(&mut filled.next);
@@ -170,6 +174,8 @@ impl Book {
             *self = Book::after(read, self.design.clone(), Some(self));
             return (0..self.pages.len()).collect();
         }
+        // Where the pages came to be kept otherwise, any page may end elsewhere, though nothing is written otherwise.
+        let kept = read.kept != self.flow.read.kept;
         let flow = Flow::after(read, Some(&self.flow));
         let before = std::mem::replace(&mut self.flow, flow);
         let (old, new) = (&before.keys, &self.flow.keys);
@@ -177,7 +183,7 @@ impl Book {
         let mut made = Vec::new();
         let moved = Moved { first, same: old.len() - last, by: new.len() as isize - old.len() as isize };
         let maker = Maker::new(&self.flow, &self.design);
-        if first < old.len() || first < new.len() {
+        if first < old.len() || first < new.len() || kept {
             let mut pages: Vec<Page> = Vec::new();
             let mut rest = std::mem::take(&mut self.pages).into_iter().peekable();
             let mut state = self.flow.start();
@@ -195,7 +201,7 @@ impl Book {
                 {
                     // A page that was made to end somewhere is to be so still (`keeping.rs`).
                     let aimed = |page: &Page| page.aimed.map(|aim| Some((moved.item(aim.item)?, aim.at, aim.why)));
-                    let aim = maker.kept_after(&state.at).map(|k| (k.item, k.at));
+                    let aim = maker.kept_after(number, &state.at).map(|k| (k.item, k.at));
                     let aims = |page: &Page| match aimed(page) {
                         None => aim.is_none(),
                         Some(None) => false,

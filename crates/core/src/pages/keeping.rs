@@ -56,6 +56,25 @@ fn place(at: &At) -> (usize, usize) {
     (at.item, at.at)
 }
 
+/// How many lines of a paragraph stand on a page.
+fn lines_of(page: &Page, item: usize) -> usize {
+    let lines = page.text().flat_map(|piece| &piece.filled.things);
+    lines.filter(|put| put.of == Of::Item(item) && matches!(put.what, Stands::Line(_))).count()
+}
+
+/// The last line of a paragraph stands on a page.
+fn ends_on(page: &Page, item: usize) -> bool {
+    let lines = page.text().flat_map(|piece| &piece.filled.things);
+    lines
+        .into_iter()
+        .any(|put| put.of == Of::Item(item) && matches!(&put.what, Stands::Line(line) if line.end_of_paragraph))
+}
+
+/// Two pages end at one place.
+fn same(a: &Page, b: &Page) -> bool {
+    place(&a.next.at) == place(&b.next.at)
+}
+
 /// The page came nearer to where it is to end than another.
 fn nearer(now: &Page, was: &Page, more: i32) -> bool {
     let (now, was) = (place(&now.next.at), place(&was.next.at));
@@ -75,12 +94,12 @@ impl super::flow::Flow {
 }
 
 impl Maker<'_> {
-    /// Where the pages are kept: where the page after one that begins at a
-    /// place was to begin, the first place after it where a page began then.
-    pub(super) fn kept_after(&self, from: &At) -> Option<Aim> {
-        let kept = &self.flow.read.kept;
-        let next = kept.partition_point(|k| (k.item, k.at) <= place(from));
-        kept.get(next).map(|k| Aim { item: k.item, at: k.at, why: Why::Kept })
+    /// Where the pages are kept: where the page after one of a number was to
+    /// begin, as the page of the number after it began then. None where that
+    /// is not after where it begins now, as where pages have come to be more.
+    pub(super) fn kept_after(&self, number: usize, from: &At) -> Option<Aim> {
+        let kept = self.flow.read.kept.iter().find(|k| k.page == number + 1)?;
+        ((kept.item, kept.at) > place(from)).then_some(Aim { item: kept.item, at: kept.at, why: Why::Kept })
     }
 
     /// The page that was made from a state, ending where it is to as far as
@@ -91,7 +110,9 @@ impl Maker<'_> {
         if start.less > 0 || !self.flow.ties.is_empty() {
             return draft;
         }
-        let Some(aim) = self.kept_after(&from.at).or_else(|| self.end_alone(&draft.page)) else { return draft };
+        let Some(aim) = self.kept_after(number, &from.at).or_else(|| self.end_alone(&draft.page)) else {
+            return draft;
+        };
         draft.page.aimed = Some(aim);
         let ends = |page: &Page| place(&page.next.at).cmp(&(aim.item, aim.at));
         let more = match ends(&draft.page) {
@@ -108,10 +129,16 @@ impl Maker<'_> {
             *even = start.clone();
             let mut tried = self.pinned(number, from, even);
             let now = ends(&tried.page);
-            // It is to stand wholly on the page still, and the page to come nearer to where it is to end, not past it.
-            let on_it = tried.page.next.at.item > item;
-            let nearer = now == Ordering::Equal || (now == ends(&draft.page) && nearer(&tried.page, &draft.page, more));
-            if !on_it || !nearer {
+            // A paragraph that stands wholly on the page is to come to a line more or fewer there, and one that
+            // goes on to the next to bring the end of the page nearer to where it is to be; and the page is not to
+            // end past that. Where lines may not stand alone, the end may not move for one line, but for two.
+            let wholly = ends_on(&draft.page, item);
+            let gave = lines_of(&tried.page, item) as i64 - lines_of(&draft.page, item) as i64 == i64::from(more);
+            let nearer = nearer(&tried.page, &draft.page, more);
+            let past = now != Ordering::Equal && now != ends(&draft.page);
+            let comes = now == Ordering::Equal
+                || if wholly { gave && (nearer || same(&tried.page, &draft.page)) } else { nearer };
+            if past || !comes {
                 given.pop();
                 continue;
             }
@@ -131,18 +158,17 @@ impl Maker<'_> {
         was
     }
 
-    /// The paragraphs that stand wholly on a page in its running text and are
-    /// justified, from its foot up.
+    /// The paragraphs that begin on a page in its running text and are
+    /// justified, from its foot up: the last may go on to the next page.
     fn may_give(&self, page: &Page) -> Vec<usize> {
         let mut out: Vec<usize> = Vec::new();
         for piece in page.text() {
             for put in &piece.filled.things {
-                let (Of::Item(item), Stands::Line(line)) = (put.of, &put.what) else { continue };
-                let ends_here = line.end_of_paragraph;
+                let (Of::Item(item), Stands::Line(_)) = (put.of, &put.what) else { continue };
                 let text = self.flow.read.items.get(item).is_some_and(|it| it.lane == Lane::Text);
                 let block = self.flow.block(Of::Item(item));
                 let justified = block.look.align == Align::Justified && matches!(block.kind, Kind::Text(_));
-                if ends_here && text && justified && page.has(item, 0) && !out.contains(&item) {
+                if text && justified && page.has(item, 0) && !out.contains(&item) {
                     out.push(item);
                 }
             }

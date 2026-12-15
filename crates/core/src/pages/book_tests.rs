@@ -172,7 +172,7 @@ impl Stamps {
 }
 
 /// Chapters with notes, some of the things that are no paragraphs, and what is not set yet.
-fn chapters(count: usize) -> Document {
+pub(super) fn chapters(count: usize) -> Document {
     let sections = (0..count).map(|c| {
         let blocks = (0..22).map(|n| {
             let k = c * 31 + n * 47;

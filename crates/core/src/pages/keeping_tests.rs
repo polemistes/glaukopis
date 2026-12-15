@@ -1,0 +1,252 @@
+//! Pages that are kept, and divisions that would end with a line or two on a
+//! page of their own (`keeping.rs`).
+
+use serde_json::json;
+
+use super::adjusting::{Adjusted, Nearer, On, There};
+use super::book::Book;
+use super::book_tests::chapters;
+use super::design::Design;
+use super::flow::{Of, Stands};
+use super::flow_tests::small;
+use super::reading::Read;
+use super::reading_tests::read_whole;
+use super::told::{Why, told};
+use crate::document::fixtures::text;
+use crate::document::{Block, Document};
+
+const STYLE: &str = "chicago-author-date";
+
+/// Numbers that are the same each time.
+struct Dice(u64);
+
+impl Dice {
+    fn next(&mut self, sides: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 % sides.max(1) as u64) as usize
+    }
+}
+
+fn read(doc: &Document, design: &Design, nearer: &Nearer) -> Read {
+    read_whole(doc, design, nearer, STYLE, None)
+}
+
+/// The pages kept as they are: where each began, as the window says it.
+fn kept(book: &Book) -> Nearer {
+    let pages = told(book, &[]).pages;
+    let one = |(n, page): (usize, &super::told::PageOf)| {
+        let spot = page.begins.as_ref()?;
+        Some(Adjusted {
+            id: format!("kept-{n}"),
+            element: spot.place.element.clone()?,
+            on: On::Kept,
+            from: Some(There { steps: spot.place.steps.clone(), at: spot.at }),
+            to: None,
+            of: None,
+            drawn: false,
+            said: serde_json::from_value(json!({"page": n + 1})).unwrap(),
+            asked: None,
+        })
+    };
+    Nearer { adjusted: pages.iter().enumerate().filter_map(one).collect(), ..Nearer::default() }
+}
+
+/// A sentence put at the end of a paragraph, by a throw: so no place that was kept moves, as the window would have it.
+fn sentence_in(doc: &mut Document, dice: &mut Dice) {
+    const SENTENCE: &str = " It is not easy to say how far the fear of the senate moved him to this measure.";
+    loop {
+        let section = dice.next(doc.sections.len());
+        let blocks = &mut doc.sections[section].blocks;
+        let block = dice.next(blocks.len());
+        if let Some(Block::Paragraph { content, .. }) = blocks.get_mut(block) {
+            content.push(text(SENTENCE));
+            return;
+        }
+    }
+}
+
+/// How many pages came out otherwise than those of before: by what is drawn on them, page by page.
+fn otherwise(book: &Book, before: &[u64]) -> usize {
+    let now: Vec<u64> = told(book, &[]).pages.iter().map(|p| p.stamp).collect();
+    (0..now.len().max(before.len())).filter(|&n| now.get(n) != before.get(n)).count()
+}
+
+fn design() -> Design {
+    small(310.0, 470.0, json!({"heading-1": {"begins": "page"}}))
+}
+
+/// The measuring of the trial (`words-and-findings.md`, *Changes to the finished book*), made a test: a sentence
+/// put in at one place after another, each time in the book as it was, and the pages that came out otherwise
+/// counted, with the pages kept and without.
+#[test]
+fn a_sentence_put_in_changes_fewer_pages_where_they_are_kept() {
+    let design = design();
+    let doc = chapters(10);
+    let none = Nearer::default();
+    let before = Book::new(read(&doc, &design, &none), design.clone());
+    let stamps: Vec<u64> = told(&before, &[]).pages.iter().map(|p| p.stamp).collect();
+    let keep = kept(&before);
+    assert_eq!(keep.adjusted.len(), stamps.len(), "every page of this book has text");
+    // Kept as they are, they are as they were.
+    let same = Book::new(read(&doc, &design, &keep), design.clone());
+    assert_eq!(otherwise(&same, &stamps), 0);
+    assert!(told(&same, &[]).pages.iter().all(|p| p.given.is_empty() && !p.moved));
+    let times = std::env::var("GLAUKOPIS_CHANGES").ok().and_then(|n| n.parse().ok()).unwrap_or(40);
+    let mut dice = Dice(0x5eed_0f_0071);
+    let (mut plain, mut held, mut none_moved) = (Vec::new(), Vec::new(), 0);
+    for _ in 0..times {
+        let mut doc = doc.clone();
+        sentence_in(&mut doc, &mut dice);
+        plain.push(otherwise(&Book::new(read(&doc, &design, &none), design.clone()), &stamps));
+        let kept = Book::new(read(&doc, &design, &keep), design.clone());
+        held.push(otherwise(&kept, &stamps));
+        let pages = told(&kept, &[]).pages;
+        none_moved += usize::from(pages.iter().all(|p| !p.moved));
+        for page in pages.iter().flat_map(|p| &p.given) {
+            assert!(page.why == Why::Kept && page.lines == -1, "{page:?}");
+        }
+    }
+    let at = |all: &mut Vec<usize>, part: usize| {
+        all.sort_unstable();
+        all[(all.len() - 1) * part / 100]
+    };
+    let (p50, p90, k50, k90) = (at(&mut plain, 50), at(&mut plain, 90), at(&mut held, 50), at(&mut held, 90));
+    eprintln!(
+        "a sentence put in, {times} times: pages otherwise, half at most {p50}, nine of ten {p90}, most {}; \
+         kept {k50}, {k90}, {}; no page moved {none_moved} times",
+        at(&mut plain, 100),
+        at(&mut held, 100)
+    );
+    assert!(k50 <= p50 && k90 <= p90);
+    assert!(held.iter().sum::<usize>() * 2 < plain.iter().sum::<usize>());
+    assert!(none_moved * 2 > times);
+}
+
+/// Pages that are kept, made again after one change after another, are as those made from the start.
+#[test]
+fn kept_pages_after_a_change_are_as_if_all_were_made_from_the_start() {
+    let design = design();
+    let mut doc = chapters(8);
+    let first = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
+    let mut keep = kept(&first);
+    let mut book = Book::new(read(&doc, &design, &keep), design.clone());
+    let mut dice = Dice(0x0dd_ba11);
+    let (mut given, mut again, mut all) = (0, 0, 0);
+    for n in 0..16 {
+        // Now and then the pages are let go, or kept anew as they are, and nothing is written.
+        match n % 6 {
+            4 => keep = Nearer::default(),
+            5 => keep = kept(&book),
+            _ => sentence_in(&mut doc, &mut dice),
+        }
+        let made = book.follow(read(&doc, &design, &keep));
+        let fresh = Book::new(read(&doc, &design, &keep), design.clone());
+        let facts =
+            |b: &Book| b.pages.iter().map(|p| (p.from.clone(), p.next.clone(), p.given.clone())).collect::<Vec<_>>();
+        assert_eq!(facts(&book), facts(&fresh), "{n}: {made:?}");
+        assert_eq!(told(&book, &[]), told(&fresh, &[]), "{n}");
+        given += book.pages.iter().map(|p| p.given.len()).sum::<usize>();
+        again += made.len();
+        all += book.pages.len();
+    }
+    eprintln!("{again} of {all} pages made again, {given} paragraphs given a line");
+    assert!(given > 0);
+}
+
+/// Lines of the running text on a page.
+fn lines_on(page: &super::paging::Page) -> usize {
+    let things = page.text().flat_map(|piece| &piece.filled.things);
+    things.filter(|put| matches!(put.of, Of::Item(_)) && matches!(put.what, Stands::Line(_))).count()
+}
+
+/// A division no longer ends with a line or two on a page of their own where a paragraph on the page before can
+/// give: chapters of many lengths, on pages of many heights.
+#[test]
+fn a_division_does_not_end_with_two_lines_alone_where_the_page_before_can_give() {
+    let (mut alone, mut mended, mut ends) = (0, 0, 0);
+    for (width, height) in (0..36).map(|n| (280 + n * 2, 380 + (n * 37) % 140)) {
+        let design = small(f64::from(width), f64::from(height), json!({"heading-1": {"begins": "page"}}));
+        let doc = chapters(6);
+        let book = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
+        let pages = &book.pages;
+        for (n, page) in pages.iter().enumerate() {
+            let next_begins =
+                book.flow.is_done(&page.next.at) || page.next.at.at == 0 && book.flow.begun(&page.next.at);
+            if !next_begins || n == 0 {
+                continue;
+            }
+            ends += 1;
+            if lines_on(page) <= 2 {
+                // It could not be helped: the page before was tried, and nothing on it gave.
+                alone += 1;
+                let before = &pages[n - 1];
+                assert!(before.aimed.is_some_and(|aim| aim.why == Why::End), "page {} at {width} by {height}", n + 1);
+                assert!(before.given.is_empty(), "page {} at {width} by {height}", n + 1);
+            }
+        }
+        for page in pages.iter().filter(|p| !p.given.is_empty()) {
+            let aim = page.aimed.expect("a page given lines had somewhere to end");
+            assert_eq!((page.next.at.item, page.next.at.at), (aim.item, aim.at));
+            assert!(page.given.iter().all(|&(_, more, why)| more == -1 && why == Why::End));
+            mended += 1;
+        }
+    }
+    eprintln!("{ends} divisions end on a page they begin on no other: {mended} mended, {alone} still with lines alone");
+    assert!(mended > 0 && mended > alone);
+}
+
+/// Sketches 12 and 13: a sentence put into a paragraph. Kept, a paragraph on its page is set closer, and every
+/// other page is as it was. `GLAUKOPIS_PAGES=<folder>` writes the first such book three times as PDFs to look at:
+/// before, with the sentence, and with it and the pages kept.
+#[test]
+fn a_sentence_put_in_is_made_up_for_on_its_page() {
+    let design = design();
+    let doc = chapters(4);
+    let before = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
+    let stamps: Vec<u64> = told(&before, &[]).pages.iter().map(|p| p.stamp).collect();
+    let keep = kept(&before);
+    let (mut tried, mut made_up) = (0, 0);
+    for (n, page) in before.pages.iter().enumerate() {
+        // The paragraphs that begin on the page and end on it, by their places in the document.
+        let things = page.text().flat_map(|piece| &piece.filled.things);
+        let on_page = things.filter_map(|put| match (&put.of, &put.what) {
+            (Of::Item(item), Stands::Line(line)) if line.end_of_paragraph && page.has(*item, 0) => Some(*item),
+            _ => None,
+        });
+        for item in on_page.collect::<Vec<_>>() {
+            let place = &before.flow.read.items[item].place;
+            let Some(super::reading::Step::Block(block)) = place.steps.first() else { continue };
+            let is = |s: &&crate::document::Section| s.element.as_deref() == place.element.as_deref();
+            let Some(section) = doc.sections.iter().position(|s| is(&s)) else { continue };
+            let mut doc = doc.clone();
+            let Some(Block::Paragraph { content, .. }) = doc.sections[section].blocks.get_mut(*block as usize) else {
+                continue;
+            };
+            content.push(text(" It is not easy to say how far the fear of the senate moved him to this measure."));
+            tried += 1;
+            let held = Book::new(read(&doc, &design, &keep), design.clone());
+            let pages = told(&held, &[]).pages;
+            // Where it could not be made up for, or the sentence took no line more, there is nothing to hold here.
+            if pages.iter().any(|p| p.moved) || pages[n].given.is_empty() {
+                continue;
+            }
+            made_up += 1;
+            let now: Vec<u64> = pages.iter().map(|p| p.stamp).collect();
+            let otherwise: Vec<usize> =
+                (0..now.len().max(stamps.len())).filter(|&m| now.get(m) != stamps.get(m)).collect();
+            assert_eq!(otherwise, vec![n], "only the page that was written on is another");
+            assert!(pages[n].given.iter().all(|g| g.lines == -1 && g.why == Why::Kept));
+            if made_up == 1 {
+                let added = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
+                super::flow_tests::look_at(&before.flow, &before.pages, &design, "keep-before");
+                super::flow_tests::look_at(&added.flow, &added.pages, &design, "keep-added");
+                super::flow_tests::look_at(&held.flow, &held.pages, &design, "keep-kept");
+                eprintln!("the sentence is on page {}", n + 1);
+            }
+        }
+    }
+    eprintln!("of {tried} paragraphs a sentence was made up for in {made_up}");
+    assert!(made_up * 4 > tried);
+}
