@@ -46,6 +46,17 @@ const panel = () =>
       rows: [...at.querySelectorAll('[data-setting]')].map((row) => row.dataset.setting),
       groups: [...at.querySelectorAll('[data-group-head]')].map((g) => [g.dataset.groupHead, g.querySelector('.now')?.textContent.trim() ?? '']),
     };`);
+/** What a group says it is set to, which it says while it is closed. */
+const toldOf = async (group) => {
+  const head = `${P} [data-group-head="${group}"]`;
+  const was = await app.exec(`return document.querySelector('${head}').ariaExpanded === 'true'`);
+  if (was) await app.click(head);
+  await sleep(150);
+  const told = await app.exec(`return document.querySelector('${head} .now')?.textContent.trim() ?? ''`);
+  if (was) await app.click(head);
+  await sleep(150);
+  return told;
+};
 const open = async (group) => {
   await app.waitFor(`${P} [data-group-head="${group}"]`);
   if (!(await app.exec(`return document.querySelector('${P} [data-group-head="${group}"]').ariaExpanded === 'true'`)))
@@ -97,9 +108,9 @@ try {
     plain.rows.includes('paper') && plain.rows.includes('lying') && (await foldsOn(1)).length === 0,
     `${round(width0 / MM)} mm`,
   );
+  const none = await toldOf('folds');
+  check('the page has a group Folds that says it has none', none === 'None', none);
   await open('folds');
-  const told = await panel();
-  check('the page has a group Folds that says it has none', told.groups.some(([g, now]) => g === 'folds' && now === 'None'), JSON.stringify(told.groups));
 
   // ---- three panels ----
   await pressed(`${P} [data-setting="panels"] [data-add]`);
@@ -117,7 +128,8 @@ try {
   );
   const width = await app.exec(`return document.querySelector('${P} [data-panels-width]')?.textContent.trim() ?? ''`);
   check('the field says the width the panels make', width === 'Page width 297 mm', width);
-  check('and the group says there are three', now.groups.some(([g, n]) => g === 'folds' && n === '3'));
+  const three = await toldOf('folds');
+  check('and the group says there are three', three === '3', three);
   await drawn(app);
   let folds = await foldsOn(1);
   check(
@@ -131,7 +143,7 @@ try {
   // ---- a box in the second panel ----
   await remade(app, () =>
     app.exec(
-      `window.__glaukopisPages.design({ 'pages/text/boxes/mid': { carries: { words: 'Midword stands in a panel' }, inner: 0, top: 0, width: 160, height: 30 } })`,
+      `window.__glaukopisPages.design({ 'pages/text/boxes/mid': { carries: { words: 'Midword stands in a panel' }, inner: 0, top: 360, width: 160, height: 30, order: 1 } })`,
     ),
   );
   const box = async () => (await maps(app, [1]))[0].boxes.find((one) => one.name === 'mid');
@@ -139,11 +151,19 @@ try {
   check('a box with no panel stands from the margin of the whole page', before && before.x < 99 * MM, before && round(before.x / MM));
   await app.press('Escape');
   await sleep(300);
-  await click(app, await wordAt(app, 'Midword'));
+  // Its words are no text of the writer's: it is taken where it stands.
+  const at = await app.exec(
+    `const b = document.querySelector('[data-page="1"]').getBoundingClientRect(), k = b.width / arguments[0];
+     return { x: Math.round(b.left + (arguments[1].x + 10) * k), y: Math.round(b.top + (arguments[1].y + arguments[1].height / 2) * k) };`,
+    width3,
+    before.things[0] ?? before,
+  );
+  await click(app, at);
   await sleep(300);
   if (!(await app.exists(P))) await app.click('[data-taken-bar] [data-everything-open]');
   await app.waitFor(P);
-  await app.click(`${P} [data-step="box"]`);
+  // Its words are taken, or the box itself where they are words of its own.
+  if (await app.exists(`${P} [data-step="box"]`)) await app.click(`${P} [data-step="box"]`);
   await sleep(400);
   await open('places');
   await say('panel', '2');
@@ -180,8 +200,8 @@ try {
     widths.push(round((w - 198 * MM) / MM));
     check(`${id} ${value}: the spine is ${spine} mm, and the page as much wider`, near(w, (198 + spine) * MM, 0.3), `${round((w - 198 * MM) / MM)} mm`);
   }
-  const group = (await panel()).groups.find(([g]) => g === 'spine');
-  check('the group of the spine says how wide it comes to', group?.[1] === '20 mm', group?.[1]);
+  const group = await toldOf('spine');
+  check('the group of the spine says how wide it comes to', group === '20 mm', group);
   await app.screenshot('pages-folds-3-spine.png');
   folds = await foldsOn(1);
   check('the folds stand at each side of the spine', folds.length === 2 && near(folds[0].at, 99 * MM) && near(folds[1].at, 119 * MM), JSON.stringify(folds.map((f) => round(f.at / MM))));
