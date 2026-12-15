@@ -93,6 +93,10 @@ fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
             content.retain(|i| !matches!(i, Inline::Footnote { .. }));
             if before == content.len() { "nothing" } else { "notes taken out" }
         }
+        13 => {
+            put(content, format!("{} {}{}", &words[..at], LONG[at % LONG.len()], &words[at..]));
+            "a long word put in"
+        }
         9 => {
             blocks.insert(block + 1, prose(80, at));
             "a paragraph put in"
@@ -110,10 +114,6 @@ fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
                 blocks.remove(n);
             }
             "a break taken out"
-        }
-        13 => {
-            put(content, format!("{} {}{}", &words[..at], LONG[at % LONG.len()], &words[at..]));
-            "a long word put in"
         }
         _ => {
             let Block::Paragraph { content, .. } = blocks[block].clone() else { unreachable!() };
