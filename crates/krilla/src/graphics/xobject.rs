@@ -6,7 +6,7 @@ use pdf_writer::{Finish, Name, Ref};
 use crate::chunk_container::ChunkContainer;
 use crate::configure::ValidationError;
 use crate::geom::Rect;
-use crate::graphics::color::{rgb, DEVICE_RGB};
+use crate::graphics::color::{rgb, DEVICE_CMYK, DEVICE_RGB};
 use crate::resource;
 use crate::resource::{Resource, Resourceable};
 use crate::serialize::{Cacheable, MaybeDeviceColorSpace, SerializeContext};
@@ -19,6 +19,10 @@ struct Repr {
     isolated: bool,
     transparency_group_color_space: bool,
     custom_bbox: Option<Rect>,
+    /// Whether it is what a mask is drawn by, which blends as a screen does,
+    /// in inks or not: it says how much shows, and is no colour (a change of
+    /// Glaukopis).
+    of_mask: bool,
 }
 
 #[derive(Debug, Hash, Clone, Eq, PartialEq)]
@@ -48,6 +52,19 @@ impl XObject {
             isolated,
             transparency_group_color_space,
             custom_bbox,
+            of_mask: false,
+        })))
+    }
+
+    /// What a mask is drawn by, which blends as a screen does where the
+    /// document is in inks too (a change of Glaukopis).
+    pub(crate) fn new_of_mask(stream: Stream, custom_bbox: Option<Rect>) -> Self {
+        Self(Arc::new(Prehashed::new(Repr {
+            stream,
+            isolated: false,
+            transparency_group_color_space: true,
+            custom_bbox,
+            of_mask: true,
         })))
     }
 
@@ -88,11 +105,15 @@ impl Cacheable for XObject {
         //
         // So while we don't technically always need to write it, let's just play it save
         // and always add a group color space in case we have a transparency group.
+        // A group blends in the inks of the press where the document has
+        // them, and a mask as a screen does (a change of Glaukopis).
         let transparency_group_cs = if use_transparency_group {
-            Some(sc.register_colorspace(
-                chunk_container,
-                rgb::color_space(serialize_settings.no_device_cs).into(),
-            ))
+            let space = if self.0.of_mask {
+                rgb::color_space(serialize_settings.no_device_cs).into()
+            } else {
+                crate::inks::group_color_space(sc)
+            };
+            Some(sc.register_colorspace(chunk_container, space))
         } else {
             None
         };
@@ -128,9 +149,12 @@ impl Cacheable for XObject {
             if let Some(transparency_group_cs) = transparency_group_cs {
                 let pdf_cs = transparency.insert(Name(b"CS"));
 
+                // sRGB, or the inks of the press (a change of Glaukopis).
                 match transparency_group_cs {
                     MaybeDeviceColorSpace::DeviceRgb => pdf_cs.primitive(DEVICE_RGB.to_pdf_name()),
-                    // Can only be SRGB
+                    MaybeDeviceColorSpace::DeviceCMYK => {
+                        pdf_cs.primitive(DEVICE_CMYK.to_pdf_name())
+                    }
                     MaybeDeviceColorSpace::ColorSpace(cs) => pdf_cs.primitive(cs.get_ref()),
                     _ => unreachable!(),
                 }

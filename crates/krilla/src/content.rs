@@ -18,6 +18,7 @@ use crate::geom::Size;
 use crate::geom::{Point, Rect, Transform};
 use crate::graphics::color::{Color, ColorSpace};
 use crate::graphics::graphics_state::{ExtGState, GraphicsStates};
+use crate::graphics::inks::inked;
 #[cfg(feature = "raster-images")]
 use crate::graphics::image::Image;
 use crate::graphics::mask::Mask;
@@ -181,6 +182,13 @@ impl ContentBuilder {
             let state = ExtGState::new().blend_mode(blend_mode);
             self.graphics_states.combine(&state);
         }
+    }
+
+    /// Whether what is filled, and what is stroked, from now on is printed
+    /// over what is under it (a change of Glaukopis).
+    pub(crate) fn set_overprint(&mut self, fill: bool, stroke: bool) {
+        let state = ExtGState::new().overprint(fill, stroke);
+        self.graphics_states.combine(&state);
     }
 
     pub(crate) fn expand_bbox(&mut self, new_bbox: Rect) {
@@ -359,6 +367,10 @@ impl ContentBuilder {
     }
 
     pub(crate) fn push_clip_path(&mut self, path: &Path, clip_rule: &FillRule) {
+        // What is printed over is kept as the rest of the graphics state is,
+        // so that it is as it was when the clip is popped (a change of
+        // Glaukopis).
+        self.graphics_states.save_state();
         self.content_save_state();
         self.content_draw_path(
             path.clone()
@@ -377,6 +389,7 @@ impl ContentBuilder {
 
     pub(crate) fn pop_clip_path(&mut self) {
         self.content.restore_state();
+        self.graphics_states.restore_state();
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1055,6 +1068,8 @@ impl ContentBuilder {
                 if let Some((color, opacity)) = gradient_props.single_stop_color() {
                     // Write gradients with one stop as a solid color fill.
                     content_builder.set_fill_opacity(opacity);
+                    // In inks where the document has them (a change of Glaukopis).
+                    let color = &inked(sc.inks(), color);
                     let cs = color.color_space(sc);
                     let color_space_resource =
                         Self::cs_to_content_cs(content_builder, sc, chunk_container, cs);
@@ -1098,6 +1113,10 @@ impl ContentBuilder {
 
         match &paint.0 {
             InnerPaint::Color(c) => {
+                // Every colour that is filled or stroked passes here, and is
+                // written in inks where the document has them (a change of
+                // Glaukopis).
+                let c = &inked(sc.inks(), c);
                 let cs = c.color_space(sc);
                 let color_space_resource = Self::cs_to_content_cs(self, sc, chunk_container, cs);
                 set_solid_fn(&mut self.content, color_space_resource, c);

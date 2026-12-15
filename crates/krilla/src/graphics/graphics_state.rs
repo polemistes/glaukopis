@@ -1,7 +1,7 @@
 use std::hash::Hash;
 use std::sync::Arc;
 
-use pdf_writer::types::BlendMode;
+use pdf_writer::types::{BlendMode, OverprintMode};
 use pdf_writer::{Finish, Name, Ref};
 
 use crate::chunk_container::ChunkContainer;
@@ -24,6 +24,9 @@ struct Repr {
     blend_mode: Option<BlendMode>,
     /// An active mask.
     mask: Option<Ref>,
+    /// Whether what is filled, and what is stroked, is printed over what is
+    /// under it rather than cut out of it (a change of Glaukopis).
+    overprint: Option<(bool, bool)>,
 }
 
 /// A graphics state containing information about
@@ -79,12 +82,22 @@ impl ExtGState {
         self
     }
 
+    /// Create a new graphics state in which what is filled, and what is
+    /// stroked, is printed over what is under it or not (a change of
+    /// Glaukopis).
+    #[must_use]
+    pub(crate) fn overprint(mut self, fill: bool, stroke: bool) -> Self {
+        Arc::make_mut(&mut self.0).overprint = Some((fill, stroke));
+        self
+    }
+
     /// Check whether the graphics state is empty.
     pub(crate) fn empty(&self) -> bool {
         self.0.mask.is_none()
             && self.0.stroking_alpha.is_none()
             && self.0.non_stroking_alpha.is_none()
             && self.0.blend_mode.is_none()
+            && self.0.overprint.is_none()
     }
 
     /// Integrate another graphics state into the current one. This is done by replacing
@@ -105,6 +118,10 @@ impl ExtGState {
 
         if let Some(mask) = other.0.mask {
             Arc::make_mut(&mut self.0).mask = Some(mask);
+        }
+
+        if let Some(overprint) = other.0.overprint {
+            Arc::make_mut(&mut self.0).overprint = Some(overprint);
         }
     }
 }
@@ -147,6 +164,16 @@ impl Cacheable for ExtGState {
             sc.register_validation_error(ValidationError::Transparency(sc.location));
 
             ext_st.pair(Name(b"SMask"), mask_ref);
+        }
+
+        // Printed over what is under it, where an ink of nought leaves what
+        // is under it as it is (a change of Glaukopis).
+        if let Some((fill, stroke)) = self.0.overprint {
+            ext_st.overprint(stroke);
+            ext_st.overprint_fill(fill);
+            if fill || stroke {
+                ext_st.overprint_mode(OverprintMode::IgnoreZeroChannel);
+            }
         }
 
         ext_st.finish();

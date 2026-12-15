@@ -234,7 +234,15 @@ impl Cacheable for ShadingFunction {
     ) {
         let mut stream_chunk = sc.new_chunk();
 
-        match &self.0.properties {
+        // The colours of a shading in inks where the document has them; not
+        // those of the shading of a mask, which says how much shows and is
+        // no colour (a change of Glaukopis).
+        let inked = match sc.inks() {
+            Some(inks) if !self.0.use_opacities => Some(inked_stops(&self.0.properties, inks)),
+            _ => None,
+        };
+
+        match inked.as_ref().unwrap_or(&self.0.properties) {
             GradientProperties::RadialAxialGradient(rag) => {
                 let shading_cs =
                     shading_color_space(sc, rag.stops[0].color.clone(), self.0.use_opacities);
@@ -270,6 +278,23 @@ impl Cacheable for ShadingFunction {
         // Note: The stream chunk might be empty.
         chunk_container.streams.shading_functions.push(stream_chunk);
     }
+}
+
+/// A shading with every colour of a screen and every grey among its stops
+/// made inks (a change of Glaukopis).
+fn inked_stops(
+    properties: &GradientProperties,
+    inks: &Arc<dyn crate::inks::Inks>,
+) -> GradientProperties {
+    let mut properties = properties.clone();
+    let stops = match &mut properties {
+        GradientProperties::RadialAxialGradient(rag) => &mut rag.stops,
+        GradientProperties::PostScriptGradient(psg) => &mut psg.stops,
+    };
+    for stop in stops.iter_mut() {
+        stop.color = crate::inks::inked(Some(inks), &stop.color);
+    }
+    properties
 }
 
 impl Resourceable for ShadingFunction {

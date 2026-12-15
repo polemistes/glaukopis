@@ -20,7 +20,7 @@ use krilla::text::{self, GlyphId, Tag};
 use typst::layout::{Frame, FrameItem, GroupItem, Point, Size, Transform};
 use typst::model::Destination;
 use typst::text::{FontInstance, Glyph, TextItem};
-use typst::visualize::{Curve, CurveItem, FillRule as Rule, Geometry, Shape};
+use typst::visualize::{Curve, CurveItem, FillRule as Rule, Geometry, Paint, Shape};
 
 use super::paints::{self, Over};
 use super::press::Press;
@@ -111,6 +111,10 @@ impl Drawing {
         }
         let glyphs: Vec<Letter> = text.glyphs.iter().map(Letter).collect();
         on.push_transform(&matrix(&at.by));
+        if let Some(press) = &self.press {
+            let over = |paint: &Paint| paints::printed_over(paint, press);
+            on.set_overprint(over(&text.fill), text.stroke.as_ref().is_some_and(|stroke| over(&stroke.paint)));
+        }
         on.set_fill(fill);
         on.set_stroke(stroke);
         on.draw_glyphs(geom::Point::from_xy(0.0, 0.0), &glyphs, font, &text.text, text.size.to_pt() as f32, false);
@@ -181,6 +185,10 @@ fn shape(shape: &Shape, at: At, press: Option<&Press>, on: &mut Surface) {
         return;
     }
     on.push_transform(&matrix(&at.by));
+    if let Some(press) = press {
+        let over = |paint: Option<&Paint>| paint.is_some_and(|paint| paints::printed_over(paint, press));
+        on.set_overprint(over(shape.fill.as_ref()), over(shape.stroke.as_ref().map(|stroke| &stroke.paint)));
+    }
     on.set_fill(fill);
     on.set_stroke(stroke);
     on.draw_path(&path);

@@ -39,6 +39,16 @@ impl<const C: u8> ICCProfile<C> {
     pub(crate) fn metadata(&self) -> &ICCMetadata {
         &self.0.metadata
     }
+
+    /// The profile as it was given (a change of Glaukopis).
+    pub(crate) fn data(&self) -> Option<Vec<u8>> {
+        use std::io::Read;
+        let mut data = Vec::new();
+        flate2::read::ZlibDecoder::new(self.0.deref().data.as_slice())
+            .read_to_end(&mut data)
+            .ok()?;
+        Some(data)
+    }
 }
 
 impl<const C: u8> Cacheable for ICCProfile<C> {
@@ -75,6 +85,15 @@ impl GenericICCProfile {
             GenericICCProfile::Luma(l) => l.metadata(),
             GenericICCProfile::Rgb(r) => r.metadata(),
             GenericICCProfile::Cmyk(c) => c.metadata(),
+        }
+    }
+
+    /// The profile as it was given (a change of Glaukopis).
+    pub(crate) fn data(&self) -> Option<Vec<u8>> {
+        match self {
+            GenericICCProfile::Luma(l) => l.data(),
+            GenericICCProfile::Rgb(r) => r.data(),
+            GenericICCProfile::Cmyk(c) => c.data(),
         }
     }
 }

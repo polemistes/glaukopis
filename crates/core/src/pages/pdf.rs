@@ -17,6 +17,8 @@ mod bookmarks;
 mod drawn;
 #[cfg(test)]
 mod inks_tests;
+#[cfg(test)]
+mod over_tests;
 mod paints;
 mod pictures;
 pub mod press;

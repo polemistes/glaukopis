@@ -108,9 +108,11 @@ impl Cacheable for Mask {
         chunk_container: &mut ChunkContainer,
         root_ref: Ref,
     ) {
+        // It blends as a screen does where the document is in inks too (a
+        // change of Glaukopis).
         let x_object = sc.register_cacheable(
             chunk_container,
-            XObject::new(self.stream, false, true, self.custom_bbox),
+            XObject::new_of_mask(self.stream, self.custom_bbox),
         );
 
         let chunk = &mut chunk_container.non_stream.masks;

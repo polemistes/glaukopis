@@ -248,7 +248,12 @@ impl LinkAnnotation {
         );
 
         if let Some(border) = &self.border {
-            match border.color.to_regular() {
+            // In inks where the document has them (a change of Glaukopis).
+            let color = match sc.inks() {
+                Some(inks) => crate::inks::regular_inked(inks.as_ref(), border.color.to_regular()),
+                None => border.color.to_regular(),
+            };
+            match color {
                 crate::color::RegularColor::Rgb(rgb) => {
                     let [r, g, b] = rgb.to_pdf_color();
                     annotation.color_rgb(r, g, b);

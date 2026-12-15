@@ -368,7 +368,20 @@ impl Image {
             sc.new_ref()
         });
 
-        let icc_ref = self.icc().and_then(|ic| {
+        // The dots of a screen, and grey dots, as the inks they give where
+        // the document has them, by the picture's own profile where it has
+        // one; that profile is then not written (a change of Glaukopis).
+        let inks = sc
+            .inks()
+            .cloned()
+            .filter(|_| self.color_space() != ImageColorspace::Cmyk);
+        let own_profile = inks.as_ref().and_then(|_| {
+            self.icc()
+                .filter(|ic| self.color_space().matches_icc_profile(ic))
+                .and_then(|ic| ic.data())
+        });
+
+        let icc_ref = self.icc().filter(|_| inks.is_none()).and_then(|ic| {
             if sc
                 .serialize_settings()
                 .pdf_version()
@@ -402,7 +415,11 @@ impl Image {
         let serialize_settings = sc.serialize_settings().clone();
 
         let cs = {
-            let cs = match self.color_space() {
+            let space = match &inks {
+                Some(_) => ImageColorspace::Cmyk,
+                None => self.color_space(),
+            };
+            let cs = match space {
                 ImageColorspace::Rgb => {
                     rgb::color_space(sc.serialize_settings().no_device_cs).into()
                 }
@@ -466,10 +483,21 @@ impl Image {
                 Repr::Jpeg(_) => None,
             };
 
-            let filter_stream = match repr {
-                Repr::Sampled(s) => FilterStreamBuilder::new_from_deflated(&s.color_channel)
+            let inked = match &inks {
+                Some(inks) => Some(
+                    inked_dots(inks.as_ref(), repr, self.color_space(), own_profile.as_deref())
+                        .map_err(|e| KrillaError::Image(self.clone(), location, e))?,
+                ),
+                None => None,
+            };
+
+            let filter_stream = match (repr, &inked) {
+                (_, Some(inked)) => {
+                    FilterStreamBuilder::new_from_deflated(inked).finish(&serialize_settings)
+                }
+                (Repr::Sampled(s), None) => FilterStreamBuilder::new_from_deflated(&s.color_channel)
                     .finish(&serialize_settings),
-                Repr::Jpeg(j) => FilterStreamBuilder::new_from_jpeg_data(j.data.as_ref())
+                (Repr::Jpeg(j), None) => FilterStreamBuilder::new_from_jpeg_data(j.data.as_ref())
                     .finish(&serialize_settings),
             };
 
@@ -493,14 +521,19 @@ impl Image {
             // I'm not sure if this applies to all JPEG CMYK images out there, but for now we just
             // always do it. In libtexpdf, they only seem to do it if they can find the Adobe APP
             // marker.
-            if let Repr::Jpeg(j) = repr {
+            if let (Repr::Jpeg(j), None) = (repr, &inked) {
                 if j.invert_cmyk {
                     image_x_object
                         .decode([1.0, 0.0].repeat(self.color_space().num_components() as usize));
                 }
             }
 
-            image_x_object.bits_per_component(repr.bits_per_component().as_u8() as i32);
+            // Inks are eight bits each (a change of Glaukopis).
+            let bits_per_component = match inked {
+                Some(_) => BitsPerComponent::Eight,
+                None => repr.bits_per_component(),
+            };
+            image_x_object.bits_per_component(bits_per_component.as_u8() as i32);
             if let Some(soft_mask_id) = alpha_mask {
                 image_x_object.s_mask(soft_mask_id);
             }
@@ -511,6 +544,47 @@ impl Image {
 
         chunk_container.streams.images.push(chunk);
     }
+}
+
+/// The dots of a picture of a screen, or grey, as the four inks they give,
+/// eight bits each, compressed as a picture's dots are (a change of
+/// Glaukopis).
+fn inked_dots(
+    inks: &dyn crate::inks::Inks,
+    repr: &Repr,
+    space: ImageColorspace,
+    profile: Option<&[u8]>,
+) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let dots = match repr {
+        Repr::Sampled(sampled) => {
+            let mut dots = Vec::new();
+            flate2::read::ZlibDecoder::new(sampled.color_channel.as_slice())
+                .read_to_end(&mut dots)
+                .map_err(|e| e.to_string())?;
+            match sampled.bits_per_component {
+                BitsPerComponent::Eight => dots,
+                // The more significant byte of each, which is the first.
+                BitsPerComponent::Sixteen => dots.chunks_exact(2).map(|of| of[0]).collect(),
+            }
+        }
+        Repr::Jpeg(jpeg) => {
+            let out = match space {
+                ImageColorspace::Luma => ColorSpace::Luma,
+                _ => ColorSpace::RGB,
+            };
+            let options = zune_jpeg::zune_core::options::DecoderOptions::default()
+                .jpeg_set_out_colorspace(out);
+            JpegDecoder::new_with_options(Cursor::new(jpeg.data.as_ref()), options)
+                .decode()
+                .map_err(|e| e.to_string().to_ascii_lowercase())?
+        }
+    };
+    let inked = match space {
+        ImageColorspace::Luma => inks.grey_dots(&dots, profile),
+        _ => inks.dots(&dots, profile),
+    };
+    Ok(deflate_encode(&inked))
 }
 
 const PNG_TRANSFORMATIONS: Transformations = Transformations::EXPAND;

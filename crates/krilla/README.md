@@ -23,3 +23,39 @@ out of the manifest):
   become the four inks of a press, given to a document by `Document::set_inks`
   and kept by its serializer (`SerializeContext::inks`), for krilla to ask of
   every colour of a screen that comes to it.
+- `Surface::set_overprint` (`src/surface.rs`): what is filled, and what is
+  stroked, is printed over what is under it or not, for what is drawn after
+  it until it is set otherwise. It is kept in the graphics state that is
+  simulated (`ExtGState::overprint`, `src/graphics/graphics_state.rs`), which
+  writes `OP` and `op`, with `OPM` 1 where either is printed over; where it is
+  never set, nothing of it is written. A clip path now saves and restores that
+  state as a transform does (`ContentBuilder::push_clip_path`), so that what
+  is set within a clip is as it was when the clip is popped.
+- Where a document is given inks, every colour of a screen and every grey is
+  written as inks (`inks::inked`, `inks::regular_inked`), at the places where
+  every colour passes:
+  - a colour that is filled or stroked, and a shading of one stop
+    (`ContentBuilder::content_set_fill_stroke_properties`, `src/content.rs`),
+    which is what letters, shapes, a letter that is a drawing (by
+    `render_svg_glyph_fn`), the letters of colour fonts and krilla's own SVG
+    step all draw with;
+  - the stops of a shading, but not of the shading that a mask is made of,
+    which is grey (`ShadingFunction::serialize`, `inked_stops`,
+    `src/graphics/shading_function.rs`);
+  - the look of a special ink (`SeparationColorSpace::serialize`,
+    `src/graphics/separation.rs`);
+  - the dots of a picture of red, green and blue, or grey, from any decoder of
+    krilla's or a `CustomImage`, sixteen bits made eight, by the picture's own
+    profile where it has one, which is then not written (`Image::serialize`,
+    `inked_dots`, `src/graphics/image.rs`; `ICCProfile::data` gives a profile
+    back as it was, `src/graphics/icc.rs`); what shows of a picture stays grey;
+  - the space a group blends in, of a form (`XObject::serialize`,
+    `src/graphics/xobject.rs`) and of a page, which then has a group
+    (`InternalPage::serialize`, `src/page.rs`), both by `inks::group_color_space`;
+    what a mask is drawn by blends as before, as a screen does
+    (`XObject::new_of_mask`, used by `Mask::serialize`);
+  - the colour of the border of a link (`src/interactive/annotation.rs`).
+
+  What is drawn into a mask is drawn as anything else is, and its colours are
+  made inks too: krilla cannot tell, as it is drawn, that it is to be a mask.
+  A page of another PDF that is drawn (the feature `pdf`) is not made inks.

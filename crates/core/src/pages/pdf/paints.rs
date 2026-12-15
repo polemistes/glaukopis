@@ -2,7 +2,7 @@
 //! (`colour.rs`): those of the screen by their red, green and blue, black as
 //! black alone, and inks as inks. In a file for a press (`Over::press`) all
 //! are inks; how each is printed, over what is under it or cut out of it,
-//! is told by [`printed`].
+//! is told by [`printed_over`].
 
 use krilla::color::{Color as Said, cmyk, luma, rgb};
 use krilla::num::NormalizedF32;
@@ -30,11 +30,41 @@ pub(super) struct Over<'a> {
 
 /// How what is painted with this is printed, as it was said; as usual where it
 /// is a shading.
-#[expect(dead_code, reason = "what is printed over is made in step 25")]
 pub(super) fn printed(paint: &Paint) -> Printed {
     match paint {
         Paint::Solid(colour) => colour::printed_as(colour).1,
         _ => Printed::AsUsual,
+    }
+}
+
+/// Whether what is painted with this is printed over what is under it, on
+/// this press: as was said, and where nothing was, when it is black ink
+/// alone, all of it, and the press prints black over. All else is cut out.
+pub(super) fn printed_over(paint: &Paint, press: &Press) -> bool {
+    match printed(paint) {
+        Printed::Over => true,
+        Printed::Out => false,
+        Printed::AsUsual => press.black_over && matches!(paint, Paint::Solid(colour) if black_alone(colour, press)),
+    }
+}
+
+/// Whether a colour is printed as black ink alone, all of it, and nothing
+/// shows through it: as the press makes it, whatever it was said in.
+fn black_alone(colour: &Color, press: &Press) -> bool {
+    use krilla::inks::Inks;
+    const BLACK_ALONE: [u8; 4] = [0, 0, 0, 255];
+    let Color::Process(colour) = colour::printed_as(colour).0 else { return false };
+    match colour {
+        // Inks are as they are said, and always all there.
+        ProcessColor::Cmyk(_) => colour.to_vec4_u8() == BLACK_ALONE,
+        ProcessColor::Luma(_) => {
+            let [grey, _, _, shows] = colour.to_vec4_u8();
+            shows == u8::MAX && press.grey(grey) == BLACK_ALONE
+        }
+        _ => {
+            let [r, g, b, shows] = colour.to_space(ProcessColorSpace::Srgb).to_vec4_u8();
+            shows == u8::MAX && press.colour([r, g, b]) == BLACK_ALONE
+        }
     }
 }
 

@@ -17,7 +17,8 @@ use crate::geom::{Rect, Size, Transform};
 use crate::interactive::annotation::Annotation;
 use crate::interchange::tagging::{Identifier, PageTagIdentifier};
 use crate::resource::ResourceDictionary;
-use crate::serialize::{PageInfo, SerializeContext};
+use crate::resource::Resource;
+use crate::serialize::{MaybeDeviceColorSpace, PageInfo, SerializeContext};
 use crate::stream::{FilterStreamBuilder, Stream};
 use crate::surface::Surface;
 use crate::tagging::AnnotationIdentifier;
@@ -401,6 +402,13 @@ impl InternalPage {
             }
         }
 
+        // A page in inks blends what is on it in them (a change of Glaukopis).
+        let blends_in = sc.inks().is_some().then(|| {
+            sc.register_validation_error(ValidationError::Transparency(sc.location));
+            let space = crate::inks::group_color_space(sc);
+            sc.register_colorspace(chunk_container, space)
+        });
+
         let chunk = &mut chunk_container.non_stream.pages;
         let mut page = chunk.page(root_ref);
         self.stream_resources.to_pdf_resources(
@@ -483,6 +491,22 @@ impl InternalPage {
                     sc.location,
                 ));
             }
+        }
+
+        if let Some(space) = blends_in {
+            let mut group = page.group();
+            group.transparency();
+            let cs = group.insert(pdf_writer::Name(b"CS"));
+            match space {
+                MaybeDeviceColorSpace::DeviceCMYK => {
+                    cs.primitive(pdf_writer::Name(crate::color::DEVICE_CMYK.as_bytes()))
+                }
+                MaybeDeviceColorSpace::ColorSpace(space) => cs.primitive(space.get_ref()),
+                MaybeDeviceColorSpace::DeviceRgb | MaybeDeviceColorSpace::DeviceGray => {
+                    unreachable!()
+                }
+            }
+            group.finish();
         }
 
         page.parent(sc.page_tree_ref());

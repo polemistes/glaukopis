@@ -408,6 +408,19 @@ impl<'a> Surface<'a> {
         self.bd.get().cur_transform()
     }
 
+    /// Set whether what is filled, and what is stroked, is printed over what
+    /// is under it rather than cut out of it, for all that is drawn after this
+    /// until it is set otherwise (a change of Glaukopis).
+    ///
+    /// It is kept with the rest of the graphics state: what a `push_*` saves
+    /// and its `pop` brings back. Where it is never set, nothing is printed
+    /// over and nothing of it is written. What is printed over has an ink of
+    /// nought leave what is under it as it is (the overprint mode 1), so that
+    /// black ink alone printed over a colour leaves the colour's own inks.
+    pub fn set_overprint(&mut self, fill: bool, stroke: bool) {
+        self.bd.get_mut().set_overprint(fill, stroke);
+    }
+
     /// Concatenate a new transform to the current transformation matrix.
     pub fn push_transform(&mut self, transform: &Transform) {
         self.push_instructions.push(PushInstruction::Transform);
