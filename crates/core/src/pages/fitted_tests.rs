@@ -354,3 +354,52 @@ fn a_poster_whose_words_all_fit() {
     nothing_reaches(&flow, &pages[0], "advertisement", 0.0);
     let _: &Page = &pages[0];
 }
+
+#[test]
+fn the_text_of_an_element_that_has_one_page_for_it_is_made_smaller_there_and_what_follows_begins_its_own() {
+    // Each element a page whose text is made smaller, and none after it with a box for the text.
+    let d = design(json!({
+        "pages": {
+            "slide": {"width": 400, "height": 300, "top": 40, "foot": 40, "inner": 40, "outer": 40,
+                "boxes": {"text": {"top": 0, "foot": 0, "shrink": 0.4}}},
+            "more": {"boxes": {"text": null}}
+        },
+        "uses": {"level-1": {"page": "slide", "then": ["more"]}}
+    }));
+    let (folder, all) = gallery();
+    let mut long = told("long", 1, 260);
+    long.blocks.insert(1, figure(&all[0], "A sky"));
+    let doc = doc(vec![told("before", 1, 20), long, told("past", 1, 1500), told("after", 1, 20)]);
+    let read = super::reading_tests::read_with_pictures(&doc, &d, STYLE, Some(folder.path().into()));
+    let (flow, pages) = super::page_tests::made_of(read, &d);
+    // A page for each, the picture on that of its text.
+    let on: Vec<Vec<String>> =
+        ["before0", "long0", "past0", "after0"].iter().map(|w| stands_in(&flow, &pages, w)).collect();
+    assert_eq!(on, [["1.text"], ["2.text"], ["3.text"], ["4.text"]]);
+    let pictures = |page: &Page| {
+        pieces(page)
+            .flat_map(|(_, p)| &p.filled.things)
+            .filter(|put| matches!(put.what, Stands::Picture { .. }))
+            .count()
+    };
+    assert_eq!(pictures(&pages[1]), 1);
+    // What has room is as large as it is; what has not is made smaller until it has, and no smaller than is said.
+    let [before, long, past, after] = [0, 1, 2, 3].map(|n| the(&pages[n], "text"));
+    assert_eq!((scale(before), scale(after)), (1.0, 1.0));
+    assert!(scale(long) < 1.0 && scale(long) > 0.4 && !long.over, "{}", scale(long));
+    let deepest = |b: &PageBox| b.holds.pieces().iter().map(super::paging::Piece::foot).fold(0.0, f64::max);
+    assert!(deepest(long) <= long.room.foot() + 0.5, "{} {:?}", deepest(long), long.room);
+    // What has no room even at the least size stands past the foot of its box, which says so, and is never sent on.
+    assert!((scale(past) - 0.4).abs() < 0.01 && past.over, "{}", scale(past));
+    assert!(deepest(past) > past.room.foot());
+    assert!(!before.over && !after.over);
+    // The same text where a page after it has a box for it goes on there as large as it is.
+    let goes_on = design(json!({
+        "pages": {"slide": {"width": 400, "height": 300, "top": 40, "foot": 40, "inner": 40, "outer": 40,
+            "boxes": {"text": {"top": 0, "foot": 0, "shrink": 0.4}}}},
+        "uses": {"level-1": {"page": "slide", "then": ["slide"]}}
+    }));
+    let (flow, pages) = super::page_tests::made(&super::laid_tests::doc(vec![told("long", 1, 400)]), &goes_on);
+    assert!(stands_in(&flow, &pages, "long").len() > 1);
+    assert!(pages.iter().all(|page| scale(the(page, "text")) == 1.0));
+}

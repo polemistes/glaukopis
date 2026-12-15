@@ -131,6 +131,9 @@ struct Into<'b> {
     further: f64,
     /// How wide the narrowest column is of the boxes that it may go on in.
     narrowest: f64,
+    /// No picture in it is higher than this, where it is set in a larger room to be made smaller: as high as the room
+    /// was, so that a picture is made smaller with the text and not put off.
+    pictures: Option<f64>,
 }
 
 impl<'b> Into<'b> {
@@ -140,7 +143,24 @@ impl<'b> Into<'b> {
         let (pass, tight, later, passing) = (false, false, false, false);
         let (whole, further, narrowest) = (0.0, 0.0, f64::INFINITY);
         let (goal, lines) = (None, None);
-        Into { room, of, measure, away, sides, goal, pass, tight, later, lines, whole, passing, further, narrowest }
+        let pictures = None;
+        Into {
+            room,
+            of,
+            measure,
+            away,
+            sides,
+            goal,
+            pass,
+            tight,
+            later,
+            lines,
+            whole,
+            passing,
+            further,
+            narrowest,
+            pictures,
+        }
     }
 }
 
@@ -289,12 +309,15 @@ impl Maker<'_> {
         let (mut boxes, mut left_over, mut next, mut came);
         let start = even.clone();
         let at = (run, nth);
+        // Whether a page of the element that comes after this has a box for its text, as its design says.
+        let goes_on = pages.later(pages.nth(nth), |b| b.carries == Carries::Text);
         loop {
             let with_claims: Vec<Rest> = loads.iter().cloned().chain(claims.iter().map(|&n| Rest::start(n))).collect();
             (boxes, left_over) = self.boxes(&sheet, &with_claims, &pages, at, high);
             *even = start.clone();
             let further = || self.further(&pages, nth);
-            next = self.running(&sheet, &mut boxes, &text, (flows, for_notes.is_some(), high > 0.0), &further, even);
+            let how = (flows, for_notes.is_some(), high > 0.0, goes_on);
+            next = self.running(&sheet, &mut boxes, &text, how, &further, even);
             let in_one = for_notes.filter(|_| !beside_lines);
             if let Some((n, owed)) = in_one.and_then(|n| Some((n, next.owed.take()?))) {
                 (boxes[n], next.owed) = self.notes_in(&sheet, &sheet.boxes[n], &owed);
@@ -936,7 +959,7 @@ impl Maker<'_> {
         sheet: &Sheet,
         boxes: &mut [PageBox],
         from: &State,
-        (flows, later, noted): (bool, bool, bool),
+        (flows, later, noted, goes_on): (bool, bool, bool, bool),
         further: &dyn Fn() -> f64,
         even: &mut Even,
     ) -> State {
@@ -946,7 +969,8 @@ impl Maker<'_> {
         let counted = asides.notes || asides.lines.is_some();
         let mut lines_before = 0;
         let goal = self.limit(Way::Text);
-        for n in sheet.in_turn(|there| there.of.carries == Carries::Text) {
+        let turns = sheet.in_turn(|there| there.of.carries == Carries::Text);
+        for (turn, &n) in turns.iter().enumerate() {
             let ended = self.ends(&state) && state.put_off.is_empty();
             if !flows || (!first && ended) {
                 continue;
@@ -974,6 +998,12 @@ impl Maker<'_> {
             }
             let from = state.clone();
             let mut poured = self.poured(sheet, &into, state, even);
+            // Where no box comes after this for the text of the element, what has no room is made smaller here.
+            let mut over = false;
+            let last = turn + 1 == turns.len() && !goes_on;
+            if last && of.shrink < 1.0 && !self.ends_in(&poured) {
+                (poured, over) = self.made_smaller(sheet, &into, &from, of.shrink, even);
+            }
             // Where the text ends in it, it may stand in the middle of what it has, or at its foot.
             let by_itself = poured.pieces.iter().any(|piece| piece.filled.turned.is_some());
             if self.ends(&poured.next) && poured.needs <= poured.height && !by_itself {
@@ -996,6 +1026,7 @@ impl Maker<'_> {
             }
             lines_before += poured.pieces.iter().map(|p| p.filled.lines).sum::<usize>();
             (state, with.holds, with.lines) = (poured.next, Holds::Text(poured.pieces), poured.lines);
+            with.over = over;
             first = false;
             if by_itself {
                 // It has the page, whatever other boxes there are for the text.
@@ -1003,6 +1034,46 @@ impl Maker<'_> {
             }
         }
         state
+    }
+
+    /// All of the text that was to stand in a box has room there: no picture waits, and no word is wider than its line.
+    fn ends_in(&self, poured: &Poured) -> bool {
+        let too_full = |put: &Put| matches!(&put.what, Stands::Line(line) if line.too_full());
+        let things = || poured.pieces.iter().flat_map(|piece| &piece.filled.things);
+        self.ends(&poured.next)
+            && poured.next.put_off.is_empty()
+            && poured.needs <= poured.height + 0.01
+            && !things().any(too_full)
+    }
+
+    /// The running text of a box, made as much smaller as it must be to end in it, and no smaller than `least` of its
+    /// size: set in a room as much larger, and what came of that drawn so much smaller. What has no room even so stands
+    /// past the foot of the box at the least size, which is said; it is never sent on.
+    fn made_smaller(&self, sheet: &Sheet, into: &Into, from: &State, least: f64, even: &mut Even) -> (Poured, bool) {
+        let start = even.clone();
+        let corner = (into.room.x, into.room.y);
+        let at = |scale: f64, room: Rect| {
+            let larger: Vec<Outline> = into.away.iter().map(|o| o.times(1.0 / scale, corner)).collect();
+            let pictures = Some(into.room.height);
+            let into = Into { room: room.times(1.0 / scale, corner), away: &larger, pictures, ..*into };
+            let mut even = start.clone();
+            let mut poured = self.poured(sheet, &into, from.clone(), &mut even);
+            poured.pieces = poured.pieces.into_iter().map(|piece| piece.times(scale, corner)).collect();
+            poured.lines.iter_mut().for_each(|line| *line = line.times(scale, corner));
+            (poured.height, poured.needs) = (poured.height * scale, poured.needs * scale);
+            (poured, even)
+        };
+        let found = fitted(least, |scale| {
+            let made = at(scale, into.room);
+            let fits = self.ends_in(&made.0);
+            (made, fits)
+        });
+        let ((poured, then), fits) = match found.fits {
+            true => (found.made, true),
+            false => (at(found.scale, Rect { height: ANY, ..into.room }), false),
+        };
+        *even = then;
+        (poured, !fits)
     }
 
     /// Nothing more of the text stands on the page where it has come to this.
@@ -1156,6 +1227,7 @@ impl Maker<'_> {
             pass: into.pass,
             later: into.later,
             lines: into.lines,
+            pictures: into.pictures,
             ..Space::default()
         }
     }

@@ -518,7 +518,7 @@ impl Flow {
             let (x, y) = place(&laid.away, within, y, (hung.width, hung.height), look.align);
             (x, y, hung.width, hung.height)
         };
-        let mut most = space.height.max(space.whole);
+        let mut most = space.height.max(space.whole).min(space.pictures.unwrap_or(f64::INFINITY));
         let (mut x, mut top, mut width, mut height) = at(most);
         if laid.rows.is_empty() && !space.pass && top + height > space.height + 0.01 && self.grid(item).is_none() {
             // Over what is in the way, or where it ended up.

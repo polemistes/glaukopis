@@ -201,6 +201,9 @@ pub struct Space {
     /// How much of the page there is at its left and its right for what stands
     /// beside its lines; nought where that is not known.
     pub margins: [f64; 2],
+    /// No picture is higher than this, where it is said: as high as the room was where text is set in a larger one to
+    /// be made smaller.
+    pub pictures: Option<f64>,
 }
 
 /// What a thing in a box is of: one of the row, by its number in
