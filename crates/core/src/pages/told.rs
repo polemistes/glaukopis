@@ -25,10 +25,10 @@ use super::fonts::{Whose, fonts};
 use super::held::Held;
 use super::laying::{PageLaid, laid_of};
 use super::lines::{Line, SAME_ROOM};
-use super::map;
+use super::map::{self, Spot};
 use super::paging::{Holds, Page, PageBox};
 use super::picture::Framed;
-use super::reading::{Place, What};
+use super::reading::{Place, Step, What};
 use super::running::Running;
 use super::settings::key_of;
 use super::shapes::Shape;
@@ -61,6 +61,38 @@ pub struct PageOf {
     /// What was adjusted by hand and acts on it, by the ids of the adjustments.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub adjusted: Vec<String>,
+    /// Where its running text begins, where it has any: what the pages are
+    /// kept by, when the writer has them kept (`keeping.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub begins: Option<Spot>,
+    /// Paragraphs on it set a line shorter or longer than they would be, so
+    /// that it ends where it is to.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub given: Vec<Given>,
+    /// The pages are kept, and this one does not begin where a page began
+    /// then, or that page had another number.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub moved: bool,
+}
+
+/// A paragraph set a line shorter or longer than it would be.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Given {
+    /// Its first letter.
+    pub at: Spot,
+    /// So many lines more, or fewer.
+    pub lines: i32,
+    pub why: Why,
+}
+
+/// What a paragraph was given a line for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Why {
+    /// The pages are kept, and the page ends where it ended then.
+    Kept,
+    /// A division would else end with a line or two on a page of their own.
+    End,
 }
 
 /// Something the writer is to know of the pages.
@@ -163,6 +195,9 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         on: page.on.and_then(|n| book.flow.read.elements[n].id.as_deref().map(str::to_owned)),
         laid: laid_of(book, n),
         adjusted: Vec::new(),
+        begins: begins(book, page),
+        given: given(book, page),
+        moved: moved(book, page),
     };
     let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
@@ -177,6 +212,43 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         called: called.collect(),
         boxed: boxed(book),
     }
+}
+
+/// A place in the writer's text, of a thing in the row and how far into its
+/// text: none of what the program made, which the window cannot follow.
+fn spot_of(book: &Book, item: usize, at: usize) -> Option<Spot> {
+    let there = book.flow.read.items.get(item)?;
+    let place = &there.place;
+    if there.note.is_some() || place.element.is_none() || place.steps.iter().any(|s| matches!(s, Step::Made(_))) {
+        return None;
+    }
+    let at = match &there.what {
+        What::Text(text) => text.ready.source(at),
+        _ => 0,
+    };
+    Some(Spot { place: place.clone(), at })
+}
+
+/// Where the running text of a page begins.
+fn begins(book: &Book, page: &Page) -> Option<Spot> {
+    let from = &page.from;
+    if page.is_left_empty() || from.held || book.flow.is_done(&from.at) {
+        return None;
+    }
+    spot_of(book, from.at.item, from.at.at)
+}
+
+/// The paragraphs on a page that were given a line.
+fn given(book: &Book, page: &Page) -> Vec<Given> {
+    let one = |&(item, lines, why): &(usize, i32, Why)| Some(Given { at: spot_of(book, item, 0)?, lines, why });
+    page.given.iter().filter_map(one).collect()
+}
+
+/// The pages are kept, and a page does not begin where a page of its number began then.
+fn moved(book: &Book, page: &Page) -> bool {
+    let kept = &book.flow.read.kept;
+    let (at, number) = ((page.from.at.item, page.from.at.at), page.number);
+    !kept.is_empty() && begins(book, page).is_some() && !kept.iter().any(|k| (k.item, k.at) == at && k.page == number)
 }
 
 /// On which pages each thing stands that boxes name.

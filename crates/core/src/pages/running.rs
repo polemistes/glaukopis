@@ -229,6 +229,7 @@ impl Words {
                 carry: Default::default(),
                 rooms: &rooms,
                 whole: &[],
+                more: 0,
             };
             let lines = set.lines(&want);
             let high = up + down + lines.len().saturating_sub(1) as f64 * self.look.line_spacing;

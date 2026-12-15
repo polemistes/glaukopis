@@ -222,6 +222,10 @@ pub struct Look {
     pub hang: f64,
     /// A last line is not shorter than this, in parts of the size.
     pub shortest_last: f64,
+    /// So many lines more than the paragraph would have, or fewer: it is set
+    /// wider or closer to come to them, as far as its spaces and letters may
+    /// give, and else as it would be (`lines.rs`).
+    pub more_lines: i32,
 
     // Dividing words.
     pub hyphenate: bool,
@@ -364,6 +368,7 @@ impl Default for Look {
             letter_max: 0.0,
             hang: 1.0,
             shortest_last: 2.0,
+            more_lines: 0,
             hyphenate: true,
             hyphen_before: 2,
             hyphen_after: 3,

@@ -18,12 +18,14 @@ use super::carried::Pages;
 use super::design::{Design, Notes, TEXT};
 use super::flow::{At, Filled, Flow, Of, Put, Rest, Space, Stands, State};
 use super::held::Held;
+use super::keeping::Aim;
 use super::letters;
 use super::rows::Way;
 use super::running::Words;
 use super::settings::{Begins, Look, Said};
 use super::shapes::Shape;
 use super::sheet::{BoxDesign, By, Carries, PageDesign, Rect, in_order};
+use super::told::Why;
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
 const SHORTER: usize = 2;
@@ -59,6 +61,11 @@ pub struct Page {
     pub missed: Arc<[Carries]>,
     /// What was said of this page alone, with which it was made.
     pub alone: Option<Arc<Said>>,
+    /// Where it was to end, where it was made to end somewhere (`keeping.rs`).
+    pub aimed: Option<Aim>,
+    /// Paragraphs on it set so many lines longer than they would be, or
+    /// shorter, by their things in the row, for that.
+    pub given: Vec<(usize, i32, Why)>,
 }
 
 /// A box of a page.

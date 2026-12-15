@@ -29,6 +29,7 @@ use super::ends::{End, Ending};
 use super::figure::{FIGURE, Standing};
 use super::formula;
 use super::held::Pictures;
+use super::keeping::Kept;
 use super::letters::Shaped;
 use super::order::{Division, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
@@ -389,6 +390,8 @@ pub struct Read {
     pub notes: Vec<Note>,
     /// What is said of single pages, by the letters they go with, in the order of the row.
     pub pins: Vec<Pin>,
+    /// Where pages began when they were kept, in the order of the row (`keeping.rs`).
+    pub kept: Vec<Kept>,
     /// The halves of ties, with the places of those that are made at a word (`ties.rs`).
     pub halves: Vec<Half>,
     /// What boxes name that were drawn on single pages, by its id, and how
@@ -620,6 +623,7 @@ fn read_counted(
     reader.hold_whole();
     reader.out.asides = reader.asides();
     reader.pin();
+    reader.keep();
     reader.tie();
     let asleep = reader.adjusting.asleep().collect();
     let things = reader.targets.iter().filter_map(|(id, target)| match target {
@@ -1985,6 +1989,24 @@ impl<'a> Reader<'a> {
         }
         pins.sort_by_key(|pin| (pin.item, pin.at));
         self.out.pins = pins;
+    }
+
+    /// Finds where pages began when they were kept. One whose letter is gone
+    /// is let go of without a word, as the page is.
+    fn keep(&mut self) {
+        let mut kept = Vec::new();
+        let all: Vec<(usize, Adjusted)> = self.adjusting.of_kept().map(|(n, one)| (n, one.clone())).collect();
+        for (n, one) in all {
+            self.adjusting.uses(n);
+            let Some((item, at)) = one.from.as_ref().and_then(|from| self.letter_of(&one.element, from)) else {
+                continue;
+            };
+            let page = one.said.get("page").and_then(serde_json::Value::as_u64).unwrap_or_default() as usize;
+            kept.push(Kept { item, at, page });
+        }
+        kept.sort();
+        kept.dedup_by_key(|k| (k.item, k.at));
+        self.out.kept = kept;
     }
 
     /// The thing in the row that a place in the text of an element is in, and how far into its text.

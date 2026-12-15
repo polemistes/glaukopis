@@ -13,6 +13,7 @@ use super::paging::{Maker, Page, PageBox, pages};
 use super::reading::Read;
 use super::running::{self, Running};
 use super::settings::Said;
+use super::told::Why;
 
 /// A document, how it looks, and its pages.
 #[derive(Debug)]
@@ -192,7 +193,17 @@ impl Book {
                 while let Some(page) =
                     rest.next_if(|p| moved.at(&p.from.at).is_some_and(|at| place(&at) == place(&state.at)))
                 {
+                    // A page that was made to end somewhere is to be so still (`keeping.rs`).
+                    let aimed = |page: &Page| page.aimed.map(|aim| Some((moved.item(aim.item)?, aim.at, aim.why)));
+                    let aim = maker.kept_after(&state.at).map(|k| (k.item, k.at));
+                    let aims = |page: &Page| match aimed(page) {
+                        None => aim.is_none(),
+                        Some(None) => false,
+                        Some(Some((_, _, Why::End))) => aim.is_none(),
+                        Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
+                    };
                     let same = (number > 1) == (page.number > 1)
+                        && aims(&page)
                         && maker.at_left(page.number) == maker.at_left(number)
                         && page.looked.iter().all(|l| moved.keeps(l))
                         && page.missed.iter().all(|of| maker.named_by(of).is_none())

@@ -570,7 +570,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     let pages_made = {
         use glaukopis_core::pages::fonts::Whose;
         use glaukopis_core::pages::laying::PageLaid;
-        use glaukopis_core::pages::told::{FontUsed, PageOf, PagesMade, Trouble};
+        use glaukopis_core::pages::map::Spot;
+        use glaukopis_core::pages::told::{FontUsed, Given, PageOf, PagesMade, Trouble, Why};
         PagesMade {
             pages: [None, Some("e1".into())]
                 .map(|on| PageOf {
@@ -591,6 +592,12 @@ fn what_is_sent_is_what_the_interface_declares() {
                     }),
                     on,
                     adjusted: vec!["a1".into()],
+                    begins: Some(Spot { place: text_place.clone(), at: 12 }),
+                    given: vec![
+                        Given { at: Spot { place: text_place.clone(), at: 0 }, lines: -1, why: Why::Kept },
+                        Given { at: Spot { place: text_place.clone(), at: 0 }, lines: 1, why: Why::End },
+                    ],
+                    moved: true,
                 })
                 .into(),
             single: false,

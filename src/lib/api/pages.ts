@@ -87,7 +87,9 @@ export interface AskedIn {
  * the core is told of it. What is said, by what it is made at:
  *
  * - `paragraph`, also a heading, a note or a caption, from its first letter
- *   to the place after its last: settings as a style says them, `size`.
+ *   to the place after its last: settings as a style says them, `size`;
+ *   among them `moreLines`, so many lines more than it would have, or fewer,
+ *   which it comes to as far as its spaces and letters may give.
  * - `words`: the same, of the words from the one place to the other.
  * - `space`, the letters between two words: its `width`.
  * - `line`, from its first letter to the place after its last: `spaces`, as
@@ -108,6 +110,9 @@ export interface AskedIn {
  * - `page`, by the first letter of its text (`PageMap.from`), with which it
  *   goes: `width`, `height` and the margins by their names.
  * - `box`, the same with the name of the box: `width` and `height`.
+ * - `kept`, the first letter of a page when the pages were kept, one for
+ *   each page that has text: `page`, the number it had then. The pages are
+ *   held to begin there as far as paragraphs near can give a line (`Given`).
  *
  * A box that was drawn on one page, which no design has, is such an
  * adjustment too, `drawn`: its name is its own, and `said` is all of it, as a
@@ -121,7 +126,17 @@ export interface AskedIn {
 export interface AdjustedAt {
   id: string;
   element: string;
-  on: 'paragraph' | 'line' | 'words' | 'space' | 'picture' | 'table' | 'box' | 'page' | 'tie';
+  on:
+    | 'paragraph'
+    | 'line'
+    | 'words'
+    | 'space'
+    | 'picture'
+    | 'table'
+    | 'box'
+    | 'page'
+    | 'tie'
+    | 'kept';
   from?: Omit<Spot, 'element'>;
   to?: Omit<Spot, 'element'>;
   box?: string;
@@ -235,6 +250,26 @@ export interface PageOf {
   laid?: PageLaid;
   /** What was adjusted by hand and acts on it, by the ids of the adjustments (`AdjustedAt.id`). */
   adjusted?: string[];
+  /** Where its running text begins, where it has any: what the pages are kept by, when the writer has them kept. */
+  begins?: Spot;
+  /** Paragraphs on it set a line shorter or longer than they would be, so that it ends where it is to. */
+  given?: Given[];
+  /** The pages are kept, and this one does not begin where a page began then, or that page had another number. */
+  moved?: true;
+}
+
+/**
+ * A paragraph set a line shorter or longer than it would be: for the pages
+ * that are kept (`kept`), so that a page ends where it ended when they were;
+ * or so that a division does not end with a line or two on a page of their
+ * own (`end`), which is done whether the pages are kept or not.
+ */
+export interface Given {
+  /** Its first letter. */
+  at: Spot;
+  /** So many lines more, or fewer. */
+  lines: number;
+  why: 'kept' | 'end';
 }
 
 /**

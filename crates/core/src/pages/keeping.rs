@@ -1,0 +1,198 @@
+//! Pages that end where they are to, by paragraphs on them set a line shorter
+//! or longer than they would be (`more` of [`Want`](super::lines::Want)).
+//!
+//! Two things are mended so:
+//!
+//! - **The pages that are kept.** When the writer has the pages kept, where
+//!   each page began is remembered by its first letter (`On::Kept` in
+//!   `adjusting.rs`, made by the window). A page that no longer ends where the
+//!   next began then is made again with paragraphs on it given a line, one
+//!   after another from its foot up, until it ends there; where that cannot be
+//!   done, it is as it would be, and the pages after it move.
+//! - **A division that would end with a line or two on a page of their own**,
+//!   before what begins a page: the page before is made again so, to hold
+//!   them. This is done whether the pages are kept or not.
+//!
+//! A paragraph is given a line only where it stands wholly on the page, is
+//! justified, and comes to it without its spaces and letters being further
+//! from their best than they may be (`lines.rs`). What a page was made so is
+//! decided by the state it begins in and the place it was to end at, which it
+//! remembers ([`Page::aimed`]): so a page made again after a change comes out
+//! as one made from the start.
+
+use std::cmp::Ordering;
+
+use super::blocks::Kind;
+use super::flow::{At, Of, Stands, State};
+use super::lines::Carry;
+use super::paging::{Draft, Even, Maker, Page};
+use super::reading::Lane;
+use super::settings::{Align, Begins};
+use super::told::Why;
+
+/// Where a page began when the pages were kept: the thing in the row, how
+/// far into its text, and the number the page had then.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Kept {
+    pub item: usize,
+    pub at: usize,
+    pub page: usize,
+}
+
+/// Where a page is to end: the place in the row where the next is to begin, and why.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Aim {
+    pub item: usize,
+    pub at: usize,
+    pub why: Why,
+}
+
+/// So many paragraphs of a page are tried at most.
+const TRIES: usize = 8;
+/// A division that ends with so many lines or fewer on a page of their own has them brought to the page before.
+const ALONE: usize = 2;
+
+fn place(at: &At) -> (usize, usize) {
+    (at.item, at.at)
+}
+
+/// The page came nearer to where it is to end than another.
+fn nearer(now: &Page, was: &Page, more: i32) -> bool {
+    let (now, was) = (place(&now.next.at), place(&was.next.at));
+    if more < 0 { now > was } else { now < was }
+}
+
+impl super::flow::Flow {
+    /// So many lines more a paragraph is given while the page is made that it is for, or fewer.
+    pub(super) fn given_to(&self, item: usize) -> i32 {
+        let given = self.given.lock().unwrap_or_else(|p| p.into_inner());
+        given.iter().filter(|(n, _)| *n == item).map(|(_, more)| more).sum()
+    }
+
+    fn give(&self, all: &[(usize, i32)]) {
+        *self.given.lock().unwrap_or_else(|p| p.into_inner()) = all.to_vec();
+    }
+}
+
+impl Maker<'_> {
+    /// Where the pages are kept: where the page after one that begins at a
+    /// place was to begin, the first place after it where a page began then.
+    pub(super) fn kept_after(&self, from: &At) -> Option<Aim> {
+        let kept = &self.flow.read.kept;
+        let next = kept.partition_point(|k| (k.item, k.at) <= place(from));
+        kept.get(next).map(|k| Aim { item: k.item, at: k.at, why: Why::Kept })
+    }
+
+    /// The page that was made from a state, ending where it is to as far as
+    /// paragraphs on it can give a line; `start` is what was known of the
+    /// height of the pages before it was made. Only at the full height that it
+    /// may have: two pages made shorter to end at one height are as they are.
+    pub(super) fn kept(&self, number: usize, from: &State, even: &mut Even, start: Even, mut draft: Draft) -> Draft {
+        if start.less > 0 || !self.flow.ties.is_empty() {
+            return draft;
+        }
+        let Some(aim) = self.kept_after(&from.at).or_else(|| self.end_alone(&draft.page)) else { return draft };
+        draft.page.aimed = Some(aim);
+        let ends = |page: &Page| place(&page.next.at).cmp(&(aim.item, aim.at));
+        let more = match ends(&draft.page) {
+            Ordering::Equal => return draft,
+            // It ends before it is to: what is on it is to take fewer lines.
+            Ordering::Less => -1,
+            Ordering::Greater => 1,
+        };
+        let (was, was_even) = (Draft { page: draft.page.clone(), sheet: draft.sheet.clone() }, even.clone());
+        let mut given: Vec<(usize, i32)> = Vec::new();
+        for item in self.may_give(&draft.page).into_iter().take(TRIES) {
+            given.push((item, more));
+            self.flow.give(&given);
+            *even = start.clone();
+            let mut tried = self.pinned(number, from, even);
+            let now = ends(&tried.page);
+            // It is to stand wholly on the page still, and the page to come nearer to where it is to end, not past it.
+            let on_it = tried.page.next.at.item > item;
+            let nearer = now == Ordering::Equal || (now == ends(&draft.page) && nearer(&tried.page, &draft.page, more));
+            if !on_it || !nearer {
+                given.pop();
+                continue;
+            }
+            tried.page.aimed = Some(aim);
+            draft = tried;
+            if now == Ordering::Equal {
+                break;
+            }
+        }
+        self.flow.give(&[]);
+        if ends(&draft.page) == Ordering::Equal {
+            draft.page.given = given.into_iter().map(|(item, more)| (item, more, aim.why)).collect();
+            return draft;
+        }
+        // It cannot be done: the page is as it would be.
+        *even = was_even;
+        was
+    }
+
+    /// The paragraphs that stand wholly on a page in its running text and are
+    /// justified, from its foot up.
+    fn may_give(&self, page: &Page) -> Vec<usize> {
+        let mut out: Vec<usize> = Vec::new();
+        for piece in page.text() {
+            for put in &piece.filled.things {
+                let (Of::Item(item), Stands::Line(line)) = (put.of, &put.what) else { continue };
+                let ends_here = line.end_of_paragraph;
+                let text = self.flow.read.items.get(item).is_some_and(|it| it.lane == Lane::Text);
+                let block = self.flow.block(Of::Item(item));
+                let justified = block.look.align == Align::Justified && matches!(block.kind, Kind::Text(_));
+                if ends_here && text && justified && page.has(item, 0) && !out.contains(&item) {
+                    out.push(item);
+                }
+            }
+        }
+        out.reverse();
+        out
+    }
+
+    /// Where a page is to end so that the division after it does not end
+    /// with a line or two on a page of their own: before what begins a page,
+    /// where the text that the page leaves for the next comes to so few lines.
+    /// What is looked at for it is remembered.
+    fn end_alone(&self, page: &Page) -> Option<Aim> {
+        let next = &page.next;
+        let simple = next.begins == Begins::Text
+            && next.owed.is_none()
+            && next.put_off.is_empty()
+            && next.waits.is_empty()
+            && next.beside.is_none()
+            && !next.held;
+        let piece = page.text().last()?;
+        if !simple || self.flow.is_done(&next.at) || next.at.at == 0 {
+            return None;
+        }
+        let width = piece.space.width;
+        let (mut item, mut at, mut carry) = (next.at.item, next.at.at, next.at.carry);
+        let last = self.flow.read.items.len().saturating_sub(1);
+        let mut lines = 0;
+        // What follows the page has a part in how it is made, as far as it is looked at.
+        let looked = |to: usize| self.look(next.at.item, to.min(last));
+        loop {
+            let there = self.flow.read.items.get(item)?;
+            if there.lane != Lane::Text || !matches!(self.flow.block(Of::Item(item)).kind, Kind::Text(_)) {
+                looked(item);
+                return None;
+            }
+            lines += self.flow.lines(Of::Item(item), (at, carry), width, &[]).len();
+            if lines > ALONE {
+                looked(item);
+                return None;
+            }
+            let after = At::start(item + 1);
+            looked(item + 1);
+            let ends = self.flow.is_done(&after)
+                || self.flow.opens(&after)
+                || (self.flow.begun(&after) && self.flow.block(Of::Item(item + 1)).look.begins != Begins::Column);
+            if ends {
+                return Some(Aim { item: item + 1, at: 0, why: Why::End });
+            }
+            (item, at, carry) = (item + 1, 0, Carry::default());
+        }
+    }
+}

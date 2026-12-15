@@ -92,15 +92,17 @@ struct Wanted {
     carry: Carry,
     rooms: Vec<Room>,
     whole: Vec<usize>,
+    more: i32,
 }
 
 impl Wanted {
     fn of(want: &Want) -> Wanted {
-        let Want { start, first, beside, carry, rooms, whole } = *want;
-        Wanted { start, first, beside, carry, rooms: rooms.to_vec(), whole: whole.to_vec() }
+        let Want { start, first, beside, carry, rooms, whole, more } = *want;
+        Wanted { start, first, beside, carry, rooms: rooms.to_vec(), whole: whole.to_vec(), more }
     }
     fn is(&self, want: &Want) -> bool {
-        (self.start, self.first, self.beside, self.carry) == (want.start, want.first, want.beside, want.carry)
+        (self.start, self.first, self.beside, self.carry, self.more)
+            == (want.start, want.first, want.beside, want.carry, want.more)
             && self.rooms == want.rooms
             && self.whole == want.whole
     }
@@ -152,6 +154,9 @@ pub struct Want<'a> {
     pub rooms: &'a [Room],
     /// Where no word may be divided though it might.
     pub whole: &'a [usize],
+    /// So many lines more than it would have, or fewer, where it can come to
+    /// them with its spaces and letters as far as they may give.
+    pub more: i32,
 }
 
 /// A line as it was chosen.
@@ -227,6 +232,9 @@ const FURTHER: f64 = 0.05;
 /// too open for one that was too close, what its spaces gain or lose is taken
 /// from its letters, a little of each.
 const GIVES: [(f64, f64); 3] = [(0.0, 0.0), (0.012, 120.0), (0.024, 240.0)];
+/// As much of that as a paragraph may give to come to a line more or fewer: about one part in a hundred of the size
+/// of its letters, which is not seen.
+const GIVES_A_LINE: usize = 2;
 const LOOSER: f64 = 0.25;
 
 impl Measured {
@@ -393,17 +401,43 @@ impl Measured {
         lines
     }
 
-    /// Chooses the lines.
+    /// Chooses the lines: those that cost least, or where more or fewer are
+    /// asked for, those that cost least of so many, unless the spaces of one
+    /// of them then come to be further from their best than they may be, and
+    /// further than in any of the lines it would have.
     fn choose(&self, want: &Want) -> Vec<Line> {
+        if want.more == 0 {
+            return self.chosen(want, None);
+        }
+        let as_it_is = self.lines(&Want { more: 0, ..*want });
+        let Some(count) = as_it_is.len().checked_add_signed(want.more as isize).filter(|&n| n > 0) else {
+            return as_it_is.to_vec();
+        };
+        let given = self.chosen(want, Some(count));
+        let worst = |lines: &[Line]| {
+            let open = lines.iter().filter(|line| !line.last).map(|line| line.ratio.abs());
+            open.fold(0.0, f64::max)
+        };
+        let fits = given.len() == count
+            && !given.iter().any(Line::too_full)
+            && worst(&given) <= worst(&as_it_is).max(1.0) + 1e-6;
+        if fits { given } else { as_it_is.to_vec() }
+    }
+
+    /// The lines that cost least; of so many, where that is said.
+    fn chosen(&self, want: &Want, count: Option<usize>) -> Vec<Line> {
         let look = &self.ready.look;
         let Want { start, carry, rooms, .. } = *want;
+        // Letters that give a little, so that one line more or fewer is found where spaces alone would be too far
+        // from their best.
+        let gives = if count.is_some() { &GIVES[..GIVES_A_LINE] } else { &GIVES[..] };
         let ends: Vec<End> =
             self.ends.iter().filter(|e| e.next > start && !(e.hyphen && want.whole.contains(&e.at))).copied().collect();
         let Some(&whole) = rooms.last() else { return Vec::new() };
         let room = |line: usize| rooms.get(line).copied().unwrap_or(whole);
         let close = self.close(rooms);
-        // Where all the rooms that come are alike, it is of no account which line it is.
-        let last = rooms.len() - 1;
+        // Where all the rooms that come are alike, it is of no account which line it is: unless so many are wanted.
+        let last = if count.is_some() { usize::MAX } else { rooms.len() - 1 };
         struct Node {
             at: usize,
             line: usize,
@@ -483,20 +517,22 @@ impl Measured {
                     }
                 };
                 let wide = room.width - indent;
-                let (mut ratio, mut gives) = (ratio_of(0.0), 0.0);
-                if ratio < -1.0 - 1e-6 {
+                let (mut ratio, mut given) = (ratio_of(0.0), 0.0);
+                let most = if count.is_some() && justified { ratio_of(gives[gives.len() - 1].0) } else { ratio };
+                if most < -1.0 - 1e-6 {
                     // Nothing that comes after can be on this line either.
                     gone.push(k);
                 }
                 let mut badness = badness_of(ratio);
                 let asked = self.asked(node.at, end, wide);
-                if asked.is_any() && justified && !closing && ratio >= -1.0 {
-                    let ways = GIVES.iter().map(|&(gives, costs)| {
+                let may_give = asked.is_any() || count.is_some();
+                if may_give && justified && !closing && most >= -1.0 - 1e-6 {
+                    let ways = gives.iter().map(|&(gives, costs)| {
                         let ratio = ratio_of(gives);
                         (badness_of(ratio) + costs + asked.lacks(ratio), ratio, gives)
                     });
-                    (badness, ratio, gives) =
-                        ways.min_by(|a, b| a.0.total_cmp(&b.0)).unwrap_or((badness, ratio, gives));
+                    (badness, ratio, given) =
+                        ways.min_by(|a, b| a.0.total_cmp(&b.0)).unwrap_or((badness, ratio, given));
                 }
                 // What is not stretched to its sides is made wider as far as there is room, and closer.
                 let loose = match asked.loose() {
@@ -541,7 +577,7 @@ impl Measured {
                     wide,
                     ratio,
                     loose,
-                    gives,
+                    gives: given,
                     carry: Carry { ratio: settled as f32, hyphens, ..Carry::default() },
                 };
                 match best.iter_mut().find(|b| b.0 == line) {
@@ -564,7 +600,8 @@ impl Measured {
             }
         }
         // The last of the nodes are those of the end of the paragraph.
-        let mut at = match live.iter().copied().min_by(|&a, &b| nodes[a].cost.total_cmp(&nodes[b].cost)) {
+        let ending = live.iter().copied().filter(|&n| count.is_none_or(|count| nodes[n].line == count));
+        let mut at = match ending.min_by(|&a, &b| nodes[a].cost.total_cmp(&nodes[b].cost)) {
             Some(n) => n,
             None => return Vec::new(),
         };

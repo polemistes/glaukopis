@@ -50,6 +50,9 @@ pub enum On {
     /// Half of a tie: a word of one text that stands with one of another, or
     /// all of an element in step with another (`ties.rs`).
     Tie,
+    /// Where a page began when the pages were kept: its first letter, and
+    /// `page`, the number it had then (`keeping.rs`).
+    Kept,
 }
 
 /// A place in the text of an element.
@@ -162,6 +165,11 @@ impl<'a> Adjusting<'a> {
     /// What was said of pages, and of boxes on them.
     pub fn of_pages(&self) -> impl Iterator<Item = (usize, &'a Adjusted)> + use<'a> {
         self.all.iter().enumerate().filter(|(_, one)| matches!(one.on, On::Page | On::Box))
+    }
+
+    /// Where pages began when they were kept.
+    pub fn of_kept(&self) -> impl Iterator<Item = (usize, &'a Adjusted)> + use<'a> {
+        self.all.iter().enumerate().filter(|(_, one)| one.on == On::Kept)
     }
 
     /// The halves of ties.

@@ -54,6 +54,7 @@ export const ADJUSTABLE = [
   'box',
   'page',
   'tie',
+  'kept',
 ] as const;
 export type Adjustable = (typeof ADJUSTABLE)[number];
 
@@ -76,7 +77,8 @@ export interface Adjustment {
    * `tie`, the same in both halves, which are made and let go together; `with`, the element of the other half; `pages:
    * 'same'` where the two stand on the same page and not only on two that face each other; and, of a half without a
    * place, which keeps two elements in step all through, `ways`, some of `numbers`, `paragraphs` and `evenly`. Of a
-   * line, `pageEnds: true` ends the page after it.
+   * line, `pageEnds: true` ends the page after it. Of where a page began when the pages were kept (`on: 'kept'`, one at
+   * the first letter of each page, `crates/core/src/pages/keeping.rs`): `page`, the number it had then.
    */
   said: Record<string, unknown>;
   /** It was asked for in these surroundings, and does nothing in others; else it holds until it is let go. */

@@ -113,6 +113,7 @@ impl Flow {
             carry: Default::default(),
             rooms: &rooms,
             whole: &[],
+            more: 0,
         };
         let lines = set.lines(&want).to_vec();
         (set, lines)

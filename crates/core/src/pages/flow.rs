@@ -379,6 +379,10 @@ pub struct Flow {
     pub(super) keys: Vec<u64>,
     /// What was measured, by its key.
     known: HashMap<u64, Arc<Block>>,
+    /// Paragraphs that are set a line shorter or longer than they would be,
+    /// by their things in the row, while the page is made that they are for
+    /// (`keeping.rs`).
+    pub(super) given: std::sync::Mutex<Vec<(usize, i32)>>,
 }
 
 /// A line as it was put into a box, before it is known whether it stays.
@@ -565,7 +569,7 @@ impl Flow {
             *key = h.finish();
         }
         let blocks = of_items.iter().map(|key| known[key].clone()).collect();
-        Flow { read, rows, ties, blocks, calls, ended, keys, known }
+        Flow { read, rows, ties, blocks, calls, ended, keys, known, given: Default::default() }
     }
 
     /// What each way of keeping two elements in step all through finds in them, by their ids.
@@ -1014,7 +1018,13 @@ impl Flow {
                 (room.x, room.width) = (room.x + initial.width, (room.width - initial.width).max(1.0));
             }
         }
-        let lines = text.lines(&Want { start, first, beside, carry, rooms: &rooms, whole });
+        // What is said of a paragraph, and what it is given while a page is made, is of all its lines: so it
+        // is asked where it begins, and what goes on from another box is divided as it comes.
+        let more = match of {
+            Of::Item(item) if at == 0 => look.more_lines + self.given_to(item),
+            _ => 0,
+        };
+        let lines = text.lines(&Want { start, first, beside, carry, rooms: &rooms, whole, more });
         if lines.is_empty() {
             // Nothing is written in it, or no more than its first letter: what is before its lines stands alone.
             let end = text.ready.text.len();
