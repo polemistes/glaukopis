@@ -28,6 +28,9 @@ pub mod blocks;
 pub mod book;
 #[cfg(test)]
 mod book_tests;
+pub mod booklet;
+#[cfg(test)]
+mod booklet_tests;
 #[cfg(test)]
 mod boxes_tests;
 pub mod carried;

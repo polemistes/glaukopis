@@ -821,7 +821,54 @@ export interface Marks {
  * printing press, in its inks, as PDF/X-4, with the marks asked for; or an archive, as PDF/A-2b.
  */
 export type Made =
-  { for: 'screen' } | { for: 'print'; press: Pressed; marks: Marks } | { for: 'archive' };
+  | { for: 'screen' }
+  | { for: 'print'; press: Pressed; marks: Marks }
+  | { for: 'archive' }
+  | ({ for: 'booklet' } & Booklet);
+
+/** A paper, in points. */
+export interface BookletPaper {
+  width: number;
+  height: number;
+}
+
+/** How thick the paper of a booklet is: by its weight in grams a square metre, as the pack has it, or as it is known. */
+export type Thickness = { by: 'weight'; grams: number } | { by: 'said'; millimetres: number };
+
+/**
+ * What a booklet is asked with (`Booklet` of `pages/booklet.rs`): the paper it is printed on, either way round,
+ * and, where the pages of the inner sheets are to be moved towards the fold, how thick the paper is.
+ */
+export interface Booklet {
+  paper: BookletPaper;
+  moved: Thickness | null;
+}
+
+/** What is told of a booklet before it is printed (`Told` of `pages/booklet.rs`). */
+export interface BookletTold {
+  /** How many sheets: each has a front and a back, the front of the first sheet the side numbered 1 and its back 2. */
+  sheets: number;
+  /** How wide a sheet is as it lies, its long side across, and how high, in points. */
+  width: number;
+  height: number;
+  /** How much the pages are made smaller to fit half a sheet: 1 where they are not. */
+  smaller: number;
+  /** So many empty pages are put at the end. */
+  empty: number;
+  /** How far the pages of the innermost sheet are moved towards the fold, in points. */
+  moved: number;
+}
+
+/** What is told of the pages of a key, as they were made last, laid as a booklet is asked. */
+export const pagesBooklet = (key: string, booklet: Booklet) =>
+  call<BookletTold>('pages_booklet', { key, booklet });
+
+/**
+ * Sides of the sheets of a booklet drawn, of those asked for that there are, each as a page is: `number` is the
+ * side's, the front of the first sheet 1 and its back 2.
+ */
+export const pagesBookletDrawn = (key: string, booklet: Booklet, sides: number[]) =>
+  call<PageDrawn[]>('pages_booklet_drawn', { key, booklet, sides });
 
 /** Writes the pages of a key as a PDF at a path, as they were made last, made for what is asked: a screen where nothing is. */
 export const pagesPdf = (key: string, path: string, made?: Made) =>

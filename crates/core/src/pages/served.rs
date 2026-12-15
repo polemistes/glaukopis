@@ -25,6 +25,7 @@ use serde_json::Value;
 use super::adjusting::Nearer;
 use super::asking::Means;
 use super::book::Book;
+use super::booklet::{self, Booklet, Told as BookletTold};
 use super::design::Design;
 use super::designs::{DesignShown, designs_of};
 use super::drawing;
@@ -128,6 +129,10 @@ enum Ask {
     Pdf(Made),
     /// What the pages lack to be printed on a press.
     Lacks,
+    /// What is told of the pages laid as a booklet is asked.
+    Booklet(Booklet),
+    /// Sides of the sheets of a booklet drawn, by their numbers: the front of the first sheet is 1, its back 2.
+    Sides(Booklet, Vec<usize>),
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -150,6 +155,7 @@ enum Answer {
     /// The pages as a PDF, in a file.
     Pdf(PathBuf),
     Lacks(Vec<Lack>),
+    Booklet(BookletTold),
     /// Everything asked for has been told.
     Done,
     Failed(Failure),
@@ -261,6 +267,18 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
             return Answer::InStep(found.map(|found| (found.numbers, found.paragraphs, found.by_hand)));
         }
         Ask::Lacks => return Answer::Lacks(lacks::of(book)),
+        Ask::Booklet(asked) => return Answer::Booklet(book.imposed(&asked).told),
+        Ask::Sides(asked, numbers) => {
+            let imposed = book.imposed(&asked);
+            for number in numbers {
+                let Some(drawn) = number.checked_sub(1).and_then(|n| booklet::svg(book, &imposed, n)) else { continue };
+                let svg = job.place.join(format!("side-{number}.svg"));
+                if let Err(e) = std::fs::write(&svg, drawn) {
+                    return Answer::Failed(Failure::Other(format!("{}: {e}", svg.display())));
+                }
+                tell(&Answer::Page { number, stamp: 0, svg });
+            }
+        }
         Ask::Pdf(made) => {
             let path = job.place.join("pages.pdf");
             let write = |bytes: Vec<u8>| std::fs::write(&path, bytes).context(|| tr!("io-writing", path = &path));
@@ -545,6 +563,39 @@ pub fn pdf(work: &Path, key: &str, path: &Path, made: &Made) -> Result<()> {
     })
 }
 
+/// What is told of the pages of a key, as they were made last, laid as a booklet is asked.
+pub fn booklet(work: &Path, key: &str, asked: &Booklet) -> Result<BookletTold> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = Err(none());
+        ask(child, &Ask::Booklet(asked.clone()), ASKING_TIME, &mut |answer| {
+            if let Answer::Booklet(told) = answer {
+                out = Ok(told);
+            }
+        })?;
+        out
+    })
+}
+
+/// Sides of the sheets of a booklet drawn, of those asked for that there are,
+/// each as a page is (`number` is the side's: the front of the first sheet 1,
+/// its back 2; `stamp` is nought).
+pub fn sides(work: &Path, key: &str, asked: &Booklet, numbers: &[usize]) -> Result<Vec<PageDrawn>> {
+    of_pages(&folder(work, key), |child| {
+        let mut out = Vec::new();
+        let mut read = Ok(());
+        let time = ASKING_TIME + Duration::from_millis(500).saturating_mul(numbers.len() as u32);
+        ask(child, &Ask::Sides(asked.clone(), numbers.to_vec()), time, &mut |answer| {
+            if let Answer::Page { number, stamp, svg } = answer {
+                match taken(&svg) {
+                    Ok(svg) => out.push(PageDrawn { number, stamp, svg }),
+                    Err(e) => read = Err(e),
+                }
+            }
+        })?;
+        read.map(|()| out)
+    })
+}
+
 /// What the pages of a key, as they were made last, lack to be printed on a press.
 pub fn lacks(work: &Path, key: &str) -> Result<Vec<Lack>> {
     of_pages(&folder(work, key), |child| {
@@ -619,7 +670,7 @@ fn ask(child: &Child, asked: &Ask, time: Duration, told: &mut dyn FnMut(Answer))
             told(answer);
             true
         }
-        Answer::Designs(_) | Answer::InStep(_) | Answer::Lacks(_) => {
+        Answer::Designs(_) | Answer::InStep(_) | Answer::Lacks(_) | Answer::Booklet(_) => {
             told(answer);
             true
         }

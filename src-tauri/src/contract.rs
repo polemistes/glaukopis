@@ -705,6 +705,14 @@ fn what_is_sent_is_what_the_interface_declares() {
         ]
     };
     let pages_in_step = glaukopis_core::pages::ties::Found { numbers: 125, paragraphs: [73, 39], by_hand: 3 };
+    let booklet_told = glaukopis_core::pages::booklet::Told {
+        sheets: 3,
+        width: 841.89,
+        height: 595.28,
+        smaller: 0.7,
+        empty: 2,
+        moved: 0.57,
+    };
     let pages_lacks = {
         use glaukopis_core::pages::lacks::{Lack, Lacking, Side};
         vec![
@@ -1513,6 +1521,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pagesDesigns", "pages.DesignShown[]", &pages_designs);
     put("pagesInStep", "pages.InStepFound", &pages_in_step);
     put("pagesLacks", "pages.Lack[]", &pages_lacks);
+    put("bookletTold", "pages.BookletTold", &booklet_told);
     put("pageMaps", "pages.PageMap[]", &page_maps);
     put("foundOnPage", "pages.Found", &found_on_page);
     put("textLook", "pages.TextLook", &text_look);

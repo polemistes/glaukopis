@@ -17,6 +17,7 @@ use glaukopis_core::document::bibliography;
 use glaukopis_core::library::fonts::{FontFile, of_library, take_in};
 use glaukopis_core::library::profiles::{self, ProfileFile};
 use glaukopis_core::pages::adjusting::Nearer;
+use glaukopis_core::pages::booklet::{Booklet, Told as BookletTold};
 use glaukopis_core::pages::designs::DesignShown;
 use glaukopis_core::pages::everything::AskedOf;
 use glaukopis_core::pages::fonts::{self, FontHas};
@@ -199,6 +200,25 @@ pub async fn press_profile_take_in(app: AppHandle, path: PathBuf) -> CommandResu
 pub async fn pages_pdf(app: AppHandle, key: String, path: String, made: Option<Made>) -> CommandResult<()> {
     let work = app.state::<AppState>().data.work();
     blocking(move || Ok(served::pdf(&work, &key, Path::new(&path), &made.unwrap_or_default())?)).await
+}
+
+/// What is told of the pages of a key, as they were made last, laid as a booklet is asked.
+#[tauri::command]
+pub async fn pages_booklet(app: AppHandle, key: String, booklet: Booklet) -> CommandResult<BookletTold> {
+    let work = app.state::<AppState>().data.work();
+    blocking(move || Ok(served::booklet(&work, &key, &booklet)?)).await
+}
+
+/// Sides of the sheets of a booklet drawn, of those asked for that there are: the front of the first sheet is 1, its back 2.
+#[tauri::command]
+pub async fn pages_booklet_drawn(
+    app: AppHandle,
+    key: String,
+    booklet: Booklet,
+    sides: Vec<usize>,
+) -> CommandResult<Vec<PageDrawn>> {
+    let work = app.state::<AppState>().data.work();
+    blocking(move || Ok(served::sides(&work, &key, &booklet, &sides)?)).await
 }
 
 /// What the pages of a key, as they were made last, lack to be printed on a press.

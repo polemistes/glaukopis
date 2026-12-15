@@ -49,6 +49,11 @@ pub(super) fn leading<'a>(page: &'a Page, running: &'a Running, leads: &'a Where
     drawn(Drawn { flow: leads.flow, page, running, leads: Some(leads), light: false })
 }
 
+/// The same, `light` for the window, whose pictures have no more dots than are seen.
+pub(super) fn page_drawn(flow: &Flow, page: &Page, running: &Running, light: bool) -> Frame {
+    drawn(Drawn { flow, page, running, leads: None, light })
+}
+
 fn drawn(with: Drawn) -> Frame {
     let page = with.page;
     let mut frame = Frame::hard(size(page.width, page.height));

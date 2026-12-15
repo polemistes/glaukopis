@@ -7277,6 +7277,15 @@ export const pagesLacks: pages.Lack[] = [
   }
 ];
 
+export const bookletTold: pages.BookletTold = {
+  "empty": 2,
+  "height": 595.28,
+  "moved": 0.57,
+  "sheets": 3,
+  "smaller": 0.7,
+  "width": 841.89
+};
+
 export const pageMaps: pages.PageMap[] = [
   {
     "boxes": [

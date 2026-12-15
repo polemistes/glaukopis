@@ -355,6 +355,8 @@ pub fn run() {
             commands::pages::pages_in_step,
             commands::pages::pages_font,
             commands::pages::pages_pdf,
+            commands::pages::pages_booklet,
+            commands::pages::pages_booklet_drawn,
             commands::pages::pages_lacks,
             commands::pages::press_profile_take_in,
             commands::pages::pages_stop,

@@ -15,8 +15,10 @@
 //! standard that presses ask for, PDF/X-4, which says the press's profile of
 //! the whole file, with marks for cutting and folding where they are asked
 //! for, outside what is printed past the edge. A PDF for archives
-//! ([`Made::Archive`]) is of the standard for those, PDF/A-2b. What is asked
-//! of a file where a document is exported is [`Made`].
+//! ([`Made::Archive`]) is of the standard for those, PDF/A-2b. A booklet
+//! ([`Made::Booklet`]) is the sheets of one to be printed on one's own printer
+//! (`booklet.rs`), in the colours of a screen. What is asked of a file where a
+//! document is exported is [`Made`].
 
 mod bookmarks;
 mod drawn;
@@ -54,6 +56,7 @@ use typst::layout::{Abs, Transform};
 use typst::model::Destination;
 
 use super::book::Book;
+use super::booklet::{self, Booklet};
 use super::drawing;
 use super::flow::Flow;
 use super::leads::Where;
@@ -83,6 +86,8 @@ pub enum Made {
     Print(ForPrint),
     /// To be kept in an archive: PDF/A-2b.
     Archive,
+    /// The sheets of a booklet, each side a page, to be printed on both sides: the colours of a screen.
+    Booklet(Booklet),
 }
 
 /// What a file for a press is asked with.
@@ -183,6 +188,7 @@ pub fn asked(book: &Book, about: &About, asked: &Made) -> Result<Vec<u8>> {
             Kind::Print { press: &press, marks: print.marks }
         }
         Made::Archive => Kind::Archive,
+        Made::Booklet(asked) => return sheets(book, about, asked),
     };
     made(&book.flow, &book.pages, &book.running, about, &kind)
 }
@@ -197,19 +203,7 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
         Kind::Print { press, .. } => Some(*press),
         Kind::Screen | Kind::Archive => None,
     };
-    let mut settings = SerializeSettings {
-        // A colour says which red it means, and not only so much red.
-        no_device_cs: true,
-        // Inks are written as they are, the amount of each, as a file for print says them: what is printed over
-        // keeps what is under it where an ink is nought only so (`OPM` 1). The profile they are for is said of
-        // the file as a whole, by its standard (`standard.rs`).
-        cmyk_profile: None,
-        // The marks that let it be read aloud are to be made.
-        enable_tagging: false,
-        // A letter may be a drawing of its own, as an emoji is.
-        render_svg_glyph_fn: krilla_svg::render_svg_glyph,
-        ..Default::default()
-    };
+    let mut settings = settings();
     standard::settle(&mut settings, kind);
     let mut file = krilla::Document::new_with(settings);
     if let Some(press) = press {
@@ -253,6 +247,50 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
     file.set_outline(bookmarks::of(&leads, &drawing.further));
     file.set_metadata(standard::about(about, kind).told(OffsetDateTime::now_utc()));
     file.finish().map_err(|why| standard::refused(why, kind))
+}
+
+/// What every file is written with, before its standard says more.
+fn settings() -> SerializeSettings {
+    SerializeSettings {
+        // A colour says which red it means, and not only so much red.
+        no_device_cs: true,
+        // Inks are written as they are, the amount of each, as a file for print says them: what is printed over
+        // keeps what is under it where an ink is nought only so (`OPM` 1). The profile they are for is said of
+        // the file as a whole, by its standard (`standard.rs`).
+        cmyk_profile: None,
+        // The marks that let it be read aloud are to be made.
+        enable_tagging: false,
+        // A letter may be a drawing of its own, as an emoji is.
+        render_svg_glyph_fn: krilla_svg::render_svg_glyph,
+        ..Default::default()
+    }
+}
+
+/// The sheets of a booklet as a PDF, each side of a sheet a page of the file,
+/// the front of the first sheet first, then its back; in the colours of a
+/// screen, and with what the document says of itself. Words lead nowhere in
+/// it, and it has no bookmarks: its pages are not those of the document.
+fn sheets(book: &Book, about: &About, asked: &Booklet) -> Result<Vec<u8>> {
+    let imposed = book.imposed(asked);
+    let mut settings = settings();
+    standard::settle(&mut settings, &Kind::Screen);
+    let mut file = krilla::Document::new_with(settings);
+    let mut drawing = drawn::Drawing::new(about.anonymous, None);
+    let (width, height) = (imposed.told.width.max(LEAST) as f32, imposed.told.height.max(LEAST) as f32);
+    for (n, on) in imposed.sides.iter().enumerate() {
+        let size =
+            PageSettings::from_wh(width, height).ok_or_else(|| failed(format!("a sheet of {width} by {height}")))?;
+        let mut sheet = file.start_page_with(size);
+        let frame = booklet::side(book, &imposed, on, false);
+        let mut surface = sheet.surface();
+        surface.set_location(NonZeroU64::new(n as u64 + 1).unwrap_or(NonZeroU64::MIN));
+        let drawn = drawing.page(&frame, Transform::identity(), &mut surface);
+        surface.finish();
+        drawn?;
+        sheet.finish();
+    }
+    file.set_metadata(standard::about(about, &Kind::Screen).told(OffsetDateTime::now_utc()));
+    file.finish().map_err(|why| standard::refused(why, &Kind::Screen))
 }
 
 fn failed(why: impl std::fmt::Display) -> Error {
