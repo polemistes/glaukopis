@@ -4797,13 +4797,14 @@ with their roles, and a Markdown file at its head, which has no page to place
 a title block on. In Word and Writer the lines of the editors and the
 translators are in the paragraph style *Role*, beside *Author*.
 
-#### A PDF for a printing press, or for an archive
+#### A PDF for a printing press, an archive or a booklet
 
 When PDF is chosen, the window asks what it is **Made for**: **A screen**, as
 it always was, to be read and printed on your own printer; **A printing
 press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
-or **An archive**, a file of the standard for keeping (PDF/A-2b), which holds
-all it needs and is read the same in many years.
+**An archive**, a file of the standard for keeping (PDF/A-2b), which holds
+all it needs and is read the same in many years; or **A booklet**, to be
+printed elsewhere and folded (see *A booklet* under *Printing*).
 
 For a press, choose the **Press** that prints it, by what it prints on, with
 the name of its standard after it: **Coated paper (FOGRA39)** is the usual in
@@ -4838,6 +4839,12 @@ Nothing is held back: the file is written whatever is said.
 
 What you chose is kept with the document, and the window asks the same the
 next time, also on another computer.
+
+For a booklet the window asks the paper and whether the inner pages are moved,
+as where a booklet is printed, and says what the booklet comes to. The file
+has the sides of the sheets in turn, each a page lying across: the front of
+the first sheet, its back, the front of the second, and so on. Print it on
+both sides of the paper, turned on the short edge.
 
 A file for a press has no links in it, as its standard asks; its bookmarks
 are there. Where a document has something that a file for an archive cannot
@@ -4907,6 +4914,49 @@ on A4.
 A message says that the pages are being made, which takes a few seconds for a
 long book, and the dialog opens when they are. The diagram, and the text as it
 stands where you write, are not printed.
+
+#### A booklet
+
+**Print as a booklet…**, under **Print…**, prints the document as a small book
+on your own printer: the pages two to a sheet, on both sides, in the order in
+which the sheets are folded once, one inside the other, and stapled through
+the fold. The last page stands beside the first, and the second behind the
+first. Where the number of pages cannot be divided by four, the last are left
+empty.
+
+The window asks the **Paper**, which is the paper your printer prints on unless
+you choose another; the sheet lies with its long side across, and is folded in
+the middle. Pages that are larger than half the sheet are made smaller to fit
+it, all by as much, and the window says how much: A5 pages fit half an A4
+sheet as they are, and A4 pages are made smaller, to 71% of their size.
+Under the paper the window says what the booklet comes to: how many pages on
+how many sheets, and the empty pages at the end.
+
+**Move the inner pages towards the fold** is for a booklet that is cut after it
+is stapled. A sheet inside others reaches further out at the edge than those
+round it, by the thickness of the paper round it, and loses that where the
+booklet is cut straight; its pages are moved as far in towards the fold, so
+that the margins are the same on every sheet. The paper is said by its
+**Weight**, as the pack has it, 80 g/m² for ordinary paper, which is a tenth of
+a millimetre thick, or by its **Thickness**, where you know it. The window
+says how far the innermost pages are moved. A booklet that is not cut needs
+nothing moved.
+
+**The printer prints** on both sides of a sheet, or on one:
+
+- **On both sides**: **Print…** opens the printing of your computer, with every
+  side. Print on both sides there, turned on the short edge: in the dialog of
+  GTK, *Two-sided* set to *Short Edge (Flip)*.
+- **On one side**: **Print…** prints the fronts of all the sheets first. The
+  window then says to turn the pile over and put it in the printer again, and
+  **Print the backs…** prints them, in the order of the sheets. How a pile is
+  put in differs from printer to printer: try it with a booklet of one sheet
+  first.
+
+Fold the sheets in the middle, one inside the other in the order they came,
+and staple them through the fold. The paper and the moving are kept with the
+document, the same as where a booklet is exported, and asked the same the next
+time.
 
 ## Working together
 
