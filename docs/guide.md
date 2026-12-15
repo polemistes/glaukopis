@@ -4917,7 +4917,7 @@ stands where you write, are not printed.
 
 #### A booklet
 
-**Print as a booklet…**, under **Print…**, prints the document as a small book
+**Print as a booklet…**, under **Print…** in **More** of the bar, prints the document as a small book
 on your own printer: the pages two to a sheet, on both sides, in the order in
 which the sheets are folded once, one inside the other, and stapled through
 the fold. The last page stands beside the first, and the second behind the
@@ -4945,8 +4945,8 @@ nothing moved.
 **The printer prints** on both sides of a sheet, or on one:
 
 - **On both sides**: **Print…** opens the printing of your computer, with every
-  side. Print on both sides there, turned on the short edge: in the dialog of
-  GTK, *Two-sided* set to *Short Edge (Flip)*.
+  side. Print on both sides there, turned on the short edge: on Linux,
+  *Two-sided* set to *Short Edge (Flip)*.
 - **On one side**: **Print…** prints the fronts of all the sheets first. The
   window then says to turn the pile over and put it in the printer again, and
   **Print the backs…** prints them, in the order of the sheets. How a pile is

@@ -1110,3 +1110,29 @@ For the steps that come:
   `model/portable.ts` does not bring a profile with an element copied with its document's settings.
 - A page with marks has what it draws cut at what is printed past its edge: a picture across a spread is cut there.
 - Gibbon (`trial/text/`) is not in git; the test of how fast the lacks are found is passed over where it is not there.
+
+## Step 26a, print: a booklet on one's own printer (2026-12-15)
+
+Built: the pages as they are made laid two to a sheet on both sides, in the order of sheets folded once one inside the other
+(`pages/booklet.rs`: `impose`, `Book::imposed`; a side of a sheet one frame, `booklet::side`, drawn for the window by `booklet::svg` and
+into the PDF by `pdf.rs`'s `sheets`, `Made::Booklet`). Each page against the fold, halfway down; those larger than half the sheet made
+smaller alike, which is told (`Told`); empty pages at the end; the inner pages moved towards the fold, as a choice, by the paper's weight
+(a tenth of a millimetre at 80 g/m²) or its thickness. The child is asked `Ask::Booklet` and `Ask::Sides`, the commands `pages_booklet`
+and `pages_booklet_drawn`. In the window (`print/booklet.ts`, `BookletAsk.svelte`, `BookletDialog.svelte`, `booklet.svelte.ts`):
+*Print as a booklet…* beside Print… in More, on both sides or the fronts and then the backs; *A booklet* among what an exported PDF is
+made for (`PdfFor.svelte`); the paper and the moving kept with the document (`DocumentSettings.print.booklet`). Record 0215. On Opus: the
+main thread made the engine and the ground; one helper, Window, made the window, the guide and `e2e/booklet.mjs`.
+
+**Looked at**: a booklet of nine pages on three sheets, its pages grey and moved by paper as thick as card, drawn by the test
+`a_booklet_to_be_looked_at` (`GLAUKOPIS_PAGES`); the dialogs in English and Norwegian, the step between fronts and backs, and the sheets
+printed and exported by `e2e/booklet.mjs` (32 checks: which pages stand on each half of every side, read in the exported file; the printed
+sides held to the exported ones by how they look, since the window's printing draws letters as shapes; the moving at 160 g/m² measured at
+0.57 pt a sheet; A4 pages at 71 %). `print`, `export-for-print` and `languages` pass as they did.
+
+For the steps that come:
+
+- (the owner) **A booklet printed and folded** on the owner's own printer, on both sides and on one. Whether the backs come out the right
+  way up and in the right order on a printer that prints on one side depends on how it takes a pile; the backs are printed in the order of
+  the sheets, and the guide says to try one sheet first. Where the owner's printer needs another order, that is a choice to add.
+- Whether the printer prints on both sides is remembered while the program runs, not kept: it is the computer's printer's.
+- The long dice of the end of stage E are thrown by GitHub on the push of this step.

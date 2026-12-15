@@ -110,6 +110,11 @@ The last four are new, and not in that package; the rest was there before, and i
     profile that a printer has sent, which the document then carries. Look at what it says the document lacks, and press a line to be taken
     to the place. Give a page of a poster or a leaflet **Printed past the edge** on the pages, and export it again with **Marks for cutting**
     and **Marks for folding**: open the file and look at the marks and at what goes past the edge. Choose **An archive** too.
+31. *(next package)* Print a document of small pages, as a **Novel** or **Poems**, from **More** › **Print as a booklet…** on your own
+    printer, on both sides turned on the short edge (or, where the printer prints on one side, the fronts, then the pile turned over and
+    **Print the backs…**). Fold the sheets together and staple them through the fold: the pages should follow each other. Try **Move the
+    inner pages towards the fold** on a thicker booklet that you cut after stapling. A document of A4 pages is made smaller to fit. Export
+    one as a PDF, choosing **A booklet**.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -120,7 +125,6 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 
 - The news article and the blog post have plain pages. Those of the journals and the publishers are as the manuscript, on A4. (those of
   the journals and the publishers wait)
-- A booklet made on one's own printer. (E, step 26a)
 - A file for a press or for an archive has not been checked by a printer or with Acrobat: that is done when the plan is ready. (G)
 - *Keep the pages* is not there. (F)
 

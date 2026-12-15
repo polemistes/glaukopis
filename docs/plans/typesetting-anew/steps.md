@@ -60,8 +60,8 @@ session, and the table goes on:
 | 24 | The types that are laid page by page (stage D) | done 2026-12-15; with it stage D is done |
 | 25 | Print: inks (stage E) | done 2026-12-15 |
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | done 2026-12-15; a printer or someone with Acrobat checks a file after the plan (step 28) |
-| 26a | Print: a booklet on one's own printer (stage E) | **next** |
-| 27 | Keep the pages (stage F) | after 26a; it needs only 21 |
+| 26a | Print: a booklet on one's own printer (stage E) | done 2026-12-15; with it stage E is done. The owner prints one and folds it when they like |
+| 27 | Keep the pages (stage F) | **next** |
 | 28 | The change-over (stage G) | last; into `main` only on the owner's word |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
