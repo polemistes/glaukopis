@@ -35,3 +35,6 @@ document-translated-by = Omsett av {"{}"}
 document-edited-and-translated-by = Redigert og omsett av {"{}"}
 document-names-between = ,{" "}
 document-names-last = {" "}og{" "}
+document-poem = Dikt
+document-act = Akt
+document-scene = Scene

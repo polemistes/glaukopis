@@ -26,7 +26,15 @@ const names = (tag: string): Set<string> => {
 describe('the choices that the types name for themselves', () => {
   it('have their words, and those of every option, in English and in Bokmål', () => {
     const named = Object.values(types).filter((t) => t.choices?.length);
-    expect(named.map((t) => t.id).sort()).toEqual(['article', 'manuscript', 'novel', 'textbook']);
+    expect(named.map((t) => t.id).sort()).toEqual([
+      'article',
+      'manuscript',
+      'novel',
+      'play',
+      'poems',
+      'screenplay',
+      'textbook',
+    ]);
     for (const tag of ['en', 'nb']) {
       const there = names(tag);
       for (const type of named)

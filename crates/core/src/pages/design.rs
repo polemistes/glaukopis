@@ -55,7 +55,9 @@ pub struct Design {
     /// Which designs the pages of an element have, by what it is: `level-1`
     /// for one that has its name at that depth, the name of a part or of a
     /// division, `#` and the id of one element; `all` for what is under none
-    /// of them.
+    /// of them. One said to be null has none: so an option of a type, or a
+    /// change of the writer's, lets go of what is under it.
+    #[serde(deserialize_with = "uses_said")]
     pub uses: BTreeMap<String, Use>,
     /// Every page stands alone, and none faces another.
     pub single: bool,
@@ -635,6 +637,12 @@ pub fn laid_over(under: &Value, said: &Value) -> Value {
     out.into()
 }
 
+/// The pages that elements have by what they are, without those said to be none.
+fn uses_said<'de, D: serde::Deserializer<'de>>(read: D) -> Result<BTreeMap<String, Use>, D::Error> {
+    let said: BTreeMap<String, Option<Use>> = Deserialize::deserialize(read)?;
+    Ok(said.into_iter().filter_map(|(name, used)| Some((name, used?))).collect())
+}
+
 /// What is said by a name is what stands under it.
 fn named(value: &mut String, of: &BTreeMap<String, String>) {
     if let Some(name) = value.strip_prefix('@') {
@@ -678,6 +686,21 @@ mod tests {
         assert_eq!(look("nothing"), look("text"));
         let round = design(json!({"styles": {"a": {"based": "b", "size": 3}, "b": {"based": "a", "weight": 300}}}));
         assert_eq!(round.look(&round.paragraph("a", 0, &[])).size, 3.0);
+    }
+
+    #[test]
+    fn pages_of_their_own_are_let_go_by_a_null() {
+        let under = json!({"uses": {"poem": {"page": "opening", "then": ["text"]}, "part": {"page": "quiet"}}});
+        let none = laid_over(&under, &json!({"uses": {"poem": null}}));
+        let d = design(none.clone());
+        assert!(!d.uses.contains_key("poem") && d.uses["part"].page == "quiet");
+        let changes = json!({"uses/part": null}).as_object().cloned().unwrap();
+        let (d, left_out) = Design::changed(none, &changes).unwrap();
+        assert!(d.uses.is_empty() && left_out.is_empty());
+        // A box said to be null is still let go of on that page, and nowhere else.
+        let quiet = json!({"pages": {"quiet": {"boxes": {"number": null}}}});
+        let d = design(laid_over(&json!({"pages": {"text": {"boxes": {"number": {"top": -20}}}}}), &quiet));
+        assert!(d.pages["quiet"]["boxes"]["number"].is_null() && d.pages["text"]["boxes"]["number"].is_object());
     }
 
     #[test]

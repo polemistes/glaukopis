@@ -33,3 +33,14 @@ type-choice-head-none = Ingen
 type-choice-head-title = Tittelen
 type-choice-head-chapter = Navnet på kapittelet
 type-choice-head-chapter-section = Kapittelet og avsnittet
+
+type-choice-page-138x216mm = 138 × 216 mm
+type-choice-poems-begin = Dikt begynner
+type-choice-poems-begin-next = På neste side
+type-choice-poems-begin-same = På samme side
+type-choice-speakers = Hvem som snakker
+type-choice-speakers-before = Foran replikken
+type-choice-speakers-over = Over replikken
+type-choice-scenes = Sceneoverskrifter
+type-choice-scenes-plain = Vanlige
+type-choice-scenes-bold = Fete

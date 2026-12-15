@@ -41,3 +41,20 @@ type-choice-head-title = The title
 type-choice-head-chapter = The name of the chapter
 # The chapter on pages at the left, and the section on those at the right.
 type-choice-head-chapter-section = The chapter and the section
+
+# The choices of the types of poems, plays and screenplays (step 23).
+type-choice-page-138x216mm = 138 × 216 mm
+# Where each poem of a collection begins: at the top of a page of its own, or
+# right after the one before it.
+type-choice-poems-begin = Poems begin
+type-choice-poems-begin-next = On the next page
+type-choice-poems-begin-same = On the same page
+# Where the name of who speaks stands in a play: on the line where the speech
+# begins, or on a line of its own over it.
+type-choice-speakers = Who speaks
+type-choice-speakers-before = Before the speech
+type-choice-speakers-over = Over the speech
+# How the headings of the scenes of a screenplay are set: INT. KITCHEN - NIGHT.
+type-choice-scenes = Scene headings
+type-choice-scenes-plain = Plain
+type-choice-scenes-bold = Bold

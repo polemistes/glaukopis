@@ -1,0 +1,133 @@
+# -
+@transition FADE IN:
+@scene EXT. SKERRY POINT LIGHTHOUSE - NIGHT
+@action A white tower on a black rock. Rain comes sideways off the sea. The lamp at the top is dark.
+@action Below, a small window glows yellow.
+@scene INT. LIGHTHOUSE KITCHEN - CONTINUOUS
+@action MARGARET HALE (30s, weathered, sharp) mends a fishing net at the table. An old clock ticks. It strikes seven.
+@action She stops. Listens. Only the wind.
+@character MARGARET
+@dialogue He’s late.
+@action The outside door bangs open. MRS TULLY (60s, a shawl, a voice that fills rooms) shoves her way in out of the rain.
+@character MRS TULLY
+@dialogue God bless all here, and the kettle especially.
+@character MARGARET
+@dialogue It’s on.
+@character MRS TULLY
+@parenthetical (sitting, uninvited)
+@dialogue Where’s himself?
+@character MARGARET
+@dialogue Down at the boats. He said an hour. That was three hours ago.
+@character MRS TULLY
+@dialogue Ah, he’ll have met Danny Ross, and the pair of them will be stood in the rain arguing about the price of herring as if they had a single herring between them to sell. You know what they’re like. You know what he’s like. He’d argue with the tide if it stood still long enough to listen, and it never does, which is the only reason the tide has ever won.
+@action Margaret isn’t listening. She’s looking up, at the ceiling, toward the lamp room.
+@character MARGARET
+@dialogue He hasn’t lit the lamp.
+@action Mrs Tully’s face changes.
+@character MRS TULLY
+@parenthetical (quietly)
+@dialogue No. I saw. From the road.
+@action Margaret takes a box of matches from the shelf. Goes to the foot of the iron stairs.
+@character MRS TULLY (CONT’D)
+@dialogue You know how, do you?
+@character MARGARET
+@dialogue I’ve watched him every night for twenty years.
+@character MRS TULLY
+@dialogue Watching’s not doing.
+@scene INT. LAMP ROOM - CONTINUOUS
+@action A huge glass lens, taller than a man, dark. Margaret climbs into the narrow space beside the burner.
+@action She strikes a match. The wind through a cracked pane kills it.
+@action Another. Dies.
+@action A third. It catches, gutters, dies.
+@character MARGARET
+@parenthetical (under her breath)
+@dialogue Come on. Come on, you old devil.
+@action The fourth match. She cups it with both hands, shields it with her body, and touches it to the wick.
+@action The flame takes. The lens BLAZES. Light swings out across the sea.
+@scene EXT. SKERRY POINT LIGHTHOUSE - CONTINUOUS
+@action The beam sweeps over the black water: once, twice. Far out, nothing. No boat.
+@scene INT. LIGHTHOUSE KITCHEN - LATER
+@action Margaret comes down, hands black with soot. Mrs Tully pours her tea.
+@character MRS TULLY
+@dialogue Four matches.
+@character MARGARET
+@dialogue You counted.
+@character MRS TULLY
+@dialogue I always count. It takes him one.
+@character MARGARET
+@dialogue It takes him one because he’s done it seven thousand times. Give me seven thousand nights and I’ll do it with one too.
+@character MRS TULLY
+@dialogue You won’t have seven thousand nights, Margaret Hale. You’ll have a husband and a house in the town with a proper roof and a proper road to it, if there is any sense left in the world.
+@character MARGARET
+@dialogue There isn’t. Drink your tea.
+@action The door opens. DANIEL ROSS (40s, big, soaked to the skin) stands in the doorway. He does not come in. He doesn’t have to. His face says everything.
+@character DANIEL
+@dialogue Margaret.
+@character MARGARET
+@dialogue Where is he?
+@character DANIEL
+@dialogue You’d best sit down.
+@character MARGARET
+@dialogue I’ll stand. Where is he?
+@action The beam of the lamp crosses the window behind her.
+@character DANIEL
+@dialogue The boat came in without him.
+@transition CUT TO:
+@scene EXT. HOUND’S HEAD - NIGHT (FLASHBACK)
+@action A small open boat in heavy swell. JOHN HALE (60s, white beard, oilskins) in the bow, hauling a line. Daniel at the tiller.
+@character JOHN
+@parenthetical (shouting over the wind)
+@dialogue Look, Danny! Look up! She’ll have lit it. She’ll not leave it dark.
+@action Daniel looks up toward the point. The tower is dark.
+@character DANIEL
+@dialogue It’s not lit, John!
+@action John laughs: a big, delighted laugh, head thrown back.
+@action Daniel looks back to the bow. It is empty. The line trails over the side into the black water.
+@character DANIEL (CONT’D)
+@dialogue John? JOHN!
+@scene INT. LIGHTHOUSE KITCHEN - NIGHT (PRESENT)
+@action Daniel sits by the stove now, a blanket round his shoulders. Mrs Tully is at the window. Margaret hasn’t moved.
+@character DANIEL
+@dialogue I went round three times. Four. I shouted till I had no voice left in me. There was nothing. There was the line, trailing, and nothing on it. I don’t know how long I stayed. Long enough that the light came on, and I thought, she’s done it, she’s lit it, and I thought, I have to go in and tell her, and I thought I would rather go down after him than come up those steps and tell her. But here I am. Here I am, and I’ve told you, and I’m sorry, Margaret. I am so sorry.
+@character MARGARET
+@dialogue He laughed.
+@character DANIEL
+@dialogue He did.
+@character MARGARET
+@dialogue Why did he laugh?
+@character DANIEL
+@parenthetical (a long beat)
+@dialogue I think he was pleased. That it wasn’t lit. That you weren’t sitting up there waiting for him like a dog by a door. That you had a life of your own.
+@character MARGARET
+@dialogue You’re wrong.
+@character DANIEL
+@dialogue I may be.
+@action Silence. Then, very softly, Mrs Tully begins to sing.
+@character MRS TULLY
+@parenthetical (singing)
+@dialogue The keeper’s gone to the Hound’s Head rock, the keeper’s gone to sea...
+@character MARGARET
+@dialogue Stop it.
+@action She stops.
+@character DANIEL
+@dialogue I’ll go out at first light. Whatever the sea takes, it gives back at the turn, as often as not.
+@character MARGARET
+@dialogue I’m coming with you.
+@character DANIEL
+@dialogue You are not.
+@character MARGARET
+@dialogue I lit his lamp. I can sit in his boat.
+@transition DISSOLVE TO:
+@scene INT. LIGHTHOUSE KITCHEN - DAWN
+@action Grey light. Mrs Tully asleep in the chair. Margaret laces her boots. A KNOCK. Daniel enters with something wrapped in sailcloth. He sets it on the table.
+@character DANIEL
+@dialogue We needn’t go out. The tide brought it in.
+@action Margaret unwraps it. A heavy oilskin coat. Her father’s. She goes through the pockets: a pipe, a knife, a folded paper. She reads it.
+@scene INSERT - THE LETTER
+@action In a careful, old-fashioned hand: “Gentlemen. I wish to recommend to you, as my successor, a keeper who has assisted me in every duty of the station since she was eleven years old...”
+@scene BACK TO SCENE
+@action Margaret folds the letter. Puts it in her own pocket.
+@character MARGARET
+@dialogue Until they find someone else, I’ll light it.
+@action She sits, takes the coat on her knees, and begins to mend a tear in the sleeve.
+@transition FADE OUT.

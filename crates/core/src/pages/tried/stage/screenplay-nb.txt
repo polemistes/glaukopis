@@ -1,0 +1,72 @@
+# -
+@transition TONING INN:
+# EXT. SKJÆRODDEN FYR - NATT
+@action Et hvitt tårn på et svart skjær. Regnet kommer sidelengs inn fra havet. Lykta i toppen er mørk.
+@action Nedenfor lyser et lite vindu gult.
+# INT. KJØKKENET I FYRET - SAMTIDIG
+@action MARGRETE HALVORSEN (30-årene, værbitt, skarp) bøter et garn ved bordet. En gammel klokke tikker. Den slår sju.
+@action Hun stanser. Lytter. Bare vinden.
+@character MARGRETE
+@dialogue Han er sen.
+@action Ytterdøra slår opp. FRU TOLLEFSEN (60-årene, sjal, en stemme som fyller rommet) presser seg inn fra regnet.
+@character FRU TOLLEFSEN
+@dialogue Guds fred i huset, og særlig over kaffekjelen.
+@character MARGRETE
+@dialogue Den står på.
+@character FRU TOLLEFSEN
+@parenthetical (setter seg uten å bli bedt)
+@dialogue Hvor er far din?
+@character MARGRETE
+@dialogue Nede ved båtene. Han sa en time. Det er tre timer siden.
+@character FRU TOLLEFSEN
+@dialogue Å, han har vel truffet Daniel Rosseland, og så står de to der i regnet og krangler om sildeprisen som om de hadde en eneste sild å selge. Du vet hvordan de er. Du vet hvordan han er. Han ville kranglet med tidevannet om det stod stille lenge nok til å høre etter, og det gjør det aldri, og det er den eneste grunnen til at tidevannet alltid har vunnet.
+@action Margrete hører ikke etter. Hun ser opp i taket, mot lykterommet.
+@character MARGRETE
+@dialogue Han har ikke tent lykta.
+@character FRU TOLLEFSEN
+@parenthetical (stille)
+@dialogue Nei. Jeg så det. Fra veien.
+@action Margrete tar fyrstikkesken fra hylla og går til foten av jerntrappa.
+@character FRU TOLLEFSEN (FORTS.)
+@dialogue Du kan det, du?
+@character MARGRETE
+@dialogue Jeg har sett ham gjøre det hver kveld i tjue år.
+# INT. LYKTEROMMET - SAMTIDIG
+@action En stor glasslinse, høyere enn en mann, mørk. Margrete klatrer inn i den trange plassen ved brenneren.
+@action Hun stryker en fyrstikk. Trekken fra en sprukket rute slukker den.
+@action En til. Slukner.
+@action Den fjerde. Hun skjermer den med begge hender og med kroppen og holder den mot veken.
+@action Flammen tar. Linsen FLAMMER opp. Lyset svinger ut over havet.
+# INT. KJØKKENET I FYRET - SENERE
+@action Ytterdøra går opp. DANIEL ROSSELAND (40-årene, stor, gjennomvåt) står i døråpningen. Ansiktet hans sier alt.
+@character DANIEL
+@dialogue Margrete.
+@character MARGRETE
+@dialogue Hvor er han?
+@character DANIEL
+@dialogue Du bør sette deg.
+@character MARGRETE
+@dialogue Jeg står. Hvor er han?
+@character DANIEL
+@dialogue Båten kom inn uten ham.
+@transition KLIPP TIL:
+# UTV. HUNDENESET - NATT (TILBAKEBLIKK)
+@action En liten åpen båt i grov sjø. JOHAN HALVORSEN (60-årene, hvitt skjegg, oljehyre) i baugen, han haler inn ei line. Daniel ved rorkulten.
+@character JOHAN
+@parenthetical (roper over vinden)
+@dialogue Se, Daniel! Se opp! Hun har tent den. Hun lar den ikke stå mørk.
+@action Daniel ser mot odden. Tårnet er mørkt.
+@character DANIEL
+@dialogue Den er ikke tent, Johan!
+@action Johan ler, en stor, fornøyd latter, med hodet bakover.
+@action Daniel ser tilbake mot baugen. Den er tom.
+# INT. KJØKKENET I FYRET - NATT
+@character DANIEL
+@dialogue Jeg gikk rundt tre ganger. Fire. Jeg ropte til jeg ikke hadde stemme igjen. Det var ingenting. Det var lina som slepte etter, og ingenting på den. Jeg vet ikke hvor lenge jeg ble der. Lenge nok til at lyset kom på, og jeg tenkte, hun har gjort det, hun har tent den, og jeg tenkte at jeg heller ville gå til bunns etter ham enn å komme opp denne trappa og si det til henne. Men her er jeg. Her er jeg, og nå har jeg sagt det, og jeg er lei for det, Margrete. Jeg er så lei for det.
+@character MARGRETE
+@dialogue Han lo.
+@character DANIEL
+@dialogue Ja.
+@character MARGRETE
+@dialogue Til de finner en annen, tenner jeg den.
+@transition TONING UT.

@@ -50,3 +50,6 @@ document-edited-and-translated-by = {"{}"} 編訳
 # 「山田・鈴木・佐藤 訳」。スペースは入れない（スペースは {" "} と書く）。
 document-names-between = ・
 document-names-last = ・
+document-poem = 詩
+document-act = 幕
+document-scene = 場

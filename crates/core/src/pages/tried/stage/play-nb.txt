@@ -1,0 +1,119 @@
+# -
+## -
+@direction Kjøkkenet i fyrtårnet på Skjærodden. Kveld. En komfyr, et bord med en parafinlampe, to stoler, en dør til trappa som går opp til lykterommet, og en dør ut, der vinden høres. MARGRETE sitter ved bordet og bøter et garn. Klokka slår sju.
+@speaker Margrete
+Han er sen.
+@direction Hun lytter. Bare vinden. Hun tar fatt på garnet igjen.
+@speaker Margrete
+Sju, og lykta ikke tent. Han har aldri vært sen med lykta.
+@direction Ytterdøra går opp. FRU TOLLEFSEN kommer inn og rister regnet av sjalet.
+@speaker Fru Tollefsen
+Guds fred i huset, og særlig over kaffekjelen. Står den på?
+@speaker Margrete
+Den står alltid på.
+@speaker Fru Tollefsen
+Det er det jeg liker med et fyr. Alt står alltid på. _(Hun setter seg.)_ Hvor er far din?
+@speaker Margrete
+Nede ved båtene. Han sa en time. Det er tre timer siden.
+@speaker Fru Tollefsen
+Å, han har vel truffet Daniel Rosseland, og så står de to der i regnet og krangler om sildeprisen som om de hadde sild å selge.
+@speaker Margrete
+Han har ikke tent lykta.
+@speaker Fru Tollefsen
+_(en pause)_ Nei. Jeg så det. Fra veien så jeg det. Jeg tenkte, det var rart, et mørkt tårn en natt som denne. Jeg tenkte, noen burde si noe.
+@speaker Margrete
+Så du kom for å si noe.
+@speaker Fru Tollefsen
+Jeg kom for kaffen. Men jeg sier gjerne noe, om det trengs.
+@speaker Margrete
+Det trengs ikke.
+@direction Hun reiser seg, tar fyrstikkesken fra hylla og blir stående med den ved foten av trappa.
+@speaker Fru Tollefsen
+Du kan det, du?
+@speaker Margrete
+Jeg har sett ham gjøre det hver kveld i tjue år. Jeg kan det.
+@speaker Fru Tollefsen
+Å se er ikke å gjøre.
+@speaker Margrete
+Da får jeg finne ut forskjellen.
+@direction Hun går opp. FRU TOLLEFSEN er alene. Hun skjenker seg kaffe, drikker, ser seg om i kjøkkenet som om hun tok en opptelling. Hun løfter på garnet, legger det ned, løfter lokket på en gryte på komfyren, lukter, legger det på igjen.
+@speaker Fru Tollefsen
+_(for seg selv)_ Tjue år. Og aldri en kvinne her ute, bortsett fra den ene, og hun bare jenta. Det er ikke riktig. Jeg sa det til Tollefsen mens han levde, og jeg sier det nå som han er død. Det er ikke riktig, ei jente alene på et skjær med en mann som snakker med været.
+@direction Et lys feier over vinduet, så igjen: lykta er tent. FRU TOLLEFSEN ser opp.
+@speaker Fru Tollefsen
+Ja vel. Der var forskjellen funnet.
+@direction MARGRETE kommer ned trappa. Hendene hennes er svarte av sot.
+@speaker Margrete
+Det gikk med fire fyrstikker.
+@speaker Fru Tollefsen
+Han bruker én.
+@speaker Margrete
+Han bruker én fordi han har gjort det sju tusen ganger. Gi meg sju tusen netter, så bruker jeg én jeg også.
+@direction Ytterdøra går opp. DANIEL ROSSELAND står i den, gjennomvåt. Han kommer ikke inn.
+@speaker Daniel
+Margrete.
+@speaker Margrete
+Hvor er han?
+@speaker Daniel
+Du bør sette deg.
+@speaker Margrete
+Jeg står. Hvor er han?
+@direction Pause. Lyset feier over vinduet.
+@speaker Daniel
+Båten kom inn uten ham.
+@direction Mørke.
+## -
+@direction Det samme, en time senere. Lampen på bordet er tent. DANIEL sitter ved komfyren med et teppe over skuldrene. FRU TOLLEFSEN står ved vinduet. MARGRETE står ved trappa, som om hun ikke hadde rørt seg.
+@speaker Daniel
+Vi var på vei rundt Hundeneset. Sjøen var i ferd med å gå opp. Han stod i baugen med lina, og jeg stod ved rorkulten, og jeg så bort, bare et øyeblikk, for å se lyset, for å se om det var tent, for han sa, se, Daniel, se, hun har tent den, hun lar den ikke stå mørk. Og den var ikke tent. Og jeg sa det. Og han lo. Og da jeg så meg tilbake, var han ikke der.
+@speaker Fru Tollefsen
+Herre, forbarm deg.
+@speaker Daniel
+Jeg gikk rundt. Jeg gikk rundt tre ganger, fire ganger. Jeg ropte til jeg ikke hadde stemme igjen. Det var ingenting. Det var lina som slepte etter, og ingenting på den.
+@speaker Margrete
+Han lo.
+@speaker Daniel
+Ja.
+@speaker Margrete
+Hvorfor lo han?
+@speaker Daniel
+Jeg vet ikke. Jeg tror han var glad. Jeg tror han var glad for at den ikke var tent, for da satt du ikke der oppe og ventet på ham som en hund. Da hadde du et eget liv. Det er det jeg tror. Det kan være jeg tar feil.
+@direction Stillhet. Vinden. FRU TOLLEFSEN begynner, ganske stille, å synge.
+@speaker Fru Tollefsen
+| Fyrvokteren dro til Hundeskjær,
+| fyrvokteren dro til sjøs,
+| og hvem skal tenne lykta nå,
+| og hvem skal sitte med meg?
+
+| Lykta tenner seg selv, min venn,
+| og sjøen sitter hos deg,
+| og hver en bølge som når land
+| skal si deg hva som er sant.
+@speaker Margrete
+Hold opp.
+@speaker Fru Tollefsen
+Det er bare en vise.
+@speaker Margrete
+Jeg vet hva det er. Hold opp.
+@direction Langsom nedtoning.
+# -
+## -
+@direction Det samme, morgen. Grått lys gjennom vinduet. Garnet ligger ferdig på en stol. MARGRETE, kledd for båten, snører støvlene. Det banker på ytterdøra.
+@speaker Margrete
+Det er åpent.
+@direction DANIEL kommer inn. Han bærer noe pakket inn i seilduk.
+@speaker Daniel
+Vi trenger ikke dra ut.
+@speaker Margrete
+Hva er det?
+@speaker Daniel
+Det lå i fjæra under Hundeneset. Tidevannet førte det inn.
+@direction Han legger det på bordet. MARGRETE pakker det langsomt ut. En tung oljefrakk. Hun går gjennom lommene: en pipe, en kniv, en rull skrå, et sammenbrettet papir. Hun bretter ut papiret og leser.
+@speaker Margrete
+Det er et brev. Til Fyrdirektoratet. _(Hun leser.)_ «Jeg har holdt fyret på Skjærodden i tjuetre år uten feil. Jeg er nå kommet i den alder at jeg må be om avløsning. Jeg vil anbefale som min etterfølger en fyrvokter som har hjulpet meg med alle tjenester på stasjonen siden hun var elleve år gammel, og som kjenner fyret like godt som jeg, og sjøen bedre.»
+@direction Stillhet.
+@speaker Daniel
+Visste du det?
+@speaker Margrete
+Nei. Han sa aldri noe. Han snakket med været. _(Hun bretter sammen brevet.)_ Til de finner en annen, tenner jeg den.
+@direction Hun legger brevet i sin egen lomme, setter seg ved bordet, tar frakken på fanget og begynner, svært forsiktig, å bøte en rift i ermet. Teppe.

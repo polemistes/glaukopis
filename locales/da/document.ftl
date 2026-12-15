@@ -50,3 +50,6 @@ document-edited-and-translated-by = Redigeret og oversat af {"{}"}
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}
 document-names-last = {" "}og{" "}
+document-poem = Digt
+document-act = Akt
+document-scene = Scene

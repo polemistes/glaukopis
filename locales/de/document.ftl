@@ -50,3 +50,6 @@ document-edited-and-translated-by = Herausgegeben und übersetzt von {"{}"}
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}
 document-names-last = {" "}und{" "}
+document-poem = Gedicht
+document-act = Akt
+document-scene = Szene

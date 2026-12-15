@@ -3,17 +3,197 @@
   "name": "Play",
   "group": "stage",
   "source": {
-    "name": "The common shape of the script formats of theatres and writers' guilds, as the play-script layout has it",
-    "url": "https://en.wikipedia.org/wiki/Standard_manuscript_format",
-    "checked": "2026-10-11",
-    "confidence": "low",
-    "notes": "Theatres and guilds agree on the broad shape (a cast list and the setting before the first act, the speaker above the speech, directions set apart) and differ in the details; none is reproduced here. Acts are headings of the first level, scenes of the second."
+    "name": "The play as publishers of play texts, such as Faber, Methuen Drama and Nick Hern Books, print it",
+    "url": "",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "notes": "A B-format page; who speaks in small capitals, run into the speech or over it; stage directions in italics and set in; each act on a new page, scenes under it; the characters and the setting on one page before the first act. Acts and scenes are divisions: one without a name has its number, Act I, Scene 1."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
   "called": {
     "bibliography": "Sources"
   },
+  "design": {
+    "divisions": [{ "name": "act", "nameless": true }, { "name": "scene", "nameless": true }],
+    "pages": {
+      "text": {
+        "width": 365.67,
+        "height": 561.26,
+        "top": 52,
+        "foot": 68,
+        "inner": 50,
+        "outer": 46,
+        "even": true,
+        "boxes": { "number": { "foot": -34 } }
+      },
+      "opening": {},
+      "quiet": { "boxes": { "number": null } }
+    },
+    "uses": {
+      "act": { "page": "opening", "then": ["text"] },
+      "title-page": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "own-page": { "page": "quiet", "then": ["quiet"] },
+      "dedication": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "contents": { "page": "opening", "then": ["text"] },
+      "back-section": { "page": "opening", "then": ["text"] },
+      "bibliography": { "page": "opening", "then": ["text"] }
+    },
+    "styles": {
+      "text": { "size": 10.5, "lineSpacing": 13.5, "align": "start", "indentFirst": 0 },
+      "heading": { "weight": 400, "align": "middle", "before": 27, "after": 13.5 },
+      "heading-act": {
+        "based": "heading",
+        "scale": 1.2381,
+        "lineScale": 1.2,
+        "caps": "small",
+        "tracking": 0.06,
+        "before": 68,
+        "after": 27,
+        "begins": "page"
+      },
+      "heading-act-nameless": { "numbered": true, "sign": "@act I" },
+      "heading-scene": { "based": "heading", "italic": true, "before": 27, "after": 13.5 },
+      "heading-scene-nameless": { "italic": false, "caps": "small", "tracking": 0.06, "numbered": true, "sign": "@scene 1" },
+      "heading-front": { "based": "heading-act" },
+      "heading-setting": { "based": "heading", "caps": "small", "tracking": 0.06, "before": 40, "after": 13.5 },
+      "speaker": {
+        "based": "text",
+        "caps": "small",
+        "tracking": 0.04,
+        "runIn": true,
+        "runRoom": 10.5,
+        "before": 6,
+        "after": 0,
+        "withNext": true
+      },
+      "direction": {
+        "based": "text",
+        "italic": true,
+        "indentStart": 21,
+        "before": 6,
+        "after": 6
+      },
+      "line": { "indentStart": 21, "indentHanging": 21, "before": 0, "after": 0, "between": 6 },
+      "line-after-speaker": { "between": 0 },
+      "cast": { "indentFirst": 0, "indentHanging": 21, "between": 4 },
+      "setting": { "indentFirst": 0, "between": 6 },
+      "title-page-title": { "weight": 400, "caps": "small", "tracking": 0.06, "before": 110 },
+      "title-page-subtitle": { "italic": true, "before": 8 },
+      "title-page-authors": { "before": 40 }
+    },
+    "parts": {
+      "act": { "heading": "heading-act" },
+      "scene": { "heading": "heading-scene" },
+      "cast": { "heading": "heading-front", "text": "cast" },
+      "setting": { "heading": "heading-setting", "text": "setting" },
+      "front-section": { "heading": "heading-front" },
+      "back-section": { "heading": "heading-front" },
+      "contents": { "heading": "heading-front" },
+      "bibliography": { "heading": "heading-front" }
+    },
+    "contents": { "upto": "scene" },
+    "notes": { "again": "act" }
+  },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "129x198mm",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 365.67,
+                "height": 561.26
+              }
+            }
+          }
+        },
+        {
+          "id": "5x8in",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 360,
+                "height": 576
+              }
+            }
+          }
+        },
+        {
+          "id": "6x9in",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 432,
+                "height": 648
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "options": [
+        {
+          "id": "libertinus-serif",
+          "design": {
+            "fonts": {
+              "text": "Libertinus Serif",
+              "heading": "Libertinus Serif"
+            }
+          }
+        },
+        {
+          "id": "literata",
+          "design": {
+            "fonts": {
+              "text": "Literata",
+              "heading": "Literata"
+            }
+          }
+        },
+        {
+          "id": "liberation-serif",
+          "design": {
+            "fonts": {
+              "text": "Liberation Serif",
+              "heading": "Liberation Serif"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "speakers",
+      "options": [
+        {
+          "id": "before",
+          "design": {
+            "styles": {
+              "speaker": {
+                "runIn": true,
+                "before": 6
+              }
+            }
+          }
+        },
+        {
+          "id": "over",
+          "design": {
+            "styles": {
+              "speaker": {
+                "runIn": false,
+                "before": 9
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
   "contents": [
     {
       "part": "title-page"

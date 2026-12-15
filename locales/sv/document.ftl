@@ -47,3 +47,6 @@ document-translated-by = Översatt av {"{}"}
 document-edited-and-translated-by = Redigerad och översatt av {"{}"}
 document-names-between = ,{" "}
 document-names-last = {" "}och{" "}
+document-poem = Dikt
+document-act = Akt
+document-scene = Scen

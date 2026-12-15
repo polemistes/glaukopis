@@ -3,17 +3,146 @@
   "name": "Screenplay",
   "group": "stage",
   "source": {
-    "name": "The standard screenplay page, as the screenplay layout has it",
-    "url": "",
-    "checked": "2026-10-11",
-    "confidence": "low",
-    "notes": "The parts of a script are kinds of paragraph (ADR 0029); the page is the layout's. The title page carries the title and the writer's details, as the studios and competitions ask."
+    "name": "The standard page of a spec screenplay, as Christopher Riley's The Hollywood Standard and the screenplay template of Final Draft have it",
+    "url": "https://en.wikipedia.org/wiki/Screenplay",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "notes": "US Letter; Courier at 12 points, six lines to an inch and ten letters; margins of 1.5 inches at the left and 1 inch elsewhere; scene headings and action from the left margin, dialogue from 2.5 to 6 inches from the edge of the paper, parentheticals from 3.1 to 5.6, the character's name at 3.7; transitions at the right; the page number with a full stop at the top right, half an inch from the top; none on the title page or the first page. The title page has the title in capitals a third of the way down, the writer under it, and how to reach them at the foot. Screenwriters write (MORE) under dialogue that goes on over a page and (CONT'D) after the name at the top of the next: the pages do not do this yet. A4 is offered for those who ask for it in Europe."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
   "called": {
     "bibliography": "Sources"
   },
+  "design": {
+    "single": true,
+    "fonts": { "text": "Courier Prime", "heading": "Courier Prime", "code": "Courier Prime" },
+    "pages": {
+      "text": {
+        "width": 612,
+        "height": 792,
+        "top": 72,
+        "foot": 72,
+        "inner": 108,
+        "outer": 72,
+        "boxes": {
+          "number": {
+            "carries": { "words": "{page}." },
+            "top": -36,
+            "foot": null,
+            "outer": 0,
+            "width": 72,
+            "style": { "align": "end" }
+          }
+        }
+      },
+      "first": { "boxes": { "number": null } },
+      "title": { "boxes": { "number": null } }
+    },
+    "uses": {
+      "all": { "page": "first", "then": ["text"] },
+      "title-page": { "page": "title", "then": ["title"], "count": 0 }
+    },
+    "styles": {
+      "text": {
+        "size": 12,
+        "lineSpacing": 12,
+        "align": "start",
+        "hyphenate": false,
+        "indentFirst": 0,
+        "letterMin": 0,
+        "letterMax": 0,
+        "ligatures": false,
+        "kerning": false,
+        "before": 12
+      },
+      "heading": {
+        "font": "@text",
+        "weight": 400,
+        "caps": "upper",
+        "align": "start",
+        "before": 24,
+        "after": 12,
+        "begins": "text"
+      },
+      "heading-1": { "scale": 1, "lineScale": 1, "before": 24, "after": 12, "begins": "text" },
+      "heading-2": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
+      "heading-3": { "scale": 1, "lineScale": 1, "before": 24, "after": 12 },
+      "heading-4": { "italic": false, "before": 24, "after": 12 },
+      "scene": { "weight": 400, "before": 24, "after": 0 },
+      "action": { "before": 12, "after": 0 },
+      "character": { "indentStart": 158.4, "before": 12, "after": 0 },
+      "parenthetical": { "indentStart": 115.2, "indentEnd": 136.8, "indentHanging": 7.2, "before": 0, "after": 0 },
+      "dialogue": { "indentStart": 72, "indentEnd": 108, "before": 0, "after": 0 },
+      "transition": { "before": 12, "after": 0 },
+      "title-page": { "indentFirst": 0 },
+      "title-page-title": { "scale": 1, "lineScale": 1, "weight": 400, "caps": "upper", "before": 216, "after": 0 },
+      "title-page-authors": { "scale": 1, "lineScale": 2, "before": 12, "sign": "@written-by", "signOver": true },
+      "title-page-contact": { "based": "text", "before": 0 },
+      "title-page-contact-after-title-page": { "before": 300 }
+    },
+    "parts": { "title-page": { "text": "title-page-contact" } }
+  },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "letter",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 612,
+                "height": 792
+              }
+            }
+          }
+        },
+        {
+          "id": "a4",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 595.28,
+                "height": 841.89
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scenes",
+      "options": [
+        {
+          "id": "plain",
+          "design": {
+            "styles": {
+              "scene": {
+                "weight": 400
+              },
+              "heading": {
+                "weight": 400
+              }
+            }
+          }
+        },
+        {
+          "id": "bold",
+          "design": {
+            "styles": {
+              "scene": {
+                "weight": 700
+              },
+              "heading": {
+                "weight": 700
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
   "contents": [
     {
       "part": "title-page"

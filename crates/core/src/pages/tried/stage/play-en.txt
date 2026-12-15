@@ -1,0 +1,175 @@
+# -
+## -
+@direction The kitchen of the lighthouse at Skerry Point. Evening. A stove, a table with an oil lamp, two chairs, a door to the stairs that go up to the lamp room, and a door to the outside, through which the wind can be heard. MARGARET sits at the table, mending a net. The clock strikes seven.
+@speaker Margaret
+He’s late.
+@direction She listens. Nothing but the wind. She goes back to the net.
+@speaker Margaret
+Seven, and the lamp not lit. He’s never once been late with the lamp.
+@direction The outside door opens. MRS TULLY comes in, shaking the rain off her shawl.
+@speaker Mrs Tully
+God bless all here, and the kettle especially. Is it on?
+@speaker Margaret
+It’s always on.
+@speaker Mrs Tully
+That’s what I like about a lighthouse. Everything always on. _(She sits.)_ Where’s himself?
+@speaker Margaret
+Down at the boats. He said an hour. That was three hours ago.
+@speaker Mrs Tully
+Ah, he’ll have met Daniel Ross, and the two of them will be stood in the rain arguing about the price of herring as if they had any herring to sell.
+@speaker Margaret
+He hasn’t lit the lamp.
+@speaker Mrs Tully
+_(a pause)_ No. I saw. From the road, I saw. I thought, that’s strange, that’s a dark tower on a night like this. I thought, someone should say something.
+@speaker Margaret
+So you came to say something.
+@speaker Mrs Tully
+I came for the tea. But I’ll say something, if it’s wanted.
+@speaker Margaret
+It isn’t.
+@direction She gets up, takes the box of matches from the shelf, and stands with it at the foot of the stairs.
+@speaker Mrs Tully
+You know how, do you?
+@speaker Margaret
+I’ve watched him do it every night for twenty years. I know how.
+@speaker Mrs Tully
+Watching’s not doing.
+@speaker Margaret
+Then I’ll find out the difference.
+@direction She goes up. MRS TULLY is alone. She pours herself tea, drinks, looks round the kitchen as if taking an inventory. She lifts the net, puts it down, lifts the lid of a pot on the stove, sniffs, puts it back.
+@speaker Mrs Tully
+_(to herself)_ Twenty years. And never a woman in the place but the one, and her a girl. It’s not right. I said so to Tully when he was living and I’ll say it now he’s dead. It’s not right, a girl alone on a rock with a man who talks to the weather.
+@direction A light sweeps across the window, then again: the lamp is lit. MRS TULLY looks up.
+@speaker Mrs Tully
+Well. There’s the difference found out.
+@direction MARGARET comes down the stairs. Her hands are black with soot.
+@speaker Margaret
+It took four matches.
+@speaker Mrs Tully
+It takes him one.
+@speaker Margaret
+It takes him one because he’s done it seven thousand times. Give me seven thousand nights and I’ll do it with one too.
+@speaker Mrs Tully
+You won’t have seven thousand nights. You’ll have a husband and a house in the town, if there’s any sense in the world.
+@speaker Margaret
+There isn’t. Drink your tea.
+@direction The outside door opens. DANIEL ROSS stands in it, wet through. He does not come in.
+@speaker Daniel
+Margaret.
+@speaker Margaret
+Where is he?
+@speaker Daniel
+You’d best sit down.
+@speaker Margaret
+I’ll stand. Where is he?
+@direction Pause. The light sweeps across the window.
+@speaker Daniel
+The boat came in without him.
+@direction Blackout.
+## -
+@direction The same, an hour later. The lamp on the table is lit. DANIEL sits by the stove with a blanket round his shoulders. MRS TULLY is at the window. MARGARET stands by the stairs, as if she had not moved.
+@speaker Daniel
+We were coming round the Hound’s Head. The sea was getting up. He was in the bow with the line, and I was at the tiller, and I looked away, only for a moment, to see the light, to see if it was lit, because he said, look, Danny, look, she’ll have lit it, she’ll not leave it dark. And it wasn’t lit. And I said so. And he laughed. And when I looked back he wasn’t there.
+@speaker Mrs Tully
+Lord have mercy.
+@speaker Daniel
+I went round. I went round three times, four times. I shouted till I had no voice. There was nothing. There was the line, trailing, and nothing on it.
+@speaker Margaret
+He laughed.
+@speaker Daniel
+He did.
+@speaker Margaret
+Why did he laugh?
+@speaker Daniel
+I don’t know. I think he was pleased. I think he was pleased that it wasn’t lit, because it meant you weren’t sitting up there waiting for him like a dog. It meant you had a life of your own. That’s what I think. I may be wrong.
+@speaker Margaret
+You’re wrong.
+@speaker Daniel
+I may be.
+@direction Silence. The wind. MRS TULLY begins, very quietly, to sing.
+@speaker Mrs Tully
+| The keeper’s gone to the Hound’s Head rock,
+| the keeper’s gone to sea,
+| and who will light the lamp tonight,
+| and who will sit with me?
+
+| The lamp will light itself, my love,
+| the sea will sit with you,
+| and every wave that comes to shore
+| will tell you what is true.
+@speaker Margaret
+Stop it.
+@speaker Mrs Tully
+It’s only a song.
+@speaker Margaret
+I know what it is. Stop it.
+@direction MRS TULLY stops. DANIEL gets up, lets the blanket fall.
+@speaker Daniel
+I’ll go out again at first light. The tide will have turned by then. Whatever the sea took, it gives back at the turn, as often as not.
+@speaker Margaret
+And if it doesn’t?
+@speaker Daniel
+Then it doesn’t.
+@speaker Margaret
+I’m coming with you.
+@speaker Daniel
+You are not.
+@speaker Margaret
+I’ve lit his lamp. I can sit in his boat.
+@speaker Daniel
+_(after a moment)_ First light, then. Wrap up warm.
+@direction He goes. MRS TULLY gathers her shawl.
+@speaker Mrs Tully
+I’ll stay, if you want.
+@speaker Margaret
+I don’t.
+@speaker Mrs Tully
+I’ll stay all the same.
+@direction She sits. MARGARET looks at her, then sits too. The light sweeps across the window. Slow fade.
+# -
+## -
+@direction The same, morning. Grey light through the window. The table is cleared. The net lies finished on a chair. MARGARET, dressed for the boat, is lacing her boots. MRS TULLY is asleep in the chair by the stove. A knock at the outside door.
+@speaker Margaret
+It’s open.
+@direction DANIEL comes in. He carries something wrapped in sailcloth.
+@speaker Daniel
+We needn’t go out.
+@speaker Margaret
+What’s that?
+@speaker Daniel
+It was on the shingle below the Hound’s Head. The tide brought it in.
+@direction He puts it on the table. MARGARET does not move to unwrap it. MRS TULLY wakes.
+@speaker Mrs Tully
+What is it? What’s happened?
+@speaker Daniel
+His coat.
+@speaker Mrs Tully
+Only the coat?
+@speaker Daniel
+Only the coat.
+@direction MARGARET unwraps it slowly. A heavy oilskin coat. She goes through the pockets: a pipe, a knife, a twist of tobacco, a folded paper. She unfolds the paper and reads.
+@speaker Margaret
+It’s a letter. To the Board. _(She reads.)_ “Gentlemen. I have kept the light at Skerry Point for twenty-three years without fault. I am now of an age when I must ask to be relieved. I wish to recommend to you, as my successor, a keeper who has assisted me in every duty of the station since she was eleven years old, and who knows the light as well as I do, and the sea better. I am aware that the Board has not before appointed a woman. I ask you to consider whether it has before had a reason to.”
+@direction Silence.
+@speaker Mrs Tully
+Well. Well, now.
+@speaker Daniel
+Did you know?
+@speaker Margaret
+No.
+@speaker Daniel
+He never said?
+@speaker Margaret
+He never said anything. He talked to the weather. _(She folds the letter.)_ He was going to post it. He was going to post it in the town and come home and light the lamp and never say a word, and wait.
+@speaker Mrs Tully
+They’ll never do it. A woman. They’ll never.
+@speaker Margaret
+Then they’ll have to find someone else to light it. And until they do, I’ll light it.
+@speaker Daniel
+And after?
+@speaker Margaret
+After is after. Tonight is tonight.
+@direction She puts the letter in her own pocket. She takes the matches from the shelf, weighs the box in her hand, then puts it back.
+@speaker Margaret
+It’s not dark yet.
+@direction She sits at the table, takes the coat onto her knees, and begins, very carefully, to mend a tear in the sleeve. DANIEL and MRS TULLY watch her. The light outside grows. Curtain.

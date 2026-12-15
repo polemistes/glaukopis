@@ -47,3 +47,6 @@ document-translated-by = Traduzione di {"{}"}
 document-edited-and-translated-by = Traduzione e cura di {"{}"}
 document-names-between = ,{" "}
 document-names-last = {" "}e{" "}
+document-poem = Poesia
+document-act = Atto
+document-scene = Scena

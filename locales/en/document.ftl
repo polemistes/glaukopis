@@ -55,3 +55,8 @@ document-edited-and-translated-by = Edited and translated by {"{}"}
 # and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}
 document-names-last = {" "}and{" "}
+# More of what a document is divided into, as above: the poems of a
+# collection and the sections of a poem, and the acts and scenes of a play.
+document-poem = Poem
+document-act = Act
+document-scene = Scene
