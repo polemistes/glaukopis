@@ -114,6 +114,9 @@ pub(super) fn of_design(told: &mut LookTold, design: &Design) {
         Part { told, name, path: name.to_owned() }.tell_all(said);
     }
     name_it(told, "notes/lineColour", &design.notes.line_colour, design);
+    // What the spine comes to where its width or the thickness of a leaf is not said, which are no settings.
+    told.look.insert("spine/comes".into(), design.spine.width().into());
+    told.look.insert("spine/leaf".into(), design.spine.leaf().into());
     // Where they stand is said of the pages too, by a box that has them: beside their lines, say.
     let page = design.page(TEXT, false);
     let notes = page.boxes.iter().find(|(_, of)| of.carries == Carries::Notes).map(|(name, _)| name.as_str());

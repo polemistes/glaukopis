@@ -316,6 +316,9 @@ pub struct PageDesign {
     /// The margin at each side of a fold; as the outer where nothing is said.
     pub fold: Option<f64>,
     pub boxes: BTreeMap<String, BoxDesign>,
+    /// How wide a panel that is the spine is, as the design's spine comes to: of the design, not of the page.
+    #[serde(skip)]
+    pub spine: f64,
 }
 
 /// A part of a page between its edges and its folds: so wide, or the spine of a book, as wide as the design's
@@ -351,7 +354,57 @@ impl Default for PageDesign {
             panels: Vec::new(),
             fold: None,
             boxes: BTreeMap::new(),
+            spine: 0.0,
         }
+    }
+}
+
+impl PageDesign {
+    /// How wide each of its panels is, from its inner edge.
+    pub fn panel_widths(&self) -> Vec<f64> {
+        let wide = |panel: &Panel| match *panel {
+            Panel::Wide(wide) if wide.is_finite() => wide.max(0.0),
+            Panel::Wide(_) => 0.0,
+            Panel::Spine(_) => self.spine,
+        };
+        self.panels.iter().map(wide).collect()
+    }
+
+    /// Where a panel stands, counted from 1 at the inner edge, on a page at either side: from the left edge, and how
+    /// wide it is. None where the page has no such panel.
+    pub fn panel(&self, nth: u32, left: bool) -> Option<(f64, f64)> {
+        let widths = self.panel_widths();
+        let n = (nth as usize).checked_sub(1).filter(|n| *n < widths.len())?;
+        let before: f64 = widths[..n].iter().sum();
+        // At the left of the spine the inner edge is the right one.
+        let x = if left { self.width - before - widths[n] } else { before };
+        Some((x, widths[n]))
+    }
+
+    /// Where it is folded, from its left edge, at either side.
+    pub fn folds(&self, left: bool) -> Vec<f64> {
+        let widths = self.panel_widths();
+        let mut at = 0.0;
+        let mut folds: Vec<f64> = widths
+            .iter()
+            .take(widths.len().saturating_sub(1))
+            .map(|wide| {
+                at += wide;
+                if left { self.width - at } else { at }
+            })
+            .collect();
+        folds.sort_by(f64::total_cmp);
+        folds
+    }
+
+    /// The margins at the left and the right of what is placed in a panel, or on the whole page where that is none:
+    /// at an edge of the page that edge's own, at a fold the margin there.
+    fn margins_across(&self, left: bool, panel: Option<(f64, f64)>) -> (f64, f64) {
+        let (at_left, at_right) = if left { (self.outer, self.inner) } else { (self.inner, self.outer) };
+        let Some((x, wide)) = panel else { return (at_left, at_right) };
+        let fold = self.fold.unwrap_or(self.outer);
+        const NEAR: f64 = 0.01;
+        (if x <= NEAR { at_left } else { fold }, if x + wide >= self.width - NEAR { at_right } else { fold })
     }
 }
 
@@ -464,15 +517,20 @@ impl BoxDesign {
     /// height is not said, and is not known either, it goes down to the foot
     /// of what it is placed from.
     pub fn place(&self, page: &PageDesign, left: bool, high: Option<f64>) -> Rect {
-        let (spine, edge) = if left { (page.outer, page.inner) } else { (page.inner, page.outer) };
+        // A panel is placed in as a page of its own.
+        let panel = page.panel(self.panel, left);
+        let (from, wide) = panel.unwrap_or((0.0, page.width));
         let within = match self.from {
-            From::Page => Rect { x: 0.0, y: 0.0, width: page.width, height: page.height },
-            From::Margins => Rect {
-                x: spine,
-                y: page.top,
-                width: (page.width - spine - edge).max(0.0),
-                height: (page.height - page.top - page.foot).max(0.0),
-            },
+            From::Page => Rect { x: from, y: 0.0, width: wide, height: page.height },
+            From::Margins => {
+                let (at_left, at_right) = page.margins_across(left, panel);
+                Rect {
+                    x: from + at_left,
+                    y: page.top,
+                    width: (wide - at_left - at_right).max(0.0),
+                    height: (page.height - page.top - page.foot).max(0.0),
+                }
+            }
         };
         let (at_left, at_right) = if left { (self.outer, self.inner) } else { (self.inner, self.outer) };
         // From the start or the end, where both are said and how large it is too.
@@ -498,7 +556,19 @@ impl BoxDesign {
         let height = large("height", self.height, down, high, within.height);
         let x = along(across, width, (within.x, within.width), left);
         let y = along(down, height, (within.y, within.height), false);
-        Rect { x, y, width, height }
+        let room = Rect { x, y, width, height };
+        if !(self.is_quarter() && self.is_high()) {
+            return room;
+        }
+        // Turned a quarter about its middle, it stands in the room said for it.
+        let (x, y) = (x + width / 2.0, y + height / 2.0);
+        Rect { x: x - height / 2.0, y: y - width / 2.0, width: height, height: width }
+    }
+
+    /// It is turned a quarter, to either side.
+    pub fn is_quarter(&self) -> bool {
+        let turn = self.turn.rem_euclid(180.0);
+        (turn - 90.0).abs() < 0.01
     }
 
     /// The most that it may be high on a page, where that is said.
@@ -681,6 +751,10 @@ impl Design {
             _ => Said::new(),
         };
         let mut page: PageDesign = read(&all);
+        page.spine = self.spine.width();
+        if !page.panels.is_empty() {
+            page.width = page.panel_widths().iter().sum();
+        }
         (page.width, page.height) = (page.width.max(LEAST), page.height.max(LEAST));
         let of = |said: &Value| read::<BoxDesign>(said.as_object().unwrap_or(&Said::new()));
         page.boxes = boxes.iter().map(|(name, said)| (name.clone(), of(said))).collect();
@@ -868,6 +942,90 @@ mod tests {
         assert_eq!(at(more, true, Some(20.0)), (110.0, 50.0, 230.0, 25.0));
         let both = json!({"inner": 20, "outer": 20, "width": 100, "top": 0, "foot": 0, "height": {"by": -80}});
         assert_eq!(at(both, true, Some(20.0)), (240.0, 50.0, 100.0, 400.0));
+    }
+
+    #[test]
+    fn a_page_is_as_wide_as_its_panels_and_folded_between_them_mirrored_at_the_left() {
+        let d = design(json!({"pages": {"text": {
+            "width": 999, "height": 450, "inner": 30, "outer": 20, "top": 40, "foot": 50, "fold": 12,
+            "panels": [100, 200, 150],
+        }}}));
+        let (right, left) = (d.page("text", false), d.page("text", true));
+        assert_eq!(
+            (right.width, right.folds(false), left.folds(true)),
+            (450.0, vec![100.0, 300.0], vec![150.0, 350.0])
+        );
+        assert_eq!(
+            (right.panel(2, false), left.panel(1, true), right.panel(4, false)),
+            (Some((100.0, 200.0)), Some((350.0, 100.0)), None)
+        );
+        let of = |v: Value| read::<BoxDesign>(v.as_object().unwrap());
+        let at = |v: Value, page: &PageDesign, left: bool| {
+            let r = of(v).place(page, left, None);
+            (r.x, r.y, r.width, r.height)
+        };
+        // Within its margins: the page's own at the edges, that of a fold at a fold.
+        assert_eq!(at(json!({"panel": 1}), &right, false), (30.0, 40.0, 58.0, 360.0));
+        assert_eq!(at(json!({"panel": 2}), &right, false), (112.0, 40.0, 176.0, 360.0));
+        assert_eq!(at(json!({"panel": 3}), &right, false), (312.0, 40.0, 118.0, 360.0));
+        assert_eq!(at(json!({"panel": 1}), &left, true), (362.0, 40.0, 58.0, 360.0));
+        // From its edges, and as from a page of its own, with the inner side at the spine.
+        assert_eq!(
+            at(json!({"panel": 2, "from": "page", "inner": 10, "width": 50}), &right, false),
+            (110.0, 0.0, 50.0, 450.0)
+        );
+        assert_eq!(
+            at(json!({"panel": 2, "from": "page", "inner": 10, "width": 50}), &left, true),
+            (290.0, 0.0, 50.0, 450.0)
+        );
+        // A panel that is not there is the whole page.
+        assert_eq!(at(json!({"panel": 9}), &right, false), at(json!({}), &right, false));
+        // Without a fold's own margin, it is the outer.
+        let d = design(json!({"pages": {"text": {"outer": 20, "panels": [100, 100]}}}));
+        assert_eq!(at(json!({"panel": 2, "inner": 0, "outer": 0}), &d.page("text", false), false).0, 120.0);
+    }
+
+    #[test]
+    fn a_spine_is_as_wide_as_the_leaves_of_the_book_and_the_cover_with_it() {
+        let cover = |spine: Value| {
+            let d = design(json!({"spine": spine, "pages": {"text": {"panels": [400, "spine", 400]}}}));
+            let page = d.page("text", false);
+            ((page.width - 800.0) * 1000.0).round() / 1000.0
+        };
+        // A tenth of a millimetre a leaf at 80 grams, half the pages rounded up.
+        let leaf = 72.0 / 25.4 / 10.0;
+        assert_eq!(cover(json!({"pages": 240})), (120.0 * leaf * 1000.0_f64).round() / 1000.0);
+        assert_eq!(cover(json!({"pages": 241, "paper": 120})), (121.0 * leaf * 1.5 * 1000.0_f64).round() / 1000.0);
+        assert_eq!(cover(json!({"pages": 240, "thickness": 0.5})), 60.0);
+        assert_eq!(cover(json!({"pages": 240, "width": 33})), 33.0);
+        assert_eq!(cover(json!({})), 0.0);
+        let d = design(json!({"spine": {"width": 30}, "pages": {"text": {"panels": [400, "spine", 400]}}}));
+        assert_eq!(d.page("text", false).folds(false), vec![400.0, 430.0]);
+        // What is said is told as it was said.
+        let said = crate::pages::everything::said_of(&d.page("text", false));
+        assert_eq!(said["panels"], json!([400.0, "spine", 400.0]));
+    }
+
+    #[test]
+    fn a_box_turned_a_quarter_stands_in_the_room_said_for_it() {
+        let page = PageDesign { width: 400.0, height: 600.0, panels: vec![], ..Default::default() };
+        let of = |v: Value| read::<BoxDesign>(v.as_object().unwrap()).place(&page, false, Some(20.0));
+        let said = json!({"from": "page", "inner": 100, "width": 40, "top": 50, "foot": 50});
+        let at = |turn: f64| {
+            let mut said = said.clone();
+            said["turn"] = turn.into();
+            let r = of(said);
+            (r.x, r.y, r.width, r.height)
+        };
+        // Its text is set as wide as the room is high, and turned about the middle it stands in the room.
+        assert_eq!(at(90.0), (-130.0, 280.0, 500.0, 40.0));
+        assert_eq!(at(-90.0), at(90.0));
+        assert_eq!(at(270.0), at(90.0));
+        assert_eq!(at(0.0), (100.0, 50.0, 40.0, 500.0));
+        assert_eq!(at(45.0), at(0.0));
+        // As high as what is in it, it is as it was.
+        let r = of(json!({"inner": 0, "width": 80, "top": 0, "turn": 90}));
+        assert_eq!((r.width, r.height), (80.0, 20.0));
     }
 
     #[test]

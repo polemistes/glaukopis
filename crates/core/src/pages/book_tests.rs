@@ -310,7 +310,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
 }
 
 /// So many designs there are.
-const DESIGNS: usize = 18;
+const DESIGNS: usize = 19;
 
 /// The pictures that a design may hold of its own, and the folder they are in.
 fn own_pictures() -> &'static (tempfile::TempDir, [(String, &'static str); 4]) {
@@ -642,6 +642,20 @@ fn with_boxes(which: usize) -> Design {
             let opening = json!({"top": 90, "boxes": {"round": {"outer": 0, "inner": null}, "name": name}});
             design.pages.insert("opening".into(), page(opening));
         }
+        18 => {
+            // The pages are folded, and the text goes through a box in each panel, round a part in the second; an
+            // element opens on a cover, with a part turned along its spine, which is as wide as the leaves of the book.
+            let mut aside = aside.clone();
+            aside["panel"] = json!(2);
+            let boxes = json!({"text": {"panel": 1}, "text-2": {"carries": "text", "panel": 2}, "aside": aside});
+            say(&mut design, json!({"panels": [280, 280], "fold": 14, "outer": 20, "boxes": boxes}));
+            design.spine = serde_json::from_value(json!({"pages": 120, "paper": 100})).unwrap();
+            let spine = json!({"carries": {"part": "Terms"}, "panel": 2, "from": "page", "top": 20, "foot": 20, "turn": 90,
+                "style": {"size": 8, "lineSpacing": 10}});
+            let cover = json!({"panels": [270, "spine", 270],
+                "boxes": {"text": {"panel": 3}, "terms": spine, "aside": null, "text-2": null}});
+            design.pages.insert("opening".into(), page(cover));
+        }
         _ => {
             // A part has a box of its own beside the columns, and so have the notes, under both.
             let notes = json!({"carries": "notes", "foot": 0, "away": 10});
@@ -662,7 +676,7 @@ fn with_boxes(which: usize) -> Design {
     };
     let begins = [
         "page", "right", "left", "left", "page", "page", "page", "right", "page", "page", "right", "page", "right",
-        "page", "page", "left", "right", "page",
+        "page", "page", "left", "right", "page", "right",
     ][which];
     let used = serde_json::from_value(json!({"page": "opening", "then": then, "begins": begins})).unwrap();
     // Of the pages laid by hand all are the document's own, and the text goes through them.

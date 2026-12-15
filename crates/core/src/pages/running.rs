@@ -26,10 +26,11 @@ use super::fitted::fitted;
 use super::flow::{Flow, Of};
 use super::leads::Numbers;
 use super::lines::{Line, Measured, Room, Want};
-use super::paging::{Holds, Page};
+use super::paging::{Holds, Page, PageBox};
 use super::reading::{About, Element, Lane};
 use super::ready::Ready;
 use super::settings::{Align, Look};
+use super::shapes::turned;
 use super::sheet::{BoxDesign, Rect};
 use super::{letters, sheet::ALL};
 
@@ -101,6 +102,17 @@ pub struct Running {
     pub divisions: Vec<Option<usize>>,
     /// The numbers of pages that the text says, those of the whole document.
     pub numbers: Arc<Numbers>,
+    /// What the page that faces it has that reaches past the spine onto this one, which is drawn here too.
+    pub facing: Option<Arc<Facing>>,
+}
+
+/// The boxes of the page that faces another that reach onto that one, with what that page says of itself: drawn so
+/// much further to the left there than they stand on their own.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Facing {
+    pub page: Page,
+    pub running: Running,
+    pub left: f64,
 }
 
 impl Words {
@@ -327,10 +339,45 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
         }
         let page = form.write(&[number]).whole;
         let numbers = Arc::default();
-        out.push(Running { page, pages: pages.len(), under: here, divisions: here_divisions, numbers });
+        out.push(Running { page, pages: pages.len(), under: here, divisions: here_divisions, numbers, facing: None });
         number += 1;
     }
     let numbers = Arc::new(Numbers::of(flow, pages, |page| &out[page].page));
     out.iter_mut().for_each(|running| running.numbers = numbers.clone());
+    if !design.single {
+        let facing: Vec<_> = (0..pages.len()).map(|n| facing(pages, &out, n)).collect();
+        out.iter_mut().zip(facing).for_each(|(running, facing)| running.facing = facing);
+    }
     out
+}
+
+/// What of the page that faces one reaches onto it past the spine, where pages face each other: a page at the left
+/// faces the one after it, and one at the right the one before.
+fn facing(pages: &[Page], running: &[Running], n: usize) -> Option<Arc<Facing>> {
+    const NEAR: f64 = 0.01;
+    let (page, left) = (&pages[n], pages[n].number.is_multiple_of(2));
+    let other = if left { n + 1 } else { n.checked_sub(1)? };
+    let there = pages.get(other).filter(|there| there.number.is_multiple_of(2) != left)?;
+    let reaches = |of: &&PageBox| {
+        let (from, to) = across(of);
+        if left { from < -NEAR } else { to > there.width + NEAR }
+    };
+    let boxes: Vec<PageBox> = there.boxes.iter().filter(reaches).cloned().collect();
+    if boxes.is_empty() {
+        return None;
+    }
+    let shown = Page { boxes, ..there.clone() };
+    let running = Running { facing: None, ..running[other].clone() };
+    Some(Arc::new(Facing { page: shown, running, left: if left { -page.width } else { there.width } }))
+}
+
+/// How far a box reaches to the left and the right on its page, turned as it is.
+fn across(of: &PageBox) -> (f64, f64) {
+    let Rect { x, y, width, height } = of.room;
+    let mut points = vec![(x, y), (x + width, y), (x, y + height), (x + width, y + height)];
+    if of.turn != 0.0 {
+        turned(&mut points, (x + width / 2.0, y + height / 2.0), of.turn);
+    }
+    let xs = points.iter().map(|p| p.0);
+    (xs.clone().fold(f64::INFINITY, f64::min), xs.fold(f64::NEG_INFINITY, f64::max))
 }

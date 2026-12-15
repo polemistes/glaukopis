@@ -93,6 +93,25 @@ impl Default for Spine {
     }
 }
 
+/// How thick a leaf of paper of 80 grams to the square metre is: a tenth of a millimetre, in points.
+const LEAF_OF_80: f64 = 72.0 / 25.4 / 10.0;
+
+impl Spine {
+    /// How wide it is: as said, or as thick as the leaves of the book are together.
+    pub fn width(&self) -> f64 {
+        if let Some(width) = self.width.filter(|l| l.is_finite() && *l >= 0.0) {
+            return width;
+        }
+        self.pages.div_ceil(2) as f64 * self.leaf()
+    }
+
+    /// How thick a leaf is: as said, or as paper of its weight is.
+    pub fn leaf(&self) -> f64 {
+        let paper = if self.paper.is_finite() { self.paper.max(0.0) } else { 0.0 };
+        self.thickness.filter(|l| l.is_finite() && *l >= 0.0).unwrap_or(LEAF_OF_80 * paper / 80.0)
+    }
+}
+
 /// A design as a type of the writer's own holds it, and what of the
 /// document's pages alone it has not ([`Design::for_type`]).
 #[derive(Debug, Clone, PartialEq, Serialize)]

@@ -389,3 +389,87 @@ fn it_is_told_how_a_ground_is_said_with_the_names_of_its_colours() {
     }
     assert_eq!(told, 2);
 }
+
+#[test]
+fn a_folded_page_has_its_text_in_its_panels_and_is_told_where_it_is_folded() {
+    let panel = |n: u32| json!({"carries": "text", "panel": n});
+    let folded = |panels: Value, boxes: Value| {
+        let mut d = design(json!({"pages": {"text": {
+            "height": 400, "inner": 20, "outer": 20, "fold": 10, "panels": panels, "boxes": boxes,
+        }}}));
+        d.single = true;
+        d
+    };
+    let d = folded(json!([200, 200, 200]), json!({"text": {"panel": 1}, "text-2": panel(2), "text-3": panel(3)}));
+    let doc = of((0..8).map(|n| prose(80, n)).collect());
+    let (flow, pages) = made(&doc, &d);
+    assert_eq!((pages[0].width, pages[0].folds.clone()), (600.0, vec![200.0, 400.0]));
+    for (name, from, to) in [("text", 20.0, 190.0), ("text-2", 210.0, 390.0), ("text-3", 410.0, 580.0)] {
+        let room = there(&pages[0], name).room;
+        assert_eq!((room.x, room.x + room.width), (from, to), "{name}");
+        assert!(!in_box(&flow, &pages[0], name).is_empty(), "{name}");
+    }
+    let book = book(&doc, &d);
+    let told = super::told::told(&book, &[]);
+    assert_eq!(told.pages[0].folds, vec![200.0, 400.0]);
+    // Folded elsewhere, with nothing else of it another, it is another page.
+    let across = |panels: Value| {
+        let d = folded(panels, json!({}));
+        let book = Book::new(read_in(&doc, &d, STYLE), d);
+        stamp_of(&book, 0)
+    };
+    assert_ne!(across(json!([200, 200, 200])), across(json!([150, 250, 200])));
+}
+
+#[test]
+fn words_turned_along_a_spine_stand_in_it_however_thick_the_book() {
+    let cover = |pages: u32| {
+        let spine =
+            json!({"carries": {"words": "{title}"}, "panel": 2, "from": "page", "top": 30, "foot": 30, "turn": 90});
+        let mut d = design(json!({"spine": {"pages": pages}, "pages": {"text": {
+            "height": 500, "panels": [300, "spine", 300], "boxes": {"text": {"panel": 3}, "spine": spine},
+        }}}));
+        d.single = true;
+        let (_, pages) = made(&of(vec![prose(10, 1)]), &d);
+        let (page, room) = (&pages[0], there(&pages[0], "spine").room);
+        (page.width - 600.0, page.folds.clone(), room)
+    };
+    for pages in [100, 400] {
+        let (spine, folds, room) = cover(pages);
+        assert!((spine - pages as f64 / 2.0 * 72.0 / 254.0).abs() < 0.001);
+        assert!(folds.len() == 2 && folds[0] == 300.0 && (folds[1] - 300.0 - spine).abs() < 0.001);
+        // Set as wide as the spine is high, and turned it stands in it.
+        let middle = (room.x + room.width / 2.0, room.y + room.height / 2.0);
+        assert!((middle.0 - (300.0 + spine / 2.0)).abs() < 0.001 && (middle.1 - 250.0).abs() < 0.001);
+        assert!((room.width - 440.0).abs() < 0.001 && (room.height - spine).abs() < 0.001);
+    }
+}
+
+#[test]
+fn what_reaches_past_the_spine_is_drawn_on_the_page_that_faces_it_too() {
+    // A band on each page at the left that reaches a hundred points onto the page at its right.
+    let band = json!({"from": "page", "inner": -100, "width": 200, "top": 0, "height": 50, "ground": "#123456"});
+    let d = design(json!({"pages": {"text": {"left": {"boxes": {"band": band}}}}}));
+    let doc = of((0..12).map(|n| prose(150, n)).collect());
+    let (flow, pages) = made(&doc, &d);
+    assert!(pages.len() >= 3);
+    let svgs = drawn(&flow, &pages, &d);
+    let running = running::of(&flow, &pages, &d);
+    assert!(!svgs[0].contains("#123456") && svgs[1].contains("#123456") && svgs[2].contains("#123456"));
+    let facing = running[2].facing.as_ref().unwrap();
+    assert_eq!((facing.left, facing.page.boxes.len()), (pages[1].width, 1));
+    assert!(running[0].facing.is_none() && running[1].facing.is_none());
+    // Where pages do not face each other, nothing is.
+    let mut single = d.clone();
+    single.single = true;
+    let (flow, pages) = made(&doc, &single);
+    assert!(running::of(&flow, &pages, &single).iter().all(|running| running.facing.is_none()));
+    // The page it reaches onto is another where it is.
+    let reaching = |reach: f64| {
+        let mut band = band.clone();
+        band["inner"] = json!(-reach);
+        let d = design(json!({"pages": {"text": {"left": {"boxes": {"band": band}}}}}));
+        stamp_of(&book(&doc, &d), 2)
+    };
+    assert_ne!(reaching(100.0), reaching(50.0));
+}

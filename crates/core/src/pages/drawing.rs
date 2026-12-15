@@ -60,16 +60,27 @@ fn drawn(with: Drawn) -> Frame {
     // On a page with nothing of the document on it there is nothing to say.
     let empty = page.is_empty();
     for of in &page.boxes {
-        if of.turn == 0.0 {
-            draw_box(with, of, empty, (0.0, 0.0), &mut frame);
-            continue;
+        put_box(with, of, empty, 0.0, &mut frame);
+    }
+    // What the page that faces it has past the spine is on this one too.
+    if let Some(facing) = &with.running.facing {
+        let there = Drawn { page: &facing.page, running: &facing.running, ..with };
+        for of in &facing.page.boxes {
+            put_box(there, of, facing.page.is_empty(), facing.left, &mut frame);
         }
-        // One that is turned is drawn by itself, and put on the page as it stands there.
-        let mut alone = Frame::hard(size(of.room.width, of.room.height));
-        draw_box(with, of, empty, (of.room.x, of.room.y), &mut alone);
-        push_turned(&mut frame, (of.room.x, of.room.y), alone, of.turn);
     }
     frame
+}
+
+/// Puts a box on the page, so much further to the left than it stands on its own.
+fn put_box(with: Drawn, of: &PageBox, empty: bool, left: f64, frame: &mut Frame) {
+    if of.turn == 0.0 {
+        return draw_box(with, of, empty, (left, 0.0), frame);
+    }
+    // One that is turned is drawn by itself, and put on the page as it stands there.
+    let mut alone = Frame::hard(size(of.room.width, of.room.height));
+    draw_box(with, of, empty, (of.room.x, of.room.y), &mut alone);
+    push_turned(frame, (of.room.x - left, of.room.y), alone, of.turn);
 }
 
 /// Draws a box with what it holds, so much further to the left and up than it stands on the page.

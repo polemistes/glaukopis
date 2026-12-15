@@ -359,47 +359,55 @@ fn stamp(flow: &Flow, page: &Page, running: &Running) -> u64 {
     numbers(&page.folds, &mut h);
     page.ground.hash(&mut h);
     let empty = page.is_empty();
-    for of in &page.boxes {
-        // What is over in a box is told of, and not seen; nor are its name and what it was to carry. What
-        // it names is told with its map, which is asked for with this.
-        let PageBox { name: _, carries: _, named, comes: _, room, look, shape, turn, holds, lines, over: _, stays } =
-            of;
-        named.hash(&mut h);
-        room_of(room, &mut h);
-        key_of(look).hash(&mut h);
-        shape_of(shape, &mut h);
-        (turn.to_bits(), stays).hash(&mut h);
-        lines.len().hash(&mut h);
-        lines.iter().for_each(|line| room_of(line, &mut h));
-        match holds {
-            Holds::Nothing => 0u8.hash(&mut h),
-            Holds::Words(words) => {
-                let said = words.said(flow, page, running).filter(|_| !empty);
-                (1u8, key_of(&words.look), said, words.stands as u8).hash(&mut h);
-                let Pad { top, foot, start, end } = words.pad;
-                numbers(&[top, foot, start, end, words.shrink], &mut h);
-            }
-            Holds::Image(image) => {
-                let Held { of, seen, toned, framed, .. } = &**image;
-                (4u8, &of.file, &of.alt, seen.is_some(), toned).hash(&mut h);
-                room_of(&image.within(room), &mut h);
-                framed_of(framed, &mut h);
-            }
-            // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
-            Holds::Text(pieces) => (2u8, pieces.len()).hash(&mut h),
-            Holds::Carried(pieces) => (3u8, pieces.len()).hash(&mut h),
-        }
-        for piece in holds.pieces() {
-            let filled = &piece.filled;
-            numbers(&[piece.corner().0, piece.corner().1, piece.scale()], &mut h);
-            filled.things.len().hash(&mut h);
-            filled.things.iter().for_each(|put| {
-                filled.is_turned(put).hash(&mut h);
-                thing(flow, running, put, &mut h);
-            });
-        }
+    page.boxes.iter().for_each(|of| box_stamp(flow, (page, running), of, empty, &mut h));
+    // What the page that faces it has past the spine, and so is drawn on this one too.
+    if let Some(facing) = &running.facing {
+        numbers(&[facing.left], &mut h);
+        let empty = facing.page.is_empty();
+        facing.page.boxes.iter().for_each(|of| box_stamp(flow, (&facing.page, &facing.running), of, empty, &mut h));
     }
     h.finish() & WHOLE
+}
+
+/// What is drawn of a box, into the stamp of a page.
+fn box_stamp(flow: &Flow, (page, running): (&Page, &Running), of: &PageBox, empty: bool, h: &mut DefaultHasher) {
+    // What is over in a box is told of, and not seen; nor are its name and what it was to carry. What
+    // it names is told with its map, which is asked for with this.
+    let PageBox { name: _, carries: _, named, comes: _, room, look, shape, turn, holds, lines, over: _, stays } = of;
+    named.hash(h);
+    room_of(room, h);
+    key_of(look).hash(h);
+    shape_of(shape, h);
+    (turn.to_bits(), stays).hash(h);
+    lines.len().hash(h);
+    lines.iter().for_each(|line| room_of(line, h));
+    match holds {
+        Holds::Nothing => 0u8.hash(h),
+        Holds::Words(words) => {
+            let said = words.said(flow, page, running).filter(|_| !empty);
+            (1u8, key_of(&words.look), said, words.stands as u8).hash(h);
+            let Pad { top, foot, start, end } = words.pad;
+            numbers(&[top, foot, start, end, words.shrink], h);
+        }
+        Holds::Image(image) => {
+            let Held { of, seen, toned, framed, .. } = &**image;
+            (4u8, &of.file, &of.alt, seen.is_some(), toned).hash(h);
+            room_of(&image.within(room), h);
+            framed_of(framed, h);
+        }
+        // Nothing is drawn of a box that carries what is not there, and its ground of one for the text.
+        Holds::Text(pieces) => (2u8, pieces.len()).hash(h),
+        Holds::Carried(pieces) => (3u8, pieces.len()).hash(h),
+    }
+    for piece in holds.pieces() {
+        let filled = &piece.filled;
+        numbers(&[piece.corner().0, piece.corner().1, piece.scale()], h);
+        filled.things.len().hash(h);
+        filled.things.iter().for_each(|put| {
+            filled.is_turned(put).hash(h);
+            thing(flow, running, put, h);
+        });
+    }
 }
 
 /// A thing, by what it is and not by its number in the document.

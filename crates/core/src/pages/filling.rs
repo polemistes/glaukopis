@@ -233,7 +233,7 @@ impl Maker<'_> {
             ground: None,
             design: None,
             margins: [sheet.page.inner, sheet.page.outer, sheet.page.top, sheet.page.foot],
-            folds: Vec::new(),
+            folds: sheet.page.folds(left),
             on,
             opens,
             from: from.clone(),
