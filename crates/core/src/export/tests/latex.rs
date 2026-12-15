@@ -176,6 +176,34 @@ fn heads_and_feet_follow_the_names_of_the_pages() {
     assert!(l[..at(&l, "\\fancypagestyle{plain}")].contains("The anger of Achilles}}"), "{l}");
 }
 
+/// Where the pages before the text are numbered by themselves, they are numbered so from the beginning, and the text
+/// begins on a page at the right numbered anew in the document's form.
+#[test]
+fn the_pages_before_the_text_are_numbered_by_themselves_in_latex() {
+    let Some(s) = setup() else { return };
+    let mut r = something_of_everything(&s, "textbook");
+    let first = r.document.sections[0].heading.clone().unwrap();
+    let first = crate::document::plain(&first);
+    assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
+    let l = latex(&s, &r);
+    let begin = at(&l, "\\begin{document}");
+    assert!(l[..begin].contains("\\pagenumbering{roman}") && !l[..begin].contains("\\renewcommand{\\thepage}"), "{l}");
+    let text = at(&l, &format!("{first}}}"));
+    let anew = at(&l, "\\pagenumbering{arabic}");
+    assert!(begin < anew && anew < text && l.matches("\\pagenumbering{arabic}").count() == 1, "{l}");
+    assert!(l[..anew].trim_end().ends_with(&format!("\\cleardoublepage\\thispagestyle{{opener}}{}", latex::PAGE_HEAD)), "{}", &l[..anew]);
+
+    // Where no page faces another, on the next page, in the form said.
+    r.says(json!({"single": true, "uses": {"all": {"numbers": "a"}}}));
+    let l = latex(&s, &r);
+    let anew = at(&l, "\\pagenumbering{alph}");
+    assert!(l[..anew].trim_end().ends_with(&format!("\\clearpage\\thispagestyle{{opener}}{}", latex::PAGE_HEAD)), "{}", &l[..anew]);
+
+    // A design that says nothing of it numbers the pages as ever.
+    let l = latex(&s, &something_of_everything(&s, "novel"));
+    assert!(!l.contains("\\pagenumbering"), "{l}");
+}
+
 #[test]
 fn the_lines_and_the_grounds_of_a_table_are_the_designs() {
     let Some(s) = setup() else { return };

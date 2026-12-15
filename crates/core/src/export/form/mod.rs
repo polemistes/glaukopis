@@ -160,6 +160,9 @@ pub struct Page {
     pub facing: bool,
     /// How its pages are numbered.
     pub numbers: Numbers,
+    /// How the pages before the document's own text are numbered, where they are numbered by themselves: the text
+    /// then begins with the number 1 on a page of its own ([`There::begins_text`]), as the engine of the pages settled it.
+    pub front: Option<Numbers>,
     /// Every so many lines of a page have their number, and at which side; none where they are not counted.
     pub lines: Option<(u32, Side)>,
 }
@@ -180,6 +183,19 @@ pub enum Numbers {
     RomanLower,
     Letters,
     LettersLower,
+}
+
+impl Numbers {
+    /// As a design says them, by an example: `1`, `i`, `I`, `a`, `A`; any other is `1`.
+    pub fn said(example: &str) -> Numbers {
+        match example.trim() {
+            "i" => Numbers::RomanLower,
+            "I" => Numbers::Roman,
+            "a" => Numbers::LettersLower,
+            "A" => Numbers::Letters,
+            _ => Numbers::Arabic,
+        }
+    }
 }
 
 /// The running text.
@@ -456,6 +472,9 @@ pub struct There {
     pub quiet: bool,
     /// That page is an opener: it has a design of its own, with a head and a foot that may be others than the rest have.
     pub opens: bool,
+    /// The document's own text begins with it, on a page whose number is 1, where the pages before it are numbered by
+    /// themselves ([`Page::front`]).
+    pub begins_text: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

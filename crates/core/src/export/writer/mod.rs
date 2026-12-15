@@ -38,6 +38,12 @@ pub fn quiet_right(f: &Form) -> Vec<Value> {
     if pages::speaks(f) { vec![remark("quiet-right")] } else { Vec::new() }
 }
 
+/// What follows that where the document's own text begins, after pages numbered by themselves: the paragraph that
+/// comes next begins the usual pages, numbered anew from 1. Nothing where nothing is numbered by itself.
+pub fn text(f: &Form) -> Vec<Value> {
+    if f.page.front.is_some() { vec![remark("text")] } else { Vec::new() }
+}
+
 fn remark(what: &str) -> Value {
     json!({"t": "RawBlock", "c": ["opendocument", format!("<!--gk:{what}-->")]})
 }

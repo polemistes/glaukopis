@@ -164,13 +164,7 @@ impl Reading<'_> {
     fn page(&self) -> Page {
         let of = self.design.page(TEXT, false);
         let uses = self.design.uses.get(ALL);
-        let numbers = match uses.and_then(|u| u.numbers.as_deref()).map(str::trim) {
-            Some("i") => Numbers::RomanLower,
-            Some("I") => Numbers::Roman,
-            Some("a") => Numbers::LettersLower,
-            Some("A") => Numbers::Letters,
-            _ => Numbers::Arabic,
-        };
+        let numbers = uses.and_then(|u| u.numbers.as_deref()).map_or(Numbers::Arabic, Numbers::said);
         let lines = &self.design.lines;
         Page {
             width: of.width,
@@ -181,6 +175,8 @@ impl Reading<'_> {
             outer: of.outer,
             facing: !self.design.single,
             numbers,
+            // The engine says whether anything stands before the text, which the form is told of the element it begins with.
+            front: self.told.iter().find_map(|t| t.front.as_deref()).map(Numbers::said),
             lines: lines.pages.then_some((lines.every.max(1), lines.side)),
         }
     }
@@ -754,6 +750,7 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&
         begins: t.begins,
         quiet: others && t.pages.first().is_some_and(|page| !speaks(page)),
         opens: t.pages.first().is_some_and(|page| page != TEXT && speaks(page)),
+        begins_text: t.front.is_some(),
     };
     let one = |section: &mut Section| {
         let Some(t) = of(&section.element) else { return };

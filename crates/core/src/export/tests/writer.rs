@@ -554,6 +554,52 @@ fn a_textbook_for_writer_has_its_heads_its_openers_and_its_quiet_pages() {
     assert_eq!(appendix["display-name"], "Heading Appendix");
 }
 
+/// Where the pages before the text are numbered by themselves, each page has another such before the text, numbered
+/// so, which the usual one of them follows; and the text begins the usual pages, from 1.
+#[test]
+fn the_pages_before_the_text_are_numbered_by_themselves_in_writer() {
+    let Some(s) = setup() else { return };
+    let r = whole(&s, "textbook");
+    assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
+    let read = Read::of(&made(&s, &r));
+    let tree = roxmltree::Document::parse(&read.styles).unwrap();
+    let masters: Vec<roxmltree::Node> = tree.descendants().filter(|n| n.has_tag_name((STYLE, "master-page"))).collect();
+    let layout = |name: &str| {
+        let is = |n: &roxmltree::Node| n.has_tag_name((STYLE, "page-layout")) && n.attribute((STYLE, "name")) == Some(name);
+        let found = tree.descendants().find(is).unwrap_or_else(|| panic!("no layout {name}"));
+        let properties = found.children().find(|n| n.tag_name().name() == "page-layout-properties").unwrap();
+        properties.attribute((STYLE, "num-format")).unwrap().to_owned()
+    };
+    let fronts = masters.iter().filter(|n| n.attribute((STYLE, "name")).unwrap().starts_with("Front_20_")).count();
+    assert!(fronts >= 4 && fronts * 2 == masters.len(), "every page has one before the text: {}", read.styles);
+    for master in &masters {
+        let name = master.attribute((STYLE, "name")).unwrap();
+        let front = name.starts_with("Front_20_");
+        let numbers = if front { "i" } else { "1" };
+        assert_eq!(layout(master.attribute((STYLE, "page-layout-name")).unwrap()), numbers, "{name}");
+        let shown = master.descendants().filter(|n| n.tag_name().name() == "page-number");
+        assert!(shown.clone().count() > 0 || name.contains("Quiet"), "{name}");
+        assert!(shown.into_iter().all(|n| n.attribute((STYLE, "num-format")) == Some(numbers)), "{name}");
+        let next = master.attribute((STYLE, "next-style-name"));
+        let usual = if front { "Front_20_Standard" } else { "Standard" };
+        assert!(next.is_none_or(|next| next == usual), "{name} is followed by {next:?}");
+    }
+
+    let begins = |words: &str| read.paragraph(words).1;
+    let page = |said: &BTreeMap<String, String>| said.get("master-page-name").cloned().unwrap_or_default();
+    // The first page of the document, and every page that is begun before the text, is one of those before it.
+    let pages = read.pages();
+    let first = pages.split("<!--page-->").nth(1).unwrap();
+    let style = first.split("text:style-name=\"").nth(1).unwrap().split('"').next().unwrap();
+    assert!(page(&read.style("paragraph", style)).starts_with("Front_20_"), "{first}");
+    assert_eq!(page(&begins("For the goddess.")), "Front_20_Quiet_20_Page");
+    let text = begins("The word");
+    assert_eq!((page(&text).as_str(), text.get("page-number").map(String::as_str)), ("Right_20_Page", Some("1")));
+    let after = begins("The scholia");
+    assert!(!page(&after).starts_with("Front_20_") && !after.contains_key("page-number"), "{after:?}");
+    assert_eq!(read.content.matches("style:page-number=").count(), 1, "{}", read.content);
+}
+
 #[test]
 fn the_contents_of_writer_are_filled_and_writer_can_fill_them_again() {
     let Some(s) = setup() else { return };

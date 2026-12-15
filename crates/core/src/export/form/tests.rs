@@ -77,6 +77,52 @@ fn names_have_the_styles_of_their_divisions_and_the_numbers_of_the_pages() {
     assert!(!f.header.opener.items().any(|i| matches!(i, Item::Name(_))), "{:?}", f.header.opener);
 }
 
+/// What the engine settled of pages numbered by themselves before the document's own text is what the form is told: how
+/// they are numbered, and which element the text begins with, at the right. Where nothing stands before the text, or
+/// the design says nothing of it, nothing is numbered by itself.
+#[test]
+fn the_form_is_told_where_the_pages_before_the_text_are_numbered_by_themselves() {
+    let preface = || Part {
+        kind: "preface".into(),
+        element: Some("pre".into()),
+        title: words("Preface"),
+        sections: vec![Section { level: 0, heading: None, element: Some("pre".into()), ..section(0, "") }],
+        ..Part::default()
+    };
+    let with_preface = || Document {
+        language: Some("en".into()),
+        sections: vec![section(1, "One"), section(2, "Within"), section(1, "Two")],
+        parts: vec![preface()],
+        order: Some(vec![Placed::Part(0), Placed::Sections(0, 3)]),
+        ..Document::default()
+    };
+    let mut doc = with_preface();
+    let f = form_of(&mut doc, &of_type("textbook"));
+    assert_eq!((f.page.front, f.page.numbers), (Some(Numbers::RomanLower), Numbers::Arabic));
+    let begins_text: Vec<bool> = doc.sections.iter().map(|s| s.there.begins_text).collect();
+    assert_eq!(begins_text, [true, false, false]);
+    assert!(!doc.parts[0].there.begins_text);
+    assert_eq!(doc.sections[0].there.begins, Some(Begins::Right), "the text begins at the right");
+
+    // In the form the document's pages are said in, on the next page where pages do not face each other.
+    let design = laid_over(&of_type("textbook"), &json!({"single": true, "uses": {"all": {"numbers": "A"}}}));
+    let mut doc = with_preface();
+    let f = form_of(&mut doc, &design);
+    assert_eq!((f.page.front, f.page.numbers), (Some(Numbers::RomanLower), Numbers::Letters));
+    assert_eq!(doc.sections[0].there.begins, Some(Begins::Page));
+
+    // Nothing before the text.
+    let mut doc = Document { sections: vec![section(1, "One"), section(1, "Two")], ..Document::default() };
+    let f = form_of(&mut doc, &of_type("textbook"));
+    assert_eq!(f.page.front, None);
+    assert!(doc.sections.iter().all(|s| !s.there.begins_text));
+    // A design that says nothing of it.
+    let mut doc = with_preface();
+    let f = form_of(&mut doc, &of_type("novel"));
+    assert_eq!(f.page.front, None);
+    assert!(!doc.sections[0].there.begins_text);
+}
+
 #[test]
 fn a_plain_document_is_a_blank_page() {
     let mut doc = Document { sections: vec![section(1, "One")], ..Document::default() };

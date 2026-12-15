@@ -18,12 +18,18 @@ use crate::pages::held::Flat;
 use crate::pages::sheet::Rect;
 
 /// What the pages are called in the file. The first is Writer's name for the usual one.
-const USUAL: &str = "Standard";
+pub const USUAL: &str = "Standard";
 pub const FIRST: &str = "First_20_Page";
 pub const OPENER: &str = "Opener";
 pub const RIGHT: &str = "Right_20_Page";
 pub const QUIET: &str = "Quiet_20_Page";
 pub const QUIET_RIGHT: &str = "Quiet_20_Right_20_Page";
+
+/// What a page is called before the document's own text, where those pages are numbered by themselves: each page
+/// has another such, numbered as they are, after which the usual one of them goes on.
+pub fn front(name: &str) -> String {
+    format!("Front_20_{name}")
+}
 
 /// Some page has a head or a foot.
 pub fn speaks(f: &Form) -> bool {
@@ -91,9 +97,9 @@ fn picture(n: usize, of: &Flat) -> String {
     )
 }
 
-/// The three places of a head or a foot, in one paragraph, with a tab between them.
-fn line(sides: &Sides, style: &str, f: &Form) -> String {
-    let format = numbers(f.page.numbers);
+/// The three places of a head or a foot, in one paragraph, with a tab between them, the numbers of the pages so.
+fn line(sides: &Sides, style: &str, numbered: Numbers) -> String {
+    let format = numbers(numbered);
     let piece = |item: &Item| match item {
         Item::Page => {
             format!("<text:page-number text:select-page=\"current\" style:num-format=\"{format}\">1</text:page-number>")
@@ -144,18 +150,20 @@ fn turned(sides: &Sides, wide: f64) -> Sides {
     Sides { left: sides.right.clone(), center: sides.center.clone(), right: sides.left.clone(), pictures }
 }
 
-/// One page of the file: its name, how its head and foot are at the right and at the left.
-struct Page<'a> {
-    name: &'a str,
-    shown: &'a str,
-    next: Option<&'a str>,
+/// One page of the file: its name, how its head and foot are at the right and at the left, and how it is numbered.
+#[derive(Clone)]
+struct Page {
+    name: String,
+    shown: String,
+    next: Option<String>,
     /// It is always at the right.
     right: bool,
     header: (Sides, Sides),
     footer: (Sides, Sides),
+    numbers: Numbers,
 }
 
-impl Page<'_> {
+impl Page {
     fn layout(&self, f: &Form) -> String {
         let page = &f.page;
         // The margin of Writer's page goes to the head where there is one, and what is left to the text is a room
@@ -193,7 +201,7 @@ impl Page<'_> {
              style:color=\"{}\"/></style:page-layout-properties>{header}{footer}</style:page-layout>",
             pt(page.width),
             pt(page.height),
-            numbers(page.numbers),
+            numbers(self.numbers),
             if page.width > page.height { "landscape" } else { "portrait" },
             pt(top),
             pt(foot),
@@ -218,7 +226,7 @@ impl Page<'_> {
             let _ = write!(s, " style:display-name=\"{}\"", self.shown);
         }
         let _ = write!(s, " style:page-layout-name=\"{}\"", self.layout_name());
-        if let Some(next) = self.next {
+        if let Some(next) = &self.next {
             let _ = write!(s, " style:next-style-name=\"{next}\"");
         }
         s.push('>');
@@ -226,9 +234,9 @@ impl Page<'_> {
             if right.is_empty() && left.is_empty() {
                 continue;
             }
-            let _ = write!(s, "<style:{which}>{}</style:{which}>", line(right, style, f));
+            let _ = write!(s, "<style:{which}>{}</style:{which}>", line(right, style, self.numbers));
             if f.page.facing && !self.right && left != right {
-                let _ = write!(s, "<style:{which}-left>{}</style:{which}-left>", line(left, style, f));
+                let _ = write!(s, "<style:{which}-left>{}</style:{which}-left>", line(left, style, self.numbers));
             }
         }
         s.push_str("</style:master-page>");
@@ -248,12 +256,13 @@ pub fn written(f: &Form) -> (String, String) {
     };
     let usual = |margin: &Margin| (margin.right.clone(), margin.left.clone());
     let mut pages = vec![Page {
-        name: USUAL,
-        shown: USUAL,
+        name: USUAL.into(),
+        shown: USUAL.into(),
         next: None,
         right: false,
         header: usual(&f.header),
         footer: usual(&f.footer),
+        numbers: f.page.numbers,
     }];
     for (name, shown, right, differs) in [
         (FIRST, "First Page", false, first_differs(f)),
@@ -270,7 +279,29 @@ pub fn written(f: &Form) -> (String, String) {
             FIRST => begun(margin, &margin.first),
             _ => begun(margin, &margin.opener),
         };
-        pages.push(Page { name, shown, next: Some(USUAL), right, header: of(&f.header), footer: of(&f.footer) });
+        pages.push(Page {
+            name: name.into(),
+            shown: shown.into(),
+            next: Some(USUAL.into()),
+            right,
+            header: of(&f.header),
+            footer: of(&f.footer),
+            numbers: f.page.numbers,
+        });
+    }
+    // The same pages before the document's own text, where those are numbered by themselves.
+    if let Some(numbers) = f.page.front {
+        let before: Vec<Page> = pages
+            .iter()
+            .map(|page| Page {
+                name: front(&page.name),
+                shown: format!("Front {}", page.shown),
+                next: page.next.as_ref().map(|_| front(USUAL)),
+                numbers,
+                ..page.clone()
+            })
+            .collect();
+        pages.extend(before);
     }
     let layouts: String = pages.iter().map(|page| page.layout(f)).collect();
     (picture_style(f) + &layouts, pages.iter().map(|page| page.master(f)).collect())

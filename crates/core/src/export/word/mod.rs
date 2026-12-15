@@ -54,6 +54,12 @@ pub fn page() -> Value {
     block(mark("nextPage", "page"))
 }
 
+/// What follows that where the document's own text begins, after pages numbered by themselves: a section, whose
+/// pages are numbered anew from 1 (`margins.rs`).
+pub fn text() -> Value {
+    block(mark("nextPage", "text"))
+}
+
 /// A length in the twentieths of a point that Word counts in.
 fn twips(points: f64) -> i64 {
     (points * 20.0).round() as i64

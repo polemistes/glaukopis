@@ -117,6 +117,7 @@ impl Target {
                 right: vec![word::section("oddPage")],
                 quiet: vec![word::quiet("nextPage")],
                 quiet_right: vec![word::quiet("oddPage")],
+                text: f.page.front.map(|_| word::text()).into_iter().collect(),
             },
             // With what keeps the room over a name at the head of its page.
             Target::Latex => {
@@ -127,6 +128,7 @@ impl Target {
                     right: begin("\\cleardoublepage\\thispagestyle{opener}"),
                     quiet: begin("\\clearpage\\thispagestyle{empty}"),
                     quiet_right: begin("\\cleardoublepage\\thispagestyle{empty}"),
+                    text: f.page.front.map(|_| latex::text_begins(f)).into_iter().collect(),
                 }
             }
             Target::Odt => PageBegins {
@@ -135,6 +137,7 @@ impl Target {
                 right: writer::right(f),
                 quiet: writer::quiet(f),
                 quiet_right: writer::quiet_right(f),
+                text: writer::text(f),
             },
             Target::Markdown | Target::Html | Target::Epub => PageBegins::default(),
         }

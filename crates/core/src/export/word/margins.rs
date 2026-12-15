@@ -209,11 +209,14 @@ struct Section {
     begins: String,
     /// The styles of the names that stand at its head, where those are not the usual.
     names: BTreeMap<u8, String>,
+    /// How its pages are numbered, and whether from 1 again: as the document's own text begins.
+    numbers: Numbers,
+    anew: bool,
 }
 
 impl Section {
-    fn new(what: What, begins: &str) -> Self {
-        Section { what, begins: begins.to_owned(), names: BTreeMap::new() }
+    fn new(what: What, begins: &str, numbers: Numbers) -> Self {
+        Section { what, begins: begins.to_owned(), names: BTreeMap::new(), numbers, anew: false }
     }
 
     fn properties(&self, parts: &mut Parts, lettered: bool) -> String {
@@ -258,8 +261,13 @@ impl Section {
         if let Some((every, _)) = p.lines {
             let _ = write!(s, "<w:lnNumType w:countBy=\"{every}\" w:restart=\"newPage\"/>");
         }
-        if p.numbers != Numbers::Arabic {
-            let _ = write!(s, "<w:pgNumType w:fmt=\"{}\"/>", numbers(p.numbers));
+        if self.numbers != Numbers::Arabic || self.anew {
+            let format = match self.numbers {
+                Numbers::Arabic => String::new(),
+                other => format!(" w:fmt=\"{}\"", numbers(other)),
+            };
+            let start = if self.anew { " w:start=\"1\"" } else { "" };
+            let _ = write!(s, "<w:pgNumType{format}{start}/>");
         }
         if has_first {
             s.push_str("<w:titlePg/>");
@@ -289,15 +297,17 @@ pub fn page(f: &Form) -> String {
     )
 }
 
-/// What a mark in the text begins, and how; nothing for what is no mark (`word::mark`).
-fn begins<'a>(node: Node<'a, '_>) -> Option<(What, &'a str)> {
+/// What a mark in the text begins, and how, and whether the document's own text begins there; nothing for what is no
+/// mark (`word::mark`).
+fn begins<'a>(node: Node<'a, '_>) -> Option<(What, &'a str, bool)> {
     let of = child(child(node, "pPr")?, "sectPr")?;
-    let what = match of.attribute("gk")? {
+    let said = of.attribute("gk")?;
+    let what = match said {
         "quiet" => What::Quiet,
-        "page" => What::Page,
+        "page" | "text" => What::Page,
         _ => What::Opener,
     };
-    Some((what, value(child(of, "type")?, "val")?))
+    Some((what, value(child(of, "type")?, "val")?, said == "text"))
 }
 
 /// Holds nothing but a new page, which a new section begins anyway.
@@ -328,25 +338,27 @@ pub fn sections(text: &str, f: &Form, before: &HashMap<String, f64>, lettered: b
     let Some(body) = tree.descendants().find(|n| is(*n, "body")) else { return (text.to_owned(), parts.made) };
     let headings = headings(f);
     let mut edits = Edits::default();
-    let mut section = Section::new(What::First, "");
+    // The pages before the document's own text are numbered by themselves, where the engine said so.
+    let mut front = f.page.front;
+    let mut section = Section::new(What::First, "", front.unwrap_or(f.page.numbers));
     // What is said of the paragraphs, which may both end a section and begin a page.
     let mut said: Vec<(Node, Vec<(&str, String)>)> = Vec::new();
     // The last of the section that is something, and whether the section has begun.
     let mut last: Option<Node> = None;
-    let mut mark: Option<(Node, What, String)> = None;
+    let mut mark: Option<(Node, What, String, bool)> = None;
     let mut opened = false;
     for node in body.children().filter(Node::is_element) {
         if is(node, "sectPr") || is_mark(node) {
             continue;
         }
-        if let Some((what, how)) = begins(node) {
+        if let Some((what, how, text)) = begins(node) {
             edits.remove(node);
             mark = Some(match mark.take() {
-                Some((at, was, kind)) => {
+                Some((at, was, kind, begun)) => {
                     let kind = if kind == "oddPage" { kind } else { how.to_owned() };
-                    (at, if what == What::Page { was } else { what }, kind)
+                    (at, if what == What::Page { was } else { what }, kind, begun || text)
                 }
-                None => (node, what, how.to_owned()),
+                None => (node, what, how.to_owned(), text),
             });
             continue;
         }
@@ -354,10 +366,11 @@ pub fn sections(text: &str, f: &Form, before: &HashMap<String, f64>, lettered: b
             edits.remove(node);
             continue;
         }
-        if let Some((at, what, how)) = mark.take() {
+        if let Some((at, what, how, text)) = mark.take() {
             // A page like the one before it is begun by its first paragraph. But Word then leaves out the room
-            // over that, which it keeps where a section begins: so a name with room over it begins one.
-            let plain = what == What::Page && section.what != What::Quiet;
+            // over that, which it keeps where a section begins: so a name with room over it begins one. Where the
+            // text begins, its pages are numbered anew, which only a section can.
+            let plain = what == What::Page && section.what != What::Quiet && !text;
             let low = |p: Node| !style(p).is_some_and(|style| before.contains_key(style));
             let first = Some(node).filter(|n| plain && is(*n, "p") && low(*n));
             if let Some(first) = first {
@@ -375,7 +388,11 @@ pub fn sections(text: &str, f: &Form, before: &HashMap<String, f64>, lettered: b
                         edits.insert(at.range().start, paragraph(&[("spacing", low), ("sectPr", properties)], ""));
                     }
                 }
-                section = Section::new(what, &how);
+                if text {
+                    front = None;
+                }
+                section = Section::new(what, &how, front.unwrap_or(f.page.numbers));
+                section.anew = text && f.page.front.is_some();
                 opened = false;
             }
         }

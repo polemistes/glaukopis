@@ -48,6 +48,8 @@ struct Edit {
 enum Begins {
     Column,
     Page,
+    /// The usual page, begun anew.
+    Usual,
     First,
     Opener,
     Right,
@@ -85,7 +87,7 @@ struct Par {
     style: String,
     properties: BTreeMap<&'static str, String>,
     stops: Vec<Stop>,
-    master: Option<&'static str>,
+    master: Option<String>,
     head: Option<Head>,
     /// It is an entry of a list that was written out, of what has this name.
     entry: Option<String>,
@@ -124,6 +126,10 @@ struct Reading<'a> {
     edits: Vec<Edit>,
     pars: Vec<Par>,
     begins: Option<Begins>,
+    /// The pages are those before the document's own text, numbered by themselves; and that text begins with what
+    /// begins a page next, numbered anew from 1.
+    front: bool,
+    text: bool,
     /// The paragraphs that stand for breaks that nothing has come after yet.
     breaks: Vec<(usize, usize)>,
     name: Option<String>,
@@ -262,6 +268,10 @@ impl<'a> Reading<'a> {
             "right" => self.begin(Begins::Right),
             "quiet" => self.begin(Begins::Quiet),
             "quiet-right" => self.begin(Begins::QuietRight),
+            "text" => {
+                self.begin(Begins::Usual);
+                self.text = true;
+            }
             "toc" | "lof" | "lot" => {
                 let list = match what {
                     "toc" => List::Contents,
@@ -287,21 +297,28 @@ impl<'a> Reading<'a> {
         self.begins = self.begins.max(Some(how));
     }
 
-    /// What the paragraph or the table that comes now begins, and the empty paragraphs that stood for it gone.
-    fn begun(&mut self) -> (Option<&'static str>, Option<&'static str>) {
+    /// What the paragraph or the table that comes now begins, and the empty paragraphs that stood for it gone: a
+    /// break, or the page it is on, with whether the pages are numbered anew from it.
+    fn begun(&mut self) -> (Option<&'static str>, Option<String>, bool) {
         for at in std::mem::take(&mut self.breaks) {
             self.edit(at, "");
         }
-        match self.begins.take() {
-            None => (None, None),
-            Some(Begins::Column) => (Some("column"), None),
-            Some(Begins::Page) => (Some("page"), None),
-            Some(Begins::First) => (None, Some(pages::FIRST)),
-            Some(Begins::Opener) => (None, Some(pages::OPENER)),
-            Some(Begins::Right) => (None, Some(pages::RIGHT)),
-            Some(Begins::Quiet) => (None, Some(pages::QUIET)),
-            Some(Begins::QuietRight) => (None, Some(pages::QUIET_RIGHT)),
+        let Some(begins) = self.begins.take() else { return (None, None, false) };
+        let anew = std::mem::take(&mut self.text);
+        if anew {
+            self.front = false;
         }
+        let page = match begins {
+            Begins::Column => return (Some("column"), None, false),
+            Begins::Page => return (Some("page"), None, false),
+            Begins::Usual => pages::USUAL,
+            Begins::First => pages::FIRST,
+            Begins::Opener => pages::OPENER,
+            Begins::Right => pages::RIGHT,
+            Begins::Quiet => pages::QUIET,
+            Begins::QuietRight => pages::QUIET_RIGHT,
+        };
+        (None, Some(if self.front { pages::front(page) } else { page.to_owned() }), anew)
     }
 
     fn paragraph(&mut self, node: &Node<'a, '_>, flow: &mut Flow) {
@@ -324,10 +341,13 @@ impl<'a> Reading<'a> {
         }
         let (style, properties) = self.given.get(said).cloned().unwrap_or_else(|| (said.to_owned(), BTreeMap::new()));
         let mut par = Par { at, style, properties, stops: Vec::new(), master: None, head: None, entry: None };
-        let (begins, master) = self.begun();
+        let (begins, master, anew) = self.begun();
         par.master = master;
         if let Some(begins) = begins {
             par.properties.insert("fo:break-before", begins.to_owned());
+        }
+        if anew {
+            par.properties.insert("style:page-number", "1".into());
         }
         if let Some(anchor) = self.anchor.take().filter(|_| node.first_child().is_some()) {
             let at = inside(node);
@@ -801,12 +821,15 @@ impl<'a> Reading<'a> {
 
     fn table(&mut self, node: &Node<'a, '_>, flow: &mut Flow) {
         let standing = self.standing.take();
-        let (begins, master) = self.begun();
+        let (begins, master, anew) = self.begun();
         let name = style_of(node).unwrap_or_default();
         let row = name == "GkRow";
         let mut properties = String::new();
         if let Some(begins) = begins {
             let _ = write!(properties, " fo:break-before=\"{begins}\"");
+        }
+        if anew {
+            properties.push_str(" style:page-number=\"1\"");
         }
         let master = master.map(|m| format!(" style:master-page-name=\"{m}\"")).unwrap_or_default();
         if row {
@@ -895,7 +918,7 @@ impl<'a> Reading<'a> {
         for (name, value) in &par.properties {
             let _ = write!(said, " {name}=\"{value}\"");
         }
-        let master = par.master.map(|m| format!(" style:master-page-name=\"{m}\"")).unwrap_or_default();
+        let master = par.master.as_ref().map(|m| format!(" style:master-page-name=\"{m}\"")).unwrap_or_default();
         let key = format!(
             " style:family=\"paragraph\" style:parent-style-name=\"{}\"{master}><style:paragraph-properties{said}>{}\
              </style:paragraph-properties></style:style>",
@@ -974,7 +997,14 @@ pub fn written(source: &str, f: &Form, formulas: &HashMap<String, String>) -> cr
         linked,
         edits: Vec::new(),
         pars: Vec::new(),
-        begins: pages::first_differs(f).then_some(Begins::First),
+        // Where the pages before the text are numbered by themselves, the first is one of those, whatever it is.
+        begins: match (pages::first_differs(f), f.page.front.is_some()) {
+            (true, _) => Some(Begins::First),
+            (false, true) => Some(Begins::Usual),
+            (false, false) => None,
+        },
+        front: f.page.front.is_some(),
+        text: false,
         breaks: Vec::new(),
         name: None,
         unlisted: false,

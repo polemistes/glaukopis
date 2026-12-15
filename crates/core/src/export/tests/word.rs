@@ -426,6 +426,45 @@ fn a_new_page_is_begun_by_what_stands_first_on_it() {
     assert!(val_of(paragraph(&tree, "At the top of a page."), "sectPr"));
 }
 
+/// Where the pages before the text are numbered by themselves, they are sections numbered so, and the text begins a
+/// section at the right whose pages are numbered from 1 in the document's form; those after it go on.
+#[test]
+fn the_pages_before_the_text_are_numbered_by_themselves_in_word() {
+    let Some(s) = setup() else { return };
+    let r = whole(&s, "textbook");
+    assert_eq!(r.form().page.front, Some(crate::export::form::Numbers::RomanLower));
+    let m = made(&s, &r, "front");
+    let tree = Tree::parse(&m.document).unwrap();
+    let named = |n: &Node| {
+        is(*n, "p")
+            && words_in(*n).ends_with("The wrath")
+            && val(*n, "pPr/pStyle", "val").is_some_and(|style| style.starts_with("Heading"))
+    };
+    let text = tree.descendants().find(named).expect("the name the text begins with");
+    let numbered = |n: &Node| (val(*n, "pgNumType", "fmt"), val(*n, "pgNumType", "start"));
+    let (before, after): (Vec<Node>, Vec<Node>) =
+        tree.descendants().filter(|n| is(*n, "sectPr")).partition(|n| n.range().start < text.range().start);
+    assert!(before.len() >= 2, "the title page and the dedication have pages of their own: {}", m.document);
+    assert!(before.iter().all(|n| numbered(n) == (Some("lowerRoman"), None)), "{}", m.document);
+    assert_eq!((val(after[0], "type", "val"), numbered(&after[0])), (Some("oddPage"), (None, Some("1"))));
+    assert!(after[1..].iter().all(|n| numbered(n) == (None, None)), "{}", m.document);
+
+    // Where pages do not face each other, the text begins on the next page, in the form of the document's pages.
+    let mut r = whole(&s, "textbook");
+    r.says(json!({"single": true, "uses": {"all": {"numbers": "I"}}}));
+    let m = made(&s, &r, "front-single");
+    let tree = Tree::parse(&m.document).unwrap();
+    let text = tree.descendants().find(named).expect("the name the text begins with");
+    let after: Vec<Node> =
+        tree.descendants().filter(|n| is(*n, "sectPr") && n.range().start > text.range().start).collect();
+    assert_eq!((val(after[0], "type", "val"), numbered(&after[0])), (Some("nextPage"), (Some("upperRoman"), Some("1"))));
+    assert!(after[1..].iter().all(|n| numbered(n) == (Some("upperRoman"), None)), "{}", m.document);
+
+    // A document whose design says nothing of it has none.
+    let m = made(&s, &whole(&s, "novel"), "no-front");
+    assert!(!m.document.contains("w:start="), "{}", m.document);
+}
+
 /// Something is said of a paragraph, whatever it is.
 fn val_of(p: Node, tag: &str) -> bool {
     p.children().find(|n| is(*n, "pPr")).is_some_and(|of| of.children().any(|n| is(n, tag)))

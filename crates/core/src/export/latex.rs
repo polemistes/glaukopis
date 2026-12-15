@@ -121,6 +121,12 @@ pub fn around(word: &str) -> (String, String) {
 /// What begins a page that a name or a text begins, so that the room over it is kept.
 pub const PAGE_HEAD: &str = "\\pagehead";
 
+/// What follows the break where the document's own text begins, after pages numbered by themselves: its pages are
+/// numbered anew from 1, as the document's are.
+pub fn text_begins(f: &Form) -> Value {
+    json!({"t": "RawBlock", "c": ["latex", format!("\\pagenumbering{{{}}}", numbers(f.page.numbers))]})
+}
+
 // ---- how something is set
 
 /// The command that takes a font of the design, by its name.
@@ -1024,7 +1030,10 @@ fn margins(f: &Form, p: &Particulars) -> String {
         };
         let _ = writeln!(out, "\\renewcommand{{\\{of}mark}}[1]{{{says}}}");
     }
-    if f.page.numbers != Numbers::Arabic {
+    // The pages before the document's own text are numbered by themselves, until it begins (`text_begins`).
+    if let Some(front) = f.page.front {
+        let _ = writeln!(out, "\\pagenumbering{{{}}}", numbers(front));
+    } else if f.page.numbers != Numbers::Arabic {
         let _ = writeln!(out, "\\renewcommand{{\\thepage}}{{\\{}{{page}}}}", numbers(f.page.numbers));
     }
     let of = |wanted: &dyn Fn(&Margin) -> (Sides, Sides)| {

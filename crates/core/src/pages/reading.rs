@@ -489,6 +489,9 @@ pub struct Told {
     /// It is a part of a kind of its own, a preface, or stands in one.
     pub apart: bool,
     pub level: u8,
+    /// The document's own text begins with it, and the pages before it are numbered by themselves, so, by an example:
+    /// `i`. Its first page then has the number 1, as the document's pages are numbered.
+    pub front: Option<String>,
 }
 
 /// Tells of all elements of a document in their order, and the number of
@@ -499,6 +502,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
     let within = Within::of(&row, design, &nearer.within);
     let (read, headings, things) = read_counted(doc, design, nearer, &row, Asked::default(), None);
     let mut on = None;
+    let front = read.pages.front.as_ref();
     let all = row.iter().zip(&read.elements).zip(headings).enumerate().map(|(n, ((stretch, element), number))| {
         let design = within.design(within.nth(n)).unwrap_or(design);
         // What begins a page is what its first thing is, and what comes after an element with pages of its own.
@@ -521,6 +525,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             division: stretch.division.as_ref().map(|division| division.name.to_string()),
             apart: (stretch.part.is_some() || stretch.within_part) && stretch.division.is_none(),
             level: stretch.level,
+            front: front.filter(|front| front.text == n).map(|front| front.numbers.clone()),
         }
     });
     (all.collect(), things)
