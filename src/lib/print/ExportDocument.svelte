@@ -13,7 +13,7 @@
   import { exportDocument } from './document';
   import { showPagePart } from '$lib/pages/going.svelte';
   import ExportDialog from './ExportDialog.svelte';
-  import type { LackSaid } from './made';
+  import type { Found } from '$lib/api/pages';
 
   interface Props {
     project: Project;
@@ -27,10 +27,9 @@
 
   let { project, projectId, at, side, onclose }: Props = $props();
 
-  /** Shows where something lacks for a press on its page, in the pages of the side, and closes. */
-  function goTo(side: string, { first }: LackSaid) {
-    const [x, y, width, height] = first.at;
-    showPagePart(side, { page: first.page, x, y, width, height });
+  /** Shows a place on a page, where something lacks for a press or a box is full, in the pages of the side, and closes. */
+  function goTo(side: string, found: Found) {
+    showPagePart(side, found);
     onclose();
   }
 
@@ -58,7 +57,7 @@
   <ExportDialog
     make={(target, path, asked) => exportDocument(project, projectId, at, target, path, asked)}
     {targets}
-    pdf={{ project, at, ongo: side ? (lack) => goTo(side, lack) : undefined }}
+    pdf={{ project, at, ongo: side ? (found) => goTo(side, found) : undefined }}
     name={project.node(at)?.title || t('export-file-name')}
     {onclose}
   />

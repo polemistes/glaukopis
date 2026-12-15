@@ -33,7 +33,9 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { sidesOf, type Printing } from './booklet';
+import { shortOfMade } from './for-print.svelte';
 import { printPages, type PrintablePage } from './pages';
+import { shortUi } from './short.svelte';
 
 /** So many pages are asked of the core at a time for printing. */
 export const PRINT_BATCH = 24;
@@ -185,15 +187,17 @@ export function releasePrinting() {
  * when the printing is over or has failed, so that the core does not go on
  * keeping the pages of a whole book (record 0087). A notice says at once that the
  * pages are being made; where they cannot be, a notice says so and nothing is
- * printed. Nothing while another is being made. With `toFile`, to a PDF there
- * with no dialog, for the e2e scripts. What was printed: how many pages, and
- * the size of the first.
+ * printed. Where boxes of them do not show all that is in them, that is said
+ * first, each leading to its box in the pages of `side`, and the writer
+ * prints all the same or does not. Nothing while another is being made. With
+ * `toFile`, to a PDF there with no dialog of the system's, for the e2e
+ * scripts. What was printed: how many pages, and the size of the first.
  */
 export async function printDocument(
   project: Project,
   projectId: string,
   at: string,
-  toFile?: string,
+  { toFile, side }: { toFile?: string; side?: string } = {},
 ): Promise<Printed | null> {
   if (!claimPrinting()) return null;
   const key = printKey(projectId);
@@ -207,10 +211,12 @@ export async function printDocument(
   try {
     const request = await pagesRequest(key, project, at);
     kept = true;
-    const { pages, fonts } = await pagesMake(request);
+    const { pages, fonts, trouble, called = {} } = await pagesMake(request);
     await carryFonts(project, fonts);
     toasts.dismiss(notice);
     if (!pages.length) return null;
+    const short = await shortOfMade(key, trouble);
+    if (short.length && !(await shortUi.ask({ project, pages, called, short, side }))) return null;
     return await printMadePages(key, pages, project.node(at)?.title || t('export-file-name'), {
       toFile,
       fetched: letGo,
@@ -263,7 +269,11 @@ async function exportPages(
     signal?.throwIfAborted();
     await pagesPdf(key, path, made);
     await carryFonts(project, fonts);
-    const remarks = remarksOf(pages, trouble);
+    // The boxes that do not show all that is in them were said before the file was asked for (`PdfFor.svelte`).
+    const remarks = remarksOf(
+      pages,
+      trouble.filter((one) => one.kind !== 'over'),
+    );
     return { path, also: [], warnings: remarks.map((remark) => remark.words), missing: [] };
   } finally {
     signal?.removeEventListener('abort', stop);

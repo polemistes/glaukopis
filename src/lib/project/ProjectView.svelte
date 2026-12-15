@@ -463,14 +463,20 @@
   async function printActive() {
     const shown = sides.active;
     if (isFile(shown)) return fileSideViews[shown.key]?.print();
-    if (active && project) await printDocument(project, active.project, activeDocument);
+    if (active && project)
+      await printDocument(project, active.project, activeDocument, { side: active.key });
   }
 
   // The e2e scripts print the document of the active side to a file, where the dialog cannot be pressed.
   onMount(() => {
     testHook('__glaukopisPrint', {
       toFile: (path: string) =>
-        active && project ? printDocument(project, active.project, activeDocument, path) : null,
+        active && project
+          ? printDocument(project, active.project, activeDocument, {
+              toFile: path,
+              side: active.key,
+            })
+          : null,
     });
     // And export it, as Export… in More does once the system has been asked where.
     testHook('__glaukopisExport', {
@@ -975,7 +981,12 @@
       'print-booklet': {
         run: () => {
           if (active && project)
-            bookletUi.open({ project, projectId: active.project, at: activeDocument });
+            bookletUi.open({
+              project,
+              projectId: active.project,
+              at: activeDocument,
+              side: active.key,
+            });
         },
         when: onMap,
       },

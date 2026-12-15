@@ -222,14 +222,16 @@
         icon: Printer,
         shortcut: focused ? keysFor('print') : undefined,
         disabled: !documented,
-        action: () => project && void printDocument(project, spec.project, documentAt),
+        action: () =>
+          project && void printDocument(project, spec.project, documentAt, { side: spec.key }),
       },
       {
         label: t('project-bar-print-booklet'),
         icon: BookOpenText,
         disabled: !documented,
         action: () =>
-          project && bookletUi.open({ project, projectId: spec.project, at: documentAt }),
+          project &&
+          bookletUi.open({ project, projectId: spec.project, at: documentAt, side: spec.key }),
       },
       {
         label: t('project-bar-export'),

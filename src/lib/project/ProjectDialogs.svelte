@@ -4,7 +4,8 @@
   an element (a copy compared, a kind, a kind of one's own, when it is, the
   kinds managed) is done in the project of the pane that has the focus;
   Document properties in the project it was asked for; the export of the
-  document of a side, and its printing as a booklet.
+  document of a side, and its printing as a booklet; and what is asked before
+  it is printed, where boxes of its pages do not show all that is in them.
 -->
 <script lang="ts">
   import { onDestroy } from 'svelte';
@@ -15,6 +16,8 @@
   import { bookletUi } from '$lib/print/booklet.svelte';
   import ExportDocument from '$lib/print/ExportDocument.svelte';
   import { exportUi } from '$lib/print/export.svelte';
+  import ShortDialog from '$lib/print/ShortDialog.svelte';
+  import { shortUi } from '$lib/print/short.svelte';
   import WhenDialog from '$lib/timeline/WhenDialog.svelte';
   import { whenUi } from '$lib/timeline/when.svelte';
   import { comparing } from './copies.svelte';
@@ -42,6 +45,7 @@
   onDestroy(() => {
     exportUi.close();
     bookletUi.close();
+    shortUi.answer(false);
   });
 </script>
 
@@ -111,10 +115,13 @@
       project={asked.project}
       projectId={asked.projectId}
       at={asked.at}
+      side={asked.side}
       onclose={() => bookletUi.close()}
     />
   {/key}
 {/if}
+
+<ShortDialog />
 
 {#if whenUi.element && focused}
   {#key whenUi.element}

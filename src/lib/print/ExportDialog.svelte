@@ -3,6 +3,7 @@
   import { save } from '@tauri-apps/plugin-dialog';
   import CircleCheck from '@lucide/svelte/icons/circle-check';
   import { openPath, type Exported, type Target } from '$lib/api/documents';
+  import type { Found } from '$lib/api/pages';
   import type { OutputTarget } from '$lib/api/templates';
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
@@ -15,15 +16,15 @@
   import type { ExportAsked } from './document';
   import { asked as askedByScript } from './export.svelte';
   import { PagesForPrint } from './for-print.svelte';
-  import { anyFolded, askedOf, madeOf, type Asked, type LackSaid } from './made';
+  import { anyFolded, askedOf, madeOf, type Asked } from './made';
   import PdfFor from './PdfFor.svelte';
 
   /** The document whose PDF is asked for: what it is made for is asked of it, and kept with it. */
   interface PdfOf {
     project: Project;
     at: string;
-    /** Takes the writer to where something lacks; nothing where the pages cannot be shown. */
-    ongo?: (lack: LackSaid) => void;
+    /** Takes the writer to a place on the pages, where something lacks or a box is full; nothing where they cannot be shown. */
+    ongo?: (found: Found) => void;
   }
 
   interface Props {
@@ -64,8 +65,9 @@
     const own = 'own' in asked.press ? await filePath(asked.press.own) : '';
     const made = madeOf(asked, () => own, folded);
     keepAsked(of);
-    // A press and a booklet are written of the pages made for them while the dialog was open.
-    return (asked.for === 'print' || asked.for === 'booklet') && forPrint
+    // A press and a booklet are written of the pages made for them while the dialog was open,
+    // and so is any other PDF where they were made already.
+    return forPrint && (asked.for === 'print' || asked.for === 'booklet' || forPrint.pages)
       ? { made, key: forPrint.key }
       : { made };
   }

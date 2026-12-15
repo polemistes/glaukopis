@@ -5,11 +5,13 @@
   told to turn on the short edge; on one, the fronts first, and the backs when
   the pile has been turned over and put in again. The pages are made under the
   key of printing as the dialog opens, as Print makes them, and let go of when
-  the printing is over or has failed, or the dialog is closed.
+  the printing is over or has failed, or the dialog is closed. The boxes of the
+  pages that do not show all that is in them are said, each leading to its box.
 -->
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { pagesBooklet } from '$lib/api/pages';
+  import { pagesBooklet, type Found } from '$lib/api/pages';
+  import { showPagePart } from '$lib/pages/going.svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -28,16 +30,25 @@
   import { bookletTo, bookletUi } from './booklet.svelte';
   import { claimPrinting, printBookletSides, printKey, releasePrinting } from './document';
   import { PagesForPrint } from './for-print.svelte';
+  import ShortBoxes from './ShortBoxes.svelte';
 
   interface Props {
     project: Project;
     projectId: string;
     /** The element whose branch is the document. */
     at: string;
+    /** The side that asked, whose pages a page of the document is shown in. */
+    side?: string;
     onclose: () => void;
   }
 
-  let { project, projectId, at, onclose }: Props = $props();
+  let { project, projectId, at, side, onclose }: Props = $props();
+
+  /** Shows a box on its page, in the pages of the side, and closes. */
+  function goTo(side: string, found: Found) {
+    showPagePart(side, found);
+    onclose();
+  }
 
   /** What the document said the last time. */
   const said = () => project.documentOf(at).settings.print;
@@ -116,6 +127,15 @@
         {forPrint}
         disabled={phase === 'printing'}
       />
+      {#if forPrint.pages}
+        <ShortBoxes
+          {project}
+          pages={forPrint.pages}
+          called={forPrint.called}
+          short={forPrint.short}
+          ongo={side && phase === 'asking' ? (found) => goTo(side, found) : undefined}
+        />
+      {/if}
       <div class="printer">
         <Segmented
           label={t('export-booklet-printer')}

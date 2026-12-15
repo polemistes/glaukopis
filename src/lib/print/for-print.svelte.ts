@@ -5,20 +5,50 @@
  * to, is said there before the file is written, and the file is then written
  * of them (`exportDocument` with their key). And those of a document printed
  * as a booklet, made as its dialog opens. They are let go of when the dialog
- * closes.
+ * closes. And which of their boxes do not show all that is in them, which is
+ * said before a file is written of them and before they are printed
+ * (`short.ts`).
  */
 
-import { pagesLacks, pagesMake, pagesStop, type Lack, type PageOf } from '$lib/api/pages';
+import {
+  pagesLacks,
+  pagesMake,
+  pagesMaps,
+  pagesStop,
+  type Lack,
+  type PageOf,
+  type Trouble,
+} from '$lib/api/pages';
 import { carryFonts } from '$lib/document/carrying-fonts';
 import { pagesRequest } from '$lib/pages/request';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
+import { oversOf, pagesOfOvers, shortOf, type Short } from './short';
+
+/**
+ * The boxes of the pages made under `key` that do not show all that is in
+ * them, of what was told as they were made: each with its place, from the
+ * maps of their pages, where those can be had.
+ */
+export async function shortOfMade(key: string, trouble: readonly Trouble[]): Promise<Short[]> {
+  const overs = oversOf(trouble);
+  if (!overs.length) return [];
+  const maps = await pagesMaps(key, pagesOfOvers(overs)).catch((error) => {
+    console.warn('where the boxes that are full stand could not be told', error);
+    return [];
+  });
+  return shortOf(overs, maps);
+}
 
 export class PagesForPrint {
   /** The pages, once they are made. */
   pages = $state.raw<PageOf[] | null>(null);
   /** What they lack for a press, once that is known. */
   lacks = $state.raw<Lack[] | null>(null);
+  /** Their boxes that do not show all that is in them, once the pages are made. */
+  short = $state.raw<Short[]>([]);
+  /** What elements without a name are called on them, by their ids. */
+  called = $state.raw<Readonly<Record<string, string>>>({});
   looking = $state(false);
   /** They could not be made. */
   failed = $state(false);
@@ -56,7 +86,11 @@ export class PagesForPrint {
         const made = await pagesMake(request);
         await carryFonts(this.project, made.fonts);
         if (this.#gone) return;
+        const short = await shortOfMade(this.key, made.trouble);
+        if (this.#gone) return;
         this.lacks = null;
+        this.short = short;
+        this.called = made.called ?? {};
         this.pages = made.pages;
       }
       // Asked for again while the pages were made, by what is made for a press.

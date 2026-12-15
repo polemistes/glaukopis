@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
   request: vi.fn(),
   choiceRead: vi.fn(),
   carry: vi.fn(),
+  maps: vi.fn(),
 }));
 
 vi.mock('$lib/api/pages', () => ({
@@ -26,6 +27,7 @@ vi.mock('$lib/api/pages', () => ({
   pagesDrawn: api.drawn,
   pagesBookletDrawn: api.bookletDrawn,
   pagesPdf: api.pdf,
+  pagesMaps: api.maps,
 }));
 vi.mock('$lib/api/documents', () => ({
   documentExport: api.exported,
@@ -53,6 +55,7 @@ const {
   releasePrinting,
   requestOf,
 } = await import('./document');
+const { shortUi } = await import('./short.svelte');
 
 const project = { node: () => ({ title: 'Iliad' }) } as unknown as Project;
 
@@ -97,6 +100,11 @@ beforeEach(() => {
     .mockResolvedValue({ path: '/out.docx', also: [], warnings: [], missing: [] });
   api.exportStop.mockReset().mockResolvedValue(undefined);
   api.printPages.mockReset().mockImplementation(async () => void api.log.push('print'));
+  api.maps
+    .mockReset()
+    .mockImplementation(async (_key: string, asked: number[]) =>
+      asked.map((number) => ({ number, stamp: 1, left: false, boxes: [] })),
+    );
 });
 
 describe('the pages that were made, printed', () => {
@@ -259,6 +267,43 @@ describe('a document printed', () => {
     expect(api.make).toHaveBeenCalledTimes(2);
   });
 
+  it('asks first where boxes of its pages do not show all that is in them, and is printed all the same', async () => {
+    api.make.mockImplementationOnce(async () => {
+      api.log.push('make');
+      const trouble = [{ kind: 'over', page: 2, box: 'a', lines: 3, others: 0, wide: false }];
+      return { ...made(pagesOf(3)), trouble, called: { e2: 'Chapter 2' } };
+    });
+    const printing = printDocument(project, 'p1', 'e1', { side: 's1' });
+    await vi.waitFor(() => expect(shortUi.asked).not.toBeNull());
+    expect(api.maps.mock.calls).toEqual([['p1-print', [2]]]);
+    expect(shortUi.asked).toMatchObject({
+      side: 's1',
+      called: { e2: 'Chapter 2' },
+      short: [{ page: 2, box: 'a', lines: true }],
+    });
+    // Nothing is printed, and the pages are kept, while it is asked.
+    expect(api.log).toEqual(['make']);
+    shortUi.answer(true);
+    expect(await printing).toEqual({ count: 3, width: 300, height: 400 });
+    expect(api.log).toEqual(['make', 'stop p1-print', 'print']);
+  });
+
+  it('prints nothing where the writer does not print it all the same, and lets go of the pages', async () => {
+    api.make.mockImplementationOnce(async () => {
+      api.log.push('make');
+      const trouble = [{ kind: 'over', page: 1, box: 'a', lines: 1, others: 0, wide: false }];
+      return { ...made(pagesOf(3)), trouble };
+    });
+    const printing = printDocument(project, 'p1', 'e1');
+    await vi.waitFor(() => expect(shortUi.asked).not.toBeNull());
+    shortUi.answer(false);
+    expect(await printing).toBeNull();
+    expect(api.printPages).not.toHaveBeenCalled();
+    expect(api.log).toEqual(['make', 'stop p1-print']);
+    // And it can be printed again.
+    expect(await printDocument(project, 'p1', 'e1')).not.toBeNull();
+  });
+
   it('prints nothing of a document that has no pages', async () => {
     api.make.mockResolvedValueOnce(made([]));
     expect(await printDocument(project, 'p1', 'e1')).toBeNull();
@@ -268,11 +313,12 @@ describe('a document printed', () => {
 });
 
 describe('a document exported', () => {
-  it('as a PDF is its pages written, with what there is to know of them, and they are let go of', async () => {
+  it('as a PDF is its pages written, with what there is to know of them but the boxes said before, and they are let go of', async () => {
     api.make.mockImplementationOnce(async () => {
       api.log.push('make');
       const trouble = [
         { kind: 'work', id: 'gone' },
+        { kind: 'over', page: 1, box: 'a', lines: 1, others: 0, wide: false },
         { kind: 'picture', page: 2, name: 'A map', place: { element: null, steps: [] } },
       ];
       return { ...made(pagesOf(2)), trouble };

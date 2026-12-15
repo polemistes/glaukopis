@@ -93,6 +93,24 @@ export-lack-not-sharp-nameless = { $pages }: et bilde har { $dots } punkter per 
 # $sides: kantene det når, «foten», «toppen, venstre side».
 export-lack-edge = { $pages }: noe når { $sides } av siden og trykkes ikke ut over den.
 export-lack-edge-nowhere = { $pages }: noe når { $sides } av siden, og sidene trykkes ikke ut over kanten.
+# En boks på sidene som ikke har plass til alt som er i den, en linje hver, sagt før et dokument skrives ut eller skrives som PDF; $page: sidens nummer slik det trykkes; $name: elementet i boksen, eller det et bilde, en tabell eller en formel er skrevet i.
+export-short-element = Side { $page }: boksen med «{ $name }» viser ikke all teksten sin.
+export-short-element-things = Side { $page }: boksen med «{ $name }» viser ikke alt som er i den.
+# $kind: det boksen har: table (tabell), formula (formel) eller picture (bilde).
+export-short-figure = Side { $page }: { $kind ->
+    [table] en tabell
+    [formula] en formel
+   *[picture] et bilde
+} i «{ $name }» får ikke plass i boksen sin.
+export-short-figure-nameless = Side { $page }: { $kind ->
+    [table] en tabell
+    [formula] en formel
+   *[picture] et bilde
+} får ikke plass i boksen sin.
+export-short-box = Side { $page }: en boks viser ikke alt som er i den.
+# Spurt før et dokument skrives ut der bokser ikke viser alt som er i dem; det som er utelatt, skrives ikke ut.
+export-short-title = Ikke alt skrives ut
+export-short-print = Skriv ut likevel
 export-side-top = toppen
 export-side-foot = foten
 export-side-left = venstre side

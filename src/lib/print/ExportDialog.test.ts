@@ -25,6 +25,7 @@ const api = vi.hoisted(() => ({
   filePath: vi.fn(),
   booklet: vi.fn(),
   paper: vi.fn(),
+  maps: vi.fn(),
 }));
 vi.mock('$lib/api/pages', async (original) => ({
   ...(await original<object>()),
@@ -33,6 +34,7 @@ vi.mock('$lib/api/pages', async (original) => ({
   pagesStop: api.stop,
   pressProfileTakeIn: api.takeIn,
   pagesBooklet: api.booklet,
+  pagesMaps: api.maps,
 }));
 vi.mock('$lib/api/printing', () => ({ printPaper: api.paper }));
 vi.mock('$lib/api/files', async (original) => ({
@@ -104,6 +106,7 @@ function open(project: InstanceType<typeof Project>, make = vi.fn(), ongo = vi.f
 
 beforeEach(() => {
   api.make.mockReset().mockResolvedValue({ pages, single: false, trouble: [] });
+  api.maps.mockReset().mockResolvedValue([]);
   api.lacks.mockReset().mockResolvedValue(lacks);
   api.stop.mockReset().mockResolvedValue(undefined);
   api.request.mockReset().mockImplementation(async (key: string) => ({ key }));
@@ -128,23 +131,100 @@ beforeEach(() => {
 });
 
 describe('a PDF where a document is exported', () => {
-  it('is made for a screen unless something else is asked, and nothing is kept of it', async () => {
+  it('is made for a screen unless something else is asked, of the pages made as it was chosen, and nothing is kept of it', async () => {
     const project = new Project(null);
     project.begin('Iliad');
     const make = vi
       .fn()
       .mockResolvedValue({ path: '/out.pdf', also: [], warnings: [], missing: [] });
     const { target, dialog } = open(project, make);
+    // Nothing is made while another kind of file is chosen.
+    await settle();
+    expect(api.make).not.toHaveBeenCalled();
     choosePdf(target);
+    await settle();
     expect(target.querySelector('[data-press]')).toBeNull();
+    expect(api.make).toHaveBeenCalledTimes(1);
+    expect(api.lacks).not.toHaveBeenCalled();
+    // No box is full, and nothing is said of any.
+    expect(api.maps).not.toHaveBeenCalled();
+    expect(target.querySelector('[data-short]')).toBeNull();
+    const key = api.request.mock.calls[0][0];
     askedByScript.path = '/out.pdf';
     press(target, 'Export…');
     await settle();
     expect(make.mock.calls[0][0]).toBe('pdf');
-    expect(make.mock.calls[0][2]).toMatchObject({ made: { for: 'screen' } });
-    expect(make.mock.calls[0][2].key).toBeUndefined();
+    expect(make.mock.calls[0][2]).toMatchObject({ made: { for: 'screen' }, key });
     expect(project.documentOf(PROJECT).settings.print).toBeUndefined();
-    expect(api.make).not.toHaveBeenCalled();
+    unmount(dialog);
+    await settle();
+    expect(api.stop.mock.calls).toEqual([[key]]);
+  });
+
+  it('says before it is written which boxes do not show all that is in them, each leading to its box, and is written all the same', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    const book = project.addChild(PROJECT, { title: 'The wrath' })!;
+    api.make.mockResolvedValue({
+      pages,
+      single: false,
+      trouble: [
+        { kind: 'over', page: 2, box: 'drawn-1', contains: book, lines: 4, others: 0, wide: false },
+        { kind: 'over', page: 1, box: 'number', lines: 1, others: 0, wide: false },
+      ],
+    });
+    api.maps.mockResolvedValue([
+      {
+        number: 2,
+        stamp: 2,
+        left: false,
+        boxes: [
+          {
+            name: 'drawn-1',
+            carries: 'element',
+            said: book,
+            x: 50,
+            y: 60,
+            width: 70,
+            height: 80,
+            things: [],
+          },
+        ],
+      },
+    ]);
+    const make = vi
+      .fn()
+      .mockResolvedValue({ path: '/out.pdf', also: [], warnings: [], missing: [] });
+    const { target, dialog, ongo } = open(project, make);
+    choosePdf(target);
+    await settle();
+    expect(api.maps.mock.calls[0][1]).toEqual([1, 2]);
+    const said = [...target.querySelectorAll('[data-short] li')].map((li) =>
+      li.textContent?.trim(),
+    );
+    expect(said).toEqual([
+      'Page 1: a box does not show all that is in it.',
+      'Page 2: the box of “The wrath” does not show all its text.',
+    ]);
+    target.querySelector<HTMLButtonElement>('[data-short] li:last-child button')!.click();
+    expect(ongo.mock.calls[0][0]).toEqual({ page: 2, x: 50, y: 60, width: 70, height: 80 });
+    // Where the box is not known, the whole page.
+    target.querySelector<HTMLButtonElement>('[data-short] li:first-child button')!.click();
+    expect(ongo.mock.calls[1][0]).toEqual({ page: 1, x: 0, y: 0, width: 400, height: 600 });
+    // Nothing is held back.
+    askedByScript.path = '/out.pdf';
+    press(target, 'Export…');
+    await settle();
+    expect(make).toHaveBeenCalledTimes(1);
+
+    // Word has the text whole, and nothing is said of the boxes.
+    press(target, 'Export another');
+    flushSync();
+    const word = target.querySelector<HTMLInputElement>('.kinds input[value="docx"]')!;
+    word.checked = true;
+    word.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    expect(target.querySelector('[data-short]')).toBeNull();
     unmount(dialog);
   });
 
@@ -175,7 +255,7 @@ describe('a PDF where a document is exported', () => {
     expect(target.textContent).toContain('Marks for folding');
     // A line takes the writer to its page.
     target.querySelector<HTMLButtonElement>('[data-lacks] li:last-child button')!.click();
-    expect(ongo.mock.calls[0][0].first).toEqual({ page: 2, at: [10, 20, 30, 40] });
+    expect(ongo.mock.calls[0][0]).toEqual({ page: 2, x: 10, y: 20, width: 30, height: 40 });
 
     // Black printed over is let be; the marks of cutting are not wanted.
     const cut = [...target.querySelectorAll<HTMLLabelElement>('label.option')].find((l) =>

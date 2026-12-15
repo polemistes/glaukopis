@@ -6,11 +6,13 @@
   project carries, or one added here), the marks outside its pages, whether
   black is printed over, how far the pages are printed past their edge as
   their design has it, and what the document lacks for it, each line of
-  which takes the writer to its page.
+  which takes the writer to its page. And for every kind of PDF, the boxes
+  of the pages that do not show all that is in them (`ShortBoxes.svelte`).
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { open as chooseFile } from '@tauri-apps/plugin-dialog';
+  import type { Found } from '$lib/api/pages';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
   import { testHook } from '$lib/shell/testing';
@@ -31,6 +33,7 @@
     type LackSaid,
   } from './made';
   import { PROFILE_ENDINGS, addProfile } from './profiles';
+  import ShortBoxes from './ShortBoxes.svelte';
 
   interface Props {
     project: Project;
@@ -39,16 +42,26 @@
     /** The pages made for a press, and what they lack. */
     forPrint: PagesForPrint;
     disabled?: boolean;
-    /** Takes the writer to where something lacks, where the pages can be shown; nothing where they cannot. */
-    ongo?: (lack: LackSaid) => void;
+    /** Takes the writer to a place on the pages, where they can be shown; nothing where they cannot. */
+    ongo?: (found: Found) => void;
   }
 
   let { project, asked = $bindable(), forPrint, disabled = false, ongo }: Props = $props();
 
-  // A press is looked at as soon as it is chosen, so that what the document lacks for it is said before it is written.
+  // The pages are made as soon as a PDF is chosen, so that the boxes that do not show all
+  // that is in them are said before it is written; and what the document lacks for a press
+  // as soon as a press is chosen.
+  // Only what is asked is followed: a making that failed is not tried again of itself.
   $effect(() => {
-    if (asked.for === 'print') void forPrint.look();
+    const lacks = asked.for === 'print';
+    untrack(() => void forPrint.look({ lacks }));
   });
+
+  /** Where a lack for a press is, on its page. */
+  const foundOfLack = ({ first }: LackSaid): Found => {
+    const [x, y, width, height] = first.at;
+    return { page: first.page, x, y, width, height };
+  };
 
   const forOptions = $derived([
     { value: 'screen' as const, label: t('export-pdf-screen') },
@@ -200,7 +213,9 @@
         {#each lacks as lack (lack.first.page + lackWords(lack))}
           <li>
             {#if ongo}
-              <button type="button" onclick={() => ongo(lack)}>{lackWords(lack)}</button>
+              <button type="button" onclick={() => ongo(foundOfLack(lack))}
+                >{lackWords(lack)}</button
+              >
             {:else}
               {lackWords(lack)}
             {/if}
@@ -208,6 +223,12 @@
         {/each}
       </ul>
     {/if}
+  {:else if forPrint.looking && asked.for !== 'booklet'}
+    <p class="looking"><Spinner /> {t('export-lacks-looking')}</p>
+  {/if}
+
+  {#if pages}
+    <ShortBoxes {project} {pages} called={forPrint.called} short={forPrint.short} {ongo} />
   {/if}
 </div>
 

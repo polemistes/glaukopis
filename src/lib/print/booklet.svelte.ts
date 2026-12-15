@@ -15,6 +15,8 @@ export interface BookletRequest {
   projectId: string;
   /** The element whose branch is the document: that of the side. */
   at: string;
+  /** The side that asked, whose pages a page of the document is shown in. */
+  side?: string;
 }
 
 class BookletUi {

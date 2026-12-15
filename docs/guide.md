@@ -4863,6 +4863,13 @@ press**, a file for a printer, of the standard that presses ask for (PDF/X-4);
 all it needs and is read the same in many years; or **A booklet**, to be
 printed elsewhere and folded (see *A booklet* under *Printing*).
 
+Whatever it is made for, the window says before the file is written which
+boxes of the pages do not show all that is in them, since what a box has no
+room for is not printed: *Page 4: the box of “The bear” does not show all its
+text*. Press a line to go to the box on its page. Nothing is held back: the
+file is written all the same. Word and the other kinds of file have the text
+whole, and nothing is said of boxes there.
+
 For a press, choose the **Press** that prints it, by what it prints on, with
 the name of its standard after it: **Coated paper (FOGRA39)** is the usual in
 Europe, and there are uncoated and yellowish paper, web offset, magazine
@@ -4972,6 +4979,10 @@ A message says that the pages are being made, which takes a few seconds for a
 long book, and the dialog opens when they are. The diagram, and the text as it
 stands where you write, are not printed.
 
+Where boxes of the pages do not show all that is in them, the window says so
+first, a line for each box, as where a PDF is exported: press a line to go to
+the box on its page, or **Print all the same**.
+
 #### A booklet
 
 **Print as a booklet…**, under **Print…** in **More** of the bar, prints the document as a small book
@@ -4987,7 +4998,8 @@ the middle. Pages that are larger than half the sheet are made smaller to fit
 it, all by as much, and the window says how much: A5 pages fit half an A4
 sheet as they are, and A4 pages are made smaller, to 71% of their size.
 Under the paper the window says what the booklet comes to: how many pages on
-how many sheets, and the empty pages at the end.
+how many sheets, and the empty pages at the end; and which boxes of the pages
+do not show all that is in them, each leading to its page.
 
 **Move the inner pages towards the fold** is for a booklet that is cut after it
 is stapled. A sheet inside others reaches further out at the edge than those

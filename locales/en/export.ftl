@@ -94,6 +94,24 @@ export-lack-not-sharp-nameless = { $pages }: a picture has { $dots } dots to an 
 # $sides: the edges it reaches, "the foot", "the top, the left side".
 export-lack-edge = { $pages }: something reaches { $sides } of the page and is not printed past it.
 export-lack-edge-nowhere = { $pages }: something reaches { $sides } of the page, and the pages are not printed past their edge.
+# A box of the pages that has no room for all that is in it, a line each, said before a document is printed or written as a PDF; $page: the page's number as it is printed; $name: the element in the box, or that a picture, a table or a formula is written in.
+export-short-element = Page { $page }: the box of “{ $name }” does not show all its text.
+export-short-element-things = Page { $page }: the box of “{ $name }” does not show all that is in it.
+# $kind: what the box has: table, formula or picture.
+export-short-figure = Page { $page }: { $kind ->
+    [table] a table
+    [formula] a formula
+   *[picture] a picture
+} in “{ $name }” does not fit in its box.
+export-short-figure-nameless = Page { $page }: { $kind ->
+    [table] a table
+    [formula] a formula
+   *[picture] a picture
+} does not fit in its box.
+export-short-box = Page { $page }: a box does not show all that is in it.
+# Asked before a document is printed where boxes do not show all that is in them; what is left out is not printed.
+export-short-title = Not all of it is printed
+export-short-print = Print all the same
 export-side-top = the top
 export-side-foot = the foot
 export-side-left = the left side
