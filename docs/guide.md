@@ -3889,7 +3889,7 @@ What becomes of what is in the file:
 - **Captions** are found where the file has them: with the figure or
   the table, or as a paragraph beside it, as Word and LibreOffice write
   them, also where the image stands in a frame. *Figure 1:* before the
-  words is left out, since Glaukopis numbers the figures and tables
+  words is left out, since Glaukopis writes the label and its number
   itself, and gives the image the label *Figure*; *Table 1.* gives a
   table the label *Table*. Another word in that place, *Map 3:* or
   *Plate IV.*, gives a label of your own by that word, and a caption
