@@ -125,30 +125,28 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 
 - The news article and the blog post have plain pages. Those of the journals and the publishers are as the manuscript, on A4. (those of
   the journals and the publishers wait)
-- A file for a press or for an archive has not been checked by a printer or with Acrobat: that is done when the plan is ready. (G)
-- *Keep the pages* is not there. (F)
+- A file for a press or for an archive has not been checked by a printer or with Acrobat. That is no part of the plan.
 
 ## What is known not to be right
 
+What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f), and what you found to be as it should is taken out.
+
 - A heading is rarely left alone at the foot of a page: the pages end a little early before one instead. So the warning that something no
   longer fits is said mostly of a heading that begins its page, where moving it changes nothing.
-- What a box has no room for is set past its foot, over what is there; your sketch has it stand after the pages laid. That waits.
+- What a box has no room for is set past its foot, over what is there.
 - Pointing at a design makes all the pages again out of sight, once for each design: in a long book that takes a while the first time.
 
 - Words on the pages cannot be selected and copied.
-- A paragraph alone cannot be dragged out of the text into a box: a box contains a whole element.
 - A box that was drawn on a page goes with the first letter of that page, or with the element it contains: where something is taken out of the
   text before it, it may come to stand on the page before. On a page that holds nothing but boxes it goes with a letter in one of them.
 - A box that contains nothing and has no ground is not seen once it is let go, but for the room the text leaves.
 - A picture that is placed is numbered, *Figure 1.*, also where nothing is said of it, as the document numbers its figures.
 - Text in a box touches its sides, unless room within it is said among everything about the box.
-- Delete takes away a box that is taken; a text style made with **New style…** is the same as the text until something is said of it.
 - Letters that the font you chose does not have are set in another, which is said; where that is a font of your computer, the document does
   not carry it until you choose it for those words.
 - A document does not carry a font whose maker has said in it that it may not be handed on, nor one larger than 50 MB. Both are said.
 - Figures and tables cannot be gathered at the end of a manuscript.
 - What was adjusted at one place, or in one element only, is on the pages and in the PDF, and not in Word and the other files.
-- *Number every line of the printed page* holds for a whole document, and not for one chapter of it.
 - An SVG image in a LaTeX file needs Inkscape where that is set, as before.
 - A chapter may end with two lines on a page of their own, where nothing on the page before can give a line; a page with nothing but
   notes is not mended.

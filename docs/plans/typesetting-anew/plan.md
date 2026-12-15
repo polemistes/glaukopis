@@ -210,8 +210,8 @@ what the thickness of the paper comes to, which is reckoned from its weight
 as the pack has it. Pages larger than half the sheet are made smaller to fit
 it; the fronts and the backs are printed apart for a printer that prints on
 one side; and a booklet is written as a PDF too. It touches
-nothing of B, C or D and may be built beside them. *Done when* a printer or
-Acrobat has checked a file, and a booklet has been printed and folded. (9,
+nothing of B, C or D and may be built beside them. *Done when* its own checks
+pass, and a booklet has been printed and folded. (9,
 without the PDFs that can be read aloud, which wait.)
 
 **F. Keep the pages.** A paragraph set a line shorter or longer, asked for by
@@ -420,7 +420,8 @@ parts.
   file it has written. The work in another project that was said to have them
   was read only by its description.
 - **A printer or someone with Acrobat** must check a file before PDF/X is
-  promised: no free program was found that does.
+  promised: no free program was found that does. It is no part of this plan
+  (the owner, 2026-12-15), and PDF/X is not promised meanwhile.
 - **Fonts**: the engine sets with those of the computer, and on Windows and
   macOS those that come with Typst. A document set in a font that another
   computer lacks is set there in another, and nothing says so. Stage D mends

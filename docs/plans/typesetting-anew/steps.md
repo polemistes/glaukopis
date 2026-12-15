@@ -59,11 +59,16 @@ session, and the table goes on:
 | 23 | The types of books and of what is handed in (stage D) | done 2026-12-15 |
 | 24 | The types that are laid page by page (stage D) | done 2026-12-15; with it stage D is done |
 | 25 | Print: inks (stage E) | done 2026-12-15 |
-| 26 | Print: the standard, the marks, and where it is asked for (stage E) | done 2026-12-15; a printer or someone with Acrobat checks a file after the plan (step 28) |
+| 26 | Print: the standard, the marks, and where it is asked for (stage E) | done 2026-12-15 |
 | 26a | Print: a booklet on one's own printer (stage E) | done 2026-12-15; with it stage E is done. The owner prints one and folds it when they like |
 | 27 | Keep the pages (stage F) | done 2026-12-15; with it stage F is done |
-| 27a | Copying text | planned 2026-12-15, not begun: the owner is going through what is not right (`to-be-tried.md`), and says when |
-| 28 | The change-over (stage G) | after 27a; into `main` only on the owner's word |
+| 27a | Copying text | planned 2026-12-15, as are those to 27f; the owner reads them, and says when to begin |
+| 27b | Boxes as the owner wants them | planned |
+| 27c | Labels of images, tables and formulas | planned |
+| 27d | Lines, margins, formulas and cells | planned |
+| 27e | The authors of a chapter, contents and registers, the screenplay | planned |
+| 27f | Less memory | planned |
+| 28 | The change-over (stage G) | after 27f; into `main` only on the owner's word |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
@@ -841,9 +846,8 @@ How that is added and carried is of step 26, where a file for print is asked for
   chosen among the profiles that come with Glaukopis, or a profile of the writer's own is added, which the document
   carries as it carries its fonts (the owner, 2026-12-15).
 - *Done when* its own checks pass: a file for a press and one for an archive read in the file as their standards ask,
-  the marks and the boxes of a page, what a document lacks, and the script `export-for-print`. A printer or someone
-  with Acrobat checks a file after the whole plan is ready (the owner, 2026-12-15: *We will not have a chance to check
-  any files by a printer or Acrobat. It will be something that we do after this whole plan is ready.*), in step 28.
+  the marks and the boxes of a page, what a document lacks, and the script `export-for-print`. That a printer or
+  someone with Acrobat checks a file is no part of this plan (the owner, 2026-12-15): the owner comes back to it.
 
 **26a. Print: a booklet on one's own printer.** Stage E (the owner, 2026-12-14). *Read*: `plan.md`, *What remains*
 E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/`, and `pdf.rs` of the pages).
@@ -897,14 +901,104 @@ text*, and within Glaukopis *as it is represented in Glaukopis*; and *Mend it in
 - *Done when* a text with a line break, italics, a citation, a note, a list within a list and a quotation is read
   from the clipboard as it is shown, from the text and from the pages, and pasted back is the text it was.
 
+**27b to 27f** are what the owner said on 2026-12-15 of the list of what is not right (`to-be-tried.md`). What they
+have not answered is in *Asked of the owner*, after 27f, and is not built before it is.
+
+**27b. Boxes as the owner wants them.** *Read*: records 0206 to 0208.
+
+- **Nothing is printed beyond a box** (*Instead of overflowing, do not print beyond the box. We do not need to
+  continue the text at the end*). A line that has no room is left out whole. The sign at the box and the ways to mend
+  it stay. Now what has no room is set past the foot (`filling.rs`, `over` of a box), or after all text where the last
+  of several boxes is full.
+- **A switch shows the borders of all boxes**, in the bar over the pages; on the screen alone, also of a box with
+  nothing in it.
+- **A box that is drawn goes to the page that has most of the text it was drawn beside** (*Yes, let a box go to the
+  page with most of the text it was drawn beside. It should still be easy to move it somewhere else if it is wrong*).
+  Now it goes with the first letter of its page (`Goes::Letter`, `adjusting.rs`). What the box takes of the page must
+  not push that text away, so that the page it is on is another each time it is made.
+- **A box that was drawn can be dragged to another page**, and goes with the text there from then on. Now it is moved
+  on its own page alone. Pages laid by hand keep their boxes, as now.
+- **A box of words is printed also where nothing else is on the page.** A page with nothing of the document on it has
+  no words (`page_drawn` in `drawing.rs`, the same in `map.rs` and `told.rs`), which is meant for a page left empty
+  before what begins on the next, and is to hold for such a page alone.
+- *Done when* each is tried in the running application, and a box goes to the same page however often it is made.
+
+**27c. Labels of images, tables and formulas.** *An [image] should not automatically be a figure in the interface. Only
+when adding an image or something else and calling it a figure, should it get the "figure 1" caption. It should be
+possible to add other captions too.*
+
+- An image is an image, and what is written under it a caption with nothing before it. The writer gives it a **label**:
+  *Figure*, *Table*, or one of their own, as *Map* or *Plate*. Each label is counted by itself and can be pointed to.
+  Tables are the same.
+- **The document type says how a label looks and is counted, never whether there is one.** No type gives one, the
+  thesis neither; now every type but a few numbers all images, by `caption-figure` of `plain.json`.
+- **All of them at once** (*a way to say that all images or formulas or tables have the standard caption. I just don't
+  want it to be the default*): where the label is chosen it can be said to hold for all images, all tables or all
+  formulas of the document, by the same choice of where a thing holds as elsewhere on the pages; and one can be without.
+  A type of one's own saved from such a document has it.
+- Images brought in from a file whose captions begin with *Figure 1:* have the label, as their captions are read now.
+- *Done when* it is the same in the text, on the pages, in the PDF and in Word and the other files, with cross-references
+  and the lists of figures and of tables; and the guide, which says *figure* of every image, says *image*.
+
+**27d. Lines, margins, formulas and cells.** Of the engine, with their settings.
+
+- **The least lines that stand alone**, at the top and at the foot of a page, are there (`widows`, `orphans`). The same
+  is to be said of the last page of a chapter. And where what is asked cannot be had without making something else
+  wrong it is said, wherever it is; now only near something adjusted by hand (`broken` in `on_pages.rs`).
+- **Margins never begin a page.** Changed within a text, the left and the right hold from that place on the page, and
+  the top and the foot from the next page that begins. Now an element whose margins are its own has pages of its own,
+  and so has what comes after it.
+- **A formula breaks where the writer says it may**, and only where it has no room in one line. One with no such place
+  is made smaller, as now. In the line and on a line of its own alike.
+- **Text stays inside its cell.** The cell grows downwards; a word that is too wide is divided, and where that is not
+  enough, broken at the side.
+- *Done when* the pages hold to each in tests with many widths, and what is asked and cannot be had is seen to be said.
+
+**27e. The authors of a chapter, contents and registers, the screenplay.**
+
+- **The authors of a chapter stand where the document type puts them**: under its name, over it, or nowhere (*The name
+  should come wherever the document type puts it. If it does not put it, it is nowhere*). No element is put in for it,
+  and where the text is written makes no difference.
+  - Only what is written in the chapter's own *Document properties* counts. A chapter with none there has none on the
+    page: the authors of the book, which the window shows in grey, are never printed for it (*We should not print
+    authors not asked for*). So an editor who wrote a chapter is written as its author on that chapter.
+  - It can be said otherwise for one document, as any setting. An anonymized document has none. Where the writer has
+    put a title block about the chapter under it, the names are printed there alone.
+  - The title and the authors of the document itself are printed where a title block is put, as now.
+- **A contents lists what the writer chooses**: the names of elements, their first words, or both; in the order of the
+  document or of the alphabet, as the language has it; and which elements. So a poem without a title is in the contents
+  by its first line, and a book of songs has a register of titles and one of first lines, as two such elements.
+- **The screenplay follows the rules of its trade.** A speech that goes on over a page has *(MORE)* under it, and the
+  name with *(CONT'D)* over what goes on. The rules noted in `screenplay.json` are from Wikipedia: they are read in a
+  better source first, all of them, and what is otherwise there is mended.
+- *Done when* a book of chapters by several authors, a book of songs with two registers and a screenplay of some length
+  are looked at, on the pages and in Word.
+
+**27f. Less memory.** *500Mb sounds acceptable for a long book, but it would be great if it could be reduced.* Some
+520 MB are held for a book of 586 pages while its pages are shown, 160 of them the letters, 72 bytes each, which can
+be a third. What the rest is has not been measured: that is done first. Nothing is made slower to be felt.
+
+**Asked of the owner, and not answered yet** (2026-12-15):
+
+1. Is it said before a document is printed or exported that a box does not show all its text?
+2. In the magazine, does the caption under a picture that is printed past the edge of the page begin at the margin of
+   the text? It begins where the picture does now, past where the page is cut. And is it said, for a press, where
+   letters would be cut?
+3. Is a profile that a printer sent shown in the library as used by the documents that have it, and does it follow an
+   element copied with its document's settings, as fonts do?
+4. Can a picture that lies across two pages be taken on both?
+5. Does *Width*, asked on the pages of one image among several beside each other, do what it does in the text: that
+   one wider, and the others sharing what is left? It does nothing now.
+6. Is *Text on the same line*, of a heading, grey where it would do nothing: where the heading or the paragraph has a
+   ground, the paragraph a large first letter, or the heading goes over several columns?
+7. Does what was adjusted of a table stay with it where the whole table is dragged elsewhere, or cut and pasted?
+
 **28. The change-over.** Stage G.
 
 - *Helpers*: documents written before, converted; the guide whole and the words in both languages; designs and types
   of one's own between two computers and with someone a document is shared with, by scripts with a server.
 - *The main thread*: every script; what is known not to work, for the owner; the installers for Windows and macOS
   only when the owner asks, and tried by them.
-- *The owner*: a file for a press checked by a printer or with Acrobat, and one for an archive (step 26, record 0214,
-  *Consequences*, says what only that can tell); what it finds is mended here.
 - *Done when* the owner says so. Nothing goes into `main` before.
 
 *How the steps with helpers went*, which no session on another computer remembers:
