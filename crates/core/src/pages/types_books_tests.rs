@@ -361,7 +361,10 @@ fn made(id: &str, words: &Words, real: Option<&str>, front: &[&str], hands: bool
     let (folder, pictures) = gallery();
     let real = real.and_then(|name| book(name, words.language));
     let doc = a_book(words, &pictures, real, front, hands);
-    let design = of_type(id);
+    // No type gives its images and tables a label: the writer says so for all of them.
+    let mut design = of_type(id);
+    design.labels.figure = "figure".into();
+    design.labels.table = "table".into();
     let pictures = Some(folder.path().to_owned());
     let read = read_whole(&doc, &design, &Nearer::default(), "chicago-notes-bibliography", pictures);
     let (flow, pages) = show_read(&doc, &design, &format!("type-{id}-{}", words.language), read);

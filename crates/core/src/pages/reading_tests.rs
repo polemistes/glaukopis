@@ -354,8 +354,9 @@ pub(super) fn in_parts(more: Value) -> Design {
             "heading-part": {"based": "heading-1", "numbered": true, "sign": "Part I:"},
             "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1."},
             "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"},
-            "caption-figure": {"numbered": true, "sign": "@figure 1.1:"}
+            "caption-figure": {"sign": "@figure 1.1:"}
         },
+        "labels": {"figure": "figure"},
         "notes": {"again": "chapter"}
     }));
     over(&mut design, more);
@@ -640,8 +641,9 @@ Two
         "styles": {
             "heading-chapter": {"based": "heading-1", "numbered": true, "sign": "1."},
             "heading-section": {"based": "heading-2", "numbered": true, "sign": "1.1"},
-            "caption-figure": {"numbered": true, "sign": "@figure 1.1"}
-        }
+            "caption-figure": {"sign": "@figure 1.1"}
+        },
+        "labels": {"figure": "figure"}
     }));
     let said = json!({"adjusted": [{
         "id": "n", "element": "Introduction", "on": "paragraph", "from": {"steps": ["name"], "at": 0}, "said": {"numbered": false}
