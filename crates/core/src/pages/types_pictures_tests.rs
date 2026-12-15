@@ -20,7 +20,7 @@ use crate::document::{Block, Contributor, Document, Placed};
 
 /// The language a document is written in.
 #[derive(Clone, Copy, PartialEq)]
-enum Tongue {
+pub(super) enum Tongue {
     English,
     Norwegian,
 }
@@ -185,7 +185,7 @@ fn story(t: Tongue) -> Vec<&'static str> {
 
 /// A picture book of twelve spreads, each with its picture, one with a second picture after its words and one with
 /// words in two paragraphs; with a title page, the fine print and a dedication before them.
-fn a_picture_book(t: Tongue, folder: &Path) -> Document {
+pub(super) fn a_picture_book(t: Tongue, folder: &Path) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), ..Default::default() };
     doc.title = vec![text(t.says("Little Owl Is Awake", "Lille Ugle er våken"))];
     doc.contributors = vec![
@@ -239,7 +239,7 @@ fn a_picture_book(t: Tongue, folder: &Path) -> Document {
 
 /// The picture book's design, with its seventh spread laid by hand as a writer lays it: its first picture on the page
 /// at the left, and its words under the second on the page facing it.
-fn spread_by_hand(design: &Design) -> Design {
+pub(super) fn spread_by_hand(design: &Design) -> Design {
     use serde::Deserialize;
     let mut said = serde_json::to_value(design).unwrap();
     said["uses"]["#s6"] = serde_json::json!({"page": "picture", "then": ["spot"]});
@@ -403,7 +403,7 @@ fn byline(id: &str, of: (usize, usize), title: &str, names: &[&str]) -> crate::d
 /// A magazine of four articles: the cover's own words and picture, the contents, an article that runs as the type
 /// has it, one laid by hand with a picture that its text goes round and a pull quote, a picture essay, and a short
 /// piece without a picture.
-fn a_magazine(t: Tongue, folder: &Path) -> Document {
+pub(super) fn a_magazine(t: Tongue, folder: &Path) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), ..Default::default() };
     doc.title = vec![text(t.says("Nocturne", "Nattsyn"))];
     doc.date = Some(t.says("Winter 2026", "Vinter 2026").into());
@@ -521,7 +521,7 @@ fn lines_of(t: Tongue) -> [&'static str; 3] {
 /// The magazine's design, with some of its pages laid by hand as a writer lays them: the cover told which element its
 /// lines are, the second article on its opening, a page round a picture and one with its pull quote, the picture essay
 /// with a whole page of picture, and the short piece on a page of three columns.
-fn laid_by_hand(design: &Design) -> Design {
+pub(super) fn laid_by_hand(design: &Design) -> Design {
     use serde::Deserialize;
     let mut said = serde_json::to_value(design).unwrap();
     said["uses"]["#a2"] = serde_json::json!({"page": "opening", "then": ["around", "page-q", "text"]});

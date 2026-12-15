@@ -17,7 +17,7 @@ use crate::document::{Block, Contributor, Document, Part, Placed};
 
 /// The language a document is written in, with words of it to fill its text.
 #[derive(Clone, Copy, PartialEq)]
-enum Tongue {
+pub(super) enum Tongue {
     English,
     Norwegian,
 }
@@ -275,7 +275,7 @@ fn the_choices_of_a_presentation_hold() {
 
 /// The cover of a novel: its title, subtitle and author from what the document says of itself, a picture in its own
 /// text, the blurb and what is said of the author.
-fn a_cover(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
+pub(super) fn a_cover(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), ..Default::default() };
     by(&mut doc, t.says("The Owl and the City", "Uglen og byen"), t.says("Minerva Strix", "Ingrid Ugla"));
     doc.subtitle = Some(t.says("A novel", "Roman").into());

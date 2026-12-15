@@ -38,6 +38,8 @@ pub(super) struct Drawing {
     pub(super) press: Option<Arc<Press>>,
     /// The special inks that it has, each with its one look.
     specials: Specials,
+    /// How much further in on its sheet each page is drawn than what is printed past its edge: where it has marks.
+    pub(super) further: Vec<f64>,
 }
 
 /// Where something stands on its page.
@@ -56,7 +58,14 @@ impl At {
 
 impl Drawing {
     pub fn new(anonymous: bool, press: Option<Arc<Press>>) -> Drawing {
-        Drawing { fonts: HashMap::new(), pictures: HashMap::new(), anonymous, press, specials: Specials::default() }
+        Drawing {
+            fonts: HashMap::new(),
+            pictures: HashMap::new(),
+            anonymous,
+            press,
+            specials: Specials::default(),
+            further: Vec::new(),
+        }
     }
 
     /// Draws a page as far in on its sheet as is said, and gives back what can be pressed on it.
@@ -82,7 +91,7 @@ impl Drawing {
                     on.pop();
                     drawn?;
                 }
-                FrameItem::Link(to, size) => pressed.extend(press(to, *size, at)),
+                FrameItem::Link(to, size) => pressed.extend(press(to, *size, at, &self.further)),
                 FrameItem::Tag(_) => {}
             }
         }
@@ -232,10 +241,10 @@ fn path(of: &Curve) -> Option<Path> {
 
 /// What something that is pressed leads to, and where it is pressed: where it
 /// stands turned, within its own four corners, and not in all that lies about it.
-fn press(to: &Destination, size: Size, at: At) -> Option<Annotation> {
+fn press(to: &Destination, size: Size, at: At, further: &[f64]) -> Option<Annotation> {
     let target = match to {
         Destination::Url(address) => Target::Action(Action::Link(LinkAction::new(address.to_string()))),
-        to => Target::Destination(super::place(to)?.into()),
+        to => Target::Destination(super::place(to, further)?.into()),
     };
     let zero = Point::zero();
     let corners = [zero + Point::with_y(size.y), size.to_point(), Point::with_x(size.x), zero];

@@ -22,6 +22,9 @@ mod bookmarks;
 mod drawn;
 #[cfg(test)]
 mod inks_tests;
+mod marks;
+#[cfg(test)]
+mod marks_tests;
 #[cfg(test)]
 mod over_tests;
 mod paints;
@@ -56,6 +59,7 @@ use super::running::Running;
 use crate::document::Document;
 use crate::error::{Error, Result};
 use crate::written::roman;
+use marks::Laid;
 pub use press::{Press, Pressed, Profile};
 
 /// What made the file, as it says itself.
@@ -99,12 +103,7 @@ pub struct Marks {
 /// What a file is made for, as it is written.
 enum Kind<'a> {
     Screen,
-    Print {
-        press: &'a Arc<Press>,
-        // Read by the marks, which step 26 is making.
-        #[allow(dead_code)]
-        marks: Marks,
-    },
+    Print { press: &'a Arc<Press>, marks: Marks },
     Archive,
 }
 
@@ -212,24 +211,36 @@ fn made(flow: &Flow, pages: &[Page], running: &[Running], about: &About, kind: &
         file.set_inks(press.clone());
     }
     let leads = Where::of(flow, pages);
+    let marks = match kind {
+        Kind::Print { marks, .. } => Some(*marks),
+        Kind::Screen | Kind::Archive => None,
+    };
+    let laid: Vec<Laid> = pages.iter().map(|page| Laid::of(page, marks)).collect();
     let mut drawing = drawn::Drawing::new(about.anonymous, press.cloned());
+    drawing.further = laid.iter().zip(pages).map(|(laid, page)| laid.at - page.past).collect();
     // A reader numbers pages from 1 by itself.
     let numbered = running.iter().enumerate().any(|(n, running)| running.page != (n + 1).to_string());
-    for (page, running) in pages.iter().zip(running) {
-        let mut sheet = sheet(page)?;
+    for ((page, running), laid) in pages.iter().zip(running).zip(&laid) {
+        let mut sheet = sheet(laid, press.is_some())?;
         if numbered {
             sheet = sheet.with_page_label(label(&running.page));
         }
         let mut sheet = file.start_page_with(sheet);
         let frame = drawing::leading(page, running, &leads);
-        let past = Abs::pt(page.past);
+        let at = Abs::pt(laid.at);
         let mut surface = sheet.surface();
-        let pressed = drawing.page(&frame, Transform::translate(past, past), &mut surface)?;
+        let clipped = laid.clip(&mut surface);
+        let pressed = drawing.page(&frame, Transform::translate(at, at), &mut surface);
+        if clipped {
+            surface.pop();
+        }
+        let pressed = pressed?;
+        laid.draw(&mut surface);
         surface.finish();
         pressed.into_iter().for_each(|of| sheet.add_annotation(of));
         sheet.finish();
     }
-    file.set_outline(bookmarks::of(&leads));
+    file.set_outline(bookmarks::of(&leads, &drawing.further));
     file.set_metadata(about.told(OffsetDateTime::now_utc()));
     file.finish().map_err(failed)
 }
@@ -239,16 +250,20 @@ fn failed(why: impl std::fmt::Display) -> Error {
 }
 
 /// A page as the file has it: as large as what is printed of it, past the
-/// edges too, and with where it is cut.
-fn sheet(page: &Page) -> Result<PageSettings> {
-    let past = page.past.max(0.0);
-    let (width, height) = (page.width + 2.0 * past, page.height + 2.0 * past);
+/// edges too, and as its marks need where it has any; with where it is cut,
+/// and how far past that it is printed. In a file for a press every page says
+/// where it is cut, and how far past that it is printed where it is.
+fn sheet(laid: &Laid, for_press: bool) -> Result<PageSettings> {
+    let (width, height) = laid.sheet();
     let (width, height) = (width.max(LEAST) as f32, height.max(LEAST) as f32);
-    let of = |width, height| Some((PageSettings::from_wh(width, height)?, Rect::from_xywh(0.0, 0.0, width, height)?));
-    let (mut sheet, whole) = of(width, height).ok_or_else(|| failed(format!("a page of {width} by {height}")))?;
-    if past > 0.0 {
-        let cut = Rect::from_xywh(past as f32, past as f32, page.width as f32, page.height as f32);
-        sheet = sheet.with_bleed_box(Some(whole)).with_trim_box(cut);
+    let mut sheet =
+        PageSettings::from_wh(width, height).ok_or_else(|| failed(format!("a page of {width} by {height}")))?;
+    let room = |[x, y, width, height]: [f64; 4]| Rect::from_xywh(x as f32, y as f32, width as f32, height as f32);
+    if laid.past > 0.0 || for_press {
+        sheet = sheet.with_trim_box(room(laid.trim()));
+    }
+    if laid.past > 0.0 {
+        sheet = sheet.with_bleed_box(room(laid.bleed()));
     }
     Ok(sheet)
 }
@@ -270,9 +285,12 @@ fn label(number: &str) -> PageLabel {
     }
 }
 
-/// A place on a page as the file has it; none of an address.
-fn place(to: &Destination) -> Option<XyzDestination> {
+/// A place on a page as the file has it, each page so much further in on its
+/// sheet than what is printed past its edge (`further`); none of an address.
+fn place(to: &Destination, further: &[f64]) -> Option<XyzDestination> {
     let Destination::Position(at) = to else { return None };
-    let point = Point::from_xy(at.point.x.to_pt() as f32, (at.point.y.to_pt() - OVER).max(0.0) as f32);
+    let further = further.get(at.page.get() - 1).copied().unwrap_or_default();
+    let (x, y) = (at.point.x.to_pt() + further, at.point.y.to_pt() + further);
+    let point = Point::from_xy(x as f32, (y - OVER).max(0.0) as f32);
     Some(XyzDestination::new(at.page.get() - 1, point))
 }

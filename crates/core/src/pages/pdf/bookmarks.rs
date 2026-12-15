@@ -8,11 +8,12 @@ use super::super::drawing;
 use super::super::leads::Where;
 use super::super::ready::To;
 
-pub(super) fn of(leads: &Where) -> Outline {
+/// Each page so much further in on its sheet than what is printed past its edge (`super::place`).
+pub(super) fn of(leads: &Where, further: &[f64]) -> Outline {
     let elements = &leads.flow.read.elements;
     // Each that is listed and is printed somewhere, with those right under it.
     let mark = |n: usize| {
-        let place = super::place(&drawing::destination(leads, &To::Element(n))?)?;
+        let place = super::place(&drawing::destination(leads, &To::Element(n))?, further)?;
         Some(OutlineNode::new(elements[n].listed.clone()?, place))
     };
     let marks: Vec<Option<OutlineNode>> = (0..elements.len()).map(mark).collect();

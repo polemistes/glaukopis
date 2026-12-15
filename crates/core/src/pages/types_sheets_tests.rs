@@ -22,7 +22,7 @@ use crate::templates::Templates;
 
 /// The language a document is written in.
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Tongue {
+pub(super) enum Tongue {
     English,
     Norwegian,
 }
@@ -99,7 +99,7 @@ fn nothing_over(page: &Page) {
 // ---- a poster
 
 /// A poster of a concert: its title, a picture and a few words of what it is, when and where it is, and who it is from.
-fn a_poster(t: Tongue, picture: &(String, &'static str)) -> Document {
+pub(super) fn a_poster(t: Tongue, picture: &(String, &'static str)) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), ..Default::default() };
     doc.title = vec![text(t.says("Songs from the Sea", "Sanger fra havet"))];
     doc.contributors =
@@ -223,7 +223,7 @@ fn a_poster_without_a_picture_and_with_too_much_to_say() {
 // ---- a leaflet
 
 /// A leaflet of a museum: its front, its back and its flap, and its text with names, a picture and a list.
-fn a_leaflet(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
+pub(super) fn a_leaflet(t: Tongue, all: &[(String, &'static str); 4]) -> Document {
     let mut doc = Document { language: Some(t.tag().into()), ..Default::default() };
     doc.title = vec![text(t.says("The Museum of the Sea", "Havmuseet"))];
     let lines = |all: &[&str]| all.iter().map(|line| para(vec![text(line)])).collect::<Vec<_>>();
