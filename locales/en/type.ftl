@@ -116,3 +116,25 @@ type-choice-spine-foot = From the foot
 type-choice-picture = Picture on the front
 type-choice-picture-framed = Within the margins
 type-choice-picture-whole = To the edges
+## Sheets: the poster and the leaflet (step 24).
+
+type-choice-page-a3 = A3
+type-choice-page-a2 = A2
+# 11 × 17 inches.
+type-choice-page-tabloid = Tabloid
+# Whether a poster stands upright or lies on its side.
+type-choice-lies = Paper
+type-choice-lies-upright = Upright
+type-choice-lies-lying = Lying
+# How a leaflet is folded: in three panels, the one at the edge folding in;
+# in three as a zigzag; or once, in two.
+type-choice-folds = Folded
+type-choice-folds-three = In three
+type-choice-folds-zigzag = As a zigzag
+type-choice-folds-two = In two
+# The colour a poster or a leaflet is printed in, beside black.
+type-choice-colours = Colour
+type-choice-colours-blue = Blue
+type-choice-colours-red = Red
+type-choice-colours-green = Green
+type-choice-colours-black = Black

@@ -89,3 +89,20 @@ type-choice-spine-foot = Nedenfra
 type-choice-picture = Bilde på forsiden
 type-choice-picture-framed = Innenfor margene
 type-choice-picture-whole = Ut til kantene
+## Ark: plakaten og folderen (trinn 24).
+
+type-choice-page-a3 = A3
+type-choice-page-a2 = A2
+type-choice-page-tabloid = Tabloid
+type-choice-lies = Papiret
+type-choice-lies-upright = Stående
+type-choice-lies-lying = Liggende
+type-choice-folds = Brettet
+type-choice-folds-three = I tre
+type-choice-folds-zigzag = Som trekkspill
+type-choice-folds-two = I to
+type-choice-colours = Farge
+type-choice-colours-blue = Blå
+type-choice-colours-red = Rød
+type-choice-colours-green = Grønn
+type-choice-colours-black = Svart

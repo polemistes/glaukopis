@@ -62,3 +62,13 @@ document-names-last = {" "}and{" "}
 document-poem = Poem
 document-act = Act
 document-scene = Scene
+# The parts of a poster, which the writer gives an element by the menu Part:
+# when it is, where it is, and the details at its foot, such as who it is from.
+document-when = When
+document-where = Where
+document-details = Details
+# The parts of a folded leaflet, by where they stand when it is folded: the
+# front, the back, and the flap that is seen when the front is opened.
+document-front = Front
+document-back = Back
+document-flap = Flap

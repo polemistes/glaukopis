@@ -1,0 +1,795 @@
+{
+  "id": "leaflet",
+  "name": "Leaflet",
+  "group": "other",
+  "source": {
+    "name": "A leaflet: a sheet lying, printed on both sides and folded",
+    "url": "",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "notes": "A sheet of A4 lying, printed on both sides and folded in three, the panel that folds in 3 mm narrower so that it lies flat. Outside, from the left: the flap that is seen when the front is opened (the part Flap), the back (the part Back: who it is from and how they are reached) and the front (the first picture to the edges, the title, the part Front); inside, the text through the three panels. Folded as a zigzag the front and the back are at the left of each side and the text in the four panels between; folded in two, the back and the front outside and the text through the two panels inside. What has no box stands in the text."
+  },
+  "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "design": {
+    "single": true,
+    "fonts": {"text": "Libertinus Serif", "heading": "Libertinus Sans"},
+    "colours": {"accent": "#1f5a73", "field": "#1f5a73"},
+    "pages": {
+      "text": {
+        "width": 841.89,
+        "height": 595.28,
+        "top": 34.02,
+        "foot": 34.02,
+        "inner": 28.35,
+        "outer": 28.35,
+        "fold": 17.01,
+        "past": 9,
+        "boxes": {"number": null}
+      },
+      "outside-three": {
+        "width": 841.89,
+        "height": 595.28,
+        "panels": [274.96, 283.46, 283.46],
+        "boxes": {
+          "picture": {
+            "carries": "picture",
+            "panel": 3,
+            "from": "page",
+            "top": -9,
+            "height": 342.35,
+            "inner": 0,
+            "outer": -9,
+            "empty": true,
+            "ground": "@field",
+            "order": -1
+          },
+          "title": {
+            "carries": {"words": "{title}"},
+            "panel": 3,
+            "from": "page",
+            "top": 347.35,
+            "inner": 17.01,
+            "outer": 28.35,
+            "height": 96,
+            "shrink": 0.3,
+            "stands": "end",
+            "style": {
+              "font": "@heading",
+              "weight": 700,
+              "scale": 3.4,
+              "lineScale": 3.0,
+              "colour": "@accent",
+              "align": "start",
+              "hyphenate": false
+            }
+          },
+          "front": {
+            "carries": {"part": "front"},
+            "panel": 3,
+            "top": 417.34,
+            "foot": 0,
+            "shrink": 0.6,
+            "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+          },
+          "back": {
+            "carries": {"part": "back"},
+            "panel": 2,
+            "top": 0,
+            "foot": 0,
+            "stands": "end",
+            "style": {
+              "scale": 0.9,
+              "lineScale": 0.9,
+              "align": "start",
+              "hyphenate": false,
+              "indentFirst": 0,
+              "between": 0
+            }
+          },
+          "flap": {
+            "carries": {"part": "flap"},
+            "panel": 1,
+            "top": 0,
+            "foot": 0,
+            "style": {"align": "start", "indentFirst": 0, "between": 2}
+          },
+          "text": null
+        }
+      },
+      "inside-three": {
+        "width": 841.89,
+        "height": 595.28,
+        "panels": [283.46, 283.46, 274.96],
+        "boxes": {
+          "text": {"carries": "text", "panel": 1, "top": 0, "foot": 0, "textOrder": 1},
+          "text-2": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 2},
+          "text-3": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 3}
+        }
+      },
+      "outside-zigzag": {
+        "width": 841.89,
+        "height": 595.28,
+        "panels": [280.63, 280.63, 280.63],
+        "boxes": {
+          "picture": {
+            "carries": "picture",
+            "panel": 1,
+            "from": "page",
+            "top": -9,
+            "height": 342.35,
+            "outer": 0,
+            "inner": -9,
+            "empty": true,
+            "ground": "@field",
+            "order": -1
+          },
+          "title": {
+            "carries": {"words": "{title}"},
+            "panel": 1,
+            "from": "page",
+            "top": 347.35,
+            "inner": 28.35,
+            "outer": 17.01,
+            "height": 96,
+            "shrink": 0.3,
+            "stands": "end",
+            "style": {
+              "font": "@heading",
+              "weight": 700,
+              "scale": 3.4,
+              "lineScale": 3.0,
+              "colour": "@accent",
+              "align": "start",
+              "hyphenate": false
+            }
+          },
+          "front": {
+            "carries": {"part": "front"},
+            "panel": 1,
+            "top": 417.34,
+            "foot": 0,
+            "shrink": 0.6,
+            "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+          },
+          "text": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 1},
+          "text-2": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 2}
+        }
+      },
+      "inside-zigzag": {
+        "width": 841.89,
+        "height": 595.28,
+        "panels": [280.63, 280.63, 280.63],
+        "boxes": {
+          "back": {
+            "carries": {"part": "back"},
+            "panel": 1,
+            "top": 0,
+            "foot": 0,
+            "stands": "end",
+            "style": {
+              "scale": 0.9,
+              "lineScale": 0.9,
+              "align": "start",
+              "hyphenate": false,
+              "indentFirst": 0,
+              "between": 0
+            }
+          },
+          "text-3": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 3},
+          "text-4": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 4},
+          "text": null
+        }
+      },
+      "outside-two": {
+        "width": 841.89,
+        "height": 595.28,
+        "panels": [420.94, 420.94],
+        "boxes": {
+          "picture": {
+            "carries": "picture",
+            "panel": 2,
+            "from": "page",
+            "top": -9,
+            "height": 342.35,
+            "inner": 0,
+            "outer": -9,
+            "empty": true,
+            "ground": "@field",
+            "order": -1
+          },
+          "title": {
+            "carries": {"words": "{title}"},
+            "panel": 2,
+            "from": "page",
+            "top": 347.35,
+            "inner": 17.01,
+            "outer": 28.35,
+            "height": 96,
+            "shrink": 0.3,
+            "stands": "end",
+            "style": {
+              "font": "@heading",
+              "weight": 700,
+              "scale": 3.4,
+              "lineScale": 3.0,
+              "colour": "@accent",
+              "align": "start",
+              "hyphenate": false
+            }
+          },
+          "front": {
+            "carries": {"part": "front"},
+            "panel": 2,
+            "top": 417.34,
+            "foot": 0,
+            "shrink": 0.6,
+            "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+          },
+          "back": {
+            "carries": {"part": "back"},
+            "panel": 1,
+            "top": 0,
+            "foot": 0,
+            "stands": "end",
+            "style": {
+              "scale": 0.9,
+              "lineScale": 0.9,
+              "align": "start",
+              "hyphenate": false,
+              "indentFirst": 0,
+              "between": 0
+            }
+          },
+          "text": null
+        }
+      },
+      "inside-two": {
+        "width": 841.89,
+        "height": 595.28,
+        "panels": [420.94, 420.94],
+        "boxes": {
+          "text": {"carries": "text", "panel": 1, "top": 0, "foot": 0, "textOrder": 1},
+          "text-2": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 2}
+        }
+      }
+    },
+    "uses": {"all": {"page": "outside-three", "then": ["inside-three"]}},
+    "divisions": [{"name": "front", "said": true}, {"name": "back", "said": true}, {"name": "flap", "said": true}],
+    "parts": {"front": {"named": false}, "back": {"named": false}},
+    "styles": {
+      "text": {"size": 10, "lineSpacing": 13.5, "indentFirst": 10, "hyphenate": true},
+      "heading": {"font": "@heading", "colour": "@accent"},
+      "heading-1": {"scale": 1.4, "lineScale": 1.3, "before": 16, "after": 6, "begins": "text", "numbered": false},
+      "heading-2": {"scale": 1.1, "lineScale": 1.1, "before": 10, "after": 3, "numbered": false},
+      "heading-3": {"scale": 1, "lineScale": 1, "numbered": false},
+      "text-after-heading": {"indentFirst": 0}
+    }
+  },
+  "choices": [
+    {
+      "id": "folds",
+      "options": [
+        {"id": "three", "design": {"uses": {"all": {"page": "outside-three", "then": ["inside-three"]}}}},
+        {"id": "zigzag", "design": {"uses": {"all": {"page": "outside-zigzag", "then": ["inside-zigzag"]}}}},
+        {"id": "two", "design": {"uses": {"all": {"page": "outside-two", "then": ["inside-two"]}}}}
+      ]
+    },
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "a4",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 841.89,
+                "height": 595.28,
+                "top": 34.02,
+                "foot": 34.02,
+                "inner": 28.35,
+                "outer": 28.35,
+                "fold": 17.01,
+                "past": 9,
+                "boxes": {"number": null}
+              },
+              "outside-three": {
+                "width": 841.89,
+                "height": 595.28,
+                "panels": [274.96, 283.46, 283.46],
+                "boxes": {
+                  "picture": {
+                    "carries": "picture",
+                    "panel": 3,
+                    "from": "page",
+                    "top": -9,
+                    "height": 342.35,
+                    "inner": 0,
+                    "outer": -9,
+                    "empty": true,
+                    "ground": "@field",
+                    "order": -1
+                  },
+                  "title": {
+                    "carries": {"words": "{title}"},
+                    "panel": 3,
+                    "from": "page",
+                    "top": 347.35,
+                    "inner": 17.01,
+                    "outer": 28.35,
+                    "height": 96,
+                    "shrink": 0.3,
+                    "stands": "end",
+                    "style": {
+                      "font": "@heading",
+                      "weight": 700,
+                      "scale": 3.4,
+                      "lineScale": 3.0,
+                      "colour": "@accent",
+                      "align": "start",
+                      "hyphenate": false
+                    }
+                  },
+                  "front": {
+                    "carries": {"part": "front"},
+                    "panel": 3,
+                    "top": 417.34,
+                    "foot": 0,
+                    "shrink": 0.6,
+                    "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+                  },
+                  "back": {
+                    "carries": {"part": "back"},
+                    "panel": 2,
+                    "top": 0,
+                    "foot": 0,
+                    "stands": "end",
+                    "style": {
+                      "scale": 0.9,
+                      "lineScale": 0.9,
+                      "align": "start",
+                      "hyphenate": false,
+                      "indentFirst": 0,
+                      "between": 0
+                    }
+                  },
+                  "flap": {
+                    "carries": {"part": "flap"},
+                    "panel": 1,
+                    "top": 0,
+                    "foot": 0,
+                    "style": {"align": "start", "indentFirst": 0, "between": 2}
+                  },
+                  "text": null
+                }
+              },
+              "inside-three": {
+                "width": 841.89,
+                "height": 595.28,
+                "panels": [283.46, 283.46, 274.96],
+                "boxes": {
+                  "text": {"carries": "text", "panel": 1, "top": 0, "foot": 0, "textOrder": 1},
+                  "text-2": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 2},
+                  "text-3": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 3}
+                }
+              },
+              "outside-zigzag": {
+                "width": 841.89,
+                "height": 595.28,
+                "panels": [280.63, 280.63, 280.63],
+                "boxes": {
+                  "picture": {
+                    "carries": "picture",
+                    "panel": 1,
+                    "from": "page",
+                    "top": -9,
+                    "height": 342.35,
+                    "outer": 0,
+                    "inner": -9,
+                    "empty": true,
+                    "ground": "@field",
+                    "order": -1
+                  },
+                  "title": {
+                    "carries": {"words": "{title}"},
+                    "panel": 1,
+                    "from": "page",
+                    "top": 347.35,
+                    "inner": 28.35,
+                    "outer": 17.01,
+                    "height": 96,
+                    "shrink": 0.3,
+                    "stands": "end",
+                    "style": {
+                      "font": "@heading",
+                      "weight": 700,
+                      "scale": 3.4,
+                      "lineScale": 3.0,
+                      "colour": "@accent",
+                      "align": "start",
+                      "hyphenate": false
+                    }
+                  },
+                  "front": {
+                    "carries": {"part": "front"},
+                    "panel": 1,
+                    "top": 417.34,
+                    "foot": 0,
+                    "shrink": 0.6,
+                    "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+                  },
+                  "text": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 1},
+                  "text-2": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 2}
+                }
+              },
+              "inside-zigzag": {
+                "width": 841.89,
+                "height": 595.28,
+                "panels": [280.63, 280.63, 280.63],
+                "boxes": {
+                  "back": {
+                    "carries": {"part": "back"},
+                    "panel": 1,
+                    "top": 0,
+                    "foot": 0,
+                    "stands": "end",
+                    "style": {
+                      "scale": 0.9,
+                      "lineScale": 0.9,
+                      "align": "start",
+                      "hyphenate": false,
+                      "indentFirst": 0,
+                      "between": 0
+                    }
+                  },
+                  "text-3": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 3},
+                  "text-4": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 4},
+                  "text": null
+                }
+              },
+              "outside-two": {
+                "width": 841.89,
+                "height": 595.28,
+                "panels": [420.94, 420.94],
+                "boxes": {
+                  "picture": {
+                    "carries": "picture",
+                    "panel": 2,
+                    "from": "page",
+                    "top": -9,
+                    "height": 342.35,
+                    "inner": 0,
+                    "outer": -9,
+                    "empty": true,
+                    "ground": "@field",
+                    "order": -1
+                  },
+                  "title": {
+                    "carries": {"words": "{title}"},
+                    "panel": 2,
+                    "from": "page",
+                    "top": 347.35,
+                    "inner": 17.01,
+                    "outer": 28.35,
+                    "height": 96,
+                    "shrink": 0.3,
+                    "stands": "end",
+                    "style": {
+                      "font": "@heading",
+                      "weight": 700,
+                      "scale": 3.4,
+                      "lineScale": 3.0,
+                      "colour": "@accent",
+                      "align": "start",
+                      "hyphenate": false
+                    }
+                  },
+                  "front": {
+                    "carries": {"part": "front"},
+                    "panel": 2,
+                    "top": 417.34,
+                    "foot": 0,
+                    "shrink": 0.6,
+                    "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+                  },
+                  "back": {
+                    "carries": {"part": "back"},
+                    "panel": 1,
+                    "top": 0,
+                    "foot": 0,
+                    "stands": "end",
+                    "style": {
+                      "scale": 0.9,
+                      "lineScale": 0.9,
+                      "align": "start",
+                      "hyphenate": false,
+                      "indentFirst": 0,
+                      "between": 0
+                    }
+                  },
+                  "text": null
+                }
+              },
+              "inside-two": {
+                "width": 841.89,
+                "height": 595.28,
+                "panels": [420.94, 420.94],
+                "boxes": {
+                  "text": {"carries": "text", "panel": 1, "top": 0, "foot": 0, "textOrder": 1},
+                  "text-2": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 2}
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "letter",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 792.0,
+                "height": 612.0,
+                "top": 34.02,
+                "foot": 34.02,
+                "inner": 28.35,
+                "outer": 28.35,
+                "fold": 17.01,
+                "past": 9,
+                "boxes": {"number": null}
+              },
+              "outside-three": {
+                "width": 792.0,
+                "height": 612.0,
+                "panels": [258.0, 267.0, 267.0],
+                "boxes": {
+                  "picture": {
+                    "carries": "picture",
+                    "panel": 3,
+                    "from": "page",
+                    "top": -9,
+                    "height": 351.72,
+                    "inner": 0,
+                    "outer": -9,
+                    "empty": true,
+                    "ground": "@field",
+                    "order": -1
+                  },
+                  "title": {
+                    "carries": {"words": "{title}"},
+                    "panel": 3,
+                    "from": "page",
+                    "top": 356.72,
+                    "inner": 17.01,
+                    "outer": 28.35,
+                    "height": 96,
+                    "shrink": 0.3,
+                    "stands": "end",
+                    "style": {
+                      "font": "@heading",
+                      "weight": 700,
+                      "scale": 3.4,
+                      "lineScale": 3.0,
+                      "colour": "@accent",
+                      "align": "start",
+                      "hyphenate": false
+                    }
+                  },
+                  "front": {
+                    "carries": {"part": "front"},
+                    "panel": 3,
+                    "top": 426.7,
+                    "foot": 0,
+                    "shrink": 0.6,
+                    "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+                  },
+                  "back": {
+                    "carries": {"part": "back"},
+                    "panel": 2,
+                    "top": 0,
+                    "foot": 0,
+                    "stands": "end",
+                    "style": {
+                      "scale": 0.9,
+                      "lineScale": 0.9,
+                      "align": "start",
+                      "hyphenate": false,
+                      "indentFirst": 0,
+                      "between": 0
+                    }
+                  },
+                  "flap": {
+                    "carries": {"part": "flap"},
+                    "panel": 1,
+                    "top": 0,
+                    "foot": 0,
+                    "style": {"align": "start", "indentFirst": 0, "between": 2}
+                  },
+                  "text": null
+                }
+              },
+              "inside-three": {
+                "width": 792.0,
+                "height": 612.0,
+                "panels": [267.0, 267.0, 258.0],
+                "boxes": {
+                  "text": {"carries": "text", "panel": 1, "top": 0, "foot": 0, "textOrder": 1},
+                  "text-2": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 2},
+                  "text-3": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 3}
+                }
+              },
+              "outside-zigzag": {
+                "width": 792.0,
+                "height": 612.0,
+                "panels": [264.0, 264.0, 264.0],
+                "boxes": {
+                  "picture": {
+                    "carries": "picture",
+                    "panel": 1,
+                    "from": "page",
+                    "top": -9,
+                    "height": 351.72,
+                    "outer": 0,
+                    "inner": -9,
+                    "empty": true,
+                    "ground": "@field",
+                    "order": -1
+                  },
+                  "title": {
+                    "carries": {"words": "{title}"},
+                    "panel": 1,
+                    "from": "page",
+                    "top": 356.72,
+                    "inner": 28.35,
+                    "outer": 17.01,
+                    "height": 96,
+                    "shrink": 0.3,
+                    "stands": "end",
+                    "style": {
+                      "font": "@heading",
+                      "weight": 700,
+                      "scale": 3.4,
+                      "lineScale": 3.0,
+                      "colour": "@accent",
+                      "align": "start",
+                      "hyphenate": false
+                    }
+                  },
+                  "front": {
+                    "carries": {"part": "front"},
+                    "panel": 1,
+                    "top": 426.7,
+                    "foot": 0,
+                    "shrink": 0.6,
+                    "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+                  },
+                  "text": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 1},
+                  "text-2": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 2}
+                }
+              },
+              "inside-zigzag": {
+                "width": 792.0,
+                "height": 612.0,
+                "panels": [264.0, 264.0, 264.0],
+                "boxes": {
+                  "back": {
+                    "carries": {"part": "back"},
+                    "panel": 1,
+                    "top": 0,
+                    "foot": 0,
+                    "stands": "end",
+                    "style": {
+                      "scale": 0.9,
+                      "lineScale": 0.9,
+                      "align": "start",
+                      "hyphenate": false,
+                      "indentFirst": 0,
+                      "between": 0
+                    }
+                  },
+                  "text-3": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 3},
+                  "text-4": {"carries": "text", "panel": 3, "top": 0, "foot": 0, "textOrder": 4},
+                  "text": null
+                }
+              },
+              "outside-two": {
+                "width": 792.0,
+                "height": 612.0,
+                "panels": [396.0, 396.0],
+                "boxes": {
+                  "picture": {
+                    "carries": "picture",
+                    "panel": 2,
+                    "from": "page",
+                    "top": -9,
+                    "height": 351.72,
+                    "inner": 0,
+                    "outer": -9,
+                    "empty": true,
+                    "ground": "@field",
+                    "order": -1
+                  },
+                  "title": {
+                    "carries": {"words": "{title}"},
+                    "panel": 2,
+                    "from": "page",
+                    "top": 356.72,
+                    "inner": 17.01,
+                    "outer": 28.35,
+                    "height": 96,
+                    "shrink": 0.3,
+                    "stands": "end",
+                    "style": {
+                      "font": "@heading",
+                      "weight": 700,
+                      "scale": 3.4,
+                      "lineScale": 3.0,
+                      "colour": "@accent",
+                      "align": "start",
+                      "hyphenate": false
+                    }
+                  },
+                  "front": {
+                    "carries": {"part": "front"},
+                    "panel": 2,
+                    "top": 426.7,
+                    "foot": 0,
+                    "shrink": 0.6,
+                    "style": {"scale": 1.3, "lineScale": 1.3, "align": "start", "hyphenate": false, "indentFirst": 0}
+                  },
+                  "back": {
+                    "carries": {"part": "back"},
+                    "panel": 1,
+                    "top": 0,
+                    "foot": 0,
+                    "stands": "end",
+                    "style": {
+                      "scale": 0.9,
+                      "lineScale": 0.9,
+                      "align": "start",
+                      "hyphenate": false,
+                      "indentFirst": 0,
+                      "between": 0
+                    }
+                  },
+                  "text": null
+                }
+              },
+              "inside-two": {
+                "width": 792.0,
+                "height": 612.0,
+                "panels": [396.0, 396.0],
+                "boxes": {
+                  "text": {"carries": "text", "panel": 1, "top": 0, "foot": 0, "textOrder": 1},
+                  "text-2": {"carries": "text", "panel": 2, "top": 0, "foot": 0, "textOrder": 2}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "colours",
+      "options": [
+        {"id": "blue", "design": {"colours": {"accent": "#1f5a73", "field": "#1f5a73"}}},
+        {"id": "red", "design": {"colours": {"accent": "#a8362b", "field": "#a8362b"}}},
+        {"id": "green", "design": {"colours": {"accent": "#2f6b4f", "field": "#2f6b4f"}}},
+        {"id": "black", "design": {"colours": {"accent": "#1d1d1b", "field": "#1d1d1b"}}}
+      ]
+    }
+  ],
+  "contents": [{"part": "body"}],
+  "kinds": [],
+  "passageKinds": [],
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {"words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": ""},
+  "outputs": [{"id": "document", "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]}]
+}
