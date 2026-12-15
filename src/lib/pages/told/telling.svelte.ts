@@ -7,9 +7,10 @@
  * pointed at. One for each view of pages, made with it (`PagesView.svelte`),
  * and had by what is in that view through `tellingOf`.
  *
- * What no longer fits is said at once where it comes of a change, and a box
- * that is full where it is taken; *Leave it* takes the words away, and the
- * mark stays. Nothing of it is printed, and no count of it is shown
+ * What no longer fits is said at once where it comes of a change near
+ * something adjusted by hand, and a box that is full where it is taken; the
+ * least lines broken elsewhere have their mark alone. *Leave it* takes the
+ * words away, and the mark stays. Nothing of it is printed, and no count of it is shown
  * elsewhere.
  */
 
@@ -92,7 +93,10 @@ export class Telling {
         if (!made) return;
         const keys = new Set(now.map(keyOf));
         if (before) {
-          const come = now.find((one) => one.kind === 'broken' && !before!.has(keyOf(one)));
+          const come = now.find(
+            (one) =>
+              one.kind === 'broken' && !before!.has(keyOf(one)) && this.#adjustedNear(one.page),
+          );
           if (come) this.open = keyOf(come);
         }
         if (this.open && !keys.has(this.open)) this.open = null;
@@ -100,6 +104,12 @@ export class Telling {
         before = keys;
       });
     });
+  }
+
+  /** Something adjusted by hand acts on a page, or on the one before or after it. */
+  #adjustedNear(page: number): boolean {
+    const pages = this.#pages.pages;
+    return [page - 1, page, page + 1].some((n) => !!pages[n - 1]?.adjusted?.length);
   }
 
   /** What has its words shown: that which was opened, or the box that is full where it is taken. */

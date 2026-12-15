@@ -203,6 +203,9 @@ adjust-widows = Least lines at the top of a page
     .also = widow, orphan
 adjust-orphans = Least lines at the foot of a page
     .also = orphan, widow, club line
+# The least lines that may stand alone on the last page before what begins a new page, as the next chapter does.
+adjust-end-lines = Least lines on a last page
+    .also = widow, end, last page
 adjust-together = All of it on one page
     .also = keep, do not break, do not divide
 adjust-with-next = On the same page as the next

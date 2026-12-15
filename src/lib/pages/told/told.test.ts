@@ -232,7 +232,7 @@ describe('where what is told of stands on a page', () => {
     };
     expect(troubleArea(map, over)).toMatchObject({ x: 360, y: 50, width: 80, height: 30 });
     const broken = (
-      rule: 'heading' | 'foot' | 'head',
+      rule: 'heading' | 'foot' | 'head' | 'end',
       steps: MapThing['place']['steps'],
     ): Trouble => ({
       kind: 'broken',
@@ -245,6 +245,8 @@ describe('where what is told of stands on a page', () => {
     // Of a paragraph of five lines, those at the foot, and those at the head.
     expect(troubleArea(map, broken('foot', [{ block: 0 }]))).toMatchObject({ y: 74, height: 36 });
     expect(troubleArea(map, broken('head', [{ block: 0 }]))).toMatchObject({ y: 50, height: 36 });
+    // Too few lines alone on a last page: those at the head, as of a paragraph that has too few there.
+    expect(troubleArea(map, broken('end', [{ block: 0 }]))).toMatchObject({ y: 50, height: 36 });
   });
 });
 
@@ -270,6 +272,10 @@ describe('what is told beside a place, and the ways that mend it', () => {
     const { a, about } = document();
     expect(wordsOf(about, { ...heading, place: { element: a, steps: ['name'] } })).toBe(
       'The heading “Chapter one” now stands alone, with its text on the next page.',
+    );
+    const end = { ...heading, rule: 'end' as const, place: { element: a, steps: [{ block: 0 }] } };
+    expect(wordsOf(about, end)).toBe(
+      'Too few lines stand alone on this page, the last before a new page.',
     );
     expect(wordsOf(about, { ...full, contains: a })).toBe(
       'This box is full. 12 lines of “Chapter one” are left over and not printed.',
@@ -314,6 +320,7 @@ describe('what is told beside a place, and the ways that mend it', () => {
     expect(pictureMend(map, SIZE, 60)).toBe(null);
     expect(mendsOf({ ...heading, rule: 'foot' }, map, SIZE)[0]).toBe('line-too');
     expect(mendsOf({ ...heading, rule: 'later', room: undefined }, map, SIZE)).toEqual(['leave']);
+    expect(mendsOf({ ...heading, rule: 'end', room: undefined }, map, SIZE)).toEqual(['leave']);
   });
 
   it('says what each way does', () => {

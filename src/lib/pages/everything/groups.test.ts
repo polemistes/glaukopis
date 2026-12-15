@@ -547,6 +547,7 @@ describe('finding a setting', () => {
       'Shortest last line',
       'Least lines at the top of a page',
       'Least lines at the foot of a page',
+      'Least lines on a last page',
     ]);
     expect(names('paragraph', 'leading')).toEqual(['Line spacing']);
     expect(names('page', 'bleed')).toEqual(['Printed past the edge']);

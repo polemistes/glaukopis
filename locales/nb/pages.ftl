@@ -491,6 +491,8 @@ pages-told-foot = For få linjer av dette avsnittet står nederst på siden, res
 pages-told-head = For få linjer av dette avsnittet står øverst på siden, resten på siden før.
 pages-told-divided = Dette avsnittet skal holdes samlet, og er nå delt mellom to sider.
 pages-told-later = Et bilde eller en tabell som er skrevet her hadde ikke plass, og står på en senere side.
+# Om en side som slutter før noe som begynner en ny side, med færre linjer enn som kan stå alene der.
+pages-told-end = For få linjer står alene på denne siden, den siste før en ny side.
 # Måtene å bøte på det som ikke lenger passer.
 pages-told-heading-too = Flytt overskriften også
 pages-told-line-too = Flytt linjen også

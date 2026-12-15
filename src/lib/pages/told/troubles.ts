@@ -69,6 +69,8 @@ export function wordsOf(about: Pick<About, 'project' | 'called'>, one: Told): st
       return t('pages-told-divided');
     case 'later':
       return t('pages-told-later');
+    case 'end':
+      return t('pages-told-end');
   }
 }
 

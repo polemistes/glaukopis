@@ -203,6 +203,9 @@ adjust-widows = Færrest linjer øverst på en side
     .also = enke, horunge
 adjust-orphans = Færrest linjer nederst på en side
     .also = horunge, enke, franskbrødunge
+# Færrest linjer som kan stå alene på den siste siden før noe som begynner en ny side, slik det neste kapittelet gjør.
+adjust-end-lines = Færrest linjer på en siste side
+    .also = enke, slutt, siste side
 adjust-together = Alt på én side
     .also = hold samlet, ikke del
 adjust-with-next = På samme side som det neste

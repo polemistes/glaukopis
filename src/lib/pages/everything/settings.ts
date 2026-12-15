@@ -180,6 +180,7 @@ const PARAGRAPH = [
 
   count('widows', { least: 1 }),
   count('orphans', { least: 1 }),
+  count('endLines', { least: 1 }),
   on('together'),
   on('withNext'),
   on('withBefore'),

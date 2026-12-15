@@ -480,6 +480,8 @@ pages-told-foot = Too few lines of this paragraph stand at the foot of the page,
 pages-told-head = Too few lines of this paragraph stand at the head of the page, the rest on the page before.
 pages-told-divided = This paragraph is to be kept together, and is now divided between two pages.
 pages-told-later = A picture or a table written here had no room, and stands on a later page.
+# Of a page that ends before what begins a new page, with fewer lines than may stand alone there.
+pages-told-end = Too few lines stand alone on this page, the last before a new page.
 # The ways to mend what no longer fits.
 pages-told-heading-too = Move the heading too
 pages-told-line-too = Move the line too

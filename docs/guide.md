@@ -1663,9 +1663,15 @@ beside the place, in a small panel with the ways to mend it that are plain:
 **Leave it** takes the words away; a small sign stays beside the place, in
 the colour of a warning, and pressing it says them again. The same is said of
 a line of a paragraph alone at the head of a page, and of a picture or a table
-that had no room where it is written and stands on a later page. It is said
-only of pages where something was placed or adjusted by hand, or of the page
-after one. Nothing of it is printed.
+that had no room where it is written and stands on a later page. These are
+said only of pages where something was placed or adjusted by hand, or of the
+page after one. Nothing of it is printed.
+
+Too few lines of a paragraph at the foot or the head of a page, and too few
+lines alone on the last page before a new page, have their sign wherever they
+are, also where nothing was adjusted: Glaukopis tries to keep these rules
+itself, and the sign is where it could not. Its words are said when you press
+it.
 
 #### A box that is full
 
@@ -1746,8 +1752,12 @@ it was. A paragraph is often a line too long by a word or two, and this is how
 a page is made to hold it.
 
 Glaukopis does the same by itself where a chapter, or anything else before a
-new page, would end with a line or two alone at the top of a page: a paragraph
-on the page before is set a little closer, so that the page holds them.
+new page, would end with too few lines alone at the top of a page: a paragraph
+on the page before is set a little closer, so that the page holds them, or
+where that cannot be done, a little wider, so that enough lines come over to
+stand together. How many lines are enough is **Least lines on a last page**
+under **Keep together**, three unless you say otherwise; at **1** a line may
+stand alone there. Where neither can be done, a sign beside the lines says so.
 
 #### Keeping the pages
 

@@ -152,6 +152,7 @@ export function troubleArea(map: PageMap, trouble: Trouble): Area | null {
     case 'foot':
       return around(lines.slice(-AT_MOST).map(lineArea));
     case 'head':
+    case 'end':
       return around(lines.slice(0, AT_MOST).map(lineArea));
     case 'later': {
       // What had no room is not on the page: the mark stands at the foot of its text.
