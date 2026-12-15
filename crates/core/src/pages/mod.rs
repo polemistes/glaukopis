@@ -68,6 +68,8 @@ pub mod held;
 mod held_tests;
 pub mod lacks;
 #[cfg(test)]
+mod lacks_tests;
+#[cfg(test)]
 mod laid_tests;
 pub mod laying;
 #[cfg(test)]
