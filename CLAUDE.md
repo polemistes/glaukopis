@@ -314,7 +314,11 @@ which starts it where it takes `src-tauri` for the application.
    the whole editor down, and with it the session. The cap is half of the
    machine's memory, or `CAPPED_MEMORY=5G` before the command: read
    `MemAvailable` first and give less where little is free
-   (`docs/two-computers.md` has what each computer bears).
+   (`docs/two-computers.md` has what each computer bears). A unit that
+   waits on memory is stopped by the script with the reason in its log:
+   run it again with fewer jobs, never leave one to crawl. Nothing large goes
+   into `/tmp` or a scratchpad, which are held in memory: a copy of a
+   program goes into `target/copies/`.
 
 CI (`tests.yml`) runs `pnpm build`, `cargo fmt --check`, clippy with
 `-D warnings`, `cargo test --workspace --locked`, `prettier --check src`,

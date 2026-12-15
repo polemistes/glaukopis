@@ -32,6 +32,11 @@ The session may end without warning, in the middle of your work. Therefore:
   the main thread reviews, merges and pushes.
 - Never build under `/tmp`. Your working copy has its own `target`, unless
   your brief gives you one to share.
+- Never copy a program, a build or anything large into `/tmp` or the
+  scratchpad: on the first computer `/tmp` is held in memory, and what lies
+  there is taken from every build. A copy of a program goes into
+  `target/copies/` of the folder you build in, and is taken away when you
+  are done with it.
 - Before every commit of Rust: `cargo test --workspace` and `cargo clippy
   --workspace --all-targets -- -D warnings`. Of the interface: `pnpm check`
   and `pnpm test`.

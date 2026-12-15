@@ -875,11 +875,12 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
   outside the folder): a throwaway configuration with `server.fs.strict: false` runs them.
 - Helpers can build into the main folder's `target` (`CARGO_TARGET_DIR`, `CARGO_INCREMENTAL=0`), where all that the
   program depends on is built: three of them took some 11 GB of the disk, which is taken away
-  after them (the folders of `target/debug/build/glaukopis*` whose `.d` files name a worktree). Each copies its program away at once and names
-  the copy by `GLAUKOPIS_E2E_BINARY`.
+  after them (the folders of `target/debug/build/glaukopis*` whose `.d` files name a worktree). Each copies its program away at once, into
+  `target/copies/` and never into `/tmp` or the scratchpad, which on the first computer are held in memory (two such
+  copies of a gigabyte each were among what stopped the builds of step 24), and names the copy by `GLAUKOPIS_E2E_BINARY`.
 - Tell helpers never to wait by `pgrep -f`, which finds its own command, and to leave the long dice: those are
   thrown at the end of a stage over everything put together (see *How much is checked in a step*), from a copy of the optimized test program (`cargo test --release
-  --no-run`, then the copy run from `crates/core` with `GLAUKOPIS_DICE=20`).
+  --no-run`, then the copy, in `target/copies/`, run from `crates/core` with `GLAUKOPIS_DICE=20`).
 - `cargo test` builds the program without its window's files: `pnpm e2e:build` again before any script.
 - Look at the pages and at the scripts' pictures, also where every check passes: in each step so far something was
   found only so. A new dependency that the core names is in the credits (`src/lib/settings/credits.ts`), or

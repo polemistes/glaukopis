@@ -154,6 +154,19 @@ it says to `run-<name>.log`, whose last line is `exit <code>`.
   nothing is said. The unit gets no swap, so the cap is what it says.
 - Cargo gets one compiler for every 2 GB of the cap, unless
   `CARGO_BUILD_JOBS` says how many.
+- A unit is not slowed down at its cap but stopped there, and the last line
+  of its log says so. A unit that waited for memory more than half the time
+  for five minutes (the share its cgroup's `memory.pressure` tells) is
+  stopped too, with the reason in its log: at its cap, or on a machine whose
+  memory is full, a build crawled for hours and did nothing (2026-12-15:
+  seven hours). It says as it begins how much memory is free and which
+  other capped units run.
+
+As a session begins, `scripts/leftovers.sh` (run by `.claude/settings.json`)
+takes away what sessions that are over left in `/tmp`, which on the first
+computer is held in memory, and tells the session how much memory is free
+and which capped units run. Nothing large is put in `/tmp` or a scratchpad:
+a copy of a program goes into `target/copies/`.
 - Several arguments are the command as it was given, with its quoting. One
   argument is a line for the shell, for a pipe or two commands after one
   another. (The script of before joined its arguments into one line, and a
