@@ -515,6 +515,18 @@ Text pasted as text keeps every line break: a lone one as a break within
 the paragraph, an empty line between paragraphs, and each further empty line
 as an empty paragraph.
 
+**What you copy** is what you selected, as it is seen. Pasted into another
+program as plain text, it is the words: a line break is a new line, an empty
+line stands between paragraphs and none between the points of a list, each
+point has its bullet, its number or its box and is set in by its depth, a
+citation reads as it is shown, *(Nagy 1979, 73)*, the words of a note stand
+in brackets where the note is, and a row of a table is a line with a tab
+between its cells. Nothing is added for italics or anything else. A program
+that takes more, as a word processor does, is given the lists as lists, the
+quotations as quotations and the italics as italics. Pasted into a text in
+Glaukopis, what you copied is what it was: its kinds of paragraph, its
+indents and numbers, its citations and its notes.
+
 What a sign has done is undone by **Backspace**, should the sign have been
 meant as a sign.
 
@@ -2019,7 +2031,7 @@ selected alone, as the arrows select it on their way through the text. It is
 copied as words, and for a program that takes more with the titles in
 italics. Pasted into a text in Glaukopis it is the citation again, not its
 words. Words copied together with their citations are copied as all text is,
-the citations by their keys (see *Your document as Org*).
+the citations as they are shown (see *What you copy*, under *The text*).
 
 What you cite is thereby among the references of the document: there is
 nothing else to do to put it there. The panel of references
@@ -5826,12 +5838,10 @@ written by Glaukopis comes back as the document it was; one you wrote
 yourself, or one from Org mode, is read as well as it can be, and what has
 no place in a document is kept as a draft paragraph, so that nothing is lost.
 
-**The clipboard** speaks Org too. What you copy is, as plain text, its Org
-form, so that a quotation or a list keeps its shape when it is pasted into a
-plain text editor; a space at the end of a line is copied as it is, without
-the backslash and braces the Org file keeps it with. Text pasted that is
-written in Org (a block, a list, a citation) comes in with its kinds and
-marks. Text that is not Org is pasted as before, line by line.
+**Text pasted that is written in Org** (a block, a list, a citation) comes
+in with its kinds and marks. Text that is not Org is pasted as before, line
+by line. What you copy is not Org, but as it is seen (see *What you copy*,
+under *The text*).
 
 **The history and the review** can show what changed as Org: tick **Show as
 Org** to see the text as it was and as it is, the lines taken out and put in

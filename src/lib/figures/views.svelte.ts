@@ -64,6 +64,12 @@ function documentOf(
   };
 }
 
+/** What the words that point elsewhere in the text of an editor say there, by their target and form: for what is copied. */
+export function pointedIn(view: EditorView): (target: string, form: string) => string {
+  const of = untrack(() => documentOf(view));
+  return (target, form) => (of ? pointerText(of.numbers.byId.get(target), refForm(form)) : '');
+}
+
 /** What the design of the document says of where things of a kind stand. */
 export function usualIn(view: EditorView, kind: 'figure' | 'table' | 'equation'): Usual {
   return usualOf(documentOf(view)?.shown, kind);

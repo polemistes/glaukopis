@@ -221,13 +221,13 @@ try {
   );
   await app.screenshot('copying-4-pasted');
 
-  // Words copied with a citation are copied as they were: as Org, the citation by its key.
+  // Words copied with a citation are copied as they are seen, the citation as it is shown.
   await app.keys(['Control', 'a']);
   await app.keys(['Control', 'c']);
-  held = await copied(/cite:/);
+  held = await copied(/^As was said/);
   check(
-    'words copied with their citations are copied as before, as Org',
-    /^As was said \[cite:@nagy1979[^\]]*45\] and more\./.test(held.text),
+    'words copied with their citations are copied as they are seen, the citation as it is shown',
+    /^As was said \(Nagy 1979, 45\) and more\./.test(held.text),
     short(held.text),
   );
   await sleep(1500);

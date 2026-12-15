@@ -2,7 +2,8 @@
 // speaker), a quotation, a list, a note, a citation of a work of the
 // library and a comment, written in by pasting Org; its folder holds
 // project.org and references.bib once it is saved, each line as the Org
-// form has it; what is copied of the text is Org; and the folder, opened
+// form has it; what is copied of the text is as it is seen, not Org, and
+// its HTML has the quotation and the list as such; and the folder, opened
 // as an Org file from the home page, makes a new document whose Org form
 // is the first's.
 
@@ -179,7 +180,7 @@ try {
   await app.waitFor('.thread', 3000);
   await sleep(300);
 
-  // --- What is copied as text is Org ---
+  // --- What is copied as text is as it is seen; its HTML has the quotation and the list ---
   const prologue = await app.exec(
     `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('prologue'));
      return s.querySelector('.body .prose > p:last-child');`,
@@ -188,7 +189,7 @@ try {
   await sleep(150);
   await app.keys(['Control', 'a']);
   await sleep(250);
-  const copied = await app.exec(
+  const copiedBoth = await app.exec(
     `const pm = document.activeElement.closest('.prose');
      const kept = {};
      const e = new Event('copy', { bubbles: true, cancelable: true });
@@ -196,12 +197,23 @@ try {
        setData: (t, v) => { kept[t] = v; }, getData: (t) => kept[t] ?? '', clearData: () => {}, types: [],
      } });
      pm.dispatchEvent(e);
-     return kept['text/plain'] ?? '';`,
+     return [kept['text/plain'] ?? '', kept['text/html'] ?? ''];`,
+  );
+  const [copied, copiedHtml] = copiedBoth;
+  check(
+    'what is copied as text is as it is seen: no signs of Org, the points with bullets, the citation as shown',
+    !copied.includes('#+BEGIN') &&
+      !copied.includes('[cite:') &&
+      copied.includes('Sing, goddess, the wrath of Achilles.') &&
+      copied.includes('• The ship\n• The fleece') &&
+      copied.includes('(Nagy 1979, 73)') &&
+      copied.includes('[So Nagy, who is not alone.]'),
+    copied.split('\n').slice(0, 6).join(' / '),
   );
   check(
-    'what is copied as text is Org',
-    copied.includes('#+BEGIN_VERSE') && copied.includes('#+BEGIN_QUOTE') && copied.includes('[cite:@nagy1979 73]'),
-    copied.split('\n').slice(0, 3).join(' / '),
+    'and its HTML has the quotation and the list as such',
+    /<blockquote>.*Sing, goddess/.test(copiedHtml) && /<ul><li><p data-kind="item">The ship/.test(copiedHtml),
+    copiedHtml.slice(0, 200),
   );
   await app.press('ArrowRight');
 

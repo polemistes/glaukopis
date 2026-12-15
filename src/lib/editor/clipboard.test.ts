@@ -1,15 +1,16 @@
 import { EditorState } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
-import { DOMParser as PMParser, Fragment, Slice } from 'prosemirror-model';
+import { DOMParser as PMParser, Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
+import { EditorView } from 'prosemirror-view';
 import {
-  copiedAsUsual,
   copiedHtml,
-  copiedText,
+  copiedOf,
   loneCitation,
   looksLikeOrg,
   pastedTextSlice,
-  wordsOf,
+  seenText,
 } from './clipboard';
+import { citationLabel } from './references.svelte';
 import { citationWritten } from '$lib/library/written';
 import { bodySchema } from './schema';
 
@@ -45,101 +46,154 @@ describe('text pasted as text', () => {
   });
 });
 
-describe('text copied as Org', () => {
+describe('what is copied', () => {
   const { nodes } = bodySchema;
-  const nagy = {
-    id: 'R1',
-    key: 'nagy1979',
-    type: 'book',
-    fields: {},
-    names: {},
-    modified: '',
-    authors: 'Nagy',
-    year: '1979',
-    title: 'The Best of the Achaeans',
-    container: '',
-  };
+  const cited = [{ id: 'R1', locator: '73' }];
+  const shown = citationLabel(cited, 'normal', 'en');
+  const p = (attrs: Record<string, unknown> | null, ...content: (string | PMNode)[]) =>
+    nodes.paragraph.create(
+      attrs,
+      content.map((c) => (typeof c === 'string' ? bodySchema.text(c) : c)),
+    );
+  const cell = (words: string) => nodes.table_cell.create(null, p(null, words));
   const doc = () =>
     bodySchema.node('doc', null, [
-      nodes.paragraph.create(null, [
-        bodySchema.text('As was said '),
-        nodes.citation.create({ items: [{ id: 'R1', locator: '73' }], mode: 'normal' }),
+      p(
+        null,
+        'As was said ',
+        nodes.citation.create({ items: cited, mode: 'normal' }),
         nodes.hard_break.create(),
-        bodySchema.text('and '),
+        'and ',
         bodySchema.text('more', [bodySchema.marks.em.create()]),
         nodes.footnote.create(null, [bodySchema.text('A note.')]),
+      ),
+      p({ kind: 'item' }, 'One'),
+      p({ kind: 'numbered', indent: 1 }, 'First'),
+      p({ kind: 'numbered', indent: 1 }, 'Second'),
+      p({ kind: 'item' }, 'Two'),
+      p({ kind: 'quote' }, 'Sing, goddess.'),
+      p({ kind: 'quote' }, 'Of the wrath.'),
+      nodes.tabular.create(null, [
+        nodes.table_caption.create(null, bodySchema.text('Ships')),
+        nodes.table.create(null, [
+          nodes.table_row.create(null, [cell('Achaeans'), cell('1186')]),
+          nodes.table_row.create(null, [cell('Trojans'), cell('0')]),
+        ]),
       ]),
-      nodes.paragraph.create({ kind: 'item' }, [bodySchema.text('One')]),
-      nodes.paragraph.create({ kind: 'item' }, [bodySchema.text('Two')]),
-      nodes.paragraph.create({ kind: 'quote' }, [bodySchema.text('Sing, goddess.')]),
     ]);
+  const seen = (slice: Slice) => seenText(slice, { language: 'en' });
 
-  it('is Org: citations by their keys, a break, marks, a note, a list and a quotation', () => {
-    const text = copiedText(new Slice(doc().content, 0, 0), 'en', () => ({ references: [nagy] }));
-    expect(text).toBe(
+  it('is as it is seen: a break a new line, no signs, a citation as shown, a note in brackets, points with their bullets and numbers set in by their depth, a table in rows', () => {
+    expect(seen(new Slice(doc().content, 0, 0))).toBe(
       [
-        'As was said [cite:@nagy1979 73] \\\\',
-        'and /more/[fn::A note.]',
+        `As was said ${shown}`,
+        'and more [A note.]',
         '',
-        '- One',
-        '- Two',
+        '• One',
+        '    1. First',
+        '    2. Second',
+        '• Two',
         '',
-        '#+BEGIN_QUOTE',
         'Sing, goddess.',
-        '#+END_QUOTE',
+        '',
+        'Of the wrath.',
+        '',
+        'Ships',
+        '',
+        'Achaeans\t1186',
+        'Trojans\t0',
       ].join('\n'),
     );
   });
 
-  it('writes a space at the end of a line as it is, with nothing after it', () => {
-    const para = (text: string) => bodySchema.nodes.paragraph.create(null, [bodySchema.text(text)]);
-    const one = bodySchema.nodes.doc.create(null, [para('words ')]);
-    expect(copiedText(new Slice(one.content, 0, 0), 'en')).toBe('words ');
-    const two = bodySchema.nodes.doc.create(null, [para('first '), para('second')]);
-    expect(copiedText(new Slice(two.content, 0, 0), 'en').split('\n')[0]).toBe('first ');
+  it('within a paragraph is the words alone, half a word as half', () => {
+    expect(seen(doc().slice(4, 11))).toBe('was sai');
   });
 
-  it('what is copied within a paragraph is a line of Org', () => {
-    const d = doc();
-    const slice = d.slice(4, 11);
-    expect(copiedText(slice, 'en')).toBe('was sai');
-  });
-
-  it('is read back as it was, pasted as text', () => {
-    const text = copiedText(new Slice(doc().content, 0, 0), 'en', () => ({ references: [nagy] }));
-    const state = EditorState.create({ schema: bodySchema });
-    const slice = pastedTextSlice(text, state.doc.resolve(1), bodySchema, () => ({
-      references: [nagy],
-    }));
-    const back = state.tr.replaceSelection(slice).doc;
-    expect(back.toJSON()).toEqual(doc().toJSON());
-  });
-
-  it('copies points to tick as Org writes them, and pastes them back ticked as they were', () => {
+  it('counts numbers from one given by hand, ticks boxes, and keeps the lines of a point under its words', () => {
     const list = bodySchema.node('doc', null, [
-      nodes.paragraph.create({ kind: 'todo' }, [bodySchema.text('Buy bread')]),
-      nodes.paragraph.create({ kind: 'todo', done: true, indent: 1 }, [bodySchema.text('Read')]),
+      p({ kind: 'numbered' }, nodes.linemark.create({ number: '7' }), 'Seventh'),
+      p({ kind: 'numbered' }, 'Eighth', nodes.hard_break.create(), 'and more'),
+      p({ kind: 'todo' }, 'Buy bread'),
+      p({ kind: 'todo', done: true, indent: 1 }, 'Read'),
+      p({ kind: 'numbered' }, 'Again from one'),
     ]);
-    const text = copiedText(new Slice(list.content, 0, 0), 'en');
-    expect(text).toBe('- [ ] Buy bread\n  - [X] Read');
-    expect(looksLikeOrg(text)).toBe(true);
-    const state = EditorState.create({ schema: bodySchema });
-    const back = state.tr.replaceSelection(
-      pastedTextSlice(text, state.doc.resolve(1), bodySchema),
-    ).doc;
-    expect(back.toJSON()).toEqual(list.toJSON());
+    expect(seen(new Slice(list.content, 0, 0))).toBe(
+      [
+        '7. Seventh',
+        '8. Eighth',
+        '   and more',
+        '☐ Buy bread',
+        '    ☑ Read',
+        '1. Again from one',
+      ].join('\n'),
+    );
   });
 
-  it('the words of what is copied, where it is not Org: the citations as they are shown', () => {
-    const text = wordsOf(new Slice(doc().content, 0, 0), 'en');
-    expect(text.startsWith('As was said ')).toBe(true);
-    expect(text).toContain('\nand more [A note.]\n\nOne');
+  it('keeps lines of code and the speeches of a screenplay close, and a parenthetical in its brackets', () => {
+    const text = bodySchema.node('doc', null, [
+      p({ kind: 'code' }, 'let a = 1;'),
+      p({ kind: 'code' }, 'let b = 2;'),
+      p({ kind: 'character' }, 'MEDEA'),
+      p({ kind: 'parenthetical' }, 'quietly'),
+      p({ kind: 'dialogue' }, 'Go.'),
+    ]);
+    expect(seen(new Slice(text.content, 0, 0))).toBe(
+      'let a = 1;\nlet b = 2;\n\nMEDEA\n(quietly)\nGo.',
+    );
   });
 
-  it('the HTML copied has the citations as they are shown', () => {
-    const html = copiedHtml(bodySchema, () => 'en').serializeFragment(doc().content);
-    const span = (html as DocumentFragment).querySelector('span[data-citation]');
-    expect(span?.textContent?.length).toBeGreaterThan(0);
+  it('as HTML has lists as lists, nested within their points, and quotations as block quotations', () => {
+    const holder = document.createElement('div');
+    holder.innerHTML = copiedOf(new Slice(doc().content, 0, 0), 'en').html;
+    expect(holder.querySelector('ul > li > p[data-kind="item"]')?.textContent).toBe('One');
+    expect([...holder.querySelectorAll('ul > li > ol > li > p')].map((e) => e.textContent)).toEqual(
+      ['First', 'Second'],
+    );
+    expect([...holder.querySelectorAll('ul > li')].length).toBe(2);
+    expect(
+      [...holder.querySelectorAll('blockquote > p[data-kind="quote"]')].map((e) => e.textContent),
+    ).toEqual(['Sing, goddess.', 'Of the wrath.']);
+    expect(holder.querySelector('span[data-citation]')?.textContent).toBe(shown);
+    // It says that it comes from Glaukopis, as an editor's own copy does.
+    expect(holder.firstElementChild?.getAttribute('data-pm-slice')).toBe('0 0 []');
+  });
+
+  it('a number given by hand is the value of its point in the HTML', () => {
+    const list = bodySchema.node('doc', null, [
+      p({ kind: 'numbered' }, nodes.linemark.create({ number: '7' }), 'Seventh'),
+    ]);
+    const holder = document.createElement('div');
+    holder.innerHTML = copiedOf(new Slice(list.content, 0, 0), 'en').html;
+    expect(holder.querySelector('ol > li')?.getAttribute('value')).toBe('7');
+  });
+
+  /** What an editor makes of what it copied, pasted back into an empty text, as JSON. */
+  function back(html: string): unknown {
+    const place = document.createElement('div');
+    const view = new EditorView(place, {
+      state: EditorState.create({ schema: bodySchema }),
+      clipboardSerializer: copiedHtml(bodySchema, () => 'en'),
+    });
+    view.pasteHTML(html, new Event('paste') as ClipboardEvent);
+    const doc = view.state.doc;
+    view.destroy();
+    return doc.toJSON();
+  }
+
+  it('pasted back from the HTML of the editor, it is the text it was', () => {
+    const place = document.createElement('div');
+    const view = new EditorView(place, {
+      state: EditorState.create({ schema: bodySchema, doc: doc() }),
+      clipboardSerializer: copiedHtml(bodySchema, () => 'en'),
+    });
+    const { dom } = view.serializeForClipboard(new Slice(doc().content, 0, 0));
+    view.destroy();
+    expect(back(dom.innerHTML)).toEqual(doc().toJSON());
+  });
+
+  it('pasted back from the HTML that the pages copy, it is the text it was', () => {
+    expect(back(copiedOf(new Slice(doc().content, 0, 0), 'en').html)).toEqual(doc().toJSON());
   });
 });
 
@@ -225,10 +279,10 @@ describe('a citation selected alone', () => {
     expect(loneCitation(Slice.empty)).toBeNull();
   });
 
-  it('is copied as all text is where the style cannot write it: as Org, and as HTML that says which citation it is', () => {
+  it('is copied as all text is where the style cannot write it: as it is shown, and as HTML that says which citation it is', () => {
     const slice = new Slice(Fragment.from(citation()), 0, 0);
-    const usual = copiedAsUsual(slice, 'en');
-    expect(usual.text).toMatch(/^\[cite:@[^\]]*73\]$/);
+    const usual = copiedOf(slice, 'en');
+    expect(usual.text).toBe(citationLabel(said.items, 'normal', 'en'));
     const holder = document.createElement('div');
     holder.innerHTML = usual.html;
     const span = holder.querySelector('span[data-citation]')!;

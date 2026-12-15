@@ -93,8 +93,8 @@ try {
   await app.waitUntil(`return document.getElementById('paste-field').value !== ''`, 5000, 'the field').catch(() => {});
   const value = await app.exec(`return document.getElementById('paste-field').value`);
   const heard = await app.exec('return window.__heard ?? ""');
-  // The text copies with its marks as Org: *beta*.
-  check('a field takes the text', value.startsWith('Alpha *beta* gamma.'), JSON.stringify(value));
+  // The text copies as it is seen, with no signs for its marks.
+  check('a field takes the text', value.startsWith('Alpha beta gamma.'), JSON.stringify(value));
   check('and its own handler hears what is pasted', heard === value, JSON.stringify(heard));
 
   const errors = await app.pageErrors();
