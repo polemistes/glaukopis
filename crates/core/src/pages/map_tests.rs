@@ -385,13 +385,20 @@ fn a_citation_is_one_thing_in_all_its_words_and_its_note_is_of_it() {
     maps_are_right(&doc, &in_text);
     assert_eq!(cited(&in_text, Kind::Text), 3, "Nagy 1979, 5");
     let read = read_in(&doc, &design, "chicago-notes-bibliography");
-    let in_note = Book::new(read, design);
+    let in_note = Book::new(read, design.clone());
     maps_are_right(&doc, &in_note);
     assert_eq!(cited(&in_note, Kind::Text), 1, "the sign of the note");
     assert!(cited(&in_note, Kind::Note) > 5, "all of the note");
     // And the letter is found in the text, not in the note.
-    let found = find(&in_note, &Spot { place, at: 12 }, 1).unwrap();
+    let found = find(&in_note, &Spot { place: place.clone(), at: 12 }, 1).unwrap();
     assert!(found.y < 200.0 && found.height < 30.0, "{found:?}");
+
+    // A full stop right after it, which the style puts before the sign, is a word of its own beside that.
+    doc.sections[0].blocks = vec![para(vec![text("As was said "), cite("r1", Some("5")), text(".")])];
+    let read = read_in(&doc, &design, "chicago-notes-bibliography");
+    let in_note = Book::new(read, design);
+    maps_are_right(&doc, &in_note);
+    assert_eq!(cited(&in_note, Kind::Text), 1, "the sign of the note");
 }
 
 #[test]

@@ -1152,6 +1152,14 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
         is_word: bool,
         end: usize,
     }
+    // Where the things printed in the line were written: a word never reaches over one, as a full stop that a note
+    // style moved before the sign of a note would reach from the word before it.
+    let things: Vec<u32> = letters
+        .iter()
+        .map(|of| ready.came(of.start..of.end))
+        .filter(|(.., came)| *came == Came::Thing)
+        .map(|(from, ..)| from)
+        .collect();
     let mut out: Vec<Word> = Vec::new();
     for of in &letters {
         let text = &ready.text[of.start..of.end];
@@ -1167,6 +1175,7 @@ fn words(ready: &Ready, mut letters: Vec<Placed>) -> Vec<MapWord> {
             !ready.text[word.end.min(of.start)..of.start].contains(char::is_whitespace)
                 && (word.thing == thing || (came == Came::Nothing && word.thing.is_none()))
                 && !(word.is_word && begins.binary_search(&of.start).is_ok())
+                && (thing.is_some() || !things.iter().any(|&at| at < word.from.max(from) && at >= word.to.min(to)))
         });
         match goes_on {
             Some(word) => {
