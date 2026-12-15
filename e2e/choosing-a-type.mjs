@@ -67,7 +67,7 @@ writeFileSync(join(desk, 'book.md'), text);
 const app = await App.launch({ width: 1600, height: 1000 });
 /** What the choosing has made, by the type: its page and a sum of its picture; `coming` while it is made, `failed` where it could not be. */
 const made = () => app.exec(`return window.__glaukopisChoosing?.made() ?? null`);
-const general = ['plain', 'article', 'paper', 'report', 'book', 'textbook', 'thesis', 'novel', 'novel-manuscript', 'short-story', 'story-collection', 'poems', 'play', 'screenplay', 'blog-post', 'letter', 'manuscript', 'news-article', 'presentation'];
+const general = ['plain', 'article', 'paper', 'report', 'book', 'non-fiction', 'textbook', 'thesis', 'novel', 'novel-manuscript', 'short-story', 'story-collection', 'poems', 'play', 'screenplay', 'blog-post', 'letter', 'manuscript', 'news-article', 'presentation'];
 const typeEl = (id) => `document.querySelector('[data-choosing] [data-type="${id}"]')`;
 const panel = () =>
   app.exec(

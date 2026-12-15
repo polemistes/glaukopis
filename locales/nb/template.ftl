@@ -64,7 +64,8 @@ template-called-plain = Vanlig dokument
 template-called-paper = Oppgave
 template-called-article = Tidsskriftartikkel
 template-called-report = Rapport
-template-called-book = Fagbok
+template-called-book = Akademisk bok
+template-called-non-fiction = Sakprosa
 template-called-textbook = Lærebok
 template-called-thesis = Avhandling
 template-called-novel = Roman
@@ -87,3 +88,4 @@ template-requirement-anonymity = Anonymt
 ## den har med seg: bare der navnet ikke sier hva den er.
 
 template-described-plain = Generell tekst.
+template-described-non-fiction = En bok som forteller om noe, for enhver leser: historie, biografi, populærvitenskap.

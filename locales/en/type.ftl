@@ -82,3 +82,11 @@ type-choice-colour-black = Black
 # Families of fonts, a serif for the text and a sans serif for the headings: not translated.
 type-choice-font-libertinus = Libertinus
 type-choice-font-liberation = Liberation
+
+## Books: Non-fiction and Academic book.
+
+type-choice-page-156x234mm = 156 × 234 mm
+type-choice-page-135x215mm = 135 × 215 mm
+type-choice-page-170x240mm = 170 × 240 mm
+# The title of the book on pages at the left, and the name of the chapter on those at the right.
+type-choice-head-title-chapter = The title and the chapter

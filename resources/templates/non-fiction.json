@@ -1,0 +1,538 @@
+{
+  "id": "non-fiction",
+  "name": "Non-fiction",
+  "group": "book",
+  "source": {
+    "name": "The parts and the pages of a book that tells of something for a general reader, as trade publishers set a history, a biography or a book of popular science, with the front and back matter of the Chicago Manual of Style",
+    "url": "",
+    "checked": "2026-12-15",
+    "confidence": "medium",
+    "notes": "One type for every kind of book that tells of something: chapters with names, notes at the end of the book under the name of each chapter, pictures with what is said of them. A biography or a history is made of it and saved as a type of one's own."
+  },
+  "basedOn": "plain",
+  "style": "chicago-notes-bibliography",
+  "design": {
+    "divisions": [{ "name": "part", "said": true }, { "name": "chapter", "through": true }, "section"],
+    "pages": {
+      "text": {
+        "width": 442.2,
+        "height": 663.31,
+        "top": 58,
+        "foot": 65.31,
+        "inner": 54,
+        "outer": 66,
+        "grid": 15,
+        "even": true,
+        "boxes": {
+          "number": { "foot": -36 },
+          "head": {
+            "carries": { "words": "{name-chapter}" },
+            "top": -28,
+            "inner": 30,
+            "outer": 30,
+            "style": { "align": "middle", "caps": "small", "tracking": 0.05 }
+          }
+        },
+        "left": {
+          "boxes": { "head": { "carries": { "words": "{title}" } } }
+        }
+      },
+      "opening": { "boxes": { "head": null } },
+      "quiet": { "boxes": { "head": null, "number": null } },
+      "copyright": { "based": "quiet", "boxes": { "text": { "stands": "end" } } },
+      "apart": { "based": "quiet", "top": 170 },
+      "notes": { "boxes": { "head": { "carries": { "words": "{name-1}" } } } }
+    },
+    "uses": {
+      "all": { "front": "i" },
+      "part": { "page": "quiet", "then": ["text"], "begins": "right" },
+      "chapter": { "page": "opening", "then": ["text"] },
+      "title-page": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "half-title": { "page": "quiet", "then": ["quiet"], "begins": "right" },
+      "own-page": { "page": "quiet", "then": ["quiet"] },
+      "dedication": { "page": "apart", "then": ["quiet"], "begins": "right" },
+      "epigraph": { "page": "apart", "then": ["quiet"], "begins": "right" },
+      "copyright": { "page": "copyright", "then": ["copyright"] },
+      "contents": { "page": "opening", "then": ["text"], "begins": "right" },
+      "list-of-figures": { "page": "opening", "then": ["text"] },
+      "front-section": { "page": "opening", "then": ["text"] },
+      "back-section": { "page": "opening", "then": ["text"] },
+      "notes": { "page": "opening", "then": ["notes"] },
+      "bibliography": { "page": "opening", "then": ["text"] }
+    },
+    "styles": {
+      "text": { "size": 11, "lineSpacing": 15, "indentFirst": 13, "grid": true, "figures": "oldstyle" },
+      "heading": { "weight": 400, "figures": "oldstyle", "grid": false },
+      "heading-1": { "scale": 1.6364, "lineScale": 1.4667, "align": "middle", "before": 90, "after": 45 },
+      "heading-2": { "based": "heading-section" },
+      "heading-3": { "scale": 1, "lineScale": 1, "italic": true, "before": 15, "after": 4 },
+      "heading-4": { "based": "heading-3" },
+      "heading-chapter": {
+        "based": "heading",
+        "align": "middle",
+        "scale": 1.6364,
+        "lineScale": 1.4667,
+        "numbered": true,
+        "sign": "1",
+        "signOver": true,
+        "before": 90,
+        "after": 45,
+        "begins": "page"
+      },
+      "heading-chapter-sign": { "scale": 1.8, "after": 4 },
+      "text-after-heading-chapter": { "leadWords": 4 },
+      "heading-section": {
+        "based": "heading",
+        "scale": 1,
+        "lineScale": 1,
+        "caps": "small",
+        "tracking": 0.05,
+        "align": "middle",
+        "before": 22,
+        "after": 8
+      },
+      "heading-front": { "based": "heading-chapter", "numbered": false },
+      "heading-appendix": { "based": "heading-chapter", "numbered": true, "sign": "A" },
+      "heading-part": {
+        "based": "heading-chapter",
+        "scale": 1.8182,
+        "lineScale": 1.6,
+        "sign": "@part I",
+        "before": 150,
+        "after": 30
+      },
+      "heading-part-sign": { "scale": 0.55, "caps": "small", "tracking": 0.08 },
+      "quote": { "scale": 0.9091, "lineScale": 0.8667, "indentStart": 22, "indentEnd": 22, "before": 8, "after": 8 },
+      "epigraph": { "indentStart": 60 },
+      "figure": { "before": 15, "after": 15, "grid": false },
+      "table": { "before": 15, "after": 15, "grid": false },
+      "caption-figure": { "numbered": false },
+      "caption-table": { "numbered": false },
+      "caption": { "scale": 0.8636, "lineScale": 0.8, "italic": true, "align": "middle", "grid": false },
+      "notes-title": { "based": "heading", "begins": "page" },
+      "notes-name": { "caps": "small", "tracking": 0.05, "weight": 400, "align": "middle", "before": 15, "after": 6 },
+      "endnote": { "grid": false },
+      "reference": { "grid": false },
+      "title-page-title": { "weight": 400, "before": 120 },
+      "title-page-subtitle": { "italic": true, "before": 6 },
+      "title-page-authors": { "caps": "small", "tracking": 0.06, "before": 60 },
+      "half-title": { "weight": 400 },
+      "dedication": { "before": 0 },
+      "contents": { "grid": false, "indentEnd": 30, "tabs": [{ "align": "end", "past": true }] },
+      "contents-1": { "weight": 400, "before": 6 },
+      "contents-notes": { "based": "contents-1", "before": 18 },
+      "contents-chapter": { "based": "contents", "indentHanging": 22, "entry": "{number}\t{name}\t{page}", "tabs": [{ "at": 22, "align": "start" }, { "align": "end", "past": true }], "before": 6 },
+      "contents-part": {
+        "based": "contents",
+        "align": "middle",
+        "caps": "small",
+        "tracking": 0.06,
+        "indentHanging": 0,
+        "indentEnd": 0,
+        "entry": "{number} {name}",
+        "before": 18,
+        "after": 4,
+        "withNext": true
+      }
+    },
+    "parts": {
+      "part": { "heading": "heading-part" },
+      "chapter": { "heading": "heading-chapter" },
+      "section": { "heading": "heading-section" },
+      "front-section": { "heading": "heading-front" },
+      "back-section": { "heading": "heading-front" },
+      "contents": { "heading": "heading-front" },
+      "list-of-figures": { "heading": "heading-front" },
+      "bibliography": { "heading": "heading-front" }
+    },
+    "contents": { "upto": "chapter" },
+    "notes": { "at": "end", "again": "chapter", "ends": 0, "title": "@notes" }
+  },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "156x234mm",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 442.2,
+                "height": 663.31
+              }
+            }
+          }
+        },
+        {
+          "id": "6x9in",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 432,
+                "height": 648
+              }
+            }
+          }
+        },
+        {
+          "id": "135x215mm",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 382.68,
+                "height": 609.45
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "options": [
+        {
+          "id": "libertinus-serif",
+          "design": {
+            "fonts": {
+              "text": "Libertinus Serif",
+              "heading": "Libertinus Serif"
+            }
+          }
+        },
+        {
+          "id": "literata",
+          "design": {
+            "fonts": {
+              "text": "Literata",
+              "heading": "Literata"
+            }
+          }
+        },
+        {
+          "id": "liberation-serif",
+          "design": {
+            "fonts": {
+              "text": "Liberation Serif",
+              "heading": "Liberation Serif"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "begins",
+      "options": [
+        {
+          "id": "next",
+          "design": {
+            "uses": {
+              "chapter": {
+                "begins": null
+              }
+            }
+          }
+        },
+        {
+          "id": "right",
+          "design": {
+            "uses": {
+              "chapter": {
+                "begins": "right"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "options": [
+        {
+          "id": "foot",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": {
+                    "foot": -36
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "top",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": {
+                    "top": -28,
+                    "foot": null,
+                    "outer": 0,
+                    "width": 30,
+                    "style": {
+                      "align": "end"
+                    }
+                  }
+                },
+                "left": {
+                  "boxes": {
+                    "number": {
+                      "style": {
+                        "align": "start"
+                      }
+                    }
+                  }
+                }
+              },
+              "opening": {
+                "boxes": {
+                  "number": {
+                    "top": null,
+                    "foot": -36,
+                    "outer": null,
+                    "width": null,
+                    "style": {
+                      "align": "middle"
+                    }
+                  }
+                },
+                "left": {
+                  "boxes": {
+                    "number": {
+                      "style": {
+                        "align": "middle"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "none",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "number": null
+                },
+                "left": {
+                  "boxes": {
+                    "number": null
+                  }
+                }
+              },
+              "opening": {
+                "boxes": {
+                  "number": null
+                },
+                "left": {
+                  "boxes": {
+                    "number": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "options": [
+        {
+          "id": "title-chapter",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "head": {
+                    "carries": {
+                      "words": "{name-chapter}"
+                    }
+                  }
+                },
+                "left": {
+                  "boxes": {
+                    "head": {
+                      "carries": {
+                        "words": "{title}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "chapter",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "head": {
+                    "carries": {
+                      "words": "{name-chapter}"
+                    }
+                  }
+                },
+                "left": {
+                  "boxes": {
+                    "head": {
+                      "carries": {
+                        "words": "{name-chapter}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "title",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "head": {
+                    "carries": {
+                      "words": "{title}"
+                    }
+                  }
+                },
+                "left": {
+                  "boxes": {
+                    "head": {
+                      "carries": {
+                        "words": "{title}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "none",
+          "design": {
+            "pages": {
+              "text": {
+                "boxes": {
+                  "head": null
+                },
+                "left": {
+                  "boxes": {
+                    "head": null
+                  }
+                }
+              },
+              "notes": {
+                "boxes": {
+                  "head": null
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contents": [
+    {
+      "kind": "cover"
+    },
+    {
+      "part": "half-title"
+    },
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "copyright"
+    },
+    {
+      "kind": "dedication"
+    },
+    {
+      "kind": "epigraph"
+    },
+    {
+      "part": "contents"
+    },
+    {
+      "part": "list-of-figures"
+    },
+    {
+      "kind": "foreword"
+    },
+    {
+      "kind": "preface"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "afterword"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    },
+    {
+      "kind": "about-the-author"
+    }
+  ],
+  "kinds": [
+    "cover",
+    "blurb",
+    "copyright",
+    "dedication",
+    "epigraph",
+    "foreword",
+    "preface",
+    "afterword",
+    "appendix",
+    "acknowledgements",
+    "glossary",
+    "about-the-author"
+  ],
+  "passageKinds": ["epigraph", "attribution", "break"],
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution",
+    "8": "break"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
+  "outputs": [
+    {
+      "id": "document",
+      "targets": ["pdf", "docx", "odt", "latex", "markdown", "html", "epub"]
+    }
+  ]
+}

@@ -66,6 +66,7 @@ template-called-paper = Paper
 template-called-article = Journal article
 template-called-report = Report
 template-called-book = Academic book
+template-called-non-fiction = Non-fiction
 template-called-textbook = Textbook
 template-called-thesis = Thesis
 template-called-novel = Novel
@@ -88,3 +89,4 @@ template-requirement-anonymity = Anonymous
 ## what it brings: only where its name does not say what it is.
 
 template-described-plain = Generic text.
+template-described-non-fiction = A book that tells of something, for any reader: a history, a biography, popular science.

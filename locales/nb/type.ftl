@@ -62,3 +62,10 @@ type-choice-colour-red = Rød
 type-choice-colour-black = Svart
 type-choice-font-libertinus = Libertinus
 type-choice-font-liberation = Liberation
+
+## Bøker: Sakprosa og Akademisk bok.
+
+type-choice-page-156x234mm = 156 × 234 mm
+type-choice-page-135x215mm = 135 × 215 mm
+type-choice-page-170x240mm = 170 × 240 mm
+type-choice-head-title-chapter = Tittelen og kapittelet
