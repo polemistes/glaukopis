@@ -240,3 +240,18 @@ export function copiedAsUsual(
     holder.appendChild(copiedHtml(schema, () => language).serializeFragment(slice.content));
   return { text: copiedText(slice, language, org), html: holder.innerHTML };
 }
+
+/**
+ * What is copied, from the text or from the pages: its words as they are
+ * seen, for other programs, and its HTML, for them and for Glaukopis,
+ * which reads back from it all that there was. `own` are the kinds of
+ * paragraph of the writer's own.
+ */
+export function copiedOf(
+  slice: Slice,
+  language: string | null | undefined,
+  own: readonly { id: string; basedOn?: string | null }[] = [],
+): { text: string; html: string } {
+  void own;
+  return copiedAsUsual(slice, language);
+}
