@@ -211,7 +211,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     set('columns'),
     group('grid', 'lineOfGrid facingEven'),
     group('ground', 'ground'),
-    group('numbers', 'usesNumbers usesCount single'),
+    group('numbers', 'usesNumbers usesFront usesCount single'),
   ],
   element: [
     group('', 'number named'),
@@ -221,7 +221,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('', 'colours'),
     group('fonts', 'fonts'),
     group('divisions', 'divisions'),
-    group('numbers', 'usesNumbers usesCount single'),
+    group('numbers', 'usesNumbers usesFront usesCount single'),
     set('notes'),
     set('contents'),
     set('lines'),
@@ -267,7 +267,7 @@ export const settingName = (id: string, kind?: Kind) => t(messageOf(id, kind));
 /** Where the settings of the columns of a page are, which are those of the box of its text. */
 const OF_COLUMNS = 'boxes/text/';
 /** What is said of the whole document though a page is taken. */
-const OF_WHOLE = ['usesNumbers', 'usesCount', 'single'];
+const OF_WHOLE = ['usesNumbers', 'usesFront', 'usesCount', 'single'];
 const IN_COLUMNS = new Set(SETS.columns.split(' '));
 
 /** The usual sizes of pages, in millimetres. */

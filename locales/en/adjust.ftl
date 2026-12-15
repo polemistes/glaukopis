@@ -539,6 +539,10 @@ adjust-uses-count = First page number
     .also = start, folio
 adjust-uses-numbers = Page numbers
     .also = roman, arabic, folio, pagination
+adjust-uses-front = Pages before the text
+    .also = front matter, prelims, roman, folio
+# The pages before the text are numbered on with it.
+adjust-front-with-the-rest = With the text
 adjust-numbers-1 = 1, 2, 3
 adjust-numbers-i = i, ii, iii
 adjust-numbers-roman = I, II, III

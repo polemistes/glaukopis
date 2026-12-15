@@ -134,7 +134,11 @@ impl<'a> Reader<'a> {
             Some(GeneratedPart::Contents) => self.contents(n, place, items),
             Some(GeneratedPart::ListOfFigures) => self.list_of(n, "list-of-figures", place, items),
             Some(GeneratedPart::ListOfTables) => self.list_of(n, "list-of-tables", place, items),
-            Some(GeneratedPart::TitlePage) => self.title_page(&Details::of(stretch, self.doc), place, items),
+            Some(GeneratedPart::TitlePage) => {
+                // Under an element whose name is printed, that name is its title already.
+                let titled = self.settled[n].over.is_none_or(|m| self.row[m].heading.is_none());
+                self.title_page(&Details::of(stretch, self.doc), titled, place, items)
+            }
             Some(GeneratedPart::HalfTitle) => {
                 self.titled("half-title", Details::of(stretch, self.doc).title, place, items)
             }
@@ -324,8 +328,10 @@ impl<'a> Reader<'a> {
 
     // ---- what is told of the document
 
-    fn title_page(&mut self, of: &Details<'a>, place: &Place, items: &mut Vec<Item>) {
-        self.titled("title-page-title", of.title, place, items);
+    fn title_page(&mut self, of: &Details<'a>, titled: bool, place: &Place, items: &mut Vec<Item>) {
+        if titled {
+            self.titled("title-page-title", of.title, place, items);
+        }
         let language = self.language;
         let authors = of.in_role(Role::Author);
         let names = |role: Role| of.in_role(role).iter().map(|c| c.name.trim().to_owned()).collect::<Vec<_>>();

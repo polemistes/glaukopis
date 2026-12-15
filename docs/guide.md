@@ -1267,6 +1267,10 @@ press it to go there.
 - **The document** has its colours and its fonts, by names that everything on the pages
   can be said by: change one, and all that is said by it follows. It also has what it
   is divided into. With the panel open and nothing taken, it is of the document.
+- **Page numbers** can be counted apart for **Pages before the text**: the title page,
+  the contents, a preface. Choose *i, ii, iii* there, and those pages are numbered so,
+  while the text itself begins at 1 on a right-hand page. **With the text** numbers them
+  all on together. The academic book, the textbook and the thesis begin so.
 
 A colour is chosen among those of the document, the plain ones or any other, also
 in inks, with how much shows through it; the ground of something can go from one colour to

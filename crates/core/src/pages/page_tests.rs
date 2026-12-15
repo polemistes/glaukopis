@@ -385,6 +385,48 @@ fn a_page_says_its_number_and_the_names_it_stands_under() {
     assert_eq!(running(&flow, &pages, &d)[first].page, "5");
 }
 
+/// Where the document says how the pages before its text are numbered, they are numbered so, and its text begins on a
+/// page at the right with the number 1, in the form of the document's other pages; a document with no text before which
+/// anything stands has its pages numbered as ever.
+#[test]
+fn the_pages_before_the_text_are_numbered_by_themselves() {
+    let mut d = textbook_design();
+    d.uses.insert(super::sheet::ALL.into(), serde_json::from_value(json!({"front": "i"})).unwrap());
+    let mut doc = textbook(2);
+    let preface = |sections| crate::document::Part {
+        kind: "preface".into(),
+        element: Some("pre".into()),
+        title: vec![text("Preface")],
+        sections,
+        ..Default::default()
+    };
+    // A preface of one page, so that the text would begin on a page at the left if it were not to stand at the right.
+    doc.parts.push(preface(vec![section("pre", 0, "", vec![prose(60, 1)])]));
+    let (flow, pages) = made(&doc, &d);
+    let says: Vec<String> = running(&flow, &pages, &d).into_iter().map(|r| r.page).collect();
+    let text =
+        |flow: &Flow, p: &Page| !p.is_left_empty() && p.on.is_some_and(|n| flow.read.elements[n].name == "Chapter 0");
+    let first = pages.iter().position(|p| text(&flow, p)).unwrap();
+    assert_eq!(first % 2, 0, "the text begins at the right");
+    let before: Vec<&str> = says[..first].iter().map(String::as_str).collect();
+    assert_eq!(before, ["i", "ii"][..first]);
+    assert_eq!(says[first..first + 3], ["1", "2", "3"]);
+    assert_eq!(says.last().unwrap(), &(pages.len() - first).to_string());
+
+    // Said in another form, the text has that, and begins on the next page where no page faces another.
+    d.uses.get_mut(super::sheet::ALL).unwrap().numbers = Some("I".into());
+    d.single = true;
+    let (flow, pages) = made(&doc, &d);
+    let says: Vec<String> = running(&flow, &pages, &d).into_iter().map(|r| r.page).collect();
+    let first = pages.iter().position(|p| text(&flow, p)).unwrap();
+    assert_eq!((first, says[0].as_str(), says[first].as_str(), says[first + 1].as_str()), (1, "i", "I", "II"));
+
+    // With nothing before it, nothing is numbered by itself.
+    let (flow, pages) = made(&textbook(1), &d);
+    assert_eq!(flow.read.pages.front, None);
+    assert_eq!(running(&flow, &pages, &d)[0].page, "I");
+}
+
 #[test]
 fn a_name_begins_on_the_page_it_is_the_first_of() {
     let d = textbook_design();

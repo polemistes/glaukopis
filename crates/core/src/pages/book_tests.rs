@@ -1053,7 +1053,8 @@ fn divided(which: usize) -> (Document, Design) {
                 "uses": {
                     "part": {"page": "divider", "then": ["text"], "begins": "right"},
                     "chapter": {"page": "opening"},
-                    "preface": {"page": "opening", "numbers": "i"}
+                    "preface": {"page": "opening", "numbers": "i"},
+                    "all": {"front": "i"}
                 }
             });
             (tree(&written, blocks), in_parts(more))

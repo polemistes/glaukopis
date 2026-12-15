@@ -33,7 +33,7 @@ const WHERE: Record<string, { kinds: Kind[]; as?: (name: string) => string }> = 
   notes: { kinds: ['note', 'document'], as: (name) => `notes/${name}` },
   contents: { kinds: ['entry', 'document'], as: (name) => `contents/${name}` },
   lines: { kinds: ['document'], as: (name) => `lines/${name}` },
-  uses: { kinds: ['element'], as: (name) => `uses/${name}` },
+  uses: { kinds: ['element', 'document'], as: (name) => `uses/${name}` },
 };
 const settingsOf = (kind: Kind) => GROUPS[kind].flatMap(([, ...settings]) => settings);
 
@@ -175,6 +175,7 @@ const whole: AllTold = {
     'boxes/notes': 'pages/text/boxes/notes',
     'uses/count': 'uses/all/count',
     'uses/numbers': 'uses/all/numbers',
+    'uses/front': 'uses/all/front',
     ...Object.fromEntries(['single', 'divisions', 'colours', 'fonts'].map((n) => [n, n])),
   },
 };
@@ -354,6 +355,8 @@ describe('everything about one thing', () => {
     expect(saidAt(of, 'columns', 2, here)).toEqual(['Only this page', { 'boxes/text/columns': 2 }]);
     expect(saidAt(of, 'columns', 2, all)[1]).toEqual({ 'pages/text/boxes/text/columns': 2 });
     expect(saidAt(of, 'usesNumbers', 'i', all)).toEqual(['All pages', { 'uses/all/numbers': 'i' }]);
+    // The pages before the text are said of the document too, as the rest of their numbers.
+    expect(saidAt(of, 'usesFront', 'i', all)).toEqual(['All pages', { 'uses/all/front': 'i' }]);
   });
 
   it('holds of the pages made as this one, or of all, where those are not the same', () => {

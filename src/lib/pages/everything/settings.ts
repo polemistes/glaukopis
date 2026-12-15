@@ -415,6 +415,17 @@ const USES = [
     ],
     { names: ['uses/numbers'], none: 'adjust-as-the-document' },
   ),
+  choice(
+    'usesFront',
+    [
+      ['i', 'adjust-numbers-i'],
+      ['I', 'adjust-numbers-roman'],
+      ['1', 'adjust-numbers-1'],
+      ['a', 'adjust-numbers-a'],
+      ['A', 'adjust-numbers-letters'],
+    ],
+    { names: ['uses/front'], none: 'adjust-front-with-the-rest' },
+  ),
   on('named', { names: ['parts/named'], only: 'design' }),
 ] as const;
 

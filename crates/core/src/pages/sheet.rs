@@ -343,6 +343,9 @@ pub struct Use {
     pub count: Option<u32>,
     /// How its pages are numbered, by an example: `1`, `i`.
     pub numbers: Option<String>,
+    /// Of the document: how the pages before its own text are numbered, by an example (`i`); the first page of that
+    /// text then has the number 1, as the document's pages are numbered, and stands at the right where pages face.
+    pub front: Option<String>,
 }
 
 impl Use {
@@ -355,6 +358,7 @@ impl Use {
             begins: self.begins.or(there.begins),
             count: self.count.or(there.count),
             numbers: self.numbers.clone().or_else(|| there.numbers.clone()),
+            front: self.front.clone().or_else(|| there.front.clone()),
         }
     }
 }

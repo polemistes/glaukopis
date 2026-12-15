@@ -233,7 +233,10 @@ fn begins_in_boxes(flow: &Flow, page: &Page) -> Option<usize> {
 pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let read = &flow.read;
     let all = design.uses.get(ALL);
-    let mut form = Sign::read(all.and_then(|u| u.numbers.as_deref()).unwrap_or("1"), None);
+    // Where the pages before the text are numbered by themselves, that holds until the text begins with numbers of its own.
+    let first =
+        read.pages.front.as_ref().map(|front| front.numbers.as_str()).or(all.and_then(|u| u.numbers.as_deref()));
+    let mut form = Sign::read(first.unwrap_or("1"), None);
     let mut number = all.and_then(|u| u.count).unwrap_or(1);
     // The elements with a name that stand in the running text, and those that are a division, by where they begin.
     let named = |e: &Element| e.level > 0 && !e.name.is_empty();
@@ -251,7 +254,9 @@ pub fn of(flow: &Flow, pages: &[Page], design: &Design) -> Vec<Running> {
     let mut divisions = vec![None; design.divisions.len()];
     let mut out = Vec::with_capacity(pages.len());
     for page in pages {
+        // A page left empty so that the element begins at the other side is still of what came before.
         if page.opens
+            && !page.is_left_empty()
             && let Some(own) = page.on.and_then(|n| read.elements[n].pages.as_ref())
         {
             number = own.count.unwrap_or(number);

@@ -276,6 +276,24 @@ fn told() -> Document {
     doc
 }
 
+/// A title page about an element, as one that says who wrote a chapter, has neither the pages nor the boxes that the
+/// document's own has: it stands in the text of the chapter, after its name.
+#[test]
+fn a_title_page_about_an_element_has_no_pages_of_its_own() {
+    let doc = told();
+    let design = with(json!({
+        "pages": {"quiet": {"boxes": {"number": null}}, "text": {"boxes": {"by": {"carries": {"part": "title-page"}, "top": -20}}}},
+        "uses": {"title-page": {"page": "quiet", "then": ["quiet"]}}
+    }));
+    let (flow, pages) = made_of(read(&doc, &design), &design);
+    let named = |name: &str| flow.read.elements.iter().position(|e| e.name == name).unwrap();
+    let (title, of_one) = (named("Title"), named("Of one"));
+    assert!(flow.read.elements[title].pages.is_some(), "the document's own has its pages");
+    assert!(flow.read.elements[of_one].pages.is_none() && flow.read.elements[of_one].on.is_none());
+    assert!(pages.iter().any(|page| page.on == Some(title)));
+    assert!(pages.iter().all(|page| page.on != Some(of_one)));
+}
+
 #[test]
 fn a_title_page_tells_what_the_details_have_each_in_its_style() {
     let doc = told();
@@ -294,8 +312,14 @@ fn a_title_page_tells_what_the_details_have_each_in_its_style() {
     );
     assert_eq!(lines(&read, "Half"), ["half-title| On the Iliad"]);
     assert_eq!(lines(&read, "Words"), ["keywords| Keywords:_wrath, heroes"]);
-    // Under an element it is about that.
-    assert_eq!(lines(&read, "Of one"), ["title-page-title| One", "title-page-date| 1980"]);
+    // Under an element it is about that, whose printed name is its title already; where that is not printed, it has it.
+    assert_eq!(lines(&read, "Of one"), ["title-page-date| 1980"]);
+    let mut unnamed = doc.clone();
+    unnamed.sections[0].printed = Some(false);
+    assert_eq!(
+        lines(&read_in(&unnamed, &Design::plain(), STYLE), "Of one"),
+        ["title-page-title| One", "title-page-date| 1980"]
+    );
     // The writer's own text there comes after what is made, at its own place.
     let last = read.elements[1].items.end - 1;
     assert_eq!(read.items[last].place.steps, [Step::Block(0)]);

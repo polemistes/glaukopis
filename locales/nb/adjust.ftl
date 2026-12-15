@@ -537,6 +537,10 @@ adjust-uses-count = Første sidetall
     .also = begynn, pagina
 adjust-uses-numbers = Sidetall
     .also = romertall, paginering
+adjust-uses-front = Sidene før teksten
+    .also = tittelsider, romertall, pagina
+# Sidene før teksten nummereres videre sammen med den.
+adjust-front-with-the-rest = Med teksten
 adjust-numbers-1 = 1, 2, 3
 adjust-numbers-i = i, ii, iii
 adjust-numbers-roman = I, II, III

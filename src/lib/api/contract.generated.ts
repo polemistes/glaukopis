@@ -4720,6 +4720,7 @@ export const designForType: templates.DesignForType = {
       "all": {
         "begins": null,
         "count": null,
+        "front": null,
         "numbers": null,
         "page": "text",
         "then": []
@@ -4733,6 +4734,7 @@ export const designForType: templates.DesignForType = {
     "uses/all": {
       "begins": null,
       "count": null,
+      "front": null,
       "numbers": null,
       "page": "page-a",
       "then": []
@@ -8974,6 +8976,7 @@ export const pagesKnown: pages.SettingsKnown = {
     "usual": {
       "begins": null,
       "count": null,
+      "front": null,
       "numbers": null,
       "page": "",
       "then": []

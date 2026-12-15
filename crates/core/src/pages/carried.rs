@@ -26,6 +26,7 @@ use super::order::Stretch;
 use super::settings::{Begins, Said};
 use super::sheet::{BoxDesign, Carries, Use};
 use super::within::Within;
+use crate::templates::GeneratedPart;
 
 /// How many times it is settled what boxes name, where one that does is on the pages of what another names.
 const AGAIN: usize = 12;
@@ -52,6 +53,8 @@ pub struct Pages {
     /// The number its first page has, and how its pages are numbered.
     pub count: Option<u32>,
     pub numbers: Option<String>,
+    /// Of the document's own: where its text begins on pages of its own, and how the pages before it are numbered.
+    pub front: Option<Front>,
     /// The boxes for pictures on those of its pages that come once, each with
     /// which page that is; and that of the rest.
     pub pictures: Vec<(usize, Said)>,
@@ -63,6 +66,15 @@ pub struct Pages {
     /// How many of them come before the last that was laid by hand, with it: a design of
     /// one page's own (`own` in `sheet.rs`), which is made though nothing is put on it.
     pub kept: usize,
+}
+
+/// The pages before the text of a document, numbered by themselves.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Front {
+    /// The element the text begins with, by its number in the row.
+    pub text: usize,
+    /// How the pages before it are numbered, by an example: `i`.
+    pub numbers: String,
 }
 
 /// How something is carried by a box.
@@ -120,6 +132,7 @@ impl Pages {
             begins: of.and_then(|u| u.begins),
             count: of.and_then(|u| u.count),
             numbers: of.and_then(|u| u.numbers.clone()),
+            front: None,
             pictures: (0..last).flat_map(|on| pictures(on).map(move |style| (on, style))).collect(),
             pictures_after: pictures(last).next(),
             designs,
@@ -255,7 +268,11 @@ fn settle_with(
     within: &Within,
     given: &HashMap<usize, Said>,
 ) -> (Vec<Settled>, Pages) {
-    let whole = Pages::of(design, 0, design.uses.get(super::sheet::ALL));
+    let all = design.uses.get(super::sheet::ALL);
+    let mut whole = Pages::of(design, 0, all);
+    // Where the pages before the text are numbered by themselves, the text begins on pages of its own.
+    let front = all.and_then(|u| u.front.as_deref()).filter(|form| !form.trim().is_empty());
+    let text = front.and_then(|_| row.iter().position(begins_the_text));
     let mut out: Vec<Settled> = Vec::with_capacity(row.len());
     // Those that the next may stand under, the nearest last.
     let mut open: Vec<usize> = Vec::new();
@@ -287,16 +304,35 @@ fn settle_with(
         let by = within.nth(n);
         let holds = within.design(by).unwrap_or(design);
         // What says something of its pages has some of its own: as those that go on where it stands.
-        let own = within.has_pages(n).then(|| {
+        let own = (within.has_pages(n) || text == Some(n)).then(|| {
             let about = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
             let last = about.designs.last().cloned().unwrap_or_default();
             Use { page: last.clone(), then: vec![last], ..Use::default() }
         });
-        let used = match (holds.use_of(stretch.element, stretch.names(), level), own) {
+        // A title page or a half title about an element, as one under a chapter that says who wrote it, is none of the
+        // document's: it has neither the pages nor the boxes that those have.
+        let one_of = |part: &str| {
+            matches!(GeneratedPart::of_kind(part), Some(GeneratedPart::TitlePage | GeneratedPart::HalfTitle))
+        };
+        let names: Vec<&str> = match over.is_some() && stretch.part.is_some_and(one_of) {
+            true => Vec::new(),
+            false => stretch.names().collect(),
+        };
+        let used = match (holds.use_of(stretch.element, names.iter().copied(), level), own) {
             // What nobody says of them is as where it stands.
             (Some(used), Some(own)) if used.page.trim().is_empty() => Some(used.over(&own)),
             (used, own) => used.or(own),
         };
+        // It is numbered from 1, as the document's pages are, and begins as a book's text does where nothing else is said.
+        let used = used.map(|used| match text == Some(n) {
+            true => Use {
+                count: used.count.or(Some(1)),
+                numbers: used.numbers.or_else(|| all.and_then(|u| u.numbers.clone())).or_else(|| Some("1".into())),
+                begins: used.begins.or(Some(if design.single { Begins::Page } else { Begins::Right })),
+                ..used
+            },
+            false => used,
+        });
         if let Some(used) = used {
             let pages = Pages::of(holds, by, Some(&used));
             if stretch.may_be_numbered() {
@@ -309,7 +345,6 @@ fn settle_with(
             out.push(here);
             continue;
         }
-        let names: Vec<&str> = stretch.names().collect();
         if !names.is_empty() {
             let pages = here.on.and_then(|m| out[m].pages.as_ref()).unwrap_or(&whole);
             let (once, after) = pages.for_part(&names);
@@ -327,7 +362,18 @@ fn settle_with(
         }
         out.push(here);
     }
+    // Where nothing stands before the text, nothing is numbered by itself.
+    whole.front = text
+        .filter(|&n| n > 0 && out[n].on == Some(n))
+        .zip(front)
+        .map(|(text, numbers)| Front { text, numbers: numbers.to_owned() });
     (out, whole)
+}
+
+/// Whether the document's own text begins with an element: it is no part of another kind than the text, as a preface or
+/// a contents is, nor stands in one, and has something to print.
+fn begins_the_text(stretch: &Stretch) -> bool {
+    stretch.part.is_none() && !stretch.within_part && (stretch.name.is_some() || !stretch.blocks.is_empty())
 }
 
 /// Which elements are as deep as something goes, as one goes through them.
