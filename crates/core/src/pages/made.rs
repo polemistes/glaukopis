@@ -372,7 +372,8 @@ impl<'a> Reader<'a> {
         if plain(title).is_empty() && !has_formula(title) {
             return;
         }
-        let under = self.under(Stands::of(style));
+        let after = self.after(style, items.last().or_else(|| self.before()));
+        let under = self.under(Stands::after(style, &after));
         let mut ready = Ready::new(under.look.clone());
         self.name(&mut ready, &under, title, &mut Here::made(place));
         self.one_more(style.to_owned(), style, text_of(ready), place, items);
@@ -383,7 +384,9 @@ impl<'a> Reader<'a> {
         if words.trim().is_empty() {
             return;
         }
-        let under = self.under(Stands::of(style));
+        // A line of a title block under a chapter's name can look otherwise than those of the document's own title page.
+        let after = self.after(style, items.last().or_else(|| self.before()));
+        let under = self.under(Stands::after(style, &after));
         let mut ready = Ready::new(under.look.clone());
         let sign = self.worded(&mut ready, &under, style, &Sign::words(&under.look.sign, self.language));
         self.words(&mut ready, words.trim(), &under.look, &mut Here::made(place));

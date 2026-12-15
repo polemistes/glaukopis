@@ -331,6 +331,12 @@ fn a_title_page_tells_what_the_details_have_each_in_its_style() {
     let design = with(json!({"styles": {"title-page-authors": {"sign": "@written-by", "signOver": true}}}));
     let authors = lines(&read_in(&doc, &design, STYLE), "Title")[1].clone();
     assert_eq!(authors, "title-page-authors| Skrevet av\nAnn Owl, Bo Wren og Cy Rook");
+    // Under the name of an element, its lines can look otherwise, as what stands after a name can.
+    let design = with(json!({"styles": {"title-page-date-after-heading": {"italic": true}}}));
+    let read = read_in(&doc, &design, STYLE);
+    let italic = |name: &str| made(&read, name).iter().map(|item| ready(item).look.italic).collect::<Vec<_>>();
+    assert_eq!(italic("Of one"), [true]);
+    assert!(italic("Title").iter().all(|italic| !italic));
     let doc = Document { title: vec![], keywords: vec![], ..doc };
     let read = read_in(&doc, &Design::plain(), STYLE);
     assert!(lines(&read, "Half").is_empty() && lines(&read, "Words").is_empty());

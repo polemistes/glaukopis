@@ -722,6 +722,11 @@ impl<'a> Stands<'a> {
     pub(super) fn of(style: &'a str) -> Stands<'a> {
         Stands { style, ..Default::default() }
     }
+
+    /// The same with what is said of it for what it stands after: [`Reader::after`].
+    pub(super) fn after(style: &'a str, after: &'a str) -> Stands<'a> {
+        Stands { style, after, ..Default::default() }
+    }
 }
 
 /// What a paragraph stands in: the design that holds there, its style, how
@@ -1235,7 +1240,7 @@ impl<'a> Reader<'a> {
 
     /// The last thing in the row that is of the same text, where the one
     /// that is read now goes on after it.
-    fn before(&self) -> Option<&Item> {
+    pub(super) fn before(&self) -> Option<&Item> {
         let last = self.out.items.iter().rev().find(|i| i.lane == self.lane)?;
         (!matches!(last.what, What::Opening(_))).then_some(last)
     }
@@ -1243,7 +1248,7 @@ impl<'a> Reader<'a> {
     /// What is said of a paragraph for the thing it stands after:
     /// `text-after-heading-scene` for the name of an element that is of that
     /// division, `text-after-heading-1`, or `text-after-heading` for one at any depth.
-    fn after(&self, style: &str, before: Option<&Item>) -> String {
+    pub(super) fn after(&self, style: &str, before: Option<&Item>) -> String {
         let Some(before) = before else { return String::new() };
         if before.place.steps == [Step::Name]
             && let Some(division) = &self.out.elements[before.element].division
