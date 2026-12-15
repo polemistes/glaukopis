@@ -50,8 +50,10 @@ const told = () => app.exec(`return window.__glaukopisPages.kept()`);
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The North', join(desk, 'north.md'));
-  // Justified, as a book is: only such paragraphs are given a line.
-  await remade(app, () => pages('design(arguments[0])', { 'styles/text/align': 'justified' }));
+  // Justified, as a book is: only such paragraphs are given a line. The design may have it so already.
+  await pages('design(arguments[0])', { 'styles/text/align': 'justified' });
+  await sleep(2500);
+  await drawn(app);
   const count = (await stamps(app)).split(',').length;
   check('the document has a few pages', count >= 3, `${count} pages`);
   check('the switch is in the bar, off', (await keepSwitch()) === 'false');
@@ -125,11 +127,25 @@ try {
   }
 
   // ==== let go, and undone ====
-  await remade(app, () => app.click('[data-pages-keep]'));
+  // The pages may come out as they were: a paragraph is given a line all the same where else the
+  // chapter would end with a line or two on a page of their own.
+  console.log(`      stamps while kept: ${await stamps(app)}`);
+  await app.click('[data-pages-keep]');
+  await until('the switch to be off', async () => (await keepSwitch()) === 'false', 5000);
+  await sleep(2500);
+  await drawn(app);
+  const flowing = await told();
+  console.log(`      let go: given ${JSON.stringify(flowing.map((page) => page.given ?? []))}, moved ${flowing.filter((page) => page.moved).length}`);
+  check('and no page is told to have moved', flowing.every((page) => !page.moved));
+  console.log(`      stamps when let go: ${await stamps(app)}; kept now ${JSON.stringify(await pages('keptNow()'))}`);
+  check('nor any paragraph given a line for pages that are kept', flowing.every((page) => !(page.given ?? []).some((one) => one.why === 'kept')), JSON.stringify(flowing.map((page) => page.given ?? [])));
   check('turned off, the pages flow again and the card goes', (await keepSwitch()) === 'false' && (await card()) === null && (await pages('keptNow()')).length === 0);
   check('and nothing is shaded', !(await app.exists('[data-kept-given]')));
   await app.screenshot('keeping-let-go');
-  await remade(app, () => app.keys(['Control', 'z']));
+  await app.keys(['Control', 'z']);
+  await until('the switch to be on again', async () => (await keepSwitch()) === 'true', 5000).catch(() => null);
+  await sleep(1500);
+  await drawn(app);
   check('undone, they are kept again', (await keepSwitch()) === 'true' && (await pages('keptNow()')).length === kept.length);
   await app.screenshot('keeping-undone');
 
