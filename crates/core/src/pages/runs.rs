@@ -127,15 +127,34 @@ impl Flow {
             return None;
         }
         let next = self.next(item)?;
+        (self.may_run_into(item, next, space.across) && !self.begun(&At::start(next))).then_some(next)
+    }
+
+    /// Whether what comes after a thing may begin on its last line, by what
+    /// the two are, and in a box that has columns (`across` said of its room) by
+    /// whether both go over all of them or neither does.
+    fn may_run_into(&self, item: usize, next: usize, across: Option<bool>) -> bool {
         let [a, b] = [item, next].map(Of::Item);
         let same = self.read.items[item].pair == self.read.items[next].pair
-            && (space.across.is_none() || self.is_across(item) == self.is_across(next))
-            && !self.begun(&At::start(next))
+            && (across.is_none() || self.is_across(item) == self.is_across(next))
             && !self.read.items[next].opens;
         // A sign that stands apart has its place where a line begins.
-        let alone = self.paragraph(b)?.sign.is_none();
+        let alone = self.paragraph(b).is_some_and(|paragraph| paragraph.sign.is_none());
         let on_ground = [a, b].iter().any(|&of| self.block(of).on_ground());
-        (same && alone && !on_ground && self.may_share(a, b)).then_some(next)
+        same && alone && !on_ground && self.may_share(a, b)
+    }
+
+    /// What is said of a text that does nothing where it stands, by name, as
+    /// the panel is told of it: that what comes after it begins on its last
+    /// line (`runIn`), where the two can never share one by what they are,
+    /// as where either has a ground, the next has large first letters, or it
+    /// goes over the columns of its box and the next does not; and where
+    /// nothing comes after it. Where there is too little room on its last line
+    /// it is no less said: that is another wherever the text changes.
+    pub(super) fn idle(&self, item: usize, across: Option<bool>) -> Vec<String> {
+        let idle = self.paragraph(Of::Item(item)).is_some()
+            && self.next(item).is_none_or(|next| !self.may_run_into(item, next, across));
+        if idle { vec!["runIn".into()] } else { Vec::new() }
     }
 
     /// Two texts may stand on one line: both run the same way, and neither has large first letters.

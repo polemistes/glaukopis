@@ -309,6 +309,11 @@ pub struct LookTold {
     /// none of a drawing, which has no dots, nor of one that stands nowhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dots: Option<f64>,
+    /// The settings that do nothing where it stands, by name, which the panel
+    /// shows grey: of a heading on a ground, that the text after it begins on
+    /// its line (`runIn`, decided in `runs.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub idle: Vec<String>,
 }
 
 impl LookTold {
@@ -774,6 +779,10 @@ fn design_at(book: &Book, of: Of) -> &Design {
 fn tell_more(book: &Book, of: Of, told: &mut LookTold) {
     tell_names(book, of, told);
     of_design(told, design_at(book, of));
+    if let Of::Item(item) = of {
+        let across = all_put(&book.pages).find(|at| at.put.of == of).and_then(|at| at.piece.space.across);
+        told.idle = book.flow.idle(item, across);
+    }
 }
 
 fn tell_names(book: &Book, of: Of, told: &mut LookTold) {

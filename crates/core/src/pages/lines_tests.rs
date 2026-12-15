@@ -97,7 +97,8 @@ fn words_are_divided_by_the_rules_said() {
     let usual = nb(look());
     let letters = |c: &char| c.is_alphabetic();
     let (mut divided, mut in_row) = (0, 0);
-    for width in (70..260).step_by(10).map(f64::from) {
+    // Where a word is wider than the line, it is divided whatever the rules say.
+    for width in (70..260).step_by(10).map(f64::from).filter(|&width| usual.wants().0 <= width) {
         let lines = whole(&strict, width);
         covers(&strict, &lines);
         for l in lines.iter().filter(|l| l.hyphen) {
@@ -114,6 +115,50 @@ fn words_are_divided_by_the_rules_said() {
         assert!(lines.windows(3).all(|w| !w.iter().all(|l| l.hyphen)));
     }
     assert!(divided > 5 && in_row > 0, "{divided} {in_row}");
+}
+
+#[test]
+fn a_word_wider_than_its_line_is_divided_where_its_language_allows_and_else_broken_at_the_side() {
+    const LONG: &str = "Donaudampfschifffahrtsgesellschaftskapitän";
+    const ADDRESS: &str = "https://example.org/the/owl/of/athena/looked/out/over/a/sleeping/city";
+    let text = format!("It was the {LONG}, who looked at {ADDRESS} and saw it.");
+    let (long, address) = (text.find(LONG).unwrap(), text.find(ADDRESS).unwrap());
+    let (long, address) = (long..long + LONG.len(), address..address + ADDRESS.len());
+    // Also where dividing is turned off, and where the word has a capital, which the rules do not divide.
+    for look in [Look { hyphenate: false, ..look() }, Look { hyphen_capitals: false, ..look() }] {
+        // Where words are divided as usual, those of the address may be too.
+        let usual = look.hyphenate;
+        let m = measured(&text, look);
+        assert!(m.wants().0 > 120.0);
+        for width in [36.0, 60.0, 90.0, 120.0] {
+            let lines = whole(&m, width);
+            covers(&m, &lines);
+            for l in &lines {
+                assert!(!l.too_full(), "{width}: {:?}", &text[l.start..l.end]);
+                assert!(end_of(&m, l) < width + 1.0, "{width}: {} {:?}", end_of(&m, l), &text[l.start..l.end]);
+            }
+            let within = |range: &std::ops::Range<usize>, l: &Line| range.start < l.end && l.end < range.end;
+            // The word is divided with a hyphen, where its language allows it.
+            let divided: Vec<&Line> = lines.iter().filter(|l| within(&long, l)).collect();
+            assert!(!divided.is_empty() && divided.iter().all(|l| l.hyphen), "{width}: {divided:?}");
+            // The address is no word of a language: it is broken at the side, with no hyphen.
+            let broken: Vec<&Line> = lines.iter().filter(|l| within(&address, l)).collect();
+            assert!(!broken.is_empty() && (usual || broken.iter().all(|l| !l.hyphen)), "{width}: {broken:?}");
+        }
+        // Where there is room it is not divided.
+        let lines = whole(&m, 500.0);
+        let ranges = if usual { vec![&long] } else { vec![&long, &address] };
+        assert!(lines.iter().all(|l| !within_any(&ranges, l)), "{lines:?}");
+    }
+    // A text with no such word is divided as it was: what is had only for those costs nothing else.
+    let m = measured(ENGLISH, look());
+    for width in [140.0, 220.0] {
+        assert!(whole(&m, width).iter().all(|l| !l.too_full()));
+    }
+}
+
+fn within_any(ranges: &[&std::ops::Range<usize>], l: &Line) -> bool {
+    ranges.iter().any(|range| range.start < l.end && l.end < range.end)
 }
 
 #[test]

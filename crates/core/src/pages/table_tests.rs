@@ -332,3 +332,28 @@ fn tables_to_look_at() {
         look_at(&flow, &pages, &d, &format!("tables-{name}"));
     }
 }
+
+/// Words wider than their line, in the narrow cells of a table and in a narrow box, stay inside them: divided where
+/// their language allows, and else broken at the side; the cells grow downwards. `GLAUKOPIS_PAGES` has them written.
+#[test]
+fn long_words_stay_inside_a_narrow_cell_and_a_narrow_box() {
+    use super::book_tests::{LONG, letters_are_within};
+    let said = |n: usize| format!("It was called {} by some.", LONG[n % LONG.len()]);
+    let narrow = table(3, 4, |r, c| vec![text(&if (r + c) % 2 == 0 { said(r + c) } else { words(2, r + c) })]);
+    let d = design(json!({}));
+    let doc = of(vec![prose(30, 1), Block::Table(narrow), prose(20, 2)]);
+    let (flow, pages) = made(&doc, &d);
+    letters_are_within(&flow, &pages);
+    look_at(&flow, &pages, &d, "long-words-cell");
+    // A box no wider than a few words, of the running text.
+    let d = small(70.0, 360.0, json!({"text": {"size": 10, "lineSpacing": 14}}));
+    let doc = of(vec![para(vec![text(&format!("{} {} {}", said(0), said(1), said(2)))]), prose(12, 3)]);
+    let (flow, pages) = made(&doc, &d);
+    letters_are_within(&flow, &pages);
+    for put in pages.iter().flat_map(|page| pieces(page)).flat_map(|(_, piece)| &piece.filled.things) {
+        if let Stands::Line(line) = &put.what {
+            assert!(!line.too_full(), "{line:?}");
+        }
+    }
+    look_at(&flow, &pages, &d, "long-words-box");
+}

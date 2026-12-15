@@ -672,3 +672,31 @@ fn the_map_gives_each_text_on_a_shared_line_what_is_its_own() {
     assert!(name.x + name.width < text.lines.as_ref().unwrap()[0].x, "{name:?} {text:?}");
     assert!((text.width - 280.0).abs() < 1.0, "{text:?}");
 }
+
+#[test]
+fn the_panel_is_told_where_text_on_the_same_line_would_do_nothing() {
+    use super::map::{self, Asked, Kind, Spot};
+    let doc = named("Of the owl", vec![prose(60, 1), prose(40, 2)]);
+    let idle = |more: Value, page: Value| {
+        let mut styles = heading(json!({"runIn": false}));
+        for (name, said) in more.as_object().unwrap() {
+            let there = styles.as_object_mut().unwrap().entry(name).or_insert_with(|| json!({}));
+            there.as_object_mut().unwrap().extend(said.as_object().unwrap().clone());
+        }
+        let mut design = small(300.0, 300.0, styles);
+        say(&mut design, page);
+        let book = made(&doc, &design, &adjusted(json!([])));
+        let spot = Spot { place: super::reading::Place { element: Some("e1".into()), steps: vec![Step::Name] }, at: 0 };
+        let asked = Asked { kind: Kind::Text, style: "heading-1".into(), spot, letter: false, to: None, cell: None };
+        map::look(&book, &asked).unwrap().idle.contains(&"runIn".to_owned())
+    };
+    let columns = json!({"boxes": {"text": {"columns": 2}}});
+    assert!(!idle(json!({}), json!({})));
+    assert!(idle(json!({"heading-1": {"ground": "#eeeeee"}}), json!({})));
+    assert!(idle(json!({"text-after-heading-1": {"ground": "#eeeeee"}}), json!({})));
+    assert!(idle(json!({"text-after-heading-1": {"dropLines": 3}}), json!({})));
+    // Over all columns, where there are some; where there is one it is run in.
+    assert!(idle(json!({"heading-1": {"across": true}}), columns.clone()));
+    assert!(!idle(json!({"heading-1": {"across": true}}), json!({})));
+    assert!(!idle(json!({}), columns));
+}

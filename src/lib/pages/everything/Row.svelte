@@ -70,6 +70,11 @@
       : null,
   );
   const look = $derived(adjusting.now ? lookOf(adjusting.now) : undefined);
+  /** It does nothing where what is taken stands, as the core tells: it is grey, and can be said all the same. */
+  const idle = $derived.by(() => {
+    const told = adjusting.now?.told;
+    return !!told && 'idle' in told && !!told.idle?.includes(dial.id);
+  });
   const whole = $derived(adjusting.now?.whole?.look);
   const colours = $derived((whole?.colours as Record<string, string>) ?? {});
   const fonts = $derived((whole?.fonts as Record<string, string>) ?? {});
@@ -149,8 +154,11 @@
   class="row"
   class:under
   class:said={stands.said}
+  class:idle
   data-setting={dial.id}
   data-said={stands.said || undefined}
+  data-idle={idle || undefined}
+  title={idle ? t('adjust-idle') : undefined}
 >
   {#if !alone || elsewhere || stands.said}
     <span class="name">
@@ -407,6 +415,14 @@
   .said .name {
     color: var(--accent-strong);
     font-weight: 600;
+  }
+  /* What does nothing where it stands is grey. */
+  .idle .name,
+  .idle.said .name {
+    color: var(--ink-3);
+  }
+  .idle .field {
+    opacity: 0.5;
   }
   .name small {
     display: block;

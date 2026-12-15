@@ -660,6 +660,12 @@ export interface LookTold extends AllTold {
   division?: string;
   /** Where the letter that is asked about leads when it is pressed. */
   leads?: Leads;
+  /**
+   * The settings that do nothing where it stands, by name, which the panel
+   * shows grey: of a heading on a ground, that the text after it begins on its
+   * line (`runIn`).
+   */
+  idle?: string[];
 }
 
 /**

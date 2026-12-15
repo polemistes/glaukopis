@@ -54,7 +54,7 @@ fn somewhere(doc: &Document, dice: &mut Dice) -> (usize, usize) {
 fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
     const SENTENCE: &str = " It is not easy to say how far the fear of the senate moved him to this measure.";
     let (section, block) = somewhere(doc, dice);
-    let what = dice.next(14);
+    let what = dice.next(15);
     let blocks = &mut doc.sections[section].blocks;
     let Block::Paragraph { content, .. } = &mut blocks[block] else { unreachable!() };
     // A space within some words of it.
@@ -111,11 +111,51 @@ fn change(doc: &mut Document, dice: &mut Dice) -> &'static str {
             }
             "a break taken out"
         }
+        13 => {
+            put(content, format!("{} {}{}", &words[..at], LONG[at % LONG.len()], &words[at..]));
+            "a long word put in"
+        }
         _ => {
             let Block::Paragraph { content, .. } = blocks[block].clone() else { unreachable!() };
             blocks[block] = kind(if at.is_multiple_of(2) { "quote" } else { "text" }, content);
             "another kind"
         }
+    }
+}
+
+/// Words wider than a narrow line: one that its language divides, one that it divides only though that is turned off for
+/// words with a capital, and one that is no word of a language and is broken at the side.
+pub(super) const LONG: [&str; 3] = [
+    "antidisestablishmentarianism",
+    "Donaudampfschifffahrtsgesellschaftskapitän",
+    "https://example.org/the/owl/of/athena/looked/out/over/a/sleeping/city",
+];
+
+/// No letter stands past the room of its line, in a box or in a cell: but for a sign that hangs out of it as its look
+/// says, and a letter that is wider than all of its room. What a tab leads to may stand past it, and a formula in a
+/// line is no letter.
+pub(super) fn letters_are_within(flow: &Flow, pages: &[Page]) {
+    for at in map::all_put(pages) {
+        let Stands::Line(line) = &at.put.what else { continue };
+        let Some(text) = flow.text(at.put.of) else { continue };
+        let ready = &text.ready;
+        let words = &ready.text[line.start..line.end];
+        if words.contains('\t') || ready.things.range(line.start..line.end).next().is_some() {
+            continue;
+        }
+        let set = text.set(line);
+        if set.places.iter().any(|letter| letter.width > line.room.width) {
+            continue;
+        }
+        let look = &ready.look;
+        let hangs = look.size * (0.5 * look.hang.max(0.0) + look.tracking.abs()) + 0.05;
+        let (from, to) = (set.start, set.start + set.width);
+        assert!(
+            from > -hangs && to < line.room.width + hangs,
+            "{words:?} on {} stands from {from} to {to} in a room of {}",
+            at.page + 1,
+            line.room.width
+        );
     }
 }
 
@@ -311,6 +351,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
             all += book.pages.len();
         }
         sound(&book.flow, &book.pages);
+        letters_are_within(&book.flow, &book.pages);
     }
     eprintln!("after {changes} changes {again} of {all} pages were made");
     assert!(again * 2 < all);
@@ -707,7 +748,11 @@ fn change_parts(doc: &mut Document, dice: &mut Dice) -> &'static str {
         0 | 1 => {
             let name = ["Aside", "Terms", "Other"][dice.next(3)];
             let id = format!("p{}", dice.next(100_000));
-            let blocks = (0..1 + dice.next(4)).map(|k| prose(4 + dice.next(60), k)).collect();
+            let mut blocks: Vec<Block> = (0..1 + dice.next(4)).map(|k| prose(4 + dice.next(60), k)).collect();
+            if dice.next(3) == 0 {
+                let long = LONG[dice.next(LONG.len())];
+                blocks.push(para(vec![text(&format!("It was called {long} by some."))]));
+            }
             let of = Section { called: Some(name.into()), ..section(&id, 2, name, blocks) };
             doc.sections.insert(n + 1, of);
             "a part put in"
@@ -884,6 +929,9 @@ fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
         if dice.next(12) == 0 {
             content.push(kind("item", vec![text("An item that stands in a cell.")]));
         }
+        if dice.next(6) == 0 {
+            content = vec![para(vec![text(LONG[dice.next(LONG.len())])])];
+        }
         Cell { content, align: [None, Some(Stand::Right)][dice.next(2)], ..Cell::default() }
     };
     let mut table = |rows: usize, columns: usize, long: usize| {
@@ -917,7 +965,7 @@ fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
                 return "a cell over two rows";
             }
             _ => {
-                of.width = [0, 60, 100][dice.next(3)];
+                of.width = [0, 60, 100, 20][dice.next(4)];
                 of.align = [None, Some(Stand::Left), Some(Stand::Right)][dice.next(3)];
                 of.wrap = [None, Some(true)][dice.next(2)];
                 return "a table of another width";
@@ -1001,6 +1049,9 @@ fn pages_with_boxes_after_a_change_are_as_if_all_were_made_from_the_start() {
             if n % 15 == 0 {
                 maps_are_right(&doc, &book);
                 the_map_is_as_it_is_drawn(&book);
+            }
+            if n % 5 == 0 {
+                letters_are_within(&book.flow, &book.pages);
             }
             if [6, 16].contains(&which) {
                 let names = ["notes", "pictures", "asides", "terms", "there", "mark"];

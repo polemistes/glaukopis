@@ -19,6 +19,9 @@ adjust-off = Av
 adjust-none = Ingen
 adjust-percent = { $percent } %
 adjust-degrees = { $degrees }°
+# Om en innstilling som ikke virker der det den gjelder står, som tekst på samme linje etter en overskrift med
+# bakgrunn; vises når innstillingen er grå.
+adjust-idle = Gjør ingenting her
 # Hvor skarpt et bilde er i den størrelsen det står i.
 adjust-dots = { $count } punkter per tomme
 # Om en gruppe, hva den er satt til: hvor langt inn første linje begynner; og hvor mange linjer

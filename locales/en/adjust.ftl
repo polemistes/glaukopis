@@ -19,6 +19,9 @@ adjust-off = Off
 adjust-none = None
 adjust-percent = { $percent } %
 adjust-degrees = { $degrees }°
+# Of a setting that has no effect where the thing it is said of stands, as text on the same line after a heading
+# on a ground; shown as the setting is greyed.
+adjust-idle = Does nothing here
 # How sharp an image is at the size it stands in.
 adjust-dots = { $count } dots to the inch
 # Of a group, what it is set to: how far in the first line begins; and of how many lines something

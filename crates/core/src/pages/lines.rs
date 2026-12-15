@@ -42,6 +42,8 @@ struct End {
     extra: f64,
     /// How wide the hyphen is that then stands here.
     width: f64,
+    /// What it costs to end a line here, where that is had only because a word is wider than its line.
+    forced: f64,
 }
 
 /// A paragraph with its letters measured, and the places where its lines may end.
@@ -248,6 +250,13 @@ const GIVES: [(f64, f64); 3] = [(0.0, 0.0), (0.012, 120.0), (0.024, 240.0)];
 /// of its letters, which is not seen.
 const GIVES_A_LINE: usize = 2;
 const LOOSER: f64 = 0.25;
+/// What it costs to end a line where that is had only because a word is wider than its line: between words that were
+/// to stand on one line, where its language divides it, and at the side of the line. A line too full costs more than
+/// 2.0e7 ([`Line::too_full`]), and nothing else more than about 3.0e6; and a word divided by its language is always
+/// better than one broken at the side, however its spaces then are.
+const BETWEEN_WORDS: f64 = 4.0e6;
+const BY_LANGUAGE: f64 = 5.0e6;
+const AT_THE_SIDE: f64 = 7.0e6;
 
 impl Measured {
     pub fn new(ready: impl Into<Arc<Ready>>) -> Measured {
@@ -452,9 +461,12 @@ impl Measured {
         // from their best.
         let gives = if count.is_some() { &GIVES[..GIVES_A_LINE] } else { &GIVES[..] };
         let stopped = |e: &&End| want.stop.is_none_or(|stop| e.next <= stop);
-        let ends = self.ends.iter().filter(|e| e.next > start && !(e.hyphen && want.whole.contains(&e.at)));
+        let mut ends: Vec<End> =
+            self.ends.iter().filter(|e| e.next > start && !(e.hyphen && want.whole.contains(&e.at))).copied().collect();
+        self.last_resort(want, &mut ends);
         // The line that the lines stop at ends there, as a last line does.
         let ends: Vec<End> = ends
+            .iter()
             .filter(stopped)
             .map(|e| if want.stop == Some(e.next) { End { must: true, full: false, ..*e } } else { *e })
             .collect();
@@ -565,7 +577,7 @@ impl Measured {
                     loose if loose > 0.0 && wider > 0.0 => loose.min(left / wider),
                     loose => loose.max(-1.0),
                 };
-                let mut penalty = if asked.divided { NOT_KEPT } else { 0.0 };
+                let mut penalty = end.forced + if asked.divided { NOT_KEPT } else { 0.0 };
                 if !end.must && close.iter().any(|stretch| stretch.start < end.next && end.next < stretch.end) {
                     penalty += NOT_TOGETHER;
                 }
@@ -648,6 +660,72 @@ impl Measured {
             to.width - from.width - (to.closer - from.closer) <= widest
         };
         close.iter().filter(has_room).collect()
+    }
+
+    /// Puts among the places where lines may end those where a word that is
+    /// wider than the narrowest of the rooms may be divided all the same: where
+    /// its language allows it, also where dividing is turned off or the
+    /// writer's rules of it forbid it, and between any two of its letters, with
+    /// no hyphen. They cost more than anything but a line that is too full, so
+    /// that they are had only where nothing else has room; and only such words
+    /// are looked at, so that a paragraph with none costs nothing more.
+    fn last_resort(&self, want: &Want, ends: &mut Vec<End>) {
+        let look = &self.ready.look;
+        let indent = want.first.unwrap_or(0.0).max(look.indent_hanging).max(0.0);
+        let narrowest = want.rooms.iter().map(|room| room.width).fold(f64::INFINITY, f64::min) - indent;
+        if !narrowest.is_finite() || narrowest <= 0.0 {
+            return;
+        }
+        let wide = |from: usize, to: usize| self.sums[self.first_at(to)].width - self.sums[self.first_at(from)].width;
+        let (mut words, mut from) = (Vec::new(), want.start);
+        for end in ends.iter().filter(|end| !end.hyphen) {
+            if end.at > from && wide(from, end.at) > narrowest {
+                words.push(from..end.at);
+            }
+            from = from.max(end.next);
+        }
+        if words.is_empty() {
+            return;
+        }
+        let text = &self.ready.text;
+        let plain =
+            End { at: 0, next: 0, hyphen: false, must: false, full: false, extra: 0.0, width: 0.0, forced: 0.0 };
+        let divided =
+            |at: usize| self.ready.places.divided.iter().any(|(there, _)| there.start <= at && at < there.end);
+        for word in words {
+            // One word of letters, with no more than signs before and after it: an address or the like is no word of a
+            // language, and has no hyphen put into it.
+            let mut parts =
+                text[word.clone()].split_word_bound_indices().filter(|(_, w)| w.chars().any(char::is_alphanumeric));
+            if let (Some((begin, one)), None) = (parts.next(), parts.next())
+                && let Some(lang) = language(self.ready.look_at(word.start + begin))
+                && one.chars().count() >= 4
+                && one.chars().all(|c| c.is_alphabetic() || c == '\u{2019}' || c == '\'')
+                && !divided(word.start + begin)
+            {
+                let syllables: Vec<&str> = hypher::hyphenate(one, lang).collect();
+                let mut at = word.start + begin;
+                for syllable in &syllables[..syllables.len().saturating_sub(1)] {
+                    at += syllable.len();
+                    let width = hyphen(&self.ready, at).2;
+                    ends.push(End { at, next: at, hyphen: true, width, forced: BY_LANGUAGE, ..plain });
+                }
+            }
+            for n in self.first_at(word.start) + 1..self.first_at(word.end) {
+                let (before, c) = (self.cluster(n - 1), self.cluster(n));
+                if c.start >= word.end || matches!(c.kind, Kind::Space | Kind::Fixed) {
+                    continue;
+                }
+                // After a space in words that were to stand on one line, the line ends at the word.
+                let after_space = matches!(before.kind, Kind::Space | Kind::Fixed);
+                let at = if after_space { text[..c.start].trim_end().len() } else { c.start };
+                let forced = if after_space { BETWEEN_WORDS } else { AT_THE_SIDE };
+                ends.push(End { at, next: c.start, forced, ..plain });
+            }
+        }
+        // Where an end that is had anyway is at the same place, that is the one.
+        ends.sort_by(|a, b| a.next.cmp(&b.next).then(a.forced.total_cmp(&b.forced)).then(a.at.cmp(&b.at)));
+        ends.dedup_by_key(|end| end.next);
     }
 
     /// How much wider the spaces of a line may be than they are best, and how
@@ -1167,8 +1245,16 @@ fn ends(ready: &Ready) -> Vec<End> {
     let text = &ready.text;
     let mut out: Vec<End> = Vec::new();
     let whole = |at: usize| ready.places.whole.iter().any(|w| w.start < at && at < w.end);
-    let plain =
-        |at: usize, next: usize| End { at, next, hyphen: false, must: false, full: false, extra: 0.0, width: 0.0 };
+    let plain = |at: usize, next: usize| End {
+        at,
+        next,
+        hyphen: false,
+        must: false,
+        full: false,
+        extra: 0.0,
+        width: 0.0,
+        forced: 0.0,
+    };
     for next in SEGMENTER.segment_str(text) {
         if next == 0 || next >= text.len() {
             continue;
@@ -1237,13 +1323,7 @@ fn divide(begin: usize, word: &str, look: &Look, out: &mut Vec<End>) {
     if !look.hyphen_capitals && word.chars().next().is_some_and(char::is_uppercase) {
         return;
     }
-    let code = look.language.as_deref().unwrap_or("en");
-    // The two written languages of Norway are divided alike.
-    let code = match code.split(['-', '_']).next().unwrap_or("en") {
-        "no" | "nn" => "nb",
-        c => c,
-    };
-    let Some(lang) = <[u8; 2]>::try_from(code.as_bytes()).ok().and_then(hypher::Lang::from_iso) else { return };
+    let Some(lang) = language(look) else { return };
     let (mut at, mut chars) = (begin, 0usize);
     for part in hypher::hyphenate(word, lang) {
         at += part.len();
@@ -1255,9 +1335,20 @@ fn divide(begin: usize, word: &str, look: &Look, out: &mut Vec<End>) {
         if chars >= look.hyphen_before as usize && after >= look.hyphen_after as usize {
             // Near the ends of a word it is worse.
             let extra = 15.0 * (4usize.saturating_sub(chars) + 4usize.saturating_sub(after)) as f64;
-            out.push(End { at, next: at, hyphen: true, must: false, full: false, extra, width: 0.0 });
+            out.push(End { at, next: at, hyphen: true, must: false, full: false, extra, width: 0.0, forced: 0.0 });
         }
     }
+}
+
+/// The patterns that words of a look are divided by, where there are any for its language.
+fn language(look: &Look) -> Option<hypher::Lang> {
+    let code = look.language.as_deref().unwrap_or("en");
+    // The two written languages of Norway are divided alike.
+    let code = match code.split(['-', '_']).next().unwrap_or("en") {
+        "no" | "nn" => "nb",
+        c => c,
+    };
+    <[u8; 2]>::try_from(code.as_bytes()).ok().and_then(hypher::Lang::from_iso)
 }
 
 /// The words of a stretch of a text: what a click takes after the line.

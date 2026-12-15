@@ -1202,6 +1202,12 @@ between two rows, or within one that is high. Its columns are as wide as what is
 in them needs. An equation that is wider than its column is made smaller, so that
 it has room.
 
+Text stays inside its box, and inside its cell in a table. A word that is wider
+than its line, as a long name or an address in a narrow column, is divided where
+its language allows it, also where you have turned dividing off; where that is
+not enough, it is broken at the side of the line, with no hyphen. A cell grows
+downwards as far as its text needs.
+
 **Click** something on a page to take it. The first click takes the
 paragraph, the heading, the note or the image; click again to go further in, to
 the line, and then to the word, or to the space between two words. What a click
@@ -1292,7 +1298,9 @@ press it to go there.
   between two paragraphs that say the same words has them too. They are not part of
   your text.
 - **A heading** can have its text begin on the same line, and another, shorter name at
-  the top of the pages.
+  the top of the pages. *Text on the same line* is grey where it does nothing: where
+  the heading or the text after it has a ground, the text has a large first letter,
+  or the heading goes over several columns.
 - **An image** can be cut to a height or a shape, with the part of it shown that you
   choose, and be printed in grey or in one colour. It says how many dots to the inch
   it has at its size: for print some three hundred are wanted.
