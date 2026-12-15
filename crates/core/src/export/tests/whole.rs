@@ -137,7 +137,7 @@ fn the_parts_of_a_document_are_placed_as_the_template_says() {
                     caption: vec![],
                     alt: String::new(),
                     width: 100,
-                    numbered: Some(false),
+                    label: Some(String::new()),
                     align: None,
                     wrap: None,
                 }],
@@ -843,13 +843,13 @@ fn counting_words() {
         caption: vec![crate::document::fixtures::text("A vase, seen from above")],
         alt: "not counted".into(),
         width: 100,
-        numbered: Some(true),
+        label: Some("figure".into()),
     });
     d.sections[1].blocks.push(crate::document::Block::Equation {
         align: None,
         id: String::new(),
         tex: "a = b".into(),
-        numbered: true,
+        label: Some("equation".into()),
     });
     d.sections[1].blocks.push(crate::document::Block::paragraph(vec![
         crate::document::fixtures::text("where"),
@@ -885,7 +885,7 @@ fn files_of_figures_that_cannot_be_placed_are_said_to_be_that() {
         caption: Vec::new(),
         alt: String::new(),
         width: 100,
-        numbered: Some(true),
+        label: Some("figure".into()),
     });
     let into = tmp.path().join("made");
     fs::create_dir_all(&into).unwrap();
@@ -1503,8 +1503,8 @@ fn a_table_is_numbered_as_the_design_says_where_it_says_nothing() {
     fs::create_dir_all(&out).unwrap();
     let mut r = with_figures(&s);
     let blocks = &mut r.document.sections[1].blocks;
-    blocks.push(Block::Table(crate::document::Table { numbered: None, ..poems("t-a", "As the document says") }));
-    blocks.push(Block::Table(crate::document::Table { numbered: Some(true), ..poems("t-b", "Numbered") }));
+    blocks.push(Block::Table(crate::document::Table { label: None, ..poems("t-a", "As the document says") }));
+    blocks.push(Block::Table(crate::document::Table { label: Some("table".into()), ..poems("t-b", "Numbered") }));
     let latex = |r: &Request, name: &str| {
         let tex = out.join(name);
         export(&s.ctx(), r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
@@ -1622,7 +1622,12 @@ fn tables_and_where_things_stand() {
         blocks.push(Block::Row {
             items: vec![
                 Block::Table(poems("t-row", "In a row")),
-                Block::Equation { align: None, id: "eq-row".into(), tex: "x = 1".into(), numbered: true },
+                Block::Equation {
+                    align: None,
+                    id: "eq-row".into(),
+                    tex: "x = 1".into(),
+                    label: Some("equation".into()),
+                },
             ],
         });
         blocks.push(para("After."));
@@ -1831,7 +1836,7 @@ fn verse_and_texts_side_by_side() {
                     caption: vec![],
                     alt: String::new(),
                     width: 100,
-                    numbered: Some(false),
+                    label: Some(String::new()),
                     align: None,
                     wrap: None,
                 }],

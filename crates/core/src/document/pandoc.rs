@@ -1313,7 +1313,7 @@ mod tests {
             caption: vec![text("An owl")],
             alt: String::new(),
             width: 50,
-            numbered: None,
+            label: None,
             align: None,
             wrap: None,
         };

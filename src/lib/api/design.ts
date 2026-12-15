@@ -24,7 +24,8 @@ export interface ShownThings {
   stand: Stands;
   /** The text goes round one that stands at a side. */
   around: boolean;
-  numbered: boolean;
+  /** The label of one that says none of its own: `figure`, a label of the writer's own; empty for none. */
+  labelled: string;
   captionOver: boolean;
 }
 
@@ -72,6 +73,8 @@ export interface Written {
   whole: string;
   called: string;
   number: string;
+  /** Of an image, a table or a formula, the label it has: `figure`, `table`, `equation` or a name of the writer's own; none where it is left out. */
+  label?: string;
 }
 
 /** The numbers of a document as its pages print them. */

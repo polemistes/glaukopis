@@ -183,7 +183,7 @@ fn pictured(of: &(String, &str), caption: &str) -> Block {
             caption,
             alt,
             width: 80,
-            numbered: None,
+            label: None,
             align,
             wrap,
         },

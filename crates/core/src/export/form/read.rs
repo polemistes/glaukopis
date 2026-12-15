@@ -321,7 +321,7 @@ impl Reading<'_> {
 
     // ---- what hangs
 
-    fn hung(&self, style: &str, caption: &str, word: &str) -> Hung {
+    fn hung(&self, style: &str, caption: &str, word: &str, labelled: &str) -> Hung {
         let said = self.said(style, 0);
         let (look, stands) = (self.design.look(&said), read_said::<Standing>(&said));
         let label = self.look(caption);
@@ -340,7 +340,7 @@ impl Reading<'_> {
             label: self.sign(caption),
             label_room: label.sign_room,
             label_over: label.sign_over,
-            numbered: label.numbered,
+            labelled: labelled.to_owned(),
             called: term(self.language, word),
             gathered: false,
             gathered_title: String::new(),
@@ -645,11 +645,11 @@ impl Form {
             },
             figures: Hung {
                 gathered_title: term(language, "document-figures"),
-                ..r.hung("figure", "caption-figure", "document-figure")
+                ..r.hung("figure", "caption-figure", "document-figure", &design.labels.figure)
             },
             tables: Hung {
                 gathered_title: term(language, "document-tables"),
-                ..r.hung(table::TABLE, "caption-table", "document-table")
+                ..r.hung(table::TABLE, "caption-table", "document-table", &design.labels.table)
             },
             ruled: r.ruled(),
             equation: r.set("equation"),

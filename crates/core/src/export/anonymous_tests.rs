@@ -43,7 +43,7 @@ fn document(photo: &str) -> Request {
         caption: vec![],
         alt: String::new(),
         width: 50,
-        numbered: Some(false),
+        label: Some(String::new()),
         align: None,
         wrap: None,
     });

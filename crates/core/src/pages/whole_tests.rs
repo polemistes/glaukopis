@@ -41,7 +41,7 @@ fn saying(words: usize, seed: usize, more: Vec<Inline>) -> Block {
 }
 
 fn equation(id: &str, tex: &str) -> Block {
-    Block::Equation { id: id.into(), tex: tex.into(), numbered: true, align: None }
+    Block::Equation { id: id.into(), tex: tex.into(), label: Some("equation".into()), align: None }
 }
 
 /// A table of what was seen, its numbers at the right of their columns.
@@ -73,7 +73,7 @@ pub(super) fn part(kind: &str, name: &str, blocks: Vec<Block>) -> Part {
 fn identified(block: Block, with: &str) -> Block {
     match block {
         Block::Figure { file, extension, name, caption, alt, width, align, wrap, .. } => {
-            Block::Figure { id: with.into(), file, extension, name, caption, alt, width, numbered: None, align, wrap }
+            Block::Figure { id: with.into(), file, extension, name, caption, alt, width, label: None, align, wrap }
         }
         block => block,
     }

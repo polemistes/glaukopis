@@ -204,8 +204,8 @@ fn what_has_a_number_and_no_name_is_in_the_contents_by_its_number() {
 }
 
 #[test]
-fn the_figures_and_the_tables_are_listed_where_they_are_numbered_or_told_of() {
-    let figure = |id: &str, caption: &str, numbered: Option<bool>| Block::Figure {
+fn the_figures_and_the_tables_are_listed_where_they_have_that_label() {
+    let figure = |id: &str, caption: &str, label: Option<&str>| Block::Figure {
         id: id.into(),
         file: "00".into(),
         extension: "png".into(),
@@ -213,7 +213,7 @@ fn the_figures_and_the_tables_are_listed_where_they_are_numbered_or_told_of() {
         caption: if caption.is_empty() { vec![] } else { vec![text(caption), note(vec![text("Seen.")])] },
         alt: String::new(),
         width: 80,
-        numbered,
+        label: label.map(str::to_owned),
         align: None,
         wrap: None,
     };
@@ -227,13 +227,22 @@ fn the_figures_and_the_tables_are_listed_where_they_are_numbered_or_told_of() {
     };
     let blocks = |n: usize| match n {
         2 => vec![figure("a", "An owl.", None), table("t", "What it ate."), figure("b", "", None)],
-        3 => vec![Block::Row { items: vec![figure("c", "No number.", Some(false)), figure("d", "", Some(false))] }],
+        3 => vec![Block::Row {
+            items: vec![
+                figure("c", "No label.", Some("")),
+                figure("d", "", Some("")),
+                figure("m", "A map.", Some("Map")),
+            ],
+        }],
         _ => vec![],
     };
     let mut doc =
         tree("Figures : list-of-figures\nTables : list-of-tables\nOne\n  Two\n  Here : list-of-figures", blocks);
     doc.sections[2].made = Some(Made::default());
-    let read = read(&doc, &Design::plain());
+    let mut design = Design::plain();
+    design.labels.figure = "figure".into();
+    design.labels.table = "table".into();
+    let read = read(&doc, &design);
     assert_eq!(
         lines(&read, "Figures"),
         [
@@ -241,13 +250,12 @@ fn the_figures_and_the_tables_are_listed_where_they_are_numbered_or_told_of() {
             "list-of-figures| Figure 2 In a cell.>00",
             // One with a number and nothing said of it.
             "list-of-figures| Figure 3>00",
-            "list-of-figures| No number.>00",
         ]
     );
     assert_eq!(lines(&read, "Here"), lines(&read, "Figures"));
     assert_eq!(lines(&read, "Tables"), ["list-of-tables| Table 1 What it ate.>00"]);
     let to: Vec<_> = made(&read, "Figures").iter().map(|item| leads(&read, item)[0].1.clone()).collect();
-    assert_eq!(to, ["#a", "#in", "#b", "#c"]);
+    assert_eq!(to, ["#a", "#in", "#b"]);
 }
 
 /// A document with all that is told of it.
@@ -559,7 +567,7 @@ Bibliography : bibliography
         caption: vec![text(caption)],
         alt: String::new(),
         width: 40,
-        numbered: None,
+        label: None,
         align: None,
         wrap: None,
     };

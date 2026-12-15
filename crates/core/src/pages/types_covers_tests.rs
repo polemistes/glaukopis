@@ -84,7 +84,7 @@ fn picture((file, extension): &(String, &str), id: &str, caption: &str) -> Block
         caption: vec![text(caption)],
         alt: "what it shows".into(),
         width: 100,
-        numbered: None,
+        label: None,
         align: None,
         wrap: None,
     }

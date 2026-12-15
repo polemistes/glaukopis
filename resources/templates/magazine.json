@@ -379,12 +379,6 @@
         "align": "start",
         "hyphenate": false
       },
-      "caption-figure": {
-        "numbered": false
-      },
-      "caption-table": {
-        "numbered": false
-      },
       "contents": {
         "font": "@heading",
         "scale": 1.9,

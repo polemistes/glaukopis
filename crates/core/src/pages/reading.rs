@@ -1036,8 +1036,8 @@ impl<'a> Reader<'a> {
         let mut counted = Counted::new(&design.divisions);
         let mut lettered: HashMap<String, u32> = HashMap::new();
         let mut beside: HashMap<Option<usize>, u32> = HashMap::new();
-        // Figures begin again where what they are counted in does.
-        let mut figures: HashMap<(&str, Option<usize>, Vec<u32>), u32> = HashMap::new();
+        // Each label is counted by itself, and begins again where what it is counted in does.
+        let mut figures: HashMap<(String, Option<usize>, Vec<u32>), u32> = HashMap::new();
         // Of a sign that asks for more numbers than there are, only those that there are.
         let write = |sign: Sign, numbers: &[u32]| sign.of_no_more(numbers.len()).write(numbers);
         for (n, stretch) in row.iter().enumerate() {
@@ -1084,29 +1084,45 @@ impl<'a> Reader<'a> {
             walk(
                 stretch.blocks,
                 &mut |block| {
-                    let (id, style, given) = match block {
-                        Block::Figure { id, numbered, .. } => (id, "caption-figure", *numbered),
-                        Block::Table(table) => (&table.id, "caption-table", table.numbered),
+                    let labels = &design.labels;
+                    let (id, usual, label) = match block {
+                        Block::Figure { id, label, .. } => {
+                            (id, "caption-figure", label.as_ref().unwrap_or(&labels.figure))
+                        }
+                        Block::Table(table) => {
+                            (&table.id, "caption-table", table.label.as_ref().unwrap_or(&labels.table))
+                        }
                         Block::Equation { tex, .. } if tex.trim().is_empty() => return,
-                        Block::Equation { id, numbered, .. } => (id, "equation", Some(*numbered)),
+                        Block::Equation { id, label, .. } => {
+                            (id, "equation", label.as_ref().unwrap_or(&labels.equation))
+                        }
                         _ => return,
                     };
+                    // A label of the program's own is written as its style says; one of the writer's own as the
+                    // style of what it is on, with its word.
+                    let (style, own) = match label.as_str() {
+                        "figure" => ("caption-figure", None),
+                        "table" => ("caption-table", None),
+                        "equation" => ("equation", None),
+                        "" => (usual, None),
+                        own => (usual, Some(own)),
+                    };
                     let look = self.under(Stands::of(style)).look.clone();
-                    let sign = Sign::read(&look.sign, self.language);
-                    let written = if given.unwrap_or(look.numbered) {
-                        let here = self.settled[n].division;
-                        let (of, mut numbers) = counted.over_a_figure(here, sign.numbers().saturating_sub(1));
-                        let count = figures.entry((style, of, numbers.clone())).or_default();
-                        *count += 1;
-                        numbers.push(*count);
-                        let written = write(sign, &numbers);
-                        self.numbers.insert(std::ptr::from_ref(block), written.clone());
-                        written
-                    } else {
-                        // One without a number is called by what such things are called, where that is a word.
+                    let sign = Sign::read_as(&look.sign, self.language, own);
+                    let written = if label.is_empty() {
+                        // One without a label is called by what such things are called, where that is a word.
                         let bare = sign.write(&[]);
                         let called = bare.called.chars().any(char::is_alphabetic);
                         Written { number: String::new(), ..if called { bare } else { Written::default() } }
+                    } else {
+                        let here = self.settled[n].division;
+                        let (of, mut numbers) = counted.over_a_figure(here, sign.numbers().saturating_sub(1));
+                        let count = figures.entry((label.clone(), of, numbers.clone())).or_default();
+                        *count += 1;
+                        numbers.push(*count);
+                        let written = Written { label: label.clone(), ..write(sign, &numbers) };
+                        self.numbers.insert(std::ptr::from_ref(block), written.clone());
+                        written
                     };
                     if !id.is_empty() {
                         self.targets.entry(id).or_insert(Target::Thing(written));

@@ -138,9 +138,9 @@ export function numberOf(
   return of.numbers.within.get(of.element)?.[kind][index] ?? null;
 }
 
-/** Whether the document numbers things of a kind, where one says nothing of it (records 0133, 0140). */
+/** Whether the document gives things of a kind a label, where one says nothing of it. */
 export const numbersUsually = (view: EditorView, kind: 'figure' | 'table'): boolean =>
-  !!documentOf(view)?.shown?.[kind === 'figure' ? 'figures' : 'tables'].numbered;
+  !!documentOf(view)?.shown?.[kind === 'figure' ? 'figures' : 'tables'].labelled;
 
 /** Puts the cursor after a block, in a paragraph that is made if there is none. */
 function cursorAfter(view: EditorView, pos: number) {

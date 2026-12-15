@@ -204,8 +204,9 @@ pub enum Block {
         #[serde(default)]
         id: String,
         tex: String,
-        #[serde(default)]
-        numbered: bool,
+        /// Its label (`equation`, written as its number), none (empty), or nothing where it is as is said for all.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        label: Option<String>,
         /// Where it stands, when not where the design has equations.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,
@@ -235,10 +236,11 @@ pub enum Block {
         /// In hundredths of the width of the text.
         #[serde(default = "full_width")]
         width: u8,
-        /// Numbered as a figure, or not; nothing where it is as the design
-        /// says (record 0133).
+        /// Its label: `figure`, `table` or a name of the writer's own; none
+        /// where it is empty, and nothing where it is as is said for all
+        /// images (`labels/figure` of the design).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        numbered: Option<bool>,
+        label: Option<String>,
         /// Where it stands, when not where the design has figures.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,
@@ -255,10 +257,9 @@ pub struct Table {
     pub id: String,
     pub caption: Vec<Inline>,
     pub rows: Vec<Vec<Cell>>,
-    /// Numbered as a table, or not; nothing where it is as the design says
-    /// (record 0140).
+    /// Its label, as a figure's is (`labels/table` of the design for all).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub numbered: Option<bool>,
+    pub label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub align: Option<Stand>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -45,7 +45,7 @@ fn whole(s: &Setup, design: &str) -> Request {
         caption: if said.is_empty() { vec![] } else { vec![text(said)] },
         alt: String::new(),
         width,
-        numbered: None,
+        label: None,
     };
     let verse = lines(
         "line",
@@ -156,7 +156,7 @@ fn whole(s: &Setup, design: &str) -> Request {
                     align: None,
                     id: "eq-1".into(),
                     tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into(),
-                    numbered: true,
+                    label: Some("equation".into()),
                 },
                 para(vec![
                     text("As "),
@@ -261,7 +261,7 @@ fn rest(s: &Setup) -> Request {
         caption: vec![text("The text goes round this")],
         alt: String::new(),
         width: 35,
-        numbered: None,
+        label: None,
     };
     let verse = |side: crate::document::Side| {
         lines(
@@ -727,7 +727,7 @@ fn a_page_is_begun_by_what_begins_it_in_writer() {
     blocks.push(Block::Break { what: BreakKind::Page });
     blocks.push(para(vec![text("At the top of a page.")]));
     blocks.push(Block::Break { what: BreakKind::Column });
-    blocks.push(Block::Table(crate::document::Table { numbered: Some(false), ..poems("t", "") }));
+    blocks.push(Block::Table(crate::document::Table { label: Some(String::new()), ..poems("t", "") }));
     blocks.push(Block::Break { what: BreakKind::Page });
     let read = Read::of(&made(&s, &r));
     let top = read.paragraph("At the top of a page.").1;

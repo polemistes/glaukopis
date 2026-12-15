@@ -360,7 +360,7 @@ fn mathematics_in_the_line_and_by_itself() {
         read.sections[0].blocks,
         vec![
             paragraph(vec![text("Where "), Inline::Math { tex: "x_i \\leq \\alpha".into() }, text(" and")]),
-            Block::Equation { id: String::new(), tex: "a^2 + b^2 = c^2".into(), numbered: false, align: None },
+            Block::Equation { id: String::new(), tex: "a^2 + b^2 = c^2".into(), label: None, align: None },
             paragraph(vec![text("holds.")]),
         ]
     );
@@ -510,7 +510,7 @@ fn pictures_become_figures() {
                 caption: vec![text("The shield of Achilles")],
                 alt: "A round shield".into(),
                 width: 50,
-                numbered: Some(true),
+                label: Some("figure".into()),
                 align: None,
                 wrap: None,
             },
@@ -523,7 +523,7 @@ fn pictures_become_figures() {
                 alt: "A round shield".into(),
                 // As suits a picture of 480 points.
                 width: 50,
-                numbered: Some(false),
+                label: Some(String::new()),
                 align: None,
                 wrap: None,
             },
@@ -563,7 +563,7 @@ fn what_stands_with_a_picture_that_is_said_to_be_a_figure_is_said_of_it() {
                 caption: vec![text("The shield")],
                 alt: String::new(),
                 width: 50,
-                numbered: Some(true),
+                label: Some("figure".into()),
                 align: None,
                 wrap: None,
             },
@@ -600,7 +600,7 @@ fn tables_with_headings_and_spans() {
     let read = read_json(&doc("{}", &[table]), &none);
     let Block::Table(table) = &read.sections[0].blocks[0] else { panic!("{:?}", read.sections[0].blocks) };
     assert_eq!(table.caption, vec![text("Forms of the word")]);
-    assert_eq!(table.numbered, Some(true));
+    assert_eq!(table.label.as_deref(), Some("table"));
     assert_eq!(table.width, 80);
     type Shape = (String, u16, u16, bool, Option<Stand>);
     let shape: Vec<Vec<Shape>> = table
@@ -1113,11 +1113,11 @@ fn markdown_with_everything_in_it() {
     assert_eq!(found[0].1.items, vec![FoundItem { locator: Some("12".into()), ..by_key("nokey") }]);
     assert!(content.contains(&Inline::Math { tex: "x_i \\leq \\alpha".into() }));
     assert_eq!(kinds(&read.sections[2].blocks), vec!["table", "figure"]);
-    let Block::Figure { caption, alt, width, numbered, file, extension, name, .. } = &read.sections[2].blocks[1] else {
+    let Block::Figure { caption, alt, width, label, file, extension, name, .. } = &read.sections[2].blocks[1] else {
         panic!()
     };
     assert_eq!(caption, &vec![text("The shield of Achilles")]);
-    assert_eq!((alt.as_str(), *width, *numbered), ("", 50, Some(true)));
+    assert_eq!((alt.as_str(), *width, label.as_deref()), ("", 50, Some("figure")));
     assert_eq!(name, "shield.png");
     assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension);
     assert_eq!(read.pictures, vec![file.clone()]);
@@ -1478,11 +1478,11 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
             ],
             "{name}"
         );
-        let Block::Figure { caption, numbered, alt, file, extension, .. } = &read.sections[1].blocks[2] else {
+        let Block::Figure { caption, label, alt, file, extension, .. } = &read.sections[1].blocks[2] else {
             panic!("{name}")
         };
         assert_eq!(caption, &vec![text("The shield, with its "), marked("rings", &["em"])], "{name}");
-        assert!(*numbered == Some(true), "{name}");
+        assert!(label.as_deref() == Some("figure"), "{name}");
         assert_eq!(alt, shows[0], "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension, "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.width, Some(120), "{name}");
@@ -1491,7 +1491,7 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
         assert_eq!(kinds(&read.sections[2].blocks), vec!["table", "paragraph"], "{name}");
         let Block::Table(table) = &read.sections[2].blocks[0] else { panic!("{name}") };
         assert_eq!(table.caption, vec![text("What the shield shows")], "{name}");
-        assert_eq!(table.numbered, Some(true), "{name}");
+        assert_eq!(table.label.as_deref(), Some("table"), "{name}");
         assert_eq!(table.rows.len(), 3, "{name}");
         assert!(table.rows[0].iter().all(|c| c.header), "{name}");
         // What names the table is text, and no caption.
@@ -1503,11 +1503,11 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
 
         // A picture in the line, and what is said of it in the paragraph under it.
         assert_eq!(kinds(&read.sections[3].blocks), vec!["figure", "paragraph"], "{name}");
-        let Block::Figure { caption, numbered, alt, file, extension, .. } = &read.sections[3].blocks[0] else {
+        let Block::Figure { caption, label, alt, file, extension, .. } = &read.sections[3].blocks[0] else {
             panic!("{name}")
         };
         assert_eq!(caption, &vec![text("Ocean, the river")], "{name}");
-        assert!(*numbered == Some(true), "{name}");
+        assert!(label.as_deref() == Some("figure"), "{name}");
         assert_eq!(alt, shows[1], "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension, "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.width, Some(60), "{name}");
@@ -1539,7 +1539,7 @@ fn a_frame_that_holds_text_alone() {
         assert_eq!(kinds(&forms.blocks), vec!["table", "paragraph"], "{name}");
         let Block::Table(table) = &forms.blocks[0] else { panic!("{name}") };
         assert_eq!(table.caption, vec![text("Forms of the word")], "{name}");
-        assert_eq!(table.numbered, Some(true), "{name}");
+        assert_eq!(table.label.as_deref(), Some("table"), "{name}");
         let iliad = read.sections.iter().find(|s| document::plain(&s.heading) == "In the Iliad").unwrap();
         assert_eq!(
             iliad.blocks,
@@ -1644,8 +1644,10 @@ Text between.
     let said: Vec<(String, bool)> = blocks
         .iter()
         .filter_map(|b| match b {
-            Block::Figure { caption, numbered, .. } => Some((document::plain(caption), *numbered == Some(true))),
-            Block::Table(table) => Some((document::plain(&table.caption), table.numbered == Some(true))),
+            Block::Figure { caption, label, .. } => {
+                Some((document::plain(caption), label.as_deref() == Some("figure")))
+            }
+            Block::Table(table) => Some((document::plain(&table.caption), table.label.as_deref() == Some("table"))),
             _ => None,
         })
         .collect();
@@ -1703,10 +1705,10 @@ Text between.
     let read = s.read(&desk.join("shape.md")).unwrap();
     let blocks = &read.sections[0].blocks;
     assert_eq!(kinds(blocks), vec!["figure", "table", "paragraph"], "{blocks:?}");
-    let Block::Figure { caption, numbered, .. } = &blocks[0] else { panic!() };
-    assert_eq!((document::plain(caption).as_str(), *numbered), ("Skjoldet", Some(true)));
+    let Block::Figure { caption, label, .. } = &blocks[0] else { panic!() };
+    assert_eq!((document::plain(caption).as_str(), label.as_deref()), ("Skjoldet", Some("figure")));
     let Block::Table(table) = &blocks[1] else { panic!() };
-    assert_eq!((document::plain(&table.caption).as_str(), table.numbered), ("Ringene", Some(true)));
+    assert_eq!((document::plain(&table.caption).as_str(), table.label.as_deref()), ("Ringene", Some("table")));
     assert_eq!(blocks[2], paragraph(vec![text("Tabell 1 viser ringene.")]));
 }
 

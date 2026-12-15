@@ -106,8 +106,6 @@
       "epigraph": { "indentStart": 60 },
       "figure": { "before": 15, "after": 15, "grid": false },
       "table": { "before": 15, "after": 15, "grid": false },
-      "caption-figure": { "numbered": false },
-      "caption-table": { "numbered": false },
       "caption": { "scale": 0.8636, "lineScale": 0.8, "italic": true, "align": "middle", "grid": false },
       "notes-title": { "based": "heading", "begins": "page" },
       "notes-name": { "caps": "small", "tracking": 0.05, "weight": 400, "align": "middle", "before": 15, "after": 6 },

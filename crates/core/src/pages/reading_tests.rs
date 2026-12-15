@@ -377,7 +377,7 @@ fn owl(caption: &str) -> Block {
         caption: vec![text(caption)],
         alt: String::new(),
         width: 80,
-        numbered: None,
+        label: None,
         align: None,
         wrap: None,
     }
@@ -773,8 +773,8 @@ fn lists_count_by_their_depths() {
 }
 
 #[test]
-fn things_have_their_captions_and_their_numbers() {
-    let figure = |id: &str, caption: &str, numbered| Block::Figure {
+fn things_have_their_captions_and_their_labels() {
+    let figure = |id: &str, caption: &str, label: Option<&str>| Block::Figure {
         id: id.into(),
         file: "00".into(),
         extension: ".PNG".into(),
@@ -782,7 +782,7 @@ fn things_have_their_captions_and_their_numbers() {
         caption: if caption.is_empty() { vec![] } else { vec![text(caption)] },
         alt: String::new(),
         width: 80,
-        numbered,
+        label: label.map(str::to_owned),
         align: None,
         wrap: None,
     };
@@ -791,7 +791,8 @@ fn things_have_their_captions_and_their_numbers() {
     let mut doc = of(vec![
         para(vec![text("In "), to("f2"), text(", "), to("f3"), text(" and "), to("t1"), text(".")]),
         figure("f1", "An owl.", None),
-        Block::Row { items: vec![figure("f2", "", None), figure("f3", "Not counted.", Some(false))] },
+        figure("m1", "A map.", Some("Map")),
+        Block::Row { items: vec![figure("f2", "", None), figure("f3", "Not counted.", Some(""))] },
         Block::Table(Rows {
             id: "t1".into(),
             caption: vec![text("Of owls.")],
@@ -803,14 +804,28 @@ fn things_have_their_captions_and_their_numbers() {
         }),
         Block::Parallel { left: vec![para(vec![text("μῆνιν")])], right: vec![para(vec![text("wrath")])] },
     ]);
-    doc.sections.push(section("e2", 1, "Second", vec![figure("f4", "Another.", None)]));
-    let read = read_plain(&doc);
+    doc.sections.push(section("e2", 1, "Second", vec![figure("f4", "Another.", None), figure("m2", "", Some("Map"))]));
+    // What has no label of its own has none until one is said for all of them.
+    let none = printed(&read_plain(&doc));
+    assert_eq!(none[1], "In Figure, Figure and Table.");
+    assert!(
+        ["An owl.", "Map 1._A map.", "Of owls.", "Map 2."].iter().all(|line| none.iter().any(|l| l == line)),
+        "{none:?}"
+    );
+    assert!(!none.iter().any(|line| line.starts_with("Figure") || line.starts_with("Table")), "{none:?}");
+
+    let mut all = Design::plain();
+    all.labels.figure = "figure".into();
+    all.labels.table = "table".into();
+    let read = read_in(&doc, &all, "chicago-author-date");
     assert_eq!(
         printed(&read),
         [
             "First",
             "In Figure 2, Figure and Table 1.",
             "Figure 1._An owl.",
+            // Each label is counted by itself.
+            "Map 1._A map.",
             "Figure 2.",
             "Not counted.",
             "Table 1._Of owls.",
@@ -822,18 +837,19 @@ fn things_have_their_captions_and_their_numbers() {
             "wrath",
             "Second",
             "Figure 3._Another.",
+            "Map 2.",
         ]
     );
-    leads_back(&doc, &Design::plain(), &read);
+    leads_back(&doc, &all, &read);
 
-    // Counted under the headings, where the sign says so.
-    let mut design = Design::plain();
+    // Counted under the headings, where the sign says so; a label of one's own as the style of its kind.
+    let mut design = all;
     design.styles.get_mut("caption-figure").unwrap().insert("sign".into(), "@figure 1.1:".into());
     let read = read_in(&doc, &design, "chicago-author-date");
     let printed = printed(&read);
     assert_eq!(
-        (printed[1].as_str(), printed[13].as_str()),
-        ("In Figure 1.2, Figure and Table 1.", "Figure 2.1:_Another.")
+        (printed[1].as_str(), printed[14].as_str(), printed[15].as_str()),
+        ("In Figure 1.2, Figure and Table 1.", "Figure 2.1:_Another.", "Map 2.1:")
     );
 }
 
@@ -984,8 +1000,12 @@ fn formulas_stand_in_the_line_and_on_lines_of_their_own() {
     if !pandoc() {
         return;
     }
-    let equation =
-        |id: &str, tex: &str, numbered| Block::Equation { id: id.into(), tex: tex.into(), numbered, align: None };
+    let equation = |id: &str, tex: &str, numbered: bool| Block::Equation {
+        id: id.into(),
+        tex: tex.into(),
+        label: numbered.then(|| "equation".into()),
+        align: None,
+    };
     let doc = of(vec![
         para(vec![
             text("Let "),

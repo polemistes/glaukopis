@@ -928,7 +928,7 @@ pub(super) fn figure((file, extension): &(String, &str), caption: &str) -> Block
         caption: if caption.is_empty() { vec![] } else { vec![text(caption)] },
         alt: "what it shows".into(),
         width: 100,
-        numbered: Some(false),
+        label: Some(String::new()),
         align: None,
         wrap: None,
     }
@@ -1166,8 +1166,8 @@ pub(super) mod tried {
             let Block::Figure { id, file, extension, name, caption, alt, .. } = figure(&all[which], caption) else {
                 panic!()
             };
-            let (align, wrap, numbered) = (wrap.then_some(Stand::Right), wrap.then_some(true), None);
-            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, numbered }
+            let (align, wrap, label) = (wrap.then_some(Stand::Right), wrap.then_some(true), None);
+            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, label }
         };
         let names = ["The Tides", "Waves", "Currents"];
         let mut doc = Document { language: Some("en".into()), title: vec![text("The Sea")], ..Default::default() };

@@ -226,11 +226,11 @@ pub(super) fn attach(blocks: &mut Vec<Block>, taken: &mut Taken) {
             match &mut blocks[at] {
                 Block::Table(table) => {
                     table.caption = line;
-                    table.numbered = Some(true);
+                    table.label = Some("table".into());
                 }
-                Block::Figure { caption, numbered, .. } => {
+                Block::Figure { caption, label, .. } => {
                     *caption = line;
-                    *numbered = Some(true);
+                    *label = Some("figure".into());
                 }
                 _ => {}
             }
@@ -318,7 +318,7 @@ mod tests {
         Block::Table(Table {
             caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             rows: vec![vec![Cell { content: vec![paragraph("In it.")], ..Default::default() }]],
-            numbered: Some(!caption.is_empty()),
+            label: Some(if caption.is_empty() { "" } else { "table" }.into()),
             ..Default::default()
         })
     }
@@ -332,7 +332,7 @@ mod tests {
             caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             alt: String::new(),
             width: 50,
-            numbered: Some(!caption.is_empty()),
+            label: Some(if caption.is_empty() { "" } else { "figure" }.into()),
             align: None,
             wrap: None,
         }
@@ -340,9 +340,18 @@ mod tests {
 
     fn numbered(caption: &str) -> Block {
         match figure(caption) {
-            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
-                Block::Figure { id, file, extension, name, caption, alt, width, numbered: Some(true), align, wrap }
-            }
+            Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => Block::Figure {
+                id,
+                file,
+                extension,
+                name,
+                caption,
+                alt,
+                width,
+                label: Some("figure".into()),
+                align,
+                wrap,
+            },
             other => other,
         }
     }

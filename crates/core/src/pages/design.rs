@@ -68,6 +68,8 @@ pub struct Design {
     pub lines: LineNumbers,
     pub notes: Notes,
     pub contents: Contents,
+    /// The labels of what has none said of its own.
+    pub labels: Labels,
     /// The spine of the book that a cover is for, which a panel of its pages can be.
     pub spine: Spine,
 }
@@ -260,6 +262,17 @@ impl From<&str> for DownTo {
     fn from(division: &str) -> Self {
         DownTo::Division(division.to_owned())
     }
+}
+
+/// The label that every image, table and formula has of which nothing else is
+/// said: `figure`, `table`, `equation`, a label of the writer's own by its name,
+/// or none where it is empty, as it is in every type.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Labels {
+    pub figure: String,
+    pub table: String,
+    pub equation: String,
 }
 
 /// What is told of in a contents.

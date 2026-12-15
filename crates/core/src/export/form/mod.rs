@@ -356,8 +356,8 @@ pub struct Hung {
     pub label: Set,
     pub label_room: f64,
     pub label_over: bool,
-    /// One of which nothing is said has a number.
-    pub numbered: bool,
+    /// The label of one that says none of its own: `figure`, a label of the writer's own, or empty for none.
+    pub labelled: String,
     /// What such things are called, *Figure*, where one that has no number is pointed to.
     pub called: String,
     /// They stand at the end of the document, each with a line in the text

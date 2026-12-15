@@ -330,11 +330,11 @@ fn what_a_box_carries_stands_upright_whatever_is_said_of_it() {
 fn words_that_lead_to_what_stands_sideways_lead_to_where_it_is_seen() {
     use crate::document::{Inline, RefForm};
     let (folder, all) = gallery();
-    let Block::Figure { file, extension, name, caption, alt, numbered, .. } = figure(&all[0], "It is said.") else {
+    let Block::Figure { file, extension, name, caption, alt, label, .. } = figure(&all[0], "It is said.") else {
         panic!()
     };
     let (id, width, align, wrap) = ("f".into(), 100, None, None);
-    let shown = Block::Figure { id, file, extension, name, caption, alt, numbered, width, align, wrap };
+    let shown = Block::Figure { id, file, extension, name, caption, alt, label, width, align, wrap };
     let target = Inline::CrossRef { target: "f".into(), form: RefForm::Page };
     let doc = of(vec![crate::document::fixtures::para(vec![text("See "), target, text(".")]), shown]);
     let book = book(&doc, &plain(json!({"sideways": true})), json!([]), folder.path());
@@ -363,8 +363,8 @@ fn pictures_to_look_at() {
         let Block::Figure { id, file, extension, name, caption, alt, .. } = figure(&all[which], caption) else {
             panic!()
         };
-        let (align, wrap, numbered) = (side, side.map(|_| true), None);
-        Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, numbered }
+        let (align, wrap, label) = (side, side.map(|_| true), None);
+        Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, label }
     };
     let names = ["Own", "Grey", "Blue", "Cut", "Drawn", "Beside"];
     let one = |n: usize| {

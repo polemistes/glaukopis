@@ -246,7 +246,7 @@ fn a_formula_that_is_wider_than_its_column_is_made_less_and_keeps_clear_of_its_n
     let d = design(json!({}));
     let formula = |count: usize| {
         let tex = (0..count).map(|n| format!("x_{{{n}}}^2")).collect::<Vec<_>>().join(" + ");
-        Block::Equation { id: format!("f{count}"), tex, numbered: true, align: None }
+        Block::Equation { id: format!("f{count}"), tex, label: Some("equation".into()), align: None }
     };
     let doc = of(vec![prose(30, 1), formula(3), prose(30, 2), formula(14), prose(30, 4), formula(30), prose(30, 3)]);
     let (flow, pages) = made(&doc, &d);
@@ -268,7 +268,8 @@ fn what_stands_beside_each_other_has_each_its_room() {
         return;
     }
     let d = design(json!({}));
-    let equation = Block::Equation { id: "f".into(), tex: "a^2 + b^2 = c^2".into(), numbered: true, align: None };
+    let equation =
+        Block::Equation { id: "f".into(), tex: "a^2 + b^2 = c^2".into(), label: Some("equation".into()), align: None };
     let of_numbers = table(3, 3, |r, c| vec![text(&format!("{}", r * 7 + c))]);
     let picture = shot(100, None, None, "Beside them.");
     let row = Block::Row { items: vec![Block::Table(of_numbers), equation, picture] };

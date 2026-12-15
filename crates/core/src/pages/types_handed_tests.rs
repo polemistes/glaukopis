@@ -113,7 +113,7 @@ fn picture((file, extension): &(String, &str), id: &str, caption: &str) -> Block
         caption: vec![text(caption)],
         alt: "what it shows".into(),
         width: 70,
-        numbered: None,
+        label: None,
         align: None,
         wrap: None,
     }
@@ -143,7 +143,7 @@ fn equation(id: &str) -> Block {
     Block::Equation {
         id: id.into(),
         tex: "d = \\frac{c\\,\\Delta t}{\\sin \\theta}".into(),
-        numbered: true,
+        label: Some("equation".into()),
         align: None,
     }
 }

@@ -251,20 +251,25 @@ fn with_figures(s: &Setup) -> Request {
         caption: vec![text("The shield, as "), cite_of("r2"), text(" has it")],
         alt: "A circle".into(),
         width: 40,
-        numbered: None,
+        label: None,
     });
     blocks.push(Block::paragraph(vec![
         text("Where "),
         Inline::Math { tex: "x_i \\leq \\alpha".into() },
         text(" holds:"),
     ]));
-    blocks.push(Block::Equation { align: None, id: "eq-sum".into(), tex: "a^2 + b^2 = c^2".into(), numbered: true });
-    blocks.push(Block::Equation { align: None, id: "".into(), tex: "e^{i\\pi} = -1".into(), numbered: false });
+    blocks.push(Block::Equation {
+        align: None,
+        id: "eq-sum".into(),
+        tex: "a^2 + b^2 = c^2".into(),
+        label: Some("equation".into()),
+    });
+    blocks.push(Block::Equation { align: None, id: "".into(), tex: "e^{i\\pi} = -1".into(), label: None });
     blocks.push(Block::Equation {
         align: None,
         id: "eq-series".into(),
         tex: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}".into(),
-        numbered: true,
+        label: Some("equation".into()),
     });
     blocks.push(Block::Figure {
         id: "fig-vase".into(),
@@ -276,7 +281,7 @@ fn with_figures(s: &Setup) -> Request {
         caption: vec![text("A vase")],
         alt: String::new(),
         width: 100,
-        numbered: None,
+        label: None,
     });
     blocks.push(Block::Figure {
         id: "".into(),
@@ -288,7 +293,7 @@ fn with_figures(s: &Setup) -> Request {
         caption: vec![],
         alt: String::new(),
         width: 100,
-        numbered: Some(false),
+        label: Some(String::new()),
     });
     r
 }
@@ -319,7 +324,7 @@ fn poems(id: &str, said: &str) -> crate::document::Table {
             vec![cell("Iliad", false, None), cell("15 693", false, right)],
             vec![cell("Odyssey", false, None), cell("12 109", false, right)],
         ],
-        numbered: Some(true),
+        label: Some("table".into()),
         ..Default::default()
     }
 }
@@ -413,7 +418,7 @@ fn figure_of(picture: &crate::library::FileView, extension: &str) -> Block {
         caption: Vec::new(),
         alt: String::new(),
         width: 100,
-        numbered: Some(true),
+        label: Some("figure".into()),
     }
 }
 

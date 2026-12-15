@@ -129,7 +129,7 @@ fn a_plain_document_is_a_blank_page() {
     let mut doc = Document { sections: vec![section(1, "One")], ..Document::default() };
     let f = form_of(&mut doc, &of_type("plain"));
     assert!(f.header.is_empty() && f.footer.is_empty());
-    assert!(!f.figures.numbered && !f.tables.numbered);
+    assert!(f.figures.labelled.is_empty() && f.tables.labelled.is_empty());
     assert_eq!(doc.sections[0].there.begins, None);
     assert_eq!(f.text.set.size, 10.5);
 }
@@ -144,7 +144,7 @@ fn what_is_counted_is_known_by_its_id_also_where_it_had_none() {
         caption: words("It"),
         alt: String::new(),
         width: 50,
-        numbered: None,
+        label: None,
         align: None,
         wrap: None,
     };

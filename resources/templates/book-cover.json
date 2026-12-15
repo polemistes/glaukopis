@@ -205,12 +205,6 @@
         "indentFirst": 0,
         "align": "start",
         "between": 4
-      },
-      "caption-figure": {
-        "numbered": false
-      },
-      "caption-table": {
-        "numbered": false
       }
     },
     "parts": {

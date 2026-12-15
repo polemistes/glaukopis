@@ -511,7 +511,7 @@ fn bold_italic_lists_and_a_picture_in_a_text_are_set_as_they_are_in_any_document
             caption: Vec::new(),
             alt: String::new(),
             width: 50,
-            numbered: None,
+            label: None,
             align: None,
             wrap: None,
         },

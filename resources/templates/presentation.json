@@ -252,12 +252,6 @@
         "lineScale": 0.7778,
         "colour": "@soft",
         "before": 8
-      },
-      "caption-figure": {
-        "numbered": false
-      },
-      "caption-table": {
-        "numbered": false
       }
     }
   },

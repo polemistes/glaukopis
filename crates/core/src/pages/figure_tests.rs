@@ -14,11 +14,11 @@ use crate::document::{Block, Document, Inline, Stand};
 
 /// A picture that is not there, so wide, at a side or in the middle, with or without text beside it.
 pub(super) fn shot(width: u8, align: Option<Stand>, wrap: Option<bool>, caption: &str) -> Block {
-    let Block::Figure { file, extension, name, caption, alt, numbered, .. } = figure(&("none".into(), "png"), caption)
+    let Block::Figure { file, extension, name, caption, alt, label, .. } = figure(&("none".into(), "png"), caption)
     else {
         panic!()
     };
-    Block::Figure { id: String::new(), file, extension, name, caption, alt, numbered, width, align, wrap }
+    Block::Figure { id: String::new(), file, extension, name, caption, alt, label, width, align, wrap }
 }
 
 /// A page of 260 by 400 within its margins.
@@ -259,11 +259,11 @@ fn text_goes_along_the_shape_of_what_is_in_its_way() {
     let (folder, all) = gallery();
     let of_shape = |figure: Value, which: usize| {
         let d = plain(json!({"styles": {"figure": figure}}));
-        let Block::Figure { id, file, extension, name, caption, alt, numbered, .. } = figure_of(&all[which]) else {
+        let Block::Figure { id, file, extension, name, caption, alt, label, .. } = figure_of(&all[which]) else {
             panic!()
         };
         let (align, wrap) = (Some(Stand::Right), Some(true));
-        let round = Block::Figure { id, file, extension, name, caption, alt, numbered, width: 50, align, wrap };
+        let round = Block::Figure { id, file, extension, name, caption, alt, label, width: 50, align, wrap };
         let doc = of(vec![prose(10, 1), round, prose(120, 2), prose(120, 5)]);
         let (flow, pages) = made_of(read_with_pictures(&doc, &d, STYLE, Some(folder.path().into())), &d);
         nothing_stands_on_a_picture(&flow, &pages);
@@ -316,13 +316,13 @@ fn pictures_beside_each_other_are_as_high_as_each_other() {
 #[test]
 fn notes_in_what_is_said_of_a_picture_stand_with_those_of_its_page() {
     let said = |n: usize| {
-        let Block::Figure { id, file, extension, name, alt, numbered, width, align, wrap, .. } =
+        let Block::Figure { id, file, extension, name, alt, label, width, align, wrap, .. } =
             shot(60, None, (n % 2 == 1).then_some(true), "")
         else {
             panic!()
         };
         let Block::Paragraph { content: caption, .. } = noted(8, n, &[(5, 9)]) else { panic!() };
-        Block::Figure { id, file, extension, name, caption, alt, numbered, width, align, wrap }
+        Block::Figure { id, file, extension, name, caption, alt, label, width, align, wrap }
     };
     for before in (20..300).step_by(37) {
         let doc = of(vec![noted(before, 1, &[(9, 12)]), said(0), noted(60, 2, &[(7, 20)]), said(1), prose(70, 3)]);
@@ -585,8 +585,8 @@ fn pictures_to_look_at() {
         let Block::Figure { id, file, extension, name, caption, alt, .. } = figure(&all[which], caption) else {
             panic!()
         };
-        let (align, wrap, numbered) = (side, wrap.then_some(true), None);
-        Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, numbered }
+        let (align, wrap, label) = (side, wrap.then_some(true), None);
+        Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, label }
     };
     let items = [
         "A short one.",
@@ -595,7 +595,8 @@ fn pictures_to_look_at() {
     ];
     let item = |n: usize| kind("item", vec![text(items[n])]);
     let quote = || quoted("Words of another, on a ground of their own, that stand beside a picture as all else does.");
-    let formula = Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), numbered: true, align: None };
+    let formula =
+        Block::Equation { id: "q".into(), tex: "a^2 + b^2 = c^2".into(), label: Some("equation".into()), align: None };
     let (left, right) = (Some(Stand::Left), Some(Stand::Right));
     let blocks = vec![
         prose(50, 1),

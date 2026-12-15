@@ -503,12 +503,7 @@ impl Reading<'_, '_> {
                         continue;
                     }
                     if tag(&c[0]) == "DisplayMath" {
-                        out.push(Piece::Block(Block::Equation {
-                            id: String::new(),
-                            tex,
-                            numbered: false,
-                            align: None,
-                        }));
+                        out.push(Piece::Block(Block::Equation { id: String::new(), tex, label: None, align: None }));
                     } else {
                         out.push(Piece::Inline(Inline::Math { tex }));
                     }
@@ -561,8 +556,8 @@ impl Reading<'_, '_> {
                             .collect();
                         let line = captions::said(line, &mut self.tally.said);
                         if let Some(mut figure) = self.figure(&c[0], title.trim(), named) {
-                            if let Block::Figure { caption, numbered, .. } = &mut figure {
-                                *numbered = Some(!line.is_empty());
+                            if let Block::Figure { caption, label, .. } = &mut figure {
+                                *label = Some(if line.is_empty() { "" } else { "figure" }.into());
                                 *caption = line;
                             }
                             out.push(Piece::Block(figure));
@@ -688,8 +683,8 @@ impl Reading<'_, '_> {
                 name: picture.name,
                 caption: Vec::new(),
                 alt: shows.to_owned(),
-                // One of which nothing is said has no number either.
-                numbered: Some(false),
+                // One of which nothing is said has no label either.
+                label: Some(String::new()),
                 align: None,
                 wrap: None,
             }),
@@ -964,12 +959,12 @@ impl Reading<'_, '_> {
         let figures = within.iter().filter(|b| matches!(b, Block::Figure { .. })).count();
         if figures == 1 {
             for b in &mut within {
-                if let Block::Figure { caption: said, alt, numbered, .. } = b {
+                if let Block::Figure { caption: said, alt, label, .. } = b {
                     // What is said of it twice is said once.
                     if captions::said_twice(alt, &document::plain(&caption)) {
                         alt.clear();
                     }
-                    *numbered = Some(!caption.is_empty());
+                    *label = Some(if caption.is_empty() { "" } else { "figure" }.into());
                     *said = caption.clone();
                 }
             }
@@ -999,7 +994,7 @@ impl Reading<'_, '_> {
         }
         out.push(Block::Table(Table {
             id: String::new(),
-            numbered: Some(!caption.is_empty()),
+            label: Some(if caption.is_empty() { "" } else { "table" }.into()),
             caption,
             rows,
             align: None,

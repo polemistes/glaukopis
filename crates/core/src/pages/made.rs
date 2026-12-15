@@ -261,17 +261,20 @@ impl<'a> Reader<'a> {
         named.map_or_else(deep, str::to_owned)
     }
 
-    /// The figures, or the tables, that have a number or of which something is said.
+    /// What has the label `figure`, or `table`, whatever it is: a list of figures has a table that is called one.
     fn list_of(&mut self, n: usize, style: &'static str, place: &Place, items: &mut Vec<Item>) {
-        let figures = style == "list-of-figures";
+        let label = if style == "list-of-figures" { "figure" } else { "table" };
         for m in self.about(n) {
             let mut found: Vec<(&'a Block, &'a str, &'a [Inline])> = Vec::new();
             walk(
                 self.row[m].blocks,
-                &mut |block| match block {
-                    Block::Figure { id, caption, .. } if figures => found.push((block, id, caption)),
-                    Block::Table(table) if !figures => found.push((block, &table.id, &table.caption)),
-                    _ => {}
+                &mut |block| {
+                    let labelled = self.numbers.get(&std::ptr::from_ref(block)).is_some_and(|w| w.label == label);
+                    match block {
+                        Block::Figure { id, caption, .. } if labelled => found.push((block, id, caption)),
+                        Block::Table(table) if labelled => found.push((block, &table.id, &table.caption)),
+                        _ => {}
+                    }
                 },
                 &mut |_| {},
             );

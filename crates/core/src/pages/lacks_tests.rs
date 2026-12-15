@@ -45,8 +45,8 @@ fn drawing(folder: &Path) -> (String, &'static str) {
 /// A figure two fifths of the width of the text.
 fn narrow(figure: Block) -> Block {
     match figure {
-        Block::Figure { id, file, extension, name, caption, alt, numbered, align, wrap, .. } => {
-            Block::Figure { id, file, extension, name, caption, alt, width: 40, numbered, align, wrap }
+        Block::Figure { id, file, extension, name, caption, alt, label, align, wrap, .. } => {
+            Block::Figure { id, file, extension, name, caption, alt, width: 40, label, align, wrap }
         }
         other => other,
     }

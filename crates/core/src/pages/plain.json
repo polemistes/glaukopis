@@ -90,10 +90,10 @@
       "lines": "top head foot", "lineWidth": 0.4, "outerWidth": 0.8, "lineColour": "@text", "cellRoom": 2.5, "cellSides": 6
     },
     "caption": { "scale": 0.8571, "lineScale": 0.8571, "align": "start", "indentFirst": 0, "signRoom": 5 },
-    "caption-figure": { "sign": "@figure 1.", "numbered": true },
-    "caption-table": { "sign": "@table 1.", "numbered": true },
+    "caption-figure": { "sign": "@figure 1." },
+    "caption-table": { "sign": "@table 1." },
     "caption-sign": { "weight": 600 },
-    "equation": { "align": "middle", "indentFirst": 0, "sign": "(1)", "numbered": true, "before": 7, "after": 7 },
+    "equation": { "align": "middle", "indentFirst": 0, "sign": "(1)", "before": 7, "after": 7 },
     "cell": {
       "scale": 0.8571, "lineScale": 0.8571, "align": "start", "indentFirst": 0, "figures": "lining", "tabular": true, "between": 3
     },

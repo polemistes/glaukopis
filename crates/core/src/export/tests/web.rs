@@ -39,7 +39,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
         caption: vec![text(words)],
         alt: "A picture".into(),
         width,
-        numbered: None,
+        label: None,
         align: None,
         wrap: None,
     };
@@ -127,10 +127,10 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
         ]),
         Block::Table(table),
         para(1),
-        Block::Equation { id: "eq".into(), tex: "a^2 + b^2 = c^2".into(), numbered: true, align: None },
+        Block::Equation { id: "eq".into(), tex: "a^2 + b^2 = c^2".into(), label: Some("equation".into()), align: None },
         Block::paragraph(vec![text("Where "), Inline::Math { tex: "x_i \\leq \\alpha".into() }, text(" holds.")]),
         match figure("f-vase", &picture, "png", "A vase, with the text around it", 40) {
-            Block::Figure { id, file, extension, name, caption, alt, width, numbered, .. } => Block::Figure {
+            Block::Figure { id, file, extension, name, caption, alt, width, label, .. } => Block::Figure {
                 id,
                 file,
                 extension,
@@ -138,7 +138,7 @@ pub(super) fn something_of_everything(s: &Setup, of: &str) -> Request {
                 caption,
                 alt,
                 width,
-                numbered,
+                label,
                 align: Some(crate::document::Stand::Right),
                 wrap: Some(true),
             },

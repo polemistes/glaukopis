@@ -82,7 +82,8 @@ pub struct ShownVerse {
 pub struct ShownThings {
     pub stand: Stand,
     pub around: bool,
-    pub numbered: bool,
+    /// The label of one that says none of its own; empty for none.
+    pub labelled: String,
     pub caption_over: bool,
 }
 
@@ -101,7 +102,7 @@ pub struct ShownLines {
 
 impl From<&Hung> for ShownThings {
     fn from(of: &Hung) -> Self {
-        ShownThings { stand: of.stand, around: of.around, numbered: of.numbered, caption_over: of.caption_over }
+        ShownThings { stand: of.stand, around: of.around, labelled: of.labelled.clone(), caption_over: of.caption_over }
     }
 }
 

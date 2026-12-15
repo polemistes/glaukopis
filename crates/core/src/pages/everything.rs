@@ -18,7 +18,7 @@ use super::book::Book;
 use super::carried::Pages;
 use super::cells::Celled;
 use super::colour;
-use super::design::{Contents, Design, DivisionSaid, LineNumbers, Notes, PartSaid, Spine, TEXT, step_of};
+use super::design::{Contents, Design, DivisionSaid, Labels, LineNumbers, Notes, PartSaid, Spine, TEXT, step_of};
 use super::figure::{INK, Standing};
 use super::map::{Asked, LookTold, look};
 use super::paging::Holds;
@@ -102,13 +102,15 @@ impl Part<'_> {
     }
 }
 
-/// What the design says of notes, of a contents and of the numbers of lines, which is of no one of them alone.
+/// What the design says of notes, of a contents, of the numbers of lines and of the labels of all images, tables
+/// and formulas, which is of no one of them alone.
 pub(super) fn of_design(told: &mut LookTold, design: &Design) {
     let all = [
         ("notes", said_of(&design.notes)),
         ("contents", said_of(&design.contents)),
         ("lines", said_of(&design.lines)),
         ("spine", said_of(&design.spine)),
+        ("labels", said_of(&design.labels)),
     ];
     for (name, said) in all {
         Part { told, name, path: name.to_owned() }.tell_all(said);
@@ -277,6 +279,7 @@ pub fn known() -> Value {
         "lines": of!(LineNumbers),
         "uses": of!(Use),
         "spine": of!(Spine),
+        "labels": of!(Labels),
         "parts": parts,
         "divisions": divisions,
     })

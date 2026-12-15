@@ -318,8 +318,12 @@ fn the_number_of_a_formula_stands_where_the_line_begins_where_that_is_said() {
     if !pandoc() {
         return;
     }
-    let formula =
-        |tex: &str| Block::Equation { id: format!("f{}", tex.len()), tex: tex.into(), numbered: true, align: None };
+    let formula = |tex: &str| Block::Equation {
+        id: format!("f{}", tex.len()),
+        tex: tex.into(),
+        label: Some("equation".into()),
+        align: None,
+    };
     let long = (0..14).map(|n| format!("x_{{{n}}}^2")).collect::<Vec<_>>().join(" + ");
     let beside = Block::Row { items: vec![formula("a^2"), formula("b^2 + c")] };
     let doc = of(vec![formula("a^2 + b^2 = c^2"), formula(&long), beside]);

@@ -96,7 +96,7 @@ fn picture((file, extension): &(String, &str), id: &str, caption: &str, width: u
         caption: if caption.is_empty() { vec![] } else { vec![text(caption)] },
         alt: "what it shows".into(),
         width,
-        numbered: None,
+        label: None,
         align: None,
         wrap: None,
     }
