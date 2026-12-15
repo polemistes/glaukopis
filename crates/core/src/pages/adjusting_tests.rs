@@ -1,6 +1,8 @@
 //! What is said of single places, of single pages and within single elements,
 //! over whole documents.
 
+use std::collections::{HashMap, HashSet};
+
 use serde_json::{Value, json};
 
 use super::adjusting::{AskedIn, Nearer};
@@ -240,28 +242,71 @@ fn what_is_said_within_an_element_holds_there_and_in_all_under_it() {
     let usual = design.look(&design.paragraph("text", 0, &[])).size;
     let sizes = ["a", "b", "c", "d"].map(|id| ask(&book, &place(id, 0), 0, None, false).look().size - usual);
     assert_eq!(sizes, [0.0, 1.0, 2.0, 0.0]);
-    // Its pages are wider at the spine, from where it begins to where the next does.
+    // Its text is narrower at the spine, on the pages of the document, which the margins of its own say no more of.
     let all = maps(&book);
-    let inner: Vec<(String, f64)> = all
-        .iter()
-        .map(|map| (map.from.clone().unwrap().place.element.unwrap().to_string(), map.margins.unwrap().inner))
-        .collect();
-    assert!(inner.len() > 4, "{inner:?}");
-    for (element, inner) in &inner {
-        assert_eq!(*inner, if ["b", "c"].contains(&element.as_str()) { 50.0 } else { 20.0 }, "{element}");
-    }
+    let at_spine = |map: &PageMap, line: &MapLine| if map.left { 300.0 - line.x - line.width } else { line.x - 20.0 };
     for map in &all {
         let text = map.boxes.iter().find(|of| of.carries == "text").unwrap();
-        let margins = map.margins.unwrap();
-        assert_eq!(text.x, if map.left { margins.outer } else { margins.inner });
+        assert_eq!(text.x, 20.0);
+        for thing in text.things.iter().filter(|thing| thing.kind == Kind::Text) {
+            let inner = ["b", "c"].contains(&thing.place.element.as_deref().unwrap());
+            for line in thing.lines.iter().flatten() {
+                assert!(at_spine(map, line) >= if inner { 29.99 } else { -0.01 }, "{:?}", thing.place);
+            }
+        }
     }
-    // Each page is one of those that begin a page and have all of it.
-    let of: Vec<Vec<String>> = all.iter().map(|map| map.within.clone()).collect();
-    assert!(of.iter().all(|of| of.len() == 1), "a part within another that begins no page has none: {of:?}");
-    assert_eq!((&of[0][0], &of[of.len() - 1][0]), (&"a".to_owned(), &"d".to_owned()));
+    let on = |id: &str| {
+        all.iter()
+            .filter(|map| map.boxes.iter().any(|of| of.things.iter().any(|t| t.place.element.as_deref() == Some(id))))
+            .count()
+    };
+    assert!(on("b") > 1 && on("a") + on("b") + on("c") + on("d") > all.len(), "no page begins where it does");
     assert_eq!(all[0].paths["inner"], "pages/text/inner");
     // What cannot be read is told of.
     assert!(book.flow.read.said.is_empty(), "{:?}", book.flow.read.said);
+}
+
+#[test]
+fn the_top_and_the_foot_said_within_an_element_hold_on_the_pages_that_begin_in_it() {
+    let design = small(280.0, 300.0, json!({}));
+    let mut doc = Document { language: Some("en".into()), ..Default::default() };
+    doc.sections = vec![
+        section("a", 1, "One", vec![prose(60, 1)]),
+        section("b", 1, "Two", (0..8).map(|n| prose(90, 10 + n)).collect()),
+        section("c", 1, "Three", (0..4).map(|n| prose(90, 30 + n)).collect()),
+    ];
+    let within = json!({"b": {"pages/text/top": 50, "pages/text/foot": {"by": 20}, "pages/text/outer": {"by": 25}}});
+    let book = made(&doc, &design, &nearer(json!([]), within));
+    let all = maps(&book);
+    let begins = |map: &PageMap| map.from.as_ref().and_then(|from| from.place.element.as_deref().map(str::to_owned));
+    assert!(all.iter().filter(|map| begins(map).as_deref() == Some("b")).count() > 2);
+    for map in &all {
+        let text = map.boxes.iter().find(|of| of.carries == "text").unwrap();
+        let ours = begins(map).as_deref() == Some("b");
+        let (top, foot) = if ours { (50.0, 300.0) } else { (20.0, 320.0) };
+        assert_eq!((text.y, text.y + text.height), (top, foot), "page {}", map.number);
+        let margins = map.margins.unwrap();
+        let said = if ours { (50.0, 40.0, 45.0) } else { (20.0, 20.0, 20.0) };
+        assert_eq!((margins.top, margins.foot, margins.outer), said, "page {}", map.number);
+        assert_eq!(map.begins_in.first(), begins(map).as_ref());
+    }
+    // The outer margin is at the left of a page at the left, also of a paragraph that goes on there from the right.
+    let mut sides: HashMap<u32, HashSet<bool>> = HashMap::new();
+    for map in &all {
+        let text = map.boxes.iter().find(|of| of.carries == "text").unwrap();
+        for thing in text.things.iter().filter(|thing| thing.place.element.as_deref() == Some("b")) {
+            let Some(Step::Block(block)) = thing.place.steps.first() else { continue };
+            sides.entry(*block).or_default().insert(map.left);
+            for line in thing.lines.iter().flatten() {
+                match map.left {
+                    true => assert!(line.x >= 44.99, "{} on page {}", line.x, map.number),
+                    false => assert!(line.x + line.width <= 275.01, "{} on page {}", line.x + line.width, map.number),
+                }
+            }
+        }
+    }
+    assert!(sides.values().any(|sides| sides.len() == 2), "a paragraph goes on over the spine: {sides:?}");
+    nothing_is_lost(&book.flow, &book.pages);
 }
 
 #[test]

@@ -657,8 +657,9 @@ export function placesOf(taken: Taken, about: About): Place[] {
   // An element is taken for its name.
   const of = heldBy(way)?.place.element ?? way.element;
   let elements: string[] = [];
+  // A margin is said in any element that the text of the page begins in; all else of a page, in one that begins it.
   if (ofPage)
-    elements = (map?.within ?? []).filter(
+    elements = ((way.margin ? map?.beginsIn : map?.within) ?? []).filter(
       (id) => id !== about.at && !hasDesignOfItsOwn(about.project, id),
     );
   else if (of) {

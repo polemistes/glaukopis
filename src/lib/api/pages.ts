@@ -545,6 +545,13 @@ export interface PageMap {
    * What is said of the pages within one of them holds for all of its.
    */
   within?: string[];
+  /**
+   * The elements that its text begins in, by their ids, the nearest first,
+   * which need not begin a page: what one of them says of the margins holds
+   * for its text where it stands, the top and the foot on the pages that
+   * begin in it.
+   */
+  beginsIn?: string[];
   /** The first letter of the text that stands on it, with which what is said of this page alone goes. */
   from?: Spot;
   boxes: MapBox[];

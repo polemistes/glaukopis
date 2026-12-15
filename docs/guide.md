@@ -1251,8 +1251,15 @@ same way in a kind of your own and for the editor.
 What you asked of a line, or of the space between two words, is remembered for
 those words: if they come to stand together like that again, it is done again,
 and if the font, its size or the width of the text is another, it does nothing.
-What you say of the pages in one element, as of its margins, gives it pages of its
-own: it begins a new page, and so does what comes after it.
+The margins you say in one element do not begin a new page. Its left and right
+margins hold for its own text, with its notes, images and tables, from where that
+begins to where it ends, also in the middle of a page; the inner margin is at the
+spine whichever side the page is on. Its top and foot margins hold for the pages
+that begin in it. The headers and page numbers stay where the page has them. Anything
+else you say of the pages in one element, as their size, their boxes or their
+columns, gives it pages of its own: it begins a new page, and so does what comes
+after it. You can say a margin in any element that the page begins in, and the rest
+of a page only in one that begins it.
 What you say of one page goes with the first letter on it, also when that comes
 to another page.
 

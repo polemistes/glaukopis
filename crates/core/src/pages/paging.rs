@@ -289,6 +289,10 @@ pub(super) struct Sheet {
     pub page: PageDesign,
     pub left: bool,
     pub boxes: Vec<SheetBox>,
+    /// What the things of an element take from the left and the right of the running text, or give, where the design
+    /// that holds in it says other margins of this page than the design of the page does (`within.rs`): by the number
+    /// of that design, 0 being the document's. Its top and foot hold where the page begins in it (`Maker::sheet`).
+    pub insets: Arc<[(f64, f64)]>,
 }
 
 #[derive(Debug)]
@@ -389,7 +393,7 @@ pub(super) struct Draft {
 /// What a sheet is of: the design by its number and the name in it, whether it
 /// stands at the left, whether all the rest are made as it, and what is said of
 /// the one page alone that it is for.
-type SheetKey = (usize, String, bool, bool, String);
+type SheetKey = (usize, String, bool, bool, String, Option<[u64; 2]>);
 
 pub(super) struct Maker<'a> {
     pub flow: &'a Flow,
@@ -398,6 +402,8 @@ pub(super) struct Maker<'a> {
     /// The lines of the running text.
     pub text: Measure,
     sheets: RefCell<HashMap<SheetKey, Rc<Sheet>>>,
+    /// The margins of each page design by each design that holds within an element, with nothing said of a page alone.
+    margins: RefCell<HashMap<(usize, String, bool), [f64; 4]>>,
     /// Where a text is to end on a page, for a place that is tied to stand on another: by the number of the page.
     pub(super) limits: RefCell<HashMap<(usize, Way), (usize, usize)>>,
     /// The number of the page that is being made.
@@ -420,6 +426,7 @@ impl<'a> Maker<'a> {
             notes: design.foot(),
             text,
             sheets: RefCell::default(),
+            margins: RefCell::default(),
             limits: RefCell::default(),
             making: Cell::default(),
             looked: RefCell::default(),
@@ -528,18 +535,30 @@ impl<'a> Maker<'a> {
     }
 
     /// The design of the `nth` page of an element, at the left or the right,
-    /// with what is said of the one page alone that is made.
-    pub fn sheet(&self, pages: &Pages, nth: usize, left: bool, alone: Option<&Said>) -> Rc<Sheet> {
+    /// with what is said of the one page alone that is made. A page that
+    /// begins in an element whose design (`within`, by its number) says other
+    /// margins than that of its pages has the top and the foot that it says,
+    /// and what is said of the page alone over them.
+    pub fn sheet(&self, pages: &Pages, nth: usize, left: bool, alone: Option<&Said>, within: usize) -> Rc<Sheet> {
         let nth = pages.nth(nth);
         let last = nth + 1 == pages.designs.len();
         let name = &pages.designs[nth];
+        let ends = self.ends_within(pages, name, left, within);
         let alone_key = alone.map(|said| serde_json::to_string(said).unwrap_or_default()).unwrap_or_default();
-        let key = (pages.by, name.clone(), left, last, alone_key);
+        let key = (pages.by, name.clone(), left, last, alone_key, ends.map(|ends| ends.map(f64::to_bits)));
         if let Some(sheet) = self.sheets.borrow().get(&key) {
             return sheet.clone();
         }
         let design = self.design_of(pages);
-        let mut page = design.page_with(name, left, alone);
+        let alone = match ends {
+            Some([top, foot]) => {
+                let mut said = Said::from_iter([("top".to_owned(), top.into()), ("foot".to_owned(), foot.into())]);
+                alone.inspect(|alone| super::sheet::lay_alone(&mut said, alone));
+                Some(said)
+            }
+            None => alone.cloned(),
+        };
+        let mut page = design.page_with(name, left, alone.as_ref());
         // The text must have somewhere to go on: a page that all the rest are made as has a box for it.
         if last && !design.boxes_of(name).iter().any(|b| b.1.carries == Carries::Text) {
             page.boxes.insert(TEXT.into(), BoxDesign { carries: Carries::Text, ..BoxDesign::default() });
@@ -555,9 +574,62 @@ impl<'a> Maker<'a> {
             let named = of.carries.given().map(Arc::from);
             SheetBox { name: name.into(), named, look: Design::box_look(&of), words, image, of }
         });
-        let sheet = Rc::new(Sheet { name: name.as_str().into(), boxes: boxes.collect(), page, left });
+        let insets = self.insets(pages, name, left);
+        let sheet = Rc::new(Sheet { name: name.as_str().into(), boxes: boxes.collect(), page, left, insets });
         self.sheets.borrow_mut().insert(key, sheet.clone());
         sheet
+    }
+
+    /// The margins of a page by a design that holds within some element (0 for the document's), with nothing said of
+    /// the page alone.
+    fn margins_by(&self, design: usize, name: &str, left: bool) -> [f64; 4] {
+        let key = (design, name.to_owned(), left);
+        if let Some(known) = self.margins.borrow().get(&key) {
+            return *known;
+        }
+        let read = &self.flow.read;
+        let of = read.designs.get(design.wrapping_sub(1)).map_or(self.design, |holds| &holds.design);
+        let page = of.page_with(name, left, None);
+        let margins = [page.inner, page.outer, page.top, page.foot];
+        self.margins.borrow_mut().insert(key, margins);
+        margins
+    }
+
+    /// The top and the foot of a page that begins in an element by a design (`within`), where they are other than
+    /// those of the design that its pages are made by.
+    fn ends_within(&self, pages: &Pages, name: &str, left: bool, within: usize) -> Option<[f64; 2]> {
+        // What stands on pages of an element's own and by no design within it, as the notes at its end, is as they are.
+        if within == pages.by || within == 0 {
+            return None;
+        }
+        let [.., top, foot] = self.margins_by(within, name, left);
+        let [.., usual_top, usual_foot] = self.margins_by(pages.by, name, left);
+        (top != usual_top || foot != usual_foot).then_some([top, foot])
+    }
+
+    /// What the things of an element by each design take from the left and the right of the running text of a page,
+    /// or give, as the design says other inner and outer margins than that of its pages: the inner is at the left of a
+    /// page at the right.
+    fn insets(&self, pages: &Pages, name: &str, left: bool) -> Arc<[(f64, f64)]> {
+        let [inner, outer, ..] = self.margins_by(pages.by, name, left);
+        let all = (0..=self.flow.read.designs.len()).map(|design| {
+            let [their_inner, their_outer, ..] = self.margins_by(design, name, left);
+            let (more_inner, more_outer) = (their_inner - inner, their_outer - outer);
+            if left { (more_outer, more_inner) } else { (more_inner, more_outer) }
+        });
+        let all: Vec<(f64, f64)> = all.collect();
+        match all.iter().all(|&(left, right)| left == 0.0 && right == 0.0) {
+            true => Arc::default(),
+            false => all.into(),
+        }
+    }
+
+    /// The number of the design that holds where a state is in the text, by the element of the thing it is at; none
+    /// after all things.
+    pub fn design_at(&self, from: &State) -> Option<usize> {
+        let read = &self.flow.read;
+        let item = read.items.get(from.at.item)?;
+        read.elements.get(item.element).map(|element| element.design)
     }
 
     /// Remembers that things of the row had a part in what is being made.

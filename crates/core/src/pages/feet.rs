@@ -183,7 +183,8 @@ impl Flow {
         // Where notes are called by the line they are to, its number stands before the first of their own.
         let number = called.line.filter(|_| self.read.asides.notes && from.0 == 0);
         let before = number.map_or(0.0, |n| self.aside(&n.to_string(), Aside::Note).width + block.look.sign_room);
-        let (x, width) = space.notes.unwrap_or((0.0, space.width));
+        // It keeps to the sides of the text that calls it.
+        let (x, width) = self.inset(called.item, space.notes.unwrap_or((0.0, space.width)), space);
         // On a line of another a sign that stands apart has its room there too.
         let sign = self.sign(of).map_or(0.0, |sign| sign.width + block.look.sign_room);
         let all = foot.notes.iter().rev().flat_map(|note| note.rows.iter().rev());

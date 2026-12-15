@@ -189,6 +189,10 @@ pub struct Space {
     pub further: f64,
     /// What is in the way of the text, from the top left corner.
     pub away: Arc<[Outline]>,
+    /// What the things of an element take from its left and its right, or give, where the design that holds in it
+    /// says margins of the page other than those of the page it stands on: by the number of that design
+    /// ([`Element::design`](super::reading::Element)), as it comes to in this room. Empty where all are as the page's.
+    pub insets: Arc<[(f64, f64)]>,
     /// The part of the width that its notes have where something is in the way
     /// at its foot, and how far down that reaches which they are to stand under.
     pub notes: Option<(f64, f64)>,
@@ -553,6 +557,9 @@ impl Flow {
             }
             let mut h = DefaultHasher::new();
             (key, &item.kind, item.opens, item.paired).hash(&mut h);
+            // The margins that its element says are of where it stands, and of the page that begins in it.
+            let design = read.elements.get(item.element).map_or(0, |element| element.design);
+            read.designs.get(design.wrapping_sub(1)).map(|holds| holds.mark).hash(&mut h);
             rows.mark(&read, n, &mut h);
             ties.mark(n, &mut h);
             for call in &called {

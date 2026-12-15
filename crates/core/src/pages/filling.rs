@@ -135,9 +135,20 @@ struct Into<'b> {
     further: f64,
     /// How wide the narrowest column is of the boxes that it may go on in.
     narrowest: f64,
+    /// What the things of elements that say other margins take from its sides, of the running text.
+    insets: Insets<'b>,
     /// No picture in it is higher than this, where it is set in a larger room to be made smaller: as high as the room
     /// was, so that a picture is made smaller with the text and not put off.
     pictures: Option<f64>,
+}
+
+/// What the things of an element take from the left and the right of the running text, or give, by the design that
+/// holds in it ([`Sheet::insets`]), with how wide the box was that they are said of: where it is set in a room made
+/// larger, to be made smaller, they are as much larger.
+#[derive(Debug, Clone, Copy, Default)]
+struct Insets<'b> {
+    all: &'b [(f64, f64)],
+    width: f64,
 }
 
 impl<'b> Into<'b> {
@@ -164,7 +175,26 @@ impl<'b> Into<'b> {
             further,
             narrowest,
             pictures,
+            insets: Insets::default(),
         }
+    }
+
+    /// What the things of each design take from the sides of a room in this, as much as the box is narrower or wider
+    /// with the margins it says: a column has its share of the box.
+    fn insets(&self, room: &Rect) -> Arc<[(f64, f64)]> {
+        let Insets { all, width } = self.insets;
+        if all.iter().all(|&(left, right)| left == 0.0 && right == 0.0) {
+            return Arc::default();
+        }
+        let whole = self.room;
+        let larger = whole.width / width.max(1.0);
+        let inset = |&(left, right): &(f64, f64)| {
+            let (left, right) = (left * larger, right * larger);
+            let part = ((whole.width - left - right) / whole.width.max(1.0)).max(0.05);
+            let x = whole.x + left + (room.x - whole.x) * part;
+            (x - room.x, room.x + room.width - x - room.width * part)
+        };
+        all.iter().map(inset).collect()
     }
 }
 
@@ -254,8 +284,12 @@ impl Maker<'_> {
         let opens = !held && self.flow.opens(&from.at);
         let pages = self.pages_of(on);
         let nth = if opens { 0 } else { from.nth };
-        let sheet = self.sheet(&pages, nth, left, alone);
+        let within = self.design_at(from).unwrap_or(pages.by);
+        let sheet = self.sheet(&pages, nth, left, alone, within);
         self.drawn_later.replace(self.drawn_later(from, alone));
+        // The margins where the page begins: of the element that its text begins in, where that says others.
+        let [more_left, more_right] = sheet.insets.get(within).map_or([0.0; 2], |&(l, r)| [l, r]);
+        let (more_inner, more_outer) = if left { (more_right, more_left) } else { (more_left, more_right) };
         let mut page = Page {
             alone: alone.map(|said| Arc::new(said.clone())),
             number,
@@ -265,7 +299,7 @@ impl Maker<'_> {
             ground: None,
             design: None,
             laid: false,
-            margins: [sheet.page.inner, sheet.page.outer, sheet.page.top, sheet.page.foot],
+            margins: [sheet.page.inner + more_inner, sheet.page.outer + more_outer, sheet.page.top, sheet.page.foot],
             folds: sheet.page.folds(left),
             on,
             opens,
@@ -405,7 +439,7 @@ impl Maker<'_> {
     /// they stand at; nought where all that come are as that one.
     fn further(&self, pages: &Pages, nth: usize) -> f64 {
         let highest = |nth: usize, left: bool| {
-            let sheet = self.sheet(pages, nth, left, None);
+            let sheet = self.sheet(pages, nth, left, None, pages.by);
             let texts = sheet.boxes.iter().filter(|b| b.of.carries == Carries::Text);
             let high = |b: &SheetBox| {
                 let whole = b.of.place(&sheet.page, left, None);
@@ -1081,6 +1115,7 @@ impl Maker<'_> {
                 lines,
                 further,
                 goal,
+                insets: Insets { all: &sheet.insets, width: room.width },
                 ..Into::alone(room, of, self.text)
             };
             if !first {
@@ -1315,6 +1350,7 @@ impl Maker<'_> {
             notes_under: over.iter().map(|o| o.room.foot()).fold(0.0, f64::max),
             margins: [0, 1].map(|n| if into.sides[n] { margins[n].max(0.0) } else { 0.0 }),
             away: away.into(),
+            insets: into.insets(room),
             whole: into.whole,
             further: into.further,
             passing: into.passing,
@@ -1635,7 +1671,7 @@ impl Maker<'_> {
             for nth in (0..pages.designs.len()).filter(|&nth| pages.has_on(nth, |of| same_cargo(&of.carries, carries)))
             {
                 for left in [false, true] {
-                    let sheet = self.sheet(pages, nth, left, None);
+                    let sheet = self.sheet(pages, nth, left, None, pages.by);
                     for of in sheet.boxes.iter().map(|there| &there.of).filter(|of| same_cargo(&of.carries, carries)) {
                         let whole = of.place(&sheet.page, left, None);
                         let wide = whole.less(&of.pad_on(&sheet.page, left, &whole)).width;

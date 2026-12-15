@@ -6,7 +6,8 @@
 //! it stands with its changes laid on that. So a length that was asked to be
 //! more there is so much more than in what is about it, and one within
 //! another has both. Where it says something of its pages, it has pages of its
-//! own, and begins one.
+//! own, and begins one: but not where that is only their margins, which hold
+//! for its text where it stands, on the pages it stands on (`Sheet::insets`).
 
 use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -18,6 +19,23 @@ use super::settings::Said;
 
 /// Where the changes of pages are in a design, and of which pages are used.
 const OF_PAGES: [&str; 2] = ["pages/", "uses/"];
+
+/// The margins of a page, which an element may say without having pages of its own.
+const MARGINS: [&str; 4] = ["top", "foot", "inner", "outer"];
+
+/// Whether a change makes the pages of an element others than those it stands on: whatever is
+/// said of its pages but their margins, at either side (`pages/text/inner`, `pages/text/left/top`).
+fn makes_pages(path: &str) -> bool {
+    if !OF_PAGES.iter().any(|of| path.starts_with(of)) {
+        return false;
+    }
+    let steps: Vec<&str> = path.split('/').collect();
+    let margin = match steps.as_slice() {
+        ["pages", _, margin] | ["pages", _, "left", margin] => MARGINS.contains(margin),
+        _ => false,
+    };
+    !margin
+}
 
 /// A design that holds within an element.
 #[derive(Debug)]
@@ -62,7 +80,7 @@ impl Within {
                     out.left_out.extend(left_out);
                     holds = out.designs.len();
                 }
-                if changes.keys().any(|path| OF_PAGES.iter().any(|of| path.starts_with(of))) {
+                if changes.keys().any(|path| makes_pages(path)) {
                     out.paged.push(n);
                 }
             }
@@ -85,5 +103,21 @@ impl Within {
     /// Whether an element says something of its pages, and so has some of its own.
     pub fn has_pages(&self, element: usize) -> bool {
         self.paged.contains(&element)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::makes_pages;
+
+    #[test]
+    fn only_the_margins_of_pages_are_said_without_pages_of_ones_own() {
+        for path in ["pages/text/inner", "pages/opening/top", "pages/text/left/outer", "styles/text/size"] {
+            assert!(!makes_pages(path), "{path}");
+        }
+        for path in ["pages/text/width", "pages/text/boxes/text/columns", "pages/text/left/ground", "uses/level-1/page"]
+        {
+            assert!(makes_pages(path), "{path}");
+        }
     }
 }

@@ -202,6 +202,25 @@ impl Flow {
         self.rows.after(item).filter(|&n| c.pair.is_none() || self.read.items[n].pair == c.pair)
     }
 
+    /// The room a thing has of what a text has of the box.
+    fn room_of(&self, c: &Cursor, item: usize, space: &Space) -> (f64, f64) {
+        self.inset(item, (c.x, c.width), space)
+    }
+
+    /// A room in a box as a thing has it, and what it calls: less or more at the left and the right where the element
+    /// it is of says other margins than the page has, as much as they are other, the room of a column taken from its
+    /// share of the box.
+    pub(super) fn inset(&self, item: usize, (x, width): (f64, f64), space: &Space) -> (f64, f64) {
+        let design = self.read.items.get(item).and_then(|item| self.read.elements.get(item.element)).map(|e| e.design);
+        let inset = design.and_then(|design| space.insets.get(design)).copied();
+        let Some((left, right)) = inset.filter(|(left, right)| *left != 0.0 || *right != 0.0) else {
+            return (x, width);
+        };
+        let whole = space.width.max(1.0);
+        let part = ((whole - left - right) / whole).max(0.05);
+        (left + x * part, (width * part).max(1.0))
+    }
+
     /// What comes next in a text on its way down a box.
     fn come(&self, c: &mut Cursor, laid: &mut Laid, space: &Space, chosen: &Chosen) -> Next {
         loop {
@@ -343,7 +362,8 @@ impl Flow {
                 continue;
             }
             let y = run.map_or(c.y, |run| run.base.y + run.base.down);
-            let way = Way { x: c.x, width: c.width, y, top: c.top && !begun, run };
+            let (x, width) = self.room_of(c, item, space);
+            let way = Way { x, width, y, top: c.top && !begun, run };
             let set = self.round(of, c.from, &way, &laid.away, space, chosen.of(item));
             let (from, away, lines) = (c.from, laid.away.len(), set.lines.clone());
             laid.set.push(Set { item, from, way, away, lines });
@@ -373,7 +393,8 @@ impl Flow {
         let mut line = open.set.lines.get(open.nth).copied();
         let lower = open.set.down.get(open.nth).copied().unwrap_or(0.0);
         let mut y = c.y + lower;
-        let (mut x, mut width) = open.set.whole.unwrap_or((c.x, c.width));
+        let column = self.room_of(c, item, space);
+        let (mut x, mut width) = open.set.whole.unwrap_or(column);
         if let Kind::Whole { frame, number, .. } = &block.kind
             && !laid.away.is_empty()
         {
@@ -381,8 +402,8 @@ impl Flow {
             let number = number.as_ref().map_or(0.0, |n| n.width + look.sign_room);
             let wide = frame.width().to_pt() + number + look.indent_start + look.indent_end;
             let (up, down, _) = block.takes(None);
-            y = place(&laid.away, (c.x, c.width), y, (wide, up + down), Align::Start).1;
-            (x, width) = free(&laid.away, (c.x, c.width), y, y + up + down);
+            y = place(&laid.away, column, y, (wide, up + down), Align::Start).1;
+            (x, width) = free(&laid.away, column, y, y + up + down);
         }
         let top = c.top && !open.begun;
         let on = open.on.filter(|_| open.nth == 0);
@@ -392,7 +413,7 @@ impl Flow {
         // What comes after it may begin on its last line, which then stands where there is room for both.
         let run = line.as_ref().filter(|line| line.end_of_paragraph).and_then(|line| {
             let (goes_on, on) = (open.nth > 0, on.map(|on| on.base));
-            let last = Last { line, y, top, goes_on, on, column: (c.x, c.width), away: &laid.away };
+            let last = Last { line, y, top, goes_on, on, column, away: &laid.away };
             self.run_on(item, &last, space, chosen)
         });
         let mut base = match run {
@@ -425,7 +446,7 @@ impl Flow {
             line,
             then: (self.after_row(c, item, line.as_ref()), None),
             right: c.right,
-            column: (c.x, c.width),
+            column,
             shift: if open.nth == 0 { open.set.shift } else { 0.0 },
             number,
             run,
@@ -455,7 +476,7 @@ impl Flow {
         let look = self.look(Of::Item(item));
         let sides = look.indent_start + look.indent_end;
         let (from, kept) = Cut::read(from);
-        let column = (c.x, c.width);
+        let column = self.room_of(c, item, space);
         let mut top = c.y;
         let mut room = column;
         let least = self.grid(item).map_or(0.0, |grid| grid.least()).min(column.1 * 0.9);
@@ -531,9 +552,10 @@ impl Flow {
     fn pictures(&self, c: &Cursor, laid: &Laid, item: usize, y: f64, space: &Space) -> Row {
         let of = Of::Item(item);
         let look = self.look(of);
-        let within = (c.x + look.indent_start, (c.width - look.indent_start - look.indent_end).max(1.0));
+        let column = self.room_of(c, item, space);
+        let within = (column.0 + look.indent_start, (column.1 - look.indent_start - look.indent_end).max(1.0));
         let at = |most: f64| {
-            let hung = self.hung(item, &Wall { width: c.width, most, ..Wall::default() });
+            let hung = self.hung(item, &Wall { width: column.1, most, ..Wall::default() });
             let (x, y) = place(&laid.away, within, y, (hung.width, hung.height), look.align);
             (x, y, hung.width, hung.height)
         };
@@ -558,7 +580,7 @@ impl Flow {
             bottom: top + height,
             then: (self.after_row(c, item, None), None),
             right: c.right,
-            column: (c.x, c.width),
+            column,
             most,
             ..Row::of(of)
         }

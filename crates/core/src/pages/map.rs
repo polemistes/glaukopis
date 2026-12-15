@@ -205,6 +205,10 @@ pub struct PageMap {
     /// page, and nothing of what stands after it is on this one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub within: Vec<String>,
+    /// The elements that its text begins in, the nearest first, which need not begin a page: what one of them says of
+    /// the margins holds for its text where it stands, the top and the foot on the pages that begin in it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub begins_in: Vec<String>,
     /// The first letter of the text that stands on it, with which what is said of this page alone goes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<Spot>,
@@ -388,7 +392,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
     let numbers = &book.running[n].numbers;
     let Some(name) = &page.design else {
         let boxes = drawn.map(|of| of_box(&book.flow, of, numbers)).collect();
-        let (paths, within) = Default::default();
+        let (paths, within, begins_in) = Default::default();
         return PageMap {
             number: page.number,
             stamp: told::stamp_of(book, n),
@@ -398,6 +402,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
             margins: None,
             paths,
             within,
+            begins_in,
             from: None,
             boxes,
             facing: None,
@@ -441,6 +446,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
         margins: Some(Margins { inner, outer, top, foot }),
         paths: said.map(|of| (of.to_owned(), design.where_said(name, left, &[of]))).into(),
         within: within(book, n),
+        begins_in: begins_in(book, n),
         from: first_on(&book.flow, page),
         boxes: drawn.map(of_design).collect(),
         facing: None,
@@ -524,6 +530,15 @@ fn within(book: &Book, n: usize) -> Vec<String> {
     over.filter(|&e| !elements[e].notes && begins(e))
         .filter_map(|e| Some(elements[e].id.as_deref()?.to_owned()))
         .collect()
+}
+
+/// The elements that the text of a page begins in, the nearest first; those whose pages it is, where it has none.
+fn begins_in(book: &Book, n: usize) -> Vec<String> {
+    let Read { elements, items, .. } = &book.flow.read;
+    let page = &book.pages[n];
+    let first = reach_of(page).map(|(first, _)| items[first].element).or(page.on);
+    let over = std::iter::successors(first, |&e| elements[e].over);
+    over.filter(|&e| !elements[e].notes).filter_map(|e| Some(elements[e].id.as_deref()?.to_owned())).collect()
 }
 
 /// The first letter of the running text that stands on a page, or of what

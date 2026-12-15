@@ -359,12 +359,22 @@ describe('where it can hold', () => {
   });
 
   it('of a page, its margins and its boxes is among the elements whose pages these are', () => {
-    expect(names(onPage({ margin: 'top' }))).toEqual([
+    expect(names(onPage({}))).toEqual([
       'Only this page',
       'In The tides',
       'In Part One',
       'All pages',
     ]);
+    // A margin is said in what the text of the page begins in, which need not begin a page.
+    const begins = page({ within: [], beginsIn: [tides, part, PROJECT] });
+    expect(names(onPage({ margin: 'top' }, begins))).toEqual([
+      'Only this page',
+      'In The tides',
+      'In Part One',
+      'All pages',
+    ]);
+    expect(names(onPage({ margin: 'top' }))).toEqual(['Only this page', 'All pages']);
+    expect(names(onPage({}, begins))).toEqual(['Only this page', 'All pages']);
     const opening = page({ paths: paths('opening'), within: undefined });
     expect(names(onPage({}, opening))).toEqual(['Only this page', 'Every page like this']);
     // Many of one name stand beside their lines, and none of them alone.
@@ -531,7 +541,7 @@ describe('what an adjustment is made at', () => {
     const space = { ...line, space: { from: 17, to: 18, nth: 0 } };
     expect(dials(onPage(space, map))).toEqual([]);
     // A page that begins with it has no letter that what is said of it alone could go with.
-    expect(names(onPage({ margin: 'top' }, map))).toEqual([
+    expect(names(onPage({ margin: 'top' }, { ...map, beginsIn: map.within }))).toEqual([
       'In The tides',
       'In Part One',
       'All pages',

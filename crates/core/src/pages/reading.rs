@@ -133,6 +133,8 @@ pub struct Element {
     pub on: Option<usize>,
     /// Its own pages, where it has some.
     pub pages: Option<Arc<Pages>>,
+    /// Which design holds in it: 0 for that of the document, or one in [`Read::designs`] counted from 1.
+    pub design: usize,
     /// It is none of the document's, but the notes that stand at the end of
     /// the one over it, or of the document (`ends.rs`). Such come last of all
     /// elements, wherever their things are in the row.
@@ -1300,6 +1302,7 @@ impl<'a> Reader<'a> {
             over: here.over,
             on: here.on,
             pages: here.pages.clone().map(Arc::new),
+            design: self.by,
             notes: false,
         });
         if here.again {
