@@ -51,7 +51,11 @@ const pages: PageOf[] = [
   { stamp: 2, width: 800, height: 600, label: '2', past: 8.5039, folds: [400] },
 ];
 const lacks: Lack[] = [
-  { page: 2, at: [10, 20, 30, 40], what: { kind: 'notSharp', dots: 143, name: 'sea.jpg' } },
+  {
+    page: 2,
+    at: [10, 20, 30, 40],
+    what: { kind: 'notSharp', dots: 143, file: null, name: 'sea.jpg' },
+  },
   { page: 1, at: [0, 500, 400, 100], what: { kind: 'atTheEdge', sides: ['foot'], past: true } },
 ];
 

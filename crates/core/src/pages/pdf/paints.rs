@@ -179,9 +179,29 @@ fn special(ink: &SpotColor, over: &Over) -> (Said, NormalizedF32) {
     };
     let (look, shows) = process(ink.colorant.fallback, over.press);
     let look = over.specials.look(name, || look);
-    let space = SeparationSpace::new(SeparationColorant::Custom(name.to_string()), look);
+    let space = SeparationSpace::new(SeparationColorant::Custom(own_name(name)), look);
     let tint = (ink.tint.get().clamp(0.0, 1.0) * 255.0).round() as u8;
     (separation::Color::new(tint, space).into(), shows)
+}
+
+/// The name of a special ink as the file has it. PDF keeps two names for
+/// itself, `All`, which prints on every plate (as the marks of a press are
+/// printed), and `None`, which prints on none: a writer's ink of either name
+/// is given a name of its own, so that it is printed as an ink of its own.
+fn own_name(name: &str) -> String {
+    match name {
+        "All" | "None" => format!("{name} (ink)"),
+        _ => name.to_owned(),
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn an_ink_named_as_pdf_names_every_plate_or_none_is_an_ink_of_its_own() {
+    assert_eq!(own_name("All"), "All (ink)");
+    assert_eq!(own_name("None"), "None (ink)");
+    assert_eq!(own_name("PANTONE 185 C"), "PANTONE 185 C");
+    assert_eq!(own_name("all"), "all");
 }
 
 fn part(of: f64) -> NormalizedF32 {

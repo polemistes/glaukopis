@@ -99,7 +99,7 @@ fn at_edges(lacks: &[Lack], page: usize) -> Vec<(Vec<Side>, bool, [f64; 4])> {
 fn not_sharp(lacks: &[Lack], page: usize) -> Vec<(f64, Option<String>, [f64; 4])> {
     let on = lacks.iter().filter(|of| of.page == page);
     let pictures = on.filter_map(|of| match &of.what {
-        Lacking::NotSharp { dots, name } => Some(((dots * 10.0).round() / 10.0, name.clone(), of.at)),
+        Lacking::NotSharp { dots, name, .. } => Some(((dots * 10.0).round() / 10.0, name.clone(), of.at)),
         _ => None,
     });
     pictures.collect()
@@ -264,9 +264,9 @@ fn the_edge_at_the_spine_of_pages_that_face_each_other_is_not_cut() {
     assert_eq!(book.pages.len(), 2);
     let lacks = of(&book);
     shown(&book, "spine", &lacks);
-    // The first page is at the right of the spine, the second at its left.
-    assert_eq!(at_edges(&lacks, 1), [(vec![Side::Right], true, [500.0, 300.0, 100.0, 50.0])], "{lacks:?}");
-    assert_eq!(at_edges(&lacks, 2), [(vec![Side::Left], true, [0.0, 300.0, 100.0, 50.0])], "{lacks:?}");
+    // The first page is at the right of the spine, the second at its left: the outer edge of each is said as that.
+    assert_eq!(at_edges(&lacks, 1), [(vec![Side::Outer], true, [500.0, 300.0, 100.0, 50.0])], "{lacks:?}");
+    assert_eq!(at_edges(&lacks, 2), [(vec![Side::Outer], true, [0.0, 300.0, 100.0, 50.0])], "{lacks:?}");
 }
 
 #[test]

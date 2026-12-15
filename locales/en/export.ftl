@@ -98,3 +98,5 @@ export-side-top = the top
 export-side-foot = the foot
 export-side-left = the left side
 export-side-right = the right side
+# The edge away from the spine, of a page that faces another.
+export-side-outer = the outer side

@@ -7,6 +7,7 @@
  */
 
 import type { Lack, Made, PageOf, Side } from '$lib/api/pages';
+import { files } from '$lib/files/store.svelte';
 import { listed, t } from '$lib/i18n';
 import type { PrintAsked } from '$lib/project/model/types';
 
@@ -129,7 +130,7 @@ export function stretches(numbers: readonly number[]): string[] {
 }
 
 /** The edges in the order they are said. */
-const SIDES: readonly Side[] = ['top', 'foot', 'left', 'right'];
+const SIDES: readonly Side[] = ['top', 'foot', 'left', 'right', 'outer'];
 
 /**
  * What a document lacks, as it is said: lacks of the same kind said once,
@@ -149,7 +150,7 @@ export function lacksSaid(lacks: readonly Lack[]): LackSaid[] {
     const { what } = lack;
     const same =
       what.kind === 'notSharp'
-        ? `sharp ${what.name ?? ''} ${Math.round(what.dots)}`
+        ? `sharp ${what.file ?? what.name ?? ''} ${Math.round(what.dots)}`
         : `edge ${SIDES.filter((side) => what.sides.includes(side)).join(' ')} ${what.past}`;
     const had = out.get(same);
     if (had) {
@@ -171,8 +172,10 @@ export function lackWords({ pages, what }: LackSaid): string {
   const on = t('export-lack-pages', { count: pages.length, pages: listed(stretches(pages)) });
   if (what.kind === 'notSharp') {
     const dots = Math.round(what.dots);
-    return what.name
-      ? t('export-lack-not-sharp', { pages: on, name: what.name, dots, asked: ASKED_DOTS })
+    // Called by what the document calls it, or else by the name of its file in the library.
+    const name = what.name ?? files.get(what.file)?.name;
+    return name
+      ? t('export-lack-not-sharp', { pages: on, name, dots, asked: ASKED_DOTS })
       : t('export-lack-not-sharp-nameless', { pages: on, dots, asked: ASKED_DOTS });
   }
   const sides = listed(sidesOf(what).map(sideWords));
@@ -192,5 +195,7 @@ function sideWords(side: Side): string {
       return t('export-side-left');
     case 'right':
       return t('export-side-right');
+    case 'outer':
+      return t('export-side-outer');
   }
 }

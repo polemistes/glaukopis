@@ -711,13 +711,21 @@ fn what_is_sent_is_what_the_interface_declares() {
             Lack {
                 page: 3,
                 at: [72.0, 90.0, 200.0, 140.0],
-                what: Lacking::NotSharp { dots: 143.5, name: Some("sea.jpg".into()) },
+                what: Lacking::NotSharp {
+                    dots: 143.5,
+                    file: Some("9f2c4e8a01b3d5f7e9a1c3b5d7f9e1a3c5b7d9f1e3a5c7b9d1f3e5a7c9b1d3f5".into()),
+                    name: Some("sea.jpg".into()),
+                },
             },
-            Lack { page: 4, at: [0.0, 0.0, 420.0, 300.0], what: Lacking::NotSharp { dots: 96.0, name: None } },
             Lack {
                 page: 4,
                 at: [0.0, 0.0, 420.0, 300.0],
-                what: Lacking::AtTheEdge { sides: vec![Side::Top, Side::Left, Side::Right], past: false },
+                what: Lacking::NotSharp { dots: 96.0, file: None, name: None },
+            },
+            Lack {
+                page: 4,
+                at: [0.0, 0.0, 420.0, 300.0],
+                what: Lacking::AtTheEdge { sides: vec![Side::Top, Side::Outer], past: false },
             },
             Lack {
                 page: 5,

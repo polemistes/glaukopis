@@ -827,8 +827,8 @@ export type Made =
 export const pagesPdf = (key: string, path: string, made?: Made) =>
   call<void>('pages_pdf', { key, path, made: made ?? null });
 
-/** An edge of a page. */
-export type Side = 'top' | 'foot' | 'left' | 'right';
+/** An edge of a page; `outer` is the edge away from the spine of a page that faces another. */
+export type Side = 'top' | 'foot' | 'left' | 'right' | 'outer';
 
 /** Something that a page lacks to be printed on a press (`pages/lacks.rs`). */
 export interface Lack {
@@ -841,6 +841,8 @@ export interface Lack {
         /** A picture printed with so few dots to an inch, fewer than a press wants; with the name of its file. */
         kind: 'notSharp';
         dots: number;
+        /** The file it is, by its hash, where it is known. */
+        file: string | null;
         name: string | null;
       }
     | {

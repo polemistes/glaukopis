@@ -7222,6 +7222,7 @@ export const pagesLacks: pages.Lack[] = [
     "page": 3,
     "what": {
       "dots": 143.5,
+      "file": "9f2c4e8a01b3d5f7e9a1c3b5d7f9e1a3c5b7d9f1e3a5c7b9d1f3e5a7c9b1d3f5",
       "kind": "notSharp",
       "name": "sea.jpg"
     }
@@ -7236,6 +7237,7 @@ export const pagesLacks: pages.Lack[] = [
     "page": 4,
     "what": {
       "dots": 96.0,
+      "file": null,
       "kind": "notSharp",
       "name": null
     }
@@ -7253,8 +7255,7 @@ export const pagesLacks: pages.Lack[] = [
       "past": false,
       "sides": [
         "top",
-        "left",
-        "right"
+        "outer"
       ]
     }
   },

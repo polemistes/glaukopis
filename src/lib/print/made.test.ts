@@ -87,7 +87,7 @@ describe('what is said of the pages for a press', () => {
 
   it('says a lack of the same kind once, with all its pages, in the order of the first', () => {
     const lack = (page: number, what: Lack['what']): Lack => ({ page, at: [0, 0, 10, 10], what });
-    const sea = { kind: 'notSharp' as const, dots: 143.4, name: 'sea.jpg' };
+    const sea = { kind: 'notSharp' as const, dots: 143.4, file: null, name: 'sea.jpg' };
     const foot = { kind: 'atTheEdge' as const, sides: ['foot' as const], past: true };
     const said = lacksSaid([
       lack(5, foot),
@@ -95,7 +95,7 @@ describe('what is said of the pages for a press', () => {
       lack(7, sea),
       lack(6, foot),
       lack(9, { ...foot, sides: ['left', 'top'], past: false }),
-      lack(2, { kind: 'notSharp', dots: 90, name: null }),
+      lack(2, { kind: 'notSharp', dots: 90, file: null, name: null }),
     ]);
     expect(said.map(lackWords)).toEqual([
       'Page 2: a picture has 90 dots to an inch, and a press asks for 300.',

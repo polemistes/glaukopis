@@ -52,8 +52,9 @@ pub struct Lack {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Lacking {
     /// A picture is printed with so few dots to an inch, the fewer of across
-    /// and down, fewer than [`SHARP`]; with the name of its file where it has one.
-    NotSharp { dots: f64, name: Option<String> },
+    /// and down, fewer than [`SHARP`]; with the file it is, by its hash, and
+    /// what it is called in the document where it is called anything.
+    NotSharp { dots: f64, file: Option<String>, name: Option<String> },
     /// Something reaches these edges of the page and is not printed past
     /// them; `past` says whether the page is printed past its edges at all.
     AtTheEdge { sides: Vec<Side>, past: bool },
@@ -67,6 +68,9 @@ pub enum Side {
     Foot,
     Left,
     Right,
+    /// The edge away from the spine, of a page that faces another: the
+    /// right of one at the right of the spine, the left of one at its left.
+    Outer,
 }
 
 /// What the pages of a book lack for a press, page by page, in the order in
@@ -260,7 +264,11 @@ fn on_page(book: &Book, page: &Page, found: Vec<Found>, names: &Names) -> Vec<La
         let sides: Vec<Side> = reach
             .into_iter()
             .filter(|&(side, past_it)| Some(side) != spine && past_it > -NEAR && (past == 0.0 || past_it < past - NEAR))
-            .map(|(side, _)| side)
+            .map(
+                |(side, _)| {
+                    if spine.is_some() && matches!(side, Side::Left | Side::Right) { Side::Outer } else { side }
+                },
+            )
             .collect();
         if !sides.is_empty() {
             edges.push((of.sides, sides, of.picture.is_some()));
@@ -270,7 +278,8 @@ fn on_page(book: &Book, page: &Page, found: Vec<Found>, names: &Names) -> Vec<La
         let (file, name) =
             names.get(&picture.image).map_or((None, None), |(file, name)| (Some(file.as_str()), name.clone()));
         let key = file.map_or_else(|| picture.image.to_string(), str::to_owned);
-        let lack = Lack { page: page.number, at: at(of.sides), what: Lacking::NotSharp { dots, name } };
+        let what = Lacking::NotSharp { dots, file: file.map(str::to_owned), name };
+        let lack = Lack { page: page.number, at: at(of.sides), what };
         match pictures.get(key.as_str()).copied() {
             // Said once on a page, where it has the fewest dots.
             Some(n) => {

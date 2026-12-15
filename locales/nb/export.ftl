@@ -97,3 +97,5 @@ export-side-top = toppen
 export-side-foot = foten
 export-side-left = venstre side
 export-side-right = høyre side
+# Kanten bort fra ryggen, på en side som står overfor en annen.
+export-side-outer = ytre side
