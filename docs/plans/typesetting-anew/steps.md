@@ -62,12 +62,12 @@ session, and the table goes on:
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | done 2026-12-15 |
 | 26a | Print: a booklet on one's own printer (stage E) | done 2026-12-15; with it stage E is done. The owner prints one and folds it when they like |
 | 27 | Keep the pages (stage F) | done 2026-12-15; with it stage F is done |
-| 27a | Copying text | planned 2026-12-15, as are those to 27f; the owner reads them, and says when to begin |
-| 27b | Boxes as the owner wants them | planned |
-| 27c | Labels of images, tables and formulas | planned |
-| 27d | Lines, margins, formulas and cells | planned |
-| 27e | The authors of a chapter, contents and registers, the screenplay | planned |
-| 27f | Less memory | planned |
+| 27a | Copying text, and words selected on the pages | **next** (the owner, 2026-12-15: 27a to 27f, after the list of what is not right) |
+| 27b | Boxes as the owner wants them | |
+| 27c | Labels of images, tables and formulas | |
+| 27d | Lines, margins, formulas and words too wide | |
+| 27e | The authors of a chapter, contents and registers, the screenplay | |
+| 27f | Less memory, and two things that follow what is moved | |
 | 28 | The change-over (stage G) | after 27f; into `main` only on the owner's word |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
@@ -878,120 +878,190 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
 - *Done when* sketches 12 and 13, and a division no longer ends with two lines on a page of their own where a
   paragraph before it can give.
 
-**27a. Copying text.** The owner, 2026-12-15: *It should copy as it is shown in the text view, so instead of "\\" for line
-breaks, it should be line breaks etc.*; *copy what is selected only*; into another program *as it is shown or as plain
-text*, and within Glaukopis *as it is represented in Glaukopis*; and *Mend it in this branch*.
+**27a to 27f: what the owner said of the list of what is not right** (2026-12-15; the list is in `to-be-tried.md`). Each is a
+step of its own, and none needs another but where that is said. All of it is settled with the owner: what stands here is to
+be built, and what does not is not. Where a step says how a thing can be kept or made, that is the ground as it looked
+when the plan was written, and another way that comes to the same is as good. In each, beside what it names: the words in
+English and Bokmål, the guide, a record of what was decided, the tests, the contract where it changed; and what is
+built is taken off the list in `to-be-tried.md` and said there among what can be tried.
 
-- *What is wrong*: the plain text put on the clipboard is Org (`copiedText` of `src/lib/editor/clipboard.ts`, by
-  `writeBlocks`), as record 0041 decided, so other programs are given its signs. And in the HTML beside it a point of
-  a list and a quotation are a `p` with `data-kind` (the schema's `toDOM`), which says nothing to Word.
-- *Plain text* becomes what is seen: a line break a new line, no signs for italics or anything else, a citation as it
-  is shown, *(Nagy 1979, 73)*, points with their bullets, numbers or boxes, and the words of a note in brackets where
-  it stands.
-- *HTML*, which other programs take where they can, has lists as lists and quotations as quotations.
-  `src/lib/project/model/html.ts` writes nested lists already, for showing a text. Pasted into Glaukopis it must still
-  give back all there was: kinds, indents, numbering, citations, notes.
-- *On the pages* words can be selected by dragging over them, and copied in the same forms, from the document and not
-  from what is drawn. What is selected is copied and no more; the hyphen of a word divided at the end of a line is not
-  of the text, nor is the end of a line on the page a line break.
-- Text in Org that is pasted is read as it is now; the Org files, and the history shown as Org, are as they were.
-- *To be changed with it*: `clipboard.test.ts`; the scripts `org`, `copying` and `paste`, which hold that a copy is
-  Org; in the guide *The clipboard* under *Your document as Org*, and *Copy the citation*; an addendum to record 0041,
-  and to 0090, which has the citations among copied words by their keys.
-- *Done when* a text with a line break, italics, a citation, a note, a list within a list and a quotation is read
-  from the clipboard as it is shown, from the text and from the pages, and pasted back is the text it was.
+**27a. Copying text.** *It should copy as it is shown in the text view, so instead of "\\" for line breaks, it should be line
+breaks etc.*; *copy what is selected only*; into another program *as it is shown or as plain text*, and within Glaukopis *as it is
+represented in Glaukopis*. *Read*: `src/lib/editor/clipboard.ts`; where `RichText.svelte` calls it; `src/lib/pages/under.ts` and `places.ts`;
+record 0195 for what a click takes.
 
-**27b to 27f** are what the owner said on 2026-12-15 of the list of what is not right (`to-be-tried.md`). What they
-have not answered is in *Asked of the owner*, after 27f, and is not built before it is.
+- *What is wrong*: the plain text put on the clipboard is Org (`copiedText`, by `writeBlocks`), as record 0041 decided, so other
+  programs are given its signs. And in the HTML beside it a point of a list and a quotation are a `p` with `data-kind`
+  (`copiedHtml`, the schema's `toDOM`), which says nothing to Word.
+- *The main thread*: **plain text as it is seen**: a line break a new line, a blank line between paragraphs and none between points
+  of a list, no signs for italics or anything else, a citation as it is shown, *(Nagy 1979, 73)*, points with their bullets,
+  numbers or boxes and set in by their depth, a table a line to a row with tabs between its cells, and the words of a note in
+  brackets where it stands. `wordsOf` in the same file, what is copied where Org fails, is the beginning of it.
+- *The main thread*: **HTML with lists as lists and quotations as quotations**. `src/lib/project/model/html.ts` writes nested lists
+  for showing a text, each point holding its paragraph. Pasted into Glaukopis it still gives back all there was: kinds,
+  indents, numbering, citations, notes. Text in Org that is pasted is read as it is now; the Org files, and the history shown
+  as Org, are as they were.
+- *A helper*: **words selected on the pages** by dragging over them, through lines, paragraphs, columns and pages, shown as a
+  selection is, and copied with Ctrl+C; Escape or a click lets go. The map of a page has every word with its place in the text
+  (`MapWord`, `MapLine`). It is taken from the document by those places and not from what is drawn, and goes through the same
+  two functions as a copy from the text: so the hyphen of a word divided at the end of a line is no letter of it, and the end of
+  a line no line break. What is selected is copied and no more: half a word is half a word. What the program makes (a contents, a
+  page number) is copied as the words it shows. A drag that begins at something taken moves that, as now (`moving/`), and one
+  that begins anywhere else in a text selects.
+- *To be changed with it*: `clipboard.test.ts`; the scripts `org`, `copying` and `paste`, which hold that a copy is Org; in the guide
+  *The clipboard* under *Your document as Org*, and *Copy the citation*; an addendum to record 0041, and to 0090, which has the
+  citations among copied words by their keys.
+- *Done when* a text with a line break, italics, a citation, a note, a list within a list, a table and a quotation is read from
+  the clipboard as it is shown, copied from the text and from the pages; a word divided between two pages is whole; pasted back
+  it is the text it was; and the HTML, read by Pandoc, has the lists and the quotation.
 
-**27b. Boxes as the owner wants them.** *Read*: records 0206 to 0208.
+**27b. Boxes as the owner wants them.** *Read*: records 0206 to 0208; `filling.rs`, `paging.rs`, `drawing.rs` of the engine;
+`src/lib/pages/drawn-boxes.ts`, `moving/`, `told/`.
 
-- **Nothing is printed beyond a box** (*Instead of overflowing, do not print beyond the box. We do not need to
-  continue the text at the end*). A line that has no room is left out whole. The sign at the box and the ways to mend
-  it stay. Now what has no room is set past the foot (`filling.rs`, `over` of a box), or after all text where the last
-  of several boxes is full.
-- **A switch shows the borders of all boxes**, in the bar over the pages; on the screen alone, also of a box with
-  nothing in it.
-- **A box that is drawn goes to the page that has most of the text it was drawn beside** (*Yes, let a box go to the
-  page with most of the text it was drawn beside. It should still be easy to move it somewhere else if it is wrong*).
-  Now it goes with the first letter of its page (`Goes::Letter`, `adjusting.rs`). What the box takes of the page must
-  not push that text away, so that the page it is on is another each time it is made.
-- **A box that was drawn can be dragged to another page**, and goes with the text there from then on. Now it is moved
-  on its own page alone. Pages laid by hand keep their boxes, as now.
-- **A box of words is printed also where nothing else is on the page.** A page with nothing of the document on it has
-  no words (`page_drawn` in `drawing.rs`, the same in `map.rs` and `told.rs`), which is meant for a page left empty
-  before what begins on the next, and is to hold for such a page alone.
-- *Done when* each is tried in the running application, and a box goes to the same page however often it is made.
+- *The main thread*: **nothing is printed beyond a box** (*Instead of overflowing, do not print beyond the box. We do not need to
+  continue the text at the end*). A line that has no room is left out whole, and so is a picture or a row of a table. Two
+  things do otherwise now, and both go: a box that is full is filled once more with any height (`fill(ANY, …)` where `over` is said
+  in `filling.rs`, and the same of running text that was made smaller, `made_smaller`); and what the last of several boxes
+  drawn for one thing has no room for waits, and stands after all text (`drawn_again`, `hold_for_named`). What was to begin in a box
+  whose page never comes still stands after all text (`left_of_drawn`), since no box has it. The sign at the box, how much is
+  left over, and the ways to mend it stay; the window and the guide say that it is not printed, where they say that it is set
+  past the foot. A word wider than its line is step 27d's.
+- *The main thread*: **a box that is drawn goes to the page with most of the text of the page it was drawn on** (*Yes, let a box go to
+  the page with most of the text it was drawn beside. It should still be easy to move it somewhere else if it is wrong*). Now it goes with the
+  first letter of that page (`Goes::Letter`, and `drawBox`, which says which letter). Kept by the letter in the middle of that text
+  instead, it is on the page that has the greater part of it. The page is asked for that letter as it is made without the box,
+  and one that has had its page is remembered (`State::pinned`), so that the box does not push the letter away and then follow
+  it. A box that names something written on that page goes with that, as now, and pages laid by hand keep their boxes.
+- *The main thread*: **a box of words is printed also where nothing else is on the page.** A page with nothing of the document on it
+  shows no words (`Page::is_empty`, asked in `page_drawn` of `drawing.rs`, in `map.rs` and in `told.rs`), which is meant for a page left empty
+  before what begins on the next. It is to hold for such a page alone: one that has a box of its own, drawn or of a design
+  laid by hand, or that is the first, is no such page.
+- *A helper*: **a switch that shows the borders of all boxes**, in the bar over the pages (`PagesTools.svelte`), a thin line round each on
+  the screen alone, also of a box with nothing in it, of the running text, of the head and of the number; kept as a setting of
+  this computer. And **a box that was drawn can be dragged to another page** (`moving/Dragged.svelte`, which moves it on its own page
+  alone), the pages scrolling where the pointer comes to their edge; from then on it goes with the text of that page, also where
+  it contains something written elsewhere.
+- *A helper*: **it is said before a document is printed or exported that a box does not show all its text**, each box by what it
+  contains and its page, leading to it as a lack for a press does (`src/lib/print/`, `ExportDialog.svelte`, `for-print.svelte.ts`); nothing is held back. It is
+  said of every kind of file made of the pages, and in none of Word and the others, which have the text whole.
+- *A helper*: **what stands at the edge of the page.** Words in a box that reaches past the edge, as the caption under the magazine's
+  picture page (`picture` in `magazine.json`), begin at the margin of the text and no further out. A lack for a press is said where letters
+  stand past the cut or so near to it that they may be cut (`lacks.rs`, which passes over letters now). And what lies across two
+  pages that face each other is in the map of both (`Running::facing` has it for drawing; `map.rs` has not), so that it can be taken on
+  either, and what is said of it is said of the one.
+- *Done when* each is tried by a script in the running application; a box goes to the same page however often the pages are made
+  and whatever was changed before it, in the dice too; and a book whose boxes are too small has nothing past any of them.
 
-**27c. Labels of images, tables and formulas.** *An [image] should not automatically be a figure in the interface. Only
-when adding an image or something else and calling it a figure, should it get the "figure 1" caption. It should be
-possible to add other captions too.*
+**27c. Labels of images, tables and formulas.** *An [image] should not automatically be a figure in the interface. Only when adding an image
+or something else and calling it a figure, should it get the "figure 1" caption. It should be possible to add other captions too*; and
+*there should be a way to say that all images or formulas or tables have the standard caption. I just don't want it to be the default*. *Read*:
+`reading.rs`, where `caption-figure`, `caption-table` and `equation` are counted, and `counting.rs`; record 0203; the guide's
+*Figures*, *Tables* and *Cross-references*.
 
-- An image is an image, and what is written under it a caption with nothing before it. The writer gives it a **label**:
-  *Figure*, *Table*, or one of their own, as *Map* or *Plate*. Each label is counted by itself and can be pointed to.
-  Tables are the same.
-- **The document type says how a label looks and is counted, never whether there is one.** No type gives one, the
-  thesis neither; now every type but a few numbers all images, by `caption-figure` of `plain.json`.
-- **All of them at once** (*a way to say that all images or formulas or tables have the standard caption. I just don't
-  want it to be the default*): where the label is chosen it can be said to hold for all images, all tables or all
-  formulas of the document, by the same choice of where a thing holds as elsewhere on the pages; and one can be without.
-  A type of one's own saved from such a document has it.
-- Images brought in from a file whose captions begin with *Figure 1:* have the label, as their captions are read now.
-- *Done when* it is the same in the text, on the pages, in the PDF and in Word and the other files, with cross-references
-  and the lists of figures and of tables; and the guide, which says *figure* of every image, says *image*.
+- **What it is for the writer.** An image is an image, and what is written under it is its caption, with nothing before it. It can
+  be given a **label**: *Figure*, *Table*, or one of the writer's own, as *Map* or *Plate*, written where it is chosen and then in the
+  list for the rest of the document. The same of a table. Each label is counted by itself, so that *Figure 2* comes after *Figure 1*
+  whatever stands between; each can be pointed to from the text. A formula's label is its number, *(1)*.
+- **The document type says how a label looks and is counted, never whether there is one**: *Figure 1.*, **Fig. 1.1**, over or under. No type gives
+  one, the thesis neither. Now `caption-figure` and `caption-table` of `pages/plain.json` are numbered and all types with them but a few;
+  *numbered* of those goes from every type.
+- **Where it is chosen**: in the panel of the image in the text, in place of *Number*; in the menu of a table; and on the pages, where
+  the choice of where a thing holds offers **All images**, **All tables** or **All formulas**, as it does for everything else. Said so, one by
+  itself can still have none or another. A type of one's own saved from such a document has it.
+- *The main thread*: how it is kept and counted. A way that fits what is there: `label` of the image, the table and the formula, nothing
+  where it is as was said for all of them, empty for none, else the name of a label, in place of `numbered`; the design says the
+  same for all (`labels/figure`, `labels/table`, `labels/equation`, none from the start); a label of one's own is kept in the document with its name, and is
+  set by the style of the figure's caption with its own word in place of *@figure*. `numbered` as it was written before is read: yes is
+  *Figure* or *Table*, no is none. A document whose type gave its images numbers has none until **All images** is said: the owner knows.
+- *A helper*: the window: the panel, the table's menu, the pages, the numbers shown in the text, the choice of what words point to.
+  What has no label is pointed to as it is now where it has no number. The words of the interface and the guide say *image* of an
+  image, and *figure* only of what has that label.
+- *A helper*: the other kinds of file: Word (a field of its own for each label), Writer, LaTeX, the web; the lists of figures and of
+  tables, which have what has that label; documents brought in, where *Figure 1:* before a caption gives the label
+  (`import/document/captions.rs`) and no label is given where there was none.
+- *A helper*: **the width of one image among several beside each other**, asked on the pages, does what it does in the text: that one is
+  as wide as asked, and the others share what is left. `shares` in `figure.rs` follows what the text says of each (`wide`) and not what the pages
+  do.
+- *Done when* a document with images without a label, with *Figure* and with *Map* among each other is the same in the text, on the pages,
+  in the PDF and in every other kind of file, with what points to them; **All images** and one without; and the guide read through.
 
-**27d. Lines, margins, formulas and cells.** Of the engine, with their settings.
+**27d. Lines, margins, formulas and words too wide.** Of the engine, with their settings. *Read*: `down.rs`, `keeping.rs` and `on_pages.rs`; `within.rs`; `formula.rs`
+and `export/asked.rs`; record 0216.
 
-- **The least lines that stand alone**, at the top and at the foot of a page, are there (`widows`, `orphans`). The same
-  is to be said of the last page of a chapter. And where what is asked cannot be had without making something else
-  wrong it is said, wherever it is; now only near something adjusted by hand (`broken` in `on_pages.rs`).
-- **Margins never begin a page.** Changed within a text, the left and the right hold from that place on the page, and
-  the top and the foot from the next page that begins. Now an element whose margins are its own has pages of its own,
-  and so has what comes after it.
-- **A formula breaks where the writer says it may**, and only where it has no room in one line. One with no such place
-  is made smaller, as now. In the line and on a line of its own alike.
-- **Text stays inside its cell.** The cell grows downwards; a word that is too wide is divided, and where that is not
-  enough, broken at the side.
-- *Done when* the pages hold to each in tests with many widths, and what is asked and cannot be had is seen to be said.
+- *The main thread*: **margins never begin a page** (*I am not sure why it is necessary with a new page when the top or foot margin changes.
+  Also, why would the top and foot margin ever change mid page?*). Said within an element, the left and the right hold from where its text begins
+  on the page to where it ends, and the top and the foot from the next page that begins in it to the first that begins after
+  it. Now whatever an element says of its pages gives it pages of its own (`Within::paged`, by the paths `pages/` and `uses/`), and what comes
+  after it begins one too. That stays for what makes a page another: its size, its boxes, its columns, which design it has. The
+  inner and the outer are the left or the right by the side the page is on, also where a paragraph goes on over the spine; notes,
+  pictures and tables of the element keep to its sides; heads and numbers stand as the page has them. Margins said of one page
+  alone are as they are.
+- *A helper*: **the least lines that stand alone** (*Should it not be possible to say for a text how many lines are allowed to stand alone
+  on a page? Then the engine will try to make it so, and warn when it is not possible without making something else wrong*). The top and the foot of a page have
+  it (`widows`, `orphans`, under *Keep together*); the same is to be said of **the last page before what begins a page**, beside them, and held
+  as `end_alone` of `keeping.rs` now holds for one or two lines: by paragraphs before it given a line fewer, so that the page before holds
+  them, or a line more, so that enough come over. And where any of the three is not kept it is said at the place, wherever it
+  is: `broken` of `on_pages.rs` looks only near something adjusted by hand. How often that is in a long book with nothing adjusted is
+  measured (`trial/text/`), and that it costs no time that is felt.
+- *A helper*: **a formula breaks where the writer says it may** (*Should not the user be able to say where a formula can break in two?*), and
+  only where it has no room in one line; in a line of text and on a line of its own alike. A button in the panel of the formula puts
+  the mark where the cursor is, written as TeX has it (`\allowbreak`), between two parts of the formula and not within a fraction or a pair of
+  brackets that grow, where it is said that it cannot be. The formula is set whole where it has room, with the same width as without
+  the mark; broken, each part is set by itself, the sign it is broken at with the room it has about it, and on a line of its own
+  what comes after the first is set in. One with no mark is made smaller, as now. LaTeX is given the mark; the others the formula.
+- *A helper*: **text stays inside its cell** (*Should not a text stay inside its cell?*), and inside its box. A word that is wider than its line
+  is divided where its language allows, also where dividing is turned off; and where that is not enough it is broken at the side,
+  with no hyphen. A cell grows downwards as it must. `Line::too_full` in `lines.rs` is where a line has more than its room.
+- *A helper, with one of these*: *Text on the same line*, of a heading, is grey where it would do nothing: where the heading or the paragraph has
+  a ground, the paragraph a large first letter, or the heading goes over several columns (`runs.rs` decides it; `runIn` in
+  `everything/settings.ts`).
+- *Done when* the dice hold to each in boxes and cells of many widths; a text whose margins change in the middle of a page is looked at,
+  at the left and the right of a spread, with a note and a picture in it; and what is asked and cannot be had is seen to be said.
 
-**27e. The authors of a chapter, contents and registers, the screenplay.**
+**27e. The authors of a chapter, contents and registers, the screenplay.** *Read*: `made.rs` (a title block, a contents, the lists); record 0211;
+`aboutOf` and `documentOf` in the project's model.
 
-- **The authors of a chapter stand where the document type puts them**: under its name, over it, or nowhere (*The name
-  should come wherever the document type puts it. If it does not put it, it is nowhere*). No element is put in for it,
-  and where the text is written makes no difference.
-  - Only what is written in the chapter's own *Document properties* counts. A chapter with none there has none on the
-    page: the authors of the book, which the window shows in grey, are never printed for it (*We should not print
-    authors not asked for*). So an editor who wrote a chapter is written as its author on that chapter.
-  - It can be said otherwise for one document, as any setting. An anonymized document has none. Where the writer has
-    put a title block about the chapter under it, the names are printed there alone.
-  - The title and the authors of the document itself are printed where a title block is put, as now.
-- **A contents lists what the writer chooses**: the names of elements, their first words, or both; in the order of the
-  document or of the alphabet, as the language has it; and which elements. So a poem without a title is in the contents
-  by its first line, and a book of songs has a register of titles and one of first lines, as two such elements.
-- **The screenplay follows the rules of its trade.** A speech that goes on over a page has *(MORE)* under it, and the
-  name with *(CONT'D)* over what goes on. The rules noted in `screenplay.json` are from Wikipedia: they are read in a
-  better source first, all of them, and what is otherwise there is mended.
-- *Done when* a book of chapters by several authors, a book of songs with two registers and a screenplay of some length
-  are looked at, on the pages and in Word.
+- *The main thread*: **the authors of a chapter stand where the document type puts them**: under its name, over it, or nowhere (*The name should
+  come wherever the document type puts it. If it does not put it, it is nowhere*). It is said of a division beside the style of its name
+  (`parts/<division>` of a design), with a style of its own, and can be said otherwise for one document as any setting. No element is
+  put in for it, and it makes no difference whether the text is written in the chapter or in an element under it.
+  - Only what is written in the chapter's own *Document properties* counts (*We should not print authors not asked for*). **`documentOf` gives a
+    chapter without authors those of the book**, which is what the window shows in grey: its `from` says whose they are, and those that are not
+    the chapter's own are not sent. An editor of the book who wrote a chapter is written as author on that chapter.
+  - The types that put them: the academic book and those based on it, under the chapter's name, as its title block under a chapter
+    looks now; the magazine, where its byline is. All others nowhere.
+  - An anonymized document has none. Where the writer has put a title block about the chapter under it, the names are printed
+    there alone. The title and the authors of the document itself are printed where a title block is put, as now.
+  - The same in Word, Writer, LaTeX and on the web, which are told it as they are told the number of a heading (`told`).
+- *A helper*: **a contents lists what the writer chooses.** Beside how deep it goes (`contents/upto`): **what it lists**, the names of elements, their
+  first words, or both, which is the name, or the first words where there is no name; **in which order**, that of the document or of
+  the alphabet of its language (`icu_collator`, which is in the program already); and **which elements**, all so deep or those of one
+  part or division, as the poems and not the parts of the book. First words are the first line of verse, or as many words as have
+  room in one line. What is said holds for one contents alone where it is said there, so a book of songs has one of titles and one
+  of first lines, each an element with a name of its own. In the type *Poems*, a poem without a title is in the contents by its
+  first line. In Word and Writer, where the program's own field cannot do it, the list is written as it stands on the pages.
+- *A helper*: **the screenplay follows the rules of its trade** (*it should perhaps be followed?*). Where a speech goes on over a page, *(MORE)* stands
+  under it, and the name of who speaks with *(CONT'D)* over what goes on. The engine is given it as what a style says of words
+  before and after a break between pages, not as something of screenplays. The rules noted in `screenplay.json` are from Wikipedia: they are
+  read first in a better source (*The Hollywood Standard*, the guides of the Academy or of Final Draft), all of them, among them where a
+  speech may be parted and what Norwegian scripts write; what is otherwise in the type is mended, and the source noted.
+- *Done when* a book of chapters by several authors with one that has none, a book of songs with two registers in Norwegian (æ, ø and å
+  last), and a screenplay of some length are looked at, on the pages and in Word.
 
-**27f. Less memory.** *500Mb sounds acceptable for a long book, but it would be great if it could be reduced.* Some
-520 MB are held for a book of 586 pages while its pages are shown, 160 of them the letters, 72 bytes each, which can
-be a third. What the rest is has not been measured: that is done first. Nothing is made slower to be felt.
+**27f. Less memory, and two things that follow what is moved.** *Read*: `served.rs`, `book.rs`, `letters.rs`; `model/portable.ts`, `changing/fonts.ts` and `profiles.ts`; `model/table-parts.ts`, `tables/same-cells.ts`.
 
-**Asked of the owner, and not answered yet** (2026-12-15):
-
-1. Is it said before a document is printed or exported that a box does not show all its text?
-2. In the magazine, does the caption under a picture that is printed past the edge of the page begin at the margin of
-   the text? It begins where the picture does now, past where the page is cut. And is it said, for a press, where
-   letters would be cut?
-3. Is a profile that a printer sent shown in the library as used by the documents that have it, and does it follow an
-   element copied with its document's settings, as fonts do?
-4. Can a picture that lies across two pages be taken on both?
-5. Does *Width*, asked on the pages of one image among several beside each other, do what it does in the text: that
-   one wider, and the others sharing what is left? It does nothing now.
-6. Is *Text on the same line*, of a heading, grey where it would do nothing: where the heading or the paragraph has a
-   ground, the paragraph a large first letter, or the heading goes over several columns?
-7. Does what was adjusted of a table stay with it where the whole table is dragged elsewhere, or cut and pasted?
+- *The main thread*: **less memory** (*500Mb sounds acceptable for a long book, but it would be great if it could be reduced*). Some 520 MB are held
+  for a book of 586 pages while its pages are shown and ten minutes after. 160 of them are the letters, 72 bytes each as Typst
+  has them, which can be a third. What the rest is has not been measured: that is done first, and what is done is chosen by it.
+  Following a change and throwing the wheel through the book take no longer than before, measured before and after.
+- *A helper*: **a profile that a printer sent** is shown in the library as used by the documents that carry it, and follows an element
+  that is copied with its document's settings into another document, as fonts do in both.
+- *A helper*: **what was adjusted of a table stays with it** where the whole table is dragged elsewhere in the text, or cut and pasted,
+  in the same document and into another: of the table, its columns, rows and cells. The binding of the editor makes a new table in
+  the shared document, so what was kept at the old one no longer finds it. The same is tried of an image and a formula, and
+  mended where it is so.
+- *Done when* the memory is measured again and written down with what it was; and a table with a wide column and a coloured cell is the
+  same after it was dragged, cut and pasted, and undone.
 
 **28. The change-over.** Stage G.
 
