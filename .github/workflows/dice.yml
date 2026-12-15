@@ -5,7 +5,9 @@
 # after each to those made from the start. Run here rather than on the
 # computer where the steps are built, which they kept for an hour or more
 # (the owner's word, 2026-12-15: the time on tests cut where the end is not
-# the worse for it). A later push takes the place of one still running.
+# the worse for it). A run that has begun is never cancelled: with several
+# sessions pushing, one would never end. Of the pushes made meanwhile only the
+# last is thrown, after it.
 
 name: Dice
 
@@ -19,7 +21,7 @@ permissions:
 
 concurrency:
   group: dice-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   dice:
