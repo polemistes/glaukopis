@@ -622,12 +622,21 @@ package is made only where the owner has to test something before it goes on, or
 
 **How much is checked in a step** (the owner, 2026-12-15): nothing twice, and nothing that the step did not reach.
 
-- A helper runs the quick checks (`pnpm check`, `pnpm test`, clippy), the Rust tests of the modules it changed,
-  and its own scripts. Not the whole of `cargo test --workspace`.
-- The main thread, when the helpers' work is put together: the quick checks, clippy, the Rust tests of the modules
-  the step changed (`cargo test -p glaukopis-core --lib pages::` for the engine), and the new scripts of what was
-  built, with their pictures looked at. An older script runs only where the step changed what it covers; one a
-  helper ran is not run again unless putting the work together touched its part.
+- **The tests are run once, at the end of a step, and not by each who builds a part of it** (the owner, 2026-12-16,
+  when three sessions built steps side by side and their builds of the tests took the computer's memory): it is the
+  building of a test program, in a target for each, that is heavy, more than the running. So a helper builds no test
+  program and runs no Rust tests. It type-checks its code and the tests it writes, as a capped unit with one compiler
+  (`cargo check -p glaukopis-core --lib --tests`, and clippy the same way), runs `vitest` of the files it touched and
+  `svelte-check`, and says in its report which tests it wrote and that they have not been run. Where its part cannot
+  be judged without running it, as a measurement it was asked for or pages that are to be looked at, it runs that
+  alone, once, when its code checks: what is found only by looking is still looked for.
+- The main thread, when the helpers' work is put together, and not after each: the quick checks, clippy, the Rust
+  tests of the modules the step changed (`cargo test -p glaukopis-core --lib pages::` for the engine), and the new
+  scripts of what was built, with their pictures looked at. An older script runs only where the step changed what
+  it covers; one a helper ran is not run again unless putting the work together touched its part. Where the main
+  thread builds a part itself, it type-checks that as a helper does, and runs its tests with the rest.
+- **Sessions that build steps side by side** each keep to this, and run their heavy builds as capped units with one
+  or two compilers, reading `MemAvailable` first and waiting where less than 6 GB is free.
 - **The whole of the tests and the long dice are GitHub's** (the owner, 2026-12-15: the time on tests cut where the
   end is not the worse for it). GitHub runs `cargo test --workspace` and the rest of `tests.yml` on every push, and
   on every push to this branch `dice.yml` throws the long dice (`GLAUKOPIS_DICE=20`, the tests of `book_tests.rs`
