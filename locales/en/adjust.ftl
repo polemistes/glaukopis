@@ -267,6 +267,10 @@ adjust-field-page = Page number
 adjust-field-pages = Number of pages
 adjust-field-title = Title
 adjust-field-author = Author
+adjust-field-date = Date
+adjust-field-place = Place
+adjust-field-affiliation = Author's affiliation
+adjust-field-email = Author's e-mail
 # The name and the number of the division of the document that the page is in: "Name of the
 # Chapter".
 adjust-field-name-of = { $name }: name

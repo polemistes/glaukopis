@@ -34,6 +34,7 @@ document-the-file = het bestand
 document-part = Deel
 document-chapter = Hoofdstuk
 document-section = Paragraaf
+document-appendix = Bijlage
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = zie

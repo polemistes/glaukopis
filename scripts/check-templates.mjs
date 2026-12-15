@@ -34,7 +34,7 @@ const GROUPS = new Set(['plain', 'article', 'book', 'fiction', 'stage', 'poetry'
 const PARTS = new Set(['half-title', 'title-page', 'keywords', 'contents', 'list-of-figures', 'list-of-tables', 'body', 'notes', 'bibliography']);
 const KINDS = new Set([
   'front-section', 'back-section', 'own-page', 'cover',
-  'abstract', 'dedication', 'epigraph', 'copyright', 'foreword', 'preface', 'cast', 'setting', 'standfirst',
+  'abstract', 'dedication', 'epigraph', 'copyright', 'foreword', 'preface', 'cast', 'setting', 'standfirst', 'recipient',
   'acknowledgements', 'appendix', 'afterword', 'glossary', 'about-the-author', 'signature', 'blurb',
 ]);
 const PASSAGE_KINDS = new Set([

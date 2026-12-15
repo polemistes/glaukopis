@@ -26,6 +26,7 @@ document-the-file = filen
 document-part = Del
 document-chapter = Kapittel
 document-section = Avsnitt
+document-appendix = Vedlegg
 document-sample-see = se
 document-sample-argues = hevder noe annet.
 

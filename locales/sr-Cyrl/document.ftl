@@ -34,6 +34,7 @@ document-the-file = датотека
 document-part = Део
 document-chapter = Поглавље
 document-section = Одељак
+document-appendix = Прилог
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = в.

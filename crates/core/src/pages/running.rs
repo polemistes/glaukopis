@@ -6,7 +6,8 @@
 //! So are the numbers of pages that its text says (`leads.rs`).
 //!
 //! In such words `{page}` is the number of the page, `{pages}` how many
-//! there are, `{title}`, `{subtitle}` and `{author}` those of the document,
+//! there are, `{title}`, `{subtitle}`, `{author}`, `{date}` and `{place}` those of the document,
+//! `{affiliation}` and `{email}` those of its first author,
 //! `{name}` the element whose pages these are, `{name-1}` the name so deep
 //! that the page stands under and `{number-1}` its number, and `{name-scene}`
 //! and `{number-scene}` those of the element that is of that division of the
@@ -46,6 +47,10 @@ enum Part {
     Title,
     Subtitle,
     Author,
+    Date,
+    Place,
+    Affiliation,
+    Email,
     Name(Whose),
     Number(Whose),
 }
@@ -120,6 +125,10 @@ impl Words {
                 "title" => Some(Part::Title),
                 "subtitle" => Some(Part::Subtitle),
                 "author" => Some(Part::Author),
+                "date" => Some(Part::Date),
+                "place" => Some(Part::Place),
+                "affiliation" => Some(Part::Affiliation),
+                "email" => Some(Part::Email),
                 "name" => Some(Part::Name(Whose::Pages)),
                 "number" => Some(Part::Number(Whose::Pages)),
                 said => {
@@ -170,6 +179,10 @@ impl Words {
                 Part::Title => about.title.clone(),
                 Part::Subtitle => about.subtitle.clone(),
                 Part::Author => about.authors.clone(),
+                Part::Date => about.date.clone(),
+                Part::Place => about.place.clone(),
+                Part::Affiliation => about.affiliation.clone(),
+                Part::Email => about.email.clone(),
                 // What stands for a name there, where that is said of it.
                 Part::Name(whose) => element(whose).map_or_else(String::new, |e| {
                     let short = e.heading.as_ref().map(|(_, look)| look.short.trim()).filter(|short| !short.is_empty());

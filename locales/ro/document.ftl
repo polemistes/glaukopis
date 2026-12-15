@@ -34,6 +34,7 @@ document-the-file = fișierul
 document-part = Partea
 document-chapter = Capitolul
 document-section = Secțiunea
+document-appendix = Anexa
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = vezi

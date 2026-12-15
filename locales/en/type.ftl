@@ -58,3 +58,27 @@ type-choice-speakers-over = Over the speech
 type-choice-scenes = Scene headings
 type-choice-scenes-plain = Plain
 type-choice-scenes-bold = Bold
+
+# Handed in or sent: the paper, the thesis, the report and the letter.
+# Whether the headings of a paper have numbers, 1, 1.1, or not.
+type-choice-headings = Headings
+type-choice-headings-plain = Not numbered
+type-choice-headings-numbered = Numbered
+# Whether a thesis is printed on one side of each sheet, or on both, with
+# pages that face each other.
+type-choice-sides = Printed on
+type-choice-sides-one = One side
+type-choice-sides-two = Both sides
+# Where the sections of a report begin.
+type-choice-sections = Sections begin
+type-choice-sections-same = On the same page
+type-choice-sections-next = On a new page
+# The colour of the headings of a report.
+type-choice-colour = Colour of headings
+type-choice-colour-blue = Blue
+type-choice-colour-green = Green
+type-choice-colour-red = Red
+type-choice-colour-black = Black
+# Families of fonts, a serif for the text and a sans serif for the headings: not translated.
+type-choice-font-libertinus = Libertinus
+type-choice-font-liberation = Liberation

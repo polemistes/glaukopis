@@ -1980,9 +1980,9 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": 297.0,
-      "lineSpacing": 1.2,
+      "lineSpacing": 1.3,
       "paper": "a4",
-      "size": 10.5,
+      "size": 12.0,
       "style": "chicago-notes-bibliography",
       "width": 210.0
     },
@@ -2027,7 +2027,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "height": 297.0,
       "lineSpacing": 1.2,
       "paper": "a4",
-      "size": 10.5,
+      "size": 11.0,
       "style": "chicago-notes-bibliography",
       "width": 210.0
     },
@@ -2220,9 +2220,9 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "pages": {
       "font": "Libertinus Serif",
       "height": 297.0,
-      "lineSpacing": 1.2,
+      "lineSpacing": 1.3,
       "paper": "a4",
-      "size": 10.5,
+      "size": 12.0,
       "style": "chicago-notes-bibliography",
       "width": 210.0
     },
@@ -2561,6 +2561,9 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "confidence": "medium",
     "contents": [
       {
+        "kind": "recipient"
+      },
+      {
         "part": "body"
       },
       {
@@ -2576,7 +2579,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "height": 297.0,
       "lineSpacing": 1.2,
       "paper": "a4",
-      "size": 10.5,
+      "size": 11.0,
       "style": "chicago-notes-bibliography",
       "width": 210.0
     },
@@ -4846,6 +4849,14 @@ export const partKinds: templates.PartKindEntry[] = [
     "one": true,
     "place": "front",
     "style": "Standfirst"
+  },
+  {
+    "basedOn": "front-section",
+    "group": "front",
+    "id": "recipient",
+    "one": true,
+    "place": "front",
+    "style": "Recipient"
   },
   {
     "basedOn": "back-section",

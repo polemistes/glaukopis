@@ -44,3 +44,21 @@ type-choice-speakers-over = Over replikken
 type-choice-scenes = Sceneoverskrifter
 type-choice-scenes-plain = Vanlige
 type-choice-scenes-bold = Fete
+
+# Handed in or sent: the paper, the thesis, the report and the letter.
+type-choice-headings = Overskrifter
+type-choice-headings-plain = Ikke nummerert
+type-choice-headings-numbered = Nummerert
+type-choice-sides = Trykt på
+type-choice-sides-one = Én side
+type-choice-sides-two = Begge sider
+type-choice-sections = Avsnitt begynner
+type-choice-sections-same = På samme side
+type-choice-sections-next = På en ny side
+type-choice-colour = Farge på overskrifter
+type-choice-colour-blue = Blå
+type-choice-colour-green = Grønn
+type-choice-colour-red = Rød
+type-choice-colour-black = Svart
+type-choice-font-libertinus = Libertinus
+type-choice-font-liberation = Liberation

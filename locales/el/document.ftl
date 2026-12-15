@@ -34,6 +34,7 @@ document-the-file = το αρχείο
 document-part = Μέρος
 document-chapter = Κεφάλαιο
 document-section = Ενότητα
+document-appendix = Παράρτημα
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = βλ.

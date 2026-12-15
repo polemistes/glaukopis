@@ -34,6 +34,7 @@ document-the-file = o ficheiro
 document-part = Parte
 document-chapter = Capítulo
 document-section = Secção
+document-appendix = Apêndice
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = ver

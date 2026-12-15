@@ -47,6 +47,10 @@ export function fieldsOf(id: string, taken: Taken, about: About): FieldOf[] {
     field('pages', 'pages'),
     field('title', 'title'),
     field('author', 'author'),
+    field('affiliation', 'affiliation'),
+    field('email', 'email'),
+    field('date', 'date'),
+    field('place', 'place'),
     ...each,
   ];
 }

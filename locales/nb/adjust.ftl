@@ -266,6 +266,10 @@ adjust-field-page = Sidetall
 adjust-field-pages = Antall sider
 adjust-field-title = Tittel
 adjust-field-author = Forfatter
+adjust-field-date = Dato
+adjust-field-place = Sted
+adjust-field-affiliation = Forfatterens tilknytning
+adjust-field-email = Forfatterens e-post
 # Navnet og nummeret på den inndelingen av dokumentet siden er i: «Navn: Kapittel».
 adjust-field-name-of = { $name }: navn
 adjust-field-number-of = { $name }: nummer

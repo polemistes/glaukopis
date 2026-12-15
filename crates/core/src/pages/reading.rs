@@ -348,6 +348,12 @@ pub struct About {
     pub title: String,
     pub subtitle: String,
     pub authors: String,
+    /// The date and the place of the document, as the writer said them.
+    pub date: String,
+    pub place: String,
+    /// Where the first author is, and how they are written to.
+    pub affiliation: String,
+    pub email: String,
     pub language: Option<String>,
 }
 
@@ -636,10 +642,15 @@ fn read_counted(
 
 fn about(doc: &Document) -> About {
     let names: Vec<&str> = doc.authors().map(|a| a.name.trim()).collect();
+    let first = doc.authors().next();
     About {
         title: plain(&doc.title),
         subtitle: doc.subtitle.clone().unwrap_or_default().trim().to_owned(),
         authors: names.join(", "),
+        date: doc.date.as_deref().unwrap_or_default().trim().to_owned(),
+        place: doc.identifiers.get("place").map_or("", |place| place.trim()).to_owned(),
+        affiliation: first.and_then(|a| a.affiliation.as_deref()).unwrap_or_default().trim().to_owned(),
+        email: first.and_then(|a| a.email.as_deref()).unwrap_or_default().trim().to_owned(),
         language: doc.language.clone(),
     }
 }

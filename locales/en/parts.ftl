@@ -18,6 +18,8 @@ parts-preface = Preface
 parts-cast = Cast
 parts-setting = Setting
 parts-standfirst = Standfirst
+# Whom a letter goes to: the name and the address.
+parts-recipient = Recipient
 
 # Back matter.
 parts-acknowledgements = Acknowledgements

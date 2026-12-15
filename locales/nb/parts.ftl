@@ -18,6 +18,7 @@ parts-preface = Innledning
 parts-cast = Rolleliste
 parts-setting = Sted og tid
 parts-standfirst = Ingress
+parts-recipient = Mottaker
 
 # Etterstoff.
 parts-acknowledgements = Takk

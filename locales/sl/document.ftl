@@ -34,6 +34,7 @@ document-the-file = datoteka
 document-part = Del
 document-chapter = Poglavje
 document-section = Razdelek
+document-appendix = Priloga
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = gl.

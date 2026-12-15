@@ -84,6 +84,8 @@ pub const CATALOGUE: &[Entry] = {
         entry("cast", Front, Some("front-section"), Place::Front, false, "Cast"),
         entry("setting", Front, Some("front-section"), Place::Front, false, "Setting"),
         entry("standfirst", Front, Some("front-section"), Place::Front, true, "Standfirst"),
+        // Whom a letter goes to, as it stands where the window of an envelope shows it.
+        entry("recipient", Front, Some("front-section"), Place::Front, true, "Recipient"),
         // The back matter.
         entry("acknowledgements", Back, Some("back-section"), Place::Back, false, "Acknowledgements"),
         entry("appendix", Back, Some("back-section"), Place::Back, false, "Appendix"),

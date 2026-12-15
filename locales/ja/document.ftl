@@ -35,6 +35,7 @@ document-the-file = ファイル
 document-part = 部
 document-chapter = 章
 document-section = 節
+document-appendix = 付録
 # 引用スタイルが何をするかを示す小さな文書：「（Nagy 1979, 12–14 参照）」と
 # 「Nagy (1979) は異なる見解を示している。」
 document-sample-see = 参照

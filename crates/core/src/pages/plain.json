@@ -166,6 +166,7 @@
     "standfirst": { "named": false, "text": "standfirst" },
     "appendix": { "heading": "heading-appendix" },
     "signature": { "named": false },
+    "recipient": { "named": false },
     "cover": { "named": false, "text": "own-page" },
     "title-page": { "named": false },
     "half-title": { "named": false },

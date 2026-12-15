@@ -34,6 +34,7 @@ document-the-file = 该文件
 document-part = 部分
 document-chapter = 章
 document-section = 节
+document-appendix = 附录
 # The little document that shows what a reference style does: "(see Nagy
 # 1979, 12–14)", and "Nagy (1979) argues otherwise."
 document-sample-see = 见

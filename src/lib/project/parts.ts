@@ -66,6 +66,7 @@ export const PARTS: readonly PartSpec[] = [
   spec('cast', 'front', 'front', { basedOn: 'front-section' }),
   spec('setting', 'front', 'front', { basedOn: 'front-section' }),
   spec('standfirst', 'front', 'front', { basedOn: 'front-section', one: true }),
+  spec('recipient', 'front', 'front', { basedOn: 'front-section', one: true }),
   // Back matter.
   spec('acknowledgements', 'back', 'back', { basedOn: 'back-section' }),
   spec('appendix', 'back', 'back', { basedOn: 'back-section' }),

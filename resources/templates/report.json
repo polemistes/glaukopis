@@ -11,6 +11,414 @@
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
+  "design": {
+    "colours": {
+      "accent": "#1f4e6e"
+    },
+    "single": true,
+    "divisions": ["section"],
+    "pages": {
+      "text": {
+        "width": 595.28,
+        "height": 841.89,
+        "top": 85,
+        "foot": 85,
+        "inner": 99,
+        "outer": 78,
+        "boxes": {
+          "number": {
+            "foot": -42
+          }
+        }
+      },
+      "opening": {
+        "boxes": {
+          "head": null
+        }
+      },
+      "quiet": {
+        "boxes": {
+          "head": null,
+          "number": null
+        }
+      }
+    },
+    "uses": {
+      "title-page": {
+        "page": "quiet",
+        "then": ["quiet"]
+      },
+      "own-page": {
+        "page": "quiet",
+        "then": ["quiet"]
+      },
+      "dedication": {
+        "page": "quiet",
+        "then": ["quiet"]
+      },
+      "abstract": {
+        "page": "opening",
+        "then": ["text"]
+      },
+      "acknowledgements": {
+        "page": "opening",
+        "then": ["text"]
+      },
+      "contents": {
+        "page": "opening",
+        "then": ["text"]
+      },
+      "list-of-figures": {
+        "page": "opening",
+        "then": ["text"]
+      },
+      "list-of-tables": {
+        "page": "opening",
+        "then": ["text"]
+      },
+      "appendix": {
+        "page": "opening",
+        "then": ["text"]
+      },
+      "bibliography": {
+        "page": "opening",
+        "then": ["text"]
+      }
+    },
+    "styles": {
+      "text": {
+        "size": 11,
+        "lineSpacing": 15.5,
+        "indentFirst": 0,
+        "between": 7.75
+      },
+      "heading": {
+        "font": "Libertinus Sans",
+        "weight": 700,
+        "colour": "@accent"
+      },
+      "heading-plain": {
+        "based": "heading-chapter",
+        "numbered": false
+      },
+      "caption-figure": {
+        "sign": "@figure 1"
+      },
+      "caption-table": {
+        "sign": "@table 1"
+      },
+      "equation": {
+        "sign": "(1)"
+      },
+      "note": {
+        "scale": 0.8182,
+        "lineScale": 0.7742,
+        "between": 3
+      },
+      "caption": {
+        "scale": 0.8636,
+        "lineScale": 0.8387,
+        "between": 0
+      },
+      "cell": {
+        "scale": 0.8333,
+        "lineScale": 0.7778
+      },
+      "quote": {
+        "scale": 0.9167,
+        "lineScale": 0.8333,
+        "indentStart": 30,
+        "indentEnd": 30
+      },
+      "reference": {
+        "scale": 0.9167,
+        "lineScale": 0.8333,
+        "indentHanging": 24,
+        "between": 6
+      },
+      "code": {
+        "ground": "#f3f1ec",
+        "inset": 6
+      },
+      "title-page-title": {
+        "font": "Libertinus Sans",
+        "colour": "@accent",
+        "scale": 2.1818,
+        "lineScale": 1.8065,
+        "weight": 700,
+        "before": 160,
+        "after": 12
+      },
+      "title-page-subtitle": {
+        "scale": 1.3333,
+        "lineScale": 1.1667
+      },
+      "title-page-authors": {
+        "scale": 1.1667,
+        "lineScale": 1.1667,
+        "before": 90
+      },
+      "title-page-affiliation": {
+        "scale": 1,
+        "lineScale": 1,
+        "before": 6
+      },
+      "title-page-date": {
+        "before": 90
+      },
+      "contents-1": {
+        "colour": "@accent",
+        "before": 7
+      },
+      "abstract": {
+        "scale": 1,
+        "lineScale": 1,
+        "indentStart": 0,
+        "indentEnd": 0
+      },
+      "heading-1": {
+        "based": "heading-section",
+        "begins": "text"
+      },
+      "heading-section": {
+        "based": "heading",
+        "scale": 1.3636,
+        "lineScale": 1.2903,
+        "numbered": true,
+        "sign": "1",
+        "signRoom": 12,
+        "before": 30,
+        "after": 10,
+        "begins": "text"
+      },
+      "heading-2": {
+        "scale": 1.1364,
+        "lineScale": 1,
+        "numbered": true,
+        "sign": "1.1",
+        "signRoom": 12,
+        "before": 20,
+        "after": 6
+      },
+      "heading-3": {
+        "scale": 1,
+        "lineScale": 1,
+        "numbered": false,
+        "before": 14,
+        "after": 3
+      },
+      "heading-chapter": {
+        "based": "heading-section",
+        "before": 0,
+        "after": 24,
+        "begins": "page"
+      },
+      "heading-appendix": {
+        "based": "heading-chapter",
+        "numbered": true,
+        "sign": "@appendix A",
+        "signRoom": 12
+      },
+      "caption-sign": {
+        "colour": "@accent"
+      },
+      "cell-head": {
+        "colour": "@accent"
+      },
+      "title-page": {
+        "align": "start"
+      },
+      "contents": {
+        "between": 2
+      }
+    },
+    "parts": {
+      "abstract": {
+        "heading": "heading-plain",
+        "text": "abstract"
+      },
+      "acknowledgements": {
+        "heading": "heading-plain"
+      },
+      "front-section": {
+        "heading": "heading-plain"
+      },
+      "back-section": {
+        "heading": "heading-plain"
+      },
+      "contents": {
+        "heading": "heading-plain"
+      },
+      "list-of-figures": {
+        "heading": "heading-plain"
+      },
+      "list-of-tables": {
+        "heading": "heading-plain"
+      },
+      "bibliography": {
+        "heading": "heading-plain"
+      },
+      "appendix": {
+        "heading": "heading-appendix"
+      },
+      "section": {
+        "heading": "heading-section"
+      }
+    },
+    "contents": {
+      "upto": 2
+    }
+  },
+  "choices": [
+    {
+      "id": "page",
+      "options": [
+        {
+          "id": "a4",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 595.28,
+                "height": 841.89
+              }
+            }
+          }
+        },
+        {
+          "id": "letter",
+          "design": {
+            "pages": {
+              "text": {
+                "width": 612,
+                "height": 792
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "options": [
+        {
+          "id": "libertinus",
+          "design": {
+            "fonts": {
+              "text": "Libertinus Serif"
+            },
+            "styles": {
+              "heading": {
+                "font": "Libertinus Sans"
+              },
+              "title-page-title": {
+                "font": "Libertinus Sans"
+              }
+            }
+          }
+        },
+        {
+          "id": "inter",
+          "design": {
+            "fonts": {
+              "text": "Inter"
+            },
+            "styles": {
+              "heading": {
+                "font": "Inter"
+              },
+              "title-page-title": {
+                "font": "Inter"
+              }
+            }
+          }
+        },
+        {
+          "id": "liberation",
+          "design": {
+            "fonts": {
+              "text": "Liberation Serif"
+            },
+            "styles": {
+              "heading": {
+                "font": "Liberation Sans"
+              },
+              "title-page-title": {
+                "font": "Liberation Sans"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sections",
+      "options": [
+        {
+          "id": "same",
+          "design": {
+            "styles": {
+              "heading-1": {
+                "begins": "text"
+              },
+              "heading-section": {
+                "begins": "text"
+              }
+            }
+          }
+        },
+        {
+          "id": "next",
+          "design": {
+            "styles": {
+              "heading-1": {
+                "begins": "page"
+              },
+              "heading-section": {
+                "begins": "page"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "colour",
+      "options": [
+        {
+          "id": "blue",
+          "design": {
+            "colours": {
+              "accent": "#1f4e6e"
+            }
+          }
+        },
+        {
+          "id": "green",
+          "design": {
+            "colours": {
+              "accent": "#2f5d3a"
+            }
+          }
+        },
+        {
+          "id": "red",
+          "design": {
+            "colours": {
+              "accent": "#8a2f2a"
+            }
+          }
+        },
+        {
+          "id": "black",
+          "design": {
+            "colours": {
+              "accent": "#000000"
+            }
+          }
+        }
+      ]
+    }
+  ],
   "contents": [
     {
       "part": "title-page"
