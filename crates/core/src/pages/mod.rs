@@ -122,6 +122,12 @@ mod ties_tests;
 pub mod told;
 mod toned;
 #[cfg(test)]
+mod types_books_tests;
+#[cfg(test)]
+mod types_handed_tests;
+#[cfg(test)]
+mod types_stage_tests;
+#[cfg(test)]
 mod types_tests;
 #[cfg(test)]
 mod whole_tests;
