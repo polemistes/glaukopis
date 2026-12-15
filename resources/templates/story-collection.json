@@ -9,7 +9,7 @@
     "confidence": "medium",
     "notes": "Each story is an element under the collection, its name the title; the acknowledgements are where the stories first appeared. The cover is printed only by a cover output, which is a later piece."
   },
-  "basedOn": "plain",
+  "basedOn": "novel",
   "style": "chicago-notes-bibliography",
   "called": {
     "bibliography": "Sources"
