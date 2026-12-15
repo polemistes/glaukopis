@@ -6,6 +6,7 @@
 document-notes = Notes
 document-abstract = Résumé
 document-keywords = Mots-clés
+document-written-by = Écrit par
 document-bibliography = Bibliographie
 document-references = Références
 document-works-cited = Ouvrages cités

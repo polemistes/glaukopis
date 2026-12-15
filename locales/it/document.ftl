@@ -6,6 +6,7 @@
 document-notes = Note
 document-abstract = Abstract
 document-keywords = Parole chiave
+document-written-by = Scritto da
 document-bibliography = Bibliografia
 document-references = Riferimenti bibliografici
 document-works-cited = Opere citate

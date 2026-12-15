@@ -6,6 +6,7 @@
 document-notes = 注
 document-abstract = 要旨
 document-keywords = キーワード
+document-written-by = 脚本
 document-bibliography = 参考文献
 document-references = 参考文献
 document-works-cited = 引用文献

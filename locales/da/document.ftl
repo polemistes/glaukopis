@@ -6,6 +6,7 @@
 document-notes = Noter
 document-abstract = Resumé
 document-keywords = Nøgleord
+document-written-by = Skrevet af
 document-bibliography = Litteratur
 document-references = Referencer
 document-works-cited = Anvendt litteratur

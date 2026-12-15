@@ -6,6 +6,7 @@
 document-notes = Anmerkungen
 document-abstract = Zusammenfassung
 document-keywords = Schlüsselwörter
+document-written-by = Geschrieben von
 document-bibliography = Literaturverzeichnis
 document-references = Literatur
 document-works-cited = Zitierte Literatur

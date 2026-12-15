@@ -3,6 +3,7 @@
 document-notes = Notar
 document-abstract = Samandrag
 document-keywords = Nøkkelord
+document-written-by = Skriven av
 document-bibliography = Litteratur
 document-references = Referansar
 document-works-cited = Siterte verk

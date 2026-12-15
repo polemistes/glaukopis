@@ -6,6 +6,7 @@
 document-notes = Noter
 document-abstract = Sammanfattning
 document-keywords = Nyckelord
+document-written-by = Skriven av
 document-bibliography = Litteraturförteckning
 document-references = Referenser
 document-works-cited = Citerade verk
