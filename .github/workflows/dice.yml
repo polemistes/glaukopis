@@ -1,0 +1,58 @@
+# The long dice of the pages, on every push to the branch typesetting: the
+# tests of `crates/core/src/pages/book_tests.rs` thrown twenty times as long
+# (GLAUKOPIS_DICE=20), in a build that is optimized. They make thousands of
+# changes to documents of every design and type, and hold the pages kept
+# after each to those made from the start. Run here rather than on the
+# computer where the steps are built, which they kept for an hour or more
+# (the owner's word, 2026-12-15: the time on tests cut where the end is not
+# the worse for it). A later push takes the place of one still running.
+
+name: Dice
+
+on:
+  push:
+    branches: [typesetting]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GLAUKOPIS_TESTS_NEED_ALL: '1'
+      GLAUKOPIS_DICE: '20'
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: What the core is built with
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libssl-dev fontconfig
+
+      # As in tests.yml: Ubuntu's Pandoc is older than the application asks for.
+      - name: Pandoc, as new as the application asks for
+        run: |
+          gh release download -R jgm/pandoc --pattern '*-1-amd64.deb' -D /tmp
+          sudo dpkg -i /tmp/pandoc-*-amd64.deb
+          pandoc --version | head -1
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: dice
+
+      - name: The optimized test program
+        run: cargo test --release --locked -p glaukopis-core --lib --no-run
+
+      - name: The dice, twenty times as long
+        working-directory: crates/core
+        run: cargo test --release --locked -p glaukopis-core --lib pages::book_tests

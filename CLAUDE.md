@@ -296,7 +296,10 @@ which starts it where it takes `src-tauri` for the application.
    that must see it asks for the card as `e2e/long-text-with-the-card.mjs`
    does (record 0178).
 
-   **Which checks, when** (the owner's word, 2026-11-05):
+   **Which checks, when** (the owner's word, 2026-11-05; on the branch
+   `typesetting` the whole of the tests and the long dice of the pages are
+   left to GitHub in a step, as `docs/plans/typesetting-anew/steps.md` says
+   under *How much is checked in a step*, the owner's word of 2026-12-15):
    - *Every change*: steps 2 and 3 (step 3 where the Rust changed), and the
      scripts whose part the change touches, picked by the files changed: a
      new script for what is new, the script of each part whose look or

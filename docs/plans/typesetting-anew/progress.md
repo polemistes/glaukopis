@@ -1039,4 +1039,5 @@ For the steps that come:
 - No illustrator among the contributors. Text round a round picture breaks into narrow pieces beside it.
 - The owner answered (2026-12-15): a cover has no frame for a bar code or place for a publisher's mark, which are boxes added with **Add**;
   its spine reads from the top whatever the language, from the foot being a choice.
-- The long dice are thrown at the end of this step, the end of stage D.
+- The long dice of the end of stage D are thrown by GitHub (`dice.yml`, made in this step on the owner's word that the time on tests be
+  cut where the end is not the worse for it), on the push that brought it; the step is done when that run has passed.

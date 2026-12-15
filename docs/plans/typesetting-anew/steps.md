@@ -614,12 +614,21 @@ package is made only where the owner has to test something before it goes on, or
 
 - A helper runs the quick checks (`pnpm check`, `pnpm test`, clippy), the Rust tests of the modules it changed,
   and its own scripts. Not the whole of `cargo test --workspace`.
-- The main thread, when the helpers' work is put together: the quick checks, `cargo test --workspace` once, and
-  the new scripts of what was built, with their pictures looked at. An older script runs only where the step changed
-  what it covers; one a helper ran is not run again unless putting the work together touched its part.
-- GitHub runs the tests on every push; a session looks once at how the last push went, as it begins.
-- The long dice are thrown once at the end of each stage of `plan.md` (after its last step: 24 for stage D, 26a for
-  E, and so on), and before a package the owner is to try; not after every step.
+- The main thread, when the helpers' work is put together: the quick checks, clippy, the Rust tests of the modules
+  the step changed (`cargo test -p glaukopis-core --lib pages::` for the engine), and the new scripts of what was
+  built, with their pictures looked at. An older script runs only where the step changed what it covers; one a
+  helper ran is not run again unless putting the work together touched its part.
+- **The whole of the tests and the long dice are GitHub's** (the owner, 2026-12-15: the time on tests cut where the
+  end is not the worse for it). GitHub runs `cargo test --workspace` and the rest of `tests.yml` on every push, and
+  on every push to this branch `dice.yml` throws the long dice (`GLAUKOPIS_DICE=20`, the tests of `book_tests.rs`
+  in a build that is optimized). Neither is run on the computer in a step. A step pushes what it has put together,
+  and is done when both runs of its last push have passed (`gh run list --branch typesetting`; `gh run watch`
+  waits for one): what fails is mended in the step. A session looks at both as it begins too, and mends what the
+  last step left failing before its own.
+- **At the end of the plan, and before a package the owner is to rely on**, everything is run on the computer as
+  well, as a capped unit each after the other: `cargo test --workspace`, every script (`pnpm e2e`), and the long
+  dice from a copy of the optimized test program (`cargo test --release --no-run`, the copy in `target/copies/`,
+  run from `crates/core` with `GLAUKOPIS_DICE=20`).
 
 **13. What is seen is what is printed.** Stage A. *Read*: `plan.md`, *What remains* A, *Kept open*; `progress.md`,
 what was left for the stage then called 9 or 10 of the PDF.
@@ -881,9 +890,8 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
   after them (the folders of `target/debug/build/glaukopis*` whose `.d` files name a worktree). Each copies its program away at once, into
   `target/copies/` and never into `/tmp` or the scratchpad, which on the first computer are held in memory (two such
   copies of a gigabyte each were among what stopped the builds of step 24), and names the copy by `GLAUKOPIS_E2E_BINARY`.
-- Tell helpers never to wait by `pgrep -f`, which finds its own command, and to leave the long dice: those are
-  thrown at the end of a stage over everything put together (see *How much is checked in a step*), from a copy of the optimized test program (`cargo test --release
-  --no-run`, then the copy, in `target/copies/`, run from `crates/core` with `GLAUKOPIS_DICE=20`).
+- Tell helpers never to wait by `pgrep -f`, which finds its own command, and to leave the long dice and the whole of
+  the tests to GitHub (see *How much is checked in a step*).
 - `cargo test` builds the program without its window's files: `pnpm e2e:build` again before any script.
 - Look at the pages and at the scripts' pictures, also where every check passes: in each step so far something was
   found only so. A new dependency that the core names is in the credits (`src/lib/settings/credits.ts`), or

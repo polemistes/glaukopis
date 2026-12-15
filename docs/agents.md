@@ -37,7 +37,8 @@ The session may end without warning, in the middle of your work. Therefore:
   there is taken from every build. A copy of a program goes into
   `target/copies/` of the folder you build in, and is taken away when you
   are done with it.
-- Before every commit of Rust: `cargo test --workspace` and `cargo clippy
+- Before every commit of Rust (unless your brief says that GitHub runs the
+  whole, and which tests are yours): `cargo test --workspace` and `cargo clippy
   --workspace --all-targets -- -D warnings`. Of the interface: `pnpm check`
   and `pnpm test`.
 - A build or a run of many scripts that is heavy on memory goes through
