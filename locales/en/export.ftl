@@ -100,3 +100,52 @@ export-side-left = the left side
 export-side-right = the right side
 # The edge away from the spine, of a page that faces another.
 export-side-outer = the outer side
+
+# A booklet: the pages two to a sheet on both sides, in the order in which the sheets are folded once, one inside the
+# other, and stapled through the fold. Printed on one's own printer from More of the bar of a side, and made as a PDF.
+# The fourth thing a PDF is made for: a booklet, to be printed elsewhere.
+export-pdf-booklet = A booklet
+# Under it, where a PDF is made for a booklet.
+export-pdf-booklet-sides = Print it on both sides, turned on the short edge.
+export-booklet-title = Print as a booklet
+export-booklet-paper = Paper
+# A paper of the printer's that has no name, by its size; $width and $height in millimetres.
+export-booklet-paper-size = { $width } × { $height } mm
+# The pages of the inner sheets moved towards the fold, by the thickness of the sheets round them.
+export-booklet-move = Move the inner pages towards the fold
+# Under it: when that is needed. A booklet that is not cut needs nothing moved.
+export-booklet-move-when = For a booklet that is cut after it is stapled.
+# How the paper's thickness is said: the field beside it is its weight, or its thickness.
+export-booklet-by = Said by
+export-booklet-weight = Weight
+export-booklet-thickness = Thickness
+# Grams a square metre, as a pack of paper says its weight.
+export-booklet-grams = g/m²
+export-booklet-setting = Setting the pages…
+export-booklet-failed = The pages could not be set.
+# What the booklet comes to.
+export-booklet-sheets = { $sheets ->
+    [one] { $pages ->
+        [one] One page on one sheet
+       *[other] { $pages } pages on one sheet
+    }
+   *[other] { $pages } pages on { $sheets } sheets
+}
+# $percent: how large the pages are printed, of their own size.
+export-booklet-smaller = The pages are made smaller, to { $percent }% of their size, to fit half the sheet.
+export-booklet-empty = { $count ->
+    [one] One empty page at the end.
+   *[other] { $count } empty pages at the end.
+}
+# $mm: how far, in millimetres; the pages of the sheets further out are moved less.
+export-booklet-moved = The innermost pages are moved { $mm } mm towards the fold.
+export-booklet-printer = The printer prints
+export-booklet-printer-both = On both sides
+export-booklet-printer-one = On one side
+# Said before the system's dialog opens, where the printer prints on both sides.
+export-booklet-both-sides = In the printer’s dialog, print on both sides, turned on the short edge.
+export-booklet-fronts-first = The fronts of the sheets are printed first, then their backs.
+export-booklet-print = Print…
+# Between the fronts and the backs, on a printer that prints on one side.
+export-booklet-turn = The fronts are printed. Turn the pile over, and put it in the printer again.
+export-booklet-print-backs = Print the backs…

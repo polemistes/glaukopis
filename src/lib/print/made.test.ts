@@ -29,13 +29,18 @@ describe('what a PDF is asked for', () => {
       cut: true,
       folds: true,
       blackOver: true,
+      booklet: { paper: '', moved: false, by: 'weight', grams: 80, millimetres: 0.1 },
     });
     expect(PRESSES[0].standard).toBe('FOGRA39');
   });
 
   it('is what the document said, but a press that is not there is the usual one', () => {
     const said = { for: 'print' as const, press: { own: hash }, cut: false, blackOver: false };
-    expect(askedOf(said, [hash])).toEqual({ ...said, folds: true });
+    expect(askedOf(said, [hash])).toEqual({
+      ...said,
+      folds: true,
+      booklet: askedOf(undefined).booklet,
+    });
     expect(askedOf(said, []).press).toEqual({ included: 'FOGRA39L_coated' });
     expect(askedOf({ press: { included: 'Gone' } }).press).toEqual({
       included: 'FOGRA39L_coated',

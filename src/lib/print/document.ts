@@ -12,7 +12,18 @@ import {
   type Exported,
   type Target,
 } from '$lib/api/documents';
-import { pagesDrawn, pagesMake, pagesPdf, pagesStop, type Made, type PageOf } from '$lib/api/pages';
+import {
+  pagesBookletDrawn,
+  pagesDrawn,
+  pagesMake,
+  pagesPdf,
+  pagesStop,
+  type Booklet,
+  type BookletTold,
+  type Made,
+  type PageDrawn,
+  type PageOf,
+} from '$lib/api/pages';
 import { t } from '$lib/i18n';
 import { carryFonts } from '$lib/document/carrying-fonts';
 import { documentRequest, documents } from '$lib/document/documents.svelte';
@@ -21,6 +32,7 @@ import { pagesRequest } from '$lib/pages/request';
 import type { Project } from '$lib/project/model/project.svelte';
 import { newId } from '$lib/util/id';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
+import { sidesOf, type Printing } from './booklet';
 import { printPages, type PrintablePage } from './pages';
 
 /** So many pages are asked of the core at a time for printing. */
@@ -33,51 +45,106 @@ export interface Printed {
   height: number;
 }
 
+/** What is asked of a printing, beside what is printed. */
+interface PrintingAsked {
+  /** To a PDF there with no dialog, for the e2e scripts. */
+  toFile?: string;
+  /** Waited for once every page is fetched, before the dialog opens. */
+  fetched?: () => Promise<void>;
+}
+
 /**
- * The pages that were made for `key`, printed through the
- * system's dialog: fetched `PRINT_BATCH` at a time, with a notice that counts
- * them, and handed to the page, which takes over their pictures. `fetched` is
- * waited for once every page is fetched and before the dialog opens, which
- * may stay open as long as the writer likes: what kept the pages may
- * let go of them then. With `toFile`, to a PDF there with no dialog, for the
- * e2e scripts. Fails with what failed; the notice and the pictures are let
- * go of in every case.
+ * Pages drawn by the core, printed through the system's dialog: fetched
+ * `PRINT_BATCH` at a time by their numbers, with a notice that counts them,
+ * and handed to the page, which takes over their pictures, on the paper given
+ * or that of the first. `fetched` is waited for once every page is fetched
+ * and before the dialog opens, which may stay open as long as the writer
+ * likes: what kept the pages may let go of them then. Fails with what failed;
+ * the notice and the pictures are let go of in every case.
  */
-export async function printMadePages(
-  key: string,
-  pages: readonly PageOf[],
+async function printDrawn(
+  numbers: readonly number[],
+  draw: (numbers: number[]) => Promise<PageDrawn[]>,
+  sizeOf: (number: number) => { width: number; height: number },
   name: string,
-  { toFile, fetched }: { toFile?: string; fetched?: () => Promise<void> } = {},
-): Promise<Printed> {
-  const count = pages.length;
+  { toFile, fetched, paper }: PrintingAsked & { paper?: [number, number] },
+): Promise<void> {
+  const count = numbers.length;
   const notice = toasts.show({ kind: 'info', message: t('export-print-preparing', { count }) }, 0);
   const urls: string[] = [];
   try {
     const printable: PrintablePage[] = [];
-    for (let from = 1; from <= count; from += PRINT_BATCH) {
-      const length = Math.min(PRINT_BATCH, count - from + 1);
-      const came = await pagesDrawn(
-        key,
-        Array.from({ length }, (_, i) => from + i),
-      );
-      if (came.length < length) throw new Error(`${came.length} pages of ${length} came`);
+    for (let from = 0; from < count; from += PRINT_BATCH) {
+      const asked = numbers.slice(from, from + PRINT_BATCH);
+      const came = await draw(asked);
+      if (came.length < asked.length)
+        throw new Error(`${came.length} pages of ${asked.length} came`);
       for (const { number, svg } of came) {
         const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
         urls.push(url);
-        const { width, height } = pages[number - 1];
-        printable.push({ url, width, height });
+        printable.push({ url, ...sizeOf(number) });
       }
     }
     toasts.dismiss(notice);
     await fetched?.();
     // The pictures are the printing's from here: it lets go of them when it is over.
     urls.length = 0;
-    await printPages(printable, name, { toFile });
-    return { count, width: pages[0]?.width ?? 0, height: pages[0]?.height ?? 0 };
+    await printPages(printable, name, { toFile, paper });
   } finally {
     toasts.dismiss(notice);
     for (const url of urls) URL.revokeObjectURL(url);
   }
+}
+
+/**
+ * The pages that were made for `key`, printed through the system's dialog,
+ * each on paper of its size. With `toFile`, to a PDF there with no dialog,
+ * for the e2e scripts. Fails with what failed.
+ */
+export async function printMadePages(
+  key: string,
+  pages: readonly PageOf[],
+  name: string,
+  asked: PrintingAsked = {},
+): Promise<Printed> {
+  const { width, height } = pages[0] ?? { width: 0, height: 0 };
+  await printDrawn(
+    pages.map((_, i) => i + 1),
+    (numbers) => pagesDrawn(key, numbers),
+    (number) => {
+      const { width, height } = pages[number - 1];
+      return { width, height };
+    },
+    name,
+    asked,
+  );
+  return { count: pages.length, width, height };
+}
+
+/**
+ * The sides of the sheets of a booklet of the pages made for `key`, printed
+ * through the system's dialog on the sheet's paper lying across: every side
+ * in turn, or the fronts alone, or the backs. What was printed: how many
+ * sides, and the size of the sheet as it lies.
+ */
+export async function printBookletSides(
+  key: string,
+  booklet: Booklet,
+  told: BookletTold,
+  printing: Printing,
+  name: string,
+  asked: PrintingAsked = {},
+): Promise<Printed> {
+  const { width, height } = told;
+  const sides = sidesOf(told.sheets, printing);
+  await printDrawn(
+    sides,
+    (numbers) => pagesBookletDrawn(key, booklet, numbers),
+    () => ({ width, height }),
+    name,
+    { ...asked, paper: [width, height] },
+  );
+  return { count: sides.length, width, height };
 }
 
 /** The key that the pages of a document are made under to be printed. */
@@ -97,8 +164,20 @@ export async function requestOf(
   return documentRequest(project, projectId, at);
 }
 
-/** Whether a document is being made to be printed: never two at once. */
+/** Whether a document is being made to be printed: never two at once, since they are made under the same key. */
 let printing = false;
+
+/** Claims the printing of documents, where nothing else is printed; whether it could be. */
+export function claimPrinting(): boolean {
+  if (printing) return false;
+  printing = true;
+  return true;
+}
+
+/** Lets go of the printing of documents, which was claimed. */
+export function releasePrinting() {
+  printing = false;
+}
 
 /**
  * Prints the document of an element: its pages made out of sight, printed through the system's dialog, and
@@ -116,8 +195,7 @@ export async function printDocument(
   at: string,
   toFile?: string,
 ): Promise<Printed | null> {
-  if (printing) return null;
-  printing = true;
+  if (!claimPrinting()) return null;
   const key = printKey(projectId);
   const notice = toasts.show({ kind: 'info', message: t('project-print-setting') }, 0);
   let kept = false;
@@ -144,7 +222,7 @@ export async function printDocument(
     toasts.dismiss(notice);
     // Let go of whatever is not yet, before another printing may begin: it is made under the same key.
     await letGo();
-    printing = false;
+    releasePrinting();
   }
 }
 

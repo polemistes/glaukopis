@@ -118,6 +118,8 @@ const ENTRIES = [
   { id: 'projects-pane', keys: 'Ctrl+Shift+L', place: 'project', bound: true },
   // P prints, as in every program (record 0075).
   { id: 'print', keys: 'Ctrl+P', place: 'project', bound: true },
+  // No key of its own: the palette finds it, beside Print.
+  { id: 'print-booklet', keys: '', place: 'project', bound: true },
   // E exports, beside P printing: both act on the document of the side (record 0091).
   { id: 'export', keys: 'Ctrl+E', place: 'project', bound: true },
   { id: 'document-settings', keys: 'Ctrl+Shift+D', place: 'project', bound: true },

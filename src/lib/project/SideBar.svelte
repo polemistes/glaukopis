@@ -5,7 +5,7 @@
    * has times; the writing tools with their three menus, undo and redo of the
    * side's project and Find (record 0098) between them and spelling, and
    * Insert; Document properties, Document, and More, which
-   * holds Print… and Export… (record 0171). Document properties, Print and
+   * holds Print…, Print as a booklet… and Export… (record 0171). Document properties, Print and
    * Export act on the document of the side (record 0091). The bar is one
    * line: what it has no room for goes into More, the least used first
    * (`bar-fit.ts`), and comes back as the room does. The ×
@@ -15,6 +15,7 @@
    * the tools of the pages stand in their place (`pages/PagesTools.svelte`).
    */
   import BookOpen from '@lucide/svelte/icons/book-open';
+  import BookOpenText from '@lucide/svelte/icons/book-open-text';
   import Clock from '@lucide/svelte/icons/clock';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileCog from '@lucide/svelte/icons/file-cog';
@@ -32,6 +33,7 @@
   import { t } from '$lib/i18n';
   import type PagesView from '$lib/pages/PagesView.svelte';
   import PagesTools from '$lib/pages/PagesTools.svelte';
+  import { bookletUi } from '$lib/print/booklet.svelte';
   import { printDocument } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
   import { keysFor } from '$lib/shell/keys.svelte';
@@ -221,6 +223,13 @@
         shortcut: focused ? keysFor('print') : undefined,
         disabled: !documented,
         action: () => project && void printDocument(project, spec.project, documentAt),
+      },
+      {
+        label: t('project-bar-print-booklet'),
+        icon: BookOpenText,
+        disabled: !documented,
+        action: () =>
+          project && bookletUi.open({ project, projectId: spec.project, at: documentAt }),
       },
       {
         label: t('project-bar-export'),

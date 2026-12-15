@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   make: vi.fn(),
   stop: vi.fn(),
   drawn: vi.fn(),
+  bookletDrawn: vi.fn(),
   pdf: vi.fn(),
   exported: vi.fn(),
   exportStop: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('$lib/api/pages', () => ({
   pagesMake: api.make,
   pagesStop: api.stop,
   pagesDrawn: api.drawn,
+  pagesBookletDrawn: api.bookletDrawn,
   pagesPdf: api.pdf,
 }));
 vi.mock('$lib/api/documents', () => ({
@@ -40,8 +42,17 @@ vi.mock('./pages', async (original) => ({
   printPages: api.printPages,
 }));
 
-const { PRINT_BATCH, exportDocument, printDocument, printKey, printMadePages, requestOf } =
-  await import('./document');
+const {
+  PRINT_BATCH,
+  claimPrinting,
+  exportDocument,
+  printBookletSides,
+  printDocument,
+  printKey,
+  printMadePages,
+  releasePrinting,
+  requestOf,
+} = await import('./document');
 
 const project = { node: () => ({ title: 'Iliad' }) } as unknown as Project;
 
@@ -73,6 +84,11 @@ beforeEach(() => {
   api.drawn
     .mockReset()
     .mockImplementation(async (_key: string, asked: number[]) =>
+      asked.map((number) => ({ number, stamp: 1, svg: '<svg></svg>' })),
+    );
+  api.bookletDrawn
+    .mockReset()
+    .mockImplementation(async (_key: string, _booklet: unknown, asked: number[]) =>
       asked.map((number) => ({ number, stamp: 1, svg: '<svg></svg>' })),
     );
   api.pdf.mockReset().mockImplementation(async () => void api.log.push('pdf'));
@@ -128,6 +144,54 @@ describe('the pages that were made, printed', () => {
     await expect(printMadePages('k', pagesOf(2), 'Iliad')).rejects.toThrow('no more');
     expect(api.printPages).not.toHaveBeenCalled();
     expect(toasts.list).toHaveLength(0);
+  });
+});
+
+describe('the sides of a booklet, printed', () => {
+  const booklet = { paper: { width: 595.28, height: 841.89 }, moved: null };
+  const told = { sheets: 15, width: 841.89, height: 595.28, smaller: 1, empty: 2, moved: 0 };
+
+  it('are every side in turn, on the sheet lying across, where the printer prints on both sides', async () => {
+    const printed = await printBookletSides('k', booklet, told, 'both', 'Iliad', {
+      toFile: '/tmp/booklet.pdf',
+    });
+    expect(api.bookletDrawn.mock.calls).toEqual([
+      ['k', booklet, numbers(1, PRINT_BATCH)],
+      ['k', booklet, numbers(PRINT_BATCH + 1, 30)],
+    ]);
+    const [pages, name, options] = api.printPages.mock.calls[0];
+    expect(pages).toHaveLength(30);
+    expect(pages[29]).toMatchObject({ width: 841.89, height: 595.28 });
+    expect(name).toBe('Iliad');
+    expect(options).toEqual({ toFile: '/tmp/booklet.pdf', paper: [841.89, 595.28] });
+    expect(printed).toEqual({ count: 30, width: 841.89, height: 595.28 });
+  });
+
+  it('are the fronts of all sheets first, and then their backs', async () => {
+    await printBookletSides('k', booklet, { ...told, sheets: 3 }, 'fronts', 'Iliad');
+    await printBookletSides('k', booklet, { ...told, sheets: 3 }, 'backs', 'Iliad');
+    expect(api.bookletDrawn.mock.calls.map((call) => call[2])).toEqual([
+      [1, 3, 5],
+      [2, 4, 6],
+    ]);
+    expect(api.printPages).toHaveBeenCalledTimes(2);
+  });
+
+  it('are fetched before the pages may be let go of, and the dialog opens after', async () => {
+    const fetched = vi.fn(async () => void api.log.push('fetched'));
+    await printBookletSides('k', booklet, told, 'backs', 'Iliad', { fetched });
+    expect(api.log).toEqual(['fetched', 'print']);
+  });
+});
+
+describe('the printing of documents', () => {
+  it('is claimed by one at a time: a document is not printed while a booklet is', async () => {
+    expect(claimPrinting()).toBe(true);
+    expect(claimPrinting()).toBe(false);
+    expect(await printDocument(project, 'p1', 'e1')).toBeNull();
+    expect(api.make).not.toHaveBeenCalled();
+    releasePrinting();
+    expect(await printDocument(project, 'p1', 'e1')).not.toBeNull();
   });
 });
 

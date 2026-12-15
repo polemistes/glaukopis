@@ -1,7 +1,8 @@
 /**
  * What a PDF of a document is made for where it is exported (`Made` of
- * `api/pages.ts`): a screen, a printing press, or an archive; for a press,
- * which, and what is printed outside its pages. It is kept with the
+ * `api/pages.ts`): a screen, a printing press, an archive or a booklet; for a
+ * press, which, and what is printed outside its pages; for a booklet, as
+ * `booklet.ts` asks it. It is kept with the
  * document (`DocumentSettings.print`), so that it is asked the same the next
  * time and on another computer; what is not said is as it is here.
  */
@@ -10,6 +11,7 @@ import type { Lack, Made, PageOf, Side } from '$lib/api/pages';
 import { files } from '$lib/files/store.svelte';
 import { listed, t } from '$lib/i18n';
 import type { PrintAsked } from '$lib/project/model/types';
+import { bookletAskedOf, bookletOf, type BookletAsked } from './booklet';
 
 /**
  * A press that comes with Glaukopis (`resources/press/`), by the name of its
@@ -53,11 +55,12 @@ export const PRESSES: readonly IncludedPress[] = [
 
 /** What is asked where nothing was said. */
 export interface Asked {
-  for: 'screen' | 'print' | 'archive';
+  for: 'screen' | 'print' | 'archive' | 'booklet';
   press: { included: string } | { own: string };
   cut: boolean;
   folds: boolean;
   blackOver: boolean;
+  booklet: BookletAsked;
 }
 
 /**
@@ -73,11 +76,15 @@ export function askedOf(said: PrintAsked | undefined, carried: readonly string[]
     (('own' in press && carried.includes(press.own)) ||
       ('included' in press && PRESSES.some((p) => p.name === press.included)));
   return {
-    for: said?.for === 'print' || said?.for === 'archive' ? said.for : 'screen',
+    for:
+      said?.for === 'print' || said?.for === 'archive' || said?.for === 'booklet'
+        ? said.for
+        : 'screen',
     press: known ? press : { included: PRESSES[0].name },
     cut: said?.cut ?? true,
     folds: said?.folds ?? true,
     blackOver: said?.blackOver ?? true,
+    booklet: bookletAskedOf(said?.booklet),
   };
 }
 
@@ -88,6 +95,7 @@ export function askedOf(said: PrintAsked | undefined, carried: readonly string[]
  * is asked for.
  */
 export function madeOf(asked: Asked, ownAt: (hash: string) => string, folded: boolean): Made {
+  if (asked.for === 'booklet') return { for: 'booklet', ...bookletOf(asked.booklet) };
   if (asked.for !== 'print') return { for: asked.for };
   const profile =
     'own' in asked.press ? { own: ownAt(asked.press.own) } : { included: asked.press.included };

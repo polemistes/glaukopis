@@ -114,6 +114,7 @@
   import FilePath from '$lib/viewer/FilePath.svelte';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import type { Target } from '$lib/api/documents';
+  import { bookletUi } from '$lib/print/booklet.svelte';
   import { exportDocument, printDocument } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
   import { aboutDocumentUi } from '$lib/document/about-document.svelte';
@@ -971,6 +972,13 @@
         when: onMap,
       },
       print: { run: () => void printActive(), when: () => !!sides.active },
+      'print-booklet': {
+        run: () => {
+          if (active && project)
+            bookletUi.open({ project, projectId: active.project, at: activeDocument });
+        },
+        when: onMap,
+      },
       export: {
         run: () => {
           if (active && project)

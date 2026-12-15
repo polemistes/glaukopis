@@ -81,11 +81,15 @@ export interface DocumentSettings {
 
 /**
  * What a PDF of a document is made for where it is exported: a screen, a
- * printing press, or an archive; and for a press, which, and what is printed
- * outside its pages. What is not said is as `print/made.ts` has it.
+ * printing press, an archive or a booklet; for a press, which, and what is
+ * printed outside its pages; and how it is made a booklet, which printing it
+ * as one asks too. What is not said is as `print/made.ts` and
+ * `print/booklet.ts` have it.
  */
 export interface PrintAsked {
-  for?: 'screen' | 'print' | 'archive';
+  for?: 'screen' | 'print' | 'archive' | 'booklet';
+  /** How the document is made a booklet, where it is printed as one and where a PDF is made for one. */
+  booklet?: BookletKept;
   /** One of the presses that come with Glaukopis, by its name; or one of the writer's own that the project carries, by its hash. */
   press?: { included: string } | { own: string };
   /** Marks where the pages are cut. */
@@ -94,6 +98,20 @@ export interface PrintAsked {
   folds?: boolean;
   /** What is black ink alone is printed over what is under it. */
   blackOver?: boolean;
+}
+
+/**
+ * How a document is made a booklet: on which paper, by the name `papers.ts`
+ * gives it or as `size:<width>x<height>` in points; and whether the pages of
+ * the inner sheets are moved towards the fold, by the paper's weight in grams
+ * a square metre or by its thickness in millimetres, as is said.
+ */
+export interface BookletKept {
+  paper?: string;
+  moved?: boolean;
+  by?: 'weight' | 'thickness';
+  grams?: number;
+  millimetres?: number;
 }
 
 /** The settings an element has of its own, never from one over it: a chapter printed alone is not titled as the book. */

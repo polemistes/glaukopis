@@ -99,3 +99,52 @@ export-side-left = venstre side
 export-side-right = høyre side
 # Kanten bort fra ryggen, på en side som står overfor en annen.
 export-side-outer = ytre side
+
+# Et hefte: sidene to på hvert ark på begge sider, i den rekkefølgen arkene brettes én gang, det ene inni det andre, og
+# stiftes gjennom brettet. Skrives ut på egen skriver fra Mer i linjen på en side, og lages som PDF.
+# Det fjerde en PDF lages for: et hefte, som skal skrives ut et annet sted.
+export-pdf-booklet = Et hefte
+# Under det, der en PDF lages for et hefte.
+export-pdf-booklet-sides = Skriv det ut på begge sider, vendt langs kortsiden.
+export-booklet-title = Skriv ut som hefte
+export-booklet-paper = Papir
+# Et papir i skriveren som ikke har noe navn, etter størrelsen; $width og $height i millimeter.
+export-booklet-paper-size = { $width } × { $height } mm
+# Sidene på de indre arkene flyttes mot brettet, med tykkelsen av arkene rundt dem.
+export-booklet-move = Flytt de innerste sidene mot brettet
+# Under det: når det trengs. Et hefte som ikke skjæres, trenger ikke noe flyttet.
+export-booklet-move-when = For et hefte som skjæres etter at det er stiftet.
+# Hvordan tykkelsen på papiret oppgis: feltet ved siden av er vekten eller tykkelsen.
+export-booklet-by = Oppgitt som
+export-booklet-weight = Vekt
+export-booklet-thickness = Tykkelse
+# Gram per kvadratmeter, slik en pakke papir oppgir vekten.
+export-booklet-grams = g/m²
+export-booklet-setting = Bryter om sidene …
+export-booklet-failed = Sidene kunne ikke brytes om.
+# Hva heftet blir.
+export-booklet-sheets = { $sheets ->
+    [one] { $pages ->
+        [one] Én side på ett ark
+       *[other] { $pages } sider på ett ark
+    }
+   *[other] { $pages } sider på { $sheets } ark
+}
+# $percent: hvor store sidene skrives ut, av sin egen størrelse.
+export-booklet-smaller = Sidene gjøres mindre, til { $percent } % av størrelsen, så de får plass på et halvt ark.
+export-booklet-empty = { $count ->
+    [one] Én tom side til slutt.
+   *[other] { $count } tomme sider til slutt.
+}
+# $mm: hvor langt, i millimeter; sidene på arkene lenger ute flyttes mindre.
+export-booklet-moved = De innerste sidene flyttes { $mm } mm mot brettet.
+export-booklet-printer = Skriveren skriver ut
+export-booklet-printer-both = På begge sider
+export-booklet-printer-one = På én side
+# Sies før systemets dialog åpnes, der skriveren skriver ut på begge sider.
+export-booklet-both-sides = I skriverens dialog: skriv ut på begge sider, vendt langs kortsiden.
+export-booklet-fronts-first = Forsidene av arkene skrives ut først, så baksidene.
+export-booklet-print = Skriv ut …
+# Mellom forsidene og baksidene, på en skriver som skriver ut på én side.
+export-booklet-turn = Forsidene er skrevet ut. Snu bunken, og legg den i skriveren igjen.
+export-booklet-print-backs = Skriv ut baksidene …

@@ -4,13 +4,15 @@
   an element (a copy compared, a kind, a kind of one's own, when it is, the
   kinds managed) is done in the project of the pane that has the focus;
   Document properties in the project it was asked for; the export of the
-  document of a side.
+  document of a side, and its printing as a booklet.
 -->
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import AboutDocumentWindow from '$lib/document/AboutDocumentWindow.svelte';
   import { aboutDocumentUi } from '$lib/document/about-document.svelte';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
+  import BookletDialog from '$lib/print/BookletDialog.svelte';
+  import { bookletUi } from '$lib/print/booklet.svelte';
   import ExportDocument from '$lib/print/ExportDocument.svelte';
   import { exportUi } from '$lib/print/export.svelte';
   import WhenDialog from '$lib/timeline/WhenDialog.svelte';
@@ -37,7 +39,10 @@
   let { project, focused, at, ongo }: Props = $props();
 
   // The dialog is of the project that is open: it goes with the view.
-  onDestroy(() => exportUi.close());
+  onDestroy(() => {
+    exportUi.close();
+    bookletUi.close();
+  });
 </script>
 
 <!-- What is asked from the menu of an element is done in the project of the pane that has the focus. -->
@@ -95,6 +100,18 @@
       at={asked.at}
       side={asked.side}
       onclose={() => exportUi.close()}
+    />
+  {/key}
+{/if}
+
+{#if bookletUi.request}
+  {@const asked = bookletUi.request}
+  {#key asked}
+    <BookletDialog
+      project={asked.project}
+      projectId={asked.projectId}
+      at={asked.at}
+      onclose={() => bookletUi.close()}
     />
   {/key}
 {/if}

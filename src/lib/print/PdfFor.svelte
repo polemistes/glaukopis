@@ -1,6 +1,7 @@
 <!--
   What a PDF of a document is made for, asked where it is exported and
-  nowhere before: a screen, a printing press or an archive; for a press,
+  nowhere before: a screen, a printing press, an archive or a booklet, to be
+  printed elsewhere (`BookletAsk.svelte`); for a press,
   which (one that comes with Glaukopis, or one of the writer's own that the
   project carries, or one added here), the marks outside its pages, whether
   black is printed over, how far the pages are printed past their edge as
@@ -18,6 +19,7 @@
   import Select from '$lib/ui/Select.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
+  import BookletAsk from './BookletAsk.svelte';
   import type { PagesForPrint } from './for-print.svelte';
   import {
     PRESSES,
@@ -52,6 +54,7 @@
     { value: 'screen' as const, label: t('export-pdf-screen') },
     { value: 'print' as const, label: t('export-pdf-press') },
     { value: 'archive' as const, label: t('export-pdf-archive') },
+    { value: 'booklet' as const, label: t('export-pdf-booklet') },
   ]);
 
   /** A press as the field says it: what it is and of which, `included:` or `own:`. */
@@ -126,6 +129,16 @@
     {#if asked.for === 'print'}<span class="standard">PDF/X-4</span>
     {:else if asked.for === 'archive'}<span class="standard">PDF/A-2b</span>{/if}
   </div>
+
+  {#if asked.for === 'booklet'}
+    <BookletAsk
+      asked={asked.booklet}
+      onchange={(booklet) => (asked = { ...asked, booklet })}
+      {forPrint}
+      {disabled}
+    />
+    <p class="past" data-booklet-sides>{t('export-pdf-booklet-sides')}</p>
+  {/if}
 
   {#if asked.for === 'print'}
     <div class="row press" data-press>

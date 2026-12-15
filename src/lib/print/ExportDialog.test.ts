@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Lack, PageOf } from '$lib/api/pages';
+import type { Booklet, Lack, PageOf } from '$lib/api/pages';
 
 // The dialog is mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -23,6 +23,8 @@ const api = vi.hoisted(() => ({
   save: vi.fn(),
   open: vi.fn(),
   filePath: vi.fn(),
+  booklet: vi.fn(),
+  paper: vi.fn(),
 }));
 vi.mock('$lib/api/pages', async (original) => ({
   ...(await original<object>()),
@@ -30,7 +32,9 @@ vi.mock('$lib/api/pages', async (original) => ({
   pagesLacks: api.lacks,
   pagesStop: api.stop,
   pressProfileTakeIn: api.takeIn,
+  pagesBooklet: api.booklet,
 }));
+vi.mock('$lib/api/printing', () => ({ printPaper: api.paper }));
 vi.mock('$lib/api/files', async (original) => ({
   ...(await original<object>()),
   filePath: api.filePath,
@@ -112,6 +116,15 @@ beforeEach(() => {
   });
   api.save.mockReset().mockResolvedValue(null);
   api.open.mockReset().mockResolvedValue('/from/the/printer/Press.icc');
+  api.paper.mockReset().mockResolvedValue({ width: 612, height: 792 });
+  api.booklet.mockReset().mockImplementation(async (_key: string, booklet: Booklet) => ({
+    sheets: 1,
+    width: Math.max(booklet.paper.width, booklet.paper.height),
+    height: Math.min(booklet.paper.width, booklet.paper.height),
+    smaller: 0.75,
+    empty: 2,
+    moved: 0,
+  }));
 });
 
 describe('a PDF where a document is exported', () => {
@@ -187,6 +200,7 @@ describe('a PDF where a document is exported', () => {
       cut: false,
       folds: true,
       blackOver: true,
+      booklet: { paper: '', moved: false, by: 'weight', grams: 80, millimetres: 0.1 },
     });
     unmount(dialog);
     await settle();
@@ -229,5 +243,65 @@ describe('a PDF where a document is exported', () => {
       `own:${hash}`,
     );
     unmount(next.dialog);
+  });
+
+  it('for a booklet is asked its paper, that of the system first, says what it comes to, and is written of those pages', async () => {
+    const project = new Project(null);
+    project.begin('Iliad');
+    const make = vi
+      .fn()
+      .mockResolvedValue({ path: '/out.pdf', also: [], warnings: [], missing: [] });
+    const { target, dialog } = open(project, make);
+    choosePdf(target);
+    press(target, 'A booklet');
+    await settle();
+    // The pages are made, and nothing is looked for that a press would lack.
+    expect(api.make).toHaveBeenCalledTimes(1);
+    expect(api.lacks).not.toHaveBeenCalled();
+    const key = api.request.mock.calls[0][0];
+    expect(target.querySelector<HTMLSelectElement>('[data-booklet] select')!.value).toBe('letter');
+    const letter = { width: expect.closeTo(612, 2), height: expect.closeTo(792, 2) };
+    expect(api.booklet.mock.calls.at(-1)).toEqual([key, { paper: letter, moved: null }]);
+    const told = [...target.querySelectorAll('[data-booklet-told] li')].map((li) =>
+      li.textContent?.trim(),
+    );
+    expect(told).toEqual([
+      '2 pages on one sheet',
+      'The pages are made smaller, to 75% of their size, to fit half the sheet.',
+      '2 empty pages at the end.',
+    ]);
+    expect(target.querySelector('[data-booklet-sides]')?.textContent?.trim()).toBe(
+      'Print it on both sides, turned on the short edge.',
+    );
+
+    // The inner pages moved, by the paper's weight.
+    target.querySelector<HTMLInputElement>('[data-booklet-moved]')!.click();
+    flushSync();
+    const grams = target.querySelector<HTMLInputElement>('[data-booklet-grams]')!;
+    expect(grams.value).toBe('80');
+    grams.value = '120';
+    grams.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    await settle();
+    expect(api.booklet.mock.calls.at(-1)![1].moved).toEqual({ by: 'weight', grams: 120 });
+
+    askedByScript.path = '/out.pdf';
+    press(target, 'Export…');
+    await settle();
+    expect(make.mock.calls[0][2]).toMatchObject({
+      key,
+      made: {
+        for: 'booklet',
+        paper: letter,
+        moved: { by: 'weight', grams: 120 },
+      },
+    });
+    expect(project.documentOf(PROJECT).settings.print).toMatchObject({
+      for: 'booklet',
+      booklet: { paper: 'letter', moved: true, by: 'weight', grams: 120 },
+    });
+    unmount(dialog);
+    await settle();
+    expect(api.stop.mock.calls).toEqual([[key]]);
   });
 });

@@ -148,6 +148,8 @@ keys-viewer-bookmark = Mark this place
 keys-viewer-to-notebook = To the Inbox
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Print
+# The document printed as a booklet, the pages two to a sheet, folded and stapled.
+keys-print-booklet = Print as a booklet
 # Export and print from the bar of a side (record 0091).
 keys-export = Export
 

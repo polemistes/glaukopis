@@ -64,7 +64,10 @@
     const own = 'own' in asked.press ? await filePath(asked.press.own) : '';
     const made = madeOf(asked, () => own, folded);
     keepAsked(of);
-    return asked.for === 'print' && forPrint ? { made, key: forPrint.key } : { made };
+    // A press and a booklet are written of the pages made for them while the dialog was open.
+    return (asked.for === 'print' || asked.for === 'booklet') && forPrint
+      ? { made, key: forPrint.key }
+      : { made };
   }
 
   /** The kinds of file the template makes; nothing for every kind. */
