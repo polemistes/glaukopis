@@ -8,7 +8,8 @@
 > `main`**, and nothing of it is merged there before the owner says so. Where this
 > file speaks of pushing to `main`, read the branch. No package or release is made
 > from here but the one the owner is to try. Something to be mended in the
-> program as people have it is mended on `main`, in a worktree of its own.
+> program as people have it is mended on `main`, in a worktree of its own; what the
+> owner finds is mended here (2026-12-15: *I will not use the released Glaukopis again*).
 > This paragraph goes when the branch is done.
 
 Glaukopis is a desktop application for writing. A project is one tree of

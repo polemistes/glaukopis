@@ -62,7 +62,8 @@ session, and the table goes on:
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | done 2026-12-15; a printer or someone with Acrobat checks a file after the plan (step 28) |
 | 26a | Print: a booklet on one's own printer (stage E) | done 2026-12-15; with it stage E is done. The owner prints one and folds it when they like |
 | 27 | Keep the pages (stage F) | done 2026-12-15; with it stage F is done |
-| 28 | The change-over (stage G) | **next**; into `main` only on the owner's word |
+| 27a | Copying text | planned 2026-12-15, not begun: the owner is going through what is not right (`to-be-tried.md`), and says when |
+| 28 | The change-over (stage G) | after 27a; into `main` only on the owner's word |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
@@ -872,6 +873,29 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
 - *A helper*: the window, with what it says it did.
 - *Done when* sketches 12 and 13, and a division no longer ends with two lines on a page of their own where a
   paragraph before it can give.
+
+**27a. Copying text.** The owner, 2026-12-15: *It should copy as it is shown in the text view, so instead of "\\" for line
+breaks, it should be line breaks etc.*; *copy what is selected only*; into another program *as it is shown or as plain
+text*, and within Glaukopis *as it is represented in Glaukopis*; and *Mend it in this branch*.
+
+- *What is wrong*: the plain text put on the clipboard is Org (`copiedText` of `src/lib/editor/clipboard.ts`, by
+  `writeBlocks`), as record 0041 decided, so other programs are given its signs. And in the HTML beside it a point of
+  a list and a quotation are a `p` with `data-kind` (the schema's `toDOM`), which says nothing to Word.
+- *Plain text* becomes what is seen: a line break a new line, no signs for italics or anything else, a citation as it
+  is shown, *(Nagy 1979, 73)*, points with their bullets, numbers or boxes, and the words of a note in brackets where
+  it stands.
+- *HTML*, which other programs take where they can, has lists as lists and quotations as quotations.
+  `src/lib/project/model/html.ts` writes nested lists already, for showing a text. Pasted into Glaukopis it must still
+  give back all there was: kinds, indents, numbering, citations, notes.
+- *On the pages* words can be selected by dragging over them, and copied in the same forms, from the document and not
+  from what is drawn. What is selected is copied and no more; the hyphen of a word divided at the end of a line is not
+  of the text, nor is the end of a line on the page a line break.
+- Text in Org that is pasted is read as it is now; the Org files, and the history shown as Org, are as they were.
+- *To be changed with it*: `clipboard.test.ts`; the scripts `org`, `copying` and `paste`, which hold that a copy is
+  Org; in the guide *The clipboard* under *Your document as Org*, and *Copy the citation*; an addendum to record 0041,
+  and to 0090, which has the citations among copied words by their keys.
+- *Done when* a text with a line break, italics, a citation, a note, a list within a list and a quotation is read
+  from the clipboard as it is shown, from the text and from the pages, and pasted back is the text it was.
 
 **28. The change-over.** Stage G.
 
