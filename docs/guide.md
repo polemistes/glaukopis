@@ -1640,6 +1640,37 @@ the next page after that line, wherever the line comes to stand, and what is
 tied to it follows. Press it again, or the arrow beside it, and the page ends
 where it would. It is listed with what was adjusted on the page.
 
+#### A line more or fewer
+
+Take a paragraph, open everything about it, and under **Keep together** set
+**Lines more or fewer**: at **-1** its words are set a little closer, so that
+it takes one line less; at **1** a little wider, one line more. It is done only
+as far as the paragraph does not look worse for it, and otherwise it stays as
+it was. A paragraph is often a line too long by a word or two, and this is how
+a page is made to hold it.
+
+Glaukopis does the same by itself where a chapter, or anything else before a
+new page, would end with a line or two alone at the top of a page: a paragraph
+on the page before is set a little closer, so that the page holds them.
+
+#### Keeping the pages
+
+When a text is finished and its pages are as they are to be, turn on **Keep the
+pages** at the end of the bar of the pages. From then on, where you change
+something, the pages are held to begin where they began: a paragraph near the
+change is set a little closer or wider, a line more or fewer, so that the page
+ends where it did, and the pages after it stay as they were. Where that cannot
+be done without the text looking worse, the pages after it move.
+
+While the pages are kept, **Since the pages were kept** beside them says what
+was done: **Page 3: a paragraph set very slightly closer, one line less**, and
+**No page has moved**, or which pages have. The paragraphs that were set so are
+shaded on their pages. Press a line to go there; the title folds the list away.
+
+Turn **Keep the pages** off, and the pages flow freely again. **Ctrl+Z** takes
+back either. That the pages are kept belongs to the document: a part of it
+copied into another document does not take it along.
+
 ### Folds and a spine
 
 A page can be folded, as a leaflet is. Take the page, open everything about it,

@@ -41,6 +41,8 @@ const WHAT: Readonly<Record<Adjustable, string>> = {
   box: 'pages-box',
   page: 'pages-told-page',
   tie: 'pages-tie',
+  // Where a page began when the pages were kept, which is never listed with what was adjusted by hand (`keeping/`).
+  kept: 'pages-keep',
 };
 
 /** What can be said of each kind of adjustment, as everything about what is taken has it. */
@@ -54,6 +56,7 @@ const KIND: Readonly<Record<Adjustable, Kind>> = {
   box: 'box',
   page: 'page',
   tie: 'word',
+  kept: 'page',
 };
 
 /** The name of an element, which is a paragraph of its own: said of it, it is a heading. */

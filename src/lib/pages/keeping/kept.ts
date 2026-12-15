@@ -90,26 +90,22 @@ function movedRuns(pages: readonly PageOf[]): [number, number][] {
 export function keptTold(pages: readonly PageOf[]): KeptLine[] {
   const called = (n: number) => pages[n - 1]?.label || String(n);
   const given = pages.flatMap((page, i) =>
-    (page.given ?? []).map(
-      (one): KeptLine => ({
-        kind: 'given',
-        page: i + 1,
-        at: one.at,
-        words: givenWords(one, called(i + 1)),
-      }),
-    ),
+    (page.given ?? []).map((one): KeptLine => ({
+      kind: 'given',
+      page: i + 1,
+      at: one.at,
+      words: givenWords(one, called(i + 1)),
+    })),
   );
   const runs = movedRuns(pages);
-  const moved = runs.map(
-    ([first, last]): KeptLine => ({
-      kind: 'moved',
-      page: first,
-      words:
-        first === last
-          ? t('pages-kept-moved-one', { page: called(first) })
-          : t('pages-kept-moved', { first: called(first), last: called(last) }),
-    }),
-  );
+  const moved = runs.map(([first, last]): KeptLine => ({
+    kind: 'moved',
+    page: first,
+    words:
+      first === last
+        ? t('pages-kept-moved-one', { page: called(first) })
+        : t('pages-kept-moved', { first: called(first), last: called(last) }),
+  }));
   return [
     ...given,
     ...(moved.length ? moved : [{ kind: 'still' as const, words: t('pages-kept-still') }]),

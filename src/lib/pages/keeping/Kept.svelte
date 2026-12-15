@@ -28,12 +28,7 @@
 </script>
 
 <section class="kept" aria-label={t('pages-kept-since')} data-pages-kept>
-  <button
-    type="button"
-    class="title"
-    aria-expanded={!folded}
-    onclick={() => (folded = !folded)}
-  >
+  <button type="button" class="title" aria-expanded={!folded} onclick={() => (folded = !folded)}>
     {#if folded}<ChevronRight size={13} />{:else}<ChevronDown size={13} />{/if}
     <span>{t('pages-kept-since')}</span>
   </button>

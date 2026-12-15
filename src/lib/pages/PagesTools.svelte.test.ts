@@ -41,6 +41,7 @@ function setUp(
     trouble?: Trouble[];
     all?: boolean;
     types?: boolean;
+    kept?: boolean;
   } = {},
   props: {
     narrow?: boolean;
@@ -73,6 +74,8 @@ function setUp(
     spotInView: async () => null,
     adding: () => null,
     add: vi.fn(),
+    keptShown: () => said.kept ?? false,
+    setKept: vi.fn(),
   };
   const target = document.createElement('div');
   document.body.append(target);
@@ -280,5 +283,24 @@ describe('the bar while the pages are shown', () => {
 
   it('has no sign where there is nothing to know', () => {
     expect(setUp().find('[data-pages-trouble]')).toBeNull();
+  });
+
+  it('keeps the pages by a switch, and lets them flow again', () => {
+    // Found in its own bar: another test may have left one in the document.
+    const switchOf = ({ target }: { target: HTMLElement }) =>
+      target.querySelector<HTMLElement>('[data-pages-keep]')!;
+    const off = setUp();
+    expect([switchOf(off).getAttribute('aria-checked'), switchOf(off).textContent?.trim()]).toEqual(
+      ['false', 'Keep the pages'],
+    );
+    switchOf(off).click();
+    expect(off.view.setKept).toHaveBeenCalledWith(true);
+    done();
+    const on = setUp({ kept: true }, { narrow: true });
+    expect(switchOf(on).getAttribute('aria-checked')).toBe('true');
+    // Where the bar is narrow, the switch is said by its sign alone.
+    expect(switchOf(on).textContent?.trim()).toBe('');
+    switchOf(on).click();
+    expect(on.view.setKept).toHaveBeenCalledWith(false);
   });
 });

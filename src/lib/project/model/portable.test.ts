@@ -577,3 +577,29 @@ describe('the fonts that a project carries', () => {
     expect(other.p.fonts).toHaveLength(2);
   });
 });
+
+describe('where pages began when they were kept', () => {
+  it('stays in its document, and what else is said of the pages goes with the element', () => {
+    const { p, root } = project('Kept');
+    const part = p.addChild(root, { title: 'Part', body: 'A page of text begins here.' })!;
+    p.adjust(part, { on: 'kept', from: { steps: [{ block: 0 }], at: 7 }, said: { page: 3 } });
+    p.adjust(part, {
+      on: 'paragraph',
+      from: { steps: [{ block: 0 }], at: 0 },
+      said: { moreLines: -1 },
+    });
+    const carried = portable(p, [part]).elements[0].pages;
+    expect(carried?.adjusted?.map((one) => one.on)).toEqual(['paragraph']);
+    const other = project('Other');
+    makePortable(other.p, portable(p, [part]), { under: other.root });
+    const copy = other.p.tree().children.get(other.root)![0];
+    expect(other.p.adjustmentsOf(copy).map((one) => one.on)).toEqual(['paragraph']);
+  });
+
+  it('is nothing to carry where it is all that is said of the pages', () => {
+    const { p, root } = project('Kept');
+    const part = p.addChild(root, { title: 'Part', body: 'A page of text begins here.' })!;
+    p.adjust(part, { on: 'kept', from: { steps: [{ block: 0 }], at: 0 }, said: { page: 1 } });
+    expect(portable(p, [part]).elements[0].pages).toBeUndefined();
+  });
+});
