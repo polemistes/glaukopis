@@ -1136,3 +1136,40 @@ For the steps that come:
   the sheets, and the guide says to try one sheet first. Where the owner's printer needs another order, that is a choice to add.
 - Whether the printer prints on both sides is remembered while the program runs, not kept: it is the computer's printer's.
 - The long dice of the end of stage E are thrown by GitHub on the push of this step.
+
+## Step 27, keep the pages (2026-12-15)
+
+Built: a paragraph asked for so many lines more or fewer (`moreLines` of `Look`, `more` of `Want`): the lines are chosen as before, but kept
+apart by how many there are, its letters may give up to 1.2 % besides its spaces, and it is as it would be where a line comes to be
+further from its best than it may be and than any of its own (`lines.rs`, `choose` and `chosen`). The pages kept (`keeping.rs`): the
+window remembers the first letter of each page as an adjustment `on: 'kept'` with the page's number (`Read::kept`); a page that does not end
+where the page after its number began then is made again by `Maker::kept`, which `Maker::page` calls after what is said of single pages,
+with paragraphs given a line through `Flow::given`, which `Flow::lines_in` asks where a paragraph begins; what it aimed at and gave is
+`Page::aimed` and `Page::given`, and a page made before is kept after a change only where it would aim at the same (`Book::follow`). A
+division that would end with a line or two alone has the page before aimed at its end (`end_alone`). The window is told `begins`, `given`
+and `moved` of each page (`told.rs`). In the window (`pages/keeping/`): *Keep the pages* in the bar, *Since the pages were kept* beside the
+pages with the paragraphs shaded, the setting in everything about a paragraph, `kept` left out of what was adjusted by hand and of what is
+carried (`portable.ts`). Record 0216. On Opus: the main thread made the engine and the ground; one helper made the window, the guide and
+`e2e/keeping-the-pages.mjs`.
+
+**Looked at**: sketch 13 made by `a_sentence_put_in_is_made_up_for_on_its_page` (`GLAUKOPIS_PAGES`): a sentence put into the first
+paragraph of a page takes a line more, the long paragraph under it comes to a line fewer, one word divided, and the pages after it are as they
+were; and the card, the shading and the place led to in the script's pictures.
+
+- **A sentence of 80 letters often takes two lines**, and lines that may not stand alone at the head or foot keep the end of a page where it
+  was for one line given: a paragraph's line is kept where it came to one, and the next is tried, before the page is let be. A test that
+  wanted each line to move the end of the page found nothing to keep.
+- **A kept page aims at where the page of the number after it began**, not at the first place kept after where it begins: a page that
+  begins a line early otherwise aims at its own beginning.
+- **Letting the pages go changes no text**, so that no page was made again after it until `follow` was told that what is kept had changed;
+  found by the helper's script.
+- At a column 220 points wide few paragraphs can give a line within what their spaces may do; at 310, as a book, most changes are made up
+  for. The trial's measuring is the test `a_sentence_put_in_changes_fewer_pages_where_they_are_kept` (`GLAUKOPIS_CHANGES` for more).
+
+For the steps that come:
+
+- What was written since the pages were kept is not told, only what was given (sketch 12 says that a sentence was added): the core would
+  have to keep what each page held.
+- A page with nothing but notes is not mended (`progress.md`, step 4).
+- The other languages get the new words in a round.
+

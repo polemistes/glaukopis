@@ -150,7 +150,10 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 - What was adjusted at one place, or in one element only, is on the pages and in the PDF, and not in Word and the other files.
 - *Number every line of the printed page* holds for a whole document, and not for one chapter of it.
 - An SVG image in a LaTeX file needs Inkscape where that is set, as before.
-- A chapter may end with two lines on a page of their own.
+- A chapter may end with two lines on a page of their own, where nothing on the page before can give a line; a page with nothing but
+  notes is not mended.
+- Where the pages are kept, what was written is not told, only what was given; a page that begins in a contents or anything else
+  the program makes is not held.
 - A formula that is too wide is made smaller, and never broken in two.
 - A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.
 - What is asked of the width of one image among several beside each other does nothing.

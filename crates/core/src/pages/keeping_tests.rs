@@ -94,7 +94,7 @@ fn a_sentence_put_in_changes_fewer_pages_where_they_are_kept() {
     assert_eq!(otherwise(&same, &stamps), 0);
     assert!(told(&same, &[]).pages.iter().all(|p| p.given.is_empty() && !p.moved));
     let times = std::env::var("GLAUKOPIS_CHANGES").ok().and_then(|n| n.parse().ok()).unwrap_or(40);
-    let mut dice = Dice(0x5eed_0f_0071);
+    let mut dice = Dice(0x005e_ed0f_0071);
     let (mut plain, mut held, mut none_moved) = (Vec::new(), Vec::new(), 0);
     for _ in 0..times {
         let mut doc = doc.clone();
@@ -132,7 +132,7 @@ fn kept_pages_after_a_change_are_as_if_all_were_made_from_the_start() {
     let first = Book::new(read(&doc, &design, &Nearer::default()), design.clone());
     let mut keep = kept(&first);
     let mut book = Book::new(read(&doc, &design, &keep), design.clone());
-    let mut dice = Dice(0x0dd_ba11);
+    let mut dice = Dice(0x0ddb_a110);
     let (mut given, mut again, mut all) = (0, 0, 0);
     for n in 0..16 {
         // Now and then the pages are let go, or kept anew as they are, and nothing is written.

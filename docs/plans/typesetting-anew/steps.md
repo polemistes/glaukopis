@@ -61,8 +61,8 @@ session, and the table goes on:
 | 25 | Print: inks (stage E) | done 2026-12-15 |
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | done 2026-12-15; a printer or someone with Acrobat checks a file after the plan (step 28) |
 | 26a | Print: a booklet on one's own printer (stage E) | done 2026-12-15; with it stage E is done. The owner prints one and folds it when they like |
-| 27 | Keep the pages (stage F) | **next** |
-| 28 | The change-over (stage G) | last; into `main` only on the owner's word |
+| 27 | Keep the pages (stage F) | done 2026-12-15; with it stage F is done |
+| 28 | The change-over (stage G) | **next**; into `main` only on the owner's word |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
