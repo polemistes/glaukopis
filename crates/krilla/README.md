@@ -19,4 +19,7 @@ What is changed from 0.8.2 (see the history of this folder; the first commit
 is the crate as it was, with its examples and what only its tests use left
 out of the manifest):
 
-- (none yet)
+- `inks::Inks` (`src/graphics/inks.rs`), how the colours of a screen and greys
+  become the four inks of a press, given to a document by `Document::set_inks`
+  and kept by its serializer (`SerializeContext::inks`), for krilla to ask of
+  every colour of a screen that comes to it.

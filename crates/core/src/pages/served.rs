@@ -15,8 +15,8 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -33,7 +33,7 @@ use super::laying::{self, Laid, Laying};
 use super::letters;
 use super::map::{self, BoxOn, Found, LookTold, PageMap, Spot};
 use super::on_pages;
-use super::pdf::{self, About};
+use super::pdf::{self, About, Press, Pressed};
 use super::reading::{self, Read};
 use super::settings::Said;
 use super::ties::Found as InStep;
@@ -123,8 +123,8 @@ enum Ask {
     Designs,
     /// What each way of keeping two elements in step all through finds in them, by their ids.
     InStep(String, String),
-    /// All the pages as a PDF.
-    Pdf,
+    /// All the pages as a PDF, for a screen or in the inks of a press.
+    Pdf(Option<Pressed>),
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -256,10 +256,14 @@ fn answer(job: &Job, kept: &mut Option<Kept>, ask: Ask, tell: &dyn Fn(&Answer)) 
             let found = book.flow.found(&a, &b);
             return Answer::InStep(found.map(|found| (found.numbers, found.paragraphs, found.by_hand)));
         }
-        Ask::Pdf => {
+        Ask::Pdf(pressed) => {
             let path = job.place.join("pages.pdf");
             let write = |bytes: Vec<u8>| std::fs::write(&path, bytes).context(|| tr!("io-writing", path = &path));
-            return match pdf::written(book, about).and_then(write) {
+            let made = match pressed {
+                Some(pressed) => Press::asked(&pressed).and_then(|press| pdf::for_press(book, about, &Arc::new(press))),
+                None => pdf::written(book, about),
+            };
+            return match made.and_then(write) {
                 Ok(()) => Answer::Pdf(path),
                 Err(e) => Answer::Failed(Failure::of(e)),
             };
@@ -525,12 +529,12 @@ pub fn in_step(work: &Path, key: &str, a: &str, b: &str) -> Result<Option<InStep
     })
 }
 
-/// Writes the pages of a key, as they were made last, as a PDF. It is put
-/// where it is to be once it is written whole.
-pub fn pdf(work: &Path, key: &str, path: &Path) -> Result<()> {
+/// Writes the pages of a key, as they were made last, as a PDF, for a screen
+/// or in the inks of a press. It is put where it is to be once it is written whole.
+pub fn pdf(work: &Path, key: &str, path: &Path, pressed: Option<&Pressed>) -> Result<()> {
     of_pages(&folder(work, key), |child| {
         let mut read = Err(none());
-        ask(child, &Ask::Pdf, WRITING_TIME, &mut |answer| {
+        ask(child, &Ask::Pdf(pressed.cloned()), WRITING_TIME, &mut |answer| {
             if let Answer::Pdf(made) = answer {
                 read = std::fs::read(&made).context(|| tr!("io-reading", path = &made));
                 let _ = std::fs::remove_file(&made);

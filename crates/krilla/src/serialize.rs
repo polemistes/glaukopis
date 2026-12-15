@@ -273,6 +273,10 @@ pub(crate) struct SerializeContext {
     validation_store: ValidationStore,
     /// The current location, if set.
     pub(crate) location: Option<Location>,
+    /// How every colour of a screen and every grey is turned into inks, for
+    /// a file that has nothing else; none where they stay as they are (a
+    /// change of Glaukopis).
+    pub(crate) inks: Option<Arc<dyn crate::inks::Inks>>,
 }
 
 impl SerializeContext {
@@ -306,7 +310,13 @@ impl SerializeContext {
             chunk_settings,
             limits: Limits::new(),
             validation_store: ValidationStore::new(),
+            inks: None,
         }
+    }
+
+    /// How colours of a screen are turned into inks, where they are.
+    pub(crate) fn inks(&self) -> Option<&Arc<dyn crate::inks::Inks>> {
+        self.inks.as_ref()
     }
 
     pub(crate) fn page_infos(&self) -> &[PageInfo] {

@@ -8,19 +8,28 @@
 //! krilla: letters, shapes and groups by `drawn.rs`, colours and shadings by
 //! `paints.rs`, pictures by `pictures.rs`. A font, a picture and a shading are
 //! in the file once, however often they are seen.
+//!
+//! A PDF for a printing press ([`for_press`]) has nothing in it but the inks
+//! of the press, by its profile (`press.rs`), and special inks; and what is
+//! said to be printed over what is under it is so.
 
 mod bookmarks;
 mod drawn;
+#[cfg(test)]
+mod inks_tests;
 mod paints;
 mod pictures;
+pub mod press;
 #[cfg(test)]
 pub(super) mod tests;
 
 use std::num::NonZeroU32;
+use std::sync::Arc;
 
 use krilla::SerializeSettings;
 use krilla::destination::XyzDestination;
 use krilla::geom::{Point, Rect};
+use krilla::icc::ICCProfile;
 use krilla::metadata::{DateTime, Metadata};
 use krilla::page::{NumberingStyle, PageLabel, PageSettings};
 use time::OffsetDateTime;
@@ -36,6 +45,7 @@ use super::running::Running;
 use crate::document::Document;
 use crate::error::{Error, Result};
 use crate::written::roman;
+pub use press::{Press, Pressed, Profile};
 
 /// What made the file, as it says itself.
 const MADE_BY: &str = "Glaukopis";
@@ -101,19 +111,39 @@ pub fn written(book: &Book, about: &About) -> Result<Vec<u8>> {
     of(&book.flow, &book.pages, &book.running, about)
 }
 
+/// The pages of a book as a PDF for a printing press, in its inks.
+pub fn for_press(book: &Book, about: &About, press: &Arc<Press>) -> Result<Vec<u8>> {
+    made(&book.flow, &book.pages, &book.running, about, Some(press))
+}
+
 /// The same of pages that are in no book.
 pub(super) fn of(flow: &Flow, pages: &[Page], running: &[Running], about: &About) -> Result<Vec<u8>> {
+    made(flow, pages, running, about, None)
+}
+
+fn made(
+    flow: &Flow,
+    pages: &[Page],
+    running: &[Running],
+    about: &About,
+    press: Option<&Arc<Press>>,
+) -> Result<Vec<u8>> {
     let mut file = krilla::Document::new_with(SerializeSettings {
         // A colour says which red it means, and not only so much red.
         no_device_cs: true,
+        // Inks are those of the press.
+        cmyk_profile: press.and_then(|press| ICCProfile::new(press.profile())),
         // The marks that let it be read aloud are to be made.
         enable_tagging: false,
         // A letter may be a drawing of its own, as an emoji is.
         render_svg_glyph_fn: krilla_svg::render_svg_glyph,
         ..Default::default()
     });
+    if let Some(press) = press {
+        file.set_inks(press.clone());
+    }
     let leads = Where::of(flow, pages);
-    let mut drawing = drawn::Drawing::new(about.anonymous);
+    let mut drawing = drawn::Drawing::new(about.anonymous, press.cloned());
     // A reader numbers pages from 1 by itself.
     let numbered = running.iter().enumerate().any(|(n, running)| running.page != (n + 1).to_string());
     for (page, running) in pages.iter().zip(running) {

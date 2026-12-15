@@ -20,3 +20,7 @@ core-pages-nowhere = { $count ->
 }
 # A document has the files of its fonts with it, so that it looks the same elsewhere. $name: the name of the file.
 core-pages-font-too-large = The font file “{ $name }” is larger than { $most } MB, which is the most a document can carry: where the font is not installed, another is used.
+# A profile says how a printing press prints, so that the colours of a document can be made its inks. $name: the name of the profile; $message: why, as the program said it, in English.
+core-pages-press-unread = The profile of the press “{ $name }” could not be read: { $message }
+# The profile is of a screen or a scanner, not of a press that prints in inks.
+core-pages-press-not-inks = “{ $name }” is no profile of a printing press.

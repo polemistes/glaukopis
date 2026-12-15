@@ -3,6 +3,7 @@ pub mod color;
 pub mod graphic;
 pub(crate) mod graphics_state;
 pub mod icc;
+pub mod inks;
 #[cfg(feature = "raster-images")]
 pub mod image;
 pub mod mask;

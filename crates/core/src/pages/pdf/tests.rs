@@ -119,7 +119,7 @@ pub(in super::super) fn held_to_typst(flow: &Flow, pages: &[Page], running: &[Ru
 /// Frames as a PDF, ours and Typst's.
 fn both(frames: &[Frame]) -> (Pdf, Pdf) {
     let mut file = krilla::Document::new_with(krilla::SerializeSettings { no_device_cs: true, ..Default::default() });
-    let mut drawing = Drawing::new(false);
+    let mut drawing = Drawing::new(false, None);
     for frame in frames {
         let size = PageSettings::from_wh(frame.width().to_pt() as f32, frame.height().to_pt() as f32).unwrap();
         let mut page = file.start_page_with(size);

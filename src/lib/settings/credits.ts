@@ -219,6 +219,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'Laurenz Stampfl',
       },
       {
+        name: 'moxcms',
+        what: 'credits-what-moxcms',
+        licence: 'BSD-3-Clause OR Apache-2.0',
+        url: 'https://github.com/awxkee/moxcms',
+        by: 'Radzivon Bartoshyk',
+      },
+      {
         name: 'comemo',
         what: 'credits-what-comemo',
         licence: 'MIT OR Apache-2.0',
@@ -628,6 +635,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
   {
     id: 'data',
     credits: [
+      {
+        name: 'colord',
+        what: 'credits-what-colord-profiles',
+        licence: 'CC0-1.0',
+        url: 'https://github.com/hughsie/colord',
+        by: 'The colord project',
+      },
       {
         name: 'Citation Style Language styles',
         what: 'credits-what-csl-styles',

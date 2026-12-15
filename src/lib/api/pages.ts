@@ -784,8 +784,19 @@ export type SettingsKnown = Record<
   SettingsOf
 >;
 
-/** Writes the pages of a key as a PDF at a path, as they were made last. */
-export const pagesPdf = (key: string, path: string) => call<void>('pages_pdf', { key, path });
+/**
+ * Which printing press a PDF is made for (`pages/pdf/press.rs`): a profile that comes with Glaukopis, by its
+ * name, or one of the writer's own, by its file; and whether what is black ink alone is printed over what is
+ * under it where nothing else is said.
+ */
+export interface Pressed {
+  profile: { included: string } | { own: string };
+  blackOver: boolean;
+}
+
+/** Writes the pages of a key as a PDF at a path, as they were made last: for a screen, or in the inks of a press. */
+export const pagesPdf = (key: string, path: string, press?: Pressed) =>
+  call<void>('pages_pdf', { key, path, press: press ?? null });
 
 /** Lets go of the pages of a key, which are no longer shown. */
 export const pagesStop = (key: string) => call<void>('pages_stop', { key });

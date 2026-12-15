@@ -2263,6 +2263,7 @@ dependencies = [
  "libc",
  "lopdf",
  "md-5",
+ "moxcms",
  "onenote_parser",
  "pdf-text",
  "resvg",

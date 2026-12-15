@@ -101,6 +101,12 @@ impl Document {
         self.serializer_context.reset_location();
     }
 
+    /// Turn every colour of a screen and every grey that is drawn into inks,
+    /// for a file that is to have nothing else (a change of Glaukopis).
+    pub fn set_inks(&mut self, inks: std::sync::Arc<dyn crate::inks::Inks>) {
+        self.serializer_context.inks = Some(inks);
+    }
+
     /// Set the outline of the document.
     pub fn set_outline(&mut self, outline: Outline) {
         self.serializer_context.set_outline(outline);

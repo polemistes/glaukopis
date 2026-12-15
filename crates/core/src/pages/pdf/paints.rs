@@ -1,6 +1,8 @@
 //! Colours and shadings as a PDF has them, the same that the window shows
 //! (`colour.rs`): those of the screen by their red, green and blue, black as
-//! black alone, and inks as inks.
+//! black alone, and inks as inks. In a file for a press (`Over::press`) all
+//! are inks; how each is printed, over what is under it or cut out of it,
+//! is told by [`printed`].
 
 use krilla::color::{Color as Said, cmyk, luma, rgb};
 use krilla::num::NormalizedF32;
@@ -10,15 +12,30 @@ use krilla::paint::{
 use typst::layout::{Abs, Point, Ratio, Size, Transform};
 use typst::visualize::{self as drawn, Color, FixedStroke, Gradient, Paint, ProcessColor, ProcessColorSpace};
 
+use super::super::colour::{self, Printed};
 use super::drawn::matrix;
+use super::press::Press;
 
-/// What a shading goes over, from where that begins.
+/// What a shading goes over, from where that begins; and the press it is
+/// painted for, where it is for one.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Over {
+pub(super) struct Over<'a> {
     /// Where it stands, as seen from what is painted.
     pub by: Transform,
     pub from: Point,
     pub size: Size,
+    #[expect(dead_code, reason = "the shadings and the special inks of a press are made in step 25")]
+    pub press: Option<&'a Press>,
+}
+
+/// How what is painted with this is printed, as it was said; as usual where it
+/// is a shading.
+#[expect(dead_code, reason = "what is printed over is made in step 25")]
+pub(super) fn printed(paint: &Paint) -> Printed {
+    match paint {
+        Paint::Solid(colour) => colour::printed_as(colour).1,
+        _ => Printed::AsUsual,
+    }
 }
 
 pub(super) fn fill(paint: &Paint, rule: drawn::FillRule, over: &Over) -> Option<Fill> {
@@ -65,9 +82,10 @@ fn painted(paint: &Paint, over: &Over) -> Option<(krilla::paint::Paint, Normaliz
 
 /// A colour, and how much of it shows.
 fn said(colour: &Color) -> (Said, NormalizedF32) {
-    let colour = match colour {
+    let (colour, _) = colour::printed_as(colour);
+    let colour = match &colour {
         Color::Process(colour) => *colour,
-        Color::Spot(spot) => spot.colorant.fallback,
+        Color::Spot(spot) => spot.fallback(),
     };
     match colour {
         ProcessColor::Cmyk(_) => {

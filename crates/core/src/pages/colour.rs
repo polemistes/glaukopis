@@ -1,6 +1,15 @@
 //! Colours as they are said: `#1a2b3c`, `#1a2b3c80` with how much shows,
 //! and inks, `cmyk(0, 100, 80, 10)` in hundredths.
 //!
+//! A special ink, which a press prints as an ink of its own, is said by its
+//! name and how it looks where it is not printed so, on a screen and on a
+//! press that has not got it: `ink(PANTONE 185 C, cmyk(0, 91, 76, 0))`, and
+//! with how much of it is laid, `ink(PANTONE 185 C, cmyk(0, 91, 76, 0), 40%)`.
+//! Any colour may be said to be printed over what is under it, `over(…)`,
+//! or cut out of it, `out(…)`; where nothing is said, what is black ink
+//! alone is printed over where the press says so, and all else is cut out.
+//! These are of what is printed alone: a screen shows them as they look.
+//!
 //! A ground may shade from one colour to another, or on through several,
 //! which is said as one string where a colour would stand: `linear(90,
 //! #aa0000, #ffffff)` by the angle in degrees, clockwise from left to right,
@@ -13,10 +22,12 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use typst::ecow::EcoString;
 use typst::foundations::Smart;
 use typst::layout::{Angle, Axes, Ratio};
 use typst::visualize::{
     Cmyk, Color, ColorSpace, Gradient, LinearGradient, Paint, ProcessColor, ProcessColorSpace, RadialGradient,
+    SpotColor, SpotColorant, SpotColorantName,
 };
 
 use super::shapes::Shape;
@@ -24,6 +35,99 @@ use super::shapes::Shape;
 /// A colour as it is said; none where it is none.
 pub fn read(said: &str) -> Option<Color> {
     let said = said.trim();
+    for (word, printed) in [("over", Printed::Over), ("out", Printed::Out)] {
+        if let Some(inner) = called(said, word) {
+            return Some(mark(read(inner)?, printed));
+        }
+    }
+    if let Some(inner) = called(said, "ink") {
+        return special(inner);
+    }
+    process(said)
+}
+
+/// What is said within `word(…)`, where that is what is said.
+fn called<'a>(said: &'a str, word: &str) -> Option<&'a str> {
+    said.strip_prefix(word)?.trim_start().strip_prefix('(')?.strip_suffix(')')
+}
+
+/// A special ink, of what is said within `ink(…)`: its name, how it looks,
+/// and how much of it is laid. A name has no comma of its own.
+fn special(said: &str) -> Option<Color> {
+    let (name, rest) = said.split_once(',')?;
+    let name = name.trim();
+    let (look, tint) = match rest.rsplit_once(',') {
+        // The look may have commas of its own.
+        Some((look, tint)) if tint.trim().ends_with('%') => {
+            let tint: f64 = tint.trim().trim_end_matches('%').trim().parse().ok().filter(|of: &f64| of.is_finite())?;
+            (look, (tint / 100.0).clamp(0.0, 1.0))
+        }
+        _ => (rest, 1.0),
+    };
+    let Some(Color::Process(look)) = process(look.trim()) else { return None };
+    if name.is_empty() || name.starts_with(MARK) {
+        return None;
+    }
+    let name = Some(SpotColorantName::Custom(EcoString::from(name)));
+    Some(Color::Spot(SpotColor::new(Arc::new(SpotColorant { name, fallback: look }), Ratio::new(tint))))
+}
+
+/// How something of a colour is printed on a press.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Printed {
+    /// As the press says: what is black ink alone over, all else out.
+    AsUsual,
+    /// Over what is under it, so that both are seen where they meet.
+    Over,
+    /// Cut out of what is under it.
+    Out,
+}
+
+/// What a colour that is printed over or cut out carries in its name: a
+/// colour of a screen or of inks is carried as a special ink of the name
+/// alone, with itself as its look, and a special ink has it before its name.
+/// None types it.
+const MARK: char = '\u{1}';
+
+fn mark(colour: Color, printed: Printed) -> Color {
+    let word = match printed {
+        Printed::AsUsual => return colour,
+        Printed::Over => "over",
+        Printed::Out => "out",
+    };
+    let (colour, _) = printed_as(&colour);
+    let (name, fallback, tint) = match &colour {
+        Color::Process(look) => (format!("{MARK}{word}"), *look, Ratio::one()),
+        Color::Spot(ink) => {
+            let name = match &ink.colorant.name {
+                Some(SpotColorantName::Custom(name)) => name.to_string(),
+                _ => return colour,
+            };
+            (format!("{MARK}{word}{MARK}{name}"), ink.colorant.fallback, ink.tint)
+        }
+    };
+    let name = Some(SpotColorantName::Custom(EcoString::from(name)));
+    Color::Spot(SpotColor::new(Arc::new(SpotColorant { name, fallback }), tint))
+}
+
+/// A colour as it is printed, and how: whether it was said to be printed
+/// over or cut out, and the colour itself without that.
+pub fn printed_as(colour: &Color) -> (Color, Printed) {
+    let Color::Spot(ink) = colour else { return (colour.clone(), Printed::AsUsual) };
+    let Some(SpotColorantName::Custom(name)) = &ink.colorant.name else { return (colour.clone(), Printed::AsUsual) };
+    let Some(marked) = name.strip_prefix(MARK) else { return (colour.clone(), Printed::AsUsual) };
+    let (word, name) = marked.split_once(MARK).unwrap_or((marked, ""));
+    let printed = if word == "over" { Printed::Over } else { Printed::Out };
+    let fallback = ink.colorant.fallback;
+    if name.is_empty() {
+        return (Color::Process(fallback), printed);
+    }
+    let name = Some(SpotColorantName::Custom(EcoString::from(name)));
+    (Color::Spot(SpotColor::new(Arc::new(SpotColorant { name, fallback }), ink.tint)), printed)
+}
+
+/// A colour of a screen or of inks; none where it is none.
+fn process(said: &str) -> Option<Color> {
     if let Some(hex) = said.strip_prefix('#') {
         let hex: String = match hex.len() {
             3 | 4 => hex.chars().flat_map(|c| [c, c]).collect(),
@@ -199,6 +303,39 @@ mod tests {
         for none in ["", "#12", "red", "cmyk(1,2,3)", "#ååå"] {
             assert_eq!(read(none), None, "{none}");
         }
+    }
+
+    #[test]
+    fn a_special_ink_is_said_by_its_name_and_how_it_looks() {
+        let Some(Color::Spot(ink)) = read(" ink( PANTONE 185 C , cmyk(0, 91, 76, 0) ) ") else {
+            panic!("no special ink")
+        };
+        assert_eq!(ink.colorant.name, Some(SpotColorantName::Custom("PANTONE 185 C".into())));
+        assert!(matches!(ink.colorant.fallback, ProcessColor::Cmyk(c) if c.m == 0.91));
+        assert_eq!(ink.tint, Ratio::one());
+        let Some(Color::Spot(some)) = read("ink(Gold, #c9a227, 40%)") else { panic!("no tint") };
+        assert_eq!((some.tint.get() * 100.0).round(), 40.0);
+        // What a screen shows of it.
+        assert_eq!(hex("ink(Gold, #c9a227)").as_deref(), Some("#c9a227"));
+        for none in ["ink()", "ink(Gold)", "ink(, #fff)", "ink(Gold, red)", "ink(Gold, linear(0, #fff, #000))"] {
+            assert_eq!(read(none), None, "{none}");
+        }
+    }
+
+    #[test]
+    fn what_is_printed_over_or_cut_out_is_known_and_looks_as_it_did() {
+        let black = Color::Process(ProcessColor::Cmyk(Cmyk { c: 0.0, m: 0.0, y: 0.0, k: 1.0 }));
+        assert_eq!(printed_as(&read("cmyk(0,0,0,100)").unwrap()), (black.clone(), Printed::AsUsual));
+        let over = read("over(cmyk(0, 0, 0, 100))").unwrap();
+        assert_eq!(printed_as(&over), (black, Printed::Over));
+        assert_eq!(over.to_rgb(), read("cmyk(0,0,0,100)").unwrap().to_rgb());
+        let (gold, printed) = printed_as(&read("out(ink(Gold, #c9a227, 50%))").unwrap());
+        assert_eq!((gold, printed), (read("ink(Gold, #c9a227, 50%)").unwrap(), Printed::Out));
+        // The last that is said holds.
+        assert_eq!(printed_as(&read("over(out(#123456))").unwrap()).1, Printed::Over);
+        assert_eq!(hex("over(#123456)").as_deref(), Some("#123456"));
+        assert_eq!(read("over(nothing)"), None);
+        assert_eq!(read("ink(\u{1}over, #fff)"), None);
     }
 
     /// Where the colours of a shading stand, in hundredths, each told by its red.
