@@ -1041,3 +1041,35 @@ For the steps that come:
   its spine reads from the top whatever the language, from the foot being a choice.
 - The long dice of the end of stage D are thrown by GitHub (`dice.yml`, made in this step on the owner's word that the time on tests be
   cut where the end is not the worse for it), on the push that brought it; the step is done when that run has passed.
+
+## Step 25, print: inks (2026-12-15)
+
+Built: a PDF for a printing press by its profile, with nothing in it but inks (`pages/pdf/press.rs`: `Press`, `Pressed`, `Profile`;
+`pdf::for_press`; the child asked by `Ask::Pdf(Option<Pressed>)`, the command `pages_pdf` with a press). The thirteen profiles of presses
+of colord, under CC0, in `resources/press/` (the owner's choice). How an ink is said (`colour.rs`): `ink(name, look[, amount%])`,
+`over(…)`, `out(…)`, carried through Typst's frames as spot colours, `printed_as` reading them back. Colours of a screen made inks with
+black point compensation, pictures by their own profiles, a CMYK JPEG kept byte for byte, shadings with stops put between (`press.rs`,
+`pictures.rs`, `paints.rs`, by the helper Pictures); black and greys as black ink alone, special inks written as separations with one
+look for a name, a shading of one special ink, and the field of a colour (`press.rs`, `paints.rs`, `colour.rs`,
+`src/lib/pages/fields/ColourField.svelte`, `colours.ts`, by the helper Special); printing over in krilla (`Surface::set_overprint`), and
+krilla turning every colour of a screen that comes to it into inks through `krilla::inks::Inks` (`crates/krilla/`, its README lists every
+change), with what is printed over in the pages (`drawn.rs`, `paints::printed_over`), by the helper Over. The test it is done by:
+`pages::pdf::inks_tests::a_page_for_a_press_has_nothing_but_inks`, which reads every colour of the file (`found`). Record 0213. On Opus:
+the main thread laid the ground and put the parts together, three helpers made the parts.
+
+**Looked at**: the page for a press beside the one for a screen, by each helper and by the main thread (drawn by Poppler): nothing dark,
+turned or lost; a special ink and its tints as they look.
+
+For the steps that come:
+
+- Inks are written as they are (`DeviceCMYK`), so that `OPM` 1 holds for what is printed over; the press's profile is not in the file.
+  Step 26 says it of the whole file (the output intent of PDF/X), from `Press::profile`.
+- How a profile of the writer's own is added and carried is step 26's, where a file for print is asked for; `Profile::Own` takes a file.
+- A picture in inks is written as compressed dots: a page of photographs is several times larger than for a screen (3.1 MB of JPEGs came
+  to 27 MB). Nothing in `Cargo.lock` writes a CMYK JPEG; `jpeg-encoder` could, which is a new dependency and asked of the owner first.
+- A profile of the writer's own may have a perceptual way for photographs; all is made relative colorimetric with black point
+  compensation, as the thirteen have one way only.
+- What a drawing draws into a mask is made inks too; a shading whose stops mix spaces makes krilla panic, which `colour::ground` never
+  gives; the window can show a special ink in two looks where a design gives its name two.
+- **Each helper builds in a target of its own.** A shared `CARGO_TARGET_DIR` mixes the helpers' code: Cargo names `crates/core` and
+  `crates/krilla` by their place in the tree, the same in every worktree, so what another built after one's last edit counts as fresh.

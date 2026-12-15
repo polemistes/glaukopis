@@ -1,0 +1,31 @@
+# 0213 — Print in inks
+
+Date: 2026-12-15. Status: built on the branch `typesetting`, as step 25 of `docs/plans/typesetting-anew/steps.md` (the first of stage E of its plan). Supersedes nothing that is on `main`.
+
+## Context
+
+A PDF that goes to a printing press has nothing in it but the inks of the press: cyan, magenta, yellow and black, in the amounts that its profile says give each colour on its paper, and special inks, which the press prints as inks of their own (a Pantone colour, gold). Black that is black ink alone is not made of four inks, and parts of a page are printed over what is under them, not cut out of it, so that a slight shift of the plates leaves no white edge. Until now the PDF of the pages (step 13) had colours of a screen, and inks only where a design said `cmyk(…)`. The library that writes it, krilla, can write inks by a profile and special inks, but cannot print over, and what its own step draws of a drawing comes in the colours of a screen (*What is uncertain* of the plan).
+
+Asked which profiles of presses come with Glaukopis, the owner chose those of the colord project, all thirteen, under CC0; the newer European ones may not be passed on without the European Color Initiative's written permission. A writer can add a profile of their own, as a printer sends one, which the document carries as it carries its fonts (2026-12-15).
+
+## Decision
+
+1. **A PDF is made for a screen or for a press.** One for a press is made by its profile: those that come with Glaukopis (`resources/press/`), by their names, or one of the writer's own, by its file. Where a file for print is asked for, and how a profile of one's own is added and carried, is step 26; the engine takes any profile of a press, and the command that writes the PDF of a side can be told of one.
+2. **How an ink is said.** A colour is said as before, `#1a2b3c` or in inks `cmyk(0, 100, 80, 10)`. A special ink is said by its name and how it looks where it is not printed so, on a screen and on a press that has not got it: `ink(PANTONE 185 C, cmyk(0, 91, 76, 0))`, and with how much of it is laid, `ink(…, 40%)`. Any colour can be said to be printed over what is under it, `over(…)`, or cut out of it, `out(…)`. A screen shows each as it looks.
+3. **In a file for a press there is nothing but inks.** Every colour of a screen is made the inks of the press by its profile, with the darkest of a screen made the darkest that the press prints (black point compensation), so that the dark parts of a photograph keep their detail also on newsprint, whose black is far lighter than a screen's; colours and pictures are made so alike, and stand within 0.3 of 255 of Little CMS on average. A picture with a profile of its own is made inks by that profile. Every picture is made dots of the four inks, what shows through it kept as its mask, and a JPEG that is in inks already is put in byte for byte. A shading in the colours of a screen shades in inks, with stops put between its colours where a reader's mixing in inks would stand more than 3 of 255 from the screen's. Whatever draws into the file, the copy of krilla turns what still comes to it in the colours of a screen into inks (fills, lines, letters, shadings, the dots of pictures, the look of a special ink), and blends every group in inks; a mask stays grey, since it says only how much shows.
+4. **Inks are written as they are**, the amount of each (`DeviceCMYK`), as files for print say them, since what is printed over keeps what is under it where an ink is nought only so. The profile they are for is said of the file as a whole where a file for print is asked for (step 26).
+5. **Black is black ink alone**, at its full, and a grey as much of black ink alone as prints between the paper and black at its full as the grey stands between white and black on a screen; measured within 0.23 of lightness of that on all thirteen profiles. Matched exactly instead, every grey darker than what black ink alone can reach (lightness 17 on coated paper, 45 on newsprint) would print as one. A grey picture is printed so too. Black said in inks, a rich black, stays as it is said.
+6. **A special ink is written as one**, by its name, with its look beside it for whatever has not got it, in a file for a screen too; one name has one look in a file, the first that is used. A shading from a special ink to white, or between amounts of one, is printed with that ink alone; any other with a special ink in it shades between the looks.
+7. **What is black ink alone at its full is printed over** what is under it, where nothing else is said of it and the press is asked for so; all else is cut out, unless it is said `over(…)`. A file for a screen prints nothing over.
+8. **The field of a colour** can say a special ink (its name, its look, and how much of it is laid), and whether a colour is printed over, cut out, or as usual.
+9. **krilla is in the tree** (`crates/krilla/`), changed for print, each change listed in its README: it can print over, and it turns what comes to it in the colours of a screen into inks where it is told of a press.
+
+## Consequences
+
+- The profiles of the newer European standards are not among those that come with Glaukopis; a printer that wants one sends it.
+- The pages in the window show colours as a screen does, not as a press will print them.
+- A file for a press is larger than one for a screen where it has photographs, several times so: a picture in inks is written as its dots, compressed, since nothing the program has can write a JPEG in inks. Six photographs that were 3.1 MB as JPEGs came to 27 MB; as JPEGs in inks they would be some 6 MB.
+- A middle grey prints a little lighter than a screen shows it, some 8 of lightness on coated paper, as the greys are spread between the paper and the darkest black ink alone.
+- The profiles that come with Glaukopis have one way of making inks for all purposes; a profile of the writer's own may have one for photographs (perceptual), which is not used.
+- The window can show a special ink in two looks where a design gives its name two, while the file has one.
+- What is drawn into a mask by a drawing is made inks too, as krilla cannot tell that it is to be a mask; how much shows is very nearly the same.

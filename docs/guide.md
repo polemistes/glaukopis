@@ -1274,7 +1274,16 @@ press it to go there.
 
 A colour is chosen among those of the document, the plain ones or any other, also
 in inks, with how much shows through it; the ground of something can go from one colour to
-another. **Escape** lets go of what is taken, and pressed again it closes the panel.
+another. A colour can be a **Special ink**: an ink of its own that the printer mixes, such
+as a Pantone colour or gold, by its name as the printer has it, with **Amount**, how much
+of it is laid. Elsewhere, on the screen and where the ink is not printed, it looks like the
+colour chosen with it; one name has one look in a file, the first that is used. A shading
+from a special ink to white, or between amounts of one, is printed with that ink alone.
+**Where it meets other colours** says how a colour is printed on a press: **Printed over**
+what is under it, so that both are seen where they meet; **Cut out**, so that what is under
+it is not printed where it stands; or **As usual**, which prints black over and cuts out all
+else. On a press, black and greys are printed with black ink alone.
+**Escape** lets go of what is taken, and pressed again it closes the panel.
 
 A heading also has its **Number**. The document type says how each element is
 numbered, also those without a name, whose number then stands alone. Choose

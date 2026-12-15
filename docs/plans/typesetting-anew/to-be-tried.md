@@ -103,6 +103,9 @@ The last four are new, and not in that package; the rest was there before, and i
     and change the pages of the book under **Spine**, in everything about the document: the spine grows, and the cover with it.
 28. *(next package)* Take a page, and under **Folds** give it three panels; put a box in the second. Make one panel the spine. Lay a picture
     across two pages that face each other.
+29. *(next package)* In everything about a heading or a box, give a colour **Special ink**: a name such as *PANTONE 185 C*, with the colour it
+    looks like and an **Amount**. Give a ground a shading from that ink to white. Under **Where it meets other colours**, choose **Printed
+    over** and **Cut out**. The pages show each as it looks; a file for a press, which is asked for in a later step, prints it with that ink.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -113,7 +116,7 @@ By the plan, for the stages after this, as they were put on 2026-12-13 (`plan.md
 
 - The news article and the blog post have plain pages. Those of the journals and the publishers are as the manuscript, on A4. (those of
   the journals and the publishers wait)
-- Colours in the PDF are those of a screen. (E)
+- A PDF for a printing press, in its inks, is made by the engine and cannot yet be asked for where a document is exported. (E)
 - *Keep the pages* is not there. (F)
 
 ## What is known not to be right

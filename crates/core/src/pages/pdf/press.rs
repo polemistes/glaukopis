@@ -270,68 +270,6 @@ fn black_for(lightness: f32, black: &[f32; 256]) -> u8 {
     (if nearer { at - 1 } else { at }) as u8
 }
 
-#[cfg(test)]
-mod greys_tests {
-    use krilla::inks::Inks;
-
-    use super::*;
-
-    fn every_press() -> Vec<Press> {
-        let pressed = |name: String| Pressed { profile: Profile::Included(name), black_over: true };
-        Press::included().into_iter().map(|name| Press::asked(&pressed(name)).unwrap()).collect()
-    }
-
-    #[test]
-    fn a_grey_is_black_ink_alone_from_none_to_all() {
-        for press in every_press() {
-            assert_eq!(press.grey(255), [0, 0, 0, 0], "white is no ink on {}", press.name);
-            assert_eq!(press.grey(0), [0, 0, 0, 255], "black is black at its full on {}", press.name);
-            assert_eq!(press.colour([0, 0, 0]), [0, 0, 0, 255]);
-            assert_eq!(press.colour([128, 128, 128]), press.grey(128));
-            for luma in 1..=255u8 {
-                let (darker, lighter) = (press.grey(luma - 1), press.grey(luma));
-                assert_eq!(lighter[..3], [0, 0, 0], "{} has only black in it", press.name);
-                assert!(darker[3] >= lighter[3], "{}: grey {luma} is darker than the one before it", press.name);
-            }
-        }
-    }
-
-    /// How far each grey prints from the lightness it should have, in L*: the
-    /// most of every grey, and that of the grey in the middle, `#777777`.
-    #[test]
-    fn a_grey_prints_as_light_as_it_should() {
-        for press in every_press() {
-            let (paper, darkest) = (press.black[0], press.black[255]);
-            let off = |luma: u8| {
-                let wanted = darkest + (paper - darkest) * screen_lightness(f32::from(luma) / 255.0) / 100.0;
-                (press.black[usize::from(press.grey(luma)[3])] - wanted).abs()
-            };
-            let most = (0..=255u8).map(off).fold(0f32, f32::max);
-            let middle = off(0x77);
-            eprintln!(
-                "{}: black ink alone L* {darkest:.1} to {paper:.1}; grey #777777 off by {middle:.2}, the most {most:.2}",
-                press.name
-            );
-            assert!(middle < 0.5 && most < 1.0, "{}: {middle} {most}", press.name);
-        }
-    }
-
-    #[test]
-    fn a_grey_picture_is_printed_by_its_own_profile() {
-        let press = every_press().remove(0);
-        let plain = press.grey_dots(&[0, 128, 255], None);
-        assert_eq!(plain, [press.grey(0), press.grey(128), press.grey(255)].concat());
-        // Where the dots are said in light as it is, a middle value is lighter than on a screen.
-        let linear = ColorProfile::new_gray_with_gamma(1.0).encode().unwrap();
-        let own = press.grey_dots(&[0, 128, 255], Some(&linear));
-        assert_eq!((own[3], own[11]), (255, 0));
-        assert!(own[7] < plain[7], "{own:?} {plain:?}");
-        // A profile that is not of greys is passed over.
-        let colours = ColorProfile::new_srgb().encode().unwrap();
-        assert_eq!(press.grey_dots(&[0, 128, 255], Some(&colours)), plain);
-    }
-}
-
 /// The way that every colour is made inks (see the head of this file).
 fn options() -> TransformOptions {
     TransformOptions { rendering_intent: RenderingIntent::RelativeColorimetric, ..Default::default() }
@@ -478,4 +416,66 @@ fn encoded(light: f64) -> f64 {
 
 fn decoded(said: f64) -> f64 {
     if said <= 0.04045 { said / 12.92 } else { ((said + 0.055) / 1.055).powf(2.4) }
+}
+
+#[cfg(test)]
+mod greys_tests {
+    use krilla::inks::Inks;
+
+    use super::*;
+
+    fn every_press() -> Vec<Press> {
+        let pressed = |name: String| Pressed { profile: Profile::Included(name), black_over: true };
+        Press::included().into_iter().map(|name| Press::asked(&pressed(name)).unwrap()).collect()
+    }
+
+    #[test]
+    fn a_grey_is_black_ink_alone_from_none_to_all() {
+        for press in every_press() {
+            assert_eq!(press.grey(255), [0, 0, 0, 0], "white is no ink on {}", press.name);
+            assert_eq!(press.grey(0), [0, 0, 0, 255], "black is black at its full on {}", press.name);
+            assert_eq!(press.colour([0, 0, 0]), [0, 0, 0, 255]);
+            assert_eq!(press.colour([128, 128, 128]), press.grey(128));
+            for luma in 1..=255u8 {
+                let (darker, lighter) = (press.grey(luma - 1), press.grey(luma));
+                assert_eq!(lighter[..3], [0, 0, 0], "{} has only black in it", press.name);
+                assert!(darker[3] >= lighter[3], "{}: grey {luma} is darker than the one before it", press.name);
+            }
+        }
+    }
+
+    /// How far each grey prints from the lightness it should have, in L*: the
+    /// most of every grey, and that of the grey in the middle, `#777777`.
+    #[test]
+    fn a_grey_prints_as_light_as_it_should() {
+        for press in every_press() {
+            let (paper, darkest) = (press.black[0], press.black[255]);
+            let off = |luma: u8| {
+                let wanted = darkest + (paper - darkest) * screen_lightness(f32::from(luma) / 255.0) / 100.0;
+                (press.black[usize::from(press.grey(luma)[3])] - wanted).abs()
+            };
+            let most = (0..=255u8).map(off).fold(0f32, f32::max);
+            let middle = off(0x77);
+            eprintln!(
+                "{}: black ink alone L* {darkest:.1} to {paper:.1}; grey #777777 off by {middle:.2}, the most {most:.2}",
+                press.name
+            );
+            assert!(middle < 0.5 && most < 1.0, "{}: {middle} {most}", press.name);
+        }
+    }
+
+    #[test]
+    fn a_grey_picture_is_printed_by_its_own_profile() {
+        let press = every_press().remove(0);
+        let plain = press.grey_dots(&[0, 128, 255], None);
+        assert_eq!(plain, [press.grey(0), press.grey(128), press.grey(255)].concat());
+        // Where the dots are said in light as it is, a middle value is lighter than on a screen.
+        let linear = ColorProfile::new_gray_with_gamma(1.0).encode().unwrap();
+        let own = press.grey_dots(&[0, 128, 255], Some(&linear));
+        assert_eq!((own[3], own[11]), (255, 0));
+        assert!(own[7] < plain[7], "{own:?} {plain:?}");
+        // A profile that is not of greys is passed over.
+        let colours = ColorProfile::new_srgb().encode().unwrap();
+        assert_eq!(press.grey_dots(&[0, 128, 255], Some(&colours)), plain);
+    }
 }

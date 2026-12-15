@@ -58,8 +58,8 @@ session, and the table goes on:
 | 22 | Choosing a type, and a type of one's own (stage D) | done 2026-12-15 |
 | 23 | The types of books and of what is handed in (stage D) | done 2026-12-15 |
 | 24 | The types that are laid page by page (stage D) | done 2026-12-15; with it stage D is done |
-| 25 | Print: inks (stage E) | **next**; the owner said which profiles come with Glaukopis on 2026-12-15 |
-| 26 | Print: the standard, the marks, and where it is asked for (stage E) | after 25. A printer or someone with Acrobat checks a file |
+| 25 | Print: inks (stage E) | done 2026-12-15 |
+| 26 | Print: the standard, the marks, and where it is asked for (stage E) | **next**. A printer or someone with Acrobat checks a file |
 | 26a | Print: a booklet on one's own printer (stage E) | after 26; it needs only 13, and may be asked for earlier |
 | 27 | Keep the pages (stage F) | after 26; it needs only 21 |
 | 28 | The change-over (stage G) | last; into `main` only on the owner's word |
@@ -885,9 +885,11 @@ E, and the end of *What the owner answered*; how step 13 prints (`src/lib/print/
 - A worktree whose `node_modules` is a link to the main folder's never runs `pnpm`, which installs through the
   link: the tools are in `node_modules/.bin`. Sixteen test files do not load there (Vite refuses a font
   outside the folder): a throwaway configuration with `server.fs.strict: false` runs them.
-- Helpers can build into the main folder's `target` (`CARGO_TARGET_DIR`, `CARGO_INCREMENTAL=0`), where all that the
-  program depends on is built: three of them took some 11 GB of the disk, which is taken away
-  after them (the folders of `target/debug/build/glaukopis*` whose `.d` files name a worktree). Each copies its program away at once, into
+- **Each helper builds in a target of its own** (`CARGO_TARGET_DIR=<its worktree>/target`, `CARGO_INCREMENTAL=0`), some 4 GB for the
+  core, taken away after it. A target shared with the main folder mixes the helpers' code (step 25): Cargo names `crates/core` and
+  `crates/krilla` by their place in the tree, the same in every worktree, so what another helper built after one's last edit counts as
+  fresh, and a test runs another's code. The main folder's `target/debug/build/` keeps every build of the past beside the new; what of
+  Glaukopis's own has not been touched for a day can be taken away when the disk runs short. Each copies its program away at once, into
   `target/copies/` and never into `/tmp` or the scratchpad, which on the first computer are held in memory (two such
   copies of a gigabyte each were among what stopped the builds of step 24), and names the copy by `GLAUKOPIS_E2E_BINARY`.
 - Tell helpers never to wait by `pgrep -f`, which finds its own command, and to leave the long dice and the whole of
