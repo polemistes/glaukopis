@@ -23,6 +23,7 @@ import {
   type Taken,
 } from '../adjusting';
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
+import { panelsOf } from '../fields/panels';
 import { isPictureBox, stepOf, type Step } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
@@ -454,12 +455,31 @@ function special(
       const { carries } = look as { carries?: { words?: string } };
       return { value: carries?.words ?? '', spread: (words) => [{ words }] };
     }
+    case 'panels':
+      return { value: panelsOf(look.panels) };
+    // A box stands in no more panels than its page has, or in the one it is said to.
+    case 'panel':
+      return { most: Math.max(panelsOn(taken), Number(look.panel) || 0) };
+    // Where nothing is said, less and more begin from what it comes to.
+    case 'fold':
+      return numberIn(look.outer);
+    case 'spineThickness':
+      return numberIn(look['spine/leaf']);
+    case 'spineWidth':
+      return numberIn(look['spine/comes']);
     default:
       return {};
   }
 }
 
 const all = (value: unknown) => value as readonly unknown[];
+const numberIn = (value: unknown): Partial<Dial> =>
+  typeof value === 'number' ? { from: rounded(value) } : {};
+
+/** How many panels the page of what is taken has: one where it is not folded. */
+const panelsOn = ({ page }: Taken) => (page?.folds?.length ?? 0) + 1;
+/** Whether a page is said to be folded: it is then as wide as its panels together, and not as it says. */
+const folded = (look: Record<string, unknown> | undefined) => panelsOf(look?.panels).length > 0;
 
 /** Whether the sign of something is its number, which it may be without: of a name, a caption, a formula; not of an item, which has its sign. */
 function numbersIt({ way }: Taken): boolean {
@@ -479,6 +499,10 @@ function applies(id: string, taken: Taken): boolean {
   if (['signRoom', 'signApart', 'signOver'].includes(id) || (id === 'number' && !way.over))
     return numbersIt(taken) || !!told?.look.sign;
   if (id.startsWith('lines') && way.thing) return /^line(-|$)/.test(way.thing.style);
+  // What says the width of a page says nothing where it is folded.
+  if (['pageWidth', 'paper', 'lying'].includes(id)) return !folded(told?.look);
+  // A box is in a panel only on a page that has more than one, or where it is said to be.
+  if (id === 'panel') return panelsOn(taken) > 1 || !!told?.look.panel;
   return true;
 }
 
@@ -583,7 +607,7 @@ export const weightName = (weight: unknown): string =>
   WEIGHTS[weight as number] ? t(`adjust-weight-${WEIGHTS[weight as number]}`) : String(weight);
 
 /** What a group is set to: what is most worth knowing of it without opening it. */
-function groupTold(id: string, dials: readonly Dial[]): string {
+function groupTold(id: string, dials: readonly Dial[], taken: Taken): string {
   const dial = (of: string) => dials.find((one) => one.id === of);
   const value = (of: string) => dial(of)?.value;
   const told = (of: string) => {
@@ -653,9 +677,21 @@ function groupTold(id: string, dials: readonly Dial[]): string {
     case 'tones':
       return told('tone');
     case 'sizes':
-      return dial('pageWidth')
-        ? mmBoth(value('pageWidth') as number, value('pageHeight') as number)
+      return dial('pageHeight')
+        ? mmBoth(
+            (value('pageWidth') as number | undefined) ?? taken.page?.width ?? 0,
+            value('pageHeight') as number,
+          )
         : told('hungWidth');
+    case 'folds': {
+      const count = (value('panels') as unknown[] | undefined)?.length ?? 0;
+      return count ? String(count) : t('adjust-none');
+    }
+    case 'spine': {
+      const width = dial('spineWidth');
+      const comes = (width?.value as number | null) ?? width?.from;
+      return comes === undefined ? '' : lengthTold(comes, 'mm');
+    }
     case 'numbers':
       return told('usesNumbers') || told('usesCount');
     case 'pages':
@@ -696,7 +732,7 @@ export function groupsOf(taken: Taken, about: About): Group[] {
     const dials = settings.map(of).filter((dial): dial is Dial => dial !== null);
     if (!dials.length) return [];
     const name = id && t(`adjust-group-${id}`);
-    return [{ id, name, dials, told: id && groupTold(id, dials) }];
+    return [{ id, name, dials, told: id && groupTold(id, dials, taken) }];
   });
 }
 

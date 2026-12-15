@@ -437,6 +437,12 @@ adjust-as-outer = Som ytre marg
 adjust-panel = Felt
     .also = fals, brosjyre, folder
 adjust-panel-whole = Hele siden
+adjust-panel-width = Bredde på felt { $number }
+adjust-panel-spine = Rygg
+adjust-panel-is-spine = Ryggen
+adjust-panel-remove = Fjern feltet
+adjust-panel-add = Legg til et felt
+adjust-panels-page-width = Sidebredde { $length }
 
 ## En boks på en side, og spaltene i den.
 
@@ -571,7 +577,7 @@ adjust-design-cover = Omslag
 
 adjust-spine-pages = Sider i boka
     .also = sidetall, omfang
-adjust-spine-paper = Papirvekt, g/m²
+adjust-spine-paper = Papirvekt
     .also = gram, gramvekt
 adjust-spine-thickness = Tykkelse på et blad
     .also = papirtykkelse, volum
@@ -579,3 +585,4 @@ adjust-by-the-paper = Etter papirvekten
 adjust-spine-width = Ryggbredde
     .also = rygg
 adjust-by-the-pages = Etter sidetallet
+adjust-grams = { $grams } g/m²

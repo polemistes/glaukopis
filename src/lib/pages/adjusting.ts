@@ -63,6 +63,7 @@ export type DialOf =
   | 'tabs'
   | 'shape'
   | 'widths'
+  | 'panels'
   | 'limits'
   | 'designs'
   | 'divisions'
@@ -108,6 +109,8 @@ export interface Dial {
   zero?: string;
   /** Less and more make another number of it, and not so much more than it would be: a whole number, and what may be nothing. */
   steps?: boolean;
+  /** Where nothing is said of it, what it comes to, from which less and more begin: the margin at a fold is the outer one. */
+  from?: number;
   /** It is said as a part of this, the size of the letters, and shown as a length. */
   per?: number;
   /** What is said of each of its names, where one choice says several things; what is not given is let go of. */
@@ -707,7 +710,8 @@ export function asked(
   const said: Record<string, unknown> = {};
   for (const name of namesAt(dial, place)) {
     const before =
-      now.said[name] ?? (dial.steps ? ((dial.value as number | null) ?? 0) / per : undefined);
+      now.said[name] ??
+      (dial.steps ? ((dial.value as number | null) ?? dial.from ?? 0) / per : undefined);
     if (typeof before === 'number') said[name] = rounded(before + step);
     else {
       const by = rounded((moreOf(before) ?? 0) + step);
@@ -736,7 +740,7 @@ export function fixed(dial: Dial, place: Place, value: unknown): Saying {
 export function canLess(dial: Dial, place: Place, told?: Taken['told']): boolean {
   if (isChosen(dial)) return false;
   if (dial.of !== 'spaces')
-    return within(dial, rounded(((dial.value as number | null) ?? 0) - dial.step));
+    return within(dial, rounded(((dial.value as number | null) ?? dial.from ?? 0) - dial.step));
   const least = told?.look.spaceMin;
   return place.at === 'here' || typeof least !== 'number' || least - SPACES_BY > 0.001;
 }

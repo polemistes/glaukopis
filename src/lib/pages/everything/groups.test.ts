@@ -360,6 +360,61 @@ describe('everything about one thing', () => {
     expect(saidAt(of, 'usesFront', 'i', all)).toEqual(['All pages', { 'uses/all/front': 'i' }]);
   });
 
+  it('of a folded page has its panels, and not what says its width, which follows from them', () => {
+    const look = { ...usual(['page']), outer: 36, panels: [283.46, 'spine', 283.46] };
+    const paths = Object.fromEntries(Object.keys(look).map((name) => [name, `pages/text/${name}`]));
+    const of: Taken = {
+      ...taken({}, { look, paths }),
+      page: { ...size, width: 600, folds: [283.46, 316.54] },
+    };
+    const ids = dials(of).map((one) => one.id);
+    expect(ids).toContain('panels');
+    expect(ids.filter((id) => ['pageWidth', 'paper', 'lying'].includes(id))).toEqual([]);
+    expect(dial(of, 'panels').value).toEqual([283.46, 'spine', 283.46]);
+    const all = places(of).at(-1);
+    expect(saidAt(of, 'panels', [100, 100, 100], all)[1]).toEqual({
+      'pages/text/panels': [100, 100, 100],
+    });
+    // Less and more of the margin at a fold begin from the outer margin, which it is where nothing is said.
+    expect(dial(of, 'fold').from).toBe(36);
+    const groups = groupsOf(of, about);
+    expect(groups.find((group) => group.id === 'folds')?.told).toBe('3');
+    expect(groups.find((group) => group.id === 'sizes')?.told).toBe('211.7 × 297 mm');
+    // Not folded, it has what says its width, and no panels are told.
+    const plain = taken({}, { look: usual(['page']), paths });
+    expect(dials(plain).some((one) => one.id === 'paper')).toBe(true);
+    expect(groupsOf(plain, about).find((group) => group.id === 'folds')?.told).toBe('None');
+  });
+
+  it('of a box offers the panel it stands in only where its page is folded, or it is said to stand in one', () => {
+    const words = page({ boxes: [box([], { name: 'head', carries: 'words', said: '{page}' })] });
+    const of = (look: Record<string, unknown>, folds: number[]): Taken => ({
+      ...taken({ box: { name: 'head', nth: 0 } }, { look: { ...usual(['box']), ...look } }, words),
+      page: { ...size, folds },
+    });
+    expect(dials(of({}, [])).some((one) => one.id === 'panel')).toBe(false);
+    expect(dial(of({}, [100, 200]), 'panel').most).toBe(3);
+    expect(dial(of({ panel: 4 }, []), 'panel').most).toBe(4);
+  });
+
+  it('of the document says the spine of the book, from what it comes to', () => {
+    const look = {
+      ...whole.look,
+      ...usual(['spine', 'spine']),
+      'spine/comes': 34.016,
+      'spine/leaf': 0.2835,
+    };
+    const of = { way: { over: 'document', page: 1 }, told: { ...whole, look }, whole } as Taken;
+    const spine = groupsOf(of, about).find((group) => group.id === 'spine')!;
+    expect(spine.told).toBe('12 mm');
+    expect(spine.dials.map((one) => [one.id, one.value, one.from])).toEqual([
+      ['spinePages', 0, undefined],
+      ['spinePaper', 80, undefined],
+      ['spineThickness', null, 0.2835],
+      ['spineWidth', null, 34.016],
+    ]);
+  });
+
   it('holds of the pages made as this one, or of all, where those are not the same', () => {
     const paths = { ground: 'pages/text/ground', top: 'pages/opening/top' };
     const look = { ...usual(['page']) };

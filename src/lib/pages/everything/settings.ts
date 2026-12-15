@@ -313,7 +313,7 @@ const PAGE = [
   length('past'),
   points('lineOfGrid', { names: ['grid'], least: 1, none: NONE, steps: true }),
   on('facingEven', { names: ['even'] }),
-  of('widths', 'panels'),
+  of('panels', 'panels'),
   length('fold', { step: MM, none: 'adjust-as-outer', steps: true }),
 ] as const;
 

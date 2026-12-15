@@ -63,6 +63,7 @@
     type Place,
     type Zoom,
   } from './laid';
+  import Folds from './Folds.svelte';
   import Marked from './Marked.svelte';
   import Dragged from './moving/Dragged.svelte';
   import { Pages } from './pages.svelte';
@@ -837,6 +838,7 @@
                 height: laid.heights[i],
               }}
             ></canvas>
+            <Folds folds={pages.pages[i].folds} {scale} />
             {#if taking.taken || taking.next}
               {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
               {#if map}

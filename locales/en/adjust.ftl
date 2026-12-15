@@ -441,6 +441,15 @@ adjust-as-outer = As the outer margin
 adjust-panel = Panel
     .also = fold, leaflet
 adjust-panel-whole = The whole page
+# The field of the panels: each a row, by its number from the inner edge.
+adjust-panel-width = Width of panel { $number }
+# A panel that is the spine of a book, as wide as that comes to.
+adjust-panel-spine = Spine
+adjust-panel-is-spine = The spine
+adjust-panel-remove = Remove the panel
+adjust-panel-add = Add a panel
+# Under the panels: the page is as wide as they are together.
+adjust-panels-page-width = Page width { $length }
 
 ## A box on a page, and its columns.
 
@@ -575,7 +584,7 @@ adjust-design-cover = Cover
 
 adjust-spine-pages = Pages in the book
     .also = page count, extent
-adjust-spine-paper = Paper weight, g/m²
+adjust-spine-paper = Paper weight
     .also = gsm, grammage
 adjust-spine-thickness = Thickness of a leaf
     .also = caliper, bulk
@@ -583,3 +592,5 @@ adjust-by-the-paper = By the paper weight
 adjust-spine-width = Width of the spine
     .also = spine, backbone
 adjust-by-the-pages = By the pages
+# The weight of paper, in grams to a square metre.
+adjust-grams = { $grams } g/m²

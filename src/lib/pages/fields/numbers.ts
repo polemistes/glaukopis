@@ -37,15 +37,19 @@ export function lengthSaid(written: string, unit: 'mm' | 'pt'): number | null {
   return points && minus ? -points : points;
 }
 
+const PT_PER_MM = 72 / 25.4;
+
 /**
  * A length as the rest of the pages tells it; but one that is very small, as
- * how thick a line is, with the decimals that make it what it is: a quarter of a
- * point is not 0.3.
+ * how thick a line or a leaf of paper is, with the decimals that make it what it
+ * is: a quarter of a point is not 0.3, nor a tenth of a millimetre and a little 0.1.
  */
 export const lengthShown = (points: number, unit: 'mm' | 'pt') =>
   unit === 'pt' && Math.abs(points) < 3
     ? t('pages-pt', { length: numberTold(points) })
-    : lengthTold(points, unit);
+    : unit === 'mm' && Math.abs(points) < PT_PER_MM
+      ? t('pages-mm', { length: numberTold(points / PT_PER_MM) })
+      : lengthTold(points, unit);
 
 /** Not more exact than it is read again. */
 export const rounded = (n: number) => Math.round(n * 1e6) / 1e6;

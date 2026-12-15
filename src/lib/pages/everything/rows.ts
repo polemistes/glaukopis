@@ -12,6 +12,7 @@ export const UNDER: ReadonlySet<DialOf> = new Set([
   'forms',
   'tabs',
   'widths',
+  'panels',
   'fields',
   'designs',
   'divisions',

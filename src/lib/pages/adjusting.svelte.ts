@@ -307,7 +307,7 @@ export class Adjusting {
     if (place.at === 'here' && (on === 'line' || on === 'space') && !around) return;
     const next = asked(dial, place, before, way, line ?? { spaces: 0, asked: around });
     const was = this.#sinceOf(dial, place, before).states.get(sign(before));
-    const value = rounded(((dial.value as number | null) ?? 0) + way * dial.step);
+    const value = rounded(((dial.value as number | null) ?? dial.from ?? 0) + way * dial.step);
     if (way > 0 && dial.of !== 'spaces' && !within(dial, value)) return;
     let since: SaidSince;
     if (isFixed(next)) since = { to: value };

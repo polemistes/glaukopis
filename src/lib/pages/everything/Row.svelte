@@ -28,6 +28,8 @@
   import FontField from '../fields/FontField.svelte';
   import FontsList from '../fields/FontsList.svelte';
   import FormsField from '../fields/FormsField.svelte';
+  import PanelsField from '../fields/PanelsField.svelte';
+  import type { Panel } from '../fields/panels';
   import LengthStep from '../fields/LengthStep.svelte';
   import ShapeField from '../fields/ShapeField.svelte';
   import ShareField from '../fields/ShareField.svelte';
@@ -187,7 +189,11 @@
         most={dial.most}
         zero={dial.zero}
         none={dial.none}
-        told={dial.of === 'degrees' ? (n) => t('adjust-degrees', { degrees: n }) : undefined}
+        told={dial.of === 'degrees'
+          ? (n) => t('adjust-degrees', { degrees: n })
+          : dial.id === 'spinePaper'
+            ? (n) => t('adjust-grams', { grams: n })
+            : undefined}
         onchange={fix}
       />
     {:else if dial.of === 'spaces'}
@@ -331,6 +337,14 @@
         {label}
         value={dial.value as number[]}
         count={adjusting.columns}
+        onchange={fix}
+      />
+    {:else if dial.of === 'panels'}
+      <PanelsField
+        {label}
+        value={dial.value as Panel[]}
+        width={adjusting.now?.page?.width ?? 0}
+        spine={typeof whole?.['spine/comes'] === 'number' ? whole['spine/comes'] : null}
         onchange={fix}
       />
     {:else if dial.of === 'designs'}

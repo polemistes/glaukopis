@@ -3,6 +3,7 @@ import { dashId, dashOf } from './dashes';
 import { divisionRead, divisionWritten } from './divisions';
 import { formsOf, formTold } from './forms';
 import { nameSaid, nameTold } from './names';
+import { added as panelAdded, panelsOf, spineAt, widened, without } from './panels';
 import { SHAPES, shapeId } from './shapes';
 import { added, inOrder, type Tab } from './tabs';
 
@@ -78,5 +79,25 @@ describe('tabs', () => {
     expect(inOrder([tab(0), tab(80), tab(20)]).map(({ at }) => at)).toEqual([20, 80, 0]);
     const more = added([tab(72), tab(0)]);
     expect(more.map(({ at }) => at)).toEqual([72, expect.closeTo(72 + 720 / 25.4, 3), 0]);
+  });
+});
+
+describe('the panels of a page', () => {
+  it('are read from what is told, and nothing else', () => {
+    expect(panelsOf([200, 'spine', 200, 'fold', -1])).toEqual([200, 'spine', 200]);
+    expect(panelsOf(null)).toEqual([]);
+  });
+
+  it('begin as the page in two halves, and go on as wide as the last', () => {
+    expect(panelAdded([], 600)).toEqual([300, 300]);
+    expect(panelAdded([200, 'spine'], 600)).toEqual([200, 'spine', 200]);
+    expect(without([200, 'spine', 200], 1)).toEqual([200, 200]);
+    expect(widened([200, 200], 1, 150.123456)).toEqual([200, 150.1235]);
+  });
+
+  it('have one spine at the most, which is given the width it came to where it is a panel again', () => {
+    expect(spineAt([200, 30, 200], 1, null)).toEqual([200, 'spine', 200]);
+    expect(spineAt([200, 'spine', 200], 2, 34)).toEqual([200, 34, 'spine']);
+    expect(spineAt([200, 'spine', 200], 1, 34)).toEqual([200, 34, 200]);
   });
 });
