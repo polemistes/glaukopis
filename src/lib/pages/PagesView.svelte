@@ -92,7 +92,14 @@
   import { choosingAsked, choosingTaken } from './choosing/asked.svelte';
   import Kept from './keeping/Kept.svelte';
   import KeptMarks from './keeping/KeptMarks.svelte';
-  import { arePagesKept, keepPages, keptTold, letPagesGo, type KeptLine } from './keeping/kept';
+  import {
+    arePagesKept,
+    keepPages,
+    keptIn,
+    keptTold,
+    letPagesGo,
+    type KeptLine,
+  } from './keeping/kept';
 
   interface Props {
     project: Project;
@@ -671,6 +678,15 @@
         ),
       // A page as it is drawn, to be laid over the same page of a file.
       svg: async (n: number) => (await pagesDrawn(key, [n]))[0]?.svg,
+      // What the core told of each page for keeping them, and where pages began when they were kept.
+      kept: () =>
+        pages.pages.map(({ begins, given, moved }) => ({ begins, given, moved: !!moved })),
+      keptNow: () =>
+        keptIn(project, document_).map((one) => ({
+          element: one.element,
+          from: one.from,
+          page: one.said.page,
+        })),
       // What the writer says that the elements of a name are in the document, by a name of their own.
       called: (names: string[], part: string) => {
         const ids = [...project.nodes].flatMap(([id, n]) => (names.includes(n.title) ? [id] : []));
