@@ -58,7 +58,7 @@ session, and the table goes on:
 | 22 | Choosing a type, and a type of one's own (stage D) | done 2026-12-15 |
 | 23 | The types of books and of what is handed in (stage D) | done 2026-12-15 |
 | 24 | The types that are laid page by page (stage D) | done 2026-12-15; with it stage D is done |
-| 25 | Print: inks (stage E) | **next**, once the owner has said which profiles of presses come with Glaukopis, and under what licence |
+| 25 | Print: inks (stage E) | **next**; the owner said which profiles come with Glaukopis on 2026-12-15 |
 | 26 | Print: the standard, the marks, and where it is asked for (stage E) | after 25. A printer or someone with Acrobat checks a file |
 | 26a | Print: a booklet on one's own printer (stage E) | after 26; it needs only 13, and may be asked for earlier |
 | 27 | Keep the pages (stage F) | after 26; it needs only 21 |
@@ -808,8 +808,9 @@ one by one*; sketches 9, 11, 15, 17 and those of step 17.
 - *Done when* test pages 8, 9 and 10 are made, and each type with a document of its kind. With it stage D is done.
 
 **25. Print: inks.** Stage E. *Read*: `plan.md`, *What remains* E, *What is uncertain*; `words-and-findings.md`,
-*Print* and *Smaller trials*. Which profiles of presses come with Glaukopis, and under what licence, is asked of the
-owner before it begins.
+*Print* and *Smaller trials*. Which profiles of presses come with Glaukopis was asked of the owner (2026-12-15, the end
+of `plan.md`): colord's, under CC0, and a profile of the writer's own that the document carries as it carries its fonts.
+How that is added and carried is of step 26, where a file for print is asked for; the engine takes any profile.
 
 - *The main thread*: how an ink is said all the way to the file, in the PDF that step 13 writes.
 - *Helpers*: pictures and shadings in inks by the profile of the press (`moxcms`, which the program has); special
@@ -822,7 +823,9 @@ owner before it begins.
 - *Helpers*: PDF/X, in the changed copy of the library or in the file it wrote, and the PDF for archives; marks for
   cutting and folding, and what is printed past the edge; where a document is exported, what is asked of a file for
   print, and what the document lacks for it: a picture not sharp enough, and (the owner, 2026-12-14) something that
-  reaches the edge of the page and is not printed past it, where the page is printed past its edge.
+  reaches the edge of the page and is not printed past it, where the page is printed past its edge. There the press is
+  chosen among the profiles that come with Glaukopis, or a profile of the writer's own is added, which the document
+  carries as it carries its fonts (the owner, 2026-12-15).
 - *Done when* a printer or someone with Acrobat has checked a file: the owner's to have done.
 
 **26a. Print: a booklet on one's own printer.** Stage E (the owner, 2026-12-14). *Read*: `plan.md`, *What remains*

@@ -630,3 +630,15 @@ prints on one side only, the fronts are printed first and the backs when the pil
 - **Fronts first and then the backs is offered**, for a printer that prints on one side only.
 
 Nothing is asked of the owner about the booklet now.
+
+Asked before step 25 which profiles of presses come with Glaukopis, and under what licence; told that those of the
+colord project are free of all restrictions (CC0), made from the measurements that are published of the usual
+European papers and of the American SWOP, and that the newer European ones (PSO v3, FOGRA51 and 52) are the European
+Color Initiative's, which may not be passed on without its written permission; and asked whether a writer can add a
+profile of their own, as a printer sends one (2026-12-15):
+
+- **The profiles of presses that come with Glaukopis are colord's**, as they are, under CC0: coated paper (FOGRA39),
+  uncoated (FOGRA47 and FOGRA29), web offset (FOGRA28), magazine paper (FOGRA40), the older coated (FOGRA27) and SWOP
+  (TR003 and TR005).
+- **A writer can add a profile of their own**, which the document carries as it carries its fonts, and which can be
+  chosen beside those that come with Glaukopis.
