@@ -33,13 +33,14 @@ const words = (count, seed) => {
   return Array.from({ length: count }, (_, n) => all[(seed * 7 + n * 5) % all.length]).join(' ');
 };
 const rows = Array.from({ length: 60 }, (_, r) => `| ${1890 + r} | ${words(1 + (r % 5), r)} | ${(r * 37) % 100} | ${(r * 11) % 9} |`);
-const high = `${words(600, 3)}.`;
+const high = `${words(2500, 3)}.`;
 writeFileSync(
   join(desk, 'sea.md'),
   '---\ntitle: The Sea\n---\n\n# The tides\n\nBefore the table stands a line.\n\n' +
     `| Year | Where it was | Owls | Nests |\n| --- | --- | --- | --- |\n${rows.join('\n')}\n\n` +
     '![Beside the table](Owl.svg)\n\nAfter them the text goes on.\n\n' +
-    `# The long one\n\nA table with one long row.\n\n| Place | What was said there |\n| --- | --- |\n| Harbourend | ${high} |\n| Shoreline | little |\n\nThe end.\n`,
+    // Its head is too high: the head is never parted from the first row, where a row of the body is divided between turned pages.
+    `# The long one\n\nA table with a long head.\n\n| Place | ${high} |\n| --- | --- |\n| Harbourend | much |\n| Shoreline | little |\n\nThe end.\n`,
 );
 
 // GTK names its file printer by the locale: the application runs with LC_ALL=C, as in print.mjs.
@@ -59,14 +60,38 @@ const chooseKind = (kind) =>
     kind,
   );
 const closed = () => app.waitGone('dialog[open]', 8000);
+/** The pages as a selector says them; `scroller` is the element, as a script reads it. */
+const PAGES = '.pages-view .scroller';
+/** Brings a page into view: only those near the view are drawn, so the pages are gone through until it is. */
+const toPage = async (n) => {
+  for (let turn = 0; turn < 60; turn++) {
+    const there = await app.exec(
+      `const s = ${scroller}; const p = s.querySelector('[data-page="' + arguments[0] + '"]');
+       if (p) { p.scrollIntoView({ block: 'start' }); return true; }
+       s.scrollTop += s.clientHeight * 0.8; return false;`,
+      n,
+    );
+    if (there) return;
+    await sleep(150);
+  }
+  throw new Error('page ' + n + ' never came into view');
+};
 const marked = () => until('it to be marked on its page', () => app.exec(`return !!document.querySelector('.pages-view [data-lit]')`), 10000).then(() => true, () => false);
 
 try {
   await app.installErrorHook();
   await broughtIn(app, 'The Sea', join(desk, 'sea.md'));
+  // Brought in, the document shows its pages: the picture is put beside the table in its text.
+  await app.view('text');
   await app.waitFor('.text-view figure .picture', 15000);
 
   // ---- the picture is put beside the table in the text ----
+  // It stands under the long table, out of view.
+  await app.exec(`document.querySelector('.text-view figure .picture').scrollIntoView({ block: 'center' })`);
+  await sleep(600);
+  // The first press makes the text one that is written in; the second opens what is said of the picture.
+  await app.click('.text-view figure .picture');
+  await sleep(400);
   await app.exec(
     `document.querySelector('.text-view figure .picture').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))`,
   );
@@ -95,9 +120,11 @@ try {
   check('the picture stands after the table', !!picture && picture.page >= Math.max(...tablePages), JSON.stringify({ picture: picture?.page, tablePages }));
   const cells = things.filter((thing) => thing.place.element === tides && thing.place.steps.some((step) => step.cell)).map((thing) => thing.words).join(' ');
   check('every row of it is printed', ['1890', '1920', '1949'].every((year) => cells.includes(year)));
-  check('nothing is told of it', !(await told()).some((one) => one.kind === 'past'), JSON.stringify(await told()));
+  // The long table of the next part is too high for its page whichever way it stands: only these two are asked about.
+  const ofTides = (await told()).filter((one) => one.kind === 'past' && one.place?.element === tides);
+  check('nothing is told of them', ofTides.length === 0, JSON.stringify(ofTides));
   if (picture) {
-    await app.exec(`document.querySelector('[data-page="' + arguments[0] + '"]').scrollIntoView({ block: 'start' })`, picture.page);
+    await toPage(picture.page);
     await drawn(app);
   }
   await app.screenshot('pages-past-2-under-each-other');
@@ -112,13 +139,13 @@ try {
   const longOne = things.find((thing) => thing.words.startsWith('The long one'))?.place.element;
   check('it is the table of The long one', !!turned && turned.place.element === longOne && turned.thing === 'table', JSON.stringify(turned));
   if (turned) {
-    await app.exec(`document.querySelector('[data-page="' + arguments[0] + '"]').scrollIntoView({ block: 'start' })`, turned.page);
+    await toPage(turned.page);
     await drawn(app);
     await sleep(500);
-    const mark = await until('its sign on the page', () => app.exec(`return !!document.querySelector('${scroller} [data-told-mark="past"]')`), 10000).catch(() => false);
+    const mark = await until('its sign on the page', () => app.exec(`return !!document.querySelector('${PAGES} [data-told-mark="past"]')`), 10000).catch(() => false);
     check('a sign stands at it on its page', mark);
     if (mark) {
-      await app.click(`${scroller} [data-told-mark="past"]`);
+      await app.exec(`document.querySelector('${PAGES} [data-told-mark="past"]').click()`);
       const said = await until('its words', () => app.exec(`return document.querySelector('[data-told-words="past"]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null`), 5000).catch(() => null);
       check(
         'pressed, it says what it is',
