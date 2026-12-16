@@ -325,9 +325,12 @@ which starts it where it takes `src-tauri` for the application.
    for each further compiler. The log says the most a command took and
    whether it was stopped at its cap (`memory at most …`, `stopped at its
    cap …`): a cap is given by that, and a run stopped there is no fault of
-   the code. Read `MemAvailable` first, and where less is free than the cap,
-   wait for other units to end (`docs/two-computers.md` has what each
-   computer bears). A unit that waits on memory is stopped by the script
+   the code. The script waits by itself, saying so, until its cap fits
+   beside the caps of the units running within half of the machine's memory
+   (`CAPPED_ROOM`) and as much is free: so the builds of several sessions run
+   one after another and never starve each other (the owner, 2026-12-16:
+   *Just make sure it stops*). Let it wait; never lower a cap to get in
+   sooner (`docs/two-computers.md` has what each computer bears). A unit that waits on memory is stopped by the script
    with the reason in its log: run it again when more is free, or with fewer
    jobs, never leave one to crawl. Nothing large goes
    into `/tmp` or a scratchpad, which are held in memory: a copy of a

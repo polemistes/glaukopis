@@ -25,9 +25,10 @@
 # unit, at its cap or on a machine whose memory is full, crawls for hours and
 # does nothing (2026-12-15: a run of the tests stood seven hours so).
 #
-# The cap does not know what else the machine holds: what is free and which
-# other capped units run is said as it begins. Give less where little is free,
-# and wait for another unit rather than run beside it.
+# A unit waits its turn until its cap fits beside those of the capped units
+# running, within CAPPED_ROOM (half of the machine's memory), and as much is
+# free: so the commands of several sessions run one after another. A cap is
+# what the command needs, never less because little is free.
 set -eu
 
 if [ $# -lt 2 ]; then
@@ -61,6 +62,38 @@ others=$(systemctl --user list-units --no-legend --state=active 'glaukopis-*' 2>
 [ -z "$others" ] || echo "capped units running beside it: $others" >&2
 
 unit="glaukopis-$name-$(date +%s%N)"
+
+# A unit begins only where its cap fits beside the caps of those running, within CAPPED_ROOM (half of the machine's
+# memory where nothing is said), and where as much memory is free as its cap: else it waits its turn, so that
+# commands of several sessions run one after another and do not starve each other (2026-12-16: eight units at once,
+# their caps 47 GB on a machine of 30, and none came to its end). One looks at a time, under a lock.
+room=$(numfmt --from=iec "${CAPPED_ROOM:-$((total_kb / 2))K}")
+lock="${XDG_RUNTIME_DIR:-/tmp}/glaukopis-capped.lock"
+taken() {
+  systemctl --user list-units --no-legend --state=active 'glaukopis-*' 2>/dev/null | awk '{ print $1 }' |
+    while read -r other; do systemctl --user show "$other" -p MemoryMax --value 2>/dev/null; done |
+    awk '/^[0-9]+$/ { sum += $1 } END { print sum + 0 }'
+}
+exec 9> "$lock"
+told=""
+while :; do
+  flock 9
+  capped_now=$(taken)
+  free=$(awk '/^MemAvailable:/ { print $2 * 1024 }' /proc/meminfo)
+  if [ $((capped_now + max)) -le "$room" ] && [ "$free" -ge "$max" ]; then
+    break
+  fi
+  if [ "$max" -gt "$room" ]; then
+    echo "its cap of $(iec "$max") is more than the room of $(iec "$room") that capped units share: give CAPPED_ROOM" >&2
+    exit 2
+  fi
+  flock -u 9
+  if [ -z "$told" ]; then
+    echo "waiting its turn: caps of $(iec "$capped_now") are running of $(iec "$room"), $(iec "$free") is free" >&2
+    told=1
+  fi
+  sleep 20
+done
 stall="${CAPPED_STALL:-50}"
 
 # The share of the last minute in which everything of the unit waited for memory, every minute; five minutes over
@@ -91,8 +124,15 @@ systemd-run --user --unit="$unit" --collect --wait \
   --working-directory="$PWD" --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
   --setenv=CARGO_BUILD_JOBS="$jobs" \
   /bin/sh -c 'log="$1"; shift; "$@" > "$log" 2>&1; code=$?; echo "exit $code" >> "$log"; exit $code' \
-  capped "$log" "$@" > "$ended" 2>&1 &
+  capped "$log" "$@" > "$ended" 2>&1 9>&- &
 running=$!
+# The lock is let go when the unit is there, so that the next counts its cap.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  systemctl --user is-active -q "$unit" 2>/dev/null && break
+  sleep 0.5
+done
+flock -u 9
+exec 9>&-
 watch &
 watching=$!
 wait "$running" || code=$?
