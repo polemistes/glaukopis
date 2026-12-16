@@ -1416,3 +1416,19 @@ wave. The plan's examples are the tests of `order.rs` and of the numbers (`readi
 helper has the list.
 
 Next: the first wave, A (what hangs on the levels), B (boxes and what has no room), C (the window's own model).
+
+**The first wave** (2026-12-17, three helpers on Opus, put together as c09f4e55, f96b254c, c8ada8e4, the contract 7d5e96ac):
+A, where an element begins is said by its level alone (`uses/<id>/begins`), *Set together*, *After the heading*, a contents by
+its switches (`contents/has`, *How deep* gone), notes by id, the catalogue without bases and without parts of which there is one,
+and a level asked about by its id as a kind is (`over: 'level'`); B, words where their box puts them, no picture in a box by
+itself, empty boxes as frames that print nothing, *Delete the box* from one page or all, no box of text put in by the engine and
+text with no box told, *Shrink to fit* on every box and *Make smaller to fit* on images and formulas, *Leave out the numbers* one
+check, off; C, *Set as* and *Label*, every row saying what its element is, the conversion of what was written before as a
+project is opened, `as` in Org, carried, brought in. Decided by the main thread: what follows an element with pages of its own
+still begins a page, since a page has one design; the owner's case, a part alone on its page before a chapter, comes out as the
+plan says. A level that the writer has not named is shown by the word that comes with it in the document's language until the
+writer names it. After the wave 70 tests of the core fail, 15 of them the types' (third wave).
+
+Next: the second wave, D (the panel of levels), E (page numbers), F (the number and the name apart, and what B left: *Make
+smaller to fit* for tables, an image of the library dragged into a frame, and saying why a page cannot be laid by hand), and a
+fourth helper, M, who mends the tests that fail after the first wave.
