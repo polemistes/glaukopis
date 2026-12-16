@@ -6222,7 +6222,8 @@ does not: it gets the pages of its document type as this version makes them,
 and what you changed of its look is let go, but for its reference style and
 whether it is anonymized. The document types of your own made in such a version
 are not read any more: a document that has one gets the type it was made from,
-or the plain document where nothing says which that was.
+or the plain document where nothing says which that was, and keeps the
+reference style it had.
 
 Pandoc makes the citations and reads the formulas of what is printed and of
 the PDF, and makes every other kind of file: Pandoc 3.1.10 or newer. One that
