@@ -122,8 +122,10 @@ sign says so. Of a table that is too wide, on, its letters are made smaller with
   print nothing and no text goes round them.
 - **Every box is easy to take away**, also an empty one and one that the type gave: by Delete or Backspace while it is taken, as now, and
   by **Delete the box**, last in the menu of where it holds, which today has *Back into the text* alone and nothing for an empty box. It goes where
-  that menu says: from this page alone, which a box of the type cannot now, or from all pages like it. One step of undo. The box
-  of the running text stays where it is the only one for it.
+  that menu says: from this page alone, which a box of the type cannot now, or from all pages like it. One step of undo.
+- **The box of the running text goes as any other** (the owner found this). Gone from one page, the text goes on in the next page that has one.
+  Gone from all pages, what stands in no box is not printed, and no page is made for it; that is told as a box that is full is, on the pages
+  and before they are printed. The engine puts such a box in by itself today where the last of the pages has none (`paging.rs`): that goes.
 - **A box may contain an other part** by its id, as it did by its label: every chapter's *Key terms*. A label puts nothing in a box.
 - The poster, the leaflet and the book cover have empty boxes, and the letter one for whom it goes to. *When*, *Where*, *Details*, *Front*, *Back*,
   *Flap*, *Recipient* and *Blurb* go from the catalogue.
