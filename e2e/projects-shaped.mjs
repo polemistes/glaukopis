@@ -109,7 +109,7 @@ try {
     writeFileSync(settingsFile, JSON.stringify(settings));
     return was;
   };
-  check('the pass was marked done at the first start', forget() === 2); // the second pass: types held as an earlier version held them (step 28)
+  check('the pass was marked done at the first start', forget() === 1);
 
   // ---- asked first, and Quit: the program ends with nothing written ----
   app = await App.launch({ dataDir });

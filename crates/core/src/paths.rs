@@ -116,14 +116,6 @@ impl DataDir {
         self.root.join("types")
     }
 
-    /// The document types of the writer's own as an earlier version kept
-    /// them, before the typesetting was made anew: read for the types that
-    /// come with Glaukopis nearest to them (`Templates::nearest_before`), and
-    /// never written.
-    pub fn types_before(&self) -> PathBuf {
-        self.root.join("templates")
-    }
-
     pub fn projects(&self) -> PathBuf {
         self.root.join("projects")
     }

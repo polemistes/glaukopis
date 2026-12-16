@@ -5,7 +5,7 @@ use std::path::Path;
 
 use tauri::{AppHandle, State};
 
-use glaukopis_core::templates::{Template, TemplateSummary, TypeBefore};
+use glaukopis_core::templates::{Template, TemplateSummary};
 
 use crate::error::CommandResult;
 use crate::state::AppState;
@@ -18,14 +18,6 @@ pub fn templates_list(state: State<'_, AppState>) -> CommandResult<Vec<TemplateS
 #[tauri::command(async)]
 pub fn templates_get(state: State<'_, AppState>, id: String) -> CommandResult<Template> {
     Ok(state.templates.get_or_default(&id))
-}
-
-/// The document types of the writer's own that an earlier version kept, each
-/// by its id with the type that comes with Glaukopis nearest to it, and the
-/// reference style it said where that is another.
-#[tauri::command(async)]
-pub fn templates_before(state: State<'_, AppState>) -> CommandResult<BTreeMap<String, TypeBefore>> {
-    Ok(state.templates.nearest_before(&state.data.types_before()))
 }
 
 /// Saves a type of the writer's own, whole: under its id where it is one of

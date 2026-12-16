@@ -1085,7 +1085,10 @@ and `export/asked.rs`; record 0216.
 
 **28. The change-over.** Stage G.
 
-- *Helpers*: documents written before, converted; the guide whole and the words in both languages. Designs and types
+- *Helpers*: documents written before, converted, which is their texts alone (the owner, 2026-12-16: *We don't care about
+  earlier types or looks. Nobody has typeset anything with earlier versions*; the texts a little, and they can be copied
+  where they cannot be converted): a conversion of types and looks was built that day and taken out again on that word;
+  the guide whole and the words in both languages. Designs and types
   of one's own between two computers and with someone a document is shared with are step 28a, at another time (the
   owner, 2026-12-16: they cannot try that now). The owner asked the same day for an Arch package at once, made while
   this step is begun (0.3.3-8).

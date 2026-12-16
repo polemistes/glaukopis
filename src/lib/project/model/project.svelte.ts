@@ -84,7 +84,6 @@ import {
   type Required,
 } from '$lib/document/composition';
 import { migrate, needsMigration } from './migrate';
-import { typesBefore } from './types-before';
 import {
   BodyReading,
   inlineText,
@@ -689,9 +688,8 @@ export class Project {
    * writer, as the settings name them. Returns whether anything was done.
    */
   begin(name: string, author?: Person | null): boolean {
-    const before = typesBefore();
-    if (!needsMigration(this.doc, before)) return false;
-    this.doc.transact(() => migrate(this.doc, name, newTextLanguage(), term, author, before), TIDY);
+    if (!needsMigration(this.doc)) return false;
+    this.doc.transact(() => migrate(this.doc, name, newTextLanguage(), term, author), TIDY);
     return true;
   }
 

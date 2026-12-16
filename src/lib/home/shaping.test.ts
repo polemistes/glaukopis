@@ -12,17 +12,10 @@ const api = vi.hoisted(() => ({
   kept: [] as { id: string; whole: Uint8Array }[],
   appended: [] as { id: string; update: Uint8Array; here: boolean; quiet: boolean }[],
   failing: new Set<string>(),
-  settings: { projectsShaped: 0, defaultTemplate: 'my-journal' } as Record<string, unknown>,
+  settings: { projectsShaped: 0 } as Record<string, unknown>,
   told: [] as { kind: string; message: string }[],
   open: new Set<string>(),
-  // The writer's own types an earlier version kept, with the nearest to each.
-  before: { 'my-journal': { type: 'article', style: 'apa' } } as Record<
-    string,
-    { type: string; style?: string }
-  >,
 }));
-
-vi.mock('$lib/api/templates', () => ({ templatesBefore: async () => api.before }));
 
 vi.mock('$lib/api/projects', () => ({
   projectList: async () => api.list,
@@ -188,22 +181,6 @@ describe('every project brought into shape at the start', () => {
     expect(api.appended).toHaveLength(0);
     expect(api.told).toHaveLength(0);
     expect(api.settings.projectsShaped).toBe(SHAPED);
-  });
-
-  it('gives a document that says a type of the writer’s own kept before the nearest, and new documents too', async () => {
-    const project = new Project();
-    project.begin('Journal');
-    project.setDocument(PROJECT, { template: 'my-journal' });
-    api.list = [{ id: 'said', name: 'Journal' }];
-    api.stored.set('said', { state: Y.encodeStateAsUpdate(project.doc), updates: [] });
-    expect(await bringProjectsIntoShape(showing(true))).toBe(true);
-    expect(shown).toEqual(['looking', 'asking 1', 'converting', 'converting', 'nothing']);
-    const doc = new Y.Doc();
-    Y.applyUpdate(doc, api.stored.get('said')!.state!);
-    Y.applyUpdate(doc, api.appended[0].update);
-    const top = doc.getMap<Y.Map<unknown>>('nodes').get(PROJECT)!;
-    expect(top.get('document')).toMatchObject({ template: 'article', style: 'apa' });
-    expect(api.settings.defaultTemplate).toBe('article');
   });
 
   it('tries again at the next start where a project could not be read', async () => {

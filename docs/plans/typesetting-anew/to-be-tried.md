@@ -28,14 +28,9 @@ with others**: that would go to them.
 document is opened, and what was written on a sheet of rich text becomes ordinary text. An earlier Glaukopis
 does not bring them back.
 
-**What the next package does better with documents of an earlier version** (made after this one, in step 28): a
-document whose type is one of your own gets the type that comes with Glaukopis that yours was based on, and keeps
-the reference style your type gave it; one whose type comes with Glaukopis keeps its reference style too, and gets
-the pages of that type as they are now. At its first start it asks before it converts, and keeps each document as it
-was among its earlier versions. Still lost then: your own types themselves (their names, what they require, the
-parts they suggest), your changes to the plain document, as a reference style you had made the usual one, and the
-look of everything, as the plan says. A computer that never had your own types gives documents that name them the
-plain document.
+What you wrote with an earlier version opens with its text whole (the owner, 2026-12-16: earlier types and looks
+do not matter, nobody has typeset with them): what was on a sheet of rich text becomes ordinary text, and a type of
+your own is the plain document.
 
 ## What to try
 

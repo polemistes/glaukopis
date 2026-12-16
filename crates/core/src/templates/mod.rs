@@ -428,19 +428,6 @@ pub struct TemplateSummary {
     pub requirements: Requirements,
 }
 
-/// A document type of the writer's own that an earlier version kept, as a
-/// document that says it is to have it now ([`Templates::nearest_before`]).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TypeBefore {
-    /// The type that comes with Glaukopis nearest to it, by its id.
-    #[serde(rename = "type")]
-    pub nearest: String,
-    /// The reference style it said, where that is another than the nearest type's.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub style: Option<String>,
-}
-
 /// What a list says of the pages of a type: the paper (a4, letter, a5, b5,
 /// legal, or custom) with its width and height in millimetres, the font and
 /// its size in points, the line spacing, and the reference style.
@@ -721,53 +708,6 @@ impl Templates {
         self.read_whole(&path, depth)
             .inspect_err(|e| tracing::warn!(%e, path = %path.display(), "a template could not be read"))
             .ok()
-    }
-
-    /// The document types of the writer's own that an earlier version kept, a
-    /// file each in the folder `before` (`DataDir::types_before`), each by its
-    /// id with what a document that says it is to have now ([`TypeBefore`]).
-    /// A type of the writer's own is no more (the typesetting made anew), and
-    /// a document that says one is given the type that comes with Glaukopis
-    /// nearest to it in its place (`project/model/migrate.ts`): the one it was
-    /// based on, or the one that one was based on, through others of the
-    /// folder, down to one that comes with Glaukopis; the plain document where
-    /// none does. One whose id is a type here now is not among them, nor what
-    /// the folder kept of the plain document, which was the writer's changes
-    /// of its look. Nothing where there is no such folder.
-    pub fn nearest_before(&self, before: &Path) -> BTreeMap<String, TypeBefore> {
-        // Each by its id: what it was based on, and the reference style its look said.
-        let mut kept: BTreeMap<String, (Option<String>, Option<String>)> = BTreeMap::new();
-        for entry in fs::read_dir(before).into_iter().flatten().flatten() {
-            let path = entry.path();
-            let id = stem(&path);
-            if path.extension().is_none_or(|e| e != "json") || !id_is_good(&id) || id == PLAIN {
-                continue;
-            }
-            let value = fs::read_to_string(&path).ok().and_then(|text| serde_json::from_str::<Value>(&text).ok());
-            let said = |at: &[&str]| {
-                value.as_ref().and_then(|v| v.pointer(&format!("/{}", at.join("/")))?.as_str().map(str::to_owned))
-            };
-            kept.insert(id, (said(&["basedOn"]), said(&["look", "style"]).filter(|s| !s.trim().is_empty())));
-        }
-        let comes_with = |id: &str| id_is_good(id) && self.folder.join(format!("{id}.json")).is_file();
-        let here = |id: &str| {
-            comes_with(id) || self.own.as_deref().is_some_and(|own| own.join(format!("{id}.json")).is_file())
-        };
-        let before_of = |id: &str| {
-            let mut at = id.to_owned();
-            let mut style = None;
-            for _ in 0..16 {
-                let Some((base, said)) = kept.get(&at) else { break };
-                style = style.or_else(|| said.clone());
-                at = base.clone().filter(|b| *b != at).unwrap_or_else(|| PLAIN.into());
-                if comes_with(&at) {
-                    let theirs = self.get(&at).ok().and_then(|t| t.style);
-                    return TypeBefore { style: style.filter(|s| Some(s) != theirs.as_ref()), nearest: at };
-                }
-            }
-            TypeBefore { nearest: PLAIN.into(), style }
-        };
-        kept.keys().filter(|id| !here(id)).map(|id| (id.clone(), before_of(id))).collect()
     }
 
     /// The template with an id, whole.
@@ -1134,73 +1074,6 @@ mod tests {
         assert!(templates.get("gone").is_err() && templates.get("../templates/plain").is_err());
         assert_eq!(templates.get_or_default("gone").id, "plain");
         assert_eq!(Templates::new(&tmp.path().join("nowhere")).get_or_default("gone").id, "plain");
-    }
-
-    /// The types of the writer's own that an earlier version kept are each the
-    /// type that comes with Glaukopis nearest to it, through others of theirs.
-    #[test]
-    fn types_of_ones_own_kept_before_are_each_the_nearest_that_comes_with_glaukopis() {
-        let tmp = tempfile::tempdir().unwrap();
-        let resources = tmp.path().join("resources");
-        fs::create_dir_all(resources.join("templates")).unwrap();
-        for id in ["plain", "article"] {
-            fs::write(resources.join(format!("templates/{id}.json")), format!(r#"{{"id":"{id}","name":"{id}"}}"#))
-                .unwrap();
-        }
-        let thesis = r#"{"id":"thesis","name":"Thesis","style":"chicago-author-date"}"#;
-        fs::write(resources.join("templates/thesis.json"), thesis).unwrap();
-        let own = tmp.path().join("types");
-        fs::create_dir_all(&own).unwrap();
-        fs::write(own.join("my-memoir.json"), r#"{"id":"my-memoir","name":"My memoir","group":"own"}"#).unwrap();
-        // As an earlier version wrote them: whole, with what each was made from.
-        let before = tmp.path().join("templates");
-        fs::create_dir_all(&before).unwrap();
-        let kept = [
-            ("my-journal", Some("my-house-style")),
-            ("my-house-style", Some("article")),
-            ("my-thesis", Some("thesis")),
-            ("from-nothing", None),
-            ("from-what-is-gone", Some("gone")),
-            ("round", Some("about")),
-            ("about", Some("round")),
-            ("my-memoir", Some("article")),
-        ];
-        for (id, base) in kept {
-            let base = base.map(|b| format!(r#","basedOn":"{b}""#)).unwrap_or_default();
-            // The style of their house, which the journal's is too; the thesis has that of its own type.
-            let style = match id {
-                "my-house-style" => "apa",
-                "my-thesis" => "chicago-author-date",
-                _ => "",
-            };
-            let said = format!(
-                r#"{{"id":"{id}","name":"{id}","group":"own","look":{{"font":{{"size":11}},"style":"{style}"}}{base}}}"#
-            );
-            fs::write(before.join(format!("{id}.json")), said).unwrap();
-        }
-        // The writer's changes of the plain document's look, and what is no type.
-        fs::write(before.join("plain.json"), r#"{"look":{"style":"apa"}}"#).unwrap();
-        fs::write(before.join("broken.json"), "{").unwrap();
-        fs::write(before.join("notes.txt"), "").unwrap();
-
-        let templates = Templates::new(&resources).with_own(&own);
-        let nearest = templates.nearest_before(&before);
-        let to = |nearest: &str| TypeBefore { nearest: nearest.into(), style: None };
-        let expected: BTreeMap<String, TypeBefore> = [
-            ("my-journal", TypeBefore { nearest: "article".into(), style: Some("apa".into()) }),
-            ("my-house-style", TypeBefore { nearest: "article".into(), style: Some("apa".into()) }),
-            ("my-thesis", to("thesis")),
-            ("from-nothing", to("plain")),
-            ("from-what-is-gone", to("plain")),
-            ("round", to("plain")),
-            ("about", to("plain")),
-            ("broken", to("plain")),
-        ]
-        .into_iter()
-        .map(|(a, b)| (a.to_owned(), b))
-        .collect();
-        assert_eq!(nearest, expected, "one that is a type here now is not among them, nor the plain document");
-        assert!(templates.nearest_before(&tmp.path().join("nowhere")).is_empty());
     }
 
     /// A type of the writer's own is kept whole in a folder of its own, listed

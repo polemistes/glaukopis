@@ -16,11 +16,6 @@
  * Nothing is asked or said where no project is of an earlier version. The
  * pass is marked done in the settings of this computer once every project
  * was read; one that could not be is said, and tried again at the next start.
- *
- * The document types of the writer's own that an earlier version kept on this
- * computer are read first, by every first window, whether the pass is done or
- * not (`readTypesBefore`): a document that says one is given the type nearest
- * to it, here and where it is opened later.
  */
 
 import * as Y from 'yjs';
@@ -31,22 +26,16 @@ import {
   projectLoad,
   type ProjectInfo,
 } from '$lib/api/projects';
-import { templatesBefore } from '$lib/api/templates';
 import { FORM, formOfStored } from '$lib/editor/form';
 import { newTextLanguage, t, term } from '$lib/i18n';
 import { openProjects } from '$lib/project/open-projects.svelte';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
-import { knowTypesBefore, typesBefore } from '$lib/project/model/types-before';
 import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 
-/**
- * The pass of this version: a later one with a pass of its own raises it. The
- * second came with the typesetting made anew, which lets go of how documents
- * were made to look and of the writer's own document types.
- */
-export const SHAPED = 2;
+/** The pass of this version: a later one with a pass of its own raises it. */
+export const SHAPED = 1;
 
 /** What the pass shows of itself, in the window that has nothing else in it yet. */
 export type ShapingNow =
@@ -85,40 +74,14 @@ export function shapingOf(
       }
     }
     if (doc.getMap('nodes').size === 0 && doc.getMap('maps').size === 0) return null;
-    const types = typesBefore();
-    if (!needsMigration(doc, types)) return null;
+    if (!needsMigration(doc)) return null;
     const before = Y.encodeStateAsUpdate(doc);
     const vector = Y.encodeStateVector(doc);
-    doc.transact(() => migrate(doc, name, newTextLanguage(), term, undefined, types));
+    doc.transact(() => migrate(doc, name, newTextLanguage(), term));
     return { before, change: Y.encodeStateAsUpdate(doc, vector) };
   } finally {
     doc.destroy();
   }
-}
-
-/** The reading of the types of before, once in a window. */
-let reading: Promise<void> | null = null;
-
-/**
- * Reads the document types of the writer's own that an earlier version kept on
- * this computer, with the type nearest to each, once: what a project that says
- * one is brought into shape with (`project/model/types-before.ts`). The type
- * new documents are given, where the settings name one of them, is the
- * nearest too. What cannot be read is passed over.
- */
-export function readTypesBefore(): Promise<void> {
-  reading ??= (async () => {
-    try {
-      const before = await templatesBefore();
-      knowTypesBefore(before);
-      const usual = settings.value.defaultTemplate;
-      if (usual && Object.hasOwn(before, usual))
-        settings.set('defaultTemplate', before[usual].type);
-    } catch (error) {
-      console.warn('the document types of an earlier version could not be read', error);
-    }
-  })();
-  return reading;
 }
 
 /** Lets the window draw and answer between one project and the next. */
@@ -143,7 +106,6 @@ async function shapingOnDisk(info: ProjectInfo): Promise<Shaping | null> {
 export async function bringProjectsIntoShape(
   show: (now: ShapingNow | null) => void,
 ): Promise<boolean> {
-  await readTypesBefore();
   if (settings.value.projectsShaped >= SHAPED) return true;
   show({ kind: 'looking' });
   // Where the program is left, the question stays until the window is gone.
