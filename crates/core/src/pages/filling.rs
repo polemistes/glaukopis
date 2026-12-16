@@ -979,7 +979,7 @@ impl Maker<'_> {
 
     /// All that a box carries has room in it, where it may be so high, and no word is wider than its line.
     fn has_room(&self, there: &Loaded, most: f64) -> bool {
-        let too_full = |put: &Put| matches!(&put.what, Stands::Line(line) if line.too_full());
+        let too_full = |put: &Put| matches!(&put.what, Stands::Line(line) if line.too_wide());
         let things = || there.pieces.iter().flat_map(|piece| &piece.filled.things);
         (there.rest.is_empty() || self.waits(&there.rest)) && there.down <= most + 0.01 && !things().any(too_full)
     }
@@ -1164,7 +1164,7 @@ impl Maker<'_> {
 
     /// All of the text that was to stand in a box has room there: no picture waits, and no word is wider than its line.
     fn ends_in(&self, poured: &Poured) -> bool {
-        let too_full = |put: &Put| matches!(&put.what, Stands::Line(line) if line.too_full());
+        let too_full = |put: &Put| matches!(&put.what, Stands::Line(line) if line.too_wide());
         let things = || poured.pieces.iter().flat_map(|piece| &piece.filled.things);
         self.ends(&poured.next)
             && poured.next.put_off.is_empty()

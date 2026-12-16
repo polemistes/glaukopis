@@ -240,7 +240,7 @@ impl Words {
             };
             let lines = set.lines(&want);
             let high = up + down + lines.len().saturating_sub(1) as f64 * self.look.line_spacing;
-            let fits = high <= height + 0.01 && !lines.iter().any(Line::too_full);
+            let fits = high <= height + 0.01 && !lines.iter().any(Line::too_wide);
             let y = up + (height - high).max(0.0) * part_of(self.stands);
             let at = |n: usize, line: &Line| (line.room.x, y + n as f64 * self.look.line_spacing);
             (lines.iter().enumerate().map(|(n, line)| (at(n, line), *line)).collect(), fits)

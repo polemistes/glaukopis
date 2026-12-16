@@ -197,12 +197,21 @@ pub struct Line {
     /// lines, in parts of their size, as the writer asked something of it.
     pub gives: f64,
     pub carry: Carry,
+    /// It ends where it does only because a word was wider than its line: divided though that was not to be, or
+    /// broken at the side.
+    pub broken: bool,
 }
 
 impl Line {
     /// More than its room, though its spaces are as close as they may be.
     pub fn too_full(&self) -> bool {
         self.ratio < -1.02
+    }
+
+    /// A word on it is wider than its room: it is too full, or the word was divided or broken for that. Where text
+    /// is made smaller until it has room, it has none yet.
+    pub fn too_wide(&self) -> bool {
+        self.too_full() || self.broken
     }
 
     /// How much more room the writer asked for over it, or less; nothing
@@ -620,6 +629,7 @@ impl Measured {
                     loose,
                     gives: given,
                     carry: Carry { ratio: settled as f32, hyphens, ..Carry::default() },
+                    broken: end.forced > 0.0,
                 };
                 match best.iter_mut().find(|b| b.0 == line) {
                     Some(b) if b.1 <= total => {}
@@ -697,11 +707,19 @@ impl Measured {
         let divided =
             |at: usize| self.ready.places.divided.iter().any(|(there, _)| there.start <= at && at < there.end);
         for word in words {
-            // One word of letters, with no more than signs before and after it: an address or the like is no word of a
-            // language, and has no hyphen put into it.
+            // One word of letters between spaces, with no more than signs before and after it: an address or the like
+            // is no word of a language, and has no hyphen put into it.
+            let from = text[..word.start].rfind(char::is_whitespace).map_or(0, |at| at + 1);
+            let to = text[word.end..].find(char::is_whitespace).map_or(text.len(), |at| word.end + at);
             let mut parts =
-                text[word.clone()].split_word_bound_indices().filter(|(_, w)| w.chars().any(char::is_alphanumeric));
-            if let (Some((begin, one)), None) = (parts.next(), parts.next())
+                text[from..to].split_word_bound_indices().filter(|(_, w)| w.chars().any(char::is_alphanumeric));
+            let one_word = match (parts.next(), parts.next()) {
+                (Some((begin, one)), None) if word.start <= from + begin && from + begin + one.len() <= word.end => {
+                    Some((from + begin - word.start, one))
+                }
+                _ => None,
+            };
+            if let Some((begin, one)) = one_word
                 && let Some(lang) = language(self.ready.look_at(word.start + begin))
                 && one.chars().count() >= 4
                 && one.chars().all(|c| c.is_alphabetic() || c == '\u{2019}' || c == '\'')
@@ -718,6 +736,12 @@ impl Measured {
             for n in self.first_at(word.start) + 1..self.first_at(word.end) {
                 let (before, c) = (self.cluster(n - 1), self.cluster(n));
                 if c.start >= word.end || matches!(c.kind, Kind::Space | Kind::Fixed) {
+                    continue;
+                }
+                // The sign of a note stays with the word it is after, and no line begins with a full stop or the like.
+                let sign = self.ready.notes.iter().any(|note| note.1 == c.start);
+                let first = text[c.start..].chars().next();
+                if sign || (c.kind == Kind::Letter && first.is_some_and(|first| !first.is_alphanumeric())) {
                     continue;
                 }
                 // After a space in words that were to stand on one line, the line ends at the word.

@@ -138,12 +138,18 @@ fn a_word_wider_than_its_line_is_divided_where_its_language_allows_and_else_brok
                 assert!(end_of(&m, l) < width + 1.0, "{width}: {} {:?}", end_of(&m, l), &text[l.start..l.end]);
             }
             let within = |range: &std::ops::Range<usize>, l: &Line| range.start < l.end && l.end < range.end;
-            // The word is divided with a hyphen, where its language allows it.
+            // The word is divided with a hyphen, where its language allows it; where a part of it that its language
+            // gives is itself wider than the line, as in the narrowest, that is broken at the side. Each such line is
+            // told to be divided only for that.
             let divided: Vec<&Line> = lines.iter().filter(|l| within(&long, l)).collect();
-            assert!(!divided.is_empty() && divided.iter().all(|l| l.hyphen), "{width}: {divided:?}");
+            let by_language = divided.iter().filter(|l| l.hyphen).count();
+            assert!(by_language > 0 && (width < 90.0 || by_language == divided.len()), "{width}: {divided:?}");
+            assert!(divided.iter().all(|l| l.broken), "{width}: {divided:?}");
             // The address is no word of a language: it is broken at the side, with no hyphen.
             let broken: Vec<&Line> = lines.iter().filter(|l| within(&address, l)).collect();
             assert!(!broken.is_empty() && (usual || broken.iter().all(|l| !l.hyphen)), "{width}: {broken:?}");
+            // Where nothing was wider than its line, no line is told so.
+            assert!(lines.iter().filter(|l| !within_any(&[&long, &address], l)).all(|l| !l.broken));
         }
         // Where there is room it is not divided.
         let lines = whole(&m, 500.0);

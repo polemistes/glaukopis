@@ -231,7 +231,7 @@ pub fn over(book: &Book, page: &Page, of: &PageBox) -> Trouble {
         let first = things().next()?;
         flow.read.items.get(first.of.item())?.place.element.as_deref().map(str::to_owned)
     });
-    let wide = things().any(|put| matches!(&put.what, Stands::Line(line) if line.too_full()));
+    let wide = things().any(|put| matches!(&put.what, Stands::Line(line) if line.too_wide()));
     let Left { lines, others } = of.left;
     Trouble::Over { page: page.number, name: of.name.to_string(), contains, lines, others, wide }
 }

@@ -536,6 +536,7 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
                 loose,
                 gives,
                 carry: _,
+                broken: _,
             } = line;
             (0u8, start, end, hyphen, last).hash(h);
             numbers(&[room.x, room.width, *loose, *gives], h);

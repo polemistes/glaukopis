@@ -1217,7 +1217,9 @@ Text stays inside its box, and inside its cell in a table. A word that is wider
 than its line, as a long name or an address in a narrow column, is divided where
 its language allows it, also where you have turned dividing off; where that is
 not enough, it is broken at the side of the line, with no hyphen. A cell grows
-downwards as far as its text needs.
+downwards as far as its text needs. In a box whose text is made smaller until it
+has room, such a word makes it smaller as well, and it is divided only where the
+text is as small as it may be and the word still has no room.
 
 **Click** something on a page to take it. The first click takes the
 paragraph, the heading, the note or the image; click again to go further in, to
