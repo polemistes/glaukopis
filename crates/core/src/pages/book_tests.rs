@@ -1350,6 +1350,9 @@ fn divisions_are_counted(read: &Read, design: &Design) {
     assert_eq!(carried == 0, design.divisions.is_empty());
 }
 
+/// How many changes each divided document is followed through.
+const CHANGES: usize = 90;
+
 #[test]
 fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
     let only = std::env::var("GLAUKOPIS_THROW").ok();
@@ -1365,7 +1368,7 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
         let mut drawn = Dice(dice.0 ^ 0x5555);
         let mut stamps = Stamps::default();
         let (mut again, mut all) = (0, 0);
-        for n in 0..90 {
+        for n in 0..CHANGES {
             stamps.hold(&book, &mut drawn);
             let what = match dice.next(8) {
                 0..=2 => change_elements(&mut doc, &mut dice),
@@ -1404,7 +1407,8 @@ fn divided_documents_after_a_change_are_as_if_all_were_made_from_the_start() {
             all += book.pages.len();
         }
         eprintln!("divided {which}: {again} of {all} pages were made");
-        assert!(again * 4 < all * 3, "{which}: {again} of {all}");
+        // Of a document of one page that page is made again for nearly every change: there is nothing to keep.
+        assert!(again * 4 < all * 3 || all <= CHANGES, "{which}: {again} of {all}");
     }
 }
 
@@ -2000,8 +2004,20 @@ fn broken_only_where_there_is_no_room(book: &Book) {
             Stands::Whole { scale, broken: Some(width) } => {
                 let (whole, frame) = (book.flow.whole(at.put.of).unwrap(), book.flow.whole_as(at.put.of, Some(*width)));
                 let frame = frame.unwrap();
-                assert!(frame.width() < whole.width() && frame.height() > whole.height(), "{width}");
-                assert!(*scale > 0.99 || frame.width().to_pt() * scale < *width, "{width}");
+                assert!(
+                    frame.width() < whole.width() && frame.height() > whole.height(),
+                    "broken in {width}: whole {:?} by {:?}, broken {:?} by {:?}",
+                    whole.width(),
+                    whole.height(),
+                    frame.width(),
+                    frame.height()
+                );
+                assert!(
+                    // Made smaller, it is as wide as its room, which rounding may make a little more.
+                    *scale > 0.99 || frame.width().to_pt() * scale < *width + 1e-6,
+                    "broken in {width}, made {scale} as large: {:?} wide",
+                    frame.width()
+                );
             }
             _ => {}
         }

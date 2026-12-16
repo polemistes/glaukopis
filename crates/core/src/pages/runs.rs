@@ -105,9 +105,11 @@ fn begins_well(line: &&Line) -> bool {
     !line.too_full() && (line.last || line.ratio <= TOO_OPEN)
 }
 
-/// How far from their best the spaces are of all that stands on a line with this, which is to reach the side.
+/// How far from their best the spaces are of all that stands on a line with this, which is to reach the side or is
+/// too full for its room.
 fn looseness(line: &Line, look: &Look) -> f64 {
-    if look.align == Align::Justified && !line.last { line.ratio } else { 0.0 }
+    // A last line that is too full was chosen to be pressed with all that stands on its line, as a full one is.
+    if look.align == Align::Justified && (!line.last || line.ratio < 0.0) { line.ratio } else { 0.0 }
 }
 
 impl Flow {
