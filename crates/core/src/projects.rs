@@ -135,6 +135,10 @@ pub struct ProjectInfo {
     /// The files of the fonts that it carries, by their hashes.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub fonts: Vec<String>,
+    /// The files of the profiles of printing presses that it carries, by
+    /// their hashes: so that the library can say which projects use one.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub profiles: Vec<String>,
     /// The references the project cites, by their ids: so that the library
     /// can say where a work is cited. Nothing for a project last saved
     /// before this was kept.
@@ -651,6 +655,7 @@ impl Projects {
                 info.references = s.references;
                 info.pictures = s.pictures;
                 info.fonts = s.fonts;
+                info.profiles = s.profiles;
                 info.cited = s.cited;
                 if let Some(name) = s.name.filter(|n| !n.trim().is_empty()) {
                     info.name = Self::fit_name(&name);
@@ -884,6 +889,7 @@ impl Projects {
         copy.references = source.references;
         copy.pictures = source.pictures;
         copy.fonts = source.fonts;
+        copy.profiles = source.profiles;
         copy.cited = source.cited;
         copy.folder = source.folder;
         // The files read beside the text go with it; where it was left does not.
@@ -1144,6 +1150,8 @@ pub struct Summary {
     pub pictures: Vec<String>,
     /// The files of the fonts that it carries, each by its hash.
     pub fonts: Vec<String>,
+    /// The files of the profiles of presses that it carries, each by its hash.
+    pub profiles: Vec<String>,
     /// The references cited, each by its id.
     pub cited: Option<Vec<String>>,
 }
@@ -1462,6 +1470,8 @@ mod tests {
             maps: vec![MapInfo { id: "m".into(), name: "Map".into(), elements: 3 }],
             words: 120,
             references: 2,
+            fonts: vec!["f".repeat(64)],
+            profiles: vec!["c".repeat(64)],
             cited: Some(vec!["r1".into(), "r2".into()]),
             ..Default::default()
         };
@@ -1470,8 +1480,11 @@ mod tests {
         assert_eq!(info.name, "A better name");
         assert_eq!(info.maps[0].elements, 3);
         assert_eq!(info.cited.as_deref(), Some(&["r1".to_owned(), "r2".to_owned()][..]));
+        assert_eq!((info.fonts.len(), info.profiles.len()), (1, 1), "what it carries is kept");
+        assert_eq!(p.info(&a.id).unwrap().profiles, info.profiles, "and read again");
         let copy = p.duplicate(&a.id, "B").unwrap();
         assert_eq!(copy.cited, info.cited, "a copy cites what the project did");
+        assert_eq!((copy.fonts, copy.profiles), (info.fonts.clone(), info.profiles.clone()), "and carries what it did");
         let loaded = p.load(&a.id).unwrap();
         assert_eq!(loaded.state.as_deref(), Some(&b"STATE"[..]));
         assert!(loaded.updates.is_empty());

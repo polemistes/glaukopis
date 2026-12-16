@@ -214,6 +214,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         references: 1,
         pictures: vec![taken_in.files[0].hash.clone()],
         fonts: vec!["0".repeat(64)],
+        profiles: vec!["1".repeat(64)],
         cited: Some(vec!["reference".into()]),
     };
     let project = projects.save_state(&project.id, b"state", Some(summary)).unwrap();

@@ -25,6 +25,8 @@ struct Shown {
     pictures: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     fonts: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    profiles: Vec<String>,
     cited: Option<Vec<String>>,
 }
 
@@ -45,6 +47,7 @@ impl Shown {
             references: info.references,
             pictures: info.pictures,
             fonts: info.fonts,
+            profiles: info.profiles,
             cited: info.cited,
         }
     }
@@ -60,6 +63,7 @@ impl Shown {
         info.references = self.references;
         info.pictures = self.pictures;
         info.fonts = self.fonts;
+        info.profiles = self.profiles;
         info.cited = self.cited;
     }
 }
@@ -220,6 +224,25 @@ mod tests {
         // Nothing said takes nothing away.
         facts.write(&BTreeMap::from([(a.id.clone(), None)])).unwrap();
         assert_eq!(projects.info(&a.id).unwrap().words, 40);
+    }
+
+    #[test]
+    fn the_fonts_and_the_profiles_of_presses_a_project_carries_go_with_what_the_list_shows() {
+        let (_tmp, projects) = projects();
+        let a = projects.create("The Iliad").unwrap();
+        let met: BTreeSet<String> = [a.id.clone()].into();
+        let facts = Facts { projects: &projects, met: &met };
+        let (font, profile) = ("f".repeat(64), "c".repeat(64));
+        let elsewhere = format!(
+            r#"{{"name":"The Iliad","description":"","maps":[],"words":0,"references":0,"pictures":[],"fonts":["{font}"],"profiles":["{profile}"],"cited":null}}"#
+        );
+        facts.write(&BTreeMap::from([(a.id.clone(), Some(elsewhere.clone()))])).unwrap();
+        let info = projects.info(&a.id).unwrap();
+        assert_eq!((info.fonts, info.profiles), (vec![font], vec![profile]));
+        assert_eq!(facts.read().unwrap()[&a.id], elsewhere, "written as it is read");
+        // One that carries none says nothing of them.
+        projects.update_info(&a.id, |info| info.profiles.clear()).unwrap();
+        assert!(!facts.read().unwrap()[&a.id].contains("profiles"));
     }
 
     #[test]
