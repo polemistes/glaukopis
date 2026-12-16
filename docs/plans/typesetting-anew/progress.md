@@ -1369,7 +1369,29 @@ thread the package, the scripts and what they found.
 
 For the steps that come:
 
-- *Change a kind of your own…* offers how a kind looks, which reaches only how it is shown where one writes.
 - `e2e/help.mjs` asks for a chapter *Snippets* of the guide, which is gone; Help is off.
 - Step 28a, one's own designs and types between two computers and with someone a document is shared with, waits for the
   owner. The installers for Windows and macOS only when the owner asks.
+
+## Step 28b, what the owner said of the list the second time (2026-12-16)
+
+Built whole, as record 0222 says, on Opus: the main thread how a kind looks, said in one place; three helpers what is lost
+or let be in silence, the fonts a document carries, and two kinds of file with what the server takes. The Arch package
+0.3.3-9 was made on the owner's asking before the last checks.
+
+- **How a kind looks**: a kind has no look of its own; **Look** opens everything about it on the pages, for the whole
+  document, as a way of its own (`over: 'kind'`) asked of the core by its style; the text shows only what the design sets
+  of each kind, for each side by the design of its document. The kinds remembered across projects are gone.
+- **Put together**, the core's tests of what changed found a fault of the engine: the last part of a table divided between
+  pages was not put where the picture after it in the same row stood on the same page (`put_all` of `putting.rs` found the
+  table by what it was of alone). Mended. Its test of a turned table asked a row of the body to stand past the side, where
+  only a head can.
+- **Scripts**: `kind-look` (new, 17), `kinds-of-passage` (23), `synchronization` (35), `fonts-carried` (23), `pages-past`
+  (new, 16) pass. What they found was of the scripts: a server built the day before, a view left in the library, the summary
+  a shared document had saved read for what it holds, a selector made of a script.
+- `capped.sh` says in its first line the jobs of the computer, also where the command is given fewer.
+
+For the steps that come:
+
+- The owner's own server shows its limits once it is brought up to this version; a package of it is made when they ask.
+- A head of a table too high for a turned page is always too high for an upright one too: both are told.

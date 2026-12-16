@@ -70,7 +70,7 @@ session, and the table goes on:
 | 27f | Less memory, and two things that follow what is moved | done 2026-12-16, after 27b to 27e, with no other session beside it |
 | 28 | The change-over (stage G) | built 2026-12-16; done when the owner says so, and into `main` only on the owner's word |
 | 28a | Designs and types of one's own between two computers, and with someone a document is shared with (of stage G) | waits for the owner, who cannot try it now (2026-12-16) |
-| 28b | What the owner said of the list, the second time: how a kind looks, what is cut off, fonts, and what the server takes | **next** (the owner, 2026-12-16) |
+| 28b | What the owner said of the list, the second time: how a kind looks, what is cut off, fonts, and what the server takes | done 2026-12-16; nothing is next: 28 is done when the owner says so, and 28a waits for them |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
