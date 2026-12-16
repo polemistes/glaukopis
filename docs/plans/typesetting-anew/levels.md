@@ -126,6 +126,8 @@ sign says so. Of a table that is too wide, on, its letters are made smaller with
 - **The box of the running text goes as any other** (the owner found this). Gone from one page, the text goes on in the next page that has one.
   Gone from all pages, what stands in no box is not printed, and no page is made for it; that is told as a box that is full is, on the pages
   and before they are printed. The engine puts such a box in by itself today where the last of the pages has none (`paging.rs`): that goes.
+  **The text gets as many pages as it needs, as now**: the last design of the pages comes again until the text has ended, also after pages
+  laid by hand. Only where that design itself has no box for the text is there none.
 - **A box may contain an other part** by its id, as it did by its label: every chapter's *Key terms*. A label puts nothing in a box.
 - The poster, the leaflet and the book cover have empty boxes, and the letter one for whom it goes to. *When*, *Where*, *Details*, *Front*, *Back*,
   *Flap*, *Recipient* and *Blurb* go from the catalogue.
