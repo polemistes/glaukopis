@@ -1,5 +1,5 @@
 // The bar of a side on one line (record 0171): in a wide window everything
-// stands in the bar but Print… and Export…, which are in More at its end and
+// stands in the bar but Print…, Print as a booklet… and Export…, which are in More at its end and
 // still open the print dialog's pages and the dialog of the kinds of file.
 // Narrowed step by step, the bar keeps its height: the least used go into
 // More one group at a time, the marks of whitespace, spelling, Find, undo
@@ -83,7 +83,11 @@ try {
     JSON.stringify(wide),
   );
   const wideRows = await more(app);
-  check('More holds Print… and Export… alone', JSON.stringify(wideRows) === JSON.stringify(['Print…', 'Export…']), JSON.stringify(wideRows));
+  check(
+    'More holds Print…, Print as a booklet… and Export… alone',
+    JSON.stringify(wideRows) === JSON.stringify(['Print…', 'Print as a booklet…', 'Export…']),
+    JSON.stringify(wideRows),
+  );
   await app.screenshot('bars-1-wide');
 
   await more(app, 'Export…');
