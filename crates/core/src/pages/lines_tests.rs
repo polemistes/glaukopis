@@ -135,7 +135,8 @@ fn a_word_wider_than_its_line_is_divided_where_its_language_allows_and_else_brok
             covers(&m, &lines);
             for l in &lines {
                 assert!(!l.too_full(), "{width}: {:?}", &text[l.start..l.end]);
-                assert!(end_of(&m, l) < width + 1.0, "{width}: {} {:?}", end_of(&m, l), &text[l.start..l.end]);
+                // A hyphen or a stop hangs a little past the side.
+                assert!(end_of(&m, l) < width + 3.0, "{width}: {} {:?}", end_of(&m, l), &text[l.start..l.end]);
             }
             let within = |range: &std::ops::Range<usize>, l: &Line| range.start < l.end && l.end < range.end;
             // The word is divided with a hyphen, where its language allows it; where a part of it that its language

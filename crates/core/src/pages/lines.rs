@@ -684,9 +684,8 @@ impl Measured {
     /// that they are had only where nothing else has room; and only such words
     /// are looked at, so that a paragraph with none costs nothing more.
     fn last_resort(&self, want: &Want, ends: &mut Vec<End>) {
-        let look = &self.ready.look;
-        let indent = want.first.unwrap_or(0.0).max(look.indent_hanging).max(0.0);
-        let narrowest = want.rooms.iter().map(|room| room.width).fold(f64::INFINITY, f64::min) - indent;
+        // Not less what a line is set in by: a word that has room without that goes to a line that is not.
+        let narrowest = want.rooms.iter().map(|room| room.width).fold(f64::INFINITY, f64::min);
         if !narrowest.is_finite() || narrowest <= 0.0 {
             return;
         }
