@@ -25,7 +25,8 @@ fn speaking(more: Value) -> Design {
         styles[style].as_object_mut().unwrap().extend(said.as_object().unwrap().clone());
     }
     for (style, more) in more.as_object().unwrap() {
-        styles[style].as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let style = styles.as_object_mut().unwrap().entry(style).or_insert_with(|| json!({}));
+        style.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
     }
     small(300.0, 180.0, styles)
 }
@@ -78,7 +79,8 @@ fn a_speech_that_goes_on_over_a_page_says_so_at_both_sides() {
         parted += 1;
         let said = words(&flow, page);
         assert!(said.last().unwrap().trim_end().ends_with(['.', '!']), "page {} ends with {said:?}", page.number);
-        let under = broken(page);
+        // A page within the speech has the name over it too.
+        let under: Vec<_> = broken(page).into_iter().filter(|(words, _, _)| words == "(MORE)").collect();
         assert_eq!(under.len(), 1, "page {}: {under:?}", page.number);
         let (words, x, below) = &under[0];
         assert_eq!(words, "(MORE)");

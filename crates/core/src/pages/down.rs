@@ -1092,6 +1092,9 @@ impl Flow {
         things.extend(rule);
         self.put_all(&foot, space, &mut things);
         let seen = last.into_iter().flatten().map(|n| self.set_after(n)).max();
+        // Where the next box begins was looked at to come to this: what stands with the one before it, and the words
+        // over what goes on after a break, are of that thing.
+        let seen = seen.map(|seen| if self.is_done(&at) { seen } else { seen.max(at.item) });
         let put_off = laid.put_off(count, from);
         let next = State { at, begins, owed, beside, put_off, ..State::default() };
         let last = rows.last().map(|r| r.of.item());

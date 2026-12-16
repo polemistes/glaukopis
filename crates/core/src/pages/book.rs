@@ -8,7 +8,7 @@
 //! hundreds of changes.
 
 use super::design::Design;
-use super::flow::{At, Called, Flow, Of, Owed, Rest, State};
+use super::flow::{Aside, At, Called, Flow, Of, Owed, Rest, Stands, State};
 use super::paging::{Maker, Page, PageBox, pages};
 use super::reading::Read;
 use super::running::{self, Running};
@@ -121,6 +121,10 @@ impl Moved {
             filled.turned = filled.turned.map(|n| self.to(n));
             piece.space.goal = piece.space.goal.map(|(item, at)| (self.to(item), at));
             for put in &mut filled.things {
+                // The words at a break between boxes are said by the style of a thing, which has moved with it.
+                if let Stands::Aside { what: Aside::Broken(item), .. } = &mut put.what {
+                    *item = self.to(*item);
+                }
                 put.of = match put.of {
                     Of::Item(item) => Of::Item(self.to(item)),
                     Of::Picture { item, nth } => Of::Picture { item: self.to(item), nth },
