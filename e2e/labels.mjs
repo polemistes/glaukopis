@@ -9,6 +9,7 @@
 // none. The text follows, and so do the words that point.
 //
 //     node e2e/labels.mjs
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -89,9 +90,17 @@ const labelsOnPages = (captions) => [...CAPTIONS, 'Shipwords'].map((w) => labelO
 
 /** Gives the n-th image of the text a label in its panel; one of the writer's own is written. */
 const labelImage = async (n, value, written) => {
-  const picture = await app.exec(`return document.querySelectorAll('.text-view figure.figure .picture')[arguments[0]]`, n);
-  await app.click(picture);
-  await app.waitFor('.figure-panel #figure-label', 4000);
+  const picture = () => app.exec(`return document.querySelectorAll('.text-view figure.figure .picture')[arguments[0]]`, n);
+  await app.click(await picture());
+  // The first press of a text that is not being written in begins writing in it, as a hand finds: press once more,
+  // at the picture as it is drawn then.
+  try {
+    await app.waitFor('.figure-panel #figure-label', 1500);
+  } catch {
+    await sleep(300);
+    await app.click(await picture());
+    await app.waitFor('.figure-panel #figure-label', 4000);
+  }
   await sleep(200);
   const options = await app.exec(`return [...document.querySelectorAll('.figure-panel #figure-label option')].map((o) => o.textContent.trim())`);
   await app.exec(
@@ -176,7 +185,11 @@ try {
     await drawn(app);
     return onPages();
   })();
-  check('on the pages the same labels and numbers', labelsOnPages(pages.captions).join('|') === '|Figure 1|Map 1|Figure 2||Table 1', labelsOnPages(pages.captions).join('|'));
+  // What stands before a caption is drawn by the engine and is no word of the writer's: it is read in the PDF of the pages.
+  const printedLabels = async () =>
+    labelsOnPages(execFileSync('pdftotext', [(await app.exportAs('pdf')).path, '-'], { encoding: 'utf8' }).split('\n')).join('|');
+  let labels = await printedLabels();
+  check('on the pages the same labels and numbers', labels === '|Figure 1|Map 1|Figure 2||Table 1', labels);
   check('and the same words that point', /See Figure 2, Map 1, Table 1 and \(1\)\./.test(pages.pointing), pages.pointing);
   await wordAt(app, 'Coastwords');
   await app.screenshot('labels-2-pages');
@@ -235,8 +248,8 @@ try {
   pages = await onPages();
   check(
     'said of all images, those that say none have the label Figure, counted among the others',
-    labelsOnPages(pages.captions).join('|') === 'Figure 1|Figure 2|Map 1|Figure 3|Figure 4|Table 1',
-    labelsOnPages(pages.captions).join('|'),
+    (labels = await printedLabels()) === 'Figure 1|Figure 2|Map 1|Figure 3|Figure 4|Table 1',
+    labels,
   );
   check('and the words that point follow', /See Figure 3, Map 1, Table 1 and \(1\)\./.test(pages.pointing), pages.pointing);
 
@@ -248,8 +261,8 @@ try {
   pages = await onPages();
   check(
     'one by itself can still have none',
-    labelsOnPages(pages.captions).join('|') === '|Figure 1|Map 1|Figure 2|Figure 3|Table 1',
-    labelsOnPages(pages.captions).join('|'),
+    (labels = await printedLabels()) === '|Figure 1|Map 1|Figure 2|Figure 3|Table 1',
+    labels,
   );
   await wordAt(app, 'Harbourwords');
   await app.screenshot('labels-4-one-without');
