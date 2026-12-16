@@ -854,6 +854,7 @@ export type SettingsKnown = Record<
   | 'lines'
   | 'uses'
   | 'spine'
+  | 'labels'
   | 'parts'
   | 'divisions',
   SettingsOf
