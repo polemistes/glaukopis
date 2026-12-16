@@ -102,9 +102,11 @@ compressed swap kept in that memory, pages of 4 kB.
   holds 20 of the 30 GB. A build that runs out of memory in the editor's
   own scope takes the editor down, and the session with it: this is why
   heavy commands go through `capped.sh`. Half of the memory, which is its
-  cap where nothing is said, is too much when the desktop is full: read
-  `MemAvailable` first, and with less than 10 GB free give
-  `CAPPED_MEMORY=5G`, which is two compilers.
+  cap where nothing is said, is too much when the desktop is full: give the
+  cap that the command needs, which its log says after a run (`memory at
+  most …`; the core's tests some 6 GB with one compiler), read
+  `MemAvailable` first, and wait where less is free than that. A cap below
+  what a command needs stops it, and it ends as if the code had failed.
 - Installed for the tests: Tesseract 5.5.5 with the data of Danish, German, English,
   French, ancient Greek, Italian, Latin, Norwegian, Spanish and Swedish;
   Typst; Xvfb and WebKitWebDriver for the scripts of `e2e/`; the SDK and

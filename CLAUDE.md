@@ -316,12 +316,20 @@ which starts it where it takes `src-tauri` for the application.
 5. **Heavy builds** (makepkg, a release build, a full e2e run) run as a capped
    systemd unit of their own: `./capped.sh <name> <command>` (output in
    `run-<name>.log`). An out-of-memory kill inside the editor's scope takes
-   the whole editor down, and with it the session. The cap is half of the
-   machine's memory, or `CAPPED_MEMORY=5G` before the command: read
-   `MemAvailable` first and give less where little is free
-   (`docs/two-computers.md` has what each computer bears). A unit that
-   waits on memory is stopped by the script with the reason in its log:
-   run it again with fewer jobs, never leave one to crawl. Nothing large goes
+   the whole editor down, and with it the session. **The cap is what the
+   command needs, never less because little is free**: then wait, or run
+   fewer at once (the owner, 2026-12-16, after days of builds stopped at
+   caps too small for them, each taken for a failure of the code). Building
+   the core's tests takes some 6 GB with one compiler, in its last step,
+   whatever the jobs: `CAPPED_MEMORY=6G CARGO_BUILD_JOBS=1`, and 2 GB more
+   for each further compiler. The log says the most a command took and
+   whether it was stopped at its cap (`memory at most …`, `stopped at its
+   cap …`): a cap is given by that, and a run stopped there is no fault of
+   the code. Read `MemAvailable` first, and where less is free than the cap,
+   wait for other units to end (`docs/two-computers.md` has what each
+   computer bears). A unit that waits on memory is stopped by the script
+   with the reason in its log: run it again when more is free, or with fewer
+   jobs, never leave one to crawl. Nothing large goes
    into `/tmp` or a scratchpad, which are held in memory: a copy of a
    program goes into `target/copies/`.
 

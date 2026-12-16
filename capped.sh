@@ -3,7 +3,12 @@
 # the scope of the editor or the terminal it was started from: a build that
 # runs out of memory there takes the whole scope down with it. What the
 # command writes goes to run-<name>.log, whose last line is `exit <code>`,
-# and the code is this script's own too.
+# and the code is this script's own too. Before that line it says the most
+# memory the command took, and whether it was stopped at its cap: a command
+# stopped there ends as if it had failed of itself, as a compiler with an error.
+# A cap is given by what a command needs, never lowered below that because
+# little is free: then wait. The tests of the core need some 6 GB with one
+# compiler, in the last step of building them.
 #
 #   ./capped.sh <name> <command> [arguments…]   the command as it is given
 #   ./capped.sh <name> '<a line of shell>'      one argument is a line for sh
@@ -78,18 +83,41 @@ watch() {
 }
 
 code=0
+# What systemd says of the unit as it ends: how it ended, and the most memory it took.
+ended="$log.unit"
 # shellcheck disable=SC2016  # the line is for the shell inside the unit
-systemd-run --user --unit="$unit" --collect --wait -q \
+systemd-run --user --unit="$unit" --collect --wait \
   -p MemoryMax="$max" -p MemorySwapMax=0 -p OOMPolicy=stop \
   --working-directory="$PWD" --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
   --setenv=CARGO_BUILD_JOBS="$jobs" \
   /bin/sh -c 'log="$1"; shift; "$@" > "$log" 2>&1; code=$?; echo "exit $code" >> "$log"; exit $code' \
-  capped "$log" "$@" &
+  capped "$log" "$@" > "$ended" 2>&1 &
 running=$!
 watch &
 watching=$!
 wait "$running" || code=$?
 kill "$watching" 2>/dev/null || true
+
+# A unit that came to its cap is stopped there, and what was in it ends as if it had failed of itself, as a compiler
+# with an error (2026-12-16: the tests of the core were taken to have failed so, again and again): say so, and how much
+# it took, so that the next cap is given by what the command needs and not by what happens to be free.
+result=$(sed -n 's/.*Finished with result: *//p' "$ended" 2>/dev/null | tail -n 1)
+peak=$(sed -n 's/.*Memory peak: *\([^ ]*\).*/\1/p' "$ended" 2>/dev/null | tail -n 1)
+rm -f "$ended"
+said=""
+[ -z "$peak" ] || said="memory at most $peak under a cap of $(iec "$max")"
+if [ "$result" = "oom-kill" ]; then
+  said="${said:+$said
+}stopped at its cap of $(iec "$max"): it needs more than that; wait for memory to be free rather than give it less"
+fi
+# Before the last line, which is to stay `exit <code>` where the command came to its end.
+if [ -n "$said" ]; then
+  last=$(tail -n 1 "$log" 2>/dev/null || true)
+  case "$last" in
+    "exit "*) { sed '$d' "$log"; echo "$said"; echo "$last"; } > "$log.new" && mv "$log.new" "$log" ;;
+    *) echo "$said" >> "$log" ;;
+  esac
+fi
 
 # A unit stopped from outside, as when it ran out of its memory, wrote no last line of its own.
 case "$(tail -n 1 "$log" 2>/dev/null)" in
