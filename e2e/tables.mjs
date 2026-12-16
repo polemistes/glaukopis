@@ -162,9 +162,7 @@ try {
   await mark();
   const text = `${section('The catalogue')} .ProseMirror.body`;
 
-  // ---- a document that numbers its tables: a plain one does not (record 0140) ----
-  await app.chooseWhat('Thesis');
-  await sleep(300);
+  // ---- no type gives a table a label: each that is to be counted is given the label Table, which the plain document counts through it ----
 
   // ---- a table, asked for by its size ----
   await app.click(`${section('The catalogue')} .body`);
@@ -188,7 +186,7 @@ try {
   await until('the table', () => app.exists(`${text} figure.tabular table`));
   check(
     'the table stands after the paragraph',
-    (await tables(text)).join('') === '[*,*,* / ,, / ,,]',
+    (await tables(text)).join('') === ' [*,*,* / ,, / ,,]',
     (await tables(text)).join(''),
   );
   check(
@@ -532,11 +530,16 @@ try {
   const said = await until('the table to have its label', () =>
     app.exec(`return document.querySelector(arguments[0] + ' figure.tabular figcaption').dataset.label || null`, text),
   );
-  check('with the label Table it is Table 1', said.replace(/\u00a0/g, ' ').trim() === 'Table 1', said);
+  check('with the label Table it is Table 1', said.replace(/\u00a0/g, ' ').trim() === 'Table 1.', said);
   await app.screenshot('tables-5-panel');
   await labelled('');
   await until('the label to be gone', () =>
     app.exec(`return !document.querySelector(arguments[0] + ' figure.tabular figcaption').dataset.label`, text),
+  );
+  // And given again, so that it is as it was.
+  await labelled('table');
+  await until('the label to be back', () =>
+    app.exec(`return !!document.querySelector(arguments[0] + ' figure.tabular figcaption').dataset.label`, text),
   );
   await app.clickText('.table-panel .choices button', 'As it needs');
   await sleep(250);
@@ -570,6 +573,9 @@ try {
   await app.click('.popover .grid button[data-size="2x4"]');
   await app.waitGone('.popover');
   await until('the second table', async () => (await app.count(`${text} figure.tabular`)) === 2);
+  await labelTable(2);
+  await app.click(`${text} figure.tabular:nth-of-type(2) th`);
+  await sleep(150);
   // Capitals are lost to the driver once keys have been pressed together: the words are written small.
   await app.keys('ships');
   const second = await until('the number of the second', async () => {
@@ -715,6 +721,10 @@ try {
     'the table from the file',
     async () => (await app.count(`${text} figure.tabular`)) === 3,
   );
+  check(
+    'what is said of it is selected, to be changed',
+    (await app.exec(`return String(getSelection())`)) === 'Ships of the Achaeans',
+  );
   await labelTable(1);
   const ships = await until('the numbers anew', async () => {
     const all = await tables(text);
@@ -734,10 +744,6 @@ try {
         text,
       )) === 'Table 3',
     ships.join(' ‖ '),
-  );
-  check(
-    'what is said of it is selected, to be changed',
-    (await app.exec(`return String(getSelection())`)) === 'Ships of the Achaeans',
   );
   await sleep(300);
   await app.screenshot('tables-8-text');
@@ -810,6 +816,17 @@ try {
   await app.keys('the fleet');
   await app.press('Enter');
   await app.waitGone('dialog .from-file');
+  await app.exec(`document.querySelector(arguments[0]).scrollIntoView({ block: 'center' })`, `${section('The ships')} figure.tabular td`);
+  await sleep(300);
+  // The first press of a text that is not being written begins writing in it: the menu is asked for again.
+  await app.rightClick(`${section('The ships')} figure.tabular td`);
+  try {
+    await app.waitFor('.menu', 1500);
+  } catch {
+    await app.rightClick(`${section('The ships')} figure.tabular td`);
+  }
+  await choose('Table');
+  await sleep(250);
 
   // ---- where the text is shown and not written ----
   await app.press('Escape');

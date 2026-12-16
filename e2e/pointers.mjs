@@ -101,9 +101,7 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
   await mark();
-  // A thesis counts its labels by chapter, and gives nothing a label: each image is given the label Figure below.
-  await app.chooseWhat('Thesis');
-  await sleep(300);
+  // No type gives an image a label: each is given the label Figure below, and the plain document counts it through the document.
 
   // ---- something to point to ----
   await app.click(`${section('The word')} .body`);
@@ -237,7 +235,7 @@ try {
   await app.click(`${section('The word')} figure .picture`);
   await app.waitFor('.figure-panel', 3000);
   await sleep(250);
-  await app.clickText('.figure-panel button', 'Remove the figure');
+  await app.clickText('.figure-panel button', 'Remove the image');
   await until('the words to have lost what they pointed to', async () => (await pointers())[0] === '?!');
   check('words that point to what is gone say so', true);
   check('nothing else is opened by taking the figure away', !(await app.exists('.formula-panel, .figure-panel')));
