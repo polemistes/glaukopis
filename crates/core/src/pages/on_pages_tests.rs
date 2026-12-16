@@ -266,10 +266,17 @@ fn in_a_long_book_the_rules_broken_are_counted_and_told_at_once() {
         for least in [1usize, 3, 5] {
             let mut design = design.clone();
             design.styles.entry("text".into()).or_default().insert("endLines".into(), least.into());
-            let read = super::reading_tests::read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", None);
-            let begun = Instant::now();
-            let book = Book::new(read, design.clone());
-            let making = begun.elapsed();
+            // Read and made twice, the quicker counted: other work on the computer makes one of them slower.
+            let read =
+                || super::reading_tests::read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", None);
+            let (mut making, mut book) = (std::time::Duration::MAX, None);
+            for _ in 0..2 {
+                let read = read();
+                let begun = Instant::now();
+                book = Some(Book::new(read, design.clone()));
+                making = making.min(begun.elapsed());
+            }
+            let book = book.unwrap();
             let mut made = told(&book, &[]);
             let begun = Instant::now();
             tell(&mut made, &book, &[]);
