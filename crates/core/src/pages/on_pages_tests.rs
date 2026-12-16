@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use super::adjusting::Nearer;
 use super::adjusting_tests::{adjusted, made};
 use super::book::Book;
+use super::flow::{Of, Stands};
 use super::flow_tests::{chapter, small};
 use super::laid_tests::{doc, told as words};
 use super::on_pages::{Rule, tell};
@@ -200,4 +201,90 @@ fn what_acts_on_each_page_of_a_long_book_is_told_at_once() {
     assert!((0..60).all(|n| acts_on(&made, &format!("g{n}")).len() == 1));
     // A thousandth of a second a page, also as the tests are built, which is many times slower.
     assert!(took.as_secs_f64() < made.pages.len() as f64 / 1000.0, "{took:?}");
+}
+
+/// The running lines of a page, of its paragraphs.
+fn lines_on(page: &super::paging::Page) -> usize {
+    let things = page.text().flat_map(|piece| &piece.filled.things);
+    things.filter(|put| matches!(put.of, Of::Item(_)) && matches!(put.what, Stands::Line(_))).count()
+}
+
+/// Of a book, the pages counted from 1 that end a division begun on a page before them with some lines, fewer than so many.
+fn alone(book: &Book, least: usize) -> Vec<usize> {
+    let (flow, pages) = (&book.flow, &book.pages);
+    let last = |n: usize| flow.page_begins(&pages[n].next.at) && !flow.page_begins(&pages[n - 1].next.at);
+    let few = |n: usize| (1..least).contains(&lines_on(&pages[n]));
+    (1..pages.len()).filter(|&n| last(n) && few(n)).map(|n| n + 1).collect()
+}
+
+/// The rules broken, by their pages, of what is told.
+fn broken_by(made: &PagesMade, rule: Rule) -> Vec<usize> {
+    let of = |t: &Trouble| match t {
+        Trouble::Broken { page, rule: r, .. } if *r == rule => Some(*page),
+        _ => None,
+    };
+    made.trouble.iter().filter_map(of).collect()
+}
+
+/// Where nothing on the page before can give, a division ends with fewer lines on a page than may stand alone there,
+/// and that is told of the page, at the first of them, though nothing is adjusted by hand.
+#[test]
+fn a_division_that_ends_with_fewer_lines_alone_than_it_may_is_told_where_nothing_is_adjusted() {
+    let (mut told, mut tried) = (0, 0);
+    for (width, height) in (0..24).map(|n| (280 + n * 3, 380 + (n * 37) % 140)) {
+        // Not justified, no paragraph can be given a line more or fewer.
+        let styles = json!({"heading-1": {"begins": "page"}, "text": {"endLines": 4, "align": "start"}});
+        let d = small(f64::from(width), f64::from(height), styles);
+        let book = made(&super::book_tests::chapters(4), &d, &Nearer::default());
+        let made = telling(&book, &Nearer::default());
+        let alone = alone(&book, 4);
+        assert_eq!(broken_by(&made, Rule::End), alone, "at {width} by {height}");
+        for page in &alone {
+            let Some(Trouble::Broken { place, room, .. }) =
+                made.trouble.iter().find(|t| matches!(t, Trouble::Broken { page: p, .. } if p == page))
+            else {
+                unreachable!()
+            };
+            assert_eq!(place.element, book.flow.read.items[book.pages[page - 2].next.at.item].place.element);
+            assert!(room.is_some_and(|room| room > 0.0));
+        }
+        told += alone.len();
+        tried += 1;
+    }
+    eprintln!("of {tried} books, {told} pages told of with fewer lines alone than may stand there");
+    assert!(told > 0);
+}
+
+/// Of the long books of the trial (`trial/text/`, not in git; passed over where they are not there), with nothing
+/// adjusted: how often each rule of how pages end is broken where it is now told, everywhere, and that keeping
+/// divisions from ending with lines alone, and telling where they do, costs no time that is felt.
+#[test]
+fn in_a_long_book_the_rules_broken_are_counted_and_told_at_once() {
+    let pride = || Some((super::reading_tests::book("pride.txt", "en")?, super::flow_tests::novel()));
+    for (name, of) in [("gibbon.txt", super::feet_tests::gibbon()), ("pride.txt", pride())] {
+        let Some((doc, design)) = of else { continue };
+        for least in [1usize, 3, 5] {
+            let mut design = design.clone();
+            design.styles.entry("text".into()).or_default().insert("endLines".into(), least.into());
+            let read = super::reading_tests::read_whole(&doc, &design, &Nearer::default(), "chicago-author-date", None);
+            let begun = Instant::now();
+            let book = Book::new(read, design.clone());
+            let making = begun.elapsed();
+            let mut made = told(&book, &[]);
+            let begun = Instant::now();
+            tell(&mut made, &book, &[]);
+            let telling = begun.elapsed();
+            let ([foot, head, end], fewer) =
+                ([Rule::Foot, Rule::Head, Rule::End].map(|rule| broken_by(&made, rule).len()), alone(&book, 3).len());
+            let mended = book.pages.iter().filter(|p| !p.given.is_empty()).count();
+            eprintln!(
+                "{name}, {least} lines alone at the end: {} pages made in {making:?}, told in {telling:?}; \
+                 broken at the foot {foot}, at the head {head}, at the end {end}; \
+                 {mended} pages made to end otherwise, {fewer} divisions end with fewer than three lines alone",
+                book.pages.len()
+            );
+            assert!(broken_by(&made, Rule::Heading).is_empty() && broken_by(&made, Rule::Later).is_empty());
+            assert!(telling.as_secs_f64() < book.pages.len() as f64 / 1000.0, "{telling:?}");
+        }
+    }
 }

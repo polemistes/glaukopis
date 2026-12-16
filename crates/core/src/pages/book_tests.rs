@@ -311,10 +311,11 @@ fn made(doc: &Document, design: &Design) -> Book {
 
 #[test]
 fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
-    let styles = |begins: &str| {
+    // How many lines may stand alone on the last page before a chapter that begins a page, by turns.
+    let styles = |begins: &str, end_lines: u32| {
         json!({
             "heading-1": {"begins": begins},
-            "text": {"grid": true},
+            "text": {"grid": true, "endLines": end_lines},
             "quote": {"ground": "#eeeeee", "inset": 4},
             "text-after-heading-1": {"dropLines": 2},
         })
@@ -324,7 +325,7 @@ fn pages_after_a_change_are_as_if_all_were_made_from_the_start() {
     for (nth, (begins, even, by_chapter)) in
         [("page", true, 1), ("text", true, 0), ("right", false, 1), ("page", false, 0)].into_iter().enumerate()
     {
-        let mut design = small(220.0, 300.0, styles(begins));
+        let mut design = small(220.0, 300.0, styles(begins, [5, 3, 1, 4][nth]));
         say(&mut design, json!({"grid": 14, "even": even}));
         design.notes.again = by_chapter.into();
         if nth == 2 {

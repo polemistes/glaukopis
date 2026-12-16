@@ -124,9 +124,9 @@ pub enum Trouble {
         #[serde(default)]
         wide: bool,
     },
-    /// Something adjusted by hand on a page, or on the one before or after it, has it break a rule of how
-    /// pages end that it keeps otherwise, at a place in the text; `room` is how much more the page would need
-    /// for it to be kept, where that is known (`on_pages.rs`).
+    /// A page breaks a rule of how pages end, at a place in the text: one of the least lines anywhere, the
+    /// others where something adjusted by hand on it, or on the one before or after it, has it do so; `room`
+    /// is how much more the page would need for it to be kept, where that is known (`on_pages.rs`).
     Broken {
         page: usize,
         rule: super::on_pages::Rule,

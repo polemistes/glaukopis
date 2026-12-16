@@ -1,7 +1,7 @@
 //! What is told of each page beside its picture (step 20 of the typesetting
 //! anew): which of what was adjusted by hand acts on it, how much a box that
-//! is full has left over, and where something adjusted by hand has a page
-//! break a rule that it keeps otherwise. All of it is read off the pages as
+//! is full has left over, and where a page breaks a rule of how pages end.
+//! All of it is read off the pages as
 //! they were made: nothing here changes how a page comes out.
 //!
 //! - **What acts on a page** is found by its place: what was said of a
@@ -16,13 +16,18 @@
 //!   left at the foot with that on the next page; fewer lines of a paragraph at
 //!   the foot or at the head than it is to have there; a paragraph that is
 //!   kept together, divided; and a picture with no room, put off to a later
-//!   page. Only the running text is looked at, only where something adjusted by
-//!   hand stands on one of the two pages about the place, and a page is told of
-//!   once: the first of those, in that order.
+//!   page. Besides, fewer lines on the last page before what begins a page
+//!   than may stand alone there (`end_lines`, `keeping.rs`). Only the running
+//!   text is looked at, and a page is told of once: the first of those, in
+//!   that order. The lines at the foot, at the head and on such a last page
+//!   are told wherever they are; the rest only where something adjusted by
+//!   hand stands on one of the two pages about the place.
 //!
 //! It must cost little: it is told at every making, also of a book of
-//! hundreds of pages. Where nothing is adjusted nothing is looked at, and else
-//! a line is passed over at once where its element has nothing said of it.
+//! hundreds of pages. The rules are looked at by the lines at the end of a
+//! page and the beginning of the next alone; what was adjusted, where nothing
+//! is, is not looked for, and else a line is passed over at once where its
+//! element has nothing said of it.
 
 use std::collections::HashMap;
 
@@ -53,19 +58,21 @@ pub enum Rule {
     Divided,
     /// A picture or a table had no room where it was written, and stands on a later page.
     Later,
+    /// Fewer lines stand on the last page before what begins a page than may stand alone there.
+    End,
 }
 
 /// Fills in what was adjusted by hand and acts on each page, and tells where
-/// that has a page break a rule. `adjusted` is all that is said of single places.
+/// a page breaks a rule (`broken`). `adjusted` is all that is said of single places.
 pub fn tell(made: &mut PagesMade, book: &Book, adjusted: &[Adjusted]) {
-    if adjusted.is_empty() {
-        return;
-    }
-    let asleep: Vec<&str> = made.asleep.iter().map(String::as_str).collect();
-    let awake: Vec<&Adjusted> = adjusted.iter().filter(|one| !asleep.contains(&one.id.as_str())).collect();
-    let on = acting(book, &awake);
-    for (page, of) in made.pages.iter_mut().zip(&on) {
-        page.adjusted = of.iter().map(|&n| awake[n].id.clone()).collect();
+    let mut on = Vec::new();
+    if !adjusted.is_empty() {
+        let asleep: Vec<&str> = made.asleep.iter().map(String::as_str).collect();
+        let awake: Vec<&Adjusted> = adjusted.iter().filter(|one| !asleep.contains(&one.id.as_str())).collect();
+        on = acting(book, &awake);
+        for (page, of) in made.pages.iter_mut().zip(&on) {
+            page.adjusted = of.iter().map(|&n| awake[n].id.clone()).collect();
+        }
     }
     let adjusted_near = |n: usize| on.get(n).is_some_and(|of| !of.is_empty());
     made.trouble.extend(broken(book, adjusted_near));
@@ -247,16 +254,22 @@ fn ends_with_a_line(page: &Page) -> bool {
     last.is_some_and(|put| matches!(put.what, Stands::Line(_)))
 }
 
-/// Where pages break the rules of how they end, of those near something adjusted by hand.
+/// Whether a page has text and nothing else in its running text that is hung, a picture or a table.
+fn only_lines(page: &Page) -> bool {
+    let text = page.boxes.iter().filter(|of| matches!(of.holds, Holds::Text(_)));
+    let mut things = text.flat_map(|of| of.holds.pieces()).flat_map(|piece| &piece.filled.things);
+    !things.any(|put| matches!(put.what, Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole { .. }))
+}
+
+/// Where pages break the rules of how they end: the least lines of a paragraph and of the last
+/// page before what begins a page everywhere, the rest where something adjusted by hand is near.
 fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
     let (flow, pages) = (&book.flow, &book.pages);
     let mut told: Vec<Option<Trouble>> = vec![None; pages.len()];
     let place = |of: Of| source_of(flow, of).map(|source| source.place);
     for (n, page) in pages.iter().enumerate() {
         let Some(next) = pages.get(n + 1) else { continue };
-        if !adjusted_near(n) && !adjusted_near(n + 1) {
-            continue;
-        }
+        let near = adjusted_near(n) || adjusted_near(n + 1);
         let here = running_lines(page);
         let Some(&(last, line)) = here.last() else { continue };
         let goes_on = !flow.is_done(&page.next.at) && page.next.begins == Begins::Text;
@@ -271,7 +284,7 @@ fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
             let look = flow.look(last);
             if line.end_of_paragraph {
                 let after = flow.read.items.get(page.next.at.item).filter(|_| page.next.at.at == 0);
-                if look.with_next && !look.run_in && after.is_some() {
+                if near && look.with_next && !look.run_in && after.is_some() {
                     // As many lines of what follows as may begin a page, with the room between the two, and
                     // half a line more for what keeps the text from what is in its way.
                     let next = flow.look(Of::Item(page.next.at.item));
@@ -287,7 +300,9 @@ fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
                     there.iter().rev().find(|(of, _)| *of == last).is_some_and(|(_, line)| line.end_of_paragraph);
                 let spacing = look.line_spacing;
                 if look.together {
-                    tell(n, Rule::Divided, last, Some(on_next as f64 * spacing));
+                    if near {
+                        tell(n, Rule::Divided, last, Some(on_next as f64 * spacing));
+                    }
                 } else if begun && on_this < look.orphans as usize {
                     tell(n, Rule::Foot, last, Some((look.orphans as usize - on_this) as f64 * spacing));
                 } else if ends && on_next > 0 && on_next < look.widows as usize {
@@ -295,8 +310,20 @@ fn broken(book: &Book, adjusted_near: impl Fn(usize) -> bool) -> Vec<Trouble> {
                 }
             }
         }
+        // The next page is the last before what begins a page, and has fewer lines than may stand alone there.
+        let there: Vec<_> = running_lines(next).into_iter().filter(|(of, _)| matches!(of, Of::Item(_))).collect();
+        if goes_on
+            && !flow.page_begins(&page.next.at)
+            && flow.page_begins(&next.next.at)
+            && let Some(&(first, _)) = there.first()
+            && there.len() < flow.look(first).end_lines as usize
+            && only_lines(next)
+        {
+            tell(n + 1, Rule::End, first, Some(there.len() as f64 * flow.look(first).line_spacing));
+        }
         // What was put off on this page, and not on one before it.
-        for at in page.next.put_off.iter().filter(|at| !page.from.put_off.contains(at)) {
+        let later = if near { page.next.put_off.as_slice() } else { &[] };
+        for at in later.iter().filter(|at| !page.from.put_off.contains(at)) {
             if let Some(item) = flow.read.items.get(at.item) {
                 let of = match item.what {
                     What::Table(_) => Of::Item(at.item),

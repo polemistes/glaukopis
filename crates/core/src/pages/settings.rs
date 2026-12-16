@@ -297,6 +297,9 @@ pub struct Look {
     /// The least lines of it that stand alone at the top of a page, and at the foot.
     pub widows: u32,
     pub orphans: u32,
+    /// The least lines that stand alone on the last page before what begins
+    /// a page, of which it is the first there (`keeping.rs`).
+    pub end_lines: u32,
     /// It is not parted; said of some words, no line ends between them.
     pub together: bool,
     /// It stands with what comes after it; said of some words, no line ends after them.
@@ -426,6 +429,7 @@ impl Default for Look {
             short: String::new(),
             widows: 2,
             orphans: 2,
+            end_lines: 3,
             together: false,
             with_next: false,
             with_before: false,

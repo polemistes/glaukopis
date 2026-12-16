@@ -9,9 +9,11 @@
 //!   next began then is made again with paragraphs on it given a line, one
 //!   after another from its foot up, until it ends there; where that cannot be
 //!   done, it is as it would be, and the pages after it move.
-//! - **A division that would end with a line or two on a page of their own**,
-//!   before what begins a page: the page before is made again so, to hold
-//!   them. This is done whether the pages are kept or not.
+//! - **A division that would end with fewer lines on a page of their own**
+//!   than the first of them says may stand alone there (`endLines`), before
+//!   what begins a page: the page before is made again so, to hold them; and
+//!   where it cannot, so that enough of its lines come over to make them as
+//!   many. This is done whether the pages are kept or not.
 //!
 //! A paragraph is given a line only where it stands wholly on the page, is
 //! justified, and comes to it without its spaces and letters being further
@@ -49,8 +51,6 @@ pub struct Aim {
 
 /// So many paragraphs of a page are tried at most.
 const TRIES: usize = 8;
-/// A division that ends with so many lines or fewer on a page of their own has them brought to the page before.
-const ALONE: usize = 2;
 
 fn place(at: &At) -> (usize, usize) {
     (at.item, at.at)
@@ -91,6 +91,12 @@ impl super::flow::Flow {
     fn give(&self, all: &[(usize, i32)]) {
         *self.given.lock().unwrap_or_else(|p| p.into_inner()) = all.to_vec();
     }
+
+    /// A page begins at a place: the document ends there, or the pages of an
+    /// element begin, or what was said to begin one.
+    pub(super) fn page_begins(&self, at: &At) -> bool {
+        self.is_done(at) || at.at == 0 && (self.opens(at) || self.begins_page(at.item))
+    }
 }
 
 impl Maker<'_> {
@@ -110,13 +116,36 @@ impl Maker<'_> {
         if start.less > 0 || !self.flow.ties.is_empty() {
             return draft;
         }
-        let Some(aim) = self.kept_after(number, &from.at).or_else(|| self.end_alone(&draft.page)) else {
-            return draft;
+        let aims = match self.kept_after(number, &from.at) {
+            Some(aim) => vec![aim],
+            None => self.end_alone(&draft.page),
         };
+        // Each where it is to end is tried in its order, until one can be come to.
+        for aim in aims {
+            match self.toward(number, from, even, &start, draft, aim) {
+                Ok(done) => return done,
+                Err(was) => draft = was,
+            }
+        }
+        draft
+    }
+
+    /// The page made again to end at one place, as far as paragraphs on it can
+    /// give a line; where that cannot be done, it is as it was, and remembers
+    /// where it was to end.
+    fn toward(
+        &self,
+        number: usize,
+        from: &State,
+        even: &mut Even,
+        start: &Even,
+        mut draft: Draft,
+        aim: Aim,
+    ) -> Result<Draft, Draft> {
         draft.page.aimed = Some(aim);
         let ends = |page: &Page| place(&page.next.at).cmp(&(aim.item, aim.at));
         let more = match ends(&draft.page) {
-            Ordering::Equal => return draft,
+            Ordering::Equal => return Ok(draft),
             // It ends before it is to: what is on it is to take fewer lines.
             Ordering::Less => -1,
             Ordering::Greater => 1,
@@ -151,11 +180,11 @@ impl Maker<'_> {
         self.flow.give(&[]);
         if ends(&draft.page) == Ordering::Equal {
             draft.page.given = given.into_iter().map(|(item, more)| (item, more, aim.why)).collect();
-            return draft;
+            return Ok(draft);
         }
         // It cannot be done: the page is as it would be.
         *even = was_even;
-        was
+        Err(was)
     }
 
     /// The paragraphs that begin on a page in its running text and are
@@ -178,10 +207,12 @@ impl Maker<'_> {
     }
 
     /// Where a page is to end so that the division after it does not end
-    /// with a line or two on a page of their own: before what begins a page,
-    /// where the text that the page leaves for the next comes to so few lines.
+    /// with fewer lines on a page of their own than the first of them says
+    /// may stand alone there (`end_lines`), before what begins a page: where
+    /// it holds them all, and else where it leaves as many to the next. None
+    /// where the text that the page leaves for the next comes to as many.
     /// What is looked at for it is remembered.
-    fn end_alone(&self, page: &Page) -> Option<Aim> {
+    fn end_alone(&self, page: &Page) -> Vec<Aim> {
         let next = &page.next;
         let simple = next.begins == Begins::Text
             && next.owed.is_none()
@@ -189,10 +220,11 @@ impl Maker<'_> {
             && next.waits.is_empty()
             && next.beside.is_none()
             && !next.held;
-        let piece = page.text().last()?;
-        if !simple || self.flow.is_done(&next.at) || next.at.at == 0 {
-            return None;
+        let Some(piece) = page.text().last() else { return Vec::new() };
+        if !simple || self.flow.page_begins(&next.at) {
+            return Vec::new();
         }
+        let least = self.flow.look(Of::Item(next.at.item)).end_lines as usize;
         let width = piece.space.width;
         let (mut item, mut at, mut carry) = (next.at.item, next.at.at, next.at.carry);
         let last = self.flow.read.items.len().saturating_sub(1);
@@ -200,25 +232,51 @@ impl Maker<'_> {
         // What follows the page has a part in how it is made, as far as it is looked at.
         let looked = |to: usize| self.look(next.at.item, to.min(last));
         loop {
-            let there = self.flow.read.items.get(item)?;
+            let Some(there) = self.flow.read.items.get(item) else { return Vec::new() };
             if there.lane != Lane::Text || !matches!(self.flow.block(Of::Item(item)).kind, Kind::Text(_)) {
                 looked(item);
-                return None;
+                return Vec::new();
             }
             lines += self.flow.lines(Of::Item(item), (at, carry), width, Bounds::default()).len();
-            if lines > ALONE {
+            if lines >= least {
                 looked(item);
-                return None;
+                return Vec::new();
             }
             let after = At::start(item + 1);
             looked(item + 1);
-            let ends = self.flow.is_done(&after)
-                || self.flow.opens(&after)
-                || (self.flow.begun(&after) && self.flow.block(Of::Item(item + 1)).look.begins != Begins::Column);
-            if ends {
-                return Some(Aim { item: item + 1, at: 0, why: Why::End });
+            if self.flow.page_begins(&after) {
+                let holds = Aim { item: item + 1, at: 0, why: Why::End };
+                return std::iter::once(holds).chain(sent_over(page, least - lines)).collect();
             }
             (item, at, carry) = (item + 1, 0, Carry::default());
         }
     }
+}
+
+/// Where a page is to end so that so many more lines of its running text go
+/// to the next: where the first of them begins. None where something else than
+/// lines of text stands among them, or they are all that the page has. The
+/// notes they call go with them.
+fn sent_over(page: &Page, more: usize) -> Option<Aim> {
+    let things: Vec<_> = page.text().flat_map(|piece| &piece.filled.things).collect();
+    let mut lines = 0;
+    for (n, put) in things.iter().enumerate().rev() {
+        match (&put.of, &put.what) {
+            (Of::Item(item), Stands::Line(line)) => {
+                lines += 1;
+                if lines < more {
+                    continue;
+                }
+                let before = things[..n].iter().any(|put| matches!(put.what, Stands::Line(_)));
+                return before.then_some(Aim { item: *item, at: line.start, why: Why::End });
+            }
+            // The notes at the foot stand where they are called, wherever the page ends.
+            (Of::Note { .. }, _) => {}
+            (_, Stands::Picture { .. } | Stands::Table { .. } | Stands::Whole { .. } | Stands::Line(_)) => {
+                return None;
+            }
+            _ => {}
+        }
+    }
+    None
 }
