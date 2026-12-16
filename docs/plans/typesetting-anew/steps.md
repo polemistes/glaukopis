@@ -70,6 +70,7 @@ session, and the table goes on:
 | 27f | Less memory, and two things that follow what is moved | done 2026-12-16, after 27b to 27e, with no other session beside it |
 | 28 | The change-over (stage G) | built 2026-12-16; done when the owner says so, and into `main` only on the owner's word |
 | 28a | Designs and types of one's own between two computers, and with someone a document is shared with (of stage G) | waits for the owner, who cannot try it now (2026-12-16) |
+| 28b | What the owner said of the list, the second time: how a kind looks, what is cut off, fonts, and what the server takes | **next** (the owner, 2026-12-16) |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
@@ -1095,6 +1096,123 @@ and `export/asked.rs`; record 0216.
 - *The main thread*: every script; what is known not to work, for the owner; the installers for Windows and macOS
   only when the owner asks, and tried by them.
 - *Done when* the owner says so. Nothing goes into `main` before.
+
+**28b. What the owner said of the list, the second time.** The owner went through what is known not to be right (`to-be-tried.md`)
+on 2026-12-16. All of it is settled: what stands here is to be built. Where a step says where in the code a thing is, that was
+read on that day; another way that comes to the same is as good. *Read*: records 0204 (fonts), 0209 (ties), 0217 and 0219 (what has
+no room, and what is too wide), 0200 (everything about one thing) and 0029 (kinds of one's own). Beside what each part names:
+the words in English and Bokmål, the guide, one record of what was decided with addenda to 0029 and 0204, the tests, and the contract.
+It can be one session with three helpers, as it is cut here.
+
+*The main thread*: **how a kind looks is said in one place.** *For me it seems unintuitive to change in one place of the text view how a
+kind that pertains to the whole document should look*; *it should be possible to change a kind that is not in use*; and of a button
+**Look**, that it should *take you to the place where the look of the kind is set, not to a place on the pages*.
+
+- *What is wrong*: the dialog of a kind of one's own (`project/PassageKindDialog.svelte`) keeps a font, a colour, a size, spacing and more
+  with the kind (`look` of `PassageKindRecord`), which only the text view reads (`passageKindsCss` in `editor/kinds.ts`). The pages and the files
+  read the design, `styles/<the kind's id>`, which is what **Everywhere like this** writes. `OwnKind` of the core has no look at all.
+- **The dialog has the name, what the kind is based on, and the button Look.** *How it differs* goes, and with it `editor/kind-rows.ts`, `look` of
+  the record and all that carries it: `changing/passage-kinds.ts`, `model/portable.ts`, `model/import.ts`, `document/own-types.ts`, `document/carrying-fonts.ts`,
+  `org/properties.ts` with `org/of-project.ts` and `org/read.ts`, and the kinds remembered across documents (`settings.passageKinds`,
+  `own-kinds.svelte.ts`). What an earlier version kept there is passed over where it is read (the owner, the same day: earlier looks do not
+  matter). Where a kind is being made, **Look** makes it first.
+- **Look opens the panel of everything that can be said, on the kind itself**, whether any text is of that kind or not: the name of the kind
+  at the top, the path *Document* and the kind, nothing marked on the pages, and the pages where they were. What is said there holds for the
+  whole document, is said under `styles/<id>` as **Everywhere like this** says it, and is a step of undo as any other; no other place to
+  hold is offered. The pages follow it as they follow any adjustment.
+- **The kinds that come with Glaukopis have it too** (*yes*): a submenu **Look** in **More…** of the kind menu and in the menu of the kinds
+  of words (`moreItems` and `wordsItems` in `editor/WritingTools.svelte`), with the kinds in their groups and the writer's own last.
+- *From where*: the panel is already shown with nothing taken, of the whole document (`over: 'document'` in `pages/ways.ts`,
+  `AskedOf::Document` in `pages/everything.rs`, `now` in `adjusting.svelte.ts`). A kind is another such way, with the kind's id: the core is asked for
+  the look that the design gives that style (`Design::paragraph` or `Design::words`, with the writer's own kinds), its path and what is said
+  by the name of a colour or a font (`said_by_name`), with no place in a text. `groups.ts` gives it the groups of a paragraph or of a word, less
+  what can be said of one place alone. It is asked for from the text through `pages/going.svelte.ts`, as `showOnPage` is: in the
+  pages beside the text, or in their own window, or else the side turns to its pages.
+- *To be seen to*: where an element is carried into another document with its document's settings, and the kind has another id there,
+  what those settings say of `styles/<id>` is to be said of the kind by its new id.
+- **The text view shows what of a kind is set on the pages, and decides nothing**: whether it is italic, bold or in small capitals, and its
+  colour, of every kind, where that is otherwise than the text's. The core tells it with the rest that a text shows of the design
+  (`Shown` in `export/form/window.rs`, asked by `design_shown` with the writer's own kinds, kept by `shownAt`); the style sheet in
+  `ProjectView.svelte` is made of that, for each document by its own design, since a project may hold several. What else a kind is
+  shown by there stays (`CUES`). A colour is made readable on the ground of a dark theme.
+- Italics, bold, underlining, small capitals, raised and lowered letters, highlighting and language are set while writing, of what is
+  selected or written next and of nothing else, as now.
+- *Scripts*: `kinds-of-passage` changed to it, and a new one: a kind made and given a look before anything is of it, then a paragraph given
+  that kind, the same in the text, on the pages and in a Word file; and a quotation's look said in a document that has none.
+
+*A helper*: **nothing is lost or let be in silence.** Of the engine (`crates/core/src/pages/`) and of `src/lib/pages/told/` and `ties/`.
+
+- **Things beside each other that are higher than a page** (`What::Row`, hung in one by `Flow::hung` in `figure.rs`, put in by `pictures` in `down.rs`) are
+  never divided, so that a table beside a picture runs off the paper. Where such a row is higher than the highest the text can have on
+  a page, what is in it is set under each other instead, each as it would be by itself, a table divided between pages and a picture made
+  less to its room. A row that has room on a page of its own is as now, and in a box what has no room is left out and said, as now.
+  That it runs off the paper and is not told was read in the code and not seen: a test shows it first.
+- **What stands past the foot all the same is told**: a thing of the running text that nothing can hold, and a table turned a
+  quarter whose head and first row are higher than the page is wide. Nothing tells of it now: `over` of a box of the running text
+  is said only where its text was made smaller (`filling.rs`). It is found in the pages as they were made (`on_pages.rs`) and told as a
+  `Trouble` of its own, with its place: a sign there, what it is and that it stands past the page, and a line for each before printing and
+  exporting a PDF or a booklet, as a box that does not show all its text has (`print/short.ts`, `ShortDialog.svelte`). Nothing is held back.
+- **A tie that does not hold says so.** A tie whose two words came to stand on pages where it does not hold them, because one of the texts has
+  no box there or because two ties ask for what cannot both be, is let be, as now, and is told: by the sign of the tie and in its bar
+  (`TieBar.svelte`), with which it is, and in the list of what was adjusted on the page. It can be read off the pages when they are made: the two halves
+  stand neither on one page nor, where that is enough, on two that face each other.
+- **A full stop after an abbreviation ends no sentence** where a paragraph is parted at the end of one (`ends_a_sentence` in `lines.rs`, which knows
+  nothing of the language): a short list for each language that the program is written in, *Mr.*, *Dr.*, *St.*, *f.eks.*, *bl.a.*, and a single capital
+  letter with a full stop, as in *J. R. Tully*. Where it is in doubt it is taken for an abbreviation, since the speech is then parted at
+  another sentence.
+- *To be changed with it*: the dice put no word wider than its line into a table that stands beside a picture (`book_tests.rs`, 195405d3), and
+  `page_tests.rs` lets a turned table stand past its page: the first goes, and the second holds that it is told.
+
+*A helper*: **the fonts a document carries.** `library/fonts.rs`, `pages/fonts.rs` and `fonts_of` in `pages/told.rs`; `document/carrying-fonts.ts`, `pages/remarks.ts`,
+`changing/fonts.ts`.
+
+- **The fonts that stand in are carried too** (*let documents carry its fonts*): where letters that a font has not are set in a font of the
+  computer, the document carries the files of the faces that they were set in, and the pages are the same on another computer. They are
+  still told of.
+- **A font larger than 50 MB is carried, with a warning and the choice to leave it out** (*should get a warning and option to leave it out, not a
+  refusal*). Where the document is shared through a server that takes no file so large, the warning says that the others do not get it,
+  by what that server says is its most, whatever the size. The limit of 50 MB that is Glaukopis' own goes for fonts wherever one passes:
+  `take_in_one` and `keep_font`, the project as one file (`projectfile.rs`), and the files fetched for a shared document (`sharing.rs`).
+  It stays for pictures.
+- **A font whose file says that it may not be handed on is carried only after a yes**, asked once for each document (*Only the restricted
+  ones*: the embedding right *restricted* alone, as `files_of` reads it, and no other of its marks). What is asked says that the font is marked
+  so by its maker, that its file goes to all who are given the document, and that the writer may have leave for it. Until there is an answer it
+  is not carried.
+- *How it is asked*: a message in the window as the pages are first made with the font (`ui/toast.svelte.ts`), which stays until it is answered or
+  put away, and the same choice afterwards at its line under the sign in the bar of the pages, where it can be changed. What was chosen is
+  kept with the document, by the name of the font, and goes with it. A font left out is told of there as one that this document does not carry.
+- An archive's PDF still cannot have a restricted font, and says so.
+- *Script*: `fonts-carried`, with a font marked restricted and a limit made small for the trial, as the script `file-too-large` does it.
+
+*A helper*: **two kinds of file, and what the server takes.**
+
+- **An SVG image in a LaTeX file is a PDF beside it.** Pandoc writes `\includesvg`, which needs Inkscape and leave for LaTeX to start it. For LaTeX, `place_files` in
+  `export/mod.rs` writes each drawing as a PDF of one page, by krilla-svg as the pages draw it (`pages/pdf/pictures.rs`), under its own name
+  and with the ending `pdf`, which the document that Pandoc is given says too; without its details where the document is anonymized. The test of
+  LaTeX that takes the drawings out before it compiles (`export/tests/latex.rs`) keeps them.
+- **A contents in Writer gives the numbers of pages as the pages have them**, v and x and not 5 and 10: `text:reference-format="page"` is left out of
+  `text:bookmark-ref`, in `page_of` of `export/writer/content.rs` and in `export/made.rs`. LibreOffice then writes the number as the style of its
+  page has it (tried in 26.8: *iii* before the text, *2* in it).
+- **The settings say what the server takes.** *It should be informed in the settings window in the section on sharing and synchronizing what the limits
+  are set to.* `/api/info` of the server tells its limits: one file and all files of a shared document, a document's own text and history, one
+  file and all files between the writer's own computers (`Config` in `crates/server/src/lib.rs`). `ServerInfo` of the core has each where the server
+  tells it, and a server that does not is as before. In the section *Synchronization* of the settings (`sync/SyncSettings.svelte`) they stand under
+  the server, in few words and in megabytes or gigabytes; where documents are shared through other servers, those with theirs. On the phone, which
+  has the same section, stand those between the writer's own devices alone. `docs/server.md` says it beside the options.
+- *Script*: `synchronization`, with limits given to the server.
+
+*The main thread, at the end*: **the list brought up to date.** Out of `to-be-tried.md`, because it was mended before this step: the box
+with nothing in it (the switch for the borders of boxes shows it), the placed picture that is numbered, the width of one image among several, the caption
+past the edge, what lies across two pages, the window of the pages and the reference added a moment before. Out of it as it should be: the
+heading at the foot of a page, the top and foot margins, the press file without links. Out of it, since elements are printed where they stand in
+the document and can be moved to where they are to be: figures and tables at the end. Out of it, because it is built here: all that is above. What is new is
+said among what can be tried.
+
+*Done when* a table beside a picture on many pages is whole in print, or said; a kind not yet in use is given a look and has it where it is
+first used; a document with letters from a font of the computer is the same where that font is not installed; a restricted font is not in a
+document before a yes; the LaTeX file of a document with a drawing compiles without Inkscape; and the limits of a server with others than the
+usual stand in the settings. The owner's own server shows its limits only when it has been brought up to this version: that is said to the owner,
+and a package for it or for trying is made when they ask. Then nothing is marked as next: 28 is done when the owner says so, and 28a waits for them.
 
 *How the steps with helpers went*, which no session on another computer remembers:
 
