@@ -1530,7 +1530,9 @@ fn figures_and_equations() {
     let Some(s) = setup() else { return };
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
-    let r = with_figures(&s);
+    let mut r = with_figures(&s);
+    // All images are figures, as the writer may say of them all: the design gives them no label of its own.
+    r.says(json!({"labels": {"figure": "figure"}}));
     let drawing = r.document.figure_files()[0].0.clone();
     assert_eq!(r.document.figure_files().len(), 3);
 
@@ -1901,7 +1903,7 @@ fn words_that_point() {
     let out = s.work.join("out");
     fs::create_dir_all(&out).unwrap();
     let mut r = with_figures(&s);
-    r.says(json!({"styles": {"heading": {"numbered": true}}}));
+    r.says(json!({"styles": {"heading": {"numbered": true}}, "labels": {"figure": "figure"}}));
     let to = |target: &str, form: RefForm| Inline::CrossRef { target: target.into(), form };
     r.document.sections.push(Section {
         level: 2,

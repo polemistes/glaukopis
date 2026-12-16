@@ -271,6 +271,8 @@ fn table(caption: &str) -> Block {
         id: caption.to_lowercase(),
         caption: vec![text(caption)],
         rows: vec![vec![crate::document::Cell { content: vec![para(vec![text("x")])], ..Default::default() }]],
+        // A list of tables has what has that label.
+        label: Some("table".into()),
         ..Default::default()
     })
 }

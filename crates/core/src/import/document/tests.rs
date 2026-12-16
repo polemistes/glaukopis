@@ -510,8 +510,8 @@ fn pictures_become_figures() {
                 caption: vec![text("The shield of Achilles")],
                 alt: "A round shield".into(),
                 width: 50,
-                // What is said of it has no word and number before it: it has no label.
-                label: Some(String::new()),
+                // What is said of it has no word and number before it: nothing is said of its label.
+                label: None,
                 align: None,
                 wrap: None,
             },
@@ -524,7 +524,7 @@ fn pictures_become_figures() {
                 alt: "A round shield".into(),
                 // As suits a picture of 480 points.
                 width: 50,
-                label: Some(String::new()),
+                label: None,
                 align: None,
                 wrap: None,
             },
@@ -601,8 +601,8 @@ fn tables_with_headings_and_spans() {
     let read = read_json(&doc("{}", &[table]), &none);
     let Block::Table(table) = &read.sections[0].blocks[0] else { panic!("{:?}", read.sections[0].blocks) };
     assert_eq!(table.caption, vec![text("Forms of the word")]);
-    // Nothing before what is said of it gives it a label.
-    assert_eq!(table.label.as_deref(), Some(""));
+    // Nothing before what is said of it gives it a label: it is as the document says of all.
+    assert_eq!(table.label, None);
     assert_eq!(table.width, 80);
     type Shape = (String, u16, u16, bool, Option<Stand>);
     let shape: Vec<Vec<Shape>> = table
@@ -1119,7 +1119,7 @@ fn markdown_with_everything_in_it() {
         panic!()
     };
     assert_eq!(caption, &vec![text("The shield of Achilles")]);
-    assert_eq!((alt.as_str(), *width, label.as_deref()), ("", 50, Some("")));
+    assert_eq!((alt.as_str(), *width, label.as_deref()), ("", 50, None));
     assert_eq!(name, "shield.png");
     assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension);
     assert_eq!(read.pictures, vec![file.clone()]);
@@ -1762,14 +1762,15 @@ fn the_labels_of_figures_and_tables_as_word_has_them() {
             _ => None,
         })
         .collect();
-    let of = |kind, said: &str, label| (kind, said.to_owned(), Some(label));
+    // Where the file says no label, nothing is said of it: the image is as the document says of all.
+    let of = |kind, said: &str, label: &'static str| (kind, said.to_owned(), Some(label).filter(|l| !l.is_empty()));
     assert_eq!(
         said,
         vec![
             of("figure", "The shield", "figure"),
             of("figure", "The coast", "Map"),
             of("figure", "Of the shield, with nothing before it", ""),
-            // Without a caption it has no label either.
+            // Without a caption, nothing either.
             of("figure", "", ""),
             of("table", "Rings", "table"),
             of("table", "Of the rings, with nothing before it", ""),

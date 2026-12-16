@@ -127,14 +127,27 @@ fn labels_in_word() {
     // The lists are Word's own, of the field of their label: the figures, and the tables, alone.
     assert!(x.contains("TOC \\h \\z \\c &quot;Figure&quot;"), "{x}");
     assert!(x.contains("TOC \\h \\z \\c &quot;Table&quot;"), "{x}");
+    // The paragraphs of a list: from that which begins its field to that which ends it.
+    let tree = roxmltree::Document::parse(&x).unwrap();
+    let paragraphs: Vec<roxmltree::Node> = tree.descendants().filter(|n| n.has_tag_name("p")).collect();
     let listed = |of: &str| {
-        let from = at(&x, &format!("\\c &quot;{of}&quot;"));
-        let to = from + x[from..].find("fldCharType=\"end\"").unwrap();
-        words(&format!(
-            "<w:body xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:p>{}</w:p></w:body>",
-            &x[from..to]
-        ))
-        .concat()
+        let field = format!("\\c \"{of}\"");
+        let begins = |p: &roxmltree::Node| {
+            p.descendants().any(|n| n.has_tag_name("instrText") && n.text().is_some_and(|t| t.contains(&field)))
+        };
+        let ends = |p: &roxmltree::Node| {
+            p.descendants().any(|n| n.has_tag_name("fldChar") && n.attributes().any(|a| a.value() == "end"))
+        };
+        let from = paragraphs.iter().position(begins).unwrap_or_else(|| panic!("no list of {of}: {x}"));
+        let mut said = String::new();
+        for p in &paragraphs[from..] {
+            said.extend(p.descendants().filter(|t| t.has_tag_name("t")).filter_map(|t| t.text()));
+            said.push('\n');
+            if ends(p) {
+                break;
+            }
+        }
+        said
     };
     let figures = listed("Figure");
     assert!(figures.contains("Figure\u{a0}1. The shield") && figures.contains("Figure\u{a0}2. The vase"), "{figures}");
@@ -206,7 +219,10 @@ fn labels_in_latex() {
     assert_eq!(text.matches("\\tablelisted{").count(), 1, "{text}");
     assert!(text.contains("\\newfloat{gkmap}{htbp}{lgkmap}\\floatname{gkmap}{Map}"), "{text}");
     assert!(text.contains("\\addcontentsline{lgkmap}{gkmap}{Map~2\\enspace The islands}"), "{text}");
-    assert!(text.contains("See Figure~2, Map~2, Table~1 and"), "{text}");
+    assert!(
+        text.contains("See \\hyperref[gk-to-f-vase]{Figure~2}, \\hyperref[gk-to-f-islands]{Map~2}, \\hyperref[gk-to-t-poems]{Table~1} and"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -235,11 +251,8 @@ fn what_is_counted_follows_on_in_a_word_processor_or_begins_anew() {
     let mut r = labelled(&s);
     // Counted anew in each chapter, `Figure 2.1`: the first of the second chapter begins the count anew from its number.
     r.says(json!({"styles": {"heading-1": {"numbered": true}, "caption-figure": {"sign": "@figure 1.1."}}}));
-    let later = match &r.document.sections[1].blocks[1] {
-        Block::Figure { .. } => r.document.sections[1].blocks[1].clone(),
-        other => panic!("{other:?}"),
-    };
-    let later = match later {
+    let image = r.document.sections[1].blocks.iter().find(|b| matches!(b, Block::Figure { .. })).cloned();
+    let later = match image.expect("the document has an image") {
         Block::Figure { file, extension, name, width, .. } => Block::Figure {
             id: "f-later".into(),
             align: None,
@@ -270,7 +283,7 @@ fn what_is_counted_follows_on_in_a_word_processor_or_begins_anew() {
     let c = unzip(&made(&s, &r, Target::Odt), "content.xml");
     // Word is told where it begins anew, and from what; the rest follow on.
     assert_eq!(x.matches(" SEQ Figure \\* ARABIC \\r 1 ").count(), 1, "{x}");
-    assert_eq!(x.matches(" SEQ Figure \\* ARABIC ").count(), 2, "{x}");
+    assert_eq!(x.matches(" SEQ Figure \\* ARABIC \"").count(), 2, "{x}");
     assert!(x.contains("Figure\u{a0}2.</w:t>"), "the number of the chapter is words: {x}");
     // And Writer.
     assert_eq!(c.matches("text:name=\"Figure\" text:formula=\"ooow:1\"").count(), 1, "{c}");

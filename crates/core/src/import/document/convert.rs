@@ -557,7 +557,7 @@ impl Reading<'_, '_> {
                         let (line, labelled) = captions::said(line, &mut self.tally.said);
                         if let Some(mut figure) = self.figure(&c[0], title.trim(), named) {
                             if let Block::Figure { caption, label, .. } = &mut figure {
-                                *label = Some(labelled.unwrap_or_default());
+                                *label = labelled;
                                 *caption = line;
                             }
                             out.push(Piece::Block(figure));
@@ -683,8 +683,8 @@ impl Reading<'_, '_> {
                 name: picture.name,
                 caption: Vec::new(),
                 alt: shows.to_owned(),
-                // One of which nothing is said has no label either.
-                label: Some(String::new()),
+                // One of which nothing is said has no label of its own either: it is as is said of all.
+                label: None,
                 align: None,
                 wrap: None,
             }),
@@ -965,7 +965,7 @@ impl Reading<'_, '_> {
                     if captions::said_twice(alt, &document::plain(&caption)) {
                         alt.clear();
                     }
-                    *label = Some(labelled.clone().unwrap_or_default());
+                    label.clone_from(&labelled);
                     *said = caption.clone();
                 }
             }
@@ -995,7 +995,7 @@ impl Reading<'_, '_> {
         }
         out.push(Block::Table(Table {
             id: String::new(),
-            label: Some(labelled.unwrap_or_default()),
+            label: labelled,
             caption,
             rows,
             align: None,

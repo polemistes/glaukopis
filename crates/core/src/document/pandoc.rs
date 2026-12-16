@@ -1316,7 +1316,8 @@ mod tests {
             caption: vec![text("An owl")],
             alt: String::new(),
             width: 50,
-            label: None,
+            // With a label, the line says it; one without says the name of its file.
+            label: Some("figure".into()),
             align: None,
             wrap: None,
         };

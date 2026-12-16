@@ -3895,7 +3895,8 @@ What becomes of what is in the file:
   *Plate IV.*, gives a label of your own by that word, and a caption
   that Word or Writer counted itself has the label it was counted by.
   An image or a table with no such words before its caption, or with no
-  caption, has no label.
+  caption, has no label of its own: it is as is said of all of them,
+  which is no label until **All images** or **All tables** says one.
   Where the running text says *see Figure 1*, that stays text as it was
   written; put a cross-reference in its place if the number is to follow.
 - **Mathematics** is kept as it is written, in the line or as equations.

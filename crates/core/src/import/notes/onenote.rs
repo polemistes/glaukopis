@@ -690,7 +690,7 @@ impl Making<'_, '_> {
                             id: String::new(),
                             caption: Vec::new(),
                             rows,
-                            label: Some(String::new()),
+                            label: None,
                             align: None,
                             wrap: None,
                             width: 0,

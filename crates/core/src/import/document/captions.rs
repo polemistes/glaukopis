@@ -17,7 +17,8 @@
 //! `table`, and any other word, Map, Plate, a label of the writer's own by
 //! that word. A field of Word or a sequence of Writer that counts the
 //! caption says the label by its name. Where no word and number stand, and
-//! where nothing is said, there is no label.
+//! where nothing is said, nothing is said of a label either: what has none
+//! of its own is as the document says of all.
 
 use super::convert::{join, trim};
 use super::lifting::{MARK, SEQUENCE};
@@ -243,6 +244,8 @@ pub(super) fn said(mut line: Vec<Inline>, taken: &mut Taken) -> (Vec<Inline>, Op
         None => label(&begins, by_style || counted.is_some())
             .map(|signs| (signs, begins.split_whitespace().next().unwrap_or_default().to_owned())),
     };
+    // Pandoc keeps nothing of a field of Word, so its number is not there: the word before it and the sign after.
+    let found = found.or_else(|| counted.as_deref().and_then(|name| without_number(&begins, name)));
     if let Some((signs, word)) = found {
         taken.labels += 1;
         let written = begins.chars().take(signs).collect::<String>().trim().to_owned();
@@ -272,6 +275,19 @@ pub(super) fn said(mut line: Vec<Inline>, taken: &mut Taken) -> (Vec<Inline>, Op
     let mut out = join(out);
     trim(&mut out);
     (out, named)
+}
+
+/// How many signs at the beginning of a line are the word of a caption whose number was a field that is lost, with
+/// the sign that ends it, `Figur :`; and that word. The word is the name of the field, or one word before the sign.
+fn without_number(begins: &str, name: &str) -> Option<(usize, String)> {
+    let rest = begins.trim_start();
+    let first = rest.split_whitespace().next().unwrap_or_default();
+    let word = if rest.starts_with(name) { name } else { first };
+    let is_word = !word.is_empty() && word.trim_end_matches('.').chars().all(char::is_alphabetic);
+    let after = rest.strip_prefix(word).filter(|_| is_word)?.trim_start();
+    let ends = after.chars().next().filter(|c| matches!(c, ':' | '.' | '–' | '—' | '-'))?;
+    let words = after[ends.len_utf8()..].trim_start();
+    Some((begins[..begins.len() - words.len()].chars().count(), word.to_owned()))
 }
 
 /// How a paragraph is known to say something of what stands beside it.
@@ -323,11 +339,11 @@ pub(super) fn attach(blocks: &mut Vec<Block>, taken: &mut Taken) {
             match &mut blocks[at] {
                 Block::Table(table) => {
                     table.caption = line;
-                    table.label = Some(named.unwrap_or_default());
+                    table.label = named;
                 }
                 Block::Figure { caption, label, .. } => {
                     *caption = line;
-                    *label = Some(named.unwrap_or_default());
+                    *label = named;
                 }
                 _ => {}
             }
@@ -426,7 +442,7 @@ mod tests {
         Block::Table(Table {
             caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             rows: vec![vec![Cell { content: vec![paragraph("In it.")], ..Default::default() }]],
-            label: Some(if caption.is_empty() { "" } else { "table" }.into()),
+            label: (!caption.is_empty()).then(|| "table".into()),
             ..Default::default()
         })
     }
@@ -440,29 +456,16 @@ mod tests {
             caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             alt: String::new(),
             width: 50,
-            label: Some(if caption.is_empty() { "" } else { "figure" }.into()),
+            label: (!caption.is_empty()).then(|| "figure".into()),
             align: None,
             wrap: None,
         }
     }
 
-    /// The same with another label.
-    fn labelled(block: Block, name: &str) -> Block {
+    fn as_table(block: Block) -> Table {
         match block {
-            Block::Table(table) => Block::Table(Table { label: Some(name.into()), ..table }),
-            Block::Figure { id, file, extension, name: named, caption, alt, width, align, wrap, .. } => Block::Figure {
-                id,
-                file,
-                extension,
-                name: named,
-                caption,
-                alt,
-                width,
-                label: Some(name.into()),
-                align,
-                wrap,
-            },
-            other => other,
+            Block::Table(table) => table,
+            other => panic!("{other:?}"),
         }
     }
 
@@ -642,8 +645,8 @@ mod tests {
             blocks,
             vec![
                 paragraph("Homer 1: the first book"),
-                // Known as what is said of it, with no word and number: it has no label.
-                labelled(table("Forms of the word"), ""),
+                // Known as what is said of it, with no word and number: nothing is said of its label.
+                Block::Table(Table { label: None, ..as_table(table("Forms of the word")) }),
                 figure("Skjoldet"),
                 paragraph("Text 1: Of nothing that stands here"),
             ]

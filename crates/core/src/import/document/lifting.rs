@@ -41,8 +41,9 @@ pub(super) const MARK: &str = "\u{F0000}\u{10FFFD}";
 
 /// What stands on each side of the name of the field or the sequence that
 /// counts such a paragraph, after its mark: `SEQ Map` in Word, a sequence
-/// `Map` in Writer. The name has `_` for a space.
-pub(super) const SEQUENCE: char = '\u{F0001}';
+/// `Map` in Writer. The name has `_` for a space. A sign of its own: those
+/// after `MARK` are the citations' (`made.rs`).
+pub(super) const SEQUENCE: char = '\u{F0004}';
 
 /// The mark of a paragraph that says something of a figure or a table, with
 /// the name of what counts it where something does.
