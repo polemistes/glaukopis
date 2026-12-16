@@ -1055,6 +1055,9 @@ export const project: projects.ProjectInfo = {
   "pictures": [
     "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5"
   ],
+  "profiles": [
+    "1111111111111111111111111111111111111111111111111111111111111111"
+  ],
   "references": 1,
   "sources": {
     "active": null,
@@ -6112,6 +6115,9 @@ export const trashed: projects.Trashed[] = [
       "name": "Wrath",
       "pictures": [
         "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5"
+      ],
+      "profiles": [
+        "1111111111111111111111111111111111111111111111111111111111111111"
       ],
       "references": 1,
       "sources": {

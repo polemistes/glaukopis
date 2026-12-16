@@ -42,6 +42,12 @@ fn mb(bytes: usize) -> String {
     format!("{:.1} MB", bytes as f64 / 1e6)
 }
 
+/// What came to be more from one count to the next: nought where it came to be less, as where other tests run
+/// in the same process and let go of theirs.
+fn more(now: usize, then: usize) -> String {
+    mb(now.saturating_sub(then))
+}
+
 /// Gives back to the system what the allocator holds and has nothing in, and says what is then in memory.
 fn trimmed() -> usize {
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
@@ -58,13 +64,13 @@ fn what_the_pages_of_a_long_book_hold() {
     let start = (heap(), resident());
     fonts();
     let with_fonts = heap();
-    eprintln!("fonts: {}", mb(with_fonts - start.0));
+    eprintln!("fonts: {}", more(with_fonts, start.0));
 
     let begun = Instant::now();
     let read = read_in(&doc, &design, "chicago-author-date");
     let reading = begun.elapsed();
     let after_reading = heap();
-    eprintln!("read: {} in {reading:?}", mb(after_reading - with_fonts));
+    eprintln!("read: {} in {reading:?}", more(after_reading, with_fonts));
 
     let begun = Instant::now();
     let mut book = Book::new(read, design.clone());
@@ -75,15 +81,15 @@ fn what_the_pages_of_a_long_book_hold() {
     eprintln!(
         "{} pages made in {making:?}: {} more, of which Typst remembered {}",
         book.pages.len(),
-        mb(made - after_reading),
-        mb(made - let_go)
+        more(made, after_reading),
+        more(made, let_go)
     );
     let before_trimming = resident();
     let begun = Instant::now();
     let after_trimming = trimmed();
     eprintln!(
         "the whole: heap {}, resident {}, resident when trimmed {} (trimmed in {:?})",
-        mb(let_go - start.0),
+        more(let_go, start.0),
         mb(before_trimming),
         mb(after_trimming),
         begun.elapsed()
@@ -143,7 +149,7 @@ fn what_the_pages_of_a_long_book_hold() {
     let begun = Instant::now();
     (0..book.pages.len()).for_each(|n| drop(map::map(&book, n)));
     eprintln!("every page mapped in {:?}", begun.elapsed());
-    eprintln!("after following: heap {}, resident when trimmed {}", mb(heap() - start.0), mb(trimmed()));
+    eprintln!("after following: heap {}, resident when trimmed {}", more(heap(), start.0), mb(trimmed()));
 
     // What each part holds, by what is given back when it is let go.
     let mut before = heap();
@@ -159,5 +165,5 @@ fn what_the_pages_of_a_long_book_hold() {
     gone("the pages");
     drop(book);
     gone("the flow, with what it measured and what was read");
-    eprintln!("left: heap {}, resident when trimmed {}", mb(heap() - start.0), mb(trimmed()));
+    eprintln!("left: heap {}, resident when trimmed {}", more(heap(), start.0), mb(trimmed()));
 }
