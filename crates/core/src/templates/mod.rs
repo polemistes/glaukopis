@@ -1143,10 +1143,12 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let resources = tmp.path().join("resources");
         fs::create_dir_all(resources.join("templates")).unwrap();
-        for id in ["plain", "article", "thesis"] {
+        for id in ["plain", "article"] {
             fs::write(resources.join(format!("templates/{id}.json")), format!(r#"{{"id":"{id}","name":"{id}"}}"#))
                 .unwrap();
         }
+        let thesis = r#"{"id":"thesis","name":"Thesis","style":"chicago-author-date"}"#;
+        fs::write(resources.join("templates/thesis.json"), thesis).unwrap();
         let own = tmp.path().join("types");
         fs::create_dir_all(&own).unwrap();
         fs::write(own.join("my-memoir.json"), r#"{"id":"my-memoir","name":"My memoir","group":"own"}"#).unwrap();
