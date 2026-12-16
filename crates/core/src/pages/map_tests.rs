@@ -535,3 +535,24 @@ fn a_map_says_what_its_page_its_boxes_and_its_lines_are() {
     book.design.single = true;
     assert!(!map(&book, 1).left);
 }
+
+#[test]
+fn a_map_tells_where_the_boxes_are_that_show_nothing() {
+    let doc = of((0..3).map(|n| prose(20, n)).collect());
+    let mut design = small(200.0, 300.0, json!({}));
+    let boxes = json!({
+        "lost": {"carries": {"element": "not-there"}, "inner": 10, "top": 10, "width": 50, "height": 40, "turn": 90},
+        "plain": {"carries": "nothing", "inner": 70, "top": 10, "width": 30, "height": 20},
+    });
+    say(&mut design, json!({"inner": 30, "outer": 20, "top": 25, "foot": 35, "boxes": boxes}));
+    let book = book(&doc, &design);
+    let first = map(&book, 0);
+    // One that names what is not there shows nothing, and is told apart from those that show something.
+    let lost = first.empty.iter().find(|of| of.name == "lost").expect("the box with nothing in it is told");
+    // Told as it is set before it is turned about its middle, as a box that shows something is.
+    assert_eq!((lost.x, lost.y, lost.width, lost.height, lost.turn), (45.0, 30.0, 40.0, 50.0, 90.0));
+    assert!(first.boxes.iter().all(|of| of.name != "lost"));
+    // One that carries nothing is seen, if only by its ground, and is among the boxes as before.
+    assert!(first.boxes.iter().any(|of| of.name == "plain") && first.empty.iter().all(|of| of.name != "plain"));
+    assert!(first.boxes.iter().any(|of| of.carries == "text"));
+}

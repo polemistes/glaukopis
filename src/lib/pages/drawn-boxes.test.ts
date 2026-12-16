@@ -3,6 +3,8 @@ import type { MapThing, PageMap } from '$lib/api/pages';
 import { PROJECT } from '$lib/project/model/types';
 import { Project } from '$lib/project/model/project.svelte';
 import {
+  carriedOf,
+  carryBox,
   drawBox,
   drawnBy,
   drawnIn,
@@ -14,6 +16,7 @@ import {
   pathFor,
   placeSaid,
   sayOfDrawn,
+  saidIn,
 } from './drawn-boxes';
 
 /** A document of three elements, the second with one under it. */
@@ -210,5 +213,172 @@ describe('a box that is drawn', () => {
     expect(pathFor('pages/opening/boxes/b1', 'text')).toBe('pages/text/boxes/b1');
     expect(pathFor('pages/opening/boxes/b1')).toBe('pages/text/boxes/b1');
     expect(pathFor('pages/text/boxes/b1', 'a/b')).toBe('pages/a~1b/boxes/b1');
+  });
+});
+
+describe('what the changes of a design say at a path', () => {
+  it('is all that is said there, above it and under it, each laid on what comes before it', () => {
+    const changes = {
+      'pages/page-x': { own: true, boxes: { b1: { carries: 'nothing', inner: 10, width: 50 } } },
+      'pages/page-x/boxes/b1/width': 80,
+      'pages/page-x/boxes/b1/style/text~1small': { size: 8 },
+      'pages/page-y/boxes/b1': { inner: 99 },
+    };
+    expect(saidIn(changes, 'pages/page-x/boxes/b1')).toEqual({
+      carries: 'nothing',
+      inner: 10,
+      width: 80,
+      style: { 'text/small': { size: 8 } },
+    });
+    expect(saidIn(changes, 'pages/page-x/boxes/b2')).toBeUndefined();
+  });
+});
+
+describe('a box carried to another page', () => {
+  const said = { carries: 'nothing' as const, inner: 30, top: 40, width: 120, height: 90 };
+  const to = (map: PageMap) => ({ map, page: { width: 400 } });
+  const rect = { x: 100, y: 200, width: 120, height: 90 };
+
+  it('stands where it was let go, from the margins of that page, and goes with the text of that page', () => {
+    const { project, a, c } = document();
+    const name = drawBox(project, PROJECT, page([text(a, 0, 60)]), { ...said, away: 6 })!;
+    const other = page([text(c, 0, 60, 7)], { number: 3 });
+    expect(
+      carryBox(
+        project,
+        PROJECT,
+        carriedOf(project, PROJECT, page([]), { name, carries: 'nothing', drawn: true })!,
+        to(other),
+        rect,
+      ),
+    ).toBe(name);
+    const box = drawnBy(project, name)!;
+    expect(drawnIn(project)).toHaveLength(1);
+    expect([box.element, box.from]).toEqual([c, { steps: [{ block: 0 }], at: 7 }]);
+    expect(box.said).toEqual({
+      carries: 'nothing',
+      away: 6,
+      inner: 50,
+      top: 140,
+      width: 120,
+      height: 90,
+    });
+    expect(project.adjustedIn(a)).toHaveLength(0);
+  });
+
+  it('goes with the text of that page also where it names what was written elsewhere', () => {
+    const { project, a, b, c } = document();
+    const first = page([text(a, 0, 60), text(b, 'name', 80)]);
+    const name = drawBox(project, PROJECT, first, { ...said, carries: { element: b } })!;
+    expect(drawnBy(project, name)!.element).toBe(b);
+    const carried = carriedOf(project, PROJECT, first, { name, carries: 'element', drawn: true })!;
+    carryBox(project, PROJECT, carried, to(page([text(c, 0, 60)], { number: 4 })), rect);
+    const box = drawnBy(project, name)!;
+    expect([box.element, namedBy(box.said.carries)]).toEqual([c, b]);
+    expect(box.from).toBeDefined();
+  });
+
+  it('onto a page laid by hand is a box of that page’s design, and no adjustment', () => {
+    const { project, a } = document();
+    const name = drawBox(project, PROJECT, page([text(a, 0, 60)]), said)!;
+    const carried = carriedOf(project, PROJECT, page([]), {
+      name,
+      carries: 'nothing',
+      drawn: true,
+    })!;
+    carryBox(project, PROJECT, carried, to(page([], { design: 'page-y', own: true })), rect);
+    expect(drawnIn(project)).toHaveLength(0);
+    expect(project.designSaid(PROJECT)).toEqual({
+      [`pages/page-y/boxes/${name}`]: {
+        carries: 'nothing',
+        inner: 50,
+        top: 140,
+        width: 120,
+        height: 90,
+      },
+    });
+  });
+
+  it('goes from the design of one page laid by hand to that of another', () => {
+    const { project } = document();
+    const own = page([], { design: 'page-x', own: true });
+    const name = drawBox(project, PROJECT, own, said)!;
+    project.sayDesign(PROJECT, { [`pages/page-x/boxes/${name}/width`]: 150 });
+    const box = { name, carries: 'nothing' as const, path: `pages/page-x/boxes/${name}` };
+    const carried = carriedOf(project, PROJECT, own, box)!;
+    expect(carried).toEqual({ design: 'page-x', name, said: { ...said, width: 150 } });
+    carryBox(project, PROJECT, carried, to(page([], { design: 'page-y', own: true })), {
+      ...rect,
+      width: 150,
+    });
+    expect(project.designSaid(PROJECT)).toEqual({
+      [`pages/page-y/boxes/${name}`]: {
+        carries: 'nothing',
+        inner: 50,
+        top: 140,
+        width: 150,
+        height: 90,
+      },
+    });
+  });
+
+  it('from a page whose boxes were copied, onto one not laid by hand, is said gone there and drawn here', () => {
+    const { project, c } = document();
+    project.sayDesign(PROJECT, { 'pages/page-x': { own: true, boxes: { b1: said } } });
+    const own = page([], { design: 'page-x', own: true });
+    const carried = carriedOf(project, PROJECT, own, {
+      name: 'b1',
+      carries: 'nothing',
+      path: 'pages/page-x/boxes/b1',
+    })!;
+    // A box of that name stands on the other page already: it is given another.
+    const other = page([text(c, 0, 60)], { number: 5 });
+    other.boxes.push({
+      name: 'b1',
+      carries: 'nothing',
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+      things: [],
+    });
+    const name = carryBox(project, PROJECT, carried, to(other), rect)!;
+    expect(name).not.toBe('b1');
+    expect(project.designSaid(PROJECT)['pages/page-x/boxes/b1']).toBeNull();
+    expect(drawnBy(project, name)).toMatchObject({
+      element: c,
+      said: { carries: 'nothing', inner: 50 },
+    });
+  });
+
+  it('is never one of a design that holds for more pages, nor the running text', () => {
+    const { project } = document();
+    const own = page([], { design: 'page-x', own: true });
+    // Of the design its own is made on, adjusted on this page alone: not this page's own box.
+    project.sayDesign(PROJECT, { 'pages/page-x/boxes/aside/width': 90 });
+    expect(
+      carriedOf(project, PROJECT, own, {
+        name: 'aside',
+        carries: 'words',
+        path: 'pages/page-x/boxes/aside',
+      }),
+    ).toBeNull();
+    expect(
+      carriedOf(project, PROJECT, own, {
+        name: 'head',
+        carries: 'words',
+        path: 'pages/text/boxes/head',
+      }),
+    ).toBeNull();
+    expect(
+      carriedOf(project, PROJECT, page([]), {
+        name: 'text',
+        carries: 'text',
+        path: 'pages/text/boxes/text',
+      }),
+    ).toBeNull();
+    expect(
+      carriedOf(project, PROJECT, page([]), { name: 'gone', carries: 'nothing', drawn: true }),
+    ).toBeNull();
   });
 });

@@ -18,9 +18,11 @@
   import PictureInPicture2 from '@lucide/svelte/icons/picture-in-picture-2';
   import Plus from '@lucide/svelte/icons/plus';
   import RectangleVertical from '@lucide/svelte/icons/rectangle-vertical';
+  import SquareDashed from '@lucide/svelte/icons/square-dashed';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
+  import { settings } from '$lib/state/settings.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Popover from '$lib/ui/Popover.svelte';
@@ -127,6 +129,11 @@
     ]);
   }
 
+  // ---- the borders of all boxes, on the screen alone ----
+
+  const borders = $derived(settings.value.pagesBorders);
+  const showBorders = () => settings.set('pagesBorders', !borders);
+
   // ---- the pages kept ----
 
   const kept = $derived(view?.keptShown() ?? false);
@@ -182,6 +189,9 @@
               action: () => view?.setTwo(true),
             },
           ]
+        : []),
+      ...(tuck.two
+        ? [{ label: t('pages-borders'), icon: SquareDashed, checked: borders, action: showBorders }]
         : []),
       ...(tuck.two && onwindow
         ? [{ label: t('pages-window'), icon: PictureInPicture2, action: onwindow }]
@@ -288,6 +298,20 @@
       onclick={() => view?.setTwo(true)}
     >
       <Columns2 size={15} />
+    </IconButton>
+  {/if}
+
+  {#if !tuck.two}
+    <span class="rule" role="separator"></span>
+    <IconButton
+      label={t('pages-borders')}
+      size="sm"
+      active={borders}
+      disabled={!count}
+      data-pages-borders={borders ? 'on' : 'off'}
+      onclick={showBorders}
+    >
+      <SquareDashed size={15} />
     </IconButton>
   {/if}
 

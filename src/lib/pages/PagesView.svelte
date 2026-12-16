@@ -65,8 +65,12 @@
     type Zoom,
   } from './laid';
   import Folds from './Folds.svelte';
+  import Borders from './borders/Borders.svelte';
+  import { Bordered } from './borders/borders.svelte';
   import Marked from './Marked.svelte';
   import Dragged from './moving/Dragged.svelte';
+  import ShownAcross from './moving/ShownAcross.svelte';
+  import type { Across, Shown } from './moving/across';
   import { Pages } from './pages.svelte';
   import { remarksOf, type Remark } from './remarks';
   import TakenBar from './TakenBar.svelte';
@@ -232,6 +236,14 @@
   const scale = $derived(scaleOf(zoom, pages.pages, paired, room));
   const laid = $derived(lay(pages.pages, scale, paired, room.width));
   const near = $derived(seen(laid, scrolled, scrolled + room.height));
+  /** The page of a box that is held to be dragged to another, kept drawn though it is scrolled far from it. */
+  let holding = $state<number | null>(null);
+  /** The pages that stand in the document: those near the view, and the one something on is held. */
+  const drawnPages = $derived(
+    holding && !near.near.includes(holding)
+      ? [...near.near, holding].sort((a, b) => a - b)
+      : near.near,
+  );
   const page = $derived(pageInView(laid, scrolled, room.height, asked));
 
   $effect(() => {
@@ -512,6 +524,29 @@
   });
   onDestroy(() => selecting.destroy());
 
+  // ---- a box dragged to another page (`moving/across.ts`) ----
+
+  /** What is dragged onto another page, shown there until the pages it was made with are made anew. */
+  let acrossShown = $state.raw<(Shown & { made: typeof pages.pages }) | null>(null);
+  const across: Across = {
+    at: (clientX, clientY) => {
+      const box = sheet?.getBoundingClientRect();
+      if (!box || !count) return null;
+      const place = placeAt(laid, clientX - box.left, clientY - box.top);
+      const size = pages.pages[place.page - 1];
+      return size && { page: place.page, x: place.x * size.width, y: place.y * size.height };
+    },
+    map: (n) => {
+      const map = pages.mapNow(n);
+      if (!map) void pages.maps([n]);
+      return map;
+    },
+    size: (n) => pages.pages[n - 1],
+    scroller: () => scroller,
+    show: (shown) => (acrossShown = shown && { ...shown, made: pages.pages }),
+    hold: (n) => (holding = n),
+  };
+
   /** A press on a page selects where it is dragged; one at an element that is taken drags that out of its text. */
   function onpointerdown(event: PointerEvent, n: number) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
@@ -785,6 +820,12 @@
     return () => testHook('__glaukopisPages', undefined);
   });
 
+  // ---- the borders of all boxes, where they are shown (`borders/`) ----
+
+  // svelte-ignore state_referenced_locally
+  const bordered = new Bordered(pages, () => near.near);
+  bordered.follow();
+
   // ---- what is added, drawn by the pointer (`adding/`) ----
 
   // svelte-ignore state_referenced_locally
@@ -944,7 +985,7 @@
         style:height="{laid.height}px"
         bind:this={sheet}
       >
-        {#each near.near as n (n)}
+        {#each drawnPages as n (n)}
           {@const i = n - 1}
           {@const facing = laid.two && (n % 2 === 0 ? n < count : n > 1)}
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
@@ -975,6 +1016,9 @@
               }}
             ></canvas>
             <Folds folds={pages.pages[i].folds} {scale} />
+            {#if bordered.shown && bordered.maps.get(n)}
+              <Borders map={bordered.maps.get(n)!} {scale} />
+            {/if}
             {#if selecting.has}
               {@const map = taking.maps.get(n) ?? pages.mapNow(n)}
               {#if map}<Selected lit={selecting.litOn(map)} size={pages.pages[i]} />{/if}
@@ -990,7 +1034,7 @@
                   next={taking.next?.page === n ? taking.next : null}
                 />
                 {#if taking.taken?.page === n}<Edges {adjusting} {scale} />{/if}
-                {#if taking.taken?.page === n}<Dragged {adjusting} {taking} {scale} />{/if}
+                {#if taking.taken?.page === n}<Dragged {adjusting} {taking} {scale} {across} />{/if}
               {/if}
             {/if}
             {#if lit?.page === n}
@@ -1017,6 +1061,9 @@
             {/if}
           </div>
         {/each}
+        {#if acrossShown && (holding !== null || acrossShown.made === pages.pages)}
+          <ShownAcross shown={acrossShown} {laid} {scale} />
+        {/if}
         <Designing {laid} {scale} drawnPages={near.near} />
         {#if taking.taken && !adjusting.whole}
           <TakenBar

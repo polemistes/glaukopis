@@ -128,6 +128,12 @@ export interface MoreSettings {
   /** How the files of the library are shown. */
   filesView: FilesViewSettings;
   /**
+   * Whether a thin line is shown round every box on the pages, also round
+   * one with nothing in it (`pages/Borders.svelte`): on the screen alone,
+   * on this computer. Off, unless turned on.
+   */
+  pagesBorders: boolean;
+  /**
    * Whether Glaukopis asks at its start, on Windows and macOS, whether a
    * newer version is out (record 0099). On, unless turned off.
    */
@@ -275,6 +281,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   headingNumbersText: shownOr(kept.headingNumbersText, kept),
   headingNumbersDiagram: diagramNumbersOf(kept.headingNumbersDiagram, kept),
   filesView: filesViewOf(kept.filesView),
+  pagesBorders: kept.pagesBorders === true,
   newVersions: typeof kept.newVersions === 'boolean' ? kept.newVersions : true,
   versionTold: typeof kept.versionTold === 'string' ? kept.versionTold : '',
   projectsShaped: typeof kept.projectsShaped === 'number' ? kept.projectsShaped : 0,

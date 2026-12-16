@@ -23,6 +23,7 @@ import { refForm } from '$lib/project/model/text';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Pages } from '../pages.svelte';
 import type { Point } from '../taking.svelte';
+import { edgeBy } from '../moving/across';
 import { under } from '../under';
 import { sliceOf, type Texts } from './copied';
 import {
@@ -45,8 +46,6 @@ import {
 
 /** How far the pointer is moved before it selects, in pixels: a hand that clicks is never quite still. */
 const STILL = 3;
-/** So near the top or the foot of the view, in pixels, a drag scrolls it. */
-const EDGE = 36;
 
 /** An end of a selection with the piece it is at, which stays known though the map of its page is not at hand. */
 interface Held extends End {
@@ -227,17 +226,10 @@ export class Selecting {
       this.#scrolling = 0;
       const el = this.#seen.scroller();
       if (!el || !this.dragging) return;
-      const box = el.getBoundingClientRect();
-      const y = this.#last.y;
-      const by =
-        y < box.top + EDGE
-          ? -Math.min(EDGE, box.top + EDGE - y)
-          : y > box.bottom - EDGE
-            ? Math.min(EDGE, y - (box.bottom - EDGE))
-            : 0;
+      const by = edgeBy(this.#last.y, el.getBoundingClientRect());
       if (!by) return;
       const was = el.scrollTop;
-      el.scrollTop += by / 2;
+      el.scrollTop += by;
       if (el.scrollTop === was) return;
       this.#follow();
       this.#scrolling = requestAnimationFrame(step);

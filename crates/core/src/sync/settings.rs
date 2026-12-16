@@ -73,6 +73,7 @@ pub const STAY: &[&str] = &[
     // The screen.
     "window",
     "pagesWindow",
+    "pagesBorders",
     "arrangement",
     "projectsPaneWidth",
     "librarySideWidth",

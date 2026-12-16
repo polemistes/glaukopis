@@ -212,6 +212,11 @@ pub struct PageMap {
     /// What of the page that faces it reaches onto it past the spine, which is drawn on it too, under its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<FacingMap>,
+    /// The boxes that show nothing on it, which `boxes` leaves out: one whose
+    /// element or picture has no room here, or is not there, and words that say
+    /// nothing on this page. Told so that the window can show where they are.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub empty: Vec<EmptyBox>,
 }
 
 /// The boxes of the page that faces another that reach onto that one past the spine, as the map of their own page has
@@ -223,6 +228,19 @@ pub struct FacingMap {
     pub page: usize,
     pub left: f64,
     pub boxes: Vec<MapBox>,
+}
+
+/// A box that shows nothing on a page: by its name, where it stands, and by how many degrees it is turned.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EmptyBox {
+    pub name: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub turn: f64,
 }
 
 /// A text on a page, or a word of it, whose look is asked for.
@@ -364,6 +382,7 @@ fn facing_of(book: &Book, n: usize) -> Option<FacingMap> {
 fn alone(book: &Book, n: usize) -> PageMap {
     let page = &book.pages[n];
     let drawn = page.boxes.iter().filter(|of| is_drawn(book, n, page, of));
+    let empty = page.boxes.iter().filter(|of| !is_drawn(book, n, page, of)).map(empty_box).collect();
     let left = book.at_left(page);
     let design = book.design_of(page);
     let numbers = &book.running[n].numbers;
@@ -382,6 +401,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
             from: None,
             boxes,
             facing: None,
+            empty,
         };
     };
     let alone = page.alone.as_deref();
@@ -424,6 +444,19 @@ fn alone(book: &Book, n: usize) -> PageMap {
         from: first_on(&book.flow, page),
         boxes: drawn.map(of_design).collect(),
         facing: None,
+        empty,
+    }
+}
+
+fn empty_box(of: &PageBox) -> EmptyBox {
+    let Rect { x, y, width, height } = of.room;
+    EmptyBox {
+        name: of.name.to_string(),
+        x: near(x),
+        y: near(y),
+        width: near(width),
+        height: near(height),
+        turn: of.turn,
     }
 }
 

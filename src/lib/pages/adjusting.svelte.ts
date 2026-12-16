@@ -53,7 +53,18 @@ import {
   type Target,
 } from './adjusting';
 import { asStep, stepOf as fromStep } from './changes-told';
-import { drawnOf, holdElsewhere, letBoxGo, letDrawnGo, pathFor, sayOfDrawn } from './drawn-boxes';
+import {
+  carriedOf,
+  carryBox,
+  drawnOf,
+  holdElsewhere,
+  letBoxGo,
+  letDrawnGo,
+  pathFor,
+  sayOfDrawn,
+  type Carried,
+  type Rect,
+} from './drawn-boxes';
 import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
@@ -553,6 +564,34 @@ export class Adjusting {
       Object.entries(more).map(([name, value]) => [`${path}/${asStep(name)}`, value]),
     );
     this.change(() => this.#project.sayDesign(place.element, changes));
+  }
+
+  /**
+   * What of the box that is taken can be carried to another page: one that
+   * was drawn on its page, or that a page laid by hand says whole; nothing
+   * of a box of a design that holds for more pages (`carriedOf`).
+   */
+  get boxCarried(): Carried | null {
+    const now = this.#now;
+    const box = now?.there?.box;
+    if (!now?.map || !box || fromWay(now.way) !== 'box') return null;
+    return carriedOf(this.#project, this.#at, now.map, box);
+  }
+
+  /**
+   * Carries the box that is taken to another page, counted from 1, to stand
+   * there at `rect`, in points of that page (`carryBox`). One step of undo.
+   * Gives its name there; nothing where it could not be carried.
+   */
+  async carryBox(n: number, rect: Rect): Promise<string | null> {
+    const carried = this.boxCarried;
+    if (!carried) return null;
+    const map = await this.#pages.map(n);
+    const page = this.#pages.pages[n - 1];
+    if (!map || !page) return null;
+    let name: string | null = null;
+    this.change(() => (name = carryBox(this.#project, this.#at, carried, { map, page }, rect)));
+    return name;
   }
 
   /**

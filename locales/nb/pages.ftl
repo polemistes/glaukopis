@@ -25,6 +25,8 @@ pages-whole = Hele siden
 # Én side under den andre, mot to ved siden av hverandre som i en åpen bok.
 pages-one = Én side
 pages-two = To sider
+# En bryter over sidene: en tynn linje vises rundt hver boks på dem, også rundt en som ikke har noe i seg. Bare på skjermen; ingenting av det skrives ut.
+pages-borders = Vis kantene til alle bokser
 
 ## Sidene i et eget vindu, på en skjerm nummer to for eksempel. Det hører til
 ## vinduet det ble åpnet fra, og viser dokumentet som står der.

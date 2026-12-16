@@ -220,8 +220,27 @@ export function under(map: PageMap, x: number, y: number): Under | null {
   return rightUnder(map.boxes, [x, y]) ?? frontAt(map.boxes, [x, y]);
 }
 
-/** What stands right under a point in the box in front that has a thing there, or is itself a picture. */
+/**
+ * Whether a line of a text, or a thing that is no text, is right under a point in a box: not only the room of a
+ * paragraph that goes round another box, which covers that box too.
+ */
+function onSomething(box: MapBox, point: Point): boolean {
+  const p = straight(point, box);
+  return box.things.some((thing) => {
+    const q = straight(p, thing);
+    return inside(q, thing) && (!thing.lines || thing.lines.some((line) => inside(q, line)));
+  });
+}
+
+/**
+ * What stands right under a point in the box in front that has a thing there, or is itself a picture: first where
+ * a line or a thing is right under it, so that the words of a box that the text goes round are taken in it.
+ */
 function rightUnder(boxes: readonly MapBox[], p: Point): Under | null {
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const way = inBox(boxes[i], p, false);
+    if (way && (way.box.carries === 'image' || onSomething(boxes[i], p))) return way;
+  }
   for (let i = boxes.length - 1; i >= 0; i--) {
     const way = inBox(boxes[i], p, false);
     if (way?.thing || way?.table || way?.box.carries === 'image') return way;

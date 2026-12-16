@@ -12,8 +12,9 @@
  *
  * While the pages of the document are shown, the first two levels are of
  * their tools, which then stand in the place of the writing tools: one page
- * or two with the window of their own, and the steps of the zoom; and at the fifth the page in view is
- * said without how many there are.
+ * or two and the borders of the boxes, with the window of their own, and the
+ * steps of the zoom; and at the fifth the page in view is said without how
+ * many there are.
  *
  * What a level needs is measured while the bar stands at it, and kept: the
  * bar goes back a level only where the room is at least what that level

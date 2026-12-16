@@ -554,6 +554,22 @@ export interface PageMap {
    * across both is taken as the one thing it is, on its own page, wherever it is clicked.
    */
   facing?: { page: number; left: number; boxes: MapBox[] };
+  /**
+   * The boxes that show nothing on it, which `boxes` leaves out: one whose
+   * element or picture has no room here or is not there, and words that say
+   * nothing on this page. Told so that their borders can be shown.
+   */
+  empty?: EmptyBox[];
+}
+
+/** A box that shows nothing on a page: by its name, where it stands, and by how many degrees it is turned. */
+export interface EmptyBox {
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  turn?: number;
 }
 
 export type Margin = 'inner' | 'outer' | 'top' | 'foot';

@@ -26,6 +26,8 @@ pages-whole = Whole page
 # One page under another, against two beside each other as in an open book.
 pages-one = One page
 pages-two = Two pages
+# A switch over the pages: a thin line is shown round every box on them, also round one with nothing in it. On the screen alone; nothing of it is printed.
+pages-borders = Show the borders of all boxes
 
 ## The pages in a window of their own, on a second screen say. It belongs to the
 ## window it was opened from, and shows the document that stands there.

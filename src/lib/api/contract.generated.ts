@@ -7903,6 +7903,15 @@ export const pageMaps: pages.PageMap[] = [
       }
     ],
     "design": "page-a1",
+    "empty": [
+      {
+        "height": 14.0,
+        "name": "head",
+        "width": 300.0,
+        "x": 72.0,
+        "y": 30.0
+      }
+    ],
     "from": {
       "at": 4,
       "element": "e1",
@@ -7956,6 +7965,16 @@ export const pageMaps: pages.PageMap[] = [
   },
   {
     "boxes": [],
+    "empty": [
+      {
+        "height": 90.0,
+        "name": "aside",
+        "turn": 90.0,
+        "width": 40.0,
+        "x": 20.0,
+        "y": 72.0
+      }
+    ],
     "left": true,
     "number": 2,
     "stamp": 8

@@ -143,6 +143,27 @@ describe('what stands under a point of a page', () => {
     expect(under(page(box([paragraph]), ground), 110, 400)?.box.name).toBe('ground');
   });
 
+  it('is the words of a box that the running text goes round, though the room of a paragraph covers it', () => {
+    const heading = text(0, 100, [line(310, 100, 0, 1)], {
+      place: { element: 'b', steps: ['name'] },
+      x: 310,
+      width: 80,
+    });
+    const drawn = box([heading], {
+      name: 'drawn',
+      carries: 'element',
+      x: 305,
+      y: 95,
+      width: 90,
+      height: 40,
+    });
+    // The running text comes after it in the map, and its lines stop short of it.
+    const round = text(0, 100, [line(100, 100, 0, 4), line(100, 114, 24, 4)]);
+    const map = page(drawn, box([round]));
+    expect(under(map, 320, 105)?.thing).toBe(heading);
+    expect(under(map, 120, 105)?.thing).toBe(round);
+  });
+
   it('is an empty box that lies over a text, and not the line beside it; and a line, from near it', () => {
     const quote = text(1, 200, [line(140, 200, 0, 4)], { x: 140, width: 200 });
     const drawn = box([], {

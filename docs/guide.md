@@ -1154,6 +1154,11 @@ While the pages are shown, the bar has
   the document set in it, to choose one (see *What you are writing*);
 - **One page** and **Two pages**. Until you choose, two are shown where there
   is room for them;
+- **Show the borders of all boxes**, a square of dashes, which draws a thin line
+  round every box on the pages: the running text, the head, the number of the
+  page, and a box with nothing in it, whose line is dashed. It is only on the
+  screen, and nothing of it is printed or exported. It stays as you left it on
+  this computer;
 - **In a window of its own**, which takes the pages out of the side (below);
 - a triangle with a number, where there is something you should know: an image
   whose file is gone, a box on a page with more in it than it has room for, a
@@ -1386,7 +1391,11 @@ from then on, on all those pages.
 **A box** that you have taken has small squares at its corners. Drag a corner or a side to make
 it larger or smaller, and drag its inside to move it; its size, or where it stands, is shown
 while you drag. It takes hold of the edges of what is near: the margins, the other boxes and
-their columns, the images. A box you have drawn is moved on its page alone. A box that the
+their columns, the images. A box you have drawn can be dragged by its inside to another page:
+near the top or the foot of the pages they scroll, and where you let go it stands, on that page,
+as far from its margins as it was dropped. From then on it goes with the text of that page, also
+when it holds something written elsewhere; **Ctrl+Z** brings it back. A box drawn on a page laid
+by hand goes to another page the same way. A box that the
 document type has stands as **where it holds** says, on this page, in an element or on all
 pages, and one that stands from the outer margin or the foot of the page goes on standing from
 there. **Escape** while you drag leaves it where it was.

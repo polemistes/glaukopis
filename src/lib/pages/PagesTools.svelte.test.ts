@@ -21,6 +21,7 @@ vi.stubGlobal(
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { menuState } = await import('$lib/ui/menu.svelte');
+const { settings } = await import('$lib/state/settings.svelte');
 const { default: PagesTools } = await import('./PagesTools.svelte');
 
 let done = () => {};
@@ -198,6 +199,17 @@ describe('the bar while the pages are shown', () => {
     expect(find('[data-pages-one]')).toBeNull();
   });
 
+  it('shows the borders of all boxes, as a setting of this computer', () => {
+    settings.value.pagesBorders = false;
+    const { press, find } = setUp({});
+    expect(find('[data-pages-borders]')?.getAttribute('aria-pressed')).toBe('false');
+    press('[data-pages-borders]');
+    expect(settings.value.pagesBorders).toBe(true);
+    flushSync();
+    expect(find('[data-pages-borders]')?.getAttribute('aria-pressed')).toBe('true');
+    settings.value.pagesBorders = false;
+  });
+
   it('gives what it has no room for to the menu More', () => {
     const { tools, find, view } = setUp({ two: true }, { tuck: { two: true, steps: true } });
     expect(find('[data-pages-one]')).toBeNull();
@@ -208,6 +220,7 @@ describe('the bar while the pages are shown', () => {
       'Smaller pages',
       'One page',
       'Two pages',
+      'Show the borders of all boxes',
     ]);
     const one = items[2];
     if ('action' in one) one.action();

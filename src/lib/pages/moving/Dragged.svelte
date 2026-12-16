@@ -9,13 +9,21 @@
    * it comes to while it is dragged, and is one step of undo when it is let
    * go of; Escape leaves it as it was. A press that moves nothing is a click
    * on the page, as it is anywhere else on it.
+   *
+   * A box that was drawn, or that a page laid by hand has of its own, can be
+   * dragged by its inside past its page to another (`across.ts`, step 27b):
+   * the pages scroll where the pointer comes to the top or the foot of the
+   * view, what it comes to is shown on the page it is over, and let go of
+   * there it stands there (`Adjusting.carryBox`).
    */
   import { onDestroy } from 'svelte';
+  import type { PageMap } from '$lib/api/pages';
   import { t } from '$lib/i18n';
   import type { Dial } from '../adjusting';
   import type { Adjusting } from '../adjusting.svelte';
   import { draggedTo, edgeAt, type Edge } from '../dragging';
   import { drawBox, type Rect } from '../drawn-boxes';
+  import { edgeBy, standsAt, type Across } from './across';
   import { edgesOn } from '../snapping';
   import type { Taking } from '../taking.svelte';
   import { lengthTold, mmBoth } from '../told';
@@ -29,9 +37,11 @@
     taking: Taking;
     /** So many pixels a point is shown as. */
     scale: number;
+    /** What the view of the pages tells of itself, for a box that is dragged past its page. */
+    across?: Across;
   }
 
-  let { adjusting, taking, scale }: Props = $props();
+  let { adjusting, taking, scale, across }: Props = $props();
 
   /** How far the pointer is moved before it drags, in pixels: a hand that clicks is never quite still. */
   const STILL = 3;
@@ -92,8 +102,20 @@
     | { what: 'placing'; rect: Rect }
     | { what: 'away'; edge: Edge; dial: Dial; value: number };
   let held = $state.raw<
-    (Held & { from: { x: number; y: number }; moves: boolean; to: Rect | number }) | null
+    | (Held & {
+        from: { x: number; y: number };
+        moves: boolean;
+        to: Rect | number;
+        /** Where a box that can be carried to another page is held, from its top left corner, in points. */
+        grab?: { x: number; y: number };
+        /** The other page it is over now, where it is. */
+        onto?: number;
+      })
+    | null
   >(null);
+  /** Where the pointer was last, in the window. */
+  let last = { x: 0, y: 0 };
+  let scrolling = 0;
   /** What was let go of, shown until the pages have been made with it. */
   let left = $state.raw<{ to: Rect | number; of: unknown } | null>(null);
   /** The click that comes of a drag when the button is let go of is none. */
@@ -104,19 +126,50 @@
     event.stopPropagation();
     didDrag = false;
     const to = what.what === 'away' ? what.value : what.rect;
-    held = { ...what, from: { x: event.clientX, y: event.clientY }, moves: false, to };
+    last = { x: event.clientX, y: event.clientY };
+    held = { ...what, from: last, moves: false, to, ...grabbed(what) };
+    // Its page stays drawn while it is held, though the pages are scrolled far from it.
+    if (held.grab && now) across?.hold(now.way.page);
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
     window.addEventListener('keydown', onkeydown, true);
   }
 
+  /** A box held by its inside that can be carried to another page: where it is held, from its corner. */
+  function grabbed(what: Held): { grab?: { x: number; y: number } } {
+    if (what.what !== 'box' || what.handle !== 'whole' || !across || !adjusting.boxCarried)
+      return {};
+    const at = across.at(last.x, last.y);
+    if (!at || at.page !== now?.way.page) return {};
+    return { grab: { x: at.x - what.rect.x, y: at.y - what.rect.y } };
+  }
+
   function move(event: PointerEvent) {
-    if (!held || !now?.map || !now.page) return;
+    if (!held) return;
     event.stopPropagation();
-    const [x, y] = [event.clientX - held.from.x, event.clientY - held.from.y];
+    last = { x: event.clientX, y: event.clientY };
+    follow();
+    if (held?.grab && held.moves) scroll();
+  }
+
+  /** What is held follows the pointer, where it is now. */
+  function follow() {
+    if (!held || !now?.map || !now.page) return;
+    const [x, y] = [last.x - held.from.x, last.y - held.from.y];
     if (!held.moves && Math.hypot(x, y) < STILL) return;
     didDrag = true;
     const by = [x / scale, y / scale] as const;
     const within = NEAR / scale;
+    const at = held.grab && held.what === 'box' && across?.at(last.x, last.y);
+    if (at && held.grab && held.what === 'box') {
+      // Wherever it is over, as the pages are scrolled too: on its own page or another.
+      const map = at.page === now.way.page ? now.map : across!.map(at.page);
+      const size = at.page === now.way.page ? now.page : across!.size(at.page);
+      const to = standsAt(at, held.grab, held.rect, map, size, within, box?.name);
+      const onto = at.page === now.way.page ? undefined : at.page;
+      held = { ...held, moves: true, to, onto };
+      across!.show(onto ? { page: onto, rect: to, told: placeTold(map, size, to) } : null);
+      return;
+    }
     let to: Rect | number;
     if (held.what === 'away') {
       const along = held.edge.side === 'left' || held.edge.side === 'right' ? by[0] : by[1];
@@ -128,12 +181,40 @@
     held = { ...held, moves: true, to };
   }
 
+  /** Near the top or the foot of the view, the pages are scrolled while the pointer stays there. */
+  function scroll() {
+    if (scrolling) return;
+    const step = () => {
+      scrolling = 0;
+      const el = across?.scroller();
+      if (!el || !held?.moves || !held.grab) return;
+      const by = edgeBy(last.y, el.getBoundingClientRect());
+      if (!by) return;
+      const was = el.scrollTop;
+      el.scrollTop += by;
+      if (el.scrollTop === was) return;
+      follow();
+      scrolling = requestAnimationFrame(step);
+    };
+    scrolling = requestAnimationFrame(step);
+  }
+
   function end(given: boolean, event?: PointerEvent) {
     const was = held;
     held = null;
+    cancelAnimationFrame(scrolling);
+    scrolling = 0;
     window.removeEventListener('keydown', onkeydown, true);
     if (event && (event.currentTarget as Element).hasPointerCapture?.(event.pointerId))
       (event.currentTarget as Element).releasePointerCapture(event.pointerId);
+    if (was?.grab) across?.hold(null);
+    const carried = given && was?.moves && was.onto;
+    // What is shown on another page stays until the pages have the box there.
+    if (was?.onto && !carried) across?.show(null);
+    if (carried) {
+      void carry(was.onto!, was.to as Rect);
+      return;
+    }
     if (!was?.moves || !given || !now?.map || !now.page) return;
     left = { to: was.to, of: now.map };
     if (was.what === 'away') adjusting.fix(was.to as number, was.dial);
@@ -154,6 +235,27 @@
   }
 
   onDestroy(() => end(false));
+
+  /** The box that is taken is carried to another page, to stand there, and is taken there. */
+  async function carry(page: number, rect: Rect) {
+    const name = await adjusting.carryBox(page, rect);
+    if (name) taking.take({ page, box: { name, nth: 0 } });
+    else across?.show(null);
+  }
+
+  /** Where a box stands on a page, said from its margins; nothing where its map is not there yet. */
+  function placeTold(
+    map: PageMap | undefined,
+    page: { width: number; height: number } | undefined,
+    to: Rect,
+  ): string {
+    if (!map || !page) return '';
+    const sides = sidesOf(map, page, to);
+    return t('pages-moving-place', {
+      across: lengthTold(sides[map.left ? 'outer' : 'inner'], 'mm'),
+      down: lengthTold(sides.top, 'mm'),
+    });
+  }
 
   /** The box that is taken is said to stand there, as large as that: from the sides it is said from. */
   function sized(rect: Rect, resized: boolean) {
@@ -180,6 +282,7 @@
 
   /** What a drag comes to now: while it is dragged, and after until the pages have it. */
   const shown = $derived.by(() => {
+    if (held?.moves && held.onto) return null;
     if (held?.moves) return { what: held.what, to: held.to };
     if (left && left.of === now?.map) return { what: null, to: left.to };
     return null;
@@ -195,12 +298,7 @@
     if (held.what === 'away') return lengthTold(held.to as number, 'mm');
     const to = held.to as Rect;
     if (held.what === 'box' && held.handle !== 'whole') return mmBoth(to.width, to.height);
-    const sides = sidesOf(now.map, now.page, to);
-    const [atLeft] = now.map.left ? ['outer'] : ['inner'];
-    return t('pages-moving-place', {
-      across: lengthTold(sides[atLeft as 'inner'], 'mm'),
-      down: lengthTold(sides.top, 'mm'),
-    });
+    return placeTold(now.map, now.page, to);
   });
 
   /** The side of a handle that is dragged, as a cursor says it. */

@@ -34,6 +34,15 @@
  * What a box names, an element or a picture, is out of the text it was
  * written in, and begins in the first box that names it; what has no room
  * goes on in the next. Deleting the last box that names it puts it back.
+ *
+ * **Carried to another page** (`carryBox`, step 27b), by dragging it there, a
+ * box stands where it was let go, said from that page's margins, and is kept
+ * as a box drawn there is, worked out anew with the map of that page: it goes
+ * with the text of that page from then on, also where what it names was
+ * written elsewhere. A box of a page laid by hand goes from the design of the
+ * one page to that of the other, or becomes an adjustment where the other is
+ * not laid by hand, and the other way. A box of a design that holds for more
+ * pages than one is not carried.
  */
 
 import type { BoxSaid, CarriesSaid, MapBox, MapThing, PageMap, Spot } from '$lib/api/pages';
@@ -274,3 +283,121 @@ export const drawnOf = (project: Project, box: MapBox | undefined): Adjusted | u
  */
 export const pathFor = (path: string, design = 'text') =>
   path.replace(/^pages\/[^/]+\//, `pages/${asStep(design)}/`);
+
+// ---- carried to another page ----
+
+/** What says where a box stands and how large it is, which a page that it is carried to says anew. */
+const PLACE = ['from', 'inner', 'outer', 'top', 'foot', 'width', 'height'] as const;
+
+/** A name in a path of a design, as it is in the design itself. */
+const nameOf = (step: string) => step.replace(/~1/g, '/').replace(/~0/g, '~');
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * What the changes of a design come to at a path: each that is said there,
+ * above it or under it laid on the one before, in the order the core lays
+ * them (that of their paths). Nothing where nothing is said there.
+ */
+export function saidIn(changes: Readonly<Record<string, unknown>>, path: string): unknown {
+  const root: Record<string, unknown> = {};
+  const touches = (key: string) =>
+    key === path || key.startsWith(`${path}/`) || path.startsWith(`${key}/`);
+  for (const key of Object.keys(changes).sort()) {
+    if (!touches(key)) continue;
+    const steps = key.split('/').map(nameOf);
+    let at = root;
+    for (const step of steps.slice(0, -1)) {
+      if (!isRecord(at[step])) at[step] = {};
+      at = at[step] as Record<string, unknown>;
+    }
+    at[steps[steps.length - 1]] = structuredClone(changes[key]);
+  }
+  return path
+    .split('/')
+    .map(nameOf)
+    .reduce<unknown>((at, step) => (isRecord(at) ? at[step] : undefined), root);
+}
+
+/** Where the design of a page says one of its boxes. */
+const boxPath = (design: string, name: string) => `${designPath(design)}/boxes/${asStep(name)}`;
+
+/**
+ * A box that can be carried to another page: one that was drawn there, as
+ * the adjustment that it is; or one that a page laid by hand says whole in
+ * its own design (`PageMap.own`), what it carries and where it stands.
+ */
+export type Carried = { drawn: Adjusted } | { design: string; name: string; said: BoxSaid };
+
+/** What can be carried of a box of a page; nothing of one that a design says for more pages than this. */
+export function carriedOf(
+  project: Project,
+  at: string,
+  map: Pick<PageMap, 'own' | 'design'>,
+  box: Pick<MapBox, 'name' | 'drawn' | 'path' | 'carries'>,
+): Carried | null {
+  if (box.carries === 'text' || box.carries === 'notes') return null;
+  if (box.drawn) {
+    const drawn = drawnBy(project, box.name);
+    return drawn ? { drawn } : null;
+  }
+  if (!map.own || !map.design) return null;
+  const path = boxPath(map.design, box.name);
+  if (box.path !== path) return null;
+  // A box of the design its own is made on, adjusted on this page alone, is no box of this page's.
+  const said = saidIn(project.designSaid(at), path);
+  if (!isRecord(said) || !('carries' in said) || !PLACE.some((name) => name in said)) return null;
+  return { design: map.design, name: box.name, said: said as BoxSaid };
+}
+
+/** The changes that take a box away from the design of a page laid by hand. */
+function goneFrom(project: Project, at: string, design: string, name: string) {
+  const path = boxPath(design, name);
+  const said = project.designSaid(at);
+  const changes: Record<string, unknown> = {};
+  const left: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(said)) {
+    if (key === path || key.startsWith(`${path}/`)) changes[key] = undefined;
+    else left[key] = value;
+  }
+  // Said within all of that page, as a page whose boxes were copied is, it is said to be gone.
+  if (saidIn(left, path) !== undefined) changes[path] = null;
+  return changes;
+}
+
+/**
+ * Carries a box to another page, to stand at `rect` of it: from where it is
+ * said now to where that page has it said (see the head of this file). Gives
+ * its name there; nothing where it could not be kept. Whoever calls it makes
+ * the step of undo.
+ */
+export function carryBox(
+  project: Project,
+  at: string,
+  carried: Carried,
+  to: { map: PageMap; page: { width: number } },
+  rect: Rect,
+): string | null {
+  const [was, name] =
+    'drawn' in carried ? [carried.drawn.said, carried.drawn.box!] : [carried.said, carried.name];
+  const rest = Object.fromEntries(
+    Object.entries(was).filter(([key]) => !(PLACE as readonly string[]).includes(key)),
+  );
+  const said: BoxSaid = { ...rest, ...placeSaid(to.map, to.page, rect) };
+  // A box of another name may stand there already, as one of a page whose boxes were copied.
+  const named = to.map.boxes.some((box) => box.name === name) ? `b${newId().slice(0, 8)}` : name;
+  let kept: string | null = null;
+  project.transact(() => {
+    if ('drawn' in carried) project.letAdjustmentGo(carried.drawn.element, carried.drawn.id);
+    else project.sayDesign(at, goneFrom(project, at, carried.design, carried.name));
+    if (to.map.own && to.map.design) {
+      project.sayDesign(at, { [boxPath(to.map.design, named)]: said });
+      kept = named;
+      return;
+    }
+    const by = keptBy(project, at, to.map, said.carries);
+    kept = project.adjust(by.element, asAdjustment(named, said, by.from)) === null ? null : named;
+  });
+  return kept;
+}
