@@ -120,6 +120,10 @@ sign says so. Of a table that is too wide, on, its letters are made smaller with
 - **No picture is put into a box by itself.** `carries: "picture"`, the first picture of an element, goes. A box for an image
   that has none, and one for an element that has none, are dashed frames with *Drag an image here* and *Drag an element here*; they
   print nothing and no text goes round them.
+- **Every box is easy to take away**, also an empty one and one that the type gave: by Delete or Backspace while it is taken, as now, and
+  by **Delete the box**, last in the menu of where it holds, which today has *Back into the text* alone and nothing for an empty box. It goes where
+  that menu says: from this page alone, which a box of the type cannot now, or from all pages like it. One step of undo. The box
+  of the running text stays where it is the only one for it.
 - **A box may contain an other part** by its id, as it did by its label: every chapter's *Key terms*. A label puts nothing in a box.
 - The poster, the leaflet and the book cover have empty boxes, and the letter one for whom it goes to. *When*, *Where*, *Details*, *Front*, *Back*,
   *Flap*, *Recipient* and *Blurb* go from the catalogue.
@@ -249,10 +253,12 @@ nothing the window cannot say, or the owner has said what to do; and GitHub's te
 - Text that follows the outline of a large number: the name is a box over it.
 - The part *Cover*, which stays what it is: the cover of an e-book, and on no page, as whoever sets an element as it is told.
 
-## Asked of the owner
+## Asked of the owner, and answered
 
-Small things that came up while it was written, each with what is done if nothing else is said:
+The owner said yes to all three (2026-12-16), and of the third that the boxes are to be easy to remove:
 
-1. **Like** (*Levels*, 5): each other part says which level it is like. It saves filling in every line of every part.
+1. **Like** (*Levels*, 5): each other part says which level it is like.
 2. ***Number shown* has a fourth choice, *where there is a name***. In a book whose sections are numbered, an element without a name, as a piece of text one writes apart, would else print a bare *2.3*.
 3. **The letter and the book cover get empty boxes too**, as the poster does.
+
+Nothing is asked of the owner now.
