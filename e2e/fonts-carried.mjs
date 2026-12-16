@@ -6,7 +6,12 @@
 // comes to carry it, once, with its pages as they were; it is among the files,
 // as a font, used in the document; shared, the one who joins is given the
 // file, and the pages there are the same, page by page; and where the font is
-// no longer asked for and nothing can be undone, it is let go.
+// no longer asked for and nothing can be undone, it is let go. A font whose
+// maker does not let it be handed on (its OS/2 fsType says *restricted*) is
+// asked of, in a message and at its line in the bar over the pages, and kept
+// only after the yes; and one larger than the server takes (which is given a
+// limit of 1 MB for the trial, as `file-too-large` does) is kept with a
+// warning that the others do not get it, and left out when the writer says so.
 // Screenshots in e2e/output/fonts-carried-<what>.png.
 
 import { spawn } from 'node:child_process';
@@ -23,30 +28,54 @@ function check(name, ok, detail = '') {
 }
 
 const OWN = 'Own Letters X';
+/** A font whose maker does not let it be handed on, and one larger than the server takes. */
+const RESTRICTED = 'Own Letters R';
+const LARGE = 'Own Letters L';
 /** A font with another name in its file, as one of a writer's own: as `crates/core/tests/common/own_font.rs` makes it. */
-function renamed(file) {
+function renamed(file, name = OWN, short = 'OwnLettersXY') {
   const bytes = readFileSync(file);
   const wide = (text) => Buffer.from(text, 'utf16le').swap16();
   for (const [from, to] of [
-    ['Courier Prime', OWN],
-    ['CourierPrime', 'OwnLettersXY'],
+    ['Courier Prime', name],
+    ['CourierPrime', short],
   ])
     for (const as of [Buffer.from, wide])
       for (let at = bytes.indexOf(as(from)); at >= 0; at = bytes.indexOf(as(from), at + 1)) as(to).copy(bytes, at);
   return bytes;
 }
+/** The same font, whose maker does not let it be handed on: its table OS/2 says so (`restricted` in `crates/core/src/testing.rs`). */
+function restricted(bytes) {
+  const tables = bytes.readUInt16BE(4);
+  for (let n = 0; n < tables; n++) {
+    const record = 12 + 16 * n;
+    if (bytes.toString('latin1', record, record + 4) !== 'OS/2') continue;
+    bytes.writeUInt16BE(2, bytes.readUInt32BE(record + 8) + 8);
+    return bytes;
+  }
+  throw new Error('a font without a table OS/2');
+}
 
 const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-fonts-'));
 /** The fonts that a computer has, as its file of fontconfig says. */
-function computer(name, fonts) {
+function computer(name, fonts, others = {}) {
   const dir = join(desk, name);
   mkdirSync(dir);
   for (const [file, of] of Object.entries(fonts)) writeFileSync(join(dir, file), renamed(join(root, 'resources/fonts/courier-prime', of)));
+  for (const [file, bytes] of Object.entries(others)) writeFileSync(join(dir, file), bytes);
   const says = join(desk, `${name}.conf`);
   writeFileSync(says, `<?xml version="1.0"?><fontconfig><dir>${dir}</dir><cachedir>${join(desk, `${name}-cache`)}</cachedir></fontconfig>\n`);
   return { FONTCONFIG_FILE: says };
 }
-const withFont = computer('with', { 'own.ttf': 'CourierPrime-Regular.ttf', 'own-italic.ttf': 'CourierPrime-Italic.ttf' });
+const regular = join(root, 'resources/fonts/courier-prime/CourierPrime-Regular.ttf');
+const withFont = computer(
+  'with',
+  { 'own.ttf': 'CourierPrime-Regular.ttf', 'own-italic.ttf': 'CourierPrime-Italic.ttf' },
+  {
+    'restricted.ttf': restricted(renamed(regular, RESTRICTED, 'OwnLettersRR')),
+    // Larger than the server takes, by what follows its tables, which nothing reads.
+    'large.ttf': Buffer.concat([renamed(regular, LARGE, 'OwnLettersLL'), Buffer.alloc(3 << 19)]),
+  },
+);
 const without = computer('without', {});
 
 let words = '---\ntitle: The Sea\n---\n\n';
@@ -60,7 +89,7 @@ const serverData = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-server-'));
 const port = await freePort();
 const address = `127.0.0.1:${port}`;
 const serverLog = [];
-const server = spawn(binary, ['--listen', address, '--data', serverData], { stdio: ['ignore', 'pipe', 'pipe'] });
+const server = spawn(binary, ['--listen', address, '--data', serverData, '--max-file-mb', '1'], { stdio: ['ignore', 'pipe', 'pipe'] });
 server.stderr.on('data', (d) => serverLog.push(String(d)));
 server.stdout.on('data', (d) => serverLog.push(String(d)));
 await until('the server to answer', () => fetch(`http://${address}/api/info`).then((r) => r.ok, () => false), 8000);
@@ -81,7 +110,10 @@ try {
   await owner.installErrorHook();
   await guest.installErrorHook();
   const there = async (app) => (await invoke(app, 'fonts_list')).filter((font) => font.whose === 'computer').map((font) => font.name);
-  check('the one computer has the font and no other, and the other has none', (await there(owner)).join() === OWN && (await there(guest)).length === 0);
+  check(
+    'the one computer has the fonts and no other, and the other has none',
+    (await there(owner)).sort().join() === [LARGE, RESTRICTED, OWN].join() && (await there(guest)).length === 0,
+  );
 
   // ---- a document set in the font ----
   await broughtIn(owner, 'The Sea', join(desk, 'sea.md'));
@@ -149,6 +181,53 @@ try {
   await guest.close();
   guest = null;
 
+  // ---- a font whose maker does not let it be handed on ----
+  const toasted = (app, words) =>
+    app.exec(`return [...document.querySelectorAll('.toast')].map((t) => t.textContent).find((t) => t.includes(arguments[0])) ?? null`, words);
+  /** The line of a font in the list of what there is to know, with what can be chosen of it. */
+  const lineOf = async (app, font) => {
+    if (!(await app.exec(`return !!document.querySelector('[data-pages-told]')`))) await app.click('[data-pages-trouble]');
+    return app.exec(
+      `return [...document.querySelectorAll('[data-pages-choices]')].map((line) => line.textContent).find((line) => line.includes(arguments[0])) ?? null`,
+      font,
+    );
+  };
+  await owner.exec(`window.__glaukopisPages.design(arguments[0])`, { 'styles/text/font': RESTRICTED });
+  const asks = await until('a message to ask of the restricted font', () => toasted(owner, RESTRICTED), 30000).catch(() => '');
+  check('a message asks before a font whose maker does not let it be handed on is kept', /not to be handed on/.test(asks), asks);
+  await drawn(owner);
+  await sleep(2000);
+  check('and it is not kept before a yes', (await fontsOf(owner)).length === 2);
+  const asked = (await lineOf(owner, RESTRICTED)) ?? '';
+  check('its line in the bar over the pages asks the same', /Keep it/.test(asked) && /Leave it out/.test(asked), asked);
+  await owner.screenshot('fonts-carried-restricted');
+  await owner.press('Escape');
+  await owner.clickText('.toast button', 'Keep it');
+  await until('the restricted font to be kept', async () => (await fontsOf(owner)).length === 3, 20000).then(
+    () => check('after the yes it is kept', true),
+    async () => check('after the yes it is kept', false, String((await fontsOf(owner)).length)),
+  );
+  const keeps = (await lineOf(owner, RESTRICTED)) ?? '';
+  check('and its line says so, with the choice to leave it out', /as you said/.test(keeps) && /Leave it out/.test(keeps) && !/Keep it/.test(keeps), keeps);
+  await owner.press('Escape');
+
+  // ---- a font larger than the server takes ----
+  await owner.exec(`window.__glaukopisPages.design(arguments[0])`, { 'styles/text/font': LARGE });
+  const warns = await until('a message to warn of the large font', () => toasted(owner, LARGE), 30000).catch(() => '');
+  check('a font larger than the server takes is warned of, by what the server takes', /takes no file larger than 1 MB: the others do not get it/.test(warns), warns);
+  await until('the large font to be kept', async () => (await fontsOf(owner)).length === 4, 20000).then(
+    () => check('and is kept all the same', true),
+    async () => check('and is kept all the same', false, String((await fontsOf(owner)).length)),
+  );
+  await owner.screenshot('fonts-carried-large');
+  await owner.clickText('.toast button', 'Leave it out');
+  await until('the large font to be left out', async () => /is not kept in this document/.test((await lineOf(owner, LARGE)) ?? ''), 20000).then(
+    () => check('left out, its line says that the document does not keep it', true),
+    async () => check('left out, its line says that the document does not keep it', false, await lineOf(owner, LARGE)),
+  );
+  check('and offers to keep it', /Keep it/.test((await lineOf(owner, LARGE)) ?? ''));
+  await owner.press('Escape');
+
   // ---- another font is chosen, and the document opened again ----
   await owner.go(`#/project/${(await infoOf(owner, 'The Sea')).id}`);
   await owner.waitFor('[data-bar] [data-view]', 10000);
@@ -160,7 +239,8 @@ try {
   await owner.close();
   owner = await App.launch({ width: 1280, height: 860, env: withFont, dataDir, keepData: true });
   await owner.installErrorHook();
-  check('a font no longer used is kept while the choice could be undone', (await carries()) === 2, String(await carries()));
+  // The font of the writer's own and the restricted one; the large one was left out.
+  check('a font no longer used is kept while the choice could be undone', (await carries()) === 3, String(await carries()));
   await owner.go(`#/project/${(await infoOf(owner, 'The Sea')).id}`);
   await owner.waitFor('[data-bar] [data-view]', 10000);
   await owner.view('pages');
@@ -172,7 +252,7 @@ try {
     () => check('and let go when the document was opened again', true),
     async () => check('and let go when the document was opened again', false, String(await carries())),
   );
-  check('while its files stay among those of the library', (await fontsOf(owner)).length === 2);
+  check('while its files stay among those of the library', (await fontsOf(owner)).length === 4);
 } catch (error) {
   console.error(error);
   check('the script ran to its end', false, String(error.message ?? error));

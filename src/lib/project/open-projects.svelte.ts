@@ -23,6 +23,7 @@ import { beforeClose } from '$lib/state/closing';
 import { openProject, projects, rememberOpened } from '$lib/state/projects.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { closedHere, openHere } from './elsewhere';
+import { sayShared } from './shared-through';
 import type { ReadMark } from '$lib/chat/reading';
 import { fieldThere, type Beginning } from '$lib/comments/unsent';
 import {
@@ -308,6 +309,7 @@ export class OpenProjects {
       open.pages = memory.pages;
       open.info = opened.info;
       open.sharing = o.share(id, p, opened.info);
+      sayShared(p, open.sharing);
       open.project = p;
       o.here(id, p);
       open.state = 'open';

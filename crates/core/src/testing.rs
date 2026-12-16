@@ -15,6 +15,18 @@ pub fn passed_over(why: &str) {
 mod own_font;
 pub use own_font::{OWN, renamed};
 
+/// The bytes of a font whose file says that its maker does not let it be
+/// handed on: its table `OS/2` given the embedding right *restricted*.
+pub fn restricted(mut bytes: Vec<u8>) -> Vec<u8> {
+    let number = |at: usize| u16::from_be_bytes([bytes[at], bytes[at + 1]]) as usize;
+    let tables = number(4);
+    let record = (0..tables).map(|n| 12 + 16 * n).find(|at| &bytes[*at..*at + 4] == b"OS/2").expect("a table OS/2");
+    let at = u32::from_be_bytes(bytes[record + 8..record + 12].try_into().unwrap()) as usize;
+    // `fsType` comes after the version, the average width, the weight and the width.
+    bytes[at + 8..at + 10].copy_from_slice(&2u16.to_be_bytes());
+    bytes
+}
+
 /// Little documents written for Typst and set by it, where a test needs a
 /// PDF or a page of something, in no way of Glaukopis' own. Nothing of the
 /// application is set so: its pages are made in `pages/`.

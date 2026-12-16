@@ -21,7 +21,7 @@ use typst::text::Font;
 use super::blocks::Pad;
 use super::book::Book;
 use super::flow::{Flow, Of, Put, Stands};
-use super::fonts::{Whose, fonts};
+use super::fonts::{Carrying, Whose, fonts};
 use super::held::Held;
 use super::laying::{PageLaid, laid_of};
 use super::lines::{Line, SAME_ROOM};
@@ -138,15 +138,14 @@ pub enum Trouble {
     Font { family: String, instead: String },
     /// Letters that a font has not, the first of them, and the fonts they are set in.
     Letters { family: String, letters: String, set_in: Vec<String> },
-    /// A font of the computer that the document is set in, and whose maker does not let the document carry it.
-    Kept { family: String },
     /// A work that is cited and nothing is known of, by its id.
     Work { id: String },
     /// What else was said while the document was read.
     Said { words: String },
 }
 
-/// A font that pages are set in.
+/// A font that pages are set in, or that letters which another has not are
+/// set in, where it does not come with Glaukopis.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FontUsed {
     pub family: String,
@@ -154,6 +153,16 @@ pub struct FontUsed {
     /// The files of it that the document lacks, and is to carry: of a font of the computer.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<PathBuf>,
+    /// Its maker does not let it be handed on: it is carried only where the writer says so.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub restricted: bool,
+    /// The size of its largest file, carried or not, in bytes; nothing of one that comes with Glaukopis.
+    #[serde(default, skip_serializing_if = "is_no_bytes")]
+    pub largest: u64,
+}
+
+fn is_no_bytes(bytes: &u64) -> bool {
+    *bytes == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -163,7 +172,9 @@ pub struct PagesMade {
     /// No page faces another.
     pub single: bool,
     pub trouble: Vec<Trouble>,
-    /// The fonts they are set in, by name; not what stands in for one that is not there.
+    /// The fonts they are set in, by name, and those of the computer or the
+    /// document that letters which a font has not are set in; not what
+    /// stands in for one that is not there.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fonts: Vec<FontUsed>,
     /// What was asked for in surroundings that are no more, or of what is gone, by its id: it does nothing now.
@@ -331,8 +342,11 @@ const LETTERS: usize = 13;
 fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
     /// What was asked for, by its name in small letters: the faces it was set
     /// in, and the letters it has not with the fonts that they are set in.
+    /// Those fonts are there too, as asked for or not, with the faces of them
+    /// that the letters were set in, so that the document carries them.
     #[derive(Default)]
     struct Asked {
+        asked: bool,
         faces: Vec<Font>,
         letters: BTreeSet<char>,
         set_in: BTreeSet<String>,
@@ -343,14 +357,16 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
     book.flow.texts(&mut |text| {
         for (n, face) in text.shaped.faces.iter().enumerate() {
             let of = face.font.info().family.as_str();
-            let (key, name) = named(face.asked.as_deref().unwrap_or(of));
-            let (_, asked) = all.entry(key).or_insert_with(|| (name, Asked::default()));
-            if face.asked.is_none() {
-                if !asked.faces.contains(face.font.font()) {
-                    asked.faces.push(face.font.font().clone());
-                }
-                continue;
+            let (key, name) = named(of);
+            let (_, set) = all.entry(key).or_insert_with(|| (name, Asked::default()));
+            set.asked |= face.asked.is_none();
+            if !set.faces.contains(face.font.font()) {
+                set.faces.push(face.font.font().clone());
             }
+            let Some(asked) = face.asked.as_deref() else { continue };
+            let (key, name) = named(asked);
+            let (_, asked) = all.entry(key).or_insert_with(|| (name, Asked::default()));
+            asked.asked = true;
             let clusters = text.shaped.clusters.iter().filter(|cluster| usize::from(cluster.face) == n);
             let letters = clusters.flat_map(|of| text.ready.text.get(of.start..of.end).unwrap_or_default().chars());
             let before = asked.letters.len();
@@ -368,24 +384,26 @@ fn fonts_of(book: &Book) -> (Vec<FontUsed>, Vec<Trouble>) {
     looks.extend(boxes.filter_map(|of| if let Holds::Words(words) = &of.holds { Some(&words.look) } else { None }));
     for look in looks {
         let (key, name) = named(&look.font);
-        all.entry(key).or_insert_with(|| (name, Asked::default()));
+        all.entry(key).or_insert_with(|| (name, Asked::default())).1.asked = true;
     }
     let (mut used, mut said) = (Vec::new(), Vec::new());
-    for (family, Asked { faces, letters, set_in }) in all.into_values() {
+    for (family, Asked { asked, faces, letters, set_in }) in all.into_values() {
         let Some(whose) = there.whose(&family) else {
             let instead = there.set_in(&family).first.clone();
             said.push(Trouble::Font { family, instead });
             continue;
         };
-        let (files, kept) = there.files_of(&family, &faces);
-        if kept {
-            said.push(Trouble::Kept { family: family.clone() });
+        // What only stands in for letters is told of by what it stands in for.
+        if !asked && whose == Whose::Glaukopis {
+            continue;
         }
+        let carrying = there.files_of(&family, &faces, asked);
         if !letters.is_empty() {
             let letters = letters.iter().take(LETTERS).collect();
             said.push(Trouble::Letters { family: family.clone(), letters, set_in: set_in.into_iter().collect() });
         }
-        used.push(FontUsed { family, whose, files });
+        let Carrying { files, restricted, largest } = carrying;
+        used.push(FontUsed { family, whose, files, restricted, largest });
     }
     (used, said)
 }

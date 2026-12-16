@@ -377,8 +377,17 @@
   onclose={() => (telling = null)}
 >
   <div class="told" data-pages-told>
-    {#each remarks as { page, words }}
+    {#each remarks as { page, words, choices }}
       {#if page}<button type="button" onclick={() => toPage(page)}>{words}</button>
+      {:else if choices}
+        <div class="chosen" data-pages-choices>
+          <p>{words}</p>
+          <span>
+            {#each choices as { label, run }}
+              <button type="button" class="choice" onclick={run}>{label}</button>
+            {/each}
+          </span>
+        </div>
       {:else}<p>{words}</p>{/if}
     {/each}
   </div>
@@ -539,5 +548,17 @@
   .told button:focus-visible {
     background: var(--accent-soft);
     outline: none;
+  }
+  /* What can be chosen of a line, under it. */
+  .chosen span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 8px 5px;
+  }
+  .told .choice {
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    color: var(--ink);
   }
 </style>

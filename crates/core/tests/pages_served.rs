@@ -194,7 +194,8 @@ fn a_document_is_set_in_the_fonts_it_carries_and_what_is_not_there_is_said() {
     let (with, then) = make(&wanted, carried);
     assert!(child != then && stamps(&with) != stamps(&without));
     assert!(with.trouble.is_empty(), "{:?}", with.trouble);
-    assert!(with.fonts.contains(&FontUsed { family: OWN.into(), whose: Whose::Document, files: vec![] }));
+    let carries = |of: &FontUsed| of.family == OWN && of.whose == Whose::Document && of.files.is_empty();
+    assert!(with.fonts.iter().any(|of| carries(of) && !of.restricted), "{:?}", with.fonts);
     // Asked for with the same fonts, it is kept; and begun again by itself, it has them still.
     assert_eq!(make(&wanted, carried), (with.clone(), then));
     served::let_go_idle(Duration::ZERO);
@@ -269,10 +270,9 @@ fn a_document_that_carries_its_font_has_the_same_pages_as_where_the_font_is_inst
         })
         .collect();
     let then = make(&with, &carried);
-    assert_eq!(
-        (stamps(&then), own(&then).unwrap()),
-        (stamps(&first), FontUsed { family: OWN.into(), whose: Whose::Document, files: vec![] })
-    );
+    let FontUsed { whose, files, largest, .. } = own(&then).unwrap();
+    assert_eq!((stamps(&then), whose, files), (stamps(&first), Whose::Document, vec![]));
+    assert_eq!(largest, installed.iter().map(|file| std::fs::metadata(file).unwrap().len()).max().unwrap());
     let elsewhere = make(&without, &carried);
     assert_eq!((stamps(&elsewhere), own(&elsewhere)), (stamps(&first), own(&then)));
     assert!(elsewhere.trouble.is_empty(), "{:?}", elsewhere.trouble);

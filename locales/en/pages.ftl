@@ -56,8 +56,19 @@ pages-too-much = Page { $page }: more than there is room for in “{ $box }”
 pages-font-gone = The font “{ $font }” is not there: { $instead } is used instead
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
 pages-font-letters = “{ $font }” does not have { $letters }: they are set in { $others }
-# Who made the font has said in it that it must not be handed on, so that its file is not put in the document as that of other fonts is.
-pages-font-kept = “{ $font }” cannot be kept in the document: its maker does not allow it
+# Who made the font has said in it that it must not be handed on. Its file is put in the document, as that of other fonts is, only where the writer says so: asked in a message, and at this line.
+pages-font-restricted = The maker of “{ $font }” has marked it as not to be handed on. Kept in this document, its file goes to everyone who is given the document; you may have leave for that.
+# The same, where the writer said that the document is to keep it all the same.
+pages-font-restricted-kept = The maker of “{ $font }” has marked it as not to be handed on: it is kept in this document, as you said
+# The writer said that the file of a font is not to be put in the document. On a computer where the font is not installed, the pages are set in another.
+pages-font-left-out = “{ $font }” is not kept in this document: where it is not installed, another is used
+# The file of a font is larger than 50 MB; it is put in the document all the same, until the writer leaves it out. $size is in megabytes.
+pages-font-large = “{ $font }” is { $size } MB: kept in this document, it makes the document that much larger
+# The document is shared through a server ($host) that takes no file larger than $most megabytes, and the file of the font is larger: the others the document is shared with do not get it.
+pages-font-server = “{ $font }” is { $size } MB, and { $host } takes no file larger than { $most } MB: the others do not get it
+# Buttons: the file of the font is to be put in the document, or not.
+pages-font-keep = Keep it
+pages-font-leave-out = Leave it out
 pages-works-gone = { $count ->
     [one] { $count } work cited was not found, neither in the library nor in the document.
    *[other] { $count } works cited were not found, neither in the library nor in the document.

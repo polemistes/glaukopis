@@ -25,7 +25,7 @@ import {
   type PageOf,
 } from '$lib/api/pages';
 import { t } from '$lib/i18n';
-import { carryFonts } from '$lib/document/carrying-fonts';
+import { carryFonts, fontsTold } from '$lib/document/carrying-fonts';
 import { documentRequest, documents } from '$lib/document/documents.svelte';
 import { remarksOf } from '$lib/pages/remarks';
 import { pagesRequest } from '$lib/pages/request';
@@ -273,6 +273,7 @@ async function exportPages(
     const remarks = remarksOf(
       pages,
       trouble.filter((one) => one.kind !== 'over'),
+      fontsTold(project, fonts ?? []),
     );
     return { path, also: [], warnings: remarks.map((remark) => remark.words), missing: [] };
   } finally {

@@ -54,8 +54,15 @@ pages-too-much = Side { $page }: mer enn det er plass til i «{ $box }»
 pages-font-gone = Skriften «{ $font }» finnes ikke: { $instead } brukes i stedet
 # En skrift mangler noen av bokstavene i teksten. $letters er bokstavene, med mellomrom mellom, $others skriftene de trykkes i.
 pages-font-letters = «{ $font }» har ikke { $letters }: de settes i { $others }
-# Den som har laget skriften, har sagt i den at den ikke kan gis videre, så filen legges ikke i dokumentet slik den gjør for andre skrifter.
-pages-font-kept = «{ $font }» kan ikke legges i dokumentet: den som har laget skriften, tillater det ikke
+# Den som har laget skriften, har sagt i den at den ikke skal gis videre. Filen legges i dokumentet, slik den gjør for andre skrifter, bare der den som skriver, sier det: spurt i en melding og på denne linjen.
+pages-font-restricted = Den som har laget «{ $font }», har merket den slik at den ikke skal gis videre. Legges den i dokumentet, får alle som får dokumentet, filen; du kan ha lov til det.
+pages-font-restricted-kept = Den som har laget «{ $font }», har merket den slik at den ikke skal gis videre: den er lagt i dokumentet, slik du sa
+pages-font-left-out = «{ $font }» er ikke lagt i dokumentet: der skriften ikke er installert, brukes en annen
+# $size er i megabyte.
+pages-font-large = «{ $font }» er { $size } MB: lagt i dokumentet gjør den dokumentet så mye større
+pages-font-server = «{ $font }» er { $size } MB, og { $host } tar ikke imot filer større enn { $most } MB: de andre får den ikke
+pages-font-keep = Behold den
+pages-font-leave-out = Utelat den
 pages-works-gone = { $count ->
     [one] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.
    *[other] { $count } verk det vises til, ble ikke funnet, verken i biblioteket eller i dokumentet.

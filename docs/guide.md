@@ -1205,8 +1205,8 @@ While the pages are shown, the bar has
 - a triangle with a number, where there is something you should know: an image
   whose file is gone, a box on a page with more in it than it has room for, a
   font that is not there or does not have all the letters of your text, with the
-  font that is used instead, a font that cannot be kept in the document, or a work
-  cited that was not found. Press it for the list, and a line of the list that
+  font that is used instead, a font that is kept in the document only as you say,
+  with your answer, or a work cited that was not found. Press it for the list, and a line of the list that
   names a page to go there;
 - **Add**, to draw a box, a picture, a line or a shape on a page (see *Things
   added, drawn and moved*);
@@ -1922,13 +1922,25 @@ keeps the files of it among its own, as it keeps its images, so that its pages a
 same on your other computers and for those you share it with, though the font is
 not installed there. You find the files under **Fonts** in the files of the
 library. They are those of the letters the document is set in, with the italic and the
-bold. A few fonts say in their files that they may not be handed on: these are not kept in the
-document, and the triangle in the bar over the pages says so.
+bold.
+
+A few fonts say in their files that their maker does not let them be handed on. Such
+a font is kept in the document only when you say so: a message asks when the pages
+are first made with it, and the same question stands at its line in the list of the
+triangle in the bar over the pages, where you can change your answer. Kept, its file
+goes to everyone who is given the document; you may have leave for that. A font
+larger than 50 MB, as some for Chinese and Japanese are, is kept with a warning, and
+you may leave it out. Where the document is shared through a server that takes no
+file so large, the warning says so: the others do not get the font. What you said is
+kept with the document. A font you left out is set in another where it is not
+installed, and the triangle says that the document does not keep it.
 
 Where a font is not there, as in a document from someone else, another is used: one
 as wide where there is one, as Liberation Serif for Times New Roman, or else one that is
-like it. The same is done with letters that a font does not have. The triangle says
-what is used, and you can choose another font for those words.
+like it. The same is done with letters that a font does not have: they are taken from
+a font of Glaukopis that has them, or else from one of your computer, whose files the
+document then keeps too. The triangle says what is used, and you can choose another
+font for those words.
 
 In a Word file and the other kinds of file, the fonts are named and not brought
 along: the program that opens the file uses what the computer has.

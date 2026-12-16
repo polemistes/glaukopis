@@ -418,12 +418,16 @@ pub(crate) fn files_in<R: Read + Seek>(
     };
     let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
     for name in names {
-        let within = name.strip_prefix(PICTURE_DIR).or_else(|| name.strip_prefix(FONT_DIR));
+        // A font may be larger than a picture (`library::fonts::MOST_BYTES`).
+        let (within, most) = match name.strip_prefix(PICTURE_DIR) {
+            Some(within) => (Some(within), figures::MAX_BYTES),
+            None => (name.strip_prefix(FONT_DIR), crate::library::fonts::MOST_BYTES),
+        };
         let Some((hash, extension)) = within.and_then(|name| name.split_once('.')) else { continue };
         if !is_hash(hash) || !wanted(hash) {
             continue;
         }
-        let Some(bytes) = part_of(archive, &name, figures::MAX_BYTES, holds)? else { continue };
+        let Some(bytes) = part_of(archive, &name, most, holds)? else { continue };
         let picture = said.iter().find(|p| p.hash == hash).cloned().unwrap_or_else(|| Picture {
             hash: hash.to_owned(),
             extension: extension.to_owned(),

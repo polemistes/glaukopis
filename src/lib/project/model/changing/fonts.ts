@@ -5,7 +5,9 @@
  * its pictures are; here they are named, as plain records in the `fonts` map
  * of the document, by their hashes. These are methods of `Project`, which
  * takes them in (see there). When a font is taken in, and when it is let go,
- * is `document/carrying-fonts.ts`'s to say.
+ * is `document/carrying-fonts.ts`'s to say. What the writer said of carrying
+ * one, where it is asked (its maker does not let it be handed on, or it is
+ * large), is kept beside them in the map `fontsChosen`, by its name.
  */
 
 import { FONT_CARRIED, str } from '../origins';
@@ -35,7 +37,11 @@ export function cleanFont(value: unknown, named?: string): CarriedFont | null {
 }
 
 /** A name of a font as two are compared: whatever its case and the spaces about it. */
-const called = (family: string) => family.trim().toLowerCase();
+export const called = (family: string) => family.trim().toLowerCase();
+
+/** What the writer said of carrying a font: carried, left out, or nothing yet. */
+export const chosenOf = (project: Project, family: string): boolean | undefined =>
+  project.fontsChosen.get(called(family));
 
 /** Every text that stands anywhere in a value, as a font is called: whatever names one is among them. */
 export function textsIn(value: unknown, into: Set<string>) {
@@ -63,6 +69,23 @@ export const fontChanges = {
     this.doc.transact(() => {
       for (const { hash, ...font } of lacking) this.yFonts.set(hash, font);
     }, FONT_CARRIED);
+  },
+
+  /**
+   * Says whether the project is to carry a font, by its name: kept with it,
+   * and going wherever it goes. A font left out is let go here. Not part of
+   * undo, and said again where it is to be another.
+   */
+  chooseFont(this: Project, family: string, carried: boolean) {
+    const name = called(family);
+    if (!name) return;
+    const gone = carried
+      ? []
+      : this.fonts.filter((font) => font.families.some((of) => called(of) === name));
+    this.doc.transact(() => {
+      this.yFontsChosen.set(name, carried);
+      for (const { hash } of gone) this.yFonts.delete(hash);
+    });
   },
 
   /** Lets go of files of fonts, by their hashes: they are still among the files of the library. */

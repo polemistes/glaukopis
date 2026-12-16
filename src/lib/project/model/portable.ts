@@ -31,7 +31,7 @@ import { writeBody, writeName } from './blocks';
 import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
 import type { HeldFile } from './files';
-import { isNamed, textsIn, type CarriedFont } from './changing/fonts';
+import { called, chosenOf, isNamed, textsIn, type CarriedFont } from './changing/fonts';
 import type { CarriedProfile } from './changing/profiles';
 import { ownPicturesIn } from './changing/design-pictures';
 import { isOfPages, kindRenamed, type PagesSaid } from './changing/designs';
@@ -88,6 +88,8 @@ export interface Portable {
   files?: PortableFile[];
   /** The fonts that the project carries and their own designs name. */
   fonts?: CarriedFont[];
+  /** What the writer said of carrying those fonts, by their names as two are compared: carried, or left out. */
+  fontsChosen?: Record<string, boolean>;
   /** The profiles of presses that the project carries and they, as documents, are exported for. */
   profiles?: CarriedProfile[];
   /** The project they came from, by its id and its name, where it is known: a copy made in another remembers it. */
@@ -292,6 +294,14 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
   }
 
   const fonts = p.fonts.length ? fontsNamed(p, elements) : [];
+  const fontsChosen = Object.fromEntries(
+    fonts.flatMap((font) =>
+      font.families.flatMap((family) => {
+        const chosen = chosenOf(p, family);
+        return chosen === undefined ? [] : [[called(family), chosen] as const];
+      }),
+    ),
+  );
   const profiles = p.profiles.length ? profilesNamed(p, elements) : [];
   return {
     elements,
@@ -304,6 +314,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     references: [...references.values()],
     ...(files.length ? { files } : {}),
     ...(fonts.length ? { fonts } : {}),
+    ...(Object.keys(fontsChosen).length ? { fontsChosen } : {}),
     ...(profiles.length ? { profiles } : {}),
     ...(from ? { came: { project: from, name: p.name } } : {}),
   };
@@ -635,6 +646,10 @@ export function makePortable(
   for (const record of carried.references) p.putReference(structuredClone(record));
   // Nor are the fonts and the profiles of presses they bring, which are among the files of the library.
   if (carried.fonts) p.keepFonts(carried.fonts);
+  // What was said of them where they came from, where nothing is said of them here.
+  for (const [family, chosen] of Object.entries(carried.fontsChosen ?? {}))
+    if (typeof chosen === 'boolean' && chosenOf(p, family) === undefined)
+      p.chooseFont(family, chosen);
   for (const profile of carried.profiles ?? []) p.keepProfile(profile);
   return made;
 }

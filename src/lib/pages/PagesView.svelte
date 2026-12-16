@@ -73,6 +73,7 @@
   import type { Across, Shown } from './moving/across';
   import { Pages } from './pages.svelte';
   import { remarksOf, type Remark } from './remarks';
+  import { chooseFont, fontsTold } from '$lib/document/carrying-fonts';
   import TakenBar from './TakenBar.svelte';
   import { Taking, type Point } from './taking.svelte';
   import { drawBox, drawnIn } from './drawn-boxes';
@@ -957,7 +958,10 @@
   export const keptShown = () => kept;
   export { setKept };
   /** What the writer is to know of the pages. */
-  export const remarks = (): Remark[] => remarksOf(pages.pages, pages.trouble);
+  export const remarks = (): Remark[] =>
+    remarksOf(pages.pages, pages.trouble, fontsTold(project, pages.fonts), (family, carried) =>
+      chooseFont(project, family, carried),
+    );
   /** Gives the pages the keys. */
   export const focus = () =>
     allPages.shown ? allPages.view?.focus() : scroller?.focus({ preventScroll: true });

@@ -35,6 +35,7 @@ import {
   type PageMap,
   type PageOf,
   type Spot,
+  type FontUsed,
   type Trouble,
 } from '$lib/api/pages';
 import { carriedHere, carriedLooked, carryFonts } from '$lib/document/carrying-fonts';
@@ -68,6 +69,8 @@ export class Pages {
   /** Whether no page faces another. */
   single = $state(false);
   trouble = $state.raw<readonly Trouble[]>([]);
+  /** The fonts they are set in, as the core tells them (`PagesMade.fonts`). */
+  fonts = $state.raw<readonly FontUsed[]>([]);
   /** What was asked for in surroundings that are no more, by its id: it does nothing on these pages. */
   asleep = $state.raw<ReadonlySet<string>>(new Set());
   /** What elements without a name are called, by their ids: the division of the document that each is. */
@@ -226,6 +229,7 @@ export class Pages {
       this.#mapping.clear();
       this.single = made.single;
       this.trouble = made.trouble;
+      this.fonts = made.fonts ?? [];
       this.asleep = new Set(made.asleep);
       this.called = made.called ?? {};
       this.boxed = made.boxed ?? {};

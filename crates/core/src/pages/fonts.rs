@@ -187,15 +187,16 @@ impl Fonts {
         made
     }
 
-    /// The files of a family of the computer that a document set in it is to
-    /// carry: those of the faces it was set in, and the upright and the
-    /// italic in the usual weight and the bold, so that words can be
-    /// emphasized where it is not installed. Nothing of one that the document
-    /// carries whole. The other is whether its maker does not let some of it
-    /// be handed on: such a file is left out.
-    pub fn files_of(&self, family: &str, set_in: &[Font]) -> (Vec<PathBuf>, bool) {
+    /// The files of a family that a document set in it carries, or is to
+    /// carry, and what the writer is to know of them before it does. Of one
+    /// that the document is set in (`usual`), those of the faces it was set in,
+    /// and the upright and the italic in the usual weight and the bold, so
+    /// that words can be emphasized where it is not installed; of one that
+    /// only stands in for letters that another has not, those of the faces
+    /// they were set in alone. Nothing of a family that comes with Glaukopis.
+    pub fn files_of(&self, family: &str, set_in: &[Font], usual: bool) -> Carrying {
         let name = family.trim().to_lowercase();
-        let usual = [FontStyle::Normal, FontStyle::Italic].into_iter().flat_map(|style| {
+        let usual = [FontStyle::Normal, FontStyle::Italic].into_iter().filter(|_| usual).flat_map(|style| {
             [FontWeight::REGULAR, FontWeight::BOLD].map(|weight| FontVariant::new(style, weight, FontStretch::NORMAL))
         });
         let usual = usual.filter_map(|variant| self.book().select(&name, variant));
@@ -205,24 +206,39 @@ impl Fonts {
             let like = |info: &FontInfo| info.variant == of.variant && info.axes == of.axes;
             self.of_family(&name).find(|index| self.book().info(*index).is_some_and(like))
         });
-        let (mut files, mut kept_back) = (Vec::new(), false);
+        let mut out = Carrying::default();
+        let mut seen: Vec<&PathBuf> = Vec::new();
         for index in usual.chain(used) {
             let (whose, path) = &self.faces[index];
             // A path that is no text could not be told to the window.
-            if *whose != Whose::Computer || files.contains(path) || path.to_str().is_none() {
+            if *whose == Whose::Glaukopis || seen.contains(&path) || path.to_str().is_none() {
                 continue;
             }
+            seen.push(path);
             let Some(font) = self.font(index) else { continue };
             let font = font.instantiate(FontVariant::default(), Abs::pt(10.0), &Default::default());
-            if font.ttf().permissions() == Some(Permissions::Restricted) {
-                kept_back = true;
-            } else {
-                files.push(path.clone());
+            out.restricted |= font.ttf().permissions() == Some(Permissions::Restricted);
+            out.largest = out.largest.max(std::fs::metadata(path).map_or(0, |of| of.len()));
+            if *whose == Whose::Computer {
+                out.files.push(path.clone());
             }
         }
-        files.sort();
-        (files, kept_back)
+        out.files.sort();
+        out
     }
+}
+
+/// The files of a family that a document carries, or is to carry (`Fonts::files_of`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Carrying {
+    /// Those of the computer, which the document lacks.
+    pub files: Vec<PathBuf>,
+    /// The maker of one of them, carried or not, does not let it be handed on
+    /// (the embedding right *restricted* of its table `OS/2`, and no other of
+    /// its marks): it is carried only where the writer says so.
+    pub restricted: bool,
+    /// The size of the largest of them, carried or not, in bytes.
+    pub largest: u64,
 }
 
 /// Fonts as they are found, in an order that is the same every time.
@@ -466,7 +482,7 @@ mod tests {
     use typst::text::FontAxis;
 
     use super::*;
-    use crate::testing::{OWN, renamed};
+    use crate::testing::{OWN, renamed, restricted};
 
     /// The fonts of a computer that has those of some files, for which the document carries some.
     fn gathered(carried: &[PathBuf], computer: &Path) -> Fonts {
@@ -515,18 +531,52 @@ mod tests {
         assert!(fonts.of_family("Literata").all(|index| fonts.faces[index].0 == Whose::Glaukopis));
         assert_eq!((fonts.whose(OWN), fonts.whose("No Such Font")), (Some(Whose::Computer), None));
         // Its one file is all that a document set in it is to carry.
-        assert_eq!(fonts.files_of(OWN, &[]), (vec![own.clone()], false));
-        assert_eq!(fonts.files_of("Literata", &[]), (vec![], false));
+        let size = std::fs::metadata(&own).unwrap().len();
+        let carrying = |files: Vec<PathBuf>| Carrying { files, restricted: false, largest: size };
+        assert_eq!(fonts.files_of(OWN, &[], true), carrying(vec![own.clone()]));
+        assert_eq!(fonts.files_of("Literata", &[], true), Carrying::default());
 
         let carried = gathered(std::slice::from_ref(&own), computer.path());
         assert_eq!(carried.whose(OWN), Some(Whose::Document));
-        assert_eq!(carried.files_of(OWN, &[]), (vec![], false), "it carries all there is");
+        assert_eq!(carried.files_of(OWN, &[], true), carrying(vec![]), "it carries all there is");
         let faces: Vec<Font> = fonts.of_family(OWN).filter_map(|index| fonts.font(index)).collect();
-        assert_eq!(fonts.files_of(OWN, &faces), (vec![own.clone()], false));
-        assert_eq!(carried.files_of(OWN, &faces), (vec![], false), "also where the same is installed");
+        assert_eq!(fonts.files_of(OWN, &faces, true), carrying(vec![own.clone()]));
+        assert_eq!(carried.files_of(OWN, &faces, true), carrying(vec![]), "also where the same is installed");
         // The same where it is not installed.
         let elsewhere = tempfile::tempdir().unwrap();
         assert_eq!(gathered(&[own], elsewhere.path()).whose(OWN), Some(Whose::Document));
+    }
+
+    #[test]
+    fn a_font_whose_maker_does_not_let_it_be_handed_on_is_told_of_and_offered_as_any_other() {
+        let computer = tempfile::tempdir().unwrap();
+        let own = computer.path().join("Own.ttf");
+        std::fs::write(&own, restricted(renamed(&of_glaukopis("courier-prime/CourierPrime-Regular.ttf")))).unwrap();
+        let fonts = gathered(&[], computer.path());
+        let size = std::fs::metadata(&own).unwrap().len();
+        // What the writer says decides whether it is carried; until then it is not (`carrying-fonts.ts`).
+        let told = Carrying { files: vec![own.clone()], restricted: true, largest: size };
+        assert_eq!(fonts.files_of(OWN, &[], true), told);
+        // Carried, it is still known to be so, and how large it is.
+        let carried = gathered(std::slice::from_ref(&own), computer.path());
+        assert_eq!(carried.files_of(OWN, &[], true), Carrying { files: vec![], ..told });
+    }
+
+    #[test]
+    fn of_a_font_that_stands_in_for_letters_only_the_faces_they_were_set_in_are_carried() {
+        let computer = tempfile::tempdir().unwrap();
+        let regular = computer.path().join("Own.ttf");
+        let bold = computer.path().join("Own-Bold.ttf");
+        std::fs::write(&regular, renamed(&of_glaukopis("courier-prime/CourierPrime-Regular.ttf"))).unwrap();
+        std::fs::write(&bold, renamed(&of_glaukopis("courier-prime/CourierPrime-Bold.ttf"))).unwrap();
+        let fonts = gathered(&[], computer.path());
+        let of_bold = fonts.of_family(OWN).filter(|index| fonts.faces[*index].1 == bold);
+        let set_in: Vec<Font> = of_bold.filter_map(|index| fonts.font(index)).collect();
+        assert_eq!(fonts.files_of(OWN, &set_in, false).files, std::slice::from_ref(&bold));
+        assert!(fonts.files_of(OWN, &[], false).files.is_empty());
+        let mut both = vec![regular, bold];
+        both.sort();
+        assert_eq!(fonts.files_of(OWN, &set_in, true).files, both, "one that is asked for has the usual faces too");
     }
 
     #[test]

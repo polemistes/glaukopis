@@ -349,8 +349,6 @@ export type Trouble =
   | { kind: 'font'; family: string; instead: string }
   /** Letters that a font has not, the first of them, and the fonts they are set in. */
   | { kind: 'letters'; family: string; letters: string; set_in: string[] }
-  /** A font of the computer that the document is set in, and whose maker does not let the document carry it. */
-  | { kind: 'kept'; family: string }
   /** A work that is cited and nothing is known of, by its id. */
   | { kind: 'work'; id: string }
   /** What else was said while the document was read. */
@@ -373,12 +371,16 @@ export interface FontFamily {
   whose: Whose;
 }
 
-/** A font that pages are set in. */
+/** A font that pages are set in, or that letters which another has not are set in, where it does not come with Glaukopis. */
 export interface FontUsed {
   family: string;
   whose: Whose;
   /** The files of it that the document lacks, and is to carry: of a font of the computer. */
   files?: string[];
+  /** Its maker does not let it be handed on: it is carried only where the writer says so. */
+  restricted?: boolean;
+  /** The size of its largest file, carried or not, in bytes; nothing of one that comes with Glaukopis. */
+  largest?: number;
 }
 
 export interface PagesMade {
@@ -386,7 +388,11 @@ export interface PagesMade {
   /** No page faces another. Else the first is at the right, and the second and the third face each other. */
   single: boolean;
   trouble: Trouble[];
-  /** The fonts they are set in, by name; not what stands in for one that is not there. */
+  /**
+   * The fonts they are set in, by name, and those of the computer or the
+   * document that letters which a font has not are set in; not what stands in
+   * for one that is not there.
+   */
   fonts?: FontUsed[];
   /** What was asked for in surroundings that are no more, by its id: it does nothing now. */
   asleep?: string[];

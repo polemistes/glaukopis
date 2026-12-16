@@ -14,6 +14,7 @@ use crate::library::attachments::hash_bytes;
 use crate::library::attachments::is_hash;
 use crate::library::figures::{self, Image, KeepImages};
 use crate::library::files::{FileKind, kind_of as file_kind};
+use crate::library::fonts;
 use crate::net::{self, Client};
 use crate::tr;
 
@@ -626,7 +627,13 @@ impl Remote<'_> {
     }
 
     fn fetch_file_in(&self, store: &str, token: &str, hash: &str) -> Result<Vec<u8>> {
-        let answer = self.client.fetch(&self.file_url(store, hash), token, figures::MAX_BYTES)?;
+        self.fetch_at_most(store, token, hash, figures::MAX_BYTES)
+    }
+
+    /// A file of a store, of no more than so many bytes: a picture of no more
+    /// than Glaukopis' own limit, a font of as many as one can have.
+    fn fetch_at_most(&self, store: &str, token: &str, hash: &str, most: u64) -> Result<Vec<u8>> {
+        let answer = self.client.fetch(&self.file_url(store, hash), token, most)?;
         if (200..300).contains(&answer.status) {
             Ok(answer.body)
         } else {
@@ -734,10 +741,12 @@ impl Remote<'_> {
             }
         }
         for file in &there {
-            if !is_hash(&file.hash) || file.size > figures::MAX_BYTES || images.image(&file.hash).is_some() {
+            let known = used.iter().find(|u| u.hash == file.hash);
+            // A font may be larger than a picture, which Glaukopis takes of no more than its own limit.
+            let most = if known.is_some_and(Used::is_font) { fonts::MOST_BYTES } else { figures::MAX_BYTES };
+            if !is_hash(&file.hash) || file.size > most || images.image(&file.hash).is_some() {
                 continue;
             }
-            let known = used.iter().find(|u| u.hash == file.hash);
             let name = known.map(|u| u.name.as_str()).unwrap_or("");
             let not_fetched = |e: &Error| match known {
                 Some(font) if font.is_font() => {
@@ -745,7 +754,7 @@ impl Remote<'_> {
                 }
                 _ => tr!("core-sharing-picture-not-fetched", error = e.to_string()),
             };
-            let content = match self.fetch_file_in(store, token, &file.hash) {
+            let content = match self.fetch_at_most(store, token, &file.hash, most) {
                 Ok(content) => content,
                 Err(Error::Refused { message, .. }) => {
                     say(message);

@@ -2,10 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FontFile, FontUsed } from '$lib/api/pages';
 import type { FileView } from '$lib/api/files';
 
-const api = vi.hoisted(() => ({ carry: vi.fn(), list: vi.fn() }));
+const api = vi.hoisted(() => ({ carry: vi.fn(), list: vi.fn(), server: vi.fn() }));
 vi.mock('$lib/api/pages', async (original) => ({
   ...(await original<object>()),
   fontsCarry: api.carry,
+}));
+vi.mock('$lib/api/sharing', async (original) => ({
+  ...(await original<object>()),
+  sharingServer: api.server,
 }));
 vi.mock('$lib/api/files', async (original) => ({
   ...(await original<object>()),
@@ -15,7 +19,10 @@ vi.mock('$lib/api/files', async (original) => ({
 const { Project } = await import('$lib/project/model/project.svelte');
 const { PROJECT } = await import('$lib/project/model/types');
 const { files } = await import('$lib/files/store.svelte');
-const { carriedHere, carriedLooked, carryFonts } = await import('./carrying-fonts');
+const { carriedHere, carriedLooked, carryFonts, chooseFont, fontsTold, LARGE } =
+  await import('./carrying-fonts');
+const { sayShared } = await import('$lib/project/shared-through');
+const { toasts } = await import('$lib/ui/toast.svelte');
 const { carriedFonts } = await import('./fonts');
 
 const hash = (n: string) => n.repeat(64);
@@ -50,6 +57,7 @@ async function again(p: InstanceType<typeof Project>) {
 }
 
 beforeEach(() => {
+  for (const toast of [...toasts.list]) toasts.dismiss(toast.id);
   api.carry
     .mockReset()
     .mockImplementation(async (files: string[]) =>
@@ -132,5 +140,71 @@ describe('the fonts a document carries', () => {
     expect(carriedHere(p)).toBe(hash('a'));
     files.put({ ...file(true), hash: hash('b') } as unknown as FileView);
     expect(carriedHere(p)).toBe(`${hash('a')} ${hash('b')}`);
+  });
+
+  it('are carried only after a yes where their maker does not let them be handed on, asked once', async () => {
+    const p = book();
+    const kept = { ...used('Own', 'b'), restricted: true, largest: 70_000 };
+    await carryFonts(p, [kept]);
+    expect(api.carry).not.toHaveBeenCalled();
+    expect(p.fonts).toEqual([]);
+    expect(toasts.list.map((toast) => [toast.action?.label, toast.also?.label])).toEqual([
+      ['Keep it', 'Leave it out'],
+    ]);
+    // Made again, the pages ask no more.
+    await carryFonts(p, [kept]);
+    expect(toasts.list).toHaveLength(1);
+    expect(fontsTold(p, [kept])).toEqual([
+      { family: 'Own', restricted: true, size: 70_000, large: false, chosen: undefined },
+    ]);
+    toasts.list[0].action!.run();
+    await vi.waitFor(() => expect(p.fonts).toHaveLength(1));
+    expect(api.carry.mock.calls).toEqual([[['/fonts/b.ttf']]]);
+    expect(fontsTold(p, [kept])[0].chosen).toBe(true);
+    // What was said goes with the document.
+    expect((await again(p)).fontsChosen).toEqual(new Map([['own', true]]));
+  });
+
+  it('are let go where the writer leaves them out, and not taken in again', async () => {
+    const p = book();
+    const large = { ...used('Own', 'b'), largest: LARGE + 1 };
+    await carryFonts(p, [large]);
+    expect(p.fonts).toHaveLength(1);
+    expect(toasts.list).toHaveLength(1);
+    toasts.list[0].also!.run();
+    expect(toasts.list).toEqual([]);
+    expect(p.fonts).toEqual([]);
+    await carryFonts(p, [large]);
+    expect(api.carry).toHaveBeenCalledTimes(1);
+    expect(p.fonts).toEqual([]);
+    expect(fontsTold(p, [large])).toEqual([
+      { family: 'Own', restricted: false, size: LARGE + 1, large: true, chosen: false },
+    ]);
+    // Said otherwise, it is carried again.
+    chooseFont(p, 'Own', true);
+    await vi.waitFor(() => expect(p.fonts).toHaveLength(1));
+  });
+
+  it('are told of where they are larger than the server the document is shared through takes', async () => {
+    const p = book();
+    sayShared(p, { sharing: { server: 'https://example.org', room: 'r', owner: true } });
+    api.server.mockResolvedValue({ server: 'https://example.org', maxFileBytes: 1 << 20 });
+    const font = { ...used('Own', 'b'), largest: 3 << 20 };
+    await carryFonts(p, [font, { ...used('Small', 'c'), largest: 1000 }]);
+    expect(api.server).toHaveBeenCalledTimes(1);
+    expect(p.fonts).toHaveLength(2);
+    expect(fontsTold(p, [font])).toEqual([
+      {
+        family: 'Own',
+        restricted: false,
+        size: 3 << 20,
+        large: false,
+        server: { host: 'example.org', most: 1 << 20 },
+        chosen: undefined,
+      },
+    ]);
+    expect(toasts.list.map((toast) => toast.message)).toEqual([
+      '“Own” is 3 MB, and example.org takes no file larger than 1 MB: the others do not get it',
+    ]);
   });
 });

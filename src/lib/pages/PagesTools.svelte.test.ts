@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Trouble } from '$lib/api/pages';
+import type { FontTold } from '$lib/document/carrying-fonts';
 import type { Zoom } from './laid';
 import { remarksOf } from './remarks';
 
@@ -40,6 +41,9 @@ function setUp(
     factor?: number;
     two?: boolean | null;
     trouble?: Trouble[];
+    /** The fonts carried only as the writer says, and what is done when the writer says it. */
+    told?: FontTold[];
+    choose?: (family: string, carried: boolean) => void;
     all?: boolean;
     types?: boolean;
     kept?: boolean;
@@ -66,6 +70,8 @@ function setUp(
       remarksOf(
         labels.map((label) => ({ stamp: 1, width: 1, height: 1, label })),
         said.trouble ?? [],
+        said.told,
+        said.choose,
       ),
     toPage: vi.fn(),
     zoomTo: vi.fn(),
@@ -280,7 +286,6 @@ describe('the bar while the pages are shown', () => {
           set_in: ['Cardo', 'SBL Hebrew'],
         },
         { kind: 'letters', family: 'Garamond', letters: 'αβγδεζηθικλμν', set_in: ['Cardo'] },
-        { kind: 'kept', family: 'Minion' },
       ],
     });
     press('[data-pages-trouble]');
@@ -289,9 +294,59 @@ describe('the bar while the pages are shown', () => {
       'The font “Brill” is not there: Libertinus Serif is used instead',
       '“Courier Prime” does not have λ ש: they are set in Cardo and SBL Hebrew',
       '“Garamond” does not have α β γ δ ε ζ η θ ι κ λ μ …: they are set in Cardo',
-      '“Minion” cannot be kept in the document: its maker does not allow it',
       '1 work cited was not found, neither in the library nor in the document.',
     ]);
+  });
+
+  it('tells of the fonts that are kept in the document only as the writer says, which it can say there', () => {
+    const choose = vi.fn();
+    const font = (family: string, said: Partial<FontTold>): FontTold => ({
+      family,
+      restricted: false,
+      size: 70_000,
+      large: false,
+      chosen: undefined,
+      ...said,
+    });
+    const { press } = setUp({
+      told: [
+        font('Minion', { restricted: true }),
+        font('Brill', { restricted: true, chosen: true }),
+        font('Noto Serif CJK', { size: 84 << 20, large: true }),
+        font('Gentium', { size: 3 << 20, server: { host: 'example.org', most: 1 << 20 } }),
+        font('Junicode', { chosen: false }),
+      ],
+      choose,
+    });
+    press('[data-pages-trouble]');
+    const lines = [...document.querySelectorAll('[data-pages-told] > *')].map((line) => [
+      line.querySelector('p')?.textContent ?? line.textContent,
+      [...line.querySelectorAll('button')].map((button) => button.textContent),
+    ]);
+    expect(lines).toEqual([
+      [
+        'The maker of “Minion” has marked it as not to be handed on. Kept in this document, its file goes to everyone who is given the document; you may have leave for that.',
+        ['Keep it', 'Leave it out'],
+      ],
+      [
+        'The maker of “Brill” has marked it as not to be handed on: it is kept in this document, as you said',
+        ['Leave it out'],
+      ],
+      [
+        '“Noto Serif CJK” is 84 MB: kept in this document, it makes the document that much larger',
+        ['Leave it out'],
+      ],
+      [
+        '“Gentium” is 3 MB, and example.org takes no file larger than 1 MB: the others do not get it',
+        ['Leave it out'],
+      ],
+      [
+        '“Junicode” is not kept in this document: where it is not installed, another is used',
+        ['Keep it'],
+      ],
+    ]);
+    press('[data-pages-choices] button');
+    expect(choose).toHaveBeenCalledWith('Minion', true);
   });
 
   it('has no sign where there is nothing to know', () => {

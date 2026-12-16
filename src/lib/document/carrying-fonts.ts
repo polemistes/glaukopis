@@ -10,17 +10,30 @@
  * it, but rather late than early: while something can be undone, or others
  * have the document open, it may be wanted back, and a computer that has only
  * the document's own files of it could not give it again.
+ *
+ * Some are carried only as the writer says (record 0204): one whose maker
+ * does not let it be handed on, not before a yes; one that is large, or larger
+ * than the server the document is shared through takes, until the writer
+ * leaves it out. The writer is asked once, by a message that stays until it
+ * is answered or put away, and can say otherwise afterwards at its line in
+ * what there is to know of the pages (`pages/remarks.ts`).
  */
 
+import { SvelteMap } from 'svelte/reactivity';
 import { fontsCarry, type FontUsed } from '$lib/api/pages';
+import { sharingServer, type ServerInfo } from '$lib/api/sharing';
 import { files } from '$lib/files/store.svelte';
 import { typeHolders } from '$lib/document/held-types.svelte';
 import { isPagesWindow } from '$lib/pages/window/between';
 import { isOfPages } from '$lib/project/model/changing/designs';
-import { isNamed, textsIn } from '$lib/project/model/changing/fonts';
+import { called, chosenOf, isNamed, textsIn } from '$lib/project/model/changing/fonts';
 import { HELD_TYPE, type HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { letGoProfiles } from '$lib/print/profiles';
+import { sharedThrough } from '$lib/project/shared-through';
+import { fontWords } from '$lib/pages/remarks';
+import { t } from '$lib/i18n';
+import { toasts } from '$lib/ui/toast.svelte';
 import { heldBy } from './documents.svelte';
 
 /**
@@ -58,6 +71,135 @@ function letGo(project: Project, used: readonly FontUsed[]) {
 const refused = new Set<string>();
 
 /**
+ * Above so many bytes the writer is told that a font is large, and may leave
+ * it out: the most Glaukopis takes of a picture (`figures::MAX_BYTES` of the
+ * core), which a font may be larger than.
+ */
+export const LARGE = 50 * 1024 * 1024;
+
+/** What the writer is told of a font that a document carries, or would. */
+export interface FontTold {
+  family: string;
+  /** Its maker does not let it be handed on: it is carried only after a yes. */
+  restricted: boolean;
+  /** The size of its largest file, in bytes. */
+  size: number;
+  /** It is larger than `LARGE`. */
+  large: boolean;
+  /** The server the document is shared through, where that takes no file so large: by its name, and the most it takes, in bytes. */
+  server?: { host: string; most: number };
+  /** What the writer said: carried, left out, or nothing yet. */
+  chosen: boolean | undefined;
+}
+
+/** Whether a document is to carry a font: one whose maker does not let it be handed on, only after a yes; none that was left out. */
+function isCarried(project: Project, font: FontUsed): boolean {
+  const chosen = chosenOf(project, font.family);
+  return chosen ?? !font.restricted;
+}
+
+/** The most one file of a shared document may be on each server, as far as it says: nothing where it does not. */
+const limits = new SvelteMap<string, number | null>();
+
+/**
+ * The most one file of a shared document may be on a server, as it says
+ * (`maxFileBytes` of `ServerInfo`); nothing of a server of an earlier version,
+ * which does not say.
+ */
+const fileLimitOf = (info: ServerInfo): number | null => info.maxFileBytes ?? null;
+
+/** Asks a server once what the most is that it takes of one file. */
+async function knowLimit(server: string): Promise<void> {
+  if (limits.has(server)) return;
+  limits.set(server, null);
+  try {
+    limits.set(server, fileLimitOf(await sharingServer(server)));
+  } catch {
+    // Asked again when the pages are next made.
+    limits.delete(server);
+  }
+}
+
+/** A server by its name, as the writer knows it. */
+function hostOf(server: string): string {
+  try {
+    return new URL(server).host || server;
+  } catch {
+    return server;
+  }
+}
+
+/**
+ * What the writer is told of the fonts that pages were set in: those that
+ * are carried only as the writer says, and those that were left out. Reactive.
+ */
+export function fontsTold(project: Project, used: readonly FontUsed[]): FontTold[] {
+  const server = sharedThrough(project);
+  const most = server ? limits.get(server) : null;
+  const out: FontTold[] = [];
+  for (const font of used) {
+    if (font.whose === 'glaukopis') continue;
+    const size = font.largest ?? 0;
+    const told: FontTold = {
+      family: font.family,
+      restricted: !!font.restricted,
+      size,
+      large: size > LARGE,
+      ...(server && most != null && size > most ? { server: { host: hostOf(server), most } } : {}),
+      chosen: chosenOf(project, font.family),
+    };
+    if (told.restricted || told.large || told.server || told.chosen === false) out.push(told);
+  }
+  return out;
+}
+
+/** The fonts that pages were set in last, by the document: what a yes takes in. */
+const lastUsed = new WeakMap<Project, readonly FontUsed[]>();
+
+/** Says whether a document is to carry a font, and has it carry the font where it is. */
+export function chooseFont(project: Project, family: string, carried: boolean) {
+  project.chooseFont(family, carried);
+  if (carried) void carryFonts(project, lastUsed.get(project) ?? []);
+}
+
+/** What the writer was asked of in this window, of each document: by the name of the font and why. */
+const asked = new WeakMap<Project, Set<string>>();
+
+/**
+ * Asks the writer of each font that is carried only as the writer says and
+ * of which nothing is said yet: once in this window for each document and
+ * each reason, by a message that stays until it is answered or put away.
+ */
+function ask(project: Project, used: readonly FontUsed[]) {
+  const seen = asked.get(project) ?? new Set<string>();
+  asked.set(project, seen);
+  for (const told of fontsTold(project, used)) {
+    if (told.chosen !== undefined) continue;
+    const why = told.restricted ? 'restricted' : told.server ? 'server' : 'large';
+    const key = `${called(told.family)}\n${why}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const [message, detail] = fontWords(told);
+    const id = toasts.show(
+      {
+        kind: 'info',
+        message,
+        ...(detail ? { detail } : {}),
+        action: { label: t('pages-font-keep'), run: () => chooseFont(project, told.family, true) },
+        also: {
+          label: t('pages-font-leave-out'),
+          run: () => {
+            chooseFont(project, told.family, false);
+            toasts.dismiss(id);
+          },
+        },
+      },
+      0,
+    );
+  }
+}
+
+/**
  * After pages of a document were made: the document comes to carry the fonts
  * of this computer that they are set in, and lets go of those it no longer
  * needs. Never fails: without it the pages are as they are.
@@ -65,7 +207,13 @@ const refused = new Set<string>();
 export async function carryFonts(project: Project, used: readonly FontUsed[] = []): Promise<void> {
   try {
     if (project.closed) return;
-    const lacking = used.flatMap((font) => font.files ?? []).filter((file) => !refused.has(file));
+    lastUsed.set(project, used);
+    const server = sharedThrough(project);
+    if (server) await knowLimit(server);
+    const lacking = used
+      .filter((font) => isCarried(project, font))
+      .flatMap((font) => font.files ?? [])
+      .filter((file) => !refused.has(file));
     if (lacking.length) {
       const taken = await fontsCarry(lacking);
       const had = new Set(taken.map((file) => file.from));
@@ -75,9 +223,15 @@ export async function carryFonts(project: Project, used: readonly FontUsed[] = [
       if (project.closed) return;
       project.keepFonts(taken);
     }
+    // What was left out, which came to the document all the same: from another computer, or with elements carried in.
+    const left = project.fonts.filter((font) =>
+      font.families.some((family) => chosenOf(project, family) === false),
+    );
+    if (left.length) project.dropFonts(left.map((font) => font.hash));
     letGo(project, used);
     // And the profiles of presses the project carries, as late as its fonts.
     letGoProfiles(project);
+    ask(project, used);
   } catch (error) {
     console.warn('the fonts of a document could not be taken in', error);
   }

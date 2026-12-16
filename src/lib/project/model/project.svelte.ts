@@ -325,6 +325,12 @@ export class Project {
   readonly yStyles: Y.Map<unknown>;
   /** The fonts the project carries, as plain records by the hashes of their files. See `changing/fonts.ts`. Not in the scope of undo. */
   readonly yFonts: Y.Map<unknown>;
+  /**
+   * What the writer said of carrying a font whose maker does not let it be
+   * handed on, or that is large: carried or left out, by the name of the font
+   * as two are compared. See `changing/fonts.ts`. Not in the scope of undo.
+   */
+  readonly yFontsChosen: Y.Map<unknown>;
   readonly yProfiles: Y.Map<unknown>;
   /**
    * The people of a project whose history is on, as Yjs's
@@ -364,6 +370,8 @@ export class Project {
   styles = $state.raw<HeldStyle[]>([]);
   /** The files of fonts the project carries, by their hashes. */
   fonts = $state.raw<CarriedFont[]>([]);
+  /** What the writer said of carrying fonts, by their names as two are compared: carried, or left out. */
+  fontsChosen = $state.raw<ReadonlyMap<string, boolean>>(new Map());
   /** The files of profiles of printing presses the project carries, by their hashes. */
   profiles = $state.raw<CarriedProfile[]>([]);
   /** Rises when the shape of any tree changes. */
@@ -438,6 +446,7 @@ export class Project {
     this.yPassageKinds = this.doc.getMap('passageKinds');
     this.yStyles = this.doc.getMap('styles');
     this.yFonts = this.doc.getMap('fonts');
+    this.yFontsChosen = this.doc.getMap('fontsChosen');
     this.yProfiles = this.doc.getMap('profiles');
     this.yUsers = this.doc.getMap('users');
     this.#presence = new Presence(this.doc);
@@ -511,6 +520,7 @@ export class Project {
     this.yPassageKinds.observeDeep(() => this.#readPassageKinds());
     this.yStyles.observe(() => this.#readStyles());
     this.yFonts.observe(() => this.#readFonts());
+    this.yFontsChosen.observe(() => this.#readFontsChosen());
     this.yProfiles.observe(() => this.#readProfiles());
     // Read when the chat changes, and only then: never on a keystroke in the text.
     this.yChat.observe(() => this.#readChat());
@@ -733,6 +743,7 @@ export class Project {
     this.#readKinds();
     this.#readStyles();
     this.#readFonts();
+    this.#readFontsChosen();
     this.#readProfiles();
     this.#readChat();
     this.#readChatReaders();
@@ -827,6 +838,13 @@ export class Project {
       if (profile) list.push(profile);
     }
     this.profiles = list.sort((a, b) => (a.hash < b.hash ? -1 : 1));
+  }
+
+  #readFontsChosen() {
+    const chosen = new Map<string, boolean>();
+    for (const [family, carried] of this.yFontsChosen)
+      if (typeof carried === 'boolean') chosen.set(family, carried);
+    this.fontsChosen = chosen;
   }
 
   #readFonts() {
