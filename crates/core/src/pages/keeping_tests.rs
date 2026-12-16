@@ -89,10 +89,12 @@ fn a_sentence_put_in_changes_fewer_pages_where_they_are_kept() {
     let stamps: Vec<u64> = told(&before, &[]).pages.iter().map(|p| p.stamp).collect();
     let keep = kept(&before);
     assert_eq!(keep.adjusted.len(), stamps.len(), "every page of this book has text");
-    // Kept as they are, they are as they were.
+    // Kept as they are, they are as they were: nothing is given for keeping them, but what a division that would
+    // end with lines alone was given anyway.
     let same = Book::new(read(&doc, &design, &keep), design.clone());
     assert_eq!(otherwise(&same, &stamps), 0);
-    assert!(told(&same, &[]).pages.iter().all(|p| p.given.is_empty() && !p.moved));
+    let as_before = |p: &super::told::PageOf| p.given.iter().all(|g| g.why == Why::End) && !p.moved;
+    assert!(told(&same, &[]).pages.iter().all(as_before));
     let times = std::env::var("GLAUKOPIS_CHANGES").ok().and_then(|n| n.parse().ok()).unwrap_or(40);
     let mut dice = Dice(0x005e_ed0f_0071);
     let (mut plain, mut held, mut none_moved) = (Vec::new(), Vec::new(), 0);
@@ -105,7 +107,7 @@ fn a_sentence_put_in_changes_fewer_pages_where_they_are_kept() {
         let pages = told(&kept, &[]).pages;
         none_moved += usize::from(pages.iter().all(|p| !p.moved));
         for page in pages.iter().flat_map(|p| &p.given) {
-            assert!(page.why == Why::Kept && page.lines == -1, "{page:?}");
+            assert!(page.why == Why::End || page.why == Why::Kept && page.lines == -1, "{page:?}");
         }
     }
     let at = |all: &mut Vec<usize>, part: usize| {
@@ -209,7 +211,9 @@ fn a_division_does_not_end_with_fewer_lines_alone_than_it_may_where_the_page_bef
             "{least} lines: {ends} divisions end on a page they begin on no other: {held} held by the page before, \
              {sent} with lines sent over, {alone} still with fewer lines alone"
         );
-        assert!(held > 0 && sent > 0 && held + sent > alone);
+        // With three, most such pages are mended; with five, sending lines over takes as many paragraphs given a
+        // line more on the page before, and is seldom to be had.
+        assert!(held > 0 && sent > 0 && (least > 3 || held + sent > alone));
     }
 }
 

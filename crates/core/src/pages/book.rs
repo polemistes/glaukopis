@@ -212,7 +212,7 @@ impl Book {
                     let aims = |page: &Page| match aimed(page) {
                         None => aim.is_none(),
                         Some(None) => false,
-                        Some(Some((_, _, Why::End))) => aim.is_none(),
+                        Some(Some((item, at, Why::End))) => aim.is_none_or(|aim| aim == (item, at)),
                         Some(Some((item, at, Why::Kept))) => aim == Some((item, at)),
                     };
                     let same = !anew

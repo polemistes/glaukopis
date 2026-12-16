@@ -159,14 +159,16 @@ fn a_heading_left_alone_by_what_was_said_of_its_page_is_told_with_its_place_and_
     let made = telling(&book, &all);
     let page = page_of(&book, "Of c");
     assert_eq!(acts_on(&made, "low"), [page]);
-    let broken: Vec<_> = made.trouble.iter().filter(|t| matches!(t, Trouble::Broken { .. })).collect();
+    // Of the rules broken near what was adjusted; the last page of a, with two lines, is told of too, wherever it is.
+    let near = |t: &&Trouble| matches!(t, Trouble::Broken { rule, .. } if *rule != Rule::End);
+    let broken: Vec<_> = made.trouble.iter().filter(near).collect();
     let [Trouble::Broken { page: at, rule, place, room }] = broken.as_slice() else { panic!("{:?}", made.trouble) };
     assert_eq!((*at, *rule), (page, Rule::Heading));
     assert_eq!(*place, Place { element: Some("c".into()), steps: vec![Step::Name] });
     assert!(room.is_some_and(|room| room > 10.0), "{room:?}");
     // Without it the page keeps the rule, and nothing is told.
     let plain = made_plain(&made_of_plain(&d));
-    assert!(!plain.trouble.iter().any(|t| matches!(t, Trouble::Broken { .. })));
+    assert!(!plain.trouble.iter().any(|t| near(&t)));
 }
 
 fn made_of_plain(d: &super::design::Design) -> Book {

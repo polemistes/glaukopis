@@ -117,7 +117,12 @@ impl Maker<'_> {
             return draft;
         }
         let aims = match self.kept_after(number, &from.at) {
-            Some(aim) => vec![aim],
+            // Where it ended when the pages were kept so that a division would not end with lines alone, that is
+            // still why it ends there: nothing was done to it since.
+            Some(kept) => {
+                let same = |aim: &Aim| (aim.item, aim.at) == (kept.item, kept.at);
+                vec![self.end_alone(&draft.page).into_iter().find(same).unwrap_or(kept)]
+            }
             None => self.end_alone(&draft.page),
         };
         // Each where it is to end is tried in its order, until one can be come to.
@@ -234,41 +239,35 @@ impl Maker<'_> {
             return Vec::new();
         }
         let least = self.flow.look(Of::Item(next.at.item)).end_lines as usize;
-        if least <= 1 {
-            return Vec::new();
-        }
-        let width = piece.space.width;
-        let (mut item, mut at, mut carry) = (next.at.item, next.at.at, next.at.carry);
         let last = self.flow.read.items.len().saturating_sub(1);
-        let mut lines = 0;
-        // What follows the page has a part in how it is made, as far as it is looked at.
-        let looked = |to: usize| self.look(next.at.item, to.min(last));
         // Each paragraph has a line at least: where a page does not begin after as many as may stand alone,
         // nothing is measured, as at the foot of most pages.
-        let near = (item..item + least).find(|&n| {
+        let near = (next.at.item..next.at.item + least.max(1)).find(|&n| {
             let text = self.flow.read.items.get(n).is_some_and(|there| there.lane == Lane::Text);
             !text
                 || !matches!(self.flow.block(Of::Item(n)).kind, Kind::Text(_))
                 || self.flow.page_begins(&At::start(n + 1))
         });
-        if near.is_none() {
-            looked(item + least);
+        // What follows the page has a part in how it is made: all that this looks at, whatever it comes to, so
+        // that a page made again after a change is as one made from the start.
+        let reach = near.map_or(next.at.item + least.max(1), |n| n + 1);
+        self.look(next.at.item, reach.min(last));
+        if least <= 1 || near.is_none() {
             return Vec::new();
         }
+        let width = piece.space.width;
+        let (mut item, mut at, mut carry) = (next.at.item, next.at.at, next.at.carry);
+        let mut lines = 0;
         loop {
             let Some(there) = self.flow.read.items.get(item) else { return Vec::new() };
             if there.lane != Lane::Text || !matches!(self.flow.block(Of::Item(item)).kind, Kind::Text(_)) {
-                looked(item);
                 return Vec::new();
             }
             lines += self.flow.lines(Of::Item(item), (at, carry), width, Bounds::default()).len();
             if lines >= least {
-                looked(item);
                 return Vec::new();
             }
-            let after = At::start(item + 1);
-            looked(item + 1);
-            if self.flow.page_begins(&after) {
+            if self.flow.page_begins(&At::start(item + 1)) {
                 let holds = Aim { item: item + 1, at: 0, why: Why::End };
                 return std::iter::once(holds).chain(sent_over(page, least - lines)).collect();
             }
