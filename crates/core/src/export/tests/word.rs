@@ -920,7 +920,8 @@ fn the_authors_of_a_chapter_stand_under_its_name_in_word() {
     let m = made(&s, &r, "authors");
     let tree = Tree::parse(&m.document).unwrap();
     let line = paragraph(&tree, "Ann Owl and Bo Wren");
-    let before = line.prev_siblings().filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
+    // The siblings before it begin with itself.
+    let before = line.prev_siblings().skip(1).filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
     assert_eq!(val(before, "pPr/pStyle", "val"), Some("Heading1"));
     assert!(words_in(before).ends_with("The return of the hero"), "{}", words_in(before));
     let style = val(line, "pPr/pStyle", "val").unwrap();
