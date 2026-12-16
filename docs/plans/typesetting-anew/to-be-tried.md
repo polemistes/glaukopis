@@ -150,6 +150,13 @@ The last five are new, and not in that package; the rest was there before, and i
     line) in its panel; then make the column narrow. Try it inside a fraction too: the panel should say no.
 41. *(next package)* Put a long word, an address or a long number into a narrow cell of a table, and into a narrow box: it should be
     divided as its language divides, or broken at the side, and never stand past it.
+42. *(next package)* Make a column of a table wide and a cell coloured on the pages, then drag the table elsewhere in the text, cut it
+    and paste it into another document, and undo: what you said of it goes with it each time. Do the same with an image whose width you
+    said on the pages. A copy that you paste while the first is still there has nothing said of it.
+43. *(next package)* Export a document for a press by a profile a printer sent you, and look at the profile among the files of the
+    library: it says which documents use it. Copy the document into another project with its settings: that one carries it too.
+44. *(next package)* Open a long book in Pages and look at what Glaukopis takes in memory: some 410 MB for a book of five hundred
+    pages, where it was 520.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -188,16 +195,12 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
 - Where the pages are kept, what was written is not told, only what was given; a page that begins in a contents or anything else
   the program makes is not held.
 - What is asked of the width of one image among several beside each other does nothing.
-- What was said on the pages of a table, or of a part of it, is lost where the whole table is dragged elsewhere in the text, or cut and pasted.
 - A caption that begins at the edge of a picture printed past the edge of the page begins past where it is cut, in the magazine's
   picture page, and is not said among what a document lacks for a press, which says nothing of letters.
-- A profile of one's own is not among what the library's view says a project uses, and an element copied with its document's settings
-  into another document does not bring it.
 - A file for a press has no links in it, as its standard asks.
 - What lies across a spread can be taken on the page it was placed on, and not on the other.
 - In a Writer file the contents gives the numbers of the pages before the text as 5, 10 where the pages say v, x.
 - With a throw of the wheel through many pages at once a page may be white for a moment.
-- The pages of a long book take some 500 MB of memory while they are shown.
 - A tie holds only where both texts have a box on the pages seen together: on a first page that faces none, with a box for one
   text alone, it is let be.
 - That the window of the pages comes to the front when it is asked for, and where it stands on the screen, has not

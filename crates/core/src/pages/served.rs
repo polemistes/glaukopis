@@ -328,9 +328,6 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
             let book = Book::after(read, design, before.as_ref());
             took.made = book.pages.len();
             *kept = Some(Kept { book, about, read_with });
-            drop(before);
-            letters::let_go();
-            give_back();
         }
     }
     letters::let_go();
@@ -340,18 +337,6 @@ fn make_here(dir: &Path, kept: &mut Option<Kept>) -> Result<(PagesMade, Took)> {
     on_pages::tell(&mut made, book, &wanted.nearer.adjusted);
     took.telling = lap();
     Ok((made, took))
-}
-
-/// Gives back to the system what the child took while it made a book and holds nothing in now. The letters
-/// are measured on every processor at once, and what each let go of stays with the process otherwise: of a
-/// book of six hundred pages, some 150 MB (step 27f of the typesetting). It takes some milliseconds, and is
-/// not done after a change, which makes a few pages and lets go of little.
-fn give_back() {
-    #[cfg(all(target_os = "linux", target_env = "gnu"))]
-    // SAFETY: malloc_trim gives back only memory that holds nothing, and may be called at any time.
-    unsafe {
-        libc::malloc_trim(0);
-    }
 }
 
 /// Reads a document into what its pages are made of.

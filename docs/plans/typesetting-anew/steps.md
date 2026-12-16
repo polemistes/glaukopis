@@ -67,8 +67,8 @@ session, and the table goes on:
 | 27c | Labels of images, tables and formulas | done 2026-12-16, beside 27b, in a worktree of its own |
 | 27d | Lines, margins, formulas and words too wide | done 2026-12-16, beside 27b, 27c and 27e, in a worktree of its own |
 | 27e | The authors of a chapter, contents and registers, the screenplay | done 2026-12-16, beside 27b, 27c and 27d, in a worktree of its own |
-| 27f | Less memory, and two things that follow what is moved | |
-| 28 | The change-over (stage G) | after 27f; into `main` only on the owner's word |
+| 27f | Less memory, and two things that follow what is moved | done 2026-12-16, after 27b to 27e, with no other session beside it |
+| 28 | The change-over (stage G) | **next**; into `main` only on the owner's word |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory

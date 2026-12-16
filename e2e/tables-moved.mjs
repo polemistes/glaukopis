@@ -31,7 +31,8 @@ writeFileSync(
 
 const app = await App.launch({ width: 1440, height: 900, dataDir, keepData: true });
 const P = '[data-everything]';
-const text = '.text-view .ProseMirror';
+// The text of the element, and not its name, which is an editor of its own.
+const text = '.text-view .ProseMirror.body';
 const closed = async () => {
   for (let i = 0; i < 3 && (await app.exists(`${P}, [data-taken-bar]`)); i++) {
     await app.press('Escape');
@@ -73,10 +74,10 @@ const isSaid = (id) =>
 const colourAt = (page, x, y) =>
   app.execAsync(
     `const [n, x, y] = arguments;
-     const map = await window.__glaukopisPages.map(n);
+     const [width] = window.__glaukopisPages.sizes()[n - 1] ?? [];
      const canvas = ${scroller}.querySelector('[data-page="' + n + '"] canvas[data-drawn]');
-     if (!canvas || !map?.width) return null;
-     const k = canvas.width / map.width;
+     if (!canvas || !width) return null;
+     const k = canvas.width / width;
      try {
        const [r, g, b] = canvas.getContext('2d').getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data;
        return '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');

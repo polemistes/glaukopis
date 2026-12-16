@@ -1299,3 +1299,35 @@ For the steps that come:
 - A full stop after an abbreviation is taken for the end of a sentence where a speech may be parted.
 - No source was found for the Norwegian *(MER)*; the owner is asked.
 - The other languages get the new words in a round.
+
+## Step 27f, less memory, and two things that follow what is moved (2026-12-16)
+
+Built: a glyph kept in 24 bytes (`KeptGlyph` of `letters.rs`), Typst's made of it when a line is drawn; the lists of a measured text
+fitted once it is made (`Shaped::fit`). The profiles of presses a project carries said with what the list knows of it (`profiles` of `ProjectInfo`
+and of the facts the synchronization carries), shown and warned of in the library (`profileIn` of `files/store.svelte.ts`), and carried
+with elements copied whose export names one (`profilesNamed` of `portable.ts`). What was said on the pages of a table, an image or a
+formula following it where it is moved (`project/things-moved.ts`, `project/model/things-said.ts`; `ids` of `editor/plugins.ts` keeps the
+id with the one that was there before). Record 0221. On Opus: the main thread made the memory less; two helpers made the profiles and
+what follows a table, after steps 27b to 27e were done, with no other session building beside it.
+
+- **Measured first** (`pages/memory_tests.rs`, the trial's history of 588 pages, run alone): the heap held 369 MB, of which the letters
+  326 (glyphs 139, clusters 87, sums 61, ends 25), the pages 5 and the document read 7; the process 594 MB, since the threads that
+  measure the letters left what they let go of with it, which `malloc_trim` gave back. After: the heap 232 MB, glyphs 36. In the
+  running application (`e2e/pages.mjs long`, 491 pages) the child held 519 MB (440 its own), and holds 407 (320).
+- **Giving memory back by hand gained 3 MB in the running child**, after a book was made and after a quiet second alike, where it
+  gained 150 in the test: both were built and measured, and taken out again.
+- **As quick as before**, in the same build alone: a word put in followed in 9.8 and 9.9 ms, every page drawn in 2.68 and 2.65 s, every
+  page mapped in 5.06 and 5.07 s; on the window's pages, a word written is there 640 to 745 ms after the last letter, as before.
+- **The heap is counted by glibc's `mallinfo2`**, and means something only for a test that runs alone in its process: beside others,
+  what they let go of is counted too.
+- **A drag in the editor and a cut make a new thing in the shared document**, which a relative position does not follow; what is
+  said of a thing is followed by its id, which goes with it through a drag and the clipboard.
+
+For the steps that come:
+
+- What is left of the letters is mostly their clusters (40 bytes) and sums (40 bytes) each: a narrower form of both would gain some
+  25 MB of the book of 588 pages, and touches every place that reads where a cluster is.
+- Joining elements, *Delete, keep the text* and a part put before a text do not take what was said on the pages within the text they
+  move (`project/model/changing/texts.ts`).
+- A thing dragged between two editors is a copy, and takes nothing.
+- The other languages get the new words in a round.
