@@ -7503,6 +7503,10 @@ export const bookletTold: pages.BookletTold = {
 
 export const pageMaps: pages.PageMap[] = [
   {
+    "beginsIn": [
+      "e1",
+      "e2"
+    ],
     "boxes": [
       {
         "carries": "text",
@@ -8048,6 +8052,7 @@ export const textLook: pages.TextLook = {
   "dropGap": 2.0,
   "dropLetters": 1,
   "dropLines": 0,
+  "endLines": 3,
   "entry": "{number} {name}\t{page}",
   "figures": "font",
   "font": "@text",
@@ -8120,6 +8125,9 @@ export const textLook: pages.TextLook = {
 export const lookTold: pages.LookTold = {
   "division": "Chapter",
   "dots": 212.0,
+  "idle": [
+    "runIn"
+  ],
   "leads": {
     "at": {
       "height": 12.0,
@@ -8182,6 +8190,7 @@ export const lookTold: pages.LookTold = {
     "dropGap": 2.0,
     "dropLetters": 1,
     "dropLines": 0,
+    "endLines": 3,
     "entry": "{number} {name}\t{page}",
     "figures": "font",
     "font": "@text",
@@ -8264,6 +8273,9 @@ export const lookTold: pages.LookTold = {
 export const lookLeading: pages.LookTold = {
   "division": "Chapter",
   "dots": 212.0,
+  "idle": [
+    "runIn"
+  ],
   "leads": {
     "address": "https://example.org"
   },
@@ -8291,6 +8303,7 @@ export const lookLeading: pages.LookTold = {
     "dropGap": 2.0,
     "dropLetters": 1,
     "dropLines": 0,
+    "endLines": 3,
     "entry": "{number} {name}\t{page}",
     "figures": "font",
     "font": "@text",
@@ -9579,6 +9592,7 @@ export const pagesKnown: pages.SettingsKnown = {
       "dropGap": 2.0,
       "dropLetters": 1,
       "dropLines": 0,
+      "endLines": 3,
       "entry": "{number} {name}\t{page}",
       "figures": "font",
       "font": "@text",
