@@ -6216,6 +6216,14 @@ versions. **Quit** leaves the program, and nothing has been changed; the
 next start asks again. Where no document is from an earlier version, nothing
 is asked.
 
+What a document made by a version before this one has written in it stays as it
+was: its texts, references, pictures, notes and parts. How it was made to look
+does not: it gets the pages of its document type as this version makes them,
+and what you changed of its look is let go, but for its reference style and
+whether it is anonymized. The document types of your own made in such a version
+are not read any more: a document that has one gets the type it was made from,
+or the plain document where nothing says which that was.
+
 Pandoc makes the citations and reads the formulas of what is printed and of
 the PDF, and makes every other kind of file: Pandoc 3.1.10 or newer. One that
 is older is said to be so under *Settings*. It is installed with Glaukopis
