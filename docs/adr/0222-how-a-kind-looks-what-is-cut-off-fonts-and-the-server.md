@@ -49,7 +49,8 @@ own (a font, a colour, a size, room and more), which the text view alone read, w
    a page of its own is as before; one of two texts beside each other, or in a box, is not parted, and what has no room is
    left out and said, as before. The words, formulas and captions of a row are not divided.
 9. **What stands past the foot all the same is told** (`on_pages::past`, `Trouble::Past`): a line, a picture, a table or a
-   formula of the running text past the foot of its page, and a table turned a quarter that is higher than the page is wide,
+   formula of the running text past the foot of its page, and a table turned a quarter whose head, with the first line of its
+   first row, from which it is never parted, is higher than the page is wide (its body is divided between turned pages),
    each once, by its first page, with a sign at its place, and a line for each before printing and exporting a PDF or a
    booklet, as a box that does not show all its text has. Nothing is held back.
 10. **A tie that does not hold says so** (`ties::untied`): where its two words stand neither on one page nor, where that is
