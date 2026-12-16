@@ -545,6 +545,12 @@ pub struct Section {
     /// the name over what is made, its blocks its own text after it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub made: Option<Made>,
+    /// The names of the authors that the element's own Document properties
+    /// say, in their order: none of those it would take from the document
+    /// over it. Printed where the design puts them of the part or the division
+    /// it is (`PartSaid::authors`), and nowhere else.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub authors: Vec<String>,
     /// Where what a part made deeper down is about begins and ends, and
     /// which of them this section is: given as the document is prepared,
     /// never sent.
@@ -778,8 +784,11 @@ impl Document {
         let mut doc = self.clone();
         doc.contributors.clear();
         let sections = doc.sections.iter_mut().chain(doc.parts.iter_mut().flat_map(|p| &mut p.sections));
-        for about in sections.filter_map(|s| s.made.as_mut()?.about.as_mut()) {
-            about.contributors.clear();
+        for section in sections {
+            section.authors.clear();
+            if let Some(about) = section.made.as_mut().and_then(|made| made.about.as_mut()) {
+                about.contributors.clear();
+            }
         }
         Cow::Owned(doc)
     }

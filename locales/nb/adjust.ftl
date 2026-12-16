@@ -261,6 +261,11 @@ adjust-tabs = Tabulatorer
 
 adjust-named = Navnet trykkes
     .also = tittel, vis overskrift
+adjust-authors = Forfatterne
+    .also = byline, kapittelforfattere
+adjust-authors-under = Under navnet
+adjust-authors-over = Over navnet
+adjust-authors-nowhere = Ingen steder
 adjust-short = Øverst på sidene
     .also = kolumnetittel, kort tittel
 adjust-run-in = Tekst på samme linje

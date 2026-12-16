@@ -130,6 +130,9 @@ The last five are new, and not in that package; the rest was there before, and i
     menu of a cell. On the pages take an image, choose a label and let it hold for **All images**; then take one and give it **No label**
     there alone. Export to Word and open the list of figures. Put three images beside each other and make the middle one wider in its
     panel, and on the pages: the others give way.
+35. *(next package)* In an **Academic book**, write who wrote one chapter in that chapter's own *Document properties*: the names stand
+    under its name, and the other chapters have none, though they show the book's in grey. Take the names on the pages and, in the three
+    dots, say **Authors** over the name or nowhere. Export it for Word too. Try the same with an article of a **Magazine**.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -174,7 +177,6 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
 - A file for a press has no links in it, as its standard asks.
 - What lies across a spread can be taken on the page it was placed on, and not on the other.
 - A cell much too narrow for what is in it has its text a little past its side.
-- A chapter by another hand has its names under its name only where its text is in an element after the title block.
 - A screenplay does not write (MORE) and (CONT'D) where a speech goes on over a page.
 - In a Writer file the contents gives the numbers of the pages before the text as 5, 10 where the pages say v, x.
 - A poem without a title is not in the contents.

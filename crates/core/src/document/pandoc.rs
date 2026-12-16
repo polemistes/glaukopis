@@ -605,14 +605,38 @@ impl Converter<'_> {
             return;
         }
         self.begin(&section.there, out);
+        let byline = section.there.authors.as_ref().map(|authors| (authors.over, self.byline(authors)));
+        let (over, under) = match byline {
+            Some((true, line)) => (line, Vec::new()),
+            Some((false, line)) => (Vec::new(), line),
+            None => Default::default(),
+        };
+        out.extend(over);
         match name {
             Some((_, Some(style), anchor, words)) if style.set.run_in.is_some() => {
+                out.extend(under);
                 self.run_in(style, anchor, words, &mut body);
             }
-            Some(name) => self.heading(section, name, out),
-            None => {}
+            Some(name) => {
+                self.heading(section, name, out);
+                out.extend(under);
+            }
+            None => out.extend(under),
         }
         out.extend(body);
+    }
+
+    /// The line of an element's authors, after the sign of its style, in that style as a text of its own is.
+    fn byline(&self, authors: &crate::pages::reading::Byline) -> Vec<Value> {
+        let sign = self.extras.form.texts.get(&authors.style).map(|text| text.set.sign.trim()).unwrap_or_default();
+        let said = if sign.is_empty() { authors.words.clone() } else { format!("{sign} {}", authors.words) };
+        let mut words = Vec::new();
+        tokens(said.trim(), &mut words);
+        if words.is_empty() {
+            return words;
+        }
+        let there = There { text: Some(authors.style.clone()), ..There::default() };
+        self.in_text_style(&there, vec![json!({"t": "Para", "c": words})])
     }
 
     /// The name alone of an element, as a heading, over what is made of it:

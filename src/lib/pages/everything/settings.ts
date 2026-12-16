@@ -448,6 +448,15 @@ const USES = [
     { names: ['uses/front'], none: 'adjust-front-with-the-rest' },
   ),
   on('named', { names: ['parts/named'], only: 'design' }),
+  choice(
+    'authors',
+    [
+      ['under', 'adjust-authors-under'],
+      ['over', 'adjust-authors-over'],
+      ['nowhere', 'adjust-authors-nowhere'],
+    ],
+    { names: ['parts/authors'], only: 'design' },
+  ),
 ] as const;
 
 const ALL: readonly Setting[] = [

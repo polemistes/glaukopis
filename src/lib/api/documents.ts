@@ -131,6 +131,11 @@ export interface ExportSection {
   depth?: number;
   /** Of a kind Glaukopis makes, deeper down than the parts: what it is about (record 0182). */
   made?: ExportMade;
+  /**
+   * The names of the authors its own Document properties say, none of those of
+   * the document over it: printed where its part or division puts them.
+   */
+  authors?: string[];
 }
 
 /**
@@ -242,6 +247,7 @@ export interface LeanSection {
   printed?: boolean;
   depth?: number;
   made?: ExportMade;
+  authors?: string[];
   /** Tells the text from every other, and from itself as it was before it was changed. */
   stamp: string;
   /** The text. Nothing, where it was sent before. */

@@ -117,7 +117,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   paragraph: [group('', `${FIRST} indentFirst before after`), ...TEXT, set('lines')],
   heading: [
     group('', `${FIRST} before after number`),
-    group('name', 'named short runIn runRoom'),
+    group('name', 'named authors short runIn runRoom'),
     ...TEXT,
   ],
   entry: [group('', `${FIRST} before after`), group('entry', 'entry contentsUpto'), ...TEXT],
@@ -221,7 +221,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('numbers', 'usesNumbers usesFront usesCount single'),
   ],
   element: [
-    group('', 'number named'),
+    group('', 'number named authors'),
     group('pages', 'usesPage usesThen usesBegins usesCount usesNumbers'),
   ],
   document: [

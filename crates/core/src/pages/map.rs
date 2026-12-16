@@ -575,7 +575,7 @@ pub fn look(book: &Book, asked: &Asked) -> Option<LookTold> {
     let mut told = LookTold { division, path, ..told };
     told.look.insert("sign".into(), sign.into());
     if !asked.letter {
-        of_element(&mut told, element);
+        of_element(&mut told, element, &book.design);
     }
     Some(told)
 }

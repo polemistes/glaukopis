@@ -598,6 +598,7 @@ impl Form {
         };
         let reference = r.look("reference");
         let used = told.iter().filter_map(|t| t.text.as_deref());
+        let bylines = told.iter().filter_map(|t| Some(t.authors.as_ref()?.style.as_str()));
         let from_parts = design.parts.values().filter_map(|part| part.text.as_deref()).filter(|text| *text != TEXT);
         Form {
             page,
@@ -621,7 +622,7 @@ impl Form {
                 half_title: r.set("half-title"),
             },
             kinds: r.kinds(),
-            texts: r.texts(from_parts.chain(used).chain(["keywords"])),
+            texts: r.texts(from_parts.chain(used).chain(bylines).chain(["keywords"])),
             marks: MARKS.into_iter().map(|mark| (mark.to_owned(), r.words(mark))).collect(),
             verse,
             notes: Notes {
@@ -752,6 +753,7 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&
         quiet: others && t.pages.first().is_some_and(|page| !speaks(page)),
         opens: t.pages.first().is_some_and(|page| page != TEXT && speaks(page)),
         begins_text: t.front.is_some(),
+        authors: t.authors.clone(),
     };
     let one = |section: &mut Section| {
         let Some(t) = of(&section.element) else { return };

@@ -179,7 +179,26 @@ pub struct PartSaid {
     /// The style of its text.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    /// Where the authors of such an element stand, as its own Document
+    /// properties say them: nowhere where nothing is said.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub authors: Option<AuthorsAt>,
+    /// The style of the line of its authors, where it is another than `byline`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub byline: Option<String>,
 }
+
+/// Where the authors of an element stand, of its name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AuthorsAt {
+    Under,
+    Over,
+    Nowhere,
+}
+
+/// The style of the line of an element's authors where its part says none.
+pub const BYLINE: &str = "byline";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -581,6 +600,8 @@ impl Design {
                 out.named = out.named.or(said.named);
                 out.heading = out.heading.or_else(|| said.heading.clone());
                 out.text = out.text.or_else(|| said.text.clone());
+                out.authors = out.authors.or(said.authors);
+                out.byline = out.byline.or_else(|| said.byline.clone());
             }
         }
         out

@@ -138,6 +138,7 @@
         "after": 40
       },
       "text-after-title-page": { "indentFirst": 0 },
+      "byline": { "scale": 1.0476, "lineScale": 1, "before": 0, "after": 40 },
       "half-title": { "weight": 400 },
       "dedication": { "before": 0 },
       "contents": { "grid": false },
@@ -159,7 +160,7 @@
     },
     "parts": {
       "part": { "heading": "heading-part" },
-      "chapter": { "heading": "heading-chapter" },
+      "chapter": { "heading": "heading-chapter", "authors": "under" },
       "section": { "heading": "heading-section" },
       "front-section": { "heading": "heading-front" },
       "back-section": { "heading": "heading-front" },

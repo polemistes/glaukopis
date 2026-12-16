@@ -24,13 +24,14 @@ use super::asking::{self, Asked, Means};
 use super::carried::{Pages, Settled, Taken, figures, settle};
 use super::cells::{self, Own, Parts};
 use super::counting::{Counted, Sign, Written};
-use super::design::Design;
+use super::design::{AuthorsAt, Design};
 use super::ends::{End, Ending};
 use super::figure::{FIGURE, OwnWidth, Standing};
 use super::formula;
 use super::held::Pictures;
 use super::keeping::Kept;
 use super::letters::Shaped;
+use super::made::AUTHORS;
 use super::order::{Division, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
@@ -505,6 +506,19 @@ pub struct Told {
     /// The document's own text begins with it, and the pages before it are numbered by themselves, so, by an example:
     /// `i`. Its first page then has the number 1, as the document's pages are numbered.
     pub front: Option<String>,
+    /// The line of its authors, where it has one.
+    pub authors: Option<Byline>,
+}
+
+/// The line of an element's authors as it is printed of its name.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Byline {
+    /// It stands over the name, and not under it.
+    pub over: bool,
+    /// The name of its style in the design.
+    pub style: String,
+    /// The names, joined as the language of the document joins them; the sign of the style is not in it.
+    pub words: String,
 }
 
 /// Tells of all elements of a document in their order, and the number of
@@ -539,9 +553,22 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             apart: (stretch.part.is_some() || stretch.within_part) && stretch.division.is_none(),
             level: stretch.level,
             front: front.filter(|front| front.text == n).map(|front| front.numbers.clone()),
+            authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
         }
     });
     (all.collect(), things)
+}
+
+/// The line of authors among the things of an element, and whether it stands over its name.
+fn byline(items: &[Item], stretch: &Stretch, language: Option<&str>) -> Option<Byline> {
+    let at = items.iter().position(|item| item.kind == AUTHORS)?;
+    let names: Vec<String> =
+        stretch.authors.iter().map(|name| name.trim().to_owned()).filter(|n| !n.is_empty()).collect();
+    Some(Byline {
+        over: items[at + 1..].iter().any(|item| item.place.steps == [Step::Name]),
+        style: items[at].style.clone(),
+        words: crate::export::joined(&names, language),
+    })
 }
 
 /// The same with the number of each heading, and of what has an id.
@@ -1244,6 +1271,8 @@ impl<'a> Reader<'a> {
             let begins = pages.begins.or(usual).unwrap_or_default().max(Begins::Page);
             items.push(self.item(place.clone(), "opening".into(), What::Opening(begins)));
         }
+        // The authors that stand over its name are the first of it.
+        self.authors(n, AuthorsAt::Over, &place, &mut items);
         // A name that is not there, or is not printed, leaves the number to stand alone.
         let alone = || number.as_ref().map(|_| &[][..]);
         if let Some(heading) = stretch.heading.or_else(alone) {
@@ -1260,6 +1289,7 @@ impl<'a> Reader<'a> {
                 None => read(self),
             });
         }
+        self.authors(n, AuthorsAt::Under, &place, &mut items);
         if stretch.makes {
             self.makes(n, &place, &mut items);
         }
@@ -1281,8 +1311,10 @@ impl<'a> Reader<'a> {
 
     /// The last thing in the row that is of the same text, where the one
     /// that is read now goes on after it.
+    /// The line of an element's authors is passed over: what comes after it is
+    /// as after its name, as it would be without it.
     pub(super) fn before(&self) -> Option<&Item> {
-        let last = self.out.items.iter().rev().find(|i| i.lane == self.lane)?;
+        let last = self.out.items.iter().rev().find(|i| i.lane == self.lane && i.kind != AUTHORS)?;
         (!matches!(last.what, What::Opening(_))).then_some(last)
     }
 
@@ -1374,7 +1406,8 @@ impl<'a> Reader<'a> {
                 _ => name.to_owned(),
             };
             let depth = *indent + 1;
-            let before = match out.iter().rev().find(|i| i.lane == self.lane || self.is_name(i)) {
+            let before = match out.iter().rev().find(|i| (i.lane == self.lane || self.is_name(i)) && i.kind != AUTHORS)
+            {
                 None if within.steps.is_empty() => self.before(),
                 before => before.filter(|i| !matches!(i.what, What::Opening(_))),
             };

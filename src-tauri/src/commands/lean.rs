@@ -46,6 +46,9 @@ pub struct LeanSection {
     /// Of a kind Glaukopis makes, deeper down than the parts: what it is about (record 0182).
     #[serde(default)]
     pub made: Option<Made>,
+    /// The names of the authors its own Document properties say.
+    #[serde(default)]
+    pub authors: Vec<String>,
     /// Tells this text from every other, and from itself as it was before
     /// it was changed.
     pub stamp: String,
@@ -133,6 +136,7 @@ impl Sent {
                 printed: section.printed,
                 depth: section.depth,
                 made: section.made,
+                authors: section.authors,
                 bounds: Default::default(),
                 there: Default::default(),
             });

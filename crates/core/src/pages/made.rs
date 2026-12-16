@@ -26,7 +26,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::carried::AsDeep;
 use super::counting::{Sign, Written};
-use super::design::{Contents, DownTo};
+use super::design::{AuthorsAt, BYLINE, Contents, DownTo};
 use super::letters;
 use super::order::Stretch;
 use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What};
@@ -36,6 +36,8 @@ use crate::document::{Block, Contributor, Document, Inline, Role, plain, term, w
 use crate::export::{affiliation_lines, joined, role_lines};
 use crate::templates::GeneratedPart;
 
+/// What the line of an element's authors is one of.
+pub(super) const AUTHORS: &str = "authors";
 const CONTENTS: &str = "contents";
 const REFERENCE: &str = "reference";
 const TITLE_PAGE: &str = "title-page";
@@ -384,6 +386,36 @@ impl<'a> Reader<'a> {
 
     /// Words that stand by themselves, after the sign their style has, as `Written by`; nothing where there are none.
     fn line(&mut self, style: &str, words: &str, place: &Place, items: &mut Vec<Item>) {
+        self.line_of(style, style, words, place, items);
+    }
+
+    /// The authors of an element, by its number in the row, where its part or
+    /// division puts them of its name, in the style it says: as one line, after
+    /// the sign of that style. None where a title block about the element stands
+    /// under it, which prints them; nor of an element that the program makes.
+    pub(super) fn authors(&mut self, n: usize, at: AuthorsAt, place: &Place, items: &mut Vec<Item>) {
+        let stretch = &self.row[n];
+        let said = self.design.part(stretch.names());
+        if said.authors != Some(at) || stretch.makes || self.titled_under(n) {
+            return;
+        }
+        let names: Vec<String> =
+            stretch.authors.iter().map(|name| name.trim()).filter(|name| !name.is_empty()).map(str::to_owned).collect();
+        let style = said.byline.unwrap_or_else(|| BYLINE.to_owned());
+        self.line_of(&style, AUTHORS, &joined(&names, self.language), place, items);
+    }
+
+    /// Whether a title block about an element, by its number in the row, stands right under it.
+    fn titled_under(&self, n: usize) -> bool {
+        let block = |m: usize| {
+            let stretch = &self.row[m];
+            GeneratedPart::of_kind(stretch.part.unwrap_or_default()) == Some(GeneratedPart::TitlePage)
+                && stretch.made.is_some_and(|made| made.about.is_some())
+        };
+        (n + 1..self.row.len()).filter(|&m| self.settled[m].over == Some(n)).any(block)
+    }
+
+    fn line_of(&mut self, style: &str, kind: &str, words: &str, place: &Place, items: &mut Vec<Item>) {
         if words.trim().is_empty() {
             return;
         }
@@ -393,7 +425,7 @@ impl<'a> Reader<'a> {
         let mut ready = Ready::new(under.look.clone());
         let sign = self.worded(&mut ready, &under, style, &Sign::words(&under.look.sign, self.language));
         self.words(&mut ready, words.trim(), &under.look, &mut Here::made(place));
-        self.one_more(style.to_owned(), style, Text { sign, ..text_of(ready) }, place, items);
+        self.one_more(style.to_owned(), kind, Text { sign, ..text_of(ready) }, place, items);
     }
 
     fn keywords(&mut self, keywords: &[String], place: &Place, items: &mut Vec<Item>) {

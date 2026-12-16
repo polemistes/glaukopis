@@ -670,3 +670,83 @@ fn a_work_that_the_style_sets_in_lines_of_its_own_is_in_lines() {
         "{to:?}"
     );
 }
+
+/// A book of chapters, three of which say who wrote them: the third has a title block about it under it, which its
+/// writer put there; the second says no one.
+fn by_hands() -> Document {
+    let mut doc =
+        tree("One\nTwo\nThree\n  Of three : title-page\nFour", |n| vec![para(vec![text(&format!("Text {n}."))])]);
+    let at = |doc: &Document, id: &str| doc.sections.iter().position(|s| s.element.as_deref() == Some(id)).unwrap();
+    for (id, names) in [("One", &["Ann Owl"][..]), ("Three", &["Bo Wren"]), ("Four", &[" ", "Cy Rook", "Di Jay"])] {
+        let n = at(&doc, id);
+        doc.sections[n].authors = names.iter().map(|name| (*name).to_owned()).collect();
+    }
+    let n = at(&doc, "Of three");
+    let bo = Contributor { name: "Bo Wren".into(), ..Default::default() };
+    let about = About { title: vec![text("Three")], contributors: vec![bo], ..Default::default() };
+    doc.sections[n].made = Some(Made { of: (n - 1, n + 1), about: Some(about) });
+    doc
+}
+
+/// What an element has of its own, each with its style, and its name as `name`.
+fn own(read: &Read, element: &str) -> Vec<String> {
+    let of = |item: &&Item| item.place.element.as_deref() == Some(element);
+    let line = |item: &Item| {
+        let What::Text(text) = &item.what else { return None };
+        let style = if item.place.steps == [Step::Name] { "name" } else { &item.style };
+        Some(format!("{style}| {}", text.ready.text))
+    };
+    read.items.iter().filter(of).filter_map(line).collect()
+}
+
+/// The authors of a chapter stand where its division puts them, under its name or over it, in the style said there,
+/// as its own Document properties say them; and nowhere where nothing is said, nor where a title block about the
+/// chapter stands under it, which prints them alone. The text after them is as after the name.
+#[test]
+fn the_authors_of_a_chapter_stand_where_its_division_puts_them() {
+    let doc = by_hands();
+    let design = |at: Value| {
+        with(json!({
+            "divisions": ["chapter"],
+            "parts": {"chapter": {"authors": at}},
+            "styles": {"text-after-heading-chapter": {"indentFirst": 0}, "chapter-by": {"based": "byline"}}
+        }))
+    };
+    let read = read(&doc, &design("under".into()));
+    assert_eq!(own(&read, "One"), ["name| One", "byline| Ann Owl", "text| Text 0."]);
+    assert_eq!(own(&read, "Two"), ["name| Two", "text| Text 1."]);
+    assert_eq!(own(&read, "Three"), ["name| Three", "text| Text 2."], "its title block prints them");
+    assert_eq!(own(&read, "Four"), ["name| Four", "byline| Cy Rook and Di Jay", "text| Text 4."]);
+    let first = read.items.iter().find(|i| i.place.element.as_deref() == Some("One") && i.style == "text").unwrap();
+    assert_eq!(first.after, "text-after-heading-chapter");
+    assert_eq!(made(&read, "One").len(), 1, "the line is the program's, as the lines of a title block are");
+
+    let over = self::read(&doc, &design("over".into()));
+    assert_eq!(own(&over, "One"), ["byline| Ann Owl", "name| One", "text| Text 0."]);
+    for nowhere in [design("nowhere".into()), design(Value::Null), Design::plain()] {
+        let read = self::read(&doc, &nowhere);
+        assert!(read.items.iter().all(|item| item.kind != "authors"));
+    }
+    // In a style of its own.
+    let mut styled = design("under".into());
+    styled.parts.get_mut("chapter").unwrap().byline = Some("chapter-by".into());
+    assert_eq!(own(&self::read(&doc, &styled), "One")[1], "chapter-by| Ann Owl");
+
+    // The kinds of file that have no pages of ours are told the same.
+    let (told, _) = super::reading::told(&doc, &design("under".into()), &Default::default());
+    let of = |id: &str| told.iter().find(|t| t.element.as_deref() == Some(id)).unwrap().authors.clone();
+    let line = Byline { over: false, style: "byline".into(), words: "Ann Owl".into() };
+    assert_eq!((of("One"), of("Two"), of("Three")), (Some(line), None, None));
+    let (told, _) = super::reading::told(&doc, &design("over".into()), &Default::default());
+    assert!(told.iter().find(|t| t.element.as_deref() == Some("Four")).unwrap().authors.as_ref().unwrap().over);
+}
+
+/// Of an anonymized document no chapter names who wrote it.
+#[test]
+fn an_anonymized_document_has_no_authors_of_its_chapters() {
+    let doc = Document { anonymous: true, ..by_hands() };
+    let design = with(json!({"divisions": ["chapter"], "parts": {"chapter": {"authors": "under"}}}));
+    let read = read(&doc.for_readers(), &design);
+    assert!(read.items.iter().all(|item| item.kind != "authors"));
+    assert!(doc.for_readers().sections.iter().all(|section| section.authors.is_empty()));
+}

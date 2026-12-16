@@ -477,6 +477,8 @@ pub struct There {
     /// The document's own text begins with it, on a page whose number is 1, where the pages before it are numbered by
     /// themselves ([`Page::front`]).
     pub begins_text: bool,
+    /// The line of its authors, over or under its name, in a style of [`Form::texts`].
+    pub authors: Option<crate::pages::reading::Byline>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

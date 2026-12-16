@@ -58,6 +58,8 @@ pub struct Stretch<'a> {
     pub makes: bool,
     /// What it is made of, where that is not the document whole.
     pub made: Option<&'a Made>,
+    /// The names of its own authors, which its part or division may print of its name.
+    pub authors: &'a [String],
 }
 
 /// Which of the divisions of a document an element is.
@@ -114,6 +116,7 @@ pub fn in_order<'a>(doc: &'a Document, design: &Design) -> Vec<Stretch<'a>> {
             blocks: own.map_or(&[], |s| s.blocks.as_slice()),
             makes: GeneratedPart::of_kind(kind).is_some(),
             made: own.and_then(|s| s.made.as_ref()),
+            authors: own.map_or(&[], |s| s.authors.as_slice()),
             ..Default::default()
         });
         for s in part.sections.iter().skip(usize::from(own.is_some())) {
@@ -213,6 +216,7 @@ fn section(s: &Section) -> Stretch<'_> {
         blocks: &s.blocks,
         makes: s.made.is_some(),
         made: s.made.as_ref(),
+        authors: &s.authors,
     }
 }
 

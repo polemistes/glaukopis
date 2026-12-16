@@ -44,6 +44,7 @@ import type {
 import { partOf, type PartSpec } from '$lib/project/parts';
 import type { Project } from './project.svelte';
 import { readTitle, type Block, type Inline } from './text';
+import type { Contributor } from './types';
 
 const DEEPEST = 12;
 
@@ -244,16 +245,37 @@ function titleOf(project: Project, id: string, settings: { title?: string }): In
       : [];
 }
 
-/** The details of an element that a title page, a half title or the keywords under it print. */
+/**
+ * The details of an element that a title page, a half title or the keywords
+ * under it print. Its contributors are only those its own Document properties
+ * say: none of the document over it.
+ */
 function aboutOf(project: Project, id: string): ExportAbout {
   const { settings } = project.documentOf(id);
   return {
     title: titleOf(project, id, settings),
     ...(settings.subtitle ? { subtitle: settings.subtitle } : {}),
-    contributors: (settings.contributors ?? []).filter((c) => c.name?.trim()),
+    contributors: ownContributors(project, id),
     ...(settings.date ? { date: settings.date } : {}),
     keywords: settings.keywords ?? [],
   };
+}
+
+/** The contributors with a name that an element's own Document properties say, in their order. */
+function ownContributors(project: Project, id: string): Contributor[] {
+  return (project.node(id)?.document?.contributors ?? []).filter((c) => c.name?.trim());
+}
+
+/**
+ * The names of the authors that an element's own Document properties say,
+ * which its part or division may print of its name: none where it says none,
+ * though it shows those of the document over it.
+ */
+function authorsOf(project: Project, id: string): { authors?: string[] } {
+  const authors = ownContributors(project, id)
+    .filter((c) => c.role === 'author')
+    .map((c) => c.name.trim());
+  return authors.length ? { authors } : {};
 }
 
 /** The name of the part an element is, where it is one the writer made: by it a page knows what it carries. */
@@ -358,8 +380,13 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       // The text of the top of a branch, before its first section. Its name
       // is the title of the document or of the part, or the heading of what
       // stood for it.
-      if (blocks.length)
-        push({ level: placed.level, heading: null, blocks, element: placed.id }, placed.depth);
+      // A part has its authors there; those of the document are on its title page.
+      const authors = placed.part === placed.id ? authorsOf(project, placed.id) : {};
+      if (blocks.length || authors.authors)
+        push(
+          { level: placed.level, heading: null, blocks, element: placed.id, ...authors },
+          placed.depth,
+        );
       return;
     }
     const heading = placed.printed ? read.name(placed.id) : [];
@@ -372,6 +399,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       ...calledOf(project, placed.id),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
+      ...authorsOf(project, placed.id),
     };
     push(section, placed.depth);
     if (placed.made)
@@ -465,6 +493,7 @@ export function leanDocument(
         : {}),
       ...(section.depth ? { depth: section.depth } : {}),
       ...(section.made ? { made: section.made } : {}),
+      ...(section.authors ? { authors: section.authors } : {}),
       stamp,
       blocks: known ? null : section.blocks,
     };

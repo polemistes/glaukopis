@@ -264,6 +264,11 @@ adjust-tabs = Tabs
 
 adjust-named = Name printed
     .also = title, show heading
+adjust-authors = Authors
+    .also = byline, writers of a chapter
+adjust-authors-under = Under the name
+adjust-authors-over = Over the name
+adjust-authors-nowhere = Nowhere
 adjust-short = At the top of the pages
     .also = running head, short title
 adjust-run-in = Text on the same line

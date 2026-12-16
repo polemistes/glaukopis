@@ -391,15 +391,6 @@ fn of_kind(id: &str, kind: &str, depth: u8, blocks: Vec<Block>) -> crate::docume
     crate::document::Section { kind: Some(kind.into()), ..element(id, depth, "", blocks) }
 }
 
-/// Who wrote an article, as its Document properties say and a title block under it prints: the byline. It stands
-/// after the standfirst, and the article's text in an element after it.
-fn byline(id: &str, of: (usize, usize), title: &str, names: &[&str]) -> crate::document::Section {
-    use crate::document::{About, Made};
-    let contributors = names.iter().map(|name| Contributor { name: (*name).into(), ..Default::default() }).collect();
-    let about = About { title: vec![text(title)], contributors, ..Default::default() };
-    crate::document::Section { made: Some(Made { of, about: Some(about) }), ..of_kind(id, "title-page", 2, vec![]) }
-}
-
 /// A magazine of four articles: the cover's own words and picture, the contents, an article that runs as the type
 /// has it, one laid by hand with a picture that its text goes round and a pull quote, a picture essay, and a short
 /// piece without a picture.
@@ -419,10 +410,11 @@ pub(super) fn a_magazine(t: Tongue, folder: &Path) -> Document {
     }];
     // The lines on the cover, an element without a name that a box of the cover is told to carry.
     sections.push(element("lines", 1, "", lines_of(t).iter().map(|line| para(vec![text(line)])).collect()));
-    // An article as the type has it: its standfirst and byline, its text with crossheads and a picture in it.
+    // An article as the type has it: its byline and standfirst, its text with crossheads and a picture in it.
     let long = t.says("The Long Night", "Den lange natten");
-    let at = sections.len();
-    sections.push(element("a1", 1, long, vec![]));
+    // Who wrote it, as its Document properties say: the type prints them under its name.
+    let by = vec![t.says("Minerva Strix", "Ingrid Ugla").to_owned()];
+    sections.push(crate::document::Section { authors: by, ..element("a1", 1, long, vec![]) });
     sections.push(of_kind(
         "a1-s",
         "standfirst",
@@ -432,7 +424,6 @@ pub(super) fn a_magazine(t: Tongue, folder: &Path) -> Document {
             "I tre måneder står ikke solen opp over dalen. Vi tilbrakte vinteren med uglene som jakter der, og med menneskene som lytter etter dem.",
         ))])],
     ));
-    sections.push(byline("a1-by", (at, at + 6), long, &[t.says("Minerva Strix", "Ingrid Ugla")]));
     let mut first = vec![shown(1, "a1-p", "")];
     first.extend(t.paragraphs(7, 1));
     sections.push(element("a1-t", 2, "", first));

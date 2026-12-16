@@ -182,6 +182,41 @@ describe('an element as a document', () => {
     expect(p.documentOf(PROJECT).settings.contributors).toHaveLength(1);
   });
 
+  it('sends the authors of a chapter only where its own Document properties say them', () => {
+    const p = project();
+    p.setDocument(PROJECT, {
+      contributors: [
+        { name: 'Ed Itor', role: 'editor' },
+        { name: 'Al Ways', role: 'author' },
+      ],
+    });
+    const one = p.addChild(PROJECT, { title: 'One', body: 'Its text.' })!;
+    const two = p.addChild(PROJECT, { title: 'Two' })!;
+    p.addChild(two, { title: 'Under two', body: 'Its text.' });
+    p.setDocument(two, {
+      contributors: [
+        { name: 'Ann Owl', role: 'author' },
+        { name: ' ', role: 'author' },
+        { name: 'Bo Wren', role: 'translator' },
+        { name: 'Ed Itor', role: 'author' },
+      ],
+    });
+    const of = (id: string) => buildDocument(p, PROJECT).sections.find((s) => s.element === id);
+    // The first shows those of the book, which are not its own, and are not sent.
+    expect(p.documentOf(one).settings.contributors).toHaveLength(2);
+    expect(of(one)?.authors).toBeUndefined();
+    // An editor of the book who wrote a chapter is an author of that chapter.
+    expect(of(two)?.authors).toEqual(['Ann Owl', 'Ed Itor']);
+    expect(leanDocument(p, PROJECT).sections.find((s) => s.element === two)?.authors).toEqual([
+      'Ann Owl',
+      'Ed Itor',
+    ]);
+    // The top of the document has its own on its title page.
+    expect(buildDocument(p, PROJECT).sections.some((s) => s.element === PROJECT && s.authors)).toBe(
+      false,
+    );
+  });
+
   it('a child printed alone takes contributors, the type and language from the project element, but not its title', () => {
     const p = project();
     p.setDocument(PROJECT, {

@@ -909,3 +909,26 @@ fn the_name_over_a_contents_is_in_the_style_of_its_element_and_in_no_list() {
     let (_, parts, first) = &sections[part + 1];
     assert!(*first && parts.iter().any(|p| p.starts_with("first=")), "{sections:?}");
 }
+
+/// The authors of a chapter stand under its name in a style of their own, as on the pages, where the academic book puts
+/// them; of an anonymized document they are not written.
+#[test]
+fn the_authors_of_a_chapter_stand_under_its_name_in_word() {
+    let Some(s) = setup() else { return };
+    let mut r = whole(&s, "book");
+    r.document.sections[4].authors = vec!["Ann Owl".into(), "Bo Wren".into()];
+    let m = made(&s, &r, "authors");
+    let tree = Tree::parse(&m.document).unwrap();
+    let heading = paragraph(&tree, "The return of the hero");
+    let next = heading.next_siblings().filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
+    assert_eq!(words_in(next), "Ann Owl and Bo Wren");
+    let style = val(next, "pPr/pStyle", "val").unwrap();
+    assert!(["<w:i/>", "<w:i />"].iter().any(|i| m.style(style).contains(i)), "{}", m.style(style));
+    // A chapter that says no one has no line.
+    let other = paragraph(&tree, "The wrath");
+    let next = other.next_siblings().filter(|n| is(*n, "p")).find(|n| !words_in(*n).is_empty()).unwrap();
+    assert_ne!(val(next, "pPr/pStyle", "val"), Some(style));
+    r.document.anonymous = true;
+    let m = made(&s, &r, "authors-anonymous");
+    assert!(!m.document.contains("Ann Owl"));
+}

@@ -4569,8 +4569,8 @@ in every kind of file (see *The pages*):
   the foot**, **Picture**, **Words over the picture** or **Picture and words**;
 - the **magazine**, in three columns: its own first picture is the cover with its title
   over it, and its own text follows; each element is an article, its first picture across
-  the top of its opening page, its standfirst under its name, and the byline from a title
-  block put first under it. For lines on the cover, make an element and give it to the
+  the top of its opening page, under its name the byline, the authors that the article's
+  own *Document properties* say, and then its standfirst. For lines on the cover, make an element and give it to the
   cover's box. A page can be laid by **Round a picture**, **Pull quote**, **Picture**,
   **Contents** or plain columns;
 - the **presentation**, of pages for a screen, 16:9 or 4:3: a title page from the title
@@ -4597,10 +4597,18 @@ The news article and the blog post have plain pages: A4, the page numbered at it
 an element that stands first beginning a page. The academic book, the textbook, non-fiction and the
 thesis number the pages before the text by themselves, *i, ii, iii*, and the text from 1.
 
-**A chapter by another hand**, in an academic book: write who wrote it in the chapter's
-own *Document properties*, and put a title block first under the chapter, with the
-chapter's text in an element after it. The names stand in italics under the chapter's
-name, which is not printed again.
+**A chapter by another hand**: write who wrote it in the chapter's own *Document
+properties*. The academic book, the types of publishers that stand on it, and the
+magazine print those names under the chapter's name, in a style of their own; the other
+types print them nowhere. Nothing needs to be put into the tree for it, and the chapter's
+text can be written in the chapter or in elements under it. Only the names written in
+the chapter itself count: those shown in grey there, which are the book's, are not
+printed. An editor of the book who wrote a chapter is written as its author. Where the
+names stand, under the name, over it or nowhere, is said of the chapters, or of any
+division or part, in everything about its name on the pages (**Authors**), and can be said
+otherwise for one document as any setting. Where you put a title block about the chapter
+first under it, as before, the names are printed there alone. Word, Writer, LaTeX and the
+web have them where the pages have them.
 
 **The document types can be seen on the pages.** **See them on the pages**, over
 the list of the tab, closes *Document properties* and shows every document type in
@@ -4745,7 +4753,7 @@ not say otherwise. Everything else is written in the tree.
 **Anonymize**, under the contributors, is for a text that is to be read
 without the reader knowing who wrote it, as a journal's reviewers do. Nothing
 that is made of the document then names a contributor: no title block, that of
-a chapter neither, no header and no footer, and not what a PDF, a file for
+a chapter neither, no authors under a chapter's name, no header and no footer, and not what a PDF, a file for
 Word or Writer, a web page or an e-book says of itself. Every image, too, goes
 into every file made without what its file says of itself: where and when a
 photograph was taken and with what, who made a picture (see **Without its

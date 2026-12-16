@@ -18,7 +18,9 @@ use super::book::Book;
 use super::carried::Pages;
 use super::cells::Celled;
 use super::colour;
-use super::design::{Contents, Design, DivisionSaid, Labels, LineNumbers, Notes, PartSaid, Spine, TEXT, step_of};
+use super::design::{
+    AuthorsAt, Contents, Design, DivisionSaid, Labels, LineNumbers, Notes, PartSaid, Spine, TEXT, step_of,
+};
 use super::figure::{INK, Standing};
 use super::map::{Asked, LookTold, look};
 use super::paging::Holds;
@@ -127,11 +129,14 @@ pub(super) fn of_design(told: &mut LookTold, design: &Design) {
     told.paths.insert("boxes/notes".into(), path);
 }
 
-/// Which pages an element has, and whether its name is printed.
-pub(super) fn of_element(told: &mut LookTold, element: &Element) {
+/// Which pages an element has, whether its name is printed, and where its authors stand.
+pub(super) fn of_element(told: &mut LookTold, element: &Element, design: &Design) {
     used(told, element.pages.as_deref(), &element.like);
     let path = format!("parts/{}", step_of(&element.like));
-    Part { told, name: "parts", path }.tell("named", element.printed.into());
+    let mut part = Part { told, name: "parts", path };
+    part.tell("named", element.printed.into());
+    let authors = design.part([element.like.as_str()]).authors.unwrap_or(AuthorsAt::Nowhere);
+    part.tell("authors", serde_json::to_value(authors).unwrap_or_default());
 }
 
 fn used(told: &mut LookTold, pages: Option<&Pages>, like: &str) {
@@ -264,7 +269,7 @@ pub fn known() -> Value {
     }
     // What is left out where it is nothing is there all the same.
     let mut parts = of!(PartSaid);
-    parts["usual"] = json!({"named": true, "heading": "", "text": ""});
+    parts["usual"] = json!({"named": true, "heading": "", "text": "", "authors": "nowhere", "byline": ""});
     let mut divisions = of!(DivisionSaid);
     divisions["usual"] = json!({"name": "", "said": false, "through": false, "nameless": false});
     json!({

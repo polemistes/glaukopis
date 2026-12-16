@@ -425,7 +425,8 @@
     },
     "parts": {
       "article": {
-        "heading": "heading-article"
+        "heading": "heading-article",
+        "authors": "under"
       },
       "contents": {
         "heading": "heading-front"

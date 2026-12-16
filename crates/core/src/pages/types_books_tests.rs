@@ -6,6 +6,7 @@
 
 use super::adjusting::Nearer;
 use super::flow::Flow;
+use super::flow_tests::put;
 use super::page_tests::tried::show_read;
 use super::page_tests::{figure, gallery, in_box, part};
 use super::paging::Page;
@@ -247,31 +248,48 @@ fn body(words: &Words, pictures: &[(String, &'static str); 4], real: Option<Docu
     out
 }
 
-/// Who wrote the chapters that are by other hands than the book's, by the chapter.
+/// Who wrote the chapters that are by other hands than the book's, by the chapter, as each says in its Document
+/// properties: the fourth has its text in sections under it.
 const HANDS: [(usize, &[&str]); 2] = [(3, &["Ann Owl"]), (4, &["Bo Wren", "Cy Rook"])];
 
-/// Chapters by other hands: each says in its Document properties who wrote it, which a title block under it prints.
-/// What is written in an element is printed before what stands under it, so the title block stands first under the
-/// chapter and its text in an element without a name after that.
+/// Who wrote the chapter under which its writer put a title block about it, which prints them.
+const BLOCK: (usize, &str) = (5, "Di Jay");
+
+/// Chapters by other hands: each says who wrote it, and the type puts them under its name; nothing is put into the
+/// tree for it. Under one the writer put a title block, as before, with its text in an element without a name after it.
 fn by_hands(doc: &mut Document) {
-    for (chapter, names) in HANDS {
+    let at = |doc: &Document, chapter: usize| {
         let id = format!("c{chapter}");
-        let at = doc.sections.iter().position(|s| s.element.as_deref() == Some(id.as_str())).unwrap();
-        let level = doc.sections[at].level;
-        let end = (at + 1..doc.sections.len()).find(|&n| doc.sections[n].level <= level).unwrap_or(doc.sections.len());
-        let contributors =
-            names.iter().map(|name| Contributor { name: (*name).into(), ..Default::default() }).collect();
-        let title = doc.sections[at].heading.clone().unwrap_or_default();
-        let about = About { title, contributors, ..Default::default() };
-        let by = Section {
-            kind: Some("title-page".into()),
-            made: Some(Made { of: (at, end + 2), about: Some(about) }),
-            ..section(&format!("{id}-by"), level + 1, "", vec![])
-        };
-        let blocks = std::mem::take(&mut doc.sections[at].blocks);
-        let text = section(&format!("{id}-text"), level + 1, "", blocks);
-        doc.sections.splice(at + 1..at + 1, [by, text]);
+        doc.sections.iter().position(|s| s.element.as_deref() == Some(id.as_str())).unwrap()
+    };
+    for (chapter, names) in HANDS {
+        let n = at(doc, chapter);
+        doc.sections[n].authors = names.iter().map(|name| (*name).to_owned()).collect();
     }
+    let (chapter, name) = BLOCK;
+    let at = at(doc, chapter);
+    let id = format!("c{chapter}");
+    let level = doc.sections[at].level;
+    let end = (at + 1..doc.sections.len()).find(|&n| doc.sections[n].level <= level).unwrap_or(doc.sections.len());
+    doc.sections[at].authors = vec![name.into()];
+    let contributors = vec![Contributor { name: name.into(), ..Default::default() }];
+    let title = doc.sections[at].heading.clone().unwrap_or_default();
+    let about = About { title, contributors, ..Default::default() };
+    let by = Section {
+        kind: Some("title-page".into()),
+        made: Some(Made { of: (at, end + 2), about: Some(about) }),
+        ..section(&format!("{id}-by"), level + 1, "", vec![])
+    };
+    let blocks = std::mem::take(&mut doc.sections[at].blocks);
+    let text = section(&format!("{id}-text"), level + 1, "", blocks);
+    doc.sections.splice(at + 1..at + 1, [by, text]);
+}
+
+/// The styles of what stands on a page, in their order.
+fn styles_on<'a>(flow: &'a Flow, page: &Page) -> Vec<&'a str> {
+    let mut all: Vec<&str> = put(page).iter().map(|put| flow.read.items[put.of.item()].style.as_str()).collect();
+    all.dedup();
+    all
 }
 
 /// A whole book, with what stands before its text and after it, as a type lists those.
@@ -446,6 +464,21 @@ fn an_academic_book(words: &Words, real: Option<&str>) {
     // The notes stand at the foot of the pages, and there are none at the end.
     let notes = if words.language == "nb" { "Noter" } else { "Notes" };
     assert!(!pages.iter().any(|page| in_box(&flow, page, "text").starts_with(notes)));
+    // The authors of a chapter by another hand stand under its name, whether its text is in it or in sections under
+    // it; the chapters of the book's own author have none.
+    for (chapter, names) in HANDS {
+        let page = first_of(&flow, &pages, words.chapters[chapter]);
+        let said = in_box(&flow, page, "text");
+        let (name, by) = (said.find(words.chapters[chapter]).unwrap(), said.find(names[0]).unwrap());
+        assert!(name < by, "{said}");
+        assert!(styles_on(&flow, page).contains(&"byline"), "{:?}", styles_on(&flow, page));
+    }
+    let own = first_of(&flow, &pages, words.chapters[0]);
+    assert!(!styles_on(&flow, own).contains(&"byline"));
+    // Under the title block that its writer put under a chapter, they are printed there alone.
+    let page = first_of(&flow, &pages, words.chapters[BLOCK.0]);
+    assert_eq!(in_box(&flow, page, "text").matches(BLOCK.1).count(), 1);
+    assert!(!styles_on(&flow, page).contains(&"byline"));
 }
 
 #[test]
