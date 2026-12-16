@@ -320,8 +320,10 @@ impl Rows {
                     Cargo::Name => 0u8.hash(h),
                     Cargo::Picture => 1u8.hash(h),
                     Cargo::Part(names) => names.hash(h),
-                    Cargo::Element(id) => (2u8, id, read.drawn.contains_key(id)).hash(h),
-                    Cargo::Figure(id) => (3u8, id, read.drawn.contains_key(id)).hash(h),
+                    // How many boxes are drawn for it, of which the first has it begin and the next what is left:
+                    // whatever has a part in where it goes on looks at its first thing (`look_at_named`).
+                    Cargo::Element(id) => (2u8, id, read.drawn.get(id)).hash(h),
+                    Cargo::Figure(id) => (3u8, id, read.drawn.get(id)).hash(h),
                 }
                 // Where else it stops is told by whose pages those are, and not by how many come before.
                 for stop in self.stops.get(&n).into_iter().flatten() {

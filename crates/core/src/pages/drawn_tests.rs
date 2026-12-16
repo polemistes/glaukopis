@@ -240,3 +240,98 @@ fn a_box_that_is_drawn_is_followed_through_changes_as_if_all_were_made_from_the_
         }
     }
 }
+
+/// The letter that the window keeps a box drawn on a page by: that in the middle of the running text of the page, of
+/// what is not in what the box names (`letterOf` in `src/lib/pages/drawn-boxes.ts`).
+fn letter_of(book: &Book, page: usize, outside: &str) -> Value {
+    let map = &maps(book)[page - 1];
+    let words: Vec<_> = (map.boxes.iter().filter(|of| of.carries == "text"))
+        .flat_map(|of| &of.things)
+        .filter(|thing| thing.place.element.as_deref().is_some_and(|element| element != outside))
+        .flat_map(|thing| thing.lines.iter().flatten().flat_map(move |line| line.words.iter().map(move |w| (thing, w))))
+        .collect();
+    let (thing, word) = words[words.len() / 2];
+    json!({"element": thing.place.element, "from": {"steps": thing.place.steps, "at": word.2}})
+}
+
+/// As the script of what is told of a page has it (`e2e/pages-told.mjs`): an element in a box drawn on the first page,
+/// too small for it, and a second box drawn for it on the next, kept by the letter in the middle of that page. The
+/// boxes' names are made by chance, and on a page a text goes through its boxes in the order of their names. Followed
+/// through both, the pages are those made from the start, and the text goes on in the second box.
+#[test]
+fn what_is_left_over_goes_on_in_a_second_box_drawn_for_it_whatever_the_boxes_are_called() {
+    let d = design(json!({}));
+    // Short paragraphs after it, so that the letter in the middle of the next page is in none that the first has.
+    let short = |id: &str, count: usize| {
+        let blocks = (0..count).map(|p| {
+            let words: Vec<String> = (0..20).map(|n| format!("{id}{p}w{n}")).collect();
+            crate::document::fixtures::para(vec![crate::document::fixtures::text(&words.join(" "))])
+        });
+        let mut of = section(id, 1, &format!("Of {id}"), blocks.collect());
+        of.depth = 1;
+        of
+    };
+    let all = doc(vec![short("a", 6), told("bear", 1, 150), short("c", 30), short("d", 20)]);
+    let read = |said: &Value| read_whole(&all, &d, &adjusted(said.clone()), "chicago-author-date", None);
+    let first_said = json!({"carries": {"element": "bear"}, "outer": 0, "top": 0, "width": 110, "height": 90, "away": 8,
+        "inset": 6, "ground": "#e3ecf0", "style": {"size": 8, "lineSpacing": 10}});
+    let second_said = json!({"carries": {"element": "bear"}, "outer": 0, "top": 30, "width": 200, "height": 240,
+        "away": 8, "style": {"size": 8, "lineSpacing": 10}});
+    for (one, two) in [("bf3a91c2", "b1c07d4e"), ("b1c07d4e", "bf3a91c2"), ("one", "two"), ("two", "one"), ("bz", "ba")]
+    {
+        // The first is kept by what it names, which begins on the first page.
+        let first = json!({"id": one, "element": "bear", "on": "box", "box": one, "drawn": true, "said": first_said});
+        let mut book = Book::new(read(&json!([])), d.clone());
+        // Made smaller, and back; made larger, and back: as the script does before.
+        let with = |more: Value| {
+            let mut box_ = first.clone();
+            box_["said"].as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            json!([box_])
+        };
+        for said in [
+            with(json!({})),
+            with(json!({"shrink": 0.6})),
+            with(json!({})),
+            with(json!({"height": 300})),
+            with(json!({})),
+        ] {
+            book.follow(read(&said));
+            let fresh = Book::new(read(&said), d.clone());
+            for (a, b) in book.pages.iter().zip(&fresh.pages) {
+                assert_eq!(
+                    (&a.from, &a.next, &a.boxes),
+                    (&b.from, &b.next, &b.boxes),
+                    "{one}: page {} of {said}",
+                    a.number
+                );
+            }
+        }
+        let over = the(&book.pages[0], one);
+        assert!(over.over && over.left.lines > 10, "{one}: {:?}", over.left);
+        // The second, by the letter in the middle of the next page, as it is when the second is drawn.
+        let by = letter_of(&book, 2, "bear");
+        let second = json!({"id": two, "element": by["element"], "on": "box", "box": two, "drawn": true,
+            "from": by["from"], "said": second_said});
+        let both = json!([first, second]);
+        book.follow(read(&both));
+        let fresh = Book::new(read(&both), d.clone());
+        assert_eq!(book.pages.len(), fresh.pages.len(), "{one} {two}");
+        for (a, b) in book.pages.iter().zip(&fresh.pages) {
+            assert_eq!((&a.from, &a.next, &a.boxes), (&b.from, &b.next, &b.boxes), "{one} {two}: page {}", a.number);
+        }
+        for book in [&book, &fresh] {
+            let at = stands_in(&book.flow, &book.pages, "bear149");
+            let boxes: Vec<_> = (book.pages.iter())
+                .flat_map(|p| p.boxes.iter().map(move |of| (p.number, of.name.to_string(), of.over, of.left.lines)))
+                .filter(|of| of.1 != "text")
+                .collect();
+            assert!(
+                at.iter().any(|at| at.ends_with(&format!(".{two}")) || at.ends_with(&format!(".{one}"))),
+                "{one} {two}: {at:?} {boxes:?}"
+            );
+            let full: Vec<_> =
+                book.pages.iter().flat_map(|p| &p.boxes).filter(|of| of.over).map(|of| &of.name).collect();
+            assert!(full.is_empty(), "{one} {two}: {full:?}");
+        }
+    }
+}
