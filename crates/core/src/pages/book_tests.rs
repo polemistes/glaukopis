@@ -1992,6 +1992,22 @@ fn broken_only_where_there_is_no_room(book: &Book) {
     }
 }
 
+/// Every letter of the text is on the pages, once, in its order, through all columns.
+fn every_letter_once(book: &Book) {
+    let mut come: HashMap<usize, usize> = HashMap::new();
+    for at in map::all_put(&book.pages) {
+        let (Stands::Line(line), Of::Item(item)) = (&at.put.what, at.put.of) else { continue };
+        let text = &book.flow.text(Of::Item(item)).unwrap().ready.text;
+        let from = come.entry(item).or_default();
+        assert!(text[*from..line.start].trim().is_empty(), "{:?} is lost on {}", &text[*from..line.start], at.page + 1);
+        *from = line.next;
+    }
+    for item in 0..book.flow.read.items.len() {
+        let Some(text) = book.flow.text(Of::Item(item)) else { continue };
+        assert_eq!(come.get(&item).copied().unwrap_or(0), text.ready.text.len(), "{}", text.ready.text);
+    }
+}
+
 #[test]
 fn formulas_that_may_break_are_broken_only_where_they_have_no_room_in_boxes_of_many_widths() {
     if !pandoc() {
@@ -2003,7 +2019,9 @@ fn formulas_that_may_break_are_broken_only_where_they_have_no_room_in_boxes_of_m
             let mut doc = chapters(2);
             with_formulas(&mut doc, &mut dice);
             let mut design = small(width, 260.0 + dice.next(200) as f64, json!({}));
-            if dice.next(2) == 0 {
+            // `sound` reads the first column of a page alone: what is in the others would be lost to it.
+            let columns = dice.next(2) == 0;
+            if columns {
                 say(&mut design, json!({"boxes": {"text": {"columns": 2, "gap": 12}}}));
             }
             let mut book = made(&doc, &design);
@@ -2020,7 +2038,10 @@ fn formulas_that_may_break_are_broken_only_where_they_have_no_room_in_boxes_of_m
                 }
                 broken_only_where_there_is_no_room(&book);
             }
-            sound(&book.flow, &book.pages);
+            every_letter_once(&book);
+            if !columns {
+                sound(&book.flow, &book.pages);
+            }
         }
     }
 }
