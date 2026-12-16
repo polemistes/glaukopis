@@ -322,8 +322,10 @@ which starts it where it takes `src-tauri` for the application.
    caps too small for them, each taken for a failure of the code). Building
    the core's tests takes some 6 to 8 GB with one compiler, in its last step,
    whatever the jobs (7.7 GB for the tests of `pages::`, `export::` and
-   `document::` together): `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=1`, and 2 GB more
-   for each further compiler. The log says the most a command took and
+   `document::` together), so a cap of 8 GB leaves it no room:
+   `CAPPED_MEMORY=12G CARGO_BUILD_JOBS=1`, and `16G` with three compilers
+   (the owner, again the same day: *Make sure the compilers have enough
+   memory*, after compilers froze or stopped at caps too tight). The log says the most a command took and
    whether it was stopped at its cap (`memory at most …`, `stopped at its
    cap …`): a cap is given by that, and a run stopped there is no fault of
    the code. The script waits by itself, saying so, until the memory that is
