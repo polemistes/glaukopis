@@ -263,7 +263,8 @@ fn in_a_long_book_the_rules_broken_are_counted_and_told_at_once() {
     let pride = || Some((super::reading_tests::book("pride.txt", "en")?, super::flow_tests::novel()));
     for (name, of) in [("gibbon.txt", super::feet_tests::gibbon()), ("pride.txt", pride())] {
         let Some((doc, design)) = of else { continue };
-        for least in [1usize, 3, 5] {
+        // Three both first and last, since what was made before in the same process may make the later slower.
+        for least in [3usize, 1, 5, 3] {
             let mut design = design.clone();
             design.styles.entry("text".into()).or_default().insert("endLines".into(), least.into());
             // Read and made twice, the quicker counted: other work on the computer makes one of them slower.
