@@ -634,7 +634,7 @@ impl<'a> Reader<'a> {
 }
 
 pub(super) fn text_of(ready: Ready) -> Text {
-    Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new() }
+    Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new(), broken: None }
 }
 
 /// Puts words after others that a field which came to nothing stood between:

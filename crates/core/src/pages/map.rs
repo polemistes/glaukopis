@@ -1103,8 +1103,8 @@ fn thing<'a>(flow: &'a Flow, numbers: &Numbers, put: &Put, x: f64, y: f64, out: 
         Stands::Aside { words, what, width, align } => {
             let Some(source) = source_of(flow, of) else { return };
             match what {
-                // The number of a line is the program's.
-                Aside::Number => {}
+                // The number of a line is the program's, and so are the words at a break between boxes.
+                Aside::Number | Aside::Broken(_) => {}
                 // That of the line that a note is to stands before it as its sign does.
                 Aside::Note => {
                     let wide = flow.aside(words, *what).width;

@@ -33,6 +33,8 @@ pub mod booklet;
 mod booklet_tests;
 #[cfg(test)]
 mod boxes_tests;
+#[cfg(test)]
+mod breaks_tests;
 pub mod carried;
 pub mod cells;
 #[cfg(test)]

@@ -1,5 +1,5 @@
 # -
-@transition TONING INN:
+@action TONING INN:
 # EXT. SKJÆRODDEN FYR - NATT
 @action Et hvitt tårn på et svart skjær. Regnet kommer sidelengs inn fra havet. Lykta i toppen er mørk.
 @action Nedenfor lyser et lite vindu gult.
@@ -69,4 +69,32 @@
 @dialogue Ja.
 @character MARGRETE
 @dialogue Til de finner en annen, tenner jeg den.
+# INT. KJØKKENET I FYRET - MORGEN
+@action Sol gjennom saltete glass. Kjøkkenet er skurt. Garnet er bøtt og ligger brettet på stolen. Margrete sitter ved bordet med et brev foran seg, en penn i hånda og et rent ark ved siden av. Fru Tollefsen står ved komfyren med ryggen til. Daniel står lent mot dørkarmen med lua i hendene og vrir den rundt og rundt etter skyggen.
+@character MARGRETE
+@dialogue Jeg skriver til dem selv. Hør her. «Til Fyrdirektøren. Min far, Johan Halvorsen, fyrvokter på Skjærodden i trettien år, ble borte på sjøen natt til den fjortende. Lyset ble tent den natta til rett tid, og det har vært tent hver natt siden. Jeg har passet det.» Er det riktig? Skal det stå passet, eller stelt?
+@character FRU TOLLEFSEN
+@parenthetical (uten å snu seg)
+@dialogue Passet.
+@character MARGRETE
+@dialogue «Jeg har passet det. Jeg kjenner lykta og linsen og urverket, og loggen, og oljen, og tidene. Jeg har kjent dem siden jeg var elleve år. Jeg ber om å få fortsette til dere sender en ny fyrvokter, og jeg ber dere tenke over om dere trenger å sende noen i det hele tatt.»
+@parenthetical (ser opp)
+@dialogue For mye?
+@character DANIEL
+@dialogue Ikke et ord for mye. Ikke ett. De leser det på et kontor i Bergen med regnet på ruta, og en mann legger fra seg pipa og leser det en gang til, og han vet det jeg vet, at det ikke finnes noen i hele etaten som kjenner det lyset slik du gjør. Send det som det er. Send det i dag. Jeg tar det med til posten selv, i båten, og jeg venter på svaret om jeg så må sitte på trappa til postkontoret til våren.
+@action Margrete bretter brevet. Skriver adressen. Gir det til ham. Han legger det innenfor frakken, mot brystet, og kneper frakken over.
+@character FRU TOLLEFSEN
+@dialogue Og hvem skal si det til presten, og havnefogden, og den broren hans i Ålesund som ikke kom ut hit en eneste gang i alle disse årene, og kona på butikken som vil ha hvert ord av det før noen andre har hørt et ord av det, og alle de andre som kommer til å stå i døra med lange ansikter og hendene ute etter en kopp kaffe og en titt i lykterommet, for jeg sier deg nå at det blir ikke meg
+@character MARGRETE
+@dialogue Det blir meg. Sett deg, fru Tollefsen.
+# UTV. SKJÆRODDEN - STIEN LANGS STUPET - DAG
+@action Margrete og Daniel går stien langs stupet ned mot landingen. Vinden har løyet. Langt nede ligger havet flatt og blankt, som om ingenting noensinne hadde hendt der ute. Måkene henger i lufta i høyde med stien. Daniel bærer brevet innenfor frakken. Margrete bærer ingenting. Der stien svinger stanser hun og ser tilbake mot tårnet, hvitt mot den grå åsen.
+@character DANIEL
+@dialogue Han pleide å si at lyset var det eneste ærlige på hele kysten. Det eneste som sa nøyaktig hva det var og hvor det var, hver natt, uten unntak, til alle som gadd å se. Han sa at vi andre, båtene og havnene og karene i dem, alle løy litt om et eller annet. Fiskeprisen. Været. Hvor vi hadde vært. Han sa at lyset aldri løy. Han sa det til meg den første natta jeg kom ut hit, da jeg var fjorten og redd for mørket, og jeg har tenkt på det hver natt siden.
+@character MARGRETE
+@dialogue Løy han?
+@character DANIEL
+@parenthetical (lang pause)
+@dialogue Om været. Om brystet sitt. Om hvor langt ut han dro, alltid. Aldri om deg.
+@action Hun går videre. Han følger etter.
 @transition TONING UT.

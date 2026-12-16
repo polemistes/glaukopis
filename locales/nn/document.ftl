@@ -4,6 +4,9 @@ document-notes = Notar
 document-abstract = Samandrag
 document-keywords = Nøkkelord
 document-written-by = Skriven av
+# Under ei replikk i eit filmmanus som held fram over ei side, og etter namnet på den som snakkar øvst på den neste.
+document-more = MEIR
+document-continued = FORTS.
 document-bibliography = Litteratur
 document-references = Referansar
 document-works-cited = Siterte verk

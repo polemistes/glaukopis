@@ -1,5 +1,5 @@
 # -
-@transition FADE IN:
+@action FADE IN:
 @scene EXT. SKERRY POINT LIGHTHOUSE - NIGHT
 @action A white tower on a black rock. Rain comes sideways off the sea. The lamp at the top is dark.
 @action Below, a small window glows yellow.
@@ -117,6 +117,34 @@
 @dialogue You are not.
 @character MARGARET
 @dialogue I lit his lamp. I can sit in his boat.
+@scene INT. LIGHTHOUSE KITCHEN - MORNING
+@action Sun through salt-crusted glass. The kitchen has been scrubbed. The net is finished and folded on the chair. Margaret sits at the table with the letter open in front of her, a pen in her hand, a clean sheet of paper beside it. Mrs Tully stands at the stove with her back to the room. Daniel leans in the doorway, his cap in his hands, turning it round and round by the brim.
+@character MARGARET
+@dialogue I’m writing to them myself. Listen. “Gentlemen. My father, John Hale, keeper of the light at Skerry Point for thirty-one years, was lost at sea on the night of the fourteenth. The light was lit that night at the proper hour, and it has been lit every night since. I have kept it.” Is that right? Should it say kept, or tended?
+@character MRS TULLY
+@parenthetical (without turning round)
+@dialogue Kept.
+@character MARGARET
+@dialogue “I have kept it. I know the lamp and the lens and the clockwork, and the log, and the oil, and the hours. I have known them since I was eleven years old. I ask to be allowed to go on keeping it until you send another keeper, and I ask you to consider whether you need to send one at all.”
+@parenthetical (she looks up)
+@dialogue Too much?
+@character DANIEL
+@dialogue Not a word too much. Not one. They’ll read it in an office in Edinburgh with the rain on the window, and a man will put down his pipe and read it again, and he’ll know what I know, which is that there is nobody in the whole service who knows that light the way you do. Send it as it is. Send it today. I’ll take it to the post myself, in the boat, and I’ll wait for the answer if I have to sit on the step of the post office till the spring.
+@action Margaret folds the letter. Writes the address. Hands it to him. He puts it inside his coat, against his chest, and buttons the coat over it.
+@character MRS TULLY
+@dialogue And who is going to tell the minister, and the harbourmaster, and that brother of his in Oban who never once came out to see him in all these years, and the woman at the shop who will want every word of it before anybody else has heard a word of it, and all the rest of them who will be at the door with their faces long and their hands out for a cup of tea and a look at the lamp room, because I am telling you now that it will not be me
+@character MARGARET
+@dialogue It will be me. Sit down, Mrs Tully.
+@scene EXT. SKERRY POINT - CLIFF PATH - DAY
+@action Margaret and Daniel walk the cliff path toward the landing. The wind has dropped. Far below, the sea is flat and bright, as if nothing had ever happened on it. Gulls hang in the air at the height of the path. Daniel carries the letter inside his coat. Margaret carries nothing. At the turn of the path she stops, and looks back at the tower, white against the grey hill.
+@character DANIEL
+@dialogue He used to say the light was the only honest thing on the coast. The only thing that said exactly what it was and where it was, every night, without fail, to anybody who cared to look. He said that the rest of us, the boats and the harbours and the men in them, were all lying a little about something. The price of fish. The weather. Where we had been. He said the light never lied. He said it to me the first night I ever came out here, when I was fourteen and frightened of the dark, and I have thought about it every night since.
+@character MARGARET
+@dialogue Did he lie?
+@character DANIEL
+@parenthetical (a long pause)
+@dialogue About the weather. About his chest. About how far out he went, always. Never about you.
+@action She walks on. He follows.
 @transition DISSOLVE TO:
 @scene INT. LIGHTHOUSE KITCHEN - DAWN
 @action Grey light. Mrs Tully asleep in the chair. Margaret laces her boots. A KNOCK. Daniel enters with something wrapped in sailcloth. He sets it on the table.

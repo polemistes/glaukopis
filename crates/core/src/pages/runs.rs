@@ -22,7 +22,7 @@ use super::around::{Base, Way};
 use super::down::Chosen;
 use super::flow::{At, Flow, Of, Row, Space};
 use super::letters;
-use super::lines::{Line, Room};
+use super::lines::{Bounds, Line, Room};
 use super::ready::Ready;
 use super::settings::{Align, Look};
 use super::shapes::{Outline, free};
@@ -180,7 +180,7 @@ impl Flow {
         let Last { line, y, top, goes_on, on, column, away } = *last;
         let [a, b] = [item, next].map(Of::Item);
         let (over, under) = (self.block(a), self.block(b));
-        let (text, whole) = (self.text(b)?, chosen.get(&next).map_or(&[][..], Vec::as_slice));
+        let (text, whole) = (self.text(b)?, chosen.of(next).whole);
         let (up, _, deep) = over.takes(Some(line));
         let (high, beside) = (self.text(a)?.reach(line).0, self.text(a)?.gives(line));
         // What its first line takes is not known yet: that of any.
@@ -204,7 +204,7 @@ impl Flow {
             let (x, width) = self.rest_of((a, line, column.0), b, there, FEW_WORDS)?;
             let run = Run { x, width, base, beside, opened: Opened::default() };
             let way = Way { x: column.0, width: column.1, y: base.y + base.down, top: false, run: Some(run) };
-            let lines = self.round(b, Default::default(), &way, away, space, whole).lines;
+            let lines = self.round(b, Default::default(), &way, away, space, Bounds { whole, stop: None }).lines;
             let first = lines.first().filter(begins_well)?;
             let now = under.takes(Some(first));
             if now == takes {
@@ -233,7 +233,8 @@ impl Flow {
         let room = (x - last.x, width);
         let gives = there.iter().filter_map(|row| Some(self.text(row.of)?.gives(row.line.as_ref()?)));
         let beside = gives.fold((0.0, 0.0), |all, of| (all.0 + of.0, all.1 + of.1));
-        let lines = self.lines_in(of, Default::default(), &[room, (0.0, last.width)], &[], (before, beside));
+        let lines =
+            self.lines_in(of, Default::default(), &[room, (0.0, last.width)], Bounds::default(), (before, beside));
         let first = lines.first().filter(begins_well)?;
         // What is higher in it than letters are, and what was asked for over it.
         let lower = block.takes(Some(first)).0 - block.band.0 + (block.reach.0 - last.up).max(0.0);

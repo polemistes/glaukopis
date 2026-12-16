@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::blocks::{Block, Hanging, Kind, Pad, Shot};
 use super::flow::{Flow, Of, Put, Row, Space, Stands};
+use super::lines::Bounds;
 use super::picture::Framed;
 use super::settings::{Align, Said};
 use super::shapes::{Around, Outline, Shape, turned, turned_size};
@@ -459,7 +460,7 @@ impl Flow {
     /// What is said of a picture, in lines so wide, and how high they are.
     fn said(&self, item: usize, nth: usize, block: &Block, width: f64) -> (Vec<Row>, f64) {
         let of = Of::Caption { item, nth };
-        let lines = self.lines(of, Default::default(), width, &[]);
+        let lines = self.lines(of, Default::default(), width, Bounds::default());
         let (mut rows, mut y): (Vec<Row>, f64) = (Vec::with_capacity(lines.len()), 0.0);
         for (nth, line) in lines.iter().enumerate() {
             let (up, down, deep) = block.takes(Some(line));

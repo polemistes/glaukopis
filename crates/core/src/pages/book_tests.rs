@@ -236,6 +236,13 @@ fn on_one_line(design: &mut Design, nth: usize) {
         say("item", json!({"runIn": true}));
     }
     design.notes.together = nth % 3 == 1;
+    // A quotation is parted only where a sentence ends, with words under it before a page break within it, and the
+    // name of the chapter over what goes on; an item of a list stands with what is before it (step 27e).
+    if nth % 3 == 2 {
+        let words = json!({"partedAt": "sentence", "breakUnder": "(more)", "breakOver": "{heading-1} (on)"});
+        say("quote", words);
+        say("item", json!({"withBefore": true, "breakStyle": "note"}));
+    }
 }
 
 /// How many texts begin on the line where another ends, and how many of them are notes.

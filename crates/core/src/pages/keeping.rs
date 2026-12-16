@@ -24,7 +24,7 @@ use std::cmp::Ordering;
 
 use super::blocks::Kind;
 use super::flow::{At, Of, Stands, State};
-use super::lines::Carry;
+use super::lines::{Bounds, Carry};
 use super::paging::{Draft, Even, Maker, Page};
 use super::reading::Lane;
 use super::settings::{Align, Begins};
@@ -205,7 +205,7 @@ impl Maker<'_> {
                 looked(item);
                 return None;
             }
-            lines += self.flow.lines(Of::Item(item), (at, carry), width, &[]).len();
+            lines += self.flow.lines(Of::Item(item), (at, carry), width, Bounds::default()).len();
             if lines > ALONE {
                 looked(item);
                 return None;

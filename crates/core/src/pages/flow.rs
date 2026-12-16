@@ -29,7 +29,7 @@ use std::sync::Arc;
 use typst::layout::Frame;
 
 use super::blocks::{self, Block, Hanging, Initial, Inner, Job, Kind, Paragraph, Shot, Single, hung_in};
-use super::lines::{Carry, Line, Measured, Room, Want};
+use super::lines::{Bounds, Carry, Line, Measured, Room, Want};
 use super::picture::{Framed, Shown};
 use super::reading::{Item, Lane, Read, Text, What};
 use super::rows::Rows;
@@ -319,6 +319,8 @@ pub enum Aside {
     Margin,
     /// The number of the line that a note is to.
     Note,
+    /// Words at a break between boxes, as the style of the thing of the row of this number says them.
+    Broken(usize),
 }
 
 /// What a box was filled with.
@@ -982,8 +984,8 @@ impl Flow {
     }
 
     /// The lines of a paragraph or a note from a place in it on, as wide as the box lets them be.
-    pub(super) fn lines(&self, of: Of, from: (usize, Carry), width: f64, whole: &[usize]) -> Arc<Vec<Line>> {
-        self.lines_in(of, from, &[(0.0, width)], whole, (self.first_indent(of), (0.0, 0.0)))
+    pub(super) fn lines(&self, of: Of, from: (usize, Carry), width: f64, bounds: Bounds) -> Arc<Vec<Line>> {
+        self.lines_in(of, from, &[(0.0, width)], bounds, (self.first_indent(of), (0.0, 0.0)))
     }
 
     /// The same, each in a room of its own, the last being that of all the
@@ -994,7 +996,7 @@ impl Flow {
         of: Of,
         (at, carry): (usize, Carry),
         rooms: &[(f64, f64)],
-        whole: &[usize],
+        Bounds { whole, stop }: Bounds,
         (first, beside): (f64, (f64, f64)),
     ) -> Arc<Vec<Line>> {
         let block = self.block(of);
@@ -1024,7 +1026,7 @@ impl Flow {
             Of::Item(item) if at == 0 => look.more_lines + self.given_to(item),
             _ => 0,
         };
-        let lines = text.lines(&Want { start, first, beside, carry, rooms: &rooms, whole, more });
+        let lines = text.lines(&Want { start, first, beside, carry, rooms: &rooms, whole, stop, more });
         if lines.is_empty() {
             // Nothing is written in it, or no more than its first letter: what is before its lines stands alone.
             let end = text.ready.text.len();

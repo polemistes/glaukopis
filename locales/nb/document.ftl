@@ -5,6 +5,9 @@ document-abstract = Sammendrag
 document-keywords = Nøkkelord
 # Foran navnet på den som skrev det, på en tittelside, slik et filmmanus har det.
 document-written-by = Skrevet av
+# Under en replikk i et filmmanus som fortsetter over en side, og etter navnet på den som snakker øverst på den neste.
+document-more = MER
+document-continued = FORTS.
 document-bibliography = Litteratur
 document-references = Referanser
 document-works-cited = Siterte verk

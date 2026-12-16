@@ -8,6 +8,9 @@ document-abstract = Abstract
 document-keywords = Keywords
 # Before the name of whoever wrote it, on a title page, as a screenplay has it.
 document-written-by = Written by
+# Under a speech of a screenplay that goes on over a page, and after the name of who speaks at the top of the next.
+document-more = MORE
+document-continued = CONT'D
 document-bibliography = Bibliography
 document-references = References
 document-works-cited = Works Cited

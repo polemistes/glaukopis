@@ -92,17 +92,18 @@ struct Wanted {
     carry: Carry,
     rooms: Vec<Room>,
     whole: Vec<usize>,
+    stop: Option<usize>,
     more: i32,
 }
 
 impl Wanted {
     fn of(want: &Want) -> Wanted {
-        let Want { start, first, beside, carry, rooms, whole, more } = *want;
-        Wanted { start, first, beside, carry, rooms: rooms.to_vec(), whole: whole.to_vec(), more }
+        let Want { start, first, beside, carry, rooms, whole, stop, more } = *want;
+        Wanted { start, first, beside, carry, rooms: rooms.to_vec(), whole: whole.to_vec(), stop, more }
     }
     fn is(&self, want: &Want) -> bool {
-        (self.start, self.first, self.beside, self.carry, self.more)
-            == (want.start, want.first, want.beside, want.carry, want.more)
+        (self.start, self.first, self.beside, self.carry, self.stop, self.more)
+            == (want.start, want.first, want.beside, want.carry, want.stop, want.more)
             && self.rooms == want.rooms
             && self.whole == want.whole
     }
@@ -154,9 +155,20 @@ pub struct Want<'a> {
     pub rooms: &'a [Room],
     /// Where no word may be divided though it might.
     pub whole: &'a [usize],
+    /// Where the lines end, as if the paragraph ended there: where the next line would begin, at a place
+    /// where a line may end. So a paragraph is parted between boxes within a line (`Parted::Sentence`).
+    pub stop: Option<usize>,
     /// So many lines more than it would have, or fewer, where it can come to
     /// them with its spaces and letters as far as they may give.
     pub more: i32,
+}
+
+/// What is asked of where the lines of a paragraph end, besides their rooms: where no word may be divided though
+/// it might, and where they stop (`Want::stop`).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Bounds<'a> {
+    pub whole: &'a [usize],
+    pub stop: Option<usize>,
 }
 
 /// A line as it was chosen.
@@ -369,6 +381,14 @@ impl Measured {
         }
     }
 
+    /// Where a sentence ends at a place where a line may end, after one place and no further than another, each by
+    /// where the next line would begin: so a paragraph may be parted there (`Parted::Sentence`).
+    pub fn sentence_ends(&self, after: usize, to: usize) -> Vec<usize> {
+        let text = &self.ready.text;
+        let ends = self.ends.iter().filter(|e| !e.hyphen && e.at > after && e.at <= to && e.next < text.len());
+        ends.filter(|e| text.get(..e.at).is_some_and(ends_a_sentence)).map(|e| e.next).collect()
+    }
+
     /// How narrow it can be with no word divided, and how wide it is with nothing broken that the writer did not break.
     pub fn wants(&self) -> (f64, f64) {
         let (mut least, mut most): (f64, f64) = (0.0, 0.0);
@@ -431,8 +451,13 @@ impl Measured {
         // Letters that give a little, so that one line more or fewer is found where spaces alone would be too far
         // from their best.
         let gives = if count.is_some() { &GIVES[..GIVES_A_LINE] } else { &GIVES[..] };
-        let ends: Vec<End> =
-            self.ends.iter().filter(|e| e.next > start && !(e.hyphen && want.whole.contains(&e.at))).copied().collect();
+        let stopped = |e: &&End| want.stop.is_none_or(|stop| e.next <= stop);
+        let ends = self.ends.iter().filter(|e| e.next > start && !(e.hyphen && want.whole.contains(&e.at)));
+        // The line that the lines stop at ends there, as a last line does.
+        let ends: Vec<End> = ends
+            .filter(stopped)
+            .map(|e| if want.stop == Some(e.next) { End { must: true, full: false, ..*e } } else { *e })
+            .collect();
         let Some(&whole) = rooms.last() else { return Vec::new() };
         let room = |line: usize| rooms.get(line).copied().unwrap_or(whole);
         let close = self.close(rooms);
@@ -1242,4 +1267,11 @@ pub fn words(text: &str, range: Range<usize>) -> Vec<Range<usize>> {
         .filter(|(_, w)| w.chars().any(char::is_alphanumeric))
         .map(|(i, w)| range.start + i..range.start + i + w.len())
         .collect()
+}
+
+/// Some words end with the end of a sentence: a full stop, a question or an exclamation mark, or an ellipsis, and
+/// whatever closes a quotation or a bracket after it.
+fn ends_a_sentence(words: &str) -> bool {
+    let closed = words.trim_end().trim_end_matches(['"', '\'', '”', '’', '»', '›', '«', ')', ']', '}']);
+    closed.ends_with(['.', '!', '?', '…', '‽', '。', '！', '？'])
 }

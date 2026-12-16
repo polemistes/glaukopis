@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use super::blocks::{Inner, Kind};
 use super::cells::{self, Number, Numbers, Own, Parts, Spread};
 use super::flow::{CellAt, Flow, Of, Put, Stands};
-use super::lines::{Carry, Line};
+use super::lines::{Bounds, Carry, Line};
 use super::reading;
 use super::settings::{Align, Look, Said};
 use super::sheet::Rect;
@@ -552,7 +552,7 @@ impl Flow {
             }
             y += block.pad.top;
             let lines = match block.kind {
-                Kind::Text(_) => self.lines(of, (0, Carry::default()), width, &[]),
+                Kind::Text(_) => self.lines(of, (0, Carry::default()), width, Bounds::default()),
                 _ => Arc::default(),
             };
             let number = grid.numbers.get(&inner).filter(|_| lines.len() == 1);

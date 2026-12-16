@@ -235,6 +235,7 @@ impl Words {
                 carry: Default::default(),
                 rooms: &rooms,
                 whole: &[],
+                stop: None,
                 more: 0,
             };
             let lines = set.lines(&want);

@@ -182,6 +182,11 @@ const PARAGRAPH = [
   count('orphans', { least: 1 }),
   on('together'),
   on('withNext'),
+  on('withBefore'),
+  choice('partedAt', [
+    ['line', 'adjust-parted-at-line'],
+    ['sentence', 'adjust-parted-at-sentence'],
+  ]),
   choice('begins', BEGINS),
   // So many lines more than the paragraph would have, or fewer, as far as its spaces and letters may give: of one place alone.
   count('moreLines', { least: -3, most: 3, zero: 'adjust-as-it-is', only: 'here' }),
@@ -203,6 +208,10 @@ const PARAGRAPH = [
   length('runRoom'),
   of('words', 'short', { only: 'here' }),
   of('fields', 'entry'),
+  // Words that the program puts at a break between pages within the paragraph, and the style they are set in.
+  of('words', 'breakUnder'),
+  of('words', 'breakOver'),
+  of('words', 'breakStyle'),
   // Of words alone.
   of('words', 'divided', { only: 'here' }),
 ] as const;

@@ -88,12 +88,13 @@ impl Flow {
         Single::of(ready.done())
     }
 
-    fn aside_look(&self, what: Aside) -> &std::sync::Arc<Look> {
+    pub(super) fn aside_look(&self, what: Aside) -> &std::sync::Arc<Look> {
         let asides = &self.read.asides;
         match what {
             Aside::Number => &asides.number,
             Aside::Margin => &asides.margin,
             Aside::Note => &asides.note,
+            Aside::Broken(item) => self.broken(item).map_or(&asides.text, |broken| &broken.look),
         }
     }
 
@@ -113,6 +114,7 @@ impl Flow {
             carry: Default::default(),
             rooms: &rooms,
             whole: &[],
+            stop: None,
             more: 0,
         };
         let lines = set.lines(&want).to_vec();

@@ -168,6 +168,9 @@ impl Job<'_> {
             for beside in &text.beside {
                 (beside.at, &beside.number, beside.side == Side::Left, &beside.margin).hash(h);
             }
+            if let Some(broken) = &text.broken {
+                (key_of(&broken.look), &broken.under, &broken.over, broken.after, broken.on).hash(h);
+            }
         };
         match self {
             Job::Note(of) => text(of, &mut h),

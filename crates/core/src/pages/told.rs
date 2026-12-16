@@ -20,7 +20,7 @@ use typst::text::Font;
 
 use super::blocks::Pad;
 use super::book::Book;
-use super::flow::{Aside, Flow, Of, Put, Stands};
+use super::flow::{Flow, Of, Put, Stands};
 use super::fonts::{Whose, fonts};
 use super::held::Held;
 use super::laying::{PageLaid, laid_of};
@@ -555,12 +555,7 @@ fn thing(flow: &Flow, running: &Running, put: &Put, h: &mut DefaultHasher) {
             numbers(&[*width, *height], h);
         }
         Stands::Aside { words, what, width, align } => {
-            let asides = &flow.read.asides;
-            let look = match what {
-                Aside::Number => &asides.number,
-                Aside::Margin => &asides.margin,
-                Aside::Note => &asides.note,
-            };
+            let look = flow.aside_look(*what);
             (6u8, words, key_of(look), width.map(f64::to_bits), *align as u8).hash(h);
         }
         Stands::Rule { width, height, colour } => {

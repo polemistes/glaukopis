@@ -204,6 +204,21 @@ adjust-together = Alt på én side
     .also = hold samlet, ikke del
 adjust-with-next = På samme side som det neste
     .also = hold sammen med neste
+adjust-with-before = På samme side som det før
+    .also = hold sammen med forrige
+# Hvor et avsnitt kan deles mellom sider: etter hvilken som helst av linjene, eller bare der en setning slutter.
+adjust-parted-at = Deles
+    .also = setning, sideskift
+adjust-parted-at-line = Etter hvilken som helst linje
+adjust-parted-at-sentence = Der en setning slutter
+# Ord programmet setter under delen av et avsnitt før et sideskift i det, slik et filmmanus har (MER).
+adjust-break-under = Under det før et sideskift
+    .also = mer, fortsetter, (MER)
+# Ord programmet setter over det som fortsetter etter et slikt skift; {character} står for ordene i avsnittet med den stilen før det.
+adjust-break-over = Over det etter et sideskift
+    .also = fortsetter, (FORTS.)
+# Stilen de ordene settes i.
+adjust-break-style = Stilen til de ordene
 # Så mange linjer flere enn avsnittet ville fått, eller færre når det er under null: ordene settes litt videre eller tettere for å komme dit, så langt det ikke ser verre ut av det.
 adjust-more-lines = Linjer flere eller færre
     .also = én linje mer, én linje mindre, stramme, løse opp, få plass

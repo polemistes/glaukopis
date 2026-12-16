@@ -204,6 +204,21 @@ adjust-together = All of it on one page
     .also = keep, do not break, do not divide
 adjust-with-next = On the same page as the next
     .also = keep with next
+adjust-with-before = On the same page as the one before
+    .also = keep with previous
+# Where a paragraph may be divided between pages: after any of its lines, or only where a sentence ends.
+adjust-parted-at = Divided
+    .also = sentence, page break
+adjust-parted-at-line = After any line
+adjust-parted-at-sentence = Where a sentence ends
+# Words that the program puts under the part of a paragraph before a page break within it, as a screenplay has (MORE).
+adjust-break-under = Under it before a page break
+    .also = more, continued, (MORE)
+# Words that the program puts over what goes on after such a break; {character} stands for the words of the paragraph of that style before it.
+adjust-break-over = Over it after a page break
+    .also = continued, (CONT'D)
+# The style that those words are set in.
+adjust-break-style = Style of those words
 # So many lines more than the paragraph would have, or fewer when it is below nought: its words are set a little wider or closer to come to them, as far as that does not make it look worse.
 adjust-more-lines = Lines more or fewer
     .also = one line more, one line less, tighten, loosen, fit

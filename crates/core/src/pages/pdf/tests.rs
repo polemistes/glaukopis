@@ -152,7 +152,8 @@ fn run(words: &str, font: &str, size: f64) -> TextItem {
     let set = Measured::new(ready.done());
     let rooms = [Room { x: 0.0, width: 1000.0 }];
     let (beside, carry) = ((0.0, 0.0), Default::default());
-    let lines = set.lines(&Want { start: 0, first: Some(0.0), beside, carry, rooms: &rooms, whole: &[], more: 0 });
+    let lines =
+        set.lines(&Want { start: 0, first: Some(0.0), beside, carry, rooms: &rooms, whole: &[], stop: None, more: 0 });
     let mut frame = Frame::soft(Size::zero());
     set.set(&lines[0]).onto(&mut frame, 0.0, 0.0);
     let text = |item: &FrameItem| if let FrameItem::Text(text) = item { Some(text.clone()) } else { None };

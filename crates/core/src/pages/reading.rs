@@ -207,6 +207,22 @@ pub struct Text {
     pub sign: Option<Arc<Ready>>,
     /// What stands beside its lines.
     pub beside: Vec<Beside>,
+    /// The words that stand at a break between boxes within it, where its style says any.
+    pub broken: Option<Arc<Broken>>,
+}
+
+/// The words that stand at a break between boxes within a paragraph, or between it and the next where that says
+/// the same, as its style says (`breakUnder`, `breakOver`): the program's, and no letter of them the writer's.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Broken {
+    /// How they look: as the style says that they are set in.
+    pub look: Arc<Look>,
+    /// Under the part before the break, and over what goes on after it.
+    pub under: String,
+    pub over: String,
+    /// It goes on from the paragraph before it, which says the same words; and the one after it goes on from it.
+    pub after: bool,
+    pub on: bool,
 }
 
 /// What stands beside a line, outside the text.
@@ -913,6 +929,33 @@ impl<'a> Reader<'a> {
         (self.design, self.by) = (self.whole, 0);
     }
 
+    /// The words a paragraph of a style and a look has at a break between boxes, where its look says any: in the
+    /// style that it says, with the words of the paragraph before it of a style that they name, and those in the
+    /// language of the document. The paragraph before it, where that says the same words, is told that this one
+    /// goes on from it.
+    fn broken(&mut self, style: &str, look: &Arc<Look>, out: &mut [Item]) -> Option<Arc<Broken>> {
+        if look.break_under.trim().is_empty() && look.break_over.trim().is_empty() {
+            return None;
+        }
+        let set = match look.break_style.trim() {
+            "" => look.clone(),
+            other if other == style => look.clone(),
+            other => self.under(Stands::of(other)).look.clone(),
+        };
+        let language = self.language;
+        let (under, over) = (filled(&look.break_under, out, language), filled(&look.break_over, out, language));
+        let mut broken = Broken { look: set, under, over, after: false, on: false };
+        let before = out.last_mut().filter(|item| item.lane == self.lane);
+        if let Some(What::Text(text)) = before.map(|item| &mut item.what)
+            && let Some(was) =
+                text.broken.as_mut().filter(|was| (&was.under, &was.over) == (&broken.under, &broken.over))
+        {
+            Arc::make_mut(was).on = true;
+            broken.after = true;
+        }
+        Some(Arc::new(broken))
+    }
+
     /// How what stands beside the lines looks.
     fn asides(&mut self) -> Asides {
         (self.box_, self.lane) = (0, Lane::Text);
@@ -1433,7 +1476,8 @@ impl<'a> Reader<'a> {
             let beside = (!shown[n].0.is_empty()).then(|| (shown[n].0.as_slice(), shown[n].1));
             let verse = facts.base == "line";
             let text = self.paragraph(&place, stands, content, sign.as_ref(), beside, verse);
-            if let Some(text) = text {
+            if let Some(mut text) = text {
+                text.broken = self.broken(&style, &text.ready.look, out);
                 let kind = if listed { "list".to_owned() } else { style.clone() };
                 let item = self.item(place, self.design.at_depth(&style, depth), What::Text(text));
                 out.push(Item { kind, opens: facts.base == "break", paired: !after.is_empty(), after, ..item });
@@ -1527,7 +1571,7 @@ impl<'a> Reader<'a> {
                     if tex.trim().is_empty() {
                         return None;
                     }
-                    let text = Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new() };
+                    let text = Text { ready: Arc::new(ready.done()), sign: None, beside: Vec::new(), broken: None };
                     return Some(("equation".into(), What::Text(text)));
                 };
                 let number = written.map(|w| self.apart(&under, "equation", &w.whole));
@@ -1751,7 +1795,7 @@ impl<'a> Reader<'a> {
             return None;
         }
         self.adjust(&mut ready, place);
-        Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: here.beside })
+        Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: here.beside, broken: None })
     }
 
     /// Puts the sign of a paragraph first in it, or gives it back where it stands apart.
@@ -2332,7 +2376,7 @@ impl<'a> Reader<'a> {
                     ..*here
                 };
                 self.printed(&mut ready, &of, list, &BTreeMap::new(), &mut within);
-                Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: Vec::new() })
+                Some(Text { ready: Arc::new(ready.done()), sign: apart, beside: Vec::new(), broken: None })
             }
         };
         self.box_ = given;
@@ -2590,4 +2634,40 @@ fn link(ready: &mut Ready, begin: usize, marks: &BTreeMap<String, Value>) {
         Some((last, To::Address(href))) if last.end == begin && href == to => last.end = range.end,
         _ => ready.links.push((range, To::Address(to.to_owned()))),
     }
+}
+
+/// Words said at a break between boxes (`breakUnder`, `breakOver`), filled in: `{style}` with the words of the
+/// nearest paragraph before of that style, and `@word` with that word in the language of the document. What
+/// follows such words in what is said is not said again where they end with it: a name that is followed by
+/// *(CONT'D)* already.
+fn filled(said: &str, before: &[Item], language: Option<&str>) -> String {
+    let named = |name: &str| {
+        let text = before.iter().rev().find_map(|item| match &item.what {
+            What::Text(text) if item.style == name || item.kind == name => Some(text),
+            _ => None,
+        });
+        text.map(|text| text.ready.text.trim().to_owned()).unwrap_or_default()
+    };
+    // The same, whatever the case and the form of its apostrophes.
+    let alike = |words: &str| words.replace(['’', '‘', 'ʼ'], "'").to_uppercase();
+    let mut out = String::new();
+    let mut rest = said;
+    let mut last = String::new();
+    while !rest.is_empty() {
+        let field = rest.find('{').and_then(|open| Some((open, open + rest[open..].find('}')?)));
+        let (words, name) = match field {
+            Some((open, close)) => (&rest[..open], Some(&rest[open + 1..close])),
+            None => (rest, None),
+        };
+        let words = Sign::words(words, language);
+        let said_again = !last.is_empty() && !words.trim().is_empty() && alike(&last).ends_with(&alike(words.trim()));
+        if !said_again {
+            out.push_str(&words);
+        }
+        let Some((_, close)) = field else { break };
+        last = named(name.unwrap_or_default());
+        out.push_str(&last);
+        rest = &rest[close + 1..];
+    }
+    out.trim().to_owned()
 }

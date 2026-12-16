@@ -16,12 +16,12 @@ use super::blocks::Kind;
 use super::design::Notes;
 use super::feet::Foot;
 use super::figure::Wall;
-use super::flow::{At, Called, Filled, Flow, Of, Owed, Row, Space, State};
+use super::flow::{Aside, At, Called, Filled, Flow, Of, Owed, Put, Row, Space, Stands, State};
 use super::letters;
-use super::lines::{Carry, Line};
-use super::reading::Lane;
+use super::lines::{Bounds, Carry, Line};
+use super::reading::{Broken, Lane, What};
 use super::runs::{Last, Run};
-use super::settings::{Align, Begins};
+use super::settings::{Align, Begins, Look, Parted};
 use super::shapes::{Outline, free, next_foot, place};
 use super::table::{Cut, Part, Strip};
 
@@ -71,8 +71,21 @@ struct Set {
     lines: Arc<Vec<Line>>,
 }
 
-/// Where in some paragraphs of a box no word is to be divided, for the sake of its foot.
-pub(super) type Chosen = HashMap<usize, Vec<usize>>;
+/// What is asked of the paragraphs of a box as it is laid again: where in some no word is to be divided, for the
+/// sake of its foot; and where the lines of one stop, so that the box ends where a sentence ends in a line.
+#[derive(Debug, Clone, Default)]
+pub(super) struct Chosen {
+    pub whole: HashMap<usize, Vec<usize>>,
+    pub stop: Option<(usize, usize)>,
+}
+
+impl Chosen {
+    /// What is asked of where the lines of a thing of the row end.
+    pub(super) fn of(&self, item: usize) -> Bounds<'_> {
+        let whole = self.whole.get(&item).map_or(&[][..], Vec::as_slice);
+        Bounds { whole, stop: self.stop.filter(|stop| stop.0 == item).map(|stop| stop.1) }
+    }
+}
 
 /// A text on its way down a box.
 #[derive(Debug, Default)]
@@ -234,6 +247,13 @@ impl Flow {
                     let (at, begins) = self.settled(self.further(c, item), Begins::Page);
                     return Next::End(at, begins);
                 }
+                // Its lines stop where a sentence ends, and the box ends there.
+                let stopped = open.set.lines.last().filter(|line| {
+                    open.strips.is_none() && !line.end_of_paragraph && chosen.stop == Some((item, line.next))
+                });
+                if let Some(line) = stopped.filter(|_| !one_of_two) {
+                    return ended(item, line.next, line.carry);
+                }
                 if let Some(initial) = self.initial(of).filter(|_| c.from.0 == 0) {
                     c.y = c.y.max(open.top + initial.lines as f64 * look.line_spacing);
                 }
@@ -324,8 +344,7 @@ impl Flow {
             }
             let y = run.map_or(c.y, |run| run.base.y + run.base.down);
             let way = Way { x: c.x, width: c.width, y, top: c.top && !begun, run };
-            let whole = chosen.get(&item).map_or(&[][..], Vec::as_slice);
-            let set = self.round(of, c.from, &way, &laid.away, space, whole);
+            let set = self.round(of, c.from, &way, &laid.away, space, chosen.of(item));
             let (from, away, lines) = (c.from, laid.away.len(), set.lines.clone());
             laid.set.push(Set { item, from, way, away, lines });
             let top = c.y + set.down.first().copied().unwrap_or(0.0);
@@ -746,6 +765,10 @@ impl Flow {
             top: !space.under,
             ..Cursor::default()
         };
+        // What goes on after a break where its style says words over it begins under them.
+        if let Some((_, under)) = self.over_at(&from.at, space) {
+            (text.y, text.top) = (under, false);
+        }
         if self.late(from, &mut laid, &mut text, space, notes) {
             return laid;
         }
@@ -940,10 +963,14 @@ impl Flow {
     // ---- where it ends
 
     /// What it costs that a box ends after a row; nought where no rule is broken.
-    fn ends_badly(&self, laid: &Laid, n: usize) -> f64 {
+    fn ends_badly(&self, laid: &Laid, n: usize, space: &Space) -> f64 {
         let row = &laid.rows[n];
+        // The words that are to stand under it need their room.
+        let words = self.broken_under(row).is_some_and(|under| !self.words_fit(under, row, space));
         // Two texts beside each other end both of them.
-        self.badly(row) + row.other.map_or(0.0, |other| self.badly(&laid.rows[other]))
+        self.badly(row)
+            + row.other.map_or(0.0, |other| self.badly(&laid.rows[other]))
+            + if words { PARTED } else { 0.0 }
     }
 
     fn badly(&self, row: &Row) -> f64 {
@@ -957,14 +984,16 @@ impl Flow {
         if row.ends() {
             let (next, begins) = self.settled(self.rows.after(row.of.item()), Begins::Text);
             let goes_on = begins == Begins::Text && !self.is_done(&next);
+            // What comes next stands with this, as a transition stands with the end of its scene.
+            let with_before = || next.at == 0 && self.look(Of::Item(next.item)).with_before;
             return match () {
                 () if !goes_on => 0.0,
-                () if look.with_next || row.run.is_some() => PARTED,
+                () if look.with_next || row.run.is_some() || with_before() => PARTED,
                 () if row.beside => NOTHING_BESIDE,
                 () => 0.0,
             };
         }
-        if look.together {
+        if look.together || (look.parted_at == Parted::Sentence && !self.has_a_sentence_end(row)) {
             return DIVIDED;
         }
         // The lines beside a large letter are not parted from it.
@@ -978,7 +1007,7 @@ impl Flow {
     /// empty, the rules that are broken, and what becomes of the notes.
     fn cost(&self, laid: &Laid, count: usize, space: &Space, notes: &Notes) -> f64 {
         let last = count.checked_sub(1);
-        let broken = last.map_or(0.0, |n| self.ends_badly(laid, n));
+        let broken = last.map_or(0.0, |n| self.ends_badly(laid, n, space));
         let empty = || (space.foot - last.map_or(0.0, |n| laid.rows[n].y)) / space.line;
         broken + self.foot_cost(laid, count, space, notes).unwrap_or_else(empty)
     }
@@ -1000,7 +1029,7 @@ impl Flow {
                 best = (count, cost);
             }
             // Further up are only more empty lines.
-            let sound = count.checked_sub(1).is_some_and(|n| self.ends_badly(laid, n) == 0.0);
+            let sound = count.checked_sub(1).is_some_and(|n| self.ends_badly(laid, n, space) == 0.0);
             if laid.foot.notes.is_empty() && sound {
                 break;
             }
@@ -1010,9 +1039,10 @@ impl Flow {
 
     /// Fills a box from the state it begins in.
     pub fn fill(&self, from: &State, space: &Space, notes: &Notes) -> Filled {
-        let laid = self.laid(from, space, notes, &Chosen::new());
+        let laid = self.laid(from, space, notes, &Chosen::default());
         let mut last = laid.last;
         let (laid, count) = self.undivided(from, laid, space, notes, &mut last);
+        let (laid, count) = self.at_a_sentence(from, laid, count, space, notes, &mut last);
         let rows = &laid.rows[..count];
         let (at, begins, beside) = match (rows.last(), laid.ended) {
             (_, Some((at, begins))) if count == laid.rows.len() => (at, begins, None),
@@ -1029,6 +1059,12 @@ impl Flow {
         };
         let mut things = Vec::new();
         self.put_all(rows, space, &mut things);
+        // The words at a break: over what goes on from the box before, and under what goes on in the next.
+        let over = self.over_at(&from.at, space).filter(|_| !rows.is_empty());
+        let under = rows.last().filter(|_| !self.is_done(&at)).and_then(|row| Some((row, self.broken_under(row)?)));
+        let under = under.map(|(row, under)| self.words_under(under, row));
+        let words = over.iter().chain(&under).map(|(_, bottom)| *bottom).fold(0.0, f64::max);
+        things.extend(over.into_iter().chain(under).map(|(put, _)| put));
         let (foot, rule, owed) = if space.later {
             let before = from.owed.iter().flat_map(|o| &o.notes).copied();
             let here = rows.iter().flat_map(|row| {
@@ -1043,7 +1079,7 @@ impl Flow {
         };
         // The text goes as far down as the lowest of it: the last row, the last of the other of two, or a picture.
         let reaches = |r: &Row| r.y + r.down.min(self.block(r.of).reach.1);
-        let text = rows.iter().map(reaches).fold(0.0, f64::max);
+        let text = rows.iter().map(reaches).fold(words, f64::max);
         let (height, needs) = match foot.first() {
             None => (text, text),
             Some(first) => {
@@ -1052,7 +1088,7 @@ impl Flow {
                 (foot, text + notes.before + foot - top)
             }
         };
-        let end = rows.iter().map(|r| r.y + r.down).fold(0.0, f64::max);
+        let end = rows.iter().map(|r| r.y + r.down).fold(words, f64::max);
         things.extend(rule);
         self.put_all(&foot, space, &mut things);
         let seen = last.into_iter().flatten().map(|n| self.set_after(n)).max();
@@ -1062,6 +1098,40 @@ impl Flow {
         let lines = rows.iter().filter(|r| r.number.is_some() && !r.again).count();
         let turned = last.filter(|_| rows.last().is_some_and(|r| r.quarter.is_some()));
         Filled { things, next, height, end, needs, seen: seen.unwrap_or(self.end().item), last, lines, turned }
+    }
+
+    /// Where a box is to end within a line of a paragraph that is parted only where a sentence ends, it is laid
+    /// again with the lines of that paragraph stopping at the last end of a sentence in that line, and ends there.
+    fn at_a_sentence(
+        &self,
+        from: &State,
+        laid: Laid,
+        count: usize,
+        space: &Space,
+        notes: &Notes,
+        seen: &mut [Option<usize>; 2],
+    ) -> (Laid, usize) {
+        let Some(last) = count.checked_sub(1).map(|n| laid.rows[n]) else { return (laid, count) };
+        let (Of::Item(item), Some(line)) = (last.of, last.line) else { return (laid, count) };
+        let parted = self.look(last.of).parted_at == Parted::Sentence;
+        let ends_here = count == laid.rows.len() && laid.ended.is_some();
+        if !parted || ends_here || line.end_of_paragraph || last.part.is_some() || last.late || last.right {
+            return (laid, count);
+        }
+        let ends = self.text(last.of).map(|text| text.sentence_ends(line.start, line.end)).unwrap_or_default();
+        let Some(stop) = ends.last().copied().filter(|&stop| stop != line.next) else { return (laid, count) };
+        let again = self.laid(from, space, notes, &Chosen { stop: Some((item, stop)), ..Chosen::default() });
+        for (seen, last) in seen.iter_mut().zip(again.last) {
+            *seen = (*seen).max(last);
+        }
+        match again.ended {
+            Some((at, _)) if (at.item, at.at) == (item, stop) => {
+                let all = again.rows.len();
+                (again, all)
+            }
+            // The lines came to be otherwise: the box ends where it would.
+            _ => (laid, count),
+        }
     }
 
     /// Ends the rows of a full box, with no word divided at its foot where
@@ -1089,11 +1159,13 @@ impl Flow {
         let before = worst(&set.lines);
         let mut whole = vec![last.line.map_or(0, |l| l.end)];
         for _ in 0..3 {
-            let lines = self.round(last.of, set.from, &set.way, &laid.away[..set.away], space, &whole).lines;
+            let bounds = Bounds { whole: &whole, stop: None };
+            let lines = self.round(last.of, set.from, &set.way, &laid.away[..set.away], space, bounds).lines;
             if worst(&lines) > before.max(1.0) + 0.1 {
                 break;
             }
-            let again = self.laid(from, space, notes, &Chosen::from([(item, whole.clone())]));
+            let chosen = Chosen { whole: HashMap::from([(item, whole.clone())]), stop: None };
+            let again = self.laid(from, space, notes, &chosen);
             for (seen, last) in seen.iter_mut().zip(again.last) {
                 *seen = (*seen).max(last);
             }
@@ -1116,5 +1188,98 @@ impl Flow {
             n > 0 && !divided(&laid.rows[n - 1]) && self.cost(&laid, n, space, notes) < cost + DIVIDED_WORD
         });
         (laid, shorter.unwrap_or(count))
+    }
+}
+
+// ---- words at a break between boxes
+
+/// How far the letters of a line of a look reach over where they stand and under it, and how much of the room
+/// from one line to the next is over where they stand.
+fn band(look: &Look) -> ((f64, f64), f64) {
+    let reach = letters::reach(look);
+    (reach, reach.0 + (look.line_spacing - reach.0 - reach.1) / 2.0)
+}
+
+impl Flow {
+    /// The words that a paragraph has at a break between boxes, as its style says.
+    pub(super) fn broken(&self, item: usize) -> Option<&Broken> {
+        match &self.read.items.get(item)?.what {
+            What::Text(text) => text.broken.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// The words that stand under a box that ends after a row: where its style says words at a break, and the box
+    /// ends within its paragraph, or between that and the next where that goes on from it.
+    pub(super) fn broken_under(&self, row: &Row) -> Option<&Broken> {
+        let (Of::Item(item), Some(line)) = (row.of, row.line.as_ref()) else { return None };
+        if row.part.is_some() || row.late || row.right || self.read.items[item].pair.is_some() {
+            return None;
+        }
+        let broken = self.broken(item).filter(|broken| !broken.under.is_empty())?;
+        (!line.end_of_paragraph || broken.on).then_some(broken)
+    }
+
+    /// The words over what a box begins with, where that goes on after a break within a paragraph whose style
+    /// says them, or from the one before it that says the same.
+    pub(super) fn broken_over(&self, at: &At) -> Option<&Broken> {
+        if self.is_done(at) || self.read.items.get(at.item)?.pair.is_some() {
+            return None;
+        }
+        let broken = self.broken(at.item).filter(|broken| !broken.over.is_empty())?;
+        (at.at > 0 || broken.after).then_some(broken)
+    }
+
+    /// Where some words at a break stand in what a text has of the width of a box, how wide their room is, and on
+    /// how many lines they stand there.
+    fn words_in(&self, broken: &Broken, item: usize, words: &str, (x, width): (f64, f64)) -> (f64, f64, usize) {
+        let look = &broken.look;
+        let room = (width - look.indent_start - look.indent_end).max(1.0);
+        let lines = self.aside_in(words, Aside::Broken(item), room, look.align).1.len().max(1);
+        (x + look.indent_start, room, lines)
+    }
+
+    /// The words over what goes on after a break, at the top of a box, and how far down they take its room, as a
+    /// line takes it.
+    fn words_over(&self, broken: &Broken, item: usize, space: &Space) -> (Put, f64) {
+        let look = &broken.look;
+        let (x, width, lines) = self.words_in(broken, item, &broken.over, (0.0, space.width));
+        let (reach, up) = band(look);
+        // Their letters reach the top of the box, where nothing stands over it.
+        let y = if space.under { up } else { reach.0 };
+        let last = y + (lines - 1) as f64 * look.line_spacing;
+        let words = broken.over.clone();
+        let what = Stands::Aside { words, what: Aside::Broken(item), width: Some(width), align: look.align };
+        (Put { of: Of::Item(item), x, y, what }, last + look.line_spacing - up)
+    }
+
+    /// The words over what a box begins with, where they are said, and how far down they take its room: none where
+    /// they would take half of it, so that what goes on has room after them.
+    fn over_at(&self, at: &At, space: &Space) -> Option<(Put, f64)> {
+        let over = self.broken_over(at)?;
+        Some(self.words_over(over, at.item, space)).filter(|(_, under)| *under < space.limit / 2.0)
+    }
+
+    /// The words under the last row of a box, on the line after it, and how far down their letters reach.
+    pub(super) fn words_under(&self, broken: &Broken, row: &Row) -> (Put, f64) {
+        let look = &broken.look;
+        let item = row.of.item();
+        let (x, width, lines) = self.words_in(broken, item, &broken.under, row.column);
+        let (reach, up) = band(look);
+        let y = row.y + row.down + up;
+        let words = broken.under.clone();
+        let what = Stands::Aside { words, what: Aside::Broken(item), width: Some(width), align: look.align };
+        (Put { of: row.of, x, y, what }, y + (lines - 1) as f64 * look.line_spacing + reach.1)
+    }
+
+    /// There is room in a box for the words under a row.
+    fn words_fit(&self, broken: &Broken, row: &Row, space: &Space) -> bool {
+        self.words_under(broken, row).1 <= space.limit + 0.01
+    }
+
+    /// A sentence ends in the line of a row, where the box may end.
+    fn has_a_sentence_end(&self, row: &Row) -> bool {
+        let (Some(line), Some(text)) = (row.line.as_ref(), self.text(row.of)) else { return true };
+        !text.sentence_ends(line.start, line.end).is_empty()
     }
 }

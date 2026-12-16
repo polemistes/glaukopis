@@ -156,6 +156,17 @@ pub enum Begins {
     Left,
 }
 
+/// Where a paragraph may be parted between boxes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Parted {
+    /// After any of its lines.
+    #[default]
+    Line,
+    /// Only where a sentence ends: where that is within a line, the line ends there.
+    Sentence,
+}
+
 /// A place in a line that a tab goes to.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -290,10 +301,24 @@ pub struct Look {
     pub together: bool,
     /// It stands with what comes after it; said of some words, no line ends after them.
     pub with_next: bool,
+    /// It stands with what comes before it.
+    pub with_before: bool,
+    /// Where it may be parted between boxes.
+    pub parted_at: Parted,
     pub begins: Begins,
     /// Said of a word: where it may be divided, with a hyphen at each of those
     /// places, `hy-phen-ation`, and nowhere else.
     pub divided: String,
+
+    // Words at a break between boxes: the program's, said of a style, as a speech of a screenplay has them.
+    /// What stands under the part of it before a break, where it goes on in the next box, or where what comes
+    /// next says the same words and goes on there: `(@more)`, `@` naming a word in the language of the document.
+    pub break_under: String,
+    /// What stands over what goes on after such a break: `{character} (@continued)`, where `{character}` is the
+    /// words of the nearest paragraph before it of that style.
+    pub break_over: String,
+    /// The style those words are set in; its own where nothing is said.
+    pub break_style: String,
 
     // A sign or number before it.
     /// The sign of an item of a list; where it is numbered, how: `1.`, `a)`,
@@ -403,8 +428,13 @@ impl Default for Look {
             orphans: 2,
             together: false,
             with_next: false,
+            with_before: false,
+            parted_at: Parted::Line,
             begins: Begins::Text,
             divided: String::new(),
+            break_under: String::new(),
+            break_over: String::new(),
+            break_style: String::new(),
             sign: String::new(),
             sign_room: 6.0,
             sign_apart: false,

@@ -8,7 +8,7 @@ use super::adjusting::Nearer;
 use serde::Deserialize;
 
 use super::design::Design;
-use super::flow::Flow;
+use super::flow::{Aside, Flow, Stands};
 use super::flow_tests::put;
 use super::page_tests::in_box;
 use super::page_tests::tried::show_read;
@@ -288,9 +288,41 @@ fn screenplay(language: &str, words: [&str; 2], contact: &[&str], chosen: &[(&st
     made("screenplay", language, [title, "", author], parts, chosen)
 }
 
+/// The words at a break between pages on a page: what the program put there, in their order.
+fn broken_on(page: &Page) -> Vec<String> {
+    let words = put(page).iter().filter_map(|put| match &put.what {
+        Stands::Aside { words, what: Aside::Broken(_), .. } => Some(words.clone()),
+        _ => None,
+    });
+    words.collect()
+}
+
+/// Where a speech goes on over a page, (MORE) under it, or the word of the language, and over what goes on the
+/// name of who speaks with (CONT'D) after it; never under a page whose speech is done. So many speeches are parted.
+fn speeches_parted(flow: &Flow, pages: &[Page], [more, continued]: [&str; 2]) -> usize {
+    let mut parted = 0;
+    for (page, next) in pages.iter().zip(&pages[1..]) {
+        let under = broken_on(page);
+        let within = put(page).iter().rev().find_map(|put| match put.what {
+            Stands::Line(line) => Some((flow.read.items[put.of.item()].style.as_str(), line.end_of_paragraph)),
+            _ => None,
+        });
+        let goes_on = matches!(within, Some(("dialogue", false)))
+            || (within == Some(("dialogue", true)) && styles_on(flow, next).first() == Some(&"parenthetical"));
+        assert_eq!(under.last().is_some_and(|w| w == more), goes_on, "page {}: {under:?}", page.number);
+        if goes_on {
+            parted += 1;
+            let over = broken_on(next);
+            assert!(over.first().is_some_and(|w| w.ends_with(continued)), "page {}: {over:?}", next.number);
+        }
+    }
+    parted
+}
+
 /// The page that studios ask for: US Letter, Courier Prime at twelve points on twelve, a title page alone; a scene
-/// heading, a character's name and a parenthetical never the last on a page. In Norwegian each scene is an element,
-/// whose name is its heading.
+/// heading, a character's name and a parenthetical never the last on a page, and a transition never the first. A
+/// speech goes on over a page only where a sentence ends, with (MORE) under it and (CONT'D) after the name over what
+/// goes on. In Norwegian each scene is an element, whose name is its heading.
 #[test]
 fn a_screenplay_by_its_type() {
     if !pandoc() {
@@ -314,11 +346,16 @@ fn a_screenplay_by_its_type() {
         }
     };
     kept(&flow, &pages);
+    for page in &pages[1..] {
+        assert_ne!(styles_on(&flow, page).first(), Some(&"transition"), "page {}", page.number);
+    }
+    assert!(speeches_parted(&flow, &pages, ["(MORE)", "(CONT'D)"]) > 0);
     let (_, a4) = screenplay("en", ["Low Water", "Ana Reyes"], &contact, &[("page", "a4"), ("scenes", "bold")]);
     assert!(a4.iter().all(|page| page.width == 595.28));
 
     let kontakt = ["Kari Nordvik", "Kaigata 14", "8300 Svolvær", "+47 400 00 000"];
     let (flow, pages) = screenplay("nb", ["Lavvann", "Kari Nordvik"], &kontakt, &[]);
     kept(&flow, &pages);
+    assert!(speeches_parted(&flow, &pages, ["(MER)", "(FORTS.)"]) > 0);
     assert!(in_box(&flow, &pages[1], "text").starts_with("TONING INN: EXT. SKJÆRODDEN FYR - NATT Et hvitt"));
 }

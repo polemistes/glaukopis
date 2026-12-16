@@ -74,7 +74,7 @@ const SETS = {
     'hyphenate hyphenShortest hyphenBefore hyphenAfter hyphensInRow hyphenCapitals hyphenLast hyphenCost',
   indents: 'indentFirst indentAlways indentStart indentEnd indentHanging indentStep linesApart',
   room: 'before after between',
-  keep: 'widows orphans together withNext begins moreLines',
+  keep: 'widows orphans together withNext withBefore partedAt begins moreLines breakUnder breakOver breakStyle',
   place: 'across grid',
   initial: 'dropLines dropLetters dropGap dropFont dropColour leadWords',
   ground:

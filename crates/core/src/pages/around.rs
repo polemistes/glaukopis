@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use super::blocks::{Block, Kind};
 use super::flow::{Flow, Of, Space};
-use super::lines::{Carry, Line};
+use super::lines::{Bounds, Carry, Line};
 use super::runs::Run;
 use super::settings::Look;
 use super::shapes::{Outline, free, next_foot};
@@ -111,7 +111,7 @@ impl Flow {
         way: &Way,
         away: &[Outline],
         space: &Space,
-        whole: &[usize],
+        whole: Bounds,
     ) -> Round {
         let in_the_way =
             |o: &Outline| o.room.foot() > way.y && o.room.x < way.x + way.width && o.room.x + o.room.width > way.x;
@@ -206,7 +206,7 @@ impl Flow {
         way: &Way,
         away: &[Outline],
         space: &Space,
-        whole: &[usize],
+        whole: Bounds,
         least: f64,
     ) -> Round {
         let block = self.block(of);

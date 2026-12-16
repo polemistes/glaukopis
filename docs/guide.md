@@ -1276,6 +1276,14 @@ press it to go there.
 - **A word** can be kept from being divided, be divided only where you say, with a
   hyphen at each place, and be kept on one line with the next.
 - **A line** can be given more room over it.
+- **A paragraph** can be divided between pages only **Where a sentence ends**, and stay
+  **On the same page as the one before**. Under *Keep together* it can have words that
+  Glaukopis prints **Under it before a page break** within it and **Over it after a page
+  break**, in the style you choose, as a speech of a screenplay has *(MORE)* and
+  *(CONT'D)*. *{character}* in them stands for the paragraph of that style before it, and
+  *@more* and *@continued* for those words in the language of the document. A page break
+  between two paragraphs that say the same words has them too. They are not part of
+  your text.
 - **A heading** can have its text begin on the same line, and another, shorter name at
   the top of the pages.
 - **An image** can be cut to a height or a shape, with the part of it shown that you
@@ -4565,8 +4573,11 @@ in every kind of file (see *The pages*):
   written as such, stands in small capitals before the speech, and the directions in italics;
 - the **screenplay**, on the standard page in Courier Prime, its scene headings, action,
   characters, dialogue and transitions where studios want them; the name of an element is
-  printed as a scene heading. It does not yet write *(MORE)* and *(CONT'D)* where a speech
-  goes on over a page;
+  printed as a scene heading. A speech or action goes on over a page only where a sentence
+  ends; a speech then has *(MORE)* under it and the name with *(CONT'D)* over what goes on,
+  *(MER)* and *(FORTS.)* in Norwegian, and a transition stays on the page where its scene
+  ends. Write *FADE IN:* as action, at the left. Word and Writer divide the pages
+  themselves and print none of these words;
 - the **paper**, on A4, its title at the head of its first page, with room to mark;
 - the **thesis**, on A4, its chapters beginning pages and its appendices lettered;
 - the **report**, its sections numbered and its headings in a colour of their own;
