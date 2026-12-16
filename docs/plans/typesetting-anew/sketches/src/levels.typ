@@ -91,3 +91,53 @@
     The heights are told from the lowest water there can be. So a chart that says two metres at a rock has two metres there on the worst day of the year, and more on all the others.]
   #place(top + left, dx: 97mm, dy: 24mm, block(width: 41mm, height: 88mm, fill: rgb("#e8efec"), inset: 3.2mm, { set par(justify: false, first-line-indent: 0pt, leading: 0.55em); sans(if small == "1" { 8.3pt } else { 8.3pt }, box-text) }))
 ]
+
+#if what == "apart" [
+  #place(top + left, rect(width: W, height: H, fill: rgb("#f4efe3")))
+  #place(top + left, dx: 2mm, dy: 17mm, scale(x: 86%, y: 100%, origin: top + left, text(font: "Noto Sans", weight: 900, size: 790pt, top-edge: "cap-height", bottom-edge: "baseline", fill: rgb("#1f5673"))[2]))
+  #place(top + left, dx: 28mm, dy: 188mm, text(font: "Libertinus Sans", weight: "bold", size: 34pt, fill: white, top-edge: "cap-height", bottom-edge: "baseline")[The tides])
+  #pagebreak()
+  #at(22mm, 24mm, 112mm)[
+    #tides
+    #hd[2.1 #h(2mm) Why there are two high waters]
+    #first[As the Earth turns, each place on the coast is carried through both bulges, and has high water twice in a little more than a day. Between them it passes through the low parts, and the water is low.]
+
+    If the Earth were covered by one deep ocean, this would be nearly all there is to say. But the continents stand in the way. The water is held back, led through straits and piled up in bays, and the time and the height of the tide differ from one harbour to the next.
+
+    There are even places with only one high water a day, and a few where the sea hardly moves at all. To know the tides of a harbour one must therefore measure them, and that has been done in the great ports for more than two hundred years.
+
+    A float in a well beside the quay is joined to a pen, and the pen draws the rise and fall of the sea on a roll of paper, day and night.
+  ]
+  #at(22mm, 216mm, 112mm, align(center, sans(8.6pt)[15]))
+]
+#if what == "intro" [
+  #at(22mm, 24mm, 112mm)[
+    #first[friends on the islands, who let me read the books their fathers kept, and the keepers of the two lighthouses, who wrote down the height of the water for me every day for a year and never once complained of it.]
+
+    What is wrong in the book is my own.
+  ]
+  #at(22mm, 216mm, 112mm, align(center, sans(8.6pt)[vi]))
+  #pagebreak()
+  #at(22mm, 44mm, 112mm)[
+    #block(sans(11pt, fill: luma(90), tracking: 0.04em)[Chapter 1], below: 5mm)#block(text(size: 21pt, weight: "bold")[Introduction], below: 14mm)
+    #first[#smallcaps[Everyone who lives] by the sea knows that it moves. It comes and goes by the hour, it is calm and it is not, and what it takes in one place it lays down in another. This book tells how, and as far as it is known, why.]
+
+    It begins in the north, where the water is cold and the winds have names, and goes on to the south, where it is warm and the currents have them. The two are one sea. What sinks at the edge of the ice comes up again a thousand years later on the other side of the world.
+
+    Those who only want to know when they can cross the sound to the island may turn at once to the tables at the end.
+  ]
+  #at(22mm, 216mm, 112mm, align(center, sans(8.6pt)[1]))
+]
+
+#if what == "winds" [
+  #at(22mm, 44mm, 112mm)[
+    #block(text(size: 21pt, weight: "bold")[A #h(3mm) Winds by name], below: 14mm)
+    #let wd(a, b) = block(below: 1em, par(first-line-indent: 0pt, hanging-indent: 6mm)[#strong(a)#h(2mm)#b])
+    #wd[Landsynning][From the south-east, mild and wet. It comes before bad weather and goes round to the west when that is over.]
+    #wd[Utsynning][From the south-west, the wind of autumn. It piles the water up in the bays.]
+    #wd[Nordvest][Clear and hard, with showers. The sea is high for a day after it has fallen.]
+    #wd[Trekk][Cold air that runs down the valleys at night and out over the fjord. It smokes on the water.]
+    #wd[Havgule][The breeze from the sea on a summer’s afternoon. It comes at noon and is gone by eight.]
+  ]
+  #at(22mm, 216mm, 112mm, align(center, sans(8.6pt)[A-1]))
+]
