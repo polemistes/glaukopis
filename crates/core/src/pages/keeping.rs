@@ -143,7 +143,8 @@ impl Maker<'_> {
         };
         let (was, was_even) = (Draft { page: draft.page.clone(), sheet: draft.sheet.clone() }, even.clone());
         let mut given: Vec<(usize, i32)> = Vec::new();
-        for item in self.may_give(&draft.page).into_iter().take(TRIES) {
+        let may = self.may_give(&draft.page).into_iter().filter(|&item| self.gives(&draft.page, item, more));
+        for item in may.take(TRIES).collect::<Vec<_>>() {
             given.push((item, more));
             self.flow.give(&given);
             *even = start.clone();
@@ -177,6 +178,22 @@ impl Maker<'_> {
         *even = was_even;
         *draft = was;
         false
+    }
+
+    /// Whether a paragraph that begins on a page comes to a line more or
+    /// fewer where it is given one, as wide as the column it begins in: so a
+    /// page is not made again for one that cannot.
+    fn gives(&self, page: &Page, item: usize, more: i32) -> bool {
+        let begins = |piece: &&super::paging::Piece| {
+            piece.filled.things.iter().any(|put| put.of == Of::Item(item) && matches!(put.what, Stands::Line(_)))
+        };
+        let Some(piece) = page.text().find(begins) else { return false };
+        let count = |given: &[(usize, i32)]| {
+            self.flow.give(given);
+            self.flow.lines(Of::Item(item), (0, Carry::default()), piece.space.width, &[]).len() as i64
+        };
+        let (with, without) = (count(&[(item, more)]), count(&[]));
+        with - without == i64::from(more)
     }
 
     /// The paragraphs that begin on a page in its running text and are
