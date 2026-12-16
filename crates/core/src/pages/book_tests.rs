@@ -143,8 +143,18 @@ pub(super) fn letters_are_within(flow: &Flow, pages: &[Page]) {
         if words.contains('\t') || ready.things.range(line.start..line.end).next().is_some() {
             continue;
         }
+        // A room narrower than half the size of its letters holds none of them, and nothing is broken in it.
         let set = text.set(line);
-        if set.places.iter().any(|letter| letter.width > line.room.width) {
+        if line.room.width < ready.look.size * 0.5 || set.places.iter().any(|letter| letter.width > line.room.width) {
+            continue;
+        }
+        // Nor is a word parted from the sign of its note, nor a citation within itself: where such a thing has no room
+        // the line is too full.
+        let mut letters = ready.text[line.start..line.end]
+            .char_indices()
+            .map(|(at, c)| line.start + at..line.start + at + c.len_utf8());
+        let one = letters.any(|letter| ready.came(letter).2 == super::ready::Came::Thing);
+        if one && line.too_full() {
             continue;
         }
         let look = &ready.look;
@@ -152,9 +162,10 @@ pub(super) fn letters_are_within(flow: &Flow, pages: &[Page]) {
         let (from, to) = (set.start, set.start + set.width);
         assert!(
             from > -hangs && to < line.room.width + hangs,
-            "{words:?} on {} stands from {from} to {to} in a room of {}",
+            "{words:?} on {} stands from {from} to {to} in a room of {}: {:?} {line:?}",
             at.page + 1,
-            line.room.width
+            line.room.width,
+            at.put.of
         );
     }
 }

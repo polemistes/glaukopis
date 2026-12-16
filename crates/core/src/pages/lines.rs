@@ -260,12 +260,13 @@ const GIVES: [(f64, f64); 3] = [(0.0, 0.0), (0.012, 120.0), (0.024, 240.0)];
 const GIVES_A_LINE: usize = 2;
 const LOOSER: f64 = 0.25;
 /// What it costs to end a line where that is had only because a word is wider than its line: between words that were
-/// to stand on one line, where its language divides it, and at the side of the line. A line too full costs more than
-/// 2.0e7 ([`Line::too_full`]), and nothing else more than about 3.0e6; and a word divided by its language is always
-/// better than one broken at the side, however its spaces then are.
+/// to stand on one line, where its language divides it, at the side of the line, and there before a sign that is no
+/// letter, as a full stop. A line too full costs more than 2.0e7 ([`Line::too_full`]), and nothing else more than about
+/// 3.0e6; and a word divided by its language is always better than one broken at the side, however its spaces then are.
 const BETWEEN_WORDS: f64 = 4.0e6;
 const BY_LANGUAGE: f64 = 5.0e6;
 const AT_THE_SIDE: f64 = 7.0e6;
+const BEFORE_A_SIGN: f64 = 9.0e6;
 
 impl Measured {
     pub fn new(ready: impl Into<Arc<Ready>>) -> Measured {
@@ -686,7 +687,8 @@ impl Measured {
     fn last_resort(&self, want: &Want, ends: &mut Vec<End>) {
         // Not less what a line is set in by: a word that has room without that goes to a line that is not.
         let narrowest = want.rooms.iter().map(|room| room.width).fold(f64::INFINITY, f64::min);
-        if !narrowest.is_finite() || narrowest <= 0.0 {
+        // A room narrower than half the size of the letters holds none of them, and a line for each would gain nothing.
+        if !narrowest.is_finite() || narrowest < self.ready.look.size * 0.5 {
             return;
         }
         let wide = |from: usize, to: usize| self.sums[self.first_at(to)].width - self.sums[self.first_at(from)].width;
@@ -750,15 +752,19 @@ impl Measured {
                 if c.start >= word.end || matches!(c.kind, Kind::Space | Kind::Fixed) {
                     continue;
                 }
-                // No line begins with a full stop or the like.
-                let first = text[c.start..].chars().next();
-                if !own(c.start) || first.is_some_and(|first| !first.is_alphanumeric()) {
+                if !own(c.start) {
                     continue;
                 }
+                // A line begins with a full stop or the like only where it cannot begin otherwise.
+                let sign = text[c.start..].chars().next().is_some_and(|first| !first.is_alphanumeric());
                 // After a space in words that were to stand on one line, the line ends at the word.
                 let after_space = matches!(before.kind, Kind::Space | Kind::Fixed);
                 let at = if after_space { text[..c.start].trim_end().len() } else { c.start };
-                let forced = if after_space { BETWEEN_WORDS } else { AT_THE_SIDE };
+                let forced = match () {
+                    () if after_space => BETWEEN_WORDS,
+                    () if sign => BEFORE_A_SIGN,
+                    () => AT_THE_SIDE,
+                };
                 ends.push(End { at, next: c.start, forced, ..plain });
             }
         }
