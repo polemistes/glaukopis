@@ -6,7 +6,11 @@
  * element under it (ADR 0038); the authors of a document become its
  * contributors in the role of author; and how a document was made to look
  * otherwise than its type is let go, but for its reference style and that it
- * was anonymized, which its document says itself now (records 0191, 0193). Texts are not written anew, what is read of
+ * was anonymized, which its document says itself now (records 0191, 0193). A
+ * document type held as an earlier version held it keeps its reference style,
+ * and is given the design of its pages anew; one of the writer's own, which is
+ * no more, gives way to the type that comes with Glaukopis nearest to it
+ * (`typesOut`). Texts are not written anew, what is read of
  * them taking old shapes without falling over (`text.ts`), but for their sheets
  * of rich text, which are made ordinary text (`sheets.ts`). Done within a
  * transaction of the caller's; nothing happens to a project that is in
@@ -16,6 +20,7 @@
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { str } from './origins';
+import { HELD_TYPE } from './changing/held-types';
 import { sheetsOf, sheetsOut } from './sheets';
 import { fillBody, fillTitle, inlineText, readTitle } from './text';
 import {
@@ -52,15 +57,51 @@ const holdsLook = (n: YNode): boolean => {
 };
 
 /**
+ * The type an element holds, where it holds it as an earlier version did:
+ * with what the type's look came to, `format`, beside the type. The type and
+ * the format as they were; nothing where it holds none, or holds it as this
+ * version does.
+ */
+function heldBefore(
+  n: YNode,
+): { type: Record<string, unknown>; format: Record<string, unknown> } | null {
+  const held = record(n.get(HELD_TYPE));
+  if (!held || !('format' in held)) return null;
+  return { type: record(held.type) ?? {}, format: record(held.format) ?? {} };
+}
+
+/**
+ * The document types of the writer's own that an earlier version kept, each by
+ * its id with the type that comes with Glaukopis nearest to it, as the computer
+ * says (`document/types-before.ts`): nothing where it keeps none, or where what
+ * asks cannot ask the computer.
+ */
+export type TypesBefore = Readonly<Record<string, string>>;
+
+/** Whether an element says a type of the writer's own that an earlier version kept. */
+const saysTypeBefore = (n: YNode, before: TypesBefore): boolean => {
+  const said = str(record(n.get('document'))?.template);
+  return !!said && Object.hasOwn(before, said);
+};
+
+/**
  * Whether the document is not yet in shape: without its project element,
  * with maps, with an abstract or a cover in an element's settings, with
- * authors where contributors are, with a look of its own, or with a
- * sheet of rich text in a text.
+ * authors where contributors are, with a look of its own, with a sheet of
+ * rich text in a text, with a type held as an earlier version held it, or
+ * saying a type of the writer's own that an earlier version kept (`before`).
  */
-export function needsMigration(doc: Y.Doc): boolean {
+export function needsMigration(doc: Y.Doc, before: TypesBefore = {}): boolean {
   if (doc.getMap('maps').size > 0 || !doc.getMap('nodes').has(PROJECT)) return true;
   for (const n of doc.getMap<YNode>('nodes').values())
-    if (holdsParts(n) || holdsAuthors(n) || holdsLook(n) || sheetsOf(n.get('body')).length)
+    if (
+      holdsParts(n) ||
+      holdsAuthors(n) ||
+      holdsLook(n) ||
+      heldBefore(n) ||
+      saysTypeBefore(n, before) ||
+      sheetsOf(n.get('body')).length
+    )
       return true;
   return false;
 }
@@ -76,6 +117,8 @@ export function needsMigration(doc: Y.Doc): boolean {
  * `author` is the writer as the settings name them, the first contributor,
  * as its author, of a project that begins now, with nothing in it yet: a
  * new document is theirs until they say otherwise in its settings.
+ * `before` is the writer's own document types that an earlier version kept,
+ * with the type nearest to each (`typesOut`).
  * Returns whether anything was changed.
  */
 export function migrate(
@@ -84,6 +127,7 @@ export function migrate(
   language?: string,
   word?: (language: string | null | undefined, id: string) => string | null,
   author?: Person | null,
+  before: TypesBefore = {},
 ): boolean {
   const yMaps = doc.getMap<YNode>('maps');
   const yNodes = doc.getMap<YNode>('nodes');
@@ -132,7 +176,76 @@ export function migrate(
   if (partsOut(yNodes, word)) changed = true;
   if (contributorsOut(yNodes)) changed = true;
   if (looksOut(yNodes)) changed = true;
+  if (typesOut(yNodes, before)) changed = true;
   if (sheetsOut(doc)) changed = true;
+  return changed;
+}
+
+/**
+ * The document types that elements hold or say as an earlier version did.
+ *
+ * A type held as it was held before (record 0184), with what its look came to
+ * beside it, holds it no more: the look is let go, as the document's own was
+ * (`looksOut`), and with it the design of its pages that a version of the
+ * typesetting being made gave it then, so that the type is given its design
+ * as this computer has it (`document/held-types.svelte.ts`). The reference
+ * style that the look came to is the type's own now, where the type does not
+ * say one, so that the document is cited as before.
+ *
+ * A type of the writer's own is no more (the typesetting made anew): one that
+ * an element holds or says gives way to the type that comes with Glaukopis
+ * nearest to it, the one it was based on, or the one that was based on, as far
+ * as the types held in the project and those the computer kept say (`before`);
+ * the plain document where neither says. The element says that type, and holds
+ * none, so that it is given it whole; the top always says it, since what it
+ * holds is what it is typeset as where it says nothing.
+ *
+ * The same is written by every copy of a shared project, as by
+ * `contributorsOut`.
+ */
+function typesOut(yNodes: Y.Map<YNode>, before: TypesBefore): boolean {
+  // The writer's own types that the project holds as an earlier version held them, with what each was based on.
+  const own = new Map<string, string>();
+  for (const n of yNodes.values()) {
+    const held = heldBefore(n);
+    const id = str(held?.type.id).trim();
+    if (held && id && held.type.group === 'own') own.set(id, str(held.type.basedOn).trim());
+  }
+  const isOwn = (id: string) => own.has(id) || Object.hasOwn(before, id);
+  const nearest = (id: string): string => {
+    for (let at = id, steps = 0; steps < 16; steps++) {
+      if (Object.hasOwn(before, at)) return before[at];
+      if (!own.has(at)) return at;
+      at = own.get(at) || 'plain';
+    }
+    return 'plain';
+  };
+
+  let changed = false;
+  for (const [id, n] of yNodes) {
+    const held = heldBefore(n);
+    const document = record(n.get('document'));
+    const said = str(document?.template).trim();
+    let says = said && isOwn(said) ? nearest(said) : said;
+    if (held) {
+      const type = { ...held.type };
+      const typeId = str(type.id).trim();
+      if (typeId && isOwn(typeId)) {
+        // The top says the type it is to be given; another element only where it said the one it held.
+        if (id === PROJECT && (!said || said === typeId)) says = nearest(typeId);
+        n.delete(HELD_TYPE);
+      } else {
+        const style = str(type.style).trim() || str(held.format.style).trim();
+        delete type.look;
+        n.set(HELD_TYPE, { type: style ? { ...type, style } : type });
+      }
+      changed = true;
+    }
+    if (says !== said) {
+      n.set('document', { ...document, template: says });
+      changed = true;
+    }
+  }
   return changed;
 }
 
