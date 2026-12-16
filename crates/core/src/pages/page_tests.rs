@@ -167,7 +167,7 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
     let (items, elements, carried) = (&flow.read.items, &flow.read.elements, &flow.read.carried);
     let mut left_out: Vec<usize> = Vec::new();
     for page in pages {
-        for of in page.boxes.iter().filter(|of| of.left != super::paging::Left::default()) {
+        for of in page.boxes.iter().filter(|of| of.over || of.left != super::paging::Left::default()) {
             let things = || of.holds.pieces().iter().flat_map(|piece| &piece.filled.things);
             if matches!(of.holds, Holds::Text(_)) {
                 let from = things().last().map_or(page.from.at.item, |put| put.of.item());
@@ -178,6 +178,11 @@ pub(super) fn may_be_left_out(flow: &Flow, pages: &[Page], element: usize) -> bo
             let by_name = carried.iter().position(|c| c.cargo.id().is_some() && c.cargo.id() == of.named.as_deref());
             let by_last = things().last().and_then(|put| flow.carried_by(put.of.item()));
             left_out.extend(things().map(|put| items[put.of.item()].element));
+            // One that shows nothing of it: what is carried on the pages of the element whose page this is.
+            if things().next().is_none() && of.named.is_none() {
+                let here = (0..carried.len()).filter(|&m| carried[m].of.is_some() && carried[m].of == page.on);
+                left_out.extend(here.filter_map(|m| Some(items[flow.rows.carried(m)?].element)));
+            }
             for n in by_name.into_iter().chain(by_last) {
                 let alike = (0..carried.len()).filter(|&m| carried[m].cargo == carried[n].cargo);
                 left_out.extend(alike.filter_map(|m| Some(items[flow.rows.carried(m)?].element)));

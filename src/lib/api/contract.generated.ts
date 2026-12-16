@@ -7470,6 +7470,22 @@ export const pagesLacks: pages.Lack[] = [
         "foot"
       ]
     }
+  },
+  {
+    "at": [
+      12.0,
+      700.0,
+      180.0,
+      24.0
+    ],
+    "page": 6,
+    "what": {
+      "kind": "words",
+      "sides": [
+        "foot",
+        "outer"
+      ]
+    }
   }
 ];
 
@@ -7975,6 +7991,22 @@ export const pageMaps: pages.PageMap[] = [
         "y": 72.0
       }
     ],
+    "facing": {
+      "boxes": [
+        {
+          "carries": "picture",
+          "height": 500.0,
+          "name": "text",
+          "path": "pages/text/boxes/text",
+          "things": [],
+          "width": 300.0,
+          "x": 72.0,
+          "y": 72.0
+        }
+      ],
+      "left": -419.53,
+      "page": 3
+    },
     "left": true,
     "number": 2,
     "stamp": 8

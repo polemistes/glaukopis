@@ -922,7 +922,9 @@ impl Maker<'_> {
         let Fitted { made: (mut out, mut whole), scale, fits } = found;
         let waits = self.waits(&out.rest);
         let mut left = Left::default();
-        if !out.rest.is_empty() && !later && !waits {
+        // Where nothing of it has room, as in a box whose words are kept off the edge it lies at, nothing may be counted.
+        let dropped = !out.rest.is_empty() && !later && !waits;
+        if dropped {
             // What has no room is not printed, nor does it go on anywhere: it is counted as all of it would be set.
             let (all, _) = fill(ANY, (false, scale));
             left = Left::of(&all.pieces).less(Left::of(&out.pieces));
@@ -934,7 +936,7 @@ impl Maker<'_> {
         }
         // A picture reaches as far as the box itself goes, where that is the edge of the page.
         left = left.and(cut(&mut out.pieces, whole.less(&own).foot()));
-        let over = left != Left::default() || !fits;
+        let over = dropped || left != Left::default() || !fits;
         (PageBox { lines: out.lines, over, left, ..there.holding(whole, Holds::Carried(out.pieces)) }, out.rest)
     }
 

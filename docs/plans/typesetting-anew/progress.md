@@ -1202,3 +1202,28 @@ For the steps that come:
 
 - Shift and a click do not make a selection on the pages longer.
 - The other languages get the new words in a round (there were none in this step).
+
+
+## Step 27b, boxes as the owner wants them (2026-12-16)
+
+**Built** (record 0217): nothing is printed beyond a box. In `filling.rs` a box that is full keeps what it was filled with in its own
+room, the rest is dropped, and `PageBox.left` counts it by setting all of it once more with any height, the difference of the two; what
+stands past the foot all the same, as a picture higher than the box first in it, is cut whole (`cut`), with what is in the cells of a
+table cut so. Running text made as small as it may be (`made_smaller`) is drawn as it was set in its room and goes on in the state of all
+of it set. A box that was drawn for something knows whether another is still to come (`drawn_later`, worked out on each page from the
+pins not yet passed, less those on the page), and else is the last. `Page::shows_no_words` is the page left empty alone: not the first,
+none drawn on it, not laid by hand. A box that is drawn goes with the middle letter of its page's text (`letterOf` in `drawn-boxes.ts`,
+and the dice of the book draw so too). Three helpers on Opus: the borders of all boxes and a box dragged to another page (`borders/`,
+`moving/across.ts`, `PageMap.empty`); said before printing or exporting (`print/short.ts`, `ShortDialog.svelte`); and the edge of the
+page (`pad_on` in `sheet.rs`, `Lacking::Words` in `lacks.rs`, `PageMap.facing` and `facingAt` in `under.ts`). The main thread measured
+what is cut from a box's own edge so that a picture reaching it is kept, and had a click on the words of a box that the running text
+goes round take those words (`rightUnder`).
+
+- **The checks that every letter stands somewhere** (`nothing_is_lost`, `maps_are_right`) let pass what a box says it left out, by
+  `may_be_left_out` of `page_tests.rs`: all that the box carries, also a part that several elements are, what is under it, and of the
+  running text all that its page was to hold. `nothing_past_a_box` holds the boxes that carry something, and the running text where it
+  left something out.
+- **The running text may still stand past the foot of its own box** where nothing else can hold it, as a picture higher than any page,
+  or a line where the foot was adjusted: lines, margins and what is too wide are step 27d.
+- In the dice of boxes the sixteenth design has an element and all under it in one box of the first page, which now leaves out what has
+  no room: no heading is run into its text there any more, and the dice do not ask it of that design.

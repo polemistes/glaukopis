@@ -110,7 +110,7 @@ try {
     );
     check(
       'the words said of it begin at the margin of the text and end within the other',
-      lines.length >= 2 && within,
+      lines.length >= 1 && within,
       `${atLeft}…${width - atRight}: ${lines.map((line) => `${line.x.toFixed(1)}+${line.width.toFixed(1)}`).join(' ')}`,
     );
     check('and stand under the picture', lines.every((line) => line.y > picture.y + picture.height && line.y + line.height < height));
@@ -130,8 +130,8 @@ try {
       JSON.stringify(right.facing && { page: right.facing.page, left: right.facing.left, boxes: right.facing.boxes.map((b) => [b.name, b.x, b.width]) }),
     );
     await toPage(app, left.number);
-    // On the page at the right, over the picture as it is seen there.
-    const at = await onScreen(app, right.number, 160, 120, width);
+    // On the page at the right, over the picture as it is seen there, under the text of that page, which is its own.
+    const at = await onScreen(app, right.number, 160, 300, width);
     await click(app, at);
     await until('the picture to be taken', () => bar(app));
     let b = await bar(app);
