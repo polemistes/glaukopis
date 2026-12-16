@@ -932,3 +932,61 @@ fn the_authors_of_a_chapter_stand_under_its_name_in_word() {
     let m = made(&s, &r, "authors-anonymous");
     assert!(!m.document.contains("Ann Owl"));
 }
+
+/// A book of songs whose registers list the first lines of the songs, in the order of the Norwegian alphabet, and the
+/// songs alone, which a field of Word or an index of Writer cannot do: written out as they stand on the pages, each
+/// entry leading to its song and with the number of its page as Word and Writer count their pages.
+#[test]
+fn a_contents_that_no_field_can_make_is_written_as_it_stands_on_the_pages_in_word_and_writer() {
+    use crate::pages::listing_tests::{FIRST_LINES, TITLES, songbook};
+    let Some(s) = setup() else { return };
+    let (document, within) = songbook();
+    let mut r = Request::new(document, "chicago-notes-bibliography", Some(of_type(&s, "poems")), "songbook");
+    r.within = within;
+    let m = made(&s, &r, "songbook");
+    let x = &m.document;
+    let tree = Tree::parse(x).unwrap();
+    let entries: Vec<String> = tree
+        .descendants()
+        .filter(|n| is(*n, "p") && val(*n, "pPr/pStyle", "val").is_some_and(|style| style.starts_with("TOC")))
+        .map(words_in)
+        .collect();
+    let all: Vec<&str> = TITLES.iter().chain(&FIRST_LINES).copied().collect();
+    assert_eq!(entries, all, "{x}");
+    assert!(!x.contains("TOC \\o"), "no field of Word makes them: {x}");
+    // Each leads to its song, and the number of its page is that of a place Word knows, which is at the song.
+    let fields: Vec<&str> =
+        x.match_indices("PAGEREF ").map(|(at, _)| x[at + 8..].split_whitespace().next().unwrap()).collect();
+    assert_eq!(fields.len(), all.len(), "{x}");
+    for name in fields {
+        assert!(name.starts_with("_Toc8") && name.len() <= 40, "{name}");
+        assert_eq!(x.matches(&format!("w:name=\"{name}\"")).count(), 1, "{name}");
+    }
+    for link in tree.descendants().filter(|n| is(*n, "hyperlink")) {
+        let to = link.attribute((W, "anchor")).unwrap();
+        assert_eq!(x.matches(&format!("w:name=\"{to}\"")).count(), 1, "{to}");
+    }
+
+    // Writer has the same, each with the number of the page of the place it leads to.
+    fs::create_dir_all(s.work.join("out")).unwrap();
+    let path = s.work.join("out").join("songbook.odt");
+    export(&s.ctx(), &r, Target::Odt, &path, &ExportOptions::default()).unwrap();
+    if let Some(to) = std::env::var_os("GLAUKOPIS_LOOK") {
+        fs::copy(&path, Path::new(&to).join("songbook.odt")).unwrap();
+    }
+    let content = unzip(&path, "content.xml");
+    let tree = Tree::parse(&content).unwrap();
+    let said = |n: Node| -> String { n.descendants().filter(|n| n.is_text()).filter_map(|n| n.text()).collect() };
+    let entries: Vec<Node> = tree
+        .descendants()
+        .filter(|n| n.tag_name().name() == "p")
+        .filter(|n| n.attributes().any(|a| a.name() == "style-name" && a.value().starts_with("Contents_20_")))
+        .collect();
+    let words: Vec<String> = entries.iter().map(|n| said(*n).trim_end_matches(char::is_numeric).to_owned()).collect();
+    assert_eq!(words, all, "{content}");
+    for entry in entries {
+        let page = entry.descendants().find(|n| n.tag_name().name() == "bookmark-ref").unwrap();
+        let name = page.attributes().find(|a| a.name() == "ref-name").unwrap().value();
+        assert!(content.contains(&format!("text:name=\"{name}\"")), "{name}: {content}");
+    }
+}

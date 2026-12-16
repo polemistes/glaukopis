@@ -2252,6 +2252,8 @@ dependencies = [
  "hayro-jbig2",
  "hayro-jpeg2000",
  "hypher",
+ "icu_collator",
+ "icu_locale_core",
  "icu_properties",
  "icu_segmenter",
  "image",

@@ -978,7 +978,11 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             // the mark left here (`after::placed_lists`).
             Item::Made(GeneratedPart::Contents, by) => {
                 let named = headed(by, &words("document-contents"));
-                if latex {
+                // One that lists what no program makes of the names alone is written out as it stands on the pages.
+                if let Some(listed) = by.and_then(|part| part.there.listed.as_ref()) {
+                    over_list(by, &named, &mut blocks);
+                    blocks.extend(made::written_contents(listed, target, &converter));
+                } else if latex {
                     over_list(by, &named, &mut blocks);
                     blocks.push(raw("latex", "\\tableofcontents"));
                 } else if target == Target::Epub {

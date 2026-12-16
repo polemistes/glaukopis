@@ -551,6 +551,20 @@ adjust-notes-most = Mest av en side
     .also = fortsetter
 adjust-contents-upto = Går ned til
     .also = dybde, nivå
+adjust-contents-lists = Viser
+    .also = førstelinjer, register, førstelinjeregister
+adjust-contents-names = Navn
+adjust-contents-words = Første ord
+# Navnet på hvert element, og de første ordene der det ikke har noe.
+adjust-contents-both = Navn, ellers første ord
+adjust-contents-order = Rekkefølge
+    .also = alfabetisk, sortering
+adjust-contents-document = Som i dokumentet
+adjust-contents-alphabet = Alfabetisk
+adjust-contents-of = Bare
+    .also = register, dikt, sanger
+# Alle elementer så langt ned som innholdsfortegnelsen går, og ikke bare de av én del eller inndeling.
+adjust-contents-all = Alle
 adjust-lines-every = Hver så mange linjer
 adjust-lines-side = Side
 adjust-lines-pages = Fra 1 på hver side

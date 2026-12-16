@@ -89,6 +89,8 @@ pub mod letters;
 pub mod lines;
 #[cfg(test)]
 mod lines_tests;
+#[cfg(test)]
+pub(crate) mod listing_tests;
 mod made;
 #[cfg(test)]
 mod made_tests;

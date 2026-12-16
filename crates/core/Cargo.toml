@@ -79,6 +79,10 @@ comemo = "0.5"
 # told apart, and words divided. All of them are what Typst itself uses, and
 # come with it.
 icu_segmenter = "2"
+# The order of the alphabet of a language, for a contents in that order
+# (`pages/made.rs`). It is what Typst sorts a bibliography by, and comes with it.
+icu_collator = "2"
+icu_locale_core = "2"
 unicode-segmentation = "1"
 hypher = "0.1"
 # Whether the maker of a font lets its file be handed on, as it says itself

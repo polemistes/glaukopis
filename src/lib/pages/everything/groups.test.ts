@@ -453,6 +453,59 @@ describe('everything about one thing', () => {
     ]);
   });
 
+  it('of an entry of a contents says what it lists, in which order and of which, and for that contents alone', () => {
+    const q = new Project(null);
+    q.begin('Songs');
+    const register = q.addChild(PROJECT, { title: 'First lines', body: '' })!;
+    const song = q.addChild(PROJECT, { title: 'The wave', body: 'The sea strikes the rock.' })!;
+    q.setKind([song], q.createKind({ name: 'Song', colour: 'teal', template: '' })!);
+    const at: About = { project: q, at: PROJECT, pages: [size], single: false, called: {} };
+    const entry = thing({
+      place: { element: register, steps: [{ made: 0 }] },
+      style: 'contents-1',
+    });
+    const names = ['upto', 'lists', 'order', 'of'].map((name) => `contents/${name}`);
+    const said = {
+      'contents/upto': 3,
+      'contents/lists': 'names',
+      'contents/order': 'document',
+      'contents/of': '',
+    };
+    const of = taken(
+      textOf(entry),
+      told(said, {
+        path: 'styles/contents-1',
+        paths: Object.fromEntries(names.map((n) => [n, n])),
+      }),
+      page({ boxes: [box([entry])], within: [register, PROJECT], from: undefined }),
+    );
+    const dials = groupsOf(of, at).flatMap((group) => group.dials);
+    const one = (id: string) => dials.find((dial) => dial.id === id)!;
+    expect(one('contentsLists').choices!.map((choice) => choice.label)).toEqual([
+      'Names',
+      'First words',
+      'Names, else first words',
+    ]);
+    expect(one('contentsOrder').choices!.map((choice) => choice.label)).toEqual([
+      'As in the document',
+      'Alphabetical',
+    ]);
+    // Of which: the divisions of the document and the parts of the writer's own that its elements are; or all.
+    expect(one('contentsOf').choices!.map((choice) => choice.value)).toEqual([
+      'part',
+      'chapter',
+      'Song',
+    ]);
+    expect(one('contentsOf').none).toBe('All');
+    // What is made has no place of its own: it is said in the contents, for that alone, or everywhere.
+    const all = placesOf(of, at);
+    expect(all.map((place) => place.name)).toEqual(['In First lines', 'Everywhere like this']);
+    expect(fixed(one('contentsOrder'), all[0], 'alphabet').said).toEqual({
+      'contents/order': 'alphabet',
+    });
+    expect(fixed(one('contentsOf'), all[0], 'Song').said).toEqual({ 'contents/of': 'Song' });
+  });
+
   it('of a cell holds for that, for its row or for its column, and how wide it is for the last alone', () => {
     const things = tableAt(60).map((one) => ({ ...one, place: { ...one.place, element: tides } }));
     const table = { kind: 'table' as const, place: things[0].place, style: 'table' };

@@ -32,6 +32,7 @@ use super::held::Pictures;
 use super::keeping::Kept;
 use super::letters::Shaped;
 use super::made::AUTHORS;
+pub use super::made::Listed;
 use super::order::{Division, Stretch, in_order};
 use super::picture::{self, Shown as Seen};
 use super::ready::{Came, Ready, Thing, To, Wish, Wished};
@@ -416,6 +417,9 @@ pub struct Read {
     pub said: Vec<String>,
     /// The pictures that its design holds, which stand in no row.
     pub pictures: Pictures,
+    /// What each contents lists that asks what Word and Writer cannot make of
+    /// the names alone, by the number of its element (`made.rs`).
+    pub listed: HashMap<usize, Vec<Listed>>,
 }
 
 impl Read {
@@ -506,6 +510,9 @@ pub struct Told {
     /// The document's own text begins with it, and the pages before it are numbered by themselves, so, by an example:
     /// `i`. Its first page then has the number 1, as the document's pages are numbered.
     pub front: Option<String>,
+    /// Of a contents that asks what Word and Writer cannot make of the names alone: its entries as they stand on the
+    /// pages.
+    pub listed: Option<Vec<Listed>>,
     /// The line of its authors, where it has one.
     pub authors: Option<Byline>,
 }
@@ -554,6 +561,7 @@ pub fn told(doc: &Document, design: &Design, nearer: &Nearer) -> (Vec<Told>, Has
             level: stretch.level,
             front: front.filter(|front| front.text == n).map(|front| front.numbers.clone()),
             authors: byline(&read.items[element.items.clone()], stretch, doc.language.as_deref()),
+            listed: read.listed.get(&n).cloned(),
         }
     });
     (all.collect(), things)
@@ -789,7 +797,7 @@ pub(super) struct Reader<'a> {
     pub(super) row: &'a [Stretch<'a>],
     /// The design of the document, and those that hold within elements of it.
     pub(super) whole: &'a Design,
-    within: &'a Within,
+    pub(super) within: &'a Within,
     /// The one that holds where it reads now, and its number among them.
     pub(super) design: &'a Design,
     by: usize,

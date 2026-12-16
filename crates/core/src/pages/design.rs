@@ -294,18 +294,61 @@ pub struct Labels {
     pub equation: String,
 }
 
-/// What is told of in a contents.
+/// What is told of in a contents. Said within the element of one contents, it
+/// holds for that alone (`within.rs`): so a book of songs has one of titles and
+/// one of first lines.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Contents {
     /// The elements whose names are in it.
     pub upto: DownTo,
+    /// What it says of each.
+    pub lists: Lists,
+    /// In which order they stand.
+    pub order: Order,
+    /// Only the elements that are this part or this division, by its name,
+    /// however deep they stand; all as deep as `upto` says where it is empty.
+    pub of: String,
 }
 
 impl Default for Contents {
     fn default() -> Self {
-        Contents { upto: DownTo::Depth(3) }
+        Contents { upto: DownTo::Depth(3), lists: Lists::default(), order: Order::default(), of: String::new() }
     }
+}
+
+impl Contents {
+    /// It asks what a program that makes a contents of the names of a document
+    /// by itself cannot do, as Word and Writer do: so it is written out as it
+    /// stands on the pages.
+    pub fn is_own(&self) -> bool {
+        self.lists != Lists::Names || self.order != Order::Document || !self.of.trim().is_empty()
+    }
+}
+
+/// What a contents says of an element.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Lists {
+    /// Its name.
+    #[default]
+    Names,
+    /// Its first words: the first line of verse, or as many words as have room
+    /// in one line of the entry.
+    Words,
+    /// Its name, or its first words where it has none.
+    Both,
+}
+
+/// The order of the entries of a contents.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Order {
+    /// That of the document.
+    #[default]
+    Document,
+    /// That of the alphabet of the document's language.
+    Alphabet,
 }
 
 impl Default for Notes {

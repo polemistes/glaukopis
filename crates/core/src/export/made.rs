@@ -23,9 +23,11 @@ use std::collections::{BTreeSet, HashMap};
 use serde_json::{Value, json};
 
 use super::form::There;
+use super::package::xml;
 use super::{Target, half_title, keywords, raw, title_page};
-use crate::document::pandoc::Converter;
-use crate::document::{About, Contributor, Document, Inline, Role, Section};
+use crate::document::pandoc::{Converter, anchor_of};
+use crate::document::{About, Contributor, Document, Inline, Role, Section, plain};
+use crate::pages::reading::Listed;
 use crate::templates::GeneratedPart;
 use crate::tr;
 
@@ -299,7 +301,9 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                 GeneratedPart::ListOfFigures => ("lof", "figure"),
                 _ => ("lot", "table"),
             };
-            if latex {
+            if let Some(listed) = here.there.listed.as_ref().filter(|_| list == "toc") {
+                out.extend(written_contents(listed, m.target, m.converter));
+            } else if latex {
                 let name = mark_name(n);
                 out.push(raw(
                     "latex",
@@ -352,6 +356,103 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
         GeneratedPart::Body | GeneratedPart::Notes => {}
     }
     (out, said)
+}
+
+/// A contents that lists what no program makes of the names alone, written
+/// out as it stands on the pages: the first words of the elements, those of one
+/// part or division, or in the order of the alphabet. Each entry says its
+/// number and its words, and leads to its element. In Word the number of its
+/// page is a field of the page of that element, which Word fills as it counts
+/// its pages (named by `word::lists::own_pages`); in Writer the same; in LaTeX
+/// `\pageref`; on the web, in an e-book and in Markdown, which have no pages,
+/// it is a list of links.
+pub(crate) fn written_contents(listed: &[Listed], target: Target, converter: &Converter) -> Vec<Value> {
+    let said = |entry: &Listed| {
+        let words = plain(&entry.words);
+        let number = entry.number.trim();
+        if number.is_empty() { words } else { format!("{number} {words}").trim().to_owned() }
+    };
+    let to = |entry: &Listed| entry.element.as_deref().map(anchor_of);
+    match target {
+        Target::Docx => listed
+            .iter()
+            .map(|entry| {
+                let words = format!("<w:r><w:t xml:space=\"preserve\">{}</w:t></w:r>", xml(&said(entry)));
+                let style = format!("<w:pPr><w:pStyle w:val=\"TOC{}\"/></w:pPr>", entry.level.clamp(1, 6));
+                let p = match to(entry) {
+                    Some(to) => format!(
+                        "<w:p>{style}<w:hyperlink w:anchor=\"{0}\" w:history=\"1\">{words}</w:hyperlink><w:r><w:tab/></w:r>{1}</w:p>",
+                        xml(&to),
+                        page_field(&to)
+                    ),
+                    None => format!("<w:p>{style}{words}</w:p>"),
+                };
+                raw("openxml", p)
+            })
+            .collect(),
+        Target::Odt => listed
+            .iter()
+            .map(|entry| {
+                let style = format!("Contents_20_{}", entry.level.clamp(1, 10));
+                let words = xml(&said(entry));
+                let p = match to(entry) {
+                    Some(to) => format!(
+                        "<text:p text:style-name=\"{style}\"><text:a xlink:type=\"simple\" xlink:href=\"#{0}\" \
+                         text:style-name=\"Internet_20_link\" text:visited-style-name=\"Internet_20_link\">{words}</text:a>\
+                         <text:tab/><text:bookmark-ref text:reference-format=\"page\" text:ref-name=\"{0}\">1</text:bookmark-ref></text:p>",
+                        xml(&to)
+                    ),
+                    None => format!("<text:p text:style-name=\"{style}\">{words}</text:p>"),
+                };
+                raw("opendocument", p)
+            })
+            .collect(),
+        Target::Latex => listed
+            .iter()
+            .map(|entry| {
+                let tex = |tex: String| json!({"t": "RawInline", "c": ["latex", tex]});
+                let mut words = converter.inlines(&entry.words);
+                let number = entry.number.trim();
+                if !number.is_empty() {
+                    words.splice(0..0, [json!({"t": "Str", "c": number}), json!({"t": "Space"})]);
+                }
+                let line = match to(entry) {
+                    Some(to) => [
+                        vec![tex(format!("\\noindent\\hyperref[{to}]{{"))],
+                        words,
+                        vec![tex(format!("}}\\dotfill\\pageref{{{to}}}"))],
+                    ]
+                    .concat(),
+                    None => [vec![tex("\\noindent ".into())], words].concat(),
+                };
+                json!({"t": "Para", "c": line})
+            })
+            .collect(),
+        Target::Html | Target::Epub | Target::Markdown => {
+            let items: Vec<(u8, Vec<Value>, String)> = listed
+                .iter()
+                .filter_map(|entry| {
+                    let mut words = converter.inlines(&entry.words);
+                    let number = entry.number.trim();
+                    if !number.is_empty() {
+                        words.splice(0..0, [json!({"t": "Str", "c": number}), json!({"t": "Space"})]);
+                    }
+                    Some((1, words, to(entry)?))
+                })
+                .collect();
+            if items.is_empty() { Vec::new() } else { vec![bullets(&items)] }
+        }
+    }
+}
+
+/// The field of Word that says the number of the page a place is on, by the name of that place, which is given one
+/// that Word knows when the document is made (`word::lists::own_pages`).
+pub(crate) fn page_field(to: &str) -> String {
+    format!(
+        "<w:r><w:fldChar w:fldCharType=\"begin\" w:dirty=\"true\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> PAGEREF {} \\h </w:instrText></w:r>\
+         <w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t></w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r>",
+        xml(to)
+    )
 }
 
 /// The keys of references, by their ids, as the document cites them.

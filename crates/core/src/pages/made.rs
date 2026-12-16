@@ -16,7 +16,13 @@
 //! has, `{number} {name}\t{page}` where nothing else is said. The number of
 //! the page is known when the pages are made, and has its place until then
 //! ([`Field`](super::ready::Field)).
+//!
+//! A contents lists what the design says within it, or else in the document
+//! ([`Contents`]): the names of the elements, their first words, or the name
+//! and else the first words; in the order of the document or of the alphabet
+//! of its language; all so deep, or those of one part or division.
 
+use std::borrow::Cow;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -26,12 +32,14 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use super::carried::AsDeep;
 use super::counting::{Sign, Written};
-use super::design::{AuthorsAt, BYLINE, Contents, DownTo};
+use super::design::{AuthorsAt, BYLINE, Contents, DownTo, Lists, Order};
 use super::letters;
 use super::order::Stretch;
 use super::reading::{Here, Item, Place, Reader, Stands, Step, Text, Under, What};
 use super::ready::{Came, Ready, THING, To};
-use super::settings::{Said, key_of};
+use super::settings::{Look, Said, key_of};
+use super::sheet::{Carries, same_name};
+use crate::document::kinds::{OwnKind, facts};
 use crate::document::{Block, Contributor, Document, Inline, Role, plain, term, walk};
 use crate::export::{affiliation_lines, joined, role_lines};
 use crate::templates::GeneratedPart;
@@ -84,9 +92,24 @@ struct Entry<'a> {
     style: String,
     /// What it is one of: two after one another have their own room between them.
     kind: &'static str,
-    number: &'a str,
-    name: &'a [Inline],
+    number: String,
+    /// The name of what it tells of, or the first words of that.
+    name: Cow<'a, [Inline]>,
     to: To,
+}
+
+/// An entry of a contents as the kinds of file that have no pages of ours are
+/// told it, where they cannot make it of the names alone (`Told::listed`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Listed {
+    /// The id of the element it leads to.
+    pub element: Option<String>,
+    /// How deep the name of that stands: 1 for the first under the document.
+    pub level: u8,
+    /// Its number, where the entry has one.
+    pub number: String,
+    /// Its name, or its first words, as the entry says them.
+    pub words: Vec<Inline>,
 }
 
 /// One piece of what an entry says.
@@ -211,48 +234,153 @@ impl<'a> Reader<'a> {
     }
 
     /// The elements under the one that it stands under, as deep as the design
-    /// says, those with a name that is printed and those with a number.
+    /// says or those of one part or division, those with a name that is printed
+    /// and those with a number: each by its name, its first words or both, in
+    /// the order of the document or of the alphabet.
     fn contents(&mut self, n: usize, place: &Place, items: &mut Vec<Item>) {
-        let said = self.design.contents.upto.clone();
+        let said = self.design.contents.clone();
         // A division that the document does not have says nothing of how deep it is.
-        let upto = match &said {
+        let upto = match &said.upto {
             DownTo::Division(name) if self.whole.division(name).is_none() => Contents::default().upto,
-            _ => said,
+            upto => upto.clone(),
         };
+        let only = Some(said.of.trim()).filter(|of| !of.is_empty());
         let mut deep = AsDeep::of(&upto, self.whole);
         let over = self.settled[n].over;
         let about = self.about(n);
         // The notes at the end of all of it stand where they come, under the name over them.
         let title = Sign::words(&self.whole.notes.title, self.language).trim().to_owned();
         let named = !title.is_empty();
-        let title = [Inline::Text { text: title, marks: Default::default() }];
+        let title = vec![Inline::Text { text: title, marks: Default::default() }];
         let ends = self.ends.clone();
         let mut ends = ends.iter().filter(|(end, _)| named && over.is_none() && end.of.is_none());
         let mut ends = ends.by_ref().filter_map(|(end, made)| Some((end.at, (*made)?))).peekable();
-        let mut end_here = |reader: &mut Self, at: usize, items: &mut Vec<Item>| {
-            while let Some((_, made)) = ends.next_if(|(end, _)| *end <= at) {
-                let style = reader
-                    .design
-                    .style_named("contents-notes")
-                    .map_or_else(|| reader.design.at_depth(CONTENTS, 1), str::to_owned);
-                let entry = Entry { style, kind: CONTENTS, number: "", name: &title, to: To::Element(made) };
-                reader.entry(entry, place, items);
-            }
+        let notes_style = self.design.style_named("contents-notes").map(str::to_owned);
+        let notes_style = notes_style.unwrap_or_else(|| self.design.at_depth(CONTENTS, 1));
+        let ended = |made: usize| Entry {
+            style: notes_style.clone(),
+            kind: CONTENTS,
+            number: String::new(),
+            name: Cow::Owned(title.clone()),
+            to: To::Element(made),
         };
+        // How wide a line of the running text is where it stands, which first words are cut to.
+        let column = (said.lists != Lists::Names).then(|| self.column(n));
         let row = self.row;
+        let mut entries: Vec<(Option<usize>, Entry<'a>)> = Vec::new();
         for (m, stretch) in row.iter().enumerate().take(about.end) {
-            end_here(self, m, items);
+            while let Some((_, made)) = ends.next_if(|(end, _)| *end <= m) {
+                entries.push((None, ended(made)));
+            }
             let deep = deep.at(stretch, self.settled[m].over);
             let Some((number, name)) = self.listed(m) else { continue };
-            if !deep || !about.contains(&m) || Some(m) == over {
+            let wanted = match only {
+                Some(of) => stretch.names().any(|name| same_name(name, of)),
+                None => deep,
+            };
+            if !wanted || !about.contains(&m) || Some(m) == over {
                 continue;
             }
             let number = number.to_owned();
             let style = self.entry_style(stretch);
-            let entry = Entry { style, kind: CONTENTS, number: &number, name, to: To::Element(m) };
+            // A part of a kind, as a dedication or the copyright, has no first words to be listed by.
+            let words = column.filter(|_| stretch.part.is_none() && !stretch.makes);
+            let has_name = !plain(name).is_empty() || has_formula(name);
+            let name = match (said.lists, words) {
+                (Lists::Words, Some(column)) => Cow::Owned(self.first_words(m, &style, &number, column)),
+                (Lists::Words, None) => Cow::Owned(Vec::new()),
+                (Lists::Both, Some(column)) if !has_name => Cow::Owned(self.first_words(m, &style, &number, column)),
+                _ => Cow::Borrowed(name),
+            };
+            entries.push((Some(m), Entry { style, kind: CONTENTS, number, name, to: To::Element(m) }));
+        }
+        for (_, made) in ends {
+            entries.push((None, ended(made)));
+        }
+        if said.order == Order::Alphabet {
+            in_alphabet(&mut entries, self.language);
+        }
+        if said.is_own() {
+            // What says nothing is not printed, nor told.
+            let says = |entry: &Entry| {
+                !plain(&entry.name).is_empty() || has_formula(&entry.name) || !entry.number.trim().is_empty()
+            };
+            let told = entries.iter().filter(|(_, entry)| says(entry)).filter_map(|(m, entry)| {
+                let stretch = &self.row[(*m)?];
+                Some(Listed {
+                    element: stretch.element.map(str::to_owned),
+                    level: stretch.level.max(1),
+                    number: entry.number.clone(),
+                    words: entry.name.to_vec(),
+                })
+            });
+            self.out.listed.insert(n, told.collect());
+        }
+        for (_, entry) in entries {
             self.entry(entry, place, items);
         }
-        end_here(self, usize::MAX, items);
+    }
+
+    /// How wide a line of the running text is on the first page of an element
+    /// where it stands: the box that carries the text there, less what stands
+    /// within its edges, in its first column.
+    fn column(&self, n: usize) -> f64 {
+        let pages = self.settled[n].on.and_then(|on| self.settled[on].pages.as_ref());
+        let pages = pages.unwrap_or(&*self.out.pages);
+        let design = self.within.design(pages.by).unwrap_or(self.whole);
+        let Some(name) = pages.designs.first() else { return f64::INFINITY };
+        let page = design.page(name, false);
+        let boxes = design.boxes_of(name);
+        let Some((_, text)) = boxes.iter().find(|(_, of)| of.carries == Carries::Text) else {
+            return (page.width - page.inner - page.outer).max(0.0);
+        };
+        let pad = text.pad();
+        let width = (text.place(&page, false, None).width - pad.start - pad.end).max(0.0);
+        text.columns_in(width).first().map_or(width, |column| column.1)
+    }
+
+    /// The first words of an element, by its number in the row: the first line
+    /// of its verse, or as many words as have room in one line of its entry
+    /// with the rest of what that says. They are those of the first paragraph
+    /// of its text, or of what stands under it, that has words, passing over
+    /// what stands at the head of a part, an epigraph and the words under it.
+    fn first_words(&mut self, m: usize, style: &str, number: &str, column: f64) -> Vec<Inline> {
+        let (row, doc) = (self.row, self.doc);
+        let own = &doc.kinds;
+        let under = row[m + 1..].iter().take_while(|stretch| stretch.depth > row[m].depth);
+        let Some((kind, content)) =
+            std::iter::once(&row[m]).chain(under).find_map(|stretch| first_paragraph(stretch.blocks, own))
+        else {
+            return Vec::new();
+        };
+        let words: Vec<Inline> = content.iter().filter(|inline| is_said(inline)).cloned().collect();
+        let verse = facts(kind, own).base == "line" || words.iter().any(|inline| matches!(inline, Inline::Break));
+        if verse {
+            let line = words.split(|inline| matches!(inline, Inline::Break)).find(|line| !plain(line).is_empty());
+            return trimmed(line.unwrap_or_default().to_vec());
+        }
+        let look = self.under(Stands::of(style)).look.clone();
+        let room = column - look.indent_start - look.indent_end - self.besides(&look, number);
+        let key = key_of(&look);
+        let fits = |words: &[Inline]| letters::sign(&said_of(words), &look, key).2 <= room;
+        trimmed(as_many(&words, fits))
+    }
+
+    /// How wide what an entry says besides the name is: its number, the
+    /// number of its page and the room before that, and its words.
+    fn besides(&self, look: &Arc<Look>, number: &str) -> f64 {
+        let key = key_of(look);
+        let width = |words: &str| if words.is_empty() { 0.0 } else { letters::sign(words, look, key).2 };
+        let all = Says::read(&look.entry, self.language);
+        let widths = all.iter().map(|says| match says {
+            Says::Words(words) => width(&words.replace('\t', "")),
+            Says::Number if number.trim().is_empty() => 0.0,
+            Says::Number => width(number),
+            // A tab leaves room before it: as much as the letters are high.
+            Says::Page => width(self.noughts) + look.size,
+            Says::Name => 0.0,
+        });
+        widths.sum()
     }
 
     /// The style of an entry: by what its element is as a part or a division,
@@ -284,8 +412,8 @@ impl<'a> Reader<'a> {
                 let number = self.numbers.get(&std::ptr::from_ref(block)).map(|written| written.called.clone());
                 // One that nothing can point to is found by the element it stands in.
                 let to = if id.is_empty() { To::Element(m) } else { To::Thing(id.into()) };
-                let number = number.unwrap_or_default();
-                self.entry(Entry { style: style.into(), kind: style, number: &number, name, to }, place, items);
+                let (number, name) = (number.unwrap_or_default(), Cow::Borrowed(name));
+                self.entry(Entry { style: style.into(), kind: style, number, name, to }, place, items);
             }
         }
     }
@@ -309,18 +437,18 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 Says::Number if entry.number.trim().is_empty() => continue,
-                Says::Name if plain(entry.name).is_empty() && !has_formula(entry.name) => continue,
+                Says::Name if plain(&entry.name).is_empty() && !has_formula(&entry.name) => continue,
                 _ => {}
             }
             self.words(&mut ready, &std::mem::take(&mut between), &under.look, &mut here);
             match says {
                 Says::Number => {
                     let look = self.sign_look(&under, &entry.style);
-                    self.words(&mut ready, entry.number, &look, &mut here);
+                    self.words(&mut ready, &entry.number, &look, &mut here);
                     anything = true;
                 }
                 Says::Name => {
-                    self.name(&mut ready, &under, entry.name, &mut here);
+                    self.name(&mut ready, &under, &entry.name, &mut here);
                     anything = true;
                 }
                 Says::Page => {
@@ -527,6 +655,127 @@ fn join(before: &mut String, after: &str, first: bool) {
 
 fn has_formula(list: &[Inline]) -> bool {
     list.iter().any(|inline| matches!(inline, Inline::Math { .. }))
+}
+
+/// The first paragraph with words in a text, with the kind it is of: none that
+/// stands at the head of a part, as an epigraph and the words under it.
+fn first_paragraph<'b>(blocks: &'b [Block], own: &[OwnKind]) -> Option<(&'b str, &'b [Inline])> {
+    blocks.iter().find_map(|block| match block {
+        Block::Paragraph { name, content, .. } => {
+            let heads = matches!(facts(name, own).base, "epigraph" | "attribution");
+            let said = content.iter().any(|inline| is_said(inline) && !matches!(inline, Inline::Break));
+            (!heads && said && !plain(content).is_empty()).then_some((name.as_str(), content.as_slice()))
+        }
+        Block::Parallel { left, .. } => first_paragraph(left, own),
+        Block::Row { items } => first_paragraph(items, own),
+        _ => None,
+    })
+}
+
+/// What of a text its first words are made of: its words, its formulas and where its lines end.
+fn is_said(inline: &Inline) -> bool {
+    matches!(inline, Inline::Text { .. } | Inline::Math { .. } | Inline::Break)
+}
+
+/// Words in plain letters as they are measured, a formula by what is written of it.
+fn said_of(words: &[Inline]) -> String {
+    let mut out = String::new();
+    for inline in words {
+        match inline {
+            Inline::Text { text, .. } => out.push_str(text),
+            Inline::Math { tex } => out.push_str(tex),
+            _ => out.push(' '),
+        }
+    }
+    out
+}
+
+/// The most whole words from the first that `fits` lets stand together, and
+/// the first word at least. A formula is one word.
+fn as_many(words: &[Inline], fits: impl Fn(&[Inline]) -> bool) -> Vec<Inline> {
+    // Where each word ends: the inline, and how far into its text.
+    let mut ends: Vec<(usize, usize)> = Vec::new();
+    for (i, inline) in words.iter().enumerate() {
+        match inline {
+            Inline::Text { text, .. } => {
+                let found = text.split_word_bound_indices().filter(|(_, word)| !word.trim().is_empty());
+                ends.extend(found.map(|(at, word)| (i, at + word.len())));
+            }
+            _ => ends.push((i, 0)),
+        }
+    }
+    let cut = |&(i, at): &(usize, usize)| -> Vec<Inline> {
+        let mut out = words[..i].to_vec();
+        match &words[i] {
+            Inline::Text { text, marks } => {
+                out.push(Inline::Text { text: text[..at].to_owned(), marks: marks.clone() })
+            }
+            other => out.push(other.clone()),
+        }
+        out
+    };
+    // So many have room, and more have not: found by halves, as no line has room for many words.
+    let (mut fit, mut over) = (0, ends.len().min(60) + 1);
+    while over - fit > 1 {
+        let half = (fit + over) / 2;
+        if fits(&cut(&ends[half - 1])) {
+            fit = half;
+        } else {
+            over = half;
+        }
+    }
+    ends.get(fit.max(1) - 1).map(cut).unwrap_or_default()
+}
+
+/// Words without the spaces at their two ends.
+fn trimmed(mut words: Vec<Inline>) -> Vec<Inline> {
+    while let Some(Inline::Text { text, .. }) = words.first_mut() {
+        *text = text.trim_start().to_owned();
+        if !text.is_empty() {
+            break;
+        }
+        words.remove(0);
+    }
+    while let Some(Inline::Text { text, .. }) = words.last_mut() {
+        *text = text.trim_end().to_owned();
+        if !text.is_empty() {
+            break;
+        }
+        words.pop();
+    }
+    words
+}
+
+/// Puts entries in the order of the alphabet of a language, by what they say
+/// of their elements: signs and spaces count for nothing there, and two that
+/// say the same stand in the order of the document.
+fn in_alphabet<T>(entries: &mut [(T, Entry)], language: Option<&str>) {
+    use icu_collator::Collator;
+    use icu_collator::options::{AlternateHandling, CollatorOptions};
+    use icu_locale_core::Locale;
+    let locale = language.and_then(|tag| Locale::try_from_str(tag).ok()).unwrap_or(Locale::UNKNOWN);
+    let mut options = CollatorOptions::default();
+    options.alternate_handling = Some(AlternateHandling::Shifted);
+    let said = |entry: &Entry| if plain(&entry.name).is_empty() { entry.number.clone() } else { plain(&entry.name) };
+    match Collator::try_new((&locale).into(), options) {
+        Ok(collator) => entries.sort_by(|a, b| collator.compare(&said(&a.1), &said(&b.1))),
+        Err(_) => entries.sort_by_key(|a| said(&a.1).to_lowercase()),
+    }
+}
+
+/// Words put in the order of the alphabet of a language, as the entries that say them are.
+#[cfg(test)]
+pub(super) fn alphabetical(language: &str, all: &[&str]) -> Vec<String> {
+    let entry = |words: &&str| Entry {
+        style: String::new(),
+        kind: CONTENTS,
+        number: String::new(),
+        name: Cow::Owned(vec![Inline::Text { text: (*words).into(), marks: Default::default() }]),
+        to: To::Element(0),
+    };
+    let mut entries: Vec<((), Entry)> = all.iter().map(|words| ((), entry(words))).collect();
+    in_alphabet(&mut entries, Some(language));
+    entries.iter().map(|(_, entry)| plain(&entry.name)).collect()
 }
 
 /// Where the last word of a text begins.

@@ -26,6 +26,7 @@ import {
 import { hundredths, lengthTold, mmBoth, nameOf, type About } from '../told';
 import { panelsOf } from '../fields/panels';
 import { labelChoices, NEW_LABEL, ownLabelsIn } from '$lib/figures/labels';
+import { partsOf } from '../boxes/contained';
 import { isPictureBox, stepOf, type Step } from '../ways';
 import { kebab, namesOf, SETTINGS, type Setting } from './settings';
 
@@ -83,7 +84,7 @@ const SETS = {
   language: 'language',
   notes:
     'notesAt notesEnds notesAgain notesTitle notesLines notesTogether notesBefore notesLine notesLineWidth notesLineColour notesAfter notesMost',
-  contents: 'contentsUpto',
+  contents: 'contentsUpto contentsLists contentsOrder contentsOf',
   lines: 'linesEvery linesSide linesPages',
   columns: 'columns widths gap gapLine even',
   round: 'around away',
@@ -120,7 +121,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('name', 'named authors short runIn runRoom'),
     ...TEXT,
   ],
-  entry: [group('', `${FIRST} before after`), group('entry', 'entry contentsUpto'), ...TEXT],
+  entry: [group('', `${FIRST} before after`), group('entry', `entry ${SETS.contents}`), ...TEXT],
   note: [group('', `${FIRST} before after`), set('notes'), ...TEXT],
   word: [
     group('', 'font size weight italic colour'),
@@ -322,6 +323,18 @@ export function divisionsOf({ project, at }: About, whole: AllTold | null | unde
   });
 }
 
+/** The divisions of the document and the parts of the writer's own that its elements are, each once, by its name. */
+function partsAndDivisions(about: About, whole: AllTold | null | undefined): Choice[] {
+  const divisions = divisionsOf(about, whole);
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const parts = partsOf(about.project, about.at)
+    .filter(
+      ({ name }) => !divisions.some(({ value, label }) => same(value, name) || same(label, name)),
+    )
+    .map(({ name }) => ({ value: name, label: name }));
+  return [...divisions, ...parts];
+}
+
 /** What a design of pages is called: those that come with the types by what they are, the writer's by their names. */
 export function designName(name: string): string {
   const id = `adjust-design-${kebab(name)}`;
@@ -350,6 +363,8 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return depths(about, whole, t('adjust-again-never'));
     case 'contentsUpto':
       return depths(about, whole, '').slice(1);
+    case 'contentsOf':
+      return partsAndDivisions(about, whole);
     case 'usesPage':
       return designsOf(whole);
     case 'labelFigure':

@@ -169,6 +169,31 @@ impl Extras {
     }
 }
 
+/// Puts something at the head of the first words of some blocks, or before them where none have words.
+fn put_first(blocks: &mut Vec<Value>, inline: Value) {
+    fn has_words(block: &Value) -> bool {
+        match block["t"].as_str() {
+            Some("Para" | "Plain") => true,
+            Some("LineBlock") => block["c"][0].is_array(),
+            Some("Div") => block["c"][1].as_array().is_some_and(|inner| inner.iter().any(has_words)),
+            _ => false,
+        }
+    }
+    fn first(blocks: &mut [Value]) -> Option<&mut Vec<Value>> {
+        let block = blocks.iter_mut().find(|block| has_words(block))?;
+        let kind = block["t"].as_str().unwrap_or_default().to_owned();
+        match kind.as_str() {
+            "LineBlock" => block["c"][0].as_array_mut(),
+            "Div" => block["c"][1].as_array_mut().and_then(|inner| first(inner)),
+            _ => block["c"].as_array_mut(),
+        }
+    }
+    match first(blocks) {
+        Some(words) => words.insert(0, inline),
+        None => blocks.insert(0, json!({"t": "Plain", "c": [inline]})),
+    }
+}
+
 /// The kinds of what can be pointed to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PointedKind {
@@ -194,7 +219,7 @@ pub struct Pointed {
 }
 
 /// The name of the place of something, from its id.
-fn anchor_of(id: &str) -> String {
+pub(crate) fn anchor_of(id: &str) -> String {
     let safe: String = id.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).take(80).collect();
     format!("gk-to-{safe}")
 }
@@ -301,8 +326,12 @@ impl Converter<'_> {
         }
         let elements =
             sections().map(|s| (&s.element, &s.there)).chain(doc.parts.iter().map(|p| (&p.element, &p.there)));
+        // What a contents written out as it stands on the pages lists is gone to from there, a name or none.
+        let listed = elements.clone().flat_map(|(_, there)| there.listed.iter().flatten());
+        to.extend(listed.filter_map(|entry| entry.element.clone()));
         for (id, there) in elements {
-            let Some(id) = id.as_deref().filter(|_| !there.name.is_empty() || there.number.is_some()) else { continue };
+            let shown = !there.name.is_empty() || there.number.is_some();
+            let Some(id) = id.as_deref().filter(|id| shown || to.contains(*id)) else { continue };
             found.entry(id.to_owned()).or_insert_with(|| Pointed {
                 kind: PointedKind::Part,
                 number: there.number.as_ref().map(|n| n.number.clone()).filter(|n| !n.is_empty()),
@@ -621,7 +650,13 @@ impl Converter<'_> {
                 self.heading(section, name, out);
                 out.extend(under);
             }
-            None => out.extend(under),
+            // One that a contents goes to has its place at the head of its text where no name has it.
+            None => {
+                if let Some(anchor) = section.element.as_deref().and_then(|id| self.extras.anchor(id)) {
+                    put_first(&mut body, anchor);
+                }
+                out.extend(under);
+            }
         }
         out.extend(body);
     }

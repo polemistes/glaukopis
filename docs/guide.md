@@ -4410,6 +4410,18 @@ typesetting starts at the chapter:
   chapter or the title written in its *Document properties*, and the
   subtitle, the contributors, the date and the keywords as they are there.
 
+A table of contents lists what you choose. Take an entry of it on the pages,
+and under **The entry** say what it **Lists**: the **names** of the elements,
+their **first words**, or the names and the first words of an element that has
+none; in which **Order**, as in the document or **alphabetical**, as the
+alphabet of the document's language has it, so that Norwegian puts æ, ø and å
+last; and **Only** the elements of one part or division, such as the poems and
+not the parts of the book, or all as far down as it goes. The first words are
+the first line of a poem, or as many words as there is room for in one line of
+the entry. Said **In** the contents itself, it holds for that one alone: a book
+of songs can have one register of titles and one of first lines. A poem without
+a title is in the contents of *Poems* by its first line.
+
 A part can stand in as many places as you want: a bibliography under every
 chapter, and one for the book at its end. Of a part that is printed once,
 such as the abstract, the first among the elements beside one another is
@@ -4425,7 +4437,11 @@ without page numbers. Markdown keeps the citations as they were written, for
 the program that sets them, and makes no bibliography for an element. In LaTeX
 for BibLaTeX the citations under a bibliography with no other under it begin
 anew; one with bibliographies under it lists what is cited under it, numbered
-as the whole document. Where a kind of file cannot do what is asked, the
+as the whole document. A contents that lists first words, in the
+order of the alphabet or one part alone is written out as it stands on the
+pages: in Word and Writer each entry with the number of its page as they count
+their pages, in LaTeX the same, and on a web page, in an e-book and in Markdown
+as a list of links. Where a kind of file cannot do what is asked, the
 export says so.
 
 The text written on an element itself comes before everything under it. An

@@ -560,6 +560,20 @@ adjust-notes-most = Most of a page
     .also = continued
 adjust-contents-upto = Goes down to
     .also = depth, levels, table of contents
+adjust-contents-lists = Lists
+    .also = first lines, register, index of first lines
+adjust-contents-names = Names
+adjust-contents-words = First words
+# The name of each element, and its first words where it has none.
+adjust-contents-both = Names, else first words
+adjust-contents-order = Order
+    .also = alphabetical, sort
+adjust-contents-document = As in the document
+adjust-contents-alphabet = Alphabetical
+adjust-contents-of = Only
+    .also = register, poems, songs
+# All elements as far down as the contents goes, and not those of one part or division only.
+adjust-contents-all = All
 adjust-lines-every = Every so many lines
 adjust-lines-side = Side
 adjust-lines-pages = From 1 on each page

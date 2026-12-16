@@ -377,7 +377,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         url: 'https://github.com/helix-editor/spellbook',
       },
       {
-        name: 'ICU4X (icu_properties, icu_segmenter)',
+        name: 'ICU4X (icu_properties, icu_segmenter, icu_collator, icu_locale_core)',
         what: 'credits-what-icu',
         licence: 'Unicode-3.0',
         url: 'https://github.com/unicode-org/icu4x',

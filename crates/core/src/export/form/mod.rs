@@ -24,6 +24,7 @@ use crate::document::kinds::Family;
 use crate::document::{Inline, Side};
 use crate::pages::counting::Written;
 use crate::pages::held::Flat;
+use crate::pages::reading::Listed;
 pub use crate::pages::settings::{Align, Begins, Caps};
 
 /// How a paragraph is set, or words in one.
@@ -479,6 +480,9 @@ pub struct There {
     pub begins_text: bool,
     /// The line of its authors, over or under its name, in a style of [`Form::texts`].
     pub authors: Option<crate::pages::reading::Byline>,
+    /// Of a contents that lists what no program makes of the names alone, its entries as they stand on the pages: it
+    /// is written out so ([`crate::export::made::written_contents`]).
+    pub listed: Option<Vec<Listed>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

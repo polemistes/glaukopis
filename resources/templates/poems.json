@@ -7,7 +7,7 @@
     "url": "",
     "checked": "2026-12-15",
     "confidence": "medium",
-    "notes": "The trade format of poetry, 138 by 216 mm; each poem on a page of its own, begun a little way down, its title in small capitals, the poem set from the left margin; a line too long for the measure turned over and set in; the sections of the collection on a right-hand page by their numbers. Each poem is an element whose name is its title; one with no name has none printed, and is not in the contents."
+    "notes": "The trade format of poetry, 138 by 216 mm; each poem on a page of its own, begun a little way down, its title in small capitals, the poem set from the left margin; a line too long for the measure turned over and set in; the sections of the collection on a right-hand page by their numbers. Each poem is an element whose name is its title; one with no name has none printed, and is in the contents by its first line, as collections of poetry index untitled poems."
   },
   "basedOn": "plain",
   "style": "chicago-notes-bibliography",
@@ -111,7 +111,7 @@
       "contents": { "heading": "heading-front" },
       "bibliography": { "heading": "heading-front" }
     },
-    "contents": { "upto": "poem" },
+    "contents": { "upto": "poem", "lists": "both" },
     "notes": { "again": "poem" }
   },
   "choices": [

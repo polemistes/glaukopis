@@ -186,6 +186,40 @@ pub fn filled(text: &str, f: &Form) -> String {
     edits.done(text)
 }
 
+/// The fields of the numbers of pages in a contents that is written out as it
+/// stands on the pages (`made::written_contents`), each to a place of its own
+/// that Word knows: a name of Pandoc's may be longer than Word lets the name of
+/// a place be. Where the place is not there, the number is left out.
+pub fn own_pages(text: &str) -> String {
+    const ASKED: &str = " PAGEREF gk-to-";
+    if !text.contains(ASKED) {
+        return text.to_owned();
+    }
+    let mut names: Vec<&str> = text
+        .match_indices(ASKED)
+        .filter_map(|(at, _)| text[at + " PAGEREF ".len()..].split_whitespace().next())
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    let mut out = text.to_owned();
+    for (n, name) in names.into_iter().enumerate() {
+        let field = crate::export::made::page_field(name);
+        let place = format!("w:name=\"{name}\"");
+        let Some(end) = out.find(&place).and_then(|at| Some(at + out[at..].find("/>")? + 2)) else {
+            out = out.replace(&format!("<w:r><w:tab/></w:r>{field}"), "").replace(&field, "");
+            continue;
+        };
+        let own = format!("_Toc8{n:08}");
+        let id = 800_000 + n;
+        out.insert_str(
+            end,
+            &format!("<w:bookmarkStart w:id=\"{id}\" w:name=\"{own}\"/><w:bookmarkEnd w:id=\"{id}\"/>"),
+        );
+        out = out.replace(&field, &crate::export::made::page_field(&own));
+    }
+    out
+}
+
 /// How Word counts what is numbered so, by a sign as the design shows it: `1.`, `a)`, `(iv)`.
 fn counted(sign: &str, level: usize) -> Option<(&'static str, String)> {
     let is_number = |c: char| c.is_ascii_alphanumeric();

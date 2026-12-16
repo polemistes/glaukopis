@@ -754,6 +754,7 @@ fn settle(doc: &mut Document, design: &Design, told: &[Told], pictures: Option<&
         opens: t.pages.first().is_some_and(|page| page != TEXT && speaks(page)),
         begins_text: t.front.is_some(),
         authors: t.authors.clone(),
+        listed: t.listed.clone(),
     };
     let one = |section: &mut Section| {
         let Some(t) = of(&section.element) else { return };

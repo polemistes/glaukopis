@@ -400,6 +400,25 @@ const WHOLE = [
 
 const DESIGN = [
   choice('contentsUpto', [], { names: ['contents/upto'] }),
+  choice(
+    'contentsLists',
+    [
+      ['names', 'adjust-contents-names'],
+      ['words', 'adjust-contents-words'],
+      ['both', 'adjust-contents-both'],
+    ],
+    { names: ['contents/lists'] },
+  ),
+  choice(
+    'contentsOrder',
+    [
+      ['document', 'adjust-contents-document'],
+      ['alphabet', 'adjust-contents-alphabet'],
+    ],
+    { names: ['contents/order'] },
+  ),
+  // One part or division of the document, by its name: those the document has are found when it is chosen.
+  choice('contentsOf', [], { names: ['contents/of'], none: 'adjust-contents-all' }),
   count('linesEvery', { names: ['lines/every'], least: 1 }),
   choice(
     'linesSide',
