@@ -2,7 +2,8 @@
 // typed at the start of a paragraph makes a point to tick; a press on its
 // box ticks it; Ctrl+Enter unticks it; Enter gives a new point, not
 // ticked; the points copied and pasted are points again, ticked as they
-// were, and the clipboard holds them as Org writes them (`- [X] `); the
+// were, and the clipboard holds them as they are seen, with a box ticked or
+// not (`☑ `, `☐ `), as any text copied is plain text as it is seen; the
 // PDF of the document sets each with a box that is drawn, in the place of the
 // list's dot (the script reads that no dot and no sign of a font stands
 // before the words); they are there, ticked as
@@ -151,8 +152,8 @@ try {
     held = await clip(app);
   }
   check(
-    'the clipboard holds the points as Org writes them',
-    held.trim() === '- [X] Buy bread\n- [ ] Read the proofs',
+    'the clipboard holds the points as they are seen, ticked or not',
+    held.trim() === '☑ Buy bread\n☐ Read the proofs',
     JSON.stringify(held),
   );
   await app.keys(['Control', 'End']);

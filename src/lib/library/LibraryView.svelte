@@ -120,8 +120,11 @@
   $effect(() => {
     const wanted = route.entry;
     if (!library.loaded || wanted === applied) return;
+    // An entry the library does not hold yet, as one added a moment before, is
+    // waited for: read here, so that the effect runs again when it comes.
+    if (wanted && !library.get(wanted)) return;
     applied = wanted;
-    if (wanted && untrack(() => library.get(wanted))) {
+    if (wanted) {
       named = wanted;
       selection = [wanted];
       queueMicrotask(() => list?.scrollTo(wanted));

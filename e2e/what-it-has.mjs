@@ -147,10 +147,11 @@ try {
   await app.screenshot('what-it-has-5-novel');
 
   // ==== a type with no divisions ====
-  await app.chooseWhat('Academic book', { close: false });
-  const academic = await has();
-  check('a type that divides a document into nothing says nothing of it', academic.said && academic.comes === '' && !(await app.exists('dialog[open] [data-comes-to]')), JSON.stringify(academic));
-  await app.screenshot('what-it-has-6-academic-book');
+  // The letter: the academic book divides a document into parts, chapters and sections since the types of books were made anew.
+  await app.chooseWhat('Letter', { close: false });
+  const letter = await has();
+  check('a type that divides a document into nothing says nothing of it', letter.said && letter.comes === '' && !(await app.exists('dialog[open] [data-comes-to]')), JSON.stringify(letter));
+  await app.screenshot('what-it-has-6-letter');
 
   // ==== a double click ====
   await app.doubleClick(await app.exec(`const e = ${app.chooserEntry('Textbook')}; e.scrollIntoView({ block: 'center' }); return e.querySelector('.choose')`));

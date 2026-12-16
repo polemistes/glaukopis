@@ -1,6 +1,7 @@
 // The rest of what stands in a document, on its pages (typesetting anew, step
 // 11). A book that is brought in with tables, formulas, code, an image and
-// notes, and given a title page, a contents, a list of tables and a
+// notes, and given a title page, a contents, a list of tables (whose tables
+// have the label Table, by the words before their captions) and a
 // bibliography: a table is whole on a page, and one that is higher than a page
 // goes on with its head again; a word in a cell is taken with its cell and its
 // table on the path, the table is made narrower and a column wider, and that
@@ -40,13 +41,13 @@ for (const [n, name] of ['The night', 'The eye', 'The field'].entries()) {
   if (n === 0) {
     book += row(['Night', 'Whereabouts', 'Owls']) + '|--:|:--|--:|\n';
     for (let r = 1; r <= 5; r++) book += row([r, `Sitting${r} ${words[r]} ${words[r + 3]}`, r * 7]);
-    book += '\n: Firstnights of all\n\n';
+    book += '\n: Table 1: Firstnights of all\n\n';
   }
   if (n === 1) book += '$$ d = \\frac{c\\,\\Delta t}{\\sin \\theta} $$\n\n```\nlet side = later * SOUND;\n  side / APART\n```\n\n![Harbourwords at noon](Harbour.jpg)\n\n';
   if (n === 2) {
     book += row(['Number', 'Kind', 'Lengthwise']) + '|--:|:--|--:|\n';
     for (let r = 1; r <= 70; r++) book += row([r, `Seen${r} ${words[(r * 5) % words.length]}`, (r * 13) % 97]);
-    book += '\n: Allnights of all\n\n';
+    book += '\n: Table 2: Allnights of all\n\n';
   }
   book += `## More of ${name.toLowerCase()}\n\nEnded${n} so, ${prose(90, n * 5 + 2)}\n\n`;
 }
