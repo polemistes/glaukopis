@@ -359,13 +359,15 @@ fn a_table_beside_a_picture_higher_than_a_page_is_set_under_it_and_divided() {
 }
 
 /// A table turned on its side whose head and first row are higher than the page is wide stands past its side, and that
-/// is told once, with its place; one that has room on its side is not told.
+/// is told once, with its place; one that has room on its side is not told. A row in the body is divided between turned
+/// pages as an upright one is between pages, so it is the head, which is never parted from the first row, that is too
+/// high here.
 #[test]
 fn a_turned_table_too_high_for_its_page_is_told() {
     use super::on_pages::{Thing, past};
     use super::told::Trouble;
     let d = design(json!({"sideways": true}));
-    let high = table(2, 2, |r, c| vec![text(&words(if (r, c) == (1, 1) { 900 } else { 2 }, r + c))]);
+    let high = table(2, 2, |r, c| vec![text(&words(if (r, c) == (0, 1) { 900 } else { 2 }, r + c))]);
     let (flow, pages) = made(&of(vec![prose(40, 1), Block::Table(high), prose(30, 2)]), &d);
     let told = past(&flow, &pages);
     let is = |one: &Trouble| matches!(one, Trouble::Past { turned: true, thing: Thing::Table, place, .. } if !place.steps.is_empty());
