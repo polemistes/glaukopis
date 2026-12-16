@@ -129,12 +129,6 @@ core-import-document-heading-notes = { $count ->
     [one] Bir başlıktaki not, altındaki metnin başında duruyor: bir başlığın notu olamaz.
    *[other] Başlıklardaki { $count } not, altlarındaki metnin başında duruyor: bir başlığın notu olamaz.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } başlık, “{ $first }” gibi bir sözcük ve bir sayıyla başlıyordu. Bunlar dışarıda bırakıldı: harita şekillerini ve tablolarını kendisi numaralar. Metnin bunlardan birini numarasıyla andığı yerde, bu yazıldığı gibi metindir ve haritanın numaralarını izlemez.
-   *[other] { $count } başlık, “{ $first }” gibi bir sözcük ve bir sayıyla başlıyordu. Bunlar dışarıda bırakıldı: harita şekillerini ve tablolarını kendisi numaralar. Metnin bunlardan birini numarasıyla andığı yerde, bu yazıldığı gibi metindir ve haritanın numaralarını izlemez.
-}
-core-import-document-label-example = Şekil 1:
 core-import-document-caption-notes = { $count ->
     [one] Bir şekil ya da tablo hakkında söylenenler içindeki bir not, orada köşeli parantez içinde duruyor.
    *[other] Şekiller ya da tablolar hakkında söylenenler içindeki { $count } not, orada köşeli parantez içinde duruyor.

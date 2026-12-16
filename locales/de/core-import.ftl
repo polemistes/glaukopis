@@ -135,12 +135,6 @@ core-import-document-heading-notes = { $count ->
     [one] Eine Anmerkung zu einer Überschrift steht am Anfang des Textes darunter: eine Überschrift kann keine Anmerkung haben.
    *[other] { $count } Anmerkungen zu Überschriften stehen am Anfang des Textes darunter: eine Überschrift kann keine Anmerkung haben.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } Beschriftung begann mit einem Wort und einer Zahl, etwa „{ $first }“. Das wird weggelassen: Glaukopis nummeriert Abbildungen und Tabellen selbst. Wo der Text eine von ihnen mit ihrer Nummer nennt, ist das Text, wie er geschrieben wurde, und folgt nicht den Nummern, wie sie gedruckt werden.
-   *[other] { $count } Beschriftungen begannen mit einem Wort und einer Zahl, etwa „{ $first }“. Das wird weggelassen: Glaukopis nummeriert Abbildungen und Tabellen selbst. Wo der Text eine von ihnen mit ihrer Nummer nennt, ist das Text, wie er geschrieben wurde, und folgt nicht den Nummern, wie sie gedruckt werden.
-}
-core-import-document-label-example = Abbildung 1:
 core-import-document-caption-notes = { $count ->
     [one] Eine Anmerkung in dem, was zu einer Abbildung oder Tabelle gesagt wird, steht dort in Klammern.
    *[other] { $count } Anmerkungen in dem, was zu Abbildungen oder Tabellen gesagt wird, stehen dort in Klammern.

@@ -1,11 +1,15 @@
 /**
  * A box taken away, and what it contained back in the text (sketch 20a): from
- * the menu of where it holds, under a line, and by Delete or Backspace while
- * the box is taken. Of one that was drawn on its page, that page; of one of
- * the design, all pages that have it by what is said at the place that is
- * shown (`Adjusting.letBoxGo`). One step of undo.
+ * the menu of where it holds, under a line, *Back into the text* where it
+ * contained something of the text and *Delete the box* last, and by Delete or
+ * Backspace while the box is taken. Every box: an empty one, one that the type
+ * gave, and that of the running text. Of one that was drawn on its page, that
+ * page; of one of the design, all pages that have it by what is said at the
+ * place that is shown, or this page alone, which is then laid by hand
+ * (`Adjusting.letBoxGo`). One step of undo.
  */
 
+import Trash2 from '@lucide/svelte/icons/trash-2';
 import Undo2 from '@lucide/svelte/icons/undo-2';
 import type { MapBox } from '$lib/api/pages';
 import { t } from '$lib/i18n';
@@ -13,27 +17,29 @@ import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Adjusting } from '../adjusting.svelte';
 import { stepOf } from '../ways';
 
-/** The box that is taken, where it is one and can be taken away: never the box of the running text that the design has. */
+/** The box that is taken, where it can be taken away at the place that is shown. */
 export function boxToLetGo(adjusting: Adjusting): MapBox | null {
   const now = adjusting.now;
   const box = now?.there?.box;
   if (!now || !box || stepOf(now.way) !== 'box') return null;
   if (now.drawn) return box;
-  if (box.carries === 'text') return null;
   const place = adjusting.place;
-  return box.path && place && place.at !== 'here' ? box : null;
+  if (place?.at === 'here') return now.map?.design ? box : null;
+  return box.path && place ? box : null;
 }
 
-/** Whether what a box contains stands somewhere in the text when the box is gone. */
-const fromTheText = (box: MapBox) => ['element', 'part', 'figure', 'text'].includes(box.carries);
+/** Whether what a box contains stands somewhere in the text when the box is gone, other than the running text. */
+const fromTheText = (box: MapBox) => ['element', 'part', 'figure'].includes(box.carries);
 
-/** What the menu of where it holds has besides, under a line: back into the text. */
+/** What the menu of where it holds has besides, under a line: back into the text, and last, delete the box. */
 export function backItems(adjusting: Adjusting): MenuItem[] {
   const box = boxToLetGo(adjusting);
-  if (!box || !fromTheText(box)) return [];
+  if (!box) return [];
+  const letGo = () => void adjusting.letBoxGo();
   return [
     { kind: 'separator' },
-    { label: t('pages-back-into-text'), icon: Undo2, action: () => adjusting.letBoxGo() },
+    ...(fromTheText(box) ? [{ label: t('pages-back-into-text'), icon: Undo2, action: letGo }] : []),
+    { label: t('pages-delete-box'), icon: Trash2, action: letGo },
   ];
 }
 
@@ -53,7 +59,7 @@ export function letGoByKeys(adjusting: Adjusting, here: () => boolean): () => vo
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
     if (inField(event.target) || !here() || !boxToLetGo(adjusting)) return;
     event.preventDefault();
-    adjusting.letBoxGo();
+    void adjusting.letBoxGo();
   };
   window.addEventListener('keydown', onkeydown);
   return () => window.removeEventListener('keydown', onkeydown);

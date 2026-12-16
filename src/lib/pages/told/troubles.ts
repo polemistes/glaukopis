@@ -48,6 +48,7 @@ function containsName(about: Pick<About, 'project' | 'called'>, id: string | und
 /** What is told, in words. */
 export function wordsOf(about: Pick<About, 'project' | 'called'>, one: Told): string {
   if (one.kind === 'over') {
+    if (!one.box) return t('pages-told-no-box');
     const name = containsName(about, one.contains);
     if (one.lines && name) return t('pages-told-full-lines', { count: one.lines, name });
     if (one.lines) return t('pages-told-full-lines-plain', { count: one.lines });

@@ -33,7 +33,7 @@ use super::reading::{Item, Lane, Place, Read, Step, Table, Text, What};
 use super::ready::{Came, Ready, THING, To};
 use super::settings::{Align, Look, OF_A_WHOLE, Said};
 use super::shapes::{Shape, turned};
-use super::sheet::{By, Carries, Rect};
+use super::sheet::{By, Carries, Rect, Waits};
 use super::told;
 
 /// Some letters of a line that stand together: from where on the page and how
@@ -157,6 +157,9 @@ pub struct MapBox {
     /// It was drawn on this page, which alone has it: no design does.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub drawn: bool,
+    /// It is for an image or an element and has none yet: a frame to drag one into, of which nothing is printed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub waits: Option<Waits>,
     /// Its columns, where it has more than one: where each begins on the page, and how wide it is.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub columns: Vec<(f64, f64)>,
@@ -434,7 +437,7 @@ fn alone(book: &Book, n: usize) -> PageMap {
         });
         let by_line = there.is_some_and(|there| there.by == By::Line);
         let columns = there.filter(|there| there.columns > 1 && !by_line).map(|there| {
-            let room = of.room.less(&there.pad_on(&shape, left, &of.room));
+            let room = of.room.less(&there.pad());
             there.columns_in(room.width).into_iter().map(|(x, wide)| (near(room.x + x), near(wide))).collect()
         });
         let columns = columns.unwrap_or_default();
@@ -855,6 +858,7 @@ fn of_box(flow: &Flow, of: &PageBox, numbers: &Numbers) -> MapBox {
         path: None,
         by_line: false,
         drawn: false,
+        waits: of.waits,
         columns: Vec::new(),
         x: near(x),
         y: near(y),

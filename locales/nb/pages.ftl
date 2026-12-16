@@ -50,6 +50,7 @@ pages-picture-gone = Side { $page }: bildet «{ $name }» finnes ikke
 pages-picture-gone-nameless = Side { $page }: filen til et bilde finnes ikke
 # En boks på en side har mer tekst enn den har plass til. Boksen kalles med navnet den har i utformingen av siden.
 pages-too-much = Side { $page }: mer enn det er plass til i «{ $box }»
+pages-no-box = Side { $page }: teksten har ingen boks herfra, og resten skrives ikke ut
 # En skrift dokumentet er satt i, finnes verken på datamaskinen eller i dokumentet; $instead er skriften sidene har i stedet.
 pages-font-gone = Skriften «{ $font }» finnes ikke: { $instead } brukes i stedet
 # En skrift mangler noen av bokstavene i teksten. $letters er bokstavene, med mellomrom mellom, $others skriftene de trykkes i.
@@ -147,6 +148,7 @@ pages-space = Mellomrom
 pages-font = Skrift
 # Hvor store bokstavene, en side, en boks eller et bilde er.
 pages-size = Størrelse
+pages-fits = Gjør mindre så det får plass
 pages-line-spacing = Linjeavstand
 # Ved størrelsen på en tekst som er gjort mindre for å få plass i boksen sin: «Krympet til 62 %».
 pages-shrunk = Krympet til
@@ -171,7 +173,6 @@ pages-carries-text = Tekst
 pages-carries-notes = Noter
 # Navnet på elementet som sidene er til, som øverst på den første av dem.
 pages-carries-name = Navn
-pages-carries-picture = Bilde
 pages-carries-number = Sidetall
 # Ord som står likt på mange sider, som tittelen på boken øverst.
 pages-carries-words = Egne ord
@@ -193,6 +194,9 @@ pages-contains-from-to = s. { $first }–{ $last }
 pages-contains-heading = Overskrift
 # Sist i menyen over hvor noe gjelder: boksen tas bort, og det den inneholdt, står i teksten igjen.
 pages-back-into-text = Tilbake i teksten
+pages-delete-box = Slett boksen
+pages-waits-image = Dra et bilde hit
+pages-waits-element = Dra et element hit
 pages-style-new = Ny stil …
 pages-style-new-name = Navnet på den nye stilen
 pages-style-of-type = Fra typen
@@ -492,6 +496,7 @@ pages-told-full-others = Denne boksen er full: { $count ->
 }
 pages-told-full-wide = Denne boksen er full: et ord i den er bredere enn linjen sin.
 pages-told-full = Denne boksen er full.
+pages-told-no-box = Teksten har ingen boks herfra. Resten skrives ikke ut.
 # Måtene å bøte på en boks som er full. «Fortsett i en annen boks» lar den neste boksen tegnes der og da, på denne siden eller en annen.
 pages-told-another-box = Fortsett i en annen boks
 pages-told-larger = Gjør boksen større

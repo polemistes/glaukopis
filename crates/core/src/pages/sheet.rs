@@ -57,8 +57,6 @@ pub enum Carries {
     Name,
     /// The number of the element that the page is of, where its number and name stand each by itself.
     Number,
-    /// A picture of it.
-    Picture,
     /// An other part in it, by its id: every chapter's *Key terms*.
     Part(String),
     /// One element, by its id, wherever in the document it stands, with all that is under it.
@@ -69,6 +67,14 @@ pub enum Carries {
     Words(String),
     /// A picture of the design's own, whatever the document has.
     Image(OwnPicture),
+}
+
+/// What a box that has nothing given it waits for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Waits {
+    Image,
+    Element,
 }
 
 /// A picture that a design holds of its own, by its file among those of the library.
@@ -90,7 +96,6 @@ impl Carries {
             Carries::Notes => "notes",
             Carries::Name => "name",
             Carries::Number => "number",
-            Carries::Picture => "picture",
             Carries::Part(_) => "part",
             Carries::Element(_) => "element",
             Carries::Figure(_) => "figure",
@@ -110,6 +115,17 @@ impl Carries {
     /// Text, which goes round what is in its way.
     pub fn flows(&self) -> bool {
         matches!(self, Carries::Text | Carries::Name | Carries::Part(_) | Carries::Element(_))
+    }
+
+    /// What it waits for, where it is for an image or an element and none is given it yet: it is then a frame in the
+    /// window to drag one into, and prints nothing.
+    pub fn waits(&self) -> Option<Waits> {
+        match self {
+            Carries::Image(of) if of.file.trim().is_empty() => Some(Waits::Image),
+            Carries::Figure(id) if id.trim().is_empty() => Some(Waits::Image),
+            Carries::Element(id) if id.trim().is_empty() => Some(Waits::Element),
+            _ => None,
+        }
     }
 
     /// Words with the number of the page among them.
@@ -619,76 +635,10 @@ impl BoxDesign {
         }
     }
 
-    /// Between its edges and the words in it where it stands so on a page: its own room within it ([`pad`]), and at
-    /// a side where it reaches to an edge of the page that is cut, or past it, so much more that its words begin no
-    /// further out than the margin of the text there. So nothing that is written stands where it may be cut off. Its
-    /// ground and a picture in it stay where the box is: only words are kept in.
-    ///
-    /// The spine is no edge that is cut where pages face each other, but what stands at it is lost in the binding, and
-    /// so it is kept from as well, also by a box that reaches past it no further than a page is printed past its edge;
-    /// one that reaches further onto the page that faces this one is kept from the edge of that page instead, and its
-    /// words may go across. A box that is turned is as it is said.
-    ///
-    /// [`pad`]: BoxDesign::pad
-    pub fn pad_on(&self, page: &PageDesign, left: bool, whole: &Rect) -> Pad {
-        let mut pad = self.pad();
-        if self.turn != 0.0 {
-            return pad;
-        }
-        const EDGE: f64 = 0.01;
-        let (wide, (at_left, at_right)) =
-            (page.width, if left { (page.outer, page.inner) } else { (page.inner, page.outer) });
-        let (from, to) = (whole.x, whole.x + whole.width);
-        let over = page.past.max(0.0) + EDGE;
-        // Where its left side is kept to, and its right, where they reach an edge.
-        let start = if page.facing && !left && from < -over {
-            (from <= -wide + EDGE).then_some(-wide + page.outer)
-        } else {
-            (from <= EDGE).then_some(at_left)
-        };
-        let end = if page.facing && left && to > wide + over {
-            (to >= 2.0 * wide - EDGE).then_some(2.0 * wide - page.outer)
-        } else {
-            (to >= wide - EDGE).then_some(wide - at_right)
-        };
-        if let Some(at) = start {
-            pad.start = pad.start.max(at - from);
-        }
-        if let Some(at) = end {
-            pad.end = pad.end.max(to - at);
-        }
-        // A side that stands where what is in the box ends is not kept: it is where the words end, wherever that is.
-        let (top, foot) = (
-            self.top.is_some() || self.height.is_some() || self.foot.is_none(),
-            self.foot.is_some() || self.height.is_some(),
-        );
-        if top && whole.y <= EDGE {
-            pad.top = pad.top.max(page.top - whole.y);
-        }
-        if foot && whole.foot() >= page.height - EDGE {
-            pad.foot = pad.foot.max(whole.foot() - (page.height - page.foot));
-        }
-        // A box that does not reach the margins at all has no room for words, and nothing more is kept of it than it is.
-        pad.top = pad.top.min((whole.height - pad.foot).max(0.0));
-        pad.start = pad.start.min((whole.width - pad.end).max(0.0));
-        pad
-    }
-
-    /// Where it stands on a page with what it carries so high, and the room between its edges and that
-    /// ([`BoxDesign::pad_on`]), which may make it higher.
+    /// Where it stands on a page with what it carries so high, and the room between its edges and that.
     pub fn placed(&self, page: &PageDesign, left: bool, high: f64) -> (Rect, Pad) {
-        let mut pad = self.pad();
-        let mut whole = self.place(page, left, Some(high + pad.top + pad.foot));
-        // Kept off an edge it may come to stand otherwise, and so off another; twice is as far as that goes.
-        for _ in 0..2 {
-            let kept = self.pad_on(page, left, &whole);
-            if kept == pad {
-                break;
-            }
-            pad = kept;
-            whole = self.place(page, left, Some(high + pad.top + pad.foot));
-        }
-        (whole, self.pad_on(page, left, &whole))
+        let pad = self.pad();
+        (self.place(page, left, Some(high + pad.top + pad.foot)), pad)
     }
 
     /// Where each of its columns begins in a room so wide, and how wide it is.

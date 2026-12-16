@@ -95,3 +95,48 @@ describe('the numbers written into names', () => {
     expect(mayBeNameless(null)).toBe(false);
   });
 });
+
+describe('the word and the number that a caption begins with', () => {
+  const figure = (caption: Inline[]) => ({
+    kind: 'figure',
+    id: '',
+    file: 'a',
+    extension: 'png',
+    name: '',
+    caption,
+    alt: '',
+    width: 50,
+    label: '',
+  });
+  const read = {
+    sections: [
+      {
+        level: 1,
+        heading: [text('The sea')],
+        blocks: [
+          figure([text('Figure '), text('1', { em: true }), text(': The shield')]),
+          { kind: 'row', items: [figure([text('Map 2. The coast')])] },
+          figure([text('Figure one: not found')]),
+        ],
+      },
+    ],
+    captions: [
+      { written: 'Figure 1:', label: 'figure' },
+      { written: 'Map 2.', label: 'Map' },
+    ],
+  } as unknown as Imported;
+  type Shown = { caption: Inline[]; label?: string };
+
+  it('are left out where the numbers are, with the label they give, however deep the caption stands', () => {
+    const [shield, row, other] = withoutNumbers(read, false).sections[0].blocks as unknown as [
+      Shown,
+      { items: Shown[] },
+      Shown,
+    ];
+    expect([inlineText(shield.caption), shield.label]).toEqual(['The shield', 'figure']);
+    expect([inlineText(row.items[0].caption), row.items[0].label]).toEqual(['The coast', 'Map']);
+    // What the core did not find stays as it is written, with no label.
+    expect([inlineText(other.caption), other.label]).toEqual(['Figure one: not found', '']);
+    expect(numbersIn(read, false).count).toBe(2);
+  });
+});

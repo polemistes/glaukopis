@@ -1,20 +1,23 @@
 /**
  * The numbers written into the names of a document that is brought in, *3.
- * The sea* and *Chapter 4: Spring*, which Glaukopis puts there itself where
- * the type has them. How much of a name is a number is told by the core
- * (`numbered.rs`), which leaves the name as it is written; here they are left
- * out of it, where the writer lets them be.
+ * The sea* and *Chapter 4: Spring*, and before its captions, *Figure 1:*,
+ * which Glaukopis puts there itself where the type has them. How much of a
+ * name is a number, and what a caption begins with that is a word and a
+ * number, with the label that gives, is told by the core (`numbered.rs`,
+ * `captions.rs`), which leaves both as they are written, and a caption with no
+ * label; here they are left out, and the label given, where the writer checks
+ * that they are (it is off until then).
  *
  * A name that is nothing but its number, *Chapter 4*, is left empty only
  * where the type chosen has chapters, or another division, that may be
  * without a name and print their number alone: else the name would be lost.
  */
 
-import type { Imported, ImportedSection } from '$lib/api/imported';
+import type { CaptionFound, Imported, ImportedSection } from '$lib/api/imported';
 import type { Design } from '$lib/api/pages';
 import { designOf } from '$lib/document/designs';
 import type { Project } from '$lib/project/model/project.svelte';
-import { inlineText, type Inline } from '$lib/project/model/text';
+import { inlineText, type Block, type Inline } from '$lib/project/model/text';
 
 /** Whether something that the design divides a document into may be without a name. */
 export function mayBeNameless(design: Design | null | undefined): boolean {
@@ -51,11 +54,61 @@ function bare({ heading, numbered }: ImportedSection, nameless: boolean): Inline
   return inlineText(name).trim() || nameless ? name : null;
 }
 
-/** The document with the numbers left out of its names. */
+/** What of the word and the number that a caption begins with was found, where it begins so; and how many signs to leave out, with the room before them. */
+function captionFound(caption: Inline[], found: readonly CaptionFound[]) {
+  // The text it begins with, up to what is no text, as the core reads it.
+  const upTo = caption.findIndex((i) => i.kind !== 'text');
+  const begins = (upTo < 0 ? caption : caption.slice(0, upTo))
+    .map((i) => (i.kind === 'text' ? i.text : ''))
+    .join('');
+  const room = Array.from(begins).length - Array.from(begins.trimStart()).length;
+  const one = found.find(({ written }) => written && begins.trimStart().startsWith(written));
+  return one ? { ...one, signs: room + Array.from(one.written).length } : null;
+}
+
+/** What is said of a figure or a table without the word and the number it begins with, and the label they give. */
+function captionBare(caption: Inline[], found: readonly CaptionFound[]) {
+  const one = captionFound(caption, found);
+  if (!one) return null;
+  const left = without(caption, one.signs);
+  if (left[0]?.kind === 'text') {
+    const text = left[0].text.trimStart();
+    if (text) left[0] = { ...left[0], text };
+    else left.shift();
+  }
+  return { caption: left, label: one.label };
+}
+
+/** The blocks with the words and numbers left out of what is said of their figures and tables, however deep they stand. */
+function blocksBare(blocks: Block[], found: readonly CaptionFound[]): Block[] {
+  return blocks.map((block): Block => {
+    switch (block.kind) {
+      case 'figure':
+      case 'table': {
+        const bare = captionBare(block.caption, found);
+        return bare ? { ...block, ...bare } : block;
+      }
+      case 'row':
+        return { ...block, items: blocksBare(block.items, found) };
+      case 'parallel':
+        return {
+          ...block,
+          left: blocksBare(block.left, found),
+          right: blocksBare(block.right, found),
+        };
+      default:
+        return block;
+    }
+  });
+}
+
+/** The document with the numbers left out of its names, and the words and numbers out of its captions. */
 export function withoutNumbers(imported: Imported, nameless: boolean): Imported {
+  const found = imported.captions ?? [];
   const sections = imported.sections.map((section) => {
     const heading = bare(section, nameless);
-    return heading ? { ...section, heading, numbered: undefined } : section;
+    const blocks = found.length ? blocksBare(section.blocks, found) : section.blocks;
+    return heading ? { ...section, heading, blocks, numbered: undefined } : { ...section, blocks };
   });
   return { ...imported, sections };
 }
@@ -66,14 +119,38 @@ export interface Example {
   left: string;
 }
 
+/** Every figure and table of some blocks, however deep they stand. */
+function* captioned(blocks: Block[]): Generator<{ caption: Inline[] }> {
+  for (const block of blocks) {
+    if (block.kind === 'figure' || block.kind === 'table') yield block;
+    else if (block.kind === 'row') yield* captioned(block.items);
+    else if (block.kind === 'parallel') yield* captioned([...block.left, ...block.right]);
+  }
+}
+
 /**
- * How many names a number is left out of, and the first of each way they are
- * written, by the word before the number, *Chapter*, or none: so that what
- * was taken for a number and is none is seen.
+ * How many names a number is left out of, and how many captions a word and a
+ * number, and the first of each way they are written, by the word before the
+ * number, *Chapter*, or none, and by the label of a caption: so that what was
+ * taken for a number and is none is seen.
  */
 export function numbersIn(imported: Imported, nameless: boolean) {
   const examples = new Map<string, Example>();
   let count = 0;
+  const found = imported.captions ?? [];
+  for (const section of found.length ? imported.sections : []) {
+    for (const { caption } of captioned(section.blocks)) {
+      const bare = captionBare(caption, found);
+      if (!bare) continue;
+      count += 1;
+      const key = `caption ${bare.label}`;
+      if (!examples.has(key))
+        examples.set(key, {
+          written: inlineText(caption).trim(),
+          left: inlineText(bare.caption).trim(),
+        });
+    }
+  }
   for (const section of imported.sections) {
     const name = bare(section, nameless);
     if (!name) continue;

@@ -95,7 +95,9 @@
           ? String(value) || t('pages-number-none')
           : of === 'choice'
             ? (choices?.find((one) => one.value === value)?.label ?? String(value ?? ''))
-            : String(value ?? '');
+            : of === 'share'
+              ? `${Math.round(Number(value) * 100)} %`
+              : String(value ?? '');
 
   /** What a dial is chosen from: its choices, as the label of an image; the number of a heading from its forms, and none. */
   const forms = (dial: Dial) =>
@@ -225,6 +227,21 @@
           }}
         />
       </span>
+    {:else if dial.of === 'switch'}
+      <button
+        type="button"
+        class="switch"
+        role="switch"
+        aria-checked={dial.value === true}
+        aria-label={dial.name}
+        data-dial-value
+        onclick={() => {
+          adjusting.fix(dial.value !== true);
+          onkeys();
+        }}
+      >
+        <span class="knob"></span>
+      </button>
     {:else if isChosen(dial)}
       <span class="chosen" data-dial-value>
         <Select
@@ -404,6 +421,33 @@
 {/if}
 
 <style>
+  /* A switch that is on or off, as Make smaller to fit. */
+  .switch {
+    position: relative;
+    width: 28px;
+    height: 16px;
+    border: none;
+    border-radius: 8px;
+    padding: 0;
+    background: var(--line-strong);
+    cursor: pointer;
+  }
+  .switch[aria-checked='true'] {
+    background: var(--accent-strong);
+  }
+  .switch .knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+    transition: left 0.1s;
+  }
+  .switch[aria-checked='true'] .knob {
+    left: 14px;
+  }
   .bar {
     position: absolute;
     z-index: 2;

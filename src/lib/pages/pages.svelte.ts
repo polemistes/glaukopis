@@ -125,6 +125,11 @@ export class Pages {
   readonly #mapping = new Map<number, Promise<void>>();
 
   /** The pages of the document of an element; the key tells them from others that are shown at the same time. */
+  /** What the pages are made under, which what is asked of them goes by. */
+  get key(): string {
+    return this.#key;
+  }
+
   constructor(key: string, project: Project, at: string) {
     this.#key = key;
     this.#project = project;

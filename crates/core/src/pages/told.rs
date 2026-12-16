@@ -32,7 +32,7 @@ use super::reading::{Place, Step, What};
 use super::running::Running;
 use super::settings::key_of;
 use super::shapes::Shape;
-use super::sheet::{Fit, Rect};
+use super::sheet::{Fit, Rect, Waits};
 use crate::tr;
 
 /// What is known of a page before it is drawn. Lengths in points.
@@ -73,6 +73,22 @@ pub struct PageOf {
     /// then, or that page had another number.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub moved: bool,
+    /// The boxes on it that wait for an image or an element, which the window shows as frames to drag one into.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub waits: Vec<Waiting>,
+}
+
+/// A box that waits for an image or an element: by its name, for which, where it stands, and how far it is turned.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Waiting {
+    pub name: String,
+    pub waits: Waits,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub turn: f64,
 }
 
 /// A paragraph set a line shorter or longer than it would be.
@@ -108,7 +124,8 @@ pub enum Trouble {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         place: Option<Place>,
     },
-    /// A box has more to carry than it has room for, and nothing after it takes the rest.
+    /// A box has more to carry than it has room for, and nothing after it takes the rest. Of the running text where
+    /// a page has no box for it, nor any that comes after it, the box has no name: from there it is not printed.
     Over {
         page: usize,
         #[serde(rename = "box")]
@@ -206,6 +223,11 @@ fn is_nought(length: &f64) -> bool {
     *length == 0.0
 }
 
+fn waiting(of: &PageBox) -> Option<Waiting> {
+    let Rect { x, y, width, height } = of.room;
+    Some(Waiting { name: of.name.to_string(), waits: of.waits?, x, y, width, height, turn: of.turn })
+}
+
 /// What is told of the pages of a book; `said` is what there is to say of it besides.
 pub fn told(book: &Book, said: &[String]) -> PagesMade {
     let numbered = Numbered::of(book);
@@ -222,6 +244,7 @@ pub fn told(book: &Book, said: &[String]) -> PagesMade {
         begins: begins(book, page),
         given: given(book, page),
         moved: moved(book, page),
+        waits: page.boxes.iter().filter_map(waiting).collect(),
     };
     let pages = book.pages.iter().zip(&book.running).enumerate().map(one).collect();
     let nameless = book.flow.read.elements.iter().filter(|e| e.name.trim().is_empty());
@@ -436,6 +459,14 @@ fn trouble(book: &Book, of_fonts: Vec<Trouble>, said: &[String]) -> Vec<Trouble>
             if of.over {
                 out.push(super::on_pages::over(book, page, of));
             }
+        }
+        if let Some(first) = page.boxless {
+            let contains =
+                book.flow.read.items.get(first).and_then(|item| item.place.element.as_deref().map(str::to_owned));
+            let (name, lines, others, wide) = (String::new(), 0, 0, false);
+            out.push(Trouble::Over { page: page.number, name, contains, lines, others, wide });
+        }
+        for of in &page.boxes {
             for put in of.holds.pieces().iter().flat_map(|piece| &piece.filled.things) {
                 if !matches!(put.what, Stands::Picture { .. }) || book.flow.picture_of(put.of).is_some() {
                     continue;
@@ -500,12 +531,13 @@ fn box_stamp(flow: &Flow, (page, running): (&Page, &Running), of: &PageBox, empt
         over: _,
         left: _,
         stays,
+        waits,
     } = of;
     named.hash(h);
     room_of(room, h);
     key_of(look).hash(h);
     shape_of(shape, h);
-    (turn.to_bits(), stays).hash(h);
+    (turn.to_bits(), stays, waits).hash(h);
     lines.len().hash(h);
     lines.iter().for_each(|line| room_of(line, h));
     match holds {

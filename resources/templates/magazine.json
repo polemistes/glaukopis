@@ -50,7 +50,7 @@
       "opening": {
         "boxes": {
           "picture": {
-            "carries": "picture",
+            "carries": {"image": {}},
             "from": "page",
             "inner": 0,
             "outer": -8.5,
@@ -65,7 +65,7 @@
       "around": {
         "boxes": {
           "picture": {
-            "carries": "picture",
+            "carries": {"image": {}},
             "from": "page",
             "inner": 108.09,
             "width": 210,
@@ -98,7 +98,7 @@
           "text": null,
           "number": null,
           "folio": null,
-          "picture": {"carries": "picture", "from": "page", "inner": 0, "outer": -8.5, "top": -8.5, "foot": 30}
+          "picture": {"carries": {"image": {}}, "from": "page", "inner": 0, "outer": -8.5, "top": -8.5, "foot": 30}
         }
       },
       "contents": {"boxes": {"text": {"columns": 1}, "folio": null}},
@@ -107,7 +107,7 @@
           "number": null,
           "folio": null,
           "picture": {
-            "carries": "picture",
+            "carries": {"image": {}},
             "from": "page",
             "inner": 0,
             "outer": -8.5,

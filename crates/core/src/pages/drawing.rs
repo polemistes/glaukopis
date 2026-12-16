@@ -94,6 +94,10 @@ fn draw_box(with: Drawn, of: &PageBox, empty: bool, (left, up): (f64, f64), fram
     let Rect { x, y, width, height } = of.room;
     let (x, y) = (x - left, y - up);
     let behind = |frame: &mut Frame| ground(&of.look, &of.shape, [x, y, width, height], (true, true), frame);
+    // A box that waits for an image or an element is a frame in the window alone.
+    if of.waits.is_some() {
+        return;
+    }
     match &of.holds {
         Holds::Carried(pieces) if pieces.is_empty() && !of.stays => return,
         Holds::Words(words) => {

@@ -29,7 +29,7 @@
         "boxes": {
           "text": null,
           "picture": {
-            "carries": "picture",
+            "carries": {"image": {}},
             "from": "page",
             "inner": -621,
             "outer": -9,
@@ -48,19 +48,19 @@
       "picture": {
         "boxes": {
           "text": null,
-          "picture": {"carries": "picture", "from": "page", "inner": 0, "outer": -9, "top": -9, "foot": -9, "order": -1}
+          "picture": {"carries": {"image": {}}, "from": "page", "inner": 0, "outer": -9, "top": -9, "foot": -9, "order": -1}
         }
       },
       "over": {
         "boxes": {
-          "picture": {"carries": "picture", "from": "page", "inner": 0, "outer": -9, "top": -9, "foot": -9, "order": -1},
+          "picture": {"carries": {"image": {}}, "from": "page", "inner": 0, "outer": -9, "top": -9, "foot": -9, "order": -1},
           "band": {"foot": 0, "height": 162, "ground": "@veil", "corners": 16, "empty": true, "order": -0.5},
           "text": {"inner": 20, "outer": 20, "foot": 18, "height": 126, "stands": "middle"}
         }
       },
       "spot": {
         "boxes": {
-          "picture": {"carries": "picture", "fit": "whole", "top": 0, "height": 300},
+          "picture": {"carries": {"image": {}}, "fit": "whole", "top": 0, "height": 300},
           "text": {"top": 318, "stands": "start"}
         }
       },

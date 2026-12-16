@@ -77,6 +77,7 @@ adjust-group-places = Plassering
 adjust-group-shapes = Form
 adjust-group-grid = Rutenett
 adjust-group-numbers = Sidetall
+adjust-group-counted = Nummerering
 adjust-group-pages = Sider
 adjust-group-fonts = Skrifter
 adjust-group-divisions = Inndelinger
@@ -524,6 +525,8 @@ adjust-stands-in-box = Tekst i den
 adjust-empty = Synlig selv om den er tom
 # En tekst som ikke får plass i boksen sin, gjøres mindre til den får det, men ikke mindre enn andelen som står etter: «Krymp ved behov, ned til 60 %». 100 % er aldri.
 adjust-shrink = Krymp ved behov, ned til
+adjust-fits = Gjør mindre så det får plass
+adjust-again = Fra 1 igjen i
     .also = tilpass tekst, skaler tekst
 adjust-box-away = Teksten holder avstand
     .also = tekstflyt, luft

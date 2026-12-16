@@ -138,12 +138,6 @@ core-import-document-heading-notes = { $count ->
     [one] En not till en rubrik står i början av texten under den: en rubrik kan inte ha någon not.
    *[other] { $count } noter till rubriker står i början av texten under dem: en rubrik kan inte ha någon not.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } bildtext började med ett ord och ett nummer, som ”{ $first }”. Det utelämnas: Glaukopis numrerar figurer och tabeller själv. Där texten nämner någon av dem med nummer är det text som den skrevs, och den följer inte numren så som de skrivs ut.
-   *[other] { $count } bildtexter började med ett ord och ett nummer, som ”{ $first }”. Det utelämnas: Glaukopis numrerar figurer och tabeller själv. Där texten nämner någon av dem med nummer är det text som den skrevs, och den följer inte numren så som de skrivs ut.
-}
-core-import-document-label-example = Figur 1:
 core-import-document-caption-notes = { $count ->
     [one] En not i det som sägs om en figur eller en tabell står där inom hakparentes.
    *[other] { $count } noter i det som sägs om figurer eller tabeller står där inom hakparentes.

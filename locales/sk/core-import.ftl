@@ -150,13 +150,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } poznámky k nadpisom stoja na začiatku textu pod nimi: nadpis nemôže mať poznámku.
    *[other] { $count } poznámok k nadpisom stojí na začiatku textu pod nimi: nadpis nemôže mať poznámku.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } popiska sa začínala slovom a číslom, ako „{ $first }“. Vynecháva sa: mapa si svoje vyobrazenia a tabuľky čísluje sama. Kde ich text menuje číslom, je to text, ako bol napísaný, a nesleduje číslovanie mapy.
-    [few] { $count } popisky sa začínali slovom a číslom, ako „{ $first }“. Vynechávajú sa: mapa si svoje vyobrazenia a tabuľky čísluje sama. Kde ich text menuje číslom, je to text, ako bol napísaný, a nesleduje číslovanie mapy.
-   *[other] { $count } popisiek sa začínalo slovom a číslom, ako „{ $first }“. Vynechávajú sa: mapa si svoje vyobrazenia a tabuľky čísluje sama. Kde ich text menuje číslom, je to text, ako bol napísaný, a nesleduje číslovanie mapy.
-}
-core-import-document-label-example = Obrázok 1:
 core-import-document-caption-notes = { $count ->
     [one] Poznámka v popiske vyobrazenia alebo tabuľky tam stojí v zátvorkách.
     [few] { $count } poznámky v popiskách vyobrazení alebo tabuliek tam stoja v zátvorkách.

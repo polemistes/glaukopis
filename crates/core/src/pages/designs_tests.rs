@@ -60,7 +60,7 @@ fn a_box_has_its_place_what_it_carries_its_columns_and_its_ground() {
         "pages": {"two": {
             "boxes": {
                 "text": {"columns": 2, "gap": 20, "top": 100},
-                "photo": {"carries": "picture", "from": "page", "top": 0, "inner": 0, "outer": 0, "height": 90, "ground": "@sea"},
+                "photo": {"carries": {"image": {}}, "from": "page", "top": 0, "inner": 0, "outer": 0, "height": 90, "ground": "@sea"},
                 "waits": {"carries": "nothing", "empty": true, "outer": 0, "width": 50, "top": 0, "height": 50, "border": "#000000"},
             }
         }}
@@ -72,10 +72,7 @@ fn a_box_has_its_place_what_it_carries_its_columns_and_its_ground() {
     assert_eq!((text.y, text.height), (120.0, 200.0));
     assert_eq!(text.columns, [(20.0, 100.0), (140.0, 100.0)]);
     let photo = of("photo");
-    assert_eq!(
-        (photo.carries.as_str(), photo.x, photo.y, photo.width, photo.height),
-        ("picture", 0.0, 0.0, 340.0, 90.0)
-    );
+    assert_eq!((photo.carries.as_str(), photo.x, photo.y, photo.width, photo.height), ("image", 0.0, 0.0, 340.0, 90.0));
     assert_eq!(photo.ground.as_deref(), Some("#b8ccd2"));
     let waits = of("waits");
     assert_eq!(waits.carries, "nothing");

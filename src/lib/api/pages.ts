@@ -162,7 +162,6 @@ export type CarriesSaid =
   | 'text'
   | 'notes'
   | 'name'
-  | 'picture'
   | { part: string }
   | { element: string }
   | { figure: string }
@@ -256,6 +255,19 @@ export interface PageOf {
   given?: Given[];
   /** The pages are kept, and this one does not begin where a page began then, or that page had another number. */
   moved?: true;
+  /** The boxes on it that wait for an image or an element: frames to drag one into, of which nothing is printed. */
+  waits?: Waiting[];
+}
+
+/** A box that waits for an image or an element, by its name, where it stands in points, and by how many degrees it is turned. */
+export interface Waiting {
+  name: string;
+  waits: 'image' | 'element';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  turn?: number;
 }
 
 /**
@@ -511,16 +523,7 @@ export interface MapBox {
   /** Its name in the design of its page. */
   name: string;
   carries:
-    | 'text'
-    | 'part'
-    | 'element'
-    | 'figure'
-    | 'name'
-    | 'picture'
-    | 'notes'
-    | 'words'
-    | 'image'
-    | 'nothing';
+    'text' | 'part' | 'element' | 'figure' | 'name' | 'notes' | 'words' | 'image' | 'nothing';
   /**
    * Which part, by its name; which element, or which picture, table or
    * formula (`figure`), by its id; which words, with their fields, `{page}`, as they
@@ -538,6 +541,11 @@ export interface MapBox {
    * would say it for all pages like this.
    */
   drawn?: boolean;
+  /**
+   * It is for an image or an element and has none yet: a frame on the pages to
+   * drag one into, or to press and choose one, of which nothing is printed.
+   */
+  waits?: 'image' | 'element';
   /** Its columns, where it has more than one: where each begins on the page, and how wide it is. */
   columns?: [x: number, width: number][];
   x: number;

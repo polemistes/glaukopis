@@ -163,7 +163,6 @@ pub enum Lane {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cargo {
     Name,
-    Picture,
     /// A part, by the names it has.
     Part(Vec<String>),
     /// An element that a box names, by its id.
@@ -650,7 +649,6 @@ fn read_counted(
         box_: 0,
         lane: Lane::Text,
         pairs: 0,
-        shown: HashMap::new(),
         own: &doc.kinds,
         language: doc.language.as_deref().map(str::trim).filter(|l| !l.is_empty()),
         asked,
@@ -866,8 +864,6 @@ pub(super) struct Reader<'a> {
     pub(super) lane: Lane,
     /// How many times two texts stand beside each other.
     pairs: usize,
-    /// How many pictures were carried on the pages of an element.
-    shown: HashMap<Option<usize>, usize>,
     unders: HashMap<UnderKey, Rc<Under>>,
     /// The same with what was said of them by hand, by what they are laid over.
     adjusted: HashMap<(usize, String), Rc<Under>>,
@@ -1496,9 +1492,6 @@ impl<'a> Reader<'a> {
                 }
                 match block {
                     Block::Parallel { left, right } => self.beside_each_other(left, right, &place, out),
-                    Block::Figure { .. } if self.lane == Lane::Text && within.steps.is_empty() => {
-                        out.extend(self.own_picture(block, &place));
-                    }
                     _ => {
                         let thing = self.thing(block, &place);
                         out.extend(thing.map(|(style, what)| self.item(place, style, what)));
@@ -1606,24 +1599,6 @@ impl<'a> Reader<'a> {
             (self.box_, self.lane) = before;
             out.extend(items.into_iter().map(|item| Item { pair: item.pair.or(Some(pair)), ..item }));
         }
-    }
-
-    /// A picture of an element, which a box on its pages may carry.
-    fn own_picture(&mut self, block: &Block, place: &Place) -> Option<Item> {
-        let on = self.out.elements.get(self.element).and_then(|e| e.on);
-        let pages = on.and_then(|n| self.out.elements[n].pages.clone()).unwrap_or_else(|| self.out.pages.clone());
-        let shown = self.shown.entry(on).or_default();
-        let taken = match pages.pictures.get(*shown) {
-            Some((page, style)) => Taken { on: Some(*page), style: style.clone() },
-            None => Taken { on: None, style: pages.pictures_after.clone().unwrap_or_default() },
-        };
-        let carried = taken.on.is_some() || pages.pictures_after.is_some();
-        *shown += usize::from(carried);
-        let read = |reader: &mut Self| {
-            let (style, what) = reader.thing(block, place)?;
-            Some(reader.item(place.clone(), style, what))
-        };
-        if carried { self.carry(&taken, Cargo::Picture, on, read) } else { read(self) }
     }
 
     /// What is no paragraph, with its style.

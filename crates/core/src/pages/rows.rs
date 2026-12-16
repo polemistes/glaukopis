@@ -318,7 +318,6 @@ impl Rows {
                 (3u8, first, carried.on).hash(h);
                 match &carried.cargo {
                     Cargo::Name => 0u8.hash(h),
-                    Cargo::Picture => 1u8.hash(h),
                     Cargo::Part(names) => names.hash(h),
                     // How many boxes are drawn for it, of which the first has it begin and the next what is left:
                     // whatever has a part in where it goes on looks at its first thing (`look_at_named`).

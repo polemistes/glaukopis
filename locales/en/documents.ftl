@@ -18,12 +18,9 @@ documents-untitled = Untitled
 # The type that a document made of a file is to have, over the field where it is chosen.
 documents-type = Document type
 
-## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”: a check, with a few of them under it, as they are written and as they will be.
+## The numbers written into its names, “3. The sea”, “Chapter 4: Spring”, and before its captions, “Figure 1:”: one check, off until it is checked, with a few of them under it, as they are written and as they will be. $count: how many names and captions have one.
 
-documents-numbers = { $count ->
-    [one] Leave out the number written into { $count } name
-   *[other] Leave out the numbers written into { $count } names
-}
+documents-numbers = Leave out the numbers ({ $count })
 # In place of the name that is left, where the name was nothing but its number: “Chapter 4 → no name”.
 documents-numbers-no-name = no name
 

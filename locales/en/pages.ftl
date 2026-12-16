@@ -52,6 +52,8 @@ pages-picture-gone = Page { $page }: the image “{ $name }” is not there
 pages-picture-gone-nameless = Page { $page }: the file of an image is not there
 # A box on a page has more text than it has room for. The box is called by its name in the design of the page.
 pages-too-much = Page { $page }: more than there is room for in “{ $box }”
+# Before the pages are printed: from this page on the running text has no box on any page, and is not printed.
+pages-no-box = Page { $page }: the text has no box from here on, and the rest is not printed
 # A font that the document is set in is neither on the computer nor in the document; $instead is the font the pages have in its place.
 pages-font-gone = The font “{ $font }” is not there: { $instead } is used instead
 # A font lacks some of the letters in the text. $letters are those letters, with spaces between them, $others the fonts they are printed in.
@@ -153,6 +155,8 @@ pages-space = Space
 pages-font = Font
 # How large the letters, a page, a box or an image is.
 pages-size = Size
+# A switch in the bar of an image or a formula: it alone is made smaller to the room where it stands.
+pages-fits = Make smaller to fit
 pages-line-spacing = Line spacing
 # Beside the size of a text that was made smaller to have room in its box: "Shrunk to 62 %".
 pages-shrunk = Shrunk to
@@ -177,7 +181,6 @@ pages-carries-text = Text
 pages-carries-notes = Notes
 # The name of the element whose pages these are, as at the top of its first page.
 pages-carries-name = Name
-pages-carries-picture = Image
 pages-carries-number = Page number
 # Words that stand alike on many pages, as the title of the book at their top.
 pages-carries-words = Words of its own
@@ -199,6 +202,11 @@ pages-contains-from-to = p. { $first }–{ $last }
 pages-contains-heading = Heading
 # Last in the menu of where something holds: the box is taken away, and what it contained stands in the text again.
 pages-back-into-text = Back into the text
+# Last in the menu of where a box holds: the box is taken away, from this page alone or from all pages like it.
+pages-delete-box = Delete the box
+# In a box on the pages that waits for something to be dragged into it, which is not printed.
+pages-waits-image = Drag an image here
+pages-waits-element = Drag an element here
 pages-style-new = New style…
 pages-style-new-name = Name of the new style
 pages-style-of-type = Of the type
@@ -485,6 +493,8 @@ pages-told-full-others = This box is full: { $count ->
 }
 pages-told-full-wide = This box is full: a word in it is wider than its line.
 pages-told-full = This box is full.
+# Beside where the running text would go on, where no page from here has a box for it.
+pages-told-no-box = The text has no box from here on. The rest is not printed.
 # The ways to mend a box that is full. "Go on in another box" lets the next box be drawn there and then, on this page or another.
 pages-told-another-box = Go on in another box
 pages-told-larger = Make the box larger

@@ -113,7 +113,10 @@ export function remarksOf(
     .map((x) => {
       const page = called(x.page);
       if (x.kind === 'over')
-        return { page: x.page, words: t('pages-too-much', { page, box: x.box }) };
+        return {
+          page: x.page,
+          words: x.box ? t('pages-too-much', { page, box: x.box }) : t('pages-no-box', { page }),
+        };
       return {
         page: x.page,
         words: x.name

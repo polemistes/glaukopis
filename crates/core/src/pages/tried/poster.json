@@ -9,7 +9,7 @@
         "text": null,
         "number": null,
         "picture": {
-          "carries": "picture", "shape": "round", "from": "page", "outer": 46, "width": 250, "height": 250, "top": 430, "order": -3
+          "carries": {"image": {}}, "shape": "round", "from": "page", "outer": 46, "width": 250, "height": 250, "top": 430, "order": -3
         },
         "choir": { "carries": { "part": "Choir" }, "top": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "start" } },
         "when": { "carries": { "part": "When" }, "top": 0, "outer": 0, "width": 240, "style": { "font": "@sans", "size": 17, "lineSpacing": 22, "colour": "@light", "tracking": 0.06, "align": "end" } },

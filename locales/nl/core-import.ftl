@@ -132,12 +132,6 @@ core-import-document-heading-notes = { $count ->
     [one] Een noot bij een kop staat aan het begin van de tekst eronder: een kop kan geen noot hebben.
    *[other] { $count } noten bij koppen staan aan het begin van de tekst eronder: een kop kan geen noot hebben.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } bijschrift begon met een woord en een nummer, zoals ‘{ $first }’. Dat is weggelaten: Glaukopis nummert figuren en tabellen zelf. Waar de tekst er een bij zijn nummer noemt, is dat tekst zoals ze is geschreven, en volgt ze de nummers niet zoals ze worden gedrukt.
-   *[other] { $count } bijschriften begonnen met een woord en een nummer, zoals ‘{ $first }’. Die zijn weggelaten: Glaukopis nummert figuren en tabellen zelf. Waar de tekst er een bij zijn nummer noemt, is dat tekst zoals ze is geschreven, en volgt ze de nummers niet zoals ze worden gedrukt.
-}
-core-import-document-label-example = Figuur 1:
 core-import-document-caption-notes = { $count ->
     [one] Een noot in wat over een figuur of tabel wordt gezegd, staat daar tussen haakjes.
    *[other] { $count } noten in wat over figuren of tabellen wordt gezegd, staan daar tussen haakjes.

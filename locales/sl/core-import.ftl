@@ -152,14 +152,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } opombe k naslovom stojijo na začetku besedila pod njimi: naslov ne more imeti opombe.
    *[other] { $count } opomb k naslovom stoji na začetku besedila pod njimi: naslov ne more imeti opombe.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } napis se je začel z besedo in številko, kot »{ $first }«. Ta del je izpuščen: miselni vzorec sam številči svoje ilustracije in tabele. Kjer besedilo katero od njih imenuje po številki, je to besedilo, kakor je bilo napisano, in ne sledi številkam miselnega vzorca.
-    [two] { $count } napisa sta se začela z besedo in številko, kot »{ $first }«. Ta del je izpuščen: miselni vzorec sam številči svoje ilustracije in tabele. Kjer besedilo katero od njih imenuje po številki, je to besedilo, kakor je bilo napisano, in ne sledi številkam miselnega vzorca.
-    [few] { $count } napisi so se začeli z besedo in številko, kot »{ $first }«. Ta del je izpuščen: miselni vzorec sam številči svoje ilustracije in tabele. Kjer besedilo katero od njih imenuje po številki, je to besedilo, kakor je bilo napisano, in ne sledi številkam miselnega vzorca.
-   *[other] { $count } napisov se je začelo z besedo in številko, kot »{ $first }«. Ta del je izpuščen: miselni vzorec sam številči svoje ilustracije in tabele. Kjer besedilo katero od njih imenuje po številki, je to besedilo, kakor je bilo napisano, in ne sledi številkam miselnega vzorca.
-}
-core-import-document-label-example = Slika 1:
 core-import-document-caption-notes = { $count ->
     [one] Opomba v napisu ilustracije ali tabele stoji tam v oklepaju.
     [two] { $count } opombi v napisih ilustracij ali tabel stojita tam v oklepaju.

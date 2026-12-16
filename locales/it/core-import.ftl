@@ -144,13 +144,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } note su titoli stanno all'inizio del testo sotto di essi: un titolo non può avere una nota.
    *[other] { $count } note su titoli stanno all'inizio del testo sotto di essi: un titolo non può avere una nota.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } didascalia cominciava con una parola e un numero, come «{ $first }». La parola e il numero sono lasciati fuori: Glaukopis numera da sé figure e tabelle. Dove il testo ne nomina una con il suo numero, quello resta testo come fu scritto, e non segue i numeri come sono stampati.
-    [many] { $count } didascalie cominciavano con una parola e un numero, come «{ $first }». La parola e il numero sono lasciati fuori: Glaukopis numera da sé figure e tabelle. Dove il testo ne nomina una con il suo numero, quello resta testo come fu scritto, e non segue i numeri come sono stampati.
-   *[other] { $count } didascalie cominciavano con una parola e un numero, come «{ $first }». La parola e il numero sono lasciati fuori: Glaukopis numera da sé figure e tabelle. Dove il testo ne nomina una con il suo numero, quello resta testo come fu scritto, e non segue i numeri come sono stampati.
-}
-core-import-document-label-example = Figura 1:
 core-import-document-caption-notes = { $count ->
     [one] Una nota in ciò che si dice di una figura o di una tabella vi sta tra parentesi.
     [many] { $count } note in ciò che si dice di figure o tabelle vi stanno tra parentesi.

@@ -127,11 +127,6 @@ core-import-document-comments = この文書には余白のコメントがあり
 core-import-document-heading-notes = { $count ->
    *[other] 見出しに付いた注{ $count }件は、その下のテキストの冒頭に置かれます。見出しには注を付けられません。
 }
-# キャプションの冒頭にあったものは、文書のとおりに示す：「図1：」。
-core-import-document-labels = { $count ->
-   *[other] キャプション{ $count }件が「{ $first }」のような語と番号で始まっていました。これは除きます。Glaukopisは図と表に自分で番号を振ります。テキストが図や表を番号で挙げている箇所は書かれたとおりのテキストで、印刷される番号には従いません。
-}
-core-import-document-label-example = 図1：
 core-import-document-caption-notes = { $count ->
    *[other] 図や表の説明の中にある注{ $count }件は、その場に括弧書きで置かれます。
 }

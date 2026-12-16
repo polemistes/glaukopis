@@ -7,7 +7,7 @@
       "boxes": {
         "text": null,
         "number": null,
-        "picture": { "carries": "picture", "from": "page", "inner": -9, "outer": -9, "top": -9, "foot": -9 }
+        "picture": { "carries": {"image": {}}, "from": "page", "inner": -9, "outer": -9, "top": -9, "foot": -9 }
       }
     },
     "words": {

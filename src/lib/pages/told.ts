@@ -186,8 +186,6 @@ export function carried(box: MapBox, about: About): string {
       return t('pages-carries-text');
     case 'name':
       return t('pages-carries-name');
-    case 'picture':
-      return t('pages-carries-picture');
     case 'notes':
       return t('pages-carries-notes');
     default:

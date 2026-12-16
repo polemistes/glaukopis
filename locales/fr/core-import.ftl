@@ -148,13 +148,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } notes sur des titres se trouvent au début du texte qui les suit : un titre ne peut pas porter de note.
    *[other] { $count } notes sur des titres se trouvent au début du texte qui les suit : un titre ne peut pas porter de note.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } légende commençait par un mot et un numéro, comme « { $first } ». Ils sont laissés de côté : Glaukopis numérote lui-même les figures et les tableaux. Là où le texte en nomme un par son numéro, c’est du texte tel qu’il a été écrit, qui ne suit pas les numéros tels qu’ils sont imprimés.
-    [many] { $count } légendes commençaient par un mot et un numéro, comme « { $first } ». Ils sont laissés de côté : Glaukopis numérote lui-même les figures et les tableaux. Là où le texte en nomme un par son numéro, c’est du texte tel qu’il a été écrit, qui ne suit pas les numéros tels qu’ils sont imprimés.
-   *[other] { $count } légendes commençaient par un mot et un numéro, comme « { $first } ». Ils sont laissés de côté : Glaukopis numérote lui-même les figures et les tableaux. Là où le texte en nomme un par son numéro, c’est du texte tel qu’il a été écrit, qui ne suit pas les numéros tels qu’ils sont imprimés.
-}
-core-import-document-label-example = Figure 1 :
 core-import-document-caption-notes = { $count ->
     [one] Une note dans ce qui est dit d’une figure ou d’un tableau y est mise entre crochets.
     [many] { $count } notes dans ce qui est dit de figures ou de tableaux y sont mises entre crochets.

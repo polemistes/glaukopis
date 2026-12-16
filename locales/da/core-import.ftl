@@ -138,12 +138,6 @@ core-import-document-heading-notes = { $count ->
     [one] En note til en overskrift står i begyndelsen af teksten under den: en overskrift kan ikke have en note.
    *[other] { $count } noter til overskrifter står i begyndelsen af teksten under dem: en overskrift kan ikke have en note.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] Én billed- eller tabeltekst begyndte med et ord og et tal, som »{ $first }«. Ordet og tallet er udeladt: Glaukopis nummererer selv figurer og tabeller. Hvor teksten nævner en af dem ved dens nummer, er det tekst, som den blev skrevet, og det følger ikke numrene, som de udskrives.
-   *[other] { $count } billed- og tabeltekster begyndte med et ord og et tal, som »{ $first }«. Ordene og tallene er udeladt: Glaukopis nummererer selv figurer og tabeller. Hvor teksten nævner en af dem ved dens nummer, er det tekst, som den blev skrevet, og det følger ikke numrene, som de udskrives.
-}
-core-import-document-label-example = Figur 1:
 core-import-document-caption-notes = { $count ->
     [one] En note i det, der siges om en figur eller en tabel, står der i parentes.
    *[other] { $count } noter i det, der siges om figurer eller tabeller, står der i parentes.

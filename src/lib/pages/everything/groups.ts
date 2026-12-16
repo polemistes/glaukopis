@@ -132,7 +132,8 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   line: [group('', 'spaces over')],
   space: [group('', 'space')],
   picture: [
-    group('', 'hungWidth stands around captionAt label'),
+    group('', 'hungWidth stands around captionAt label fits'),
+    group('counted', 'again'),
     group('sizes', 'hungWidth wide hungHeight'),
     group('shown', 'showX showY enlarged shape corners turn'),
     group('tones', 'tone ink'),
@@ -145,6 +146,7 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
   'boxed-picture': [group('', 'showX showY enlarged'), group('tones', 'tone ink')],
   table: [
     group('', 'hungWidth stands lines label'),
+    group('counted', 'again'),
     group('sizes', 'hungWidth wide stretch'),
     group('ruled', 'lines lineWidth outerWidth lineColour'),
     group('cells', 'cellRoom cellSides cellStands headGround otherGround'),
@@ -163,14 +165,15 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('point', 'point'),
   ],
   formula: [
-    group('', 'size stands label number'),
+    group('', 'size stands label number fits'),
+    group('counted', 'again'),
     group('signs', 'number signRoom signFirst'),
     group('letters', 'colour'),
     group('room', 'before after'),
     group('place', 'across grid'),
   ],
   'text-box': [
-    group('', 'columns standsInBox textOrder'),
+    group('', 'columns standsInBox textOrder shrink'),
     set('columns'),
     group('inside', 'inset insetTop insetBottom insetStart insetEnd'),
     set('ground'),
@@ -184,14 +187,14 @@ export const GROUPS: Readonly<Record<Kind, readonly In[]>> = {
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   'picture-box': [
-    group('', 'boxWidth boxHeight fit'),
+    group('', 'boxWidth boxHeight fit shrink'),
     group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
     group('round', 'boxAway around'),
     group('shapes', 'shape corners'),
     group('ground', SETS.ground.replace(' corners', '')),
   ],
   'image-box': [
-    group('', 'boxWidth boxHeight fit'),
+    group('', 'boxWidth boxHeight fit shrink'),
     group('shown', 'showX showY enlarged'),
     group('tones', 'tone ink'),
     group('places', 'from panel fromInner fromOuter fromTop fromFoot order turn'),
@@ -324,6 +327,23 @@ export function divisionsOf({ project, at }: About, whole: AllTold | null | unde
   });
 }
 
+/**
+ * The levels of the document, each by its id with what the writer calls it, or
+ * else by how deep it is: the id is never shown.
+ */
+export function levelsOf(whole: AllTold | null | undefined): Choice[] {
+  const ids = Array.isArray(whole?.look.levels) ? (whole.look.levels as unknown[]) : [];
+  return ids.flatMap((id, n) => {
+    if (typeof id !== 'string') return [];
+    const called = whole?.look[`parts/${id}/called`];
+    const label =
+      typeof called === 'string' && called.trim()
+        ? called.trim()
+        : t('adjust-each-level', { level: n + 1 });
+    return [{ value: id, label }];
+  });
+}
+
 /** The divisions of the document and the parts of the writer's own that its elements are, each once, by its name. */
 function partsAndDivisions(about: About, whole: AllTold | null | undefined): Choice[] {
   const divisions = divisionsOf(about, whole);
@@ -362,6 +382,8 @@ function choicesOf(id: string, taken: Taken, about: About): Choice[] | undefined
       return depths(about, whole, t('adjust-ends-document'));
     case 'notesAgain':
       return depths(about, whole, t('adjust-again-never'));
+    case 'again':
+      return [{ value: '', label: t('adjust-again-never') }, ...levelsOf(whole)];
     case 'contentsUpto':
       return depths(about, whole, '').slice(1);
     case 'contentsOf':

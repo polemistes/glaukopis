@@ -278,6 +278,9 @@ const HUNG = [
   length('apart'),
   on('putOff'),
   on('sideways'),
+  // Made smaller to the room where it stands, of an image and a formula; and in each of which level it is counted from 1 again.
+  on('fits'),
+  choice('again', []),
 ] as const;
 
 const TABLE = [

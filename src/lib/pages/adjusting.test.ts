@@ -151,7 +151,8 @@ describe('what can be adjusted', () => {
     const formula = thing({ kind: 'formula', style: 'equation', lines: undefined });
     const of = (one: MapThing, more: Partial<MapBox> = {}, look: LookTold | null = told) =>
       onPage({ ...textOf(one) }, page({ boxes: [box([one], more)] }), look);
-    expect(dials(of(formula)).map((d) => d.id)).toEqual(['size']);
+    // And whether it is made smaller to fit, as an image is.
+    expect(dials(of(formula)).map((d) => d.id)).toEqual(['size', 'fits']);
     expect(
       dials(onPage({ ...inLine, word: { from: 12, to: 17, nth: 0 } })).map((d) => d.id),
     ).toEqual(['font', 'size']);
@@ -168,7 +169,7 @@ describe('what can be adjusted', () => {
     expect(dials(of(picture, {}, figure))[0].paths).toEqual(['styles/figure/width']);
     expect(names(of(picture, {}, figure))).toHaveLength(4);
     // One in a box of its own is as large as that.
-    expect(dials(of(picture, { carries: 'picture' }, figure))).toEqual([]);
+    expect(dials(of(picture, { carries: 'figure' }, figure))).toEqual([]);
   });
 
   it('of a line its spaces, and of a space its width', () => {
@@ -222,7 +223,8 @@ describe('what can be adjusted', () => {
       'pages/text/boxes/notes/height',
     ]);
     // That of the running text is as large as the margins let it be.
-    expect(dials(onPage({ box: { name: 'text', nth: 0 } }))).toEqual([]);
+    // The running text is as large as the margins let it be, and is made smaller to fit as any box is.
+    expect(dials(onPage({ box: { name: 'text', nth: 0 } })).map((d) => d.id)).toEqual(['shrink']);
     expect(dials(onPage({ over: 'document' }))).toEqual([]);
   });
 

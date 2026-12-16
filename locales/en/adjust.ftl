@@ -77,6 +77,8 @@ adjust-group-places = Place
 adjust-group-shapes = Shape
 adjust-group-grid = Grid
 adjust-group-numbers = Page numbers
+# Of images, tables and formulas: how they are counted.
+adjust-group-counted = Numbers
 adjust-group-pages = Pages
 adjust-group-fonts = Fonts
 adjust-group-divisions = Divisions
@@ -533,6 +535,10 @@ adjust-stands-in-box = Text in it
 adjust-empty = There though empty
 # A text that has no room in its box is made smaller until it has, to no less than the share that stands after it: "Shrink to fit, down to 60 %". 100 % is never.
 adjust-shrink = Shrink to fit, down to
+# Of an image or a formula: it alone is made smaller to the room where it stands, where it is larger. A switch.
+adjust-fits = Make smaller to fit
+# Of images, tables and formulas: in each of which level they are counted from 1 again, "Never" or a level by its name.
+adjust-again = From 1 again in
     .also = copyfitting, autofit, scale text
 adjust-box-away = Text keeps away
     .also = wrap, runaround, offset

@@ -158,7 +158,7 @@ describe('where it stands', () => {
     };
     const across = box([picture], {
       name: 'picture',
-      carries: 'picture',
+      carries: 'figure',
       x: -9,
       y: -9,
       width: 618,

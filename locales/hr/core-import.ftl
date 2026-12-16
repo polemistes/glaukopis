@@ -142,13 +142,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } bilješke uz naslove stoje na početku teksta pod njima: naslov ne može imati bilješku.
    *[other] { $count } bilježaka uz naslove stoji na početku teksta pod njima: naslov ne može imati bilješku.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } opis počinjao je riječju i brojem, kao „{ $first }”. Izostavljen je: Glaukopis sam numerira ilustracije i tablice. Gdje tekst koju od njih imenuje brojem, to je tekst kakav je napisan i ne slijedi brojeve kakvi se tiskaju.
-    [few] { $count } opisa počinjala su riječju i brojem, kao „{ $first }”. Izostavljeni su: Glaukopis sam numerira ilustracije i tablice. Gdje tekst koju od njih imenuje brojem, to je tekst kakav je napisan i ne slijedi brojeve kakvi se tiskaju.
-   *[other] { $count } opisa počinjalo je riječju i brojem, kao „{ $first }”. Izostavljeni su: Glaukopis sam numerira ilustracije i tablice. Gdje tekst koju od njih imenuje brojem, to je tekst kakav je napisan i ne slijedi brojeve kakvi se tiskaju.
-}
-core-import-document-label-example = Slika 1:
 core-import-document-caption-notes = { $count ->
     [one] Bilješka u opisu ilustracije ili tablice stoji ondje u zagradama.
     [few] { $count } bilješke u opisima ilustracija ili tablica stoje ondje u zagradama.

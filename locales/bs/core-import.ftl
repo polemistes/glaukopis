@@ -150,13 +150,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } fusnote uz naslove stoje na početku teksta pod njima: naslov ne može imati fusnotu.
    *[other] { $count } fusnota uz naslove stoji na početku teksta pod njima: naslov ne može imati fusnotu.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } natpis počinjao je riječju i brojem, kao „{ $first }“. Izostavljen je: mapa sama numerira svoje ilustracije i tabele. Gdje ih tekst imenuje po broju, to je tekst kakav je napisan i ne prati brojeve mape.
-    [few] { $count } natpisa počinjala su riječju i brojem, kao „{ $first }“. Izostavljena su: mapa sama numerira svoje ilustracije i tabele. Gdje ih tekst imenuje po broju, to je tekst kakav je napisan i ne prati brojeve mape.
-   *[other] { $count } natpisa počinjalo je riječju i brojem, kao „{ $first }“. Izostavljeni su: mapa sama numerira svoje ilustracije i tabele. Gdje ih tekst imenuje po broju, to je tekst kakav je napisan i ne prati brojeve mape.
-}
-core-import-document-label-example = Slika 1:
 core-import-document-caption-notes = { $count ->
     [one] Fusnota u onome što se kaže o ilustraciji ili tabeli stoji ondje u zagradama.
     [few] { $count } fusnote u onome što se kaže o ilustracijama ili tabelama stoje ondje u zagradama.

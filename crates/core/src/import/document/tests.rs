@@ -553,6 +553,11 @@ fn what_stands_with_a_picture_that_is_said_to_be_a_figure_is_said_of_it() {
         ),
         &none,
     );
+    assert_eq!(read.captions, vec![CaptionFound { written: "Figure 1:".into(), label: "figure".into() }]);
+    // As it is written, with no label, where the numbers are not left out.
+    let Block::Figure { caption, label, .. } = &read.sections[0].blocks[0] else { panic!() };
+    assert_eq!((document::plain(caption), label.as_deref()), ("Figure 1: The shield".into(), Some("")));
+    let read = left_out(read);
     assert_eq!(
         read.sections[0].blocks,
         vec![
@@ -571,7 +576,6 @@ fn what_stands_with_a_picture_that_is_said_to_be_a_figure_is_said_of_it() {
             paragraph(vec![text("After.")]),
         ]
     );
-    assert!(read.remarks[0].starts_with("1 caption began with a word and a number, such as “Figure 1:”. It is"));
 }
 
 #[test]
@@ -1431,14 +1435,28 @@ fn all_text(read: &Imported) -> String {
     text
 }
 
-/// The remark on the captions that lost a word and a number, with the one shown of them:
-/// the first in the order of the alphabet, as each file writes it.
-fn captions(first: &str) -> String {
-    format!(
-        "3 captions began with a word and a number, such as “{first}”. They are left out: Glaukopis \
-         numbers figures and tables itself. Where the text names one of them by its number, \
-         that is text as it was written, and does not follow the numbers as they are printed."
-    )
+/// The document as it is made where the writer lets the numbers be left out: the word and the number that each caption
+/// begins with taken out of it, and the label they give given it, as the window does (`documents/numbers.ts`).
+fn left_out(mut read: Imported) -> Imported {
+    let found = read.captions.clone();
+    let each = |caption: &mut Vec<Inline>, label: &mut Option<String>| {
+        let begins = captions::beginning(caption);
+        let room = begins.chars().take_while(|c| c.is_whitespace()).count();
+        let Some(one) = found.iter().find(|f| begins.trim_start().starts_with(&f.written)) else { return };
+        captions::without(caption, room + one.written.chars().count());
+        super::convert::trim(caption);
+        *label = Some(one.label.clone());
+    };
+    for section in &mut read.sections {
+        for block in &mut section.blocks {
+            match block {
+                Block::Figure { caption, label, .. } => each(caption, label),
+                Block::Table(table) => each(&mut table.caption, &mut table.label),
+                _ => {}
+            }
+        }
+    }
+    read
 }
 const TRACKED: &str = "The file has changes that are tracked. The text is brought in as it stands when all of \
                            them are accepted.";
@@ -1451,7 +1469,7 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
         // LibreOffice writes the keywords of a DOCX with nothing but room between them.
         ("captions.docx", vec!["Homer", "the", "shield"], ["A round shield", "The river round the rim"], "Figure 1."),
     ] {
-        let read = s.read(&written(name)).unwrap();
+        let read = left_out(s.read(&written(name)).unwrap());
         assert_eq!(read.title, vec![text("The shield of "), marked("Achilles", &["em"])], "{name}");
         assert_eq!(read.authors, vec![Author { name: "A. Scholar".into(), ..Default::default() }], "{name}");
         assert_eq!(read.keywords, keywords, "{name}");
@@ -1468,7 +1486,8 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
             ],
             "{name}"
         );
-        assert_eq!(read.remarks, vec![captions(first), TRACKED.to_owned()], "{name}");
+        assert!(read.captions.iter().any(|found| found.written == first), "{name}: {:?}", read.captions);
+        assert_eq!(read.remarks, vec![TRACKED.to_owned()], "{name}");
 
         // The frame stood in the paragraph that is before it now.
         assert_eq!(kinds(&read.sections[1].blocks), vec!["paragraph", "paragraph", "figure"], "{name}");
@@ -1532,7 +1551,7 @@ fn a_frame_that_holds_text_alone() {
     let Some(s) = setup() else { return };
     // In these the picture was lost when LibreOffice read what they were made of: they hold none.
     for name in ["book.odt", "book.docx"] {
-        let read = s.read(&written(name)).unwrap();
+        let read = left_out(s.read(&written(name)).unwrap());
         assert_eq!(document::plain(&read.title), "The wrath of Achilles", "{name}");
         assert_eq!(read.authors, vec![Author { name: "Robert Emil Berge".into(), ..Default::default() }], "{name}");
         assert_eq!(read.keywords, vec!["Homer", "wrath"], "{name}");
@@ -1552,9 +1571,7 @@ fn a_frame_that_holds_text_alone() {
             "{name}"
         );
         assert_eq!(read.counts.figures, 0, "{name}");
-        assert_eq!(read.remarks.len(), 2, "{name}: {:?}", read.remarks);
-        assert!(read.remarks[0].starts_with("1 caption began with a word and a number, such as “Table 1:”. It is"));
-        assert_eq!(read.remarks[1], TRACKED, "{name}");
+        assert_eq!(read.remarks, vec![TRACKED.to_owned()], "{name}");
     }
 }
 
@@ -1577,9 +1594,6 @@ fn pictures_that_the_file_holds_and_the_text_has_not_are_told_of() {
     assert_eq!(
         read.remarks,
         vec![
-            "2 captions began with a word and a number, such as “Figure 1:”. They are left out: Glaukopis numbers \
-                 figures and tables itself. Where the text names one of them by its number, that is text as it \
-                 was written, and does not follow the numbers as they are printed.",
             "1 image that the file holds is not in the text that was read, and is left out. It may stand in \
                  the head or the foot of the pages, or in a drawing.",
             TRACKED,
@@ -1636,7 +1650,7 @@ Text between.
     )
     .unwrap();
     s.pandoc(&["word.md", "-o", "word.docx"]);
-    let read = s.read(&desk.join("word.docx")).unwrap();
+    let read = left_out(s.read(&desk.join("word.docx")).unwrap());
     let blocks = &read.sections[0].blocks;
     assert_eq!(
         kinds(blocks),
@@ -1668,8 +1682,8 @@ Text between.
     assert_eq!(blocks[0], paragraph(vec![text("Before it, Figure 1 is named.")]));
     assert_eq!(blocks[3], paragraph(vec![text("Of nothing that stands here")]));
     assert_eq!(blocks[4], paragraph(vec![text("Text between.")]));
-    assert_eq!(read.remarks.len(), 1);
-    assert!(read.remarks[0].starts_with("4 captions began with a word and a number, such as “"));
+    assert!(read.remarks.is_empty(), "{:?}", read.remarks);
+    assert_eq!(read.captions.len(), 4);
     assert!(!all_text(&read).contains(lifting::MARK));
     // What the second shows was said in the words that are said of it.
     let Block::Figure { alt, .. } = &blocks[6] else { panic!() };
@@ -1752,7 +1766,7 @@ fn the_labels_of_figures_and_tables_as_word_has_them() {
     ];
     fs::write(desk.join("labels.md"), parts.join("\n")).unwrap();
     s.pandoc(&["labels.md", "-o", "labels.docx"]);
-    let read = s.read(&desk.join("labels.docx")).unwrap();
+    let read = left_out(s.read(&desk.join("labels.docx")).unwrap());
     let blocks = &read.sections[0].blocks;
     let said: Vec<(&str, String, Option<&str>)> = blocks
         .iter()

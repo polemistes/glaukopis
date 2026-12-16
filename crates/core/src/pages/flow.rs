@@ -799,8 +799,8 @@ impl Flow {
     /// A formula as it stands in a room so wide, with the room that is to be
     /// at its sides and its number after it: whole where it has room; else
     /// broken where the writer said that it may be, with the width it was
-    /// broken in; and made so much smaller where it is still wider, which is
-    /// all that can be done with one that the writer did not say may break.
+    /// broken in; and made so much smaller where it is still wider and its
+    /// style says that it is made smaller to fit.
     /// Nothing for what is no formula.
     pub(super) fn formula_in(&self, of: Of, width: f64) -> Option<(Cow<'_, Frame>, Option<f64>, f64)> {
         let frame = self.whole(of)?;
@@ -815,7 +815,8 @@ impl Flow {
             Some(broken) => (Cow::Owned(broken), Some(width)),
             None => (Cow::Borrowed(frame), None),
         };
-        let scale = (room / frame.width().to_pt().max(0.01)).clamp(LEAST_FORMULA, 1.0);
+        // Made smaller only where it is said to be (*Make smaller to fit*): else what is past its room is not printed.
+        let scale = if look.fits { (room / frame.width().to_pt().max(0.01)).clamp(LEAST_FORMULA, 1.0) } else { 1.0 };
         Some((frame, at, scale))
     }
 

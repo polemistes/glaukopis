@@ -344,11 +344,23 @@ pub struct Imported {
     pub structured: bool,
     /// What the one who brings the document in should know.
     pub remarks: Vec<String>,
+    /// What captions begin with that is a word and a number, in the order they come (`captions.rs`).
+    pub captions: Vec<CaptionFound>,
     pub counts: Counts,
     /// The pictures that were taken into the library for this document and
     /// were not there before, by the names they are kept by: to be taken
     /// out again if no map is made of it.
     pub pictures: Vec<String>,
+}
+
+/// What a caption begins with that is a word and a number, `Figure 1:`, as it is written, and the label that gives,
+/// `figure`. The caption keeps them, and has no label; whoever makes the map leaves them out of it and gives it the
+/// label, where the writer lets the numbers be left out.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CaptionFound {
+    pub written: String,
+    pub label: String,
 }
 
 /// What a file says of itself besides its text, where Pandoc does not tell.

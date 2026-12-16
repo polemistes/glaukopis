@@ -136,12 +136,22 @@ const thingsAt = (map: PageMap, place: TextPlace): MapThing[] =>
 /** The running text of a page: the box that carries it. */
 const runningBox = (map: PageMap) => map.boxes.find((box) => box.carries === 'text');
 
+/** How large the mark is of the running text that has no box, in points, where it would begin. */
+const NO_BOX = { width: 120, height: 14 };
+
 /** So many lines at the head or the foot of a page are marked of a paragraph that has too few there. */
 const AT_MOST = 3;
 
 /** Where on a page what is told of stands: the box that is full, the heading or the lines that are left alone; nothing where that is not on the page. */
 export function troubleArea(map: PageMap, trouble: Trouble): Area | null {
-  if (trouble.kind === 'over') return map.boxes.find((box) => box.name === trouble.box) ?? null;
+  if (trouble.kind === 'over') {
+    // The running text where neither this page nor one after it has a box for it: the mark stands where it would begin.
+    if (!trouble.box && map.margins) {
+      const left = map.left ? map.margins.outer : map.margins.inner;
+      return { x: left, y: map.margins.top, width: NO_BOX.width, height: NO_BOX.height };
+    }
+    return map.boxes.find((box) => box.name === trouble.box) ?? null;
+  }
   if (trouble.kind === 'past') return around(thingsAt(map, trouble.place));
   if (trouble.kind !== 'broken') return null;
   const things = thingsAt(map, trouble.place);

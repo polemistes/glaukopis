@@ -121,11 +121,6 @@ core-import-document-comments = 文档的页边有批注，已略去。
 core-import-document-heading-notes = { $count ->
    *[other] 有 { $count } 条标题上的注释放在了该标题下文本的开头：标题不能带注释。
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-   *[other] 有 { $count } 条题注以一个词和一个编号开头，例如“{ $first }”。这部分已略去：导图会自行为插图和表格编号。文本中按编号提到它们之处保持原来写成的文字，不随导图的编号变化。
-}
-core-import-document-label-example = 图 1：
 core-import-document-caption-notes = { $count ->
    *[other] 插图或表格说明中的 { $count } 条注释以方括号的形式留在原处。
 }

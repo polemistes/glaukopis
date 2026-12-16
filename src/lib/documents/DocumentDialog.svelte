@@ -53,8 +53,8 @@
   /** The type the writer chose for a document of its own; nothing while it is to have the usual one. */
   let chosen = $state<string | null>(null);
   const type = $derived(chosen ?? usualType());
-  /** Whether the numbers written into names are left out. */
-  let numbersOut = $state(true);
+  /** Whether the numbers written into names and before captions are left out: not until the writer says so. */
+  let numbersOut = $state(false);
   /** Whether what the document is divided into may be without a name, and a name that is nothing but its number goes. */
   let nameless = $state(false);
   /** What was read, as it is made: with the numbers written into names, or without. */

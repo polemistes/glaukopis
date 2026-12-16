@@ -142,13 +142,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } notas em títulos ficam no início do texto que está sob cada um: um título não pode ter nota.
    *[other] { $count } notas em títulos ficam no início do texto que está sob cada um: um título não pode ter nota.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } legenda começava por uma palavra e um número, como «{ $first }». Fica de fora: o Glaukopis numera ele próprio as figuras e as tabelas. Onde o texto nomeia uma delas pelo número, isso é texto tal como foi escrito, e não segue os números tal como se imprimem.
-    [many] { $count } legendas começavam por uma palavra e um número, como «{ $first }». Ficam de fora: o Glaukopis numera ele próprio as figuras e as tabelas. Onde o texto nomeia uma delas pelo número, isso é texto tal como foi escrito, e não segue os números tal como se imprimem.
-   *[other] { $count } legendas começavam por uma palavra e um número, como «{ $first }». Ficam de fora: o Glaukopis numera ele próprio as figuras e as tabelas. Onde o texto nomeia uma delas pelo número, isso é texto tal como foi escrito, e não segue os números tal como se imprimem.
-}
-core-import-document-label-example = Figura 1:
 core-import-document-caption-notes = { $count ->
     [one] Uma nota na legenda de uma figura ou de uma tabela fica aí, entre parênteses.
     [many] { $count } notas nas legendas de figuras ou tabelas ficam aí, entre parênteses.

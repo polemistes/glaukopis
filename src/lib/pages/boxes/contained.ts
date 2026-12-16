@@ -27,7 +27,8 @@ import { calledOnPages, carried, elementName, pageName, type About } from '../to
  */
 export function offersContains(box: MapBox | undefined): box is MapBox {
   if (!box) return false;
-  if (['element', 'part', 'nothing'].includes(box.carries)) return true;
+  // One that waits for an image or an element is given one by choosing it as well as by dragging it there.
+  if (box.waits || ['element', 'part', 'nothing'].includes(box.carries)) return true;
   return !!box.drawn && ['text', 'words'].includes(box.carries);
 }
 

@@ -18,7 +18,7 @@
  * the document.
  */
 
-import type { AskedIn, BoxSaid } from '$lib/api/pages';
+import { pagesLay, type AskedIn, type BoxSaid } from '$lib/api/pages';
 import { heldAt } from '$lib/document/documents.svelte';
 import { carriedFonts } from '$lib/document/fonts';
 import { familyKey } from '$lib/editor/fonts.svelte';
@@ -69,6 +69,7 @@ import {
 import { edgesOf, type Edge } from './dragging';
 import { endsThePage } from './ending/ending';
 import { groupsOf, type Group } from './everything/groups';
+import { designPath, laying, writeLaid } from './laying';
 import type { Pages } from './pages.svelte';
 import type { Taking } from './taking.svelte';
 import { keptOf, saidOf, sayOfAll, type BoxesOfText, type Kept } from './through/all-boxes';
@@ -602,18 +603,34 @@ export class Adjusting {
   }
 
   /**
-   * Takes the box that is taken away: one that was drawn on this page, from
-   * it; one of the design, from all pages that have it by what is said at the
-   * place that is shown. What it named stands in the text again, where no
-   * other box names it. One step of undo.
+   * Takes the box that is taken away (*Delete the box*): one that was drawn on
+   * this page, from it; one of the design, from all pages that have it by what
+   * is said at the place that is shown, or from this page alone, which is then
+   * laid by hand with a design of its own made of the one it had (`laying.ts`),
+   * and so stays where it was. What it named stands in the text again, where
+   * no other box names it; the running text goes on where a page has a box for
+   * it. One step of undo.
    */
-  letBoxGo() {
+  async letBoxGo() {
     const [now, place] = [this.#now, this.place];
     const box = now?.there?.box;
     if (!now || !box || fromWay(now.way) !== 'box') return;
     if (now.drawn) {
       const drawn = now.drawn;
       this.change(() => letDrawnGo(this.#project, drawn));
+    } else if (place?.at === 'here' && now.map?.design) {
+      // Of this page alone: it becomes one laid by hand, whose own design has all that it had but the box.
+      const what = laying('design', { name: now.map.design, every: false });
+      const laid = await pagesLay(this.#pages.key, now.way.page, what);
+      if (!laid || what.do !== 'design') return;
+      const path = `${designPath(what.id)}/boxes/${asStep(box.name)}`;
+      const say = Object.fromEntries(
+        Object.entries(laid.say).filter(([at]) => at !== path && !at.startsWith(`${path}/`)),
+      );
+      this.change(() => {
+        writeLaid(this.#project, this.#at, { ...laid, say });
+        letBoxGo(this.#project, this.#at, path);
+      });
     } else if (box.path && place && place.at !== 'here') {
       // Of all boxes of a text, this one, as the document says it.
       const [design, element] =

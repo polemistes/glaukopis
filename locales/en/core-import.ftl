@@ -135,12 +135,6 @@ core-import-document-heading-notes = { $count ->
     [one] A note on a heading stands at the beginning of the text under it: a heading cannot have a note.
    *[other] { $count } notes on headings stand at the beginning of the text under it: a heading cannot have a note.
 }
-# What a caption began with is shown as the file has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } caption began with a word and a number, such as “{ $first }”. It is left out: Glaukopis numbers figures and tables itself. Where the text names one of them by its number, that is text as it was written, and does not follow the numbers as they are printed.
-   *[other] { $count } captions began with a word and a number, such as “{ $first }”. They are left out: Glaukopis numbers figures and tables itself. Where the text names one of them by its number, that is text as it was written, and does not follow the numbers as they are printed.
-}
-core-import-document-label-example = Figure 1:
 core-import-document-caption-notes = { $count ->
     [one] A note in what is said of a figure or a table stands there in brackets.
    *[other] { $count } notes in what is said of figures or tables stand there in brackets.

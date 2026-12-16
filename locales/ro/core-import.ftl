@@ -142,13 +142,6 @@ core-import-document-heading-notes = { $count ->
     [few] { $count } note la titluri stau la începutul textului de sub ele: un titlu nu poate avea notă.
    *[other] { $count } de note la titluri stau la începutul textului de sub ele: un titlu nu poate avea notă.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } legendă începea cu un cuvânt și un număr, precum „{ $first }”. Este lăsat afară: Glaukopis numerotează singur figurile și tabelele. Acolo unde textul numește una dintre ele după număr, acela este text așa cum a fost scris și nu urmează numerele așa cum se tipăresc.
-    [few] { $count } legende începeau cu un cuvânt și un număr, precum „{ $first }”. Sunt lăsate afară: Glaukopis numerotează singur figurile și tabelele. Acolo unde textul numește una dintre ele după număr, acela este text așa cum a fost scris și nu urmează numerele așa cum se tipăresc.
-   *[other] { $count } de legende începeau cu un cuvânt și un număr, precum „{ $first }”. Sunt lăsate afară: Glaukopis numerotează singur figurile și tabelele. Acolo unde textul numește una dintre ele după număr, acela este text așa cum a fost scris și nu urmează numerele așa cum se tipăresc.
-}
-core-import-document-label-example = Figura 1:
 core-import-document-caption-notes = { $count ->
     [one] O notă din ce se spune despre o figură sau un tabel stă acolo între paranteze.
     [few] { $count } note din ce se spune despre figuri sau tabele stau acolo între paranteze.

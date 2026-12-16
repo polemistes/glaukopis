@@ -132,7 +132,7 @@ impl Standing {
     /// high in parts of that: by its own shape, or so high as it is said to be.
     /// Where it is turned its height too takes some of the width, and it never
     /// takes more of that than there is room for.
-    fn size(&self, tall: f64, share: f64, turn: f64, room: f64) -> (f64, f64) {
+    fn size(&self, tall: f64, share: f64, turn: f64, (room, fits): (f64, bool)) -> (f64, f64) {
         let width = share / turned_size(1.0, tall, turn).0;
         let more = self.more.get("height").copied().unwrap_or(0.0);
         if self.height.is_none() && more == 0.0 {
@@ -143,7 +143,7 @@ impl Standing {
         let left = (share - high * up) / across;
         // On its side, or nearly, its width is nothing that the page decides.
         let own = if turn != 0.0 && across > NARROW && left > width * NARROW { left } else { width };
-        let less = (room / (own * across + high * up)).min(1.0);
+        let less = if fits { (room / (own * across + high * up)).min(1.0) } else { 1.0 };
         (own * less, high / own.max(0.01))
     }
 }
@@ -193,9 +193,6 @@ pub(super) struct Wall {
     pub framed: Framed,
     /// No more than this of a table, from a place in it up to another.
     pub part: Option<(Cut, Cut)>,
-    /// Of one in a box of its own, how far within the box what is said of it is kept at each side, where the box
-    /// reaches past the edges of the page (`BoxDesign::pad_on`); the picture itself is not.
-    pub kept: Pad,
     /// Of several beside each other, only this one, set as it would be by itself.
     pub only: Option<usize>,
 }
@@ -246,7 +243,6 @@ impl Flow {
             framed: Framed { corners: look.corners, ..Framed::default() },
             boxed: None,
             part: wall.part,
-            kept: Pad::default(),
             only: None,
         };
         let mut pictures = Hung::default();
@@ -385,34 +381,26 @@ impl Flow {
             CaptionAt::Beside if self.shots(item).len() > 1 => CaptionAt::Under,
             at => at,
         };
-        // What is said of it is kept off the edges of the page that its box reaches, and the picture is not.
         let room = wall.width;
         let least = caption.map_or(0.0, |c| c.look.size * CAPTION).min(room);
-        let mut kept = if caption.is_some() && wall.boxed.is_some() { wall.kept } else { Pad::default() };
-        // Where its box lies so far out that this would leave the caption less than its least width, the caption stands
-        // as far in as the box lets it, and never past it: what is then near the cut is said where a press is asked for.
-        let spare = (room - least).max(0.0);
-        if kept.start + kept.end > spare {
-            let by = spare / (kept.start + kept.end);
-            (kept.start, kept.end) = (kept.start * by, kept.end * by);
-        }
-        let right = self.look(Of::Item(item)).align == Align::End;
-        // Beside it, the side of the box that it stands at.
-        let aside = if right { kept.start } else { kept.end };
+        let look = self.look(Of::Item(item));
+        // Made smaller to the room where it stands only where it is said to be (*Make smaller to fit*): else it has its
+        // own size, and what is past its box is not printed.
+        let (right, fits) = (look.align == Align::End, look.fits);
         let share = match at {
             CaptionAt::Beside => share.min(room * WITH_CAPTION),
             _ => share,
         };
         let tall = tall(shot);
-        let (mut width, tall) = if high.is_some() { (share, tall) } else { its.size(tall, share, turn, room) };
+        let (mut width, tall) = if high.is_some() { (share, tall) } else { its.size(tall, share, turn, (room, fits)) };
         // What one that is a point wide takes of the page when it is turned.
         let (bw, bh) = turned_size(1.0, tall, turn);
         let whole = width;
         let beside = |width: f64| (room - width * bw - gap).max(1.0);
         let of_caption = |width: f64| match at {
-            CaptionAt::Beside => (beside(width) - aside).max(1.0),
-            CaptionAt::On => (width * bw - 2.0 * gap - kept.start - kept.end).max(1.0),
-            CaptionAt::Under | CaptionAt::Over => (width * bw - kept.start - kept.end).max(least),
+            CaptionAt::Beside => beside(width),
+            CaptionAt::On => (width * bw - 2.0 * gap).max(1.0),
+            CaptionAt::Under | CaptionAt::Over => (width * bw).max(least),
         };
         let mut rows = said(of_caption(width));
         // Its height with the caption: the less of it there is, the narrower the caption may be, and the higher.
@@ -421,7 +409,7 @@ impl Flow {
                 CaptionAt::Under | CaptionAt::Over => wall.most - gap - rows.1,
                 CaptionAt::Beside | CaptionAt::On => wall.most,
             };
-            if high.is_some() || width * bh <= free + 0.01 {
+            if high.is_some() || !fits || width * bh <= free + 0.01 {
                 break;
             }
             width = (free / bh).max(whole * 0.1);
@@ -430,32 +418,31 @@ impl Flow {
         let (mut rows, said) = rows;
         // What the picture takes as it stands, and what it is itself.
         let (wide, down) = match high {
-            Some(high) if at == CaptionAt::Under => (width, (high - gap - said - kept.foot).max(0.0)),
-            Some(high) if at == CaptionAt::Over => (width, (high - gap - said - kept.top).max(0.0)),
+            Some(high) if matches!(at, CaptionAt::Under | CaptionAt::Over) => (width, (high - gap - said).max(0.0)),
             Some(high) => (width, high),
             None => (width * bw, width * bh),
         };
         let own = if turn == 0.0 { (wide, down) } else { (width, width * tall) };
         let (cx, cy, px, py, all_wide, all_down) = match at {
             CaptionAt::Under | CaptionAt::Over => {
-                let all = if caption.is_some() { wide.max(kept.start + of_caption(width) + kept.end) } else { wide };
+                let all = if caption.is_some() { wide.max(of_caption(width)) } else { wide };
                 let x = match self.look(Of::Item(item)).align {
                     Align::Middle => (all - wide) / 2.0,
                     Align::End => all - wide,
                     Align::Start | Align::Justified => 0.0,
                 };
                 if at == CaptionAt::Under {
-                    (kept.start, down + gap, x, 0.0, all, down + gap + said + kept.foot)
+                    (0.0, down + gap, x, 0.0, all, down + gap + said)
                 } else {
-                    let over = kept.top + said + gap;
-                    (kept.start, kept.top, x, over, all, over + down)
+                    let over = said + gap;
+                    (0.0, 0.0, x, over, all, over + down)
                 }
             }
             CaptionAt::Beside => {
-                let (cx, px) = if right { (kept.start, beside(width) + gap) } else { (wide + gap, 0.0) };
-                (cx, kept.top, px, 0.0, wide + gap + beside(width), down.max(kept.top + said))
+                let (cx, px) = if right { (0.0, beside(width) + gap) } else { (wide + gap, 0.0) };
+                (cx, 0.0, px, 0.0, wide + gap + beside(width), down.max(said))
             }
-            CaptionAt::On => (gap + kept.start, (down - gap - said - kept.foot).max(kept.top), 0.0, 0.0, wide, down),
+            CaptionAt::On => (gap, (down - gap - said).max(0.0), 0.0, 0.0, wide, down),
         };
         let shape = if wall.boxed.is_some() { wall.framed.shape.clone() } else { its.shape.clone() };
         let (show, enlarged) = ((its.show_x, its.show_y), its.enlarged);

@@ -33,7 +33,7 @@
         "panels": [274.96, 283.46, 283.46],
         "boxes": {
           "picture": {
-            "carries": "picture",
+            "carries": {"image": {}},
             "panel": 3,
             "from": "page",
             "top": -9,
@@ -113,7 +113,7 @@
         "panels": [280.63, 280.63, 280.63],
         "boxes": {
           "picture": {
-            "carries": "picture",
+            "carries": {"image": {}},
             "panel": 1,
             "from": "page",
             "top": -9,
@@ -187,7 +187,7 @@
         "panels": [420.94, 420.94],
         "boxes": {
           "picture": {
-            "carries": "picture",
+            "carries": {"image": {}},
             "panel": 2,
             "from": "page",
             "top": -9,
@@ -299,7 +299,7 @@
                 "panels": [274.96, 283.46, 283.46],
                 "boxes": {
                   "picture": {
-                    "carries": "picture",
+                    "carries": {"image": {}},
                     "panel": 3,
                     "from": "page",
                     "top": -9,
@@ -379,7 +379,7 @@
                 "panels": [280.63, 280.63, 280.63],
                 "boxes": {
                   "picture": {
-                    "carries": "picture",
+                    "carries": {"image": {}},
                     "panel": 1,
                     "from": "page",
                     "top": -9,
@@ -453,7 +453,7 @@
                 "panels": [420.94, 420.94],
                 "boxes": {
                   "picture": {
-                    "carries": "picture",
+                    "carries": {"image": {}},
                     "panel": 2,
                     "from": "page",
                     "top": -9,
@@ -543,7 +543,7 @@
                 "panels": [258.0, 267.0, 267.0],
                 "boxes": {
                   "picture": {
-                    "carries": "picture",
+                    "carries": {"image": {}},
                     "panel": 3,
                     "from": "page",
                     "top": -9,
@@ -623,7 +623,7 @@
                 "panels": [264.0, 264.0, 264.0],
                 "boxes": {
                   "picture": {
-                    "carries": "picture",
+                    "carries": {"image": {}},
                     "panel": 1,
                     "from": "page",
                     "top": -9,
@@ -697,7 +697,7 @@
                 "panels": [396.0, 396.0],
                 "boxes": {
                   "picture": {
-                    "carries": "picture",
+                    "carries": {"image": {}},
                     "panel": 2,
                     "from": "page",
                     "top": -9,

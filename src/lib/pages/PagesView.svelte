@@ -66,6 +66,7 @@
   } from './laid';
   import Folds from './Folds.svelte';
   import Borders from './borders/Borders.svelte';
+  import Waiting from './boxes/Waiting.svelte';
   import { Bordered } from './borders/borders.svelte';
   import Marked from './Marked.svelte';
   import Dragged from './moving/Dragged.svelte';
@@ -1043,6 +1044,9 @@
               }}
             ></canvas>
             <Folds folds={pages.pages[i].folds} {scale} />
+            {#if pages.pages[i].waits?.length}
+              <Waiting waits={pages.pages[i].waits!} {scale} />
+            {/if}
             {#if bordered.shown && bordered.maps.get(n)}
               <Borders map={bordered.maps.get(n)!} {scale} />
             {/if}

@@ -417,8 +417,12 @@ fn notes_in_what_is_said_of_a_picture_stand_with_those_of_its_page() {
         }
     }
     // In a box of its own a picture has them right under it.
-    let boxed = json!({"picture": {"carries": "picture", "outer": -90, "width": 80, "top": 0}});
-    let (flow, pages) = made(&of(vec![prose(20, 1), said(0)]), &design(json!({"pages": {"text": {"boxes": boxed}}})));
+    let mut one = said(0);
+    if let Block::Figure { id, .. } = &mut one {
+        *id = "shot".into();
+    }
+    let boxed = json!({"picture": {"carries": {"figure": "shot"}, "outer": -90, "width": 80, "top": 0}});
+    let (flow, pages) = made(&of(vec![prose(20, 1), one]), &design(json!({"pages": {"text": {"boxes": boxed}}})));
     let there = pages[0].boxes.iter().find(|b| &*b.name == "picture").unwrap();
     let last = there.holds.pieces()[0].filled.things.last().unwrap();
     assert!(matches!(last.of, Of::Note { .. }) && flow.note(last.of) == Some(0));
@@ -564,11 +568,10 @@ fn notes_stand_beside_the_lines_that_call_them() {
 }
 
 #[test]
-fn notes_pictures_and_parts_share_a_margin() {
+fn notes_and_parts_share_a_margin() {
     let d = design(json!({
         "pages": {"text": {"height": 420, "boxes": {
             "notes": {"carries": "notes", "by": "line", "outer": -90, "width": 80},
-            "pictures": {"carries": "picture", "by": "line", "outer": -90, "width": 70},
             "asides": {"carries": {"part": "Aside"}, "by": "line", "outer": -90, "width": 80, "ground": "#eeeeee", "inset": 4,
                 "style": {"size": 7, "lineSpacing": 9, "align": "start"}},
             "there": {"carries": {"words": "{page}"}, "outer": -90, "width": 80, "top": 200}
@@ -586,12 +589,10 @@ fn notes_pictures_and_parts_share_a_margin() {
         }
         let (flow, pages) = made(&doc, &d);
         for page in &pages {
-            margins_are_clear(page, &["notes", "pictures", "asides", "there"], (20.0, 400.0));
-            assert!(page.text().all(|p| p.filled.things.iter().all(|p| !matches!(p.what, Stands::Picture { .. }))));
+            margins_are_clear(page, &["notes", "asides", "there"], (20.0, 400.0));
         }
-        let shown: usize = pages.iter().map(|p| boxes_of(&flow, p, "pictures").len()).sum();
         let asides: usize = pages.iter().map(|p| boxes_of(&flow, p, "asides").len()).sum();
-        assert_eq!((shown, asides), (4, 4));
+        assert_eq!(asides, 4);
     }
 }
 

@@ -982,52 +982,6 @@ pub(super) fn figure((file, extension): &(String, &str), caption: &str) -> Block
     }
 }
 
-#[test]
-fn a_box_carries_a_picture_to_the_edge_of_the_page() {
-    let d = with(json!({
-        "pages": {"show": {
-            "width": 400, "height": 300, "top": 220, "foot": 20, "inner": 40, "outer": 40, "past": 9,
-            "boxes": {
-                "picture": {"carries": "picture", "from": "page", "inner": -9, "outer": -9, "top": -9, "height": 209, "order": -1},
-                "small": {"carries": "picture", "from": "page", "outer": 20, "width": 60, "foot": 20, "style": {"size": 7, "lineSpacing": 9}},
-                "number": null
-            }
-        }},
-        "styles": {"heading-1": {"before": 0, "after": 4, "size": 12, "lineSpacing": 14}},
-        "uses": {"level-1": {"page": "show"}}
-    }));
-    let (folder, all) = gallery();
-    let one = |c: usize| {
-        let pictures =
-            if c == 1 { vec![figure(&all[1], "")] } else { vec![figure(&all[0], ""), figure(&all[2], "The sun.")] };
-        section(&format!("e{c}"), 1, &format!("Picture {c}"), [pictures, vec![prose(20, c)]].concat())
-    };
-    let doc = Document { sections: (0..3).map(one).collect(), ..Default::default() };
-    let (flow, pages) = made_of(read_with_pictures(&doc, &d, STYLE, Some(folder.path().into())), &d);
-    assert_eq!(pages.len(), 3);
-    for (c, page) in pages.iter().enumerate() {
-        let of = |name: &str| page.boxes.iter().find(|b| &*b.name == name).unwrap();
-        let put = &of("picture").holds.pieces()[0].filled.things[0];
-        assert_eq!(put.what, Stands::Picture { width: 418.0, height: 209.0, framed: Default::default() });
-        assert!(flow.picture_of(put.of).is_some());
-        let small = of("small");
-        assert_eq!(small.holds.pieces().is_empty(), c == 1);
-        if c != 1 {
-            // As high as the picture is at that width, with what is said of it under it, on the foot of the page.
-            assert_eq!(in_box(&flow, page, "small"), "The sun.");
-            assert!(small.room.height > 66.0 && small.room.height < 80.0 && (small.room.foot() - 280.0).abs() < 0.01);
-        }
-    }
-    let pdf = super::pdf::of(&flow, &pages, &running(&flow, &pages, &d), &Default::default()).unwrap();
-    let pdf = lopdf::Document::load_mem(&pdf).unwrap();
-    let first = pdf.get_pages()[&1];
-    let width = |name: &[u8]| {
-        let of = pdf.get_dictionary(first).unwrap().get(name).unwrap().as_array().unwrap().clone();
-        of[2].as_float().unwrap() - of[0].as_float().unwrap()
-    };
-    assert_eq!((width(b"MediaBox"), width(b"TrimBox")), (418.0, 400.0));
-}
-
 /// The pages the typesetting is tried on that have boxes: `GLAUKOPIS_PAGES=<folder>` says where they are put.
 pub(super) mod tried {
     use super::*;

@@ -121,7 +121,7 @@
     "endnote-apart": {"sign": "a."},
     "notes-title": {"based": "heading", "numbered": false},
     "notes-name": {"based": "endnote", "weight": 600, "align": "start", "before": 10, "after": 4, "withNext": true},
-    "figure": {"align": "middle", "indentFirst": 0, "before": 12, "after": 12},
+    "figure": {"align": "middle", "indentFirst": 0, "before": 12, "after": 12, "fits": true},
     "table": {
       "align": "middle",
       "indentFirst": 0,
@@ -140,7 +140,7 @@
     "caption-figure": {"sign": "@figure 1."},
     "caption-table": {"sign": "@table 1."},
     "caption-sign": {"weight": 600},
-    "equation": {"align": "middle", "indentFirst": 0, "sign": "(1)", "before": 7, "after": 7},
+    "equation": {"align": "middle", "indentFirst": 0, "sign": "(1)", "before": 7, "after": 7, "fits": true},
     "cell": {
       "scale": 0.8571,
       "lineScale": 0.8571,

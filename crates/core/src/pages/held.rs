@@ -40,6 +40,9 @@ impl Held {
     /// What a box has of its own, read from the folder that the files of pictures are in.
     pub(crate) fn of(there: &BoxDesign, folder: Option<&Path>) -> Option<Arc<Held>> {
         let Carries::Image(of) = &there.carries else { return None };
+        if there.carries.waits().is_some() {
+            return None;
+        }
         let toned = Toned::said(there.tone, &there.ink);
         let extension = of.extension.trim_start_matches('.').to_ascii_lowercase();
         Some(Arc::new(Held {

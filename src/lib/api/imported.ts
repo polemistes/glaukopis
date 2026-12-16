@@ -59,8 +59,20 @@ export interface Imported {
   /** What the one who brings the document in should know. */
   remarks: string[];
   counts: ImportedCounts;
+  /** What captions begin with that is a word and a number, in the order they come, each with the label it gives (`captions.rs`). */
+  captions?: CaptionFound[];
   /** The pictures that were taken into the store for this document and were not there before. */
   pictures: string[];
+}
+
+/**
+ * What a caption begins with that is a word and a number, *Figure 1:*, as it is
+ * written, and the label that gives, `figure`. The caption keeps them and has no
+ * label, until the writer lets the numbers be left out (`documents/numbers.ts`).
+ */
+export interface CaptionFound {
+  written: string;
+  label: string;
 }
 
 /** The endings of the files that are taken for documents when they are dropped. */

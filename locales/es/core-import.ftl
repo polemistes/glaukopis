@@ -142,13 +142,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } de notas de encabezados quedan al principio del texto que hay bajo cada uno: un encabezado no puede tener notas.
    *[other] { $count } notas de encabezados quedan al principio del texto que hay bajo cada uno: un encabezado no puede tener notas.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } leyenda empezaba con una palabra y un número, como «{ $first }». Se deja fuera: Glaukopis numera por sí mismo las figuras y las tablas. Donde el texto nombra una de ellas por su número, eso es texto tal como se escribió, y no sigue los números con que se imprimen.
-    [many] { $count } de leyendas empezaban con una palabra y un número, como «{ $first }». Se dejan fuera: Glaukopis numera por sí mismo las figuras y las tablas. Donde el texto nombra una de ellas por su número, eso es texto tal como se escribió, y no sigue los números con que se imprimen.
-   *[other] { $count } leyendas empezaban con una palabra y un número, como «{ $first }». Se dejan fuera: Glaukopis numera por sí mismo las figuras y las tablas. Donde el texto nombra una de ellas por su número, eso es texto tal como se escribió, y no sigue los números con que se imprimen.
-}
-core-import-document-label-example = Figura 1:
 core-import-document-caption-notes = { $count ->
     [one] Una nota en lo que se dice de una figura o una tabla queda ahí entre corchetes.
     [many] { $count } de notas en lo que se dice de figuras o tablas quedan ahí entre corchetes.

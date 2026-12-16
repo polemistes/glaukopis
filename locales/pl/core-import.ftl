@@ -152,14 +152,6 @@ core-import-document-heading-notes = { $count ->
     [many] { $count } przypisów do nagłówków stoi na początku tekstu pod nimi: nagłówek nie może mieć przypisu.
    *[other] { $count } przypisów do nagłówków stoi na początku tekstu pod nimi: nagłówek nie może mieć przypisu.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
-core-import-document-labels = { $count ->
-    [one] { $count } podpis zaczynał się od słowa i numeru, jak „{ $first }”. Pominięto go: Glaukopis sam numeruje ryciny i tabele. Tam, gdzie tekst wymienia którąś z nich po numerze, jest to tekst, jak go zapisano, i nie podąża za numeracją w druku.
-    [few] { $count } podpisy zaczynały się od słowa i numeru, jak „{ $first }”. Pominięto je: Glaukopis sam numeruje ryciny i tabele. Tam, gdzie tekst wymienia którąś z nich po numerze, jest to tekst, jak go zapisano, i nie podąża za numeracją w druku.
-    [many] { $count } podpisów zaczynało się od słowa i numeru, jak „{ $first }”. Pominięto je: Glaukopis sam numeruje ryciny i tabele. Tam, gdzie tekst wymienia którąś z nich po numerze, jest to tekst, jak go zapisano, i nie podąża za numeracją w druku.
-   *[other] { $count } podpisów zaczynało się od słowa i numeru, jak „{ $first }”. Pominięto je: Glaukopis sam numeruje ryciny i tabele. Tam, gdzie tekst wymienia którąś z nich po numerze, jest to tekst, jak go zapisano, i nie podąża za numeracją w druku.
-}
-core-import-document-label-example = Ryc. 1.
 core-import-document-caption-notes = { $count ->
     [one] Przypis w opisie ryciny lub tabeli stoi tam w nawiasie.
     [few] { $count } przypisy w opisach rycin lub tabel stoją tam w nawiasach.

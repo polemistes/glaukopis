@@ -91,17 +91,24 @@ fn what_is_said_of_one_of_some_pictures_beside_each_other_is_said_of_that_alone(
     assert_eq!(told(&book, &[]).asleep, Vec::<String>::new());
 }
 
+/// A picture with the id that a box names it by, `f`.
+fn given(mut picture: Block) -> Block {
+    if let Block::Figure { id, .. } = &mut picture {
+        *id = "f".into();
+    }
+    picture
+}
+
 #[test]
 fn a_box_shows_the_part_of_a_picture_that_is_said_in_the_colours_that_are() {
     let (folder, all) = gallery();
-    let boxed =
-        json!({"picture": {"carries": "picture", "from": "page", "inner": 0, "outer": 0, "top": 0, "height": 100}});
+    let boxed = json!({"picture": {"carries": {"figure": "f"}, "from": "page", "inner": 0, "outer": 0, "top": 0, "height": 100}});
     let d = design(json!({
         "pages": {"text": {"width": 300, "height": 440, "top": 120, "boxes": boxed}},
         "colours": {"accent": "#003c8c"},
         "styles": {"figure": {"showY": 0, "enlarged": 1.5, "tone": "ink", "ink": "@accent", "height": 30}}
     }));
-    let book = book(&of(vec![figure(&all[1], ""), prose(10, 1)]), &d, json!([]), folder.path());
+    let book = book(&of(vec![given(figure(&all[1], "")), prose(10, 1)]), &d, json!([]), folder.path());
     let [(at, room, framed)] = &pictures(&book.pages[0])[..] else { panic!() };
     // The box says how high it is, and not the picture.
     assert_eq!((room.width, room.height, framed.show, framed.enlarged), (300.0, 100.0, (0.5, 0.0), 1.5));
@@ -318,10 +325,10 @@ fn a_table_that_is_too_high_sideways_goes_on_so_on_the_next_page_with_its_notes(
 #[test]
 fn what_a_box_carries_stands_upright_whatever_is_said_of_it() {
     let (folder, all) = gallery();
-    let boxed = json!({"picture": {"carries": "picture", "outer": -90, "width": 80, "top": 0}});
+    let boxed = json!({"picture": {"carries": {"figure": "f"}, "outer": -90, "width": 80, "top": 0}});
     let mut d = plain(json!({"sideways": true}));
     say(&mut d, json!({"outer": 110, "width": 390, "boxes": boxed}));
-    let book = book(&of(vec![figure(&all[1], "It is said."), prose(30, 1)]), &d, json!([]), folder.path());
+    let book = book(&of(vec![given(figure(&all[1], "It is said.")), prose(30, 1)]), &d, json!([]), folder.path());
     assert_eq!((book.pages.len(), sideways(&book).len()), (1, 0));
     assert_eq!(in_box(&book.flow, &book.pages[0], "picture"), "It is said.");
 }

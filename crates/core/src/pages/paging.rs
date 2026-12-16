@@ -25,7 +25,7 @@ use super::rows::Way;
 use super::running::Words;
 use super::settings::{Begins, Look, Said};
 use super::shapes::Shape;
-use super::sheet::{BoxDesign, By, Carries, PageDesign, Rect, in_order};
+use super::sheet::{BoxDesign, By, Carries, PageDesign, Rect, Waits, in_order};
 use super::told::Why;
 
 /// How many lines shorter than they may be two pages are made at most, to end at one height.
@@ -69,6 +69,9 @@ pub struct Page {
     /// Paragraphs on it set so many lines longer than they would be, or
     /// shorter, by their things in the row, for that.
     pub given: Vec<(usize, i32, Why)>,
+    /// The first thing of the running text that has no box to stand in on this page nor on any that comes after it
+    /// for that text, where the design has none: from there it is not printed, up to where other pages begin.
+    pub boxless: Option<usize>,
 }
 
 /// A box of a page.
@@ -96,6 +99,8 @@ pub struct PageBox {
     pub left: Left,
     /// It is there, with its ground and its lines, though nothing stands in it.
     pub stays: bool,
+    /// It is for an image or an element and has none: a frame in the window, of which nothing is printed.
+    pub waits: Option<Waits>,
 }
 
 /// What a box had no room for and leaves out: so many lines, and so many pictures, tables or parts of them.
@@ -324,6 +329,7 @@ impl SheetBox {
             over: false,
             left: Left::default(),
             stays: self.stays(),
+            waits: self.of.carries.waits(),
         }
     }
 
@@ -563,15 +569,9 @@ impl<'a> Maker<'a> {
             None => alone.cloned(),
         };
         let mut page = design.page_with(name, left, alone.as_ref());
-        // The text must have somewhere to go on: a page that all the rest are made as has a box for it.
-        if last && !design.boxes_of(name).iter().any(|b| b.1.carries == Carries::Text) {
-            page.boxes.insert(TEXT.into(), BoxDesign { carries: Carries::Text, ..BoxDesign::default() });
-        }
         let boxes = in_order(std::mem::take(&mut page.boxes)).into_iter().map(|(name, of)| {
             let words = match &of.carries {
-                Carries::Words(words) => {
-                    Some(Words::new(words, design, &of, &self.flow.read.about).kept_on(&of, &page, left))
-                }
+                Carries::Words(words) => Some(Words::new(words, design, &of, &self.flow.read.about)),
                 _ => None,
             };
             let image = Held::of(&of, self.flow.read.pictures.folder.as_deref());

@@ -1559,7 +1559,8 @@ pub(super) fn convert_with(
     }
     numbered::tell(&mut sections);
 
-    let tally = reading.tally;
+    let mut tally = reading.tally;
+    let tally_found = std::mem::take(&mut tally.said.found);
     let mut remarks: Vec<String> = Vec::new();
     let counts = count(&sections, tally.cited, tally.not_found);
     if let Some(remark) = found_remark(&counts) {
@@ -1580,10 +1581,6 @@ pub(super) fn convert_with(
     }
     if tally.moved > 0 {
         remarks.push(tr!("core-import-document-heading-notes", count = tally.moved));
-    }
-    if tally.said.labels > 0 {
-        let first = tally.said.first.clone().unwrap_or_else(|| tr!("core-import-document-label-example"));
-        remarks.push(tr!("core-import-document-labels", count = tally.said.labels, first = first));
     }
     if tally.said.bracketed > 0 {
         remarks.push(tr!("core-import-document-caption-notes", count = tally.said.bracketed));
@@ -1633,6 +1630,7 @@ pub(super) fn convert_with(
         styles: Vec::new(),
         structured: false,
         remarks,
+        captions: tally_found,
         pictures: Vec::new(),
     }
 }

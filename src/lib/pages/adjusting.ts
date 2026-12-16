@@ -309,6 +309,41 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       }),
     ];
   };
+  /**
+   * Whether an image or a formula is made smaller to the room where it stands
+   * (*Make smaller to fit*); a table is not yet, and has it not. One in a box
+   * of its own is as large as that.
+   */
+  const fitting = (): Dial[] =>
+    look && !isPictureBox(there?.box)
+      ? [
+          dial('fits', t('pages-fits'), SIZES, {
+            of: 'switch',
+            value: look.fits === true,
+            step: 0,
+            here: ['fits'],
+            paths: paths('fits'),
+          }),
+        ]
+      : [];
+  /** How far all that is in a box is made smaller, where it has no room there: 100 % is never. */
+  const shrinking = (path: string | undefined): Dial[] => {
+    const box = there?.box;
+    if (!box || box.byLine) return [];
+    const value = (told?.look as { shrink?: unknown } | undefined)?.shrink;
+    const at = told?.paths?.shrink ?? (path && `${path}/shrink`);
+    return [
+      dial('shrink', t('adjust-shrink'), SIZES, {
+        of: 'share',
+        value: typeof value === 'number' ? value : 1,
+        step: 0.05,
+        least: 0.2,
+        most: 1,
+        here: ['shrink'],
+        paths: at ? [at] : null,
+      }),
+    ];
+  };
   /** The label of an image, a table or a formula. */
   const labelled = (): Dial[] => {
     const dial = labelDial(taken, about);
@@ -335,12 +370,15 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       return page ? sides(page, (side) => map?.paths?.[side]) : [];
     case 'box':
       // That of the running text is as large as the margins let it be; one that was drawn for it, as it was drawn.
-      return there?.box && (there.box.carries !== 'text' || there.box.drawn)
-        ? sides(
-            there.box,
-            (side) => told?.paths?.[side] ?? (there.box!.path && `${there.box!.path}/${side}`),
-          )
-        : [];
+      return [
+        ...(there?.box && (there.box.carries !== 'text' || there.box.drawn)
+          ? sides(
+              there.box,
+              (side) => told?.paths?.[side] ?? (there.box!.path && `${there.box!.path}/${side}`),
+            )
+          : []),
+        ...shrinking(there?.box?.path),
+      ];
     case 'margin': {
       const margin = way.margin!;
       const value = map?.margins?.[margin];
@@ -356,7 +394,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
       ];
     }
     case 'thing':
-      if (way.thing!.kind === 'formula') return [...letters(['size']), ...labelled()];
+      if (way.thing!.kind === 'formula') return [...letters(['size']), ...fitting(), ...labelled()];
       if (way.thing!.kind !== 'picture')
         return [
           ...letters(['font', 'size', 'spacing']),
@@ -374,6 +412,7 @@ export function dialsOf(taken: Taken, about: About): Dial[] {
               }),
             ]
           : []),
+        ...fitting(),
         ...labelled(),
       ];
     case 'table':

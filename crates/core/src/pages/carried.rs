@@ -55,10 +55,6 @@ pub struct Pages {
     pub numbers: Option<String>,
     /// Of the document's own: where its text begins on pages of its own, and how the pages before it are numbered.
     pub front: Option<Front>,
-    /// The boxes for pictures on those of its pages that come once, each with
-    /// which page that is; and that of the rest.
-    pub pictures: Vec<(usize, Said)>,
-    pub pictures_after: Option<Said>,
     /// The boxes on each, as they are at either side.
     boxes: Vec<Vec<BoxDesign>>,
     /// Those of them that name something.
@@ -123,7 +119,6 @@ impl Pages {
         }
         let given = designs.iter().map(|name| named[name.as_str()].clone()).collect();
         let boxes: Vec<Vec<BoxDesign>> = designs.iter().map(|name| known[name.as_str()].clone()).collect();
-        let pictures = |on: usize| boxes[on].iter().filter(|b| b.carries == Carries::Picture).map(|b| b.style.clone());
         let last = designs.len() - 1;
         let kept = designs[..last].iter().rposition(|name| design.is_own(name)).map_or(0, |n| n + 1);
         Pages {
@@ -133,8 +128,6 @@ impl Pages {
             count: of.and_then(|u| u.count),
             numbers: of.and_then(|u| u.numbers.clone()),
             front: None,
-            pictures: (0..last).flat_map(|on| pictures(on).map(move |style| (on, style))).collect(),
-            pictures_after: pictures(last).next(),
             designs,
             boxes,
             given,
@@ -448,7 +441,7 @@ mod tests {
                     "aside": null
                 }},
                 "spread": {"boxes": {"other": {"carries": {"part": "Interview"}}}},
-                "slide": {"boxes": {"picture": {"carries": "picture"}}}
+                "slide": {"width": 400}
             },
             "uses": {
                 "level-1": {"page": "opening", "then": ["spread", "text"]},
@@ -501,7 +494,6 @@ mod tests {
         // Where the text comes to it, on the page that comes once, and in the text.
         assert_eq!([4, 5, 6].map(taken), [Some(None), Some(Some(1)), None]);
         assert!(settled[0].name.is_some() && settled[9].name.is_none());
-        assert_eq!(settled[7].pages.as_ref().unwrap().pictures.len(), 1);
         // An appendix has its own pages, which have no box for terms.
         assert_eq!([10, 11].map(taken), [None, Some(None)]);
         assert_eq!(whole.designs, ["text", "text"]);
