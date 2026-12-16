@@ -284,10 +284,11 @@ fn in_a_long_book_the_rules_broken_are_counted_and_told_at_once() {
             let ([foot, head, end], fewer) =
                 ([Rule::Foot, Rule::Head, Rule::End].map(|rule| broken_by(&made, rule).len()), alone(&book, 3).len());
             let mended = book.pages.iter().filter(|p| !p.given.is_empty()).count();
+            let tried = book.pages.iter().filter(|p| p.aimed.is_some()).count();
             eprintln!(
                 "{name}, {least} lines alone at the end: {} pages made in {making:?}, told in {telling:?}; \
                  broken at the foot {foot}, at the head {head}, at the end {end}; \
-                 {mended} pages made to end otherwise, {fewer} divisions end with fewer than three lines alone",
+                 {mended} of {tried} pages tried made to end otherwise, {fewer} divisions end with fewer than three lines alone",
                 book.pages.len()
             );
             assert!(broken_by(&made, Rule::Heading).is_empty() && broken_by(&made, Rule::Later).is_empty());

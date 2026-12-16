@@ -117,12 +117,12 @@ impl Maker<'_> {
             return draft;
         }
         let aims = match self.kept_after(number, &from.at) {
-            Some(aim) => vec![(aim, 1)],
+            Some(aim) => vec![aim],
             None => self.end_alone(&draft.page),
         };
         // Each where it is to end is tried in its order, until one can be come to.
-        for (aim, need) in aims {
-            if self.toward(number, from, even, &start, &mut draft, (aim, need)) {
+        for aim in aims {
+            if self.toward(number, from, even, &start, &mut draft, aim) {
                 break;
             }
         }
@@ -131,17 +131,8 @@ impl Maker<'_> {
 
     /// The page made again to end at one place, as far as paragraphs on it can
     /// give a line, and whether it does; where that cannot be done, it is as it
-    /// was, and remembers where it was to end. It takes at least `need`
-    /// paragraphs given a line each: so it is not tried where fewer can be.
-    fn toward(
-        &self,
-        number: usize,
-        from: &State,
-        even: &mut Even,
-        start: &Even,
-        draft: &mut Draft,
-        (aim, need): (Aim, usize),
-    ) -> bool {
+    /// was, and remembers where it was to end.
+    fn toward(&self, number: usize, from: &State, even: &mut Even, start: &Even, draft: &mut Draft, aim: Aim) -> bool {
         draft.page.aimed = Some(aim);
         let ends = |page: &Page| place(&page.next.at).cmp(&(aim.item, aim.at));
         let more = match ends(&draft.page) {
@@ -152,11 +143,7 @@ impl Maker<'_> {
         };
         let (was, was_even) = (Draft { page: draft.page.clone(), sheet: draft.sheet.clone() }, even.clone());
         let mut given: Vec<(usize, i32)> = Vec::new();
-        let may: Vec<usize> = self.may_give(&draft.page).into_iter().take(TRIES).collect();
-        for (n, &item) in may.iter().enumerate() {
-            if given.len() + may.len() - n < need {
-                break;
-            }
+        for item in self.may_give(&draft.page).into_iter().take(TRIES) {
             given.push((item, more));
             self.flow.give(&given);
             *even = start.clone();
@@ -216,9 +203,8 @@ impl Maker<'_> {
     /// may stand alone there (`end_lines`), before what begins a page: where
     /// it holds them all, and else where it leaves as many to the next. None
     /// where the text that the page leaves for the next comes to as many.
-    /// Each with how many lines it takes, a line for each paragraph that gives.
     /// What is looked at for it is remembered.
-    fn end_alone(&self, page: &Page) -> Vec<(Aim, usize)> {
+    fn end_alone(&self, page: &Page) -> Vec<Aim> {
         let next = &page.next;
         let simple = next.begins == Begins::Text
             && next.owed.is_none()
@@ -240,6 +226,18 @@ impl Maker<'_> {
         let mut lines = 0;
         // What follows the page has a part in how it is made, as far as it is looked at.
         let looked = |to: usize| self.look(next.at.item, to.min(last));
+        // Each paragraph has a line at least: where a page does not begin after as many as may stand alone,
+        // nothing is measured, as at the foot of most pages.
+        let near = (item..item + least).find(|&n| {
+            let text = self.flow.read.items.get(n).is_some_and(|there| there.lane == Lane::Text);
+            !text
+                || !matches!(self.flow.block(Of::Item(n)).kind, Kind::Text(_))
+                || self.flow.page_begins(&At::start(n + 1))
+        });
+        if near.is_none() {
+            looked(item + least);
+            return Vec::new();
+        }
         loop {
             let Some(there) = self.flow.read.items.get(item) else { return Vec::new() };
             if there.lane != Lane::Text || !matches!(self.flow.block(Of::Item(item)).kind, Kind::Text(_)) {
@@ -255,8 +253,7 @@ impl Maker<'_> {
             looked(item + 1);
             if self.flow.page_begins(&after) {
                 let holds = Aim { item: item + 1, at: 0, why: Why::End };
-                let sent = sent_over(page, least - lines).map(|aim| (aim, least - lines));
-                return std::iter::once((holds, lines)).chain(sent).collect();
+                return std::iter::once(holds).chain(sent_over(page, least - lines)).collect();
             }
             (item, at, carry) = (item + 1, 0, Carry::default());
         }
