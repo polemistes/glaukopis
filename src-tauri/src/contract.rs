@@ -829,6 +829,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                     .map(|of| (of.into(), format!("pages/text/{of}")))
                     .into(),
                 within: vec!["e1".into()],
+                begins_in: vec!["e1".into(), "e2".into()],
                 from: Some(glaukopis_core::pages::map::Spot { place: text_place.clone(), at: 4 }),
                 boxes: boxes.clone().into(),
                 facing: None,
@@ -843,6 +844,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 margins: None,
                 paths: Default::default(),
                 within: Vec::new(),
+                begins_in: Vec::new(),
                 from: None,
                 boxes: Vec::new(),
                 facing: Some(glaukopis_core::pages::map::FacingMap {
