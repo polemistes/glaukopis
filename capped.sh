@@ -25,10 +25,11 @@
 # unit, at its cap or on a machine whose memory is full, crawls for hours and
 # does nothing (2026-12-15: a run of the tests stood seven hours so).
 #
-# A unit waits its turn until its cap fits beside those of the capped units
-# running, within CAPPED_ROOM (half of the machine's memory), and as much is
-# free: so the commands of several sessions run one after another. A cap is
-# what the command needs, never less because little is free.
+# A unit waits its turn until the memory that is free covers its cap and
+# 2 GB more, counting what the capped units running may still take: one begun
+# in the last five minutes at its whole cap, since it has not grown yet; an
+# older one at what it takes. A cap is what the command needs, never less
+# because little is free.
 set -eu
 
 if [ $# -lt 2 ]; then
@@ -63,33 +64,41 @@ others=$(systemctl --user list-units --no-legend --state=active 'glaukopis-*' 2>
 
 unit="glaukopis-$name-$(date +%s%N)"
 
-# A unit begins only where its cap fits beside the caps of those running, within CAPPED_ROOM (half of the machine's
-# memory where nothing is said), and where as much memory is free as its cap: else it waits its turn, so that
-# commands of several sessions run one after another and do not starve each other (2026-12-16: eight units at once,
-# their caps 47 GB on a machine of 30, and none came to its end). One looks at a time, under a lock.
-room=$(numfmt --from=iec "${CAPPED_ROOM:-$((total_kb / 2))K}")
+# A unit begins where the memory that is free covers its cap and CAPPED_MARGIN more (2 GB), else it waits its turn.
+# What is free is what the machine has free, less what the capped units begun in the last five minutes may still
+# take up to their caps, since a build grows slowly: so two begun one after the other do not both count the same
+# memory. What older units take is in what is taken already. Caps are not added up: a unit rarely takes its cap, and
+# a cap is to stop a command that runs away, not to keep room (the owner, 2026-12-16, when builds waited for room
+# with 11 GB free). One looks at a time, under a lock, and lets it go when its unit is there.
+margin=$(numfmt --from=iec "${CAPPED_MARGIN:-2G}")
 lock="${XDG_RUNTIME_DIR:-/tmp}/glaukopis-capped.lock"
-taken() {
+young() {
+  now=$(date +%s)
   systemctl --user list-units --no-legend --state=active 'glaukopis-*' 2>/dev/null | awk '{ print $1 }' |
-    while read -r other; do systemctl --user show "$other" -p MemoryMax --value 2>/dev/null; done |
-    awk '/^[0-9]+$/ { sum += $1 } END { print sum + 0 }'
+    while read -r other; do
+      for property in MemoryMax MemoryCurrent ActiveEnterTimestamp; do
+        systemctl --user show "$other" -p "$property" --value --timestamp=unix 2>/dev/null
+      done | tr -d '@' | xargs
+    done |
+    awk -v now="$now" '$1 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && now - $3 < 300 {
+      current = ($2 ~ /^[0-9]+$/) ? $2 : 0; if ($1 > current) sum += $1 - current } END { print sum + 0 }'
 }
 exec 9> "$lock"
 told=""
 while :; do
   flock 9
-  capped_now=$(taken)
+  coming=$(young)
   free=$(awk '/^MemAvailable:/ { print $2 * 1024 }' /proc/meminfo)
-  if [ $((capped_now + max)) -le "$room" ] && [ "$free" -ge "$max" ]; then
+  if [ $((free - coming)) -ge $((max + margin)) ]; then
     break
   fi
-  if [ "$max" -gt "$room" ]; then
-    echo "its cap of $(iec "$max") is more than the room of $(iec "$room") that capped units share: give CAPPED_ROOM" >&2
+  if [ "$max" -gt $((total_kb * 1024)) ]; then
+    echo "its cap of $(iec "$max") is more than the machine has" >&2
     exit 2
   fi
   flock -u 9
   if [ -z "$told" ]; then
-    echo "waiting its turn: caps of $(iec "$capped_now") are running of $(iec "$room"), $(iec "$free") is free" >&2
+    echo "waiting its turn: $(iec "$free") is free, of which units begun just now may take $(iec "$coming"); it needs $(iec $((max + margin)))" >&2
     told=1
   fi
   sleep 20

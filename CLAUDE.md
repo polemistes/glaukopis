@@ -320,17 +320,18 @@ which starts it where it takes `src-tauri` for the application.
    command needs, never less because little is free**: then wait, or run
    fewer at once (the owner, 2026-12-16, after days of builds stopped at
    caps too small for them, each taken for a failure of the code). Building
-   the core's tests takes some 6 GB with one compiler, in its last step,
-   whatever the jobs: `CAPPED_MEMORY=6G CARGO_BUILD_JOBS=1`, and 2 GB more
+   the core's tests takes some 6 to 8 GB with one compiler, in its last step,
+   whatever the jobs (7.7 GB for the tests of `pages::`, `export::` and
+   `document::` together): `CAPPED_MEMORY=8G CARGO_BUILD_JOBS=1`, and 2 GB more
    for each further compiler. The log says the most a command took and
    whether it was stopped at its cap (`memory at most …`, `stopped at its
    cap …`): a cap is given by that, and a run stopped there is no fault of
-   the code. The script waits by itself, saying so, until its cap fits
-   beside the caps of the units running within half of the machine's memory
-   (`CAPPED_ROOM`) and as much is free: so the builds of several sessions run
-   one after another and never starve each other (the owner, 2026-12-16:
-   *Just make sure it stops*). Let it wait; never lower a cap to get in
-   sooner (`docs/two-computers.md` has what each computer bears). A unit that waits on memory is stopped by the script
+   the code. The script waits by itself, saying so, until the memory that is
+   free covers its cap and 2 GB more, counting a unit begun in the last five
+   minutes at its whole cap; caps are not added up, since a unit rarely takes
+   its cap (the owner, 2026-12-16: *Just make sure it stops*, and then, that
+   builds were not to wait with memory free). Let it wait; never lower a cap
+   to get in sooner (`docs/two-computers.md` has what each computer bears). A unit that waits on memory is stopped by the script
    with the reason in its log: run it again when more is free, or with fewer
    jobs, never leave one to crawl. Nothing large goes
    into `/tmp` or a scratchpad, which are held in memory: a copy of a
