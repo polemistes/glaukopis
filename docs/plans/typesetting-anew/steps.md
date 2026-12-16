@@ -68,7 +68,8 @@ session, and the table goes on:
 | 27d | Lines, margins, formulas and words too wide | done 2026-12-16, beside 27b, 27c and 27e, in a worktree of its own |
 | 27e | The authors of a chapter, contents and registers, the screenplay | done 2026-12-16, beside 27b, 27c and 27d, in a worktree of its own |
 | 27f | Less memory, and two things that follow what is moved | done 2026-12-16, after 27b to 27e, with no other session beside it |
-| 28 | The change-over (stage G) | **next**; into `main` only on the owner's word |
+| 28 | The change-over (stage G) | **next**, begun 2026-12-16 beside other sessions' tests, on the owner's word; into `main` only on the owner's word |
+| 28a | Designs and types of one's own between two computers, and with someone a document is shared with (of stage G) | waits for the owner, who cannot try it now (2026-12-16) |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
@@ -1084,8 +1085,10 @@ and `export/asked.rs`; record 0216.
 
 **28. The change-over.** Stage G.
 
-- *Helpers*: documents written before, converted; the guide whole and the words in both languages; designs and types
-  of one's own between two computers and with someone a document is shared with, by scripts with a server.
+- *Helpers*: documents written before, converted; the guide whole and the words in both languages. Designs and types
+  of one's own between two computers and with someone a document is shared with are step 28a, at another time (the
+  owner, 2026-12-16: they cannot try that now). The owner asked the same day for an Arch package at once, made while
+  this step is begun (0.3.3-8).
 - *The main thread*: every script; what is known not to work, for the owner; the installers for Windows and macOS
   only when the owner asks, and tried by them.
 - *Done when* the owner says so. Nothing goes into `main` before.
