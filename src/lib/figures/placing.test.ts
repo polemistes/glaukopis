@@ -197,7 +197,7 @@ describe('where something stands', () => {
     const said = (kind: string, side: string, flow: string) =>
       t('figures-usual', { kind, side, flow });
     expect(said('figure', 'left', 'around')).toBe(
-      'The document type has figures to the left, with the text flowing around them.',
+      'The document type has images to the left, with the text flowing around them.',
     );
     expect(said('table', 'right', 'apart')).toBe(
       'The document type has tables to the right, apart from the text.',
