@@ -1356,9 +1356,9 @@ thread the package, the scripts and what they found.
   sheets of rich text become ordinary text; an Org copy's words set by a sheet are read. A conversion of types and looks
   was built (a writer's own type given the nearest that comes with Glaukopis, its reference style kept) and taken out on
   that word; it is in the history (8b9e52be to c433be2c) should it be wanted.
-- **Every script against the package** (188): 179 passed at once. Two failed beside others and pass alone (`cut`,
-  `pdf-smaller` in part); five asked what the branch had changed (`bars`, `todo`, `whole-document`, `what-it-has`,
-  `projects-shaped`) and were brought up to it; two were faults of the program, mended: the library gave up on an entry
+- **Every script against the package** (188): 181 passed at once. One failed beside others and passes alone (`cut`);
+  four asked what the branch had changed (`bars`, `todo`, `whole-document`, `what-it-has`) and were brought up to it;
+  two were faults of the program (`pdf-smaller`, `pages-window`), mended: the library gave up on an entry
   it did not hold yet, and the pages' view read its project afresh, which the window of the pages lets go of before the
   view is gone, so that an error stopped Svelte and the old view stayed.
 - **Scripts beside each other**: each has its own display, port and data folder, so three runs side by side took the
