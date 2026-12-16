@@ -24,3 +24,10 @@ Pages were set in the fonts of the computer, and where an installer had been bui
 - Letters that a font has not and that were set in a font of the computer are not carried: that they are so is said, and to choose a font for those words has the document carry it.
 - Word and the other kinds of file name their fonts, as before, and bring none along.
 - A type of the writer's own is to carry the fonts of its design (step 22).
+
+## Addendum, 2026-12-16 (step 28b, record 0222)
+
+A document carries the fonts that stand in for letters as well, the faces they were set in. A font has no limit of 50 MB,
+which is for pictures alone: one larger than that is carried with a warning and can be left out, and the warning names a server
+the document is shared through that takes no file so large. A font whose maker does not let it be handed on is carried only
+after the writer says yes, asked once for each document, and the answer is kept with the document by the font's name.

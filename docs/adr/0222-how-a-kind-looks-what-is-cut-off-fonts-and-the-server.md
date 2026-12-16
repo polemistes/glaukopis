@@ -38,3 +38,35 @@ own (a font, a colour, a size, room and more), which the text view alone read, w
    kind stands and its room stay, without italics, bold and capitals.
 7. **A kind carried into another document that has it by another id** takes what the carried settings say of `styles/<id>`
    with it to the new id, in what an element says of its pages and in the type it holds.
+
+### Two kinds of file, and what the server takes
+
+8. **A drawing in a LaTeX file is a PDF of one page beside it**, as large as the drawing and drawn by krilla-svg as the pages
+   draw it (`pages::pdf::drawing`), named by its hash with the ending `pdf` (`Document::figure_file_name`), which the document
+   Pandoc is given names too, so that Pandoc writes `\includegraphics` and LaTeX needs neither Inkscape nor leave to start it.
+   It is made anew at every export, without its details where the document is anonymized.
+9. **A contents in Writer gives the numbers of its pages as the pages have them**, *v* and *x* before the text: the reference to
+   a bookmark says no form of its own (`text:reference-format` is left out), and LibreOffice writes the number as the style of
+   its page has it.
+10. **The settings say what the server takes.** The server tells its limits in its information (`/api/info`): one file and all
+   files of a shared document, a document's text and history, one file and all files between the writer's own computers.
+   `ServerInfo` of the core has each where the server tells it; a server of an earlier version tells none, and nothing is shown
+   of it. In *Synchronization* they stand under the server on two lines, between the writer's devices and for shared
+   documents, and under their own heading those of the other servers that documents are shared through; on the phone only
+   what is between the writer's devices. Sizes are in megabytes, and in gigabytes from 1024 MB.
+
+### The fonts a document carries
+
+11. **The fonts that stand in are carried**: where letters that a chosen font has not are set in a font of the computer, the
+    document carries the files of the faces they were set in, and no more; one that comes with Glaukopis is never carried. They
+    are still told of.
+12. **A font has no limit of 50 MB.** That limit is for pictures alone; a font has only a guard of 512 MB against a file that
+    says it is one (`library::fonts::MOST_BYTES`), wherever one passes: taken in, kept, in a project as one file, and fetched
+    for a shared document. A font larger than 50 MB is carried with a warning and the choice to leave it out; where the
+    document is shared through a server that takes no file so large, at any size, the warning names the server and its most,
+    and says that the others do not get it.
+13. **A font whose maker says it may not be handed on is carried only after a yes** (its embedding right *restricted*, and no
+    other of its marks). It is asked once in a message that stays until it is answered or put away, and its line under the sign
+    in the bar of the pages has the same choice, where it can be changed. The choice is kept with the document by the font's
+    name (`fontsChosen`), no part of undo, and goes with elements carried out of it. Until it is answered the font is not taken
+    in; one that is in the document already stays until the answer is no. An archive's PDF still cannot have one, and says so.
