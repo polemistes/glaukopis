@@ -528,6 +528,11 @@ impl Maker<'_> {
     fn left_of_drawn(&self, next: &mut State) {
         let (rows, read) = (&self.flow.rows, &self.flow.read);
         for &of in rows.given() {
+            // Whether a box is drawn for it has a part in how the page ends, drawn or not: the key of its first thing
+            // says so (`Rows::mark`), so that the page is made again where a box for it is drawn or let go.
+            if let (Some(_), Some(item)) = (read.carried[of].cargo.id(), rows.carried(of)) {
+                self.look(item, item);
+            }
             let Some(id) = read.carried[of].cargo.id().filter(|id| read.drawn.contains_key(*id)) else { continue };
             let waits = next.waits.iter().any(|rest| self.named(rest) == Some(of));
             if rows.has_stops(of) || waits || next.placed.iter().any(|placed| placed == id) {
