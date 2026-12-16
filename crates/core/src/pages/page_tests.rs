@@ -136,7 +136,10 @@ pub(super) fn nothing_is_lost(flow: &Flow, pages: &[Page]) {
                 // A cell may be narrower than its text is set in by, where a table has too little room for all it has.
                 let narrow = 15.0 + (100.0 - piece.space.width).max(0.0);
                 let width = piece.space.width + if matches!(put.of, Of::Cell { .. }) { narrow } else { 0.02 };
-                if !(put.x > -0.01 && right < width) {
+                // An element whose margins are said to be smaller has its text so much past the box.
+                let past = |side: fn(&(f64, f64)) -> f64| -piece.space.insets.iter().map(side).fold(0.0, f64::min);
+                let (left, wider) = (past(|inset| inset.0), past(|inset| inset.1));
+                if !(put.x > -0.01 - left && right < width + wider) {
                     tell(flow, std::slice::from_ref(page));
                     panic!("{right} of {:?}: {here}", piece.space);
                 }
