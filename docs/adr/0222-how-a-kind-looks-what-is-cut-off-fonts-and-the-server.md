@@ -39,16 +39,38 @@ own (a font, a colour, a size, room and more), which the text view alone read, w
 7. **A kind carried into another document that has it by another id** takes what the carried settings say of `styles/<id>`
    with it to the new id, in what an element says of its pages and in the type it holds.
 
+### Nothing is lost or let be in silence
+
+8. **Things beside each other that are higher than a page are set under each other**, where the row is higher than the
+   highest room the running text has: each as it would be by itself, a table divided between pages with its head again and a
+   picture made less to its room; turned a quarter, where the row is higher than the page is wide, each on a page of its own.
+   The row stays one thing of the text, which goes through it thing by thing, so that its things keep their order; none waits
+   for a later page, so that a page may end with room under a table where the picture after it has none. A row that has room on
+   a page of its own is as before; one of two texts beside each other, or in a box, is not parted, and what has no room is
+   left out and said, as before. The words, formulas and captions of a row are not divided.
+9. **What stands past the foot all the same is told** (`on_pages::past`, `Trouble::Past`): a line, a picture, a table or a
+   formula of the running text past the foot of its page, and a table turned a quarter that is higher than the page is wide,
+   each once, by its first page, with a sign at its place, and a line for each before printing and exporting a PDF or a
+   booklet, as a box that does not show all its text has. Nothing is held back.
+10. **A tie that does not hold says so** (`ties::untied`): where its two words stand neither on one page nor, where that is
+   enough, on two that face each other, its sign and its words are in the colour of a warning, its bar says that it does not
+   hold and why (a text has no box there, or two ties ask what cannot both be), and so does the list of what was adjusted on
+   the page.
+11. **A full stop after an abbreviation ends no sentence** where a paragraph is parted at the end of one
+   (`pages/abbreviations.rs`): a short list for each language the program is written in, a single capital letter with a full
+   stop, and a word with a full stop within it; where the language is not known, every list counts, so that in doubt it is an
+   abbreviation.
+
 ### Two kinds of file, and what the server takes
 
-8. **A drawing in a LaTeX file is a PDF of one page beside it**, as large as the drawing and drawn by krilla-svg as the pages
+12. **A drawing in a LaTeX file is a PDF of one page beside it**, as large as the drawing and drawn by krilla-svg as the pages
    draw it (`pages::pdf::drawing`), named by its hash with the ending `pdf` (`Document::figure_file_name`), which the document
    Pandoc is given names too, so that Pandoc writes `\includegraphics` and LaTeX needs neither Inkscape nor leave to start it.
    It is made anew at every export, without its details where the document is anonymized.
-9. **A contents in Writer gives the numbers of its pages as the pages have them**, *v* and *x* before the text: the reference to
+13. **A contents in Writer gives the numbers of its pages as the pages have them**, *v* and *x* before the text: the reference to
    a bookmark says no form of its own (`text:reference-format` is left out), and LibreOffice writes the number as the style of
    its page has it.
-10. **The settings say what the server takes.** The server tells its limits in its information (`/api/info`): one file and all
+14. **The settings say what the server takes.** The server tells its limits in its information (`/api/info`): one file and all
    files of a shared document, a document's text and history, one file and all files between the writer's own computers.
    `ServerInfo` of the core has each where the server tells it; a server of an earlier version tells none, and nothing is shown
    of it. In *Synchronization* they stand under the server on two lines, between the writer's devices and for shared
@@ -57,15 +79,15 @@ own (a font, a colour, a size, room and more), which the text view alone read, w
 
 ### The fonts a document carries
 
-11. **The fonts that stand in are carried**: where letters that a chosen font has not are set in a font of the computer, the
+15. **The fonts that stand in are carried**: where letters that a chosen font has not are set in a font of the computer, the
     document carries the files of the faces they were set in, and no more; one that comes with Glaukopis is never carried. They
     are still told of.
-12. **A font has no limit of 50 MB.** That limit is for pictures alone; a font has only a guard of 512 MB against a file that
+16. **A font has no limit of 50 MB.** That limit is for pictures alone; a font has only a guard of 512 MB against a file that
     says it is one (`library::fonts::MOST_BYTES`), wherever one passes: taken in, kept, in a project as one file, and fetched
     for a shared document. A font larger than 50 MB is carried with a warning and the choice to leave it out; where the
     document is shared through a server that takes no file so large, at any size, the warning names the server and its most,
     and says that the others do not get it.
-13. **A font whose maker says it may not be handed on is carried only after a yes** (its embedding right *restricted*, and no
+17. **A font whose maker says it may not be handed on is carried only after a yes** (its embedding right *restricted*, and no
     other of its marks). It is asked once in a message that stays until it is answered or put away, and its line under the sign
     in the bar of the pages has the same choice, where it can be changed. The choice is kept with the document by the font's
     name (`fontsChosen`), no part of undo, and goes with elements carried out of it. Until it is answered the font is not taken
