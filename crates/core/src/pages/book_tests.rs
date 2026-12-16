@@ -1751,7 +1751,9 @@ fn what_an_element_comes_to_hold_is_on_its_pages_though_nothing_in_it_is_another
 fn the_first_note_of_a_document_changes_no_other_page() {
     // Something in the way at the foot that leaves nothing beside it, round and square.
     for shape in ["round", "square"] {
-        let mut design = small(220.0, 300.0, json!({}));
+        // Of notes alone: the last pages, where the document would end with lines alone, are made to end
+        // otherwise as a note before them moves the text, which is not what this holds.
+        let mut design = small(220.0, 300.0, json!({"text": {"endLines": 1}}));
         let low = json!({"carries": "nothing", "shape": shape, "away": 4, "foot": 30, "inner": -20, "width": 260, "height": 90});
         say(&mut design, json!({"boxes": {"low": low}}));
         let mut doc = super::reading_tests::of((0..30).map(|n| prose(40 + n * 3, n)).collect());
@@ -1761,7 +1763,7 @@ fn the_first_note_of_a_document_changes_no_other_page() {
             content.push(note(12, at));
             let remade = book.follow(read_in(&doc, &design, STYLE));
             assert!(book.pages == pages(&book.flow, &design), "{shape} {at}");
-            assert!(remade.len() < book.pages.len());
+            assert!(remade.len() < book.pages.len(), "{shape} {at}: {remade:?}");
             nothing_is_lost(&book.flow, &book.pages);
         }
     }

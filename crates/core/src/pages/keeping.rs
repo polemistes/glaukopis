@@ -49,6 +49,10 @@ pub struct Aim {
     pub why: Why,
 }
 
+/// What a page made from a state came to where it was to end somewhere: the paragraphs given a line, or none
+/// where it could not; by its number, the state, what was known of the height of the pages, and the aim.
+pub(super) type Tried = ((usize, State, String, Aim), Option<Vec<(usize, i32)>>);
+
 /// So many paragraphs of a page are tried at most.
 const TRIES: usize = 8;
 
@@ -121,13 +125,14 @@ impl Maker<'_> {
             // still why it ends there: nothing was done to it since.
             Some(kept) => {
                 let same = |aim: &Aim| (aim.item, aim.at) == (kept.item, kept.at);
-                vec![self.end_alone(&draft.page).into_iter().find(same).unwrap_or(kept)]
+                let end = self.end_alone(&draft.page).into_iter().find_map(|(aim, _)| same(&aim).then_some(aim));
+                vec![(end.unwrap_or(kept), TRIES)]
             }
             None => self.end_alone(&draft.page),
         };
         // Each where it is to end is tried in its order, until one can be come to.
-        for aim in aims {
-            if self.toward(number, from, even, &start, &mut draft, aim) {
+        for (aim, tries) in aims {
+            if self.toward(number, from, even, &start, &mut draft, (aim, tries)) {
                 break;
             }
         }
@@ -136,8 +141,17 @@ impl Maker<'_> {
 
     /// The page made again to end at one place, as far as paragraphs on it can
     /// give a line, and whether it does; where that cannot be done, it is as it
-    /// was, and remembers where it was to end.
-    fn toward(&self, number: usize, from: &State, even: &mut Even, start: &Even, draft: &mut Draft, aim: Aim) -> bool {
+    /// was, and remembers where it was to end. So many paragraphs are tried
+    /// at most.
+    fn toward(
+        &self,
+        number: usize,
+        from: &State,
+        even: &mut Even,
+        start: &Even,
+        draft: &mut Draft,
+        (aim, tries): (Aim, usize),
+    ) -> bool {
         draft.page.aimed = Some(aim);
         let ends = |page: &Page| place(&page.next.at).cmp(&(aim.item, aim.at));
         let more = match ends(&draft.page) {
@@ -146,10 +160,27 @@ impl Maker<'_> {
             Ordering::Less => -1,
             Ordering::Greater => 1,
         };
+        // Made already within these pages seen together: it comes to what it came to then, at the cost of one page.
+        let key = (number, from.clone(), format!("{start:?}"), aim);
+        let known = self.tried.borrow().iter().find(|(of, _)| *of == key).map(|(_, came)| came.clone());
+        match known {
+            Some(None) => return false,
+            Some(Some(given)) => {
+                self.flow.give(&given);
+                *even = start.clone();
+                let mut tried = self.pinned(number, from, even);
+                self.flow.give(&[]);
+                tried.page.aimed = Some(aim);
+                tried.page.given = given.into_iter().map(|(item, more)| (item, more, aim.why)).collect();
+                *draft = tried;
+                return true;
+            }
+            None => {}
+        }
         let (was, was_even) = (Draft { page: draft.page.clone(), sheet: draft.sheet.clone() }, even.clone());
         let mut given: Vec<(usize, i32)> = Vec::new();
         let may = self.may_give(&draft.page).into_iter().filter(|&item| self.gives(&draft.page, item, more));
-        for item in may.take(TRIES).collect::<Vec<_>>() {
+        for item in may.take(tries).collect::<Vec<_>>() {
             given.push((item, more));
             self.flow.give(&given);
             *even = start.clone();
@@ -176,10 +207,12 @@ impl Maker<'_> {
         }
         self.flow.give(&[]);
         if ends(&draft.page) == Ordering::Equal {
+            self.tried.borrow_mut().push((key, Some(given.clone())));
             draft.page.given = given.into_iter().map(|(item, more)| (item, more, aim.why)).collect();
             return true;
         }
         // It cannot be done: the page is as it would be.
+        self.tried.borrow_mut().push((key, None));
         *even = was_even;
         *draft = was;
         false
@@ -225,8 +258,9 @@ impl Maker<'_> {
     /// may stand alone there (`end_lines`), before what begins a page: where
     /// it holds them all, and else where it leaves as many to the next. None
     /// where the text that the page leaves for the next comes to as many.
-    /// What is looked at for it is remembered.
-    fn end_alone(&self, page: &Page) -> Vec<Aim> {
+    /// Each with how many paragraphs are tried for it. What is looked at for
+    /// it is remembered.
+    fn end_alone(&self, page: &Page) -> Vec<(Aim, usize)> {
         let next = &page.next;
         let simple = next.begins == Begins::Text
             && next.owed.is_none()
@@ -269,7 +303,11 @@ impl Maker<'_> {
             }
             if self.flow.page_begins(&At::start(item + 1)) {
                 let holds = Aim { item: item + 1, at: 0, why: Why::End };
-                return std::iter::once(holds).chain(sent_over(page, least - lines)).collect();
+                // As many paragraphs are tried as there are lines to be moved, and two more: a page that cannot
+                // end there is not made again eight times for each way.
+                let tries = |lines: usize| (lines + 2).min(TRIES);
+                let sent = sent_over(page, least - lines).map(|aim| (aim, tries(least - lines)));
+                return std::iter::once((holds, tries(lines))).chain(sent).collect();
             }
             (item, at, carry) = (item + 1, 0, Carry::default());
         }

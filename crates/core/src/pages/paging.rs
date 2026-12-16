@@ -415,6 +415,9 @@ pub(super) struct Maker<'a> {
     pub(super) drawn_later: RefCell<Vec<String>>,
     /// How wide the narrowest column is of the boxes that carry something.
     pub narrowest: RefCell<Vec<(Carries, f64)>>,
+    /// The pages seen together are made several times over: what each page that was to end somewhere came to
+    /// the first time (`keeping.rs`).
+    pub(super) tried: RefCell<Vec<super::keeping::Tried>>,
 }
 
 impl<'a> Maker<'a> {
@@ -433,6 +436,7 @@ impl<'a> Maker<'a> {
             missed: RefCell::default(),
             drawn_later: RefCell::default(),
             narrowest: RefCell::default(),
+            tried: RefCell::default(),
         }
     }
 
@@ -661,6 +665,7 @@ impl<'a> Maker<'a> {
         self.looked.borrow_mut().clear();
         self.missed.borrow_mut().clear();
         self.limits.borrow_mut().clear();
+        self.tried.borrow_mut().clear();
         let mut pages = self.evened(number, from);
         if !self.flow.ties.is_empty() {
             pages = self.tied(number, from, pages);
