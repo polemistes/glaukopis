@@ -70,7 +70,8 @@ session, and the table goes on:
 | 27f | Less memory, and two things that follow what is moved | done 2026-12-16, after 27b to 27e, with no other session beside it |
 | 28 | The change-over (stage G) | built 2026-12-16; done when the owner says so, and into `main` only on the owner's word |
 | 28a | Designs and types of one's own between two computers, and with someone a document is shared with (of stage G) | waits for the owner, who cannot try it now (2026-12-16) |
-| 28b | What the owner said of the list, the second time: how a kind looks, what is cut off, fonts, and what the server takes | done 2026-12-16; nothing is next: 28 is done when the owner says so, and 28a waits for them |
+| 28b | What the owner said of the list, the second time: how a kind looks, what is cut off, fonts, and what the server takes | done 2026-12-16 |
+| 29 | Levels, and the writer deciding: `levels.md`, with sketches 29 to 36. One session builds it, with helpers in three waves | planned 2026-12-16; **not to be begun before the owner says so**. 28 is done when the owner says so, and 28a waits for them |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
 size for one session to build before a new one is begun). A session holds all that it has read and done in a memory
@@ -428,6 +429,9 @@ path, said of that element (`PagesRequest.within`). *Everywhere like this* the s
 document; the path is told by the core (`LookTold`, `PageMap.paths`, `MapBox.path`), and never
 worked out by the window. What was asked of a line or a space has the words, font and size it was
 asked in, and of a line the width of its room, without which it does nothing.
+
+**Divisions: taken back by `levels.md`** (the owner, 2026-12-16: the program is not to work out what is a part or a
+chapter). What stands here is how it is until step 29 is built, and no guide for anything new.
 
 **Divisions** (the owner's word, 2026-12-12). What a document is divided into is the
 document's, and nothing in the engine or the interface is made for a chapter. Where the

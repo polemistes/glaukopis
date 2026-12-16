@@ -248,6 +248,15 @@ which starts it where it takes `src-tauri` for the application.
 - **Design.** Glaukopis is for anyone working with texts: find structure,
   never assign a meaning the program cannot know; the plain, conventional
   interface first; an action on a project must not require closing it first.
+- **The writer decides, not the program** (the owner, 2026-12-16, of the typesetting:
+  *it is not about what it is possible to do, but about how the engine takes control
+  out of the user's hand instead of giving easy to use tools to do things*). A default
+  is good where it is seen and changed at the thing. Not good is a rule that recognises
+  a word or a meaning, that comes out otherwise when something else is changed, that
+  changes or leaves out what the writer wrote, or that has no way out. A word the writer
+  typed is never made another language's. **No rule is made for one document type**: what
+  one can do, all can, through the window. And a remark of the owner's is no
+  specification: ask first how a person would say the thing, in one place.
 - **Icons** come from Lucide (`@lucide/svelte`). Nothing is drawn by hand; the
   owl is the owner's artwork, only cropped and scaled.
 - **Dialogs the harness cannot drive** (file pickers, printing) get a test
