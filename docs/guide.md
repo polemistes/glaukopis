@@ -455,6 +455,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Write a space no line breaks at | **Ctrl+Shift+Space** |
 | Move words to another place | Select them and drag them there; with **Ctrl** held when you let go, a copy is put there |
 | Choose the kind of a paragraph, or make a kind of your own | **Paragraph kind**; **Make a kind…** under **More…** in its menu |
+| Say how a kind looks, for the whole document | **Look** under **More…** in the menu of **Paragraph kind** or **Words kind**, or **Look** in the dialog of a kind of your own |
 | Begin a quotation or a list | Type `> `, `- ` or `1. ` at the start of a line |
 | Begin a list to tick | Type `[ ] ` at the start of a line, or after `- `; `[x] ` for a point already ticked; or **Ctrl+Shift+9** |
 | Tick or untick a point to do | Press its box, or **Ctrl+Enter** with the cursor in it; with several selected, all are ticked, or all unticked where all were ticked |
@@ -1036,22 +1037,22 @@ italic, while words in another language are only that.
 
 **Make a kind…**, at the foot of **More…**, makes a kind of paragraph of your
 own, and **Make a kind of words…**, under **Words kind**, a kind of words.
-Give it a name, say what it is **Based on**, and under **How it differs** how
-it is shown where you write: its font, colour and size, italic, bold,
-underlined, its letters, and, for a paragraph, its alignment, its indents and
-first line, the space before and after and between the lines, whether it keeps
-with what follows and whether it begins a new page; what you do not say is as
-the base has it.
-Lengths are written with their unit, *2.5cm* or *12pt*. On the pages, and in
-every file made of them, a kind of your own is set as the kind it is based on
-— one based on a line of verse is a stanza of verse, and its lines are indented
-one by one — until you say otherwise there: take a paragraph of it on the
-pages, adjust it, and choose **Everywhere like this**, and it holds for every
-paragraph of your kind (see *The pages*). Paragraphs of it standing together
-have a bracket named by it, so that paragraphs of a kind *Letter* stand
-together as a letter. What was selected is given the kind at once. A kind of
-your own is kept with the document, so that those you share it with have it;
-its name is offered in your other documents when a kind is named there.
+Give it a name and say what it is **Based on**. **Create** makes it and gives
+it to what was selected. **Look** makes it and opens everything that can be
+said of how it looks on the pages, for the whole document, whether anything is
+of the kind yet or not (see *The pages*): its font, size and colour, italic and
+bold, its indents, the room before and after it, and all the rest. What you do
+not say there is as the kind it is based on has it — one based on a line of
+verse is a stanza of verse, and its lines are indented one by one. Every file
+made of the document sets it so, and the text shows of it whether it is
+italic, bold, in capitals or in a colour, as the pages set it.
+
+**Look**, under **More…** in the menu of paragraph kinds and in the menu of
+words kinds, opens the same for any kind, of Glaukopis or your own: the look of
+a quotation can be said before there is a quotation in the document.
+Paragraphs of a kind of your own standing together have a bracket named by it,
+so that paragraphs of a kind *Letter* stand together as a letter. A kind of
+your own is kept with the document, so that those you share it with have it.
 **Change a kind of your own…**, where the document has some, lists them, to
 change one or to delete it.
 
@@ -1286,7 +1287,7 @@ same on every computer; **This document**, those whose files are in it; and
 **This computer** (see *The fonts*). Write a part of the name to find one, and go
 through the list with the arrows. A font that is chosen and is not there has a
 small triangle, and the list says what is used instead. A font is chosen in the
-same way in a kind of your own and for the editor.
+same way for the editor.
 
 What you asked of a line, or of the space between two words, is remembered for
 those words: if they come to stand together like that again, it is done again,

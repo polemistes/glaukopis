@@ -79,15 +79,16 @@
     if (give) void tick().then(() => give(kept));
   }
 
-  /** Keeps the kind, made where it is new, and shows everything about how it looks. */
+  /**
+   * Keeps the kind, made where it is new, and shows everything about how it
+   * looks. Nothing is given the kind: its look can be said before anything is of it.
+   */
   function look() {
     const kept = save();
     if (!kept) return;
-    const give = id ? undefined : apply;
     const of = openProjects.all().find((open) => open.project === project)?.id;
     onclose();
     void tick().then(() => {
-      give?.(kept);
       if (of) lookOfKind(of, { id: kept, family });
     });
   }

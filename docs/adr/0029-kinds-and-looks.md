@@ -171,3 +171,10 @@ and its look, so that every target can set them.
 - Adjustments, the mapping of styles when a document is brought in, and
   tools that appear with each kind beyond the line numbers are later
   pieces of the same plan.
+
+## Addendum, 2026-12-16 (step 28b of the typesetting, record 0222)
+
+A kind of the writer's own has no look of its own any more: what made it differ from its base, kept with the kind and read
+by the text view alone, is gone. How every kind looks, of Glaukopis and the writer's own, is said in the design of the document
+under the kind's id, from **Look**, which opens everything that can be said of the kind on the pages, whether anything is of it
+or not. The text view shows of it only what the design sets: italic, bold, capitals and a colour.
