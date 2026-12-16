@@ -73,9 +73,12 @@ pub fn unmarked(tex: &str) -> Cow<'_, str> {
     let mut from = 0;
     for (at, _) in marks {
         out.push_str(&tex[from..at]);
-        // What stands on both sides is not made one word of.
-        out.push(' ');
         from = at + MARK.len();
+        // What stands on both sides is not made one word of, where nothing stands between.
+        let spaced = |c: Option<char>| c.is_none_or(char::is_whitespace);
+        if !spaced(out.chars().next_back()) && !spaced(tex[from..].chars().next()) {
+            out.push(' ');
+        }
     }
     out.push_str(&tex[from..]);
     Cow::Owned(out)
@@ -114,7 +117,7 @@ mod tests {
 
     #[test]
     fn the_marks_are_taken_out_for_what_does_not_break_formulas() {
-        assert_eq!(unmarked("a + b \\allowbreak = c\\allowbreak+d"), "a + b   = c +d");
+        assert_eq!(unmarked("a + b \\allowbreak = c\\allowbreak+d"), "a + b  = c +d");
         assert_eq!(unmarked("\\frac{a\\allowbreak b}{c}"), "\\frac{a b}{c}");
         assert!(matches!(unmarked("a + b"), Cow::Borrowed("a + b")));
     }
