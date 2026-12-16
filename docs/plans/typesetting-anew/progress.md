@@ -1323,6 +1323,12 @@ what follows a table, after steps 27b to 27e were done, with no other session bu
 - **A drag in the editor and a cut make a new thing in the shared document**, which a relative position does not follow; what is
   said of a thing is followed by its id, which goes with it through a drag and the clipboard.
 
+- **GitHub's long dice found three faults after steps 27b to 27e**: a note whose one line begins on the line of the note before, and
+  is too full for its room, was chosen to press what stands before it there and pressed nothing, so that it stood past its box (older,
+  of the run-in notes; found by step 27d's check that every letter stands within its room, in the third turn, which no step's own run
+  threw); and two checks asked what cannot be: a formula made smaller to its room is as wide as the room by rounding, and a document of
+  one page has it made again for nearly every change.
+
 For the steps that come:
 
 - What is left of the letters is mostly their clusters (40 bytes) and sums (40 bytes) each: a narrower form of both would gain some
