@@ -65,7 +65,7 @@ session, and the table goes on:
 | 27a | Copying text, and words selected on the pages | done 2026-12-15 (the owner, 2026-12-15: 27a to 27f, after the list of what is not right) |
 | 27b | Boxes as the owner wants them | **next** |
 | 27c | Labels of images, tables and formulas | done 2026-12-16, beside 27b, in a worktree of its own |
-| 27d | Lines, margins, formulas and words too wide | **next**, beside 27b and 27c (the owner, 2026-12-16): built in a worktree of its own made from `origin/typesetting`, as 27c is |
+| 27d | Lines, margins, formulas and words too wide | done 2026-12-16, beside 27b, 27c and 27e, in a worktree of its own |
 | 27e | The authors of a chapter, contents and registers, the screenplay | done 2026-12-16, beside 27b, 27c and 27d, in a worktree of its own |
 | 27f | Less memory, and two things that follow what is moved | |
 | 28 | The change-over (stage G) | after 27f; into `main` only on the owner's word |
