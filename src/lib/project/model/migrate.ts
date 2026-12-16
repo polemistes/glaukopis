@@ -6,7 +6,8 @@
  * element under it (ADR 0038); the authors of a document become its
  * contributors in the role of author; and how a document was made to look
  * otherwise than its type is let go, but for its reference style and that it
- * was anonymized, which its document says itself now (records 0191, 0193). Texts are not written anew, what is read of
+ * was anonymized, which its document says itself now (records 0191, 0193). What an element was by its kind becomes
+ * what it is set as (`labelsOut`, step 29 of the typesetting), once. Texts are not written anew, what is read of
  * them taking old shapes without falling over (`text.ts`), but for their sheets
  * of rich text, which are made ordinary text (`sheets.ts`). Done within a
  * transaction of the caller's; nothing happens to a project that is in
@@ -52,13 +53,21 @@ const holdsLook = (n: YNode): boolean => {
 };
 
 /**
+ * The key of the document's `meta` that says that what its elements were by
+ * their kinds has been made what they are set as (`labelsOut`).
+ */
+export const LABELS_AS = 'labelsAs';
+
+/**
  * Whether the document is not yet in shape: without its project element,
- * with maps, with an abstract or a cover in an element's settings, with
+ * with maps, with what its elements were by their kinds not yet made what
+ * they are set as, with an abstract or a cover in an element's settings, with
  * authors where contributors are, with a look of its own, or with a
  * sheet of rich text in a text.
  */
 export function needsMigration(doc: Y.Doc): boolean {
   if (doc.getMap('maps').size > 0 || !doc.getMap('nodes').has(PROJECT)) return true;
+  if (doc.getMap('meta').get(LABELS_AS) !== true) return true;
   for (const n of doc.getMap<YNode>('nodes').values())
     if (holdsParts(n) || holdsAuthors(n) || holdsLook(n) || sheetsOf(n.get('body')).length)
       return true;
@@ -133,7 +142,158 @@ export function migrate(
   if (contributorsOut(yNodes)) changed = true;
   if (looksOut(yNodes)) changed = true;
   if (sheetsOut(doc)) changed = true;
+  if (yMeta.get(LABELS_AS) !== true) {
+    // Where the words of documents are not at hand, in a reading of a project that is not kept, labels
+    // named as levels are not looked for: the project opened is converted with them.
+    labelsOut(doc, word);
+    yMeta.set(LABELS_AS, true);
+    changed = true;
+  }
   return changed;
+}
+
+/**
+ * The parts of the catalogue as an earlier version had them, with the bases that
+ * others were based on, which are no more: an element's kind that is one of
+ * these, and no label, is what the element is set as.
+ */
+const CATALOGUE_BEFORE = new Set([
+  'front-section',
+  'back-section',
+  'own-page',
+  'cover',
+  'abstract',
+  'dedication',
+  'epigraph',
+  'copyright',
+  'foreword',
+  'preface',
+  'cast',
+  'setting',
+  'standfirst',
+  'recipient',
+  'acknowledgements',
+  'appendix',
+  'afterword',
+  'glossary',
+  'about-the-author',
+  'signature',
+  'blurb',
+  'title-page',
+  'half-title',
+  'keywords',
+  'contents',
+  'list-of-figures',
+  'list-of-tables',
+  'bibliography',
+]);
+
+/** The languages whose words for the levels a label may have been named by. */
+const LANGUAGES = [
+  'en',
+  'nb',
+  'nn',
+  'sv',
+  'da',
+  'de',
+  'fr',
+  'it',
+  'ja',
+  'nl',
+  'es',
+  'pt',
+  'pl',
+  'cs',
+  'hr',
+  'ro',
+];
+
+const plainWord = (word: string) => word.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+
+/**
+ * The levels of the document an element stands in, from the type its nearest
+ * holder holds, as that may still say them by an earlier name (`divisions`),
+ * each with the words it may have been named by in any language.
+ */
+function levelWords(
+  yNodes: Y.Map<YNode>,
+  id: string,
+  word: (language: string | null | undefined, id: string) => string | null,
+): Map<string, string> {
+  const seen = new Set<string>();
+  let holder: YNode | undefined = yNodes.get(PROJECT);
+  for (let at: string | undefined = id; at && !seen.has(at);) {
+    seen.add(at);
+    const n: YNode | undefined = yNodes.get(at);
+    if (!n) break;
+    if (str(record(n.get('document'))?.template).trim()) {
+      holder = n;
+      break;
+    }
+    at = str(n.get('parent')) || undefined;
+  }
+  const design = record(record(holder?.get('heldType'))?.design) ?? {};
+  const said = (key: string) => holder?.get(`design:${key}`) ?? design[key];
+  const listed = [said('levels'), said('divisions')].flatMap((all) =>
+    Array.isArray(all) ? all : [],
+  );
+  const parts = record(design.parts) ?? {};
+  const out = new Map<string, string>();
+  for (const one of listed) {
+    const level = typeof one === 'string' ? one : str(record(one)?.name);
+    if (!level.trim()) continue;
+    const words = [
+      level,
+      str(record(parts[level])?.called),
+      str(holder?.get(`design:parts/${level}/called`)),
+      ...LANGUAGES.map(
+        (language) => word(language, `document-${level.trim().toLowerCase()}`) ?? '',
+      ),
+    ];
+    for (const w of words) if (w.trim() && !out.has(plainWord(w))) out.set(plainWord(w), level);
+  }
+  return out;
+}
+
+/**
+ * What an element was by its kind becomes what it is set as (`as`), once, so
+ * that nothing printed is lost (step 29 of the typesetting): an element of a
+ * part of the catalogue is set as that part, which was no label of the
+ * writer's, and has no kind after; one of a label of the writer's that was
+ * based on a part is set as that part; one of a label by the name of a level
+ * of its type (*Chapter*, *Del*, whatever the case and the language) is set as
+ * that level, which is the one conversion that reads a word, since it reads
+ * what the earlier version read. The labels themselves stay, and say nothing
+ * more of what is printed. Where `word` is not given, the levels are not
+ * looked for. Done where an element is set as nothing yet.
+ */
+function labelsOut(
+  doc: Y.Doc,
+  word?: (language: string | null | undefined, id: string) => string | null,
+) {
+  const yNodes = doc.getMap<YNode>('nodes');
+  const yKinds = doc.getMap<YNode>('kinds');
+  const based = new Map<string, string>();
+  const named = new Map<string, string>();
+  for (const [id, k] of yKinds) {
+    if (!(k instanceof Y.Map)) continue;
+    const base = str(k.get('basedOn')).trim();
+    if (base) based.set(id, base);
+    named.set(id, plainWord(str(k.get('name'))));
+  }
+  for (const [id, n] of yNodes) {
+    const kind = str(n.get('kind'));
+    if (!kind) continue;
+    const label = yKinds.get(kind);
+    let as: string | undefined;
+    if (!(label instanceof Y.Map) && CATALOGUE_BEFORE.has(kind)) {
+      as = kind;
+      n.delete('kind');
+    } else if (based.has(kind)) as = based.get(kind);
+    else if (word && named.has(kind)) as = levelWords(yNodes, id, word).get(named.get(kind)!);
+    if (as && !str(n.get('as'))) n.set('as', as);
+  }
+  for (const id of based.keys()) yKinds.get(id)?.delete('basedOn');
 }
 
 /**
@@ -298,9 +458,9 @@ function languageOf(yNodes: Y.Map<YNode>, id: string): string | undefined {
 /**
  * An abstract or a cover that was written into an element's settings
  * becomes an element under it, first among its children (ADR 0038): the
- * abstract an element of the kind `abstract`, named as documents name it
+ * abstract an element set as the part `abstract`, named as documents name it
  * in the language of the document, with the text as paragraphs; the cover
- * an element of the kind `cover`, whose text is the picture as a figure.
+ * an element set as `cover`, whose text is the picture as a figure.
  * The settings lose the two. Returns whether anything was changed.
  */
 function partsOut(
@@ -336,7 +496,7 @@ function partsOut(
       const child = new Y.Map<unknown>();
       child.set('parent', id);
       child.set('order', (first = generateKeyBetween(null, first)));
-      child.set('kind', kind);
+      child.set('as', kind);
       const title = new Y.XmlFragment();
       const body = new Y.XmlFragment();
       child.set('title', title);

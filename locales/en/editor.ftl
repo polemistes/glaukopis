@@ -159,6 +159,7 @@ editor-cite-here = Cite a work here
 editor-note = Note
 editor-note-selection = Make the selection a note
 editor-insert = Insert
+editor-insert-part = Part
 editor-spelling-checked = Spelling · checked as you write
 editor-spelling-unchecked = Spelling · not checked
 editor-equation = Equation

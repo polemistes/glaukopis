@@ -79,14 +79,12 @@ describe('what a box can contain', () => {
       colour: 'amber',
       template: '',
       begins: '',
-      basedOn: '',
     });
     const tried = project.createKind({
       name: 'Try it',
       colour: 'teal',
       template: '',
       begins: '',
-      basedOn: '',
     });
     project.setKind([under, c], terms);
     project.setKind([a], tried);

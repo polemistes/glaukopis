@@ -36,6 +36,8 @@ export interface OrgElement {
   when: When | null;
   /** Whether its name is printed as a heading; null as the document says (ADR 0153). */
   printed: boolean | null;
+  /** What it is set as in its document, a level or an other part, by its id; null as it stands. */
+  as: string | null;
   excluded: boolean;
   include: string | null;
   origin: string | null;
@@ -91,7 +93,8 @@ export interface OrgProject {
   language: string | null;
   /** In tree order, each with its depth; the first is the project itself. */
   elements: OrgElement[];
-  elementKinds: KindRecord[];
+  /** The labels; one of a file of an earlier version may say what it was in the document (`OrgKind`). */
+  elementKinds: (KindRecord & { basedOn?: string })[];
   paragraphKinds: PassageKindRecord[];
   /** The reference styles the project holds, by their ids (record 0183); none where it holds none. */
   styles?: Record<string, HeldStyle>;

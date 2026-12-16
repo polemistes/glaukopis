@@ -833,13 +833,10 @@
           from: one.from,
           page: one.said.page,
         })),
-      // What the writer says that the elements of a name are in the document, by a name of their own.
-      called: (names: string[], part: string) => {
+      // Sets the elements of a name as a level or an other part of the document, by its id (*Set as*).
+      called: (names: string[], as: string) => {
         const ids = [...project.nodes].flatMap(([id, n]) => (names.includes(n.title) ? [id] : []));
-        project.setKind(
-          ids,
-          project.createKind({ name: part, colour: '', template: '', begins: '', basedOn: '' }),
-        );
+        project.setAs(ids, as);
       },
     });
     return () => testHook('__glaukopisPages', undefined);

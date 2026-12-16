@@ -1,9 +1,10 @@
 <script lang="ts">
   /**
-   * A kind of element, made or changed: its name, its colour, the text an
-   * element of the kind begins with, and the kind of paragraph it is
-   * written in. A name is offered from the kinds made before, in any
-   * project, with the colour it had then.
+   * A label of the writer's own (a kind of element, in the code), made or
+   * changed: its name, its colour, the text an element given it begins with,
+   * and the kind of paragraph that is written in. Nothing here says what is
+   * printed. A name is offered from the labels made before, in any project,
+   * with the colour it had then.
    */
   import { untrack } from 'svelte';
   import { CATALOGUE } from '$lib/editor/kinds';
@@ -16,7 +17,6 @@
   import TextField from '$lib/ui/TextField.svelte';
   import { KIND_COLOURS, nextKindColour } from './kinds';
   import { rememberKind } from './kinds.svelte';
-  import { PARTS } from './parts';
   import type { Project } from './model/project.svelte';
 
   interface Props {
@@ -39,8 +39,6 @@
   let template = $state(existing?.template ?? '');
   /** The kind of paragraph the text begins in; empty for text. */
   let begins = $state(existing?.begins ?? '');
-  /** What an element of the kind is in the document: a kind of the catalogue of parts; empty for nothing. */
-  let basedOn = $state(existing?.basedOn ?? '');
   let field = $state<HTMLInputElement>();
 
   /**
@@ -84,9 +82,9 @@
   function keep() {
     if (!name.trim() || taken) return;
     if (id) {
-      project.updateKind(id, { name, colour, template, begins, basedOn });
+      project.updateKind(id, { name, colour, template, begins });
     } else {
-      const made = project.createKind({ name, colour, template, begins, basedOn });
+      const made = project.createKind({ name, colour, template, begins });
       if (made && assign.length) {
         project.checkpoint();
         project.setKind(assign, made);
@@ -177,17 +175,6 @@
       </select>
       <span class="hint">{t('kinds-begins-hint')}</span>
     </label>
-
-    <label class="based-on">
-      <span class="label">{t('kinds-based-on')}</span>
-      <select bind:value={basedOn}>
-        <option value="">{t('kinds-based-on-none')}</option>
-        {#each PARTS as p (p.id)}
-          <option value={p.id}>{p.label()}</option>
-        {/each}
-      </select>
-      <span class="hint">{t('kinds-based-on-hint')}</span>
-    </label>
   </div>
 
   {#snippet footer()}
@@ -250,8 +237,7 @@
     outline: none;
     border-color: var(--accent);
   }
-  .begins select,
-  .based-on select {
+  .begins select {
     display: block;
     width: 100%;
     height: 30px;
@@ -263,8 +249,7 @@
     font: inherit;
     font-size: var(--text-md);
   }
-  .begins select:focus,
-  .based-on select:focus {
+  .begins select:focus {
     outline: none;
     border-color: var(--accent);
   }

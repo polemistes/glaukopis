@@ -24,6 +24,7 @@ import Palette from '@lucide/svelte/icons/palette';
 import Pencil from '@lucide/svelte/icons/pencil';
 import Plus from '@lucide/svelte/icons/plus';
 import Scissors from '@lucide/svelte/icons/scissors';
+import Shapes from '@lucide/svelte/icons/shapes';
 import Tag from '@lucide/svelte/icons/tag';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import { languages, t } from '$lib/i18n';
@@ -31,8 +32,6 @@ import type { SaidWords } from '$lib/timeline/solve';
 import { keysFor } from '$lib/shell/keys.svelte';
 import { commentsUi } from '$lib/comments/ui.svelte';
 import { aboutDocumentUi } from '$lib/document/about-document.svelte';
-import { suggestedParts } from '$lib/document/composition';
-import { divisionsOffered, makeDivision } from '$lib/document/divisions';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { numbering } from '$lib/figures/numbering.svelte';
 import { goThrough } from '$lib/found/found.svelte';
@@ -42,8 +41,10 @@ import { sayWhen } from '$lib/timeline/when.svelte';
 import { insertPartItems } from '$lib/project/adding-parts';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
-import { partsMenu } from './parts';
-import { typeAtCached } from '$lib/document/documents.svelte';
+import { holderOf } from '$lib/document/documents.svelte';
+import { levelByPlace, levelsAt } from './levels';
+import { askOwnPart } from './own-part.svelte';
+import { PARTS } from './parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { compareCopy } from './copies.svelte';
 import { canPaste } from './clipboard.svelte';
@@ -411,67 +412,108 @@ export async function sendElements(
   return count;
 }
 
+/** The document an element's menu speaks of: the one asked for, else the nearest that holds a type. */
+const documentFor = (project: Project, id: string, at?: string) =>
+  at && project.node(at) ? at : holderOf(project, id).holder;
+
 /**
- * The menu *Part*, for all of some elements: a part of the document's own, with
- * what its type divides it into, a chapter, where it has no part of that name
- * yet; then every part of the catalogue in one list, those the type of the
- * first element suggests first, in its order, whatever parts the type lists
- * (ADR 0038; the order is that of Insert). The top of the document is no part of
- * it: from its menu a part is put in, as from Insert, and `select` is told of it.
+ * The menu *Set as*, for all of some elements (sketch 30 of the typesetting):
+ * *As it stands*, with what the first is by its place; the levels of the
+ * document, then its other parts, by what the writer calls them; *More…*
+ * with the other parts that come with Glaukopis; and *A part of your own…*.
+ * Each sets every element as it, by its id (`as`): one step of undo. A check
+ * stands at what they are all set as. The top of the project is no part of a
+ * document: from its menu a part is put in, as from Insert, and `select` is
+ * told of it. `at` is the document they are of, where the view knows it.
  */
-export function partItems(
+export function setAsItems(
   project: Project,
   ids: string[],
   select?: (ids: string[]) => void,
+  at?: string,
 ): MenuItem[] {
   const nodes = ids.map((id) => project.node(id)).filter((n) => !!n);
   if (!nodes.length) return [];
-  const make = (kind: string | null) => {
+  if (nodes.length === 1 && ids[0] === PROJECT)
+    return insertPartItems(project, PROJECT, (id) => select?.([id]));
+  // The top of the project is set as nothing, among others chosen with it.
+  const chosen = ids.filter((id) => id !== PROJECT);
+  const set = (as: string | null) => {
+    project.checkpoint();
+    project.setAs(chosen, as);
+    project.checkpoint();
+  };
+  const said = nodes.every((n) => n.as === nodes[0].as) ? nodes[0].as : undefined;
+  const document = documentFor(project, ids[0], at);
+  const levels = levelsAt(project, ids[0]);
+  const byPlace = levelByPlace(
+    project,
+    document,
+    ids[0],
+    numbering.of(project, document).is,
+    levels,
+  );
+  const item = (id: string, label: string): MenuItem => ({
+    label,
+    checked: said === id,
+    action: () => set(id),
+  });
+  const more = PARTS.filter((part) => !levels.has(part.id));
+  return [
+    {
+      label: t('project-set-as-stands'),
+      checked: said === null,
+      ...(byPlace ? { aside: byPlace.called } : {}),
+      action: () => set(null),
+    },
+    ...(levels.levels.length
+      ? ([{ kind: 'heading', label: t('project-set-as-levels') }] as MenuItem[])
+      : []),
+    ...levels.levels.map((level) => item(level.id, level.called)),
+    { kind: 'heading', label: t('project-set-as-others') },
+    ...levels.others.map((other) => item(other.id, other.called)),
+    ...(more.length
+      ? ([
+          {
+            kind: 'submenu',
+            label: t('project-set-as-more'),
+            items: more.map((part) => item(part.id, part.label())),
+          },
+        ] as MenuItem[])
+      : []),
+    { kind: 'separator' },
+    { label: t('project-set-as-own'), icon: Plus, action: () => askOwnPart(project, chosen) },
+  ];
+}
+
+/**
+ * The menu *Label*, for all of some elements: the writer's own labels, in
+ * their colours, which change nothing that is printed; *None*; a new one, and
+ * those there are looked through. A check stands at the one they all have.
+ */
+export function labelItems(project: Project, ids: string[]): MenuItem[] {
+  const nodes = ids.map((id) => project.node(id)).filter((n) => !!n);
+  if (!nodes.length) return [];
+  const label = (kind: string | null) => {
     project.checkpoint();
     project.setKind(ids, kind);
     project.checkpoint();
   };
-  const separator = { kind: 'separator' } as MenuItem;
-  const manage = { label: t('kinds-manage'), action: () => manageKinds() };
-  if (nodes.length === 1 && ids[0] === PROJECT)
-    return [
-      ...insertPartItems(project, PROJECT, (id) => select?.([id])),
-      ...(project.kinds.length ? [separator, manage] : []),
-      // One it has from before it was a document of its own.
-      ...(nodes[0].kind
-        ? [separator, { label: t('kinds-none-of-them'), action: () => make(null) }]
-        : []),
-    ];
   const said = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
-  // The type as the document holds it (record 0184).
-  const template = typeAtCached(project, ids[0]);
-  const divisions = divisionsOffered(project, ids[0]).map((division): MenuItem => ({
-    label: division.word,
-    action: () => makeDivision(project, ids, division),
-  }));
   return [
     ...project.kinds.map((k): MenuItem => ({
       label: k.name,
       colour: kindColour(k.colour).ink,
       checked: said === k.id,
-      action: () => make(k.id),
+      action: () => label(k.id),
     })),
-    ...divisions,
-    ...(project.kinds.length || divisions.length ? [separator] : []),
-    ...partsMenu(template ? suggestedParts(template) : [], (p) => ({
-      label: p.label(),
-      checked: said === p.id,
-      action: () => make(p.id),
-    })),
-    separator,
-    {
-      label: t('kinds-none-of-them'),
-      checked: said === null,
-      action: () => make(null),
-    },
-    separator,
+    ...(project.kinds.length ? ([{ kind: 'separator' }] as MenuItem[]) : []),
+    { label: t('kinds-none-of-them'), checked: said === null, action: () => label(null) },
+    { kind: 'separator' },
     { label: t('kinds-new-ellipsis'), icon: Plus, action: () => newKind(ids) },
-    ...(project.kinds.length ? [manage] : []),
+    ...(project.kinds.length
+      ? [{ label: t('kinds-manage'), action: () => manageKinds() } as MenuItem]
+      : []),
   ];
 }
 
@@ -712,12 +754,15 @@ export function elementMenu(
   const tools = pictureItems(project, ids);
   if (tools.length) items.push(...tools, { kind: 'separator' });
 
-  items.push({
-    kind: 'submenu',
-    label: t('kinds-kind'),
-    icon: Tag,
-    items: partItems(project, ids, actions.select),
-  });
+  items.push(
+    {
+      kind: 'submenu',
+      label: t(isProject && one ? 'project-insert-part' : 'project-set-as'),
+      icon: Shapes,
+      items: setAsItems(project, ids, actions.select, actions.document?.marked ?? undefined),
+    },
+    { kind: 'submenu', label: t('kinds-kind'), icon: Tag, items: labelItems(project, ids) },
+  );
 
   // How far the writing of what is chosen has come.
   const said = nodes.every((n) => n.status === nodes[0].status) ? nodes[0].status : undefined;
@@ -785,9 +830,9 @@ export function elementMenu(
         project.checkpoint();
       },
     });
-    // What has no name, and is no division, has none to be without.
-    const { divisions } = numbering.of(project, actions.document?.marked ?? inView);
-    if (nodes.some((n) => n.titleHtml || divisions[n.id] || project.numberedSaid(n.id) !== null))
+    // What has no name, and is of no level and no other part, has none to be without.
+    const { is } = numbering.of(project, actions.document?.marked ?? inView);
+    if (nodes.some((n) => n.titleHtml || is[n.id] || project.numberedSaid(n.id) !== null))
       items.push({
         kind: 'submenu',
         label: t('project-number'),

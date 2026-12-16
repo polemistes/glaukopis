@@ -27,9 +27,16 @@
   } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu } from '$lib/ui/menu.svelte';
-  import { indent, outdent, partItems, putDragged, shift, type ElementsPayload } from '../elements';
+  import {
+    indent,
+    outdent,
+    putDragged,
+    setAsItems,
+    shift,
+    type ElementsPayload,
+  } from '../elements';
   import { kindColour } from '../kinds';
-  import { isDoubled, kindLabel } from '../parts';
+  import { kindLabel } from '../parts';
   import PartWord from '../PartWord.svelte';
   import type { Project } from '../model/project.svelte';
   import { subtree } from '../model/tree';
@@ -136,7 +143,10 @@
     if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
       if (!says?.(id)) return;
       event.preventDefault();
-      openMenu(event.currentTarget as HTMLElement, partItems(project, [id]));
+      openMenu(
+        event.currentTarget as HTMLElement,
+        setAsItems(project, [id], undefined, says?.(id)?.document),
+      );
       return;
     }
     // The left arrow folds, the right opens; on one that has nothing under it, they go up and down.
@@ -340,7 +350,8 @@
           tabindex={item.id === current || (!current && i === 0) ? 0 : -1}
           onclick={() => ongo(item.id)}
           onkeydown={(e) => onkeydown(e, i)}
-          oncontextmenu={said && ((e) => openContextMenu(e, partItems(project, [item.id])))}
+          oncontextmenu={said &&
+            ((e) => openContextMenu(e, setAsItems(project, [item.id], undefined, said.document)))}
           onpointerdown={(e) => ongrab(e, item)}
         >
           {#if item.children > 0}
@@ -365,23 +376,23 @@
           {:else}
             <span class="chevron none"></span>
           {/if}
-          {#if node?.kind && !said}
-            <!-- A dot of its part, which the word says where it is shown. -->
+          {#if node?.kind}
+            <!-- A dot of its label of the writer's own, in its colour. -->
             {@const label = kindLabel(project, node.kind)}
             {#if label}
-              <span
-                class="dot"
-                class:doubled={label.part && isDoubled(project, item.id)}
-                style:background={kindColour(label.colour).ink}
-                title={label.part && isDoubled(project, item.id)
-                  ? `${label.name} — ${t('parts-doubled')}`
-                  : label.name}
+              <span class="dot" style:background={kindColour(label.colour).ink} title={label.name}
               ></span>
             {/if}
           {/if}
           {#if number}<span class="number">{number}</span>{/if}
           <span class="name truncate">{node?.title || t('project-untitled')}</span>
-          {#if said}<PartWord {project} id={item.id} is={said.is} at="row" />{/if}
+          {#if said}<PartWord
+              {project}
+              id={item.id}
+              is={said.is}
+              document={said.document}
+              at="row"
+            />{/if}
         </button>
       </li>
     {/each}
@@ -512,9 +523,5 @@
     height: 8px;
     margin: 5px 6px 0 -2px;
     border-radius: 50%;
-  }
-  /* A second of a kind the document has one of: hollow, since it is not printed. */
-  .dot.doubled {
-    box-shadow: inset 0 0 0 2px var(--paper);
   }
 </style>

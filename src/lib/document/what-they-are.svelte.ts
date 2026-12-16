@@ -13,11 +13,14 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { openProjects } from '$lib/project/open-projects.svelte';
 import { isMap, sides } from '$lib/project/sides.svelte';
 import { aboutDocumentUi } from './about-document.svelte';
-import { divisionsAt, whatIs, type Is } from './divisions';
+import { levelsAt } from '$lib/project/levels';
+import { whatIs, type Is } from './divisions';
 
 /** What is said of an element in its place: what it is, or that it is nothing, which it can be made something from. */
 export interface Says {
   is: Is | null;
+  /** The document it is of, by its top: what it is set as is offered there. */
+  document: string;
 }
 
 /** The documents of a project that are looked at as they are printed, each by its element. */
@@ -40,15 +43,15 @@ function documentsShown(project: Project): string[] {
  * Reactive, and worked out once for all the rows that read it: what is told of
  * one element is looked up, however many there are. Nothing is said of the top
  * of a document, which is no part of it, nor of what is nothing in a document
- * that is divided into nothing.
+ * that has neither levels nor other parts.
  */
 export function whatTheyAre(project: Project | null): ((id: string) => Says | null) | null {
   if (!project) return null;
   const documents = documentsShown(project).map((at) => ({
     at,
     holds: project.tree(at).depth,
-    divisions: divisionsAt(project, at),
-    told: numbering.of(project, at).divisions,
+    levels: levelsAt(project, at),
+    told: numbering.of(project, at).is,
   }));
   if (!documents.length) return null;
   // Of two, one within the other, an element is of that which is nearest over it.
@@ -56,7 +59,9 @@ export function whatTheyAre(project: Project | null): ((id: string) => Says | nu
   return (id) => {
     const of = documents.find(({ at, holds }) => id !== at && holds.has(id));
     if (!of) return null;
-    const is = whatIs(project, of.at, id, of.told, of.divisions);
-    return is || of.divisions.length ? { is } : null;
+    const is = whatIs(project, of.at, id, of.told, of.levels);
+    return is || of.levels.levels.length || of.levels.others.length
+      ? { is, document: of.at }
+      : null;
   };
 }

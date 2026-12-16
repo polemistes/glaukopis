@@ -488,7 +488,7 @@
             { kind: 'separator' as const },
             {
               kind: 'submenu' as const,
-              label: t('kinds-kind'),
+              label: t('editor-insert-part'),
               icon: Tag,
               items: insertPartItems(project, element, onpart),
             },

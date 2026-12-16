@@ -2,10 +2,6 @@
 # application (ADR 0038): what each is called in the kind menu and on the
 # label of an element. The core has the same kinds, with their looks.
 
-# The bases.
-parts-front-section = Sezione iniziale
-parts-back-section = Sezione finale
-parts-own-page = Pagina a sé
 parts-cover = Copertina
 
 # Front matter.
@@ -38,8 +34,6 @@ parts-list-of-figures = Indice delle figure
 parts-list-of-tables = Indice delle tabelle
 parts-bibliography = Bibliografia
 
-# On the label of a second element of a kind a document has one of.
-parts-doubled = Non stampato: un altro elemento di questo tipo viene prima, tra quelli accanto a esso.
 
 ## Where a kind puts an element in the document, where not where it stands.
 

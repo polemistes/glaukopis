@@ -12,6 +12,8 @@ export type MenuItem =
       label: string;
       /** A second, quieter line under the label. */
       hint?: string;
+      /** A quiet word at the end of the line, where a shortcut would stand: what it is now. */
+      aside?: string;
       icon?: Component<{ size?: number | string }>;
       /** A dot of this colour, in place of an icon: for a kind of element. */
       colour?: string;

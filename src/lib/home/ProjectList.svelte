@@ -59,7 +59,7 @@
   import {
     indent,
     outdent,
-    partItems,
+    setAsItems,
     sendElements,
     shift as shiftElement,
   } from '$lib/project/elements';
@@ -465,8 +465,10 @@
   /** The menu of what an element of a project shown is, where that is said. What is chosen in it is undone in the list too. */
   function partMenu(src: Shown, id: string): MenuItem[] | null {
     const project = src.live;
-    if (!project || !saysOf(src, id)) return null;
-    return partItems(project, [id]).map((item) => {
+    const says = saysOf(src, id);
+    if (!project || !says) return null;
+    const undone = (item: MenuItem): MenuItem => {
+      if (item.kind === 'submenu') return { ...item, items: item.items.map(undone) };
       if (!('action' in item)) return item;
       const action = () => {
         const before = lastStep(project);
@@ -475,7 +477,8 @@
         if (step !== before) ofElement = { project, step, home: homeUndo.done };
       };
       return { ...item, action };
-    });
+    };
+    return setAsItems(project, [id], undefined, says.document).map(undone);
   }
   /**
    * What was last said of an element in its row: the step of it in the undo of its project,

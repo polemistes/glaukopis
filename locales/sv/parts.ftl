@@ -2,10 +2,6 @@
 # application (ADR 0038): what each is called in the kind menu and on the
 # label of an element. The core has the same kinds, with their looks.
 
-# The bases.
-parts-front-section = Inledande avsnitt
-parts-back-section = Avslutande avsnitt
-parts-own-page = Egen sida
 parts-cover = Omslag
 
 # Front matter.
@@ -38,8 +34,6 @@ parts-list-of-figures = Figurförteckning
 parts-list-of-tables = Tabellförteckning
 parts-bibliography = Litteraturförteckning
 
-# On the label of a second element of a kind a document has one of.
-parts-doubled = Skrivs inte ut: ett annat element av det här slaget kommer först bland sina syskon.
 
 ## Where a kind puts an element in the document, where not where it stands.
 

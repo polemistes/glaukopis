@@ -16,12 +16,6 @@ checklist-keywords = { $count ->
     [few] { $count } ključne riječi; predložak dopušta { $limit }.
    *[other] { $count } ključnih riječi; predložak dopušta { $limit }.
 }
-checklist-doubled = { $count ->
-    [1] Uz prvi stoji još jedan element vrste „{ $kind }”; tiska se samo prvi.
-    [one] Uz prvi stoji još { $count } element vrste „{ $kind }”; tiska se samo prvi.
-    [few] Uz prvi stoje još { $count } elementa vrste „{ $kind }”; tiska se samo prvi.
-   *[other] Uz prvi stoji još { $count } elemenata vrste „{ $kind }”; tiska se samo prvi.
-}
 checklist-unplaced = { $count ->
     [1] Predložak ne izrađuje korice, pa se jedan element vrste za korice ne tiska.
     [one] Predložak ne izrađuje korice, pa se { $count } element vrste za korice ne tiska.

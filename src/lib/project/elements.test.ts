@@ -13,6 +13,9 @@ import {
 import { closedHere, openHere } from './elsewhere';
 import { Project } from './model/project.svelte';
 import { PROJECT } from './model/types';
+import type { MenuItem } from '$lib/ui/menu.svelte';
+import { levelsAt } from './levels';
+import { makeOwnPart } from './own-part.svelte';
 import { PARTS } from './parts';
 
 function project() {
@@ -168,76 +171,126 @@ describe('deleting one element', () => {
   });
 });
 
-describe('the kinds an element can be made', () => {
-  /** The labels of the entries of the Kind menu of an element, a separator as '---'. */
-  function kindsOffered(p: Project, id: string): string[] {
-    const menu = elementMenu(p, [id], {});
-    const kind = menu.find((item) => item.kind === 'submenu' && item.label === 'Part');
-    if (!kind || kind.kind !== 'submenu') throw new Error('no menu of kinds');
-    return kind.items.map((item) =>
-      item.kind === 'separator' ? '---' : 'label' in item ? item.label : '?',
-    );
-  }
-
-  it('are every part of the catalogue in one list, the type’s first in its order, with no More…', () => {
-    const { p, a } = project();
-    p.setDocument(PROJECT, { template: 'mine' });
+describe('Set as and Label, in the menu of an element', () => {
+  /** A book whose design has three levels, and two other parts; *Part* called as the writer calls it. */
+  function book() {
+    const { p, a, b } = project();
     p.holdType(PROJECT, {
-      type: {
-        id: 'mine',
-        name: 'Mine',
-        group: 'own',
-        description: '',
-        basedOn: 'plain',
-        contents: [{ part: 'bibliography' }, { part: 'body' }, { kind: 'appendix' }],
-        kinds: ['dedication'],
-        passageKinds: [],
-        requirements: {
-          words: null,
-          abstractWords: null,
-          keywords: null,
-          anonymous: false,
-          note: '',
-        },
-        outputs: [{ id: 'document', targets: ['pdf'] }],
-      },
+      type: { id: 'book', name: 'Book' } as never,
+      design: {
+        levels: ['part', 'chapter', 'section'],
+        others: ['preface', 'appendix'],
+        parts: { part: { called: 'Del' } },
+      } as never,
     });
-    const offered = kindsOffered(p, a);
-    expect(offered).not.toContain('More…');
-    const ofType = ['Bibliography', 'Appendix', 'Dedication'];
-    expect(offered.slice(0, 3)).toEqual(ofType);
-    expect(offered[3]).toBe('---');
-    // Every other part follows in the catalogue's order, none twice.
-    const rest = offered.slice(4, 4 + PARTS.length - 3);
-    expect(rest).toEqual(PARTS.map((k) => k.label()).filter((label) => !ofType.includes(label)));
-    expect(offered[4 + rest.length]).toBe('---');
+    const under = p.addChild(a, { title: 'Under A' })!;
+    return { p, a, b, under };
+  }
+  /** The entries of a submenu of an element's menu, a heading as `# `, a separator as '---'. */
+  function submenu(p: Project, ids: string[], label: string) {
+    const menu = elementMenu(p, ids, {}).find((i) => i.kind === 'submenu' && i.label === label);
+    if (!menu || menu.kind !== 'submenu') throw new Error(`no menu ${label}`);
+    return menu.items;
+  }
+  const said = (items: MenuItem[]) =>
+    items.map((i) =>
+      i.kind === 'separator'
+        ? '---'
+        : i.kind === 'heading'
+          ? `# ${i.label}`
+          : `${i.label}${'checked' in i && i.checked ? ' ✓' : ''}`,
+    );
+  const press = (items: MenuItem[], label: string) =>
+    (items.find((i) => 'label' in i && i.label === label) as { action: () => void }).action();
+
+  it('offers as it stands, the levels and the other parts by what they are called, more, and one of one’s own', () => {
+    const { p, under } = book();
+    const items = submenu(p, [under], 'Set as');
+    expect(said(items)).toEqual([
+      'As it stands ✓',
+      '# Levels',
+      'Del',
+      'Chapter',
+      'Section',
+      '# Other parts',
+      'Preface',
+      'Appendix',
+      'More…',
+      '---',
+      'A part of your own…',
+    ]);
+    const more = items.find((i) => i.kind === 'submenu');
+    expect(
+      more?.kind === 'submenu' && more.items.map((i) => ('label' in i ? i.label : '')),
+    ).toEqual(
+      PARTS.filter((part) => part.id !== 'preface' && part.id !== 'appendix').map((part) =>
+        part.label(),
+      ),
+    );
   });
 
-  it('are the whole catalogue for a type that suggests none, and a part that stands is offered still', () => {
-    const { p, a, b } = project();
-    p.setKind([b], 'abstract');
-    expect(kindsOffered(p, a).slice(0, PARTS.length)).toEqual(PARTS.map((k) => k.label()));
-    expect(kindsOffered(p, b).slice(0, PARTS.length)).toEqual(PARTS.map((k) => k.label()));
+  it('sets every element chosen as it, by its id, in one step of undo, and as it stands takes it back', () => {
+    const { p, a, b } = book();
+    press(submenu(p, [a, b], 'Set as'), 'Chapter');
+    expect([p.node(a)?.as, p.node(b)?.as]).toEqual(['chapter', 'chapter']);
+    expect(said(submenu(p, [a], 'Set as'))).toContain('Chapter ✓');
+    p.undo();
+    expect([p.node(a)?.as, p.node(b)?.as]).toEqual([null, null]);
+    press(submenu(p, [a], 'Set as'), 'Appendix');
+    expect(p.node(a)?.as).toBe('appendix');
+    press(submenu(p, [a], 'Set as'), 'As it stands');
+    expect(p.node(a)?.as).toBeNull();
+  });
+
+  it('makes a part of one’s own with an id that is made up, called as the writer says, in one step', () => {
+    const { p, a } = book();
+    const id = makeOwnPart(p, [a], 'Interlude')!;
+    expect(id).not.toMatch(/interlude/i);
+    expect(p.node(a)?.as).toBe(id);
+    expect(levelsAt(p, a).others.map((o) => o.called)).toEqual([
+      'Preface',
+      'Appendix',
+      'Interlude',
+    ]);
+    expect(said(submenu(p, [a], 'Set as'))).toContain('Interlude ✓');
+    p.undo();
+    expect(p.node(a)?.as).toBeNull();
+    expect(levelsAt(p, a).others.map((o) => o.id)).toEqual(['preface', 'appendix']);
+  });
+
+  it('labels elements with the writer’s own labels, which change nothing that is set', () => {
+    const { p, a } = book();
+    const character = p.createKind({ name: 'Character', colour: 'rose', template: '' })!;
+    const items = submenu(p, [a], 'Label');
+    expect(said(items)).toEqual([
+      'Character',
+      '---',
+      'None ✓',
+      '---',
+      'New label…',
+      'Labels of this document…',
+    ]);
+    press(items, 'Character');
+    expect(p.node(a)).toMatchObject({ kind: character, as: null });
+    // A part of the catalogue is no label.
+    p.setKind([a], 'abstract');
+    expect(p.node(a)?.kind).toBe(character);
   });
 });
 
 describe('the menu of the top of the document', () => {
-  const partMenu = (p: Project) => {
+  it('puts a part in, the first, set as it, and does not make the top one', () => {
+    const { p, a } = project();
     const menu = elementMenu(p, [PROJECT], {}).find(
       (item) => item.kind === 'submenu' && item.label === 'Part',
     );
     if (!menu || menu.kind !== 'submenu') throw new Error('no menu of parts');
-    return menu.items;
-  };
-
-  it('puts a part in, the first, and does not make the top one', () => {
-    const { p, a } = project();
-    const item = partMenu(p).find((i) => 'label' in i && i.label === 'Title block');
+    const item = menu.items.find((i) => 'label' in i && i.label === 'Title block');
     (item as { action: () => void }).action();
     const [first, second] = p.tree().children.get(PROJECT)!;
-    expect(p.node(first)?.kind).toBe('title-page');
+    expect(p.node(first)?.as).toBe('title-page');
     expect(second).toBe(a);
-    expect(p.node(PROJECT)?.kind).toBeNull();
+    expect(p.node(PROJECT)?.as).toBeNull();
   });
 });
 

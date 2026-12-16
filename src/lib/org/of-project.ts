@@ -59,6 +59,7 @@ export function orgOf(project: Project): OrgProject {
       status: n.status,
       when: n.when,
       printed: n.printed,
+      as: n.as,
       excluded: n.excluded,
       include: n.include,
       origin: n.origin?.node ?? null,
@@ -179,6 +180,7 @@ export function intoProject(org: OrgProject, project: Project) {
       if (e.collapsed) n.set('collapsed', true);
       if (e.excluded) n.set('excluded', true);
       if (typeof e.printed === 'boolean') n.set('printed', e.printed);
+      if (e.as) n.set('as', e.as);
       const include = known(e.include);
       if (include && include !== id) n.set('include', include);
       const origin = known(e.origin) ?? e.origin;
@@ -219,6 +221,7 @@ export function intoProject(org: OrgProject, project: Project) {
       y.set('colour', k.colour);
       if (k.template) y.set('template', k.template);
       if (k.begins) y.set('begins', k.begins);
+      // What a file of an earlier version says a label was in the document, for the conversion when it is opened.
       if (k.basedOn) y.set('basedOn', k.basedOn);
       y.set('order', k.order);
       project.yKinds.set(k.id, y);

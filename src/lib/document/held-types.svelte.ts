@@ -10,7 +10,9 @@
  * open document (`holdTypes`), where a document lacks it: the top holds
  * none (a new document, one written before), or an element says a type and
  * holds none or another. A type that is held from before types had designs of
- * pages is given its design, and is else as it was. Where this computer lacks the type said, another
+ * pages is given its design, and is else as it was. One held in the shape of an
+ * earlier version, with divisions in place of levels, is taken anew by its id,
+ * and what the document said of it by paths that are no more is let go. Where this computer lacks the type said, another
  * element of the document that holds it gives it; where none does, the
  * document is read as the plain document, and is given the type when this
  * computer has it.
@@ -18,7 +20,7 @@
 
 import { untrack } from 'svelte';
 import type { DesignChanges } from '$lib/api/pages';
-import type { HeldType } from '$lib/project/model/changing/held-types';
+import { isOldDesign, type HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { carryTypeFonts, kindsCarried } from './type-carries';
@@ -64,8 +66,10 @@ async function fillIn(project: Project, holder: string, id: string): Promise<boo
   const now = typeHolders(project).find((h) => h.holder === holder);
   if (!now || now.wants !== id) return false;
   const has = heldBy(project, now);
-  if (has?.design) return true;
-  const holds = project.holdType(holder, has ? { ...has, design: held.design } : held);
+  const old = isOldDesign(has?.design);
+  if (has?.design && !old) return true;
+  const holds = project.holdType(holder, has && !old ? { ...has, design: held.design } : held);
+  if (holds && old) project.letOldDesignGo();
   if (holds && !has) carried(project, held, false);
   return holds;
 }
@@ -109,7 +113,7 @@ export function holdTypes(project: Project): () => void {
           if (!project.node(holder)) continue;
           const has = heldBy(project, { holder, said });
           const here = !!documents.templateSummary(wants);
-          if (has && (has.design || !here)) continue;
+          if (has && ((has.design && !isOldDesign(has.design)) || !here)) continue;
           if (!here && !project.heldType(wants)) continue;
           const key = `${holder}\n${wants}`;
           if (asked.has(key)) continue;

@@ -2,10 +2,6 @@
 # in the menus of parts and on the label of an element. The core has the
 # same, with their looks.
 
-# The bases.
-parts-front-section = Front section
-parts-back-section = Back section
-parts-own-page = Page of its own
 parts-cover = Cover
 
 # Front matter.
@@ -41,8 +37,6 @@ parts-list-of-figures = List of figures
 parts-list-of-tables = List of tables
 parts-bibliography = Bibliography
 
-# On the label of a second element of a part a document has one of.
-parts-doubled = Not printed: another element that is this part comes first among its siblings.
 
 ## Where a part puts an element in the document, where not where it stands.
 

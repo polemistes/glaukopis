@@ -33,7 +33,7 @@
   } from '../clipboard.svelte';
   import {
     elementMenu,
-    partItems,
+    setAsItems,
     type DocumentMark,
     type ElementActions,
     type ElementsPayload,
@@ -1349,7 +1349,13 @@
             others={project.othersAt(id)}
             {measuring}
             says={picturing ? null : says?.(id)}
-            partMenu={() => partItems(project, selected.has(id) ? selection : [id])}
+            partMenu={() =>
+              setAsItems(
+                project,
+                selected.has(id) ? selection : [id],
+                undefined,
+                says?.(id)?.document,
+              )}
             onrenamed={finishRename}
             typedAhead={renaming === id ? takeTyped : undefined}
             domId={domPrefix + id}

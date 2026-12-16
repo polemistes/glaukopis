@@ -16,11 +16,6 @@ checklist-keywords = { $count ->
     [many] { $count } parole chiave; il tipo di documento ne consente { $limit }.
    *[other] { $count } parole chiave; il tipo di documento ne consente { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Un altro elemento del tipo «{ $kind }» sta accanto al primo; si stampa solo il primo.
-    [many] Altri { $count } elementi del tipo «{ $kind }» stanno accanto al primo; si stampa solo il primo.
-   *[other] Altri { $count } elementi del tipo «{ $kind }» stanno accanto al primo; si stampa solo il primo.
-}
 checklist-unplaced = { $count ->
     [one] Il tipo di documento non fa copertina: un elemento di un tipo da copertina non è stampato.
     [many] Il tipo di documento non fa copertina: { $count } elementi di un tipo da copertina non sono stampati.

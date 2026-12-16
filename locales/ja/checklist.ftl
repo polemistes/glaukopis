@@ -10,9 +10,6 @@ checklist-abstract-words = { $count ->
 checklist-keywords = { $count ->
    *[other] キーワードは{ $count }個です。文書種別の上限は{ $limit }個です。
 }
-checklist-doubled = { $count ->
-   *[other] 種類「{ $kind }」の要素が、最初のもののほかに{ $count }個あります。印刷されるのは最初のものだけです。
-}
 checklist-unplaced = { $count ->
    *[other] 文書種別は表紙を作りません。表紙の種類の要素{ $count }個は印刷されません。
 }

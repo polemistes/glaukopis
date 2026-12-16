@@ -18,7 +18,7 @@ import { countWords } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
-import { isDoubled, partOf, partSpec, type PartSpec } from '$lib/project/parts';
+import { partOf, partSpec } from '$lib/project/parts';
 import { partsInOrder } from './composition';
 import { namesInText } from './names-in-text';
 import { partsStanding } from './stands';
@@ -28,7 +28,6 @@ export type RemarkKind =
   | 'words'
   | 'abstract-words'
   | 'keywords'
-  | 'doubled'
   | 'unplaced'
   | 'no-bibliography'
   | 'order'
@@ -127,9 +126,7 @@ export function checklist(
   }
 
   if (requirements?.abstractWords) {
-    const abstract = children(at).find(
-      (c) => partOf(project, project.node(c)?.kind)?.id === 'abstract',
-    );
+    const abstract = children(at).find((c) => partOf(project, c)?.id === 'abstract');
     if (abstract) {
       const { text } = countWords(project, abstract);
       if (text > requirements.abstractWords)
@@ -150,31 +147,9 @@ export function checklist(
       });
   }
 
-  // A second element of a kind the document has one of, among siblings,
-  // anywhere under the element: all but the first, by the parent and the kind.
-  const doubled = new Map<string, { part: PartSpec; elements: string[] }>();
-  for (const id of tree.sequence) {
-    const node = project.node(id);
-    if (!node || !node.kind || id === at) continue;
-    const part = partOf(project, node.kind);
-    if (!part?.one || !isDoubled(project, id)) continue;
-    const key = `${tree.parent.get(id)}/${part.id}`;
-    const entry = doubled.get(key) ?? { part, elements: [] };
-    entry.elements.push(id);
-    doubled.set(key, entry);
-  }
-  for (const { part, elements } of doubled.values())
-    remarks.push({
-      kind: 'doubled',
-      text: t('checklist-doubled', { kind: part.label(), count: elements.length }),
-      elements,
-    });
-
   // What a cover output alone prints, where the template makes none.
   if (template && !template.outputs.some((o) => o.places?.includes('cover'))) {
-    const unplaced = children(at).filter(
-      (c) => partOf(project, project.node(c)?.kind)?.place === 'cover',
-    );
+    const unplaced = children(at).filter((c) => partOf(project, c)?.place === 'cover');
     if (unplaced.length)
       remarks.push({
         kind: 'unplaced',
@@ -194,7 +169,7 @@ export function checklist(
   // of the kind stands. One under an element is over what stands under that
   // element (record 0182); one directly under the element printed, over all.
   const holdsBibliography = (id: string) =>
-    children(id).some((c) => partOf(project, project.node(c)?.kind)?.id === 'bibliography');
+    children(id).some((c) => partOf(project, c)?.id === 'bibliography');
   const covered = (id: string): boolean => {
     for (let over: string | null | undefined = id; over; over = tree.parent.get(over)) {
       if (holdsBibliography(over)) return true;

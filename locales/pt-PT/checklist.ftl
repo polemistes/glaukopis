@@ -16,11 +16,6 @@ checklist-keywords = { $count ->
     [many] { $count } palavras-chave; o modelo permite { $limit }.
    *[other] { $count } palavras-chave; o modelo permite { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Há mais um elemento do tipo «{ $kind }» ao lado do primeiro; só o primeiro se imprime.
-    [many] Há mais { $count } elementos do tipo «{ $kind }» ao lado do primeiro; só o primeiro se imprime.
-   *[other] Há mais { $count } elementos do tipo «{ $kind }» ao lado do primeiro; só o primeiro se imprime.
-}
 checklist-unplaced = { $count ->
     [one] O modelo não faz capa: um elemento de um tipo de capa não se imprime.
     [many] O modelo não faz capa: { $count } elementos de um tipo de capa não se imprimem.

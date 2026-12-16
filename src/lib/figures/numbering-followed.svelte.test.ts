@@ -93,7 +93,7 @@ describe('what shows the numbers of a document', () => {
     stop();
   });
 
-  it('says which divisions were told of, also where none of the elements is one', async () => {
+  it('says which levels were told of, also where none of the elements is one', async () => {
     const p = new Project(null);
     p.begin('Wrath');
     const type = cleanType({ id: 'novel', name: 'Novel' })!;
@@ -103,7 +103,7 @@ describe('what shows the numbers of a document', () => {
     });
     flushSync();
     await told();
-    p.holdType(PROJECT, { type, design: { divisions: ['chapter'] } as never });
+    p.holdType(PROJECT, { type, design: { levels: ['chapter'] } as never });
     await told();
     stop();
     expect(seen).toEqual([undefined, [], ['chapter']]);

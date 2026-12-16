@@ -13,10 +13,6 @@ checklist-keywords = { $count ->
     [one] { $count } trefwoord; het sjabloon staat er { $limit } toe.
    *[other] { $count } trefwoorden; het sjabloon staat er { $limit } toe.
 }
-checklist-doubled = { $count ->
-    [one] Nog één element van de soort ‘{ $kind }’ staat naast het eerste; alleen het eerste wordt gedrukt.
-   *[other] Nog { $count } elementen van de soort ‘{ $kind }’ staan naast het eerste; alleen het eerste wordt gedrukt.
-}
 checklist-unplaced = { $count ->
     [one] Het sjabloon maakt geen omslag: één element van een soort voor het omslag wordt niet gedrukt.
    *[other] Het sjabloon maakt geen omslag: { $count } elementen van een soort voor het omslag worden niet gedrukt.

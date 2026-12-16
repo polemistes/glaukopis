@@ -5,16 +5,17 @@ import { cleanType } from '$lib/project/model/changing/held-types';
 import { PROJECT } from '$lib/project/model/types';
 import { comesTo, comesToWords } from './comes-to';
 
-function novel(divisions: unknown[]) {
+function novel(levels: string[]) {
   const p = new Project(null);
   p.begin('The sea');
   const type = cleanType({ id: 'novel', name: 'Novel' })!;
-  p.holdType(PROJECT, { type, design: { divisions } as never });
+  const parts = { part: { called: 'Part' }, chapter: { called: 'Chapter' } };
+  p.holdType(PROJECT, { type, design: { levels, parts } as never });
   return p;
 }
-const BOTH = [{ name: 'part', said: true }, 'chapter'];
+const BOTH = ['part', 'chapter'];
 const told = {
-  divisions: { a: 'chapter', b: 'chapter', c: 'Canto' },
+  is: { a: 'chapter', b: 'chapter', c: 'canto' },
   divided: ['part', 'chapter'],
 };
 
@@ -32,8 +33,7 @@ describe('how many of each division a document comes to', () => {
 
   it('is nothing of a document that is divided into nothing, and waits while another type is told of', () => {
     expect(comesTo(novel([]), PROJECT, told)).toEqual([]);
-    expect(comesTo(novel([...BOTH, 'section']), PROJECT, told)).toBeUndefined();
-    expect(comesTo(novel(BOTH), PROJECT, { divisions: {} })).toBeUndefined();
+    expect(comesTo(novel(BOTH), PROJECT, { is: {} })).toBeUndefined();
   });
 
   it('is said in plain words, and by the word of the document where it has a language or a word of its own', async () => {

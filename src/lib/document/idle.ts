@@ -1,13 +1,15 @@
 /**
- * What was adjusted in the elements of a document that does nothing once the
- * document is of another type: the writer is told of it before another is
- * chosen, beside what goes with the old one (`changes-told.ts`).
+ * What was adjusted in the elements of a document, and what they are set as,
+ * that does nothing once the document is of another type: the writer is told
+ * of it before another is chosen, beside what goes with the old one
+ * (`changes-told.ts`).
  */
 
 import type { Design, DesignChanges } from '$lib/api/pages';
 import { asStep, stepOf } from '$lib/pages/changes-told';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { partSpec } from '$lib/project/parts';
 import { hasDesignOfItsOwn } from './designs';
 import { documents } from './documents.svelte';
 import { isAnother } from './held-types.svelte';
@@ -29,17 +31,13 @@ export function idleUnder(
     return of !== undefined && of !== null;
   };
   const designs = Object.keys((design.pages as object | undefined) ?? {});
-  const divisions = new Set(
-    (Array.isArray(design.divisions) ? design.divisions : []).map((one) =>
-      typeof one === 'string' ? one : (one as { name?: string })?.name,
-    ),
-  );
+  const divisions = idsOf(design);
   /** A box is there where any of the designs of pages has it. */
   const hasBox = (name: string) => designs.some((of) => has('pages', of, 'boxes', name));
   const there = (path: string) => {
     const [part, name, ...rest] = path.split('/').map(stepOf);
     if (part === 'styles') return has('styles', name);
-    // What is said of all that is of a division does nothing where there is none such.
+    // What is said of all that is of a level or an other part does nothing where there is none such.
     if (part === 'uses' || part === 'parts')
       return /^(#|all$|level-)/.test(name) || divisions.has(name) || has(part, name);
     if (part !== 'pages') return true;
@@ -66,6 +64,32 @@ export function idleUnder(
   return out;
 }
 
+/** The ids of the levels and the other parts a design has. */
+function idsOf(design: Design): Set<string> {
+  const listed = (value: unknown) =>
+    Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+  return new Set([...listed(design.levels), ...listed(design.others)]);
+}
+
+/**
+ * The elements under `at` that are set as what a design has neither as a level
+ * nor as an other part, each with what it is set as: that does nothing while the
+ * document is of a type with that design. What the program makes is an other
+ * part of every design.
+ */
+export function setAsIdle(project: Project, at: string, design: Design): Map<string, string> {
+  const has = idsOf(design);
+  const out = new Map<string, string>();
+  for (const id of project.tree(at).sequence) {
+    const as = project.node(id)?.as;
+    if (!as || id === at || has.has(as) || partSpec(as)?.made) continue;
+    const way = project.pathTo(id);
+    if (way.slice(way.indexOf(at) + 1).some((over) => hasDesignOfItsOwn(project, over))) continue;
+    out.set(id, as);
+  }
+  return out;
+}
+
 /** The same where the type chosen is another than the one the document has; nothing where it is not. */
 export async function idleWith(
   project: Project,
@@ -73,8 +97,11 @@ export async function idleWith(
   chosen: string,
   said: string | undefined | null,
   options: Record<string, string> = {},
-): Promise<Map<string, DesignChanges>> {
-  if (!isAnother(project, { at, template: at === PROJECT ? chosen : said })) return new Map();
+): Promise<{ adjusted: Map<string, DesignChanges>; setAs: Map<string, string> }> {
+  const none = { adjusted: new Map(), setAs: new Map() };
+  if (!isAnother(project, { at, template: at === PROJECT ? chosen : said })) return none;
   const held = await documents.typeToHold(chosen, project, options).catch(() => null);
-  return held?.design ? idleUnder(project, at, held.design) : new Map();
+  return held?.design
+    ? { adjusted: idleUnder(project, at, held.design), setAs: setAsIdle(project, at, held.design) }
+    : none;
 }

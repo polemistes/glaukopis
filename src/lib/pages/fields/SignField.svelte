@@ -35,7 +35,7 @@
     say(next);
   }
   function onsay(written: string): boolean {
-    const said = signSaid(written, words);
+    const said = signSaid(written, now, words);
     if (!said && none === undefined) return false;
     say(said);
     return true;

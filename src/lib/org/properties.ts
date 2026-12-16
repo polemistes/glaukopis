@@ -345,6 +345,7 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
       'PRINTED',
       e.printed === null || e.printed === undefined ? undefined : e.printed ? 't' : 'nil',
     ],
+    ['AS', e.as ?? undefined],
     ['INCLUDE', e.include ?? undefined],
     ['ORIGIN', e.origin ?? undefined],
     ['POS', e.pos ? `${Math.round(e.pos.x)},${Math.round(e.pos.y)}` : undefined],
@@ -410,6 +411,7 @@ export interface ReadProperties {
   status: Status | null;
   when: When | null;
   printed: boolean | null;
+  as: string | null;
   include: string | null;
   origin: string | null;
   pos: Position | null;
@@ -430,6 +432,7 @@ export function readProperties(lines: string[]): ReadProperties {
     status: null,
     when: null,
     printed: null,
+    as: null,
     include: null,
     origin: null,
     pos: null,
@@ -473,6 +476,9 @@ export function readProperties(lines: string[]): ReadProperties {
       }
       case 'PRINTED':
         out.printed = bool(v) ?? null;
+        break;
+      case 'AS':
+        out.as = v || null;
         break;
       case 'INCLUDE':
         out.include = v || null;
@@ -645,7 +651,6 @@ export function writeElementKinds(kinds: KindRecord[]): string[] {
         ['id', k.id],
         ['colour', k.colour],
         ['begins', k.begins],
-        ['based-on', k.basedOn],
         ['order', k.order],
         ['template', k.template ? { json: k.template } : undefined],
       ]),
@@ -654,13 +659,16 @@ export function writeElementKinds(kinds: KindRecord[]): string[] {
   ];
 }
 
-export function readElementKinds(lines: string[]): KindRecord[] {
-  const out: KindRecord[] = [];
+/** A label as a file says it: one of an earlier version may say what it was in the document, which is converted as it is opened. */
+export type OrgKind = KindRecord & { basedOn?: string };
+
+export function readElementKinds(lines: string[]): OrgKind[] {
+  const out: OrgKind[] = [];
   for (const line of lines) {
     const got = readKindLine(line);
     if (!got || !got.name) continue;
     const { name, said } = got;
-    const kind: KindRecord = {
+    const kind: OrgKind = {
       id: str(said.get('id')) || slug(name),
       name,
       colour: str(said.get('colour')) ?? 'grey',

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { canPaste, clipboard, copyElements, pasteElements } from '../clipboard.svelte';
 import { sendElements } from '../elements';
 import { writeBody } from './blocks';
+import { levelsAt } from '../levels';
+import { makeOwnPart } from '../own-part.svelte';
 import { makePortable, portable, portableWhole } from './portable';
 import { Project } from './project.svelte';
 import { linemark, paragraph, type Block, type Inline } from './text';
@@ -446,6 +448,30 @@ describe('elements to another project', () => {
     expect(closed).toBe(true);
     expect(s.p.node(s.a)).toBeDefined();
     expect(d.p.tree().sequence).toEqual([d.root]);
+  });
+});
+
+describe('what elements carried are set as', () => {
+  it('goes with them, and a part of the writer’s own is added there, or is the one called the same', () => {
+    const from = project('From');
+    const chapter = from.p.addChild(PROJECT, { title: 'Chapter' })!;
+    const pause = from.p.addChild(PROJECT, { title: 'A pause' })!;
+    from.p.setAs([chapter], 'chapter');
+    const interlude = makeOwnPart(from.p, [pause], 'Interlude')!;
+    const carried = portable(from.p, [chapter, pause]);
+    expect(carried.parts).toEqual([{ id: interlude, called: 'Interlude' }]);
+
+    const to = project('To');
+    const [one, two] = makePortable(to.p, carried, { under: PROJECT });
+    expect([to.p.node(one)?.as, to.p.node(two)?.as]).toEqual(['chapter', interlude]);
+    expect(levelsAt(to.p, two).others).toEqual([{ id: interlude, called: 'Interlude' }]);
+
+    // Where the document has one called the same, it is that.
+    const there = project('There');
+    const own = makeOwnPart(there.p, [there.p.addChild(PROJECT, { title: 'X' })!], 'interlude')!;
+    const [, three] = makePortable(there.p, carried, { under: PROJECT });
+    expect(there.p.node(three)?.as).toBe(own);
+    expect(levelsAt(there.p, three).others.map((other) => other.id)).toEqual([own]);
   });
 });
 

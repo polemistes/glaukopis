@@ -13,21 +13,22 @@
  * - An element without a name gives its text only, and does not deepen
  *   what is under it.
  * - The children of every element stand in the order of the tree (ADR
- *   0118): no kind moves an element. Of a kind a document has one of, the
- *   first among siblings is taken and the others are left out; a kind
- *   printed nowhere is left out. Those of a kind of the catalogue
- *   (`project/parts.ts`) among the direct children of the element at the
- *   top are the parts of the document, each a branch of its own: its text
- *   at level 0, its children from level 1. Among them are those of what
- *   Glaukopis makes itself, a title page, a table of contents, a
+ *   0118): nothing an element is set as moves it, and as many of a part as
+ *   the writer has are printed; one printed nowhere is left out. Those set as
+ *   a part of the catalogue (`project/parts.ts`) among the direct children of
+ *   the element at the top are the parts of the document, each a branch of its
+ *   own: its text at level 0, its children from level 1. Among them are those
+ *   of what Glaukopis makes itself, a title page, a table of contents, a
  *   bibliography: each is printed where its element stands, and nothing of
- *   the kind where there is none. Deeper down such an element is a section
+ *   it where there is none. Deeper down such an element is a section
  *   in its place, which says what it is about (`made`): everything printed
  *   of the element directly over it, by where that stands in the same list,
  *   with that element's details; where that element is the top of the list,
  *   the document itself or a part, the whole list and the document's
  *   details (record 0182).
  * - `order` says where the parts stand among the runs of the text.
+ * - What every element is set as (`as`, an id of a level or an other part) is
+ *   sent with it, and nothing of the writer's labels, which print nothing.
  */
 
 import type {
@@ -66,7 +67,7 @@ export interface Placed {
   root: boolean;
   /** The element the document is made of, whose name is the title. */
   top: boolean;
-  /** What its kind is in the document, by the id of the catalogue; nothing where it is nothing there. */
+  /** The part of the catalogue it is set as, by its id; nothing where it is set as none of them. */
   kind?: string;
   /** The part of the document it is, or stands within: a direct child of the top, of a matter or cover kind. */
   part?: string;
@@ -89,20 +90,14 @@ interface Child {
 
 /**
  * The children of an element as the document has them, in the order of the
- * tree: of a kind a document has one of, the first only; nothing of a kind
- * printed nowhere.
+ * tree: all but what is left out, and what is set as a part printed nowhere.
  */
 function childrenPrinted(project: Project, children: readonly string[]): Child[] {
   const out: Child[] = [];
-  const taken = new Set<string>();
   for (const id of children) {
     const node = project.node(id);
     if (!node || node.excluded) continue;
-    const part = partOf(project, node.kind);
-    if (part?.one) {
-      if (taken.has(part.id)) continue;
-      taken.add(part.id);
-    }
+    const part = partOf(project, id);
     if (part?.place === 'none') continue;
     out.push({ id, part });
   }
@@ -279,13 +274,9 @@ function authorsOf(project: Project, id: string): { authors?: string[] } {
   return authors.length ? { authors } : {};
 }
 
-/** The name of the part an element is, where it is one the writer made: by it a page knows what it carries. */
-/**
- * What an element is set as, by an id: what the writer set it as, or else the
- * part of the catalogue it is placed as, which is its id among the other parts.
- */
-function asOf(project: Project, id: string, kind: string | undefined): string | undefined {
-  return project.node(id)?.as ?? kind;
+/** What an element is set as, by an id of a level or an other part; nothing where it is as it stands. */
+function asOf(project: Project, id: string): string | undefined {
+  return project.node(id)?.as ?? undefined;
 }
 
 export function buildDocument(project: Project, id: string): ExportDocument {
@@ -367,7 +358,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
         endRun();
         order.push({ part: parts.length });
         const part: ExportPart = {
-          as: asOf(project, placed.id, placed.kind) ?? '',
+          as: asOf(project, placed.id) ?? '',
           element: placed.id,
           title: read.name(placed.id),
           sections: [],
@@ -397,9 +388,7 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
       heading: heading.length ? heading : null,
       blocks,
       element: placed.id,
-      ...(asOf(project, placed.id, placed.kind)
-        ? { as: asOf(project, placed.id, placed.kind) }
-        : {}),
+      ...(asOf(project, placed.id) ? { as: asOf(project, placed.id) } : {}),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
       ...authorsOf(project, placed.id),

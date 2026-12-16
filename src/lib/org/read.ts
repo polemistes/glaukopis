@@ -13,6 +13,7 @@
  */
 
 import type { Block } from '$lib/project/model/text';
+import { partSpec } from '$lib/project/parts';
 import type { KindRecord, PassageKindRecord, RefRecord } from '$lib/project/model/types';
 import { HEADLINE_WORDS, headlineSign, slug } from './escape';
 import { keptAsDraft, readBody, textContext, type TextContext } from './blocks';
@@ -219,6 +220,7 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
           element.status = got.status;
           element.when = got.when;
           element.printed = got.printed;
+          element.as = got.as;
           element.include = got.include;
           element.origin = got.origin;
           element.pos = got.pos;
@@ -275,7 +277,13 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
     element.name = readLine(head.name, c.reading);
     const body: Block[] = readBody(ls.slice(i), c);
     element.blocks = [...kept.map(keptAsDraft), ...body];
-    element.kind = kindName ? kindIdOf(kindName, project.elementKinds) : null;
+    // A file of an earlier version names a part of the catalogue as a kind: it is what the element is set as.
+    const part =
+      kindName && !project.elementKinds.some((k) => k.name === kindName || k.id === kindName)
+        ? partSpec(kindName)
+        : undefined;
+    if (part) element.as ??= part.id;
+    element.kind = kindName && !part ? kindIdOf(kindName, project.elementKinds) : null;
     for (const l of links) project.links.push({ from: element.id, ...l } satisfies OrgLink);
     for (const inner of commentLines) threads.push(...readComments(inner, element.id));
     project.comments.push(...threads);
@@ -317,6 +325,7 @@ function blankElement(id: string, depth: number): OrgElement {
     status: null,
     when: null,
     printed: null,
+    as: null,
     excluded: false,
     include: null,
     origin: null,

@@ -159,6 +159,7 @@ editor-cite-here = Henvis til et verk her
 editor-note = Note
 editor-note-selection = Gjør det merkede til en note
 editor-insert = Sett inn
+editor-insert-part = Del
 editor-spelling-checked = Staving · kontrolleres mens du skriver
 editor-spelling-unchecked = Staving · kontrolleres ikke
 editor-equation = Ligning

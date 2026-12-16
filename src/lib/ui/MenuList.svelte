@@ -241,6 +241,8 @@
           <span class="chevron"><ChevronRight size={14} /></span>
         {:else if item.shortcut}
           <span class="shortcut">{keyLabel(item.shortcut)}</span>
+        {:else if item.aside}
+          <span class="shortcut" data-aside>{item.aside}</span>
         {/if}
       </div>
     {/if}

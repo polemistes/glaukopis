@@ -270,7 +270,7 @@ describe('an abstract or a cover in the settings of an element', () => {
     const [cover, abstract, ...rest] = q.tree().children.get(book)!;
     expect(rest).toEqual([chapter]);
     expect(q.node(cover)?.title).toBe('Cover');
-    expect(q.node(cover)?.kind).toBe('cover');
+    expect(q.node(cover)?.as).toBe('cover');
     expect(q.node(cover)?.set).toEqual([
       expect.objectContaining({
         kind: 'figure',
@@ -281,7 +281,7 @@ describe('an abstract or a cover in the settings of an element', () => {
     ]);
     // Named as documents name it, in the language of the document.
     expect(q.node(abstract)?.title).toBe('Sammendrag');
-    expect(q.node(abstract)?.kind).toBe('abstract');
+    expect(q.node(abstract)?.as).toBe('abstract');
     expect(q.blocksOf(abstract)).toEqual([
       paragraph([{ kind: 'text', text: 'Kort sagt.', marks: {} }]),
       paragraph([{ kind: 'text', text: 'Og litt til.', marks: {} }]),
@@ -292,7 +292,7 @@ describe('an abstract or a cover in the settings of an element', () => {
     expect(q.node(argument)?.title).toBe('Argument');
     // A cover without an abstract.
     const [chapterCover] = q.tree().children.get(chapter)!;
-    expect(q.node(chapterCover)?.kind).toBe('cover');
+    expect(q.node(chapterCover)?.as).toBe('cover');
     expect(q.usedPictures().map((u) => u.hash)).toEqual(['abc123', 'def456']);
     // The document is made of them, as they stand in the tree: the cover, on no page, then the abstract.
     expect(buildDocument(q, book).parts.map((part) => part.as)).toEqual(['cover', 'abstract']);
@@ -321,13 +321,13 @@ describe('an abstract or a cover in the settings of an element', () => {
       const kinds = q
         .tree()
         .children.get(book)!
-        .map((id) => q.node(id)?.kind ?? null);
+        .map((id) => q.node(id)?.as ?? null);
       expect(kinds).toEqual(['cover', 'abstract', null]);
       expect(
         q
           .tree()
           .children.get(chapter)!
-          .map((id) => q.node(id)?.kind),
+          .map((id) => q.node(id)?.as),
       ).toEqual(['cover']);
       expect(q.blocksOf(q.tree().children.get(book)![1])).toHaveLength(2);
     }
@@ -372,5 +372,63 @@ describe('texts written in a shape of before', () => {
     expect(readBody(body)).toEqual([
       paragraph([linemark({ number: '45' }), { kind: 'text', text: 'If only', marks: {} }], 'line'),
     ]);
+  });
+});
+
+describe('what elements were by their kinds', () => {
+  /** A document as an earlier version wrote it: kinds of the catalogue and labels that said what is printed. */
+  function before() {
+    const p = new Project(null);
+    p.begin('The sea');
+    p.setDocument(PROJECT, { language: 'nb' });
+    p.holdType(PROJECT, {
+      type: { id: 'book', name: 'Book' } as never,
+      design: { divisions: ['part', { name: 'chapter' }, 'section'] } as never,
+    });
+    const make = (title: string, kind?: string) => {
+      const id = p.addChild(PROJECT, { title })!;
+      if (kind) p.yNodes.get(id)!.set('kind', kind);
+      return id;
+    };
+    const label = (name: string, basedOn?: string) => {
+      const id = p.createKind({ name, colour: 'teal', template: '' })!;
+      if (basedOn) p.yKinds.get(id)!.set('basedOn', basedOn);
+      return id;
+    };
+    const note = label("Author's note", 'front-section');
+    const kapittel = label('KAPITTEL');
+    const character = label('Character');
+    const ids = {
+      appendix: make('Winds by name', 'appendix'),
+      note: make('A word first', note),
+      chapter: make('Introduction', kapittel),
+      said: make('Already said', kapittel),
+      person: make('Achilles', character),
+    };
+    p.yNodes.get(ids.said)!.set('as', 'part');
+    p.doc.getMap('meta').delete('labelsAs');
+    return { p, ids, labels: { note, kapittel, character } };
+  }
+
+  it('is what they are set as, once, and the labels stay and print nothing', () => {
+    const { p, ids, labels } = before();
+    expect(needsMigration(p.doc)).toBe(true);
+    p.doc.transact(() => migrate(p.doc, 'The sea', 'en', term));
+    const of = (id: string) => ({ as: p.node(id)?.as, kind: p.node(id)?.kind });
+    // A part of the catalogue was no label: it is what the element is set as.
+    expect(of(ids.appendix)).toEqual({ as: 'appendix', kind: null });
+    // A label based on a part: set as that part, and the label stays.
+    expect(of(ids.note)).toEqual({ as: 'front-section', kind: labels.note });
+    expect(p.yKinds.get(labels.note)!.has('basedOn')).toBe(false);
+    // A label by the name of a level of the type, in any case and language: that level.
+    expect(of(ids.chapter)).toEqual({ as: 'chapter', kind: labels.kapittel });
+    // What was set already stays, and a label of the writer's own is nothing more.
+    expect(of(ids.said)).toEqual({ as: 'part', kind: labels.kapittel });
+    expect(of(ids.person)).toEqual({ as: null, kind: labels.character });
+    expect(needsMigration(p.doc)).toBe(false);
+    // Once: taken back as it stands, it is not set again.
+    p.setAs([ids.chapter], null);
+    expect(migrate(p.doc, 'The sea', 'en', term)).toBe(false);
+    expect(p.node(ids.chapter)?.as).toBeNull();
   });
 });

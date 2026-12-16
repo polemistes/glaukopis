@@ -2,10 +2,6 @@
 # 種類のメニューと要素のラベルでの、それぞれの呼び名。中核にも同じ種類が
 # あり、その見た目をもつ。
 
-# 基準になる種類。
-parts-front-section = 前付けの部分
-parts-back-section = 後付けの部分
-parts-own-page = 独立したページ
 parts-cover = 表紙
 
 # 前付け。
@@ -38,8 +34,6 @@ parts-list-of-figures = 図一覧
 parts-list-of-tables = 表一覧
 parts-bibliography = 参考文献
 
-# 文書に一つだけ置く種類の、二つ目の要素のラベルに。
-parts-doubled = 印刷されません：同じ階層の要素のうち、この種類の別の要素が先にあります。
 
 ## 種類が要素を、それの立つ場所以外の、文書のどこに置くか。
 

@@ -539,6 +539,7 @@ const element = (
   status: null,
   when: null,
   printed: null,
+  as: null,
   excluded: false,
   include: null,
   origin: null,
@@ -613,6 +614,7 @@ export function everything(): OrgProject {
         ],
         blocks: verse,
         kind: 'k-scene',
+        as: 'chapter',
         status: 'draft',
         when: {
           start: { at: '431 BC', approx: true, margin: '5 years' },
@@ -701,7 +703,6 @@ export function everything(): OrgProject {
         name: 'Scene',
         colour: 'green',
         template: '',
-        basedOn: 'chapter',
         order: 'a1',
       },
       { id: 'k-twin', name: 'Twin', colour: 'red', template: '', order: 'a2' },

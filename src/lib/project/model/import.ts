@@ -194,7 +194,7 @@ export function makeImported(
     language: imported.language?.trim() || undefined,
   };
 
-  // The abstract is an element, first under the top, of the kind `abstract` (ADR 0038).
+  // The abstract is an element, first under the top, set as the part `abstract` (ADR 0038).
   const abstract = imported.abstract?.trim() ?? '';
   if (abstract) {
     for (const part of parts) if (part.under > 0) part.under += 1;
@@ -223,7 +223,7 @@ export function makeImported(
     settings,
     itself,
   );
-  if (made && abstract) project.setKind([made.nodes[1]], 'abstract');
+  if (made && abstract) project.setAs([made.nodes[1]], 'abstract');
   project.checkpoint();
   if (!made) return null;
 

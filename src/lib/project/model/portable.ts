@@ -2,8 +2,9 @@
  * Elements in a form that another project can take (ADR 0033): what they
  * are, not where they are. Each element with all under it, its name and its
  * text as the document model (`Block`), and what else is said of it; the
- * links among them; the kinds of element, of paragraph and of words of the
- * project's own that they use; and what the project keeps of the works
+ * links among them; the labels, the kinds of paragraph and of words of the
+ * project's own that they use, and the parts of the writer's own of their
+ * documents that they are set as (`levels.ts`); and what the project keeps of the works
  * they cite. It holds nothing of the project it came from, so it can be
  * made again after that project is closed.
  *
@@ -35,6 +36,7 @@ import { called, chosenOf, isNamed, textsIn, type CarriedFont } from './changing
 import type { CarriedProfile } from './changing/profiles';
 import { ownPicturesIn } from './changing/design-pictures';
 import { isOfPages, kindRenamed, type PagesSaid } from './changing/designs';
+import { ownPartsOf, takeOwnParts, type CarriedPart } from '../levels';
 import type { Project } from './project.svelte';
 import { nowIso } from './origins';
 import { plain, sourceOf, type NewSource, type Source } from './sources';
@@ -92,6 +94,8 @@ export interface Portable {
   fontsChosen?: Record<string, boolean>;
   /** The profiles of presses that the project carries and they, as documents, are exported for. */
   profiles?: CarriedProfile[];
+  /** The parts of the writer's own of their documents that they are set as, which go with them. */
+  parts?: CarriedPart[];
   /** The project they came from, by its id and its name, where it is known: a copy made in another remembers it. */
   came?: { project: string; name: string };
 }
@@ -303,6 +307,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     ),
   );
   const profiles = p.profiles.length ? profilesNamed(p, elements) : [];
+  const parts = ownPartsOf(p, carried);
   return {
     elements,
     links: p.links
@@ -316,6 +321,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     ...(fonts.length ? { fonts } : {}),
     ...(Object.keys(fontsChosen).length ? { fontsChosen } : {}),
     ...(profiles.length ? { profiles } : {}),
+    ...(parts.length ? { parts } : {}),
     ...(from ? { came: { project: from, name: p.name } } : {}),
   };
 }
@@ -514,6 +520,8 @@ export function makePortable(
     const passages = takePassageKinds(p, carried);
     const kinds = takeKinds(p, carried, passages);
     const kindOf = (id: string) => passages.get(id) ?? id;
+    // The parts of the writer's own they are set as, by the ids they have in this document.
+    const parts = takeOwnParts(p, parent.id, carried.parts ?? []);
 
     // What the project it came from knew of the files the texts show, for those this one does not know.
     for (const { source, ...file } of carried.files ?? []) {
@@ -580,6 +588,8 @@ export function makePortable(
             ),
           },
         });
+      const as = e.facts.as;
+      if (typeof as === 'string' && parts.has(as)) n.set('as', parts.get(as));
       const kind = e.facts.kind;
       // A kind that was not there where it came from is not here either.
       if (typeof kind === 'string')

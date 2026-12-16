@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * The kinds of elements of a project, looked through: each with its
-   * colour and how many elements are of it. One is pressed to be changed;
-   * a new one is made from here.
+   * The labels of the writer's own in a project (its kinds of elements, in the
+   * code), looked through: each with its colour and how many elements have it.
+   * One is pressed to be changed; a new one is made from here.
    */
   import Plus from '@lucide/svelte/icons/plus';
   import { t } from '$lib/i18n';

@@ -13,13 +13,13 @@ describe('a sign', () => {
     expect(signTold('@toString 1', words)).toBe('@toString 1');
   });
 
-  it('is read back to the names of those words', () => {
-    expect(signSaid(' Kapittel I ', words)).toBe('@chapter I');
-    expect(signSaid('Figurer 1 og Figur 2', words)).toBe('@figures 1 og @figure 2');
-    expect(signSaid('@chapter I', words)).toBe('@chapter I');
-    expect(signSaid('Kapittelet I', words)).toBe('Kapittelet I');
-    expect(signSaid('Underkapittel 1', { chapter: 'kapittel' })).toBe('Underkapittel 1');
-    expect(signSaid('§ 1.1', words)).toBe('§ 1.1');
+  it('is kept as it is typed, and as it was where nothing was changed in what was shown', () => {
+    // A word of the document typed is never read back to its name.
+    expect(signSaid(' Kapittel I ', '@chapter 1', words)).toBe('Kapittel I');
+    expect(signSaid('Chapter 2', '', words)).toBe('Chapter 2');
+    // What was shown, written again as it was, stays by its name and follows the language.
+    expect(signSaid('Kapittel I', '@chapter I', words)).toBe('@chapter I');
+    expect(signSaid('@chapter I', '', words)).toBe('@chapter I');
     expect(signSaid('')).toBe('');
   });
 

@@ -780,14 +780,12 @@ export class Project {
     for (const [id, k] of this.yKinds) {
       if (!(k instanceof Y.Map)) continue;
       const begins = str(k.get('begins'));
-      const basedOn = str(k.get('basedOn'));
       list.push({
         id,
         name: str(k.get('name'), '?'),
         colour: str(k.get('colour')),
         template: str(k.get('template')),
         ...(begins ? { begins } : {}),
-        ...(basedOn ? { basedOn } : {}),
         order: str(k.get('order'), 'a0'),
       });
     }

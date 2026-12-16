@@ -125,7 +125,7 @@ describe('tabs', () => {
 });
 
 describe('a sign', () => {
-  it('is shown with the words of the document, and kept by their names', async () => {
+  it('is shown with the words of the document, and what is typed is kept as it was typed', async () => {
     const { told } = show(SignField, {
       value: '@chapter I',
       words: { chapter: 'Chapter' },
@@ -139,7 +139,8 @@ describe('a sign', () => {
     expect(all('.popover')).toEqual([]);
     await open();
     press(one('[data-sign=""]'));
-    expect(told).toEqual(['@chapter 1:', 'a)', '']);
+    // A word of the document typed is never read back to its name.
+    expect(told).toEqual(['Chapter 1:', 'a)', '']);
     expect(one('.face .sign').textContent).toBe('None');
   });
 

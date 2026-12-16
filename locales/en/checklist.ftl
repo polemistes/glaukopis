@@ -13,10 +13,6 @@ checklist-keywords = { $count ->
     [one] { $count } keyword; the document type allows { $limit }.
    *[other] { $count } keywords; the document type allows { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] One more element that is the part “{ $kind }” stands beside the first; only the first is printed.
-   *[other] { $count } more elements that are the part “{ $kind }” stand beside the first; only the first is printed.
-}
 checklist-unplaced = { $count ->
     [one] The document type makes no cover: one element that is a part of the cover is not printed.
    *[other] The document type makes no cover: { $count } elements that are parts of the cover are not printed.

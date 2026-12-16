@@ -47,7 +47,7 @@ describe('the checklist of a document', () => {
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     const abstract = p.addChild(article, { title: 'Abstract', body: 'In short.' })!;
     p.addChild(article, { title: 'Text', body: 'One two three.' });
-    p.setKind([abstract], 'abstract');
+    p.setAs([abstract], 'abstract');
     p.setDocument(article, { keywords: ['Homer', 'wrath'] });
     const t = template({
       requirements: { words: 10, abstractWords: 5, keywords: 2, anonymous: false, note: '' },
@@ -62,7 +62,7 @@ describe('the checklist of a document', () => {
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     const abstract = p.addChild(article, { title: 'Abstract', body: 'In short, too long.' })!;
     p.addChild(article, { title: 'Text', body: 'One two three four.' });
-    p.setKind([abstract], 'abstract');
+    p.setAs([abstract], 'abstract');
     p.setDocument(article, { keywords: ['Homer', 'wrath', 'epic'] });
     const t = template({
       requirements: { words: 5, abstractWords: 3, keywords: 2, anonymous: false, note: '' },
@@ -91,14 +91,14 @@ describe('the checklist of a document', () => {
     expect(checklist(p, article, template(), undefined, false)).toEqual([]);
     // One placed, it is said no more; one left out of the document is none.
     const works = p.addChild(article, { title: 'Works cited' })!;
-    p.setKind([works], 'bibliography');
+    p.setAs([works], 'bibliography');
     expect(checklist(p, article, template())).toEqual([]);
     p.setExcluded(works, true);
     expect(checklist(p, article, template()).map((r) => r.kind)).toEqual(['no-bibliography']);
     // One under an element is over what stands under it, and nothing else (record 0182).
     const chapter = p.addChild(article, { title: 'Chapter' })!;
     const ofChapter = p.addChild(chapter, { title: 'Works of the chapter' })!;
-    p.setKind([ofChapter], 'bibliography');
+    p.setAs([ofChapter], 'bibliography');
     const cites = p.addChild(chapter, { title: 'Section', body: 'Cited.' })!;
     p.move([text], chapter);
     expect(checklist(p, article, template())).toEqual([]);
@@ -114,8 +114,8 @@ describe('the checklist of a document', () => {
     const text = p.addChild(article, { title: 'Text', body: 'One two.' })!;
     const abstract = p.addChild(article, { title: 'Abstract', body: 'In short.' })!;
     const title = p.addChild(article, { title: 'Title block' })!;
-    p.setKind([abstract], 'abstract');
-    p.setKind([title], 'title-page');
+    p.setAs([abstract], 'abstract');
+    p.setAs([title], 'title-page');
     const remarks = checklist(p, article, template());
     expect(remarks.map((r) => r.kind)).toEqual(['order']);
     expect(remarks[0].text).toBe(
@@ -128,40 +128,15 @@ describe('the checklist of a document', () => {
     const first = q.addChild(other, { title: 'Dedication' })!;
     const second = q.addChild(other, { title: 'Abstract' })!;
     q.addChild(other, { title: 'Text', body: 'One two.' });
-    q.setKind([first], 'dedication');
-    q.setKind([second], 'abstract');
+    q.setAs([first], 'dedication');
+    q.setAs([second], 'abstract');
     expect(checklist(q, other, template())).toEqual([]);
     // The text an element has of its own stands before everything under it.
     const r = project();
     const own = r.addChild(PROJECT, { title: 'Article', body: 'Written on the article.' })!;
     const late = r.addChild(own, { title: 'Abstract' })!;
-    r.setKind([late], 'abstract');
+    r.setAs([late], 'abstract');
     expect(checklist(r, own, template()).map((x) => x.kind)).toEqual(['order']);
-  });
-
-  it('lists every element of a kind the document has one of but the first, by its siblings', () => {
-    const p = project();
-    const book = p.addChild(PROJECT, { title: 'Book' })!;
-    const first = p.addChild(book, { title: 'Abstract' })!;
-    const second = p.addChild(book, { title: 'Again' })!;
-    const third = p.addChild(book, { title: 'And again' })!;
-    const chapter = p.addChild(book, { title: 'Chapter' })!;
-    const ofChapter = p.addChild(chapter, { title: 'Of the chapter' })!;
-    const ofChapterAgain = p.addChild(chapter, { title: 'Of the chapter, again' })!;
-    const appendixA = p.addChild(book, { title: 'A' })!;
-    const appendixB = p.addChild(book, { title: 'B' })!;
-    p.setKind([first, second, third, ofChapter, ofChapterAgain], 'abstract');
-    p.setKind([appendixA, appendixB], 'appendix');
-    const remarks = checklist(p, book, template());
-    expect(remarks.map((r) => r.kind)).toEqual(['doubled', 'doubled']);
-    expect(remarks[0].elements).toEqual([second, third]);
-    expect(remarks[0].text).toContain('2');
-    expect(remarks[0].text).toContain('Abstract');
-    expect(remarks[1].elements).toEqual([ofChapterAgain]);
-    // Without a template too, since the tree says it.
-    expect(checklist(p, book, null)).toHaveLength(2);
-    // Of the chapter alone, its own.
-    expect(checklist(p, chapter, null)[0].elements).toEqual([ofChapterAgain]);
   });
 
   it('says where the document type asks for an anonymous document and it is not anonymized', () => {
@@ -254,8 +229,8 @@ describe('the checklist of a document', () => {
     const cover = p.addChild(book, { title: 'Cover' })!;
     const blurb = p.addChild(book, { title: 'Blurb' })!;
     const chapter = p.addChild(book, { title: 'Chapter' })!;
-    p.setKind([cover], 'cover');
-    p.setKind([blurb], 'blurb');
+    p.setAs([cover], 'cover');
+    p.setAs([blurb], 'blurb');
     void chapter;
     const remarks = checklist(p, book, template());
     expect(remarks.map((r) => r.kind)).toEqual(['unplaced']);

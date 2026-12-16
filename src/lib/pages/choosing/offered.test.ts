@@ -93,7 +93,7 @@ describe('the pages of a type', () => {
   it('are stood for by the first on which the running text stands, not by a title page or a dedication', () => {
     const document = {
       sections: [
-        { element: 'dedication', kind: 'dedication' },
+        { element: 'dedication', as: 'dedication' },
         { element: 'contents', made: { kind: 'contents' } },
         { element: 'one' },
         { element: 'two' },

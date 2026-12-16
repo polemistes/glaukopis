@@ -16,11 +16,6 @@ checklist-keywords = { $count ->
     [many] { $count } mots-clés ; le type de document en permet { $limit }.
    *[other] { $count } mots-clés ; le type de document en permet { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Un autre élément du type « { $kind } » se trouve à côté du premier ; seul le premier est imprimé.
-    [many] { $count } autres éléments du type « { $kind } » se trouvent à côté du premier ; seul le premier est imprimé.
-   *[other] { $count } autres éléments du type « { $kind } » se trouvent à côté du premier ; seul le premier est imprimé.
-}
 checklist-unplaced = { $count ->
     [one] Le type de document ne fait pas de couverture : un élément d’un type de couverture n’est pas imprimé.
     [many] Le type de document ne fait pas de couverture : { $count } éléments d’un type de couverture ne sont pas imprimés.

@@ -8,6 +8,7 @@ import { PARTS } from '$lib/project/parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import articleFile from '../../../resources/templates/article.json';
 import { addPartAfter, addPartOfType, insertPartItems } from './adding-parts';
+import { addOwnPart } from './levels';
 
 /** A document of a type of the writer's own, with two chapters, the first with a scene in it. */
 function aBook(suggests = true) {
@@ -41,15 +42,16 @@ afterEach(() => {
 });
 
 describe('the parts Insert offers', () => {
-  it('are those of the type under its name, every other, and the document’s own in their colours', () => {
+  it('are those of the type under its name, every other, and the document’s own other parts', () => {
     const { p, type, one } = aBook();
-    p.createKind({ name: 'Interlude', colour: 'rose', template: '', begins: '', basedOn: '' });
+    // A label is no part, and is not offered.
+    p.createKind({ name: 'Character', colour: 'rose', template: '', begins: '' });
+    addOwnPart(p, one, 'Interlude');
     const items = insertPartItems(p, one);
     const first = suggestedParts(type).map((id) => PARTS.find((k) => k.id === id)!.label());
     const others = PARTS.map((k) => k.label()).filter((label) => !first.includes(label));
     expect(said(items)).toEqual(['# My article', ...first, '—', ...others, '—', 'Interlude']);
     expect(first[0]).toBe('Title block');
-    expect(items.at(-1)).toMatchObject({ colour: expect.stringMatching(/^#/) });
     // A part the document has already is offered as before, and nothing marks it.
     addPartAfter(p, one, 'abstract');
     expect(said(insertPartItems(p, one))).toEqual(said(items));
@@ -67,7 +69,7 @@ describe('a part put in', () => {
     const { p, one, scene } = aBook();
     const id = addPartAfter(p, one, 'abstract')!;
     expect(names(p, PROJECT)).toEqual(['One', 'Abstract', 'Two']);
-    expect(p.node(id)?.kind).toBe('abstract');
+    expect(p.node(id)?.as).toBe('abstract');
     addPartAfter(p, scene, 'epigraph');
     expect(names(p, one)).toEqual(['Scene', 'Epigraph']);
     p.undo();
@@ -118,17 +120,11 @@ describe('a part put in', () => {
     expect(names(p, PROJECT).at(-1)).toBe('Innhold');
   });
 
-  it('of the document’s own is named after it', () => {
+  it('of the document’s own is named after it, and set as it by its id', () => {
     const { p, one } = aBook();
-    const own = p.createKind({
-      name: 'Interlude',
-      colour: 'rose',
-      template: '',
-      begins: '',
-      basedOn: '',
-    })!;
+    const own = addOwnPart(p, one, 'Interlude')!;
     const id = addPartAfter(p, one, own)!;
-    expect(p.node(id)).toMatchObject({ title: 'Interlude', kind: own });
+    expect(p.node(id)).toMatchObject({ title: 'Interlude', as: own, kind: null });
   });
 });
 
@@ -146,7 +142,7 @@ describe('a part of the type put where the type has it', () => {
   function under(p: Project, at: string, ...elements: [string, string?][]) {
     for (const [title, kind] of elements) {
       const id = p.addChild(at, { title })!;
-      if (kind) p.setKind([id], kind);
+      if (kind) p.setAs([id], kind);
     }
   }
   /** A text of its own, which stands before everything under it. */
@@ -164,7 +160,7 @@ describe('a part of the type put where the type has it', () => {
       ['Works', 'bibliography'],
     );
     const id = addPartOfType(p, PROJECT, type, 'abstract')!;
-    expect(p.node(id)?.kind).toBe('abstract');
+    expect(p.node(id)?.as).toBe('abstract');
     addPartOfType(p, PROJECT, type, 'keywords');
     addPartOfType(p, PROJECT, type, 'appendix');
     expect(names(p, PROJECT)).toEqual([
@@ -184,7 +180,7 @@ describe('a part of the type put where the type has it', () => {
     const { p, type } = article();
     for (const part of ['bibliography', 'abstract', 'appendix', 'title-page', 'keywords'])
       addPartOfType(p, PROJECT, type, part);
-    expect((p.tree().children.get(PROJECT) ?? []).map((id) => p.node(id)?.kind)).toEqual([
+    expect((p.tree().children.get(PROJECT) ?? []).map((id) => p.node(id)?.as)).toEqual([
       'title-page',
       'abstract',
       'keywords',

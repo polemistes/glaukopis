@@ -23,10 +23,10 @@ import {
   type Written,
 } from '$lib/api/design';
 import { designAt } from '$lib/document/designs';
-import { divisionsAt } from '$lib/document/divisions';
 import { documents } from '$lib/document/documents.svelte';
 import { numberedId, outlineDocument, walkDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
+import { levelsAt } from '$lib/project/levels';
 import { partOf } from '$lib/project/parts';
 import type { RefForm } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
@@ -67,9 +67,9 @@ export interface Numbers {
   byId: Map<string, Pointed>;
   /** The numbers of the figures, the tables and the equations of each element, in the order they stand in, and the notes before it. */
   within: Map<string, Within>;
-  /** Which division each element is that is one, by the word the design has for it (`document/divisions.ts`). */
-  divisions: Record<string, string>;
-  /** The divisions the design had when they were told: while the document has others, those of its elements are still to be told. */
+  /** What each element is that is of a level or an other part, by the id of that, as the core tells it. */
+  is: Record<string, string>;
+  /** The levels and other parts the design had when they were told: while the document has others, what its elements are is still to be told. */
   divided?: string[];
   /** The labels of the writer's own that images and tables of the document have, in the order they first stand in. */
   labels: string[];
@@ -118,7 +118,7 @@ export function numbersOf(
     const node = project.node(placed.id);
     if (!node) return;
     // What a cover output alone prints has no number among the figures of the text.
-    if (placed.part && partOf(project, project.node(placed.part)?.kind)?.place === 'cover') return;
+    if (placed.part && partOf(project, placed.part)?.place === 'cover') return;
     const own = told.elements[placed.id];
     if (placed.printed && placed.level > 0) {
       put({
@@ -156,7 +156,7 @@ export function numbersOf(
     });
     if (first) within.set(placed.id, numbers);
   });
-  return { all, byId, within, divisions: told.is, divided, labels: [...labels] };
+  return { all, byId, within, is: told.is, divided, labels: [...labels] };
 }
 
 /** What stands before what is said of a figure or a table, or for it where nothing is said: nothing of one without a number. */
@@ -227,11 +227,11 @@ export function sameNumbers(a: Numbers, b: Numbers): boolean {
   }
   if (a.divided?.join('\n') !== b.divided?.join('\n')) return false;
   if (a.labels.join('\n') !== b.labels.join('\n')) return false;
-  if (a.divisions === b.divisions) return true;
-  const divisions = Object.entries(a.divisions);
+  if (a.is === b.is) return true;
+  const divisions = Object.entries(a.is);
   return (
-    divisions.length === Object.keys(b.divisions).length &&
-    divisions.every(([element, division]) => b.divisions[element] === division)
+    divisions.length === Object.keys(b.is).length &&
+    divisions.every(([element, division]) => b.is[element] === division)
   );
 }
 
@@ -373,7 +373,10 @@ class Followed {
     const as = JSON.stringify(asked);
     if (as === this.#asked) return;
     this.#asked = as;
-    const divided = untrack(() => divisionsAt(project, this.#at).map(({ name }) => name));
+    const divided = untrack(() => {
+      const { levels, others } = levelsAt(project, this.#at);
+      return [...levels, ...others].map(({ id }) => id);
+    });
     try {
       const said = await designNumbers(asked);
       // Another was asked for since, and is told of in its turn.

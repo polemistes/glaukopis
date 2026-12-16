@@ -50,6 +50,7 @@
   import type { Other, Project } from '../model/project.svelte';
   import type { NodeRecord } from '../model/types';
   import { saidWords } from '../elements';
+  import { kindColour } from '../kinds';
   import { kindLabel, placeOf, placeWords } from '../parts';
   import PartWord from '../PartWord.svelte';
   import { describeWhen } from '$lib/timeline/solve';
@@ -207,10 +208,10 @@
     });
   }
 
-  /** Its part, where it was said to be one: a word over its name. */
+  /** Its label of the writer's own, where it has one: a word over its name, in its colour. */
   const kind = $derived(kindLabel(project, node.kind));
-  /** Where its kind puts it in the document, where that is not where it stands: said beside the kind. */
-  const placed = $derived(placeWords(placeOf(project, node.kind), true));
+  /** Where the part it is set as puts it in the document, where that is not where it stands: said beside it. */
+  const placed = $derived(placeWords(placeOf(project, node.id), true));
   /** The threads of comments on it that are open: a marker in the right margin. */
   const commented = $derived(project.threadsOf(node.id).filter((th) => !th.resolved));
   $effect(() => {
@@ -386,10 +387,14 @@
     {#if !top}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="heading" data-part="title" onmousedown={(e) => press(e, 'title')}>
-        {#if kind || says}
-          {@const is = kind ? { word: kind.name, said: true } : (says?.is ?? null)}
-          <PartWord {project} id={node.id} {is} at="name" />
-          {#if placed}<span class="tag placed">{placed}</span>{/if}
+        {#if says}
+          <PartWord {project} id={node.id} is={says.is} document={says.document} at="name" />
+        {/if}
+        {#if placed}<span class="tag placed">{placed}</span>{/if}
+        {#if kind}
+          <span class="tag label" style:--kind={kindColour(kind.colour).ink}
+            ><span class="dot"></span>{kind.name}</span
+          >
         {/if}
         {#if node.when}
           <span class="tag when"
@@ -832,9 +837,27 @@
     font-style: normal;
     color: var(--ink-3);
   }
-  /* Where the kind puts the element in the document, beside the kind. */
+  /* Where the part it is set as puts the element in the document. */
   .tag.placed {
     margin-right: 10px;
+  }
+  /* A label of the writer's own, in its colour, which changes nothing printed. */
+  .tag.label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 10px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--kind) 70%, var(--ink));
+  }
+  .tag.label .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--kind);
   }
 
   .excluded > .content {

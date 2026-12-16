@@ -16,11 +16,6 @@ checklist-keywords = { $count ->
     [few] { $count } cuvinte-cheie; șablonul permite { $limit }.
    *[other] { $count } de cuvinte-cheie; șablonul permite { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Încă un element de tipul „{ $kind }” stă alături de primul; se tipărește numai primul.
-    [few] Încă { $count } elemente de tipul „{ $kind }” stau alături de primul; se tipărește numai primul.
-   *[other] Încă { $count } de elemente de tipul „{ $kind }” stau alături de primul; se tipărește numai primul.
-}
 checklist-unplaced = { $count ->
     [one] Șablonul nu face copertă: un element de un tip pentru copertă nu se tipărește.
     [few] Șablonul nu face copertă: { $count } elemente de un tip pentru copertă nu se tipăresc.

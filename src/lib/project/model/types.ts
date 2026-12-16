@@ -160,8 +160,6 @@ export interface KindRecord {
   template: string;
   /** The kind of paragraph the text of an element of the kind is written in (`model/families.ts`); nothing for text. */
   begins?: string;
-  /** The kind of the catalogue of `project/parts.ts` it is in the document; nothing for a name and a colour only (ADR 0038). */
-  basedOn?: string;
   order: string;
 }
 

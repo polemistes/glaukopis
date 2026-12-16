@@ -311,6 +311,8 @@ pages-type-stays = What you have adjusted in one element or at one place stays.
 pages-type-idle = What you have adjusted in these elements stays with them, but does nothing in the document type you choose:
 # An element and what was adjusted in it: "The tides: Heading: Size".
 pages-type-idle-in = { $name }: { $what }
+# What an element is set as, which the other type has not. $part: what it is called, Interlude.
+pages-type-idle-set-as = set as { $part }
 pages-type-rest-stays = The rest of what you have adjusted in one element or at one place stays.
 pages-type-choose = Choose
 # A thing and what was adjusted of it, $what a list: "Paragraph: Size, Line spacing".

@@ -16,11 +16,6 @@ checklist-keywords = { $count ->
     [many] { $count } de palabras clave; la plantilla admite { $limit }.
    *[other] { $count } palabras clave; la plantilla admite { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Junto al primero hay otro elemento del tipo «{ $kind }»; solo se imprime el primero.
-    [many] Junto al primero hay { $count } de elementos más del tipo «{ $kind }»; solo se imprime el primero.
-   *[other] Junto al primero hay { $count } elementos más del tipo «{ $kind }»; solo se imprime el primero.
-}
 checklist-unplaced = { $count ->
     [one] La plantilla no hace cubierta: no se imprime un elemento de un tipo de cubierta.
     [many] La plantilla no hace cubierta: no se imprimen { $count } de elementos de tipos de cubierta.

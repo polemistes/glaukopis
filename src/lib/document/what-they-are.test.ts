@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-/** The documents that are open, by id, and what is told of the divisions of each element. */
+/** The documents that are open, by id, and what is told of what each element is. */
 const told = vi.hoisted(() => ({
   open: new Map<string, unknown>(),
-  divisions: {} as Record<string, string>,
+  is: {} as Record<string, string>,
 }));
 vi.mock('$lib/project/open-projects.svelte', () => ({
   openProjects: { get: (id: string) => told.open.get(id) },
 }));
 vi.mock('$lib/figures/numbering.svelte', async (original) => ({
   ...(await original<object>()),
-  numbering: { of: () => ({ divisions: told.divisions }) },
+  numbering: { of: () => ({ is: told.is }) },
 }));
 
 const { Project } = await import('$lib/project/model/project.svelte');
@@ -21,19 +21,19 @@ const { sides } = await import('$lib/project/sides.svelte');
 const { aboutDocumentUi } = await import('./about-document.svelte');
 const { whatTheyAre } = await import('./what-they-are.svelte');
 
-/** A book of two chapters, the first with a section, and one that was said to be a part; open in the text. */
-function book(divisions: unknown[] = [{ name: 'part', said: true }, 'chapter', 'section']) {
+/** A book of two chapters, the first with a section, and one that is nothing; open in the text. */
+function book(levels: string[] = ['chapter', 'section'], others: string[] = []) {
   const project = new Project(null);
   project.begin('The sea');
   project.holdType(PROJECT, {
     type: cleanType({ id: 'textbook', name: 'Textbook' })!,
-    design: { divisions } as never,
+    design: { levels, others, parts: { chapter: { called: 'Chapter' } } } as never,
   });
   const one = project.addChild(PROJECT, { title: 'The tides' })!;
   const deep = project.addChild(one, { title: 'Spring' })!;
   const note = project.addChild(PROJECT, { title: 'For myself' })!;
   told.open.set('p', { project, document: null });
-  told.divisions = { [one]: 'chapter', [deep]: 'section' };
+  told.is = { [one]: 'chapter', [deep]: 'section' };
   sides.open('p', PROJECT, 'text');
   return { project, one, deep, note };
 }
@@ -57,9 +57,9 @@ describe('what the elements of a document are, said where they are', () => {
     };
     const said = [
       null,
-      { is: { word: 'Chapter', said: false } },
-      { is: { word: 'Section', said: false } },
-      { is: null },
+      { is: { id: 'chapter', word: 'Chapter', said: false }, document: PROJECT },
+      { is: { id: 'section', word: 'Section', said: false }, document: PROJECT },
+      { is: null, document: PROJECT },
     ];
     aboutDocumentUi.open({ project, at: PROJECT });
     expect(all()).toEqual(said);
@@ -79,17 +79,31 @@ describe('what the elements of a document are, said where they are', () => {
     const { project, one, deep } = book();
     pagesApart.shown = { project: 'p', at: one };
     expect(whatTheyAre(project)!(one)).toBeNull();
-    expect(whatTheyAre(project)!(deep)).toEqual({ is: { word: 'Section', said: false } });
+    expect(whatTheyAre(project)!(deep)).toEqual({
+      is: { id: 'section', word: 'Section', said: false },
+      document: one,
+    });
     sides.open('p', PROJECT, 'pages');
-    expect(whatTheyAre(project)!(one)).toEqual({ is: { word: 'Chapter', said: false } });
+    expect(whatTheyAre(project)!(one)).toEqual({
+      is: { id: 'chapter', word: 'Chapter', said: false },
+      document: PROJECT,
+    });
   });
 
-  it('says what was said alone where the document is divided into nothing', () => {
-    const { project, one, note } = book([]);
-    told.divisions = {};
-    project.setKind([note], 'abstract');
+  it('says what was set by hand alone where the document has no levels', () => {
+    const { project, one, note } = book([], ['abstract']);
+    project.setAs([note], 'abstract');
+    told.is = { [note]: 'abstract' };
     sides.open('p', PROJECT, 'pages');
     const says = whatTheyAre(project)!;
-    expect([says(one), says(note)]).toEqual([null, { is: { word: 'Abstract', said: true } }]);
+    expect([says(one), says(note)]).toEqual([
+      { is: null, document: PROJECT },
+      { is: { id: 'abstract', word: 'Abstract', said: true }, document: PROJECT },
+    ]);
+    // With neither levels nor other parts, nothing is said.
+    const bare = book([], []);
+    told.is = {};
+    sides.open('p', PROJECT, 'pages');
+    expect(whatTheyAre(bare.project)!(bare.one)).toBeNull();
   });
 });

@@ -20,6 +20,7 @@ import { notifyError } from '$lib/ui/toast.svelte';
 import { documents, templateName, usualType } from './documents.svelte';
 import { chooseType, goesWith } from './held-types.svelte';
 import { idleWith } from './idle';
+import { levelsAt } from '$lib/project/levels';
 import { typeSaid } from './templates';
 
 /** The nearest element over `at` that says a type itself, whatever `at` says; nothing where none does. */
@@ -63,12 +64,23 @@ export async function chooseTypeTold(
   const own = project.node(at)?.document.template;
   const said = typeSaid(id, own, unsaidAt(project, at));
   const goes = changesTold(project, goesWith(project, at, id, said));
-  const idle = [...(await idleWith(project, at, id, said, options))].map(([element, changes]) =>
-    t('pages-type-idle-in', {
-      name: project.node(element)?.title || t('project-untitled'),
-      what: changesTold(project, changes).join('; '),
-    }),
-  );
+  const { adjusted, setAs } = await idleWith(project, at, id, said, options);
+  const levels = levelsAt(project, at);
+  const nameOfElement = (element: string) => project.node(element)?.title || t('project-untitled');
+  const idle = [
+    ...[...adjusted].map(([element, changes]) =>
+      t('pages-type-idle-in', {
+        name: nameOfElement(element),
+        what: changesTold(project, changes).join('; '),
+      }),
+    ),
+    ...[...setAs].map(([element, as]) =>
+      t('pages-type-idle-in', {
+        name: nameOfElement(element),
+        what: t('pages-type-idle-set-as', { part: levels.called(as) }),
+      }),
+    ),
+  ];
   if (goes.length || idle.length) {
     const message = [
       ...(goes.length ? [t('pages-type-goes'), goes.join('\n')] : []),

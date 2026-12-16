@@ -1,7 +1,7 @@
 /**
  * How many of each division a document comes to, by the rules of its type:
  * *No parts · 12 chapters*. Which element is which the core has told
- * (`Numbers.divisions`); it is only counted here.
+ * (`Numbers.is`); it is only counted here.
  */
 
 import { has, languages, primary, t } from '$lib/i18n';
@@ -23,12 +23,12 @@ const plain = (name: string) => name.trim().toLowerCase();
 export function comesTo(
   project: Project,
   at: string,
-  { divisions, divided }: Pick<Numbers, 'divisions' | 'divided'>,
+  { is, divided }: Pick<Numbers, 'is' | 'divided'>,
 ): Comes[] | undefined {
   const all = divisionsAt(project, at);
   if (!all.length) return [];
-  if (all.map(({ name }) => name).join('\n') !== divided?.join('\n')) return undefined;
-  const are = Object.values(divisions).map(plain);
+  if (divided === undefined) return undefined;
+  const are = Object.values(is).map(plain);
   return all.map((division) => ({
     ...division,
     count: are.filter((name) => name === plain(division.name)).length,

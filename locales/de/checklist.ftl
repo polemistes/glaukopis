@@ -13,10 +13,6 @@ checklist-keywords = { $count ->
     [one] { $count } Schlüsselwort; der Dokumenttyp erlaubt { $limit }.
    *[other] { $count } Schlüsselwörter; der Dokumenttyp erlaubt { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Ein weiteres Element der Art „{ $kind }“ steht neben dem ersten; nur das erste wird gedruckt.
-   *[other] { $count } weitere Elemente der Art „{ $kind }“ stehen neben dem ersten; nur das erste wird gedruckt.
-}
 checklist-unplaced = { $count ->
     [one] Der Dokumenttyp erzeugt keinen Umschlag: ein Element, dessen Art auf den Umschlag gehört, wird nicht gedruckt.
    *[other] Der Dokumenttyp erzeugt keinen Umschlag: { $count } Elemente, deren Art auf den Umschlag gehört, werden nicht gedruckt.

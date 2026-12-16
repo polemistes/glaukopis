@@ -16,11 +16,6 @@ checklist-keywords = { $count ->
     [few] { $count } klíčová slova; šablona dovoluje nejvýše { $limit }.
    *[other] { $count } klíčových slov; šablona dovoluje nejvýše { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Vedle prvního stojí ještě jeden prvek druhu „{ $kind }“; tiskne se jen první.
-    [few] Vedle prvního stojí ještě { $count } další prvky druhu „{ $kind }“; tiskne se jen první.
-   *[other] Vedle prvního stojí ještě { $count } dalších prvků druhu „{ $kind }“; tiskne se jen první.
-}
 checklist-unplaced = { $count ->
     [one] Šablona nevytváří obálku: jeden prvek, jehož druh patří na obálku, se netiskne.
     [few] Šablona nevytváří obálku: { $count } prvky, jejichž druh patří na obálku, se netisknou.

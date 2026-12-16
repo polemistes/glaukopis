@@ -13,10 +13,6 @@ checklist-keywords = { $count ->
     [one] { $count } nøkkelord; dokumenttypen tillater { $limit }.
    *[other] { $count } nøkkelord; dokumenttypen tillater { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Ett element til som er delen «{ $kind }», står ved siden av det første; bare det første skrives ut.
-   *[other] { $count } elementer til som er delen «{ $kind }», står ved siden av det første; bare det første skrives ut.
-}
 checklist-unplaced = { $count ->
     [one] Dokumenttypen lager ikke noe omslag: ett element som er en del av omslaget, skrives ikke ut.
    *[other] Dokumenttypen lager ikke noe omslag: { $count } elementer som er deler av omslaget, skrives ikke ut.

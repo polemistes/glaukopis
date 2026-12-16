@@ -19,12 +19,6 @@ checklist-keywords = { $count ->
     [many] { $count } słów kluczowych; szablon dopuszcza { $limit }.
    *[other] { $count } słów kluczowych; szablon dopuszcza { $limit }.
 }
-checklist-doubled = { $count ->
-    [one] Obok pierwszego stoi jeszcze jeden element rodzaju „{ $kind }”; drukowany jest tylko pierwszy.
-    [few] Obok pierwszego stoją jeszcze { $count } elementy rodzaju „{ $kind }”; drukowany jest tylko pierwszy.
-    [many] Obok pierwszego stoi jeszcze { $count } elementów rodzaju „{ $kind }”; drukowany jest tylko pierwszy.
-   *[other] Obok pierwszego stoi jeszcze { $count } elementów rodzaju „{ $kind }”; drukowany jest tylko pierwszy.
-}
 checklist-unplaced = { $count ->
     [one] Szablon nie przewiduje okładki: jeden element rodzaju należącego do okładki nie trafia do druku.
     [few] Szablon nie przewiduje okładki: { $count } elementy rodzajów należących do okładki nie trafiają do druku.

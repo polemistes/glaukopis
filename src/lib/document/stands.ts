@@ -15,15 +15,14 @@ import { partsInOrder } from './composition';
 
 /**
  * What each of the elements directly under `at` is in its document, in the
- * order they stand: a kind of the catalogue, `body` where it is of none and
- * so of the text, and nothing where it is left out of the document. A kind of
- * the project is given as the catalogue's kind it is based on.
+ * order they stand: the part of the catalogue it is set as, `body` where it is
+ * set as none and so of the text, and nothing where it is left out of the document.
  */
 export function childrenStanding(project: Project, at: string): (string | null)[] {
   return (project.tree(at).children.get(at) ?? []).map((child) => {
     const node = project.node(child);
     if (!node || node.excluded) return null;
-    return partOf(project, node.kind)?.id ?? 'body';
+    return partOf(project, child)?.id ?? 'body';
   });
 }
 

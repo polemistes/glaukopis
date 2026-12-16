@@ -1,20 +1,18 @@
 <!--
   What an element is, in a quiet word where the element is: in its row, over its
-  name, on its box. Pressed, it is the menu *Part* of the element's own menu, for
-  all that are chosen where this is one of them. What was said of it has the
-  colour of the part; what it is by its place alone is fainter. One that is
-  nothing has a sign in its place, under the pointer alone.
+  name, on its box: the level or the other part, by what the writer calls it, as
+  the core tells it. Pressed, it is the menu *Set as* of the element's own menu,
+  for all that are chosen where this is one of them. What the writer set it as
+  is green; what it is by its place alone is fainter. One that is nothing has a
+  sign in its place, under the pointer alone.
 -->
 <script lang="ts">
-  import CircleOff from '@lucide/svelte/icons/circle-off';
-  import Tag from '@lucide/svelte/icons/tag';
+  import Shapes from '@lucide/svelte/icons/shapes';
   import type { Is } from '$lib/document/divisions';
   import { t } from '$lib/i18n';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
-  import { partItems } from './elements';
-  import { kindColour } from './kinds';
+  import { setAsItems } from './elements';
   import type { Project } from './model/project.svelte';
-  import { isDoubled, kindLabel } from './parts';
 
   interface Props {
     project: Project;
@@ -23,20 +21,18 @@
     is: Is | null;
     /** Where it stands: at the end of a row, over a name in the text, or on a box of the diagram. */
     at: 'row' | 'name' | 'box';
+    /** The document it is of, whose levels and parts are offered. */
+    document?: string;
     /** The menu it opens, where that is of others than it alone. */
     menu?: () => MenuItem[];
   }
 
-  let { project, id, is, at, menu }: Props = $props();
-
-  const label = $derived(is?.said ? kindLabel(project, project.node(id)?.kind) : null);
-  /** A second of a part the document has one of, among its siblings: not printed. */
-  const doubled = $derived(!!label?.part && isDoubled(project, id));
+  let { project, id, is, at, document, menu }: Props = $props();
 
   function press(event: Event) {
     event.preventDefault();
     event.stopPropagation();
-    const items = menu?.() ?? partItems(project, [id]);
+    const items = menu?.() ?? setAsItems(project, [id], undefined, document);
     // Beside a row, so that those it stands among are seen.
     const side = at === 'row' ? 'right' : 'bottom';
     openMenu(event.currentTarget as HTMLElement, items, { side });
@@ -60,9 +56,10 @@
     name: project.node(id)?.title || t('project-untitled'),
     part: is?.word ?? '',
   })}
-  title={doubled ? t('parts-doubled') : is ? undefined : t('kinds-kind')}
+  title={is ? undefined : t('project-set-as')}
   data-what-it-is={is?.word ?? ''}
-  style:--kind={label ? kindColour(label.colour).ink : undefined}
+  data-is={is?.id ?? ''}
+  data-set-by-hand={is?.said ? '' : undefined}
   onclick={press}
   onkeydown={(event) => (event.key === 'Enter' || event.key === ' ') && press(event)}
   onpointerdown={alone}
@@ -70,10 +67,9 @@
   ondblclick={alone}
 >
   {#if is}
-    {#if label && at === 'name'}<span class="dot"></span>{/if}<span class="word">{is.word}</span
-    >{#if doubled}<CircleOff size={10} />{/if}
+    <span class="word">{is.word}</span>
   {:else}
-    <Tag size={12} />
+    <Shapes size={12} />
   {/if}
 </span>
 
@@ -96,9 +92,9 @@
     cursor: pointer;
     user-select: none;
   }
-  /* With some of the ink in it, so that it is read in the light and the dark. */
+  /* Set by hand: green, with some of the ink in it, so that it is read in the light and the dark. */
   .said {
-    color: color-mix(in srgb, var(--kind) 70%, var(--ink));
+    color: color-mix(in srgb, var(--accent) 80%, var(--ink));
     font-weight: 500;
   }
   .is:hover {
@@ -143,14 +139,6 @@
   .at-name:hover {
     background: var(--paper-hover);
   }
-  .dot {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--kind);
-  }
-
   /* On the upper edge of a box of the diagram, whose size it leaves as it is. */
   .at-box {
     position: absolute;

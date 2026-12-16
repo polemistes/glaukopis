@@ -301,6 +301,7 @@ pages-type-stays = Det du har justert i ett element eller på ett sted, blir.
 pages-type-idle = Det du har justert i disse elementene, blir stående, men gjør ingenting i dokumenttypen du velger:
 # Et element og det som ble justert i det: «Tidevannet: Overskrift: Størrelse».
 pages-type-idle-in = { $name }: { $what }
+pages-type-idle-set-as = satt som { $part }
 pages-type-rest-stays = Resten av det du har justert i ett element eller på ett sted, blir stående.
 pages-type-choose = Velg
 # En ting og det som er justert ved den, $what en liste: «Avsnitt: Størrelse, Linjeavstand».

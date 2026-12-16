@@ -326,52 +326,43 @@ describe('the kinds of elements that make a document', () => {
     const appendix = p.addChild(chapter, { title: 'Tables', body: 'Of the chapter.' })!;
     const text = p.addChild(chapter, { title: 'Text' })!;
     const abstract = p.addChild(chapter, { title: 'Abstract', body: 'In short.' })!;
-    const note = p.createKind({ name: "Author's note", colour: 'teal', template: '' })!;
-    p.updateKind(note, { basedOn: 'front-section' });
     const authors = p.addChild(chapter, { title: 'A word first' })!;
     const character = p.createKind({ name: 'Character', colour: 'rose', template: '' })!;
     const achilles = p.addChild(chapter, { title: 'Achilles' })!;
-    p.setKind([appendix], 'appendix');
-    p.setKind([abstract], 'abstract');
-    p.setKind([authors], note);
+    p.setAs([appendix], 'appendix');
+    p.setAs([abstract], 'abstract');
+    p.setAs([authors], 'interlude');
     p.setKind([achilles], character);
     void text;
-    // Deeper down, a kind-element is a section with its kind; a kind of the
-    // writer's own based on one of the catalogue is that.
+    // Deeper down, an element set as a part is a section with what it is set as; a
+    // label is sent with nothing, since it changes nothing that is printed.
     expect(kinded(p, PROJECT)).toEqual([
       '1 Book',
       '2 Chapter',
       '3 Tables [appendix]',
       '3 Text',
       '3 Abstract [abstract]',
-      '3 A word first [front-section]',
+      '3 A word first [interlude]',
       '3 Achilles',
     ]);
-    // Printed itself, the chapter's elements of a kind are its parts, and not among its sections;
+    // Printed itself, the chapter's elements set as a part of the catalogue are its parts, and not
+    // among its sections; one of the writer's own is a section, which the core finds in the design;
     // the order says where each stands among the runs of the text: as the tree has them.
     const d = buildDocument(p, chapter);
     expect(d.parts.map((part) => `${part.as} ${inlineText(part.title)}`)).toEqual([
       'appendix Tables',
       'abstract Abstract',
-      'front-section A word first',
     ]);
-    expect(kinded(p, chapter)).toEqual(['1 Text', '1 Achilles']);
-    expect(d.order).toEqual([
-      { part: 0 },
-      { sections: [0, 1] },
-      { part: 1 },
-      { part: 2 },
-      { sections: [1, 2] },
-    ]);
+    expect(kinded(p, chapter)).toEqual(['1 Text', '1 A word first [interlude]', '1 Achilles']);
+    expect(d.order).toEqual([{ part: 0 }, { sections: [0, 1] }, { part: 1 }, { sections: [1, 3] }]);
     expect(d.parts[1].sections).toEqual([
       { level: 0, heading: null, blocks: p.blocksOf(abstract), element: abstract },
     ]);
-    expect(d.parts[2].sections).toEqual([]);
-    // A part of the writer's own says its name too, whatever it is in the
-    // document, by which a box on a page knows what it carries.
-    const lean = leanDocument(p, chapter);
-    const before = documentMark(lean);
+    // A label changes nothing that is sent; what an element is set as does.
+    const before = documentMark(leanDocument(p, chapter));
     p.updateKind(character, { name: 'Person' });
+    expect(documentMark(leanDocument(p, chapter))).toBe(before);
+    p.setAs([achilles], 'chapter');
     expect(documentMark(leanDocument(p, chapter))).not.toBe(before);
   });
 
@@ -383,17 +374,23 @@ describe('the kinds of elements that make a document', () => {
     const works = p.addChild(book, { title: 'Works cited' })!;
     const again = p.addChild(book, { title: 'Works again' })!;
     const ofChapter = p.addChild(chapter, { title: 'Of the chapter' })!;
-    p.setKind([title], 'title-page');
-    p.setKind([works, again, ofChapter], 'bibliography');
+    p.setAs([title], 'title-page');
+    p.setAs([works, again, ofChapter], 'bibliography');
     const d = buildDocument(p, book);
-    // The second bibliography among the siblings is passed over; that of the
-    // chapter is printed where it stands, about the chapter (record 0182),
-    // and is a part where the chapter is the document.
+    // As many as the writer has are printed; that of the chapter is printed where it
+    // stands, about the chapter (record 0182), and is a part where the chapter is the document.
     expect(d.parts.map((part) => `${part.as} ${inlineText(part.title)}`)).toEqual([
       'title-page Title page',
       'bibliography Works cited',
+      'bibliography Works again',
     ]);
-    expect(d.order).toEqual([{ sections: [0, 1] }, { part: 0 }, { sections: [1, 3] }, { part: 1 }]);
+    expect(d.order).toEqual([
+      { sections: [0, 1] },
+      { part: 0 },
+      { sections: [1, 3] },
+      { part: 1 },
+      { part: 2 },
+    ]);
     expect(kinded(p, book)).toEqual(['0 —', '1 Chapter', '2 Of the chapter [bibliography]']);
     expect(d.sections[2].made).toEqual({
       of: [1, 3],
@@ -425,10 +422,10 @@ describe('the kinds of elements that make a document', () => {
     const appendix = p.addChild(book, { title: 'Appendix', body: 'Added.' })!;
     p.addChild(appendix, { title: 'A.1', body: 'One.' });
     const ofAppendix = p.addChild(appendix, { title: 'Contents of the appendix' })!;
-    p.setKind([contents, ofAppendix], 'contents');
-    p.setKind([works], 'bibliography');
-    p.setKind([title], 'title-page');
-    p.setKind([appendix], 'appendix');
+    p.setAs([contents, ofAppendix], 'contents');
+    p.setAs([works], 'bibliography');
+    p.setAs([title], 'title-page');
+    p.setAs([appendix], 'appendix');
     p.setDocument(two, { title: 'The second', subtitle: 'Of two', keywords: ['wrath'] });
 
     const d = buildDocument(p, book);
@@ -476,7 +473,7 @@ describe('the kinds of elements that make a document', () => {
     const article = p.addChild(PROJECT, { title: 'Article', body: 'It begins.' })!;
     p.addChild(article, { title: 'Argument', body: 'At length.' });
     const works = p.addChild(article, { title: 'Works' })!;
-    p.setKind([works], 'bibliography');
+    p.setAs([works], 'bibliography');
     p.addChild(book, { title: 'Before', body: 'First.' });
     const holder = p.addChild(book, { title: 'The article as a chapter' })!;
     expect(p.setInclude(holder, article)).toBe(true);
@@ -505,7 +502,7 @@ describe('the kinds of elements that make a document', () => {
     p.addChild(a1, { title: 'A.1.1' });
     p.addChild(appendix, { title: 'A.2' });
     const chapter = p.addChild(book, { title: 'Chapter', body: 'Text.' })!;
-    p.setKind([appendix], 'appendix');
+    p.setAs([appendix], 'appendix');
     const d = buildDocument(p, book);
     expect(outline(p, book)).toEqual(['0 — +text', '1 Chapter +text']);
     expect(d.parts).toHaveLength(1);
@@ -520,7 +517,7 @@ describe('the kinds of elements that make a document', () => {
     void chapter;
   });
 
-  it('of a kind a document has one of, the first among siblings is sent and the rest are left out', () => {
+  it('of a part, as many as the writer has are sent, and what is left out is not', () => {
     const p = project();
     const book = p.addChild(PROJECT, { title: 'Book' })!;
     const chapter = p.addChild(book, { title: 'Chapter' })!;
@@ -528,15 +525,14 @@ describe('the kinds of elements that make a document', () => {
     const second = p.addChild(book, { title: 'Abstract again', body: 'Two.' })!;
     const deeper = p.addChild(chapter, { title: 'Abstract of the chapter' })!;
     const deeperAgain = p.addChild(chapter, { title: 'Another' })!;
-    p.setKind([first, second, deeper, deeperAgain], 'abstract');
+    p.setAs([first, second, deeper, deeperAgain], 'abstract');
     const d = buildDocument(p, book);
-    expect(d.parts.map((part) => part.element)).toEqual([first]);
-    expect(kinded(p, book)).toEqual(['1 Chapter', '2 Abstract of the chapter [abstract]']);
-    // Appendices are many.
-    p.setKind([first, second], 'appendix');
-    expect(buildDocument(p, book).parts.map((part) => part.element)).toEqual([first, second]);
-    // The first, left out of the document, gives way to the second.
-    p.setKind([first, second], 'abstract');
+    expect(d.parts.map((part) => part.element)).toEqual([first, second]);
+    expect(kinded(p, book)).toEqual([
+      '1 Chapter',
+      '2 Abstract of the chapter [abstract]',
+      '2 Another [abstract]',
+    ]);
     p.setExcluded(first, true);
     expect(buildDocument(p, book).parts.map((part) => part.element)).toEqual([second]);
   });
@@ -548,8 +544,8 @@ describe('the kinds of elements that make a document', () => {
     const blurb = p.addChild(book, { title: 'Blurb', body: 'Buy it.' })!;
     const chapter = p.addChild(book, { title: 'Chapter' })!;
     const inner = p.addChild(chapter, { title: 'Cover of the chapter' })!;
-    p.setKind([cover, inner], 'cover');
-    p.setKind([blurb], 'blurb');
+    p.setAs([cover, inner], 'cover');
+    p.setAs([blurb], 'blurb');
     const d = buildDocument(p, book);
     expect(d.parts.map((part) => `${part.as} ${part.element}`)).toEqual([
       `cover ${cover}`,
@@ -565,11 +561,11 @@ describe('the kinds of elements that make a document', () => {
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     const abstract = p.addChild(article, { title: 'Abstract', body: 'In short.' })!;
     p.addChild(article, { title: 'Argument', body: 'At length.' });
-    p.setKind([abstract], 'abstract');
+    p.setAs([abstract], 'abstract');
     const holder = p.addChild(book, { title: 'The article as a chapter' })!;
     expect(p.setInclude(holder, article)).toBe(true);
     const bookAbstract = p.addChild(book, { title: 'Of the book' })!;
-    p.setKind([bookAbstract], 'abstract');
+    p.setAs([bookAbstract], 'abstract');
 
     // Printed alone, the article's abstract is its part.
     const alone = buildDocument(p, article);
@@ -591,7 +587,7 @@ describe('the kinds of elements that make a document', () => {
     const abstract = p.addChild(book, { title: 'Abstract', body: 'One two.' })!;
     p.addChild(book, { title: 'Chapter', body: 'Three four five.' });
     const before = documentMark(leanDocument(p, book));
-    p.setKind([abstract], 'abstract');
+    p.setAs([abstract], 'abstract');
     const lean = leanDocument(p, book);
     expect(lean.parts).toHaveLength(1);
     expect(lean.sections).toHaveLength(1);

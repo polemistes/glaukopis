@@ -103,7 +103,7 @@ describe('a document made into a branch', () => {
     )!;
 
     expect(trees(project)).toEqual(['The first', 'Wrath and the hero']);
-    // The abstract is an element, first under the top, of the kind `abstract` (ADR 0038).
+    // The abstract is an element, first under the top, set as the part `abstract` (ADR 0038).
     expect(outline(project, made.top)).toEqual([
       '0 Wrath and the hero',
       '1 Abstract',
@@ -115,7 +115,7 @@ describe('a document made into a branch', () => {
       '2 Too deep',
     ]);
     expect(made.elements[0]).toBe(made.top);
-    expect(project.node(made.elements[1])?.kind).toBe('abstract');
+    expect(project.node(made.elements[1])?.as).toBe('abstract');
     expect(readBody(project.fragment(made.elements[1], 'body')!)).toEqual([
       paragraph([{ kind: 'text', text: 'Short.', marks: {} }]),
     ]);
@@ -172,7 +172,7 @@ describe('a document made into a branch', () => {
     const names = (id: string) =>
       (project.tree().children.get(id) ?? []).map((child) => project.node(child)!.title);
     expect(names(PROJECT).slice(1)).toEqual(['One']);
-    expect(project.node(made.elements[1])?.kind).toBe('abstract');
+    expect(project.node(made.elements[1])?.as).toBe('abstract');
     expect(names(made.elements[2])).toEqual(['Deep']);
     expect(readBody(project.fragment(PROJECT, 'body')!)).toEqual([p(t('Before all.'))]);
     expect(inlineText(readTitle(project.fragment(PROJECT, 'title')!))).toBe('Wrath and the hero');

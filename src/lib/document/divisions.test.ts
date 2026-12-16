@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { elementMenu } from '$lib/project/elements';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import { cleanType, type HeldType } from '$lib/project/model/changing/held-types';
-import { divisionsAt, divisionsOffered, makeDivision, whatIs } from './divisions';
-import { idleUnder } from './idle';
+import { divisionsAt, whatIs } from './divisions';
+import { idleUnder, setAsIdle } from './idle';
 
 const held = (design: HeldType['design']): HeldType => ({
   type: cleanType({ id: 'novel', name: 'Novel' })!,
   design,
 });
 const NOVEL = {
-  divisions: [{ name: 'part', said: true }, 'chapter', { name: 'Canto' }],
+  levels: ['part', 'chapter', 'canto'],
+  others: ['abstract'],
+  parts: { chapter: { called: 'Kapittel' } },
   styles: { text: {}, 'heading-chapter': {} },
   pages: { text: { boxes: { number: {} } }, quiet: { boxes: { number: null } } },
 };
@@ -24,60 +25,17 @@ function novel(language?: string) {
   return { p, one: p.addChild(PROJECT, { title: 'The tides' })! };
 }
 
-/** What the menu of an element offers it to be, down to the first line. */
-function offered(p: Project, id: string) {
-  const menu = elementMenu(p, [id], {});
-  const part = menu.find((item) => item.kind === 'submenu' && item.label === 'Part');
-  const items = part?.kind === 'submenu' ? part.items : [];
-  const end = items.findIndex((item) => item.kind === 'separator');
-  return items.slice(0, end) as { label: string; checked?: boolean; action: () => void }[];
-}
-
-describe('what a document type divides a document into', () => {
-  it('is told in the language of the document, and by its name where there is no word for it', () => {
-    expect(divisionsAt(novel('nb').p, PROJECT).map((d) => d.word)).toEqual([
-      'Del',
-      'Kapittel',
-      'Canto',
-    ]);
-    expect(divisionsAt(novel('xx').p, PROJECT).map((d) => d.word)).toEqual([
-      'Part',
-      'Chapter',
-      'Canto',
-    ]);
+describe('the levels of a document', () => {
+  it('are those of its design, by their ids, called as the writer calls them, else by the words that come with them', () => {
+    for (const language of ['nb', 'en', undefined])
+      expect(divisionsAt(novel(language).p, PROJECT)).toEqual([
+        { name: 'part', word: language === 'nb' ? 'Del' : 'Part' },
+        { name: 'chapter', word: 'Kapittel' },
+        { name: 'canto', word: 'canto' },
+      ]);
     const plain = new Project(null);
     plain.begin('No type');
     expect(divisionsAt(plain, PROJECT)).toEqual([]);
-  });
-
-  it('is offered among the parts an element can be, and is then a part of the document', () => {
-    const { p, one } = novel('nb');
-    expect(offered(p, one).map((i) => i.label)).toEqual(['Del', 'Kapittel', 'Canto']);
-    offered(p, one)[0].action();
-    expect(p.kinds.map((k) => k.name)).toEqual(['Del']);
-    expect(p.node(one)?.kind).toBe(p.kinds[0].id);
-    expect(offered(p, one).map((i) => [i.label, i.checked])).toEqual([
-      ['Del', true],
-      ['Kapittel', undefined],
-      ['Canto', undefined],
-    ]);
-    // One step of undo.
-    p.undo();
-    expect(p.kinds).toEqual([]);
-    expect(p.node(one)?.kind).toBeFalsy();
-  });
-
-  it('is not offered twice where the document has a part of that name, however it is written', () => {
-    const { p, one } = novel('nb');
-    p.createKind({ name: 'kapittel', colour: 'teal', template: '' });
-    p.createKind({ name: 'Part', colour: 'teal', template: '' });
-    expect(divisionsOffered(p, one).map((d) => d.word)).toEqual(['Canto']);
-    makeDivision(p, [one], divisionsOffered(p, one)[0]);
-    expect(p.kinds.map((k) => [k.name, k.colour])).toEqual([
-      ['kapittel', 'teal'],
-      ['Part', 'teal'],
-      ['Canto', expect.not.stringMatching('teal')],
-    ]);
   });
 });
 
@@ -112,14 +70,39 @@ describe('what was adjusted in an element that another type has nothing of', () 
   });
 });
 
+describe('what an element is set as that another type has not', () => {
+  it('is told by the element, but what the program makes, which every design has', () => {
+    const { p, one } = novel();
+    const two = p.addChild(PROJECT, { title: 'Two' })!;
+    const contents = p.addChild(PROJECT, { title: 'Contents' })!;
+    const abstract = p.addChild(PROJECT, { title: 'In short' })!;
+    p.setAs([one], 'chapter');
+    p.setAs([two], 'interlude');
+    p.setAs([contents], 'contents');
+    p.setAs([abstract], 'abstract');
+    const article = { levels: ['section'], others: ['abstract'] };
+    expect(Object.fromEntries(setAsIdle(p, PROJECT, article))).toEqual({
+      [one]: 'chapter',
+      [two]: 'interlude',
+    });
+  });
+});
+
 describe('what an element is', () => {
-  it('is what the writer says, else its division by its place, in the language of the document', () => {
+  it('is what the core told, called as the design calls it, and set by hand where the writer set it so', () => {
     const { p, one } = novel('nb');
     const deep = p.addChild(one, { title: 'Spring' })!;
     const told = { [one]: 'chapter' };
-    expect(whatIs(p, PROJECT, one, told)).toEqual({ word: 'Kapittel', said: false });
+    expect(whatIs(p, PROJECT, one, told)).toEqual({ id: 'chapter', word: 'Kapittel', said: false });
     expect(whatIs(p, PROJECT, deep, told)).toBeNull();
-    p.setKind([one], 'abstract');
-    expect(whatIs(p, PROJECT, one, told)).toEqual({ word: 'Abstract', said: true });
+    p.setAs([one], 'abstract');
+    expect(whatIs(p, PROJECT, one, { [one]: 'abstract' })).toEqual({
+      id: 'abstract',
+      word: 'Abstract',
+      said: true,
+    });
+    // Set as what the design has not, it is what the core tells by its place, and nothing by hand.
+    p.setAs([one], 'interlude');
+    expect(whatIs(p, PROJECT, one, told)).toEqual({ id: 'chapter', word: 'Kapittel', said: false });
   });
 });

@@ -125,6 +125,19 @@ project-printed = Name as a heading
 project-printed-usual = As the document says
 project-printed-yes = Printed
 project-printed-no = Not printed
+# What an element is set as in its document, in place of what it is by where it stands: a level (Part, Chapter) or an other part (Preface).
+project-set-as = Set as
+# Of the top of a project: a part is put in under it.
+project-insert-part = Part
+project-set-as-stands = As it stands
+project-set-as-levels = Levels
+project-set-as-others = Other parts
+project-set-as-more = More…
+project-set-as-own = A part of your own…
+project-set-as-own-title = A part of your own
+project-set-as-own-called = Called
+project-set-as-own-placeholder = Interlude, Key terms…
+project-set-as-own-create = Create
 # Whether the name of an element has a number before it, as 2.1: as the document has it (by its type), or said of the element.
 project-number = Number
 project-number-usual = As the document has it

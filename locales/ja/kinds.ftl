@@ -37,6 +37,3 @@ kinds-delete-message = { $count ->
     [0] この種類の要素はありません。
    *[other] この種類の{ $count }個の要素は、種類なしになります。
 }
-kinds-based-on = 文書での扱い
-kinds-based-on-none = 特になし
-kinds-based-on-hint = この種類の要素が文書の中で何になるか：要旨、付録、独立したページなど。特になしの種類は、名前と色だけです。

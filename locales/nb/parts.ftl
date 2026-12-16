@@ -2,10 +2,6 @@
 # (ADR 0038): hva hver heter i typemenyen og på merkelappen til et element.
 # Kjernen har de samme typene, med utseendet deres.
 
-# Grunntypene.
-parts-front-section = Avsnitt foran
-parts-back-section = Avsnitt bak
-parts-own-page = Egen side
 parts-cover = Omslag
 
 # Forstoff.
@@ -40,8 +36,6 @@ parts-list-of-figures = Figurliste
 parts-list-of-tables = Tabelliste
 parts-bibliography = Litteraturliste
 
-# På merkelappen til et element nummer to av en type et dokument har ett av.
-parts-doubled = Skrives ikke ut: et annet element som er denne delen, kommer først blant søsknene.
 
 ## Where a kind puts an element in the document, where not where it stands.
 

@@ -14,7 +14,9 @@
 import type { OwnKind } from '$lib/api/documents';
 import type { Design } from '$lib/api/pages';
 import type { Template } from '$lib/api/templates';
+import type * as Y from 'yjs';
 import { TYPE_HELD } from '../origins';
+import { DESIGN } from './designs';
 import type { Project } from '../project.svelte';
 import { family } from './passage-kinds';
 
@@ -163,6 +165,20 @@ export function heldTypeOf(value: unknown): HeldType | null {
   return held;
 }
 
+/** A path of a design that an earlier version said and no design has now: its divisions, and what a part said of its heading and of how it was found. */
+const OLD_PATH = /^(divisions(\/|$)|parts\/[^/]+\/(heading|said|through)$)/;
+
+/** Whether a design is of the shape of an earlier version: it says its divisions, or what a part's heading is. */
+export function isOldDesign(design: Design | undefined): boolean {
+  if (!design) return false;
+  if ('divisions' in design) return true;
+  const parts = record(design.parts) ?? {};
+  return Object.values(parts).some((part) => {
+    const said = record(part);
+    return !!said && ('heading' in said || 'said' in said || 'through' in said);
+  });
+}
+
 export const heldTypeChanges = {
   /**
    * Has an element hold a type, in place of any it held. Where `chosen`,
@@ -178,6 +194,22 @@ export const heldTypeChanges = {
     if (before && JSON.stringify(before) === JSON.stringify(clean)) return true;
     if (chosen) this.transact(() => n.set(HELD_TYPE, clean));
     else this.doc.transact(() => n.set(HELD_TYPE, clean), TYPE_HELD);
+    return true;
+  },
+
+  /**
+   * Lets go of what any element of the project says of its design by a path
+   * that no design has now (`OLD_PATH`): a change of the program's, no part of
+   * undo, made where a type held in the shape of an earlier version is taken
+   * anew. Whether anything was let go.
+   */
+  letOldDesignGo(this: Project): boolean {
+    const gone: [Y.Map<unknown>, string][] = [];
+    for (const n of this.yNodes.values())
+      for (const key of n.keys())
+        if (key.startsWith(DESIGN) && OLD_PATH.test(key.slice(DESIGN.length))) gone.push([n, key]);
+    if (!gone.length) return false;
+    this.doc.transact(() => gone.forEach(([n, key]) => n.delete(key)), TYPE_HELD);
     return true;
   },
 

@@ -1,7 +1,7 @@
 /**
  * An element made as a part of a document, from Insert over the text and
- * from the menu of the top of a document: what it is first named, and the
- * menu of the parts. One step of undo.
+ * from the menu of the top of a document, set as that part by its id (`as`):
+ * what it is first named, and the menu of the parts. One step of undo.
  */
 
 import { partsInOrder, suggestedParts } from '$lib/document/composition';
@@ -9,19 +9,18 @@ import { childrenStanding, standsText } from '$lib/document/stands';
 import type { Template } from '$lib/api/templates';
 import { documentWord, t } from '$lib/i18n';
 import { templateName, typeAtCached } from '$lib/document/documents.svelte';
-import { kindColour } from '$lib/project/kinds';
+import { levelsAt } from '$lib/project/levels';
 import type { Project } from '$lib/project/model/project.svelte';
-import { partOf, partSpec, partsOffered } from '$lib/project/parts';
+import { partSpec, partsOffered } from '$lib/project/parts';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 
 /**
  * What an element of a part is first named, in the document of `at`. Where
  * its name is printed over what Glaukopis makes, the word the document would
- * have had there, in the language of the document; else the name of the part.
+ * have had there, in the language of the document; else what the part is called.
  */
 export function firstName(project: Project, at: string, part: string): string {
-  const own = project.kind(part);
-  if (own) return own.name;
+  if (!partSpec(part)) return levelsAt(project, at).called(part);
   const language = project.documentOf(at).settings.language;
   if (part === 'contents') return documentWord(language, 'Contents');
   // Its type may call it otherwise: *References*, *Works Cited*.
@@ -42,14 +41,14 @@ export function firstName(project: Project, at: string, part: string): string {
  * before it. Whether it was.
  */
 function makesWay(project: Project, under: string, part: string): boolean {
-  return partOf(project, part)?.group === 'front' && !!project.textToElement(under);
+  return partSpec(part)?.group === 'front' && !!project.textToElement(under);
 }
 
-/** Makes an element of the part where `make` puts one of a name. */
+/** Makes an element set as the part where `make` puts one of a name. */
 function made(project: Project, at: string, part: string, make: (title: string) => string | null) {
   project.checkpoint();
   const id = make(firstName(project, at, part));
-  if (id) project.setKind([id], part);
+  if (id) project.setAs([id], part);
   project.checkpoint();
   return id;
 }
@@ -111,8 +110,8 @@ export function addPartOfType(
 /**
  * The parts Insert offers where an element is written in: those the
  * document type suggests, in its order, under the type's name; every other
- * that comes with Glaukopis; the document's own, in their colours. Each is
- * placed after the element. `onadded` is told of the element made, to show it.
+ * that comes with Glaukopis; the other parts of the document's own. Each is
+ * placed after the element, set as the part. `onadded` is told of the element made, to show it.
  */
 export function insertPartItems(
   project: Project,
@@ -122,9 +121,8 @@ export function insertPartItems(
   // The type as the document holds it (record 0184).
   const type = typeAtCached(project, element);
   const { suggested, others } = partsOffered(type ? suggestedParts(type) : []);
-  const item = (part: string, label: string, colour?: string): MenuItem => ({
+  const item = (part: string, label: string): MenuItem => ({
     label,
-    ...(colour ? { colour } : {}),
     action: () => {
       const id = addPartAfter(project, element, part);
       if (id) onadded?.(id);
@@ -133,7 +131,9 @@ export function insertPartItems(
   const groups: MenuItem[][] = [
     suggested.map((p) => item(p.id, p.label())),
     others.map((p) => item(p.id, p.label())),
-    project.kinds.map((k) => item(k.id, k.name, kindColour(k.colour).ink)),
+    levelsAt(project, element)
+      .others.filter((other) => !partSpec(other.id))
+      .map((other) => item(other.id, other.called)),
   ].filter((group) => group.length > 0);
   const items = groups.flatMap((group, i) =>
     i ? [{ kind: 'separator' } as MenuItem, ...group] : group,
