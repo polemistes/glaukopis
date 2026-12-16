@@ -773,6 +773,7 @@ fn part_sections(part: &Part) -> Vec<Section> {
         printed: part.printed,
         depth: 0,
         made: None,
+        authors: part.sections.iter().find(|s| s.level == 0).map(|s| s.authors.clone()).unwrap_or_default(),
         bounds,
         there: part.there.clone(),
     };
