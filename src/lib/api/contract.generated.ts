@@ -4947,6 +4947,13 @@ export const templateSummaries: templates.TemplateSummary[] = [
   }
 ];
 
+export const typesBefore: Record<string, templates.TypeBefore> = {
+  "my-journal": {
+    "style": "apa",
+    "type": "article"
+  }
+};
+
 export const designForType: templates.DesignForType = {
   "design": {
     "colours": {},

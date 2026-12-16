@@ -20,6 +20,7 @@
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { str } from './origins';
+import type { TypeBefore } from '$lib/api/templates';
 import { HELD_TYPE } from './changing/held-types';
 import { sheetsOf, sheetsOut } from './sheets';
 import { fillBody, fillTitle, inlineText, readTitle } from './text';
@@ -72,11 +73,12 @@ function heldBefore(
 
 /**
  * The document types of the writer's own that an earlier version kept, each by
- * its id with the type that comes with Glaukopis nearest to it, as the computer
- * says (`document/types-before.ts`): nothing where it keeps none, or where what
- * asks cannot ask the computer.
+ * its id with the type that comes with Glaukopis nearest to it and the
+ * reference style it said where that is another, as the computer says
+ * (`types-before.ts`): nothing where it keeps none, or where what asks cannot
+ * ask the computer.
  */
-export type TypesBefore = Readonly<Record<string, string>>;
+export type TypesBefore = Readonly<Record<string, TypeBefore>>;
 
 /** Whether an element says a type of the writer's own that an earlier version kept. */
 const saysTypeBefore = (n: YNode, before: TypesBefore): boolean => {
@@ -198,27 +200,38 @@ export function migrate(
  * as the types held in the project and those the computer kept say (`before`);
  * the plain document where neither says. The element says that type, and holds
  * none, so that it is given it whole; the top always says it, since what it
- * holds is what it is typeset as where it says nothing.
+ * holds is what it is typeset as where it says nothing. The reference style of
+ * the writer's own type becomes the document's own where the document says
+ * none, so that it is cited as before: as the computer says it, only where it is
+ * another than that of the type given, or as the type held said it.
  *
  * The same is written by every copy of a shared project, as by
  * `contributorsOut`.
  */
 function typesOut(yNodes: Y.Map<YNode>, before: TypesBefore): boolean {
-  // The writer's own types that the project holds as an earlier version held them, with what each was based on.
-  const own = new Map<string, string>();
+  // The writer's own types that the project holds as an earlier version held them: what each was based on, and its reference style.
+  const own = new Map<string, { basedOn: string; style: string }>();
   for (const n of yNodes.values()) {
     const held = heldBefore(n);
     const id = str(held?.type.id).trim();
-    if (held && id && held.type.group === 'own') own.set(id, str(held.type.basedOn).trim());
+    if (held && id && held.type.group === 'own')
+      own.set(id, {
+        basedOn: str(held.type.basedOn).trim(),
+        style: str(held.format.style).trim() || str(record(held.type.look)?.style).trim(),
+      });
   }
   const isOwn = (id: string) => own.has(id) || Object.hasOwn(before, id);
-  const nearest = (id: string): string => {
+  const nearest = (id: string): TypeBefore => {
+    let style: string | undefined;
     for (let at = id, steps = 0; steps < 16; steps++) {
-      if (Object.hasOwn(before, at)) return before[at];
-      if (!own.has(at)) return at;
-      at = own.get(at) || 'plain';
+      if (Object.hasOwn(before, at))
+        return { type: before[at].type, style: style ?? before[at].style };
+      const held = own.get(at);
+      if (!held) return { type: at, style };
+      style ??= held.style || undefined;
+      at = held.basedOn || 'plain';
     }
-    return 'plain';
+    return { type: 'plain', style };
   };
 
   let changed = false;
@@ -226,13 +239,13 @@ function typesOut(yNodes: Y.Map<YNode>, before: TypesBefore): boolean {
     const held = heldBefore(n);
     const document = record(n.get('document'));
     const said = str(document?.template).trim();
-    let says = said && isOwn(said) ? nearest(said) : said;
+    let given = said && isOwn(said) ? nearest(said) : null;
     if (held) {
       const type = { ...held.type };
       const typeId = str(type.id).trim();
       if (typeId && isOwn(typeId)) {
         // The top says the type it is to be given; another element only where it said the one it held.
-        if (id === PROJECT && (!said || said === typeId)) says = nearest(typeId);
+        if (id === PROJECT && (!said || said === typeId)) given = nearest(typeId);
         n.delete(HELD_TYPE);
       } else {
         const style = str(type.style).trim() || str(held.format.style).trim();
@@ -241,8 +254,10 @@ function typesOut(yNodes: Y.Map<YNode>, before: TypesBefore): boolean {
       }
       changed = true;
     }
-    if (says !== said) {
-      n.set('document', { ...document, template: says });
+    if (given) {
+      // The reference style of the writer's own type, where it is another than that of the type given, is the document's.
+      const style = !str(document?.style).trim() && given.style ? { style: given.style } : {};
+      n.set('document', { ...document, template: given.type, ...style });
       changed = true;
     }
   }

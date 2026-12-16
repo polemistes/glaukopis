@@ -16,7 +16,10 @@ const api = vi.hoisted(() => ({
   told: [] as { kind: string; message: string }[],
   open: new Set<string>(),
   // The writer's own types an earlier version kept, with the nearest to each.
-  before: { 'my-journal': 'article' } as Record<string, string>,
+  before: { 'my-journal': { type: 'article', style: 'apa' } } as Record<
+    string,
+    { type: string; style?: string }
+  >,
 }));
 
 vi.mock('$lib/api/templates', () => ({ templatesBefore: async () => api.before }));
@@ -199,7 +202,7 @@ describe('every project brought into shape at the start', () => {
     Y.applyUpdate(doc, api.stored.get('said')!.state!);
     Y.applyUpdate(doc, api.appended[0].update);
     const top = doc.getMap<Y.Map<unknown>>('nodes').get(PROJECT)!;
-    expect((top.get('document') as { template?: string }).template).toBe('article');
+    expect(top.get('document')).toMatchObject({ template: 'article', style: 'apa' });
     expect(api.settings.defaultTemplate).toBe('article');
   });
 

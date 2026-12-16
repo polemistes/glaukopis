@@ -1475,6 +1475,11 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("kinds", "documents.KindEntry[]", &glaukopis_core::document::kinds::CATALOGUE);
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
+    // A type of the writer's own as an earlier version kept it, with a reference style of its own.
+    std::fs::create_dir_all(data.types_before()).unwrap();
+    let kept = r#"{"id":"my-journal","name":"My journal","group":"own","basedOn":"article","look":{"style":"apa"}}"#;
+    std::fs::write(data.types_before().join("my-journal.json"), kept).unwrap();
+    put("typesBefore", "Record<string, templates.TypeBefore>", &templates.nearest_before(&data.types_before()));
     let for_type = glaukopis_core::pages::design::Design::for_type(
         serde_json::json!({"pages": {"page-a": {"own": true}}, "uses": {"all": {"page": "page-a"}}}),
         &[],

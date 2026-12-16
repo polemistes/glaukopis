@@ -112,7 +112,8 @@ export function readTypesBefore(): Promise<void> {
       const before = await templatesBefore();
       knowTypesBefore(before);
       const usual = settings.value.defaultTemplate;
-      if (usual && Object.hasOwn(before, usual)) settings.set('defaultTemplate', before[usual]);
+      if (usual && Object.hasOwn(before, usual))
+        settings.set('defaultTemplate', before[usual].type);
     } catch (error) {
       console.warn('the document types of an earlier version could not be read', error);
     }

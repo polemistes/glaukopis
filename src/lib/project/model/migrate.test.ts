@@ -413,8 +413,12 @@ describe('document types held as an earlier version held them', () => {
     const essay = titled(p, 'Essay');
     migrate(p.doc, 'Held before');
     // Based on another of the writer's own, which is based on Article.
-    expect(p.node(article)?.document.template).toBe('article');
-    expect(p.node(essay)?.document.template).toBe('article');
+    // Each with the reference style its type had, which is the document's own now.
+    expect(p.node(article)?.document).toMatchObject({ template: 'article', style: 'apa' });
+    expect(p.node(essay)?.document).toMatchObject({
+      template: 'article',
+      style: 'chicago-author-date',
+    });
     expect(p.yNodes.get(article)!.has('heldType')).toBe(false);
     expect(p.yNodes.get(essay)!.has('heldType')).toBe(false);
     expect(needsMigration(p.doc)).toBe(false);
@@ -429,7 +433,11 @@ describe('document types held as an earlier version held them', () => {
       top.set('document', { language: 'en' });
     });
     migrate(p.doc, 'Held before');
-    expect(p.node(PROJECT)?.document).toEqual({ language: 'en', template: 'article' });
+    expect(p.node(PROJECT)?.document).toEqual({
+      language: 'en',
+      template: 'article',
+      style: 'apa',
+    });
     expect(top.has('heldType')).toBe(false);
   });
 
@@ -439,11 +447,23 @@ describe('document types held as an earlier version held them', () => {
     const part = p.addChild(PROJECT, { title: 'Part' })!;
     p.transact(() => p.yNodes.get(part)!.set('document', { template: 'thesis-of-mine' }));
     expect(needsMigration(p.doc)).toBe(false);
-    const before = { 'thesis-of-mine': 'thesis' };
+    const before = { 'thesis-of-mine': { type: 'thesis' } };
     expect(needsMigration(p.doc, before)).toBe(true);
     expect(migrate(p.doc, 'Said before', undefined, undefined, undefined, before)).toBe(true);
     expect(p.node(part)?.document.template).toBe('thesis');
     expect(needsMigration(p.doc, before)).toBe(false);
+    // With the reference style the type said, where the document says none.
+    const said = p.addChild(PROJECT, { title: 'Said' })!;
+    const own = p.addChild(PROJECT, { title: 'Own' })!;
+    p.transact(() => {
+      p.yNodes.get(said)!.set('document', { template: 'styled' });
+      p.yNodes.get(own)!.set('document', { template: 'styled', style: 'mla' });
+    });
+    migrate(p.doc, 'Said before', undefined, undefined, undefined, {
+      styled: { type: 'article', style: 'apa' },
+    });
+    expect(p.node(said)?.document).toEqual({ template: 'article', style: 'apa' });
+    expect(p.node(own)?.document).toEqual({ template: 'article', style: 'mla' });
   });
 
   it('one held with a design of its pages by a version of the typesetting being made keeps its reference style, and lets the design go', () => {
