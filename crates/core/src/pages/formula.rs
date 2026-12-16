@@ -7,7 +7,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Mutex, OnceLock};
 
 use typst::foundations::NativeElement;
-use typst::layout::{Abs, Frame, FrameItem, Point, Size, Transform};
+use typst::layout::{Abs, Frame, FrameItem, GroupItem, Point, Size, Transform};
 use typst::model::ParElem;
 use typst::text::{TextElem, TextSize};
 
@@ -184,7 +184,8 @@ pub fn broken(whole: &Frame, parts: &[Thing], room: f64, look: &Look) -> Option<
         let mut x = if n == 0 { 0.0 } else { set_in } - line[0].room[0];
         for part in line {
             let top = y - part.frame.ascent().to_pt();
-            frame.push_frame(Point::new(Abs::pt(x), Abs::pt(top)), part.frame.clone());
+            // Each part a whole of its own, which a frame that is not would not be.
+            frame.push(Point::new(Abs::pt(x), Abs::pt(top)), FrameItem::Group(GroupItem::new(part.frame.clone())));
             x += part.frame.width().to_pt();
         }
         width = width.max(x - line[line.len() - 1].room[1]);
