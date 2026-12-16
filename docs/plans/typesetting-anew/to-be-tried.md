@@ -182,8 +182,8 @@ Found in step 28 (2026-12-16), by every script run against this package:
 - *Change a kind of your own…* still offers a font, colour, size, spacing, keeping with what follows and a new page. They change
   only how the kind is shown where you write: on the pages and in the files it is set as the kind it is based on, until you
   adjust it on the pages with **Everywhere like this**.
-- The pages in a window of their own, when the first window opens another document, begin at the page where the first
-  document was read, and then stop following. Being mended for the next package.
+- The pages in a window of their own, when the first window opens another document, began at the page where the first
+  document was read, and then stopped following. Mended for the next package.
 - A reference that was added a moment before was not selected when the library was opened at it. Mended for the next package.
 
 - A heading is rarely left alone at the foot of a page: the pages end a little early before one instead. So the warning that something no
