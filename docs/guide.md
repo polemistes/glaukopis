@@ -1196,7 +1196,7 @@ While the pages are shown, the bar has
 - **One page** and **Two pages**. Until you choose, two are shown where there
   is room for them;
 - **Show the borders of all boxes**, a square of dashes, which draws a thin line
-  round every box on the pages: the running text, the head, the number of the
+  round every box on the pages: the text, the head, the number of the
   page, and a box with nothing in it, whose line is dashed. It is only on the
   screen, and nothing of it is printed or exported. It stays as you left it on
   this computer;
@@ -1206,7 +1206,11 @@ While the pages are shown, the bar has
   font that is not there or does not have all the letters of your text, with the
   font that is used instead, a font that cannot be kept in the document, or a work
   cited that was not found. Press it for the list, and a line of the list that
-  names a page to go there.
+  names a page to go there;
+- **Add**, to draw a box, a picture, a line or a shape on a page (see *Things
+  added, drawn and moved*);
+- **Keep the pages**, last, for a text whose pages are as they are to be (see
+  *Keeping the pages*).
 
 ### What stands on the pages
 
@@ -1519,8 +1523,8 @@ the page number, the number of pages, the name of what the page stands in, and o
 document its title, its author, its date and its place, and the affiliation and e-mail
 of its first author, as *Document properties* has them.
 
-An element that is given to a box is taken out of the running text, and the
-text after it closes up. It is still where it was in the document: only its
+An element that is given to a box is taken out of the text that runs from
+page to page, and the text after it closes up. It is still where it was in the document: only its
 place on the pages is another. The list of documents says beside its name on
 which page it has its box, while the pages of the document are shown, so that
 you see what is left to place.
@@ -4403,7 +4407,7 @@ under it that sets none.
 Scroll with Shift or drag the timeline to move along it; Ctrl with the
 wheel, or the buttons, change the scale. A click chooses an element; a
 double click opens **When it is** for it; the right button gives its menu,
-in which **Write text** opens it in the text.
+in which **Write its text** opens it in the text.
 
 Nothing moves by mistake: the arrows button among the controls, **Move by
 dragging**, must be on before an element can be dragged along the axis,
@@ -4777,7 +4781,7 @@ What becomes of what is in the file:
   An image or a table with no such words before its caption, or with no
   caption, has no label of its own: it is as is said of all of them,
   which is no label until **All images** or **All tables** says one.
-  Where the running text says *see Figure 1*, that stays text as it was
+  Where the text says *see Figure 1*, that stays text as it was
   written; put a cross-reference in its place if the number is to follow.
 - **Mathematics** is kept as it is written, in the line or as equations.
 - **Citations** written by key (Markdown `[@homer]`, LaTeX `\cite{homer}`)
@@ -5664,7 +5668,7 @@ From a moment:
   find again, is never merged away, and is seen by those you share the
   document with.
 - **Bring this element back as it was**, the arrow that comes up beside the
-  heading of an element; or **Bring the map back as it was**, the arrow at
+  heading of an element; or **Bring back everything in view as it was**, the arrow at
   the top. What is brought back is a change of yours like any other: undo
   takes it back, and the others see it.
 - **Open as a document of its own**: a new document, named after the day it
