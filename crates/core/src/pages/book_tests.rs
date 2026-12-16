@@ -986,7 +986,22 @@ fn change_tables(doc: &mut Document, dice: &mut Dice) -> &'static str {
     }
     let (section, block) = somewhere(doc, dice);
     let of = match dice.next(5) {
-        0 => Block::Row { items: vec![Block::Table(small), shot(40, None, None, "Beside it.")] },
+        0 => {
+            // What stands beside something else is not divided between pages, and turned on its side it may be higher
+            // than the page is wide: so the table beside a picture has no word wider than its line, which a narrow cell
+            // would break into many lines.
+            let mut beside = small;
+            let long = |block: &Block| match block {
+                Block::Paragraph { content, .. } => {
+                    content.iter().any(|i| matches!(i, Inline::Text { text, .. } if LONG.contains(&text.as_str())))
+                }
+                _ => false,
+            };
+            for cell in beside.rows.iter_mut().flatten().filter(|cell| cell.content.iter().any(long)) {
+                cell.content = vec![prose(3, 1)];
+            }
+            Block::Row { items: vec![Block::Table(beside), shot(40, None, None, "Beside it.")] }
+        }
         1 | 2 => Block::Table(Table { caption: vec![text("What is said of it, "), note(6, 3)], ..small }),
         _ => Block::Table(Table { caption: vec![text("What is said of it.")], ..large }),
     };
