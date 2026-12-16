@@ -611,6 +611,8 @@ export function placesOf(taken: Taken, about: About): Place[] {
     name: t(id),
   });
   if (step === 'document') return [everywhere('pages-whole-document')];
+  // A kind is said for the whole document, of its style, and nowhere nearer.
+  if (step === 'kind') return told?.path === undefined ? [] : [everywhere('pages-everywhere')];
   if (step === 'box' && !there?.box) return [];
   const ofPage = step === 'page' || step === 'margin' || step === 'box';
   const out: Place[] = [];

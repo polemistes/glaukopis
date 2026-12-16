@@ -43,9 +43,9 @@ function normalProject(p: OrgProject): OrgProject {
 }
 
 const own: PassageKindRecord[] = [
-  { id: 'k1', name: "Ship's name", family: 'words', basedOn: 'title', look: {}, order: 'a' },
-  { id: 'k2', name: 'Letter', family: 'paragraph', basedOn: 'quote', look: {}, order: 'b' },
-  { id: 'k3', name: 'Log', family: 'paragraph', basedOn: 'text', look: {}, order: 'c' },
+  { id: 'k1', name: "Ship's name", family: 'words', basedOn: 'title', order: 'a' },
+  { id: 'k2', name: 'Letter', family: 'paragraph', basedOn: 'quote', order: 'b' },
+  { id: 'k3', name: 'Log', family: 'paragraph', basedOn: 'text', order: 'c' },
 ];
 
 /** Writes blocks, checks that they read back as they were, and gives the lines. */
@@ -83,8 +83,8 @@ describe('the Org form of a project', () => {
     expect(text).toContain(
       lines(
         ':PARAGRAPH_KINDS:',
-        '- Letter :: id=own-letter based-on=quote order=b0 indent-left=1cm italic=yes',
-        "- Ship's name :: id=own-ship words based-on=title order=b1 bold=no case=smallcaps",
+        '- Letter :: id=own-letter based-on=quote order=b0',
+        "- Ship's name :: id=own-ship words based-on=title order=b1",
       ),
     );
     expect(text).toContain(
@@ -191,7 +191,6 @@ describe('the Org form of a text', () => {
         name: 'Chore',
         family: 'paragraph',
         basedOn: 'todo',
-        look: {},
         order: '0',
       },
     ];
@@ -917,7 +916,6 @@ describe('reading an Org file written by hand', () => {
         name: 'aside',
         family: 'paragraph',
         basedOn: 'text',
-        look: {},
         order: '0',
       },
     ]);

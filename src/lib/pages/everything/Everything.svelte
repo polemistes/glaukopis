@@ -99,6 +99,8 @@
   /** What it stands in, the nearest first, and at last the document. */
   const outwards = $derived.by((): Way[] => {
     const { page } = now.way;
+    // A kind stands in no page, only in the document.
+    if (now.way.over === 'kind') return path.slice(0, -1);
     const all = [...path.slice(0, -1).reverse(), ...pathOf({ page }, on).reverse()];
     const once = all.filter((way, i) => all.findIndex((other) => same(other, way)) === i);
     return once.filter((way) => !same(way, now.way));

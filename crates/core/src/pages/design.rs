@@ -538,6 +538,21 @@ impl Design {
         }
     }
 
+    /// All that is said of a kind by itself: a kind of paragraph as a paragraph
+    /// of it, and a kind of words as words of it in the running text.
+    pub fn of_kind(&self, style: &str, own: &[OwnKind]) -> Said {
+        let words = own.iter().find(|k| k.id == style).map_or_else(
+            || kinds::entry_of(style).is_some_and(|e| e.family == kinds::Family::Words),
+            |k| k.family == kinds::Family::Words,
+        );
+        if !words {
+            return self.paragraph(style, 0, own);
+        }
+        let mut said = self.paragraph(TEXT, 0, own);
+        self.words(&mut said, style, own);
+        said
+    }
+
     /// Lays what is said of the sign before a paragraph of a style: what
     /// stands under its name and `-sign`, or under that of a style it is
     /// based on.

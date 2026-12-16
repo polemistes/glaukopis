@@ -169,7 +169,6 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
             name,
             family: isWords ? 'words' : 'paragraph',
             basedOn: isWords ? '' : 'text',
-            look: {},
             order: String(project.paragraphKinds.length),
           };
           project.paragraphKinds.push(kind);

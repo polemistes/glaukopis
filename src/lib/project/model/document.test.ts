@@ -614,14 +614,13 @@ describe('the kinds of the writer`s own', () => {
       name: 'Letter',
       family: 'paragraph',
       basedOn: 'epigraph',
-      look: { italic: true },
     })!;
     expect(buildDocument(p, PROJECT).kinds).toEqual([
-      { id, name: 'Letter', family: 'paragraph', basedOn: 'epigraph', look: { italic: true } },
+      { id, name: 'Letter', family: 'paragraph', basedOn: 'epigraph' },
     ]);
     const made = documentMark(leanDocument(p, PROJECT));
     expect(made).not.toBe(before);
-    p.updatePassageKind(id, { look: { italic: true, bold: true } });
+    p.updatePassageKind(id, { basedOn: 'quote' });
     expect(documentMark(leanDocument(p, PROJECT))).not.toBe(made);
   });
 });

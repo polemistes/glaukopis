@@ -73,7 +73,7 @@
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
   import EditorHost from '$lib/editor/EditorHost.svelte';
-  import { passageKindsCss } from '$lib/editor/kinds';
+  import { kindsShownCss, passageKindsCss } from '$lib/editor/kinds';
   import { ownKindsUi } from '$lib/editor/own-kinds.svelte';
   import { editorUi, hooksOf } from '$lib/editor/ui.svelte';
   import { library } from '$lib/state/library.svelte';
@@ -88,6 +88,7 @@
   import { inTauri } from '$lib/api/backend';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import { settings } from '$lib/state/settings.svelte';
+  import { documents } from '$lib/document/documents.svelte';
   import Divider from '$lib/ui/Divider.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { t } from '$lib/i18n';
@@ -563,11 +564,31 @@
 
   // The kinds of paragraph and of words of the writer's own are seen at
   // once: a style sheet in the head of the document sets them from what
-  // they are based on (`passageKindsCss`), anew whenever they change. It
-  // depends on the kinds of every project open: their ids are their own.
+  // they are based on (`passageKindsCss`), anew whenever they change; and
+  // every kind as the design of the document of each side sets it on its
+  // pages, italic, bold, in capitals or in a colour (`kindsShownCss`), under
+  // the side, since a project may hold several documents of several designs.
+  // It depends on the kinds of every project open, their ids being their own,
+  // on the sides and their documents, and on the theme, whose ground a colour
+  // is to be read on.
   $effect(() => {
     const kinds = openProjects.all().flatMap((o) => o.project?.passageKinds ?? []);
-    const css = passageKindsCss(kinds);
+    void [settings.value.theme, settings.value.ownTheme];
+    const root = getComputedStyle(document.documentElement);
+    const ground = {
+      paper: root.getPropertyValue('--paper').trim(),
+      ink: root.getPropertyValue('--ink').trim(),
+    };
+    const shown = sides.maps.flatMap((side) => {
+      const open = openProjects.get(side.project);
+      const p = open?.project;
+      if (!p) return [];
+      const at = documentOf(open.document, p.nodes, side.at ?? PROJECT);
+      const told = documents.shownAt(p, at)?.kinds;
+      const scope = `[data-side-key="${side.key}"][data-document="${at}"]`;
+      return told ? [kindsShownCss(told, p.passageKinds, scope, ground)] : [];
+    });
+    const css = [passageKindsCss(kinds), ...shown].join('\n');
     let sheet = document.getElementById('passage-kinds');
     if (!sheet) {
       sheet = document.createElement('style');

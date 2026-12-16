@@ -713,7 +713,6 @@ export function everything(): OrgProject {
         name: 'Letter',
         family: 'paragraph',
         basedOn: 'quote',
-        look: { italic: true, indentLeft: '1cm' },
         order: 'b0',
       },
       {
@@ -721,7 +720,6 @@ export function everything(): OrgProject {
         name: "Ship's name",
         family: 'words',
         basedOn: 'title',
-        look: { bold: false, case: 'smallcaps' },
         order: 'b1',
       },
       {
@@ -729,13 +727,6 @@ export function everything(): OrgProject {
         name: "Ship's log",
         family: 'paragraph',
         basedOn: 'text',
-        look: {
-          size: 10.5,
-          lineSpacing: 1.2,
-          text: '* * *',
-          spaceBefore: '6pt',
-          keepWithNext: true,
-        },
         order: 'b2',
       },
       {
@@ -743,7 +734,6 @@ export function everything(): OrgProject {
         name: 'Numbered',
         family: 'paragraph',
         basedOn: 'epigraph',
-        look: {},
         order: 'b3',
       },
       {
@@ -751,7 +741,6 @@ export function everything(): OrgProject {
         name: 'Chant',
         family: 'paragraph',
         basedOn: 'line',
-        look: { align: 'center' },
         order: 'b4',
       },
     ],

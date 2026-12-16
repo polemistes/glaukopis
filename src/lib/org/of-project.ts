@@ -15,7 +15,7 @@ import { generateNKeysBetween } from 'fractional-indexing';
 import { writeBody, writeName } from '$lib/project/model/blocks';
 import { cleanHeldType, HELD_TYPE } from '$lib/project/model/changing/held-types';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
-import { cleanLook, family } from '$lib/project/model/changing/passage-kinds';
+import { family } from '$lib/project/model/changing/passage-kinds';
 import { cleanStyle, type HeldStyle } from '$lib/project/model/changing/styles';
 import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -103,7 +103,7 @@ export function orgOf(project: Project): OrgProject {
     language: project.language,
     elements,
     elementKinds: project.kinds.map((k) => ({ ...k })),
-    paragraphKinds: project.passageKinds.map((k) => ({ ...k, look: { ...k.look } })),
+    paragraphKinds: project.passageKinds.map((k) => ({ ...k })),
     ...(project.styles.length ? { styles } : {}),
     links,
     comments,
@@ -228,8 +228,6 @@ export function intoProject(org: OrgProject, project: Project) {
       y.set('name', k.name);
       y.set('family', family(k.family));
       if (k.basedOn) y.set('basedOn', k.basedOn);
-      const look = cleanLook(k.look);
-      if (Object.keys(look).length) y.set('look', look);
       y.set('order', k.order);
       project.yPassageKinds.set(k.id, y);
     }

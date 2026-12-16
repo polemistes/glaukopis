@@ -25,8 +25,7 @@ import { heldBy } from './documents.svelte';
 
 /**
  * What may name a font in the documents of a project: all that their designs
- * say, what is said otherwise, what was adjusted, and how the writer's own
- * kinds of paragraph and of words look. Nothing where that is not known,
+ * say, what is said otherwise, and what was adjusted. Nothing where that is not known,
  * since a type that a document is to hold is not there yet.
  */
 function named(project: Project): Set<string> | null {
@@ -36,7 +35,6 @@ function named(project: Project): Set<string> | null {
     textsIn((node.get(HELD_TYPE) as HeldType | undefined)?.design, out);
     for (const [key, value] of node) if (isOfPages(key)) textsIn(value, out);
   }
-  for (const kind of project.passageKinds) textsIn(kind.look, out);
   return out;
 }
 

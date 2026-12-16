@@ -11,6 +11,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { sideApis } from '$lib/project/side-api.svelte';
 import { isMap, sides, type MapSide } from '$lib/project/sides.svelte';
 import { isMade } from '$lib/project/model/spots';
+import type { KindOf } from './ways';
 import { pagesApart } from './window/apart.svelte';
 
 // ---- to the pages ----
@@ -23,7 +24,7 @@ export type Wanted = {
   project: string;
   /** The side whose pages are meant, or their own window. */
   side: string;
-} & ({ spot: Spot } | { found: Found });
+} & ({ spot: Spot } | { found: Found } | { kind: KindOf });
 
 let wanted = $state.raw<Wanted | null>(null);
 
@@ -65,9 +66,32 @@ export function showOnPage(side: string, spot: Spot): void {
   if (!isMap(from)) return;
   const other = beside(from);
   const shown = other?.mode === 'pages' && spot.element && onPagesOf(other, spot.element);
-  if (!shown && pagesApart.goTo(from.project, spot)) return;
+  if (!shown && pagesApart.goTo(from.project, { spot })) return;
   const pages = shown ? other : from;
   wanted = { project: pages.project, side: pages.key, spot };
+  if (pages.mode !== 'pages') sides.setMode(pages.key, 'pages');
+}
+
+/**
+ * Shows how a kind of paragraph or of words looks, in the panel of everything
+ * about it, from the text of a side or from where the side's project is
+ * written: in the pages beside it, where they are shown; else in the window
+ * of the pages, where that has the project; else the side turns to its pages.
+ * The side is the one with the focus where that is of the project, else
+ * another that is.
+ */
+export function lookOfKind(project: string, kind: KindOf): void {
+  const active = sides.active;
+  const from =
+    isMap(active) && active.project === project
+      ? active
+      : sides.maps.find((side) => side.project === project);
+  if (!from) return;
+  const other = beside(from);
+  const shown = other?.mode === 'pages';
+  if (!shown && pagesApart.goTo(project, { kind })) return;
+  const pages = shown ? other : from;
+  wanted = { project, side: pages.key, kind };
   if (pages.mode !== 'pages') sides.setMode(pages.key, 'pages');
 }
 

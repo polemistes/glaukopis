@@ -118,6 +118,8 @@ editor-kinds-mixed = Blandet
 editor-kinds-own = Dine egne
 editor-kinds-make = Lag et slag …
 editor-kinds-change-own = Endre et av dine egne …
+# A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
+editor-kinds-look = Utseende
 editor-kinds-change-look = Hvordan «{ $kind }» ser ut …
 editor-words-make = Lag et slag ord …
 # Først blant språkene ord på et annet språk kan være på: det teksten selv er på.
@@ -141,8 +143,8 @@ editor-own-kind-name-placeholder = Brev, telegram, bønn …
 editor-own-kind-words-placeholder = Skipsnavn, latin, et nøkkelord …
 editor-own-kind-name-taken = Det finnes alt et slag med det navnet.
 editor-own-kind-based-on = Bygger på
-editor-own-kind-based-on-hint = Det som ikke sies nedenfor, er som dette slaget har det
-editor-own-kind-look = Hvordan det skiller seg
+editor-own-kind-based-on-hint = Der utformingen ikke sier noe om det, er det som dette slaget
+editor-own-kind-look = Utseende
 editor-own-kind-create = Opprett
 editor-own-kind-delete-title = Slette slaget «{ $name }»?
 editor-own-kind-delete-message = { $count ->

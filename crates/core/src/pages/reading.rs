@@ -440,6 +440,9 @@ pub struct Read {
     /// What each contents lists that asks what Word and Writer cannot make of
     /// the names alone, by the number of its element (`made.rs`).
     pub listed: HashMap<usize, Vec<Listed>>,
+    /// The kinds of paragraph and of words of the writer's own that it was read
+    /// with: what a kind is based on, when its look is asked for by itself.
+    pub own: Vec<OwnKind>,
 }
 
 impl Read {
@@ -659,6 +662,7 @@ fn read_counted(
                 *all.entry(id.to_owned()).or_default() += 1;
                 all
             }),
+            own: doc.kinds.clone(),
             ..Read::default()
         },
     };

@@ -305,6 +305,7 @@
   class="pane"
   bind:this={el}
   data-side-key={key}
+  data-document={documentAt}
   style:flex-grow={grow}
   class:focused={count > 1 && active}
   onpointerdowncapture={() => sides.focus(key)}

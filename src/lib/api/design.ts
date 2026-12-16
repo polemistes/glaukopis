@@ -7,6 +7,7 @@
 
 import { call } from './backend';
 import type { OutlineDocument } from '$lib/project/model/document';
+import type { OwnKind } from './documents';
 import type { Design, DesignChanges, PagesRequest } from './pages';
 import type { TemplatePages } from './templates';
 
@@ -17,6 +18,17 @@ export type Stands = 'left' | 'center' | 'right';
 export interface DesignSaid {
   design?: Design;
   changes?: DesignChanges[];
+  /** The kinds of paragraph and of words of the writer's own, for how each is set. */
+  kinds?: OwnKind[];
+}
+
+/** What a text shows of how a kind is set on the pages: only what is otherwise than the running text. */
+export interface ShownKind {
+  italic?: boolean;
+  bold?: boolean;
+  caps?: 'none' | 'small' | 'upper';
+  /** `#rrggbb`, as the pages have it. */
+  colour?: string;
 }
 
 /** How pictures stand, or tables, of which nothing is said. */
@@ -66,6 +78,8 @@ export interface DesignShown {
   equations: Stands;
   /** The styles of the design that a paragraph can be set in, as the text of a box is, by their names. */
   styles: string[];
+  /** How each kind of paragraph and of words is set, by its id, where that is otherwise than the running text. */
+  kinds: Record<string, ShownKind>;
 }
 
 /** A number as it is written: before the thing, *Figure 2.*; where it is spoken of, *Figure 2*; and alone, *2*. */

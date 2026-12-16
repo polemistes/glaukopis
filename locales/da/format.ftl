@@ -2,59 +2,17 @@
 
 ## Words that stand in several parts.
 
-format-size = Størrelse
 format-bold = Fed
-format-italic = Kursiv
-format-letters = Bogstaver
-format-alignment = Justering
 format-line-spacing = Linjeafstand
-format-align-left = Venstre
-format-align-center = Centreret
-format-align-right = Højre
-format-align-justified = Lige margener
-format-case-none = Som skrevet
-format-case-upper = STORE BOGSTAVER
-format-case-smallcaps = Kapitæler
-format-spacing-single = Enkelt
-format-spacing-one-and-a-half = Halvanden
-format-spacing-double = Dobbelt
 
 ## The page.
 
-format-lengths-hint = Længder skrives med deres enhed: 2,5cm, 1in, 25mm, 12pt.
 ## Type and spacing, and paragraphs.
-
-format-typeface = Skrift
-format-colour = Farve
 
 ## Headings.
 
 # What a level of headings is, in short, beside its number: "14 pt, bold, centred".
 format-level-size = { $size } pt
-format-space-before = Luft før
-format-space-after = Luft efter
-
-## The kinds of paragraph and of words: how each differs from the kind it
-## is based on. The rows are those of the dialog for a kind of one's own
-## too; what is not said is as the base has it.
-
-format-as-the-base = Som grundlaget
-# In an empty field for a size, in the place of its number.
-format-as-the-base-blank = som grundlaget
-format-yes = Ja
-format-no = Nej
-format-underline = Understreget
-format-equal-width = Bogstaver af samme bredde
-format-equal-width-hint = Som kode sættes
-format-indent-left = Indrykning til venstre
-format-indent-right = Indrykning til højre
-format-first-line = Første linje
-format-first-line-hint = Hvor langt inde den begynder, ud over resten
-format-keep-with-next = Holdes sammen med det næste
-format-keep-with-next-hint = Efterlades ikke alene nederst på en side
-format-new-page = Begynder på en ny side
-format-break-text = Det, der står i et skille
-format-break-text-hint = * * * hvor intet er sagt; # for et manuskript
 
 ## About the layout: where its requirements are from.
 

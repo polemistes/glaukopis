@@ -27,7 +27,7 @@ import { aboutOf, sourceOf, type About, type Source } from '$lib/project/model/s
 import { cleanPagesSaid, type PagesSaid } from '$lib/project/model/changing/designs';
 import { cleanHeldType, type HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
-import type { KindFamily, Look } from '$lib/api/documents';
+import type { KindFamily } from '$lib/api/documents';
 import { KIND_COLOURS } from '$lib/project/kinds';
 import {
   LINK_ARROWS,
@@ -676,26 +676,6 @@ export function readElementKinds(lines: string[]): KindRecord[] {
   return out;
 }
 
-/** The measures of a look, by the names they are written with, and what each holds. */
-const LOOK: [keyof Look, string, 'number' | 'boolean' | 'string'][] = [
-  ['size', 'size', 'number'],
-  ['lineSpacing', 'line-spacing', 'number'],
-  ['align', 'align', 'string'],
-  ['indentLeft', 'indent-left', 'string'],
-  ['indentRight', 'indent-right', 'string'],
-  ['firstLine', 'first-line', 'string'],
-  ['spaceBefore', 'space-before', 'string'],
-  ['spaceAfter', 'space-after', 'string'],
-  ['bold', 'bold', 'boolean'],
-  ['italic', 'italic', 'boolean'],
-  ['case', 'case', 'string'],
-  ['underline', 'underline', 'boolean'],
-  ['monospace', 'monospace', 'boolean'],
-  ['keepWithNext', 'keep-with-next', 'boolean'],
-  ['newPage', 'new-page', 'boolean'],
-  ['text', 'text', 'string'],
-];
-
 /**
  * The names the blocks of the writer's own kinds are written by: the slug
  * of the name, and where that is taken, by a sign of Org's or ours or by
@@ -732,13 +712,6 @@ export function writeParagraphKinds(
         ['based-on', k.basedOn],
         ['order', k.order],
         ['slug', s !== slug(k.name) ? s : undefined],
-        ...LOOK.map(([key, written, type]): [string, Value | undefined] => {
-          const v = k.look[key];
-          if (v === undefined || v === null) return [written, undefined];
-          if (type === 'boolean') return [written, v ? 'yes' : 'no'];
-          if (type === 'number') return [written, Number(v)];
-          return [written, String(v)];
-        }),
       ]);
     }),
     ':END:',
@@ -756,24 +729,11 @@ export function readParagraphKinds(lines: string[]): {
     const got = readKindLine(line);
     if (!got || !got.name) continue;
     const { name, said } = got;
-    const look: Look = {};
-    for (const [key, written, type] of LOOK) {
-      const v = said.get(written);
-      if (v === undefined) continue;
-      if (type === 'boolean') {
-        const b = bool(v);
-        if (b !== undefined) (look as Record<string, unknown>)[key] = b;
-      } else if (type === 'number') {
-        const n = num(v);
-        if (n !== undefined) (look as Record<string, unknown>)[key] = n;
-      } else if (typeof v === 'string') (look as Record<string, unknown>)[key] = v;
-    }
     const kind: PassageKindRecord = {
       id: str(said.get('id')) || `own-${slug(name)}`,
       name,
       family: (said.get('words') === true ? 'words' : 'paragraph') as KindFamily,
       basedOn: str(said.get('based-on')) ?? (said.get('words') === true ? '' : 'text'),
-      look,
       order: str(said.get('order')) ?? String(kinds.length),
     };
     kinds.push(kind);

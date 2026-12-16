@@ -16,6 +16,7 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { inTauri } from '$lib/api/backend';
 import type { Spot } from '$lib/api/pages';
 import type { PagesLeft } from '$lib/project/layout';
+import type { KindOf } from '../ways';
 
 /** What the window shows: a document, by its project and the element whose branch it is. */
 export interface Shown {
@@ -36,6 +37,15 @@ export interface PlaceAsked {
   project: string;
   spot: Spot;
 }
+
+/** A kind of paragraph or of words whose look is to be said, in the panel of everything about it. */
+export interface KindAsked {
+  project: string;
+  kind: KindOf;
+}
+
+/** Where the pages are to go: a place, or how a kind looks. */
+export type GoAsked = PlaceAsked | KindAsked;
 
 /** What to show in the text: the letters of a word, from a spot up to `to`. */
 export interface TextAsked extends PlaceAsked {

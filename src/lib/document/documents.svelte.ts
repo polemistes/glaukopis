@@ -34,6 +34,7 @@ import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
 import { buildDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
+import { ownKindsOf } from '$lib/project/model/changing/passage-kinds';
 import { PROJECT } from '$lib/project/model/types';
 import { settings } from '$lib/state/settings.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
@@ -195,10 +196,11 @@ class Documents {
   }
 
   /** A design as it is asked about told from others: by itself, which is the same object while it is the same, and what is said otherwise. */
-  #keyOf({ design, changes }: DesignSaid): string {
+  #keyOf({ design, changes, kinds }: DesignSaid): string {
     let name = design ? this.#designs.get(design) : 'plain';
     if (!name) this.#designs.set(design!, (name = crypto.randomUUID()));
-    return changes?.length ? `${name}\n${JSON.stringify(changes)}` : name;
+    const more = [changes?.length ? changes : null, kinds?.length ? kinds : null];
+    return more.some(Boolean) ? `${name}\n${JSON.stringify(more)}` : name;
   }
 
   /** What a text shows of a design: reactive; asked for where it has not been told, and nothing until then. */
@@ -236,7 +238,10 @@ class Documents {
   shownAt(project: Project, at: string): DesignShown | undefined {
     let last = this.#shownLast.get(project);
     if (!last) this.#shownLast.set(project, (last = new Map()));
-    const shown = this.shownOf(designOf(project, at)) ?? last.get(at);
+    const kinds = ownKindsOf(project);
+    const shown =
+      this.shownOf({ ...designOf(project, at), ...(kinds.length ? { kinds } : {}) }) ??
+      last.get(at);
     if (shown) last.set(at, shown);
     return shown;
   }

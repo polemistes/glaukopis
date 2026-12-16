@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
+import { contrast } from '$lib/theme/own';
 import { kinds } from '$lib/api/contract.generated';
 import type { KindEntry } from '$lib/api/documents';
 import { PARAGRAPH_KINDS, WORD_KINDS as FACT_WORD_KINDS } from '$lib/project/model/families';
@@ -13,6 +14,8 @@ import {
   catalogueKindOf,
   CATALOGUE,
   catalogueKindsCss,
+  kindsShownCss,
+  readable,
   fellowsOf,
   GROUPS,
   groupOf,
@@ -142,7 +145,6 @@ describe('the kinds at hand', () => {
         name: 'Letter',
         family: 'paragraph',
         basedOn: 'text',
-        look: {},
       })!;
       const paragraph = (kind: string, words: string) => {
         const el = new Y.XmlElement('paragraph');
@@ -189,7 +191,6 @@ describe('the cues on screen of a kind of the writer`s own', () => {
     name: id,
     family: 'paragraph',
     basedOn: 'text',
-    look: {},
     order: 'a0',
     ...more,
   });
@@ -205,68 +206,103 @@ describe('the cues on screen of a kind of the writer`s own', () => {
     expect(points(undefined)).toBeNull();
   });
 
-  it('a kind based on an epigraph, in italics, is indented and italic', () => {
-    const css = passageKindsCss([kind('k1', { basedOn: 'epigraph', look: { italic: true } })]);
+  it('a kind based on an epigraph is indented as that is', () => {
+    const css = passageKindsCss([kind('k1', { basedOn: 'epigraph' })]);
     expect(css).toContain('.prose p[data-kind="k1"] {');
     // The indent is also its inset, by which the bracket and the numbers stand at the edge of the text.
     expect(css).toContain('--inset: 9.6em; margin-left: 9.6em;');
-    expect(css).toContain('font-style: italic;');
     // From the quotation an epigraph is based on, and from the epigraph itself.
     expect(css).toContain('margin-top: 0.51em;');
     expect(css).toContain('margin-bottom: 1.52em;');
     expect(css).not.toContain('text-align');
   });
 
-  it('a kind takes the cues of another of the writer`s own, and its own over them', () => {
+  it('a kind takes the cues of what it is based on, through another of the writer`s own', () => {
     const css = passageKindsCss([
-      kind('k1', { basedOn: 'epigraph', look: { italic: true, align: 'center' } }),
-      kind('k2', { basedOn: 'k1', look: { italic: false, size: 10, spaceAfter: '0pt' } }),
+      kind('k1', { basedOn: 'epigraph' }),
+      kind('k2', { basedOn: 'k1' }),
     ]);
     const k2 = css.split('\n').find((line) => line.includes('"k2"'))!;
-    expect(k2).toContain('text-align: center;');
     expect(k2).toContain('margin-left: 9.6em;');
-    expect(k2).toContain('margin-bottom: 0em;');
-    expect(k2).toContain('font-style: normal;');
-    expect(k2).toContain('font-size: 0.83em;');
+    expect(k2).toContain('margin-bottom: 1.52em;');
+    // Whether it is italic is the design's, and the text decides nothing of it.
+    expect(k2).not.toContain('font-style');
   });
 
   it('a kind of words is set as words are, with the quotation marks of a mention', () => {
     const css = passageKindsCss([
-      kind('w1', { family: 'words', basedOn: 'foreign', look: { bold: true, indentLeft: '2cm' } }),
-      kind('w2', { family: 'words', basedOn: 'mention', look: {} }),
-      kind('w3', { family: 'words', basedOn: 'highlight', look: { underline: true } }),
+      kind('w1', { family: 'words', basedOn: 'foreign' }),
+      kind('w2', { family: 'words', basedOn: 'mention' }),
+      kind('w3', { family: 'words', basedOn: 'highlight' }),
     ]);
-    expect(css).toContain('.prose .kind[data-kind="w1"] { font-weight: 600; font-style: italic; }');
-    expect(css).not.toContain('margin-left');
+    expect(css).not.toContain('data-kind="w1"');
     expect(css).toContain(
       '.prose .kind[data-kind="w2"]:lang(nb), .prose .kind[data-kind="w2"]:lang(nn)',
     );
     expect(css).toContain('.prose .kind[data-kind="w2"]::before { content: open-quote; }');
-    expect(css).toContain(
-      '.prose .kind[data-kind="w3"] { text-decoration: underline; background: var(--highlight);',
-    );
+    expect(css).toContain('.prose .kind[data-kind="w3"] { background: var(--highlight);');
   });
 
   it('a break of the writer`s own draws its sign, a draft note is dimmed, a kind based on verse by its old name stands as a line, and a circle ends', () => {
     const css = passageKindsCss([
-      kind('b1', { basedOn: 'break', look: { text: '#' } }),
-      kind('d1', { basedOn: 'draft', look: {} }),
-      kind('v1', { basedOn: 'verse', look: {} }),
-      kind('v2', { basedOn: 'verse', look: { indentLeft: '1cm' } }),
-      kind('c1', { basedOn: 'c2', look: {} }),
-      kind('c2', { basedOn: 'c1', look: { bold: true } }),
-      kind('bad id', { basedOn: 'text', look: { bold: true } }),
+      kind('b1', { basedOn: 'break' }),
+      kind('d1', { basedOn: 'draft' }),
+      kind('v1', { basedOn: 'verse' }),
+      kind('c1', { basedOn: 'c2' }),
+      kind('c2', { basedOn: 'c1' }),
+      kind('bad id', { basedOn: 'quote' }),
     ]);
-    expect(css).toContain('.prose p[data-kind="b1"]:empty::before { content: "#";');
+    expect(css).toContain('.prose p[data-kind="b1"]:empty::before { content: "* * *";');
     expect(css).toContain('.prose p[data-kind="b1"] { text-align: center;');
     expect(css).toContain(
       '.prose p[data-kind="d1"] { color: var(--ink-3); border-left: 2px dashed',
     );
-    // A line is not set in on screen; one of the writer's own may be.
+    // A line is not set in on screen.
     expect(css).not.toContain('.prose p[data-kind="v1"] { --inset');
-    expect(css).toContain('.prose p[data-kind="v2"] { --inset: 2.4em; margin-left: 2.4em; }');
-    expect(css).toContain('.prose p[data-kind="c1"] { font-weight: 600; }');
+    expect(css).not.toContain('"c1"');
     expect(css).not.toContain('bad id');
+  });
+});
+
+describe('how the kinds of a document are set on its pages, shown in its text', () => {
+  const ground = { paper: '#ffffff', ink: '#1f2528' };
+  const own = [
+    { id: 'k1', family: 'paragraph' as const },
+    { id: 'w1', family: 'words' as const },
+  ];
+
+  it('says only what the design tells, under the text of that document', () => {
+    const css = kindsShownCss(
+      {
+        quote: { italic: true },
+        speaker: { caps: 'small' },
+        k1: { bold: true, colour: '#aa0000' },
+        w1: { italic: false },
+      },
+      own,
+      '[data-document="d"]',
+      ground,
+    );
+    expect(css).toContain(
+      '[data-document="d"] .prose p[data-kind="quote"] { font-style: italic; }',
+    );
+    // A speaker may stand on words within a line too.
+    expect(css).toContain(
+      '[data-document="d"] .prose p[data-kind="speaker"], [data-document="d"] .prose .kind[data-kind="speaker"] { font-variant-caps: small-caps;',
+    );
+    expect(css).toContain(
+      '[data-document="d"] .prose p[data-kind="k1"] { font-weight: 600; color: #aa0000; }',
+    );
+    expect(css).toContain(
+      '[data-document="d"] .prose .kind[data-kind="w1"] { font-style: normal; }',
+    );
+  });
+
+  it('makes a colour readable on a dark ground, and leaves it as it is where it can be read', () => {
+    expect(readable('#aa0000', '#ffffff', '#1f2528')).toBe('#aa0000');
+    const dark = readable('#202020', '#171b1d', '#e7e9e6');
+    expect(dark).not.toBe('#202020');
+    expect(contrast(dark, '#171b1d')).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -284,7 +320,7 @@ describe('the cues on screen of the kinds of the catalogue', () => {
       ];
       for (const family of families) {
         const own = passageKindsCss([
-          { id: 'k', name: 'k', family, basedOn: spec.id, look: {}, order: 'a0' },
+          { id: 'k', name: 'k', family, basedOn: spec.id, order: 'a0' },
         ]);
         const place = family === 'words' ? '.prose .kind' : '.prose p';
         const theirs = rulesOf(own, `${place}[data-kind="k"]`).map((r) =>
@@ -322,7 +358,8 @@ describe('the cues on screen of the kinds of the catalogue', () => {
       expect(rulesOf(css, `.prose p[data-kind="${id}"]`).join('\n'), id).not.toMatch(
         /--inset|margin-left|margin-right/,
       );
-    expect(css).toContain('.prose .kind[data-kind="foreign"] { font-style: italic; }');
+    // Whether foreign words are italic is the design's, shown by `kindsShownCss`.
+    expect(css).not.toContain('data-kind="foreign"');
     expect(css).toContain('.prose p[data-kind="break"]:empty::before { content: "* * *";');
     expect(css).toContain('.prose .kind[data-kind="mention"]::before { content: open-quote; }');
   });

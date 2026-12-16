@@ -98,6 +98,15 @@ export interface PagesSaid {
   adjusted?: Adjustment[];
 }
 
+/**
+ * A path of the design with the style of a kind of the writer's own named by
+ * the id that `kind` gives it: `styles/<id>`, with what is said of it at a depth,
+ * `styles/<id>-2`, and of its sign, `styles/<id>-sign`. An id has no hyphen in it.
+ */
+export function kindRenamed(path: string, kind: (id: string) => string): string {
+  return path.replace(/^styles\/([^/-]+)/, (_, id: string) => `styles/${kind(id)}`);
+}
+
 /** What a file or another program says of the pages of an element, as an element can hold it; nothing where there is nothing. */
 export function cleanPagesSaid(value: unknown): PagesSaid | null {
   if (!record(value)) return null;
@@ -415,14 +424,24 @@ export const designChanges = {
 
   /**
    * Has an element say of its pages what another said, once it has the text of that: part of the
-   * change that makes it. `point` gives the id that an element named in it has here.
+   * change that makes it. `point` gives the id that an element named in it has here, and `kind`
+   * that of a kind of paragraph or of words of the writer's own, whose look is said by its id.
    */
-  takePages(this: Project, element: string, said: PagesSaid, point: (id: string) => string) {
+  takePages(
+    this: Project,
+    element: string,
+    said: PagesSaid,
+    point: (id: string) => string,
+    kind: (id: string) => string = (id) => id,
+  ) {
     const n = this.yNodes.get(element);
     if (!n) return;
     for (const [path, value] of Object.entries(said.design ?? {})) {
-      // The pages of one element, which are said of it by its id.
-      const there = path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id));
+      // The pages of one element, which are said of it by its id; and the style of a kind, by its.
+      const there = kindRenamed(
+        path.replace(/^(uses\/#)([^/]+)/, (_, uses, id) => uses + point(id)),
+        kind,
+      );
       n.set(DESIGN + there, pointed(value, point, path.endsWith('/carries')));
     }
     for (const one of said.adjusted ?? []) {

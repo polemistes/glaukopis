@@ -43,7 +43,7 @@
     tell,
     TEXT,
     type MadeWith,
-    type PlaceAsked,
+    type GoAsked,
     type Shown,
   } from './between';
   import { pagesOpener } from './opener';
@@ -110,7 +110,7 @@
   onMount(() => {
     const heard = [
       hear<Shown>(SHOW, show),
-      hear<PlaceAsked>(PLACE, (place) => wantOnPages({ ...place, side: HERE })),
+      hear<GoAsked>(PLACE, (place) => wantOnPages({ ...place, side: HERE })),
     ];
     // Once it hears, that window tells what its side has come to meanwhile.
     void Promise.all(heard).then(() => tell(of, READY));

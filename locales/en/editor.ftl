@@ -118,6 +118,8 @@ editor-kinds-mixed = Mixed
 editor-kinds-own = Your own
 editor-kinds-make = Make a kind…
 editor-kinds-change-own = Change a kind of your own…
+# A submenu of the kinds: each opens everything that can be said of how that kind looks, on the pages.
+editor-kinds-look = Look
 editor-kinds-change-look = How “{ $kind }” looks…
 editor-words-make = Make a kind of words…
 # Beside the language of the map, first among the languages foreign words may be in.
@@ -141,8 +143,8 @@ editor-own-kind-name-placeholder = Letter, telegram, prayer…
 editor-own-kind-words-placeholder = Ship’s name, Latin, a key word…
 editor-own-kind-name-taken = There is a kind of that name already.
 editor-own-kind-based-on = Based on
-editor-own-kind-based-on-hint = What is not said below is as this kind has it
-editor-own-kind-look = How it differs
+editor-own-kind-based-on-hint = Where the design says nothing of it, it is as this kind
+editor-own-kind-look = Look
 editor-own-kind-create = Create
 editor-own-kind-delete-title = Delete the kind “{ $name }”?
 editor-own-kind-delete-message = { $count ->

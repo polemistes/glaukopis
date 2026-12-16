@@ -48,42 +48,6 @@ export interface StyleFound {
   installed: boolean;
 }
 
-export type Align = 'left' | 'center' | 'right' | 'justified';
-export type Case = 'none' | 'upper' | 'smallcaps';
-/**
- * How a kind of paragraph or of words differs from the kind it is based
- * on: what is not said is as the base has it. Lengths with their unit,
- * as `1.27cm`. See ADR 0029.
- */
-export interface Look {
-  /** In points. */
-  size?: number;
-  /** 1 is single spacing, 2 is double. */
-  lineSpacing?: number;
-  align?: Align;
-  indentLeft?: string;
-  indentRight?: string;
-  /** How far the first line begins in, beyond the rest. */
-  firstLine?: string;
-  spaceBefore?: string;
-  spaceAfter?: string;
-  bold?: boolean;
-  italic?: boolean;
-  case?: Case;
-  underline?: boolean;
-  /** In letters of equal width, as code is. */
-  monospace?: boolean;
-  /** Kept on the page with what follows it. */
-  keepWithNext?: boolean;
-  newPage?: boolean;
-  /** What stands in a paragraph that holds no text of its own: the sign of a break. */
-  text?: string;
-  /** The family of the font. */
-  font?: string;
-  /** `#rrggbb`. */
-  colour?: string;
-}
-
 /** Of paragraphs, or of words within them. */
 export type KindFamily = 'paragraph' | 'words';
 
@@ -113,7 +77,6 @@ export interface OwnKind {
   family: KindFamily;
   /** The id of the kind it is based on. */
   basedOn: string;
-  look: Look;
 }
 
 export interface ExportSection {

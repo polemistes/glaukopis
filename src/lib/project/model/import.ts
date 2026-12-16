@@ -133,7 +133,6 @@ function styleKinds(
           name: choice.own,
           family: 'paragraph',
           basedOn: 'text',
-          look: {},
         }) ?? undefined;
       if (!id) continue;
       byName.set(name, id);

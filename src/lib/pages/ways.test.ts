@@ -120,6 +120,13 @@ describe('the path', () => {
     expect(steps({ over: 'document', page: 1 }, 'a')).toEqual(['document']);
   });
 
+  it('leads to a kind from the document, and a kind stands on no page', () => {
+    const kind: Way = { over: 'kind', kind: { id: 'k1', family: 'paragraph' }, page: 3 };
+    expect(steps(kind, 'a')).toEqual(['document', 'kind']);
+    expect(same(kind, { ...kind, kind: { id: 'k2', family: 'paragraph' } })).toBe(false);
+    expect(same(kind, { ...kind, page: 1 })).toBe(true);
+  });
+
   it('gives back what it led through', () => {
     const word = clicks(one, [110, 66], [110, 66], [110, 66]);
     const back = pathOf(word);

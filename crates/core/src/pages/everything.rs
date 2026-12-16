@@ -47,6 +47,12 @@ pub enum AskedOf {
     Document {
         document: bool,
     },
+    /// A kind of paragraph or of words by the name of its style, which is its
+    /// id: how the design has it, in no place of a text, whether anything is of
+    /// it or not.
+    Kind {
+        style: String,
+    },
 }
 
 /// What is said of the columns of a page, of the box that its text stands in.
@@ -81,6 +87,7 @@ pub fn everything(book: &Book, asked: &AskedOf) -> Option<LookTold> {
         AskedOf::Page { page } => of_page(book, *page),
         AskedOf::Box { page, name } => of_box(book, *page, name),
         AskedOf::Document { .. } => Some(of_document(book)),
+        AskedOf::Kind { style } => Some(of_kind(book, style)),
     }
 }
 
@@ -176,6 +183,21 @@ fn of_document(book: &Book) -> LookTold {
         told.look.insert(name.to_owned(), value);
         told.paths.insert(name.to_owned(), name.to_owned());
     }
+    told
+}
+
+/// How a kind looks as the design has it, by itself: a kind of paragraph as a
+/// paragraph of it, and a kind of words as words of it in the running text.
+/// What is said of it is said of its style, for the whole document.
+fn of_kind(book: &Book, style: &str) -> LookTold {
+    let design = &book.design;
+    let said = design.of_kind(style, &book.flow.read.own);
+    let mut told = LookTold {
+        look: said_of(&design.look(&said)),
+        path: Some(format!("styles/{}", step_of(style))),
+        ..LookTold::default()
+    };
+    said_by_name(&mut told, design, &|setting| said.get(setting));
     told
 }
 

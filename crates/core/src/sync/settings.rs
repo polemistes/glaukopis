@@ -42,7 +42,6 @@ pub const FOLLOW: &[&str] = &[
     "newProjectView",
     "defaultTemplate",
     "kinds",
-    "passageKinds",
     "found",
     "spelling",
     "headingNumbers",

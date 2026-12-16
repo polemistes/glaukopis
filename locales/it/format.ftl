@@ -2,59 +2,17 @@
 
 ## Words that stand in several parts.
 
-format-size = Dimensione
 format-bold = Grassetto
-format-italic = Corsivo
-format-letters = Lettere
-format-alignment = Allineamento
 format-line-spacing = Interlinea
-format-align-left = A sinistra
-format-align-center = Centrato
-format-align-right = A destra
-format-align-justified = Giustificato
-format-case-none = Come scritto
-format-case-upper = MAIUSCOLE
-format-case-smallcaps = Maiuscoletto
-format-spacing-single = Singola
-format-spacing-one-and-a-half = Uno e mezzo
-format-spacing-double = Doppia
 
 ## The page.
 
-format-lengths-hint = Le lunghezze si scrivono con la loro unità: 2.5cm, 1in, 25mm, 12pt.
 ## Type and spacing, and paragraphs.
-
-format-typeface = Font
-format-colour = Colore
 
 ## Headings.
 
 # What a level of headings is, in short, beside its number: "14 pt, bold, centred".
 format-level-size = { $size } pt
-format-space-before = Spazio prima
-format-space-after = Spazio dopo
-
-## The kinds of paragraph and of words: how each differs from the kind it
-## is based on. The rows are those of the dialog for a kind of one's own
-## too; what is not said is as the base has it.
-
-format-as-the-base = Come la base
-# In an empty field for a size, in the place of its number.
-format-as-the-base-blank = come la base
-format-yes = Sì
-format-no = No
-format-underline = Sottolineato
-format-equal-width = Lettere di larghezza uguale
-format-equal-width-hint = Come si compone il codice
-format-indent-left = Rientro a sinistra
-format-indent-right = Rientro a destra
-format-first-line = Prima riga
-format-first-line-hint = Quanto comincia più in dentro del resto
-format-keep-with-next = Tenuto con il seguente
-format-keep-with-next-hint = Non lasciato solo a piè di pagina
-format-new-page = Comincia una nuova pagina
-format-break-text = Che cosa sta in uno stacco
-format-break-text-hint = * * * dove non è detto nulla; # per un manoscritto
 
 ## About the layout: where its requirements are from.
 

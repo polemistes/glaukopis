@@ -2,59 +2,17 @@
 
 ## Words that stand in several parts.
 
-format-size = Velikost
 format-bold = Tučně
-format-italic = Kurzíva
-format-letters = Písmena
-format-alignment = Zarovnání
 format-line-spacing = Řádkování
-format-align-left = Vlevo
-format-align-center = Na střed
-format-align-right = Vpravo
-format-align-justified = Do bloku
-format-case-none = Jak je psáno
-format-case-upper = VERZÁLKY
-format-case-smallcaps = Kapitálky
-format-spacing-single = Jednoduché
-format-spacing-one-and-a-half = Jedna a půl
-format-spacing-double = Dvojité
 
 ## The page.
 
-format-lengths-hint = Délky se píší s jednotkou: 2.5cm, 1in, 25mm, 12pt.
-
 ## Type and spacing, and paragraphs.
-
-format-typeface = Písmo
 
 ## Headings.
 
 # What a level of headings is, in short, beside its number: "14 pt, bold, centred".
 format-level-size = { $size } pt
-format-space-before = Mezera před
-format-space-after = Mezera za
-
-## The kinds of paragraph and of words: how each differs from the kind it
-## is based on. The rows are those of the dialog for a kind of one's own
-## too; what is not said is as the base has it.
-
-format-as-the-base = Jako základ
-# In an empty field for a size, in the place of its number.
-format-as-the-base-blank = jako základ
-format-yes = Ano
-format-no = Ne
-format-underline = Podtržené
-format-equal-width = Písmo stejné šířky
-format-equal-width-hint = Jako se sází kód
-format-indent-left = Odsazení zleva
-format-indent-right = Odsazení zprava
-format-first-line = První řádek
-format-first-line-hint = O kolik začíná dál než ostatní
-format-keep-with-next = Držet s následujícím
-format-keep-with-next-hint = Nezůstane sám na konci strany
-format-new-page = Začíná novou stranu
-format-break-text = Co stojí v předělu
-format-break-text-hint = * * * není-li řečeno nic; # pro rukopis
 
 ## About the format: where its requirements are from.
 

@@ -34,7 +34,7 @@ import type { HeldFile } from './files';
 import { isNamed, textsIn, type CarriedFont } from './changing/fonts';
 import type { CarriedProfile } from './changing/profiles';
 import { ownPicturesIn } from './changing/design-pictures';
-import { isOfPages, type PagesSaid } from './changing/designs';
+import { isOfPages, kindRenamed, type PagesSaid } from './changing/designs';
 import type { Project } from './project.svelte';
 import { nowIso } from './origins';
 import { plain, sourceOf, type NewSource, type Source } from './sources';
@@ -266,7 +266,6 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
         name: k.name,
         family: k.family,
         basedOn: k.basedOn,
-        look: k.look,
       });
       id = k.basedOn;
     }
@@ -292,7 +291,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     }
   }
 
-  const fonts = p.fonts.length ? fontsNamed(p, elements, [...passageKinds.values()]) : [];
+  const fonts = p.fonts.length ? fontsNamed(p, elements) : [];
   const profiles = p.profiles.length ? profilesNamed(p, elements) : [];
   return {
     elements,
@@ -310,12 +309,8 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
   };
 }
 
-/** The fonts a project carries that some elements name in what they say of their pages and the types they hold, or their kinds in their looks. */
-function fontsNamed(
-  p: Project,
-  elements: PortableElement[],
-  kinds: Omit<PassageKindRecord, 'order'>[],
-): CarriedFont[] {
+/** The fonts a project carries that some elements name in what they say of their pages and the types they hold. */
+function fontsNamed(p: Project, elements: PortableElement[]): CarriedFont[] {
   const named = new Set<string>();
   const look = (list: PortableElement[]) => {
     for (const { facts, pages, children } of list) {
@@ -324,7 +319,6 @@ function fontsNamed(
     }
   };
   look(elements);
-  for (const kind of kinds) textsIn(kind.look, named);
   return p.fonts.filter((font) => isNamed(font, named)).map((font) => structuredClone(font));
 }
 
@@ -376,7 +370,6 @@ function takePassageKinds(p: Project, carried: Portable): Map<string, string> {
     y.set('family', k.family);
     const base = ids.get(k.basedOn) ?? k.basedOn;
     if (base) y.set('basedOn', base);
-    if (Object.keys(k.look).length) y.set('look', structuredClone(k.look));
     last = generateKeyBetween(last, null);
     y.set('order', last);
     p.yPassageKinds.set(k.id, y);
@@ -549,7 +542,7 @@ export function makePortable(
       const body = n.get('body');
       if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));
       if (body instanceof Y.XmlFragment) writeBody(body, blocks);
-      if (e.pages) p.takePages(id, e.pages, point);
+      if (e.pages) p.takePages(id, e.pages, point, kindOf);
     };
 
     const write = (e: PortableElement, under: string | null, order: string) => {
@@ -559,6 +552,23 @@ export function makePortable(
         if (LEFT.has(key) || value === undefined || value === null) continue;
         n.set(key, structuredClone(value));
       }
+      // The type it holds says how the writer's own kinds look by their ids, which may be others here.
+      const held = e.facts.heldType as
+        { design?: { styles?: Record<string, unknown> } } | undefined;
+      const styles = held?.design?.styles;
+      if (styles && typeof styles === 'object' && [...passages].some(([a, b]) => a !== b))
+        n.set('heldType', {
+          ...structuredClone(held),
+          design: {
+            ...structuredClone(held.design),
+            styles: Object.fromEntries(
+              Object.entries(structuredClone(styles)).map(([name, said]) => [
+                kindRenamed(`styles/${name}`, kindOf).slice('styles/'.length),
+                said,
+              ]),
+            ),
+          },
+        });
       const kind = e.facts.kind;
       // A kind that was not there where it came from is not here either.
       if (typeof kind === 'string')

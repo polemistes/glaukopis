@@ -1,6 +1,6 @@
 import type { HeldType } from './changing/held-types';
 import type { About } from './sources';
-import type { KindFamily, Look } from '$lib/api/documents';
+import type { KindFamily } from '$lib/api/documents';
 import type { CompositionChanges } from '$lib/document/composition';
 import type { When } from '$lib/timeline/solve';
 import type { SetOff } from './text';
@@ -166,9 +166,9 @@ export interface KindRecord {
 }
 
 /**
- * A kind of paragraph or of words of the writer's own: a name, what it is
- * based on, and how it differs from that, by the measures a format uses.
- * Kept in the project, as the kinds of elements are. See ADR 0029.
+ * A kind of paragraph or of words of the writer's own: a name and what it is
+ * based on. How it looks is the design's, under its id (`styles/<id>`), as
+ * every kind's is. Kept in the project, as the kinds of elements are. See ADR 0029.
  */
 export interface PassageKindRecord {
   id: string;
@@ -176,7 +176,6 @@ export interface PassageKindRecord {
   family: KindFamily;
   /** The id of the kind it is based on: of the catalogue, or another of the writer's own. */
   basedOn: string;
-  look: Look;
   order: string;
 }
 

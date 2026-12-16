@@ -11,7 +11,9 @@
  * (`document/kinds.rs`); a test holds the two alike.
  */
 
-import type { KindFamily, Look } from '$lib/api/documents';
+import type { ShownKind } from '$lib/api/design';
+import type { KindFamily } from '$lib/api/documents';
+import { contrast, mix } from '$lib/theme/own';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import {
@@ -243,13 +245,32 @@ export function inHand(project: Project, templateKinds: readonly string[] = []):
 // ---- the cues on screen ----
 
 /**
+ * How the editor sets a kind apart where one writes, beyond what the design
+ * says of it: where it stands, its room, its size. Lengths with their unit.
+ */
+interface Cue {
+  size?: number;
+  lineSpacing?: number;
+  align?: 'left' | 'center' | 'right' | 'justified';
+  indentLeft?: string;
+  indentRight?: string;
+  firstLine?: string;
+  spaceBefore?: string;
+  spaceAfter?: string;
+  monospace?: boolean;
+  /** What stands in a paragraph that holds no text of its own: the sign of a break. */
+  text?: string;
+}
+
+/**
  * The cues by which the editor shows the kinds of the catalogue where one
- * writes, by the measures a look has: these are the editor's own and reach
- * no document; every look lives in a layout (ADR 0040). They are kept here
- * only: the style sheet of the catalogue's kinds is made from them
- * (`catalogueKindsCss`), and a kind of the writer's own is set from them by
- * `passageKindsCss`, through the kinds it is based on, so that a kind based
- * on another and given nothing of its own looks as that one does. A
+ * writes, by where they stand and their room: these are the editor's own and
+ * reach no document. Whether a kind is italic, bold, in capitals or in a
+ * colour is not among them: that is the design's, and shown as each
+ * document's design says it (`kindsShownCss`). The style sheet of the
+ * catalogue's kinds is made from them (`catalogueKindsCss`), and a kind of
+ * the writer's own is set from them by `passageKindsCss`, through the kinds
+ * it is based on, so that it stands as that one does. A
  * centimetre is about 2.4em on screen and 12pt about an em, so the
  * measures in points are those of the screen; `app.css` has only what
  * depends on the paragraphs around, and the signs before a list's items.
@@ -258,13 +279,12 @@ export function inHand(project: Project, templateKinds: readonly string[] = []):
  * signs hang; the lines of a verse and the parts of a play or a script are
  * not set in, as they would be on the page (ADR 0066).
  */
-const CUES: Record<string, Look> = {
+const CUES: Record<string, Cue> = {
   quote: { indentLeft: '16.5pt', size: 11.5 },
   attribution: {
     indentLeft: '1.27cm',
     align: 'right',
     spaceBefore: '0pt',
-    italic: false,
     firstLine: '0pt',
   },
   epigraph: {
@@ -274,24 +294,21 @@ const CUES: Record<string, Look> = {
     spaceAfter: '18pt',
     firstLine: '0pt',
   },
-  speaker: { case: 'smallcaps', spaceBefore: '7pt' },
-  direction: { italic: true, spaceBefore: '2.4pt', spaceAfter: '2.4pt' },
-  scene: { bold: true, case: 'upper', spaceBefore: '16.5pt', align: 'left' },
+  speaker: { spaceBefore: '7pt' },
+  direction: { spaceBefore: '2.4pt', spaceAfter: '2.4pt' },
+  scene: { spaceBefore: '16.5pt', align: 'left' },
   action: { align: 'left' },
-  character: { case: 'upper', spaceBefore: '10.6pt', spaceAfter: '0pt' },
+  character: { spaceBefore: '10.6pt', spaceAfter: '0pt' },
   dialogue: { spaceBefore: '0pt', spaceAfter: '0pt' },
-  parenthetical: { spaceBefore: '0pt', spaceAfter: '0pt', italic: true },
-  transition: { align: 'right', case: 'upper', spaceBefore: '10.6pt' },
-  headword: { bold: true, spaceBefore: '6pt', spaceAfter: '0pt', firstLine: '0pt' },
+  parenthetical: { spaceBefore: '0pt', spaceAfter: '0pt' },
+  transition: { align: 'right', spaceBefore: '10.6pt' },
+  headword: { spaceBefore: '6pt', spaceAfter: '0pt', firstLine: '0pt' },
   gloss: { spaceBefore: '0pt', spaceAfter: '6pt' },
   item: { indentLeft: '18.9pt' },
   numbered: { indentLeft: '18.9pt' },
   todo: { indentLeft: '18.9pt' },
   code: { monospace: true, lineSpacing: 1, align: 'left', size: 10.3, indentLeft: '16.5pt' },
   break: { align: 'center', spaceBefore: '12pt', spaceAfter: '12pt', text: '* * *' },
-  foreign: { italic: true },
-  title: { italic: true },
-  term: { italic: true },
 };
 
 /** What some kinds have on screen beyond the measures, which a kind based on them has too. */
@@ -351,20 +368,14 @@ function selectorId(id: string): string | null {
 }
 
 /**
- * The cues of a kind as they come to be on screen: the cues of the kinds
- * from `start` on, through the catalogue and the writer's own kinds, with
- * `top` over them; and the kinds of the catalogue it passed through, for
- * what they have beyond the measures. A kind of the writer's own starts at
- * what it is based on, with its own look on top; a kind of the catalogue
- * starts at itself.
+ * The cues of a kind as they come to be on screen: those of the kinds from
+ * `start` on, through the catalogue and the writer's own kinds, the nearest
+ * over the rest; and the kinds of the catalogue it passed through, for what
+ * they have beyond the cues. A kind of the writer's own starts at what it is
+ * based on; a kind of the catalogue starts at itself.
  */
-function screenLook(
-  start: string | null | undefined,
-  top: Look,
-  own: PassageKindRecord[],
-  self?: string,
-) {
-  const looks: Look[] = [];
+function screenLook(start: string | null | undefined, own: PassageKindRecord[], self?: string) {
+  const cues: Cue[] = [];
   const through = new Set<string>();
   const seen = new Set<string>(self ? [self] : []);
   let at: string | undefined = start ? renamed(start) : undefined;
@@ -373,26 +384,19 @@ function screenLook(
     const catalogued = specOf(at);
     if (catalogued) {
       through.add(at);
-      looks.unshift(CUES[at] ?? {});
+      cues.unshift(CUES[at] ?? {});
       at = catalogued.basedOn;
       continue;
     }
     const other = own.find((k) => k.id === at);
     if (!other) break;
-    looks.unshift(other.look);
     at = other.basedOn ? renamed(other.basedOn) : undefined;
   }
-  looks.push(top);
-  const look: Record<string, unknown> = {};
-  for (const l of looks) {
-    for (const [key, value] of Object.entries(l))
-      if (value !== undefined && value !== null) look[key] = value;
-  }
-  return { look: look as Look, through };
+  return { look: Object.assign({}, ...cues) as Cue, through };
 }
 
-/** The declarations a look comes to on screen; of a kind of words, only those words can have. */
-function declarations(look: Look, family: KindFamily): string[] {
+/** The declarations the cues of a kind come to on screen; of a kind of words, only those words can have. */
+function declarations(look: Cue, family: KindFamily): string[] {
   const out: string[] = [];
   if (family === 'paragraph') {
     if (look.align) out.push(`text-align: ${look.align === 'justified' ? 'justify' : look.align};`);
@@ -414,24 +418,16 @@ function declarations(look: Look, family: KindFamily): string[] {
   }
   if (look.size && Number.isFinite(look.size))
     out.push(`font-size: ${Math.round((look.size / 12) * 100) / 100}em;`);
-  if (look.bold !== undefined) out.push(`font-weight: ${look.bold ? 600 : 'normal'};`);
-  if (look.italic !== undefined) out.push(`font-style: ${look.italic ? 'italic' : 'normal'};`);
-  if (look.case === 'upper') out.push('text-transform: uppercase;');
-  else if (look.case === 'smallcaps')
-    out.push('font-variant-caps: small-caps; letter-spacing: 0.03em;');
-  else if (look.case === 'none') out.push('text-transform: none; font-variant-caps: normal;');
-  if (look.underline !== undefined)
-    out.push(`text-decoration: ${look.underline ? 'underline' : 'none'};`);
   if (look.monospace !== undefined)
     out.push(`font-family: ${look.monospace ? 'var(--font-mono)' : 'inherit'};`);
   return out;
 }
 
-/** The rules that set a kind on screen under its selector, from the look it comes to and the kinds of the catalogue it passed through. */
+/** The rules that set a kind on screen under its selector, from the cues it comes to and the kinds of the catalogue it passed through. */
 function kindRules(
   selector: string,
   family: KindFamily,
-  look: Look,
+  look: Cue,
   through: ReadonlySet<string>,
 ): string[] {
   const rules: string[] = [];
@@ -458,22 +454,89 @@ function kindRules(
   return rules;
 }
 
+/** The selector of a kind of the writer's own, of paragraphs or of words; nothing for an id that cannot stand in one. */
+function ownSelector(kind: Pick<PassageKindRecord, 'id' | 'family'>, scope = ''): string | null {
+  const id = selectorId(kind.id);
+  if (!id) return null;
+  return kind.family === 'words'
+    ? `${scope}.prose .kind[data-kind="${id}"]`
+    : `${scope}.prose p[data-kind="${id}"]`;
+}
+
 /**
  * The style sheet for the kinds of the writer's own: a rule for each, on
  * `.prose p[data-kind=ID]` for a kind of paragraph and
  * `.prose .kind[data-kind=ID]` for a kind of words, from the cues of what
- * it is based on and its own look. So a kind is seen at once where one
- * writes; what it reaches in a document, the design says.
+ * it is based on. So a kind stands where one writes as its base does; how
+ * it is set, the design says (`kindsShownCss`).
  */
 export function passageKindsCss(kinds: PassageKindRecord[]): string {
   const rules: string[] = [];
   for (const kind of kinds) {
-    const id = selectorId(kind.id);
-    if (!id) continue;
-    const words = kind.family === 'words';
-    const selector = words ? `.prose .kind[data-kind="${id}"]` : `.prose p[data-kind="${id}"]`;
-    const { look, through } = screenLook(kind.basedOn, kind.look, kinds, kind.id);
+    const selector = ownSelector(kind);
+    if (!selector) continue;
+    const { look, through } = screenLook(kind.basedOn, kinds, kind.id);
     rules.push(...kindRules(selector, kind.family, look, through));
+  }
+  return rules.join('\n');
+}
+
+/**
+ * A colour as it can be read on the ground of the text: as it is, where it can
+ * be; else with as much of the ink mixed in as that takes, as a dark colour on
+ * the ground of a dark theme.
+ */
+export function readable(colour: string, ground: string, ink: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(colour) || !/^#[0-9a-f]{6}$/i.test(ground)) return colour;
+  if (!/^#[0-9a-f]{6}$/i.test(ink)) return colour;
+  for (let share = 0; share < 1; share += 0.1) {
+    const now = share ? mix(colour, ink, share) : colour;
+    if (contrast(now, ground) >= 3) return now;
+  }
+  return ink;
+}
+
+/**
+ * The rules by which the text of a document shows how its kinds are set on its
+ * pages (`shown`, told by the core of the document's design): italic or not,
+ * bold or not, in small capitals or capitals, in a colour; each where that is
+ * otherwise than the running text, and nothing else. Under `scope`, the
+ * selector of what holds the text of that document. A colour is made readable
+ * on `ground`.
+ */
+export function kindsShownCss(
+  shown: Readonly<Record<string, ShownKind>>,
+  own: readonly Pick<PassageKindRecord, 'id' | 'family'>[],
+  scope: string,
+  ground: { paper: string; ink: string },
+): string {
+  const rules: string[] = [];
+  for (const [id, kind] of Object.entries(shown)) {
+    const declared: string[] = [];
+    if (kind.italic !== undefined)
+      declared.push(`font-style: ${kind.italic ? 'italic' : 'normal'};`);
+    if (kind.bold !== undefined) declared.push(`font-weight: ${kind.bold ? 600 : 'normal'};`);
+    if (kind.caps === 'upper') declared.push('text-transform: uppercase;');
+    else if (kind.caps === 'small')
+      declared.push('font-variant-caps: small-caps; letter-spacing: 0.03em;');
+    else if (kind.caps === 'none')
+      declared.push('text-transform: none; font-variant-caps: normal;');
+    if (kind.colour) declared.push(`color: ${readable(kind.colour, ground.paper, ground.ink)};`);
+    if (!declared.length) continue;
+    const spec = specOf(id);
+    const mine = own.find((k) => k.id === id);
+    const selectors = mine
+      ? [ownSelector(mine, `${scope} `)]
+      : spec
+        ? [
+            ...(spec.family === 'paragraph' ? [`${scope} .prose p[data-kind="${id}"]`] : []),
+            ...(spec.family === 'words' || WORD_KINDS.includes(id)
+              ? [`${scope} .prose .kind[data-kind="${id}"]`]
+              : []),
+          ]
+        : [];
+    const all = selectors.filter((one): one is string => !!one);
+    if (all.length) rules.push(`${all.join(', ')} { ${declared.join(' ')} }`);
   }
   return rules.join('\n');
 }
@@ -487,7 +550,7 @@ export function passageKindsCss(kinds: PassageKindRecord[]): string {
 export function catalogueKindsCss(): string {
   const rules: string[] = [];
   for (const spec of CATALOGUE) {
-    const { look, through } = screenLook(spec.id, {}, []);
+    const { look, through } = screenLook(spec.id, []);
     if (spec.family === 'paragraph')
       rules.push(...kindRules(`.prose p[data-kind="${spec.id}"]`, 'paragraph', look, through));
     if (WORD_KINDS.includes(spec.id))

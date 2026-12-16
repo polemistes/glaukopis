@@ -79,6 +79,8 @@
   import { documents, templateUsedCached, typeAtCached } from '$lib/document/documents.svelte';
   import { insertPartItems } from '$lib/project/adding-parts';
   import { panes } from '$lib/project/panes.svelte';
+  import { openProjects } from '$lib/project/open-projects.svelte';
+  import { lookOfKind } from '$lib/pages/going.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
   import { spellingRowItems } from '$lib/spelling/row-menu';
@@ -776,6 +778,38 @@
     ];
   }
 
+  /**
+   * How each kind of a family looks, said in the panel of everything about it:
+   * the kinds in their groups, and the writer's own last. Only where there is
+   * a project, whose documents' designs say it.
+   */
+  function lookItems(family: 'paragraph' | 'words', ids: string[]): MenuItem[] {
+    const of = project && openProjects.all().find((open) => open.project === project)?.id;
+    if (!of) return [];
+    const item = (id: string): MenuItem => ({
+      label: nameOf(id),
+      icon: iconOf(id),
+      action: () => lookOfKind(of, { id, family }),
+    });
+    const own = family === 'paragraph' ? ownParagraphs : ownWords;
+    return [
+      {
+        kind: 'submenu',
+        label: t('editor-kinds-look'),
+        icon: Palette,
+        items: [
+          ...(family === 'paragraph' ? grouped(item) : ids.map(item)),
+          ...(own.length
+            ? [
+                { kind: 'heading' as const, label: t('editor-kinds-own') },
+                ...own.map((k) => item(k.id)),
+              ]
+            : []),
+        ],
+      },
+    ];
+  }
+
   /** The whole catalogue, the writer's own kinds, and the making of a kind. */
   function moreItems(view: EditorView): MenuItem[] {
     return [
@@ -797,6 +831,7 @@
               action: () => newPassageKind('paragraph', (id) => run(setKind(id), view)),
             },
             ...changeOwn(ownParagraphs, 'paragraph'),
+            ...lookItems('paragraph', []),
           ]
         : []),
     ];
@@ -853,11 +888,12 @@
         action: () => run(toggleKind('foreign', tag), view),
       })),
     };
+    // The kinds of words, then a speaker and a direction within a line.
+    // The highlight that was a kind of words is a mark with a colour now (ADR 0116).
+    const catalogued = WORD_KINDS.filter((id) => id !== 'foreign' && id !== 'highlight');
     return [
       foreign,
-      // The kinds of words, then a speaker and a direction within a line.
-      // The highlight that was a kind of words is a mark with a colour now (ADR 0116).
-      ...WORD_KINDS.filter((id) => id !== 'foreign' && id !== 'highlight').map((id) => ofWords(id)),
+      ...catalogued.map((id) => ofWords(id)),
       ...ownWords.map((k) => ofWords(k.id)),
       ...(project
         ? [
@@ -869,6 +905,10 @@
               action: () => newPassageKind('words', (id) => run(toggleKind(id), view)),
             },
             ...changeOwn(ownWords, 'words'),
+            ...lookItems(
+              'words',
+              ['foreign', ...catalogued].filter((id) => specOf(id)?.family === 'words'),
+            ),
           ]
         : []),
     ];

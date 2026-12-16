@@ -25,7 +25,7 @@ import { commentChanges } from './changing/comments';
 import { kindChanges } from './changing/kinds';
 import { elementChanges, elementOf } from './changing/elements';
 import { linkChanges, readLink } from './changing/links';
-import { cleanLook, family, passageKindChanges } from './changing/passage-kinds';
+import { family, passageKindChanges } from './changing/passage-kinds';
 import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
 import { fileChanges } from './changing/files';
@@ -798,7 +798,6 @@ export class Project {
         name: str(k.get('name'), '?'),
         family: family(k.get('family')),
         basedOn: str(k.get('basedOn')),
-        look: cleanLook(k.get('look')),
         order: str(k.get('order'), 'a0'),
       });
     }

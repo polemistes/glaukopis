@@ -27,6 +27,7 @@ import {
   type Template,
 } from '$lib/api/templates';
 import { isNamed, textsIn } from '$lib/project/model/changing/fonts';
+import { ownKindsOf } from '$lib/project/model/changing/passage-kinds';
 import type { Project } from '$lib/project/model/project.svelte';
 import { designOf } from './designs';
 import { documents, templateUsed } from './documents.svelte';
@@ -77,14 +78,7 @@ export function ownTypeOf(of: OfDocument, name: string, id = ''): Template {
 }
 
 /** The writer's own kinds of paragraph and of words of a project, as a type carries them. */
-export const kindsOf = (project: Project): OwnKind[] =>
-  project.passageKinds.map(({ id, name, family, basedOn, look }) => ({
-    id,
-    name,
-    family,
-    basedOn,
-    look: structuredClone(look),
-  }));
+export const kindsOf = (project: Project): OwnKind[] => ownKindsOf(project);
 
 /** What is saved of the document of an element as a type, as it is now. */
 export async function documentAsType(project: Project, at: string): Promise<OfDocument> {
@@ -95,7 +89,6 @@ export async function documentAsType(project: Project, at: string): Promise<OfDo
   const kinds = kindsOf(project);
   const named = new Set<string>();
   textsIn(made.design, named);
-  for (const kind of kinds) textsIn(kind.look, named);
   const fonts = project.fonts.filter((font) => isNamed(font, named)).map((font) => font.hash);
   return { type, style, design: made.design, kept: made.kept, kinds, fonts };
 }

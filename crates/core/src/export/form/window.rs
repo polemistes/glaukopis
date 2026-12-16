@@ -14,12 +14,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{Form, Hung, Ruled};
+use crate::document::kinds::{self, OwnKind};
 use crate::document::{Document, Side, Stand};
 use crate::pages::adjusting::{Adjusted, Nearer};
 use crate::pages::counting::Written;
-use crate::pages::design::Design;
+use crate::pages::design::{Design, TEXT};
 use crate::pages::reading;
-use crate::pages::settings::Said;
+use crate::pages::settings::{Caps, Look, Said};
 use crate::templates::Pages;
 
 /// A design as it is asked with: as the document holds it, the plain one
@@ -29,12 +30,14 @@ use crate::templates::Pages;
 pub struct DesignSaid {
     pub design: Option<Value>,
     pub changes: Vec<Said>,
+    /// The kinds of paragraph and of words of the writer's own, for how each looks.
+    pub kinds: Vec<OwnKind>,
 }
 
 impl DesignSaid {
     /// What cannot be read is passed over: the pages say it.
-    fn read(self) -> Design {
-        let said = self.design.unwrap_or_else(Design::plain_said);
+    fn read(&self) -> Design {
+        let said = self.design.clone().unwrap_or_else(Design::plain_said);
         Design::with(said, &self.changes).map_or_else(|_| Design::plain(), |(design, _)| design)
     }
 }
@@ -59,6 +62,51 @@ pub struct Shown {
     /// The styles of the design that a paragraph can be set in, as the text of
     /// a box is (`Design::text_styles`), by their names.
     pub styles: Vec<String>,
+    /// How each kind of paragraph and of words is set on the pages, by its id,
+    /// in what a text can show of it and where that is otherwise than the
+    /// running text: of those that come with Glaukopis and the writer's own.
+    pub kinds: BTreeMap<String, ShownKind>,
+}
+
+/// What a text shows of how a kind is set: only what is otherwise than the running text.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShownKind {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub italic: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bold: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub caps: Option<Caps>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub colour: Option<String>,
+}
+
+impl ShownKind {
+    /// How a kind is set, against how the running text is.
+    fn of(look: &Look, text: &Look) -> Option<Self> {
+        let bold = |look: &Look| look.weight >= 600;
+        let other = |differs: bool| differs.then_some(());
+        let shown = ShownKind {
+            italic: other(look.italic != text.italic).map(|()| look.italic),
+            bold: other(bold(look) != bold(text)).map(|()| bold(look)),
+            caps: other(look.caps != text.caps).map(|()| look.caps),
+            colour: other(!same_colour(&look.colour, &text.colour)).map(|()| look.colour.clone()),
+        };
+        (shown != ShownKind::default()).then_some(shown)
+    }
+}
+
+/// Whether two colours as a look has them are the same, however they are written.
+fn same_colour(a: &str, b: &str) -> bool {
+    a.trim().eq_ignore_ascii_case(b.trim())
+}
+
+/// How every kind is set, of those that are otherwise than the running text.
+fn kinds_shown(design: &Design, own: &[OwnKind]) -> BTreeMap<String, ShownKind> {
+    let text = design.look(&design.paragraph(TEXT, 0, own));
+    let ids = kinds::CATALOGUE.iter().map(|e| e.id).filter(|id| *id != TEXT).chain(own.iter().map(|k| k.id.as_str()));
+    ids.filter_map(|id| Some((id.to_owned(), ShownKind::of(&design.look(&design.of_kind(id, own)), &text)?))).collect()
 }
 
 /// The numbers of lines that a text counts, and the words beside them, where the text does not say otherwise.
@@ -135,7 +183,8 @@ pub fn shown(said: DesignSaid) -> Shown {
         tables: (&form.tables).into(),
         lines: (&form.ruled).into(),
         equations: form.equations,
-        styles: design.text_styles(&[]),
+        styles: design.text_styles(&said.kinds),
+        kinds: kinds_shown(&design, &said.kinds),
     }
 }
 
@@ -306,6 +355,26 @@ mod tests {
             called(&now.things),
             [("f1", "Figure", ""), ("f2", "Figure 1", "1"), ("t1", "Table", ""), ("t2", "Table 1", "1")]
         );
+    }
+
+    #[test]
+    fn a_text_is_shown_how_each_kind_is_set_where_that_is_otherwise_than_the_text() {
+        let said = json!({
+            "changes": [{"colours/accent": "#aa0000", "styles/k1/colour": "@accent", "styles/k2/weight": 700}],
+            "kinds": [
+                {"id": "k1", "name": "Letter", "family": "paragraph", "basedOn": "quote"},
+                {"id": "k2", "name": "Ship", "family": "words", "basedOn": ""},
+                {"id": "k3", "name": "Plain", "family": "paragraph", "basedOn": "text"},
+            ],
+        });
+        let now = shown(serde_json::from_value(said).unwrap());
+        let quote = now.kinds.get("quote").cloned().unwrap_or_default();
+        let letter = &now.kinds["k1"];
+        // What it is based on, and its own over that.
+        assert_eq!((letter.italic, letter.colour.as_deref()), (quote.italic, Some("#aa0000")));
+        assert_eq!((now.kinds["k2"].bold, now.kinds["k2"].italic), (Some(true), None));
+        // As the text is, it is not told at all.
+        assert!(!now.kinds.contains_key("k3") && !now.kinds.contains_key("text"));
     }
 
     #[test]

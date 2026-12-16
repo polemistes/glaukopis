@@ -16,7 +16,7 @@ import type { Design } from '$lib/api/pages';
 import type { Template } from '$lib/api/templates';
 import { TYPE_HELD } from '../origins';
 import type { Project } from '../project.svelte';
-import { cleanLook, family } from './passage-kinds';
+import { family } from './passage-kinds';
 
 /** A document type as an element holds it. */
 export interface HeldType {
@@ -70,7 +70,6 @@ function ownKindsOf(value: unknown): { ownKinds?: OwnKind[] } {
         name: kind.name,
         family: family(kind.family),
         basedOn: typeof kind.basedOn === 'string' ? kind.basedOn : '',
-        look: cleanLook(kind.look),
       },
     ];
   });

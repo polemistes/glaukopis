@@ -615,7 +615,7 @@ export interface TextLook {
 }
 
 /** What all is asked of that is no text and stands in none: a page, counted from 1, or a box on it by its name; or the document. */
-export type AllAsked = { page: number; box?: string } | { document: true };
+export type AllAsked = { page: number; box?: string } | { document: true } | { style: string };
 
 /**
  * All that can be said of what is taken, each setting by its name as it

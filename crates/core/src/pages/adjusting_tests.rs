@@ -18,6 +18,7 @@ use super::reading_tests::{of, read_whole, section};
 use super::table_tests::table;
 use super::told::told;
 use crate::document::fixtures::{marked, para, text};
+use crate::document::kinds::{Family, OwnKind};
 use crate::document::{Block, Document, Inline, Stand};
 
 pub(super) fn made(doc: &Document, design: &Design, nearer: &Nearer) -> Book {
@@ -568,4 +569,30 @@ fn what_is_said_on_the_page_holds_over_what_the_text_says_of_a_picture_and_a_tab
     for (x, width, wide) in [picture, table] {
         assert!((x - 112.0).abs() < 0.1 && (width - 168.0).abs() < 0.1 && wide == json!(0.6), "{x} {width} {wide}");
     }
+}
+
+#[test]
+fn a_kind_is_told_as_the_design_has_it_whether_anything_is_of_it_or_not() {
+    let mut doc = of(vec![para(vec![text("Nothing here is of the kinds.")])]);
+    doc.kinds = vec![
+        OwnKind { id: "k1".into(), name: "Letter".into(), based_on: "quote".into(), ..OwnKind::default() },
+        OwnKind { id: "k2".into(), name: "Ship".into(), family: Family::Words, based_on: String::new() },
+    ];
+    let design = with(json!({
+        "colours": {"accent": "#aa0000"},
+        "styles": {"quote": {"italic": true}, "k1": {"colour": "@accent"}, "k2": {"weight": 700}},
+    }));
+    let book = made(&doc, &design, &Nearer::default());
+    let kind = |style: &str| everything(&book, &AskedOf::Kind { style: style.into() }).unwrap();
+    // A kind of the writer's own has what it is based on, and its own over that.
+    let letter = kind("k1");
+    assert_eq!((&letter.look["italic"], &letter.look["colour"]), (&json!(true), &json!("#aa0000")));
+    assert_eq!((letter.path.as_deref(), letter.named["colour"].as_str()), (Some("styles/k1"), "@accent"));
+    // Words are as the running text, with what the kind says over it.
+    let ship = kind("k2");
+    assert_eq!((&ship.look["weight"], &ship.look["italic"]), (&json!(700), &json!(false)));
+    // And a kind that comes with Glaukopis, which nothing in the document is of either.
+    assert_eq!(kind("quote").look["italic"], json!(true));
+    let asked: AskedOf = serde_json::from_value(json!({"style": "k1"})).unwrap();
+    assert_eq!(asked, AskedOf::Kind { style: "k1".into() });
 }

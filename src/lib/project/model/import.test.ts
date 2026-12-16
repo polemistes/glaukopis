@@ -387,7 +387,6 @@ describe('the styles found in a PDF, named by the writer', () => {
       name: 'Apparatus',
       family: 'paragraph',
       basedOn: 'quote',
-      look: { size: 9 },
     })!;
     const made = makeImported(
       project,
@@ -412,7 +411,7 @@ describe('the styles found in a PDF, named by the writer', () => {
     const own = project.passageKinds;
     expect(own.map((k) => k.name)).toEqual(['Apparatus', 'Foot notes']);
     const feet = own[1];
-    expect(feet).toMatchObject({ family: 'paragraph', basedOn: 'text', look: {} });
+    expect(feet).toMatchObject({ family: 'paragraph', basedOn: 'text' });
     expect(names(readBody(project.fragment(made.elements[1], 'body')!, own))).toEqual([
       'quote Quoted',
       `${feet.id} At the foot`,

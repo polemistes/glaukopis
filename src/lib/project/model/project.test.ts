@@ -604,7 +604,6 @@ describe('undo takes in the whole of a change', () => {
       name: 'Verse',
       family: 'paragraph',
       basedOn: '',
-      look: {},
     })!;
     expect(p.holdType(root, held('mine'))).toBe(true);
     p.checkpoint();
@@ -1091,31 +1090,21 @@ describe('kinds of paragraph and of words of the writer`s own', () => {
       name: ' Letter ',
       family: 'paragraph',
       basedOn: 'epigraph',
-      look: { italic: true, indentLeft: '2cm', size: 900, text: 'x'.repeat(50), bold: undefined },
     })!;
-    const word = p.createPassageKind({ name: 'Ship', family: 'words', basedOn: '', look: {} })!;
-    expect(p.createPassageKind({ name: ' ', family: 'words', basedOn: '', look: {} })).toBeNull();
+    const word = p.createPassageKind({ name: 'Ship', family: 'words', basedOn: '' })!;
+    expect(p.createPassageKind({ name: ' ', family: 'words', basedOn: '' })).toBeNull();
     expect(p.passageKinds.map((k) => k.name)).toEqual(['Letter', 'Ship']);
-    // Only the measures of a look, each as it should be.
-    expect(p.passageKind(letter)).toMatchObject({
-      family: 'paragraph',
-      basedOn: 'epigraph',
-      look: { italic: true, indentLeft: '2cm', size: 900, text: 'x'.repeat(40) },
-    });
-    expect(p.passageKind(word)).toMatchObject({ family: 'words', basedOn: '', look: {} });
+    expect(p.passageKind(letter)).toMatchObject({ family: 'paragraph', basedOn: 'epigraph' });
+    expect(p.passageKind(word)).toMatchObject({ family: 'words', basedOn: '' });
 
     const a = p.addChild(root, { title: 'A' })!;
     p.transact(() => fillBody(p.fragment(a, 'body')!, 'Dear reader', letter, p.passageKinds));
     expect(p.node(a)!.uses).toEqual([letter]);
 
-    p.updatePassageKind(letter, { name: 'Note', look: { bold: true }, basedOn: 'text' });
-    expect(p.passageKind(letter)).toMatchObject({
-      name: 'Note',
-      basedOn: 'text',
-      look: { bold: true },
-    });
-    p.updatePassageKind(letter, { name: '', look: {}, basedOn: '' });
-    expect(p.passageKind(letter)).toMatchObject({ name: 'Note', basedOn: '', look: {} });
+    p.updatePassageKind(letter, { name: 'Note', basedOn: 'text' });
+    expect(p.passageKind(letter)).toMatchObject({ name: 'Note', basedOn: 'text' });
+    p.updatePassageKind(letter, { name: '', basedOn: '' });
+    expect(p.passageKind(letter)).toMatchObject({ name: 'Note', basedOn: '' });
     p.updatePassageKind('no such kind', { name: 'X' });
 
     p.deletePassageKind(letter);

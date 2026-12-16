@@ -131,7 +131,6 @@ async function aManuscript() {
     name: 'Verse',
     family: 'paragraph',
     basedOn: 'quote',
-    look: { italic: true },
   })!;
   p.keepFonts([
     { hash: HASH, name: 'Garamond.ttf', extension: 'ttf', families: ['EB Garamond'] },
@@ -151,9 +150,7 @@ describe('a type of the writer’s own (step 22 of the typesetting)', () => {
       pages: {},
     });
     expect(of.kept).toEqual({ 'pages/page-a': { own: true } });
-    expect(of.kinds).toEqual([
-      { id: kind, name: 'Verse', family: 'paragraph', basedOn: 'quote', look: { italic: true } },
-    ]);
+    expect(of.kinds).toEqual([{ id: kind, name: 'Verse', family: 'paragraph', basedOn: 'quote' }]);
     expect(of.fonts).toEqual([HASH]);
 
     const made = ownTypeOf(of, '  The Journal of   Northern Studies ');

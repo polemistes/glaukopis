@@ -82,7 +82,7 @@
   import Selected from './selecting/Selected.svelte';
   import { Selecting } from './selecting/selecting.svelte';
   import { elementTaken } from './through/dropping';
-  import { thereOn } from './ways';
+  import { thereOn, type KindOf } from './ways';
   import { keyOf } from '$lib/shell/keys.svelte';
   import { firstUnder } from './under';
   import Coming from './adding/Coming.svelte';
@@ -190,11 +190,21 @@
   function everything(shown: boolean) {
     adjusting.whole = shown;
     void taking.whole(shown);
+    // A kind is taken only to show everything about it.
+    if (!shown && taking.taken?.over === 'kind') taking.letGo();
     // What it is about stays in view, though the pages are now narrower.
     void tick().then(() => {
       const at = taking.taken && adjusting.there?.area;
       if (shown && at) bringIntoView(taking.taken!.page, at);
     });
+  }
+
+  /** Shows everything about a kind, which is taken where the pages are; nothing is marked of it on them. */
+  async function lookOf(kind: KindOf) {
+    allPages.show(false);
+    if (choosing.shown) showChoosing(false);
+    taking.take({ over: 'kind', kind, page: Math.max(1, asked) });
+    everything(true);
   }
 
   /** Whether what is taken is in view: where it moves as it is adjusted there, it is followed. */
@@ -732,7 +742,12 @@
     const what = wantedOnPages(beside);
     if (!what || what.project !== projectId) return;
     untrack(() => {
-      const shown = 'found' in what ? showAt(what.found, ++asking) : show(what.spot);
+      const shown =
+        'kind' in what
+          ? lookOf(what.kind)
+          : 'found' in what
+            ? showAt(what.found, ++asking)
+            : show(what.spot);
       void shown.finally(() => {
         if (!gone) taken(what);
       });

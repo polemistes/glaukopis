@@ -244,6 +244,7 @@ const ENTRIES = /^(contents|list-of-figures|list-of-tables)(-|$)/;
 /** What is taken, as far as what can be said of it goes. */
 export function kindOf({ way, there }: Taken): Kind {
   const step = stepOf(way);
+  if (step === 'kind') return way.kind?.family === 'words' ? 'word' : 'paragraph';
   const kinds: Partial<Record<Step, Kind>> = { margin: 'page' };
   if (step === 'box') return boxKind(there?.box);
   if (step !== 'thing') return kinds[step] ?? (step as Kind);
@@ -518,7 +519,7 @@ const folded = (look: Record<string, unknown> | undefined) => panelsOf(look?.pan
  * says only how that is written.
  */
 function numbersIt({ way }: Taken): boolean {
-  if (way.over) return true;
+  if (way.over) return way.over !== 'kind';
   return way.thing?.place.steps.at(-1) === 'name';
 }
 
@@ -552,6 +553,8 @@ function dialFrom(setting: Setting, taken: Taken, about: About): Dial | null {
   );
   const look = (from?.look ?? {}) as Record<string, unknown>;
   if (!names.some((name) => name in look) || !applies(id, taken)) return null;
+  // A kind is in no one place: what is said at one alone is nothing to it.
+  if (step === 'kind' && only === 'here') return null;
   const per = bySize ? (lookOf(taken)?.size ?? 10) : undefined;
   const value = look[names[0]];
   // What is said of the design is said of one thing alone only where that is an element.

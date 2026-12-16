@@ -98,7 +98,6 @@ function made(): Project {
     name: 'Letter',
     family: 'paragraph',
     basedOn: 'quote',
-    look: { italic: true },
   })!;
   pr.setKind([nurse], kind);
   pr.setStatus([scene], 'draft');

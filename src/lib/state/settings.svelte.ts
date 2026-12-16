@@ -6,25 +6,12 @@ import {
   type Settings,
 } from '$lib/api/system';
 import { ALL_COLUMNS, columnsOf, type ColumnSetting, type FileColumn } from '$lib/files/columns';
-import type { KindFamily, Look } from '$lib/api/documents';
 import type { SnippetImages } from '$lib/api/notebook';
 import type { Person } from '$lib/project/model/types';
 import { recentEmojisOf } from '$lib/ui/emoji';
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { beforeClose } from './closing';
-
-/**
- * A kind of paragraph or of words of the writer's own, as it is remembered
- * across projects: offered by name when a kind is made, with what it was
- * based on and how it differed. See `editor/own-kinds.svelte.ts`.
- */
-export interface RememberedPassageKind {
-  name: string;
-  family: KindFamily;
-  basedOn: string;
-  look: Look;
-}
 
 /** How the files of the library are shown (ADR 0070): kept for every folder, not one by one. */
 export interface FilesViewSettings {
@@ -111,8 +98,6 @@ export type DiagramNumbers = 'printed' | 'tree' | 'hidden';
 
 /** What is kept in the settings beyond what `api/system.ts` declares. */
 export interface MoreSettings {
-  /** The kinds of paragraph and of words made in any project, the latest first. */
-  passageKinds: RememberedPassageKind[];
   /**
    * Whether the number a heading will print stands before its name in the
    * text view (records 0079, 0081). Shown, unless turned off; the outline
@@ -275,9 +260,6 @@ function diagramNumbersOf(own: unknown, kept: object): DiagramNumbers {
 }
 
 const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
-  passageKinds: Array.isArray(kept.passageKinds)
-    ? kept.passageKinds.filter((k) => k && typeof k.name === 'string')
-    : [],
   headingNumbersText: shownOr(kept.headingNumbersText, kept),
   headingNumbersDiagram: diagramNumbersOf(kept.headingNumbersDiagram, kept),
   filesView: filesViewOf(kept.filesView),

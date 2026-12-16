@@ -1,25 +1,21 @@
 <script lang="ts">
   /**
-   * A kind of paragraph or of words of the writer's own, made or changed:
-   * its name, what it is based on, and how it differs from that, by the
-   * measures a format uses. What is not said is as the base has it. A name
-   * is offered from the kinds made before, in any project, and brings what
-   * it was based on and how it differed. See ADR 0029.
+   * A kind of paragraph or of words of the writer's own, made or changed: its
+   * name and what it is based on. How it looks is said with Look, in the panel
+   * of everything about it on the pages, for the whole document; a kind that is
+   * being made is made first. See ADR 0029.
    */
   import { tick, untrack } from 'svelte';
-  import type { KindFamily, Look } from '$lib/api/documents';
-  import { carriedFonts } from '$lib/document/fonts';
-  import { CATALOGUE, GROUPS, specOf } from '$lib/editor/kinds';
-  import { kindRows, lengthsOk } from '$lib/editor/kind-rows';
-  import { rememberPassageKind } from '$lib/editor/own-kinds.svelte';
+  import type { KindFamily } from '$lib/api/documents';
+  import { CATALOGUE, GROUPS } from '$lib/editor/kinds';
   import { t } from '$lib/i18n';
-  import { settings } from '$lib/state/settings.svelte';
+  import { lookOfKind } from '$lib/pages/going.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
-  import Settings from '$lib/ui/settings/Settings.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import type { Project } from './model/project.svelte';
+  import { openProjects } from './open-projects.svelte';
 
   interface Props {
     project: Project;
@@ -40,19 +36,9 @@
   let name = $state(existing?.name ?? '');
   /** The id of the base; empty for plain words. */
   let basedOn = $state(existing?.basedOn ?? (family === 'paragraph' ? 'text' : ''));
-  /** How it differs from the base: the rows write into it. */
-  let look = $state<Look>({ ...existing?.look });
   let field = $state<HTMLInputElement>();
 
-  const uid = $props.id();
   const lower = (s: string) => s.trim().toLocaleLowerCase();
-  /** The kinds made before, of this family, that are not of this project already. */
-  const known = $derived(
-    settings.value.passageKinds.filter(
-      (k) =>
-        k.family === family && !project.passageKinds.some((p) => lower(p.name) === lower(k.name)),
-    ),
-  );
   // One name for one kind, of either family: a kind is a named style in Word and Writer.
   const taken = $derived(
     project.passageKinds.some((k) => k.id !== id && lower(k.name) === lower(name)),
@@ -66,50 +52,44 @@
   );
   /** The other kinds of the writer's own, of this family. */
   const others = $derived(project.passageKinds.filter((k) => k.family === family && k.id !== id));
-  const lengthsFine = $derived(lengthsOk(look));
-
-  /** The kind of the catalogue a base comes to, through the writer's own kinds; nothing for plain words. */
-  function rootOf(base: string): string | undefined {
-    const seen = new Set<string>();
-    let at: string | undefined = base;
-    for (let depth = 0; at && depth < 8 && !seen.has(at); depth++) {
-      seen.add(at);
-      if (specOf(at)) return at;
-      at = project.passageKind(at)?.basedOn;
-    }
-    return undefined;
-  }
-
-  const rows = $derived(
-    kindRows(family, {
-      sign: rootOf(basedOn) === 'break',
-      carried: carriedFonts(project),
-    }),
-  );
+  const ready = $derived(!!name.trim() && !taken);
 
   $effect(() => {
     field?.focus();
   });
 
-  /** A name picked from those made before brings what it was based on and how it differed. */
-  function named() {
-    const was = known.find((k) => lower(k.name) === lower(name));
-    if (!was || existing) return;
-    basedOn = was.basedOn;
-    look = { ...was.look };
+  /** Keeps what is said of the kind, making it where it is new; its id, or nothing where nothing could be kept. */
+  function save(): string | null {
+    if (!ready) return null;
+    const draft = { name, family, basedOn };
+    if (id) {
+      project.updatePassageKind(id, draft);
+      return id;
+    }
+    return project.createPassageKind(draft);
   }
 
   function keep() {
-    if (!name.trim() || taken || !lengthsFine) return;
-    const draft = { name, family, basedOn, look: $state.snapshot(look) as Look };
-    const made = id ? null : project.createPassageKind(draft);
-    if (id) project.updatePassageKind(id, draft);
-    rememberPassageKind(draft);
+    const kept = save();
+    if (!kept) return;
     // Held before the dialog goes: its properties go with it.
-    const give = apply;
+    const give = id ? undefined : apply;
     onclose();
     // Given to the text once the dialog is gone: while it is open, the text cannot take the cursor back.
-    if (made && give) void tick().then(() => give(made));
+    if (give) void tick().then(() => give(kept));
+  }
+
+  /** Keeps the kind, made where it is new, and shows everything about how it looks. */
+  function look() {
+    const kept = save();
+    if (!kept) return;
+    const give = id ? undefined : apply;
+    const of = openProjects.all().find((open) => open.project === project)?.id;
+    onclose();
+    void tick().then(() => {
+      give?.(kept);
+      if (of) lookOfKind(of, { id: kept, family });
+    });
   }
 
   /** The kind is deleted; the passages that are of it stay as they are, and are set as text in documents. */
@@ -131,7 +111,6 @@
     const target = event.target;
     if (
       event.key === 'Enter' &&
-      !(target instanceof HTMLTextAreaElement) &&
       !(target instanceof HTMLSelectElement) &&
       // It opens what something is chosen in.
       !(target instanceof HTMLButtonElement)
@@ -157,18 +136,10 @@
       placeholder={family === 'words'
         ? t('editor-own-kind-words-placeholder')
         : t('editor-own-kind-name-placeholder')}
-      list={known.length ? `own-kinds-known-${uid}` : undefined}
       error={taken ? t('editor-own-kind-name-taken') : null}
       autocomplete="off"
       spellcheck="false"
-      onchange={named}
-      oninput={named}
     />
-    {#if known.length}
-      <datalist id="own-kinds-known-{uid}">
-        {#each known as k (k.name)}<option value={k.name}></option>{/each}
-      </datalist>
-    {/if}
 
     <div class="settings">
       <label class="row">
@@ -195,9 +166,9 @@
           {/if}
         </select>
       </label>
-      <h4>{t('editor-own-kind-look')}</h4>
-      <Settings target={look} {rows} />
-      <p class="hint" class:bad={!lengthsFine}>{t('format-lengths-hint')}</p>
+    </div>
+    <div class="look">
+      <Button disabled={!ready} onclick={look} data-kind-look>{t('editor-own-kind-look')}</Button>
     </div>
   </div>
 
@@ -207,7 +178,7 @@
       <span class="gap"></span>
     {/if}
     <Button variant="ghost" onclick={onclose}>{t('common-cancel')}</Button>
-    <Button variant="primary" disabled={!name.trim() || taken || !lengthsFine} onclick={keep}>
+    <Button variant="primary" disabled={!ready} onclick={keep}>
       {id ? t('common-save') : t('editor-own-kind-create')}
     </Button>
   {/snippet}
@@ -219,11 +190,8 @@
     flex-direction: column;
     gap: 14px;
   }
-  .settings h4 {
-    margin-top: 10px;
-  }
-  .hint.bad {
-    color: var(--danger);
+  .look {
+    display: flex;
   }
   .gap {
     flex: 1;

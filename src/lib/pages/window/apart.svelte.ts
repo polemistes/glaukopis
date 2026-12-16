@@ -14,7 +14,8 @@ import { PROJECT } from '$lib/project/model/types';
 import { openProjects } from '$lib/project/open-projects.svelte';
 import { isMap, sides, type MapSide } from '$lib/project/sides.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
-import { ownLabel, pagesLabel, PLACE, SHOW, tell, type PlaceAsked, type Shown } from './between';
+import type { KindOf } from '../ways';
+import { ownLabel, pagesLabel, PLACE, SHOW, tell, type GoAsked, type Shown } from './between';
 
 class PagesApart {
   /** What it was told to show last; nothing while there is no such window. */
@@ -24,7 +25,7 @@ class PagesApart {
   /** The side it follows, by its key and its place among the sides. */
   #of = $state.raw<{ key: string; place: number } | null>(null);
   /** The place it is to go to once it can be told. */
-  #place: PlaceAsked | null = null;
+  #place: GoAsked | null = null;
   /** Whether it is being made, or brought to the front: the button pressed twice asks once. */
   #taking = false;
   /** Whether it is on its way out, its pages put back; and those who wait until it is gone. */
@@ -78,15 +79,17 @@ class PagesApart {
   }
 
   /** Goes to a place on its pages, where they have the element of it, and brings it to the front. Whether they have. */
-  goTo(project: string, spot: Spot): boolean {
+  goTo(project: string, to: { spot: Spot } | { kind: KindOf }): boolean {
     const { shown } = this;
+    // A kind is of every document of the project; a place, of the one it shows.
     const has =
       !this.#leaving &&
       shown?.project === project &&
-      !!spot.element &&
-      openProjects.get(project)?.project?.tree(shown.at).depth.has(spot.element);
+      ('kind' in to ||
+        (!!to.spot.element &&
+          openProjects.get(project)?.project?.tree(shown.at).depth.has(to.spot.element)));
     if (!has) return false;
-    const place = { project, spot };
+    const place: GoAsked = { project, ...to };
     if (this.#ready) tell(pagesLabel(ownLabel()), PLACE, place);
     else this.#place = place;
     pagesWindow(shown).catch((error) => console.warn('the pages did not come to the front', error));

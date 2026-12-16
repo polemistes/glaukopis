@@ -42,6 +42,7 @@ import type {
   OwnKind,
 } from '$lib/api/documents';
 import { partOf, type PartSpec } from '$lib/project/parts';
+import { ownKindsOf } from './changing/passage-kinds';
 import type { Project } from './project.svelte';
 import { readTitle, type Block, type Inline } from './text';
 import type { Contributor } from './types';
@@ -439,14 +440,8 @@ function built(project: Project, id: string, read: Reading): ExportDocument {
   }
 
   // The kinds of paragraph and of words of the writer's own, with what each
-  // is based on and how it differs, so that every target can set them.
-  const kinds: OwnKind[] = project.passageKinds.map(({ id, name, family, basedOn, look }) => ({
-    id,
-    name,
-    family,
-    basedOn,
-    look,
-  }));
+  // is based on, so that every target can set them as the design says.
+  const kinds: OwnKind[] = ownKindsOf(project);
 
   return {
     title,

@@ -116,13 +116,11 @@ function source() {
     name: 'Lament',
     family: 'paragraph',
     basedOn: 'quote',
-    look: { italic: true },
   })!;
   const words = p.createPassageKind({
     name: 'Epithet',
     family: 'words',
     basedOn: '',
-    look: { bold: true },
   })!;
   const outside = p.addChild(root, { title: 'Outside' })!;
   const a = p.addChild(root, { title: 'Wrath' })!;
@@ -236,9 +234,9 @@ describe('elements to another project', () => {
       [s.character, 'Character', 'red'],
     ]);
     expect(d.p.node(a1)!.kind).toBe(s.character);
-    expect(d.p.passageKinds.map((k) => [k.id, k.name, k.family, k.basedOn, k.look])).toEqual([
-      [s.passage, 'Lament', 'paragraph', 'quote', { italic: true }],
-      [s.words, 'Epithet', 'words', '', { bold: true }],
+    expect(d.p.passageKinds.map((k) => [k.id, k.name, k.family, k.basedOn])).toEqual([
+      [s.passage, 'Lament', 'paragraph', 'quote'],
+      [s.words, 'Epithet', 'words', ''],
     ]);
     // The reference is kept in the project.
     expect(d.p.refs.get('r1')?.key).toBe('nagy1979');
@@ -294,10 +292,9 @@ describe('elements to another project', () => {
       name: 'Lament',
       family: 'paragraph',
       basedOn: 'text',
-      look: {},
     })!;
     // Of the same name, but a kind of words: not the same kind.
-    d.p.createPassageKind({ name: 'Epithet', family: 'paragraph', basedOn: 'text', look: {} });
+    d.p.createPassageKind({ name: 'Epithet', family: 'paragraph', basedOn: 'text' });
 
     const [a] = makePortable(d.p, portable(s.p, [s.a]), { under: d.root });
     const [a1] = d.p.tree().children.get(a)!;
@@ -315,25 +312,37 @@ describe('elements to another project', () => {
     ]);
   });
 
+  it('what the settings of a document carried say of the look of a kind is said of it by its id there', () => {
+    const s = source();
+    s.p.sayDesign(s.a, {
+      [`styles/${s.passage}/italic`]: true,
+      [`styles/${s.passage}-sign/colour`]: 'red',
+    });
+    const d = project('Book');
+    const lament = d.p.createPassageKind({ name: 'Lament', family: 'paragraph', basedOn: 'text' })!;
+    const [a] = makePortable(d.p, portable(s.p, [s.a]), { under: d.root });
+    expect(d.p.designSaid(a)).toEqual({
+      [`styles/${lament}/italic`]: true,
+      [`styles/${lament}-sign/colour`]: 'red',
+    });
+  });
+
   it('a kind of paragraph goes with the kind it is based on, and the kind an element begins in', () => {
     const s = project('Iliad');
     const base = s.p.createPassageKind({
       name: 'Speech',
       family: 'paragraph',
       basedOn: 'quote',
-      look: {},
     })!;
     const lament = s.p.createPassageKind({
       name: 'Lament',
       family: 'paragraph',
       basedOn: base,
-      look: {},
     })!;
     const scene = s.p.createPassageKind({
       name: 'Scene',
       family: 'paragraph',
       basedOn: '',
-      look: {},
     })!;
     const kind = s.p.createKind({ name: 'Place', colour: 'green', template: '', begins: scene })!;
     const a = s.p.addChild(s.root, { title: 'Troy' })!;
@@ -347,7 +356,6 @@ describe('elements to another project', () => {
       name: 'Speech',
       family: 'paragraph',
       basedOn: 'text',
-      look: {},
     })!;
     makePortable(d.p, carried, { under: d.root });
     expect(d.p.passageKind(lament)?.basedOn).toBe(speech);
@@ -554,7 +562,7 @@ describe('the fonts that a project carries', () => {
     families: [family],
   });
 
-  it('go with the elements whose designs name them, and with the kinds that are set in them', () => {
+  it('go with the elements whose designs name them', () => {
     const { p, root } = project('Wrath');
     p.keepFonts([font('a', 'Brill'), font('b', 'Gentium'), font('c', 'Alegreya')]);
     const plain = p.addChild(root, { title: 'Plain' })!;
