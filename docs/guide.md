@@ -1935,8 +1935,8 @@ along: the program that opens the file uses what the computer has.
 ## What is printed
 
 Everything under the element the typesetting starts at, in its order: the
-element's name is the title, and no heading; its text comes first, plain
-text, and each element under it
+element's name is the title, which a title block prints, and no heading; its
+text comes first, plain text, and each element under it
 is a part, its name the heading, with the parts under that, as deep as they
 go. Any element prints so: the document itself prints the whole document,
 and a chapter that is entered prints the chapter. One thing changes that, in
@@ -2418,7 +2418,7 @@ stand its parts: **Details**, **Document type** (see *What you are writing*),
 style, the language and what the checklist asks for take effect as they are
 chosen, each a step of undo; the details are kept with **Save**.
 
-**Details** is what stands on the first page, and what the files carry as
+**Details** is what a title block prints, and what the files carry as
 metadata: the **title**, which is the element's name until one is written, and
 shows the name in its place meanwhile; the **subtitle**; the **contributors**,
 each with a role, **Author**, **Editor** or **Translator**, chosen before the
