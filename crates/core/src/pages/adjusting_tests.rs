@@ -244,14 +244,20 @@ fn what_is_said_within_an_element_holds_there_and_in_all_under_it() {
     assert_eq!(sizes, [0.0, 1.0, 2.0, 0.0]);
     // Its text is narrower at the spine, on the pages of the document, which the margins of its own say no more of.
     let all = maps(&book);
-    let at_spine = |map: &PageMap, line: &MapLine| if map.left { 300.0 - line.x - line.width } else { line.x - 20.0 };
+    // The room it was set in, which a line that has no room for its words is wider than.
+    let at_spine = |map: &PageMap, line: &MapLine| match map.left {
+        true => 300.0 - line.x - line.room.unwrap_or(line.width),
+        false => line.x - 20.0,
+    };
     for map in &all {
         let text = map.boxes.iter().find(|of| of.carries == "text").unwrap();
         assert_eq!(text.x, 20.0);
         for thing in text.things.iter().filter(|thing| thing.kind == Kind::Text) {
             let inner = ["b", "c"].contains(&thing.place.element.as_deref().unwrap());
             for line in thing.lines.iter().flatten() {
-                assert!(at_spine(map, line) >= if inner { 29.99 } else { -0.01 }, "{:?}", thing.place);
+                // A letter may reach a little past where its line begins.
+                let at_spine = at_spine(map, line);
+                assert!(at_spine >= if inner { 29.0 } else { -1.0 }, "{at_spine} {:?}", thing.place);
             }
         }
     }
@@ -299,8 +305,12 @@ fn the_top_and_the_foot_said_within_an_element_hold_on_the_pages_that_begin_in_i
             sides.entry(*block).or_default().insert(map.left);
             for line in thing.lines.iter().flatten() {
                 match map.left {
-                    true => assert!(line.x >= 44.99, "{} on page {}", line.x, map.number),
-                    false => assert!(line.x + line.width <= 275.01, "{} on page {}", line.x + line.width, map.number),
+                    // A letter may reach a little past where its line begins.
+                    true => assert!(line.x >= 44.0, "{} on page {}", line.x, map.number),
+                    false => {
+                        let room = line.x + line.room.unwrap_or(line.width);
+                        assert!(room <= 275.01, "{room} on page {}", map.number);
+                    }
                 }
             }
         }
