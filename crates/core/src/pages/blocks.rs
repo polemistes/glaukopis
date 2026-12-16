@@ -15,7 +15,6 @@ use typst::layout::Frame;
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::figure::{OwnWidth, Standing};
-use super::letters;
 use super::lines::{Bit, Kept, Line, Measured};
 use super::picture::Shown;
 use super::reading::{self, Formula, Item, Text, What};
