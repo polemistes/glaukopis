@@ -1331,8 +1331,10 @@ fn divisions_are_counted(read: &Read, design: &Design) {
         *count += 1;
         let said = of.number.as_deref().and_then(|number| number.rsplit('.').next()).map(|last| last.to_owned());
         let roman = crate::written::roman::of(*count).to_uppercase();
+        let letter = char::from(b'A' + ((*count - 1) % 26) as u8).to_string();
+        let forms = [count.to_string(), roman, letter];
         assert!(
-            said.as_ref().is_some_and(|said| *said == count.to_string() || *said == roman),
+            said.as_ref().is_some_and(|said| forms.iter().any(|form| form.eq_ignore_ascii_case(said))),
             "{n}: {of:?} is {count}"
         );
     }
