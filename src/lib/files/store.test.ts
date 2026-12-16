@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const api = vi.hoisted(() => ({
   filesUnassign: vi.fn(async () => {}),
   filesList: vi.fn(async () => ({ folders: [], files: [] })),
+  filesLeftEmpty: vi.fn(async () => [] as string[]),
+  ask: vi.fn(async (_: { message: string }) => 'cancel' as const),
   libraryRemove: vi.fn(async (ids: string[]) => ids.length),
   library: { reload: vi.fn(async () => {}) },
 }));
@@ -11,6 +13,11 @@ vi.mock('$lib/api/files', async (original) => ({
   ...(await original<typeof import('$lib/api/files')>()),
   filesUnassign: api.filesUnassign,
   filesList: api.filesList,
+  filesLeftEmpty: api.filesLeftEmpty,
+}));
+vi.mock('$lib/ui/confirm.svelte', async (original) => ({
+  ...(await original<typeof import('$lib/ui/confirm.svelte')>()),
+  ask: api.ask,
 }));
 vi.mock('$lib/api/library', async (original) => ({
   ...(await original<typeof import('$lib/api/library')>()),
@@ -21,8 +28,17 @@ vi.mock('$lib/state/library.svelte', async (original) => ({
   library: api.library,
 }));
 
-const { files, filesUi, fontIn, rememberGoing, unassignedIn, undoLast, usedIn } =
-  await import('./store.svelte');
+const {
+  files,
+  filesUi,
+  fontIn,
+  profileIn,
+  rememberGoing,
+  removeFile,
+  unassignedIn,
+  undoLast,
+  usedIn,
+} = await import('./store.svelte');
 const { projects } = await import('$lib/state/projects.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 
@@ -105,5 +121,37 @@ describe('a font that documents are set in', () => {
     expect(unassignedIn(null)).toEqual(['loose']);
     expect(usedIn('font').map((p) => p.name)).toEqual(['The Sea']);
     expect(fontIn('loose')).toEqual([]);
+  });
+});
+
+describe('the profile of a press that documents carry', () => {
+  const profile = 'c'.repeat(64);
+  const file = (hash: string, name: string) =>
+    ({ hash, kind: 'other', name, folder: null, references: [] }) as never;
+  beforeEach(() => {
+    files.files = [file(profile, 'Printer.icc'), file('loose', 'loose.icc')];
+    projects.list = [
+      { id: 'p1', name: 'The Sea', profiles: [profile] },
+      { id: 'p2', name: 'The Night', profiles: [profile], fonts: ['font'] },
+      { id: 'p3', name: 'The Day' },
+    ] as never;
+  });
+
+  it('is used in those, and belongs to no reference without being one that lacks it', () => {
+    expect(profileIn(profile, 'Printer.icc').map((p) => p.name)).toEqual(['The Sea', 'The Night']);
+    expect(usedIn(profile).map((p) => p.name)).toEqual(['The Sea', 'The Night']);
+    expect(unassignedIn(null)).toEqual(['loose']);
+    expect(profileIn('loose', 'loose.icc')).toEqual([]);
+  });
+
+  it('is looked for only in a file whose name ends as a profile does', () => {
+    expect(profileIn(profile, 'Printer.pdf')).toEqual([]);
+    expect(profileIn(profile, 'PRINTER.ICM')).toHaveLength(2);
+  });
+
+  it('is said to be so before it is removed', async () => {
+    api.ask.mockClear();
+    expect(await removeFile(files.files[0])).toBe(false);
+    expect(api.ask.mock.calls[0][0].message).toContain('the press 2 documents are exported for');
   });
 });

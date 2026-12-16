@@ -428,6 +428,8 @@ files-used-figure = Et bilde i { $project }
 files-used-figures = Et bilde i { $count } dokumenter
 files-used-font = En skrift i { $project }
 files-used-fonts = En skrift i { $count } dokumenter
+files-used-profile = En presseprofil i { $project }
+files-used-profiles = En presseprofil i { $count } dokumenter
 files-used-nowhere = Ikke brukt ennå
 files-pixels-label = Oppløsning
 files-pixels = { $width } × { $height }
@@ -442,6 +444,10 @@ files-remove-used = { $count ->
 files-remove-used-font = { $count ->
     [one] Et dokument er satt i den, og vil se annerledes ut der skriften ikke er installert.
    *[other] { $count } dokumenter er satt i den, og vil se annerledes ut der skriften ikke er installert.
+}
+files-remove-used-profile = { $count ->
+    [one] Den er profilen for pressen et dokument eksporteres for, og det kan ikke gjøres uten den.
+   *[other] Den er profilen for pressen { $count } dokumenter eksporteres for, og det kan ikke gjøres uten den.
 }
 
 # En enkel bilderedigering (docs/plans/a-simple-image-editor.md): kopiene laget av en fil, som lenker.

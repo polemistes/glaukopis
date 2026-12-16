@@ -61,6 +61,8 @@ export interface Summary {
   pictures: string[];
   /** The files of the fonts it carries, by their hashes; not there where it carries none. */
   fonts?: string[];
+  /** The files of the profiles of printing presses it carries, by their hashes; not there where it carries none. */
+  profiles?: string[];
   /** The references the project cites, by their ids. */
   cited: string[];
 }

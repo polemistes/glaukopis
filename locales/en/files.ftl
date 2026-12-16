@@ -446,6 +446,9 @@ files-used-figure = An image in { $project }
 files-used-figures = An image in { $count } documents
 files-used-font = A font in { $project }
 files-used-fonts = A font in { $count } documents
+# The profile of a printing press, a file a printer sent, carried by documents that are exported for that press.
+files-used-profile = A press profile in { $project }
+files-used-profiles = A press profile in { $count } documents
 files-used-nowhere = Not used yet
 files-pixels-label = Resolution
 files-pixels = { $width } × { $height }
@@ -463,6 +466,11 @@ files-remove-used = { $count ->
 files-remove-used-font = { $count ->
     [one] A document is set in it, and will look otherwise where the font is not installed.
    *[other] { $count } documents are set in it, and will look otherwise where the font is not installed.
+}
+# Said when the profile of a press is to be removed, which documents are exported for.
+files-remove-used-profile = { $count ->
+    [one] It is the profile of the press a document is exported for, which cannot be done without it.
+   *[other] It is the profile of the press { $count } documents are exported for, which cannot be done without it.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.

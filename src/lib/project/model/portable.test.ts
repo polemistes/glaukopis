@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canPaste, clipboard, copyElements, pasteElements } from '../clipboard.svelte';
 import { sendElements } from '../elements';
 import { writeBody } from './blocks';
-import { makePortable, portable } from './portable';
+import { makePortable, portable, portableWhole } from './portable';
 import { Project } from './project.svelte';
 import { linemark, paragraph, type Block, type Inline } from './text';
 import { PROJECT, type RefRecord } from './types';
@@ -574,6 +574,45 @@ describe('the fonts that a project carries', () => {
     // Taken back, the elements go; what it carries is no part of undo.
     other.p.undo();
     expect(other.p.fonts).toHaveLength(2);
+  });
+});
+
+describe('the profiles of presses that a project carries', () => {
+  const profile = (n: string) => ({
+    hash: n.repeat(64),
+    name: `${n}.icc`,
+    extension: 'icc',
+    said: `Press ${n}`,
+  });
+
+  it('go with the elements that are exported for them as documents', () => {
+    const { p, root } = project('Wrath');
+    p.keepProfile(profile('a'));
+    p.keepProfile(profile('c'));
+    const plain = p.addChild(root, { title: 'Plain' })!;
+    const own = p.addChild(root, { title: 'Own' })!;
+    const part = p.addChild(own, { title: 'Part' })!;
+    p.setDocument(part, { print: { for: 'print', press: { own: 'a'.repeat(64) } } });
+    p.setDocument(plain, { print: { for: 'print', press: { included: 'coated' } } });
+    const other = project('Other');
+    makePortable(other.p, portable(p, [plain]), { under: other.root });
+    expect(other.p.profiles).toEqual([]);
+    const carried = portable(p, [own]);
+    expect(carried.profiles?.map((one) => one.name)).toEqual(['a.icc']);
+    makePortable(other.p, carried, { under: other.root });
+    expect(other.p.profiles).toEqual([profile('a')]);
+    // Taken back, the elements go; what it carries is no part of undo.
+    other.p.undo();
+    expect(other.p.profiles).toHaveLength(1);
+  });
+
+  it('go with a whole document that is exported for one', () => {
+    const { p } = project('Wrath');
+    p.keepProfile(profile('b'));
+    p.setDocument(PROJECT, { print: { for: 'print', press: { own: 'b'.repeat(64) } } });
+    const other = project('Other');
+    makePortable(other.p, portableWhole(p), { under: other.root });
+    expect(other.p.profiles.map((one) => one.hash)).toEqual(['b'.repeat(64)]);
   });
 });
 

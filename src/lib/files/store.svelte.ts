@@ -227,8 +227,13 @@ export function findReference(hash: string) {
   filesUi.finding = hash;
 }
 
-/** Whether a file belongs to no reference and may be given one: a font is of the documents that are set in it. */
-export const isUnassigned = (file: FileView) => !file.references.length && file.kind !== 'font';
+/**
+ * Whether a file belongs to no reference and may be given one: a font is of
+ * the documents that are set in it, and the profile of a press of those that
+ * carry it.
+ */
+export const isUnassigned = (file: FileView) =>
+  !file.references.length && file.kind !== 'font' && !profileIn(file.hash, file.name).length;
 
 /** The files of a folder and those under it, or of all, that belong to no reference. */
 export function unassignedIn(folder: string | null): string[] {
@@ -444,6 +449,19 @@ export function fontIn(hash: string): ProjectInfo[] {
   return projects.list.filter((p) => (p.fonts ?? []).includes(hash));
 }
 
+/** The endings of the files of profiles of presses, as `print/profiles.ts` takes them in. */
+const PROFILE_ENDING = /\.ic[cm]$/i;
+
+/**
+ * The projects that carry a file as the profile of a press they are exported
+ * for, by what each said when it was last saved. Only a file whose name ends
+ * as a profile's does is looked for, where its name is given.
+ */
+export function profileIn(hash: string, name?: string): ProjectInfo[] {
+  if (name !== undefined && !PROFILE_ENDING.test(name)) return [];
+  return projects.list.filter((p) => (p.profiles ?? []).includes(hash));
+}
+
 /** Whether the tabs of a project's file side, as they were kept, hold the file. */
 function inTabs(sources: unknown, hash: string): boolean {
   const tabs = (sources as { tabs?: unknown } | null | undefined)?.tabs;
@@ -452,7 +470,7 @@ function inTabs(sources: unknown, hash: string): boolean {
 
 /**
  * The projects that use a file (record 0161): those in which it is a
- * figure, or a font they are set in, and those that have it in the tabs of their file side, by what
+ * figure, a font they are set in or the profile of a press they carry, and those that have it in the tabs of their file side, by what
  * each said when it was last saved, without opening any.
  */
 export function usedIn(hash: string): ProjectInfo[] {
@@ -460,6 +478,7 @@ export function usedIn(hash: string): ProjectInfo[] {
     (p) =>
       (p.pictures ?? []).includes(hash) ||
       (p.fonts ?? []).includes(hash) ||
+      (p.profiles ?? []).includes(hash) ||
       inTabs(p.sources, hash),
   );
 }
@@ -467,7 +486,8 @@ export function usedIn(hash: string): ProjectInfo[] {
 /**
  * Removes a file from the library, after asking, and saying which
  * references it belongs to, in how many projects it is a figure, which
- * will show nothing in its place, and how many are set in the font it is. Removal is never refused.
+ * will show nothing in its place, how many are set in the font it is, and how
+ * many are exported for the press it is the profile of. Removal is never refused.
  */
 export function removeFile(file: FileView): Promise<boolean> {
   const names = listed(file.references.map(referenceWords));
@@ -479,6 +499,8 @@ export function removeFile(file: FileView): Promise<boolean> {
   if (used) parts.push(t('files-remove-used', { count: used }));
   const set = fontIn(file.hash).length;
   if (set) parts.push(t('files-remove-used-font', { count: set }));
+  const pressed = profileIn(file.hash).length;
+  if (pressed) parts.push(t('files-remove-used-profile', { count: pressed }));
   return removeAsked([file], t('files-remove-title', { name: file.name }), parts.join(' '));
 }
 

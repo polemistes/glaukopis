@@ -33,6 +33,8 @@ export interface ProjectInfo {
   pictures?: string[];
   /** The files of the fonts it carries, by their hashes. Not there for a project that carries none. */
   fonts?: string[];
+  /** The files of the profiles of printing presses it carries, by their hashes. Not there for a project that carries none. */
+  profiles?: string[];
   /**
    * The references the project cites, by their ids. Not there for a project
    * last saved before this was kept.
@@ -79,6 +81,7 @@ export interface ProjectSummary {
   references: number;
   pictures?: string[];
   fonts?: string[];
+  profiles?: string[];
   cited?: string[];
 }
 

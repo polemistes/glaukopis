@@ -18,7 +18,9 @@
  * taken, the words read in it, its source) goes with them, for a project
  * that does not know the file, and so with the pictures that their designs
  * hold of their own. So do the fonts the project carries, of
- * those that the designs of the elements and their kinds name.
+ * those that the designs of the elements and their kinds name, and the
+ * profiles of presses it carries, of those that the elements are exported
+ * for as documents.
  */
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
@@ -30,6 +32,7 @@ import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
 import type { HeldFile } from './files';
 import { isNamed, textsIn, type CarriedFont } from './changing/fonts';
+import type { CarriedProfile } from './changing/profiles';
 import { ownPicturesIn } from './changing/design-pictures';
 import { isOfPages, type PagesSaid } from './changing/designs';
 import type { Project } from './project.svelte';
@@ -85,6 +88,8 @@ export interface Portable {
   files?: PortableFile[];
   /** The fonts that the project carries and their own designs name. */
   fonts?: CarriedFont[];
+  /** The profiles of presses that the project carries and they, as documents, are exported for. */
+  profiles?: CarriedProfile[];
   /** The project they came from, by its id and its name, where it is known: a copy made in another remembers it. */
   came?: { project: string; name: string };
 }
@@ -288,6 +293,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
   }
 
   const fonts = p.fonts.length ? fontsNamed(p, elements, [...passageKinds.values()]) : [];
+  const profiles = p.profiles.length ? profilesNamed(p, elements) : [];
   return {
     elements,
     links: p.links
@@ -299,6 +305,7 @@ function carry(p: Project, tops: string[], from?: string | null): Portable {
     references: [...references.values()],
     ...(files.length ? { files } : {}),
     ...(fonts.length ? { fonts } : {}),
+    ...(profiles.length ? { profiles } : {}),
     ...(from ? { came: { project: from, name: p.name } } : {}),
   };
 }
@@ -319,6 +326,21 @@ function fontsNamed(
   look(elements);
   for (const kind of kinds) textsIn(kind.look, named);
   return p.fonts.filter((font) => isNamed(font, named)).map((font) => structuredClone(font));
+}
+
+/** The profiles of presses a project carries that some elements, as documents, are exported for. */
+function profilesNamed(p: Project, elements: PortableElement[]): CarriedProfile[] {
+  const named = new Set<string>();
+  const look = (list: PortableElement[]) => {
+    for (const { facts, children } of list) {
+      const press = (facts.document as { print?: { press?: unknown } } | undefined)?.print?.press;
+      if (press && typeof press === 'object' && 'own' in press && typeof press.own === 'string')
+        named.add(press.own);
+      look(children);
+    }
+  };
+  look(elements);
+  return p.profiles.filter((one) => named.has(one.hash)).map((one) => structuredClone(one));
 }
 
 /** How many elements a portable form holds, all under the topmost counted. */
@@ -601,7 +623,8 @@ export function makePortable(
 
   // Not part of undo, as where a work is cited: it is not the writer's writing.
   for (const record of carried.references) p.putReference(structuredClone(record));
-  // Nor are the fonts they bring, which are among the files of the library.
+  // Nor are the fonts and the profiles of presses they bring, which are among the files of the library.
   if (carried.fonts) p.keepFonts(carried.fonts);
+  for (const profile of carried.profiles ?? []) p.keepProfile(profile);
   return made;
 }

@@ -1067,6 +1067,7 @@ export class Project {
       references: references.size,
       pictures: this.usedPictures().map((p) => p.hash),
       ...(this.fonts.length ? { fonts: this.fonts.map((font) => font.hash) } : {}),
+      ...(this.profiles.length ? { profiles: this.profiles.map((profile) => profile.hash) } : {}),
       cited: [...references],
     };
   }

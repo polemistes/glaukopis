@@ -28,6 +28,7 @@
     KIND_ICONS,
     fileLabel,
     fontIn,
+    profileIn,
     kindWords,
     referenceWords,
     files as store,
@@ -207,6 +208,11 @@
     if (set.length === 1)
       return { words: t('files-used-font', { project: set[0].name }), none: false };
     if (set.length > 1) return { words: t('files-used-fonts', { count: set.length }), none: false };
+    const pressed = profileIn(file.hash, file.name);
+    if (pressed.length === 1)
+      return { words: t('files-used-profile', { project: pressed[0].name }), none: false };
+    if (pressed.length > 1)
+      return { words: t('files-used-profiles', { count: pressed.length }), none: false };
     return { words: t('files-no-reference'), none: true };
   }
 
