@@ -1097,6 +1097,36 @@ export const designShown: design.DesignShown = {
     "labelled": "",
     "stand": "center"
   },
+  "kinds": {
+    "character": {
+      "caps": "upper"
+    },
+    "direction": {
+      "italic": true
+    },
+    "foreign": {
+      "italic": true
+    },
+    "headword": {
+      "bold": true
+    },
+    "scene": {
+      "bold": true,
+      "caps": "upper"
+    },
+    "speaker": {
+      "caps": "small"
+    },
+    "term": {
+      "italic": true
+    },
+    "title": {
+      "italic": true
+    },
+    "transition": {
+      "caps": "upper"
+    }
+  },
   "letters": 70.33904761904762,
   "lines": {
     "bold": true,
@@ -6776,6 +6806,11 @@ export const sheets: tables.Sheet[] = [
 
 export const server: sharing.ServerInfo = {
   "encrypted": true,
+  "maxDocumentBytes": 67108864,
+  "maxFileBytes": 52428800,
+  "maxHomeBytes": null,
+  "maxHomeFileBytes": 536870912,
+  "maxRoomBytes": 1073741824,
   "passwordRequired": false,
   "protocol": 1,
   "server": "https://example.org",
@@ -6907,6 +6942,8 @@ export const pagesMade: pages.PagesMade = {
       "files": [
         "/fonts/Brill.ttf"
       ],
+      "largest": 61440000,
+      "restricted": true,
       "whose": "computer"
     }
   ],
@@ -7243,6 +7280,40 @@ export const pagesMade: pages.PagesMade = {
       "rule": "heading"
     },
     {
+      "kind": "past",
+      "page": 3,
+      "place": {
+        "element": "e1",
+        "steps": [
+          "name",
+          {
+            "block": 2
+          },
+          "caption",
+          {
+            "cell": [
+              0,
+              1
+            ]
+          },
+          {
+            "side": 1
+          },
+          {
+            "of": 0
+          },
+          {
+            "note": 7
+          },
+          {
+            "made": 3
+          }
+        ]
+      },
+      "thing": "table",
+      "turned": true
+    },
+    {
       "family": "Brill",
       "instead": "Libertinus Serif",
       "kind": "font"
@@ -7256,16 +7327,21 @@ export const pagesMade: pages.PagesMade = {
       ]
     },
     {
-      "family": "Brill",
-      "kind": "kept"
-    },
-    {
       "id": "gone",
       "kind": "work"
     },
     {
       "kind": "said",
       "words": "A remark."
+    }
+  ],
+  "untied": [
+    {
+      "halves": [
+        "a1",
+        "a2"
+      ],
+      "why": "box"
     }
   ]
 };
