@@ -1342,3 +1342,34 @@ For the steps that come:
   move (`project/model/changing/texts.ts`).
 - A thing dragged between two editors is a copy, and takes nothing.
 - The other languages get the new words in a round.
+
+## Step 28, the change-over (2026-12-16)
+
+Built: the guide read whole and put in the order a writer meets things (the pages, what is printed, parts, the type,
+Document properties and printing after the text), nothing of the old typesetting left in it, and the Bokmål of the words
+added on the branch made plainer; what a document of an earlier version keeps; every script run against the Arch package
+0.3.3-8, and what it found mended; the pages in a window of their own following another document again; the library
+selecting a reference added a moment before. On Opus: three helpers (the guide, the conversion, the window), the main
+thread the package, the scripts and what they found.
+
+- **Documents written before**: only their texts matter (the owner, the same day). The editor's schema is as it was, and
+  sheets of rich text become ordinary text; an Org copy's words set by a sheet are read. A conversion of types and looks
+  was built (a writer's own type given the nearest that comes with Glaukopis, its reference style kept) and taken out on
+  that word; it is in the history (8b9e52be to c433be2c) should it be wanted.
+- **Every script against the package** (188): 179 passed at once. Two failed beside others and pass alone (`cut`,
+  `pdf-smaller` in part); five asked what the branch had changed (`bars`, `todo`, `whole-document`, `what-it-has`,
+  `projects-shaped`) and were brought up to it; two were faults of the program, mended: the library gave up on an entry
+  it did not hold yet, and the pages' view read its project afresh, which the window of the pages lets go of before the
+  view is gone, so that an error stopped Svelte and the old view stayed.
+- **Scripts beside each other**: each has its own display, port and data folder, so three runs side by side took the
+  rest of them from some six hours to under two; a run of scripts against the package peaks under 1.2 GB, at most 2.6.
+  The screen cut's frame failed only beside others.
+- **Caps on the first computer**: some 15 to 16 GB is free with nothing else running, and a unit begins only where its
+  cap and 2 GB more are; 12 GB with one or two compilers (CLAUDE.md).
+
+For the steps that come:
+
+- *Change a kind of your own…* offers how a kind looks, which reaches only how it is shown where one writes.
+- `e2e/help.mjs` asks for a chapter *Snippets* of the guide, which is gone; Help is off.
+- Step 28a, one's own designs and types between two computers and with someone a document is shared with, waits for the
+  owner. The installers for Windows and macOS only when the owner asks.

@@ -68,7 +68,7 @@ session, and the table goes on:
 | 27d | Lines, margins, formulas and words too wide | done 2026-12-16, beside 27b, 27c and 27e, in a worktree of its own |
 | 27e | The authors of a chapter, contents and registers, the screenplay | done 2026-12-16, beside 27b, 27c and 27d, in a worktree of its own |
 | 27f | Less memory, and two things that follow what is moved | done 2026-12-16, after 27b to 27e, with no other session beside it |
-| 28 | The change-over (stage G) | **next**, begun 2026-12-16 beside other sessions' tests, on the owner's word; into `main` only on the owner's word |
+| 28 | The change-over (stage G) | built 2026-12-16; done when the owner says so, and into `main` only on the owner's word |
 | 28a | Designs and types of one's own between two computers, and with someone a document is shared with (of stage G) | waits for the owner, who cannot try it now (2026-12-16) |
 
 **Each step is what one session builds** (the owner, 2026-12-13: the tasks distributed in steps that are each of a
