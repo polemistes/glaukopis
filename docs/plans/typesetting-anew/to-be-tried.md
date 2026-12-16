@@ -133,12 +133,23 @@ The last five are new, and not in that package; the rest was there before, and i
 35. *(next package)* In an **Academic book**, write who wrote one chapter in that chapter's own *Document properties*: the names stand
     under its name, and the other chapters have none, though they show the book's in grey. Take the names on the pages and, in the three
     dots, say **Authors** over the name or nowhere. Export it for Word too. Try the same with an article of a **Magazine**.
-35. *(next package)* Make a book of songs, some with titles and some without, and two contents in it. Take an entry of the second and,
+36. *(next package)* Make a book of songs, some with titles and some without, and two contents in it. Take an entry of the second and,
     in the three dots, let it hold in that contents alone: **Lists** *First words*, **Order** *Alphabetical*. The first lists the
     titles still. In Norwegian, æ, ø and å come last. Try **Only** with a division too, and export it for Word and Writer.
-36. *(next package)* Write a **Screenplay** with a long speech: where it goes on over a page, *(MORE)* stands under it and the name with
+37. *(next package)* Write a **Screenplay** with a long speech: where it goes on over a page, *(MORE)* stands under it and the name with
     *(CONT'D)* over what goes on (in Norwegian *(MER)* and *(FORTS.)*: say whether those are the words you would use). A sentence is
     not parted, and a transition does not begin a page.
+
+38. *(next package)* Take a paragraph on the pages and drag its left or right margin, or say it among everything about the element:
+    no new page is begun, and the text of that element alone is narrower or wider, from where it begins to where it ends, with its
+    notes and images. Do it in an element that goes on over the spine, and look at the inner margin on both pages.
+39. *(next package)* Find the last page of a chapter with one or two lines on it, and look at the page before: it is set a little
+    closer, or a little wider so that more lines come over. Say *Least lines on a last page* under *Keep together* for the text (1 lets a
+    line stand alone). Where it could not be done, there is a sign beside the lines.
+40. *(next package)* In a formula too wide for its line, put the cursor between two of its parts and press **May break here** (the button with the broken
+    line) in its panel; then make the column narrow. Try it inside a fraction too: the panel should say no.
+41. *(next package)* Put a long word, an address or a long number into a narrow cell of a table, and into a narrow box: it should be
+    divided as its language divides, or broken at the side, and never stand past it.
 
 What is worth most to know: whether what you look for is where you look for it, whether the names are the words you would use,
 and whether anything in the panel is in the way.
@@ -168,12 +179,12 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
 - Figures and tables cannot be gathered at the end of a manuscript.
 - What was adjusted at one place, or in one element only, is on the pages and in the PDF, and not in Word and the other files.
 - An SVG image in a LaTeX file needs Inkscape where that is set, as before.
-- A chapter may end with two lines on a page of their own, where nothing on the page before can give a line; a page with nothing but
-  notes is not mended.
+- A chapter may end with fewer lines on a page of their own than you said, where nothing on the page before can give a line or take
+  one; the sign beside them says so. A page with nothing but notes is not mended. A paragraph of more than 24 lines is not asked to give
+  or take one, and with three lines (where nothing is said) the pages of a long book take some time more to make than with one.
+- The top and foot margins said in one element hold only on the pages that begin in it, not on one where it begins lower down.
 - Where the pages are kept, what was written is not told, only what was given; a page that begins in a contents or anything else
   the program makes is not held.
-- A formula that is too wide is made smaller, and never broken in two.
-- A heading does not run into its text where either has a ground or a large first letter, or where it goes over several columns.
 - What is asked of the width of one image among several beside each other does nothing.
 - What was said on the pages of a table, or of a part of it, is lost where the whole table is dragged elsewhere in the text, or cut and pasted.
 - A caption that begins at the edge of a picture printed past the edge of the page begins past where it is cut, in the magazine's
@@ -182,9 +193,7 @@ What you said of this list on 2026-12-15 is in the plan (`steps.md`, 27a to 27f)
   into another document does not bring it.
 - A file for a press has no links in it, as its standard asks.
 - What lies across a spread can be taken on the page it was placed on, and not on the other.
-- A cell much too narrow for what is in it has its text a little past its side.
 - In a Writer file the contents gives the numbers of the pages before the text as 5, 10 where the pages say v, x.
-- Where the margins are adjusted in one element, that begins a new page, and so does what comes after it.
 - With a throw of the wheel through many pages at once a page may be white for a moment.
 - The pages of a long book take some 500 MB of memory while they are shown.
 - A tie holds only where both texts have a box on the pages seen together: on a first page that faces none, with a box for one
