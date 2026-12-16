@@ -464,6 +464,41 @@ describe('the pages in a side', () => {
     expect(there()).toEqual([1, 2, 3]);
     expect(target.querySelector('[role="alert"]')?.textContent).toContain('Too long');
   });
+
+  it('are of the project they were made for, also once what holds them has let go of it', async () => {
+    // As the window of the pages does when it follows another document: it lets go of the
+    // project before the view is gone, and its bar reads the view meanwhile.
+    const target = document.createElement('div');
+    document.body.append(target);
+    const project = new Project(null);
+    project.begin('Wrath');
+    project.addChild(PROJECT, { title: 'One', body: 'Sing, goddess' });
+    const held = $state<{ project: InstanceType<typeof Project> | null }>({ project });
+    const view = mount(PagesView, {
+      target,
+      props: {
+        get project() {
+          return held.project!;
+        },
+        projectId: 'p',
+        side: 'left',
+        at: PROJECT,
+        ontext: () => {},
+      },
+    });
+    done = () => {
+      void unmount(view);
+      target.remove();
+      flushSync();
+    };
+    await vi.advanceTimersByTimeAsync(0);
+    flushSync();
+    expect(view.pageCount()).toBe(20);
+    held.project = null;
+    flushSync();
+    expect(() => [view.keptShown(), view.remarks(), view.pageNow()]).not.toThrow();
+    expect(view.keptShown()).toBe(false);
+  });
 });
 
 describe('from the pages to the text, and back', () => {

@@ -133,10 +133,10 @@
   }
 
   let {
-    project,
-    projectId,
+    project: given,
+    projectId: givenId,
     side,
-    at,
+    at: givenAt,
     left = null,
     onleft,
     reveal = null,
@@ -145,6 +145,12 @@
     focused = false,
   }: Props = $props();
 
+  // The view is made for one document of one project, and made anew for another. What holds it may
+  // let go of the project before the view is gone, as the window of the pages does when it follows
+  // another document: what reads the view meanwhile, as the bar over the pages does, reads the
+  // project it was made for, never nothing.
+  // svelte-ignore state_referenced_locally
+  const [project, projectId, at] = [given, givenId, givenAt];
   // What the view is of holds as long as it lasts: what is told as it goes is of that, and not of what comes.
   // svelte-ignore state_referenced_locally
   const [document_, beside, tell, before] = [at, side, onleft, left];
